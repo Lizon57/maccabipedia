@@ -1,13 +1,16 @@
 [project]
 name = "maccabipedia"
 version = "0.1.0"
-description = "MaccabiPedia back end: data export, static dataset and (later) API"
+description = "MaccabiPedia back end: data export, static dataset and read API"
 requires-python = ">=3.14"
 dependencies = [
+    "fastapi==0.168.1",
     "pydantic==2.14.4",
+    "uvicorn==0.57.0",
 ]
 
 [project.scripts]
+mp-api = "maccabipedia.api.cli:main"
 mp-data = "maccabipedia.cli:main"
 
 [build-system]
@@ -36,6 +39,7 @@ testpaths = ["tests"]
 
 [dependency-groups]
 dev = [
+    "httpx2==2.18.1",
     "mypy==2.5.0",
     "pytest==9.2.0",
     "ruff==0.17.7",

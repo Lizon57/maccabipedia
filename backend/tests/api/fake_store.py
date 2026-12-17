@@ -1,0 +1,140 @@
+"""An in-memory `Store` for route tests. Builds response models directly (no assemble.py)."""
+
+from datetime import date
+
+from maccabipedia.api.schemas import (
+    CompetitionRef,
+    GameDetail,
+    GameLink,
+    GameSummary,
+    Record,
+    Score,
+    SeasonGames,
+    SeasonRef,
+    SeasonSummary,
+    SportSummary,
+    TeamRef,
+    VenueRef,
+)
+from maccabipedia.dataset.enums import Sport
+
+SEASON_TWO_YEARS = SeasonRef(id=496, label="1993/94", slug="1993-94", start_year=1993)
+SEASON_SINGLE_YEAR = SeasonRef(id=12, label="1937", slug="1937", start_year=1937)
+
+OPPONENT = TeamRef(id=593, name="הפועל צפרירים חולון")
+COMPETITION = CompetitionRef(id=13, name="גביע המדינה")
+VENUE = VenueRef(id=705, name="אצטדיון רמת גן")
+
+FOOTBALL_GAME_ID = 1042
+FOOTBALL_PREVIOUS_ID = 77
+FOOTBALL_SINGLE_YEAR_ID = 5
+BASKETBALL_GAME_ID = 2001
+
+
+def _summary(game_id: int, played_on: date, *, score: Score | None) -> GameSummary:
+    return GameSummary(
+        id=game_id,
+        played_on=played_on,
+        kickoff="17:00",
+        competition=COMPETITION,
+        fixture="חצי גמר",
+        opponent=OPPONENT,
+        home_away="neutral",
+        venue=VENUE,
+        score=score,
+        result="win" if score is not None else None,
+        awarded=None,
+        penalties="won" if score is not None else None,
+    )
+
+
+def _record(games: int, wins: int, scored: int, conceded: int) -> Record:
+    return Record(
+        games=games,
+        wins=wins,
+        draws=0,
+        losses=0,
+        no_result=games - wins,
+        scored=scored,
+        conceded=conceded,
+    )
+
+
+class FakeStore:
+    """Two football seasons (a two-year and a single-year one) and one basketball game."""
+
+    def __init__(self) -> None:
+        score = Score(maccabi=3, opponent=3)
+        previous = _summary(FOOTBALL_PREVIOUS_ID, date(1994, 5, 10), score=None)
+        current = _summary(FOOTBALL_GAME_ID, date(1994, 5, 17), score=score)
+        old = _summary(
+            FOOTBALL_SINGLE_YEAR_ID, date(1937, 3, 1), score=Score(maccabi=1, opponent=0)
+        )
+        basketball = _summary(
+            BASKETBALL_GAME_ID, date(1977, 1, 2), score=Score(maccabi=80, opponent=70)
+        )
+
+        self._season_games = {
+            (Sport.FOOTBALL, "1993-94"): SeasonGames(
+                sport=Sport.FOOTBALL,
+                season=SEASON_TWO_YEARS,
+                record=_record(2, 1, 3, 3),
+                games=[previous, current],
+            ),
+            (Sport.FOOTBALL, "1937"): SeasonGames(
+                sport=Sport.FOOTBALL,
+                season=SEASON_SINGLE_YEAR,
+                record=_record(1, 1, 1, 0),
+                games=[old],
+            ),
+        }
+        self._games = {
+            (Sport.FOOTBALL, FOOTBALL_GAME_ID): GameDetail(
+                **current.model_dump(),
+                sport=Sport.FOOTBALL,
+                season=SEASON_TWO_YEARS,
+                crowd=25000,
+                played_score=score,
+                wiki_page_id=8979,
+                wiki_page_name="משחק:17-05-1994 מכבי תל אביב נגד הפועל צפרירים חולון",
+                previous=GameLink(
+                    id=FOOTBALL_PREVIOUS_ID,
+                    played_on=previous.played_on,
+                    season=SEASON_TWO_YEARS,
+                    opponent=OPPONENT,
+                ),
+                next=None,
+            ),
+            (Sport.BASKETBALL, BASKETBALL_GAME_ID): GameDetail(
+                **basketball.model_dump(),
+                sport=Sport.BASKETBALL,
+                season=SEASON_TWO_YEARS,
+                crowd=None,
+                played_score=basketball.score,
+                wiki_page_id=64609,
+                wiki_page_name="משחק:02-01-1977",
+                previous=None,
+                next=None,
+            ),
+        }
+
+    def sports(self) -> list[SportSummary]:
+        return [
+            SportSummary(sport=Sport.FOOTBALL, season_count=2, game_count=3),
+            SportSummary(sport=Sport.BASKETBALL, season_count=0, game_count=1),
+            SportSummary(sport=Sport.VOLLEYBALL, season_count=0, game_count=0),
+        ]
+
+    def seasons(self, sport: Sport) -> list[SeasonSummary]:
+        found = [
+            SeasonSummary(season=page.season, record=page.record)
+            for (page_sport, _), page in self._season_games.items()
+            if page_sport == sport
+        ]
+        return sorted(found, key=lambda summary: summary.season.start_year)
+
+    def season_games(self, sport: Sport, season_slug: str) -> SeasonGames | None:
+        return self._season_games.get((sport, season_slug))
+
+    def game(self, sport: Sport, game_id: int) -> GameDetail | None:
+        return self._games.get((sport, game_id))

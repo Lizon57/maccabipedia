@@ -1,0 +1,170 @@
+"""Dataset rows + rules -> response models. Store-agnostic and pure (D65).
+
+Every store (static today, Postgres later) fills a `Refs` and calls these functions, so the
+derived facts (result, shown score, record) and the enum names are built in one place.
+A reference missing from `Refs` raises `KeyError`: `validate.check` guarantees it cannot
+happen, so it is a bug, not a 404.
+"""
+
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
+
+from maccabipedia.api.schemas import (
+    AwardedName,
+    CompetitionRef,
+    GameDetail,
+    GameLink,
+    GameSummary,
+    HomeAwayName,
+    PenaltiesName,
+    Record,
+    ResultName,
+    Score,
+    SeasonRef,
+    TeamRef,
+    VenueRef,
+)
+from maccabipedia.dataset import rules
+from maccabipedia.dataset.enums import Awarded, HomeAway, Penalties, Result, Sport
+from maccabipedia.dataset.models import Competition, Game, Season, Team, Venue
+
+HOME_AWAY_NAMES: dict[HomeAway, HomeAwayName] = {
+    HomeAway.HOME: "home",
+    HomeAway.AWAY: "away",
+    HomeAway.NEUTRAL: "neutral",
+    HomeAway.RADIUS: "radius",
+}
+RESULT_NAMES: dict[Result, ResultName] = {
+    Result.WIN: "win",
+    Result.DRAW: "draw",
+    Result.LOSS: "loss",
+}
+AWARDED_NAMES: dict[Awarded, AwardedName] = {Awarded.WIN: "win", Awarded.LOSS: "loss"}
+PENALTIES_NAMES: dict[Penalties, PenaltiesName] = {
+    Penalties.WON: "won",
+    Penalties.LOST: "lost",
+}
+
+
+@dataclass(frozen=True)
+class Refs:
+    """Lookups any store fills (dicts today, a join later)."""
+
+    seasons: Mapping[int, Season]
+    teams: Mapping[int, Team]  # this sport's
+    competitions: Mapping[int, Competition]  # this sport's
+    venues: Mapping[int, Venue]
+
+
+def season_slug(label: str) -> str:
+    """`1976/77` -> `1976-77`; a single-year label (`1937`) is its own slug."""
+    return label.replace("/", "-")
+
+
+def season_label(slug: str) -> str:
+    """The inverse of `season_slug`."""
+    return slug.replace("-", "/")
+
+
+def season_ref(season: Season) -> SeasonRef:
+    return SeasonRef(
+        id=season.id,
+        label=season.label,
+        slug=season_slug(season.label),
+        start_year=season.start_year,
+    )
+
+
+def _score(pair: tuple[int, int] | None) -> Score | None:
+    return None if pair is None else Score(maccabi=pair[0], opponent=pair[1])
+
+
+def _summary_fields(game: Game, sport: Sport, refs: Refs) -> dict[str, object]:
+    competition = refs.competitions[game.competition_id]
+    opponent = refs.teams[game.opponent_id]
+    venue = None if game.venue_id is None else refs.venues[game.venue_id]
+    result = rules.derive_result(game)
+    return {
+        "id": game.id,
+        "played_on": game.played_on,
+        "kickoff": game.kickoff,
+        "competition": CompetitionRef(id=competition.id, name=competition.name),
+        "fixture": game.fixture,
+        "opponent": TeamRef(id=opponent.id, name=opponent.name),
+        "home_away": HOME_AWAY_NAMES[game.home_away],
+        "venue": None if venue is None else VenueRef(id=venue.id, name=venue.name),
+        "score": _score(rules.shown_score(game, sport)),
+        "result": None if result is None else RESULT_NAMES[result],
+        "awarded": None if game.awarded is None else AWARDED_NAMES[game.awarded],
+        "penalties": None if game.penalties is None else PENALTIES_NAMES[game.penalties],
+    }
+
+
+def game_summary(game: Game, sport: Sport, refs: Refs) -> GameSummary:
+    return GameSummary.model_validate(_summary_fields(game, sport, refs))
+
+
+def game_link(game: Game, refs: Refs) -> GameLink:
+    opponent = refs.teams[game.opponent_id]
+    return GameLink(
+        id=game.id,
+        played_on=game.played_on,
+        season=season_ref(refs.seasons[game.season_id]),
+        opponent=TeamRef(id=opponent.id, name=opponent.name),
+    )
+
+
+def game_detail(
+    game: Game,
+    sport: Sport,
+    refs: Refs,
+    previous: Game | None,
+    next_game: Game | None,
+) -> GameDetail:
+    played = (
+        None
+        if game.score_maccabi is None or game.score_opponent is None
+        else Score(maccabi=game.score_maccabi, opponent=game.score_opponent)
+    )
+    return GameDetail.model_validate(
+        {
+            **_summary_fields(game, sport, refs),
+            "sport": sport,
+            "season": season_ref(refs.seasons[game.season_id]),
+            "crowd": game.crowd,
+            "played_score": played,
+            "wiki_page_id": game.wiki_page_id,
+            "wiki_page_name": game.wiki_page_name,
+            "previous": None if previous is None else game_link(previous, refs),
+            "next": None if next_game is None else game_link(next_game, refs),
+        }
+    )
+
+
+def record(games: Iterable[Game], sport: Sport) -> Record:
+    """A season's record. A game with no shown score counts in `games` and `no_result` only."""
+    total = wins = draws = losses = no_result = scored = conceded = 0
+    for game in games:
+        total += 1
+        result = rules.derive_result(game)
+        if result is None:
+            no_result += 1
+        elif result is Result.WIN:
+            wins += 1
+        elif result is Result.DRAW:
+            draws += 1
+        else:
+            losses += 1
+        shown = rules.shown_score(game, sport)
+        if shown is not None:
+            scored += shown[0]
+            conceded += shown[1]
+    return Record(
+        games=total,
+        wins=wins,
+        draws=draws,
+        losses=losses,
+        no_result=no_result,
+        scored=scored,
+        conceded=conceded,
+    )

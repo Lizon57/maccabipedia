@@ -1,13 +1,14 @@
 # Data pipeline
 
 Status: current, after T01 (D55–D63). Python project in `backend/` (uv, Python 3.14,
-package `maccabipedia`); the API joins it in T04. Wiki is only read, never written (D51).
+package `maccabipedia`); the read API (T04) shares it, see `api.md`. Wiki is only read, never written (D51).
 
 ## Folders
 
 ```
 backend/src/maccabipedia/
   cli.py                 mp-data export | build | check
+  api/                   the read API, mp-api serve | openapi (api.md)
   text/names.py          decode_entities, canonical_text, match_key (D45)
   cargo/                 client.py (paged, checked), config.py (seasons, tables), snapshot.py
   dataset/               enums, models (Pydantic), ids, decode, rules, build, validate

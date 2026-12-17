@@ -33,7 +33,7 @@ are not marked.
 Enums are small integers, null = none (D58). Not stored: the sport, the result, the shown
 score, the weekday, Cargo's `MatchDay`.
 
-## Derived (`dataset/rules.py`, the one place; later the API reads it too)
+## Derived (`dataset/rules.py`, the one place; the API reads it too (`api.md`))
 
 - **Result:** `awarded` decides if set; otherwise the higher score; on a tie `penalties`
   decides, else draw; no score means no result. The build checks it against Cargo

@@ -1,0 +1,806 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "MaccabiPedia API",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sports": {
+      "get": {
+        "summary": "List Sports",
+        "operationId": "list_sports",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SportSummary"
+                  },
+                  "type": "array",
+                  "title": "Response List Sports"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sports/{sport}/seasons": {
+      "get": {
+        "summary": "List Seasons",
+        "operationId": "list_seasons",
+        "parameters": [
+          {
+            "name": "sport",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Sport"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SeasonSummary"
+                  },
+                  "title": "Response List Seasons"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/sports/{sport}/seasons/{season}/games": {
+      "get": {
+        "summary": "Get Season Games",
+        "operationId": "get_season_games",
+        "parameters": [
+          {
+            "name": "sport",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Sport"
+            }
+          },
+          {
+            "name": "season",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}(-\\d{2})?$",
+              "title": "Season"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeasonGames"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/sports/{sport}/games/{game_id}": {
+      "get": {
+        "summary": "Get Game",
+        "operationId": "get_game",
+        "parameters": [
+          {
+            "name": "sport",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Sport"
+            }
+          },
+          {
+            "name": "game_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Game Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CompetitionRef": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "CompetitionRef"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorResponse"
+      },
+      "GameDetail": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "played_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Played On"
+          },
+          "kickoff": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kickoff"
+          },
+          "competition": {
+            "$ref": "#/components/schemas/CompetitionRef"
+          },
+          "fixture": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fixture"
+          },
+          "opponent": {
+            "$ref": "#/components/schemas/TeamRef"
+          },
+          "home_away": {
+            "type": "string",
+            "enum": [
+              "home",
+              "away",
+              "neutral",
+              "radius"
+            ],
+            "title": "Home Away"
+          },
+          "venue": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VenueRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "score": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Score"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "win",
+                  "draw",
+                  "loss"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "awarded": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "win",
+                  "loss"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Awarded"
+          },
+          "penalties": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "won",
+                  "lost"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Penalties"
+          },
+          "sport": {
+            "$ref": "#/components/schemas/Sport"
+          },
+          "season": {
+            "$ref": "#/components/schemas/SeasonRef"
+          },
+          "crowd": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crowd"
+          },
+          "played_score": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Score"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "wiki_page_id": {
+            "type": "integer",
+            "title": "Wiki Page Id"
+          },
+          "wiki_page_name": {
+            "type": "string",
+            "title": "Wiki Page Name"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GameLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GameLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "played_on",
+          "kickoff",
+          "competition",
+          "fixture",
+          "opponent",
+          "home_away",
+          "venue",
+          "score",
+          "result",
+          "awarded",
+          "penalties",
+          "sport",
+          "season",
+          "crowd",
+          "played_score",
+          "wiki_page_id",
+          "wiki_page_name",
+          "previous",
+          "next"
+        ],
+        "title": "GameDetail"
+      },
+      "GameLink": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "played_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Played On"
+          },
+          "season": {
+            "$ref": "#/components/schemas/SeasonRef"
+          },
+          "opponent": {
+            "$ref": "#/components/schemas/TeamRef"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "played_on",
+          "season",
+          "opponent"
+        ],
+        "title": "GameLink"
+      },
+      "GameSummary": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "played_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Played On"
+          },
+          "kickoff": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kickoff"
+          },
+          "competition": {
+            "$ref": "#/components/schemas/CompetitionRef"
+          },
+          "fixture": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fixture"
+          },
+          "opponent": {
+            "$ref": "#/components/schemas/TeamRef"
+          },
+          "home_away": {
+            "type": "string",
+            "enum": [
+              "home",
+              "away",
+              "neutral",
+              "radius"
+            ],
+            "title": "Home Away"
+          },
+          "venue": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VenueRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "score": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Score"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "win",
+                  "draw",
+                  "loss"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "awarded": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "win",
+                  "loss"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Awarded"
+          },
+          "penalties": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "won",
+                  "lost"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Penalties"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "played_on",
+          "kickoff",
+          "competition",
+          "fixture",
+          "opponent",
+          "home_away",
+          "venue",
+          "score",
+          "result",
+          "awarded",
+          "penalties"
+        ],
+        "title": "GameSummary"
+      },
+      "Health": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "Health"
+      },
+      "Record": {
+        "properties": {
+          "games": {
+            "type": "integer",
+            "title": "Games"
+          },
+          "wins": {
+            "type": "integer",
+            "title": "Wins"
+          },
+          "draws": {
+            "type": "integer",
+            "title": "Draws"
+          },
+          "losses": {
+            "type": "integer",
+            "title": "Losses"
+          },
+          "no_result": {
+            "type": "integer",
+            "title": "No Result"
+          },
+          "scored": {
+            "type": "integer",
+            "title": "Scored"
+          },
+          "conceded": {
+            "type": "integer",
+            "title": "Conceded"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "games",
+          "wins",
+          "draws",
+          "losses",
+          "no_result",
+          "scored",
+          "conceded"
+        ],
+        "title": "Record"
+      },
+      "Score": {
+        "properties": {
+          "maccabi": {
+            "type": "integer",
+            "title": "Maccabi"
+          },
+          "opponent": {
+            "type": "integer",
+            "title": "Opponent"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "maccabi",
+          "opponent"
+        ],
+        "title": "Score"
+      },
+      "SeasonGames": {
+        "properties": {
+          "sport": {
+            "$ref": "#/components/schemas/Sport"
+          },
+          "season": {
+            "$ref": "#/components/schemas/SeasonRef"
+          },
+          "record": {
+            "$ref": "#/components/schemas/Record"
+          },
+          "games": {
+            "items": {
+              "$ref": "#/components/schemas/GameSummary"
+            },
+            "type": "array",
+            "title": "Games"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sport",
+          "season",
+          "record",
+          "games"
+        ],
+        "title": "SeasonGames"
+      },
+      "SeasonRef": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "start_year": {
+            "type": "integer",
+            "title": "Start Year"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "slug",
+          "start_year"
+        ],
+        "title": "SeasonRef"
+      },
+      "SeasonSummary": {
+        "properties": {
+          "season": {
+            "$ref": "#/components/schemas/SeasonRef"
+          },
+          "record": {
+            "$ref": "#/components/schemas/Record"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "season",
+          "record"
+        ],
+        "title": "SeasonSummary"
+      },
+      "Sport": {
+        "type": "string",
+        "enum": [
+          "football",
+          "basketball",
+          "volleyball"
+        ],
+        "title": "Sport",
+        "description": "The sport is a folder in the static data, never a field of a row (D62)."
+      },
+      "SportSummary": {
+        "properties": {
+          "sport": {
+            "$ref": "#/components/schemas/Sport"
+          },
+          "season_count": {
+            "type": "integer",
+            "title": "Season Count"
+          },
+          "game_count": {
+            "type": "integer",
+            "title": "Game Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sport",
+          "season_count",
+          "game_count"
+        ],
+        "title": "SportSummary"
+      },
+      "TeamRef": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "TeamRef"
+      },
+      "VenueRef": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "VenueRef"
+      }
+    }
+  }
+}

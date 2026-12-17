@@ -1,0 +1,85 @@
+"""The FastAPI app: wiring only (store loading, routes, the 404 for bad path values)."""
+
+import json
+from collections.abc import AsyncIterator, Callable
+from contextlib import asynccontextmanager
+from importlib.metadata import version
+from typing import Any
+
+from fastapi import FastAPI, Request
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, Response
+
+from maccabipedia.api.routes import get_store, router
+from maccabipedia.api.store.base import Store
+from maccabipedia.api.store.static import StaticStore
+from maccabipedia.cli import default_data_dir
+
+__all__ = ["create_app", "default_app", "get_store"]
+
+
+async def _path_errors_are_404(request: Request, exc: Exception) -> Response:
+    """A bad path value (unknown sport, malformed season, non-integer ID) is a 404."""
+    if not isinstance(exc, RequestValidationError):
+        raise exc
+    if all(error["loc"] and error["loc"][0] == "path" for error in exc.errors()):
+        return JSONResponse(status_code=404, content={"detail": "Not Found"})
+    return await request_validation_exception_handler(request, exc)
+
+
+_HTTP_VALIDATION_ERROR = "HTTPValidationError"
+
+
+def _is_path_only(operation: dict[str, Any]) -> bool:
+    """Same rule as the 404 handler: no body, and every parameter is a path parameter."""
+    return "requestBody" not in operation and all(
+        parameter.get("in") == "path" for parameter in operation.get("parameters", [])
+    )
+
+
+def _drop_unreachable_422(spec: dict[str, Any]) -> None:
+    """Path errors answer 404, so a path-only operation never returns the default 422.
+
+    The 422 schemas go only when no operation refers to them any more.
+    """
+    for path_item in spec["paths"].values():
+        for operation in path_item.values():
+            if _is_path_only(operation):
+                operation["responses"].pop("422", None)
+    schemas = spec.get("components", {}).get("schemas", {})
+    if f"#/components/schemas/{_HTTP_VALIDATION_ERROR}" not in json.dumps(spec["paths"]):
+        schemas.pop(_HTTP_VALIDATION_ERROR, None)
+        # ValidationError is only referenced from HTTPValidationError.
+        schemas.pop("ValidationError", None)
+
+
+def create_app(load_store: Callable[[], Store]) -> FastAPI:
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        app.state.store = load_store()
+        yield
+
+    app = FastAPI(
+        title="MaccabiPedia API",
+        version=version("maccabipedia"),
+        lifespan=lifespan,
+        generate_unique_id_function=lambda route: route.name,
+    )
+    app.add_exception_handler(RequestValidationError, _path_errors_are_404)
+    app.include_router(router)
+
+    fastapi_openapi = app.openapi
+
+    def openapi() -> dict[str, Any]:
+        if app.openapi_schema is None:
+            _drop_unreachable_422(fastapi_openapi())  # FastAPI caches this same dict
+        return fastapi_openapi()
+
+    app.openapi = openapi  # type: ignore[method-assign]
+    return app
+
+
+def default_app() -> FastAPI:
+    """The real app on `data/static/`: `uvicorn maccabipedia.api.app:default_app --factory`."""
+    return create_app(lambda: StaticStore.load(default_data_dir()))

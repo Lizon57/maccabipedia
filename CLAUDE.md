@@ -93,7 +93,7 @@ Never edit that repository from here.
 |---|---|
 | `.claude/agents/` | The team (see Workflow) |
 | `docs/` | Roadmap, task files, decisions, stack, data pipeline, games, features, target schema (partly tracked: see `.gitignore`) |
-| `backend/` | The Python project (uv): `mp-data` pipeline now, the API from T04 (`docs/data-pipeline.md`) |
+| `backend/` | The Python project (uv): `mp-data` pipeline and the read API `mp-api` (`docs/data-pipeline.md`, `docs/api.md`) |
 | `data/` | Committed raw Cargo snapshot, ID registry (`ids.json`) and static JSON |
 
 Commands, from `backend/`:
@@ -103,6 +103,8 @@ Commands, from `backend/`:
 | `uv run mp-data export [--refresh]` | Fetch the raw Cargo snapshot |
 | `uv run mp-data build` | Raw snapshot to `data/static/` and `data/ids.json`, then check |
 | `uv run mp-data check` | Validate `data/static/` |
+| `uv run mp-api serve [--data-dir PATH] [--host H] [--port N]` | Serve the read API from `data/static/` (default `127.0.0.1:8000`) |
+| `uv run mp-api openapi [--check]` | Write `backend/openapi.json`; with `--check`, fail if it is out of date |
 | `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest` | Quality gate |
 
 Grows with each task; keep this table current.

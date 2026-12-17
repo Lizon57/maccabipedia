@@ -1,0 +1,68 @@
+"""The read endpoints: thin, one store call each; `None` becomes a 404 (no logic here)."""
+
+from typing import Annotated, Any
+
+from fastapi import APIRouter, Depends, HTTPException, Path, Request
+
+from maccabipedia.api.schemas import (
+    SEASON_SLUG_PATTERN,
+    ErrorResponse,
+    GameDetail,
+    Health,
+    SeasonGames,
+    SeasonSummary,
+    SportSummary,
+)
+from maccabipedia.api.store.base import Store
+from maccabipedia.dataset.enums import Sport
+
+router = APIRouter(prefix="/api")
+
+
+def get_store(request: Request) -> Store:
+    """The dependency every route uses; the store is set by the app's lifespan."""
+    store: Store = request.app.state.store
+    return store
+
+
+StoreDep = Annotated[Store, Depends(get_store)]
+NOT_FOUND: dict[int | str, dict[str, Any]] = {404: {"model": ErrorResponse}}
+
+
+@router.get("/health", response_model=Health)
+def health() -> Health:
+    return Health(status="ok")
+
+
+@router.get("/sports", response_model=list[SportSummary])
+def list_sports(store: StoreDep) -> list[SportSummary]:
+    return store.sports()
+
+
+@router.get("/sports/{sport}/seasons", response_model=list[SeasonSummary], responses=NOT_FOUND)
+def list_seasons(sport: Sport, store: StoreDep) -> list[SeasonSummary]:
+    return store.seasons(sport)
+
+
+@router.get(
+    "/sports/{sport}/seasons/{season}/games",
+    response_model=SeasonGames,
+    responses=NOT_FOUND,
+)
+def get_season_games(
+    sport: Sport,
+    season: Annotated[str, Path(pattern=SEASON_SLUG_PATTERN)],
+    store: StoreDep,
+) -> SeasonGames:
+    found = store.season_games(sport, season)
+    if found is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return found
+
+
+@router.get("/sports/{sport}/games/{game_id}", response_model=GameDetail, responses=NOT_FOUND)
+def get_game(sport: Sport, game_id: int, store: StoreDep) -> GameDetail:
+    found = store.game(sport, game_id)
+    if found is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return found

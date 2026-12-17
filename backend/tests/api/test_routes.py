@@ -1,0 +1,92 @@
+"""Routes over the fake store: they depend only on `Store`."""
+
+from collections.abc import Iterator
+
+import pytest
+from fastapi.testclient import TestClient
+
+from maccabipedia.api.app import create_app
+from tests.api.fake_store import (
+    BASKETBALL_GAME_ID,
+    FOOTBALL_GAME_ID,
+    FOOTBALL_PREVIOUS_ID,
+    FakeStore,
+)
+
+
+@pytest.fixture
+def client() -> Iterator[TestClient]:
+    with TestClient(create_app(FakeStore)) as test_client:
+        yield test_client
+
+
+def test_health(client: TestClient) -> None:
+    response = client.get("/api/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+
+
+def test_list_sports(client: TestClient) -> None:
+    response = client.get("/api/sports")
+    assert response.status_code == 200
+    assert [item["sport"] for item in response.json()] == ["football", "basketball", "volleyball"]
+
+
+def test_list_seasons_ascending_with_single_year(client: TestClient) -> None:
+    response = client.get("/api/sports/football/seasons")
+    assert response.status_code == 200
+    slugs = [item["season"]["slug"] for item in response.json()]
+    assert slugs == ["1937", "1993-94"]
+
+
+def test_list_seasons_empty_for_sport_without_games(client: TestClient) -> None:
+    response = client.get("/api/sports/volleyball/seasons")
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+@pytest.mark.parametrize(("slug", "games"), [("1993-94", 2), ("1937", 1)])
+def test_season_games(client: TestClient, slug: str, games: int) -> None:
+    response = client.get(f"/api/sports/football/seasons/{slug}/games")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["sport"] == "football"
+    assert body["season"]["slug"] == slug
+    assert len(body["games"]) == games
+    assert body["record"]["games"] == games
+
+
+def test_get_game_with_previous_and_hebrew_unescaped(client: TestClient) -> None:
+    response = client.get(f"/api/sports/football/games/{FOOTBALL_GAME_ID}")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["id"] == FOOTBALL_GAME_ID
+    assert body["previous"]["id"] == FOOTBALL_PREVIOUS_ID
+    assert body["next"] is None
+    assert body["penalties"] == "won"
+    assert "גביע המדינה" in response.text
+    assert "\\u" not in response.text
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/api/sports/handball/seasons",
+        "/api/sports/handball/seasons/1993-94/games",
+        "/api/sports/handball/games/1042",
+        "/api/sports/football/seasons/1976-1977/games",
+        "/api/sports/football/seasons/76-77/games",
+        "/api/sports/football/seasons/1976-7/games",
+        "/api/sports/football/seasons/1976_77/games",
+        "/api/sports/football/seasons/1976/games",
+        "/api/sports/football/seasons/2030-31/games",
+        "/api/sports/basketball/seasons/1993-94/games",
+        "/api/sports/football/games/abc",
+        "/api/sports/football/games/999999",
+        f"/api/sports/football/games/{BASKETBALL_GAME_ID}",
+    ],
+)
+def test_bad_or_unknown_path_is_404(client: TestClient, path: str) -> None:
+    response = client.get(path)
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Not Found"}
