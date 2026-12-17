@@ -1,0 +1,78 @@
+import hashlib
+import json
+from pathlib import Path
+
+from maccabipedia.cargo import config, snapshot
+from maccabipedia.cargo.client import CargoClient, Response
+
+
+def fake_opener(url: str, headers: object, timeout: float) -> Response:
+    if "cargofields" in url:
+        body: object = {"cargofields": {"Season": "String", "Opponent": "String"}}
+    else:
+        body = [{"Opponent": "בית&quot;ר", "_pageName": "x", "_pageID": "1"}]
+    return Response(200, "application/json", json.dumps(body).encode())
+
+
+def make_client() -> CargoClient:
+    return CargoClient(fake_opener, sleep=lambda _: None)
+
+
+def test_jobs_cover_the_slice() -> None:
+    all_jobs = snapshot.jobs()
+    assert len([j for j in all_jobs if j.season]) == 9
+    assert len([j for j in all_jobs if j.season is None]) == 9
+    assert "games/f_games/1976-77.json" in {j.path for j in all_jobs}
+    assert config.SPORTS[0].games_table == "Football_Games"
+
+
+def test_file_names_are_lowercase_with_sport_prefix() -> None:
+    paths = {j.path for j in snapshot.jobs()}
+    assert "games/b_games/2011-12.json" in paths
+    assert "games/v_games/1997-98.json" in paths
+    assert {"lookups/b_opponents.json", "lookups/v_competitions.json"} <= paths
+    assert {"lookups/f_opponents.json", "lookups/f_stadiums.json"} <= paths
+    assert all(p == p.lower() for p in paths)
+
+
+def test_run_writes_raw_files_and_manifest(tmp_path: Path) -> None:
+    snapshot.run(tmp_path, False, make_client())
+    root = tmp_path / "raw" / "cargo"
+    game_file = root / "games" / "f_games" / "1976-77.json"
+    # values stay untouched (still escaped), UTF-8
+    assert "בית&quot;ר" in game_file.read_text(encoding="utf-8")
+    manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+    assert len(manifest["files"]) == 18
+    entry = next(f for f in manifest["files"] if f["path"] == "games/f_games/1976-77.json")
+    assert entry["rows"] == 1
+    assert entry["season"] == "1976/77"
+    assert entry["sport"] == "football"
+    assert entry["fields"] == ["Season", "Opponent", "_pageName", "_pageID"]
+    assert entry["sha256"] == hashlib.sha256(game_file.read_bytes()).hexdigest()
+    lookup = next(f for f in manifest["files"] if f["path"] == "lookups/f_stadiums.json")
+    assert lookup["season"] is None
+
+
+def test_second_run_makes_no_request(tmp_path: Path) -> None:
+    snapshot.run(tmp_path, False, make_client())
+    manifest = (tmp_path / "raw" / "cargo" / "manifest.json").read_bytes()
+    second = make_client()
+    snapshot.run(tmp_path, False, second)
+    assert second.request_count == 0
+    assert (tmp_path / "raw" / "cargo" / "manifest.json").read_bytes() == manifest
+
+
+def test_refresh_fetches_everything_again(tmp_path: Path) -> None:
+    snapshot.run(tmp_path, False, make_client())
+    again = make_client()
+    snapshot.run(tmp_path, True, again)
+    assert again.request_count > 0
+
+
+def test_missing_file_is_fetched_again(tmp_path: Path) -> None:
+    snapshot.run(tmp_path, False, make_client())
+    (tmp_path / "raw" / "cargo" / "lookups" / "f_stadiums.json").unlink()
+    again = make_client()
+    snapshot.run(tmp_path, False, again)
+    assert again.request_count == 2  # cargofields + one export page
+    assert (tmp_path / "raw" / "cargo" / "lookups" / "f_stadiums.json").exists()

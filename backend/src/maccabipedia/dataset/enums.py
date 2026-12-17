@@ -1,0 +1,41 @@
+"""Small enums shared by every sport (D58, D60). ``None`` always means "none"."""
+
+from enum import IntEnum, StrEnum
+
+
+class Sport(StrEnum):
+    """The sport is a folder in the static data, never a field of a row (D62)."""
+
+    FOOTBALL = "football"
+    BASKETBALL = "basketball"
+    VOLLEYBALL = "volleyball"
+
+
+class HomeAway(IntEnum):
+    HOME = 1
+    AWAY = 2
+    NEUTRAL = 3
+    # Our home game moved elsewhere as a punishment; the opponent's punishments are not marked.
+    RADIUS = 4
+
+
+class Awarded(IntEnum):
+    """A technical result: the game was decided at the table, not on the field."""
+
+    WIN = 1
+    LOSS = 2
+
+
+class Penalties(IntEnum):
+    """A penalty shoot-out, from Maccabi's side."""
+
+    WON = 1
+    LOST = 2
+
+
+class Result(IntEnum):
+    """The derived result of a game. Same numbers as Cargo's ``ResultOpt``."""
+
+    WIN = 1
+    DRAW = 2
+    LOSS = 3

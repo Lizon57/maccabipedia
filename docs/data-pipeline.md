@@ -1,0 +1,119 @@
+# Data pipeline
+
+Status: current, after T01 (D55–D63). Python project in `backend/` (uv, Python 3.14,
+package `maccabipedia`); the API joins it in T04. Wiki is only read, never written (D51).
+
+## Folders
+
+```
+backend/src/maccabipedia/
+  cli.py                 mp-data export | build | check
+  text/names.py          decode_entities, canonical_text, match_key (D45)
+  cargo/                 client.py (paged, checked), config.py (seasons, tables), snapshot.py
+  dataset/               enums, models (Pydantic), ids, decode, rules, build, validate
+data/
+  raw/cargo/manifest.json, games/{f,b,v}_games/<1976-77>.json,
+  lookups/{f,b,v}_{opponents,stadiums,competitions}.json
+  ids.json                                         the ID registry
+  static/manifest.json, seasons.json, venues.json  shared
+  static/<sport>/teams.json, competitions.json, games/<1976-77>.json
+```
+
+Everything in `data/` is committed.
+
+## Commands (run from `backend/`)
+
+| Command | Does |
+|---|---|
+| `uv run mp-data export [--refresh]` | Fetches missing raw files from Cargo (all with `--refresh`) |
+| `uv run mp-data build` | Raw to `data/static/` and `data/ids.json`, then runs `check` |
+| `uv run mp-data check` | Validates `data/static/` alone |
+| `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest` | Quality gate |
+
+`--data-dir` defaults to `<repo>/data`. A second `export` without `--refresh` makes no
+requests; a second `build` changes no byte.
+
+## Raw snapshot
+
+- Exactly what Cargo returns (still HTML-escaped), one file per games table and season,
+  named in lowercase with a sport prefix (f football, b basketball, v volleyball),
+  one per lookup table (opponents, stadiums, competitions, for each sport). Nothing after
+  `export` calls the wiki.
+- Every column of the table is fetched (`cargofields`) plus `_pageName`, `_pageID`, so
+  adding a field later needs no re-export.
+- Client: stdlib `urllib`, generic User-Agent `maccabipedia-new-site-exporter/<version>`,
+  sequential, 1 s apart, paged by 500, 3 attempts. A response must be 200 with JSON; the
+  body of a failure is logged.
+- `raw/cargo/manifest.json`: per file the table, sport, season (null for lookups),
+  fields, query, rows and sha256, plus exporter version and time. Only `path` is renamed; `table` and `query` keep the Cargo table names. The build reads only
+  the files the manifest lists, never `cargo/config.py`.
+
+## Static JSON
+
+| File | Fields |
+|---|---|
+| `seasons.json` (shared) | `id, label, start_year` |
+| `venues.json` (shared) | `id, name` |
+| `<sport>/teams.json` | `id, name, country, wiki_group` |
+| `<sport>/competitions.json` | `id, name, current_name, is_league, is_cup, is_international, is_official` |
+| `<sport>/games/<season>.json` | see `games.md`; same fields for every sport |
+| `manifest.json` | format version, raw manifest sha256, row counts per file |
+
+- Table-shaped: one row per record, references by ID, UTF-8, LF, indent 2, rows sorted by
+  `id` (games by `played_on`, then `id`). Postgres later loads each file as a table.
+- Shared across sports: seasons (same span), venues (a hall is one place). Per sport:
+  teams, competitions, games (a club's football and basketball teams differ; D59, D62).
+- No `sport` field in any row; the folder is the sport.
+- Names are decoded once; the display name comes from the sport's lookup when exactly one
+  row matches, else from the game's value.
+
+## ID registry (`data/ids.json`, D57)
+
+| Kind | Key |
+|---|---|
+| game | `game:wiki:<_pageID>` |
+| season | `season:1976/77` |
+| venue | `venue:<match_key>` |
+| team | `team:<sport>:<match_key>` |
+| competition | `competition:<sport>:<match_key>` |
+
+- One ID space for all kinds and sports, so an ID alone names a record (URLs, the future
+  `entities.id`). The registry returns an existing ID; new keys get the next IDs in
+  sorted key order, so the result does not depend on file order.
+- IDs are never changed or reused. Commit `ids.json` with the data.
+- Known limit: the registry refuses two keys sharing an ID; merges (D57) need that
+  lifted, planned in T11.
+
+## Adding a season
+
+1. Add it to `cargo/config.py` (sport and label).
+2. `uv run mp-data export` (fetches only the missing files).
+3. `uv run mp-data build`. It stops, listing by `_pageID`, any unknown enum value, bad
+   hour, contradicting awarded score or `ResultOpt` mismatch; a new value is a decision
+   (`decisions.md`), not a silent null.
+4. Run the quality gate; commit `data/raw/`, `data/static/`, `data/ids.json`.
+
+## Quality gate
+
+- `build` and `check` validate: every row parses with its model (`extra="forbid"`);
+  identical fields across sports; unique IDs and `wiki_page_id`; every reference resolves
+  within the game's own sport; the season matches the file and `played_on`; enums in
+  range; awarded override pairs agree with `awarded`; row counts match the manifest.
+  `build` also checks the derived result against `ResultOpt`.
+- Tests (259) include `test_static_up_to_date.py`: rebuilding the committed raw gives
+  byte-identical `data/static/`. Fixtures live in `backend/tests/dataset/fixtures/`.
+
+## The first slice (D50-D53)
+
+Source: Cargo, read only; snapshots, not a sync, each record keeping `_pageName` and
+`_pageID`. Fields so far are basic only; not yet periods (quarters, sets), coaches,
+referees, lineups, events, box scores, videos or media.
+
+| Sport | Seasons |
+|---|---|
+| Football | 1976/77, 1993/94, 2021/22 |
+| Basketball | 1976/77, 2011/12, 2025/26 |
+| Volleyball | 1976/77, 1997/98, 2022/23 |
+
+Chosen for variety (competitions, home/away/neutral, venues, old seasons with gaps);
+1976/77 is in all three sports. 469 games, 7 distinct seasons, 140 venues.

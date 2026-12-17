@@ -1,0 +1,1220 @@
+[
+ {
+  "OriginalName": "אצטדיון בלומפילד",
+  "CanonicalName": "אצטדיון בלומפילד",
+  "_pageName": "אצטדיון בלומפילד",
+  "_pageID": 1057
+ },
+ {
+  "OriginalName": "אצטדיון המכביה",
+  "CanonicalName": "אצטדיון המכביה",
+  "_pageName": "אצטדיון המכביה",
+  "_pageID": 1061
+ },
+ {
+  "OriginalName": "אצטדיון נתניה",
+  "CanonicalName": "אצטדיון נתניה",
+  "_pageName": "אצטדיון נתניה",
+  "_pageID": 1067
+ },
+ {
+  "OriginalName": "מגרש הדקלים",
+  "CanonicalName": "מגרש הדקלים",
+  "_pageName": "מגרש הדקלים",
+  "_pageID": 1070
+ },
+ {
+  "OriginalName": "מגרש המכבי",
+  "CanonicalName": "מגרש המכבי",
+  "_pageName": "מגרש המכבי",
+  "_pageID": 1071
+ },
+ {
+  "OriginalName": "מתחם מחלקת הנוער על-שם אבי כהן",
+  "CanonicalName": "מתחם מחלקת הנוער על-שם אבי כהן",
+  "_pageName": "מתחם מחלקת הנוער על-שם אבי כהן",
+  "_pageID": 1072
+ },
+ {
+  "OriginalName": "קריית שלום",
+  "CanonicalName": "קריית שלום",
+  "_pageName": "קריית שלום",
+  "_pageID": 1073
+ },
+ {
+  "OriginalName": "אצטדיון וסרמיל",
+  "CanonicalName": "אצטדיון וסרמיל",
+  "_pageName": "אצטדיון וסרמיל",
+  "_pageID": 6312
+ },
+ {
+  "OriginalName": "אצטדיון טרנר",
+  "CanonicalName": "אצטדיון טרנר",
+  "_pageName": "אצטדיון טרנר",
+  "_pageID": 6322
+ },
+ {
+  "OriginalName": "אצטדיון טדי",
+  "CanonicalName": "אצטדיון טדי",
+  "_pageName": "אצטדיון טדי",
+  "_pageID": 6327
+ },
+ {
+  "OriginalName": "אצטדיון האורווה",
+  "CanonicalName": "אצטדיון האורווה",
+  "_pageName": "אצטדיון האורווה",
+  "_pageID": 6329
+ },
+ {
+  "OriginalName": "אצטדיון רמת גן",
+  "CanonicalName": "אצטדיון רמת גן",
+  "_pageName": "אצטדיון רמת גן",
+  "_pageID": 6331
+ },
+ {
+  "OriginalName": "אצטדיון סמי עופר",
+  "CanonicalName": "אצטדיון סמי עופר",
+  "_pageName": "אצטדיון סמי עופר",
+  "_pageID": 6337
+ },
+ {
+  "OriginalName": "אצטדיון קריית אליעזר",
+  "CanonicalName": "אצטדיון קריית אליעזר",
+  "_pageName": "אצטדיון קריית אליעזר",
+  "_pageID": 6339
+ },
+ {
+  "OriginalName": "אצטדיון המושבה",
+  "CanonicalName": "אצטדיון המושבה",
+  "_pageName": "אצטדיון המושבה",
+  "_pageID": 6340
+ },
+ {
+  "OriginalName": "NSK אולימפיסקי",
+  "CanonicalName": "NSK אולימפיסקי",
+  "_pageName": "NSK אולימפיסקי",
+  "_pageID": 10238
+ },
+ {
+  "OriginalName": "אדן ארנה",
+  "CanonicalName": "אדן ארנה",
+  "_pageName": "אדן ארנה",
+  "_pageID": 10239
+ },
+ {
+  "OriginalName": "אסטנה ארנה",
+  "CanonicalName": "אסטנה ארנה",
+  "_pageName": "אסטנה ארנה",
+  "_pageID": 10240
+ },
+ {
+  "OriginalName": "אצטדיון אלמטי",
+  "CanonicalName": "אצטדיון אלמטי",
+  "_pageName": "אצטדיון אלמטי",
+  "_pageID": 10241
+ },
+ {
+  "OriginalName": "אצטדיון אנרגה גדאנסק",
+  "CanonicalName": "אצטדיון אנרגה גדאנסק",
+  "_pageName": "אצטדיון אנרגה גדאנסק",
+  "_pageID": 10242
+ },
+ {
+  "OriginalName": "אצטדיון אפאס",
+  "CanonicalName": "אצטדיון אפאס",
+  "_pageName": "אצטדיון אפאס",
+  "_pageID": 10243
+ },
+ {
+  "OriginalName": "אצטדיון בית שאן",
+  "CanonicalName": "אצטדיון בית שאן",
+  "_pageName": "אצטדיון בית שאן",
+  "_pageID": 10245
+ },
+ {
+  "OriginalName": "אצטדיון גאון",
+  "CanonicalName": "אצטדיון גאון",
+  "_pageName": "אצטדיון גאון",
+  "_pageID": 10246
+ },
+ {
+  "OriginalName": "אצטדיון גרונדמן",
+  "CanonicalName": "אצטדיון גרונדמן",
+  "_pageName": "אצטדיון גרונדמן",
+  "_pageID": 10247
+ },
+ {
+  "OriginalName": "אצטדיון גרופאמה",
+  "CanonicalName": "אצטדיון גרופאמה",
+  "_pageName": "אצטדיון גרופאמה",
+  "_pageID": 10248
+ },
+ {
+  "OriginalName": "אצטדיון גרין",
+  "CanonicalName": "אצטדיון גרין",
+  "_pageName": "אצטדיון גרין",
+  "_pageID": 10249
+ },
+ {
+  "OriginalName": "אצטדיון דוחה",
+  "CanonicalName": "אצטדיון דוחה",
+  "_pageName": "אצטדיון דוחה",
+  "_pageID": 10250
+ },
+ {
+  "OriginalName": "אצטדיון דרובטה-טורנו סברין",
+  "CanonicalName": "אצטדיון דרובטה-טורנו סברין",
+  "_pageName": "אצטדיון דרובטה-טורנו סברין",
+  "_pageID": 10251
+ },
+ {
+  "OriginalName": "אצטדיון הברפלד",
+  "CanonicalName": "אצטדיון הברפלד",
+  "_pageName": "אצטדיון הברפלד",
+  "_pageID": 10252
+ },
+ {
+  "OriginalName": "אצטדיון הי&amp;#34;א",
+  "CanonicalName": "אצטדיון הי&amp;#34;א",
+  "_pageName": "אצטדיון הי&quot;א",
+  "_pageID": 10253
+ },
+ {
+  "OriginalName": "אצטדיון המכתש",
+  "CanonicalName": "אצטדיון המכתש",
+  "_pageName": "אצטדיון המכתש",
+  "_pageID": 10254
+ },
+ {
+  "OriginalName": "אצטדיון הקופסה",
+  "CanonicalName": "אצטדיון הקופסה",
+  "_pageName": "אצטדיון הקופסה",
+  "_pageID": 10255
+ },
+ {
+  "OriginalName": "אצטדיון וינטר",
+  "CanonicalName": "אצטדיון וינטר",
+  "_pageName": "אצטדיון וינטר",
+  "_pageID": 10256
+ },
+ {
+  "OriginalName": "אצטדיון טוברוק",
+  "CanonicalName": "אצטדיון טוברוק",
+  "_pageName": "אצטדיון טוברוק",
+  "_pageID": 10257
+ },
+ {
+  "OriginalName": "אצטדיון טיבולי נוי",
+  "CanonicalName": "אצטדיון טיבולי נוי",
+  "_pageName": "אצטדיון טיבולי נוי",
+  "_pageID": 10258
+ },
+ {
+  "OriginalName": "אצטדיון טלאגט",
+  "CanonicalName": "אצטדיון טלאגט",
+  "_pageName": "אצטדיון טלאגט",
+  "_pageID": 10259
+ },
+ {
+  "OriginalName": "אצטדיון ימק&amp;#34;א",
+  "CanonicalName": "אצטדיון ימק&amp;#34;א",
+  "_pageName": "אצטדיון ימק&quot;א",
+  "_pageID": 10260
+ },
+ {
+  "OriginalName": "אצטדיון לה סרמיקה",
+  "CanonicalName": "אצטדיון לה סרמיקה",
+  "_pageName": "אצטדיון לה סרמיקה",
+  "_pageID": 10261
+ },
+ {
+  "OriginalName": "אצטדיון לוד",
+  "CanonicalName": "אצטדיון לוד",
+  "_pageName": "אצטדיון לוד",
+  "_pageID": 10262
+ },
+ {
+  "OriginalName": "אצטדיון לוד הישן",
+  "CanonicalName": "אצטדיון לוד הישן",
+  "_pageName": "אצטדיון לוד הישן",
+  "_pageID": 10263
+ },
+ {
+  "OriginalName": "אצטדיון לויטה",
+  "CanonicalName": "אצטדיון לויטה",
+  "_pageName": "אצטדיון לויטה",
+  "_pageID": 10264
+ },
+ {
+  "OriginalName": "אצטדיון פטרובסקי",
+  "CanonicalName": "אצטדיון פטרובסקי",
+  "_pageName": "אצטדיון פטרובסקי",
+  "_pageID": 10265
+ },
+ {
+  "OriginalName": "אצטדיון מכבי חדרה",
+  "CanonicalName": "אצטדיון מכבי חדרה",
+  "_pageName": "אצטדיון מכבי חדרה",
+  "_pageID": 10266
+ },
+ {
+  "OriginalName": "אצטדיון גבעת נפוליאון",
+  "CanonicalName": "אצטדיון גבעת נפוליאון",
+  "_pageName": "אצטדיון גבעת נפוליאון",
+  "_pageID": 10267
+ },
+ {
+  "OriginalName": "אצטדיון סלה",
+  "CanonicalName": "אצטדיון סלה",
+  "_pageName": "אצטדיון סלה",
+  "_pageID": 10268
+ },
+ {
+  "OriginalName": "אצטדיון סלמן סטרמאסי",
+  "CanonicalName": "אצטדיון סלמן סטרמאסי",
+  "_pageName": "אצטדיון סלמן סטרמאסי",
+  "_pageID": 10269
+ },
+ {
+  "OriginalName": "אצטדיון עילוט",
+  "CanonicalName": "אצטדיון עילוט",
+  "_pageName": "אצטדיון עילוט",
+  "_pageID": 10270
+ },
+ {
+  "OriginalName": "אצטדיון עירוני הרצליה",
+  "CanonicalName": "אצטדיון עירוני הרצליה",
+  "_pageName": "אצטדיון עירוני הרצליה",
+  "_pageID": 10271
+ },
+ {
+  "OriginalName": "אצטדיון עירוני קריית שמונה",
+  "CanonicalName": "אצטדיון עירוני קריית שמונה",
+  "_pageName": "אצטדיון עירוני קריית שמונה",
+  "_pageID": 10272
+ },
+ {
+  "OriginalName": "אצטדיון עכו",
+  "CanonicalName": "אצטדיון עכו",
+  "_pageName": "אצטדיון עכו",
+  "_pageID": 10273
+ },
+ {
+  "OriginalName": "אצטדיון פוליוד",
+  "CanonicalName": "אצטדיון פוליוד",
+  "_pageName": "אצטדיון פוליוד",
+  "_pageID": 10274
+ },
+ {
+  "OriginalName": "אצטדיון קריית חיים",
+  "CanonicalName": "אצטדיון קריית חיים",
+  "_pageName": "אצטדיון קריית חיים",
+  "_pageID": 10275
+ },
+ {
+  "OriginalName": "אצטדיון רמת עמידר",
+  "CanonicalName": "אצטדיון רמת עמידר",
+  "_pageName": "אצטדיון רמת עמידר",
+  "_pageID": 10276
+ },
+ {
+  "OriginalName": "אצטדיון שכונת התקווה",
+  "CanonicalName": "אצטדיון שכונת התקווה",
+  "_pageName": "אצטדיון שכונת התקווה",
+  "_pageID": 10277
+ },
+ {
+  "OriginalName": "האצטדיון העירוני קריית גת",
+  "CanonicalName": "האצטדיון העירוני קריית גת",
+  "_pageName": "האצטדיון העירוני קריית גת",
+  "_pageID": 10280
+ },
+ {
+  "OriginalName": "מגרש חדרה",
+  "CanonicalName": "מגרש חדרה",
+  "_pageName": "מגרש חדרה",
+  "_pageID": 10281
+ },
+ {
+  "OriginalName": "חולון",
+  "CanonicalName": "חולון",
+  "_pageName": "חולון",
+  "_pageID": 10282
+ },
+ {
+  "OriginalName": "טבריה",
+  "CanonicalName": "טבריה",
+  "_pageName": "טבריה",
+  "_pageID": 10283
+ },
+ {
+  "OriginalName": "אצטדיון יבנה",
+  "CanonicalName": "אצטדיון יבנה",
+  "_pageName": "אצטדיון יבנה",
+  "_pageID": 10284
+ },
+ {
+  "OriginalName": "אצטדיון יהוד",
+  "CanonicalName": "אצטדיון יהוד",
+  "_pageName": "אצטדיון יהוד",
+  "_pageID": 10285
+ },
+ {
+  "OriginalName": "אצטדיון להה",
+  "CanonicalName": "אצטדיון להה",
+  "_pageName": "אצטדיון להה",
+  "_pageID": 10286
+ },
+ {
+  "OriginalName": "מגרש גלי גיל",
+  "CanonicalName": "מגרש גלי גיל",
+  "_pageName": "מגרש גלי גיל",
+  "_pageID": 10288
+ },
+ {
+  "OriginalName": "מגרש הפועל (הבריכה)",
+  "CanonicalName": "מגרש הפועל (הבריכה)",
+  "_pageName": "מגרש הפועל (הבריכה)",
+  "_pageID": 10289
+ },
+ {
+  "OriginalName": "מגרש הפחים",
+  "CanonicalName": "מגרש הפחים",
+  "_pageName": "מגרש הפחים",
+  "_pageID": 10290
+ },
+ {
+  "OriginalName": "מגרש הפחים (יפו)",
+  "CanonicalName": "מגרש הפחים (יפו)",
+  "_pageName": "מגרש הפחים (יפו)",
+  "_pageID": 10291
+ },
+ {
+  "OriginalName": "מגרש הפרדסים",
+  "CanonicalName": "מגרש הפרדסים",
+  "_pageName": "מגרש הפרדסים",
+  "_pageID": 10292
+ },
+ {
+  "OriginalName": "מגרש מכבי פתח תקווה",
+  "CanonicalName": "מגרש מכבי פתח תקווה",
+  "_pageName": "מגרש מכבי פתח תקווה",
+  "_pageID": 10293
+ },
+ {
+  "OriginalName": "מגרש קטמון",
+  "CanonicalName": "מגרש קטמון",
+  "_pageName": "מגרש קטמון",
+  "_pageID": 10294
+ },
+ {
+  "OriginalName": "מגרש שעריים",
+  "CanonicalName": "מגרש שעריים",
+  "_pageName": "מגרש שעריים",
+  "_pageID": 10295
+ },
+ {
+  "OriginalName": "ניאה סמירני",
+  "CanonicalName": "ניאה סמירני",
+  "_pageName": "ניאה סמירני",
+  "_pageID": 10296
+ },
+ {
+  "OriginalName": "אצטדיון נובה גוריצה",
+  "CanonicalName": "אצטדיון נובה גוריצה",
+  "_pageName": "אצטדיון נובה גוריצה",
+  "_pageID": 10297
+ },
+ {
+  "OriginalName": "ספורטק נס ציונה",
+  "CanonicalName": "ספורטק נס ציונה",
+  "_pageName": "ספורטק נס ציונה",
+  "_pageID": 10298
+ },
+ {
+  "OriginalName": "אצטדיון סרפסבורג",
+  "CanonicalName": "אצטדיון סרפסבורג",
+  "_pageName": "אצטדיון סרפסבורג",
+  "_pageID": 10299
+ },
+ {
+  "OriginalName": "עפולה",
+  "CanonicalName": "עפולה",
+  "_pageName": "עפולה",
+  "_pageID": 10300
+ },
+ {
+  "OriginalName": "אצטדיון צ&amp;#39;איר",
+  "CanonicalName": "אצטדיון צ&amp;#39;איר",
+  "_pageName": "אצטדיון צ'איר",
+  "_pageID": 10301
+ },
+ {
+  "OriginalName": "קיי.אר. וולר",
+  "CanonicalName": "קיי.אר. וולר",
+  "_pageName": "קיי.אר. וולר",
+  "_pageID": 10302
+ },
+ {
+  "OriginalName": "אצטדיון באסה",
+  "CanonicalName": "אצטדיון באסה",
+  "_pageName": "אצטדיון באסה",
+  "_pageID": 10312
+ },
+ {
+  "OriginalName": "אצטדיון ג&amp;#39;ולס ג&amp;#39;ורג&amp;#39;",
+  "CanonicalName": "אצטדיון ג&amp;#39;ולס ג&amp;#39;ורג&amp;#39;",
+  "_pageName": "אצטדיון ג'ולס ג'ורג'",
+  "_pageID": 12231
+ },
+ {
+  "OriginalName": "האיצטדיון האולימפי מינכן",
+  "CanonicalName": "האיצטדיון האולימפי מינכן",
+  "_pageName": "האיצטדיון האולימפי מינכן",
+  "_pageID": 12660
+ },
+ {
+  "OriginalName": "אצטדיון טומבה",
+  "CanonicalName": "אצטדיון טומבה",
+  "_pageName": "אצטדיון טומבה",
+  "_pageID": 12662
+ },
+ {
+  "OriginalName": "קומיסקי פארק",
+  "CanonicalName": "קומיסקי פארק",
+  "_pageName": "קומיסקי פארק",
+  "_pageID": 13432
+ },
+ {
+  "OriginalName": "יאנקי סטדיום",
+  "CanonicalName": "יאנקי סטדיום",
+  "_pageName": "יאנקי סטדיום",
+  "_pageID": 13557
+ },
+ {
+  "OriginalName": "אצטדיון קונסטנטין רדולסקו",
+  "CanonicalName": "אצטדיון קונסטנטין רדולסקו",
+  "_pageName": "אצטדיון קונסטנטין רדולסקו",
+  "_pageID": 13667
+ },
+ {
+  "OriginalName": "סטמפורד ברידג&amp;#39;",
+  "CanonicalName": "סטמפורד ברידג&amp;#39;",
+  "_pageName": "סטמפורד ברידג'",
+  "_pageID": 13668
+ },
+ {
+  "OriginalName": "אצטדיון טוני בזינה",
+  "CanonicalName": "אצטדיון טוני בזינה",
+  "_pageName": "אצטדיון טוני בזינה",
+  "_pageID": 13670
+ },
+ {
+  "OriginalName": "סט. יאקוב-פארק",
+  "CanonicalName": "סט. יאקוב-פארק",
+  "_pageName": "סט. יאקוב-פארק",
+  "_pageID": 13671
+ },
+ {
+  "OriginalName": "דוסאן ארנה",
+  "CanonicalName": "דוסאן ארנה",
+  "_pageName": "דוסאן ארנה",
+  "_pageID": 13672
+ },
+ {
+  "OriginalName": "אצטדיון הדרגאו",
+  "CanonicalName": "אצטדיון הדרגאו",
+  "_pageName": "אצטדיון הדרגאו",
+  "_pageID": 13673
+ },
+ {
+  "OriginalName": "אצטדיון עירוני רמלה",
+  "CanonicalName": "אצטדיון עירוני רמלה",
+  "_pageName": "אצטדיון עירוני רמלה",
+  "_pageID": 13674
+ },
+ {
+  "OriginalName": "אצטדיון אינונו",
+  "CanonicalName": "אצטדיון אינונו",
+  "_pageName": "אצטדיון אינונו",
+  "_pageID": 13682
+ },
+ {
+  "OriginalName": "שכונת בית ישראל",
+  "CanonicalName": "שכונת בית ישראל",
+  "_pageName": "שכונת בית ישראל",
+  "_pageID": 13750
+ },
+ {
+  "OriginalName": "סרפנד",
+  "CanonicalName": "סרפנד",
+  "_pageName": "סרפנד",
+  "_pageID": 13751
+ },
+ {
+  "OriginalName": "אצטדיון פתח תקווה",
+  "CanonicalName": "אצטדיון פתח תקווה",
+  "_pageName": "אצטדיון פתח תקווה",
+  "_pageID": 13752
+ },
+ {
+  "OriginalName": "מגרש ססנוק",
+  "CanonicalName": "מגרש ססנוק",
+  "_pageName": "מגרש ססנוק",
+  "_pageID": 13754
+ },
+ {
+  "OriginalName": "אצטדיון שבאן דלמאס",
+  "CanonicalName": "אצטדיון שבאן דלמאס",
+  "_pageName": "אצטדיון שבאן דלמאס",
+  "_pageID": 13755
+ },
+ {
+  "OriginalName": "דו בסה",
+  "CanonicalName": "דו בסה",
+  "_pageName": "דו בסה",
+  "_pageID": 13756
+ },
+ {
+  "OriginalName": "מגרש הפועל תל אביב הישן",
+  "CanonicalName": "מגרש הפועל תל אביב הישן",
+  "_pageName": "מגרש הפועל תל אביב הישן",
+  "_pageID": 13757
+ },
+ {
+  "OriginalName": "מגרש הפועל רמת גן",
+  "CanonicalName": "מגרש הפועל רמת גן",
+  "_pageName": "מגרש הפועל רמת גן",
+  "_pageID": 13758
+ },
+ {
+  "OriginalName": "הפארק האולימפי בסידני",
+  "CanonicalName": "הפארק האולימפי בסידני",
+  "_pageName": "הפארק האולימפי בסידני",
+  "_pageID": 13759
+ },
+ {
+  "OriginalName": "אצטדיון אטו פארק",
+  "CanonicalName": "אצטדיון אטו פארק",
+  "_pageName": "אצטדיון אטו פארק",
+  "_pageID": 13760
+ },
+ {
+  "OriginalName": "אצטדיון ראשון לציון",
+  "CanonicalName": "אצטדיון ראשון לציון",
+  "_pageName": "אצטדיון ראשון לציון",
+  "_pageID": 13761
+ },
+ {
+  "OriginalName": "אצטדיון קדריאורג",
+  "CanonicalName": "אצטדיון קדריאורג",
+  "_pageName": "אצטדיון קדריאורג",
+  "_pageID": 13762
+ },
+ {
+  "OriginalName": "אצטדיון הפועל תל אביב",
+  "CanonicalName": "אצטדיון הפועל תל אביב",
+  "_pageName": "אצטדיון הפועל תל אביב",
+  "_pageID": 13763
+ },
+ {
+  "OriginalName": "יוהאן קרויף ארנה",
+  "CanonicalName": "יוהאן קרויף ארנה",
+  "_pageName": "יוהאן קרויף ארנה",
+  "_pageID": 13764
+ },
+ {
+  "OriginalName": "מקסימיר",
+  "CanonicalName": "מקסימיר",
+  "_pageName": "מקסימיר",
+  "_pageID": 13765
+ },
+ {
+  "OriginalName": "אצטדיון בריטניה",
+  "CanonicalName": "אצטדיון בריטניה",
+  "_pageName": "אצטדיון בריטניה",
+  "_pageID": 13766
+ },
+ {
+  "OriginalName": "אצטדיון לנקראן סיטי",
+  "CanonicalName": "אצטדיון לנקראן סיטי",
+  "_pageName": "אצטדיון לנקראן סיטי",
+  "_pageID": 13767
+ },
+ {
+  "OriginalName": "Szusza Ferenc Stadion",
+  "CanonicalName": "Szusza Ferenc Stadion",
+  "_pageName": "Szusza Ferenc Stadion",
+  "_pageID": 13768
+ },
+ {
+  "OriginalName": "אצטדיון רמלה",
+  "CanonicalName": "אצטדיון רמלה",
+  "_pageName": "אצטדיון רמלה",
+  "_pageID": 13769
+ },
+ {
+  "OriginalName": "מגרש מכבי נס ציונה",
+  "CanonicalName": "מגרש מכבי נס ציונה",
+  "_pageName": "מגרש מכבי נס ציונה",
+  "_pageID": 13770
+ },
+ {
+  "OriginalName": "אצטדיון הקריקט של מלבורן",
+  "CanonicalName": "אצטדיון הקריקט של מלבורן",
+  "_pageName": "אצטדיון הקריקט של מלבורן",
+  "_pageID": 13771
+ },
+ {
+  "OriginalName": "אצטדיון פוד דובנום",
+  "CanonicalName": "אצטדיון פוד דובנום",
+  "_pageName": "אצטדיון פוד דובנום",
+  "_pageID": 13772
+ },
+ {
+  "OriginalName": "ליודסקי ורט",
+  "CanonicalName": "ליודסקי ורט",
+  "_pageName": "ליודסקי ורט",
+  "_pageID": 13773
+ },
+ {
+  "OriginalName": "האצטדיון האולימפי אתונה",
+  "CanonicalName": "האצטדיון האולימפי אתונה",
+  "_pageName": "האצטדיון האולימפי אתונה",
+  "_pageID": 13774
+ },
+ {
+  "OriginalName": "מגרש מכבי אבשלום פתח תקווה",
+  "CanonicalName": "מגרש מכבי אבשלום פתח תקווה",
+  "_pageName": "מגרש מכבי אבשלום פתח תקווה",
+  "_pageID": 13775
+ },
+ {
+  "OriginalName": "מגרש המכבי בתלפיות",
+  "CanonicalName": "מגרש המכבי בתלפיות",
+  "_pageName": "מגרש המכבי בתלפיות",
+  "_pageID": 13776
+ },
+ {
+  "OriginalName": "אצטדיון קופנהאגן",
+  "CanonicalName": "אצטדיון קופנהאגן",
+  "_pageName": "אצטדיון קופנהאגן",
+  "_pageID": 13777
+ },
+ {
+  "OriginalName": "אצטדיון סוביאקו אובל",
+  "CanonicalName": "אצטדיון סוביאקו אובל",
+  "_pageName": "אצטדיון סוביאקו אובל",
+  "_pageID": 13778
+ },
+ {
+  "OriginalName": "אצטדיון סכנין",
+  "CanonicalName": "אצטדיון סכנין",
+  "_pageName": "אצטדיון סכנין",
+  "_pageID": 13779
+ },
+ {
+  "OriginalName": "אצטדיון גיאורגיוס קאראיסקאקיס",
+  "CanonicalName": "אצטדיון גיאורגיוס קאראיסקאקיס",
+  "_pageName": "אצטדיון גיאורגיוס קאראיסקאקיס",
+  "_pageID": 13781
+ },
+ {
+  "OriginalName": "אצטדיון נצרת",
+  "CanonicalName": "אצטדיון נצרת",
+  "_pageName": "אצטדיון נצרת",
+  "_pageID": 13783
+ },
+ {
+  "OriginalName": "וזרשטדיון",
+  "CanonicalName": "וזרשטדיון",
+  "_pageName": "וזרשטדיון",
+  "_pageID": 13784
+ },
+ {
+  "OriginalName": "מגרש זקס",
+  "CanonicalName": "מגרש זקס",
+  "_pageName": "מגרש זקס",
+  "_pageID": 13785
+ },
+ {
+  "OriginalName": "אצטדיון עירוני ניקשיץ&amp;#39;",
+  "CanonicalName": "אצטדיון עירוני ניקשיץ&amp;#39;",
+  "_pageName": "אצטדיון עירוני ניקשיץ'",
+  "_pageID": 13786
+ },
+ {
+  "OriginalName": "אצטדיון עירוני אנדורה לה ולה",
+  "CanonicalName": "אצטדיון עירוני אנדורה לה ולה",
+  "_pageName": "אצטדיון עירוני אנדורה לה ולה",
+  "_pageID": 13788
+ },
+ {
+  "OriginalName": "המגרש העירוני ביפו",
+  "CanonicalName": "המגרש העירוני ביפו",
+  "_pageName": "המגרש העירוני ביפו",
+  "_pageID": 13789
+ },
+ {
+  "OriginalName": "אנתוניס פאפאדופולוס",
+  "CanonicalName": "אנתוניס פאפאדופולוס",
+  "_pageName": "אצטדיון אנתוניס פאפאדופולוס",
+  "_pageID": 13790
+ },
+ {
+  "OriginalName": "מירלו",
+  "CanonicalName": "מירלו",
+  "_pageName": "מירלו",
+  "_pageID": 13791
+ },
+ {
+  "OriginalName": "אצטדיון סודובה",
+  "CanonicalName": "אצטדיון סודובה",
+  "_pageName": "אצטדיון סודובה",
+  "_pageID": 14054
+ },
+ {
+  "OriginalName": "הורסט",
+  "CanonicalName": "הורסט",
+  "_pageName": "הורסט",
+  "_pageID": 14055
+ },
+ {
+  "OriginalName": "אצטדיון דימונה",
+  "CanonicalName": "אצטדיון דימונה",
+  "_pageName": "אצטדיון דימונה",
+  "_pageID": 14057
+ },
+ {
+  "OriginalName": "מגרש סנט קילדה",
+  "CanonicalName": "מגרש סנט קילדה",
+  "_pageName": "מגרש סנט קילדה",
+  "_pageID": 14058
+ },
+ {
+  "OriginalName": "מגרש מכבי רחובות",
+  "CanonicalName": "מגרש מכבי רחובות",
+  "_pageName": "מגרש מכבי רחובות",
+  "_pageID": 14059
+ },
+ {
+  "OriginalName": "אצטדיון GSP",
+  "CanonicalName": "אצטדיון GSP",
+  "_pageName": "אצטדיון GSP",
+  "_pageID": 14061
+ },
+ {
+  "OriginalName": "אברטס פילד",
+  "CanonicalName": "אברטס פילד",
+  "_pageName": "אברטס פילד",
+  "_pageID": 14062
+ },
+ {
+  "OriginalName": "הולנד",
+  "CanonicalName": "הולנד",
+  "_pageName": "הולנד",
+  "_pageID": 14065
+ },
+ {
+  "OriginalName": "אצטדיון דינמו",
+  "CanonicalName": "אצטדיון דינמו",
+  "_pageName": "אצטדיון דינמו",
+  "_pageID": 14066
+ },
+ {
+  "OriginalName": "אצטדיון בית שמש",
+  "CanonicalName": "אצטדיון בית שמש",
+  "_pageName": "אצטדיון בית שמש",
+  "_pageID": 14067
+ },
+ {
+  "OriginalName": "פארקסטאד לימבורג",
+  "CanonicalName": "פארקסטאד לימבורג",
+  "_pageName": "פארקסטאד לימבורג",
+  "_pageID": 14068
+ },
+ {
+  "OriginalName": "האצטדיון הלאומי טא&amp;#39; אלי",
+  "CanonicalName": "האצטדיון הלאומי טא&amp;#39; אלי",
+  "_pageName": "האצטדיון הלאומי טא' אלי",
+  "_pageID": 14069
+ },
+ {
+  "OriginalName": "פארק דה פראנס",
+  "CanonicalName": "פארק דה פראנס",
+  "_pageName": "פארק דה פראנס",
+  "_pageID": 14070
+ },
+ {
+  "OriginalName": "Balgarska Armia",
+  "CanonicalName": "Balgarska Armia",
+  "_pageName": "Balgarska Armia",
+  "_pageID": 14072
+ },
+ {
+  "OriginalName": "אצטדיון בת ים",
+  "CanonicalName": "אצטדיון בת ים",
+  "_pageName": "אצטדיון בת ים",
+  "_pageID": 14073
+ },
+ {
+  "OriginalName": "תאודורוס קולוקוטרוניס",
+  "CanonicalName": "תאודורוס קולוקוטרוניס",
+  "_pageName": "אצטדיון תאודורוס קולוקוטרוניס",
+  "_pageID": 14074
+ },
+ {
+  "OriginalName": "אצטדיון LFF",
+  "CanonicalName": "אצטדיון LFF",
+  "_pageName": "אצטדיון LFF",
+  "_pageID": 14075
+ },
+ {
+  "OriginalName": "אצטדיון אי.אס.אס",
+  "CanonicalName": "אצטדיון אי.אס.אס",
+  "_pageName": "אצטדיון אי.אס.אס",
+  "_pageID": 14076
+ },
+ {
+  "OriginalName": "מגרש הצבא ברמלה",
+  "CanonicalName": "מגרש הצבא ברמלה",
+  "_pageName": "מגרש הצבא ברמלה",
+  "_pageID": 14077
+ },
+ {
+  "OriginalName": "אצטדיון אצטדיון אסים פרהאטוביץ&amp;#39;",
+  "CanonicalName": "אצטדיון אצטדיון אסים פרהאטוביץ&amp;#39;",
+  "_pageName": "אצטדיון אסים פרהאטוביץ'",
+  "_pageID": 14079
+ },
+ {
+  "OriginalName": "דלה אלפי",
+  "CanonicalName": "דלה אלפי",
+  "_pageName": "דלה אלפי",
+  "_pageID": 14081
+ },
+ {
+  "OriginalName": "גאורגי אספרוחוב",
+  "CanonicalName": "גאורגי אספרוחוב",
+  "_pageName": "גאורגי אספרוחוב",
+  "_pageID": 14083
+ },
+ {
+  "OriginalName": "קייסרי אטאטורק",
+  "CanonicalName": "קייסרי אטאטורק",
+  "_pageName": "קייסרי אטאטורק",
+  "_pageID": 14084
+ },
+ {
+  "OriginalName": "פליקס בולאר",
+  "CanonicalName": "פליקס בולאר",
+  "_pageName": "פליקס בולאר",
+  "_pageID": 14085
+ },
+ {
+  "OriginalName": "קומרצבנק ארנה",
+  "CanonicalName": "קומרצבנק ארנה",
+  "_pageName": "קומרצבנק ארנה",
+  "_pageID": 14086
+ },
+ {
+  "OriginalName": "מגרש ירושלים",
+  "CanonicalName": "מגרש ירושלים",
+  "_pageName": "מגרש ירושלים",
+  "_pageID": 14087
+ },
+ {
+  "OriginalName": "אלבורג פורטלנד פארק",
+  "CanonicalName": "אלבורג פורטלנד פארק",
+  "_pageName": "אלבורג פורטלנד פארק",
+  "_pageID": 15378
+ },
+ {
+  "OriginalName": "ברוידה ארנה",
+  "CanonicalName": "ברוידה ארנה",
+  "_pageName": "ברוידה ארנה",
+  "_pageID": 15380
+ },
+ {
+  "OriginalName": "מגרש &amp;#34;הפועל&amp;#34; בפתח תקווה",
+  "CanonicalName": "מגרש &amp;#34;הפועל&amp;#34; בפתח תקווה",
+  "_pageName": "מגרש &quot;הפועל&quot; בפתח תקווה",
+  "_pageID": 19373
+ },
+ {
+  "OriginalName": "רד בול ארנה",
+  "CanonicalName": "רד בול ארנה",
+  "_pageName": "רד בול ארנה",
+  "_pageID": 19771
+ },
+ {
+  "OriginalName": "ארבי ארנה",
+  "CanonicalName": "ארבי ארנה",
+  "_pageName": "ארבי ארנה",
+  "_pageID": 19772
+ },
+ {
+  "OriginalName": "קובנה",
+  "CanonicalName": "קובנה",
+  "_pageName": "קובנה",
+  "_pageID": 19773
+ },
+ {
+  "OriginalName": "אצטדיון הארדטורם",
+  "CanonicalName": "אצטדיון הארדטורם",
+  "_pageName": "אצטדיון הארדטורם",
+  "_pageID": 19774
+ },
+ {
+  "OriginalName": "אצטדיון ה-4 ביולי",
+  "CanonicalName": "אצטדיון ה-4 ביולי",
+  "_pageName": "אצטדיון ה-4 ביולי",
+  "_pageID": 21854
+ },
+ {
+  "OriginalName": "DG Arena",
+  "CanonicalName": "DG Arena",
+  "_pageName": "DG Arena",
+  "_pageID": 23900
+ },
+ {
+  "OriginalName": "אצטדיון אנטון מלאטינסקי",
+  "CanonicalName": "אצטדיון אנטון מלאטינסקי",
+  "_pageName": "אצטדיון אנטון מלאטינסקי",
+  "_pageID": 23903
+ },
+ {
+  "OriginalName": "אצטדיון כדורגל הלסינקי",
+  "CanonicalName": "אצטדיון כדורגל הלסינקי",
+  "_pageName": "אצטדיון כדורגל הלסינקי",
+  "_pageID": 27262
+ },
+ {
+  "OriginalName": "וורטרס סטדיון",
+  "CanonicalName": "וורטרס סטדיון",
+  "_pageName": "וורטרס סטדיון",
+  "_pageID": 27346
+ },
+ {
+  "OriginalName": "האצטדיון הלאומי בבנגקוק",
+  "CanonicalName": "האצטדיון הלאומי בבנגקוק",
+  "_pageName": "האצטדיון הלאומי בבנגקוק",
+  "_pageID": 28536
+ },
+ {
+  "OriginalName": "אצטדיון עירוני עפולה",
+  "CanonicalName": "אצטדיון עירוני עפולה",
+  "_pageName": "אצטדיון עירוני עפולה",
+  "_pageID": 35738
+ },
+ {
+  "OriginalName": "אצטדיון זימברו",
+  "CanonicalName": "אצטדיון זימברו",
+  "_pageName": "אצטדיון זימברו",
+  "_pageID": 35743
+ },
+ {
+  "OriginalName": "א.א.ק ארנה",
+  "CanonicalName": "א.א.ק ארנה",
+  "_pageName": "א.א.ק ארנה",
+  "_pageID": 35752
+ },
+ {
+  "OriginalName": "אצטדיון זדז׳לה",
+  "CanonicalName": "אצטדיון זדז׳לה",
+  "_pageName": "אצטדיון זדז׳לה",
+  "_pageID": 35791
+ },
+ {
+  "OriginalName": "גנט ארנה",
+  "CanonicalName": "גנט ארנה",
+  "_pageName": "גנט ארנה",
+  "_pageID": 35878
+ },
+ {
+  "OriginalName": "ארנה לובלין",
+  "CanonicalName": "ארנה לובלין",
+  "_pageName": "ארנה לובלין",
+  "_pageID": 36364
+ },
+ {
+  "OriginalName": "TSC ארנה",
+  "CanonicalName": "TSC ארנה",
+  "_pageName": "TSC ארנה",
+  "_pageID": 36467
+ },
+ {
+  "OriginalName": "קופווגסוולור",
+  "CanonicalName": "קופווגסוולור",
+  "_pageName": "קופווגסוולור",
+  "_pageID": 36478
+ },
+ {
+  "OriginalName": "אצטדיון סטיאווה",
+  "CanonicalName": "אצטדיון סטיאווה",
+  "_pageName": "אצטדיון סטיאווה",
+  "_pageID": 41788
+ },
+ {
+  "OriginalName": "בוז&amp;#39;יק ארנה",
+  "CanonicalName": "בוז&amp;#39;יק ארנה",
+  "_pageName": "בוז'יק ארנה",
+  "_pageID": 42447
+ },
+ {
+  "OriginalName": "אצטדיון הלאדאש",
+  "CanonicalName": "אצטדיון הלאדאש",
+  "_pageName": "אצטדיון הלאדאש",
+  "_pageID": 43288
+ },
+ {
+  "OriginalName": "אצטדיון עירוני בראגה",
+  "CanonicalName": "אצטדיון עירוני בראגה",
+  "_pageName": "אצטדיון עירוני בראגה",
+  "_pageID": 44489
+ },
+ {
+  "OriginalName": "אצטדיון פרטיזן",
+  "CanonicalName": "אצטדיון פרטיזן",
+  "_pageName": "אצטדיון פרטיזן",
+  "_pageID": 44597
+ },
+ {
+  "OriginalName": "אצטדיון נאג&amp;#39;רדאי",
+  "CanonicalName": "אצטדיון נאג&amp;#39;רדאי",
+  "_pageName": "אצטדיון נאג'רדאי",
+  "_pageID": 45412
+ },
+ {
+  "OriginalName": "אצטדיון אספמירה",
+  "CanonicalName": "אצטדיון אספמירה",
+  "_pageName": "אצטדיון אספמירה",
+  "_pageID": 45961
+ },
+ {
+  "OriginalName": "אצטדיון פוטה",
+  "CanonicalName": "אצטדיון פוטה",
+  "_pageName": "אצטדיון פוטה",
+  "_pageID": 46787
+ },
+ {
+  "OriginalName": "אצטדיון בלומפילד",
+  "CanonicalName": "אצטדיון בלומפילד",
+  "_pageName": "אצטדיון בלומפילד (משוכלל)",
+  "_pageID": 47656
+ },
+ {
+  "OriginalName": "אצטדיון לימסול",
+  "CanonicalName": "אצטדיון לימסול",
+  "_pageName": "אצטדיון לימסול",
+  "_pageID": 49425
+ },
+ {
+  "OriginalName": "אליאנץ ריביירה",
+  "CanonicalName": "אליאנץ ריביירה",
+  "_pageName": "אליאנץ ריביירה",
+  "_pageID": 49523
+ },
+ {
+  "OriginalName": "אצטדיון קלאנטיס ויקלידיס",
+  "CanonicalName": "אצטדיון קלאנטיס ויקלידיס",
+  "_pageName": "אצטדיון קלאנטיס ויקלידיס",
+  "_pageID": 49525
+ },
+ {
+  "OriginalName": "דלגה ארנה",
+  "CanonicalName": "דלגה ארנה",
+  "_pageName": "דלגה ארנה",
+  "_pageID": 49526
+ },
+ {
+  "OriginalName": "אצטדיון פתיח טרים",
+  "CanonicalName": "אצטדיון פתיח טרים",
+  "_pageName": "אצטדיון פתיח טרים",
+  "_pageID": 49529
+ },
+ {
+  "OriginalName": "אצטדיון רפובליקן",
+  "CanonicalName": "אצטדיון רפובליקן",
+  "_pageName": "אצטדיון רפובליקן",
+  "_pageID": 49546
+ },
+ {
+  "OriginalName": "אצטדיון פיליפס",
+  "CanonicalName": "אצטדיון פיליפס",
+  "_pageName": "אצטדיון פיליפס",
+  "_pageID": 49549
+ },
+ {
+  "OriginalName": "אצטדיון וילה פארק",
+  "CanonicalName": "אצטדיון וילה פארק",
+  "_pageName": "אצטדיון וילה פארק",
+  "_pageID": 51010
+ },
+ {
+  "OriginalName": "ארנה שטוטגרט",
+  "CanonicalName": "ארנה שטוטגרט",
+  "_pageName": "ארנה שטוטגרט",
+  "_pageID": 51441
+ },
+ {
+  "OriginalName": "אצטדיון אירופה פארק",
+  "CanonicalName": "אצטדיון אירופה פארק",
+  "_pageName": "אצטדיון אירופה פארק",
+  "_pageID": 56309
+ },
+ {
+  "OriginalName": "שריף ארנה",
+  "CanonicalName": "שריף ארנה",
+  "_pageName": "שריף ארנה",
+  "_pageID": 63643
+ },
+ {
+  "OriginalName": "אצטדיון בטומי",
+  "CanonicalName": "אצטדיון בטומי",
+  "_pageName": "אצטדיון בטומי",
+  "_pageID": 63685
+ },
+ {
+  "OriginalName": "האצטדיון הלאומי וסיל לבסקי",
+  "CanonicalName": "האצטדיון הלאומי וסיל לבסקי",
+  "_pageName": "האצטדיון הלאומי וסיל לבסקי",
+  "_pageID": 63775
+ },
+ {
+  "OriginalName": "לוגאנו ארנה",
+  "CanonicalName": "לוגאנו ארנה",
+  "_pageName": "לוגאנו ארנה",
+  "_pageID": 63797
+ },
+ {
+  "OriginalName": "אצטדיון רחובות",
+  "CanonicalName": "אצטדיון רחובות",
+  "_pageName": "אצטדיון רחובות",
+  "_pageID": 63805
+ },
+ {
+  "OriginalName": "האצטדיון האולימפי רומא",
+  "CanonicalName": "האצטדיון האולימפי רומא",
+  "_pageName": "האצטדיון האולימפי רומא",
+  "_pageID": 64390
+ },
+ {
+  "OriginalName": "אצטדיון ספורטפארק זנדפורט",
+  "CanonicalName": "אצטדיון ספורטפארק זנדפורט",
+  "_pageName": "אצטדיון ספורטפארק זנדפורט",
+  "_pageID": 66692
+ },
+ {
+  "OriginalName": "וודאוסטדיון",
+  "CanonicalName": "וודאוסטדיון",
+  "_pageName": "וודאוסטדיון",
+  "_pageID": 67559
+ },
+ {
+  "OriginalName": "אצטדיון מוריס דופראסן",
+  "CanonicalName": "אצטדיון מוריס דופראסן",
+  "_pageName": "אצטדיון מוריס דופראסן",
+  "_pageID": 69822
+ }
+]

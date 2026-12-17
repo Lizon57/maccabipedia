@@ -1,0 +1,65 @@
+[
+  {
+    "id": 19,
+    "name": "CEV CUP",
+    "current_name": "CEV CUP",
+    "is_league": false,
+    "is_cup": false,
+    "is_international": true,
+    "is_official": true
+  },
+  {
+    "id": 20,
+    "name": "גביע אטקין",
+    "current_name": "גביע אטקין",
+    "is_league": false,
+    "is_cup": false,
+    "is_international": false,
+    "is_official": true
+  },
+  {
+    "id": 21,
+    "name": "גביע האתגר",
+    "current_name": "גביע האתגר",
+    "is_league": false,
+    "is_cup": false,
+    "is_international": true,
+    "is_official": true
+  },
+  {
+    "id": 22,
+    "name": "גביע המדינה",
+    "current_name": "גביע המדינה",
+    "is_league": false,
+    "is_cup": true,
+    "is_international": false,
+    "is_official": true
+  },
+  {
+    "id": 23,
+    "name": "הליגה הלאומית",
+    "current_name": "ליגת העל",
+    "is_league": true,
+    "is_cup": false,
+    "is_international": false,
+    "is_official": true
+  },
+  {
+    "id": 24,
+    "name": "ליגת האלופות",
+    "current_name": "ליגת האלופות",
+    "is_league": false,
+    "is_cup": false,
+    "is_international": true,
+    "is_official": true
+  },
+  {
+    "id": 25,
+    "name": "ליגת העל",
+    "current_name": "ליגת העל",
+    "is_league": true,
+    "is_cup": false,
+    "is_international": false,
+    "is_official": true
+  }
+]

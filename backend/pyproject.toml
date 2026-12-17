@@ -1,0 +1,42 @@
+[project]
+name = "maccabipedia"
+version = "0.1.0"
+description = "MaccabiPedia back end: data export, static dataset and (later) API"
+requires-python = ">=3.14"
+dependencies = [
+    "pydantic==2.14.4",
+]
+
+[project.scripts]
+mp-data = "maccabipedia.cli:main"
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/maccabipedia"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "RUF", "SIM"]
+# D47: Hebrew letters look like Latin ones to these rules
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+mypy_path = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "mypy==2.5.0",
+    "pytest==9.2.0",
+    "ruff==0.17.7",
+]

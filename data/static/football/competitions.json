@@ -1,0 +1,83 @@
+[
+  {
+    "id": 10,
+    "name": "אלוף האלופים",
+    "current_name": "אלוף האלופים",
+    "is_league": false,
+    "is_cup": false,
+    "is_international": false,
+    "is_official": true
+  },
+  {
+    "id": 11,
+    "name": "גביע האינטרטוטו",
+    "current_name": "הליגה האירופית",
+    "is_league": false,
+    "is_cup": false,
+    "is_international": true,
+    "is_official": true
+  },
+  {
+    "id": 12,
+    "name": "גביע הטוטו",
+    "current_name": "גביע הטוטו",
+    "is_league": false,
+    "is_cup": false,
+    "is_international": false,
+    "is_official": true
+  },
+  {
+    "id": 13,
+    "name": "גביע המדינה",
+    "current_name": "גביע המדינה",
+    "is_league": false,
+    "is_cup": true,
+    "is_international": false,
+    "is_official": true
+  },
+  {
+    "id": 14,
+    "name": "גביע לייבו",
+    "current_name": "גביע לייבו",
+    "is_league": false,
+    "is_cup": false,
+    "is_international": false,
+    "is_official": false
+  },
+  {
+    "id": 15,
+    "name": "הליגה האזורית",
+    "current_name": "הליגה האזורית",
+    "is_league": false,
+    "is_cup": false,
+    "is_international": true,
+    "is_official": true
+  },
+  {
+    "id": 16,
+    "name": "ידידות",
+    "current_name": null,
+    "is_league": false,
+    "is_cup": false,
+    "is_international": false,
+    "is_official": false
+  },
+  {
+    "id": 17,
+    "name": "ליגה לאומית",
+    "current_name": "ליגת העל",
+    "is_league": true,
+    "is_cup": false,
+    "is_international": false,
+    "is_official": true
+  },
+  {
+    "id": 18,
+    "name": "ליגת העל",
+    "current_name": "ליגת העל",
+    "is_league": true,
+    "is_cup": false,
+    "is_international": false,
+    "is_official": true
+  }
+]

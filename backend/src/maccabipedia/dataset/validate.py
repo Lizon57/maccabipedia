@@ -1,0 +1,171 @@
+"""Checks on the written static files (``mp-data check``). Reads only ``data/static/``."""
+
+import json
+from collections import Counter
+from collections.abc import Sequence
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel, ValidationError
+
+from maccabipedia.dataset.enums import Sport
+from maccabipedia.dataset.models import Competition, Game, Season, Team, Venue
+from maccabipedia.dataset.rules import awarded_winner_agrees
+
+FORMAT_VERSION = 1
+
+
+class CheckError(Exception):
+    """The static files have problems; ``problems`` lists them all."""
+
+    def __init__(self, problems: Sequence[str]) -> None:
+        self.problems = list(problems)
+        shown = "\n".join(f"  {problem}" for problem in self.problems[:100])
+        more = len(self.problems) - 100
+        suffix = f"\n  ... and {more} more" if more > 0 else ""
+        super().__init__(f"check failed with {len(self.problems)} problem(s):\n{shown}{suffix}")
+
+
+def _load[M: BaseModel](path: Path, model: type[M], static: Path, problems: list[str]) -> list[M]:
+    """Parse one file with its model; rows must also carry exactly the model's fields."""
+    name = path.relative_to(static).as_posix()
+    if not path.exists():
+        problems.append(f"{name}: file is missing")
+        return []
+    raw_rows = json.loads(path.read_text(encoding="utf-8"))
+    rows: list[M] = []
+    try:
+        for raw_row in raw_rows:
+            rows.append(model.model_validate_json(json.dumps(raw_row)))
+    except ValidationError as error:
+        problems.append(f"{name}: {error.error_count()} invalid value(s): {error.errors()[:3]}")
+        return []
+    expected = list(model.model_fields)
+    for index, raw_row in enumerate(raw_rows):
+        if list(raw_row) != expected:
+            problems.append(f"{name}: row {index} has fields {list(raw_row)}, expected {expected}")
+            break
+    ids: list[int] = [row.model_dump()["id"] for row in rows]
+    if model is not Game and ids != sorted(ids):
+        problems.append(f"{name}: rows are not sorted by id")
+    return list(rows)
+
+
+def check(data_dir: Path) -> dict[str, int]:
+    """Validate ``data/static/``; returns the row count per file or raises ``CheckError``."""
+    static = data_dir / "static"
+    problems: list[str] = []
+    manifest_path = static / "manifest.json"
+    if not manifest_path.exists():
+        raise CheckError([f"{manifest_path}: missing (run `mp-data build`)"])
+    manifest: dict[str, Any] = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if manifest.get("format_version") != FORMAT_VERSION:
+        problems.append(f"manifest.json: format_version is not {FORMAT_VERSION}")
+    expected_counts: dict[str, int] = manifest.get("row_counts", {})
+
+    counts: dict[str, int] = {}
+    all_ids: Counter[int] = Counter()
+    page_ids: Counter[int] = Counter()
+
+    def record(relative: str, rows: Sequence[BaseModel]) -> None:
+        counts[relative] = len(rows)
+        all_ids.update(row.model_dump()["id"] for row in rows)
+
+    seasons = _load(static / "seasons.json", Season, static, problems)
+    venues = _load(static / "venues.json", Venue, static, problems)
+    record("seasons.json", seasons)
+    record("venues.json", venues)
+    season_by_id = {season.id: season for season in seasons}
+    venue_ids = {venue.id for venue in venues}
+    for season in seasons:
+        if season.start_year != int(season.label[:4]):
+            problems.append(f"season {season.id}: start_year does not match {season.label!r}")
+
+    for sport in Sport:
+        folder = static / sport.value
+        teams = _load(folder / "teams.json", Team, static, problems)
+        competitions = _load(folder / "competitions.json", Competition, static, problems)
+        record(f"{sport.value}/teams.json", teams)
+        record(f"{sport.value}/competitions.json", competitions)
+        team_ids = {team.id for team in teams}
+        competition_ids = {competition.id for competition in competitions}
+        games_dir = folder / "games"
+        files = sorted(games_dir.glob("*.json")) if games_dir.exists() else []
+        for path in files:
+            games = _load(path, Game, static, problems)
+            record(path.relative_to(static).as_posix(), games)
+            for game in games:
+                _check_game(
+                    game, path, sport, season_by_id, team_ids, competition_ids, venue_ids, problems
+                )
+                page_ids[game.wiki_page_id] += 1
+            keys = [(game.played_on, game.id) for game in games]
+            if keys != sorted(keys):
+                problems.append(f"{path.name}: games are not sorted by date and id")
+
+    problems += [f"id {i} is used {n} times" for i, n in sorted(all_ids.items()) if n > 1]
+    problems += [f"wiki_page_id {i} used {n} times" for i, n in sorted(page_ids.items()) if n > 1]
+    if counts != expected_counts:
+        problems.append(
+            "row counts differ from manifest.json: "
+            f"{sorted(set(counts.items()) ^ set(expected_counts.items()))}"
+        )
+    if problems:
+        raise CheckError(problems)
+    return counts
+
+
+def _check_game(
+    game: Game,
+    path: Path,
+    sport: Sport,
+    season_by_id: dict[int, Season],
+    team_ids: set[int],
+    competition_ids: set[int],
+    venue_ids: set[int],
+    problems: list[str],
+) -> None:
+    where = f"{sport.value} game {game.id}"
+    season = season_by_id.get(game.season_id)
+    if season is None:
+        problems.append(f"{where}: season_id {game.season_id} does not exist")
+    else:
+        if path.stem != season.label.replace("/", "-"):
+            problems.append(f"{where}: season {season.label!r} is in file {path.name}")
+        if game.played_on.year not in (season.start_year, season.start_year + 1):
+            problems.append(f"{where}: played_on {game.played_on} is outside {season.label}")
+    if game.opponent_id not in team_ids:
+        problems.append(f"{where}: opponent_id {game.opponent_id} is not a {sport.value} team")
+    if game.competition_id not in competition_ids:
+        problems.append(
+            f"{where}: competition_id {game.competition_id} is not a {sport.value} competition"
+        )
+    if game.venue_id is not None and game.venue_id not in venue_ids:
+        problems.append(f"{where}: venue_id {game.venue_id} does not exist")
+
+    over_m, over_o = game.awarded_maccabi, game.awarded_opponent
+    if (over_m is None) != (over_o is None):
+        problems.append(f"{where}: awarded_maccabi and awarded_opponent must be set together")
+    if over_m is not None and over_o is not None:
+        if game.awarded is None:
+            problems.append(f"{where}: an awarded score without awarded")
+        elif min(over_m, over_o) < 0:
+            problems.append(f"{where}: awarded score is negative")
+        elif not awarded_winner_agrees(game.awarded, over_m, over_o):
+            problems.append(f"{where}: awarded score {over_m}:{over_o} contradicts awarded")
+    for name in ("score_maccabi", "score_opponent", "crowd"):
+        value = getattr(game, name)
+        if value is not None and value < 0:
+            problems.append(f"{where}: {name} is negative")
+    if (game.score_maccabi is None) != (game.score_opponent is None):
+        problems.append(f"{where}: score_maccabi and score_opponent must be set together")
+    fixture = game.fixture
+    if fixture is not None and (not fixture or fixture != " ".join(fixture.split())):
+        problems.append(f"{where}: fixture has stray spaces or is empty: {fixture!r}")
+
+
+def run(data_dir: Path) -> None:
+    """``mp-data check``."""
+    counts = check(data_dir)
+    games = sum(n for name, n in counts.items() if "/games/" in name)
+    print(f"static data is valid: {games} games in {len(counts)} files")

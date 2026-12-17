@@ -1,0 +1,83 @@
+[
+  {
+    "id": 1,
+    "name": "גביע אירופה לאלופות",
+    "current_name": "יורוליג",
+    "is_league": false,
+    "is_cup": false,
+    "is_international": true,
+    "is_official": true
+  },
+  {
+    "id": 2,
+    "name": "גביע המדינה",
+    "current_name": "גביע המדינה",
+    "is_league": false,
+    "is_cup": true,
+    "is_international": false,
+    "is_official": true
+  },
+  {
+    "id": 3,
+    "name": "גביע ווינר סל",
+    "current_name": "גביע ווינר סל",
+    "is_league": false,
+    "is_cup": false,
+    "is_international": false,
+    "is_official": true
+  },
+  {
+    "id": 4,
+    "name": "גביע צ'אנס",
+    "current_name": "גביע ווינר סל",
+    "is_league": false,
+    "is_cup": false,
+    "is_international": false,
+    "is_official": true
+  },
+  {
+    "id": 5,
+    "name": "הליגה האדריאטית",
+    "current_name": "הליגה האדריאטית",
+    "is_league": false,
+    "is_cup": false,
+    "is_international": true,
+    "is_official": true
+  },
+  {
+    "id": 6,
+    "name": "הליגה הלאומית",
+    "current_name": "ליגת העל",
+    "is_league": true,
+    "is_cup": false,
+    "is_international": false,
+    "is_official": true
+  },
+  {
+    "id": 7,
+    "name": "הסופרקאפ הישראלי",
+    "current_name": "הסופרקאפ הישראלי",
+    "is_league": false,
+    "is_cup": false,
+    "is_international": false,
+    "is_official": true
+  },
+  {
+    "id": 8,
+    "name": "יורוליג",
+    "current_name": "יורוליג",
+    "is_league": false,
+    "is_cup": false,
+    "is_international": true,
+    "is_official": true
+  },
+  {
+    "id": 9,
+    "name": "ליגת העל",
+    "current_name": "ליגת העל",
+    "is_league": true,
+    "is_cup": false,
+    "is_international": false,
+    "is_official": true
+  }
+]

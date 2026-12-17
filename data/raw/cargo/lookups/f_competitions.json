@@ -1,0 +1,292 @@
+[
+ {
+  "OriginalName": "הליגה הארצית",
+  "CurrentName": "ליגת העל",
+  "League": 1,
+  "International": 0,
+  "Trophy": 0,
+  "Official": 1,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "ליגה א",
+  "CurrentName": "ליגת העל",
+  "League": 1,
+  "International": 0,
+  "Trophy": 0,
+  "Official": 1,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "ליגה לאומית",
+  "CurrentName": "ליגת העל",
+  "League": 1,
+  "International": 0,
+  "Trophy": 0,
+  "Official": 1,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "ליגת העל",
+  "CurrentName": "ליגת העל",
+  "League": 1,
+  "International": 0,
+  "Trophy": 0,
+  "Official": 1,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "הגביע הארץ ישראלי",
+  "CurrentName": "גביע המדינה",
+  "League": 0,
+  "International": 0,
+  "Trophy": 1,
+  "Official": 1,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "גביע המלחמה",
+  "CurrentName": "גביע המדינה",
+  "League": 0,
+  "International": 0,
+  "Trophy": 1,
+  "Official": 1,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "גביע המדינה",
+  "CurrentName": "גביע המדינה",
+  "League": 0,
+  "International": 0,
+  "Trophy": 1,
+  "Official": 1,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "גביע הטוטו",
+  "CurrentName": "גביע הטוטו",
+  "League": 0,
+  "International": 0,
+  "Trophy": 0,
+  "Official": 1,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "אלוף האלופים",
+  "CurrentName": "אלוף האלופים",
+  "League": 0,
+  "International": 0,
+  "Trophy": 0,
+  "Official": 1,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "גביע אסיה לאלופות",
+  "CurrentName": "גביע אסיה לאלופות",
+  "League": 0,
+  "International": 1,
+  "Trophy": 0,
+  "Official": 1,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "גביע אופא",
+  "CurrentName": "הליגה האירופית",
+  "League": 0,
+  "International": 1,
+  "Trophy": 0,
+  "Official": 1,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "הליגה האירופית",
+  "CurrentName": "הליגה האירופית",
+  "League": 0,
+  "International": 1,
+  "Trophy": 0,
+  "Official": 1,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "גביע אירופה למחזיקות גביע",
+  "CurrentName": "גביע אירופה למחזיקות גביע",
+  "League": 0,
+  "International": 1,
+  "Trophy": 0,
+  "Official": 1,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "גביע האינטרטוטו",
+  "CurrentName": "הליגה האירופית",
+  "League": 0,
+  "International": 1,
+  "Trophy": 0,
+  "Official": 1,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "הליגה האזורית",
+  "CurrentName": "הליגה האזורית",
+  "League": 0,
+  "International": 1,
+  "Trophy": 0,
+  "Official": 1,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "ליגת האלופות",
+  "CurrentName": "ליגת האלופות",
+  "League": 0,
+  "International": 1,
+  "Trophy": 0,
+  "Official": 1,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "גביע ליליאן",
+  "CurrentName": "גביע ליליאן",
+  "League": 0,
+  "International": 0,
+  "Trophy": 0,
+  "Official": 1,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "גביע לייבו",
+  "CurrentName": "גביע לייבו",
+  "League": 0,
+  "International": 0,
+  "Trophy": 0,
+  "Official": 0,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "גביע פפה פלדמן",
+  "CurrentName": "גביע פפה פלדמן",
+  "League": 0,
+  "International": 0,
+  "Trophy": 0,
+  "Official": 0,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "גביע הכה",
+  "CurrentName": "גביע הכה",
+  "League": 0,
+  "International": 0,
+  "Trophy": 0,
+  "Official": 0,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "גביע יד לעשרה",
+  "CurrentName": "גביע יד לעשרה",
+  "League": 0,
+  "International": 0,
+  "Trophy": 0,
+  "Official": 0,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "מגן שמשון",
+  "CurrentName": "מגן שמשון",
+  "League": 0,
+  "International": 0,
+  "Trophy": 0,
+  "Official": 0,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "מחנה האימונים באוסטרליה",
+  "CurrentName": "מחנה האימונים באוסטרליה",
+  "League": 0,
+  "International": 0,
+  "Trophy": 0,
+  "Official": 0,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "מחנה האימונים בארצות הברית",
+  "CurrentName": "מחנה האימונים בארצות הברית",
+  "League": 0,
+  "International": 0,
+  "Trophy": 0,
+  "Official": 0,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "מחנה האימונים בצפון אמריקה",
+  "CurrentName": "מחנה האימונים בצפון אמריקה",
+  "League": 0,
+  "International": 0,
+  "Trophy": 0,
+  "Official": 0,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "גביע מלצ'ט",
+  "CurrentName": "גביע מלצ'ט",
+  "League": 0,
+  "International": 0,
+  "Trophy": 0,
+  "Official": 0,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "גביע מונד",
+  "CurrentName": "גביע מונד",
+  "League": 0,
+  "International": 0,
+  "Trophy": 0,
+  "Official": 0,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "הליגה המחוזית",
+  "CurrentName": "הליגה המחוזית",
+  "League": 0,
+  "International": 0,
+  "Trophy": 0,
+  "Official": 0,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "גביע העשור",
+  "CurrentName": "גביע העשור",
+  "League": 0,
+  "International": 0,
+  "Trophy": 0,
+  "Official": 0,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ }
+]

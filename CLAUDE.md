@@ -17,8 +17,8 @@ stops and reports it; the main session takes it to whoever can answer.
 
 1. **Roadmap.** `docs/roadmap.md` always holds 10 open tasks, proposed by the product
    manager (product tasks) and the tech lead (technical tasks the product manager need
-   not know about). Each: up to 2 sentences, need (must / should / nice), effort (S/M/L).
-   When a task is done, its owner adds a new one.
+   not know about). Each: up to 2 sentences, need (must / should / nice), effort (S/M/L),
+   and a priority (1 = next) agreed between them. `/task-finish` refills and re-ranks it.
 2. **The user picks** a task. Its owner (product manager or tech lead) runs it from here.
 3. **Task file.** The owner writes `docs/tasks/T<nn>-<slug>.md` from
    `docs/tasks/TEMPLATE.md`: motivation, way to implement, pitfalls, scaling, definition
@@ -37,8 +37,11 @@ stops and reports it; the main session takes it to whoever can answer.
 9. **Owner approval** (the product manager, for product tasks): was the job done well?
    A rejection goes back the same way.
 10. **Docs.** Only after the owner approves, the docs maintainer updates `docs/`.
-11. **The main session tells the user** the task is ready to commit, with a suggested
-    commit message.
+11. **The main session tells the user** the task is ready, with a suggested commit message.
+12. **`/task-finish`** (the user runs it once they approve the task): checks the task is
+    closed everywhere, removes leftovers, and has the tech lead and product manager refill
+    the roadmap to 10 and agree its priority order. The project is then at point zero,
+    ready for the next task (`.claude/skills/task-finish/SKILL.md`).
 
 Any reviewer who rejects the same task 3 times stops the loop and the question goes to
 the user. Every approval and rejection is logged at the end of the task file, and the
@@ -89,7 +92,18 @@ Never edit that repository from here.
 | Path | What |
 |---|---|
 | `.claude/agents/` | The team (see Workflow) |
-| `docs/` | Roadmap, task files, decisions, stack, data slice, features, target schema (git-ignored for now) |
+| `docs/` | Roadmap, task files, decisions, stack, data pipeline, games, features, target schema (partly tracked: see `.gitignore`) |
+| `backend/` | The Python project (uv): `mp-data` pipeline now, the API from T04 (`docs/data-pipeline.md`) |
+| `data/` | Committed raw Cargo snapshot, ID registry (`ids.json`) and static JSON |
+
+Commands, from `backend/`:
+
+| Command | Does |
+|---|---|
+| `uv run mp-data export [--refresh]` | Fetch the raw Cargo snapshot |
+| `uv run mp-data build` | Raw snapshot to `data/static/` and `data/ids.json`, then check |
+| `uv run mp-data check` | Validate `data/static/` |
+| `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest` | Quality gate |
 
 Grows with each task; keep this table current.
 
@@ -114,4 +128,4 @@ Grows with each task; keep this table current.
 Conventional Commits with a scope: `type(scope): description`.
 Scopes: `data`, `api`, `web`, `docs`, `dev`, `ci` (add more in this list as parts appear).
 **Never commit or push: only the owner does.** Suggest a commit message when a task is
-documented. `docs/` is git-ignored for now (the owner tracks it later).
+documented. `docs/` is partly git-ignored; `.gitignore` lists the tracked docs (the owner decides what to track).

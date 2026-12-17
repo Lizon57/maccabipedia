@@ -1,0 +1,73 @@
+# Games
+
+Status: current, after T01 (D56–D63). Slice: 9 sport-seasons, 469 games (football 151,
+basketball 207, volleyball 111). Pipeline and file layout: `data-pipeline.md`.
+
+One game table per sport (`static/<sport>/games/<season>.json`), **identical columns in
+every sport** (D60, D62). The sport is the folder, never a field. A fact a sport lacks is
+null (`penalties` outside football).
+
+## A game record
+
+| Field | Type | Meaning |
+|---|---|---|
+| `id` | int | From the ID registry; one ID space for all records |
+| `season_id` | int | Shared `seasons.json` |
+| `played_on` | date | ISO. The weekday is **not stored**; compute it (`isoweekday()`, Postgres `extract(isodow …)`) |
+| `kickoff` | `"HH:MM"` or null | Null for unknown and `00:00` |
+| `competition_id` | int | This sport's `competitions.json` |
+| `fixture` | text or null | The wiki's `Leg` as shown: `מחזור 33`, `חצי גמר`, `רבע גמר - משחק 2`. Nothing cut, spelling variants kept. No `match_day`, no `leg` field; the series game number stays inside it (parsed later, with series) |
+| `opponent_id` | int | This sport's `teams.json` |
+| `home_away` | enum | 1 home, 2 away, 3 neutral, 4 radius |
+| `venue_id` | int or null | Shared `venues.json` |
+| `crowd` | int or null | 0 and blank are null |
+| `score_maccabi`, `score_opponent` | int or null | The **played** score in the sport's main unit (goals, points, sets) |
+| `penalties` | enum or null | 1 won, 2 lost the penalty shoot-out; null none. Football only; no score or per-kick data until game events exist |
+| `awarded` | enum or null | 1 technical win, 2 technical loss, null none (the default) |
+| `awarded_maccabi`, `awarded_opponent` | int or null | Override of the technical score; both set or both null |
+| `wiki_page_id`, `wiki_page_name` | int, text | The wiki's `_pageID` and exact title (not quote-normalised) |
+
+`radius` (4): our home game moved elsewhere as a punishment; the opponent's punishments
+are not marked.
+
+Enums are small integers, null = none (D58). Not stored: the sport, the result, the shown
+score, the weekday, Cargo's `MatchDay`.
+
+## Derived (`dataset/rules.py`, the one place; later the API reads it too)
+
+- **Result:** `awarded` decides if set; otherwise the higher score; on a tie `penalties`
+  decides, else draw; no score means no result. The build checks it against Cargo
+  `ResultOpt` (1/2/3 = win/draw/loss) and fails on a mismatch.
+- **Technical score** (D61), as (winner, loser) per sport: football 3:0, basketball 20:0,
+  volleyball 3:0 (sets). `awarded_score` returns null when `awarded` is null, the override
+  when set, otherwise the default turned to Maccabi's side. The override exists for
+  history (1976 basketball 2:1; the 1950s-60s 2:0 / 0:2) and is meant to be editable from
+  the front end later.
+- **Shown score** (`shown_score`): the awarded score if `awarded` is set, else the played
+  score. The played score of an awarded game stays a separate fact, null today.
+
+## Sport rules
+
+| Rule | Football | Basketball | Volleyball |
+|---|---|---|---|
+| 0:0 | A real draw, kept | Means "never entered": no score | Same as basketball |
+| Technical default | 3:0 | 20:0 | 3:0 sets (per-set points, e.g. 25:0, wait for periods) |
+| `penalties` | Cargo `Penalties` | Always null | Always null |
+
+## Known data traps
+
+- Every string comes back from Cargo HTML-escaped (`בית&quot;ר`); decoded once, when the raw files are read.
+- Cargo `Technical`: football -1 on every row, others null or 1; -1, 0 and null all mean none. `Penalties` -1 = none.
+- Cargo's score columns of an awarded game hold the **awarded** score, not the played one. The build moves it to the override only when it differs from the default.
+- `MatchDay`: football 0 everywhere, volleyball holds the weekday; ignored.
+- `Opponent` and `Stadium` on games are quote-stripped. Display names come from the sport's lookup (`OriginalName`) when exactly one row matches, else the game's value. Basketball lookups miss 47 of 70 opponents and 65 of 68 venues, so the fallback is common.
+- Lookup name columns differ (`Volleyball_Stadiums.OriginalName` is always null, the name is in `CurrentName`); matching on `OriginalName` with the fallback gives the same output for the slice. Revisit when venue details are added.
+- One football game has no `Leg` (fixture null). Friendlies (`ידידות`) have no `Competitions` row, so all their flags are false.
+- Spelling variants in `fixture` (`שלב הבתים` / `שלב בתים`) are left to the later stages work.
+- Cargo can answer an error as an HTML page with status 200; the client checks for JSON.
+
+## Competitions note
+
+`is_cup` comes from Cargo's `Trophy` column, which marks the **State Cup and its
+predecessors only**. The Toto Cup (גביע הטוטו) reads `is_cup: false`. Do not treat the
+flag as "any cup"; fix at source or in the aliases work (T11) before showing it.

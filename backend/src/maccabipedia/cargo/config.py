@@ -1,0 +1,72 @@
+"""What the export fetches: the data slice (docs/data-pipeline.md) and the tables it reads."""
+
+from dataclasses import dataclass
+
+EXPORTER_VERSION = "0.1.0"
+USER_AGENT = f"maccabipedia-new-site-exporter/{EXPORTER_VERSION}"
+ENDPOINT = "https://www.maccabipedia.co.il/index.php"
+API_ENDPOINT = "https://www.maccabipedia.co.il/api.php"
+
+
+@dataclass(frozen=True)
+class SportConfig:
+    sport: str
+    prefix: str  # one letter, used in raw file names (f_games, b_opponents, ...)
+    games_table: str
+    seasons: tuple[str, ...]  # Cargo labels, e.g. "1976/77"
+    opponents_table: str
+    venues_table: str
+    competitions_table: str
+
+    @property
+    def games_dir(self) -> str:
+        return f"games/{self.prefix}_games"
+
+    @property
+    def lookup_files(self) -> tuple[str, str, str]:
+        p = self.prefix
+        return (
+            f"lookups/{p}_opponents.json",
+            f"lookups/{p}_stadiums.json",
+            f"lookups/{p}_competitions.json",
+        )
+
+    @property
+    def lookup_tables(self) -> tuple[str, str, str]:
+        return (self.opponents_table, self.venues_table, self.competitions_table)
+
+
+SPORTS: tuple[SportConfig, ...] = (
+    SportConfig(
+        sport="football",
+        prefix="f",
+        games_table="Football_Games",
+        seasons=("1976/77", "1993/94", "2021/22"),
+        opponents_table="Opponents",
+        venues_table="Stadiums",
+        competitions_table="Competitions",
+    ),
+    SportConfig(
+        sport="basketball",
+        prefix="b",
+        games_table="Basketball_Games",
+        seasons=("1976/77", "2011/12", "2025/26"),
+        opponents_table="Basketball_Opponents",
+        venues_table="Basketball_Stadiums",
+        competitions_table="Basketball_Competitions",
+    ),
+    SportConfig(
+        sport="volleyball",
+        prefix="v",
+        games_table="Volleyball_Games",
+        seasons=("1976/77", "1997/98", "2022/23"),
+        opponents_table="Volleyball_Opponents",
+        venues_table="Volleyball_Stadiums",
+        competitions_table="Volleyball_Competitions",
+    ),
+)
+
+# Always selected, in addition to every column of the table.
+SYSTEM_FIELDS: tuple[str, ...] = ("_pageName", "_pageID")
+ORDER_BY = "_pageID,_ID"
+PAGE_SIZE = 500

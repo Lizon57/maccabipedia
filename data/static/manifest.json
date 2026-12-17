@@ -1,0 +1,23 @@
+{
+  "format_version": 1,
+  "raw_manifest_sha256": "ce7c34bbd4309a920cc47af6ca50247e83f9754ee5a01770c6a772074e87687d",
+  "row_counts": {
+    "basketball/competitions.json": 9,
+    "basketball/games/1976-77.json": 42,
+    "basketball/games/2011-12.json": 86,
+    "basketball/games/2025-26.json": 79,
+    "basketball/teams.json": 70,
+    "football/competitions.json": 9,
+    "football/games/1976-77.json": 35,
+    "football/games/1993-94.json": 57,
+    "football/games/2021-22.json": 59,
+    "football/teams.json": 42,
+    "seasons.json": 7,
+    "venues.json": 140,
+    "volleyball/competitions.json": 7,
+    "volleyball/games/1976-77.json": 27,
+    "volleyball/games/1997-98.json": 36,
+    "volleyball/games/2022-23.json": 48,
+    "volleyball/teams.json": 39
+  }
+}

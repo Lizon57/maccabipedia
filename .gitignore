@@ -20,6 +20,8 @@ Thumbs.db
 docs/*
 !docs/roadmap.md
 !docs/stack.md
+!docs/games.md
+!docs/data-pipeline.md
 !docs/decisions.md
 !docs/schema/
 !docs/tasks/

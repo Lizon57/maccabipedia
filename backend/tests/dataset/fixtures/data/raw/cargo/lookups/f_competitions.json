@@ -1,0 +1,42 @@
+[
+ {
+  "OriginalName": "ליגה לאומית",
+  "CurrentName": "ליגת העל",
+  "League": 1,
+  "International": 0,
+  "Trophy": 0,
+  "Official": 1,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "גביע המדינה",
+  "CurrentName": "גביע המדינה",
+  "League": 0,
+  "International": 0,
+  "Trophy": 1,
+  "Official": 1,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "גביע הטוטו",
+  "CurrentName": "גביע הטוטו",
+  "League": 0,
+  "International": 0,
+  "Trophy": 0,
+  "Official": 1,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "הליגה האזורית",
+  "CurrentName": "הליגה האזורית",
+  "League": 0,
+  "International": 1,
+  "Trophy": 0,
+  "Official": 1,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ }
+]

@@ -1,0 +1,69 @@
+import pytest
+
+from maccabipedia.text.names import canonical_text, collapse_whitespace, decode_entities, match_key
+
+
+def test_decodes_named_entity() -> None:
+    assert canonical_text("בית&quot;ר") == 'בית"ר'
+
+
+def test_decodes_numeric_entity() -> None:
+    assert canonical_text("צסק&#34;א") == 'צסק"א'
+
+
+def test_decodes_double_escaped_entity() -> None:
+    assert decode_entities("בית&amp;quot;ר") == 'בית"ר'
+
+
+def test_refuses_entity_left_after_three_passes() -> None:
+    with pytest.raises(ValueError):
+        decode_entities("a&amp;amp;amp;amp;quot;b")
+
+
+def test_decode_entities_keeps_quotes() -> None:
+    assert decode_entities("בית&quot;ר ׳") == 'בית"ר ׳'
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("בית״ר", 'בית"ר'),
+        ("בית”ר", 'בית"ר'),
+        ("בית''ר", 'בית"ר'),
+        ("ג׳ורג׳", "ג'ורג'"),
+        ("ג’ורג’", "ג'ורג'"),
+    ],
+)
+def test_quote_variants(raw: str, expected: str) -> None:
+    assert canonical_text(raw) == expected
+
+
+def test_underscore_is_space() -> None:
+    assert canonical_text("מכבי_תל_אביב") == "מכבי תל אביב"
+
+
+def test_nfc() -> None:
+    assert canonical_text("e\u0301") == "\u00e9"
+
+
+def test_match_key_drops_quotes() -> None:
+    assert match_key('בית"ר ירושלים') == match_key("ביתר ירושלים")
+    assert match_key("בית&quot;ר_ירושלים") == "ביתר ירושלים"
+    assert match_key("ג׳ורג׳") == "גורג"
+
+
+def test_match_key_drops_niqqud() -> None:
+    assert match_key("שָׁלוֹם") == "שלום"
+
+
+def test_match_key_casefolds_and_collapses() -> None:
+    assert match_key("  Hapoel   TLV ") == "hapoel tlv"
+
+
+def test_collapse_whitespace() -> None:
+    assert collapse_whitespace("  חצי \t גמר  ") == "חצי גמר"
+
+
+def test_canonical_text_trims_and_collapses_whitespace() -> None:
+    assert canonical_text("  מכבי \t  תל_אביב  ") == "מכבי תל אביב"
+    assert canonical_text("חצי\u00a0 גמר\n") == "חצי גמר"

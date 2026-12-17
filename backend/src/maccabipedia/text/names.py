@@ -1,0 +1,61 @@
+"""Name normalisation, in one place (D45).
+
+- ``decode_entities``: HTML entities only (for text that must stay the wiki's exact title).
+- ``canonical_text``: the stored and shown form of a name.
+- ``match_key``: the form used only to match names against each other.
+"""
+
+import html
+import re
+import unicodedata
+
+_MAX_DECODE_PASSES = 3
+
+# Every quote variant folds to an ASCII apostrophe (geresh-like) or double quote (gershayim-like).
+_SINGLE_QUOTES = "\u05f3\u2019\u2018\u201b\u02bc\u00b4`"
+_DOUBLE_QUOTES = "\u05f4\u201d\u201c\u201f\u2033"
+_QUOTE_TABLE = str.maketrans(
+    {**dict.fromkeys(_SINGLE_QUOTES, "'"), **dict.fromkeys(_DOUBLE_QUOTES, '"')}
+)
+
+# Hebrew points and cantillation marks (U+0591-U+05BD, U+05BF, U+05C1-U+05C2, U+05C4-U+05C7).
+_NIQQUD = re.compile("[\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4-\u05c7]")
+_SPACES = re.compile(r"\s+")
+
+
+def decode_entities(text: str) -> str:
+    """Decode HTML entities until the text is stable (at most three passes).
+
+    Raises ``ValueError`` if an entity is still left after three passes.
+    """
+    for _ in range(_MAX_DECODE_PASSES):
+        decoded = html.unescape(text)
+        if decoded == text:
+            return text
+        text = decoded
+    if html.unescape(text) != text:
+        raise ValueError(f"HTML entity left after {_MAX_DECODE_PASSES} passes: {text!r}")
+    return text
+
+
+def collapse_whitespace(text: str) -> str:
+    """Trim the text and turn every run of whitespace into one space."""
+    return _SPACES.sub(" ", text).strip()
+
+
+def canonical_text(text: str) -> str:
+    """The stored and shown form: entities decoded, quotes folded, NFC, ``_`` as a space,
+    whitespace trimmed and collapsed."""
+    text = decode_entities(text).translate(_QUOTE_TABLE).replace("''", '"')
+    text = text.replace("_", " ")
+    return collapse_whitespace(unicodedata.normalize("NFC", text))
+
+
+def match_key(text: str) -> str:
+    """The comparison form: canonical, minus quotes and niqqud, spaces collapsed, casefolded."""
+    text = canonical_text(text)
+    text = unicodedata.normalize("NFD", text)
+    text = _NIQQUD.sub("", text)
+    text = unicodedata.normalize("NFC", text)
+    text = text.replace("'", "").replace('"', "")
+    return collapse_whitespace(text).casefold()

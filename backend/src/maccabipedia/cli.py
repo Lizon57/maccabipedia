@@ -1,0 +1,50 @@
+"""``mp-data``: export the Cargo snapshot, build the static JSON, check it."""
+
+import argparse
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+
+from maccabipedia.cargo import snapshot
+from maccabipedia.cargo.client import CargoError
+from maccabipedia.dataset import build, validate
+from maccabipedia.dataset.build import BuildError
+from maccabipedia.dataset.validate import CheckError
+
+
+def default_data_dir() -> Path:
+    """``<repo>/data``, found from this file's own path (backend/src/maccabipedia/cli.py)."""
+    return Path(__file__).resolve().parents[3] / "data"
+
+
+def make_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="mp-data", description=__doc__)
+    parser.add_argument(
+        "--data-dir", type=Path, default=None, help="data folder (default: <repo>/data)"
+    )
+    commands = parser.add_subparsers(dest="command", required=True)
+    export = commands.add_parser("export", help="fetch the raw Cargo snapshot")
+    export.add_argument("--refresh", action="store_true", help="fetch every file again")
+    commands.add_parser("build", help="raw snapshot -> static JSON, then check")
+    commands.add_parser("check", help="validate data/static/")
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = make_parser().parse_args(argv)
+    data_dir: Path = args.data_dir if args.data_dir is not None else default_data_dir()
+    try:
+        if args.command == "export":
+            snapshot.run(data_dir, args.refresh)
+        elif args.command == "build":
+            build.run(data_dir)
+        else:
+            validate.run(data_dir)
+    except (CargoError, BuildError, CheckError, OSError, ValueError) as error:
+        print(error, file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -16,14 +16,31 @@ any change from it in `decisions.md`.
 | `06_read_side.sql` | precomputed stats views, refreshed on every write |
 | `07_jobs.sql` | the job queue (added in M1) |
 
+## Changes since the draft (T01, D58–D63)
+
+The `.sql` files are unchanged. What the static JSON built in T01 does differently; the
+Postgres migration must follow this, not the draft.
+
+| Draft | Now | Decision |
+|---|---|---|
+| One `games`, `teams`, `competitions` table with a `sport` column | One table per sport (`football_games`, `basketball_teams`, …), no `sport` column, identical columns; `seasons` and `venues` shared; IDs stay in one space; a cross-sport query is a `UNION ALL` view | D62, D57, D60 |
+| `stage_id`, `match_day`, `leg` | `fixture` text (the wiki's `Leg`, e.g. `מחזור 33`, `חצי גמר`); no stages table yet | D63 |
+| `is_awarded` boolean | `awarded` 1 technical win / 2 technical loss / null | D58 |
+| Technical score implied | `awarded_maccabi`, `awarded_opponent`: null override; default per sport is a backend constant (football 3:0, basketball 20:0, volleyball 3:0); `score_*` hold the played score only | D61 |
+| `shootout_maccabi`, `shootout_opponent` | `penalties` 1 won / 2 lost / null (Cargo has no shoot-out score) | D58, D59 |
+| `home_away` home / away / neutral | `home_away` 1 home, 2 away, 3 neutral, 4 radius | D58 |
+| Result and weekday | Neither stored: the result is derived, the weekday is computed from `played_on` | D58 |
+| `went_to_extra`, `series_id`, `summary` | Not built yet | D52 |
+
 ## Three rules
 
 1. **Every addressable thing is an `entities` row.** Its own table's PK is an FK
    to it, so slugs, media, revisions and the blocks area get real foreign keys.
 2. **Facts once, by ID.** No names as references, no copied values, no derived
    counts on source rows. Name spellings live only in `name_aliases`.
-3. **Shared by default, per sport only where the facts differ.** One `games`
-   table; only football events and basketball/volleyball box scores are split.
+3. **Same columns in every sport.** Games, teams and competitions are one table per
+   sport with identical columns (D62, see "Changes since the draft"); only football
+   events and basketball/volleyball box scores differ in shape.
 
 ## Where each Cargo table goes (65 → 39 tables + the job queue + read side)
 
