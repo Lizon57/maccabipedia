@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+.next/
+
+# Local
+.env
+.env.*
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
+
+# Planning docs: kept local for now, tracked later by the owner
+docs/
