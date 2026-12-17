@@ -93,6 +93,7 @@ Never edit that repository from here.
 |---|---|
 | `.claude/agents/` | The team (see Workflow) |
 | `docs/` | Roadmap, task files, decisions, stack, data pipeline, games, features, target schema (partly tracked: see `.gitignore`) |
+| `frontend/` | The Next.js app (pnpm): routes, generated API types, RTL lint (`docs/frontend.md`) |
 | `backend/` | The Python project (uv): `mp-data` pipeline and the read API `mp-api` (`docs/data-pipeline.md`, `docs/api.md`) |
 | `data/` | Committed raw Cargo snapshot, ID registry (`ids.json`) and static JSON |
 
@@ -106,6 +107,16 @@ Commands, from `backend/`:
 | `uv run mp-api serve [--data-dir PATH] [--host H] [--port N]` | Serve the read API from `data/static/` (default `127.0.0.1:8000`) |
 | `uv run mp-api openapi [--check]` | Write `backend/openapi.json`; with `--check`, fail if it is out of date |
 | `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest` | Quality gate |
+
+From `frontend/` (pnpm; `docs/frontend.md`):
+
+| Command | Does |
+|---|---|
+| `pnpm dev` / `pnpm build` / `pnpm start` | Next on port 3000 (the build needs no API) |
+| `pnpm check` | Quality gate: Biome + RTL lint, `api:types:check`, typecheck, Vitest |
+| `pnpm lint` / `pnpm format` / `pnpm typecheck` / `pnpm test` | The parts of the gate |
+| `pnpm api:types` / `pnpm api:types:check` | Regenerate / verify TS types from `backend/openapi.json` |
+| `pnpm smoke` | End-to-end check against the running API (:8000) and web (:3000) |
 
 Grows with each task; keep this table current.
 

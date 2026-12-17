@@ -1,0 +1,7 @@
+# pnpm 12 reads its settings from here (not from package.json).
+minimumReleaseAge: 4320 # minutes: 3 days, also for transitive packages
+saveExact: true
+# Security exception (dependency policy 4): Next 16.5.2 only; remove when Next is upgraded.
+minimumReleaseAgeExclude:
+  - next@16.5.2
+  - "@next/*@16.5.2"

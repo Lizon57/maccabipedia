@@ -1,0 +1,6 @@
+@import "../styles/tokens.css";
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+}
