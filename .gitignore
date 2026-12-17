@@ -17,4 +17,11 @@ node_modules/
 Thumbs.db
 
 # Planning docs: kept local for now, tracked later by the owner
-docs/
+docs/*
+!docs/roadmap.md
+!docs/stack.md
+!docs/decisions.md
+!docs/schema/
+!docs/tasks/
+docs/tasks/*
+!docs/tasks/TEMPLATE.md
