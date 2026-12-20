@@ -78,7 +78,10 @@ export function buildMenu(): Menu {
 }
 
 // Each section's pages, by path; a section adds its pattern when its first page is built.
-const SECTION_PATHS: readonly (readonly [RegExp, SectionId])[] = [];
+const SECTION_PATHS: readonly (readonly [RegExp, SectionId])[] = [
+  // A game page: /<sport>/games/<id>.
+  [new RegExp(`^/(${SPORTS.join("|")})/games/[1-9]\\d*$`), "games"],
+];
 
 /** The menu section of a page (marked current in the menu), or null. */
 export function sectionForPath(pathname: string): SectionId | null {

@@ -1,29 +1,13 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
-import styles from "./menu-link.module.css";
+import { MaybeLink } from "@/components/ui/maybe-link";
 
 type Props = { href: string | null; children: ReactNode; className?: string };
 
-/** Internal href: next/link. https: href: plain anchor. null: not built yet, grey text. */
+/** A menu entry: `MaybeLink` (a link, or grey "(בקרוב)" text while its page is not built). */
 export function MenuLink({ href, children, className }: Props) {
-  if (href === null) {
-    return (
-      <span className={[styles.muted, className].filter(Boolean).join(" ")}>
-        {children}
-        <span className="sr-only"> (בקרוב)</span>
-      </span>
-    );
-  }
-  if (href.startsWith("https:")) {
-    return (
-      <a href={href} rel="noopener" className={className}>
-        {children}
-      </a>
-    );
-  }
   return (
-    <Link href={href} className={className}>
+    <MaybeLink href={href} className={className}>
       {children}
-    </Link>
+    </MaybeLink>
   );
 }

@@ -1,0 +1,50 @@
+.list {
+  display: grid;
+  grid-template-columns: repeat(var(--facts-cols-phone), minmax(0, 1fr));
+  gap: var(--space-3) var(--space-4);
+  margin: 0;
+}
+
+.navy {
+  --facts-label: var(--color-label-on-navy);
+  --facts-value: var(--color-white);
+  --unknown-color: var(--color-label-on-navy);
+}
+
+.light {
+  --facts-label: var(--color-muted-on-page);
+  --facts-value: var(--color-text);
+  --unknown-color: var(--color-muted-on-page);
+}
+
+.fact {
+  min-inline-size: 0;
+}
+
+.label {
+  color: var(--facts-label);
+  font-size: var(--text-2xs);
+}
+
+.value {
+  margin: 0;
+  margin-block-start: var(--space-1);
+  color: var(--facts-value);
+  font-size: var(--text-base);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 48rem) {
+  .list {
+    grid-template-columns: repeat(var(--facts-cols-wide), minmax(0, 1fr));
+  }
+
+  .label {
+    font-size: var(--text-xs);
+  }
+
+  .value {
+    font-size: var(--text-md);
+  }
+}

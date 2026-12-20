@@ -1,0 +1,50 @@
+import { describe, expect, it } from "vitest";
+import { BUILT, links, type PageKind, paths } from "./routes";
+
+describe("paths", () => {
+  it("gives every page type its path shape", () => {
+    expect(paths.home()).toBe("/");
+    expect(paths.game("football", 42)).toBe("/football/games/42");
+    expect(paths.season("basketball", "1976-77")).toBe("/basketball/seasons/1976-77");
+    expect(paths.gamesSearch("volleyball")).toBe("/volleyball/games");
+    expect(paths.opponent("football", 7)).toBe("/football/opponents/7");
+    expect(paths.sportsSeasons()).toBe("/seasons");
+    expect(paths.sport("football")).toBe("/football");
+    expect(paths.competition("football", 3)).toBe("/football/competitions/3");
+    expect(paths.player(9)).toBe("/players/9");
+  });
+
+  it("encodes each segment", () => {
+    expect(paths.season("football", "a/b c")).toBe("/football/seasons/a%2Fb%20c");
+  });
+});
+
+describe("links", () => {
+  it("is null exactly when the page is not built", () => {
+    const calls: Record<PageKind, string | null> = {
+      home: links.home(),
+      game: links.game("football", 1),
+      season: links.season("football", "1976-77"),
+      gamesSearch: links.gamesSearch("football"),
+      opponent: links.opponent("football", 1),
+      sportsSeasons: links.sportsSeasons(),
+      sport: links.sport("football"),
+      competition: links.competition("football", 1),
+      player: links.player(1),
+    };
+    for (const kind of Object.keys(BUILT) as PageKind[]) {
+      expect(calls[kind] === null, kind).toBe(!BUILT[kind]);
+    }
+  });
+
+  it("links the built pages with the same path as paths", () => {
+    expect(links.home()).toBe("/");
+    expect(links.game("football", 5)).toBe(paths.game("football", 5));
+  });
+
+  it("has the season, search, opponent and reserved pages unbuilt for now", () => {
+    expect(links.season("football", "1976-77")).toBeNull();
+    expect(links.sport("football")).toBeNull();
+    expect(links.competition("football", 1)).toBeNull();
+  });
+});

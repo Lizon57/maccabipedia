@@ -95,7 +95,7 @@ Never edit that repository from here.
 |---|---|
 | `.claude/agents/` | The team (see Workflow) |
 | `docs/` | Roadmap, task files, decisions, stack, data pipeline, games, features, target schema (partly tracked: see `.gitignore`) |
-| `frontend/` | The Next.js app (pnpm): site shell, generated API types, RTL lint (`docs/frontend.md`) |
+| `frontend/` | The Next.js app (pnpm): site shell, game page, shared UI blocks, generated API types, RTL and no-red checks (`docs/frontend.md`) |
 | `backend/` | The Python project (uv): `mp-data` pipeline and the read API `mp-api` (`docs/data-pipeline.md`, `docs/api.md`) |
 | `data/` | Committed raw Cargo snapshot, ID registry (`ids.json`) and static JSON |
 

@@ -1,3 +1,9 @@
+import { PageColumn } from "@/components/ui/page-column";
+
 export default function HomePage() {
-  return <h1>מכביפדיה</h1>;
+  return (
+    <PageColumn clearDisc>
+      <h1>מכביפדיה</h1>
+    </PageColumn>
+  );
 }

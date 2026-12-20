@@ -7,7 +7,7 @@ import "./globals.css";
 import styles from "./layout.module.css";
 
 export const metadata: Metadata = {
-  title: "מכביפדיה",
+  title: { default: "מכביפדיה", template: "%s | מכביפדיה" },
 };
 
 const menu = buildMenu();

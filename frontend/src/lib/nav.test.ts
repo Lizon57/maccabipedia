@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildMenu, type Menu, type MenuLink, sectionForPath } from "./nav";
+import { SPORTS } from "./params";
 
 function allLinks(menu: Menu): MenuLink[] {
   return [...menu.beforeSymbol, ...menu.afterSymbol].flatMap((item) =>
@@ -50,5 +51,21 @@ describe("sectionForPath", () => {
   it("gives null for pages outside any section", () => {
     expect(sectionForPath("/")).toBeNull();
     expect(sectionForPath("/nope")).toBeNull();
+  });
+  it("marks a game page as the games section", () => {
+    for (const sport of SPORTS) {
+      expect(sectionForPath(`/${sport}/games/42`)).toBe("games");
+    }
+  });
+  it("does not match other paths under games", () => {
+    for (const p of [
+      "/football/games",
+      "/football/games/abc",
+      "/football/games/1/x",
+      "/football/games/01",
+      "/handball/games/1",
+    ]) {
+      expect(sectionForPath(p), p).toBeNull();
+    }
   });
 });

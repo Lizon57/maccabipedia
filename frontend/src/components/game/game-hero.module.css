@@ -1,0 +1,321 @@
+/* The game hero (T08). Phone layout by default; 48rem switches sizes, breadcrumb form and the
+   score row's grid. The disc clearance starts at 75rem, the same width as the header's. */
+
+.band {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-navy);
+  color: var(--color-white);
+}
+
+/* Line-art: faint, behind everything. One of the two is shown per breakpoint. */
+.art {
+  position: absolute;
+  inset: 0;
+  color: var(--color-white);
+  opacity: 0.09;
+  pointer-events: none;
+}
+
+.artWide,
+.artPhone {
+  position: absolute;
+  inset: 0;
+}
+
+.artWide {
+  display: none;
+}
+
+.main {
+  position: relative;
+  padding-block-start: var(--space-3);
+}
+
+/* Top lines, on the start side at every width. On phones the disc sits in the header, so the
+   lines may use the full width. From 48rem the row has two sides (the breadcrumb on the
+   start side, the `topEnd` slot on the end side), each kept to its half. */
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.topStart {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+/* Hidden below 48rem: out of the accessibility tree and the tab order too. */
+.topEnd {
+  display: none;
+}
+
+.crumbs {
+  --muted-text: var(--color-muted-on-dark);
+  color: var(--color-on-blue);
+  font-size: var(--text-xs);
+}
+
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crumbs li + li::before {
+  content: "·" / "";
+  margin-inline-end: var(--space-2);
+}
+
+/* The competition is in the yellow line already: phones show sport and season only. */
+.crumbCompetition {
+  display: none;
+}
+
+.crumbLink {
+  display: inline-block;
+  padding-block: var(--space-1);
+}
+
+a.crumbLink {
+  text-decoration: underline;
+}
+
+.competition {
+  margin: var(--space-1) 0 0;
+  color: var(--color-yellow);
+  font-size: var(--text-md);
+  font-weight: 800;
+}
+
+/* Teams, score and result. */
+/* Phones: the two names side by side on top, the score centred below them, then the result. */
+.row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas:
+    "home away"
+    "score score"
+    "result result";
+  align-items: start;
+  gap: var(--space-3) var(--space-2);
+  padding-block: var(--space-4) var(--space-5);
+}
+
+.home {
+  grid-area: home;
+}
+
+.away {
+  grid-area: away;
+}
+
+.scoreArea {
+  grid-area: score;
+  display: flex;
+  justify-content: center;
+}
+
+.resultArea {
+  grid-area: result;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  margin-block-start: 0;
+}
+
+/* The name's size follows its column (container query units): 1cqi is 1% of the column. */
+.team {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.name {
+  margin: 0;
+  max-inline-size: 100%;
+  font-size: clamp(var(--text-base), 15cqi, var(--text-lg));
+  font-weight: 800;
+  /* Last resort, never `anywhere`: words break between words first. */
+  overflow-wrap: break-word;
+  line-height: 1.2;
+}
+
+.score {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.long {
+  font-size: 40px;
+}
+
+.box {
+  padding: var(--space-1) 10px;
+  border: 2px solid var(--result-plain-border-on-navy);
+  border-radius: var(--radius-sm);
+  color: var(--color-white);
+}
+
+.winner {
+  border-color: var(--result-winner-bg);
+  background: var(--result-winner-bg);
+  color: var(--result-winner-fg);
+}
+
+.colon {
+  color: var(--color-yellow);
+  font-size: 34px;
+}
+
+.result {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 800;
+}
+
+.line {
+  inline-size: 22px;
+  block-size: 2px;
+  background: var(--color-yellow);
+}
+
+.note {
+  margin: 0;
+  color: var(--color-on-blue);
+  font-size: var(--text-2xs);
+  text-align: center;
+}
+
+/* Facts strip. */
+.facts {
+  position: relative;
+  border-block-start: 1px solid var(--color-navy-line);
+  background: var(--color-navy-deep);
+}
+
+.factsColumn {
+  padding-block: var(--space-4);
+}
+
+@media (min-width: 48rem) {
+  .topStart,
+  .topEnd {
+    max-inline-size: calc(50% - var(--space-3));
+  }
+
+  .topEnd {
+    display: block;
+    min-inline-size: 0;
+    margin-inline-start: auto;
+  }
+
+  .artWide {
+    display: block;
+  }
+
+  .artPhone {
+    display: none;
+  }
+
+  .crumbs {
+    font-size: var(--text-sm);
+  }
+
+  .crumbs li + li::before {
+    content: "›" / "";
+  }
+
+  .crumbCompetition {
+    display: list-item;
+  }
+
+  .competition {
+    font-size: var(--text-lg);
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas:
+      "home score away"
+      "home result away";
+    align-items: center;
+    gap: 0 var(--space-6);
+    padding-block: var(--space-5) var(--space-6);
+  }
+
+  .resultArea {
+    margin-block-start: var(--space-3);
+  }
+
+  .name {
+    font-size: clamp(var(--text-lg), 15cqi, var(--text-display));
+    line-height: 1.15;
+  }
+
+  .score {
+    gap: 18px;
+    font-size: 88px;
+  }
+
+  .long {
+    font-size: 70px;
+  }
+
+  .box {
+    padding: var(--space-2) 22px;
+    border-width: 3px;
+    border-radius: var(--radius-md);
+  }
+
+  .colon {
+    font-size: 64px;
+  }
+
+  .result {
+    gap: var(--space-3);
+    font-size: var(--text-lg);
+  }
+
+  .line {
+    inline-size: 28px;
+  }
+
+  .note {
+    font-size: var(--text-xs);
+  }
+
+  .factsColumn {
+    padding-block: var(--space-4);
+  }
+}
+
+/* From the shell's breakpoint the header's disc is centred and hangs into the band: keep the
+   top lines out of its half-width and start the score row below it. */
+@media (min-width: 75rem) {
+  .topStart,
+  .topEnd {
+    max-inline-size: calc(50% - var(--disc-size-desktop) / 2 - var(--space-4));
+  }
+
+  .top {
+    min-block-size: calc(var(--shell-overhang) + var(--space-4) - var(--space-3));
+  }
+}

@@ -1,0 +1,40 @@
+.nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+/* Fixed slots: previous in column 1 (start), next in column 2, even when the other is missing. */
+.previous {
+  grid-column: 1;
+  min-inline-size: 0;
+}
+
+.next {
+  grid-column: 2;
+  min-inline-size: 0;
+}
+
+/* Under the hero, on phones. */
+.row {
+  align-items: stretch;
+  padding-block: var(--space-3) var(--space-4);
+}
+
+/* In the hero's top row, from 48rem: equal columns sized to the wider link. */
+.hero {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .hero {
+    display: grid;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    margin-inline-start: auto;
+  }
+
+  .row {
+    display: none;
+  }
+}

@@ -79,11 +79,21 @@ def _score(pair: tuple[int, int] | None) -> Score | None:
     return None if pair is None else Score(maccabi=pair[0], opponent=pair[1])
 
 
+def _result_fields(game: Game, sport: Sport) -> dict[str, object]:
+    """The shown score and the derived result of a summary, derived only through `rules`."""
+    result = rules.derive_result(game)
+    return {
+        "score": _score(rules.shown_score(game, sport)),
+        "result": None if result is None else RESULT_NAMES[result],
+        "awarded": None if game.awarded is None else AWARDED_NAMES[game.awarded],
+        "penalties": None if game.penalties is None else PENALTIES_NAMES[game.penalties],
+    }
+
+
 def _summary_fields(game: Game, sport: Sport, refs: Refs) -> dict[str, object]:
     competition = refs.competitions[game.competition_id]
     opponent = refs.teams[game.opponent_id]
     venue = None if game.venue_id is None else refs.venues[game.venue_id]
-    result = rules.derive_result(game)
     return {
         "id": game.id,
         "played_on": game.played_on,
@@ -93,10 +103,7 @@ def _summary_fields(game: Game, sport: Sport, refs: Refs) -> dict[str, object]:
         "opponent": TeamRef(id=opponent.id, name=opponent.name),
         "home_away": HOME_AWAY_NAMES[game.home_away],
         "venue": None if venue is None else VenueRef(id=venue.id, name=venue.name),
-        "score": _score(rules.shown_score(game, sport)),
-        "result": None if result is None else RESULT_NAMES[result],
-        "awarded": None if game.awarded is None else AWARDED_NAMES[game.awarded],
-        "penalties": None if game.penalties is None else PENALTIES_NAMES[game.penalties],
+        **_result_fields(game, sport),
     }
 
 

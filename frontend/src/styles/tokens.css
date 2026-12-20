@@ -45,6 +45,49 @@
   --focus-outline: 3px solid var(--color-yellow);
   --focus-ring: 0 0 0 6px var(--color-ink);
 
+  /* Content (T08, D75): type, space, radius, colours and the result style for page content. */
+  --text-2xs: 13px;
+  --text-xs: 14px;
+  --text-sm: 15px;
+  --text-base: 16px;
+  --text-md: 18px;
+  --text-lg: 20px;
+  --text-display: 38px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --page-gutter: 16px; /* 32px from 48rem, see the media query below */
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-pill: 999px;
+
+  --color-navy-deep: #0a2463; /* facts strip */
+  --color-navy-line: #23407e; /* its top border */
+  /* Labels and "unknown" on navy: 7.89:1 on --color-navy, 6.90:1 on --color-navy-deep. */
+  --color-label-on-navy: #9fb4d6;
+  /* Muted text on the page: 5.22:1 on --color-page, 5.65:1 on white. The shell's
+     --color-muted-on-light is only 3.36:1 on --color-page. */
+  --color-muted-on-page: #5d6878;
+
+  /* Result style: the result is always written in words; the winner is marked by a yellow
+     fill with navy digits. No result colours exist (no red, no green). */
+  --result-winner-bg: var(--color-yellow);
+  --result-winner-fg: var(--color-navy);
+  /* Decorative outline of the plain score box; its digits are white (16.6:1 on navy). */
+  --result-plain-border-on-navy: #3a568f;
+
   --shadow-disc: 0 4px 14px rgb(2 25 82 / 35%);
   --shadow-panel: 0 12px 28px rgb(2 25 82 / 22%);
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --page-gutter: 32px;
+  }
 }

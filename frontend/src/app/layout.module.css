@@ -1,10 +1,6 @@
+/* Full-bleed: pages that want the 1200px column wrap their content in <PageColumn>. */
 .main {
   flex: 1 0 auto;
   box-sizing: border-box;
   inline-size: 100%;
-  max-inline-size: var(--content-max-width);
-  margin-inline: auto;
-  /* Page titles must never sit under the symbol disc that hangs below the header. */
-  padding-block: calc(var(--shell-overhang) + 24px) 48px;
-  padding-inline: 16px;
 }

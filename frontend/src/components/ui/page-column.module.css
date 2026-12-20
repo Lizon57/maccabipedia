@@ -1,0 +1,12 @@
+.column {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: var(--content-max-width);
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+}
+
+/* Titles must never sit under the symbol disc that hangs below the header. */
+.clearDisc {
+  padding-block: calc(var(--shell-overhang) + var(--space-5)) var(--space-7);
+}

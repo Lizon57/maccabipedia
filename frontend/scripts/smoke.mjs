@@ -54,4 +54,43 @@ for (const [path, status, text] of [
   pass(name);
 }
 
+// 3. The game page: a football game from the API, through the rewrite.
+{
+  const name = "web /football/games/<id>";
+  const listResponse = await get(name, `${WEB}/api/sports/football/seasons/1976-77/games`);
+  if (listResponse.status !== 200) fail(name, `season list status ${listResponse.status}`);
+  const list = await listResponse.json().catch(() => null);
+  const id = list?.games?.[0]?.id;
+  if (!Number.isInteger(id)) fail(name, "no game ID in the season list");
+
+  const detailResponse = await get(name, `${WEB}/api/sports/football/games/${id}`);
+  if (detailResponse.status !== 200) fail(name, `game status ${detailResponse.status}`);
+  const detail = await detailResponse.json().catch(() => null);
+  const nextId = detail?.next?.id;
+  if (!Number.isInteger(nextId)) fail(name, "the game has no next game to link to");
+
+  const response = await get(name, `${WEB}/football/games/${id}`);
+  if (response.status !== 200) fail(name, `status ${response.status}`);
+  const html = await response.text();
+  for (const mark of [...SHELL_MARKS, "aria-labelledby=", "נתיב ניווט", "משחקים סמוכים"]) {
+    if (!html.includes(mark)) fail(name, `missing ${mark}`);
+  }
+  if (!html.includes(`href="/football/games/${nextId}"`)) fail(name, "no link to the next game");
+  if (html.includes("כל משחקי עונת")) fail(name, "has the season link");
+  if (html.includes('href="#"')) fail(name, 'has href="#"');
+  pass(name);
+
+  // 4. Not found: another sport's game, a malformed ID, an unknown ID.
+  for (const path of [
+    `/basketball/games/${id}`,
+    "/football/games/abc",
+    "/football/games/999999999",
+  ]) {
+    const notFoundName = `web ${path} is 404`;
+    const notFoundResponse = await get(notFoundName, `${WEB}${path}`);
+    if (notFoundResponse.status !== 404) fail(notFoundName, `status ${notFoundResponse.status}`);
+    pass(notFoundName);
+  }
+}
+
 console.log("smoke passed");

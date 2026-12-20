@@ -1,0 +1,59 @@
+// The one URL table (D74): every page type, built or reserved. Pages use `links`, which gives
+// null for a page not built yet (callers render muted "(בקרוב)" text, never a dead link).
+// `paths` always gives the path (tests, later redirects). When a page lands, flip its BUILT flag.
+import type { Sport } from "./api/types";
+
+export type PageKind =
+  | "home"
+  | "game"
+  | "season"
+  | "gamesSearch"
+  | "opponent"
+  | "sportsSeasons"
+  | "sport"
+  | "competition"
+  | "player";
+
+export const BUILT: Readonly<Record<PageKind, boolean>> = {
+  home: true,
+  game: true, // T08
+  season: false, // T07
+  gamesSearch: false, // T13
+  opponent: false, // T19
+  sportsSeasons: false, // T09
+  sport: false, // reserved, no page planned
+  competition: false, // reserved, no page planned
+  player: false, // parked
+};
+
+const seg = encodeURIComponent;
+
+export const paths = {
+  home: (): string => "/",
+  game: (sport: Sport, id: number): string => `/${seg(sport)}/games/${seg(String(id))}`,
+  season: (sport: Sport, slug: string): string => `/${seg(sport)}/seasons/${seg(slug)}`,
+  gamesSearch: (sport: Sport): string => `/${seg(sport)}/games`,
+  opponent: (sport: Sport, id: number): string => `/${seg(sport)}/opponents/${seg(String(id))}`,
+  sportsSeasons: (): string => "/seasons",
+  sport: (sport: Sport): string => `/${seg(sport)}`,
+  competition: (sport: Sport, id: number): string =>
+    `/${seg(sport)}/competitions/${seg(String(id))}`,
+  player: (id: number): string => `/players/${seg(String(id))}`,
+} as const satisfies Record<PageKind, (...args: never[]) => string>;
+
+function gated<A extends unknown[]>(kind: PageKind, path: (...args: A) => string) {
+  return (...args: A): string | null => (BUILT[kind] ? path(...args) : null);
+}
+
+/** Same arguments as `paths`; null while the page is not built. */
+export const links = {
+  home: gated("home", paths.home),
+  game: gated("game", paths.game),
+  season: gated("season", paths.season),
+  gamesSearch: gated("gamesSearch", paths.gamesSearch),
+  opponent: gated("opponent", paths.opponent),
+  sportsSeasons: gated("sportsSeasons", paths.sportsSeasons),
+  sport: gated("sport", paths.sport),
+  competition: gated("competition", paths.competition),
+  player: gated("player", paths.player),
+} as const;

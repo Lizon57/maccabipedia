@@ -21,4 +21,10 @@ describe("shell breakpoint", () => {
     const source = readFileSync(new URL("./site-nav.tsx", import.meta.url), "utf8");
     expect(source).toContain(`"(min-width: ${width})"`);
   });
+
+  it("uses the header's width for the hero's disc rule, beside its own 48rem content query", () => {
+    const [width] = minWidths("./site-header.module.css");
+    const hero = minWidths("../game/game-hero.module.css");
+    expect(new Set(hero)).toEqual(new Set(["48rem", width]));
+  });
 });
