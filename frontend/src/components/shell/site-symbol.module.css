@@ -1,0 +1,13 @@
+.box {
+  display: inline-block;
+  flex: none;
+  inline-size: var(--symbol-size);
+  block-size: var(--symbol-size);
+}
+
+.image {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}

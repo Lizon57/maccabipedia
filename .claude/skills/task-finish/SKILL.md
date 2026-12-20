@@ -25,7 +25,7 @@ the work (a junior through the tech lead, docs through the docs maintainer).
 - `docs/roadmap.md`: the task is under **Done** with its date, and not under Open.
 - Notes left for later in the task's Log (by the tech lead, reviewer or owner) are either
   on the roadmap as a task, recorded as a decision, or explicitly dropped. Bring any that
-  are none of these to step 3.
+  are none of these to step 4.
 
 ## 2. No leftovers
 
@@ -42,13 +42,28 @@ the work (a junior through the tech lead, docs through the docs maintainer).
   allow-list (ask if unsure).
 - **Agents:** no task agent is still running; stop only those this session started.
 
-## 3. Refill and prioritise the roadmap
+## 3. Health review (every 3 finished tasks)
+
+Count the tasks finished since the last health review (the line in `docs/roadmap.md`,
+this task included). At 3 or more, ask the `tech-lead` (text only, no edits) to review
+the whole code base, not just this task:
+
+- **File structure:** do folders and modules still fit what the code has become?
+- **Design system:** tokens, shared components and CSS conventions: duplication,
+  missing tokens, components that should be shared.
+- **Scale:** is the code ready for the next tasks and for the whole wiki and Postgres?
+
+Each finding becomes a tech task proposal for step 4, a decision, or is dropped with a
+reason. Update the roadmap's health review line to this task's ID and date.
+
+## 4. Refill and prioritise the roadmap
 
 The roadmap must hold **10 open tasks in priority order** after this step.
 
 1. **Proposals, in parallel.** Ask the `tech-lead` and the `product-manager` (resume them
    if they ran this session) each for:
-   - enough new tasks of their own kind to reach 10 open between them (the finished
+   - enough new tasks of their own kind to reach 10 open between them (the tech lead
+     includes the health review's task proposals, if one ran) (the finished
      task's owner proposes at least one), each: title, up to 2 sentences, need, effort;
    - their priority order of **all** open tasks (existing + proposed), one line of reason
      each.
@@ -61,10 +76,11 @@ The roadmap must hold **10 open tasks in priority order** after this step.
    `Priority` column (1 = next), every row with owner, need, effort, status `open`. Fix
    any row that is out of date with what the finished task changed.
 
-## 4. Report to the user
+## 5. Report to the user
 
 Short:
 - the task closed (ID, title), checks passed, anything fixed on the way;
+- the health review's findings, if one ran;
 - the leftovers removed or still waiting for a decision;
 - the new roadmap: the top 3 by priority, and what was added;
 - what changed in the tree, and a suggested commit message.

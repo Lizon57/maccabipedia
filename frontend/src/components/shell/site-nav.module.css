@@ -1,0 +1,276 @@
+/*
+ * The menu. Phone layout is the base; the desktop row is added from the shell breakpoint up.
+ * Placement in the header grid comes from the class names the header passes in.
+ *
+ * Breakpoint: 75rem (1200px). Measured (T06): the wider half of row 2 (תארים, ההיסטוריה,
+ * אוהדים ותרבות, מכבימדיה) is 461.9px in Rubik, 461.9px in Heebo, 434.7px in Assistant (widest:
+ * Heebo, by a hair). Needed = 2 x 461.9 + 210px symbol gap + 40px margin = 1174px, under 1200px.
+ * Change the font or the menu labels: measure again. Keep equal to DESKTOP_QUERY in site-nav.tsx
+ * and to the media query in site-header.module.css.
+ */
+
+/* ---------- Phone: button + drawer (base) ---------- */
+
+.menuButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--touch-target);
+  block-size: var(--touch-target);
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-white); /* always on the blue header row */
+  cursor: pointer;
+}
+
+.nav {
+  display: none;
+  position: fixed;
+  inset-inline: 0;
+  inset-block-start: calc(var(--header-row-1-phone) + var(--header-row-2-phone));
+  inset-block-end: 0;
+  z-index: var(--z-drawer);
+  overflow-y: auto;
+  background: var(--color-white);
+  color: var(--color-text);
+}
+
+.nav[data-open="true"] {
+  display: block;
+}
+
+.side,
+.links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gap {
+  display: none;
+}
+
+.summary,
+.plain {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 52px;
+  padding-inline: 20px;
+  box-sizing: border-box;
+  border-block-end: 1px solid var(--color-border-soft);
+  font-size: 17px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.plain {
+  inline-size: 100%;
+}
+
+/* Colour is set on real links only: an unbuilt entry (no <a>) keeps its muted colour. */
+.summary,
+a.plain {
+  color: var(--color-ink);
+}
+
+.summary {
+  list-style: none;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.chevron {
+  display: inline-flex;
+  margin-inline-start: auto;
+  transition: transform 0.15s;
+}
+
+.item[open] > .summary .chevron {
+  transform: rotate(180deg);
+}
+
+.summary.current,
+a.plain.current {
+  border-inline-start: 4px solid var(--color-yellow);
+  color: var(--color-blue);
+  font-weight: 700;
+}
+
+.panel {
+  padding: 4px 20px 16px;
+  background: var(--color-white);
+  /* Muted entries on a light background. */
+  --muted-text: var(--color-muted-on-light);
+}
+
+.panelInner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.groupTitle {
+  margin: 12px 0 0;
+  color: var(--color-blue);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--touch-target);
+  text-decoration: none;
+}
+
+a.link {
+  color: var(--color-text);
+}
+
+a.link:hover {
+  color: var(--color-blue);
+  text-decoration: underline;
+}
+
+/* ---------- No JavaScript on a phone: no button, the menu sits inline under the header ---------- */
+
+@media (scripting: none) {
+  .menuButton {
+    display: none;
+  }
+
+  .nav.nav {
+    display: block;
+    position: static;
+    grid-column: 1 / -1;
+    grid-row: auto;
+    overflow: visible;
+  }
+}
+
+/* ---------- Desktop: the navy row 2 with panels ---------- */
+
+@media (min-width: 75rem) {
+  .menuButton {
+    display: none;
+  }
+
+  .nav.nav,
+  .nav[data-open="true"] {
+    display: grid;
+    /* The 210px middle gap holds the symbol disc (same as the header grid). */
+    grid-template-columns: 1fr 210px 1fr;
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    overflow: visible;
+    min-block-size: var(--header-row-2-desktop);
+    background: var(--color-navy);
+    color: var(--color-white);
+    /* Muted entries on the navy row. */
+    --muted-text: var(--color-muted-on-dark);
+  }
+
+  .gap {
+    display: block;
+  }
+
+  .side {
+    display: flex;
+  }
+
+  .before {
+    justify-content: flex-end;
+  }
+
+  .summary,
+  .plain {
+    inline-size: auto;
+    block-size: var(--header-row-2-desktop);
+    min-block-size: 0;
+    padding-inline: 18px;
+    gap: 5px;
+    border-block-start: 3px solid transparent;
+    border-block-end: 3px solid transparent;
+    border-inline-start: 0;
+    font-size: 16px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .summary,
+  a.plain {
+    color: var(--color-white);
+  }
+
+  .summary:hover,
+  a.plain:hover {
+    color: var(--color-yellow);
+  }
+
+  .summary.current,
+  a.plain.current {
+    border-block-end-color: var(--color-yellow);
+    border-inline-start: 0;
+    color: var(--color-yellow);
+    font-weight: 500;
+  }
+
+  /* The page behind, dimmed while a panel is open (a click on it is an outside click). */
+  .nav:has(details[open])::before {
+    content: "";
+    /* Fixed: covers everything below the menu row down to the viewport bottom, however far the
+       page is scrolled. --dim-top (the row's bottom edge in the viewport) is kept by site-nav.tsx;
+       the fallback is the unscrolled position. */
+    position: fixed;
+    inset-inline: 0;
+    inset-block-start: var(
+      --dim-top,
+      calc(var(--header-row-1-desktop) + var(--header-row-2-desktop))
+    );
+    inset-block-end: 0;
+    z-index: 0; /* below the panel and the symbol disc (z-index 2), inside the header's stacking context */
+    background: rgb(2 25 82 / 35%);
+  }
+
+  /* Full-width white panel under the header, anchored to the nav (the row spans the header). */
+  .panel {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 100%;
+    z-index: 1;
+    padding: 0;
+    border-block-start: 4px solid var(--color-yellow);
+    background: var(--color-white);
+    box-shadow: var(--shadow-panel);
+    color: var(--color-text);
+  }
+
+  .panelInner {
+    flex-direction: row;
+    gap: 40px;
+    box-sizing: border-box;
+    max-inline-size: 1240px;
+    margin-inline: auto;
+    padding: 28px 32px;
+  }
+
+  .group {
+    min-inline-size: 140px;
+  }
+
+  .groupTitle {
+    margin: 0 0 6px;
+  }
+
+  .link {
+    padding-block: 10px;
+    box-sizing: border-box;
+  }
+}

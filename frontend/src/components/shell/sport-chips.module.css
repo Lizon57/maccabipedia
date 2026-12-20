@@ -1,0 +1,68 @@
+/* A static placeholder (not interactive). Phone look by default (small yellow pill, no tick
+   box); the header sets the --chip-* variables for the desktop look (white chip with tick box)
+   in its own shell media query. */
+.group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+.label {
+  display: var(--chips-label-display, none);
+  color: var(--color-white);
+  font-weight: 500;
+  white-space: nowrap;
+  margin-inline-end: 4px;
+}
+
+.chip {
+  flex: var(--chip-flex, none);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--chip-gap, 4px);
+  box-sizing: border-box;
+  min-block-size: var(--chip-block-size, 28px);
+  padding-inline: var(--chip-padding-inline, 10px);
+  border-radius: var(--chip-radius, 999px);
+  border: 1.5px solid var(--chip-on-bg, var(--color-yellow));
+  background: var(--chip-on-bg, var(--color-yellow));
+  color: var(--color-ink);
+  font-size: var(--chip-font-size, 13px);
+  font-weight: 700;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.icon {
+  display: inline-flex;
+}
+
+.icon svg {
+  inline-size: var(--chip-icon-size, 13px);
+  block-size: var(--chip-icon-size, 13px);
+}
+
+.box {
+  display: var(--chip-box-display, none);
+  align-items: center;
+  justify-content: center;
+  inline-size: 18px;
+  block-size: 18px;
+  border-radius: 5px;
+  border: 1.5px solid var(--color-blue);
+  background: var(--color-blue);
+  color: var(--color-white);
+}
+
+/* Under 368px (320 and 360px phones) the icons go before the words do. */
+@media (max-width: 22.99rem) {
+  .icon {
+    display: none;
+  }
+
+  .chip {
+    padding-inline: 8px;
+  }
+}

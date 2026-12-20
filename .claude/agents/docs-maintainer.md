@@ -27,7 +27,9 @@ is worse than no doc. Prefer tables and lists to prose; cut what the code alread
 - Read the approved task file, its diff and any decisions made, and the docs they touch.
   Update those docs in place; create an area doc only when a new area appears, and add
   it to the index.
-- A new decision gets a new row in `decisions.md`; never edit an old row away.
+- A new decision gets a new row in `decisions.md`: what, why and what was rejected, in a
+  sentence or two each; details (values, file names, measurements) go in the doc the row
+  names. A superseded row shrinks to "Superseded by D<nn>"; never delete a row or reuse an ID.
 - Docs are in English; Hebrew only for names and UI text quoted from the site.
 - Edit only `docs/`, `README.md` and the Layout table in `CLAUDE.md`. Never touch code,
   never commit or push. Report in a few lines which docs changed and why.

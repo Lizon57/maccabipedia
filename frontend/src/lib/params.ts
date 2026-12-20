@@ -6,14 +6,3 @@ export const SPORTS = ["football", "basketball", "volleyball"] as const satisfie
 type MissingSports = Exclude<Sport, (typeof SPORTS)[number]>;
 const _sportsCoverEverySport: [MissingSports] extends [never] ? true : never = true;
 void _sportsCoverEverySport;
-
-export function parseSport(value: string): Sport | null {
-  return (SPORTS as readonly string[]).includes(value) ? (value as Sport) : null;
-}
-
-/** Same as the backend SEASON_SLUG_PATTERN. */
-export const SEASON_SLUG_RE = /^\d{4}(-\d{2})?$/;
-
-export function isSeasonSlug(value: string): boolean {
-  return SEASON_SLUG_RE.test(value);
-}

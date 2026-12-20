@@ -43,6 +43,8 @@ stops and reports it; the main session takes it to whoever can answer.
     the roadmap to 10 and agree its priority order. The project is then at point zero,
     ready for the next task (`.claude/skills/task-finish/SKILL.md`).
 
+**Health review, every 3 finished tasks.** When 3 tasks have been finished since the last review (`docs/roadmap.md` notes the last one), `/task-finish` has the tech lead step back from the task and review the whole code base: does the file structure still fit, does the design system (tokens, shared components, CSS conventions) need work, and is the code ready for the next tasks at scale (the whole wiki, Postgres)? Each finding becomes a tech task on the roadmap, a decision, or is dropped with a reason; nothing is fixed outside a task.
+
 Any reviewer who rejects the same task 3 times stops the loop and the question goes to
 the user. Every approval and rejection is logged at the end of the task file, and the
 task's status line is kept current: `described → planned → plan approved → in progress
@@ -93,7 +95,7 @@ Never edit that repository from here.
 |---|---|
 | `.claude/agents/` | The team (see Workflow) |
 | `docs/` | Roadmap, task files, decisions, stack, data pipeline, games, features, target schema (partly tracked: see `.gitignore`) |
-| `frontend/` | The Next.js app (pnpm): routes, generated API types, RTL lint (`docs/frontend.md`) |
+| `frontend/` | The Next.js app (pnpm): site shell, generated API types, RTL lint (`docs/frontend.md`) |
 | `backend/` | The Python project (uv): `mp-data` pipeline and the read API `mp-api` (`docs/data-pipeline.md`, `docs/api.md`) |
 | `data/` | Committed raw Cargo snapshot, ID registry (`ids.json`) and static JSON |
 
@@ -116,7 +118,7 @@ From `frontend/` (pnpm; `docs/frontend.md`):
 | `pnpm check` | Quality gate: Biome + RTL lint, `api:types:check`, typecheck, Vitest |
 | `pnpm lint` / `pnpm format` / `pnpm typecheck` / `pnpm test` | The parts of the gate |
 | `pnpm api:types` / `pnpm api:types:check` | Regenerate / verify TS types from `backend/openapi.json` |
-| `pnpm smoke` | End-to-end check against the running API (:8000) and web (:3000) |
+| `pnpm smoke` | Check the running web (:3000): the shell, and its `/api` rewrite to the API (:8000) |
 
 Grows with each task; keep this table current.
 

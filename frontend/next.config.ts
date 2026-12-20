@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-// Same default as API_BASE_URL in src/lib/api/client.ts (the config loader keeps this file standalone).
+// The API server; /api/* on the Next server is rewritten there.
 const apiUrl = process.env.API_INTERNAL_URL ?? "http://127.0.0.1:8000";
 
 const nextConfig: NextConfig = {

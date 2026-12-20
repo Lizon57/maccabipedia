@@ -1,3 +1,50 @@
 :root {
-  /* Design tokens: colours, spacing, type scale. T06 fills this in. */
+  /* Colours (the wiki skin, mockup E). */
+  --color-blue: #195da6; /* header */
+  --color-navy: #021952; /* menu row 2 */
+  --color-ink: #0b2a4b; /* dark text on light, focus ring */
+  --color-yellow: #ffdd00; /* ring, active item, focus */
+  --color-white: #ffffff;
+  --color-page: #f4f6f9;
+  --color-text: #1a1a1a;
+  --color-text-secondary: #404040;
+  --color-border: #c8c8c8;
+  --color-border-soft: #e3e7ee;
+  --color-on-blue: #cfe0f3; /* 4.94:1 on --color-blue */
+
+  /* Unbuilt entries: muted, still readable (3:1 or more), one per background. */
+  --color-muted-on-light: #7d8796; /* 3.63:1 on white panels and the drawer */
+  --color-muted-on-dark: #7f95b8; /* 5.46:1 on --color-navy (row 2) */
+
+  /* Font: Assistant, set by next/font in src/app/font.ts (one variable, used everywhere). */
+  --font-family-site: var(--font-site), system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+
+  /* Header: row heights (desktop / phone), the yellow disc and its border. */
+  --header-row-1-desktop: 76px;
+  --header-row-2-desktop: 52px;
+  --header-row-1-phone: 54px;
+  --header-row-2-phone: 42px; /* small chips (28px) */
+  --disc-size-desktop: 152px;
+  --disc-size-phone: 92px;
+  --disc-border-desktop: 5px;
+  --disc-border-phone: 3px;
+  /* Symbol image box (inside the disc). */
+  --symbol-size-header-desktop: 124px; /* the star's yellow edge melts into the disc */
+  --symbol-size-header-phone: 74px;
+  /* How far the disc hangs below the header over the page. */
+  --shell-overhang: 32px;
+
+  --content-max-width: 1200px;
+  --touch-target: 44px;
+
+  /* Stacking. */
+  --z-header: 40;
+  --z-drawer: 50;
+
+  /* Focus ring: yellow outline with a navy ring. */
+  --focus-outline: 3px solid var(--color-yellow);
+  --focus-ring: 0 0 0 6px var(--color-ink);
+
+  --shadow-disc: 0 4px 14px rgb(2 25 82 / 35%);
+  --shadow-panel: 0 12px 28px rgb(2 25 82 / 22%);
 }

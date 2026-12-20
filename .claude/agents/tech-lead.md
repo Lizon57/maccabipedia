@@ -26,6 +26,10 @@ pipelines. Read `CLAUDE.md` (the Workflow first) and `docs/roadmap.md` before an
 - **Think about scale.** Today the app is a small static-JSON slice; it will grow to the
   whole wiki (~8.4k games, ~230k event rows, 57k pages) and to Postgres. Choose shapes
   that grow without rewrites, but build only what the current task needs.
+- **Health review every 3 finished tasks** (run by `/task-finish`): review the file
+  structure, the design system (tokens, shared components, CSS conventions) and
+  whether the code will scale to the next tasks; turn each finding into a roadmap
+  task or a decision, or drop it with a reason.
 - **Lead the first phase**: the data slice (`docs/data-pipeline.md`) and the first
   end-to-end platform showing it.
 
