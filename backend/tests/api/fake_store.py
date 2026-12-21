@@ -3,6 +3,7 @@
 from datetime import date
 
 from maccabipedia.api.schemas import (
+    Achievement,
     CompetitionRef,
     GameDetail,
     GameLink,
@@ -22,7 +23,10 @@ SEASON_TWO_YEARS = SeasonRef(id=496, label="1993/94", slug="1993-94", start_year
 SEASON_SINGLE_YEAR = SeasonRef(id=12, label="1937", slug="1937", start_year=1937)
 
 OPPONENT = TeamRef(id=593, name="הפועל צפרירים חולון")
-COMPETITION = CompetitionRef(id=13, name="גביע המדינה")
+COMPETITION = CompetitionRef(id=13, name="גביע המדינה", official=True)
+LEAGUE = CompetitionRef(id=11, name="ליגה לאומית", official=True)
+# An official competition with a title entry but no game in the season (it still shows).
+NO_GAMES = CompetitionRef(id=14, name="גביע הטוטו", official=True)
 VENUE = VenueRef(id=705, name="אצטדיון רמת גן")
 
 FOOTBALL_GAME_ID = 1042
@@ -57,6 +61,7 @@ def _record(games: int, wins: int, scored: int, conceded: int) -> Record:
         no_result=games - wins,
         scored=scored,
         conceded=conceded,
+        clean_sheets=0,
     )
 
 
@@ -79,12 +84,18 @@ class FakeStore:
                 sport=Sport.FOOTBALL,
                 season=SEASON_TWO_YEARS,
                 record=_record(2, 1, 3, 3),
+                achievements=[
+                    Achievement(competition=LEAGUE, stage="מקום 2", title=None),
+                    Achievement(competition=COMPETITION, stage=None, title="trophy"),
+                    Achievement(competition=NO_GAMES, stage="חצי גמר", title=None),
+                ],
                 games=[previous, current],
             ),
             (Sport.FOOTBALL, "1937"): SeasonGames(
                 sport=Sport.FOOTBALL,
                 season=SEASON_SINGLE_YEAR,
                 record=_record(1, 1, 1, 0),
+                achievements=[],
                 games=[old],
             ),
         }

@@ -1,0 +1,125 @@
+// What the season hero shows, as data (T07): the numbers, the shelf, the titles box, the span.
+// Strings only, no `Date`. The API sends the shelf already filtered (official only) and in
+// order, with `title` set for a won entry, so the front end only puts words on it.
+import type { CrumbItem } from "@/components/ui/hero-band";
+import type { Achievement, SeasonGames, SeasonRecord, SeasonRef, Sport } from "./api/types";
+import { fixed2, monthSpan, percent, signedFixed2 } from "./format";
+import { officialGamesText, SPORT_LABEL, TITLE_LABEL, titlesWord } from "./labels";
+import { links } from "./routes";
+
+/** `text` null: the stage is unknown, shown as "לא ידוע" in the muted colour. */
+export type ShelfCard = { name: string; text: string | null; won: boolean };
+export type SeasonFact = { label: string; value: string };
+
+export type SeasonHeroModel = {
+  h1: string;
+  h1Sport: string;
+  pageTitle: string;
+  breadcrumb: CrumbItem[];
+  /** The months of the official games (all games when none is official); null with no games. */
+  span: string | null;
+  gamesCount: string;
+  /** null when no title was won: no box at all. */
+  titles: { count: number; word: string } | null;
+  /** API order; [] means no shelf. */
+  shelf: ShelfCard[];
+  /** null when there are no official games: no strip. */
+  facts: SeasonFact[] | null;
+  previous: SeasonRef | null;
+  next: SeasonRef | null;
+};
+
+const DASH = "–";
+
+function orDash(value: string | null): string {
+  return value ?? DASH;
+}
+
+function ratio(a: number, b: number): string {
+  return `${a}:${b}`;
+}
+
+function winsFact(r: SeasonRecord): SeasonFact {
+  return { label: "ניצחונות", value: `${r.wins} (${percent(r.wins, r.games)}%)` };
+}
+
+// A Record over Sport: handball fails `tsc` until it is given facts. The win percent is of
+// `record.games` (official games); per-game figures are of the games with a score.
+const SEASON_FACTS: Record<Sport, (r: SeasonRecord) => SeasonFact[]> = {
+  football: (r) => [
+    winsFact(r),
+    { label: "תיקו", value: String(r.draws) },
+    { label: "הפסדים", value: String(r.losses) },
+    { label: "שערים", value: ratio(r.scored, r.conceded) },
+    { label: "רשתות נקיות", value: String(r.clean_sheets) },
+  ],
+  basketball: (r) => {
+    // Per-game figures are of the games with a score: an official game with no score
+    // (`no_result`) is in `games` and the win percent, but not in the averages.
+    const scoredGames = r.games - r.no_result;
+    const scored = fixed2(r.scored, scoredGames);
+    const conceded = fixed2(r.conceded, scoredGames);
+    return [
+      winsFact(r),
+      { label: "הפסדים", value: String(r.losses) },
+      {
+        label: "נקודות למשחק",
+        value: scored === null || conceded === null ? DASH : `${scored}:${conceded}`,
+      },
+      { label: "הפרש למשחק", value: orDash(signedFixed2(r.scored - r.conceded, scoredGames)) },
+    ];
+  },
+  volleyball: (r) => [
+    winsFact(r),
+    { label: "הפסדים", value: String(r.losses) },
+    { label: "מערכות", value: ratio(r.scored, r.conceded) },
+    { label: "יחס מערכות", value: orDash(fixed2(r.scored, r.conceded)) },
+  ],
+};
+
+function shelfCard(entry: Achievement): ShelfCard {
+  const won = entry.title !== null;
+  return {
+    name: entry.competition.name,
+    text: entry.title !== null ? TITLE_LABEL[entry.title] : entry.stage,
+    won,
+  };
+}
+
+/** From the first to the last official game; all games when none is official. */
+function seasonSpan(data: SeasonGames): string | null {
+  const official = data.games.filter((game) => game.competition.official);
+  const games = official.length > 0 ? official : data.games;
+  if (games.length === 0) return null;
+  // ISO dates compare as strings.
+  const dates = games.map((game) => game.played_on).sort();
+  const first = dates[0];
+  const last = dates[dates.length - 1];
+  if (first === undefined || last === undefined) return null;
+  return monthSpan(first, last);
+}
+
+export function seasonHeroModel(
+  data: SeasonGames,
+  adjacent: { previous: SeasonRef | null; next: SeasonRef | null },
+): SeasonHeroModel {
+  const sport = SPORT_LABEL[data.sport];
+  const h1 = `עונת ${data.season.label}`;
+  const won = data.achievements.filter((entry) => entry.title !== null).length;
+  return {
+    h1,
+    h1Sport: ` · ${sport}`,
+    pageTitle: `${h1} · ${sport}`,
+    breadcrumb: [
+      { key: "sport", label: sport, href: links.sport(data.sport) },
+      { key: "seasons", label: "כל העונות", href: links.sportsSeasons() },
+    ],
+    span: seasonSpan(data),
+    gamesCount: officialGamesText(data.record.games),
+    titles: won > 0 ? { count: won, word: titlesWord(won) } : null,
+    shelf: data.achievements.map(shelfCard),
+    facts: data.record.games > 0 ? SEASON_FACTS[data.sport](data.record) : null,
+    previous: adjacent.previous,
+    next: adjacent.next,
+  };
+}

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { Sport } from "@/lib/api/types";
 
 // Faint line-art behind the hero, one per sport. Drawn in `currentColor` (the hero sets the
-// colour and the ~9% opacity). Decorative: the wrapper in game-hero.tsx hides it from screen
+// colour and the ~9% opacity). Decorative: the wrapper in ui/hero-band.tsx hides it from screen
 // readers. `wide` is for 48rem and up, `phone` below; the hero shows one of them by CSS.
 
 const SVG_PROPS = {

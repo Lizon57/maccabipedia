@@ -1,6 +1,6 @@
 // The one API client. Server-side only: it reads process.env and must not be imported by a
 // "use client" file. Every call is uncached (D68); cache tags will go here later.
-import type { GameDetail, Sport } from "./types";
+import type { GameDetail, SeasonGames, SeasonSummary, Sport } from "./types";
 
 // next.config.ts repeats this default for the /api rewrite.
 export const API_BASE_URL = process.env.API_INTERNAL_URL ?? "http://127.0.0.1:8000";
@@ -57,4 +57,21 @@ export function getGame(sport: Sport, id: number): Promise<GameDetail | null> {
   return getJson<GameDetail>(
     `/api/sports/${encodeURIComponent(sport)}/games/${encodeURIComponent(String(id))}`,
   );
+}
+
+/** The sport and the slug must be validated by the caller (`parseSport`, `parseSeasonSlug`). 404 gives null. */
+export function getSeasonGames(sport: Sport, slug: string): Promise<SeasonGames | null> {
+  return getJson<SeasonGames>(
+    `/api/sports/${encodeURIComponent(sport)}/seasons/${encodeURIComponent(slug)}/games`,
+  );
+}
+
+/** A sport's seasons with their records, in order of start year. */
+export async function listSeasons(sport: Sport): Promise<SeasonSummary[]> {
+  const path = `/api/sports/${encodeURIComponent(sport)}/seasons`;
+  const body = await getJson<SeasonSummary[]>(path);
+  if (body === null) {
+    throw new ApiError("API returned 404 for the seasons list", 404, `${API_BASE_URL}${path}`, "");
+  }
+  return body;
 }

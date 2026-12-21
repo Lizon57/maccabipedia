@@ -7,7 +7,7 @@ from maccabipedia.api import assemble
 from maccabipedia.api.assemble import Refs
 from maccabipedia.api.schemas import SEASON_SLUG_PATTERN, Record, Score
 from maccabipedia.dataset.enums import Awarded, HomeAway, Penalties, Sport
-from maccabipedia.dataset.models import Competition, Game, Season, Team, Venue
+from maccabipedia.dataset.models import Achievement, Competition, Game, Season, Team, Venue
 
 SPORTS = list(Sport)
 DEFAULT_AWARDED = {
@@ -28,11 +28,29 @@ COMPETITION = Competition(
     is_international=False,
     is_official=True,
 )
+UNOFFICIAL = Competition(
+    id=21,
+    name="גביע ידידות",
+    current_name=None,
+    is_league=False,
+    is_cup=True,
+    is_international=False,
+    is_official=False,
+)
+CUP = Competition(
+    id=22,
+    name="גביע המדינה",
+    current_name=None,
+    is_league=False,
+    is_cup=True,
+    is_international=False,
+    is_official=True,
+)
 VENUE = Venue(id=30, name="בלומפילד")
 REFS = Refs(
     seasons={5: SEASON, 6: OTHER_SEASON},
     teams={10: TEAM},
-    competitions={20: COMPETITION},
+    competitions={20: COMPETITION, 21: UNOFFICIAL, 22: CUP},
     venues={30: VENUE},
 )
 
@@ -47,6 +65,7 @@ def make_game(
     awarded: Awarded | None = None,
     awarded_score: tuple[int, int] | None = None,
     season_id: int = 5,
+    competition_id: int = 20,
     played_on: date = date(1976, 12, 9),
 ) -> Game:
     return Game(
@@ -54,7 +73,7 @@ def make_game(
         season_id=season_id,
         played_on=played_on,
         kickoff="17:00",
-        competition_id=20,
+        competition_id=competition_id,
         fixture="מחזור 3",
         opponent_id=10,
         home_away=home_away,
@@ -209,11 +228,11 @@ def test_record_sums(sport: Sport) -> None:
         make_game(id=2, score=(1, 1)),  # draw
         make_game(id=3, score=(0, 4)),  # loss
         make_game(id=4),  # no score
-        make_game(id=5, awarded=Awarded.WIN),  # awarded win, default score
+        make_game(id=5, awarded=Awarded.WIN),  # awarded win, default score: a clean sheet
         make_game(id=6, awarded=Awarded.LOSS, awarded_score=(0, 2)),  # awarded loss, override
         make_game(id=7, score=(5, 5), penalties=Penalties.WON),  # penalties win
     ]
-    assert assemble.record(games, sport) == Record(
+    assert assemble.season_record(games, sport, REFS) == Record(
         games=7,
         wins=3,
         draws=1,
@@ -221,20 +240,74 @@ def test_record_sums(sport: Sport) -> None:
         no_result=1,
         scored=2 + 1 + 0 + n + 0 + 5,
         conceded=1 + 1 + 4 + 0 + 2 + 5,
+        clean_sheets=1,
     )
 
 
 def test_record_of_nothing_is_zero() -> None:
-    assert assemble.record([], Sport.FOOTBALL) == Record(
-        games=0, wins=0, draws=0, losses=0, no_result=0, scored=0, conceded=0
+    assert assemble.season_record([], Sport.FOOTBALL, REFS) == Record(
+        games=0, wins=0, draws=0, losses=0, no_result=0, scored=0, conceded=0, clean_sheets=0
     )
+
+
+@pytest.mark.parametrize("sport", SPORTS)
+def test_record_counts_official_games_only(sport: Sport) -> None:
+    games = [
+        make_game(id=1, score=(2, 0)),
+        make_game(id=2, score=(9, 0), competition_id=21),  # unofficial: not counted at all
+        make_game(id=3, competition_id=21),
+    ]
+    assert assemble.season_record(games, sport, REFS) == Record(
+        games=1, wins=1, draws=0, losses=0, no_result=0, scored=2, conceded=0, clean_sheets=1
+    )
+
+
+@pytest.mark.parametrize("sport", SPORTS)
+def test_clean_sheets(sport: Sport) -> None:
+    def sheets(*games: Game) -> int:
+        return assemble.season_record(games, sport, REFS).clean_sheets
+
+    assert sheets(make_game(score=(1, 0))) == 1
+    assert sheets(make_game(awarded=Awarded.WIN)) == 1
+    assert sheets(make_game(awarded=Awarded.LOSS)) == 0
+    assert sheets(make_game()) == 0
+    assert sheets(make_game(score=(0, 1))) == 0
 
 
 @pytest.mark.parametrize("sport", SPORTS)
 def test_record_adds_up(sport: Sport) -> None:
     games = [make_game(id=1, score=(1, 0)), make_game(id=2), make_game(id=3, awarded=Awarded.LOSS)]
-    r = assemble.record(games, sport)
+    r = assemble.season_record(games, sport, REFS)
     assert r.wins + r.draws + r.losses + r.no_result == r.games
+
+
+def _entry(competition_id: int, result: str | None) -> Achievement:
+    return Achievement(
+        season_id=5,
+        competition_id=competition_id,
+        result=result,
+        wiki_page_id=1,
+        wiki_page_name="x",
+    )
+
+
+def test_achievement_title_kinds() -> None:
+    league = assemble.achievement(_entry(20, "זכיה"), REFS)
+    assert (league.title, league.stage, league.competition.name) == ("championship", None, "ליגה")
+    cup = assemble.achievement(_entry(22, "זכיה"), REFS)
+    assert (cup.title, cup.stage) == ("trophy", None)
+
+
+def test_achievement_stage_and_unknown() -> None:
+    reached = assemble.achievement(_entry(22, "חצי גמר"), REFS)
+    assert (reached.title, reached.stage) == (None, "חצי גמר")
+    unknown = assemble.achievement(_entry(22, None), REFS)
+    assert (unknown.title, unknown.stage) == (None, None)
+
+
+def test_competition_ref_carries_the_official_flag() -> None:
+    assert assemble.competition_ref(COMPETITION).official is True
+    assert assemble.competition_ref(UNOFFICIAL).official is False
 
 
 @pytest.mark.parametrize(

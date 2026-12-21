@@ -19,3 +19,10 @@ export function parseGameId(value: string): number | null {
   const id = Number(value);
   return Number.isSafeInteger(id) ? id : null;
 }
+
+const SEASON_SLUG_RE = /^\d{4}(-\d{2})?$/;
+
+/** A season slug from a URL segment, in the API's shape (`1976-77`, `1937`). Else null. */
+export function parseSeasonSlug(value: string): string | null {
+  return SEASON_SLUG_RE.test(value) ? value : null;
+}

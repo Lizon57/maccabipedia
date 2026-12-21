@@ -16,14 +16,16 @@ from maccabipedia.api import assemble
 from maccabipedia.api.assemble import Refs
 from maccabipedia.api.schemas import (
     SEASON_SLUG_PATTERN,
+    Achievement,
     GameDetail,
     Record,
     SeasonGames,
     SeasonSummary,
     SportSummary,
 )
-from maccabipedia.dataset import validate
+from maccabipedia.dataset import shelf, validate
 from maccabipedia.dataset.enums import Sport
+from maccabipedia.dataset.models import Achievement as AchievementRow
 from maccabipedia.dataset.models import Competition, Game, Season, Team, Venue
 
 
@@ -37,7 +39,8 @@ class _SportData:
     games: list[Game]  # sorted by (played_on, id), the whole sport
     position: dict[int, int]  # game id -> index in `games`
     by_season: dict[str, list[Game]]  # season slug -> games (same order)
-    records: dict[str, Record]  # season slug -> record
+    records: dict[str, Record]  # season slug -> record (official games only)
+    shelves: dict[str, list[Achievement]]  # season slug -> shelf (official, by rank)
     seasons: list[Season]  # seasons with games, by start_year
 
 
@@ -80,13 +83,27 @@ class StaticStore:
             for game in games:
                 slug = assemble.season_slug(season_by_id[game.season_id].label)
                 by_season.setdefault(slug, []).append(game)
+            shelves: dict[str, list[AchievementRow]] = {}
+            for row in _read(folder / "achievements.json", AchievementRow):
+                slug = assemble.season_slug(season_by_id[row.season_id].label)
+                shelves.setdefault(slug, []).append(row)
             slug_season = {assemble.season_slug(season.label): season for season in seasons}
             data[sport] = _SportData(
                 refs=refs,
                 games=games,
                 position={game.id: index for index, game in enumerate(games)},
                 by_season=by_season,
-                records={slug: assemble.record(rows, sport) for slug, rows in by_season.items()},
+                records={
+                    slug: assemble.season_record(rows, sport, refs)
+                    for slug, rows in by_season.items()
+                },
+                shelves={
+                    slug: [
+                        assemble.achievement(row, refs)
+                        for row in shelf.season_shelf(rows, refs.competitions)
+                    ]
+                    for slug, rows in shelves.items()
+                },
                 seasons=sorted(
                     (slug_season[slug] for slug in by_season), key=lambda s: s.start_year
                 ),
@@ -122,6 +139,7 @@ class StaticStore:
             sport=sport,
             season=assemble.season_ref(self._seasons[rows[0].season_id]),
             record=data.records[season_slug],
+            achievements=data.shelves.get(season_slug, []),
             games=[assemble.game_summary(game, sport, data.refs) for game in rows],
         )
 

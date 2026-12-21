@@ -1,6 +1,6 @@
 # Data pipeline
 
-Status: current, after T01 (D55–D63). Python project in `backend/` (uv, Python 3.14,
+Status: current, after T01 and T07 (D55–D63, D82, D83). Python project in `backend/` (uv, Python 3.14,
 package `maccabipedia`); the read API (T04) shares it, see `api.md`. Wiki is only read, never written (D51).
 
 ## Folders
@@ -11,13 +11,14 @@ backend/src/maccabipedia/
   api/                   the read API, mp-api serve | openapi (api.md)
   text/names.py          decode_entities, canonical_text, match_key (D45)
   cargo/                 client.py (paged, checked), config.py (seasons, tables), snapshot.py
-  dataset/               enums, models (Pydantic), ids, decode, rules, build, validate
+  dataset/               enums, models (Pydantic), ids, decode, rules, shelf, build, validate
 data/
   raw/cargo/manifest.json, games/{f,b,v}_games/<1976-77>.json,
+  achievements/{f,b,v}_achievements/<1976-77>.json,
   lookups/{f,b,v}_{opponents,stadiums,competitions}.json
   ids.json                                         the ID registry
   static/manifest.json, seasons.json, venues.json  shared
-  static/<sport>/teams.json, competitions.json, games/<1976-77>.json
+  static/<sport>/teams.json, competitions.json, achievements.json, games/<1976-77>.json
 ```
 
 Everything in `data/` is committed.
@@ -37,6 +38,8 @@ requests; a second `build` changes no byte.
 ## Raw snapshot
 
 - Exactly what Cargo returns (still HTML-escaped), one file per games table and season,
+  and one per achievements table (`Achievements`, `Basketball_Achievements`,
+  `Volleyball_Achievements`) and season (`Season='<label>'`),
   named in lowercase with a sport prefix (f football, b basketball, v volleyball),
   one per lookup table (opponents, stadiums, competitions, for each sport). Nothing after
   `export` calls the wiki.
@@ -56,7 +59,8 @@ requests; a second `build` changes no byte.
 | `seasons.json` (shared) | `id, label, start_year` |
 | `venues.json` (shared) | `id, name` |
 | `<sport>/teams.json` | `id, name, country, wiki_group` |
-| `<sport>/competitions.json` | `id, name, current_name, is_league, is_cup, is_international, is_official` |
+| `<sport>/competitions.json` | `id, name, current_name, is_league, is_cup, is_international, is_official, shelf_rank` (null when on no shelf) |
+| `<sport>/achievements.json` | `season_id, competition_id, result` (null = unknown or running), `wiki_page_id, wiki_page_name`; sorted by `(season_id, competition_id)` |
 | `<sport>/games/<season>.json` | see `games.md`; same fields for every sport |
 | `manifest.json` | format version, raw manifest sha256, row counts per file |
 
@@ -65,6 +69,7 @@ requests; a second `build` changes no byte.
 - Shared across sports: seasons (same span), venues (a hall is one place). Per sport:
   teams, competitions, games (a club's football and basketball teams differ; D59, D62).
 - No `sport` field in any row; the folder is the sport.
+- Achievements keep the wiki's facts, unofficial entries included; `won` is not stored (D58).
 - Names are decoded once; the display name comes from the sport's lookup when exactly one
   row matches, else from the game's value.
 
@@ -87,21 +92,42 @@ requests; a second `build` changes no byte.
 
 ## Adding a season
 
-1. Add it to `cargo/config.py` (sport and label).
+1. Add it to `cargo/config.py` (sport and label); this also fetches its achievements.
 2. `uv run mp-data export` (fetches only the missing files).
 3. `uv run mp-data build`. It stops, listing by `_pageID`, any unknown enum value, bad
    hour, contradicting awarded score or `ResultOpt` mismatch; a new value is a decision
    (`decisions.md`), not a silent null.
 4. Run the quality gate; commit `data/raw/`, `data/static/`, `data/ids.json`.
 
+## Season titles (T07, D83)
+
+- `dataset/shelf.py` holds every shelf rule: `SHELF_ORDER` (per sport, the agreed importance
+  groups; a competition's position is its `competitions.shelf_rank`), `clean_result`
+  (`לא ידוע` and empty become null), `is_won` (the result is exactly `זכיה`), `title_kind`
+  (`championship` for a league, else `trophy`) and `season_shelf` (official entries only, by
+  rank; the one filter and order, used by the API store and any later store).
+- The build dispatches raw files by table (games or achievements). It **stops**, listing all
+  problems, on: a competition with no unique lookup row (its official flag is unknown, never
+  guessed); an official competition not in `SHELF_ORDER`; a ranked competition that is not
+  official; a result that looks like a title but is not `זכיה` (contains `זכי`, `אליפות`,
+  `אלוף`, or is `מקום 1`); a season that differs from the file's or has no games; the same
+  competition twice in a season.
+- A competition with title entries but no games is built from its lookup row.
+- Open for T12 (they stop the full build): football 1966/68 (`Season` values `1966/67` /
+  `1967/68`, two `גביע המדינה` rows), basketball 1958/60 (`גביע אירופה לאלופות` twice), and
+  four volleyball title competitions with no lookup row (`ליגה א`, `ליגה ב`, `ליגה ארצית`,
+  `מגן ההתאחדות`).
+
 ## Quality gate
 
 - `build` and `check` validate: every row parses with its model (`extra="forbid"`);
   identical fields across sports; unique IDs and `wiki_page_id`; every reference resolves
-  within the game's own sport; the season matches the file and `played_on`; enums in
+  within the game's own sport; achievements: season and competition exist, key unique, result
+  already clean, every official title competition ranked, ranks unique, no ranked competition
+  unofficial; the season matches the file and `played_on`; enums in
   range; awarded override pairs agree with `awarded`; row counts match the manifest.
   `build` also checks the derived result against `ResultOpt`.
-- Tests (259) include `test_static_up_to_date.py`: rebuilding the committed raw gives
+- Tests (435) include `test_static_up_to_date.py`: rebuilding the committed raw gives
   byte-identical `data/static/`. Fixtures live in `backend/tests/dataset/fixtures/`.
 
 ## The first slice (D50-D53)

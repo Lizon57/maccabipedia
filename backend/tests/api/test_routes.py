@@ -54,6 +54,22 @@ def test_season_games(client: TestClient, slug: str, games: int) -> None:
     assert body["season"]["slug"] == slug
     assert len(body["games"]) == games
     assert body["record"]["games"] == games
+    assert body["record"]["clean_sheets"] == 0
+    assert body["games"][0]["competition"]["official"] is True
+    assert [a["competition"]["name"] for a in body["achievements"]] == (
+        ["ליגה לאומית", "גביע המדינה", "גביע הטוטו"] if slug == "1993-94" else []
+    )
+
+
+def test_achievements_shape(client: TestClient) -> None:
+    body = client.get("/api/sports/football/seasons/1993-94/games").json()
+    assert body["achievements"][0] == {
+        "competition": {"id": 11, "name": "ליגה לאומית", "official": True},
+        "stage": "מקום 2",
+        "title": None,
+    }
+    assert body["achievements"][1]["title"] == "trophy"
+    assert body["achievements"][1]["stage"] is None
 
 
 def test_get_game_with_previous_and_hebrew_unescaped(client: TestClient) -> None:

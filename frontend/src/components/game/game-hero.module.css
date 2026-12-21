@@ -1,97 +1,5 @@
-/* The game hero (T08). Phone layout by default; 48rem switches sizes, breadcrumb form and the
-   score row's grid. The disc clearance starts at 75rem, the same width as the header's. */
-
-.band {
-  position: relative;
-  overflow: hidden;
-  background: var(--color-navy);
-  color: var(--color-white);
-}
-
-/* Line-art: faint, behind everything. One of the two is shown per breakpoint. */
-.art {
-  position: absolute;
-  inset: 0;
-  color: var(--color-white);
-  opacity: 0.09;
-  pointer-events: none;
-}
-
-.artWide,
-.artPhone {
-  position: absolute;
-  inset: 0;
-}
-
-.artWide {
-  display: none;
-}
-
-.main {
-  position: relative;
-  padding-block-start: var(--space-3);
-}
-
-/* Top lines, on the start side at every width. On phones the disc sits in the header, so the
-   lines may use the full width. From 48rem the row has two sides (the breadcrumb on the
-   start side, the `topEnd` slot on the end side), each kept to its half. */
-.top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.topStart {
-  min-inline-size: 0;
-  max-inline-size: 100%;
-}
-
-/* Hidden below 48rem: out of the accessibility tree and the tab order too. */
-.topEnd {
-  display: none;
-}
-
-.crumbs {
-  --muted-text: var(--color-muted-on-dark);
-  color: var(--color-on-blue);
-  font-size: var(--text-xs);
-}
-
-.crumbs ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.crumbs li + li::before {
-  content: "·" / "";
-  margin-inline-end: var(--space-2);
-}
-
-/* The competition is in the yellow line already: phones show sport and season only. */
-.crumbCompetition {
-  display: none;
-}
-
-.crumbLink {
-  display: inline-block;
-  padding-block: var(--space-1);
-}
-
-a.crumbLink {
-  text-decoration: underline;
-}
-
-.competition {
-  margin: var(--space-1) 0 0;
-  color: var(--color-yellow);
-  font-size: var(--text-md);
-  font-weight: 800;
-}
+/* The game hero's own rows (T08): teams, score, result. The band, breadcrumb, top row and facts
+   strip are `ui/hero-band`. Phone layout by default; 48rem switches sizes and the grid. */
 
 /* Teams, score and result. */
 /* Phones: the two names side by side on top, the score centred below them, then the result. */
@@ -204,53 +112,7 @@ a.crumbLink {
   text-align: center;
 }
 
-/* Facts strip. */
-.facts {
-  position: relative;
-  border-block-start: 1px solid var(--color-navy-line);
-  background: var(--color-navy-deep);
-}
-
-.factsColumn {
-  padding-block: var(--space-4);
-}
-
 @media (min-width: 48rem) {
-  .topStart,
-  .topEnd {
-    max-inline-size: calc(50% - var(--space-3));
-  }
-
-  .topEnd {
-    display: block;
-    min-inline-size: 0;
-    margin-inline-start: auto;
-  }
-
-  .artWide {
-    display: block;
-  }
-
-  .artPhone {
-    display: none;
-  }
-
-  .crumbs {
-    font-size: var(--text-sm);
-  }
-
-  .crumbs li + li::before {
-    content: "›" / "";
-  }
-
-  .crumbCompetition {
-    display: list-item;
-  }
-
-  .competition {
-    font-size: var(--text-lg);
-  }
-
   .row {
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     grid-template-areas:
@@ -300,22 +162,5 @@ a.crumbLink {
 
   .note {
     font-size: var(--text-xs);
-  }
-
-  .factsColumn {
-    padding-block: var(--space-4);
-  }
-}
-
-/* From the shell's breakpoint the header's disc is centred and hangs into the band: keep the
-   top lines out of its half-width and start the score row below it. */
-@media (min-width: 75rem) {
-  .topStart,
-  .topEnd {
-    max-inline-size: calc(50% - var(--disc-size-desktop) / 2 - var(--space-4));
-  }
-
-  .top {
-    min-block-size: calc(var(--shell-overhang) + var(--space-4) - var(--space-3));
   }
 }

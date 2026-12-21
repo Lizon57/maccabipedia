@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from maccabipedia.dataset.enums import Sport
 
@@ -16,6 +16,7 @@ HomeAwayName = Literal["home", "away", "neutral", "radius"]
 ResultName = Literal["win", "draw", "loss"]
 AwardedName = Literal["win", "loss"]
 PenaltiesName = Literal["won", "lost"]
+TitleName = Literal["championship", "trophy"]
 
 
 class _Model(BaseModel):
@@ -51,6 +52,7 @@ class TeamRef(_Model):
 class CompetitionRef(_Model):
     id: int
     name: str
+    official: bool = Field(description="The wiki's `Competitions.Official` flag.")
 
 
 class VenueRef(_Model):
@@ -64,13 +66,18 @@ class Score(_Model):
 
 
 class Record(_Model):
-    games: int
+    """A season's record over its **official** games only, as the wiki counts it (D82)."""
+
+    games: int = Field(description="Official games.")
     wins: int
     draws: int
     losses: int
-    no_result: int
-    scored: int
-    conceded: int
+    no_result: int = Field(description="Official games with no shown score.")
+    scored: int = Field(description="Goals / points / sets scored, official games.")
+    conceded: int = Field(description="Goals / points / sets conceded, official games.")
+    clean_sheets: int = Field(
+        description="Official games whose shown score has 0 for the opponent (awarded wins count)."
+    )
 
 
 class SeasonSummary(_Model):
@@ -93,11 +100,25 @@ class GameSummary(_Model):
     penalties: PenaltiesName | None
 
 
+class Achievement(_Model):
+    """One entry of the season's shelf (the wiki's `הישגים`), official competitions only."""
+
+    competition: CompetitionRef
+    stage: str | None = Field(
+        description="The stage reached, as the wiki writes it; null when a title was won "
+        "or the stage is unknown."
+    )
+    title: TitleName | None = Field(description="Null when the competition was not won.")
+
+
 class SeasonGames(_Model):
     sport: Sport
     season: SeasonRef
     record: Record
-    games: list[GameSummary]
+    achievements: list[Achievement] = Field(
+        description="Official competitions only, in the agreed importance order."
+    )
+    games: list[GameSummary] = Field(description="All games, official or not.")
 
 
 class GameLink(_Model):

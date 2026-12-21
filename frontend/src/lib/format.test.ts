@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
+  fixed2,
   formatCrowd,
   hebrewDate,
   hebrewFullDate,
   hebrewWeekday,
+  monthSpan,
+  percent,
   scoreText,
   shortDate,
+  signedFixed2,
 } from "./format";
 
 describe("hebrewDate", () => {
@@ -98,5 +102,72 @@ describe("scoreText", () => {
     expect(scoreText({ maccabi: 2, opponent: 1 })).toBe("2:1");
     expect(scoreText({ maccabi: 0, opponent: 0 })).toBe("0:0");
     expect(scoreText({ maccabi: 111, opponent: 73 })).toBe("111:73");
+  });
+});
+
+describe("monthSpan", () => {
+  it("spans two years, one year and one month", () => {
+    expect(monthSpan("1976-09-18", "1977-06-04")).toBe("ספטמבר 1976 – יוני 1977");
+    expect(monthSpan("1937-03-02", "1937-11-30")).toBe("מרץ – נובמבר 1937");
+    expect(monthSpan("1937-05-02", "1937-05-30")).toBe("מאי 1937");
+  });
+  it("rejects a bad date", () => {
+    expect(() => monthSpan("1937-13-01", "1937-12-01")).toThrow();
+  });
+});
+
+describe("percent", () => {
+  it("rounds half up to a whole number", () => {
+    expect(percent(21, 35)).toBe(60);
+    expect(percent(35, 42)).toBe(83);
+    expect(percent(43, 48)).toBe(90);
+    expect(percent(1, 8)).toBe(13); // 12.5
+    expect(percent(3, 8)).toBe(38); // 37.5
+    expect(percent(0, 5)).toBe(0);
+    expect(percent(5, 5)).toBe(100);
+  });
+  it("is 0 with no games", () => {
+    expect(percent(0, 0)).toBe(0);
+  });
+});
+
+describe("fixed2", () => {
+  it("gives two decimals", () => {
+    expect(fixed2(3988, 42)).toBe("94.95");
+    expect(fixed2(3213, 42)).toBe("76.50");
+    expect(fixed2(133, 36)).toBe("3.69");
+    expect(fixed2(0, 5)).toBe("0.00");
+    expect(fixed2(7, 1)).toBe("7.00");
+  });
+  it("rounds half away from zero, without float traps", () => {
+    expect(fixed2(1005, 1000)).toBe("1.01"); // toFixed(2) of 1.005 gives "1.00"
+    expect(fixed2(1, 8)).toBe("0.13"); // 0.125
+    expect(fixed2(1, 200)).toBe("0.01"); // 0.005
+    expect(fixed2(1, 300)).toBe("0.00");
+  });
+  it("is null with a zero denominator", () => {
+    expect(fixed2(5, 0)).toBeNull();
+  });
+  it("refuses a negative numerator", () => {
+    expect(() => fixed2(-1, 2)).toThrow(RangeError);
+  });
+});
+
+describe("signedFixed2", () => {
+  it("keeps the sign, with a real minus", () => {
+    expect(signedFixed2(775, 42)).toBe("+18.45");
+    expect(signedFixed2(-31, 10)).toBe("\u22123.10");
+    expect(signedFixed2(-31, 10)).not.toContain("-");
+  });
+  it("rounds half away from zero on both sides", () => {
+    expect(signedFixed2(1, 8)).toBe("+0.13");
+    expect(signedFixed2(-1, 8)).toBe("\u22120.13");
+  });
+  it("is plain 0.00 when it rounds to nothing", () => {
+    expect(signedFixed2(0, 7)).toBe("0.00");
+    expect(signedFixed2(-1, 1000)).toBe("0.00");
+  });
+  it("is null with a zero denominator", () => {
+    expect(signedFixed2(3, 0)).toBeNull();
   });
 });

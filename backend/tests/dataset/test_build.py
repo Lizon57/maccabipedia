@@ -6,8 +6,9 @@ from typing import Any
 
 import pytest
 
-from maccabipedia.dataset import build, validate
+from maccabipedia.dataset import build, shelf, validate
 from maccabipedia.dataset.enums import Sport
+from maccabipedia.dataset.models import Achievement, Competition
 
 FIXTURE_DATA = Path(__file__).parent / "fixtures" / "data"
 GAME_FIELDS = [
@@ -103,7 +104,7 @@ def test_raw_counts_are_kept(data_dir: Path) -> None:
     build.build(data_dir)
     raw = read(data_dir / "raw" / "cargo" / "manifest.json")
     for entry in raw["files"]:
-        if entry["season"] is not None:
+        if entry["season"] is not None and "games" in entry["path"]:
             built = read(
                 data_dir
                 / "static"
@@ -125,7 +126,7 @@ def test_ids_are_one_space_and_rebuilds_are_byte_identical(data_dir: Path) -> No
     everything = [
         row["id"]
         for path in (data_dir / "static").rglob("*.json")
-        if path.name != "manifest.json"
+        if path.name not in ("manifest.json", "achievements.json")
         for row in read(path)
     ]
     assert len(everything) == len(set(everything))
@@ -319,3 +320,307 @@ def test_a_date_with_a_coarser_precision_fails(data_dir: Path) -> None:
     edit_raw(data_dir, "Football_Games", 8958, Date__precision=2)
     with pytest.raises(build.BuildError, match=r"8958.*precision"):
         build.build(data_dir)
+
+
+# --- Season titles (D83) ---------------------------------------------------------------
+
+
+def replace_rows(data_dir: Path, relative: str, rows: list[dict[str, Any]]) -> None:
+    """Replace the rows of one raw file and keep the raw manifest's hash and row count right."""
+    cargo = data_dir / "raw" / "cargo"
+    manifest = read(cargo / "manifest.json")
+    text = json.dumps(rows, ensure_ascii=False, indent=1) + "\n"
+    (cargo / relative).write_text(text, encoding="utf-8", newline="\n")
+    for entry in manifest["files"]:
+        if entry["path"] == relative:
+            entry["sha256"] = hashlib.sha256(text.encode("utf-8")).hexdigest()
+            entry["rows"] = len(rows)
+    (cargo / "manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n"
+    )
+
+
+def edit_file(data_dir: Path, relative: str, change: Any) -> None:
+    """Load a raw file, let ``change(rows)`` edit it in place, and write it back."""
+    rows = read(data_dir / "raw" / "cargo" / relative)
+    change(rows)
+    replace_rows(data_dir, relative, rows)
+
+
+FOOTBALL_1993 = "achievements/f_achievements/1993-94.json"
+
+
+def entry_row(season: str, competition: str, result: str | None) -> dict[str, Any]:
+    return {
+        "Season": season,
+        "Competition": competition,
+        "Achievement": result,
+        "_pageName": f"עונת {season}",
+        "_pageID": 1487,
+    }
+
+
+def competitions_by_name(data_dir: Path, sport: str) -> dict[str, dict[str, Any]]:
+    return {c["name"]: c for c in read(data_dir / "static" / sport / "competitions.json")}
+
+
+def built_entries(data_dir: Path, sport: str) -> list[dict[str, Any]]:
+    result: list[dict[str, Any]] = read(data_dir / "static" / sport / "achievements.json")
+    return result
+
+
+def build_problems(data_dir: Path) -> str:
+    with pytest.raises(build.BuildError) as caught:
+        build.build(data_dir)
+    return "\n".join(caught.value.problems)
+
+
+def test_achievements_are_built_per_sport_without_an_id(data_dir: Path) -> None:
+    build.run(data_dir)
+    fields = ["season_id", "competition_id", "result", "wiki_page_id", "wiki_page_name"]
+    for sport in Sport:
+        entries = built_entries(data_dir, sport.value)
+        assert entries
+        assert all(list(entry) == fields for entry in entries)
+        keys = [(e["season_id"], e["competition_id"]) for e in entries]
+        assert keys == sorted(keys)
+    assert len(built_entries(data_dir, "football")) == 6  # 2 + 4 + 0
+    assert not (data_dir / "static" / "football" / "games" / "achievements.json").exists()
+
+
+def test_an_achievements_file_is_never_decoded_as_games(data_dir: Path) -> None:
+    report = build.build(data_dir)
+    # 9 game files only; the 9 achievements files add no game and no "game" file.
+    assert sum(1 for name in report.row_counts if "/games/" in name) == 9
+    assert sum(len(games(data_dir, sport.value)) for sport in Sport) == 48
+
+
+def test_an_unofficial_won_entry_is_stored_with_no_rank(data_dir: Path) -> None:
+    build.build(data_dir)
+    leibovitz = competitions_by_name(data_dir, "football")["גביע לייבו"]
+    assert leibovitz["is_official"] is False
+    assert leibovitz["shelf_rank"] is None
+    stored = [
+        e for e in built_entries(data_dir, "football") if e["competition_id"] == leibovitz["id"]
+    ]
+    assert [e["result"] for e in stored] == ["זכיה"]
+
+
+def test_an_official_competition_with_title_entries_and_no_games_is_built_from_the_lookup(
+    data_dir: Path,
+) -> None:
+    build.build(data_dir)
+    intertoto = competitions_by_name(data_dir, "football")["גביע האינטרטוטו"]
+    assert intertoto["is_official"] is True
+    assert intertoto["shelf_rank"] == shelf.shelf_rank(Sport.FOOTBALL, "גביע האינטרטוטו")
+    assert intertoto["shelf_rank"] is not None
+    entry = next(
+        e for e in built_entries(data_dir, "football") if e["competition_id"] == intertoto["id"]
+    )
+    assert entry["result"] == "שלב הבתים - מקום 5"
+    # no game uses it
+    used = {g["competition_id"] for g in games(data_dir, "football").values()}
+    assert intertoto["id"] not in used
+
+
+def test_shelf_rank_is_set_for_ranked_competitions_only(data_dir: Path) -> None:
+    build.build(data_dir)
+    football = competitions_by_name(data_dir, "football")
+    assert football["ליגה לאומית"]["shelf_rank"] == 2
+    assert football["גביע המדינה"]["shelf_rank"] < football["גביע הטוטו"]["shelf_rank"]
+    assert football["ידידות"]["shelf_rank"] is None  # no lookup row: not on any shelf
+
+
+def test_the_shelf_of_a_season_follows_the_rank(data_dir: Path) -> None:
+    build.build(data_dir)
+    competitions = {
+        c["id"]: Competition.model_validate(c)
+        for c in read(data_dir / "static" / "football" / "competitions.json")
+    }
+    names = {
+        c["id"]: c["name"] for c in read(data_dir / "static" / "football" / "competitions.json")
+    }
+    rows = [Achievement.model_validate(e) for e in built_entries(data_dir, "football")]
+    season_id = next(
+        s["id"] for s in read(data_dir / "static" / "seasons.json") if s["label"] == "1993/94"
+    )
+    on_shelf = shelf.season_shelf([r for r in rows if r.season_id == season_id], competitions)
+    # the unofficial won entry is gone; the official one with no games stays, last
+    assert [names[r.competition_id] for r in on_shelf] == [
+        "ליגה לאומית",
+        "גביע הטוטו",
+        "גביע האינטרטוטו",
+    ]
+
+
+def test_empty_and_unknown_results_become_null(data_dir: Path) -> None:
+    build.build(data_dir)
+    basketball = built_entries(data_dir, "basketball")
+    assert [e["result"] for e in basketball].count(None) == 2  # `לא ידוע` and null
+
+
+def test_a_season_with_no_entries_builds(data_dir: Path) -> None:
+    build.build(data_dir)
+    seasons = {s["id"]: s["label"] for s in read(data_dir / "static" / "seasons.json")}
+    labels = {seasons[e["season_id"]] for e in built_entries(data_dir, "football")}
+    assert labels == {"1976/77", "1993/94"}  # 2021/22 has an empty file
+
+
+def test_an_integer_season_is_compared_as_text() -> None:
+    raw_file = build._RawFile("Achievements", Sport.FOOTBALL, "1957", [])
+    row = entry_row("1957", "ליגה לאומית", "מקום 2") | {"Season": 1957}
+    problems: list[str] = []
+    draft = build._decode_achievement(row, raw_file, problems)
+    assert problems == []
+    assert draft is not None
+    assert draft.season_label == "1957"
+
+
+def test_a_quote_stripped_football_name_resolves_to_the_quoted_one(data_dir: Path) -> None:
+    def add_quoted_lookup(rows: list[dict[str, Any]]) -> None:
+        rows.append(
+            {
+                "OriginalName": 'גביע הכה "מיוחד"',
+                "CurrentName": None,
+                "League": 0,
+                "International": 0,
+                "Trophy": 1,
+                "Official": 0,
+                "_pageName": "הזנת מפעלי כדורגל",
+                "_pageID": 46642,
+            }
+        )
+
+    edit_file(data_dir, "lookups/f_competitions.json", add_quoted_lookup)
+    edit_file(
+        data_dir,
+        FOOTBALL_1993,
+        lambda rows: rows.append(entry_row("1993/94", "גביע הכה מיוחד", "זכיה")),
+    )
+    build.build(data_dir)
+    assert 'גביע הכה "מיוחד"' in competitions_by_name(data_dir, "football")
+    assert "גביע הכה מיוחד" not in competitions_by_name(data_dir, "football")
+
+
+def test_a_title_entry_with_no_lookup_row_stops_the_build(data_dir: Path) -> None:
+    edit_file(
+        data_dir, FOOTBALL_1993, lambda rows: rows.append(entry_row("1993/94", "ידידות", "זכיה"))
+    )
+    text = build_problems(data_dir)
+    assert "ידידות" in text
+    assert "no unique lookup row" in text
+
+
+def test_a_title_entry_matching_two_lookup_rows_stops_the_build(data_dir: Path) -> None:
+    def duplicate_cup(rows: list[dict[str, Any]]) -> None:
+        rows.append(next(r for r in rows if r["OriginalName"] == "גביע האינטרטוטו"))
+
+    edit_file(data_dir, "lookups/f_competitions.json", duplicate_cup)
+    assert "no unique lookup row" in build_problems(data_dir)
+
+
+def test_an_official_competition_that_is_not_ranked_stops_the_build(data_dir: Path) -> None:
+    def add_unranked(rows: list[dict[str, Any]]) -> None:
+        rows.append(
+            {
+                "OriginalName": "גביע חדש",
+                "CurrentName": None,
+                "League": 0,
+                "International": 0,
+                "Trophy": 1,
+                "Official": 1,
+                "_pageName": "הזנת מפעלי כדורגל",
+                "_pageID": 46642,
+            }
+        )
+
+    edit_file(data_dir, "lookups/f_competitions.json", add_unranked)
+    edit_file(
+        data_dir, FOOTBALL_1993, lambda rows: rows.append(entry_row("1993/94", "גביע חדש", "גמר"))
+    )
+    assert "not in SHELF_ORDER" in build_problems(data_dir)
+
+
+def test_a_ranked_competition_that_is_not_official_stops_the_build(data_dir: Path) -> None:
+    def make_unofficial(rows: list[dict[str, Any]]) -> None:
+        for row in rows:
+            if row["OriginalName"] == "גביע האינטרטוטו":
+                row["Official"] = 0
+
+    edit_file(data_dir, "lookups/f_competitions.json", make_unofficial)
+    assert "in SHELF_ORDER, but not official" in build_problems(data_dir)
+
+
+def test_a_title_like_result_stops_the_build_even_on_an_unofficial_entry(data_dir: Path) -> None:
+    def make_variant(rows: list[dict[str, Any]]) -> None:
+        for row in rows:
+            if row["Competition"] == "גביע לייבו":
+                row["Achievement"] = "זכייה"
+
+    edit_file(data_dir, FOOTBALL_1993, make_variant)
+    text = build_problems(data_dir)
+    assert "זכייה" in text
+    assert "looks like a title" in text
+
+
+def test_the_same_competition_twice_in_a_season_stops_the_build(data_dir: Path) -> None:
+    edit_file(
+        data_dir,
+        FOOTBALL_1993,
+        lambda rows: rows.append(entry_row("1993/94", "ליגה לאומית", "מקום 3")),
+    )
+    assert "listed twice" in build_problems(data_dir)
+
+
+def test_an_entry_for_a_season_with_no_games_stops_the_build(data_dir: Path) -> None:
+    replace_rows(
+        data_dir,
+        "achievements/f_achievements/2021-22.json",
+        [entry_row("2021/22", "גביע הטוטו", "גמר")],
+    )
+    build.build(data_dir)  # 2021/22 has games: fine
+    replace_rows(data_dir, "games/f_games/2021-22.json", [])
+    assert "the season has no games" in build_problems(data_dir)
+
+
+def test_an_entry_whose_season_differs_from_its_file_stops_the_build(data_dir: Path) -> None:
+    edit_file(data_dir, FOOTBALL_1993, lambda rows: rows[0].update(Season="1976/77"))
+    assert "is in the '1993/94' file" in build_problems(data_dir)
+
+
+def test_check_catches_an_unsorted_or_unranked_achievement(data_dir: Path) -> None:
+    build.build(data_dir)
+    path = data_dir / "static" / "football" / "competitions.json"
+    rows = read(path)
+    for row in rows:
+        if row["name"] == "גביע האינטרטוטו":
+            row["shelf_rank"] = None
+    path.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    with pytest.raises(validate.CheckError, match="no shelf_rank"):
+        validate.check(data_dir)
+
+
+def test_check_catches_a_duplicate_and_a_dirty_result(data_dir: Path) -> None:
+    build.build(data_dir)
+    path = data_dir / "static" / "football" / "achievements.json"
+    rows = read(path)
+    rows.append(dict(rows[-1]))
+    rows[0]["result"] = "זכייה"
+    path.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    with pytest.raises(validate.CheckError) as caught:
+        validate.check(data_dir)
+    text = str(caught.value)
+    assert "appears twice" in text
+    assert "looks like a title" in text
+
+
+def test_check_catches_an_achievement_of_another_sports_competition(data_dir: Path) -> None:
+    build.build(data_dir)
+    path = data_dir / "static" / "football" / "achievements.json"
+    rows = read(path)
+    rows[0]["competition_id"] = read(data_dir / "static" / "basketball" / "competitions.json")[0][
+        "id"
+    ]
+    path.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    with pytest.raises(validate.CheckError, match="not a football competition"):
+        validate.check(data_dir)

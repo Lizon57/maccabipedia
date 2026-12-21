@@ -81,6 +81,8 @@
   --result-winner-fg: var(--color-navy);
   /* Decorative outline of the plain score box; its digits are white (16.6:1 on navy). */
   --result-plain-border-on-navy: #3a568f;
+  /* The same outline on the page background (3.9:1 on --color-page). */
+  --result-plain-border-on-page: #6b778a;
 
   --shadow-disc: 0 4px 14px rgb(2 25 82 / 35%);
   --shadow-panel: 0 12px 28px rgb(2 25 82 / 22%);

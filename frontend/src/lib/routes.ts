@@ -17,7 +17,7 @@ export type PageKind =
 export const BUILT: Readonly<Record<PageKind, boolean>> = {
   home: true,
   game: true, // T08
-  season: false, // T07
+  season: true, // T07
   gamesSearch: false, // T13
   opponent: false, // T19
   sportsSeasons: false, // T09

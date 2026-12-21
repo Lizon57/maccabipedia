@@ -4,9 +4,15 @@
   gap: var(--space-2);
 }
 
-/* Fixed slots: previous in column 1 (start), next in column 2, even when the other is missing. */
+/* Slots: previous in column 1 (start), next in column 2 (end). A missing previous leaves
+   column 1 empty; with no next, previous moves to column 2 (the end side). */
 .previous {
   grid-column: 1;
+  min-inline-size: 0;
+}
+
+.previousAlone {
+  grid-column: 2;
   min-inline-size: 0;
 }
 

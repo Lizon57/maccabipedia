@@ -1,9 +1,10 @@
 // The one menu definition: drives the header panels and the phone drawer (D71).
 // A link whose page does not exist yet has href null and renders as grey text, never an <a>.
 // When a page is built, its entry becomes a link here.
-import type { Sport } from "./api/types";
+import type { SeasonRef, Sport } from "./api/types";
 import { SPORT_LABEL } from "./labels";
 import { SPORTS } from "./params";
+import { links } from "./routes";
 
 export type SectionId = "seasons" | "games" | "people" | "titles" | "history" | "fans" | "media";
 export type MenuLink = { label: string; href: string | null }; // null: not built yet
@@ -18,19 +19,25 @@ const soon = (label: string): MenuLink => ({ label, href: null });
 const SEARCH_GAME = soon("חיפוש משחק");
 const STATS = soon("סטטיסטיקות");
 
-// No season page yet: each sport's column holds only a grey "כל העונות". The season page
-// task adds the latest seasons here as links.
-function seasonsGroup(sport: Sport): MenuGroup {
-  return { title: `עונות ${SPORT_LABEL[sport]}`, links: [soon("כל העונות")] };
+/** The latest seasons of each sport, newest first (from the seasons list; empty if it failed). */
+export type LatestSeasons = Readonly<Record<Sport, readonly SeasonRef[]>>;
+
+// Each sport's column: its latest seasons as links (a number like 1976/77 keeps its order in
+// RTL), then the grey "כל העונות" (the seasons list page, T09).
+function seasonsGroup(sport: Sport, latest: readonly SeasonRef[]): MenuGroup {
+  const seasonLinks = latest.map(
+    (season): MenuLink => ({ label: season.label, href: links.season(sport, season.slug) }),
+  );
+  return { title: `עונות ${SPORT_LABEL[sport]}`, links: [...seasonLinks, soon("כל העונות")] };
 }
 
-export function buildMenu(): Menu {
+export function buildMenu(latest: LatestSeasons): Menu {
   const seasons: MenuItem = {
     kind: "panel",
     id: "seasons",
     label: "עונות",
     groups: [
-      ...SPORTS.map(seasonsGroup),
+      ...SPORTS.map((sport) => seasonsGroup(sport, latest[sport])),
       { title: "חיפוש ונתונים", links: [SEARCH_GAME, STATS, soon("מפעלים")] },
     ],
   };
@@ -81,6 +88,8 @@ export function buildMenu(): Menu {
 const SECTION_PATHS: readonly (readonly [RegExp, SectionId])[] = [
   // A game page: /<sport>/games/<id>.
   [new RegExp(`^/(${SPORTS.join("|")})/games/[1-9]\\d*$`), "games"],
+  // A season page: /<sport>/seasons/<slug>.
+  [new RegExp(`^/(${SPORTS.join("|")})/seasons/\\d{4}(-\\d{2})?$`), "seasons"],
 ];
 
 /** The menu section of a page (marked current in the menu), or null. */

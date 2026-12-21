@@ -14,8 +14,9 @@ from maccabipedia.api.schemas import SEASON_SLUG_PATTERN, GameDetail, Score
 from maccabipedia.api.store.base import Store
 from maccabipedia.api.store.static import StaticStore
 from maccabipedia.cli import default_data_dir
+from maccabipedia.dataset import shelf
 from maccabipedia.dataset.enums import Sport
-from maccabipedia.dataset.models import Game
+from maccabipedia.dataset.models import Achievement, Competition, Game
 from maccabipedia.dataset.validate import CheckError
 
 
@@ -50,7 +51,9 @@ def test_sports_in_enum_order(store: Store) -> None:
     for summary in summaries:
         seasons = store.seasons(summary.sport)
         assert summary.season_count == len(seasons)
-        assert summary.game_count == sum(s.record.games for s in seasons)
+        # `game_count` is every game; a season's record counts official games only (D82).
+        pages = [store.season_games(summary.sport, s.season.slug) for s in seasons]
+        assert summary.game_count == sum(len(p.games) for p in pages if p is not None)
 
 
 def test_basketball_1976_77_has_42_games(store: Store) -> None:
@@ -84,6 +87,13 @@ def test_radius_game(store: Store) -> None:
     assert game.home_away == "radius"
 
 
+def _refs(sport: Sport) -> assemble.Refs:
+    """Only `competitions` is read by `season_record`."""
+    path = default_data_dir() / "static" / sport.value / "competitions.json"
+    comps = [Competition.model_validate(raw) for raw in json.loads(path.read_text("utf-8"))]
+    return assemble.Refs(seasons={}, teams={}, competitions={c.id: c for c in comps}, venues={})
+
+
 def test_every_record_adds_up_and_equals_record_of_games(store: Store) -> None:
     root = default_data_dir() / "static"
     for sport in Sport:
@@ -95,11 +105,13 @@ def test_every_record_adds_up_and_equals_record_of_games(store: Store) -> None:
                 Game.model_validate_json(json.dumps(raw))
                 for raw in json.loads(path.read_text("utf-8"))
             ]
-            assert assemble.record(rows, sport) == r
+            assert assemble.season_record(rows, sport, _refs(sport)) == r
             page = store.season_games(sport, summary.season.slug)
             assert page is not None
             assert page.record == r
-            assert len(page.games) == r.games
+            official = [g for g in page.games if g.competition.official]
+            assert len(official) == r.games
+            assert r.clean_sheets <= r.games
 
 
 def test_previous_next_are_inverse_and_follow_date_order(store: Store) -> None:
@@ -177,3 +189,29 @@ def test_invalid_data_stops_start_up(data_copy: Path) -> None:
     (data_copy / "static" / "manifest.json").unlink()
     with pytest.raises(CheckError):
         StaticStore.load(data_copy)
+
+
+def test_achievements_equal_season_shelf_of_the_rows(store: Store) -> None:
+    """Official entries only, by rank, as `shelf.season_shelf` (a Postgres store must match)."""
+    root = default_data_dir() / "static"
+    for sport in Sport:
+        refs = _refs(sport)
+        rows = [
+            Achievement.model_validate(raw)
+            for raw in json.loads((root / sport.value / "achievements.json").read_text("utf-8"))
+        ]
+        seasons = {
+            s["id"]: assemble.season_slug(s["label"])
+            for s in json.loads((root / "seasons.json").read_text("utf-8"))
+        }
+        for summary in store.seasons(sport):
+            page = store.season_games(sport, summary.season.slug)
+            assert page is not None
+            mine = [r for r in rows if seasons[r.season_id] == summary.season.slug]
+            expected = [
+                assemble.achievement(r, refs) for r in shelf.season_shelf(mine, refs.competitions)
+            ]
+            assert page.achievements == expected
+            assert all(a.competition.official for a in page.achievements)
+            ranks = [refs.competitions[a.competition.id].shelf_rank for a in page.achievements]
+            assert ranks == sorted(ranks)  # type: ignore[type-var]

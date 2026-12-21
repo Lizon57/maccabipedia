@@ -1,7 +1,7 @@
 {
  "manifest_version": 1,
  "exporter": "maccabipedia-new-site-exporter/0.1.0",
- "exported_at": "2026-12-17T08:25:19+00:00",
+ "exported_at": "2026-12-20T19:07:10+00:00",
  "files": [
   {
    "path": "games/f_games/1976-77.json",
@@ -95,6 +95,54 @@
    "query": "tables=Football_Games; fields=Date,Hour,Season,MatchDay,Competition,Leg,Opponent,HomeAway,Stadium,ResultMaccabi,ResultOpponent,ResultOpt,Penalties,Technical,CoachMaccabi,CoachOpponent,Refs,Crowd,_pageName,_pageID; order by=_pageID,_ID; where=Season='2021/22'",
    "rows": 59,
    "sha256": "bc3fd292e8723ec55740d07098070fe0ca2b1c599c46fcc7beb2a36d9f7be687"
+  },
+  {
+   "path": "achievements/f_achievements/1976-77.json",
+   "table": "Achievements",
+   "sport": "football",
+   "season": "1976/77",
+   "fields": [
+    "Season",
+    "Competition",
+    "Achievement",
+    "_pageName",
+    "_pageID"
+   ],
+   "query": "tables=Achievements; fields=Season,Competition,Achievement,_pageName,_pageID; order by=_pageID,_ID; where=Season='1976/77'",
+   "rows": 2,
+   "sha256": "9259ed2f3d7545333ef3c2bbd07131b6844ff46e98ec2eb222de731ec08443e4"
+  },
+  {
+   "path": "achievements/f_achievements/1993-94.json",
+   "table": "Achievements",
+   "sport": "football",
+   "season": "1993/94",
+   "fields": [
+    "Season",
+    "Competition",
+    "Achievement",
+    "_pageName",
+    "_pageID"
+   ],
+   "query": "tables=Achievements; fields=Season,Competition,Achievement,_pageName,_pageID; order by=_pageID,_ID; where=Season='1993/94'",
+   "rows": 5,
+   "sha256": "4cdcb517a8ec2c5dd1031db874c11dc24f8fd0095e63b32535ebb11308ad5269"
+  },
+  {
+   "path": "achievements/f_achievements/2021-22.json",
+   "table": "Achievements",
+   "sport": "football",
+   "season": "2021/22",
+   "fields": [
+    "Season",
+    "Competition",
+    "Achievement",
+    "_pageName",
+    "_pageID"
+   ],
+   "query": "tables=Achievements; fields=Season,Competition,Achievement,_pageName,_pageID; order by=_pageID,_ID; where=Season='2021/22'",
+   "rows": 5,
+   "sha256": "698fdb43adf477518d4380908cea3cd1ae469bc5437776da28c96bf61ccdbd62"
   },
   {
    "path": "lookups/f_opponents.json",
@@ -321,6 +369,54 @@
    "sha256": "909a319dcc17fb9a5363dd2ca115361f66e66653c5b9a47cba69165c9b3fb8e0"
   },
   {
+   "path": "achievements/b_achievements/1976-77.json",
+   "table": "Basketball_Achievements",
+   "sport": "basketball",
+   "season": "1976/77",
+   "fields": [
+    "Season",
+    "Competition",
+    "Achievement",
+    "_pageName",
+    "_pageID"
+   ],
+   "query": "tables=Basketball_Achievements; fields=Season,Competition,Achievement,_pageName,_pageID; order by=_pageID,_ID; where=Season='1976/77'",
+   "rows": 3,
+   "sha256": "8cb15bbc6b448abb37a27966cac3441d741db42cb7292fb898bd9d107ca4f805"
+  },
+  {
+   "path": "achievements/b_achievements/2011-12.json",
+   "table": "Basketball_Achievements",
+   "sport": "basketball",
+   "season": "2011/12",
+   "fields": [
+    "Season",
+    "Competition",
+    "Achievement",
+    "_pageName",
+    "_pageID"
+   ],
+   "query": "tables=Basketball_Achievements; fields=Season,Competition,Achievement,_pageName,_pageID; order by=_pageID,_ID; where=Season='2011/12'",
+   "rows": 5,
+   "sha256": "0f118ffad23d389f335e21e988c82dc6ae652b8ca8d17576ec9188eaf6382481"
+  },
+  {
+   "path": "achievements/b_achievements/2025-26.json",
+   "table": "Basketball_Achievements",
+   "sport": "basketball",
+   "season": "2025/26",
+   "fields": [
+    "Season",
+    "Competition",
+    "Achievement",
+    "_pageName",
+    "_pageID"
+   ],
+   "query": "tables=Basketball_Achievements; fields=Season,Competition,Achievement,_pageName,_pageID; order by=_pageID,_ID; where=Season='2025/26'",
+   "rows": 5,
+   "sha256": "99cdc03b107d61b97e4db0a2863d89d74012892a99e40c247f0e5884dc8d27d8"
+  },
+  {
    "path": "lookups/b_opponents.json",
    "table": "Basketball_Opponents",
    "sport": "basketball",
@@ -526,6 +622,54 @@
    "query": "tables=Volleyball_Games; fields=Date,Hour,Season,MatchDay,Competition,Leg,Opponent,HomeAway,Stadium,FirstSetPointsMaccabi,FirstSetPointsOpponent,SecondSetPointsMaccabi,SecondSetPointsOpponent,ThirdSetPointsMaccabi,ThirdSetPointsOpponent,FourthSetPointsMaccabi,FourthSetPointsOpponent,FifthSetPointsMaccabi,FifthSetPointsOpponent,GoldenSetPointsMaccabi,GoldenSetPointsOpponent,TotalPointsMaccabi,TotalPointsOpponent,TotalSetsMaccabi,TotalSetsOpponent,ResultOpt,Technical,CoachMaccabi,CoachOpponent,Refs,Crowd,FullGameVideo,FullGameVideo2,HighlightsVideo,HighlightsVideo2,FansVideo,HasArticle,_pageName,_pageID; order by=_pageID,_ID; where=Season='2022/23'",
    "rows": 48,
    "sha256": "150e3c475551a995af1c33f38274d448a1018a3726fec25d7aee46281bd129d5"
+  },
+  {
+   "path": "achievements/v_achievements/1976-77.json",
+   "table": "Volleyball_Achievements",
+   "sport": "volleyball",
+   "season": "1976/77",
+   "fields": [
+    "Season",
+    "Competition",
+    "Achievement",
+    "_pageName",
+    "_pageID"
+   ],
+   "query": "tables=Volleyball_Achievements; fields=Season,Competition,Achievement,_pageName,_pageID; order by=_pageID,_ID; where=Season='1976/77'",
+   "rows": 3,
+   "sha256": "b261f1ed2746ba37655da83817db67084c6278a11b32567e539320c6e420db23"
+  },
+  {
+   "path": "achievements/v_achievements/1997-98.json",
+   "table": "Volleyball_Achievements",
+   "sport": "volleyball",
+   "season": "1997/98",
+   "fields": [
+    "Season",
+    "Competition",
+    "Achievement",
+    "_pageName",
+    "_pageID"
+   ],
+   "query": "tables=Volleyball_Achievements; fields=Season,Competition,Achievement,_pageName,_pageID; order by=_pageID,_ID; where=Season='1997/98'",
+   "rows": 4,
+   "sha256": "5a824edbe4d1e4784d2851a9360568bd51350180a8d4621cc636963358ba4305"
+  },
+  {
+   "path": "achievements/v_achievements/2022-23.json",
+   "table": "Volleyball_Achievements",
+   "sport": "volleyball",
+   "season": "2022/23",
+   "fields": [
+    "Season",
+    "Competition",
+    "Achievement",
+    "_pageName",
+    "_pageID"
+   ],
+   "query": "tables=Volleyball_Achievements; fields=Season,Competition,Achievement,_pageName,_pageID; order by=_pageID,_ID; where=Season='2022/23'",
+   "rows": 4,
+   "sha256": "cd96128a298114bd4f2a462d5b8d7dc3276caf545dbeb9876e9318ce389af11e"
   },
   {
    "path": "lookups/v_opponents.json",

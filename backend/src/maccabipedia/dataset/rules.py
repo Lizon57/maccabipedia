@@ -60,6 +60,13 @@ def shown_score(game: _Scored, sport: Sport) -> tuple[int, int] | None:
     return game.score_maccabi, game.score_opponent
 
 
+def is_clean_sheet(game: _Scored, sport: Sport) -> bool:
+    """True when the shown score exists and the opponent's part is 0 (the wiki's
+    `ResultOpponent = 0`): an awarded win counts, an awarded loss or a game with no score not."""
+    shown = shown_score(game, sport)
+    return shown is not None and shown[1] == 0
+
+
 def derive_result(game: _Scored) -> Result | None:
     """Awarded decides; else the higher score; on a tie penalties decide, else a draw."""
     if game.awarded is not None:

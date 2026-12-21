@@ -17,10 +17,15 @@ class SportConfig:
     opponents_table: str
     venues_table: str
     competitions_table: str
+    achievements_table: str  # the season page's `הישגים`: one row per competition
 
     @property
     def games_dir(self) -> str:
         return f"games/{self.prefix}_games"
+
+    @property
+    def achievements_dir(self) -> str:
+        return f"achievements/{self.prefix}_achievements"
 
     @property
     def lookup_files(self) -> tuple[str, str, str]:
@@ -45,6 +50,7 @@ SPORTS: tuple[SportConfig, ...] = (
         opponents_table="Opponents",
         venues_table="Stadiums",
         competitions_table="Competitions",
+        achievements_table="Achievements",
     ),
     SportConfig(
         sport="basketball",
@@ -54,6 +60,7 @@ SPORTS: tuple[SportConfig, ...] = (
         opponents_table="Basketball_Opponents",
         venues_table="Basketball_Stadiums",
         competitions_table="Basketball_Competitions",
+        achievements_table="Basketball_Achievements",
     ),
     SportConfig(
         sport="volleyball",
@@ -63,6 +70,7 @@ SPORTS: tuple[SportConfig, ...] = (
         opponents_table="Volleyball_Opponents",
         venues_table="Volleyball_Stadiums",
         competitions_table="Volleyball_Competitions",
+        achievements_table="Volleyball_Achievements",
     ),
 )
 

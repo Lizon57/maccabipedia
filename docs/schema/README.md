@@ -32,6 +32,14 @@ Postgres migration must follow this, not the draft.
 | Result and weekday | Neither stored: the result is derived, the weekday is computed from `played_on` | D58 |
 | `went_to_extra`, `series_id`, `summary` | Not built yet | D52 |
 
+## Changes for season titles (T07, D82, D83)
+
+| Draft | Now |
+|---|---|
+| `achievements.result NOT NULL` | Nullable: null is an unknown or running result. Key `(season_id, competition_id)` unchanged; a duplicate stops the build (T12 decides 1966/68 and 1958/60) |
+| No order for a season's titles | `competitions.shelf_rank int`, null when on no shelf; the order of a shelf, set from `SHELF_ORDER` in `dataset/shelf.py` |
+| `season_summary` view | Must count official games only and add clean sheets (D82); the shelf is `WHERE c.is_official ORDER BY c.shelf_rank` |
+
 ## Three rules
 
 1. **Every addressable thing is an `entities` row.** Its own table's PK is an FK

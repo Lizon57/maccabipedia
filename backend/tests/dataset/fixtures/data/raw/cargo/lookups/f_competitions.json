@@ -38,5 +38,25 @@
   "Official": 1,
   "_pageName": "הזנת מפעלי כדורגל",
   "_pageID": 46642
+ },
+ {
+  "OriginalName": "גביע האינטרטוטו",
+  "CurrentName": "גביע האינטרטוטו",
+  "League": 0,
+  "International": 1,
+  "Trophy": 0,
+  "Official": 1,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "גביע לייבו",
+  "CurrentName": "גביע לייבו",
+  "League": 0,
+  "International": 0,
+  "Trophy": 1,
+  "Official": 0,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
  }
 ]

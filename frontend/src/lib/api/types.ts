@@ -9,3 +9,13 @@ export type HomeAwayName = GameDetail["home_away"];
 export type ResultName = NonNullable<GameDetail["result"]>;
 export type AwardedName = NonNullable<GameDetail["awarded"]>;
 export type PenaltiesName = NonNullable<GameDetail["penalties"]>;
+
+// Season page and seasons list.
+export type SeasonGames = components["schemas"]["SeasonGames"];
+export type SeasonSummary = components["schemas"]["SeasonSummary"];
+export type SeasonRef = components["schemas"]["SeasonRef"];
+export type SeasonRecord = components["schemas"]["Record"];
+export type GameSummary = components["schemas"]["GameSummary"];
+export type CompetitionRef = components["schemas"]["CompetitionRef"];
+export type Achievement = components["schemas"]["Achievement"];
+export type TitleName = NonNullable<Achievement["title"]>;

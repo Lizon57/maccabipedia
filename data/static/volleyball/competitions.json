@@ -6,7 +6,8 @@
     "is_league": false,
     "is_cup": false,
     "is_international": true,
-    "is_official": true
+    "is_official": true,
+    "shelf_rank": 11
   },
   {
     "id": 20,
@@ -15,7 +16,8 @@
     "is_league": false,
     "is_cup": false,
     "is_international": false,
-    "is_official": true
+    "is_official": true,
+    "shelf_rank": 7
   },
   {
     "id": 21,
@@ -24,7 +26,8 @@
     "is_league": false,
     "is_cup": false,
     "is_international": true,
-    "is_official": true
+    "is_official": true,
+    "shelf_rank": 12
   },
   {
     "id": 22,
@@ -33,7 +36,8 @@
     "is_league": false,
     "is_cup": true,
     "is_international": false,
-    "is_official": true
+    "is_official": true,
+    "shelf_rank": 6
   },
   {
     "id": 23,
@@ -42,7 +46,8 @@
     "is_league": true,
     "is_cup": false,
     "is_international": false,
-    "is_official": true
+    "is_official": true,
+    "shelf_rank": 2
   },
   {
     "id": 24,
@@ -51,7 +56,8 @@
     "is_league": false,
     "is_cup": false,
     "is_international": true,
-    "is_official": true
+    "is_official": true,
+    "shelf_rank": 9
   },
   {
     "id": 25,
@@ -60,6 +66,7 @@
     "is_league": true,
     "is_cup": false,
     "is_international": false,
-    "is_official": true
+    "is_official": true,
+    "shelf_rank": 1
   }
 ]

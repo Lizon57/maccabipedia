@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { HOME_AWAY_LABEL, MACCABI_NAME, resultText, SPORT_LABEL, UNKNOWN } from "./labels";
+import {
+  gamesText,
+  HOME_AWAY_LABEL,
+  MACCABI_NAME,
+  officialGamesText,
+  resultText,
+  SPORT_LABEL,
+  TITLE_LABEL,
+  titlesWord,
+  UNKNOWN,
+} from "./labels";
 
 const none = { awarded: null, penalties: null } as const;
 
@@ -29,5 +39,24 @@ describe("labels", () => {
     expect(HOME_AWAY_LABEL.radius).toBe("רדיוס");
     expect(UNKNOWN).toBe("לא ידוע");
     expect(MACCABI_NAME).toBe("מכבי תל אביב");
+  });
+});
+
+describe("season labels", () => {
+  it("says the title words", () => {
+    expect(TITLE_LABEL).toEqual({ championship: "אליפות", trophy: "זכייה" });
+    expect(titlesWord(1)).toBe("תואר");
+    expect(titlesWord(2)).toBe("תארים");
+    expect(titlesWord(3)).toBe("תארים");
+  });
+  it("counts official games", () => {
+    expect(officialGamesText(35)).toBe("35 משחקים רשמיים");
+    expect(officialGamesText(1)).toBe("משחק רשמי אחד");
+    expect(officialGamesText(0)).toBe("אין משחקים רשמיים");
+  });
+  it("counts games", () => {
+    expect(gamesText(30)).toBe("30 משחקים");
+    expect(gamesText(1)).toBe("משחק אחד");
+    expect(gamesText(0)).toBe("0 משחקים");
   });
 });

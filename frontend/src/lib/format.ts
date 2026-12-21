@@ -96,3 +96,52 @@ export function formatCrowd(crowd: number): string {
 export function scoreText(score: { maccabi: number; opponent: number }): string {
   return `${score.maccabi}:${score.opponent}`;
 }
+
+/**
+ * The months of a season, from its first to its last game (ISO dates, no `Date`):
+ * "ספטמבר 1976 – יוני 1977", "מרץ – נובמבר 1937" (same year), "מאי 1937" (same month).
+ */
+export function monthSpan(first: string, last: string): string {
+  const a = parse(first);
+  const b = parse(last);
+  const start = at(MONTHS, a.month - 1);
+  const end = at(MONTHS, b.month - 1);
+  if (a.year === b.year) {
+    return a.month === b.month ? `${start} ${a.year}` : `${start} – ${end} ${a.year}`;
+  }
+  return `${start} ${a.year} – ${end} ${b.year}`;
+}
+
+/** `part` of `whole` as a whole number, half rounded up (21 of 35 -> 60). 0 when `whole` is 0. */
+export function percent(part: number, whole: number): number {
+  if (whole <= 0) return 0;
+  return Math.floor((part * 200 + whole) / (2 * whole));
+}
+
+// num / den in hundredths, by integers, half rounded away from zero (as the wiki's #expr).
+function hundredths(num: number, den: number): number {
+  return Math.floor((Math.abs(num) * 200 + den) / (2 * den));
+}
+
+function twoDecimals(hundredthsValue: number): string {
+  const whole = Math.floor(hundredthsValue / 100);
+  return `${whole}.${String(hundredthsValue % 100).padStart(2, "0")}`;
+}
+
+/**
+ * `num / den` with two decimals ("94.95"), by integer arithmetic, never `toFixed` on a float
+ * (1.005 would give 1.00). `null` when `den` is 0 (the page shows "–"). `num` must be >= 0.
+ */
+export function fixed2(num: number, den: number): string | null {
+  if (den <= 0) return null;
+  if (num < 0) throw new RangeError(`fixed2 needs a non-negative numerator: ${num}`);
+  return twoDecimals(hundredths(num, den));
+}
+
+/** Like `fixed2`, with the sign kept: "+18.45", "−3.10" (U+2212), "0.00". */
+export function signedFixed2(num: number, den: number): string | null {
+  if (den <= 0) return null;
+  const value = hundredths(num, den);
+  if (value === 0) return "0.00";
+  return `${num < 0 ? "\u2212" : "+"}${twoDecimals(value)}`;
+}

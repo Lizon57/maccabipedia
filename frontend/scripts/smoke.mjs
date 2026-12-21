@@ -76,7 +76,7 @@ for (const [path, status, text] of [
     if (!html.includes(mark)) fail(name, `missing ${mark}`);
   }
   if (!html.includes(`href="/football/games/${nextId}"`)) fail(name, "no link to the next game");
-  if (html.includes("כל משחקי עונת")) fail(name, "has the season link");
+  if (!html.includes('href="/football/seasons/1976-77"')) fail(name, "no link to its season");
   if (html.includes('href="#"')) fail(name, 'has href="#"');
   pass(name);
 
@@ -85,6 +85,55 @@ for (const [path, status, text] of [
     `/basketball/games/${id}`,
     "/football/games/abc",
     "/football/games/999999999",
+  ]) {
+    const notFoundName = `web ${path} is 404`;
+    const notFoundResponse = await get(notFoundName, `${WEB}${path}`);
+    if (notFoundResponse.status !== 404) fail(notFoundName, `status ${notFoundResponse.status}`);
+    pass(notFoundName);
+  }
+}
+
+// 5. The season page: hero, shelf, neighbours and the games list, through the API.
+{
+  const name = "web /football/seasons/1976-77";
+  const response = await get(name, `${WEB}/football/seasons/1976-77`);
+  if (response.status !== 200) fail(name, `status ${response.status}`);
+  const html = await response.text();
+  for (const mark of [
+    ...SHELL_MARKS,
+    "עונת 1976/77",
+    "עונות סמוכות",
+    'href="/football/seasons/1993-94"',
+    "הישגי העונה",
+    "35 משחקים רשמיים",
+  ]) {
+    if (!html.includes(mark)) fail(name, `missing ${mark}`);
+  }
+  if (html.includes('href="#"')) fail(name, 'has href="#"');
+  pass(name);
+
+  // Unofficial entries and games stay off the page: 1993/94 won the Leibowitz cup, which is
+  // not official (no card, no games, no title).
+  const unofficialName = "web /football/seasons/1993-94 (no unofficial)";
+  const unofficial = await get(unofficialName, `${WEB}/football/seasons/1993-94`);
+  if (unofficial.status !== 200) fail(unofficialName, `status ${unofficial.status}`);
+  const unofficialHtml = await unofficial.text();
+  if (unofficialHtml.includes("גביע לייבו")) fail(unofficialName, "shows גביע לייבו");
+  if (!unofficialHtml.includes("הישגי העונה")) fail(unofficialName, "no shelf");
+  pass(unofficialName);
+
+  // The menu lists each sport's latest seasons.
+  const homeName = "web / menu seasons";
+  const home = await get(homeName, `${WEB}/`);
+  const homeHtml = await home.text();
+  if (!homeHtml.includes('href="/football/seasons/2021-22"')) fail(homeName, "no season link");
+  if (homeHtml.includes('href="#"')) fail(homeName, 'has href="#"');
+  pass(homeName);
+
+  for (const path of [
+    "/football/seasons/1975-76",
+    "/football/seasons/abc",
+    "/basketball/seasons/1993-94",
   ]) {
     const notFoundName = `web ${path} is 404`;
     const notFoundResponse = await get(notFoundName, `${WEB}${path}`);

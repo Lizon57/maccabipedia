@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { parseGameId, parseSport, SPORTS } from "./params";
+import { parseGameId, parseSeasonSlug, parseSport, SPORTS } from "./params";
 
 const spec = JSON.parse(
   readFileSync(path.join(import.meta.dirname, "..", "..", "..", "backend", "openapi.json"), "utf8"),
@@ -48,6 +48,35 @@ describe("parseGameId", () => {
     expect(parseGameId("9999999999999999")).toBeNull(); // 16 digits, above MAX_SAFE_INTEGER
     expect(parseGameId("12345678901234567")).toBeNull(); // 17 digits
     expect(parseGameId("1234567890123456")).toBe(1234567890123456);
+  });
+});
+
+describe("parseSeasonSlug", () => {
+  it("accepts the API's shapes", () => {
+    for (const value of ["1976-77", "1999-00", "1937", "2021-22"]) {
+      expect(parseSeasonSlug(value), value).toBe(value);
+    }
+  });
+  it("rejects every other shape", () => {
+    for (const value of [
+      "",
+      "abc",
+      "1976/77",
+      "76-77",
+      "1976-7",
+      "1976-777",
+      "1976-77 ",
+      "../1",
+      "١٩٧٦",
+    ]) {
+      expect(parseSeasonSlug(value), value).toBeNull();
+    }
+  });
+  it("matches the pattern the API publishes", () => {
+    const pattern = spec.paths["/api/sports/{sport}/seasons/{season}/games"].get.parameters.find(
+      (p: { name: string }) => p.name === "season",
+    ).schema.pattern;
+    expect(pattern).toBe("^\\d{4}(-\\d{2})?$");
   });
 });
 

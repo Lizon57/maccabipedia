@@ -8,8 +8,9 @@ from typing import Any
 
 from pydantic import BaseModel, ValidationError
 
+from maccabipedia.dataset import shelf
 from maccabipedia.dataset.enums import Sport
-from maccabipedia.dataset.models import Competition, Game, Season, Team, Venue
+from maccabipedia.dataset.models import Achievement, Competition, Game, Season, Team, Venue
 from maccabipedia.dataset.rules import awarded_winner_agrees
 
 FORMAT_VERSION = 1
@@ -45,9 +46,14 @@ def _load[M: BaseModel](path: Path, model: type[M], static: Path, problems: list
         if list(raw_row) != expected:
             problems.append(f"{name}: row {index} has fields {list(raw_row)}, expected {expected}")
             break
-    ids: list[int] = [row.model_dump()["id"] for row in rows]
-    if model is not Game and ids != sorted(ids):
-        problems.append(f"{name}: rows are not sorted by id")
+    if model is Achievement:  # no id: sorted by its key
+        keys = [(r.model_dump()["season_id"], r.model_dump()["competition_id"]) for r in rows]
+        if keys != sorted(keys):
+            problems.append(f"{name}: rows are not sorted by season and competition")
+    elif model is not Game:
+        ids: list[int] = [row.model_dump()["id"] for row in rows]
+        if ids != sorted(ids):
+            problems.append(f"{name}: rows are not sorted by id")
     return list(rows)
 
 
@@ -91,9 +97,11 @@ def check(data_dir: Path) -> dict[str, int]:
         competition_ids = {competition.id for competition in competitions}
         games_dir = folder / "games"
         files = sorted(games_dir.glob("*.json")) if games_dir.exists() else []
+        game_season_ids: set[int] = set()
         for path in files:
             games = _load(path, Game, static, problems)
             record(path.relative_to(static).as_posix(), games)
+            game_season_ids.update(game.season_id for game in games)
             for game in games:
                 _check_game(
                     game, path, sport, season_by_id, team_ids, competition_ids, venue_ids, problems
@@ -102,6 +110,9 @@ def check(data_dir: Path) -> dict[str, int]:
             keys = [(game.played_on, game.id) for game in games]
             if keys != sorted(keys):
                 problems.append(f"{path.name}: games are not sorted by date and id")
+        entries = _load(folder / "achievements.json", Achievement, static, problems)
+        counts[f"{sport.value}/achievements.json"] = len(entries)
+        _check_achievements(sport, entries, competitions, game_season_ids, season_by_id, problems)
 
     problems += [f"id {i} is used {n} times" for i, n in sorted(all_ids.items()) if n > 1]
     problems += [f"wiki_page_id {i} used {n} times" for i, n in sorted(page_ids.items()) if n > 1]
@@ -113,6 +124,45 @@ def check(data_dir: Path) -> dict[str, int]:
     if problems:
         raise CheckError(problems)
     return counts
+
+
+def _check_achievements(
+    sport: Sport,
+    entries: Sequence[Achievement],
+    competitions: Sequence[Competition],
+    game_season_ids: set[int],
+    season_by_id: dict[int, Season],
+    problems: list[str],
+) -> None:
+    by_id = {competition.id: competition for competition in competitions}
+    ranks = [c.shelf_rank for c in competitions if c.shelf_rank is not None]
+    if len(ranks) != len(set(ranks)):
+        problems.append(f"{sport.value}: shelf_rank is not unique")
+    for competition in competitions:
+        if competition.shelf_rank is not None and not competition.is_official:
+            problems.append(f"{sport.value} competition {competition.id}: ranked but not official")
+    seen: set[tuple[int, int]] = set()
+    for entry in entries:
+        where = f"{sport.value} achievement {entry.season_id}/{entry.competition_id}"
+        if entry.season_id not in season_by_id:
+            problems.append(f"{where}: season_id does not exist")
+        elif entry.season_id not in game_season_ids:
+            problems.append(f"{where}: the season has no games in {sport.value}")
+        found = by_id.get(entry.competition_id)
+        if found is None:
+            problems.append(f"{where}: competition_id is not a {sport.value} competition")
+        elif found.is_official and found.shelf_rank is None:
+            problems.append(f"{where}: an official competition with no shelf_rank")
+        if (entry.season_id, entry.competition_id) in seen:
+            problems.append(f"{where}: appears twice")
+        seen.add((entry.season_id, entry.competition_id))
+        try:
+            clean = shelf.clean_result(entry.result)
+        except ValueError as error:
+            problems.append(f"{where}: {error}")
+        else:
+            if clean != entry.result:
+                problems.append(f"{where}: result is not clean: {entry.result!r}")
 
 
 def _check_game(

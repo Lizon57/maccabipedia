@@ -15,7 +15,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from maccabipedia.dataset import validate
+from maccabipedia.dataset import shelf, validate
 from maccabipedia.dataset.decode import DecodedGame, DecodeError, decode_games, unescape_row
 from maccabipedia.dataset.enums import Sport
 from maccabipedia.dataset.ids import (
@@ -26,7 +26,7 @@ from maccabipedia.dataset.ids import (
     team_key,
     venue_key,
 )
-from maccabipedia.dataset.models import Competition, Game, Season, Team, Venue
+from maccabipedia.dataset.models import Achievement, Competition, Game, Season, Team, Venue
 from maccabipedia.dataset.rules import derive_result
 from maccabipedia.text.names import canonical_text, match_key
 
@@ -38,6 +38,18 @@ LOOKUP_TABLES: dict[Sport, tuple[str, str, str]] = {
     Sport.FOOTBALL: ("Opponents", "Stadiums", "Competitions"),
     Sport.BASKETBALL: ("Basketball_Opponents", "Basketball_Stadiums", "Basketball_Competitions"),
     Sport.VOLLEYBALL: ("Volleyball_Opponents", "Volleyball_Stadiums", "Volleyball_Competitions"),
+}
+
+# Seasonal raw files per sport: the games table, and the season page's title entries (D83).
+GAMES_TABLES: dict[Sport, str] = {
+    Sport.FOOTBALL: "Football_Games",
+    Sport.BASKETBALL: "Basketball_Games",
+    Sport.VOLLEYBALL: "Volleyball_Games",
+}
+ACHIEVEMENTS_TABLES: dict[Sport, str] = {
+    Sport.FOOTBALL: "Achievements",
+    Sport.BASKETBALL: "Basketball_Achievements",
+    Sport.VOLLEYBALL: "Volleyball_Achievements",
 }
 
 Row = Mapping[str, Any]
@@ -145,6 +157,18 @@ class _CompetitionDraft:
     name: str
     current_name: str | None
     flags: tuple[bool, bool, bool, bool]  # league, cup, international, official
+    looked_up: bool = True  # False: no unique lookup row, the flags are a default, not known
+
+
+@dataclass(frozen=True)
+class _AchievementDraft:
+    """One title entry, decoded: the competition is still a name."""
+
+    season_label: str
+    competition_name: str
+    result: str | None
+    page_id: int
+    page_name: str
 
 
 def _games_by_sport(
@@ -152,7 +176,7 @@ def _games_by_sport(
 ) -> dict[Sport, list[DecodedGame]]:
     decoded: dict[Sport, list[DecodedGame]] = {sport: [] for sport in SPORT_ORDER}
     for raw_file in raw_files:
-        if raw_file.season is None:
+        if raw_file.season is None or raw_file.table != GAMES_TABLES[raw_file.sport]:
             continue
         try:
             games = decode_games(raw_file.rows, raw_file.sport)
@@ -179,7 +203,79 @@ def _games_by_sport(
 
 
 def _count_rows(raw_files: Sequence[_RawFile], sport: Sport) -> int:
-    return sum(len(f.rows) for f in raw_files if f.sport == sport and f.season is not None)
+    return sum(
+        len(f.rows)
+        for f in raw_files
+        if f.sport == sport and f.season is not None and f.table == GAMES_TABLES[sport]
+    )
+
+
+def _achievements_by_sport(
+    raw_files: Sequence[_RawFile], problems: list[str]
+) -> dict[Sport, list[_AchievementDraft]]:
+    """Decode every title entry; every problem is collected, with the season page's ID."""
+    decoded: dict[Sport, list[_AchievementDraft]] = {sport: [] for sport in SPORT_ORDER}
+    for raw_file in raw_files:
+        if raw_file.season is None:
+            continue
+        sport = raw_file.sport
+        if raw_file.table == GAMES_TABLES[sport]:
+            continue
+        if raw_file.table != ACHIEVEMENTS_TABLES[sport]:
+            problems.append(f"{raw_file.table}: a seasonal table the build does not know")
+            continue
+        for row in raw_file.rows:
+            draft = _decode_achievement(row, raw_file, problems)
+            if draft is not None:
+                decoded[sport].append(draft)
+    return decoded
+
+
+def _decode_achievement(
+    row: Row, raw_file: _RawFile, problems: list[str]
+) -> _AchievementDraft | None:
+    where = f"{raw_file.table} {row.get('_pageID')} {row.get('Competition')!r}"
+    found: list[str] = []
+    season = row.get("Season")  # a number for a single-year season ("1957")
+    if isinstance(season, bool) or not isinstance(season, str | int):
+        found.append(f"Season is missing or not text: {season!r}")
+    elif str(season) != raw_file.season:
+        found.append(f"Season {str(season)!r} is in the {raw_file.season!r} file")
+    competition = _text(row.get("Competition"))
+    if competition is None:
+        found.append("Competition is missing")
+    result: str | None = None
+    try:
+        result = shelf.clean_result(row.get("Achievement"))
+    except ValueError as error:
+        found.append(f"Achievement: {error}")
+    page_id = row.get("_pageID")
+    page_name = _text(row.get("_pageName"))
+    if isinstance(page_id, str) and page_id.strip().isdigit():
+        page_id = int(page_id)
+    if isinstance(page_id, bool) or not isinstance(page_id, int):
+        found.append(f"_pageID is not an integer: {page_id!r}")
+    if page_name is None:
+        found.append("_pageName is missing")
+    if found:
+        problems.extend(f"{where}: {text}" for text in found)
+        return None
+    assert competition is not None and isinstance(page_id, int) and page_name is not None
+    assert raw_file.season is not None
+    return _AchievementDraft(raw_file.season, competition, result, page_id, page_name)
+
+
+def _lookup_draft(row: Row, fallback_name: str, problems: list[str]) -> _CompetitionDraft:
+    return _CompetitionDraft(
+        _text(row.get("OriginalName")) or fallback_name,
+        _text(row.get("CurrentName")),
+        (
+            _flag(row, "League", problems),
+            _flag(row, "Trophy", problems),
+            _flag(row, "International", problems),
+            _flag(row, "Official", problems),
+        ),
+    )
 
 
 def build(data_dir: Path) -> BuildReport:
@@ -202,6 +298,7 @@ def build(data_dir: Path) -> BuildReport:
         )
 
     decoded = _games_by_sport(raw_files, problems, report)
+    achievements = _achievements_by_sport(raw_files, problems)
     seen_pages: dict[int, Sport] = {}
     for sport, games in decoded.items():
         if len(games) != _count_rows(raw_files, sport):
@@ -244,18 +341,11 @@ def build(data_dir: Path) -> BuildReport:
                 row = competition_lookup.unique(comp_key)
                 if row is None:  # e.g. friendlies: no Competitions row
                     competitions[sport][comp_key] = _CompetitionDraft(
-                        game.competition_name, None, (False, False, False, False)
+                        game.competition_name, None, (False, False, False, False), False
                     )
                 else:
-                    competitions[sport][comp_key] = _CompetitionDraft(
-                        _text(row.get("OriginalName")) or game.competition_name,
-                        _text(row.get("CurrentName")),
-                        (
-                            _flag(row, "League", problems),
-                            _flag(row, "Trophy", problems),
-                            _flag(row, "International", problems),
-                            _flag(row, "Official", problems),
-                        ),
+                    competitions[sport][comp_key] = _lookup_draft(
+                        row, game.competition_name, problems
                     )
 
             if game.venue_name is not None:
@@ -267,6 +357,14 @@ def build(data_dir: Path) -> BuildReport:
                 name = looked_up or game.venue_name
                 if venue_key_ not in venue_names or priority < venue_names[venue_key_][0]:
                     venue_names[venue_key_] = (priority, name)
+        _check_achievements(
+            sport,
+            achievements[sport],
+            {game.season_label for game in decoded[sport]},
+            competition_lookup,
+            competitions[sport],
+            problems,
+        )
     if problems:
         raise BuildError(problems)
 
@@ -314,10 +412,26 @@ def build(data_dir: Path) -> BuildReport:
                     is_cup=d.flags[1],
                     is_international=d.flags[2],
                     is_official=d.flags[3],
+                    shelf_rank=shelf.shelf_rank(sport, d.name) if d.looked_up else None,
                 )
                 for k, d in competitions[sport].items()
             ),
             key=lambda r: r.id,
+        )
+        outputs[f"{sport.value}/achievements.json"] = sorted(
+            (
+                Achievement(
+                    season_id=registry.id_of(season_key(a.season_label)),
+                    competition_id=registry.id_of(
+                        competition_key(sport, match_key(a.competition_name))
+                    ),
+                    result=a.result,
+                    wiki_page_id=a.page_id,
+                    wiki_page_name=a.page_name,
+                )
+                for a in achievements[sport]
+            ),
+            key=lambda r: (r.season_id, r.competition_id),
         )
         per_season: dict[str, list[Game]] = defaultdict(list)
         for game in decoded[sport]:
@@ -369,6 +483,46 @@ def build(data_dir: Path) -> BuildReport:
     _write_json(static / "manifest.json", manifest)
     registry.save(data_dir / "ids.json")
     return report
+
+
+def _check_achievements(
+    sport: Sport,
+    entries: Sequence[_AchievementDraft],
+    game_seasons: set[str],
+    competition_lookup: _Lookup,
+    drafts: dict[str, _CompetitionDraft],
+    problems: list[str],
+) -> None:
+    """Resolve each entry's competition (adding a draft when it has no games) and check D83.
+
+    The competition's official flag decides whether an entry may be shown, so an entry with no
+    unique lookup row (flag unknown) stops the build; it is never guessed as unofficial.
+    """
+    seen: set[tuple[str, str]] = set()
+    for entry in entries:
+        where = f"{sport.value} {entry.season_label} {entry.competition_name!r}"
+        key = match_key(entry.competition_name)
+        if entry.season_label not in game_seasons:
+            problems.append(f"{where}: the season has no games in {sport.value}")
+        if (entry.season_label, key) in seen:
+            problems.append(f"{where}: the competition is listed twice in the season")
+        seen.add((entry.season_label, key))
+        draft = drafts.get(key)
+        if draft is None:
+            row = competition_lookup.unique(key)
+            if row is not None:
+                draft = drafts[key] = _lookup_draft(row, entry.competition_name, problems)
+        if draft is None or not draft.looked_up:
+            problems.append(
+                f"{where}: no unique lookup row, so its official flag is unknown "
+                "(add a lookup row on the wiki, or an alias)"
+            )
+        elif draft.flags[3] and shelf.shelf_rank(sport, draft.name) is None:
+            problems.append(f"{where}: official, but not in SHELF_ORDER (rank it in shelf.py)")
+    for draft in drafts.values():
+        ranked = shelf.shelf_rank(sport, draft.name) is not None
+        if draft.looked_up and not draft.flags[3] and ranked:
+            problems.append(f"{sport.value} {draft.name!r}: in SHELF_ORDER, but not official")
 
 
 def _write_json(path: Path, value: object) -> None:

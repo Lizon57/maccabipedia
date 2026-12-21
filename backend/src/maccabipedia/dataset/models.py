@@ -45,6 +45,23 @@ class Competition(Row):
     is_cup: bool
     is_international: bool
     is_official: bool
+    # Place on the season shelf (D83, ``shelf.SHELF_ORDER``); null when on no shelf.
+    shelf_rank: int | None = None
+
+
+class Achievement(Row):
+    """One season-page title entry (the wiki's `הישגים`): a stage reached, or a title won.
+
+    No ``id``: the key is ``(season_id, competition_id)``. ``result`` is the wiki's text
+    (``זכיה`` for a title, else the stage); null when empty or ``לא ידוע``. ``won`` is
+    derived (``shelf.is_won``), never stored (D58).
+    """
+
+    season_id: int
+    competition_id: int
+    result: str | None
+    wiki_page_id: int
+    wiki_page_name: str
 
 
 class Game(Row):

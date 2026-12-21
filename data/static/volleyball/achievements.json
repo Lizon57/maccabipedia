@@ -1,0 +1,79 @@
+[
+  {
+    "season_id": 495,
+    "competition_id": 22,
+    "result": "גמר",
+    "wiki_page_id": 38711,
+    "wiki_page_name": "כדורעף:עונת 1976/77"
+  },
+  {
+    "season_id": 495,
+    "competition_id": 23,
+    "result": "מקום 3",
+    "wiki_page_id": 38711,
+    "wiki_page_name": "כדורעף:עונת 1976/77"
+  },
+  {
+    "season_id": 495,
+    "competition_id": 24,
+    "result": null,
+    "wiki_page_id": 38711,
+    "wiki_page_name": "כדורעף:עונת 1976/77"
+  },
+  {
+    "season_id": 497,
+    "competition_id": 19,
+    "result": "שלב הבתים",
+    "wiki_page_id": 38276,
+    "wiki_page_name": "כדורעף:עונת 1997/98"
+  },
+  {
+    "season_id": 497,
+    "competition_id": 22,
+    "result": "זכיה",
+    "wiki_page_id": 38276,
+    "wiki_page_name": "כדורעף:עונת 1997/98"
+  },
+  {
+    "season_id": 497,
+    "competition_id": 23,
+    "result": "מקום 2",
+    "wiki_page_id": 38276,
+    "wiki_page_name": "כדורעף:עונת 1997/98"
+  },
+  {
+    "season_id": 497,
+    "competition_id": 24,
+    "result": "סיבוב ראשון",
+    "wiki_page_id": 38276,
+    "wiki_page_name": "כדורעף:עונת 1997/98"
+  },
+  {
+    "season_id": 500,
+    "competition_id": 20,
+    "result": "זכיה",
+    "wiki_page_id": 36960,
+    "wiki_page_name": "כדורעף:עונת 2022/23"
+  },
+  {
+    "season_id": 500,
+    "competition_id": 21,
+    "result": "גמר",
+    "wiki_page_id": 36960,
+    "wiki_page_name": "כדורעף:עונת 2022/23"
+  },
+  {
+    "season_id": 500,
+    "competition_id": 22,
+    "result": "זכיה",
+    "wiki_page_id": 36960,
+    "wiki_page_name": "כדורעף:עונת 2022/23"
+  },
+  {
+    "season_id": 500,
+    "competition_id": 25,
+    "result": "זכיה",
+    "wiki_page_id": 36960,
+    "wiki_page_name": "כדורעף:עונת 2022/23"
+  }
+]

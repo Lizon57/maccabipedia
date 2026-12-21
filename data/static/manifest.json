@@ -1,12 +1,14 @@
 {
   "format_version": 1,
-  "raw_manifest_sha256": "ce7c34bbd4309a920cc47af6ca50247e83f9754ee5a01770c6a772074e87687d",
+  "raw_manifest_sha256": "9d5b441322900e5970d8e480aae618e8639c240aadfd95774622e5c471010dd6",
   "row_counts": {
+    "basketball/achievements.json": 13,
     "basketball/competitions.json": 9,
     "basketball/games/1976-77.json": 42,
     "basketball/games/2011-12.json": 86,
     "basketball/games/2025-26.json": 79,
     "basketball/teams.json": 70,
+    "football/achievements.json": 12,
     "football/competitions.json": 9,
     "football/games/1976-77.json": 35,
     "football/games/1993-94.json": 57,
@@ -14,6 +16,7 @@
     "football/teams.json": 42,
     "seasons.json": 7,
     "venues.json": 140,
+    "volleyball/achievements.json": 11,
     "volleyball/competitions.json": 7,
     "volleyball/games/1976-77.json": 27,
     "volleyball/games/1997-98.json": 36,

@@ -79,6 +79,80 @@ def test_known_facts(client: TestClient) -> None:
     assert cup["result"] == "win"
 
 
+def _season(client: TestClient, sport: str, slug: str) -> dict:  # type: ignore[type-arg]
+    response = client.get(f"/api/sports/{sport}/seasons/{slug}/games")
+    assert response.status_code == 200
+    return response.json()  # type: ignore[no-any-return]
+
+
+def _shelf(page: dict) -> list[tuple[str, str | None, str | None]]:  # type: ignore[type-arg]
+    return [(a["competition"]["name"], a["stage"], a["title"]) for a in page["achievements"]]
+
+
+def _facts(page: dict) -> tuple[int, int, int, int, int, int, int]:  # type: ignore[type-arg]
+    r = page["record"]
+    return (
+        r["games"],
+        r["wins"],
+        r["draws"],
+        r["losses"],
+        r["scored"],
+        r["conceded"],
+        r["clean_sheets"],
+    )
+
+
+def test_official_records_as_the_wiki(client: TestClient) -> None:
+    assert _facts(_season(client, "football", "1976-77")) == (35, 21, 10, 4, 60, 27, 15)
+    assert _facts(_season(client, "football", "2021-22"))[:1] == (57,)
+    assert _facts(_season(client, "football", "2021-22"))[4:] == (100, 54, 18)
+    assert _season(client, "football", "1993-94")["record"]["games"] == 55
+    bball = _season(client, "basketball", "1976-77")["record"]
+    assert (bball["games"], bball["wins"], bball["losses"]) == (42, 35, 7)
+    vball = _season(client, "volleyball", "2022-23")["record"]
+    assert (vball["scored"], vball["conceded"]) == (133, 36)
+
+
+def test_season_list_records_are_official_only(client: TestClient) -> None:
+    by_slug = {
+        s["season"]["slug"]: s["record"]["games"]
+        for s in client.get("/api/sports/football/seasons").json()
+    }
+    assert by_slug["2021-22"] == 57
+    assert by_slug["1993-94"] == 55
+
+
+def test_football_1993_94_shelf_has_four_cards_and_one_title(client: TestClient) -> None:
+    page = _season(client, "football", "1993-94")
+    assert _shelf(page) == [
+        ("ליגה לאומית", "מקום 2", None),
+        ("גביע המדינה", None, "trophy"),
+        ("גביע הטוטו", "חצי גמר", None),
+        ("גביע האינטרטוטו", "שלב הבתים - מקום 5", None),
+    ]
+    assert sum(a["title"] is not None for a in page["achievements"]) == 1
+    assert "גביע לייבו" not in [a["competition"]["name"] for a in page["achievements"]]
+    # The games list is complete: the unofficial games are there, flagged.
+    assert any(not g["competition"]["official"] for g in page["games"])
+
+
+def test_other_slice_shelves(client: TestClient) -> None:
+    f76 = _shelf(_season(client, "football", "1976-77"))
+    assert [(n, t) for n, _, t in f76] == [
+        ("ליגה לאומית", "championship"),
+        ("גביע המדינה", "trophy"),
+    ]
+    f21 = _shelf(_season(client, "football", "2021-22"))
+    assert f21[0][0] == "ליגת העל" and f21[0][2] is None
+    assert not any(title for _, _, title in f21)
+    b76 = _shelf(_season(client, "basketball", "1976-77"))
+    assert [(n, t) for n, _, t in b76] == [
+        ("הליגה הלאומית", "championship"),
+        ("גביע המדינה", "trophy"),
+        ("גביע אירופה לאלופות", "trophy"),
+    ]
+
+
 def test_404s(client: TestClient) -> None:
     assert client.get("/api/sports/handball/seasons").status_code == 404
     assert client.get("/api/sports/football/seasons/1976/games").status_code == 404

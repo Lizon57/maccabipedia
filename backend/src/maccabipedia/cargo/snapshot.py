@@ -28,6 +28,10 @@ def jobs() -> list[Job]:
         for season in sport.seasons:
             path = f"{sport.games_dir}/{season.replace('/', '-')}.json"
             result.append(Job(sport.games_table, sport.sport, season, path, f"Season='{season}'"))
+        for season in sport.seasons:
+            path = f"{sport.achievements_dir}/{season.replace('/', '-')}.json"
+            where = f"Season='{season}'"
+            result.append(Job(sport.achievements_table, sport.sport, season, path, where))
         for table, path in zip(sport.lookup_tables, sport.lookup_files, strict=True):
             result.append(Job(table, sport.sport, None, path, None))
     return result

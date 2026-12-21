@@ -91,12 +91,34 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * Achievement
+         * @description One entry of the season's shelf (the wiki's `הישגים`), official competitions only.
+         */
+        Achievement: {
+            competition: components["schemas"]["CompetitionRef"];
+            /**
+             * Stage
+             * @description The stage reached, as the wiki writes it; null when a title was won or the stage is unknown.
+             */
+            stage: string | null;
+            /**
+             * Title
+             * @description Null when the competition was not won.
+             */
+            title: ("championship" | "trophy") | null;
+        };
         /** CompetitionRef */
         CompetitionRef: {
             /** Id */
             id: number;
             /** Name */
             name: string;
+            /**
+             * Official
+             * @description The wiki's `Competitions.Official` flag.
+             */
+            official: boolean;
         };
         /** ErrorResponse */
         ErrorResponse: {
@@ -192,9 +214,15 @@ export interface components {
              */
             status: "ok";
         };
-        /** Record */
+        /**
+         * Record
+         * @description A season's record over its **official** games only, as the wiki counts it (D82).
+         */
         Record: {
-            /** Games */
+            /**
+             * Games
+             * @description Official games.
+             */
             games: number;
             /** Wins */
             wins: number;
@@ -202,12 +230,26 @@ export interface components {
             draws: number;
             /** Losses */
             losses: number;
-            /** No Result */
+            /**
+             * No Result
+             * @description Official games with no shown score.
+             */
             no_result: number;
-            /** Scored */
+            /**
+             * Scored
+             * @description Goals / points / sets scored, official games.
+             */
             scored: number;
-            /** Conceded */
+            /**
+             * Conceded
+             * @description Goals / points / sets conceded, official games.
+             */
             conceded: number;
+            /**
+             * Clean Sheets
+             * @description Official games whose shown score has 0 for the opponent (awarded wins count).
+             */
+            clean_sheets: number;
         };
         /** Score */
         Score: {
@@ -221,7 +263,15 @@ export interface components {
             sport: components["schemas"]["Sport"];
             season: components["schemas"]["SeasonRef"];
             record: components["schemas"]["Record"];
-            /** Games */
+            /**
+             * Achievements
+             * @description Official competitions only, in the agreed importance order.
+             */
+            achievements: components["schemas"]["Achievement"][];
+            /**
+             * Games
+             * @description All games, official or not.
+             */
             games: components["schemas"]["GameSummary"][];
         };
         /** SeasonRef */

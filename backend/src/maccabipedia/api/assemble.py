@@ -10,6 +10,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 
 from maccabipedia.api.schemas import (
+    Achievement,
     AwardedName,
     CompetitionRef,
     GameDetail,
@@ -22,10 +23,12 @@ from maccabipedia.api.schemas import (
     Score,
     SeasonRef,
     TeamRef,
+    TitleName,
     VenueRef,
 )
-from maccabipedia.dataset import rules
+from maccabipedia.dataset import rules, shelf
 from maccabipedia.dataset.enums import Awarded, HomeAway, Penalties, Result, Sport
+from maccabipedia.dataset.models import Achievement as AchievementRow
 from maccabipedia.dataset.models import Competition, Game, Season, Team, Venue
 
 HOME_AWAY_NAMES: dict[HomeAway, HomeAwayName] = {
@@ -54,6 +57,12 @@ class Refs:
     teams: Mapping[int, Team]  # this sport's
     competitions: Mapping[int, Competition]  # this sport's
     venues: Mapping[int, Venue]
+
+
+def competition_ref(competition: Competition) -> CompetitionRef:
+    return CompetitionRef(
+        id=competition.id, name=competition.name, official=competition.is_official
+    )
 
 
 def season_slug(label: str) -> str:
@@ -98,7 +107,7 @@ def _summary_fields(game: Game, sport: Sport, refs: Refs) -> dict[str, object]:
         "id": game.id,
         "played_on": game.played_on,
         "kickoff": game.kickoff,
-        "competition": CompetitionRef(id=competition.id, name=competition.name),
+        "competition": competition_ref(competition),
         "fixture": game.fixture,
         "opponent": TeamRef(id=opponent.id, name=opponent.name),
         "home_away": HOME_AWAY_NAMES[game.home_away],
@@ -148,10 +157,25 @@ def game_detail(
     )
 
 
-def record(games: Iterable[Game], sport: Sport) -> Record:
-    """A season's record. A game with no shown score counts in `games` and `no_result` only."""
-    total = wins = draws = losses = no_result = scored = conceded = 0
+def achievement(row: AchievementRow, refs: Refs) -> Achievement:
+    """A shelf entry. A won entry has a title and no stage (the title says it)."""
+    competition = refs.competitions[row.competition_id]
+    kind = shelf.title_kind(row.result, competition.is_league)
+    title: TitleName | None = None if kind is None else kind.value
+    return Achievement(
+        competition=competition_ref(competition),
+        stage=None if kind is not None else row.result,
+        title=title,
+    )
+
+
+def season_record(games: Iterable[Game], sport: Sport, refs: Refs) -> Record:
+    """A season's record over its official games only (D82). A game with no shown score counts
+    in `games` and `no_result` only; clean sheets follow `rules.is_clean_sheet`."""
+    total = wins = draws = losses = no_result = scored = conceded = clean_sheets = 0
     for game in games:
+        if not refs.competitions[game.competition_id].is_official:
+            continue
         total += 1
         result = rules.derive_result(game)
         if result is None:
@@ -166,6 +190,8 @@ def record(games: Iterable[Game], sport: Sport) -> Record:
         if shown is not None:
             scored += shown[0]
             conceded += shown[1]
+        if rules.is_clean_sheet(game, sport):
+            clean_sheets += 1
     return Record(
         games=total,
         wins=wins,
@@ -174,4 +200,5 @@ def record(games: Iterable[Game], sport: Sport) -> Record:
         no_result=no_result,
         scored=scored,
         conceded=conceded,
+        clean_sheets=clean_sheets,
     )

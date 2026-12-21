@@ -1,4 +1,11 @@
-import type { AwardedName, HomeAwayName, PenaltiesName, ResultName, Sport } from "./api/types";
+import type {
+  AwardedName,
+  HomeAwayName,
+  PenaltiesName,
+  ResultName,
+  Sport,
+  TitleName,
+} from "./api/types";
 
 // Exhaustive over the generated unions: tsc fails when the API adds a value.
 export const SPORT_LABEL: Record<Sport, string> = {
@@ -41,4 +48,26 @@ export function resultText({ result, awarded, penalties }: ResultFields): string
   if (awarded !== null) text += AWARDED_SUFFIX[awarded];
   if (penalties !== null) text += PENALTIES_SUFFIX[penalties];
   return text;
+}
+
+/** The word on a won shelf card: "אליפות" for a league, "זכייה" for any other competition. */
+export const TITLE_LABEL: Record<TitleName, string> = {
+  championship: "אליפות",
+  trophy: "זכייה",
+};
+
+/** "35 משחקים רשמיים", "משחק רשמי אחד", "אין משחקים רשמיים". */
+export function officialGamesText(count: number): string {
+  if (count === 0) return "אין משחקים רשמיים";
+  return count === 1 ? "משחק רשמי אחד" : `${count} משחקים רשמיים`;
+}
+
+/** "30 משחקים", "משחק אחד" (0 gives "0 משחקים"). */
+export function gamesText(count: number): string {
+  return count === 1 ? "משחק אחד" : `${count} משחקים`;
+}
+
+/** The word under the titles number: "תואר" for one, "תארים" otherwise. */
+export function titlesWord(count: number): string {
+  return count === 1 ? "תואר" : "תארים";
 }

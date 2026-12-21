@@ -1,11 +1,9 @@
 import { Fragment, type ReactNode } from "react";
 import { FactsList } from "@/components/ui/facts-list";
-import { MaybeLink } from "@/components/ui/maybe-link";
-import { PageColumn } from "@/components/ui/page-column";
+import { type CrumbItem, HeroBand } from "@/components/ui/hero-band";
 import type { Sport } from "@/lib/api/types";
-import { type GameHeroModel, type HeroSide, nameParts } from "@/lib/game";
+import { type BreadcrumbItem, type GameHeroModel, type HeroSide, nameParts } from "@/lib/game";
 import styles from "./game-hero.module.css";
-import { SPORT_ART } from "./sport-art";
 
 type Props = {
   model: GameHeroModel;
@@ -14,11 +12,15 @@ type Props = {
   topEnd?: ReactNode;
 };
 
-const CRUMB_CLASS = {
-  sport: styles.crumbSport,
-  season: styles.crumbSeason,
-  competition: styles.crumbCompetition,
-} as const;
+/** The competition is in the yellow line already: phones show sport and season only. */
+function toCrumb(item: BreadcrumbItem): CrumbItem {
+  return {
+    key: item.kind,
+    label: item.label,
+    href: item.href,
+    phoneHidden: item.kind === "competition",
+  };
+}
 
 const TITLE_ID = "game-title";
 
@@ -49,68 +51,38 @@ function Team({ side, area }: { side: HeroSide; area: string }) {
 
 /** The top of the game page: full-bleed navy band, the winner's score box in yellow. */
 export function GameHero({ model, sport, topEnd }: Props) {
-  const art = SPORT_ART[sport];
   const hasScore = model.home.score !== null && model.away.score !== null;
   return (
-    <section className={styles.band} aria-labelledby={TITLE_ID}>
-      {art && (
-        <div className={styles.art} aria-hidden="true">
-          <div className={styles.artWide}>{art.wide}</div>
-          <div className={styles.artPhone}>{art.phone}</div>
-        </div>
-      )}
+    <HeroBand
+      sport={sport}
+      labelledBy={TITLE_ID}
+      crumbs={model.breadcrumb.map(toCrumb)}
+      accent={model.competitionLine}
+      topEnd={topEnd}
+      facts={<FactsList items={model.facts} tone="navy" columns={{ phone: 2, wide: 5 }} />}
+    >
       <h1 id={TITLE_ID} className="sr-only">
         {model.h1}
       </h1>
-
-      <PageColumn className={styles.main}>
-        <div className={styles.top}>
-          <div className={styles.topStart}>
-            <nav aria-label="נתיב ניווט" className={styles.crumbs}>
-              <ol>
-                {model.breadcrumb.map((item) => (
-                  <li key={item.kind} className={CRUMB_CLASS[item.kind]}>
-                    <MaybeLink href={item.href} className={styles.crumbLink}>
-                      {item.label}
-                    </MaybeLink>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-            <p className={styles.competition}>{model.competitionLine}</p>
-          </div>
-          {topEnd ? <div className={styles.topEnd}>{topEnd}</div> : null}
+      <div className={styles.row}>
+        <Team side={model.home} area={styles.home ?? ""} />
+        <div className={styles.scoreArea}>
+          <p className={`${styles.score} ${model.longScore ? styles.long : ""}`} aria-hidden="true">
+            <ScoreBox side={model.home} hasScore={hasScore} />
+            <span className={styles.colon}>:</span>
+            <ScoreBox side={model.away} hasScore={hasScore} />
+          </p>
         </div>
-
-        <div className={styles.row}>
-          <Team side={model.home} area={styles.home ?? ""} />
-          <div className={styles.scoreArea}>
-            <p
-              className={`${styles.score} ${model.longScore ? styles.long : ""}`}
-              aria-hidden="true"
-            >
-              <ScoreBox side={model.home} hasScore={hasScore} />
-              <span className={styles.colon}>:</span>
-              <ScoreBox side={model.away} hasScore={hasScore} />
-            </p>
-          </div>
-          <Team side={model.away} area={styles.away ?? ""} />
-          <div className={styles.resultArea}>
-            <p className={styles.result}>
-              <span className={styles.line} aria-hidden="true" />
-              {model.resultText}
-              <span className={styles.line} aria-hidden="true" />
-            </p>
-            {model.note && <p className={styles.note}>{model.note}</p>}
-          </div>
+        <Team side={model.away} area={styles.away ?? ""} />
+        <div className={styles.resultArea}>
+          <p className={styles.result}>
+            <span className={styles.line} aria-hidden="true" />
+            {model.resultText}
+            <span className={styles.line} aria-hidden="true" />
+          </p>
+          {model.note && <p className={styles.note}>{model.note}</p>}
         </div>
-      </PageColumn>
-
-      <div className={styles.facts}>
-        <PageColumn className={styles.factsColumn}>
-          <FactsList items={model.facts} tone="navy" columns={{ phone: 2, wide: 5 }} />
-        </PageColumn>
       </div>
-    </section>
+    </HeroBand>
   );
 }

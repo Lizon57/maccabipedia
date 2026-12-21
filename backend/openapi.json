@@ -185,6 +185,50 @@
   },
   "components": {
     "schemas": {
+      "Achievement": {
+        "properties": {
+          "competition": {
+            "$ref": "#/components/schemas/CompetitionRef"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage",
+            "description": "The stage reached, as the wiki writes it; null when a title was won or the stage is unknown."
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "championship",
+                  "trophy"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title",
+            "description": "Null when the competition was not won."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "competition",
+          "stage",
+          "title"
+        ],
+        "title": "Achievement",
+        "description": "One entry of the season's shelf (the wiki's `הישגים`), official competitions only."
+      },
       "CompetitionRef": {
         "properties": {
           "id": {
@@ -194,13 +238,19 @@
           "name": {
             "type": "string",
             "title": "Name"
+          },
+          "official": {
+            "type": "boolean",
+            "title": "Official",
+            "description": "The wiki's `Competitions.Official` flag."
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "id",
-          "name"
+          "name",
+          "official"
         ],
         "title": "CompetitionRef"
       },
@@ -596,7 +646,8 @@
         "properties": {
           "games": {
             "type": "integer",
-            "title": "Games"
+            "title": "Games",
+            "description": "Official games."
           },
           "wins": {
             "type": "integer",
@@ -612,15 +663,23 @@
           },
           "no_result": {
             "type": "integer",
-            "title": "No Result"
+            "title": "No Result",
+            "description": "Official games with no shown score."
           },
           "scored": {
             "type": "integer",
-            "title": "Scored"
+            "title": "Scored",
+            "description": "Goals / points / sets scored, official games."
           },
           "conceded": {
             "type": "integer",
-            "title": "Conceded"
+            "title": "Conceded",
+            "description": "Goals / points / sets conceded, official games."
+          },
+          "clean_sheets": {
+            "type": "integer",
+            "title": "Clean Sheets",
+            "description": "Official games whose shown score has 0 for the opponent (awarded wins count)."
           }
         },
         "additionalProperties": false,
@@ -632,9 +691,11 @@
           "losses",
           "no_result",
           "scored",
-          "conceded"
+          "conceded",
+          "clean_sheets"
         ],
-        "title": "Record"
+        "title": "Record",
+        "description": "A season's record over its **official** games only, as the wiki counts it (D82)."
       },
       "Score": {
         "properties": {
@@ -666,12 +727,21 @@
           "record": {
             "$ref": "#/components/schemas/Record"
           },
+          "achievements": {
+            "items": {
+              "$ref": "#/components/schemas/Achievement"
+            },
+            "type": "array",
+            "title": "Achievements",
+            "description": "Official competitions only, in the agreed importance order."
+          },
           "games": {
             "items": {
               "$ref": "#/components/schemas/GameSummary"
             },
             "type": "array",
-            "title": "Games"
+            "title": "Games",
+            "description": "All games, official or not."
           }
         },
         "additionalProperties": false,
@@ -680,6 +750,7 @@
           "sport",
           "season",
           "record",
+          "achievements",
           "games"
         ],
         "title": "SeasonGames"

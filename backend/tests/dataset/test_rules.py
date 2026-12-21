@@ -10,6 +10,7 @@ from maccabipedia.dataset.rules import (
     awarded_winner_agrees,
     default_awarded_score,
     derive_result,
+    is_clean_sheet,
     shown_score,
 )
 
@@ -96,3 +97,21 @@ def test_awarded_winner_agrees() -> None:
     assert not awarded_winner_agrees(Awarded.WIN, 1, 1)
     assert awarded_winner_agrees(Awarded.LOSS, 0, 20)
     assert not awarded_winner_agrees(Awarded.LOSS, 20, 0)
+
+
+@pytest.mark.parametrize("sport", SPORTS)
+def test_is_clean_sheet(sport: Sport) -> None:
+    assert is_clean_sheet(make_game(score_maccabi=2, score_opponent=0), sport)
+    assert is_clean_sheet(make_game(score_maccabi=0, score_opponent=0), sport)
+    assert not is_clean_sheet(make_game(score_maccabi=2, score_opponent=1), sport)
+    assert not is_clean_sheet(make_game(), sport)  # no score
+    # An awarded win shows the awarded score (opponent 0), an awarded loss does not.
+    assert is_clean_sheet(make_game(awarded=1), sport)
+    assert not is_clean_sheet(make_game(awarded=2), sport)
+    # The awarded override decides, not the played score.
+    assert not is_clean_sheet(
+        make_game(
+            awarded=1, awarded_maccabi=2, awarded_opponent=1, score_maccabi=3, score_opponent=0
+        ),
+        sport,
+    )

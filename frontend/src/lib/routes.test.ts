@@ -42,8 +42,8 @@ describe("links", () => {
     expect(links.game("football", 5)).toBe(paths.game("football", 5));
   });
 
-  it("has the season, search, opponent and reserved pages unbuilt for now", () => {
-    expect(links.season("football", "1976-77")).toBeNull();
+  it("links the season page, and has the search, opponent and reserved pages unbuilt", () => {
+    expect(links.season("football", "1976-77")).toBe("/football/seasons/1976-77");
     expect(links.sport("football")).toBeNull();
     expect(links.competition("football", 1)).toBeNull();
   });

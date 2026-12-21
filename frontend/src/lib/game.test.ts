@@ -7,7 +7,7 @@ function game(over: Partial<GameDetail> = {}): GameDetail {
     id: 1,
     played_on: "1977-06-01",
     kickoff: "17:00",
-    competition: { id: 13, name: "גביע המדינה" },
+    competition: { id: 13, name: "גביע המדינה", official: true },
     fixture: "גמר",
     opponent: { id: 7, name: 'בית"ר תל אביב' },
     home_away: "neutral",
@@ -189,11 +189,11 @@ describe("gameHeroModel: score size, lines, facts", () => {
     expect(facts.find((f) => f.label === "מגרש")?.value).toBe("אצטדיון רמת גן");
   });
 
-  it("breadcrumb: sport, season and competition, none linked yet", () => {
+  it("breadcrumb: sport, season and competition; only the season is linked", () => {
     const m = gameHeroModel(game());
     expect(m.breadcrumb.map((b) => b.label)).toEqual(["כדורגל", "עונת 1976/77", "גביע המדינה"]);
     expect(m.breadcrumb.map((b) => b.kind)).toEqual(["sport", "season", "competition"]);
-    expect(m.breadcrumb.every((b) => b.href === null)).toBe(true);
+    expect(m.breadcrumb.map((b) => b.href)).toEqual([null, "/football/seasons/1976-77", null]);
   });
 });
 

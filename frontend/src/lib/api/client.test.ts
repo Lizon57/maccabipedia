@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { API_BASE_URL, ApiError, getGame } from "./client";
+import { API_BASE_URL, ApiError, getGame, getSeasonGames, listSeasons } from "./client";
 
 function stubFetch(response: Response | Error) {
   const fn = vi.fn(async () => {
@@ -73,5 +73,38 @@ describe("getGame", () => {
   it("throws ApiError on a network error", async () => {
     stubFetch(new TypeError("fetch failed"));
     await expect(getGame("basketball", 12)).rejects.toBeInstanceOf(ApiError);
+  });
+});
+
+describe("getSeasonGames", () => {
+  it("calls the season's games URL and returns the body", async () => {
+    const body = { sport: "football", games: [] };
+    const fetchMock = stubFetch(json(body));
+    await expect(getSeasonGames("football", "1976-77")).resolves.toEqual(body);
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${API_BASE_URL}/api/sports/football/seasons/1976-77/games`,
+      expect.objectContaining({ cache: "no-store" }),
+    );
+  });
+  it("returns null on 404", async () => {
+    stubFetch(json({ detail: "x" }, 404));
+    await expect(getSeasonGames("football", "1975-76")).resolves.toBeNull();
+  });
+});
+
+describe("listSeasons", () => {
+  it("calls the seasons URL", async () => {
+    const fetchMock = stubFetch(json([]));
+    await expect(listSeasons("basketball")).resolves.toEqual([]);
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${API_BASE_URL}/api/sports/basketball/seasons`,
+      expect.objectContaining({ cache: "no-store" }),
+    );
+  });
+  it("throws ApiError on a 404 (a sport always has a list) and on a 500", async () => {
+    stubFetch(json({ detail: "x" }, 404));
+    await expect(listSeasons("basketball")).rejects.toBeInstanceOf(ApiError);
+    stubFetch(new Response("boom", { status: 500, headers: { "content-type": "text/plain" } }));
+    await expect(listSeasons("basketball")).rejects.toMatchObject({ status: 500 });
   });
 });

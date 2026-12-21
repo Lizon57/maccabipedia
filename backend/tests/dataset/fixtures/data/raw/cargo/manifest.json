@@ -143,8 +143,8 @@
     "_pageID"
    ],
    "query": "fixture sample",
-   "rows": 4,
-   "sha256": "e7d3bf523abe79000bc12a4270e24a6564bbf49d1a3f05d526babf2f7c320c41"
+   "rows": 6,
+   "sha256": "92f01ca767e97ea6a810ff62de34dea2e26fb40f0724291c45a53ca3346a33bc"
   },
   {
    "path": "games/b_games/1976-77.json",
@@ -583,6 +583,150 @@
    "query": "fixture sample",
    "rows": 6,
    "sha256": "b39bd4b4b111bb91712b1d24320e6b6066d67fe161ed07adf5b4add7aaca8426"
+  },
+  {
+   "path": "achievements/f_achievements/1976-77.json",
+   "table": "Achievements",
+   "sport": "football",
+   "season": "1976/77",
+   "fields": [
+    "Season",
+    "Competition",
+    "Achievement",
+    "_pageName",
+    "_pageID"
+   ],
+   "query": "fixture sample of Season='1976/77'",
+   "rows": 2,
+   "sha256": "9259ed2f3d7545333ef3c2bbd07131b6844ff46e98ec2eb222de731ec08443e4"
+  },
+  {
+   "path": "achievements/f_achievements/1993-94.json",
+   "table": "Achievements",
+   "sport": "football",
+   "season": "1993/94",
+   "fields": [
+    "Season",
+    "Competition",
+    "Achievement",
+    "_pageName",
+    "_pageID"
+   ],
+   "query": "fixture sample of Season='1993/94'",
+   "rows": 4,
+   "sha256": "a0a0d187ca4e01a1ce5d923d860b9ae29dcb9efa3cb6bc90c7069b5c18632464"
+  },
+  {
+   "path": "achievements/f_achievements/2021-22.json",
+   "table": "Achievements",
+   "sport": "football",
+   "season": "2021/22",
+   "fields": [
+    "Season",
+    "Competition",
+    "Achievement",
+    "_pageName",
+    "_pageID"
+   ],
+   "query": "fixture sample of Season='2021/22'",
+   "rows": 0,
+   "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  },
+  {
+   "path": "achievements/b_achievements/1976-77.json",
+   "table": "Basketball_Achievements",
+   "sport": "basketball",
+   "season": "1976/77",
+   "fields": [
+    "Season",
+    "Competition",
+    "Achievement",
+    "_pageName",
+    "_pageID"
+   ],
+   "query": "fixture sample of Season='1976/77'",
+   "rows": 3,
+   "sha256": "40691a8485f2f4244b3eca50d47541aab787f428f424108cdd24d06ec2e527ba"
+  },
+  {
+   "path": "achievements/b_achievements/2011-12.json",
+   "table": "Basketball_Achievements",
+   "sport": "basketball",
+   "season": "2011/12",
+   "fields": [
+    "Season",
+    "Competition",
+    "Achievement",
+    "_pageName",
+    "_pageID"
+   ],
+   "query": "fixture sample of Season='2011/12'",
+   "rows": 2,
+   "sha256": "28b7019e4bdfa57dc852350dba9076010bffb4743d8b4a263ebb96cbe642ab7b"
+  },
+  {
+   "path": "achievements/b_achievements/2025-26.json",
+   "table": "Basketball_Achievements",
+   "sport": "basketball",
+   "season": "2025/26",
+   "fields": [
+    "Season",
+    "Competition",
+    "Achievement",
+    "_pageName",
+    "_pageID"
+   ],
+   "query": "fixture sample of Season='2025/26'",
+   "rows": 2,
+   "sha256": "8f5cabdc86ba772a924ef5515c9d6f4b08763a0d7254206141ae1a45d0d7c0c0"
+  },
+  {
+   "path": "achievements/v_achievements/1976-77.json",
+   "table": "Volleyball_Achievements",
+   "sport": "volleyball",
+   "season": "1976/77",
+   "fields": [
+    "Season",
+    "Competition",
+    "Achievement",
+    "_pageName",
+    "_pageID"
+   ],
+   "query": "fixture sample of Season='1976/77'",
+   "rows": 2,
+   "sha256": "560eb5ef2c2c29f545c5a4f13e3aef3946fb6a8acdb9d740c575cc8346440a0a"
+  },
+  {
+   "path": "achievements/v_achievements/1997-98.json",
+   "table": "Volleyball_Achievements",
+   "sport": "volleyball",
+   "season": "1997/98",
+   "fields": [
+    "Season",
+    "Competition",
+    "Achievement",
+    "_pageName",
+    "_pageID"
+   ],
+   "query": "fixture sample of Season='1997/98'",
+   "rows": 1,
+   "sha256": "98bf3964515591f9295364ed581760798b73ac8d2549515dac049f014ed23ab6"
+  },
+  {
+   "path": "achievements/v_achievements/2022-23.json",
+   "table": "Volleyball_Achievements",
+   "sport": "volleyball",
+   "season": "2022/23",
+   "fields": [
+    "Season",
+    "Competition",
+    "Achievement",
+    "_pageName",
+    "_pageID"
+   ],
+   "query": "fixture sample of Season='2022/23'",
+   "rows": 2,
+   "sha256": "3bdfc7bc4c3b90761a669c8ddcc0550171f225f0b84137dfe627d1c5edba354f"
   }
  ]
 }
