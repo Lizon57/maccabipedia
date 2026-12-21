@@ -66,7 +66,7 @@ export function GameHero({ model, sport, topEnd }: Props) {
       </h1>
       <div className={styles.row}>
         <Team side={model.home} area={styles.home ?? ""} />
-        <div className={styles.scoreArea}>
+        <div className={styles["score-area"]}>
           <p className={`${styles.score} ${model.longScore ? styles.long : ""}`} aria-hidden="true">
             <ScoreBox side={model.home} hasScore={hasScore} />
             <span className={styles.colon}>:</span>
@@ -74,7 +74,7 @@ export function GameHero({ model, sport, topEnd }: Props) {
           </p>
         </div>
         <Team side={model.away} area={styles.away ?? ""} />
-        <div className={styles.resultArea}>
+        <div className={styles["result-area"]}>
           <p className={styles.result}>
             <span className={styles.line} aria-hidden="true" />
             {model.resultText}

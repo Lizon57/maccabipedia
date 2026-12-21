@@ -11,7 +11,7 @@
 
 /* ---------- Phone: button + drawer (base) ---------- */
 
-.menuButton {
+.menu-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -109,13 +109,13 @@ a.plain.current {
   --muted-text: var(--color-fg-disabled);
 }
 
-.panelInner {
+.panel-inner {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.groupTitle {
+.group-title {
   margin: 12px 0 0;
   color: var(--color-fg-brand);
   font-size: 16px;
@@ -141,7 +141,7 @@ a.link:hover {
 /* ---------- No JavaScript on a phone: no button, the menu sits inline under the header ---------- */
 
 @media (scripting: none) {
-  .menuButton {
+  .menu-button {
     display: none;
   }
 
@@ -157,7 +157,7 @@ a.link:hover {
 /* ---------- Desktop: the navy row 2 with panels ---------- */
 
 @media (min-width: 75rem) {
-  .menuButton {
+  .menu-button {
     display: none;
   }
 
@@ -252,7 +252,7 @@ a.link:hover {
     color: var(--color-fg);
   }
 
-  .panelInner {
+  .panel-inner {
     flex-direction: row;
     gap: 40px;
     box-sizing: border-box;
@@ -265,7 +265,7 @@ a.link:hover {
     min-inline-size: 140px;
   }
 
-  .groupTitle {
+  .group-title {
     margin: 0 0 6px;
   }
 

@@ -20,7 +20,7 @@ export function AdjacentNav({ label, variant, words, previous, next }: Props) {
   return (
     <nav aria-label={label} className={`${styles.nav} ${styles[variant]}`}>
       {previous !== null && (
-        <div className={next === null ? styles.previousAlone : styles.previous}>
+        <div className={next === null ? styles["previous-alone"] : styles.previous}>
           <AdjacentCard
             variant={variant}
             direction="previous"

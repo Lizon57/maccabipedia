@@ -48,10 +48,10 @@ function Entry({
           </span>
         </summary>
         <div className={styles.panel}>
-          <div className={styles.panelInner}>
+          <div className={styles["panel-inner"]}>
             {item.groups.map((group) => (
               <div key={group.title ?? item.id} className={styles.group}>
-                {group.title !== null && <h3 className={styles.groupTitle}>{group.title}</h3>}
+                {group.title !== null && <h3 className={styles["group-title"]}>{group.title}</h3>}
                 <ul className={styles.links}>
                   {group.links.map((link) => (
                     <li key={link.label}>
@@ -215,7 +215,7 @@ export function SiteNav({
       <button
         ref={buttonRef}
         type="button"
-        className={[styles.menuButton, buttonClassName].filter(Boolean).join(" ")}
+        className={[styles["menu-button"], buttonClassName].filter(Boolean).join(" ")}
         aria-expanded={drawerOpen}
         aria-controls={NAV_ID}
         aria-label={drawerOpen ? "סגירת התפריט" : "פתיחת התפריט"}
@@ -232,7 +232,7 @@ export function SiteNav({
       >
         <ul className={`${styles.side} ${styles.before}`}>{renderItems(menu.beforeSymbol)}</ul>
         <div className={styles.gap} aria-hidden="true" />
-        <ul className={`${styles.side} ${styles.after}`}>{renderItems(menu.afterSymbol)}</ul>
+        <ul className={styles.side}>{renderItems(menu.afterSymbol)}</ul>
       </nav>
     </>
   );

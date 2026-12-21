@@ -14,16 +14,16 @@
 }
 
 /* One form per width: the other is display: none (not in the tab order or the a11y tree). */
-.tableForm {
+.table-form {
   display: none;
 }
 
 @media (min-width: 48rem) {
-  .tableForm {
+  .table-form {
     display: block;
   }
 
-  .listForm {
+  .list-form {
     display: none;
   }
 }
@@ -87,7 +87,7 @@
 }
 
 /* The link is the chip and the result word. */
-.resultLink {
+.result-link {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -100,7 +100,7 @@
   font-size: var(--text-xs);
 }
 
-.resultLink:hover .word {
+.result-link:hover .word {
   text-decoration: underline;
 }
 
@@ -132,13 +132,13 @@
   font-size: var(--text-base);
 }
 
-.line1 .resultLink {
+.line1 .result-link {
   flex: none;
   min-block-size: 0;
 }
 
 /* The whole block is the tap target: the link's box covers it. */
-.line1 .resultLink::after {
+.line1 .result-link::after {
   content: "";
   position: absolute;
   inset: 0;

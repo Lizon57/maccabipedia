@@ -31,9 +31,9 @@ function ResultLink({ game }: { game: GameRow }) {
       <span className={styles.word}>{game.resultText}</span>
     </>
   );
-  if (game.href === null) return <span className={styles.resultLink}>{content}</span>;
+  if (game.href === null) return <span className={styles["result-link"]}>{content}</span>;
   return (
-    <Link href={game.href} aria-label={game.accessibleName} className={styles.resultLink}>
+    <Link href={game.href} aria-label={game.accessibleName} className={styles["result-link"]}>
       {content}
     </Link>
   );
@@ -114,10 +114,10 @@ export function SeasonGames({ groups }: { groups: GamesGroup[] }) {
             <h2 id={headingId} className={styles.heading}>
               {group.heading}
             </h2>
-            <div className={styles.tableForm}>
+            <div className={styles["table-form"]}>
               <GamesTable group={group} headingId={headingId} />
             </div>
-            <div className={styles.listForm}>
+            <div className={styles["list-form"]}>
               <GamesList group={group} headingId={headingId} />
             </div>
           </section>

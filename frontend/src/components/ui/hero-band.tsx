@@ -57,26 +57,28 @@ export function HeroBand({
 
         <PageColumn className={styles.main}>
           <div className={styles.top}>
-            <div className={styles.topStart}>
+            <div className={styles["top-start"]}>
               <nav aria-label="נתיב ניווט" className={styles.crumbs}>
                 <ol>
                   {crumbs.map((item) => (
                     <li
                       key={item.key}
-                      className={item.phoneHidden ? styles.phoneHidden : undefined}
+                      className={item.phoneHidden ? styles["phone-hidden"] : undefined}
                     >
-                      <MaybeLink href={item.href} className={styles.crumbLink}>
+                      <MaybeLink href={item.href} className={styles["crumb-link"]}>
                         {item.label}
                       </MaybeLink>
                     </li>
                   ))}
                 </ol>
               </nav>
-              <p className={`${styles.accent} ${accentTone === "white" ? styles.accentWhite : ""}`}>
+              <p
+                className={`${styles.accent} ${accentTone === "white" ? styles["accent-white"] : ""}`}
+              >
                 {accent}
               </p>
             </div>
-            {topEnd ? <div className={styles.topEnd}>{topEnd}</div> : null}
+            {topEnd ? <div className={styles["top-end"]}>{topEnd}</div> : null}
           </div>
           {children}
         </PageColumn>
@@ -84,7 +86,7 @@ export function HeroBand({
 
       {facts ? (
         <div className={styles.facts}>
-          <PageColumn className={styles.factsColumn}>{facts}</PageColumn>
+          <PageColumn className={styles["facts-column"]}>{facts}</PageColumn>
         </div>
       ) : null}
     </section>

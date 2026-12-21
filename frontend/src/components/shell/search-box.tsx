@@ -36,7 +36,7 @@ export function SearchButton({ className }: { className?: string }) {
       type="button"
       disabled
       aria-label={`חיפוש. ${SOON}`}
-      className={[styles.iconButton, className].filter(Boolean).join(" ")}
+      className={[styles["icon-button"], className].filter(Boolean).join(" ")}
     >
       <SearchIcon />
     </button>

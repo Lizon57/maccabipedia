@@ -7,6 +7,6 @@
 }
 
 /* Titles must never sit under the symbol disc that hangs below the header. */
-.clearDisc {
+.clear-disc {
   padding-block: calc(var(--shell-overhang) + var(--space-5)) var(--space-7);
 }

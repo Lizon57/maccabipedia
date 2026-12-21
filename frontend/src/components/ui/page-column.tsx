@@ -11,7 +11,7 @@ type Props = {
 /** The 1200px content column. Pages are full-bleed (layout's main has no column), so every
  * page, or every part of one, wraps its content in this. */
 export function PageColumn({ clearDisc = false, children, className }: Props) {
-  const classes = [styles.column, clearDisc ? styles.clearDisc : "", className]
+  const classes = [styles.column, clearDisc ? styles["clear-disc"] : "", className]
     .filter(Boolean)
     .join(" ");
   return <div className={classes}>{children}</div>;

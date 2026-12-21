@@ -73,13 +73,13 @@
   gap: var(--space-3);
 }
 
-.topStart {
+.top-start {
   min-inline-size: 0;
   max-inline-size: 100%;
 }
 
 /* Hidden below 48rem: out of the accessibility tree and the tab order too. */
-.topEnd {
+.top-end {
   display: none;
 }
 
@@ -104,16 +104,16 @@
 }
 
 /* An item the accent line already says: phones show the others only. */
-.phoneHidden {
+.phone-hidden {
   display: none;
 }
 
-.crumbLink {
+.crumb-link {
   display: inline-block;
   padding-block: var(--space-1);
 }
 
-a.crumbLink {
+a.crumb-link {
   text-decoration: underline;
 }
 
@@ -124,7 +124,7 @@ a.crumbLink {
   font-weight: 800;
 }
 
-.accentWhite {
+.accent-white {
   color: var(--color-fg-inverse);
 }
 
@@ -135,17 +135,17 @@ a.crumbLink {
   background: var(--color-bg-inverse-raised);
 }
 
-.factsColumn {
+.facts-column {
   padding-block: var(--space-4);
 }
 
 @media (min-width: 48rem) {
-  .topStart,
-  .topEnd {
+  .top-start,
+  .top-end {
     max-inline-size: calc(50% - var(--space-3));
   }
 
-  .topEnd {
+  .top-end {
     display: block;
     min-inline-size: 0;
     margin-inline-start: auto;
@@ -159,7 +159,7 @@ a.crumbLink {
     content: "›" / "";
   }
 
-  .phoneHidden {
+  .phone-hidden {
     display: list-item;
   }
 
@@ -167,7 +167,7 @@ a.crumbLink {
     font-size: var(--text-lg);
   }
 
-  .factsColumn {
+  .facts-column {
     padding-block: var(--space-4);
   }
 }
@@ -179,8 +179,8 @@ a.crumbLink {
     inset-block-start: calc(var(--shell-overhang) + var(--space-4));
   }
 
-  .topStart,
-  .topEnd {
+  .top-start,
+  .top-end {
     max-inline-size: calc(50% - var(--disc-size-desktop) / 2 - var(--space-4));
   }
 

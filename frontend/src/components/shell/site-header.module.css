@@ -49,16 +49,16 @@
   line-height: 1.1;
 }
 
-.searchForm {
+.search-form {
   display: none;
 }
 
-.searchButton {
+.search-button {
   grid-row: 1;
   grid-column: 3;
 }
 
-.menuButton {
+.menu-button {
   grid-row: 1;
   grid-column: 4;
   margin-inline-end: 8px;
@@ -108,8 +108,8 @@
   }
 
   .title,
-  .searchButton,
-  .menuButton {
+  .search-button,
+  .menu-button {
     display: none;
   }
 
@@ -121,7 +121,7 @@
     padding-inline: 32px 16px;
   }
 
-  .searchForm {
+  .search-form {
     display: flex;
     grid-row: 1;
     grid-column: 3;

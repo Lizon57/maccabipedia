@@ -15,9 +15,9 @@ export function SiteHeader({ menu }: { menu: Menu }) {
       </Link>
       <span className={styles.title}>מכביפדיה</span>
       <SportChips className={styles.chips} />
-      <SearchForm className={styles.searchForm} />
-      <SearchButton className={styles.searchButton} />
-      <SiteNav menu={menu} buttonClassName={styles.menuButton} navClassName={styles.nav} />
+      <SearchForm className={styles["search-form"]} />
+      <SearchButton className={styles["search-button"]} />
+      <SiteNav menu={menu} buttonClassName={styles["menu-button"]} navClassName={styles.nav} />
     </header>
   );
 }

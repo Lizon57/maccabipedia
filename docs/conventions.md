@@ -1,0 +1,89 @@
+# Conventions
+
+How we write code, UI, docs and commits. Each rule lives here once; other docs and the
+agent files point to it. A bullet gives the rule and its reason in a clause; detail stays in
+the doc it names. `(D<n>)` is the row in `decisions.md` the rule came from. Rules that are
+real choices (with rejected alternatives) stay decisions there and are only listed here.
+A convention that changes the plan gets both a bullet and a decision row (D89).
+
+## General
+
+- **Text:** the site's UI text is Hebrew; code, comments, commits and docs are English.
+- **Encoding:** files with Hebrew are UTF-8, no BOM in the repo (`utf-8-sig` only for files
+  meant for Excel).
+- **Scripts:** never inline Python (`python -c`) or heredocs; write the script to a file
+  (temporary ones in the session scratchpad), then run it.
+- **Tools:** Python always through `uv run ...`, Node through `pnpm`.
+
+## Dependencies
+
+- Add a library only when building it ourselves would be large and risky; record each new
+  one in `decisions.md` (D14, `stack.md` Dependency policy).
+- Versions pinned exactly; a release is used only once 3 days old (D31, D64, `stack.md`).
+
+## Data and names
+
+- Never compare raw names; normalise in one place (`canonical_text` / `match_key`): quotes
+  `׳ ״ ’ ”` and `''`, HTML entities, `_` as space, NFC (D45).
+- Derived facts (result, weekday) are never stored (D58).
+- Wiki keys (`_pageName`, `_pageID`) and the read-only rule: `CLAUDE.md`, Ground rules (D51).
+
+## Python
+
+- ruff rules RUF001-003 are off, because they flag Hebrew letters as look-alikes (D47).
+
+## API
+
+- No version in the path until O3; English sport paths (never IDs or Hebrew); lowercase enum
+  strings; derived facts come from `rules.py`; an unknown value is a 404; the season slug is
+  `1976-77`. Why: clean TS types and one source of rules (D66; detail in `api.md`).
+
+## UI
+
+- **No red anywhere**, results included: a result is told in words, with neutral styling
+  (the winner's score box yellow, the other outlined); the owner's rule, so it holds for
+  every later task, and `styles/no-red.test.ts` fails on any red (D77).
+- **No opponent symbols:** team names only; the Maccabi symbol appears only in the header
+  disc, because opponent logos will never be uploaded (D78).
+- Pages take every URL from `routes.ts` (`paths`, `links`); an unbuilt page is muted
+  "(בקרוב)" text, never `href="#"` (D71, D74).
+- Unknown values show "לא ידוע" in the muted role colour, via `ValueOrUnknown` / `FactsList`.
+
+## CSS
+
+- Logical properties only (`margin-inline-start`, never `margin-left`); `pnpm lint` enforces
+  it, `rtl-ok` marks an exception (D4).
+- Colours by role tokens only (`--color-bg/fg/border-*`); never a hex, a colour word or a
+  palette name in a component (D87; `tokens.test.ts`).
+- Spacing, type and radius by tokens, not literals, so later pages build on the same pieces (D75).
+- Shared blocks live in `components/ui/`, page-only ones in `components/<page>/`: no per-page
+  copies of a shared block (D75).
+- Pages are full-bleed and put content in `PageColumn` (1200px column), not a column in
+  `<main>` (D75).
+- Content layout switches at 48rem; 75rem is only the shell's disc clearance, so tablets get
+  desktop content with the phone header (D80). An `@media` length is a `--viewport-*` value
+  (`tokens.test.ts`).
+- **Class names are kebab-case**: `^[a-z][a-z0-9]*(-[a-z0-9]+)*$` (`line1` passes). One-word
+  names are read as `styles.card`, hyphenated ones as `styles["crumb-link"]` (what Biome's
+  `useLiteralKeys` enforces). TS props stay camelCase. `styles/class-names.test.ts` enforces it.
+
+## TypeScript and React
+
+- Validate path params (`parseSport`, `parseGameId`, `parseSeasonSlug`) before building a
+  URL, then `encodeURIComponent`; no hand-written response shapes (types come from
+  `openapi.json`, D69).
+- Dates are plain `YYYY-MM-DD` strings: never `new Date(...)`.
+- Scores render in `dir="ltr"`; Maccabi's score first everywhere, except the game hero where
+  the boxes follow the team sides (D79).
+
+## Docs and tasks
+
+- A choice that changes the plan gets a row in `docs/decisions.md`, and the docs it touches
+  are updated in the same commit.
+- Conventions live here, decisions in `decisions.md` (D89).
+
+## Git
+
+- Conventional Commits with a scope: `type(scope): description`.
+- Scopes: `data`, `api`, `web`, `docs`, `dev`, `ci` (add more here as parts appear).
+- No pre-commit hook while the repo is shared: run `pnpm check` by hand; CI runs it too (D35).
