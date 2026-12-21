@@ -1,6 +1,6 @@
 /* The shared hero band (T08 game page, T07 season page). Phone layout by default; 48rem
    switches sizes and the breadcrumb form. The disc clearance starts at 75rem, the same width
-   as the header's. */
+   as the header's. The art's orientation follows its own box, not the viewport (T24). */
 
 .band {
   position: relative;
@@ -9,23 +9,53 @@
   color: var(--color-fg-inverse);
 }
 
-/* Line-art: faint, behind everything. One of the two is shown per breakpoint. */
+/* Everything above the facts strip: the art ends where the strip starts (the strip is opaque). */
+.stage {
+  position: relative;
+}
+
+/* Line-art: faint, behind everything. The art box is the court's area: inside the stage with a
+   small margin, and from 75rem below the header's disc. It is a size container (its size comes
+   from its insets), so the drawing that matches its shape (landscape when wider than tall) is
+   shown: whichever gives the bigger court. The svg itself fits the court whole (`meet`). */
 .art {
   position: absolute;
-  inset: 0;
+  inset-block: var(--space-4);
+  inset-inline: var(--page-gutter);
+  container: art / size;
   color: var(--color-fg-inverse);
-  opacity: 0.09;
+  opacity: 0.12;
   pointer-events: none;
 }
 
-.artWide,
-.artPhone {
+.landscape,
+.portrait {
   position: absolute;
   inset: 0;
 }
 
-.artWide {
+.portrait {
   display: none;
+}
+
+@container art (orientation: landscape) {
+  .landscape {
+    display: block;
+  }
+
+  .portrait {
+    display: none;
+  }
+}
+
+@container art (orientation: portrait) {
+  .landscape {
+    display: none;
+  }
+
+  .portrait {
+    display: block;
+  }
 }
 
 .main {
@@ -121,14 +151,6 @@ a.crumbLink {
     margin-inline-start: auto;
   }
 
-  .artWide {
-    display: block;
-  }
-
-  .artPhone {
-    display: none;
-  }
-
   .crumbs {
     font-size: var(--text-sm);
   }
@@ -153,6 +175,10 @@ a.crumbLink {
 /* From the shell's breakpoint the header's disc is centred and hangs into the band: keep the
    top lines out of its half-width and start the main row below it. */
 @media (min-width: 75rem) {
+  .art {
+    inset-block-start: calc(var(--shell-overhang) + var(--space-4));
+  }
+
   .topStart,
   .topEnd {
     max-inline-size: calc(50% - var(--disc-size-desktop) / 2 - var(--space-4));

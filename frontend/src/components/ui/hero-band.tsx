@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import type { Sport } from "@/lib/api/types";
 import styles from "./hero-band.module.css";
+import { SPORT_ART } from "./hero-sport-art";
 import { MaybeLink } from "./maybe-link";
 import { PageColumn } from "./page-column";
-import { SPORT_ART } from "./sport-art";
 
 export type CrumbItem = {
   key: string;
@@ -47,35 +47,40 @@ export function HeroBand({
   const art = SPORT_ART[sport];
   return (
     <section className={styles.band} aria-labelledby={labelledBy}>
-      {art && (
-        <div className={styles.art} aria-hidden="true">
-          <div className={styles.artWide}>{art.wide}</div>
-          <div className={styles.artPhone}>{art.phone}</div>
-        </div>
-      )}
-
-      <PageColumn className={styles.main}>
-        <div className={styles.top}>
-          <div className={styles.topStart}>
-            <nav aria-label="נתיב ניווט" className={styles.crumbs}>
-              <ol>
-                {crumbs.map((item) => (
-                  <li key={item.key} className={item.phoneHidden ? styles.phoneHidden : undefined}>
-                    <MaybeLink href={item.href} className={styles.crumbLink}>
-                      {item.label}
-                    </MaybeLink>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-            <p className={`${styles.accent} ${accentTone === "white" ? styles.accentWhite : ""}`}>
-              {accent}
-            </p>
+      <div className={styles.stage}>
+        {art && (
+          <div className={styles.art} aria-hidden="true">
+            <div className={styles.landscape}>{art.landscape}</div>
+            <div className={styles.portrait}>{art.portrait}</div>
           </div>
-          {topEnd ? <div className={styles.topEnd}>{topEnd}</div> : null}
-        </div>
-        {children}
-      </PageColumn>
+        )}
+
+        <PageColumn className={styles.main}>
+          <div className={styles.top}>
+            <div className={styles.topStart}>
+              <nav aria-label="נתיב ניווט" className={styles.crumbs}>
+                <ol>
+                  {crumbs.map((item) => (
+                    <li
+                      key={item.key}
+                      className={item.phoneHidden ? styles.phoneHidden : undefined}
+                    >
+                      <MaybeLink href={item.href} className={styles.crumbLink}>
+                        {item.label}
+                      </MaybeLink>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+              <p className={`${styles.accent} ${accentTone === "white" ? styles.accentWhite : ""}`}>
+                {accent}
+              </p>
+            </div>
+            {topEnd ? <div className={styles.topEnd}>{topEnd}</div> : null}
+          </div>
+          {children}
+        </PageColumn>
+      </div>
 
       {facts ? (
         <div className={styles.facts}>
