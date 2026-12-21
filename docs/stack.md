@@ -77,8 +77,8 @@ No Redis and no message queue: Postgres does the outbox and the cache-refresh jo
    Allowed today: the framework, the block editor, charts, test tools.
 2. Small things are ours: tables, tabs, toasts, modals, forms, the config engine.
 3. Every version is pinned exactly, lockfiles committed, installs frozen in CI;
-   upgrades are deliberate PRs, opened weekly by Dependabot (D92). pnpm waits a few days before accepting a new release
-   (`minimumReleaseAge`).
+   upgrades are deliberate PRs, opened weekly by Dependabot (D92).
+   pnpm and uv wait 3 days before accepting a new release (`minimumReleaseAge`, `exclude-newer`; D93).
 4. Security fixes are the exception: security alerts on, patched within 48 hours (Dependabot security updates, no cooldown).
 5. Each new dependency is recorded in `decisions.md` with the reason.
 

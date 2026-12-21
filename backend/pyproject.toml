@@ -44,3 +44,7 @@ dev = [
     "pytest==9.2.0",
     "ruff==0.17.7",
 ]
+
+[tool.uv]
+# D93: a release is used only once 3 days old (as pnpm's minimumReleaseAge)
+exclude-newer = "3 days"

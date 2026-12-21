@@ -19,7 +19,7 @@ A convention that changes the plan gets both a bullet and a decision row (D89).
 
 - Add a library only when building it ourselves would be large and risky; record each new
   one in `decisions.md` (D14, `stack.md` Dependency policy).
-- Versions pinned exactly; a release is used only once 3 days old (D31, D64, `stack.md`).
+- Versions pinned exactly; a release is used only once 3 days old (D31, D64, `stack.md`), enforced by pnpm `minimumReleaseAge` and uv `exclude-newer` (D93); a security exception is a per-package entry, removed at the next upgrade.
 
 ## Data and names
 
