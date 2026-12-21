@@ -17,9 +17,9 @@
   /* Row 1 blue, row 2 (the chips) navy, as in mockup E phone. */
   background: linear-gradient(
     to bottom,
-    var(--color-blue) var(--row-1),
-    var(--color-navy) var(--row-1) calc(var(--row-1) + var(--row-2)),
-    var(--color-blue) calc(var(--row-1) + var(--row-2))
+    var(--color-bg-brand) var(--row-1),
+    var(--color-bg-inverse) var(--row-1) calc(var(--row-1) + var(--row-2)),
+    var(--color-bg-brand) calc(var(--row-1) + var(--row-2))
   );
 }
 
@@ -34,16 +34,16 @@
   box-sizing: border-box;
   inline-size: var(--disc-size);
   block-size: var(--disc-size);
-  border: var(--disc-border) solid var(--color-white);
+  border: var(--disc-border) solid var(--color-border-inverse-strong);
   border-radius: 50%;
-  background: var(--color-yellow);
+  background: var(--color-bg-accent);
   box-shadow: var(--shadow-disc);
 }
 
 .title {
   grid-row: 1;
   grid-column: 2;
-  color: var(--color-white);
+  color: var(--color-fg-inverse);
   font-size: 20px;
   font-weight: 800;
   line-height: 1.1;
@@ -88,7 +88,7 @@
     --chips-label-display: inline;
     --chip-flex: none;
     --chip-box-display: inline-flex;
-    --chip-on-bg: var(--color-white);
+    --chip-on-bg: var(--color-bg-surface);
     --chip-radius: 10px;
     --chip-padding-inline: 10px 14px;
     --chip-block-size: var(--touch-target);
@@ -96,7 +96,7 @@
     --chip-icon-size: 17px;
     --chip-gap: 6px;
 
-    background: var(--color-blue);
+    background: var(--color-bg-brand);
     grid-template-columns: 1fr 210px 1fr;
     column-gap: 0;
   }

@@ -1,0 +1,15 @@
+/* Custom properties do not work in @media: the widths below are repeated there, and a test keeps them equal. */
+:root {
+  --viewport-narrow: 23rem;
+  --viewport-content: 48rem;
+  --viewport-shell: 75rem;
+
+  --content-max-width: 1200px;
+  --page-gutter: 16px;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --page-gutter: 32px;
+  }
+}

@@ -10,7 +10,7 @@
 
 .label {
   display: var(--chips-label-display, none);
-  color: var(--color-white);
+  color: var(--color-fg-inverse);
   font-weight: 500;
   white-space: nowrap;
   margin-inline-end: 4px;
@@ -26,9 +26,9 @@
   min-block-size: var(--chip-block-size, 28px);
   padding-inline: var(--chip-padding-inline, 10px);
   border-radius: var(--chip-radius, 999px);
-  border: 1.5px solid var(--chip-on-bg, var(--color-yellow));
-  background: var(--chip-on-bg, var(--color-yellow));
-  color: var(--color-ink);
+  border: 1.5px solid var(--chip-on-bg, var(--color-bg-accent));
+  background: var(--chip-on-bg, var(--color-bg-accent));
+  color: var(--color-fg-strong);
   font-size: var(--chip-font-size, 13px);
   font-weight: 700;
   white-space: nowrap;
@@ -51,13 +51,13 @@
   inline-size: 18px;
   block-size: 18px;
   border-radius: 5px;
-  border: 1.5px solid var(--color-blue);
-  background: var(--color-blue);
-  color: var(--color-white);
+  border: 1.5px solid var(--color-bg-brand);
+  background: var(--color-bg-brand);
+  color: var(--color-fg-inverse);
 }
 
 /* Under 368px (320 and 360px phones) the icons go before the words do. */
-@media (max-width: 22.99rem) {
+@media (width < 23rem) {
   .icon {
     display: none;
   }

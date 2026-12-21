@@ -1,0 +1,12 @@
+/* Type: Assistant, set by next/font in src/app/font.ts. */
+:root {
+  --font-family-site: var(--font-site), system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+
+  --text-2xs: 13px;
+  --text-xs: 14px;
+  --text-sm: 15px;
+  --text-base: 16px;
+  --text-md: 18px;
+  --text-lg: 20px;
+  --text-display: 38px;
+}

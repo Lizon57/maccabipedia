@@ -1,0 +1,16 @@
+:root {
+  --header-row-1-desktop: 76px;
+  --header-row-2-desktop: 52px;
+  --header-row-1-phone: 54px;
+  --header-row-2-phone: 42px;
+  --disc-size-desktop: 152px;
+  --disc-size-phone: 92px;
+  --disc-border-desktop: 5px;
+  --disc-border-phone: 3px;
+  --symbol-size-header-desktop: 124px;
+  --symbol-size-header-phone: 74px;
+  --shell-overhang: 32px;
+
+  --z-header: 40;
+  --z-drawer: 50;
+}

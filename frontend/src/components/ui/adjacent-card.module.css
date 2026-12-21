@@ -23,22 +23,22 @@
 /* On the navy band: transparent, a thin outline. */
 .hero {
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--result-plain-border-on-navy);
+  border: 1px solid var(--result-plain-border-inverse);
   background: transparent;
-  color: var(--color-white);
+  color: var(--color-fg-inverse);
 }
 
 .hero .meta {
-  color: var(--color-on-blue);
+  color: var(--color-fg-inverse-secondary);
   font-size: var(--text-2xs);
 }
 
 .hero:hover {
-  border-color: var(--color-yellow);
+  border-color: var(--color-border-accent);
 }
 
 .hero:hover .name {
-  color: var(--color-yellow);
+  color: var(--color-fg-inverse-accent);
 }
 
 /* On the page background: a white card. */
@@ -47,17 +47,17 @@
   gap: 0;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-border);
-  background: var(--color-white);
-  color: var(--color-text);
+  background: var(--color-bg-surface);
+  color: var(--color-fg);
 }
 
 .row .meta {
-  color: var(--color-muted-on-page);
+  color: var(--color-fg-muted);
   font-size: var(--text-2xs);
 }
 
 .row .date {
-  color: var(--color-muted-on-page);
+  color: var(--color-fg-muted);
   font-size: var(--text-2xs);
 }
 
@@ -71,5 +71,5 @@
 }
 
 .row:hover {
-  border-color: var(--color-text-secondary);
+  border-color: var(--color-border-hover);
 }

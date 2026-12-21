@@ -74,9 +74,9 @@
 
 .box {
   padding: var(--space-1) 10px;
-  border: 2px solid var(--result-plain-border-on-navy);
+  border: 2px solid var(--result-plain-border-inverse);
   border-radius: var(--radius-sm);
-  color: var(--color-white);
+  color: var(--color-fg-inverse);
 }
 
 .winner {
@@ -86,7 +86,7 @@
 }
 
 .colon {
-  color: var(--color-yellow);
+  color: var(--color-fg-inverse-accent);
   font-size: 34px;
 }
 
@@ -102,12 +102,12 @@
 .line {
   inline-size: 22px;
   block-size: 2px;
-  background: var(--color-yellow);
+  background: var(--color-bg-accent);
 }
 
 .note {
   margin: 0;
-  color: var(--color-on-blue);
+  color: var(--color-fg-inverse-secondary);
   font-size: var(--text-2xs);
   text-align: center;
 }

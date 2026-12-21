@@ -1,43 +1,41 @@
 # T<nn> — <title>
 
+> A task file stays at about 100 lines, plan included: bullets, not prose; one line per pitfall (T23 is the model).
+
 Owner: product | tech · Need: must | should | nice · Effort: S | M | L
 Status: described
 <!-- described → planned → plan approved → in progress → code review → tech lead review → owner review → documented -->
 
 ## Motivation
 
-Why now, for whom.
+- Why now, for whom.
 
 ## Way to implement
 
-The approach, in a few lines (product: what the user sees; tech: the shape of the solution).
+- Product: what the user sees. Tech: the shape of the solution.
 
 ## Pitfalls
 
+- One line each.
+
 ## Scaling
 
-How it holds when the slice becomes the whole wiki.
+- How it holds when the slice becomes the whole wiki.
 
 ## Definition of done
 
 - [ ] …
 
-<!-- More sections if needed. -->
-
 ## Technical plan (tech lead)
 
-### How
-
-Files, data shapes, interfaces.
-
-### Flow
-
-| Step | Who | Does | Depends on | Checked by |
-|---|---|---|---|---|
-| 1 | junior-developer-1 | … | — | … |
-| 2 | junior-developer-2 | … | — | … |
+- **Files / data shapes / interfaces:** only what the code will not show.
+- **Flow** (one line per step: who, does, depends on, checked by; never two juniors on one file):
+  - 1 junior-developer-1 …
+  - 2 junior-developer-2 …
 
 ## Log
+
+One line per approval or rejection.
 
 | Date | Who | Event |
 |---|---|---|

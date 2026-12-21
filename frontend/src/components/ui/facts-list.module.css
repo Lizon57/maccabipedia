@@ -6,15 +6,15 @@
 }
 
 .navy {
-  --facts-label: var(--color-label-on-navy);
-  --facts-value: var(--color-white);
-  --unknown-color: var(--color-label-on-navy);
+  --facts-label: var(--color-fg-inverse-muted);
+  --facts-value: var(--color-fg-inverse);
+  --unknown-color: var(--color-fg-inverse-muted);
 }
 
 .light {
-  --facts-label: var(--color-muted-on-page);
-  --facts-value: var(--color-text);
-  --unknown-color: var(--color-muted-on-page);
+  --facts-label: var(--color-fg-muted);
+  --facts-value: var(--color-fg);
+  --unknown-color: var(--color-fg-muted);
 }
 
 .fact {

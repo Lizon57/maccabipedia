@@ -1,5 +1,5 @@
 /* An entry whose page is not built yet: readable, grey, not a link. */
 .muted {
-  color: var(--muted-text, var(--color-muted-on-light));
+  color: var(--muted-text, var(--color-fg-disabled));
   cursor: default;
 }

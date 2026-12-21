@@ -7,8 +7,8 @@ body {
   flex-direction: column;
   min-block-size: 100dvh;
   margin: 0;
-  background: var(--color-page);
-  color: var(--color-text);
+  background: var(--color-bg-page);
+  color: var(--color-fg);
   font-family: var(--font-family-site);
 }
 
@@ -36,8 +36,8 @@ button {
   z-index: 100;
   padding: 10px 16px;
   border-radius: 8px;
-  background: var(--color-yellow);
-  color: var(--color-ink);
+  background: var(--color-bg-accent);
+  color: var(--color-fg-on-accent);
   font-weight: 700;
   text-decoration: none;
 }

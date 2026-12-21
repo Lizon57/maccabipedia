@@ -33,13 +33,13 @@
 }
 
 .plain {
-  --unknown-color: var(--color-label-on-navy);
-  border-color: var(--result-plain-border-on-navy);
-  color: var(--color-white);
+  --unknown-color: var(--color-fg-inverse-muted);
+  border-color: var(--result-plain-border-inverse);
+  color: var(--color-fg-inverse);
 }
 
 .plain .text {
-  color: var(--color-on-blue);
+  color: var(--color-fg-inverse-secondary);
 }
 
 .won {

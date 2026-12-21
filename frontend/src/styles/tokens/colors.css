@@ -1,0 +1,41 @@
+/* Roles: what components use. A dark theme would only redefine this file. */
+:root {
+  --color-bg-page: var(--gray-50);
+  --color-bg-surface: var(--white);
+  --color-bg-brand: var(--blue-500);
+  --color-bg-inverse: var(--blue-950);
+  --color-bg-inverse-raised: var(--blue-900);
+  --color-bg-accent: var(--yellow-500);
+
+  --color-fg: var(--gray-950);
+  --color-fg-secondary: var(--gray-800);
+  --color-fg-muted: var(--gray-600);
+  --color-fg-disabled: var(--gray-500);
+  --color-fg-strong: var(--blue-950);
+  --color-fg-brand: var(--blue-500);
+  --color-fg-on-accent: var(--blue-950);
+  --color-fg-inverse: var(--white);
+  --color-fg-inverse-secondary: var(--blue-100);
+  --color-fg-inverse-muted: var(--blue-200);
+  --color-fg-inverse-disabled: var(--blue-300);
+  --color-fg-inverse-accent: var(--yellow-500);
+
+  --color-border: var(--gray-300);
+  --color-border-soft: var(--gray-100);
+  --color-border-strong: var(--gray-500);
+  --color-border-hover: var(--gray-800);
+  --color-border-accent: var(--yellow-500);
+  --color-border-inverse: var(--blue-500);
+  --color-border-inverse-soft: var(--blue-700);
+  --color-border-inverse-strong: var(--white);
+
+  --color-focus: var(--yellow-500);
+  --color-focus-ring: var(--blue-950);
+  --color-shadow: var(--blue-950);
+  --color-scrim: color-mix(in srgb, var(--blue-950) 35%, transparent);
+
+  --result-winner-bg: var(--color-bg-accent);
+  --result-winner-fg: var(--color-fg-on-accent);
+  --result-plain-border: var(--color-border-strong);
+  --result-plain-border-inverse: var(--color-border-inverse);
+}

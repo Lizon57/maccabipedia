@@ -5,15 +5,15 @@
 .band {
   position: relative;
   overflow: hidden;
-  background: var(--color-navy);
-  color: var(--color-white);
+  background: var(--color-bg-inverse);
+  color: var(--color-fg-inverse);
 }
 
 /* Line-art: faint, behind everything. One of the two is shown per breakpoint. */
 .art {
   position: absolute;
   inset: 0;
-  color: var(--color-white);
+  color: var(--color-fg-inverse);
   opacity: 0.09;
   pointer-events: none;
 }
@@ -54,8 +54,8 @@
 }
 
 .crumbs {
-  --muted-text: var(--color-muted-on-dark);
-  color: var(--color-on-blue);
+  --muted-text: var(--color-fg-inverse-disabled);
+  color: var(--color-fg-inverse-secondary);
   font-size: var(--text-xs);
 }
 
@@ -89,20 +89,20 @@ a.crumbLink {
 
 .accent {
   margin: var(--space-1) 0 0;
-  color: var(--color-yellow);
+  color: var(--color-fg-inverse-accent);
   font-size: var(--text-md);
   font-weight: 800;
 }
 
 .accentWhite {
-  color: var(--color-white);
+  color: var(--color-fg-inverse);
 }
 
 /* Facts strip. */
 .facts {
   position: relative;
-  border-block-start: 1px solid var(--color-navy-line);
-  background: var(--color-navy-deep);
+  border-block-start: 1px solid var(--color-border-inverse-soft);
+  background: var(--color-bg-inverse-raised);
 }
 
 .factsColumn {

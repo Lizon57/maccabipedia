@@ -22,7 +22,8 @@ stops and reports it; the main session takes it to whoever can answer.
 2. **The user picks** a task. Its owner (product manager or tech lead) runs it from here.
 3. **Task file.** The owner writes `docs/tasks/T<nn>-<slug>.md` from
    `docs/tasks/TEMPLATE.md`: motivation, way to implement, pitfalls, scaling, definition
-   of done, and anything else needed.
+   of done, and anything else needed. **Keep it short:** about 100 lines including the
+   plan, bullets over prose, no tables that tests already enforce (T23 is the model).
 4. **Tech plan.** The tech lead adds the technical plan: how it is built, files, and the
    flow of the two juniors (who does what, in what order, what runs in parallel; never
    two juniors on the same file).

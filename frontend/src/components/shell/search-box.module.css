@@ -6,7 +6,7 @@
   padding-inline: 18px 6px;
   block-size: 48px;
   border-radius: 999px;
-  background: var(--color-white);
+  background: var(--color-bg-surface);
   opacity: 0.7;
 }
 
@@ -16,7 +16,7 @@
   border: 0;
   background: transparent;
   font: inherit;
-  color: var(--color-text-secondary);
+  color: var(--color-fg-secondary);
 }
 
 .submit {
@@ -24,8 +24,8 @@
   padding-inline: 16px;
   border: 0;
   border-radius: 999px;
-  background: var(--color-blue);
-  color: var(--color-white);
+  background: var(--color-bg-brand);
+  color: var(--color-fg-inverse);
   font-weight: 500;
 }
 
@@ -38,6 +38,6 @@
   border: 0;
   border-radius: 10px;
   background: transparent;
-  color: var(--color-on-blue);
+  color: var(--color-fg-inverse-secondary);
   opacity: 0.7;
 }

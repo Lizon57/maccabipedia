@@ -1,0 +1,41 @@
+/* Palette: OKLCH ramps as hex, base at 500. Only colors.css uses these. */
+:root {
+  --blue-50: #eff6fd;
+  --blue-100: #d4e5f8;
+  --blue-200: #a2b9db;
+  --blue-300: #7997c2;
+  --blue-400: #4f7bb3;
+  --blue-500: #195da6;
+  --blue-600: #194d91;
+  --blue-700: #133e7f;
+  --blue-800: #0e316f;
+  --blue-900: #082460;
+  --blue-950: #021952;
+
+  --yellow-50: #fefbe4;
+  --yellow-100: #fff7c5;
+  --yellow-200: #fff1a5;
+  --yellow-300: #ffeb85;
+  --yellow-400: #ffe560;
+  --yellow-500: #ffdd00;
+  --yellow-600: #e6c103;
+  --yellow-700: #c7a001;
+  --yellow-800: #a37d03;
+  --yellow-900: #7e5d07;
+  --yellow-950: #5c4308;
+
+  --gray-50: #f4f6f9;
+  --gray-100: #e3e7ed;
+  --gray-200: #d3d8df;
+  --gray-300: #c2c8d0;
+  --gray-400: #9aa2ae;
+  --gray-500: #75808f;
+  --gray-600: #5e6878;
+  --gray-700: #4a5360;
+  --gray-800: #3a4049;
+  --gray-900: #282c31;
+  --gray-950: #181b1e;
+
+  --white: #ffffff;
+  --black: #000000;
+}
