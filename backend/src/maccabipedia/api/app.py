@@ -1,5 +1,6 @@
 """The FastAPI app: wiring only (store loading, routes, the 404 for bad path values)."""
 
+import hashlib
 import json
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
@@ -54,10 +55,16 @@ def _drop_unreachable_422(spec: dict[str, Any]) -> None:
         schemas.pop("ValidationError", None)
 
 
+def spec_text(app: FastAPI) -> str:
+    """The spec as committed: UTF-8 text, indent 2, LF, newline at the end."""
+    return json.dumps(app.openapi(), ensure_ascii=False, indent=2) + "\n"
+
+
 def create_app(load_store: Callable[[], Store]) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.store = load_store()
+        app.state.openapi_sha256 = hashlib.sha256(spec_text(app).encode("utf-8")).hexdigest()
         yield
 
     app = FastAPI(

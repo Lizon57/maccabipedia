@@ -62,7 +62,7 @@ requests; a second `build` changes no byte.
 | `<sport>/competitions.json` | `id, name, current_name, is_league, is_cup, is_international, is_official, shelf_rank` (null when on no shelf) |
 | `<sport>/achievements.json` | `season_id, competition_id, result` (null = unknown or running), `wiki_page_id, wiki_page_name`; sorted by `(season_id, competition_id)` |
 | `<sport>/games/<season>.json` | see `games.md`; same fields for every sport |
-| `manifest.json` | format version, raw manifest sha256, row counts per file |
+| `manifest.json` | format version (2), raw manifest sha256, row counts per file, `file_sha256`: the SHA-256 of every other static file by relative path |
 
 - Table-shaped: one row per record, references by ID, UTF-8, LF, indent 2, rows sorted by
   `id` (games by `played_on`, then `id`). Postgres later loads each file as a table.
@@ -125,7 +125,7 @@ requests; a second `build` changes no byte.
   within the game's own sport; achievements: season and competition exist, key unique, result
   already clean, every official title competition ranked, ranks unique, no ranked competition
   unofficial; the season matches the file and `played_on`; enums in
-  range; awarded override pairs agree with `awarded`; row counts match the manifest.
+  range; awarded override pairs agree with `awarded`; row counts match the manifest; the files on disk are exactly the manifest's `file_sha256` keys (a missing, extra or changed file fails, `Thumbs.db` too).
   `build` also checks the derived result against `ResultOpt`.
 - Tests (435) include `test_static_up_to_date.py`: rebuilding the committed raw gives
   byte-identical `data/static/`. Fixtures live in `backend/tests/dataset/fixtures/`.

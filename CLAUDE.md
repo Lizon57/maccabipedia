@@ -97,6 +97,7 @@ Never edit that repository from here.
 | `docs/` | Roadmap, task files, decisions, stack, data pipeline, games, features, target schema (partly tracked: see `.gitignore`) |
 | `frontend/` | The Next.js app (pnpm): site shell, game page, shared UI blocks, generated API types, RTL and no-red checks (`docs/frontend.md`) |
 | `backend/` | The Python project (uv): `mp-data` pipeline and the read API `mp-api` (`docs/data-pipeline.md`, `docs/api.md`) |
+| `.github/workflows/ci.yml` | CI: `backend`, `frontend`, `e2e` jobs (D86) |
 | `data/` | Committed raw Cargo snapshot, ID registry (`ids.json`) and static JSON |
 
 Commands, from `backend/`:
@@ -115,10 +116,11 @@ From `frontend/` (pnpm; `docs/frontend.md`):
 | Command | Does |
 |---|---|
 | `pnpm dev` / `pnpm build` / `pnpm start` | Next on port 3000 (the build needs no API) |
+| `pnpm dev [--api-port N] [--web-port N] [--low-memory] [--then <script>]` (from the **repo root**) | Dev loop: API and web together, held ports named, Ctrl+C stops both (`docs/frontend.md`) |
 | `pnpm check` | Quality gate: Biome + RTL lint, `api:types:check`, typecheck, Vitest |
 | `pnpm lint` / `pnpm format` / `pnpm typecheck` / `pnpm test` | The parts of the gate |
 | `pnpm api:types` / `pnpm api:types:check` | Regenerate / verify TS types from `backend/openapi.json` |
-| `pnpm smoke` | Check the running web (:3000): the shell, and its `/api` rewrite to the API (:8000) |
+| `pnpm smoke` | Check the running web (`WEB_URL`, default :3000): the API behind it is this checkout's, the shell, the `/api` rewrite |
 
 Grows with each task; keep this table current.
 

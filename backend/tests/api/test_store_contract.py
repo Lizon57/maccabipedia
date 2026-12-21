@@ -1,5 +1,6 @@
 """Store contract on the real `data/static/`; a Postgres param is added later."""
 
+import hashlib
 import itertools
 import json
 import re
@@ -25,6 +26,11 @@ def store(request: pytest.FixtureRequest) -> Store:
     if request.param == "static":
         return StaticStore.load(default_data_dir())
     raise ValueError(f"unknown store param: {request.param!r}")
+
+
+def test_data_version_is_the_manifest_hash(store: Store) -> None:
+    manifest = default_data_dir() / "static" / "manifest.json"
+    assert store.data_version() == hashlib.sha256(manifest.read_bytes()).hexdigest()
 
 
 def _all_games(store: Store, sport: Sport) -> list[GameDetail]:
@@ -176,9 +182,11 @@ def test_unknown_season_label_shape_stops_start_up(data_copy: Path) -> None:
     static = data_copy / "static"
     seasons = json.loads((static / "seasons.json").read_text("utf-8"))
     seasons.append({"id": 10_000_000, "label": "1976/1977", "start_year": 1976})
-    (static / "seasons.json").write_text(json.dumps(seasons, ensure_ascii=False), "utf-8")
+    changed = json.dumps(seasons, ensure_ascii=False).encode("utf-8")
+    (static / "seasons.json").write_bytes(changed)
     manifest = json.loads((static / "manifest.json").read_text("utf-8"))
     manifest["row_counts"]["seasons.json"] += 1
+    manifest["file_sha256"]["seasons.json"] = hashlib.sha256(changed).hexdigest()
     (static / "manifest.json").write_text(json.dumps(manifest), "utf-8")
 
     with pytest.raises(ValueError, match="1976/1977"):

@@ -30,7 +30,7 @@ from maccabipedia.dataset.models import Achievement, Competition, Game, Season, 
 from maccabipedia.dataset.rules import derive_result
 from maccabipedia.text.names import canonical_text, match_key
 
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2
 SPORT_ORDER = list(Sport)
 
 # Lookup tables per sport: (opponents, venues, competitions).
@@ -479,6 +479,10 @@ def build(data_dir: Path) -> BuildReport:
         "format_version": FORMAT_VERSION,
         "raw_manifest_sha256": raw_manifest_sha,
         "row_counts": report.row_counts,
+        # Every other static file's SHA-256: the manifest's own hash is the data version.
+        "file_sha256": {
+            relative: _sha256((static / relative).read_bytes()) for relative in sorted(outputs)
+        },
     }
     _write_json(static / "manifest.json", manifest)
     registry.save(data_dir / "ids.json")

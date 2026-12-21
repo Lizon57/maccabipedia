@@ -30,8 +30,12 @@ NOT_FOUND: dict[int | str, dict[str, Any]] = {404: {"model": ErrorResponse}}
 
 
 @router.get("/health", response_model=Health)
-def health() -> Health:
-    return Health(status="ok")
+def health(request: Request, store: StoreDep) -> Health:
+    return Health(
+        status="ok",
+        data_version=store.data_version(),
+        openapi_sha256=request.app.state.openapi_sha256,
+    )
 
 
 @router.get("/sports", response_model=list[SportSummary])

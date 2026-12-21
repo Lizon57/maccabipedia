@@ -30,7 +30,7 @@ The data is small; the problem is render cost, caching and editing, not scale.
 | Monitoring | JSON logs, **Sentry** free tier (web + api), an external uptime check alerting to Telegram, `pg_stat_statements` |
 | Runtime | **Docker Compose** on one VPS: `caddy`, `web`, `api`, `worker`, `db` |
 | Hosting | **Hetzner** VPS (prod + staging), **Cloudflare** CDN + DNS, **Cloudflare R2** for files and backups |
-| CI/CD | **GitHub Actions**, images in **GitHub Container Registry** |
+| CI/CD | **GitHub Actions**, images in **GitHub Container Registry**. `.github/workflows/ci.yml` runs since T10 (D86): `backend`, `frontend`, `e2e` |
 
 ## Why each choice
 

@@ -11,6 +11,10 @@ from maccabipedia.dataset.enums import Sport
 class Store(Protocol):
     """One method per endpoint. `None` means not found (the route answers 404)."""
 
+    def data_version(self) -> str:
+        """An opaque marker of the loaded data: compare for equality only."""
+        ...
+
     def sports(self) -> list[SportSummary]: ...
 
     def seasons(self, sport: Sport) -> list[SeasonSummary]: ...

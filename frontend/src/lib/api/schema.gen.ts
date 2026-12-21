@@ -213,6 +213,10 @@ export interface components {
              * @constant
              */
             status: "ok";
+            /** Data Version */
+            data_version: string;
+            /** Openapi Sha256 */
+            openapi_sha256: string;
         };
         /**
          * Record

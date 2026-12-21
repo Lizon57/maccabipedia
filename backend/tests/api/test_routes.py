@@ -1,11 +1,13 @@
 """Routes over the fake store: they depend only on `Store`."""
 
+import hashlib
+import re
 from collections.abc import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
 
-from maccabipedia.api.app import create_app
+from maccabipedia.api.app import create_app, spec_text
 from tests.api.fake_store import (
     BASKETBALL_GAME_ID,
     FOOTBALL_GAME_ID,
@@ -23,7 +25,15 @@ def client() -> Iterator[TestClient]:
 def test_health(client: TestClient) -> None:
     response = client.get("/api/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok"}
+    body = response.json()
+    assert list(body) == ["status", "data_version", "openapi_sha256"]
+    assert body["status"] == "ok"
+    assert body["data_version"] == FakeStore().data_version()
+    assert re.fullmatch("[0-9a-f]{64}", body["openapi_sha256"])
+    assert (
+        body["openapi_sha256"]
+        == hashlib.sha256(spec_text(create_app(FakeStore)).encode()).hexdigest()
+    )
 
 
 def test_list_sports(client: TestClient) -> None:

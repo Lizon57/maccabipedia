@@ -25,6 +25,8 @@ class _Model(BaseModel):
 
 class Health(_Model):
     status: Literal["ok"]
+    data_version: str  # opaque: compare for equality only (the static store: manifest hash)
+    openapi_sha256: str  # SHA-256 of this app's spec, as `mp-api openapi` writes it
 
 
 class ErrorResponse(_Model):

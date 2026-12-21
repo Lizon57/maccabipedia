@@ -5,6 +5,7 @@ its dataset model and builds the indexes. After that it is read-only, so it is s
 across FastAPI's thread pool. Response models are built per request by `assemble.py`.
 """
 
+import hashlib
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -45,14 +46,18 @@ class _SportData:
 
 
 class StaticStore:
-    def __init__(self, seasons: dict[int, Season], data: dict[Sport, _SportData]) -> None:
+    def __init__(
+        self, seasons: dict[int, Season], data: dict[Sport, _SportData], data_version: str
+    ) -> None:
         self._seasons = seasons
         self._data = data
+        self._data_version = data_version
 
     @classmethod
     def load(cls, data_dir: Path) -> Self:
         validate.check(data_dir)  # raises CheckError with every problem
         static = data_dir / "static"
+        data_version = hashlib.sha256((static / "manifest.json").read_bytes()).hexdigest()
         seasons = _read(static / "seasons.json", Season)
         for season in seasons:
             slug = assemble.season_slug(season.label)
@@ -108,7 +113,10 @@ class StaticStore:
                     (slug_season[slug] for slug in by_season), key=lambda s: s.start_year
                 ),
             )
-        return cls(season_by_id, data)
+        return cls(season_by_id, data, data_version)
+
+    def data_version(self) -> str:
+        return self._data_version
 
     def sports(self) -> list[SportSummary]:
         return [

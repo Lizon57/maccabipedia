@@ -633,12 +633,22 @@
             "type": "string",
             "const": "ok",
             "title": "Status"
+          },
+          "data_version": {
+            "type": "string",
+            "title": "Data Version"
+          },
+          "openapi_sha256": {
+            "type": "string",
+            "title": "Openapi Sha256"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "status"
+          "status",
+          "data_version",
+          "openapi_sha256"
         ],
         "title": "Health"
       },

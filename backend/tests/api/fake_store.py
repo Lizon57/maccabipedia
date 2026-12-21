@@ -129,6 +129,9 @@ class FakeStore:
             ),
         }
 
+    def data_version(self) -> str:
+        return "f" * 64
+
     def sports(self) -> list[SportSummary]:
         return [
             SportSummary(sport=Sport.FOOTBALL, season_count=2, game_count=3),

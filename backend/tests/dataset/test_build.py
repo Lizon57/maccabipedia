@@ -290,6 +290,41 @@ def test_check_catches_a_season_file_mismatch_and_bad_fixture(data_dir: Path) ->
     assert "outside" in text
 
 
+def test_manifest_lists_every_static_file_with_its_sha256(data_dir: Path) -> None:
+    build.build(data_dir)
+    static = data_dir / "static"
+    manifest = read(static / "manifest.json")
+    assert manifest["format_version"] == 2
+    listed = manifest["file_sha256"]
+    on_disk = {
+        p.relative_to(static).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+        for p in static.rglob("*.json")
+        if p.name != "manifest.json"
+    }
+    assert listed == on_disk
+    assert list(listed) == sorted(listed)
+
+
+def test_check_catches_a_changed_byte_that_still_parses(data_dir: Path) -> None:
+    build.build(data_dir)
+    path = data_dir / "static" / "venues.json"
+    path.write_bytes(path.read_bytes() + b"\n")  # still valid JSON, one byte more
+    with pytest.raises(validate.CheckError, match=r"venues\.json: sha256 differs"):
+        validate.check(data_dir)
+
+
+def test_check_catches_a_missing_and_an_extra_file(data_dir: Path) -> None:
+    build.build(data_dir)
+    static = data_dir / "static"
+    (static / "football" / "games" / "1976-77.json").unlink()
+    (static / "football" / "games" / "extra.json").write_text("[]\n", encoding="utf-8")
+    with pytest.raises(validate.CheckError) as caught:
+        validate.check(data_dir)
+    text = str(caught.value)
+    assert "football/games/1976-77.json: file is missing" in text
+    assert "football/games/extra.json: file is not in manifest.json" in text
+
+
 def test_check_without_a_build_says_so(tmp_path: Path) -> None:
     with pytest.raises(validate.CheckError, match="missing"):
         validate.check(tmp_path)

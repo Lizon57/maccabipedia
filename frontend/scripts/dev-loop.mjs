@@ -1,0 +1,375 @@
+// One command for the whole app: the API and the web, prefixed output, both stopped on Ctrl+C.
+// Usage (repo root): pnpm dev [--api-port N] [--web-port N] [--low-memory] [--then <script>]
+// It never shares a port and never touches a server it did not start (D84).
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
+import {
+  classify,
+  describe,
+  expectedIdentity,
+  isPortHeld,
+  looksLikeMaccabiWeb,
+  probeHealth,
+} from "./health.mjs";
+import { startService, stopTree } from "./process-tree.mjs";
+
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+const READY_TIMEOUT_MS = 120_000;
+const POLL_MS = 250;
+const CRASH_GRACE_MS = 500;
+
+export const USAGE = `Usage: pnpm dev [options]
+
+  --api-port <n>     API port (default 8000)
+  --web-port <n>     web port (default 3000)
+  --low-memory       next build, then next start, instead of next dev
+  --then <script>    low-memory, wait until ready, run \`pnpm run <script>\` in frontend/
+                     against both servers, stop both, exit with its code
+  --help             this text
+
+Ports are 1024-65535 and must differ. Exit codes: 0 stopped (or --then script passed),
+1 a held port, a failed start, a crashed child or a failed --then script, 2 bad arguments.`;
+
+export class UsageError extends Error {}
+
+/** Thrown by launch() once shutdown has begun: nothing may start after the stop snapshot. */
+class Stopping extends Error {}
+
+/**
+ * The services whose trees shutdown must stop. On Windows a tree whose root has exited is
+ * skipped: `taskkill /T` on a dead (possibly reused) PID could end an unrelated program.
+ * On POSIX the process group outlives its leader while members live, so all are kept.
+ */
+export function treesToStop(services, platform = process.platform) {
+  return platform === "win32" ? services.filter((service) => service.isRunning()) : services;
+}
+
+function parsePort(flag, text) {
+  if (!/^\d+$/.test(text) || Number(text) < 1024 || Number(text) > 65535) {
+    throw new UsageError(`${flag} must be an integer from 1024 to 65535 (got "${text}")`);
+  }
+  return Number(text);
+}
+
+/** Parse the command line (strict). Throws UsageError. */
+export function parseCli(argv) {
+  const args = argv[0] === "--" ? argv.slice(1) : argv;
+  let values;
+  try {
+    ({ values } = parseArgs({
+      args,
+      allowPositionals: false,
+      strict: true,
+      options: {
+        "api-port": { type: "string" },
+        "web-port": { type: "string" },
+        "low-memory": { type: "boolean" },
+        // biome-ignore lint/suspicious/noThenProperty: the flag is named --then (parseArgs option, not a thenable)
+        then: { type: "string" },
+        help: { type: "boolean" },
+      },
+    }));
+  } catch (error) {
+    throw new UsageError(error instanceof Error ? error.message : String(error));
+  }
+  const apiPort = parsePort("--api-port", values["api-port"] ?? "8000");
+  const webPort = parsePort("--web-port", values["web-port"] ?? "3000");
+  if (apiPort === webPort) throw new UsageError("--api-port and --web-port must differ");
+  if (values.then !== undefined && values.then.trim() === "") {
+    throw new UsageError("--then needs a script name, e.g. --then smoke");
+  }
+  return {
+    apiPort,
+    webPort,
+    help: values.help === true,
+    thenScript: values.then,
+    lowMemory: values["low-memory"] === true || values.then !== undefined,
+  };
+}
+
+export function pidHint(port, platform = process.platform) {
+  return platform === "win32" ? `netstat -ano | findstr :${port}` : `lsof -i :${port}`;
+}
+
+/**
+ * The message for a held port. `holder` is `{kind: "api", classification}`,
+ * `{kind: "web", classification | null}` (what its /api reaches) or `{kind: "foreign", reason}`.
+ */
+export function portMessage(port, role, holder, platform = process.platform) {
+  let what;
+  if (holder.kind === "web") {
+    const behind = holder.classification
+      ? `; its /api reaches ${describe(holder.classification)}`
+      : "";
+    what = `a MaccabiPedia web server${behind}`;
+  } else if (holder.kind === "api") {
+    what = describe(holder.classification);
+  } else {
+    what = `a foreign program (${holder.reason})`;
+  }
+  const flag = role === "api" ? "--api-port" : "--web-port";
+  return `port ${port} is held by ${what}. Stop it (find its PID: ${pidHint(port, platform)}) or use ${flag}.`;
+}
+
+const short = (hash) => (typeof hash === "string" ? hash.slice(0, 8) : "none");
+
+export function readyLine({ webPort, apiPort, health }) {
+  return `ready  web http://localhost:${webPort}  api http://127.0.0.1:${apiPort}  data ${short(health?.data_version)}  openapi ${short(health?.openapi_sha256)}`;
+}
+
+async function inspectPort(port, role, expected) {
+  const base = `http://127.0.0.1:${port}`;
+  const probe = await probeHealth(base);
+  const classification = classify(probe, expected);
+  if (role === "api") {
+    return classification.kind === "foreign"
+      ? { kind: "foreign", reason: classification.reason }
+      : { kind: "api", classification };
+  }
+  if (classification.kind !== "foreign") return { kind: "web", classification };
+  if (await looksLikeMaccabiWeb(base)) return { kind: "web", classification: null };
+  return { kind: "foreign", reason: classification.reason };
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function pnpmCommand() {
+  const exec = process.env.npm_execpath;
+  if (!exec) return null;
+  return /\.[cm]?js$/.test(exec)
+    ? { command: process.execPath, args: [exec] }
+    : { command: exec, args: [] };
+}
+
+async function main(argv) {
+  let options;
+  try {
+    options = parseCli(argv);
+  } catch (error) {
+    if (!(error instanceof UsageError)) throw error;
+    console.error(`${error.message}\n\n${USAGE}`);
+    return 2;
+  }
+  if (options.help) {
+    console.log(USAGE);
+    return 0;
+  }
+  const { apiPort, webPort, lowMemory, thenScript } = options;
+  const frontendDir = path.join(REPO_ROOT, "frontend");
+  const backendDir = path.join(REPO_ROOT, "backend");
+  const nextBin = path.join(frontendDir, "node_modules", "next", "dist", "bin", "next");
+
+  // 1. Preflight.
+  if (!existsSync(nextBin)) {
+    console.error("frontend dependencies are missing: run `pnpm install` in frontend/.");
+    return 1;
+  }
+  const uvStart = startService("uv", "uv", ["--version"], {
+    cwd: backendDir,
+    stdout: { write() {} },
+  });
+  if ((await uvStart.exited) !== 0) {
+    console.error("`uv` does not run: install uv (https://docs.astral.sh/uv/) and retry.");
+    return 1;
+  }
+  const pnpm = thenScript === undefined ? null : pnpmCommand();
+  if (thenScript !== undefined && pnpm === null) {
+    console.error(
+      "--then runs pnpm through npm_execpath, which is not set: start it as `pnpm dev --then <script>`.",
+    );
+    return 1;
+  }
+  let expected;
+  try {
+    expected = expectedIdentity(REPO_ROOT);
+  } catch (error) {
+    console.error(`cannot read the checkout's identity files: ${error.message}`);
+    return 1;
+  }
+
+  // 2. Ports: report every held one, then stop.
+  const held = [];
+  for (const [port, role] of [
+    [apiPort, "api"],
+    [webPort, "web"],
+  ]) {
+    if (await isPortHeld(port)) {
+      held.push(portMessage(port, role, await inspectPort(port, role, expected)));
+    }
+  }
+  if (held.length > 0) {
+    for (const message of held) console.error(message);
+    return 1;
+  }
+
+  // From here on, everything we start is tracked and stopped as a tree.
+  const services = [];
+  let shuttingDown = false;
+  let resolveDone;
+  const done = new Promise((resolve) => {
+    resolveDone = resolve;
+  });
+
+  const shutdown = async (code, reason) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    if (reason) console.error(reason);
+    await Promise.all(treesToStop(services).map((service) => stopTree(service.pid)));
+    const deadline = Date.now() + 5000;
+    for (const port of [apiPort, webPort]) {
+      while ((await isPortHeld(port)) && Date.now() < deadline) await sleep(100);
+      if (await isPortHeld(port)) {
+        console.error(
+          `warning: port ${port} is still held after stopping (find its PID: ${pidHint(port)}).`,
+        );
+      }
+    }
+    resolveDone(code);
+  };
+
+  for (const signal of process.platform === "win32"
+    ? ["SIGINT", "SIGTERM", "SIGBREAK"]
+    : ["SIGINT", "SIGTERM", "SIGHUP"]) {
+    process.on(signal, () => {
+      void shutdown(0, `\n${signal}: stopping`);
+    });
+  }
+
+  const launch = (name, command, args, extraEnv, cwd) => {
+    if (shuttingDown) throw new Stopping();
+    const service = startService(name, command, args, {
+      cwd,
+      env: { ...process.env, PYTHONUNBUFFERED: "1", ...extraEnv },
+    });
+    services.push(service);
+    return service;
+  };
+  // A one-shot service (the build, the --then script) is forgotten once it has exited.
+  const forget = (service) => {
+    const index = services.indexOf(service);
+    if (index !== -1) services.splice(index, 1);
+  };
+  // A child that exits while we are not shutting down is a crash, after a short grace: on
+  // Windows Ctrl+C reaches the children too, and they can exit before our handler runs.
+  const watch = (name, service) => {
+    void service.exited.then(async (code) => {
+      await sleep(CRASH_GRACE_MS);
+      await shutdown(1, `[${name}] exited with code ${code}`);
+    });
+  };
+  const waitFor = async (name, service, check) => {
+    const deadline = Date.now() + READY_TIMEOUT_MS;
+    while (!shuttingDown && service.isRunning() && Date.now() < deadline) {
+      const result = await check();
+      if (shuttingDown) return null;
+      if (result) return result;
+      await sleep(POLL_MS);
+    }
+    if (!shuttingDown) {
+      const why = service.isRunning()
+        ? `did not become ready within ${READY_TIMEOUT_MS / 1000} s`
+        : "exited before it was ready";
+      await shutdown(1, `[${name}] ${why}`);
+    }
+    return null;
+  };
+
+  const apiEnv = { API_INTERNAL_URL: `http://127.0.0.1:${apiPort}` };
+  const apiUrl = `http://127.0.0.1:${apiPort}`;
+  const webUrl = `http://127.0.0.1:${webPort}`;
+
+  const run = async () => {
+    // 3. Build (low memory): with no API running, as CI does (D68).
+    if (lowMemory) {
+      const build = launch("build", process.execPath, [nextBin, "build"], apiEnv, frontendDir);
+      const code = await build.exited;
+      forget(build);
+      if (shuttingDown) return;
+      if (code !== 0) {
+        await shutdown(
+          1,
+          `[build] next build failed (exit ${code}). It downloads Google Fonts: offline, it fails here.`,
+        );
+        return;
+      }
+    }
+
+    // 4. API.
+    const api = launch(
+      "api",
+      "uv",
+      ["run", "mp-api", "serve", "--port", String(apiPort)],
+      {},
+      backendDir,
+    );
+    watch("api", api);
+    const health = await waitFor("api", api, async () => {
+      const probe = await probeHealth(apiUrl);
+      return probe.ok && probe.body?.status === "ok" ? probe.body : null;
+    });
+    if (health === null) return;
+    const mine = classify({ ok: true, body: health }, expected);
+    if (mine.kind === "stale") {
+      for (const key of mine.differs) {
+        console.error(
+          {
+            contract:
+              "warning: backend/openapi.json is out of date: run `uv run mp-api openapi`, then `pnpm api:types`.",
+            data: "warning: the API's data differs from data/static/manifest.json (rebuilt after it started?).",
+            identity:
+              "warning: the API's /api/health reports no data or contract hash (older code).",
+          }[key],
+        );
+      }
+    }
+
+    // 5. Web, then check its /api rewrite reaches our API.
+    const web = launch(
+      "web",
+      process.execPath,
+      [nextBin, lowMemory ? "start" : "dev", "--port", String(webPort)],
+      apiEnv,
+      frontendDir,
+    );
+    watch("web", web);
+    const through = await waitFor("web", web, async () => {
+      const probe = await probeHealth(webUrl, 5000);
+      if (!probe.ok || probe.body?.status !== "ok") return null;
+      return probe.body.data_version === health.data_version &&
+        probe.body.openapi_sha256 === health.openapi_sha256
+        ? probe.body
+        : null;
+    });
+    if (through === null) return;
+
+    // 6. Ready.
+    console.log(readyLine({ webPort, apiPort, health }));
+
+    // 7. --then <script>.
+    if (thenScript !== undefined) {
+      const script = launch(
+        thenScript,
+        pnpm.command,
+        [...pnpm.args, "run", thenScript],
+        { WEB_URL: webUrl },
+        frontendDir,
+      );
+      const code = await script.exited;
+      forget(script);
+      await shutdown(code, code === 0 ? undefined : `[${thenScript}] failed with code ${code}`);
+    }
+  };
+
+  void run().catch((error) =>
+    error instanceof Stopping
+      ? undefined
+      : shutdown(1, `dev loop failed: ${error?.stack ?? error}`),
+  );
+  return await done;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  process.exit(await main(process.argv.slice(2)));
+}

@@ -1,5 +1,10 @@
 // End-to-end smoke check against the running web app (:3000) and, through its /api rewrite, the API.
 // Usage: node scripts/smoke.mjs   (env: WEB_URL)
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { classify, describe, expectedIdentity, probeHealth } from "./health.mjs";
+
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const WEB = (process.env.WEB_URL ?? "http://127.0.0.1:3000").replace(/\/$/, "");
 
 function fail(name, reason) {
@@ -19,13 +24,15 @@ function pass(name) {
   console.log(`ok   ${name}`);
 }
 
-// 1. The /api rewrite reaches FastAPI.
+// 1. The /api rewrite reaches an API that serves this checkout's data and contract (D85).
 {
-  const name = "web /api/health (rewrite)";
-  const response = await get(name, `${WEB}/api/health`);
-  if (response.status !== 200) fail(name, `status ${response.status}`);
-  const body = await response.json().catch(() => null);
-  if (body?.status !== "ok") fail(name, `unexpected body ${JSON.stringify(body)}`);
+  const name = "web /api/health";
+  const probe = await probeHealth(WEB, 5000);
+  if (!probe.ok) fail(name, `${WEB}: ${probe.reason}`);
+  const verdict = classify(probe, expectedIdentity(REPO_ROOT));
+  if (verdict.kind !== "current") {
+    fail(name, `the API behind ${WEB} serves other data than this checkout (${describe(verdict)})`);
+  }
   pass(name);
 }
 

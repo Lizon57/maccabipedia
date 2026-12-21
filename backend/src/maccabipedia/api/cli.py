@@ -1,14 +1,13 @@
 """``mp-api``: serve the read API, or write / check ``backend/openapi.json``."""
 
 import argparse
-import json
 import sys
 from collections.abc import Sequence
 from pathlib import Path
 
 import uvicorn
 
-from maccabipedia.api.app import create_app
+from maccabipedia.api.app import create_app, spec_text
 from maccabipedia.api.store.static import StaticStore
 from maccabipedia.cli import default_data_dir
 from maccabipedia.dataset.validate import CheckError
@@ -21,8 +20,7 @@ def default_openapi_path() -> Path:
 
 def openapi_text() -> str:
     """The spec as committed: UTF-8 text, indent 2, LF, newline at the end."""
-    spec = create_app(lambda: StaticStore.load(default_data_dir())).openapi()
-    return json.dumps(spec, ensure_ascii=False, indent=2) + "\n"
+    return spec_text(create_app(lambda: StaticStore.load(default_data_dir())))
 
 
 def make_parser() -> argparse.ArgumentParser:

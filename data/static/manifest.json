@@ -1,5 +1,5 @@
 {
-  "format_version": 1,
+  "format_version": 2,
   "raw_manifest_sha256": "9d5b441322900e5970d8e480aae618e8639c240aadfd95774622e5c471010dd6",
   "row_counts": {
     "basketball/achievements.json": 13,
@@ -22,5 +22,27 @@
     "volleyball/games/1997-98.json": 36,
     "volleyball/games/2022-23.json": 48,
     "volleyball/teams.json": 39
+  },
+  "file_sha256": {
+    "basketball/achievements.json": "6bfc745ea89e9da92df9db612767dccc6077fa31b12e2255ef4b68eb3d8982a7",
+    "basketball/competitions.json": "49b898c8f8d4dd85c96c47379e4cdf8f496597bcf56bdf58a21a0fcd49b195d6",
+    "basketball/games/1976-77.json": "ca2e49059ebe1ff4867a3af211b4c639d4f1b20f14c45aaf070c23f9be1d5a8f",
+    "basketball/games/2011-12.json": "d273aa6bc65e71405c57154cb6569ea079933ee0a58514c188761891b700260d",
+    "basketball/games/2025-26.json": "e28e1653b18ec83995c50ea196aaf39ebe7d2f575fef598a31bcaa7bc099d755",
+    "basketball/teams.json": "913a96894cdb4e7d3ce1d5a2841e6c4d897738d17cd04846371c7dc22a925582",
+    "football/achievements.json": "68a5e6f80c33a7851fe0f0ecbf686e3557ac99a8c432b993456846068db299b2",
+    "football/competitions.json": "82ea6e406c7dee3ed1b9d0afd1d0a65a7d598fc3d6b10b8338a0317ed4befe3b",
+    "football/games/1976-77.json": "3008d8728a3f9c7cb2ae193e26f4010d517992051ad826a2c1e31982e3a209f3",
+    "football/games/1993-94.json": "1d83bffca68ec2b1c21e23aedba65189172374e392196ef99b22ef285b26495d",
+    "football/games/2021-22.json": "a282d3508112a0b46373d2afcc0954e88e2a53200a012cb66b759b4b4ae9ac21",
+    "football/teams.json": "2e054b0bd9487c35d8765dd4adfac7ae3088645e90e4a542be0a780af12272a2",
+    "seasons.json": "74a1952c9841d86482471aecf5af919a0ee2695efbef748c7ff0bcc24ce4da6a",
+    "venues.json": "06eefe494dfe57c0bc1fcf43940db4133ea6d7049b0e648ba289445f0eadf8c7",
+    "volleyball/achievements.json": "0bf5c5e8938b6d3bb8d9f343c0a33334dafe2d2fd6c0468df1e63345184b54e7",
+    "volleyball/competitions.json": "fc26cf2213f0824c6ea288add983f133434674bffb38ba48e916d4af0c287c15",
+    "volleyball/games/1976-77.json": "0d6ce9c54406804c99c8bed96fc35e17ef798bf5e32dbebf19bc4c61efa818d5",
+    "volleyball/games/1997-98.json": "079aaad5d1308d7baca0f3e4ed4271aa284777f0ab91659a4ab807e3f5d3611c",
+    "volleyball/games/2022-23.json": "eebc1d5c1b6bbe377122a05f471bd7933b1291553a62790fb90cf3946d7f174b",
+    "volleyball/teams.json": "953d99e16b16846ffef7558eaca9ec33f2cf8b6237f51fbf8d4649c6de3953a9"
   }
 }

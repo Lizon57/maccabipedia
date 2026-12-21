@@ -1,11 +1,14 @@
 """The full app on `data/static/` (smoke): every endpoint over real data."""
 
+import hashlib
 from collections.abc import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
 
 from maccabipedia.api.app import default_app
+from maccabipedia.api.cli import default_openapi_path
+from maccabipedia.cli import default_data_dir
 
 SPORTS = ["football", "basketball", "volleyball"]
 
@@ -22,7 +25,12 @@ def _first_season_slug(client: TestClient, sport: str) -> str | None:
 
 
 def test_health_and_sports(client: TestClient) -> None:
-    assert client.get("/api/health").json() == {"status": "ok"}
+    health = client.get("/api/health").json()
+    assert health["status"] == "ok"
+    manifest = default_data_dir() / "static" / "manifest.json"
+    assert health["data_version"] == hashlib.sha256(manifest.read_bytes()).hexdigest()
+    spec = default_openapi_path().read_bytes()
+    assert health["openapi_sha256"] == hashlib.sha256(spec).hexdigest()
     sports = client.get("/api/sports").json()
     assert [item["sport"] for item in sports] == SPORTS
 

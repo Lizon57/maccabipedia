@@ -1,5 +1,6 @@
 """Checks on the written static files (``mp-data check``). Reads only ``data/static/``."""
 
+import hashlib
 import json
 from collections import Counter
 from collections.abc import Sequence
@@ -13,7 +14,7 @@ from maccabipedia.dataset.enums import Sport
 from maccabipedia.dataset.models import Achievement, Competition, Game, Season, Team, Venue
 from maccabipedia.dataset.rules import awarded_winner_agrees
 
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2
 
 
 class CheckError(Exception):
@@ -57,6 +58,22 @@ def _load[M: BaseModel](path: Path, model: type[M], static: Path, problems: list
     return list(rows)
 
 
+def _check_file_hashes(static: Path, expected: dict[str, str], problems: list[str]) -> None:
+    """Every file under ``static/`` except the manifest is listed, and its bytes match."""
+    on_disk = {
+        path.relative_to(static).as_posix(): path
+        for path in static.rglob("*")
+        if path.is_file() and path != static / "manifest.json"
+    }
+    problems += [
+        f"{name}: file is not in manifest.json" for name in sorted(on_disk.keys() - expected.keys())
+    ]
+    problems += [f"{name}: file is missing" for name in sorted(expected.keys() - on_disk.keys())]
+    for name in sorted(on_disk.keys() & expected.keys()):
+        if hashlib.sha256(on_disk[name].read_bytes()).hexdigest() != expected[name]:
+            problems.append(f"{name}: sha256 differs from manifest.json")
+
+
 def check(data_dir: Path) -> dict[str, int]:
     """Validate ``data/static/``; returns the row count per file or raises ``CheckError``."""
     static = data_dir / "static"
@@ -68,6 +85,7 @@ def check(data_dir: Path) -> dict[str, int]:
     if manifest.get("format_version") != FORMAT_VERSION:
         problems.append(f"manifest.json: format_version is not {FORMAT_VERSION}")
     expected_counts: dict[str, int] = manifest.get("row_counts", {})
+    _check_file_hashes(static, manifest.get("file_sha256", {}), problems)
 
     counts: dict[str, int] = {}
     all_ids: Counter[int] = Counter()
