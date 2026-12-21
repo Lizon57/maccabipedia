@@ -72,6 +72,9 @@ A convention that changes the plan gets both a bullet and a decision row (D89).
 - Validate path params (`parseSport`, `parseGameId`, `parseSeasonSlug`) before building a
   URL, then `encodeURIComponent`; no hand-written response shapes (types come from
   `openapi.json`, D69).
+- A page's view-models live in `lib/<page>/` (mirroring `components/<page>/`), shared helpers
+  flat in `lib/`; `lib/` never imports from `components/` (shared prop types live in `lib/`),
+  so the folders stay navigable as pages grow (D91).
 - Dates are plain `YYYY-MM-DD` strings: never `new Date(...)`.
 - Scores render in `dir="ltr"`; Maccabi's score first everywhere, except the game hero where
   the boxes follow the team sides (D79).
