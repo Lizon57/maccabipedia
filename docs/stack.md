@@ -30,7 +30,7 @@ The data is small; the problem is render cost, caching and editing, not scale.
 | Monitoring | JSON logs, **Sentry** free tier (web + api), an external uptime check alerting to Telegram, `pg_stat_statements` |
 | Runtime | **Docker Compose** on one VPS: `caddy`, `web`, `api`, `worker`, `db` |
 | Hosting | **Hetzner** VPS (prod + staging), **Cloudflare** CDN + DNS, **Cloudflare R2** for files and backups |
-| CI/CD | **GitHub Actions**, images in **GitHub Container Registry**. `.github/workflows/ci.yml` runs since T10 (D86): `backend`, `frontend`, `e2e` |
+| CI/CD | **GitHub Actions**, images in **GitHub Container Registry**. `.github/workflows/ci.yml` runs since T10 (D86): `backend`, `frontend`, `e2e`; Dependabot (`.github/dependabot.yml`, D92) opens the update PRs |
 
 ## Why each choice
 
@@ -77,9 +77,9 @@ No Redis and no message queue: Postgres does the outbox and the cache-refresh jo
    Allowed today: the framework, the block editor, charts, test tools.
 2. Small things are ours: tables, tabs, toasts, modals, forms, the config engine.
 3. Every version is pinned exactly, lockfiles committed, installs frozen in CI;
-   upgrades are deliberate PRs. pnpm waits a few days before accepting a new release
+   upgrades are deliberate PRs, opened weekly by Dependabot (D92). pnpm waits a few days before accepting a new release
    (`minimumReleaseAge`).
-4. Security fixes are the exception: security alerts on, patched within 48 hours.
+4. Security fixes are the exception: security alerts on, patched within 48 hours (Dependabot security updates, no cooldown).
 5. Each new dependency is recorded in `decisions.md` with the reason.
 
 ## Cost (monthly, estimate)

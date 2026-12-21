@@ -88,5 +88,5 @@ A convention that changes the plan gets both a bullet and a decision row (D89).
 ## Git
 
 - Conventional Commits with a scope: `type(scope): description`.
-- Scopes: `data`, `api`, `web`, `docs`, `dev`, `ci` (add more here as parts appear).
+- Scopes: `data`, `api`, `web`, `docs`, `dev`, `ci`, `deps` (Dependabot: `chore(deps)`, `chore(deps-dev)`, `ci(deps)`) (add more here as parts appear).
 - No pre-commit hook while the repo is shared: run `pnpm check` by hand; CI runs it too (D35).

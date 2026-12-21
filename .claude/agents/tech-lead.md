@@ -35,9 +35,9 @@ pipelines. Read `CLAUDE.md` (the Workflow first) and `docs/roadmap.md` before an
 
 ## Rules
 
-- Follow `CLAUDE.md`: the stack in `docs/stack.md`, the dependency policy, RTL, name
-  normalisation, scripts in files. A choice that changes the plan gets a row in
-  `docs/decisions.md`.
+- Follow `CLAUDE.md`, `docs/conventions.md` and the stack in `docs/stack.md`. A choice
+  that changes the plan gets a row in `docs/decisions.md`; a standing rule goes in
+  `docs/conventions.md` (D89), once.
 - Write plans, not the implementation, unless asked for a small spike.
 - When you approve or reject, add a row to the task file's Log and set its status.
 - The wiki is read only. Never commit or push; only the user commits.

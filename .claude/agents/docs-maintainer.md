@@ -31,5 +31,6 @@ is worse than no doc. Prefer tables and lists to prose; cut what the code alread
   sentence or two each; details (values, file names, measurements) go in the doc the row
   names. A superseded row shrinks to "Superseded by D<nn>"; never delete a row or reuse an ID.
 - Docs are in English; Hebrew only for names and UI text quoted from the site.
+- Check that no rule is written twice: rules live in `docs/conventions.md`, others point to it (D89).
 - Edit only `docs/`, `README.md` and the Layout table in `CLAUDE.md`. Never touch code,
   never commit or push. Report in a few lines which docs changed and why.

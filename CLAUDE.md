@@ -96,9 +96,11 @@ Never edit that repository from here.
 |---|---|
 | `.claude/agents/` | The team (see Workflow) |
 | `docs/` | Roadmap, task files, decisions, stack, data pipeline, games, features, target schema (partly tracked: see `.gitignore`) |
+| `docs/conventions.md` | The standing rules, imported above |
 | `frontend/` | The Next.js app (pnpm): site shell, game page, shared UI blocks, generated API types, RTL and no-red checks (`docs/frontend.md`) |
 | `backend/` | The Python project (uv): `mp-data` pipeline and the read API `mp-api` (`docs/data-pipeline.md`, `docs/api.md`) |
 | `.github/workflows/ci.yml` | CI: `backend`, `frontend`, `e2e` jobs (D86) |
+| `.github/dependabot.yml` | Dependabot: weekly dependency PRs for `frontend`, `backend` and the workflows (D92) |
 | `data/` | Committed raw Cargo snapshot, ID registry (`ids.json`) and static JSON |
 
 Commands, from `backend/`:
@@ -125,25 +127,15 @@ From `frontend/` (pnpm; `docs/frontend.md`):
 
 Grows with each task; keep this table current.
 
-## Rules carried from the plan
+## Conventions
 
-- **Stack** (`docs/stack.md`): Python + FastAPI back end, Next.js + TypeScript front end,
-  PostgreSQL later. Python always through `uv run …`; Node through `pnpm`.
-- **Dependencies:** add a library only when building it ourselves would be large and
-  risky; record each new one in `docs/decisions.md`. Versions pinned exactly.
-- **Text:** the site's UI text is Hebrew; code, comments, commits and docs are English.
-  Files with Hebrew are UTF-8 (no BOM in the repo; `utf-8-sig` only for files meant for Excel).
-- **RTL:** CSS uses logical properties only (`margin-inline-start`, never `margin-left`).
-- **Names:** never compare raw names; normalise them in one place (quotes ׳ ״ ’ ” `''`,
-  HTML entities, `_` as space, NFC — D45).
-- **Scripts:** never inline Python (`python -c`) or heredocs; write the script to a file
-  (temporary ones in the session scratchpad), then run it.
-- **Decisions:** a choice that changes the plan gets a row in `docs/decisions.md`, and the
-  docs it touches are updated in the same commit.
+The standing rules (text, encoding, scripts, dependencies, names, UI, CSS incl. kebab-case
+class names, docs, commits) are in `docs/conventions.md`, imported here so every session
+loads them. Stack: `docs/stack.md`.
+
+@docs/conventions.md
 
 ## Commits
 
-Conventional Commits with a scope: `type(scope): description`.
-Scopes: `data`, `api`, `web`, `docs`, `dev`, `ci` (add more in this list as parts appear).
 **Never commit or push: only the owner does.** Suggest a commit message when a task is
 documented. `docs/` is partly git-ignored; `.gitignore` lists the tracked docs (the owner decides what to track).
