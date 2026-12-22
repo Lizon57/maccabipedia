@@ -8,12 +8,14 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import styles from "./team-tabs.module.css";
+import styles from "./tabs.module.css";
 
-export type TeamTab = {
+export type Tab = {
   /** Stable key, also the suffix of the DOM ids. */
   key: string;
-  /** The team's name: the tab label and the panel's accessible name. */
+  /** What the tab button shows: a word, or an icon and a word. */
+  label: ReactNode;
+  /** The panel's accessible name. */
   name: string;
   content: ReactNode;
 };
@@ -21,10 +23,16 @@ export type TeamTab = {
 type Props = {
   /** The accessible name of the tab list ("בחירת קבוצה"). */
   label: string;
-  /** From 48rem the panels stack, one under the other, instead of sitting side by side. */
-  stacked?: boolean;
-  tabs: TeamTab[];
+  tabs: Tab[];
+  /** From 48rem: stay tabs (the default), or drop the tab list and show every panel, side by side
+   * ("columns") or one under the other ("stacked"). */
+  wide?: "tabs" | "columns" | "stacked";
+  /** "pills": a rounded track with the selected tab filled. "bar": flat tabs sharing the row. */
+  look?: "pills" | "bar";
 };
+
+const LOOK = { pills: styles["look-pills"], bar: styles["look-bar"] };
+const WIDE_LAYOUT = { tabs: "", columns: styles["wide-columns"], stacked: styles["wide-stacked"] };
 
 // 48rem is the content breakpoint (D80); JS needs it only to give the panels their ARIA role.
 const WIDE = "(min-width: 48rem)";
@@ -35,7 +43,7 @@ function subscribeWide(onChange: () => void): () => void {
   return () => query.removeEventListener("change", onChange);
 }
 
-/** True from 48rem (both panels show: plain groups); false on phones and on the server. */
+/** True from 48rem; false on phones and on the server. */
 function useWide(): boolean {
   return useSyncExternalStore(
     subscribeWide,
@@ -56,16 +64,18 @@ export function nextTab(key: string, index: number, count: number, rtl: boolean)
   return null;
 }
 
-/** The team pills (T15): below 48rem an ARIA tab list shows one team at a time (arrow keys, Home
- * and End move and select). The server renders that state already (Maccabi selected, the other
- * panel `hidden`), so nothing jumps at hydration. From 48rem, and when scripting is off
- * (`@media (scripting: none)`), CSS hides the tab list and shows every panel. */
-export function TeamTabs({ label, tabs, stacked = false }: Props) {
+/** An ARIA tab list that shows one panel at a time (arrow keys, Home and End move and select).
+ * The server renders that state already (the first tab selected, the other panels `hidden`), so
+ * nothing jumps at hydration. When scripting is off (`@media (scripting: none)`), and from 48rem
+ * unless `wide` is "tabs", CSS hides the tab list and shows every panel. */
+export function Tabs({ label, tabs, wide = "tabs", look = "pills" }: Props) {
   const base = useId();
-  const wide = useWide();
+  const isWide = useWide();
   const [selected, setSelected] = useState(0);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const idOf = (kind: string, key: string) => `${base}-${kind}-${key}`;
+  // With every panel showing there are no tabs to belong to: plain groups.
+  const role = isWide && wide !== "tabs" ? "group" : "tabpanel";
 
   function move(to: number) {
     const next = (to + tabs.length) % tabs.length;
@@ -82,37 +92,35 @@ export function TeamTabs({ label, tabs, stacked = false }: Props) {
   }
 
   return (
-    <div className={styles.tabs}>
-      {
-        <div className={styles.list} role="tablist" aria-label={label}>
-          {tabs.map((tab, i) => (
-            <button
-              key={tab.key}
-              ref={(el) => {
-                buttons.current[i] = el;
-              }}
-              type="button"
-              role="tab"
-              id={idOf("tab", tab.key)}
-              aria-selected={i === selected}
-              aria-controls={idOf("panel", tab.key)}
-              tabIndex={i === selected ? 0 : -1}
-              className={styles.tab}
-              onClick={() => setSelected(i)}
-              onKeyDown={(e) => onKeyDown(e, i)}
-            >
-              {tab.name}
-            </button>
-          ))}
-        </div>
-      }
-      <div className={stacked ? `${styles.panels} ${styles.stacked}` : styles.panels}>
+    <div className={[styles.tabs, LOOK[look], WIDE_LAYOUT[wide]].filter(Boolean).join(" ")}>
+      <div className={styles.list} role="tablist" aria-label={label}>
+        {tabs.map((tab, i) => (
+          <button
+            key={tab.key}
+            ref={(el) => {
+              buttons.current[i] = el;
+            }}
+            type="button"
+            role="tab"
+            id={idOf("tab", tab.key)}
+            aria-selected={i === selected}
+            aria-controls={idOf("panel", tab.key)}
+            tabIndex={i === selected ? 0 : -1}
+            className={styles.tab}
+            onClick={() => setSelected(i)}
+            onKeyDown={(e) => onKeyDown(e, i)}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+      <div className={styles.panels}>
         {tabs.map((tab, i) => (
           <div
             key={tab.key}
             className={styles.panel}
             id={idOf("panel", tab.key)}
-            {...{ role: wide ? "group" : "tabpanel", "aria-label": tab.name }}
+            {...{ role, "aria-label": tab.name }}
             hidden={i !== selected}
           >
             {tab.content}

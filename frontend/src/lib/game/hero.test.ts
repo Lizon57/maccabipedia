@@ -7,7 +7,7 @@ function game(over: Partial<GameDetail> = {}): GameDetail {
     id: 1,
     played_on: "1977-06-01",
     kickoff: "17:00",
-    competition: { id: 13, name: "גביע המדינה", official: true },
+    competition: { id: 13, name: "גביע המדינה", official: true, kind: "cup" },
     fixture: "גמר",
     opponent: { id: 7, name: 'בית"ר תל אביב' },
     home_away: "neutral",

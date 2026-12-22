@@ -26,10 +26,10 @@ SEASON_SINGLE_YEAR = SeasonRef(id=12, label="1937", slug="1937", start_year=1937
 EMPTY_SQUAD = Squad(coaches=[], staff=[], players=[], lineups_partial=False)
 
 OPPONENT = TeamRef(id=593, name="הפועל צפרירים חולון")
-COMPETITION = CompetitionRef(id=13, name="גביע המדינה", official=True)
-LEAGUE = CompetitionRef(id=11, name="ליגה לאומית", official=True)
+COMPETITION = CompetitionRef(id=13, name="גביע המדינה", official=True, kind="cup")
+LEAGUE = CompetitionRef(id=11, name="ליגה לאומית", official=True, kind="league")
 # An official competition with a title entry but no game in the season (it still shows).
-NO_GAMES = CompetitionRef(id=14, name="גביע הטוטו", official=True)
+NO_GAMES = CompetitionRef(id=14, name="גביע הטוטו", official=True, kind="other")
 VENUE = VenueRef(id=705, name="אצטדיון רמת גן")
 
 FOOTBALL_GAME_ID = 1042

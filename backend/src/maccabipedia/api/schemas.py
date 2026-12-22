@@ -17,6 +17,7 @@ ResultName = Literal["win", "draw", "loss"]
 AwardedName = Literal["win", "loss"]
 PenaltiesName = Literal["won", "lost"]
 TitleName = Literal["championship", "trophy"]
+CompetitionKindName = Literal["league", "cup", "international", "other"]
 
 
 class _Model(BaseModel):
@@ -55,6 +56,9 @@ class CompetitionRef(_Model):
     id: int
     name: str
     official: bool = Field(description="The wiki's `Competitions.Official` flag.")
+    kind: CompetitionKindName = Field(
+        description="From the competition's flags; `other` when it has none."
+    )
 
 
 class VenueRef(_Model):

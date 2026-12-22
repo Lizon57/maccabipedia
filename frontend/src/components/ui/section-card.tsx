@@ -7,18 +7,21 @@ type Props = {
   title: ReactNode;
   /** Default: a white card on the page. `bare`: the heading and content directly on the page. */
   bare?: boolean;
+  /** The heading is a brand bar with an accent edge at its start, the content directly on the page
+   * (the season's games). */
+  bar?: boolean;
   children: ReactNode;
 };
 
 /** A titled content section: an `<h2>` and its content, as a white card (the boxscore's
- * "מהלך המשחק") or bare on the page background (its "הרכבים"). */
-export function SectionCard({ id, title, bare = false, children }: Props) {
+ * "מהלך המשחק"), bare on the page background (its "הרכבים"), or bare under a title bar. */
+export function SectionCard({ id, title, bare = false, bar = false, children }: Props) {
   return (
     <section
-      className={bare ? styles.section : `${styles.section} ${styles.card}`}
+      className={bare || bar ? styles.section : `${styles.section} ${styles.card}`}
       aria-labelledby={id}
     >
-      <h2 id={id} className={styles.title}>
+      <h2 id={id} className={bar ? `${styles.title} ${styles.bar}` : styles.title}>
         {title}
       </h2>
       {children}

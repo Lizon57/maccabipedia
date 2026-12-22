@@ -116,6 +116,18 @@ for (const [path, status, text] of [
   ]) {
     if (!html.includes(mark)) fail(name, `missing ${mark}`);
   }
+  // The games list (T31): its title bar, a heading per competition and a card linking the game.
+  const listResponse = await get(name, `${WEB}/api/sports/football/seasons/1976-77/games`);
+  const list = await listResponse.json().catch(() => null);
+  const listed = list?.games?.find((game) => game.competition?.official);
+  if (!listed) fail(name, "no official game in the season list");
+  for (const mark of [
+    'id="games-heading"',
+    `id="games-competition-${listed.competition.id}"`,
+    `href="/football/games/${listed.id}"`,
+  ]) {
+    if (!html.includes(mark)) fail(name, `missing ${mark}`);
+  }
   if (html.includes('href="#"')) fail(name, 'has href="#"');
   pass(name);
 

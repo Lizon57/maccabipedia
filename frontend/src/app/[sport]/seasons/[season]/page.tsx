@@ -57,7 +57,7 @@ export default async function SeasonPage(props: PageProps<"/[sport]/seasons/[sea
       />
       {hasAdjacent && <PageColumn>{adjacent("row")}</PageColumn>}
       {squad !== null && <SquadSection model={squad} />}
-      <SeasonGames groups={seasonGamesModel(data)} />
+      <SeasonGames kinds={seasonGamesModel(data)} />
     </>
   );
 }

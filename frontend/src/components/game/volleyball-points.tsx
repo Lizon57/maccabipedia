@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { DataTable, Td, Th } from "@/components/ui/data-table";
 import { SectionCard } from "@/components/ui/section-card";
-import { TeamTabs } from "@/components/ui/team-tabs";
+import { Tabs } from "@/components/ui/tabs";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
 import type { Boxscore } from "@/lib/api/types";
 import { buildVolleyball, type VolleyballSide } from "@/lib/game/volleyball";
@@ -142,6 +142,7 @@ export function VolleyballPoints({ boxscore }: { boxscore: Boxscore }) {
   const single = model.sides.length === 1;
   const tabs = model.sides.map((side) => ({
     key: side.side,
+    label: side.teamName,
     name: side.teamName,
     content: (
       <div className={styles.team}>
@@ -155,7 +156,11 @@ export function VolleyballPoints({ boxscore }: { boxscore: Boxscore }) {
   }));
   return (
     <SectionCard id={TITLE_ID} title="שחקנים" bare>
-      {single ? <div>{tabs[0]?.content}</div> : <TeamTabs label="בחירת קבוצה" tabs={tabs} />}
+      {single ? (
+        <div>{tabs[0]?.content}</div>
+      ) : (
+        <Tabs label="בחירת קבוצה" tabs={tabs} wide="columns" />
+      )}
       {model.hasPoints ? (
         <p className={styles.note}>
           נקודות השחקן: התקפה, חסימה והגשה. נקודה שלא נרשמה לשחקן היא טעות של היריבה.

@@ -23,7 +23,7 @@ function game(played_on: string, official = true): GameSummary {
     id: 1,
     played_on,
     kickoff: null,
-    competition: { id: 1, name: "ליגה", official },
+    competition: { id: 1, name: "ליגה", official, kind: "league" },
     fixture: null,
     opponent: { id: 2, name: "הפועל" },
     home_away: "home",
@@ -36,7 +36,11 @@ function game(played_on: string, official = true): GameSummary {
 }
 
 function entry(name: string, stage: string | null, title: Achievement["title"] = null) {
-  return { competition: { id: 1, name, official: true }, stage, title } satisfies Achievement;
+  return {
+    competition: { id: 1, name, official: true, kind: "league" },
+    stage,
+    title,
+  } satisfies Achievement;
 }
 
 function season(

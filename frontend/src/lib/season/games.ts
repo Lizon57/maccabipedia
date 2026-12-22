@@ -1,35 +1,23 @@
-// The season page's games list as data: official games only, grouped by competition.
-// Groups follow the shelf (the API sends `achievements` already in shelf order), then the
-// other official competitions by their first game. Pure, so the page and the tests share it.
+// The season page's games as data: official games only (D82), in a tab per competition kind,
+// then a group per competition. Groups follow the shelf (the API sends `achievements` already
+// in shelf order), then the other official competitions by their first game. Pure, so the page
+// and the tests share it.
 import type { GameSummary, SeasonGames } from "../api/types";
-import { scoreText, shortDate } from "../format";
-import { gamesText, homeAwayLabel, resultText } from "../labels";
-import { links } from "../routes";
+import { type CompetitionKind, KIND_LABEL, KIND_ORDER } from "../labels";
+import { type GameCardModel, gameCardModel } from "./game-card";
 
-export type GameRow = {
-  id: number;
-  /** The game page; null when it is not built (the chip and the words show with no link). */
-  href: string | null;
-  date: string; // 18.09.1976
-  fixture: string | null; // the stage; nothing when empty
-  opponent: string;
-  /** null when the wiki leaves it blank: the page shows "לא ידוע". */
-  homeAway: string | null;
-  score: GameSummary["score"];
-  resultText: string;
-  win: boolean; // from the API's `result`, awarded and penalty wins too
-  venue: string | null;
-  /** "הפועל עכו, 28.05.1977, 2:1 ניצחון": names the game, contains the visible text. */
-  accessibleName: string;
-};
-
-export type GamesGroup = {
+export type CompetitionGroup = {
   competitionId: number;
   name: string;
   count: number;
-  /** "ליגה לאומית · 30 משחקים" */
-  heading: string;
-  games: GameRow[];
+  /** In date order. */
+  cards: GameCardModel[];
+};
+
+export type KindTab = {
+  kind: CompetitionKind;
+  label: string;
+  groups: CompetitionGroup[];
 };
 
 function byDate(a: GameSummary, b: GameSummary): number {
@@ -37,27 +25,8 @@ function byDate(a: GameSummary, b: GameSummary): number {
   return a.id - b.id;
 }
 
-function row(game: GameSummary, data: SeasonGames): GameRow {
-  const text = resultText(game);
-  const date = shortDate(game.played_on);
-  const score = game.score;
-  const parts = [game.opponent.name, date, score ? `${scoreText(score)} ${text}` : text];
-  return {
-    id: game.id,
-    href: links.game(data.sport, game.id),
-    date,
-    fixture: game.fixture,
-    opponent: game.opponent.name,
-    homeAway: homeAwayLabel(game.home_away),
-    score,
-    resultText: text,
-    win: game.result === "win",
-    venue: game.venue?.name ?? null,
-    accessibleName: parts.join(", "),
-  };
-}
-
-export function seasonGamesModel(data: SeasonGames): GamesGroup[] {
+/** The kinds the season has, in the fixed order; empty when it has no official game. */
+export function seasonGamesModel(data: SeasonGames): KindTab[] {
   const official = data.games.filter((game) => game.competition.official).sort(byDate);
 
   const byCompetition = new Map<number, GameSummary[]>();
@@ -69,25 +38,27 @@ export function seasonGamesModel(data: SeasonGames): GamesGroup[] {
 
   // Shelf order first; a shelf competition with no games has no group. Then the rest, in
   // the order of their first game (the Map keeps insertion order, and games are by date).
-  const order: number[] = [];
+  const order = new Set<number>();
   for (const entry of data.achievements) {
-    if (byCompetition.has(entry.competition.id) && !order.includes(entry.competition.id)) {
-      order.push(entry.competition.id);
-    }
+    if (byCompetition.has(entry.competition.id)) order.add(entry.competition.id);
   }
-  for (const id of byCompetition.keys()) {
-    if (!order.includes(id)) order.push(id);
-  }
+  for (const id of byCompetition.keys()) order.add(id);
+  const ordered = [...order].map((id) => byCompetition.get(id) ?? []);
 
-  return order.map((id) => {
-    const games = byCompetition.get(id) ?? [];
-    const name = games[0]?.competition.name ?? "";
-    return {
-      competitionId: id,
-      name,
-      count: games.length,
-      heading: `${name} · ${gamesText(games.length)}`,
-      games: games.map((game) => row(game, data)),
-    };
-  });
+  return KIND_ORDER.map((kind) => ({
+    kind,
+    label: KIND_LABEL[kind],
+    groups: ordered.flatMap((games) => {
+      const competition = games[0]?.competition;
+      if (competition?.kind !== kind) return [];
+      return [
+        {
+          competitionId: competition.id,
+          name: competition.name,
+          count: games.length,
+          cards: games.map((game) => gameCardModel(game, data.sport)),
+        },
+      ];
+    }),
+  })).filter((tab) => tab.groups.length > 0);
 }

@@ -6,7 +6,7 @@ Everything here is the same for every sport; the only per-sport input is ``AWARD
 from collections.abc import Iterable, Mapping, Sequence
 from typing import Protocol
 
-from maccabipedia.domain.enums import Awarded, Penalties, Result, Sport
+from maccabipedia.domain.enums import Awarded, CompetitionKind, Penalties, Result, Sport
 
 # The score of an awarded game as (winner, loser): football 3:0, basketball 20:0 (FIBA
 # forfeit), volleyball 3:0 in sets. Older eras are handled by per-game overrides.
@@ -85,6 +85,30 @@ def derive_result(game: _Scored) -> Result | None:
     if game.score_maccabi != game.score_opponent:
         return Result.WIN if game.score_maccabi > game.score_opponent else Result.LOSS
     return Result.DRAW
+
+
+class _Flagged(Protocol):
+    @property
+    def is_league(self) -> bool: ...
+    @property
+    def is_cup(self) -> bool: ...
+    @property
+    def is_international(self) -> bool: ...
+
+
+def competition_kind(competition: _Flagged) -> CompetitionKind:
+    """The kind of a competition, from its flags; with none it is ``OTHER``.
+
+    No competition on the wiki has two flags today (measured, T31). Should one ever have them,
+    this order decides: international, then league, then cup.
+    """
+    if competition.is_international:
+        return CompetitionKind.INTERNATIONAL
+    if competition.is_league:
+        return CompetitionKind.LEAGUE
+    if competition.is_cup:
+        return CompetitionKind.CUP
+    return CompetitionKind.OTHER
 
 
 # --- Boxscore rules (T15) ---------------------------------------------------------------

@@ -29,3 +29,12 @@
     font-size: var(--text-xl);
   }
 }
+
+.title.bar {
+  padding: var(--space-2) var(--space-3);
+  border-inline-start: 5px solid var(--color-bg-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-brand);
+  color: var(--color-fg-inverse);
+  font-size: var(--text-lg);
+}

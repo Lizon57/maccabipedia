@@ -1,0 +1,154 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import type { CompetitionRef, GameSummary, SeasonGames as SeasonData } from "@/lib/api/types";
+import { seasonGamesModel } from "@/lib/season/games";
+import { SeasonGames } from "./season-games";
+
+const LEAGUE: CompetitionRef = { id: 1, name: "ליגת העל", official: true, kind: "league" };
+const CUP: CompetitionRef = { id: 2, name: "גביע המדינה", official: true, kind: "cup" };
+const EUROPE: CompetitionRef = { id: 3, name: "CEV CUP", official: true, kind: "international" };
+const FRIENDLY: CompetitionRef = { id: 9, name: "ידידות", official: false, kind: "other" };
+
+let nextId = 100;
+function game(over: Partial<GameSummary> = {}): GameSummary {
+  nextId += 1;
+  return {
+    id: nextId,
+    played_on: "2021-08-29",
+    kickoff: null,
+    competition: LEAGUE,
+    fixture: "מחזור 1",
+    opponent: { id: 7, name: "הפועל חיפה" },
+    home_away: "home",
+    venue: null,
+    score: { maccabi: 3, opponent: 2 },
+    result: "win",
+    awarded: null,
+    penalties: null,
+    ...over,
+  };
+}
+
+function render(games: GameSummary[]): string {
+  const data: SeasonData = {
+    sport: "football",
+    season: { id: 1, label: "2021/22", slug: "2021-22", start_year: 2021 },
+    record: {
+      games: 0,
+      wins: 0,
+      draws: 0,
+      losses: 0,
+      no_result: 0,
+      scored: 0,
+      conceded: 0,
+      clean_sheets: 0,
+    },
+    achievements: [],
+    games,
+    squad: { coaches: [], staff: [], players: [], lineups_partial: false },
+  };
+  return renderToStaticMarkup(createElement(SeasonGames, { kinds: seasonGamesModel(data) }));
+}
+
+const linksOf = (out: string) => out.match(/<a [^>]*>[\s\S]*?<\/a>/g) ?? [];
+/** The text of a piece of markup in DOM order: what names a link with no `aria-label`. */
+const textOf = (out: string) =>
+  out
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+const tags = (out: string, role: string) =>
+  out.match(new RegExp(`<[a-z]+ [^>]*role="${role}"[^>]*>`, "g")) ?? [];
+
+function onlyCard(over: Partial<GameSummary>): string {
+  const [card, ...rest] = linksOf(render([game(over)]));
+  if (card === undefined || rest.length > 0) throw new Error("expected one card");
+  return card;
+}
+
+const HEAD = "29 באוגוסט 2021 מחזור 1";
+
+describe("SeasonGames", () => {
+  it("renders nothing for a season with no official game", () => {
+    expect(render([game({ competition: FRIENDLY })])).toBe("");
+  });
+
+  it("has one link per official game, and no aria-label on or in any of them", () => {
+    const games = [game(), game(), game({ competition: CUP }), game({ competition: EUROPE })];
+    const cards = linksOf(render([...games, game({ competition: FRIENDLY })]));
+    expect(cards.map((card) => card.match(/href="([^"]*)"/)?.[1])).toEqual(
+      games.map((g) => `/football/games/${g.id}`),
+    );
+    for (const card of cards) expect(card).not.toContain("aria-label");
+  });
+
+  it("is a labelled section with a heading per competition, the name isolated", () => {
+    const out = render([game({ competition: EUROPE })]);
+    expect(out).toContain('aria-labelledby="games-heading"');
+    expect(out).toContain('id="games-heading"');
+    expect(out).toContain('id="games-competition-3"');
+    expect(out).toContain("<bdi>CEV CUP</bdi>");
+    expect(out).toContain('aria-labelledby="games-competition-3"');
+  });
+
+  it("has no tab list for one kind", () => {
+    const out = render([game(), game()]);
+    expect(tags(out, "tablist")).toEqual([]);
+    expect(tags(out, "tab")).toEqual([]);
+    expect(tags(out, "tabpanel")).toEqual([]);
+  });
+
+  it("renders every kind's panel, all hidden but the first", () => {
+    const out = render([game({ competition: EUROPE }), game({ competition: CUP }), game()]);
+    expect(tags(out, "tab")).toHaveLength(3);
+    const panels = tags(out, "tabpanel");
+    expect(panels.map((panel) => panel.match(/aria-label="([^"]*)"/)?.[1])).toEqual([
+      "ליגה",
+      "גביע",
+      "בינלאומי",
+    ]);
+    expect(panels.map((panel) => panel.includes(" hidden"))).toEqual([false, true, true]);
+    // The hidden panels' games are in the HTML, for scripting off.
+    expect(linksOf(out)).toHaveLength(3);
+  });
+
+  it("reads a plain card as date, stage, teams and scores, then the result", () => {
+    expect(textOf(onlyCard({}))).toBe(`${HEAD} מכבי תל אביב 3 הפועל חיפה 2 3:2 ניצחון`);
+  });
+
+  it("shows a dash for both scores and the note when there is no score", () => {
+    const card = onlyCard({ score: null, result: null });
+    expect(textOf(card)).toBe(`${HEAD} מכבי תל אביב – הפועל חיפה – תוצאה לא ידועה`);
+    expect(card).not.toContain("sr-only");
+  });
+
+  it("shows an unknown opponent as muted לא ידוע", () => {
+    const card = onlyCard({ opponent: { id: 8, name: "לא ידוע" } });
+    expect(card).toMatch(/_unknown_\w+">לא ידוע</);
+    expect(card).not.toContain("<bdi>לא ידוע</bdi>");
+    expect(textOf(card)).toBe(`${HEAD} מכבי תל אביב 3 לא ידוע 2 3:2 ניצחון`);
+  });
+
+  it("keeps Maccabi on top and says when home / away is unknown", () => {
+    expect(textOf(onlyCard({ home_away: null }))).toBe(
+      `${HEAD} מכבי תל אביב 3 הפועל חיפה 2 בית או חוץ: לא ידוע 3:2 ניצחון`,
+    );
+  });
+
+  it("says a technical result once: the note, then the score alone", () => {
+    const card = onlyCard({ awarded: "win", score: { maccabi: 3, opponent: 0 } });
+    expect(textOf(card)).toBe(`${HEAD} מכבי תל אביב 3 הפועל חיפה 0 ניצחון טכני 3:0`);
+    expect(card).toContain('<span class="sr-only">3:0</span>');
+  });
+
+  it("says a shoot-out once, the home team on top", () => {
+    const card = onlyCard({
+      home_away: "away",
+      score: { maccabi: 1, opponent: 1 },
+      result: "loss",
+      penalties: "lost",
+    });
+    expect(textOf(card)).toBe(`${HEAD} הפועל חיפה 1 מכבי תל אביב 1 הפסד בפנדלים 1:1`);
+  });
+});

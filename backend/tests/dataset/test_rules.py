@@ -3,12 +3,13 @@ import json
 import pytest
 
 from maccabipedia.dataset.tables.games import RESULT_OPT_DIFFERS
-from maccabipedia.domain.enums import Awarded, Penalties, Result, Sport
-from maccabipedia.domain.models import Game
+from maccabipedia.domain.enums import Awarded, CompetitionKind, Penalties, Result, Sport
+from maccabipedia.domain.models import Competition, Game
 from maccabipedia.domain.rules import (
     AWARDED_DEFAULT,
     awarded_score,
     awarded_winner_agrees,
+    competition_kind,
     default_awarded_score,
     derive_result,
     is_clean_sheet,
@@ -133,3 +134,32 @@ def test_the_golden_set_game_stays_a_loss_and_is_the_one_known_difference() -> N
     assert derive_result(make_game(score_maccabi=1, score_opponent=3)) is Result.LOSS
     assert (Sport.VOLLEYBALL, 37467) in RESULT_OPT_DIFFERS
     assert len(RESULT_OPT_DIFFERS) == 1
+
+
+@pytest.mark.parametrize(
+    ("league", "cup", "international", "kind"),
+    [
+        (True, False, False, CompetitionKind.LEAGUE),
+        (False, True, False, CompetitionKind.CUP),
+        (False, False, True, CompetitionKind.INTERNATIONAL),
+        (False, False, False, CompetitionKind.OTHER),
+        # Forced overlaps, none on the wiki today: international, then league, then cup.
+        (True, False, True, CompetitionKind.INTERNATIONAL),
+        (False, True, True, CompetitionKind.INTERNATIONAL),
+        (True, True, False, CompetitionKind.LEAGUE),
+        (True, True, True, CompetitionKind.INTERNATIONAL),
+    ],
+)
+def test_competition_kind(
+    league: bool, cup: bool, international: bool, kind: CompetitionKind
+) -> None:
+    competition = Competition(
+        id=1,
+        name="x",
+        current_name=None,
+        is_league=league,
+        is_cup=cup,
+        is_international=international,
+        is_official=True,
+    )
+    assert competition_kind(competition) is kind

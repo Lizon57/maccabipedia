@@ -1,5 +1,5 @@
 import { SectionCard } from "@/components/ui/section-card";
-import { TeamTabs } from "@/components/ui/team-tabs";
+import { Tabs } from "@/components/ui/tabs";
 import type { LineupSide } from "@/lib/game/lineups";
 import { EventIcon } from "./event-icons";
 import { LineupNotes, LineupTable } from "./lineup-table";
@@ -12,6 +12,7 @@ const TITLE_ID = "lineups-title";
 export function LineupsSection({ sides }: { sides: LineupSide[] }) {
   const tabs = sides.map((side) => ({
     key: side.side,
+    label: side.teamName,
     name: side.teamName,
     content: (
       <div className={styles.team}>
@@ -24,7 +25,7 @@ export function LineupsSection({ sides }: { sides: LineupSide[] }) {
   return (
     <SectionCard id={TITLE_ID} title="הרכבים" bare>
       {tabs.length > 1 ? (
-        <TeamTabs label="בחירת קבוצה" tabs={tabs} />
+        <Tabs label="בחירת קבוצה" tabs={tabs} wide="columns" />
       ) : (
         <div>{tabs[0]?.content}</div>
       )}

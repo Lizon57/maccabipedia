@@ -311,6 +311,12 @@ def test_competition_ref_carries_the_official_flag() -> None:
     assert assemble.competition_ref(UNOFFICIAL).official is False
 
 
+def test_competition_ref_carries_the_kind() -> None:
+    assert assemble.competition_ref(COMPETITION).kind == "league"
+    assert assemble.competition_ref(CUP).kind == "cup"
+    assert assemble.game_summary(make_game(), Sport.FOOTBALL, REFS).competition.kind == "league"
+
+
 @pytest.mark.parametrize(
     ("label", "slug"),
     [("1976/77", "1976-77"), ("1999/00", "1999-00"), ("1937", "1937")],

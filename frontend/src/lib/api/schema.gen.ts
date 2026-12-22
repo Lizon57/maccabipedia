@@ -177,6 +177,12 @@ export interface components {
              * @description The wiki's `Competitions.Official` flag.
              */
             official: boolean;
+            /**
+             * Kind
+             * @description From the competition's flags; `other` when it has none.
+             * @enum {string}
+             */
+            kind: "league" | "cup" | "international" | "other";
         };
         /** ErrorResponse */
         ErrorResponse: {

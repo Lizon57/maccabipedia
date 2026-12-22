@@ -12,7 +12,7 @@ function game(over: Partial<GameDetail> = {}): GameDetail {
     id: 1,
     played_on: "2020-01-01",
     kickoff: null,
-    competition: { id: 1, name: "ליגה", official: true },
+    competition: { id: 1, name: "ליגה", official: true, kind: "league" },
     fixture: null,
     opponent: { id: 7, name: "הפועל תל אביב" },
     home_away: "home",

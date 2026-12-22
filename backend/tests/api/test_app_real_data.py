@@ -161,6 +161,26 @@ def test_other_slice_shelves(client: TestClient) -> None:
     ]
 
 
+@pytest.mark.parametrize(
+    ("sport", "slug", "expected"),
+    [
+        (
+            "football",
+            "2021-22",
+            {"ליגת העל": "league", "גביע המדינה": "cup", "גביע הטוטו": "other"},
+        ),
+        ("volleyball", "1997-98", {"CEV CUP": "international"}),
+        ("volleyball", "2022-23", {"גביע האתגר": "international", "גביע אטקין": "other"}),
+    ],
+)
+def test_competition_kinds(
+    client: TestClient, sport: str, slug: str, expected: dict[str, str]
+) -> None:
+    games = _season(client, sport, slug)["games"]
+    kinds = {g["competition"]["name"]: g["competition"]["kind"] for g in games}
+    assert {name: kinds.get(name) for name in expected} == expected
+
+
 def test_404s(client: TestClient) -> None:
     assert client.get("/api/sports/handball/seasons").status_code == 404
     assert client.get("/api/sports/football/seasons/1976/games").status_code == 404

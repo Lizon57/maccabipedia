@@ -41,6 +41,15 @@ class Result(IntEnum):
     LOSS = 3
 
 
+class CompetitionKind(StrEnum):
+    """What sort of competition it is (T31): derived from its flags, never stored (D58)."""
+
+    LEAGUE = "league"
+    CUP = "cup"
+    INTERNATIONAL = "international"
+    OTHER = "other"
+
+
 class Position(IntEnum):
     """A player's main position (the wiki's `MainPosition`, T30). Each sport has its own codes
     on the wiki, so the values here are unique across sports and `domain/squad.py` maps them."""

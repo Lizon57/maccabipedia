@@ -1,5 +1,6 @@
 import type {
   AwardedName,
+  CompetitionRef,
   HomeAwayName,
   PenaltiesName,
   PositionName,
@@ -187,3 +188,24 @@ export const FEW_GAMES_PREFIX = "עד 3 משחקים";
 export function playersCountText(count: number): string {
   return count === 1 ? "שחקן אחד" : `${count} שחקנים`;
 }
+
+// ---- Season games list (T31) ----
+
+export type CompetitionKind = CompetitionRef["kind"];
+
+export const GAMES_TITLE = "משחקים";
+/** The accessible name of the kind tab list. */
+export const KIND_TABS_LABEL = "בחירת מסגרת";
+
+export const KIND_LABEL: Record<CompetitionKind, string> = {
+  league: "ליגה",
+  cup: "גביע",
+  international: "בינלאומי",
+  other: "יתר המסגרות",
+};
+
+/** The order of the tabs; a season shows only the kinds it has. */
+export const KIND_ORDER: readonly CompetitionKind[] = ["league", "cup", "international", "other"];
+
+/** A card's note when the wiki leaves home / away blank. */
+export const UNKNOWN_HOME_AWAY_NOTE = `בית או חוץ: ${UNKNOWN}`;

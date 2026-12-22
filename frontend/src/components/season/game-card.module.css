@@ -1,0 +1,82 @@
+/* One game (T31): a navy date header, the stage, a row per team, and an edge along the bottom that
+   says the outcome in colour too. The whole card is the link. */
+.card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  block-size: 100%; /* a row's cards end on one line */
+  min-inline-size: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border-soft);
+  border-block-end: 3px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  color: var(--color-fg);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  text-decoration: none;
+}
+
+.win {
+  border-block-end-color: var(--color-bg-accent);
+}
+
+.loss {
+  border-block-end-color: var(--color-bg-inverse-raised);
+}
+
+.date {
+  display: block;
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-bg-inverse-raised);
+  color: var(--color-fg-inverse);
+  font-size: var(--text-2xs);
+}
+
+/* An empty stage keeps its line. */
+.stage {
+  display: block;
+  min-block-size: 1lh;
+  padding: 2px var(--space-2);
+  border-block-end: 1px solid var(--color-border-soft);
+  font-size: var(--text-2xs);
+  text-align: center;
+}
+
+/* The score sits at the end, on the first line of a name that wraps. */
+.team {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 2px var(--space-2);
+}
+
+.stage + .team {
+  padding-block-start: var(--space-1);
+}
+
+/* The second row: a note or the screen reader text may follow it, so no "last child" rule. */
+.team + .team {
+  padding-block-end: var(--space-2);
+}
+
+.winner {
+  font-weight: 700;
+}
+
+.name {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.score {
+  flex: none;
+}
+
+.note {
+  display: block;
+  padding: 0 var(--space-2) var(--space-1);
+  color: var(--color-fg-muted);
+  font-size: var(--text-2xs);
+}

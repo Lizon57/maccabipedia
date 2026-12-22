@@ -43,7 +43,8 @@ A convention that changes the plan gets both a bullet and a decision row (D89).
 ## UI
 
 - **No red anywhere**, results included: a result is told in words, with neutral styling
-  (the winner's score box yellow, the other outlined); the owner's rule, so it holds for
+  (game hero: the winner's score box yellow, the other outlined; season game cards: the winner bold,
+  the words for screen readers); the owner's rule, so it holds for
   every later task, and `styles/no-red.test.ts` fails on any red (D77). The one exception is
   the red card icon (`--card-red`, owner, 2026-12-21): the test allows that single literal,
   read in one rule (D98).
@@ -83,8 +84,9 @@ A convention that changes the plan gets both a bullet and a decision row (D89).
   flat in `lib/`; `lib/` never imports from `components/` (shared prop types live in `lib/`),
   so the folders stay navigable as pages grow (D91).
 - Dates are plain `YYYY-MM-DD` strings: never `new Date(...)`.
-- Scores render in `dir="ltr"`; Maccabi's score first everywhere, except the game hero where
-  the boxes follow the team sides (D79).
+- Scores render in `dir="ltr"`; Maccabi's score first everywhere, except where the layout follows
+  the team sides: the game hero's boxes (D79) and the season game cards, home team on top with
+  each score beside its team, no colon (their spoken result stays Maccabi first; D105).
 - A game result is written with a colon, `3:2` (no spaces, never `3–2` or `3-2`), in every
   sport, running scores in a boxscore included: one form the reader learns once, and the
   one `scoreText` / `ScoreText` already give, so always use them.

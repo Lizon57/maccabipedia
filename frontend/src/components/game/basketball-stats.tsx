@@ -1,6 +1,6 @@
 import { DataTable, Td, Th, Tr } from "@/components/ui/data-table";
 import { SectionCard } from "@/components/ui/section-card";
-import { TeamTabs } from "@/components/ui/team-tabs";
+import { Tabs } from "@/components/ui/tabs";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
 import type { Boxscore } from "@/lib/api/types";
 import { type BasketballSide, buildBasketball } from "@/lib/game/basketball";
@@ -120,6 +120,7 @@ export function BasketballStats({ boxscore }: { boxscore: Boxscore }) {
   const single = model.sides.length === 1;
   const tabs = model.sides.map((side) => ({
     key: side.side,
+    label: side.teamName,
     name: side.teamName,
     content: (
       <div className={styles.team}>
@@ -136,7 +137,7 @@ export function BasketballStats({ boxscore }: { boxscore: Boxscore }) {
       {single ? (
         <div>{tabs[0]?.content}</div>
       ) : (
-        <TeamTabs label="בחירת קבוצה" tabs={tabs} stacked />
+        <Tabs label="בחירת קבוצה" tabs={tabs} wide="stacked" />
       )}
       {model.hasBench ? (
         <p className={styles.legend}>

@@ -53,7 +53,7 @@ const text: [string, string[]][] = [
   ["color-fg", TINT],
   ["color-fg-secondary", TINT],
   ["color-fg-strong", [...LIGHT, "color-bg-accent"]],
-  ["color-fg-brand", LIGHT],
+  ["color-fg-brand", [...LIGHT, "color-bg-track"]],
   ["color-fg-on-accent", ["color-bg-accent"]],
   ["color-fg-inverse", ["color-bg-brand", ...NAVY]],
   ["color-fg-inverse-secondary", ["color-bg-brand", ...NAVY]],
@@ -68,7 +68,6 @@ const faint: [string, string[]][] = [
   ["color-border-strong", LIGHT],
   ["color-border-hover", LIGHT],
   ["color-border-inverse-strong", ["color-bg-brand"]],
-  ["result-plain-border", LIGHT],
   ["color-focus-ring", LIGHT],
   ["color-focus", ["color-focus-ring"]],
   // Graphics with an accessible name (WCAG 1.4.11): the event icons and the card strokes.

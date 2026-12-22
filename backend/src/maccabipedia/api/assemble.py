@@ -70,7 +70,10 @@ def person_ref(person: Person) -> PersonRef:
 
 def competition_ref(competition: Competition) -> CompetitionRef:
     return CompetitionRef(
-        id=competition.id, name=competition.name, official=competition.is_official
+        id=competition.id,
+        name=competition.name,
+        official=competition.is_official,
+        kind=rules.competition_kind(competition).value,
     )
 
 

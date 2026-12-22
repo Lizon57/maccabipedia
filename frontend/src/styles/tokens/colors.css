@@ -49,6 +49,5 @@
 
   --result-winner-bg: var(--color-bg-accent);
   --result-winner-fg: var(--color-fg-on-accent);
-  --result-plain-border: var(--color-border-strong);
   --result-plain-border-inverse: var(--color-border-inverse);
 }

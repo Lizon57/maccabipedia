@@ -470,6 +470,17 @@
             "type": "boolean",
             "title": "Official",
             "description": "The wiki's `Competitions.Official` flag."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "league",
+              "cup",
+              "international",
+              "other"
+            ],
+            "title": "Kind",
+            "description": "From the competition's flags; `other` when it has none."
           }
         },
         "additionalProperties": false,
@@ -477,7 +488,8 @@
         "required": [
           "id",
           "name",
-          "official"
+          "official",
+          "kind"
         ],
         "title": "CompetitionRef"
       },
