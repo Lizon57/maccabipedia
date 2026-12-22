@@ -27,3 +27,10 @@ export type PlayerLine = components["schemas"]["PlayerLine"];
 export type FootballEvent = components["schemas"]["FootballEvent"];
 export type TeamSide = FootballEvent["side"];
 export type BoxscorePeriod = components["schemas"]["Period"];
+
+// The season squad (T30): coaches, staff and players of the season page.
+export type Squad = components["schemas"]["Squad"];
+export type SquadCoach = components["schemas"]["SquadCoach"];
+export type SquadStaff = components["schemas"]["SquadStaff"];
+export type SquadPlayer = components["schemas"]["SquadPlayer"];
+export type PositionName = NonNullable<SquadPlayer["position"]>;

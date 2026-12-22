@@ -145,3 +145,9 @@ export function signedFixed2(num: number, den: number): string | null {
   if (value === 0) return "0.00";
   return `${num < 0 ? "\u2212" : "+"}${twoDecimals(value)}`;
 }
+
+/** "2021-07-22" -> "07.2021": a coach's dates on a phone. */
+export function monthYear(isoDate: string): string {
+  const { year, month } = parse(isoDate);
+  return `${String(month).padStart(2, "0")}.${year}`;
+}

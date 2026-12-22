@@ -1,0 +1,470 @@
+[
+  {
+    "person_id": 793,
+    "position": 7,
+    "home_player": false,
+    "naturalized": true,
+    "foreign": false,
+    "wiki_page_id": 35598,
+    "wiki_page_name": "כדורסל:אולסי פרי"
+  },
+  {
+    "person_id": 794,
+    "position": 6,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 49834,
+    "wiki_page_name": "כדורסל:אורוש טריפונוביץ'"
+  },
+  {
+    "person_id": 795,
+    "position": 5,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 55296,
+    "wiki_page_name": "כדורסל:אורן סהר"
+  },
+  {
+    "person_id": 796,
+    "position": 6,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 55297,
+    "wiki_page_name": "כדורסל:אושיי בריסט"
+  },
+  {
+    "person_id": 797,
+    "position": 5,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 55299,
+    "wiki_page_name": "כדורסל:אייל יפה"
+  },
+  {
+    "person_id": 798,
+    "position": 5,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 55301,
+    "wiki_page_name": "כדורסל:איפה לונדברג"
+  },
+  {
+    "person_id": 799,
+    "position": 5,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 55306,
+    "wiki_page_name": "כדורסל:אלון שטיין"
+  },
+  {
+    "person_id": 800,
+    "position": 5,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 44588,
+    "wiki_page_name": "כדורסל:ארד הררי"
+  },
+  {
+    "person_id": 801,
+    "position": 7,
+    "home_player": false,
+    "naturalized": true,
+    "foreign": false,
+    "wiki_page_id": 55319,
+    "wiki_page_name": "כדורסל:אריק מנקין"
+  },
+  {
+    "person_id": 802,
+    "position": 5,
+    "home_player": false,
+    "naturalized": true,
+    "foreign": false,
+    "wiki_page_id": 35650,
+    "wiki_page_name": "כדורסל:בוב גריפין"
+  },
+  {
+    "person_id": 803,
+    "position": 5,
+    "home_player": false,
+    "naturalized": true,
+    "foreign": false,
+    "wiki_page_id": 44441,
+    "wiki_page_name": "כדורסל:ג'ון דיברתולומיאו"
+  },
+  {
+    "person_id": 804,
+    "position": 5,
+    "home_player": false,
+    "naturalized": true,
+    "foreign": false,
+    "wiki_page_id": 55335,
+    "wiki_page_name": "כדורסל:ג'ון שאייר"
+  },
+  {
+    "person_id": 805,
+    "position": 6,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 55354,
+    "wiki_page_name": "כדורסל:גור לביא"
+  },
+  {
+    "person_id": 806,
+    "position": 5,
+    "home_player": false,
+    "naturalized": true,
+    "foreign": false,
+    "wiki_page_id": 55337,
+    "wiki_page_name": "כדורסל:ג'ורדן פרמאר"
+  },
+  {
+    "person_id": 807,
+    "position": 6,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 35620,
+    "wiki_page_name": "כדורסל:גיא פניני"
+  },
+  {
+    "person_id": 808,
+    "position": 6,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 44985,
+    "wiki_page_name": "כדורסל:ג'יילן הורד"
+  },
+  {
+    "person_id": 809,
+    "position": 6,
+    "home_player": false,
+    "naturalized": true,
+    "foreign": false,
+    "wiki_page_id": 55341,
+    "wiki_page_name": "כדורסל:ג'ים בוטרייט"
+  },
+  {
+    "person_id": 810,
+    "position": 5,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 55342,
+    "wiki_page_name": "כדורסל:ג'ימי קלארק"
+  },
+  {
+    "person_id": 811,
+    "position": 5,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 55343,
+    "wiki_page_name": "כדורסל:ג'ף דאוטין"
+  },
+  {
+    "person_id": 812,
+    "position": 6,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 55363,
+    "wiki_page_name": "כדורסל:דוד כבודי"
+  },
+  {
+    "person_id": 813,
+    "position": 6,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 40825,
+    "wiki_page_name": "כדורסל:דווין סמית'"
+  },
+  {
+    "person_id": 815,
+    "position": 6,
+    "home_player": false,
+    "naturalized": true,
+    "foreign": false,
+    "wiki_page_id": 55376,
+    "wiki_page_name": "כדורסל:דייוויד בלו"
+  },
+  {
+    "person_id": 817,
+    "position": 5,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 55380,
+    "wiki_page_name": "כדורסל:דמונד מאלט"
+  },
+  {
+    "person_id": 818,
+    "position": 6,
+    "home_player": false,
+    "naturalized": true,
+    "foreign": false,
+    "wiki_page_id": 44982,
+    "wiki_page_name": "כדורסל:וויל ריימן"
+  },
+  {
+    "person_id": 819,
+    "position": 7,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 55398,
+    "wiki_page_name": "כדורסל:זאק הנקינס"
+  },
+  {
+    "person_id": 820,
+    "position": 7,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 55406,
+    "wiki_page_name": "כדורסל:חנן אינדיבו"
+  },
+  {
+    "person_id": 821,
+    "position": 6,
+    "home_player": false,
+    "naturalized": true,
+    "foreign": false,
+    "wiki_page_id": 55410,
+    "wiki_page_name": "כדורסל:טי.ג'יי ליף"
+  },
+  {
+    "person_id": 822,
+    "position": 5,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 28101,
+    "wiki_page_name": "כדורסל:טל בורשטיין"
+  },
+  {
+    "person_id": 823,
+    "position": 5,
+    "home_player": false,
+    "naturalized": true,
+    "foreign": false,
+    "wiki_page_id": 35623,
+    "wiki_page_name": "כדורסל:טל ברודי"
+  },
+  {
+    "person_id": 824,
+    "position": 5,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 44965,
+    "wiki_page_name": "כדורסל:יוגב אוחיון"
+  },
+  {
+    "person_id": 825,
+    "position": 6,
+    "home_player": false,
+    "naturalized": true,
+    "foreign": false,
+    "wiki_page_id": 35654,
+    "wiki_page_name": "כדורסל:לו סילבר"
+  },
+  {
+    "person_id": 826,
+    "position": 5,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 49798,
+    "wiki_page_name": "כדורסל:לוני ווקר"
+  },
+  {
+    "person_id": 827,
+    "position": 6,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 44371,
+    "wiki_page_name": "כדורסל:ליאור אליהו"
+  },
+  {
+    "person_id": 828,
+    "position": 5,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 44991,
+    "wiki_page_name": "כדורסל:מוטי ארואסטי"
+  },
+  {
+    "person_id": 829,
+    "position": 7,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 55443,
+    "wiki_page_name": "כדורסל:מילאן מצ'באן"
+  },
+  {
+    "person_id": 830,
+    "position": 5,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 55444,
+    "wiki_page_name": "כדורסל:מיקי ברקוביץ'"
+  },
+  {
+    "person_id": 831,
+    "position": 7,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 55447,
+    "wiki_page_name": "כדורסל:מרסיו סנטוס"
+  },
+  {
+    "person_id": 832,
+    "position": 7,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 44241,
+    "wiki_page_name": "כדורסל:סופוקליס שחורציאניטיס"
+  },
+  {
+    "person_id": 833,
+    "position": 5,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 45176,
+    "wiki_page_name": "כדורסל:עודד קטש"
+  },
+  {
+    "person_id": 834,
+    "position": 7,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 44608,
+    "wiki_page_name": "כדורסל:עידן זלמנסון"
+  },
+  {
+    "person_id": 835,
+    "position": 5,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 44569,
+    "wiki_page_name": "כדורסל:עמית עבו"
+  },
+  {
+    "person_id": 836,
+    "position": 6,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 55474,
+    "wiki_page_name": "כדורסל:ערן ארד"
+  },
+  {
+    "person_id": 837,
+    "position": 5,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 55492,
+    "wiki_page_name": "כדורסל:קית' לנגפורד"
+  },
+  {
+    "person_id": 838,
+    "position": 7,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 55494,
+    "wiki_page_name": "כדורסל:קליפורד אומורי"
+  },
+  {
+    "person_id": 839,
+    "position": 6,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 35634,
+    "wiki_page_name": "כדורסל:רומן סורקין"
+  },
+  {
+    "person_id": 840,
+    "position": 7,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 55505,
+    "wiki_page_name": "כדורסל:ריצ'רד הנדריקס"
+  },
+  {
+    "person_id": 841,
+    "position": 5,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 51585,
+    "wiki_page_name": "כדורסל:רלף קליין"
+  },
+  {
+    "person_id": 842,
+    "position": 7,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 44399,
+    "wiki_page_name": "כדורסל:שון ג'יימס"
+  },
+  {
+    "person_id": 843,
+    "position": 6,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 44443,
+    "wiki_page_name": "כדורסל:שוקי שוורץ"
+  },
+  {
+    "person_id": 844,
+    "position": 5,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 55521,
+    "wiki_page_name": "כדורסל:תיאודורוס פאפאלוקאס"
+  },
+  {
+    "person_id": 845,
+    "position": 5,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 44449,
+    "wiki_page_name": "כדורסל:תמיר בלאט"
+  },
+  {
+    "person_id": 846,
+    "position": 6,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 55522,
+    "wiki_page_name": "כדורסל:תמיר גולד"
+  }
+]

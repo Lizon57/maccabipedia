@@ -14,6 +14,7 @@ from maccabipedia.api.schemas import (
     SeasonRef,
     SeasonSummary,
     SportSummary,
+    Squad,
     TeamRef,
     VenueRef,
 )
@@ -22,6 +23,7 @@ from tests.api.boxscore_samples import basketball_boxscore, football_boxscore
 
 SEASON_TWO_YEARS = SeasonRef(id=496, label="1993/94", slug="1993-94", start_year=1993)
 SEASON_SINGLE_YEAR = SeasonRef(id=12, label="1937", slug="1937", start_year=1937)
+EMPTY_SQUAD = Squad(coaches=[], staff=[], players=[], lineups_partial=False)
 
 OPPONENT = TeamRef(id=593, name="הפועל צפרירים חולון")
 COMPETITION = CompetitionRef(id=13, name="גביע המדינה", official=True)
@@ -91,6 +93,7 @@ class FakeStore:
                     Achievement(competition=NO_GAMES, stage="חצי גמר", title=None),
                 ],
                 games=[previous, current],
+                squad=EMPTY_SQUAD,
             ),
             (Sport.FOOTBALL, "1937"): SeasonGames(
                 sport=Sport.FOOTBALL,
@@ -98,6 +101,7 @@ class FakeStore:
                 record=_record(1, 1, 1, 0),
                 achievements=[],
                 games=[old],
+                squad=EMPTY_SQUAD,
             ),
         }
         self._games = {

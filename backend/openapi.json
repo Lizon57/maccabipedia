@@ -1270,6 +1270,9 @@
             "type": "array",
             "title": "Games",
             "description": "All games, official or not."
+          },
+          "squad": {
+            "$ref": "#/components/schemas/Squad"
           }
         },
         "additionalProperties": false,
@@ -1279,7 +1282,8 @@
           "season",
           "record",
           "achievements",
-          "games"
+          "games",
+          "squad"
         ],
         "title": "SeasonGames"
       },
@@ -1417,6 +1421,227 @@
           "game_count"
         ],
         "title": "SportSummary"
+      },
+      "Squad": {
+        "properties": {
+          "coaches": {
+            "items": {
+              "$ref": "#/components/schemas/SquadCoach"
+            },
+            "type": "array",
+            "title": "Coaches",
+            "description": "Head coaches in date order."
+          },
+          "staff": {
+            "items": {
+              "$ref": "#/components/schemas/SquadStaff"
+            },
+            "type": "array",
+            "title": "Staff",
+            "description": "Other roles; empty in football and basketball."
+          },
+          "players": {
+            "items": {
+              "$ref": "#/components/schemas/SquadPlayer"
+            },
+            "type": "array",
+            "title": "Players",
+            "description": "In the owner's order: by position, then games, goals / points, name."
+          },
+          "lineups_partial": {
+            "type": "boolean",
+            "title": "Lineups Partial",
+            "description": "Some official game with a result has no lineup or a short one."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "coaches",
+          "staff",
+          "players",
+          "lineups_partial"
+        ],
+        "title": "Squad"
+      },
+      "SquadCoach": {
+        "properties": {
+          "person": {
+            "$ref": "#/components/schemas/PersonRef"
+          },
+          "first_game": {
+            "type": "string",
+            "format": "date",
+            "title": "First Game",
+            "description": "The first official game of the season he coached."
+          },
+          "last_game": {
+            "type": "string",
+            "format": "date",
+            "title": "Last Game"
+          },
+          "games": {
+            "type": "integer",
+            "title": "Games"
+          },
+          "wins": {
+            "type": "integer",
+            "title": "Wins",
+            "description": "By the site's result rule: a shoot-out decides."
+          },
+          "draws": {
+            "type": "integer",
+            "title": "Draws",
+            "description": "Always 0 in basketball and volleyball."
+          },
+          "losses": {
+            "type": "integer",
+            "title": "Losses"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "person",
+          "first_game",
+          "last_game",
+          "games",
+          "wins",
+          "draws",
+          "losses"
+        ],
+        "title": "SquadCoach"
+      },
+      "SquadPlayer": {
+        "properties": {
+          "person": {
+            "$ref": "#/components/schemas/PersonRef"
+          },
+          "number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number",
+            "description": "The number worn in most official games (a tie: the earliest); null when unknown. 0 is real in basketball; in football it means unknown, so it is null."
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "goalkeeper",
+                  "defender",
+                  "midfielder",
+                  "attacker",
+                  "guard",
+                  "forward",
+                  "center",
+                  "libero",
+                  "outside_hitter",
+                  "setter",
+                  "middle_blocker",
+                  "opposite"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position",
+            "description": "From the player's profile; null when none (shown as `ללא עמדה`)."
+          },
+          "games": {
+            "type": "integer",
+            "title": "Games",
+            "description": "Official games he took part in (0 = in a lineup, never played)."
+          },
+          "scored": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scored",
+            "description": "Goals (football), points (basketball, volleyball); null when unknown for every line of his."
+          },
+          "clean_sheets": {
+            "type": "integer",
+            "title": "Clean Sheets",
+            "description": "Football goalkeepers who started; else 0."
+          },
+          "captain": {
+            "type": "boolean",
+            "title": "Captain"
+          },
+          "home_player": {
+            "type": "boolean",
+            "title": "Home Player"
+          },
+          "naturalized": {
+            "type": "boolean",
+            "title": "Naturalized"
+          },
+          "foreign": {
+            "type": "boolean",
+            "title": "Foreign"
+          },
+          "top_scorer": {
+            "type": "boolean",
+            "title": "Top Scorer",
+            "description": "Most goals / points of the season (above 0; ties all)."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "person",
+          "number",
+          "position",
+          "games",
+          "scored",
+          "clean_sheets",
+          "captain",
+          "home_player",
+          "naturalized",
+          "foreign",
+          "top_scorer"
+        ],
+        "title": "SquadPlayer"
+      },
+      "SquadStaff": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "role"
+        ],
+        "title": "SquadStaff",
+        "description": "A non-coach staff member, from the season page's text (volleyball only today)."
       },
       "TeamRef": {
         "properties": {

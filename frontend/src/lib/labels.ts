@@ -2,6 +2,7 @@ import type {
   AwardedName,
   HomeAwayName,
   PenaltiesName,
+  PositionName,
   ResultName,
   Sport,
   TitleName,
@@ -75,4 +76,114 @@ export function gamesText(count: number): string {
 /** The word under the titles number: "תואר" for one, "תארים" otherwise. */
 export function titlesWord(count: number): string {
   return count === 1 ? "תואר" : "תארים";
+}
+
+// ---- Season squad (T30) ----
+
+/** The squad's position values, one enum across the sports (as the API names them). */
+export type SquadPosition = PositionName;
+
+/** The row heading of each position, and its place in the page: the order of each sport's list. */
+export const POSITION_LABEL: Record<SquadPosition, string> = {
+  goalkeeper: "שוערים",
+  defender: "הגנה",
+  midfielder: "קישור",
+  attacker: "התקפה",
+  guard: "גארדים",
+  forward: "פורוורדים",
+  center: "סנטרים",
+  libero: "ליברו",
+  outside_hitter: "קבלנים",
+  setter: "מוסרים",
+  middle_blocker: "חוסמי אמצע",
+  opposite: "מצליבים",
+};
+
+export const POSITIONS_BY_SPORT: Record<Sport, readonly SquadPosition[]> = {
+  football: ["goalkeeper", "defender", "midfielder", "attacker"],
+  basketball: ["guard", "forward", "center"],
+  volleyball: ["libero", "outside_hitter", "setter", "middle_blocker", "opposite"],
+};
+
+/** The last row: players with no position. */
+export const NO_POSITION_LABEL = "ללא עמדה";
+/** The only row when no player of the season has a position. */
+export const PLAYERS_LABEL = "שחקנים";
+
+export const SQUAD_TITLE = "סגל וצוות מקצועי";
+export const STAFF_TITLE = "הצוות המקצועי";
+export const PARTIAL_LINEUPS_NOTE = "לפי ההרכבים הידועים";
+export const HEAD_COACH_LABEL = "מאמן";
+
+/** A listed player with no game. */
+export const NEVER_PLAYED = "לא שיחק";
+
+/** "46 משחקים", "משחק אחד", "לא שיחק". */
+export function playerGamesText(count: number): string {
+  if (count === 0) return NEVER_PLAYED;
+  return gamesText(count);
+}
+
+/** The phone form: "46 מש׳"; "לא שיחק" and "משחק אחד" as in the full form. */
+export function playerGamesShort(count: number): string {
+  if (count === 0) return NEVER_PLAYED;
+  return count === 1 ? "משחק אחד" : `${count} מש׳`;
+}
+
+/** "17 שערים", "שער אחד"; the caller leaves a zero out. */
+export function goalsText(count: number): string {
+  return count === 1 ? "שער אחד" : `${count} שערים`;
+}
+
+/** "1022 נקודות", "נקודה אחת"; the caller leaves a zero out. */
+export function pointsText(count: number): string {
+  return count === 1 ? "נקודה אחת" : `${count} נקודות`;
+}
+
+/** "16 רשתות נקיות", "רשת נקייה אחת". */
+export function cleanSheetsText(count: number): string {
+  return count === 1 ? "רשת נקייה אחת" : `${count} רשתות נקיות`;
+}
+
+/** The phone form: "16 ללא ספיגה". */
+export function cleanSheetsShort(count: number): string {
+  return `${count} ללא ספיגה`;
+}
+
+/** "8 ניצחונות", "ניצחון אחד". */
+export function winsText(count: number): string {
+  return count === 1 ? "ניצחון אחד" : `${count} ניצחונות`;
+}
+
+/** "4 תיקו" (the word does not change). */
+export function drawsText(count: number): string {
+  return `${count} תיקו`;
+}
+
+/** "6 הפסדים", "הפסד אחד". */
+export function lossesText(count: number): string {
+  return count === 1 ? "הפסד אחד" : `${count} הפסדים`;
+}
+
+/** The sport's word for the season's best scorer, in the legend and the badge's name. */
+export const TOP_SCORER_LABEL: Record<Sport, string> = {
+  football: "מלך השערים",
+  basketball: "מלך הסלים",
+  volleyball: "מלך הנקודות",
+};
+
+/** The legend's words for the four profile icons (also the icons' accessible names). */
+export const ICON_LABEL = {
+  captain: "קפטן",
+  home: "שחקן בית",
+  naturalized: "מתאזרח",
+  foreign: "שחקן זר",
+} as const;
+
+/** The prefix of the line that gathers a position's few-games players: "עד 3 משחקים: ...". */
+export const FEW_GAMES_PREFIX = "עד 3 משחקים";
+
+/** "14 שחקנים", "שחקן אחד": the count beside a position's name. */
+export function playersCountText(count: number): string {
+  return count === 1 ? "שחקן אחד" : `${count} שחקנים`;
 }

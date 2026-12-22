@@ -4,13 +4,15 @@ import { cache } from "react";
 import { AdjacentSeasons } from "@/components/season/adjacent-seasons";
 import { SeasonGames } from "@/components/season/season-games";
 import { SeasonHero } from "@/components/season/season-hero";
+import { SquadSection } from "@/components/season/squad-section";
 import { PageColumn } from "@/components/ui/page-column";
 import { getSeasonGames } from "@/lib/api/client";
 import type { SeasonGames as SeasonGamesData, Sport } from "@/lib/api/types";
 import { parseSeasonSlug, parseSport } from "@/lib/params";
-import { seasonHeroModel } from "@/lib/season";
-import { seasonGamesModel } from "@/lib/season-games";
-import { adjacentSeasons, loadSeasonList } from "@/lib/season-list";
+import { seasonGamesModel } from "@/lib/season/games";
+import { seasonHeroModel } from "@/lib/season/hero";
+import { adjacentSeasons, loadSeasonList } from "@/lib/season/list";
+import { squadModel } from "@/lib/season/squad";
 
 type Loaded = { sport: Sport; data: SeasonGamesData };
 
@@ -45,6 +47,7 @@ export default async function SeasonPage(props: PageProps<"/[sport]/seasons/[sea
     <AdjacentSeasons variant={variant} sport={sport} previous={previous} next={next} />
   );
   const hasAdjacent = previous !== null || next !== null;
+  const squad = squadModel(data);
   return (
     <>
       <SeasonHero
@@ -53,6 +56,7 @@ export default async function SeasonPage(props: PageProps<"/[sport]/seasons/[sea
         topEnd={hasAdjacent ? adjacent("hero") : undefined}
       />
       {hasAdjacent && <PageColumn>{adjacent("row")}</PageColumn>}
+      {squad !== null && <SquadSection model={squad} />}
       <SeasonGames groups={seasonGamesModel(data)} />
     </>
   );

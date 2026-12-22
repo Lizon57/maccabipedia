@@ -25,6 +25,8 @@ SEASON_LABEL = re.compile(r"\d{4}(/\d{2})?")
 # A fetched file is compared with the wiki's COUNT(*); the wiki is edited meanwhile, so a
 # different count means fetching again, this many times in all.
 FETCH_ATTEMPTS = 3
+# The raw season-pages file (`api.php`): one row per page that exists.
+SEASON_PAGE_FIELDS = ("_pageID", "_pageName", "wikitext")
 
 
 @dataclass(frozen=True)
@@ -36,6 +38,7 @@ class Job:
     where: str | None
     ids_from: str | None = None  # players: the games file (same root) whose `_pageID`s to ask for
     expected_rows: int | None = None  # the wiki's count found by discovery (scope `all`)
+    titles: tuple[str, ...] = ()  # season pages: the page titles whose wikitext to fetch
 
 
 @dataclass
@@ -96,6 +99,19 @@ def jobs(plan: Mapping[str, SportSeasons] | None = None) -> list[Job]:
             result.append(Job(sport.players_table, sport.sport, season, path, None, games_path))
         for table, path in zip(sport.lookup_tables, sport.lookup_files, strict=True):
             result.append(Job(table, sport.sport, None, path, None))
+        result.append(Job(sport.profiles_table, sport.sport, None, sport.profiles_file, None))
+        if sport.has_season_pages:
+            page_titles = tuple(sport.season_page_title(season) for season in games)
+            result.append(
+                Job(
+                    config.SEASON_PAGES_TABLE,
+                    sport.sport,
+                    None,
+                    sport.season_pages_file,
+                    None,
+                    titles=page_titles,
+                )
+            )
     return result
 
 
@@ -112,6 +128,12 @@ def _write_atomic(path: Path, content: bytes) -> None:
 
 
 def _query_text(job: Job, fields: list[str]) -> str:
+    if job.titles:  # the list itself is long: its count and hash say which pages were asked for
+        digest = hashlib.sha256("\n".join(job.titles).encode("utf-8")).hexdigest()[:12]
+        return (
+            f"api.php action=query prop=revisions rvprop=content; {len(job.titles)} season page "
+            f"titles ({digest}), {config.SEASON_PAGES_CHUNK} per request"
+        )
     text = f"tables={job.table}; fields={','.join(fields)}; order by={config.ORDER_BY}"
     if job.ids_from:
         return (
@@ -169,9 +191,28 @@ def _export_players(
     return rows
 
 
+def _export_season_pages(client: CargoClient, job: Job) -> list[dict[str, Any]]:
+    """The wikitext of every season page that exists, sorted by `_pageID`; a missing title has
+    no row (a season whose page was never written)."""
+    rows: list[dict[str, Any]] = []
+    for start in range(0, len(job.titles), config.SEASON_PAGES_CHUNK):
+        rows.extend(client.season_pages(job.titles[start : start + config.SEASON_PAGES_CHUNK]))
+    found = {row["_pageName"] for row in rows}
+    asked = set(job.titles)
+    unknown = sorted(found - asked)
+    if unknown:  # a redirect or a renamed title: the page is not the one asked for
+        raise CargoError(f"{job.path}: pages that were not asked for: {unknown[:3]}")
+    missing = len(asked - found)
+    if missing:
+        print(f"{job.path}: {missing} of {len(asked)} season pages do not exist", flush=True)
+    return sorted(rows, key=lambda row: row["_pageID"])
+
+
 def _fetch(
     client: CargoClient, job: Job, fields: list[str], root: Path, verify: bool
 ) -> list[dict[str, Any]]:
+    if job.titles:
+        return _export_season_pages(client, job)
     if job.ids_from:
         return _export_players(client, job, fields, root, verify)
     if not verify:
@@ -196,6 +237,8 @@ def _is_reusable(root: Path, job: Job, entry: dict[str, Any] | None) -> bool:
         return False
     if job.expected_rows is not None and entry["rows"] != job.expected_rows:
         return False
+    if job.titles and entry["query"] != _query_text(job, entry["fields"]):
+        return False  # other seasons than last time
     return bool(hashlib.sha256(target.read_bytes()).hexdigest() == entry["sha256"])
 
 
@@ -259,7 +302,11 @@ def run(
         if not refresh and _is_reusable(root, job, known.get(job.path)):
             continue
         if job.table not in fields_cache:
-            fields_cache[job.table] = [*client.fields(job.table), *config.SYSTEM_FIELDS]
+            fields_cache[job.table] = (
+                list(SEASON_PAGE_FIELDS)
+                if job.titles
+                else [*client.fields(job.table), *config.SYSTEM_FIELDS]
+            )
         fields = fields_cache[job.table]
         rows = _fetch(client, job, fields, root, verify)
         content = _dump(rows)

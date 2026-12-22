@@ -1,0 +1,104 @@
+"""Checks on the squad tables (T30): ``<sport>/profiles.json`` and, for basketball and
+volleyball, ``season_captains.json`` and ``season_staff.json``. Called by ``validate.check``."""
+
+from collections.abc import Collection, Mapping, Sequence
+from pathlib import Path
+from typing import Protocol
+
+from pydantic import BaseModel
+
+from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.models import Person, Profile, Season, SeasonCaptain, SeasonStaff
+from maccabipedia.domain.squad import POSITION_OF_CODE
+
+
+class Loader(Protocol):
+    """Reads one file with its model, reporting problems (``validate._load`` for the static dir)."""
+
+    def __call__[M: BaseModel](self, path: Path, model: type[M]) -> list[M]: ...
+
+
+HAS_SEASON_TEXT = (Sport.BASKETBALL, Sport.VOLLEYBALL)
+
+
+def check(
+    sport: Sport,
+    folder: Path,
+    load: Loader,
+    people: Sequence[Person],
+    season_by_id: Mapping[int, Season],
+    lineup_people: Mapping[str, Collection[int]],
+    problems: list[str],
+) -> dict[str, int]:
+    """Validate the sport's squad tables; returns the row count per file.
+
+    ``lineup_people``: season file stem (``1976-77``) -> the IDs of the Maccabi people in that
+    season's lineups.
+    """
+    person_by_id = {person.id: person for person in people}
+    counts: dict[str, int] = {}
+
+    def person_ok(where: str, person_id: int) -> None:
+        person = person_by_id.get(person_id)
+        if person is None:
+            problems.append(f"{where}: person {person_id} does not exist")
+        elif person.is_stub:
+            problems.append(f"{where}: person {person_id} is an opponent's stub")
+
+    profiles: list[Profile] = load(folder / "profiles.json", Profile)
+    counts[f"{sport.value}/profiles.json"] = len(profiles)
+    allowed = set(POSITION_OF_CODE[sport].values())
+    seen_people: set[int] = set()
+    seen_pages: set[int] = set()
+    for profile in profiles:
+        where = f"{sport.value} profiles.json person {profile.person_id}"
+        person_ok(where, profile.person_id)
+        if profile.person_id in seen_people:
+            problems.append(f"{where}: appears twice")
+        seen_people.add(profile.person_id)
+        if profile.wiki_page_id in seen_pages:
+            problems.append(f"{where}: wiki_page_id {profile.wiki_page_id} appears twice")
+        seen_pages.add(profile.wiki_page_id)
+        if profile.position is not None and profile.position not in allowed:
+            problems.append(f"{where}: position {profile.position.name} is not a {sport.value} one")
+    if [p.person_id for p in profiles] != sorted(p.person_id for p in profiles):
+        problems.append(f"{sport.value} profiles.json: rows are not sorted by person_id")
+
+    if sport not in HAS_SEASON_TEXT:
+        return counts
+
+    stems = {season.id: season.label.replace("/", "-") for season in season_by_id.values()}
+    captains: list[SeasonCaptain] = load(folder / "season_captains.json", SeasonCaptain)
+    counts[f"{sport.value}/season_captains.json"] = len(captains)
+    keys = [(c.season_id, c.person_id) for c in captains]
+    if keys != sorted(set(keys)):
+        problems.append(f"{sport.value} season_captains.json: rows are not sorted and unique")
+    for captain in captains:
+        where = f"{sport.value} season_captains.json season {captain.season_id}"
+        if captain.season_id not in season_by_id:
+            problems.append(f"{where}: season does not exist")
+            continue
+        person_ok(where, captain.person_id)
+        if captain.person_id not in lineup_people.get(stems[captain.season_id], ()):
+            problems.append(f"{where}: person {captain.person_id} is not in the season's lineups")
+
+    staff: list[SeasonStaff] = load(folder / "season_staff.json", SeasonStaff)
+    counts[f"{sport.value}/season_staff.json"] = len(staff)
+    lines: dict[int, list[int]] = {}
+    for member in staff:
+        where = f"{sport.value} season_staff.json season {member.season_id} line {member.line}"
+        if member.season_id not in season_by_id:
+            problems.append(f"{where}: season does not exist")
+        if not member.name or member.name != " ".join(member.name.split()):
+            problems.append(f"{where}: name is empty or has stray spaces")
+        if member.role is not None and (
+            not member.role or member.role != " ".join(member.role.split())
+        ):
+            problems.append(f"{where}: role is empty or has stray spaces")
+        lines.setdefault(member.season_id, []).append(member.line)
+    if [(s.season_id, s.line) for s in staff] != sorted((s.season_id, s.line) for s in staff):
+        problems.append(f"{sport.value} season_staff.json: rows are not sorted")
+    for season_id, numbers in lines.items():
+        if numbers != list(range(1, len(numbers) + 1)):
+            problems.append(f"{sport.value} season_staff.json season {season_id}: lines not 1..n")
+    return counts

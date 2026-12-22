@@ -1,7 +1,7 @@
 {
  "manifest_version": 1,
  "exporter": "maccabipedia-new-site-exporter/0.1.0",
- "exported_at": "2026-12-21T20:47:10+00:00",
+ "exported_at": "2026-12-22T14:03:42+00:00",
  "files": [
   {
    "path": "games/f_games/1976-77.json",
@@ -256,6 +256,39 @@
    "query": "tables=Competitions; fields=OriginalName,CurrentName,League,International,Trophy,Official,_pageName,_pageID; order by=_pageID,_ID",
    "rows": 29,
    "sha256": "6fdba68306a3c48604e6cf8edd061032cce893e1b2b7b5b0a393c62133e0bafa"
+  },
+  {
+   "path": "lookups/f_profiles.json",
+   "table": "Profiles",
+   "sport": "football",
+   "season": null,
+   "fields": [
+    "FullHebName",
+    "FullForeignName",
+    "ProfilePicture",
+    "DoB",
+    "DoD",
+    "BornPlaceCity",
+    "BornPlaceCountry",
+    "Height",
+    "MainNumber",
+    "NumbersWithoutMain",
+    "MainPosition",
+    "Position",
+    "ProfRole",
+    "PreferFoot",
+    "DoJ",
+    "DoL",
+    "WholeCareer",
+    "HomePlayer",
+    "RootedPlayer",
+    "ForeignPlayer",
+    "_pageName",
+    "_pageID"
+   ],
+   "query": "tables=Profiles; fields=FullHebName,FullForeignName,ProfilePicture,DoB,DoD,BornPlaceCity,BornPlaceCountry,Height,MainNumber,NumbersWithoutMain,MainPosition,Position,ProfRole,PreferFoot,DoJ,DoL,WholeCareer,HomePlayer,RootedPlayer,ForeignPlayer,_pageName,_pageID; order by=_pageID,_ID",
+   "rows": 807,
+   "sha256": "ad4534af526a986a09ee8cc3f3bf1f963ef70cccc6ab8093fed70ab8a26d9c7e"
   },
   {
    "path": "games/b_games/1976-77.json",
@@ -648,6 +681,60 @@
    "sha256": "36ece0b1648f187fd574c21d6a7dbf492141cd7654bbf31adba9a3ac22d6c8cc"
   },
   {
+   "path": "lookups/b_profiles.json",
+   "table": "Basketball_Players",
+   "sport": "basketball",
+   "season": null,
+   "fields": [
+    "HebName",
+    "FullHebName",
+    "FullForeignName",
+    "ProfilePicture",
+    "DoB",
+    "DoD",
+    "BornPlaceCity",
+    "BornPlaceCountry",
+    "Height",
+    "MainShirtNumber",
+    "AllShirtNumbers",
+    "MainPosition",
+    "AllPositions",
+    "WholeCareer",
+    "Captain",
+    "HomePlayer",
+    "RootedPlayer",
+    "ForeignPlayer",
+    "RetardedPlayer",
+    "TotalSeasonsCount",
+    "ChampionsWinCount",
+    "StateCupWinCount",
+    "WinnerCupWinCount",
+    "EuropeCupWinCount",
+    "InternationalCupWinCount",
+    "ABALeagueWinCount",
+    "IsraeliSuperCupWinCount",
+    "_pageName",
+    "_pageID"
+   ],
+   "query": "tables=Basketball_Players; fields=HebName,FullHebName,FullForeignName,ProfilePicture,DoB,DoD,BornPlaceCity,BornPlaceCountry,Height,MainShirtNumber,AllShirtNumbers,MainPosition,AllPositions,WholeCareer,Captain,HomePlayer,RootedPlayer,ForeignPlayer,RetardedPlayer,TotalSeasonsCount,ChampionsWinCount,StateCupWinCount,WinnerCupWinCount,EuropeCupWinCount,InternationalCupWinCount,ABALeagueWinCount,IsraeliSuperCupWinCount,_pageName,_pageID; order by=_pageID,_ID",
+   "rows": 407,
+   "sha256": "8df82c8b9e883e66feb52b41de71ee54da7c18b24bfd3ae94ec6b2e05faf964b"
+  },
+  {
+   "path": "season_pages/b_season_pages.json",
+   "table": "season_pages",
+   "sport": "basketball",
+   "season": null,
+   "fields": [
+    "_pageID",
+    "_pageName",
+    "wikitext"
+   ],
+   "query": "api.php action=query prop=revisions rvprop=content; 3 season page titles (a1f002fe5e9a), 50 per request",
+   "rows": 3,
+   "sha256": "13105d42659571725f2888601c70241f9a2b08b43f0efb675a9ed2b561a6260c"
+  },
+  {
    "path": "games/v_games/1976-77.json",
    "table": "Volleyball_Games",
    "sport": "volleyball",
@@ -955,6 +1042,51 @@
    "query": "tables=Volleyball_Competitions; fields=OriginalName,CurrentName,League,International,Trophy,Official,_pageName,_pageID; order by=_pageID,_ID",
    "rows": 13,
    "sha256": "9a2c80205a4307ab40c08ab5ae34396c65ade6fe6024c30110e110dfdddaba73"
+  },
+  {
+   "path": "lookups/v_profiles.json",
+   "table": "Volleyball_Players",
+   "sport": "volleyball",
+   "season": null,
+   "fields": [
+    "FullHebName",
+    "FullForeignName",
+    "ProfilePicture",
+    "DoB",
+    "DoD",
+    "BornPlaceCity",
+    "BornPlaceCountry",
+    "Height",
+    "MainShirtNumber",
+    "AllShirtNumbers",
+    "MainPosition",
+    "AllPositions",
+    "WholeCareer",
+    "Captain",
+    "HomePlayer",
+    "RootedPlayer",
+    "ForeignPlayer",
+    "RetardedPlayer",
+    "_pageName",
+    "_pageID"
+   ],
+   "query": "tables=Volleyball_Players; fields=FullHebName,FullForeignName,ProfilePicture,DoB,DoD,BornPlaceCity,BornPlaceCountry,Height,MainShirtNumber,AllShirtNumbers,MainPosition,AllPositions,WholeCareer,Captain,HomePlayer,RootedPlayer,ForeignPlayer,RetardedPlayer,_pageName,_pageID; order by=_pageID,_ID",
+   "rows": 294,
+   "sha256": "8aab1f8892f2987cf7193253aa8b4d382d9194abcc44dbbaa4492018082a6728"
+  },
+  {
+   "path": "season_pages/v_season_pages.json",
+   "table": "season_pages",
+   "sport": "volleyball",
+   "season": null,
+   "fields": [
+    "_pageID",
+    "_pageName",
+    "wikitext"
+   ],
+   "query": "api.php action=query prop=revisions rvprop=content; 3 season page titles (4dcd4f1d6121), 50 per request",
+   "rows": 3,
+   "sha256": "1514c6a5259e35670bf0c4834be87b005af23eae70762ee3c32dfb3e72683903"
   }
  ]
 }

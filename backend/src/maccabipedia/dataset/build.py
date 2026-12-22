@@ -40,6 +40,7 @@ from maccabipedia.dataset.tables import (
     competitions,
     games,
     seasons,
+    squads,
     teams,
     venues,
 )
@@ -318,11 +319,15 @@ def build(data_dir: Path, dry_run: bool = False) -> BuildReport:
     stage("drafts")
     parts = boxscores.collect(raw_files, decoded, problems, refused_pages)
     stage("boxscores", players=True)
-    report.warnings = [*result.warnings, *parts.warnings]
+    squad_parts = squads.collect(raw_files, decoded, entries, parts, problems)
+    stage("squad")
+    report.warnings = [*result.warnings, *parts.warnings, *squad_parts.warnings]
     for warning in result.warnings:
         refusals.add("warning", "games", "", warning)
     for warning in parts.warnings:
         refusals.add("warning", "boxscores", "", warning)
+    for warning in squad_parts.warnings:
+        refusals.add("warning", "squad", "", warning)
     refused = [r.value for r in report.refusals if r.kind == "refusal"]
     if refused and not dry_run:
         raise BuildError(refused)
@@ -358,6 +363,7 @@ def build(data_dir: Path, dry_run: bool = False) -> BuildReport:
             )
 
     outputs.update(boxscores.rows(parts, decoded, registry))
+    outputs.update(squads.rows(squad_parts, registry))
 
     # Phase 4: write. The static folder is rebuilt from scratch.
     static = data_dir / "static"

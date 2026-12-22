@@ -1,0 +1,25 @@
+/* A text with a phone form (T30): the short one is shown below 48rem and read aloud as the full
+   one; from 48rem only the full one shows. */
+.full {
+  display: none;
+}
+
+.short-sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 48rem) {
+  .full {
+    display: inline;
+  }
+
+  .short,
+  .short-sr {
+    display: none;
+  }
+}

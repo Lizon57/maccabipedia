@@ -1,8 +1,8 @@
 // A sport's seasons in order, for the menu and for a season page's previous / next links.
 // Neighbours come from this list, never from arithmetic on the label (T12: `YYYY`, `1966/68`).
 import { cache } from "react";
-import { ApiError, listSeasons } from "./api/client";
-import type { SeasonRef, SeasonSummary, Sport } from "./api/types";
+import { ApiError, listSeasons } from "../api/client";
+import type { SeasonRef, SeasonSummary, Sport } from "../api/types";
 
 /** The sport's seasons, or null when the API cannot be reached: the shell never fails. */
 export async function fetchSeasonList(sport: Sport): Promise<SeasonSummary[] | null> {

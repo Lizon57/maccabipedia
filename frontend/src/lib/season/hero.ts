@@ -1,11 +1,11 @@
 // What the season hero shows, as data (T07): the numbers, the shelf, the titles box, the span.
 // Strings only, no `Date`. The API sends the shelf already filtered (official only) and in
 // order, with `title` set for a won entry, so the front end only puts words on it.
-import type { CrumbItem } from "@/components/ui/hero-band";
-import type { Achievement, SeasonGames, SeasonRecord, SeasonRef, Sport } from "./api/types";
-import { fixed2, monthSpan, percent, signedFixed2 } from "./format";
-import { officialGamesText, SPORT_LABEL, TITLE_LABEL, titlesWord } from "./labels";
-import { links } from "./routes";
+import type { Achievement, SeasonGames, SeasonRecord, SeasonRef, Sport } from "../api/types";
+import type { CrumbItem } from "../crumbs";
+import { fixed2, monthSpan, percent, signedFixed2 } from "../format";
+import { officialGamesText, SPORT_LABEL, TITLE_LABEL, titlesWord } from "../labels";
+import { links } from "../routes";
 
 /** `text` null: the stage is unknown, shown as "לא ידוע" in the muted colour. */
 export type ShelfCard = { name: string; text: string | null; won: boolean };

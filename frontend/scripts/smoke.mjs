@@ -129,6 +129,25 @@ for (const [path, status, text] of [
   if (!unofficialHtml.includes("הישגי העונה")) fail(unofficialName, "no shelf");
   pass(unofficialName);
 
+  // The squad section (T30): the API's squad reaches the page, server-rendered, with its
+  // staff card, a row per position, the icons' names and the top scorer's mark.
+  const squadName = "web /football/seasons/2021-22 (squad)";
+  const squad = await get(squadName, `${WEB}/football/seasons/2021-22`);
+  if (squad.status !== 200) fail(squadName, `status ${squad.status}`);
+  const squadHtml = await squad.text();
+  for (const mark of [
+    'aria-labelledby="squad-heading"',
+    "סגל וצוות מקצועי",
+    "הצוות המקצועי",
+    "שוערים",
+    "מלך השערים",
+    'aria-label="שחקן בית"',
+  ]) {
+    if (!squadHtml.includes(mark)) fail(squadName, `missing ${mark}`);
+  }
+  if (squadHtml.includes('href="#"')) fail(squadName, 'has href="#"');
+  pass(squadName);
+
   // The menu lists each sport's latest seasons.
   const homeName = "web / menu seasons";
   const home = await get(homeName, `${WEB}/`);

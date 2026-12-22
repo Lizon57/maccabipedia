@@ -32,6 +32,7 @@
   --color-border-accent: var(--yellow-500);
   --color-border-goal-label: var(--yellow-600);
   --color-border-won-set: var(--yellow-600);
+  --color-border-top-scorer: var(--yellow-600);
   --color-border-inverse: var(--blue-500);
   --color-border-inverse-soft: var(--blue-700);
   --color-border-inverse-strong: var(--white);

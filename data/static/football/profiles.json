@@ -1,0 +1,920 @@
+[
+  {
+    "person_id": 847,
+    "position": 2,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1114,
+    "wiki_page_name": "אבי ירושלמי"
+  },
+  {
+    "person_id": 848,
+    "position": 2,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1115,
+    "wiki_page_name": "אבי כהן"
+  },
+  {
+    "person_id": 849,
+    "position": 2,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1123,
+    "wiki_page_name": "אבי כהן (הירושלמי)"
+  },
+  {
+    "person_id": 850,
+    "position": 3,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1132,
+    "wiki_page_name": "אבי נמני"
+  },
+  {
+    "person_id": 851,
+    "position": 3,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1150,
+    "wiki_page_name": "אבי ריקן"
+  },
+  {
+    "person_id": 852,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 6091,
+    "wiki_page_name": "אברהם גרנט"
+  },
+  {
+    "person_id": 853,
+    "position": 2,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1171,
+    "wiki_page_name": "אברהם לוי"
+  },
+  {
+    "person_id": 854,
+    "position": 4,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 17734,
+    "wiki_page_name": "אדוארדו גררו"
+  },
+  {
+    "person_id": 855,
+    "position": 4,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 23843,
+    "wiki_page_name": "אוסאמה חלאילה"
+  },
+  {
+    "person_id": 856,
+    "position": 3,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 23944,
+    "wiki_page_name": "אוסקר גלוך"
+  },
+  {
+    "person_id": 857,
+    "position": 2,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1203,
+    "wiki_page_name": "אופיר דוידזאדה"
+  },
+  {
+    "person_id": 858,
+    "position": 4,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1209,
+    "wiki_page_name": "אופיר חיים"
+  },
+  {
+    "person_id": 859,
+    "position": 2,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 23947,
+    "wiki_page_name": "אופק ששון"
+  },
+  {
+    "person_id": 860,
+    "position": 1,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 14683,
+    "wiki_page_name": "אור יצחק"
+  },
+  {
+    "person_id": 861,
+    "position": 4,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 28042,
+    "wiki_page_name": "אוראל באייה"
+  },
+  {
+    "person_id": 862,
+    "position": 2,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1233,
+    "wiki_page_name": "אורי סלימאן"
+  },
+  {
+    "person_id": 863,
+    "position": 3,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1314,
+    "wiki_page_name": "אייל גולסה"
+  },
+  {
+    "person_id": 864,
+    "position": 4,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1336,
+    "wiki_page_name": "אילון אלמוג"
+  },
+  {
+    "person_id": 865,
+    "position": 3,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 6193,
+    "wiki_page_name": "איציק זוהר"
+  },
+  {
+    "person_id": 866,
+    "position": 3,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1378,
+    "wiki_page_name": "איתן יפת"
+  },
+  {
+    "person_id": 867,
+    "position": 3,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1407,
+    "wiki_page_name": "אלון ברומר"
+  },
+  {
+    "person_id": 868,
+    "position": 3,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1424,
+    "wiki_page_name": "אלון קפלן"
+  },
+  {
+    "person_id": 869,
+    "position": 4,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1447,
+    "wiki_page_name": "אלי דריקס"
+  },
+  {
+    "person_id": 870,
+    "position": 2,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1485,
+    "wiki_page_name": "אליעזר ספייר"
+  },
+  {
+    "person_id": 871,
+    "position": 1,
+    "home_player": false,
+    "naturalized": true,
+    "foreign": true,
+    "wiki_page_id": 1504,
+    "wiki_page_name": "אלכסנדר אובארוב"
+  },
+  {
+    "person_id": 872,
+    "position": 2,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 1512,
+    "wiki_page_name": "אלכסנדר פולוקארוב"
+  },
+  {
+    "person_id": 873,
+    "position": 2,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1536,
+    "wiki_page_name": "אמיר שלח"
+  },
+  {
+    "person_id": 874,
+    "position": 1,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 13601,
+    "wiki_page_name": "אנדראס יאניוטיס"
+  },
+  {
+    "person_id": 875,
+    "position": 2,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 13642,
+    "wiki_page_name": "אנדרה ג'ראלדש"
+  },
+  {
+    "person_id": 876,
+    "position": 2,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 1572,
+    "wiki_page_name": "אנריק סבוריט"
+  },
+  {
+    "person_id": 877,
+    "position": 3,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1602,
+    "wiki_page_name": "אריה מזרחי"
+  },
+  {
+    "person_id": 878,
+    "position": 3,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1609,
+    "wiki_page_name": "אריק שריקי"
+  },
+  {
+    "person_id": 879,
+    "position": 4,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1634,
+    "wiki_page_name": "בני טבק"
+  },
+  {
+    "person_id": 880,
+    "position": 3,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 13294,
+    "wiki_page_name": "בר כהן"
+  },
+  {
+    "person_id": 881,
+    "position": 3,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 23946,
+    "wiki_page_name": "בר לין"
+  },
+  {
+    "person_id": 882,
+    "position": 3,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 24189,
+    "wiki_page_name": "ברנדלי קובאס"
+  },
+  {
+    "person_id": 883,
+    "position": 4,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1658,
+    "wiki_page_name": "ברק יצחקי"
+  },
+  {
+    "person_id": 884,
+    "position": 3,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 14150,
+    "wiki_page_name": "גבי קניקובסקי"
+  },
+  {
+    "person_id": 885,
+    "position": 2,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1699,
+    "wiki_page_name": "גדי ברומר"
+  },
+  {
+    "person_id": 886,
+    "position": 4,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 27620,
+    "wiki_page_name": "ג'ורג'ה יובאנוביץ'"
+  },
+  {
+    "person_id": 887,
+    "position": 2,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 23906,
+    "wiki_page_name": "גיא מזרחי"
+  },
+  {
+    "person_id": 888,
+    "position": 2,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1718,
+    "wiki_page_name": "גיא נחמן"
+  },
+  {
+    "person_id": 889,
+    "position": 1,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1730,
+    "wiki_page_name": "גידעון אלרן"
+  },
+  {
+    "person_id": 890,
+    "position": 2,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1753,
+    "wiki_page_name": "גל פיבך"
+  },
+  {
+    "person_id": 891,
+    "position": 4,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 17751,
+    "wiki_page_name": "דור תורג'מן"
+  },
+  {
+    "person_id": 892,
+    "position": 3,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 17739,
+    "wiki_page_name": "דן ביטון"
+  },
+  {
+    "person_id": 893,
+    "position": 3,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1815,
+    "wiki_page_name": "דן גלזר"
+  },
+  {
+    "person_id": 894,
+    "position": 3,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 20072,
+    "wiki_page_name": "דני מילר"
+  },
+  {
+    "person_id": 895,
+    "position": 1,
+    "home_player": false,
+    "naturalized": true,
+    "foreign": false,
+    "wiki_page_id": 1829,
+    "wiki_page_name": "דניאל טננבאום"
+  },
+  {
+    "person_id": 896,
+    "position": 1,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1840,
+    "wiki_page_name": "דניאל פרץ"
+  },
+  {
+    "person_id": 897,
+    "position": 4,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1871,
+    "wiki_page_name": "ויקי פרץ"
+  },
+  {
+    "person_id": 898,
+    "position": 2,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 27946,
+    "wiki_page_name": "ז'וסואה סה"
+  },
+  {
+    "person_id": 899,
+    "position": 3,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1910,
+    "wiki_page_name": "חיים חג'ג'"
+  },
+  {
+    "person_id": 900,
+    "position": 4,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1937,
+    "wiki_page_name": "טל בן חיים (החלוץ)"
+  },
+  {
+    "person_id": 901,
+    "position": 4,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1959,
+    "wiki_page_name": "יהודה גרגיר"
+  },
+  {
+    "person_id": 902,
+    "position": 2,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1961,
+    "wiki_page_name": "יהודה לינקר"
+  },
+  {
+    "person_id": 903,
+    "position": 1,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1985,
+    "wiki_page_name": "יוז'י סורינוב"
+  },
+  {
+    "person_id": 904,
+    "position": 4,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 1989,
+    "wiki_page_name": "יונתן כהן"
+  },
+  {
+    "person_id": 905,
+    "position": 3,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 2583,
+    "wiki_page_name": "יוסי שושני"
+  },
+  {
+    "person_id": 906,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 6131,
+    "wiki_page_name": "יעקב גרונדמן"
+  },
+  {
+    "person_id": 907,
+    "position": 2,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 2042,
+    "wiki_page_name": "יעקב הלל"
+  },
+  {
+    "person_id": 908,
+    "position": 1,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 2088,
+    "wiki_page_name": "ירון מליקה"
+  },
+  {
+    "person_id": 909,
+    "position": 3,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 2090,
+    "wiki_page_name": "ירון עוז"
+  },
+  {
+    "person_id": 910,
+    "position": 3,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 2100,
+    "wiki_page_name": "ישראל ששון"
+  },
+  {
+    "person_id": 911,
+    "position": 2,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 2104,
+    "wiki_page_name": "כפיר חיים"
+  },
+  {
+    "person_id": 912,
+    "position": 2,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 19737,
+    "wiki_page_name": "לואיס הרננדס"
+  },
+  {
+    "person_id": 913,
+    "position": 2,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 2141,
+    "wiki_page_name": "מאור קנדיל"
+  },
+  {
+    "person_id": 914,
+    "position": 3,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 2148,
+    "wiki_page_name": "מאיר כהן"
+  },
+  {
+    "person_id": 915,
+    "position": 4,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 2152,
+    "wiki_page_name": "מאיר מליקה"
+  },
+  {
+    "person_id": 916,
+    "position": 3,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 2154,
+    "wiki_page_name": "מאיר נמני"
+  },
+  {
+    "person_id": 918,
+    "position": 2,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 2191,
+    "wiki_page_name": "מיקו בלו"
+  },
+  {
+    "person_id": 919,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 27261,
+    "wiki_page_name": "מלאדן קרסטאיץ'"
+  },
+  {
+    "person_id": 920,
+    "position": 4,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 2227,
+    "wiki_page_name": "משה גולדנברג"
+  },
+  {
+    "person_id": 921,
+    "position": 2,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 2246,
+    "wiki_page_name": "משה קונסטנטין"
+  },
+  {
+    "person_id": 922,
+    "position": 2,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 2250,
+    "wiki_page_name": "מתן בלטקסה"
+  },
+  {
+    "person_id": 923,
+    "position": 4,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 2253,
+    "wiki_page_name": "מתן חוזז"
+  },
+  {
+    "person_id": 924,
+    "position": 4,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 28795,
+    "wiki_page_name": "נג'ואן גרייב"
+  },
+  {
+    "person_id": 925,
+    "position": 3,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 12636,
+    "wiki_page_name": "נדב נידם"
+  },
+  {
+    "person_id": 926,
+    "position": 3,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 23908,
+    "wiki_page_name": "נובאטוס דיסמאס מירושי"
+  },
+  {
+    "person_id": 927,
+    "position": 3,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 2259,
+    "wiki_page_name": "נועם שוהם"
+  },
+  {
+    "person_id": 928,
+    "position": 2,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 2265,
+    "wiki_page_name": "ניני עשור"
+  },
+  {
+    "person_id": 929,
+    "position": 4,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 2279,
+    "wiki_page_name": "ניר סביליה"
+  },
+  {
+    "person_id": 930,
+    "position": 3,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 2281,
+    "wiki_page_name": "ניר קלינגר"
+  },
+  {
+    "person_id": 931,
+    "position": 4,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 23942,
+    "wiki_page_name": "סטיפה פריצה"
+  },
+  {
+    "person_id": 932,
+    "position": 4,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 1617,
+    "wiki_page_name": "סטניסלב בונדרוב"
+  },
+  {
+    "person_id": 933,
+    "position": 3,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 2297,
+    "wiki_page_name": "סיריל מקנאקי"
+  },
+  {
+    "person_id": 934,
+    "position": 3,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 2313,
+    "wiki_page_name": "עדן קארצב"
+  },
+  {
+    "person_id": 935,
+    "position": 3,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 23913,
+    "wiki_page_name": "עדן שמיר"
+  },
+  {
+    "person_id": 936,
+    "position": 2,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 2336,
+    "wiki_page_name": "עופר וילנצ'יק"
+  },
+  {
+    "person_id": 937,
+    "position": 3,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 17747,
+    "wiki_page_name": "עידו שחר"
+  },
+  {
+    "person_id": 938,
+    "position": 2,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 23847,
+    "wiki_page_name": "עידן נחמיאס"
+  },
+  {
+    "person_id": 939,
+    "position": 2,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 2360,
+    "wiki_page_name": "עמית לוי"
+  },
+  {
+    "person_id": 940,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 19768,
+    "wiki_page_name": "פטריק ואן לוון"
+  },
+  {
+    "person_id": 941,
+    "position": 4,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 2421,
+    "wiki_page_name": "קובי אברמוב"
+  },
+  {
+    "person_id": 942,
+    "position": 4,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 2423,
+    "wiki_page_name": "קובי רפואה"
+  },
+  {
+    "person_id": 943,
+    "position": 2,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 23095,
+    "wiki_page_name": "רוי רביבו"
+  },
+  {
+    "person_id": 944,
+    "position": 4,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 17737,
+    "wiki_page_name": "רונן חנציס"
+  },
+  {
+    "person_id": 945,
+    "position": 3,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 2550,
+    "wiki_page_name": "רפי פור"
+  },
+  {
+    "person_id": 946,
+    "position": 2,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 28041,
+    "wiki_page_name": "שון עדרי"
+  },
+  {
+    "person_id": 947,
+    "position": 2,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 2589,
+    "wiki_page_name": "שחר פיבן"
+  },
+  {
+    "person_id": 948,
+    "position": 3,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 2612,
+    "wiki_page_name": "שלומי בן חמו"
+  },
+  {
+    "person_id": 949,
+    "position": 2,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 2646,
+    "wiki_page_name": "שרן ייני"
+  }
+]

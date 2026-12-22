@@ -39,3 +39,21 @@ class Result(IntEnum):
     WIN = 1
     DRAW = 2
     LOSS = 3
+
+
+class Position(IntEnum):
+    """A player's main position (the wiki's `MainPosition`, T30). Each sport has its own codes
+    on the wiki, so the values here are unique across sports and `domain/squad.py` maps them."""
+
+    GOALKEEPER = 1
+    DEFENDER = 2
+    MIDFIELDER = 3
+    ATTACKER = 4
+    GUARD = 5
+    FORWARD = 6
+    CENTER = 7
+    LIBERO = 8
+    OUTSIDE_HITTER = 9
+    SETTER = 10
+    MIDDLE_BLOCKER = 11
+    OPPOSITE = 12

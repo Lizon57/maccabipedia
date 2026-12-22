@@ -1,0 +1,216 @@
+/* The staff card (T30). Phone: coach rows of two short lines, roles in 3 columns. From 48rem:
+   the title shows, silhouettes grow, and four forms (one coach; several; one coach and roles;
+   several and roles) lay the coaches and roles out by the room there is. */
+.card {
+  box-sizing: border-box;
+  --unknown-color: var(--color-fg-muted);
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+}
+
+.title {
+  margin: 0;
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+}
+
+.coaches,
+.roles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.coach {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: center;
+  padding-block: var(--space-2);
+}
+
+.coach + .coach {
+  border-block-start: 1px solid var(--color-border-soft);
+}
+
+.coach > svg {
+  inline-size: 40px;
+  block-size: 40px;
+}
+
+.text {
+  min-inline-size: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+}
+
+.name {
+  color: var(--color-fg-brand);
+  font-size: var(--text-sm);
+}
+
+.role,
+.record {
+  margin: 0;
+  color: var(--color-fg-secondary);
+  font-size: var(--text-2xs);
+  line-height: 1.35;
+}
+
+.roles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+  border-block-start: 1px solid var(--color-border-soft);
+}
+
+.member {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  line-height: 1.3;
+}
+
+.member-role {
+  color: var(--color-fg-muted);
+  font-size: var(--text-2xs);
+}
+
+.member-name {
+  font-size: var(--text-xs);
+}
+
+/* A card with only roles has no coach above them to draw a line from. */
+.body > .roles:first-child {
+  border-block-start: 0;
+}
+
+@media (min-width: 48rem) {
+  .card {
+    padding: var(--space-4);
+  }
+
+  .title {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    overflow: visible;
+    clip-path: none;
+    margin-block-end: var(--space-2);
+    color: var(--color-fg-strong);
+    font-size: var(--text-base);
+  }
+
+  .coach {
+    grid-template-columns: 56px minmax(0, 1fr);
+    padding-block: var(--space-3);
+  }
+
+  .coach > svg {
+    inline-size: 56px;
+    block-size: 56px;
+  }
+
+  .head {
+    display: block;
+  }
+
+  .name {
+    display: block;
+    font-size: var(--text-md);
+  }
+
+  .role,
+  .record {
+    font-size: var(--text-xs);
+  }
+
+  .roles {
+    gap: var(--space-3) var(--space-4);
+    padding-block: var(--space-3) 0;
+  }
+
+  .member-name {
+    font-size: var(--text-base);
+  }
+
+  /* One coach, no roles: a big silhouette with the text beside it, the pair centred. */
+  .solo .coaches {
+    display: flex;
+    justify-content: center;
+  }
+
+  .solo .coach {
+    grid-template-columns: auto auto;
+    gap: var(--space-4);
+    padding-block: var(--space-2);
+  }
+
+  .solo .coach > svg {
+    inline-size: 96px;
+    block-size: 96px;
+  }
+
+  .solo .name {
+    font-size: var(--text-xl);
+  }
+
+  .solo .role,
+  .solo .record {
+    font-size: var(--text-base);
+  }
+
+  /* Several coaches: side by side, three across at 1280. */
+  .multi .coaches,
+  .multi-roles .coaches {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 0 var(--space-5);
+  }
+
+  .multi .coach + .coach,
+  .multi-roles .coach + .coach {
+    border-block-start: 0;
+  }
+
+  /* One coach and roles: the coach first, a line, then the roles in columns. */
+  .coach-roles .body {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .coach-roles .roles {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    margin-inline-start: var(--space-4);
+    padding: 0;
+    padding-inline-start: var(--space-4);
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--color-border-soft);
+  }
+
+  /* Roles with several coaches: a row under them. */
+  .multi-roles .roles {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    margin-block-start: var(--space-2);
+  }
+}

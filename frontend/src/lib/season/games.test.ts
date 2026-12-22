@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import type { Achievement, GameSummary, SeasonGames } from "./api/types";
-import { links } from "./routes";
-import { seasonGamesModel } from "./season-games";
+import type { Achievement, GameSummary, SeasonGames } from "../api/types";
+import { links } from "../routes";
+import { seasonGamesModel } from "./games";
 
 const LEAGUE = { id: 1, name: "ליגה לאומית", official: true };
 const CUP = { id: 2, name: "גביע המדינה", official: true };
@@ -48,6 +48,7 @@ function season(games: GameSummary[], shelf: Achievement[] = []): SeasonGames {
     },
     achievements: shelf,
     games,
+    squad: { coaches: [], staff: [], players: [], lineups_partial: false },
   };
 }
 

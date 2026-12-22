@@ -11,7 +11,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from maccabipedia.domain.enums import Awarded, HomeAway, Penalties, Sport
+from maccabipedia.domain.enums import Awarded, HomeAway, Penalties, Position, Sport
 
 KICKOFF_PATTERN = r"^([01]\d|2[0-3]):[0-5]\d$"
 
@@ -171,3 +171,34 @@ class Official(Row):
     person_id: int
     role: Literal["head_coach"]
     side: SideName
+
+
+class Profile(Row):
+    """What a Maccabi player's profile page says (T30): his main position and the three flags
+    the season page shows as icons. One row per person with a matching profile page."""
+
+    person_id: int
+    position: Position | None
+    home_player: bool
+    naturalized: bool
+    foreign: bool
+    wiki_page_id: int
+    wiki_page_name: str
+
+
+class SeasonCaptain(Row):
+    """A captain the season page's text names (basketball, volleyball). Lineup captains are
+    derived from the lineups (`domain/squad.py`), never stored."""
+
+    season_id: int
+    person_id: int
+
+
+class SeasonStaff(Row):
+    """One member of the season page's `צוות מקצועי` (volleyball), in the page's order. A name
+    only: no person until a page needs one. A head coach is dropped by the API, not here."""
+
+    season_id: int
+    line: int
+    name: str
+    role: str | None

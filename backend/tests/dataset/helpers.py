@@ -91,3 +91,51 @@ def game_id(data_dir: Path, page_id: int) -> int:
 
 def rows_of(rows: list[dict[str, Any]], game: int) -> list[dict[str, Any]]:
     return [row for row in rows if row["game_id"] == game]
+
+
+def add_raw_file(
+    data_dir: Path,
+    path: str,
+    table: str,
+    sport: str,
+    rows: list[dict[str, Any]],
+    season: str | None = None,
+) -> None:
+    """Add (or replace) any raw file (profiles, season pages) and list it in the manifest."""
+    cargo = data_dir / "raw" / "cargo"
+    text = _dump(rows)
+    (cargo / path).parent.mkdir(parents=True, exist_ok=True)
+    (cargo / path).write_text(text, encoding="utf-8", newline="\n")
+    manifest = json.loads((cargo / "manifest.json").read_text(encoding="utf-8"))
+    manifest["files"] = [f for f in manifest["files"] if f["path"] != path]
+    manifest["files"].append(
+        {
+            "path": path,
+            "table": table,
+            "sport": sport,
+            "season": season,
+            "fields": [],
+            "query": "fixture",
+            "rows": len(rows),
+            "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+        }
+    )
+    _write_manifest(cargo, manifest)
+
+
+def profile_row(page_name: str, page_id: int, **columns: Any) -> dict[str, Any]:
+    """A raw profile row (`Profiles`, `Basketball_Players`, `Volleyball_Players`)."""
+    return {
+        "MainPosition": None,
+        "HomePlayer": None,
+        "RootedPlayer": None,
+        "ForeignPlayer": None,
+        **columns,
+        "_pageName": page_name,
+        "_pageID": page_id,
+    }
+
+
+def season_page_row(sport: str, season: str, page_id: int, text: str) -> dict[str, Any]:
+    prefix = {"basketball": "כדורסל:", "volleyball": "כדורעף:"}[sport]
+    return {"_pageID": page_id, "_pageName": f"{prefix}עונת {season}", "wikitext": text}

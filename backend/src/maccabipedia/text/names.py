@@ -61,8 +61,9 @@ def match_key(text: str) -> str:
     return collapse_whitespace(text).casefold()
 
 
-# The wiki's stand-in for a player nobody knows: `לא-ידוע-<team>`, `לא-ידוע2-<team>` ...
-_PLACEHOLDER = re.compile(r"^לא-ידוע\d*-.+$")
+# The wiki's stand-in for a player nobody knows: `לא-ידוע-<team>`, `לא-ידוע2-<team>` ..., and the
+# bare `לא ידוע` / `(לא ידוע)` / `לא-ידוע` (T30).
+_PLACEHOLDER = re.compile(r"^(?:לא-ידוע\d*(?:-.+)?|לא ידוע|\(לא ידוע\))$")
 
 
 def is_placeholder_name(text: str) -> bool:

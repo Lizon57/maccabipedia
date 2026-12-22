@@ -1,18 +1,10 @@
 import type { ReactNode } from "react";
 import type { Sport } from "@/lib/api/types";
+import type { CrumbItem } from "@/lib/crumbs";
 import styles from "./hero-band.module.css";
 import { SPORT_ART } from "./hero-sport-art";
 import { MaybeLink } from "./maybe-link";
 import { PageColumn } from "./page-column";
-
-export type CrumbItem = {
-  key: string;
-  label: string;
-  /** null: the page is not built yet (muted text with a screen-reader "(בקרוב)"). */
-  href: string | null;
-  /** Hidden below 48rem (the accent line already says it). */
-  phoneHidden?: boolean;
-};
 
 type Props = {
   sport: Sport;

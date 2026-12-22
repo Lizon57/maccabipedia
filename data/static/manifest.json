@@ -1,6 +1,6 @@
 {
   "format_version": 2,
-  "raw_manifest_sha256": "04f6dce6bafc7bcecbc950e5f76562d7db2be8ebd67c72e3438d6594a5b88cd2",
+  "raw_manifest_sha256": "dbd3b203b5e4b6c26fd2993384f6be946e8dd951a599ea4d93de8bb1f45104e1",
   "row_counts": {
     "basketball/achievements.json": 13,
     "basketball/competitions.json": 9,
@@ -19,6 +19,9 @@
     "basketball/player_lines/1976-77.json": 635,
     "basketball/player_lines/2011-12.json": 1500,
     "basketball/player_lines/2025-26.json": 1750,
+    "basketball/profiles.json": 52,
+    "basketball/season_captains.json": 3,
+    "basketball/season_staff.json": 0,
     "basketball/teams.json": 70,
     "football/achievements.json": 12,
     "football/competitions.json": 9,
@@ -34,6 +37,7 @@
     "football/officials/1976-77.json": 70,
     "football/officials/1993-94.json": 110,
     "football/officials/2021-22.json": 116,
+    "football/profiles.json": 102,
     "football/teams.json": 42,
     "people.json": 2782,
     "seasons.json": 7,
@@ -55,6 +59,9 @@
     "volleyball/player_lines/1976-77.json": 134,
     "volleyball/player_lines/1997-98.json": 352,
     "volleyball/player_lines/2022-23.json": 1023,
+    "volleyball/profiles.json": 37,
+    "volleyball/season_captains.json": 1,
+    "volleyball/season_staff.json": 6,
     "volleyball/teams.json": 39
   },
   "file_sha256": {
@@ -75,6 +82,9 @@
     "basketball/player_lines/1976-77.json": "c7da5662bcc90e8dd936e1308c52656fd12ed6680c2176e411f83a243a35a9b7",
     "basketball/player_lines/2011-12.json": "1e6a027d403859f7d4712b4781e90df077e2d17c58354226952b1786087a65c1",
     "basketball/player_lines/2025-26.json": "d60d67b327e8941741b6158dc73d96eb6d9bb9e292f10f9238433f8cfe547d4d",
+    "basketball/profiles.json": "9db136b75032215cf5fe300551afd28266576fa8efd5bf4a7f474a3b73704c70",
+    "basketball/season_captains.json": "9f01725a8302e9ee59cf1019f65753e307baf4424d751040f83fac52119bfd5f",
+    "basketball/season_staff.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
     "basketball/teams.json": "913a96894cdb4e7d3ce1d5a2841e6c4d897738d17cd04846371c7dc22a925582",
     "football/achievements.json": "b4d00dbbd3e688b032332808cd7e33d81d6ce241fed33ae7a9b39003735d1402",
     "football/competitions.json": "82ea6e406c7dee3ed1b9d0afd1d0a65a7d598fc3d6b10b8338a0317ed4befe3b",
@@ -90,6 +100,7 @@
     "football/officials/1976-77.json": "d9318a77cb298563c9bca4071f3e8b3a27aedd3bcaff14d33e197a394c888d07",
     "football/officials/1993-94.json": "f56eedc3c3143783472d396f0902329e70bd2aceedea90fbe62ad8782bf75452",
     "football/officials/2021-22.json": "86e318709f3c1cf1cff965030d294b5e73597c92c161d2cb7deee1c71a2ff1a5",
+    "football/profiles.json": "d61d4247ab4ff843c0a8f5c94a7d00a0881a72c095468b2bbc6c9886a526cf3e",
     "football/teams.json": "2e054b0bd9487c35d8765dd4adfac7ae3088645e90e4a542be0a780af12272a2",
     "people.json": "9094f381c8be5c4f0d26fded7749456f6266b01c68500bcf8f05a761f85fbe52",
     "seasons.json": "74a1952c9841d86482471aecf5af919a0ee2695efbef748c7ff0bcc24ce4da6a",
@@ -111,6 +122,9 @@
     "volleyball/player_lines/1976-77.json": "a17f9459a4be76ed6b85f1ccd45a1bb0f8f3887a17906837d77831d0c1d89a41",
     "volleyball/player_lines/1997-98.json": "143c0f0598b470b4c0bf96a4d2ec2fab005670c465da379df38f3800ecba93f1",
     "volleyball/player_lines/2022-23.json": "f5f18801c9451f56aecf26484ae856a1d969cc35379e0381be8e31288389bf47",
+    "volleyball/profiles.json": "a667770989b27229c224667b2896cd5b53ed156428757167291b153ded620703",
+    "volleyball/season_captains.json": "7171e19b11f6d97378809f12a9581ee6a7385af324bc7f229ce0ae2c008bfe5a",
+    "volleyball/season_staff.json": "2f41f187c9df7078c935b346ac14434569e77174b124b5655a53d0f9903f6544",
     "volleyball/teams.json": "953d99e16b16846ffef7558eaca9ec33f2cf8b6237f51fbf8d4649c6de3953a9"
   }
 }

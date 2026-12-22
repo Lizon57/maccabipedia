@@ -1,0 +1,54 @@
+import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
+import type { StaffCardModel } from "@/lib/season/squad";
+import { CoachSilhouette } from "./player-icons";
+import styles from "./staff-card.module.css";
+import { WordsText } from "./words";
+
+/** "הצוות המקצועי": a row per head coach (round silhouette, name, role and dates, record), then
+ * the other roles. The form (one coach, several, with roles) only changes the layout. */
+export function StaffCard({ model }: { model: StaffCardModel }) {
+  return (
+    <section
+      className={`${styles.card} ${styles[model.form]}`}
+      aria-labelledby="squad-staff-heading"
+    >
+      <h3 id="squad-staff-heading" className={styles.title}>
+        {model.title}
+      </h3>
+      <div className={styles.body}>
+        {model.coaches.length > 0 && (
+          <ul className={styles.coaches}>
+            {model.coaches.map((coach) => (
+              <li key={coach.key} className={styles.coach}>
+                <CoachSilhouette />
+                <div className={styles.text}>
+                  <div className={styles.head}>
+                    <strong className={styles.name}>
+                      <ValueOrUnknown value={coach.name} />
+                    </strong>
+                    <span className={styles.role}>
+                      <WordsText words={coach.role} />
+                    </span>
+                  </div>
+                  <p className={styles.record}>{coach.record}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        {model.staff.length > 0 && (
+          <ul className={styles.roles}>
+            {model.staff.map((member) => (
+              <li key={member.key} className={styles.member}>
+                {member.role !== null && (
+                  <span className={styles["member-role"]}>{member.role}</span>
+                )}
+                <strong className={styles["member-name"]}>{member.name}</strong>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  );
+}

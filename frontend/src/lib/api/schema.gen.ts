@@ -440,6 +440,7 @@ export interface components {
              * @description All games, official or not.
              */
             games: components["schemas"]["GameSummary"][];
+            squad: components["schemas"]["Squad"];
         };
         /** SeasonRef */
         SeasonRef: {
@@ -491,6 +492,110 @@ export interface components {
             season_count: number;
             /** Game Count */
             game_count: number;
+        };
+        /** Squad */
+        Squad: {
+            /**
+             * Coaches
+             * @description Head coaches in date order.
+             */
+            coaches: components["schemas"]["SquadCoach"][];
+            /**
+             * Staff
+             * @description Other roles; empty in football and basketball.
+             */
+            staff: components["schemas"]["SquadStaff"][];
+            /**
+             * Players
+             * @description In the owner's order: by position, then games, goals / points, name.
+             */
+            players: components["schemas"]["SquadPlayer"][];
+            /**
+             * Lineups Partial
+             * @description Some official game with a result has no lineup or a short one.
+             */
+            lineups_partial: boolean;
+        };
+        /** SquadCoach */
+        SquadCoach: {
+            person: components["schemas"]["PersonRef"];
+            /**
+             * First Game
+             * Format: date
+             * @description The first official game of the season he coached.
+             */
+            first_game: string;
+            /**
+             * Last Game
+             * Format: date
+             */
+            last_game: string;
+            /** Games */
+            games: number;
+            /**
+             * Wins
+             * @description By the site's result rule: a shoot-out decides.
+             */
+            wins: number;
+            /**
+             * Draws
+             * @description Always 0 in basketball and volleyball.
+             */
+            draws: number;
+            /** Losses */
+            losses: number;
+        };
+        /** SquadPlayer */
+        SquadPlayer: {
+            person: components["schemas"]["PersonRef"];
+            /**
+             * Number
+             * @description The number worn in most official games (a tie: the earliest); null when unknown. 0 is real in basketball; in football it means unknown, so it is null.
+             */
+            number: number | null;
+            /**
+             * Position
+             * @description From the player's profile; null when none (shown as `ללא עמדה`).
+             */
+            position: ("goalkeeper" | "defender" | "midfielder" | "attacker" | "guard" | "forward" | "center" | "libero" | "outside_hitter" | "setter" | "middle_blocker" | "opposite") | null;
+            /**
+             * Games
+             * @description Official games he took part in (0 = in a lineup, never played).
+             */
+            games: number;
+            /**
+             * Scored
+             * @description Goals (football), points (basketball, volleyball); null when unknown for every line of his.
+             */
+            scored: number | null;
+            /**
+             * Clean Sheets
+             * @description Football goalkeepers who started; else 0.
+             */
+            clean_sheets: number;
+            /** Captain */
+            captain: boolean;
+            /** Home Player */
+            home_player: boolean;
+            /** Naturalized */
+            naturalized: boolean;
+            /** Foreign */
+            foreign: boolean;
+            /**
+             * Top Scorer
+             * @description Most goals / points of the season (above 0; ties all).
+             */
+            top_scorer: boolean;
+        };
+        /**
+         * SquadStaff
+         * @description A non-coach staff member, from the season page's text (volleyball only today).
+         */
+        SquadStaff: {
+            /** Name */
+            name: string;
+            /** Role */
+            role: string | null;
         };
         /** TeamRef */
         TeamRef: {

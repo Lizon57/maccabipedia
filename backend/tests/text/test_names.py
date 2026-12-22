@@ -79,5 +79,11 @@ def test_placeholder_names_are_recognised() -> None:
     assert is_placeholder_name("לא-ידוע-האקן")
     assert is_placeholder_name("לא-ידוע2-אולבורג")
     assert not is_placeholder_name("לאון פרידריך")
-    assert not is_placeholder_name("לא ידוע")
+    # the bare forms are not a player either (T30): not in a squad
+    assert is_placeholder_name("לא ידוע")
+    assert is_placeholder_name("(לא ידוע)")
+    assert is_placeholder_name("לא-ידוע")
+    assert is_placeholder_name("לא-ידוע3")
+    assert not is_placeholder_name("(לא ידוע")
+    assert not is_placeholder_name("לא ידוע כהן")
     assert not is_placeholder_name("דני כהן")

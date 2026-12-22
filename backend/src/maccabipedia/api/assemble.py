@@ -19,6 +19,7 @@ from maccabipedia.api.schemas import (
     GameSummary,
     HomeAwayName,
     PenaltiesName,
+    PersonRef,
     Record,
     ResultName,
     Score,
@@ -30,8 +31,9 @@ from maccabipedia.api.schemas import (
 from maccabipedia.domain import rules, shelf
 from maccabipedia.domain.enums import Awarded, HomeAway, Penalties, Result, Sport
 from maccabipedia.domain.models import Achievement as AchievementRow
-from maccabipedia.domain.models import Competition, Game, Season, Team, Venue
+from maccabipedia.domain.models import Competition, Game, Person, Season, Team, Venue
 from maccabipedia.domain.season_slug import season_slug
+from maccabipedia.text.names import is_placeholder_name
 
 HOME_AWAY_NAMES: dict[HomeAway, HomeAwayName] = {
     HomeAway.HOME: "home",
@@ -59,6 +61,11 @@ class Refs:
     teams: Mapping[int, Team]  # this sport's
     competitions: Mapping[int, Competition]  # this sport's
     venues: Mapping[int, Venue]
+
+
+def person_ref(person: Person) -> PersonRef:
+    """A person as the API shows him; the wiki's stand-in names are marked `placeholder`."""
+    return PersonRef(id=person.id, name=person.name, placeholder=is_placeholder_name(person.name))
 
 
 def competition_ref(competition: Competition) -> CompetitionRef:

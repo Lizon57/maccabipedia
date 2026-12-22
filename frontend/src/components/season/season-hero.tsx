@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { FactsList } from "@/components/ui/facts-list";
 import { HeroBand } from "@/components/ui/hero-band";
 import type { Sport } from "@/lib/api/types";
-import type { SeasonHeroModel } from "@/lib/season";
+import type { SeasonHeroModel } from "@/lib/season/hero";
 import styles from "./season-hero.module.css";
 import { TitleShelf } from "./title-shelf";
 

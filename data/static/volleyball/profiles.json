@@ -1,0 +1,335 @@
+[
+  {
+    "person_id": 950,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 38198,
+    "wiki_page_name": "כדורעף:אבי ברמן"
+  },
+  {
+    "person_id": 951,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 39625,
+    "wiki_page_name": "כדורעף:אבי פומרנץ"
+  },
+  {
+    "person_id": 952,
+    "position": 9,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 38185,
+    "wiki_page_name": "כדורעף:אופיר אלקובי"
+  },
+  {
+    "person_id": 953,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 39627,
+    "wiki_page_name": "כדורעף:איתן רכטמן"
+  },
+  {
+    "person_id": 954,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 39407,
+    "wiki_page_name": "כדורעף:אלון גרינברג"
+  },
+  {
+    "person_id": 955,
+    "position": 11,
+    "home_player": false,
+    "naturalized": true,
+    "foreign": false,
+    "wiki_page_id": 38124,
+    "wiki_page_name": "כדורעף:אלכס זגורנקו"
+  },
+  {
+    "person_id": 956,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 39409,
+    "wiki_page_name": "כדורעף:אלכסנדר גברילוב"
+  },
+  {
+    "person_id": 957,
+    "position": 12,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 36798,
+    "wiki_page_name": "כדורעף:אלכסנדר סאפונוב"
+  },
+  {
+    "person_id": 958,
+    "position": 11,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 39408,
+    "wiki_page_name": "כדורעף:אמיר גרינברג"
+  },
+  {
+    "person_id": 959,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 39633,
+    "wiki_page_name": "כדורעף:אסף מעיין"
+  },
+  {
+    "person_id": 960,
+    "position": 11,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 38186,
+    "wiki_page_name": "כדורעף:ארז שכטר"
+  },
+  {
+    "person_id": 961,
+    "position": 10,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 38000,
+    "wiki_page_name": "כדורעף:ארתורו איגלסיאס"
+  },
+  {
+    "person_id": 962,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 41162,
+    "wiki_page_name": "כדורעף:גבי רוטר"
+  },
+  {
+    "person_id": 963,
+    "position": 8,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 38003,
+    "wiki_page_name": "כדורעף:ג'ון קרינגל"
+  },
+  {
+    "person_id": 964,
+    "position": 8,
+    "home_player": false,
+    "naturalized": true,
+    "foreign": false,
+    "wiki_page_id": 37998,
+    "wiki_page_name": "כדורעף:ג'וש אייזנברג"
+  },
+  {
+    "person_id": 965,
+    "position": 9,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 37952,
+    "wiki_page_name": "כדורעף:גיא כהן"
+  },
+  {
+    "person_id": 966,
+    "position": 9,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": true,
+    "wiki_page_id": 37999,
+    "wiki_page_name": "כדורעף:ג'יאנלוקה גראסו"
+  },
+  {
+    "person_id": 968,
+    "position": 10,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 38136,
+    "wiki_page_name": "כדורעף:גל גלילי"
+  },
+  {
+    "person_id": 969,
+    "position": 11,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 35537,
+    "wiki_page_name": "כדורעף:גנדי סוקולוב"
+  },
+  {
+    "person_id": 970,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 39532,
+    "wiki_page_name": "כדורעף:הוזיאס ברמן"
+  },
+  {
+    "person_id": 971,
+    "position": 9,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 38429,
+    "wiki_page_name": "כדורעף:טלי כהן"
+  },
+  {
+    "person_id": 972,
+    "position": 12,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 38001,
+    "wiki_page_name": "כדורעף:יגור מוטורני"
+  },
+  {
+    "person_id": 973,
+    "position": 10,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 39623,
+    "wiki_page_name": "כדורעף:לוי מלכין"
+  },
+  {
+    "person_id": 974,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 39626,
+    "wiki_page_name": "כדורעף:מאיר רזניק"
+  },
+  {
+    "person_id": 975,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 39620,
+    "wiki_page_name": "כדורעף:משה ליכטנטל"
+  },
+  {
+    "person_id": 976,
+    "position": 11,
+    "home_player": true,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 38002,
+    "wiki_page_name": "כדורעף:ניקיטה מרון"
+  },
+  {
+    "person_id": 978,
+    "position": 9,
+    "home_player": false,
+    "naturalized": true,
+    "foreign": false,
+    "wiki_page_id": 37951,
+    "wiki_page_name": "כדורעף:סאם בורגי"
+  },
+  {
+    "person_id": 979,
+    "position": 11,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 36566,
+    "wiki_page_name": "כדורעף:סלבה בצ'קלה"
+  },
+  {
+    "person_id": 980,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 39632,
+    "wiki_page_name": "כדורעף:עידו כהן"
+  },
+  {
+    "person_id": 981,
+    "position": 11,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 39534,
+    "wiki_page_name": "כדורעף:עמי וייס"
+  },
+  {
+    "person_id": 982,
+    "position": null,
+    "home_player": false,
+    "naturalized": true,
+    "foreign": false,
+    "wiki_page_id": 39410,
+    "wiki_page_name": "כדורעף:פאבל ורנקוב"
+  },
+  {
+    "person_id": 983,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 41083,
+    "wiki_page_name": "כדורעף:פליקס בנצ'רסקי"
+  },
+  {
+    "person_id": 984,
+    "position": 9,
+    "home_player": false,
+    "naturalized": true,
+    "foreign": false,
+    "wiki_page_id": 36571,
+    "wiki_page_name": "כדורעף:קווין פוייר"
+  },
+  {
+    "person_id": 985,
+    "position": 10,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 38004,
+    "wiki_page_name": "כדורעף:רועי הורוביץ"
+  },
+  {
+    "person_id": 986,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 39616,
+    "wiki_page_name": "כדורעף:רן לרנר"
+  },
+  {
+    "person_id": 987,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 41145,
+    "wiki_page_name": "כדורעף:רן פרלמן"
+  },
+  {
+    "person_id": 988,
+    "position": 8,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "wiki_page_id": 39413,
+    "wiki_page_name": "כדורעף:רפי רולניק"
+  }
+]

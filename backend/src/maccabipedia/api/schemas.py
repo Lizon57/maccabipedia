@@ -113,6 +113,83 @@ class Achievement(_Model):
     title: TitleName | None = Field(description="Null when the competition was not won.")
 
 
+class PersonRef(_Model):
+    id: int
+    name: str
+    placeholder: bool = Field(
+        description="The wiki's stand-in for an unknown player (`לא-ידוע-…`): show `לא ידוע`."
+    )
+
+
+# The season squad (T30): who played, who coached. Official games only (D82).
+PositionName = Literal[
+    "goalkeeper",
+    "defender",
+    "midfielder",
+    "attacker",
+    "guard",
+    "forward",
+    "center",
+    "libero",
+    "outside_hitter",
+    "setter",
+    "middle_blocker",
+    "opposite",
+]
+
+
+class SquadCoach(_Model):
+    person: PersonRef
+    first_game: date = Field(description="The first official game of the season he coached.")
+    last_game: date
+    games: int
+    wins: int = Field(description="By the site's result rule: a shoot-out decides.")
+    draws: int = Field(description="Always 0 in basketball and volleyball.")
+    losses: int
+
+
+class SquadStaff(_Model):
+    """A non-coach staff member, from the season page's text (volleyball only today)."""
+
+    name: str
+    role: str | None
+
+
+class SquadPlayer(_Model):
+    person: PersonRef
+    number: int | None = Field(
+        description="The number worn in most official games (a tie: the earliest); null when "
+        "unknown. 0 is real in basketball; in football it means unknown, so it is null."
+    )
+    position: PositionName | None = Field(
+        description="From the player's profile; null when none (shown as `ללא עמדה`)."
+    )
+    games: int = Field(
+        description="Official games he took part in (0 = in a lineup, never played)."
+    )
+    scored: int | None = Field(
+        description="Goals (football), points (basketball, volleyball); null when unknown "
+        "for every line of his."
+    )
+    clean_sheets: int = Field(description="Football goalkeepers who started; else 0.")
+    captain: bool
+    home_player: bool
+    naturalized: bool
+    foreign: bool
+    top_scorer: bool = Field(description="Most goals / points of the season (above 0; ties all).")
+
+
+class Squad(_Model):
+    coaches: list[SquadCoach] = Field(description="Head coaches in date order.")
+    staff: list[SquadStaff] = Field(description="Other roles; empty in football and basketball.")
+    players: list[SquadPlayer] = Field(
+        description="In the owner's order: by position, then games, goals / points, name."
+    )
+    lineups_partial: bool = Field(
+        description="Some official game with a result has no lineup or a short one."
+    )
+
+
 class SeasonGames(_Model):
     sport: Sport
     season: SeasonRef
@@ -121,6 +198,7 @@ class SeasonGames(_Model):
         description="Official competitions only, in the agreed importance order."
     )
     games: list[GameSummary] = Field(description="All games, official or not.")
+    squad: Squad
 
 
 class GameLink(_Model):
@@ -135,14 +213,6 @@ SideName = Literal["maccabi", "opponent"]
 PeriodKind = Literal["half", "quarter", "overtime", "set", "golden_set"]
 FootballEventName = Literal["goal", "assist", "yellow", "second_yellow", "red", "sub_in", "sub_out"]
 FootballEventHow = Literal["penalty", "own_goal", "header", "free_kick"]
-
-
-class PersonRef(_Model):
-    id: int
-    name: str
-    placeholder: bool = Field(
-        description="The wiki's stand-in for an unknown player (`לא-ידוע-…`): show `לא ידוע`."
-    )
 
 
 class BasketballLine(_Model):

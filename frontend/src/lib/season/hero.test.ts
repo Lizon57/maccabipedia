@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Achievement, GameSummary, SeasonGames, SeasonRecord, Sport } from "./api/types";
-import { seasonHeroModel } from "./season";
+import type { Achievement, GameSummary, SeasonGames, SeasonRecord, Sport } from "../api/types";
+import { seasonHeroModel } from "./hero";
 
 const NONE = { previous: null, next: null };
 
@@ -52,6 +52,7 @@ function season(
     record: rec,
     achievements,
     games,
+    squad: { coaches: [], staff: [], players: [], lineups_partial: false },
   };
 }
 

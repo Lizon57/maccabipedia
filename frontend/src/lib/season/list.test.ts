@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError } from "./api/client";
-import type { SeasonSummary } from "./api/types";
+import { ApiError } from "../api/client";
+import type { SeasonSummary } from "../api/types";
 
 const listSeasons = vi.fn();
-vi.mock("./api/client", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./api/client")>()),
+vi.mock("../api/client", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../api/client")>()),
   listSeasons: (...args: unknown[]) => listSeasons(...args),
 }));
 
-const { adjacentSeasons, fetchSeasonList, latestSeasons } = await import("./season-list");
+const { adjacentSeasons, fetchSeasonList, latestSeasons } = await import("./list");
 
 function summary(label: string, id: number): SeasonSummary {
   const slug = label.replace("/", "-");

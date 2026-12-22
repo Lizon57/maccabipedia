@@ -5,7 +5,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -96,6 +96,46 @@ class CargoClient:
         if not isinstance(data, dict) or not isinstance(data.get("cargofields"), dict):
             raise CargoError(f"cargofields for {table}: unexpected answer {str(data)[:500]}")
         return list(data["cargofields"])
+
+    def season_pages(self, titles: Sequence[str]) -> list[Row]:
+        """The wikitext of the pages with these titles (at most ``SEASON_PAGES_CHUNK``).
+
+        One row per page that exists: ``_pageID``, ``_pageName``, ``wikitext``; a missing page
+        has no row. Rows come back sorted by ``_pageID``.
+        """
+        if len(titles) > config.SEASON_PAGES_CHUNK:
+            raise CargoError(f"at most {config.SEASON_PAGES_CHUNK} titles a request")
+        query = urllib.parse.urlencode(
+            {
+                "action": "query",
+                "prop": "revisions",
+                "rvprop": "content",
+                "rvslots": "main",
+                "titles": "|".join(titles),
+                "format": "json",
+                "formatversion": "2",
+            }
+        )
+        data = self._get_json(f"{config.API_ENDPOINT}?{query}")
+        pages = data.get("query", {}).get("pages") if isinstance(data, dict) else None
+        if not isinstance(pages, list):
+            raise CargoError(
+                f"revisions of {len(titles)} page(s): unexpected answer {str(data)[:500]}"
+            )
+        rows: list[Row] = []
+        for page in pages:
+            if page.get("missing") or page.get("invalid"):
+                continue
+            try:
+                content = page["revisions"][0]["slots"]["main"]["content"]
+                rows.append(
+                    {"_pageID": page["pageid"], "_pageName": page["title"], "wikitext": content}
+                )
+            except KeyError, IndexError, TypeError:
+                raise CargoError(
+                    f"page {page.get('title')!r}: no wikitext in {str(page)[:300]}"
+                ) from None
+        return sorted(rows, key=lambda row: row["_pageID"])
 
     def export(self, table: str, fields: list[str], where: str | None = None) -> list[Row]:
         """All rows of a table, paged by ``limit``/``offset`` until a short page."""

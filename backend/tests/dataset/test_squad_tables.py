@@ -1,0 +1,438 @@
+"""The squad tables of the build (T30): profiles, the season pages' captains and staff."""
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+from pydantic import BaseModel
+
+from maccabipedia.dataset import build, validate, validate_squad
+from maccabipedia.dataset.tables import profiles, season_pages
+from maccabipedia.dataset.tables.common import RawFile
+from maccabipedia.domain.enums import Position, Sport
+from maccabipedia.domain.models import Person, Profile, Season, SeasonCaptain, SeasonStaff
+from tests.dataset.fixtures import boxscores as fx
+from tests.dataset.helpers import (
+    add_players,
+    add_raw_file,
+    copy_fixture,
+    profile_row,
+    read_static,
+    season_page_row,
+)
+
+FOOTBALL_PAGE = 8254  # 1976/77
+BASKETBALL_PAGE = 52229  # 1976/77
+KEEPER, STRIKER, SUB = "דני כהן", "יוסי לוי", "אבי דהן"
+
+
+@pytest.fixture
+def data_dir(tmp_path: Path) -> Path:
+    return copy_fixture(tmp_path)
+
+
+def profile_file(sport: Sport, rows: list[dict[str, Any]]) -> RawFile:
+    return RawFile(profiles.PROFILES_TABLES[sport], sport, None, [*rows])
+
+
+def known(*names: str, sport: Sport = Sport.FOOTBALL) -> dict[Sport, set[str]]:
+    keys = {f"person:{sport.value}:{name}" for name in names}
+    return {s: keys if s is sport else set() for s in Sport}
+
+
+# --- the season page's text ----------------------------------------------------------------
+
+
+def test_captains_are_read_from_one_or_two_parameters() -> None:
+    assert season_pages.parse_captains("{{x\n|קפטן=גנדי סוקולוב\n|סגל=\n}}") == ["גנדי סוקולוב"]
+    text = "{{x\n|קפטנים=ג'ים בוטרייט, טל ברודי\n}}"
+    assert season_pages.parse_captains(text) == ["ג'ים בוטרייט", "טל ברודי"]
+    assert season_pages.parse_captains("{{x\n|קפטנים=\n}}") == []
+    assert season_pages.parse_captains("{{x\n|הישגים=א^ב\n}}") == []
+    # a stand-in is no captain; stray spaces and a trailing comma do not matter
+    assert season_pages.parse_captains("|קפטן= אמיר גרינברג (המוסר) ,לא ידוע,") == [
+        "אמיר גרינברג (המוסר)"
+    ]
+
+
+def test_an_empty_parameter_does_not_hide_a_filled_one() -> None:
+    # first empty, second filled
+    assert season_pages.parse_captains("|קפטן=\n|קפטנים=א א, ב ב") == ["א א", "ב ב"]
+    assert season_pages.parse_captains("|קפטנים=\n|קפטן=ג ג") == ["ג ג"]
+    # both filled: the first one wins
+    assert season_pages.parse_captains("|קפטן=ג ג\n|קפטנים=א א") == ["ג ג"]
+    # both empty, or none
+    assert season_pages.parse_captains("|קפטן=\n|קפטנים=  \n") == []
+    assert season_pages.parse_captains("|סגל=") == []
+    # the same parameter twice, the first empty
+    assert season_pages.parse_staff("|צוות מקצועי=\n|צוות מקצועי=א^ב") == [("א", "ב")]
+    assert season_pages.parameter("|קפטן=\n", ["קפטן", "קפטנים"]) == ""
+    assert season_pages.parameter("|x=1", ["קפטן"]) is None
+
+
+def test_staff_is_name_and_role_in_the_pages_order() -> None:
+    text = (
+        "{{x\n|הישגים=א^ב\n|צוות מקצועי=אסף ליבר^יושב ראש, לואיס גונזלס^עוזר מאמן,"
+        "עומר יואל^מאמן כושר ,  דביר^ , יצחק (איז'ו) המאירי^יושב ראש, ,שם בלי תפקיד\n|סגל=\n}}"
+    )
+    assert season_pages.parse_staff(text) == [
+        ("אסף ליבר", "יושב ראש"),
+        ("לואיס גונזלס", "עוזר מאמן"),  # no space after the comma
+        ("עומר יואל", "מאמן כושר"),
+        ("דביר", None),  # an empty role
+        ("יצחק (איז'ו) המאירי", "יושב ראש"),  # a bracket in the name
+        ("שם בלי תפקיד", None),
+    ]
+    assert season_pages.parse_staff("{{x\n|צוות מקצועי=\n\n|סגל=\n}}") == []
+    assert season_pages.parse_staff("{{x\n|סגל=\n}}") == []
+
+
+def test_only_a_parameter_at_the_start_of_a_line_counts() -> None:
+    text = "{{x\n|תיאור=ראה |קפטן=שם אחר\n|קפטן=האמיתי\n}}"
+    assert season_pages.parse_captains(text) == ["האמיתי"]
+
+
+def pages(sport: Sport, *rows: dict[str, Any]) -> list[RawFile]:
+    return [RawFile(season_pages.SEASON_PAGES_TABLE, sport, None, list(rows))]
+
+
+def test_a_captain_outside_the_seasons_lineups_is_a_warning_and_left_out() -> None:
+    text = "{{x\n|צוות מקצועי=א^ב\n|קפטנים=טל ברודי, שחקן זר\n}}"
+    problems: list[str] = []
+    found = season_pages.collect(
+        pages(Sport.BASKETBALL, season_page_row("basketball", "1976/77", 5, text)),
+        {s: {"1976/77"} for s in Sport},
+        {(Sport.BASKETBALL, "1976/77"): {"person:basketball:טל ברודי"}},
+        problems,
+    )
+    assert not problems
+    assert found.captains[Sport.BASKETBALL] == [("1976/77", "person:basketball:טל ברודי")]
+    assert found.warnings == [
+        "basketball 1976/77: captain 'שחקן זר' is not in the season's lineups, left out"
+    ]
+    assert [(s.name, s.role) for s in found.texts[Sport.BASKETBALL][0].staff] == [("א", "ב")]
+
+
+def test_a_season_page_for_a_season_without_games_is_ignored() -> None:
+    found = season_pages.collect(
+        pages(Sport.VOLLEYBALL, season_page_row("volleyball", "2026/27", 5, "|קפטן=ג ג")),
+        {s: {"1976/77"} for s in Sport},
+        {},
+        [],
+    )
+    assert found.texts[Sport.VOLLEYBALL] == [] and not found.warnings
+
+
+def test_a_page_that_is_no_season_page_or_a_season_twice_is_a_problem() -> None:
+    odd = {"_pageID": 9, "_pageName": "כדורעף:דף אחר", "wikitext": "x"}
+    twice = [season_page_row("volleyball", "1976/77", n, "x") for n in (5, 6)]
+    problems: list[str] = []
+    season_pages.collect(
+        pages(Sport.VOLLEYBALL, odd, *twice), {s: {"1976/77"} for s in Sport}, {}, problems
+    )
+    assert len(problems) == 2
+    assert any("not a season page" in p for p in problems)
+    assert any("two season pages" in p for p in problems)
+
+
+# --- profiles ------------------------------------------------------------------------------
+
+
+def collect_profiles(
+    rows: list[dict[str, Any]], sport: Sport = Sport.FOOTBALL, *names: str
+) -> tuple[profiles.ProfileParts, list[str]]:
+    problems: list[str] = []
+    parts = profiles.collect(
+        [profile_file(sport, rows)], known(*(names or (KEEPER, STRIKER)), sport=sport), problems
+    )
+    return parts, problems
+
+
+def test_a_profile_gives_position_and_the_three_flags() -> None:
+    rows = [
+        profile_row(KEEPER, 1, MainPosition=1, HomePlayer=1),
+        profile_row(STRIKER, 2, MainPosition="4", RootedPlayer=1, ForeignPlayer=0),
+    ]
+    parts, problems = collect_profiles(rows)
+    assert not problems
+    keeper, striker = parts.drafts[Sport.FOOTBALL]
+    assert (keeper.position, keeper.home_player, keeper.naturalized, keeper.foreign) == (
+        Position.GOALKEEPER,
+        True,
+        False,
+        False,
+    )
+    assert (striker.position, striker.home_player, striker.naturalized, striker.foreign) == (
+        Position.ATTACKER,
+        False,
+        True,
+        False,
+    )
+    assert parts.warnings[0] == (
+        "football: 2 of 2 Maccabi people have a profile; 0 profile pages match nobody"
+    )
+
+
+def test_the_codes_of_each_sport_have_their_own_positions() -> None:
+    cases = [
+        (Sport.BASKETBALL, [1, 3, 5], ["GUARD", "FORWARD", "CENTER"]),
+        (
+            Sport.VOLLEYBALL,
+            [1, 2, 3, 4, 5],
+            ["LIBERO", "OUTSIDE_HITTER", "SETTER", "MIDDLE_BLOCKER", "OPPOSITE"],
+        ),
+    ]
+    for sport, codes, names in cases:
+        rows = [profile_row(f"p{code}", code, MainPosition=code) for code in codes]
+        parts, problems = collect_profiles(rows, sport, *(f"p{code}" for code in codes))
+        assert not problems
+        assert [d.position.name for d in parts.drafts[sport] if d.position] == names
+
+
+def test_an_unknown_position_code_is_none_with_a_warning() -> None:
+    # 3 is a basketball forward but no volleyball code is 7; football has no code 5
+    parts, problems = collect_profiles([profile_row(KEEPER, 1, MainPosition=5)])
+    assert not problems
+    assert parts.drafts[Sport.FOOTBALL][0].position is None
+    assert any("unknown MainPosition '5'" in w for w in parts.warnings)
+    parts, _ = collect_profiles([profile_row(KEEPER, 1, MainPosition="")])
+    assert parts.drafts[Sport.FOOTBALL][0].position is None
+    assert not any("unknown" in w for w in parts.warnings)
+
+
+def test_a_flag_that_is_not_0_or_1_is_a_problem() -> None:
+    _, problems = collect_profiles([profile_row(KEEPER, 1, HomePlayer=2)])
+    assert len(problems) == 1 and "HomePlayer is not empty, 0 or 1" in problems[0]
+
+
+def test_a_page_stored_twice_keeps_one_row_when_both_agree() -> None:
+    rows = [
+        profile_row(KEEPER, 1, MainPosition=1),
+        profile_row(KEEPER, 1, MainPosition=1),
+    ]
+    parts, problems = collect_profiles(rows)
+    assert not problems and len(parts.drafts[Sport.FOOTBALL]) == 1
+
+
+def test_a_page_stored_twice_with_different_rows_is_a_problem() -> None:
+    rows = [profile_row(KEEPER, 1, MainPosition=1), profile_row(KEEPER, 1, MainPosition=2)]
+    parts, problems = collect_profiles(rows)
+    assert len(problems) == 1 and "2 rows say different things" in problems[0]
+    assert parts.drafts[Sport.FOOTBALL] == []
+
+
+def test_two_pages_for_one_person_are_a_problem() -> None:
+    rows = [profile_row(KEEPER, 1), profile_row('דני  "כהן"', 2), profile_row("דני כהן", 3)]
+    parts, problems = collect_profiles(rows, Sport.FOOTBALL, KEEPER, "דני כהן")
+    assert problems and all("are one person" in p for p in problems)
+    assert len(parts.drafts[Sport.FOOTBALL]) == 1
+
+
+def test_a_namespace_is_dropped_and_a_profile_of_nobody_is_only_counted() -> None:
+    rows = [profile_row("כדורסל:טל ברודי", 1, MainPosition=1), profile_row("כדורסל:זר", 2)]
+    parts, problems = collect_profiles(rows, Sport.BASKETBALL, "טל ברודי", "שחקן ללא פרופיל")
+    assert not problems
+    assert [d.page_name for d in parts.drafts[Sport.BASKETBALL]] == ["כדורסל:טל ברודי"]
+    assert parts.warnings[1] == (  # football, basketball, volleyball: one warning each
+        "basketball: 1 of 2 Maccabi people have a profile; 1 profile pages match nobody"
+    )
+
+
+def test_profiles_only_match_the_same_sport_and_maccabi_people() -> None:
+    problems: list[str] = []
+    parts = profiles.collect(
+        [profile_file(Sport.FOOTBALL, [profile_row(KEEPER, 1)])],
+        known(KEEPER, sport=Sport.BASKETBALL),  # a basketball person of the same name
+        problems,
+    )
+    assert parts.drafts[Sport.FOOTBALL] == []
+
+
+# --- the whole build -----------------------------------------------------------------------
+
+
+def football_lineup() -> list[dict[str, Any]]:
+    page = FOOTBALL_PAGE
+    return [
+        fx.football_row(page, KEEPER, 1, 1, 111, number=1),
+        fx.football_row(page, STRIKER, 1, 1, number=9),
+        fx.football_row(page, SUB, 1, 2, number=12),
+    ]
+
+
+def test_the_build_writes_profiles_captains_and_staff(data_dir: Path) -> None:
+    add_players(data_dir, "football", "1976/77", football_lineup())
+    add_raw_file(
+        data_dir,
+        "lookups/f_profiles.json",
+        "Profiles",
+        "football",
+        [
+            profile_row(KEEPER, 11, MainPosition=1, HomePlayer=1),
+            profile_row(STRIKER, 12, MainPosition=4, ForeignPlayer=1),
+            profile_row(SUB, 13, MainPosition=3),
+            profile_row(SUB, 13, MainPosition=3),  # the wiki stores a few pages twice
+            profile_row("לא שיחק בכלל", 14),
+        ],
+    )
+    add_players(
+        data_dir,
+        "basketball",
+        "1976/77",
+        [
+            fx.basketball_row(BASKETBALL_PAGE, "טל ברודי", 1),
+            fx.basketball_row(BASKETBALL_PAGE, "ב ב", 1),
+        ],
+    )
+    add_raw_file(
+        data_dir,
+        "season_pages/b_season_pages.json",
+        "season_pages",
+        "basketball",
+        [
+            season_page_row(
+                "basketball",
+                "1976/77",
+                50,
+                "{{x\n|צוות מקצועי=א א^מנהל\n|קפטנים=טל ברודי, מי שלא שיחק\n}}",
+            ),
+            season_page_row("basketball", "2030/31", 51, "{{x\n|קפטנים=טל ברודי\n}}"),
+        ],
+    )
+    report = build.build(data_dir)
+    validate.check(data_dir)
+
+    people = {p["id"]: p["name"] for p in read_static(data_dir, "people.json")}
+    found = read_static(data_dir, "football/profiles.json")
+    assert [p["person_id"] for p in found] == sorted(p["person_id"] for p in found)
+    assert {
+        people[p["person_id"]]: (p["position"], p["home_player"], p["foreign"]) for p in found
+    } == {KEEPER: (1, True, False), STRIKER: (4, False, True), SUB: (3, False, False)}
+    assert {p["wiki_page_id"] for p in found} == {11, 12, 13}
+    assert read_static(data_dir, "basketball/profiles.json") == []
+    captains = read_static(data_dir, "basketball/season_captains.json")
+    assert [people[c["person_id"]] for c in captains] == ["טל ברודי"]
+    staff = read_static(data_dir, "basketball/season_staff.json")
+    assert [(s["line"], s["name"], s["role"]) for s in staff] == [(1, "א א", "מנהל")]
+    assert read_static(data_dir, "volleyball/season_staff.json") == []
+    assert not (data_dir / "static" / "football" / "season_captains.json").exists()
+    assert any("captain 'מי שלא שיחק' is not in the season's lineups" in w for w in report.warnings)
+    assert any(w.startswith("football: 3 of ") for w in report.warnings)
+
+
+def test_the_build_stops_on_two_pages_for_one_person(data_dir: Path) -> None:
+    add_players(data_dir, "football", "1976/77", football_lineup())
+    add_raw_file(
+        data_dir,
+        "lookups/f_profiles.json",
+        "Profiles",
+        "football",
+        [profile_row(KEEPER, 11), profile_row(f"{KEEPER} ", 12)],
+    )
+    with pytest.raises(build.BuildError, match="are one person"):
+        build.build(data_dir)
+
+
+# --- the check -----------------------------------------------------------------------------
+
+
+def person(person_id: int, *, stub: bool = False) -> Person:
+    return Person(
+        id=person_id,
+        name=f"p{person_id}",
+        is_stub=stub,
+        stub_sport=Sport.FOOTBALL if stub else None,
+    )
+
+
+def run_check(
+    sport: Sport,
+    tables: dict[str, list[Any]],
+    lineup_people: dict[str, set[int]],
+) -> list[str]:
+    problems: list[str] = []
+    seasons = {1: Season(id=1, label="1976/77", start_year=1976)}
+    people = [person(1), person(2), person(3, stub=True)]
+
+    def load[M: BaseModel](path: Path, model: type[M]) -> list[M]:
+        return [row for row in tables.get(path.name, []) if isinstance(row, model)]
+
+    validate_squad.check(sport, Path("x"), load, people, seasons, lineup_people, problems)
+    return problems
+
+
+def profile_model(person_id: int, position: Position | None, page: int) -> Profile:
+    return Profile(
+        person_id=person_id,
+        position=position,
+        home_player=False,
+        naturalized=False,
+        foreign=False,
+        wiki_page_id=page,
+        wiki_page_name="x",
+    )
+
+
+def test_the_check_accepts_good_tables_and_finds_each_problem() -> None:
+    good: dict[str, list[Any]] = {
+        "profiles.json": [profile_model(1, Position.GUARD, 1), profile_model(2, None, 2)],
+        "season_captains.json": [SeasonCaptain(season_id=1, person_id=1)],
+        "season_staff.json": [
+            SeasonStaff(season_id=1, line=1, name="א", role=None),
+            SeasonStaff(season_id=1, line=2, name="ב", role="מנהל"),
+        ],
+    }
+    assert run_check(Sport.BASKETBALL, good, {"1976-77": {1, 2}}) == []
+
+    bad: dict[str, list[Any]] = {
+        "profiles.json": [
+            profile_model(2, Position.GOALKEEPER, 1),  # a football position
+            profile_model(1, None, 1),  # unsorted, the same wiki page
+            profile_model(1, None, 3),  # the same person twice
+            profile_model(3, None, 4),  # a stub
+            profile_model(9, None, 5),  # nobody
+        ],
+        "season_captains.json": [
+            SeasonCaptain(season_id=1, person_id=2),  # not in the lineups
+            SeasonCaptain(season_id=7, person_id=1),  # no such season
+        ],
+        "season_staff.json": [
+            SeasonStaff(season_id=1, line=2, name="א", role=None),
+            SeasonStaff(season_id=1, line=1, name=" ב", role=""),
+        ],
+    }
+    problems = "\n".join(run_check(Sport.BASKETBALL, bad, {"1976-77": {1}}))
+    for expected in (
+        "position GOALKEEPER is not a basketball one",
+        "wiki_page_id 1 appears twice",
+        "person 1: appears twice",
+        "person 3 is an opponent's stub",
+        "person 9 does not exist",
+        "profiles.json: rows are not sorted",
+        "person 2 is not in the season's lineups",
+        "season does not exist",
+        "season_staff.json: rows are not sorted",
+        "name is empty or has stray spaces",
+        "role is empty or has stray spaces",
+        "lines not 1..n",
+    ):
+        assert expected in problems, expected
+
+
+def test_football_has_profiles_only() -> None:
+    counts = {"profiles.json": [profile_model(1, Position.DEFENDER, 1)]}
+    problems: list[str] = []
+
+    def load[M: BaseModel](path: Path, model: type[M]) -> list[M]:
+        return [row for row in counts.get(path.name, []) if isinstance(row, model)]
+
+    result = validate_squad.check(
+        Sport.FOOTBALL,
+        Path("football"),
+        load,
+        [person(1)],
+        {},
+        {},
+        problems,
+    )
+    assert result == {"football/profiles.json": 1} and not problems

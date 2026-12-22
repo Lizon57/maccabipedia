@@ -75,6 +75,9 @@ const faint: [string, string[]][] = [
   ["color-card-red", LIGHT],
   ["color-card-stroke", LIGHT],
   ["color-icon-in", [...LIGHT, ...TINT]],
+  // The squad icons: yellow glyph on the blue disc, the coach silhouette on its tint.
+  ["color-fg-inverse-accent", ["color-bg-brand"]],
+  ["color-fg-muted", ["color-bg-tint"]],
   ["color-icon-out", [...LIGHT, "color-bg-tint"]],
 ];
 
@@ -93,6 +96,7 @@ const decorative: [string, string, number][] = [
   ["color-border-inverse-soft", "color-bg-inverse", 1.5],
   ["color-border-inverse-soft", "color-bg-inverse-raised", 1.4],
   ["color-border-goal-label", "color-bg-goal-label", 1.5],
+  ["color-border-top-scorer", "color-bg-surface", 1.5],
   ["color-bg-level", "color-bg-surface", 1.6],
   ["color-bg-tint", "color-bg-surface", 1.05],
 ];

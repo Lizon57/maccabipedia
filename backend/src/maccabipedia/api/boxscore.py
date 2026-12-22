@@ -8,12 +8,12 @@ the volleyball points total) come only from `domain/rules.py`.
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
+from maccabipedia.api.assemble import person_ref
 from maccabipedia.api.schemas import (
     BasketballLine,
     Boxscore,
     FootballEvent,
     Period,
-    PersonRef,
     PlayerLine,
     Score,
     Side,
@@ -26,7 +26,6 @@ from maccabipedia.domain.models import FootballEvent as FootballEventRow
 from maccabipedia.domain.models import Lineup, Official, Person
 from maccabipedia.domain.models import Period as PeriodRow
 from maccabipedia.domain.models import VolleyballLine as VolleyballLineRow
-from maccabipedia.text.names import is_placeholder_name
 
 MACCABI_NAME = "מכבי תל אביב"
 SIDES: tuple[SideName, SideName] = ("maccabi", "opponent")
@@ -45,10 +44,6 @@ class BoxscoreRows:
     volleyball: Mapping[int, VolleyballLineRow] = field(default_factory=dict)  # by line
     periods: Sequence[PeriodRow] = ()
     officials: Sequence[Official] = ()
-
-
-def _person(person: Person) -> PersonRef:
-    return PersonRef(id=person.id, name=person.name, placeholder=is_placeholder_name(person.name))
 
 
 def _basketball_lines(
@@ -137,12 +132,12 @@ def boxscore(
             Side(
                 side=side,
                 team_name=MACCABI_NAME if side == "maccabi" else opponent_name,
-                coach=None if coach is None else _person(people[coach.person_id]),
+                coach=None if coach is None else person_ref(people[coach.person_id]),
                 total_points=total,
                 players=[
                     PlayerLine(
                         line=line.line,
-                        person=_person(people[line.person_id]),
+                        person=person_ref(people[line.person_id]),
                         number=line.number,
                         starter=line.starter,
                         captain=line.captain,

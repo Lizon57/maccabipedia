@@ -1,5 +1,5 @@
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
-import type { ShelfCard } from "@/lib/season";
+import type { ShelfCard } from "@/lib/season/hero";
 import styles from "./title-shelf.module.css";
 
 /** A line-art cup, decorative: the word on the card says what it means. */

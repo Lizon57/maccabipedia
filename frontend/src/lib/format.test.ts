@@ -6,6 +6,7 @@ import {
   hebrewFullDate,
   hebrewWeekday,
   monthSpan,
+  monthYear,
   percent,
   scoreText,
   shortDate,
@@ -169,5 +170,15 @@ describe("signedFixed2", () => {
   });
   it("is null with a zero denominator", () => {
     expect(signedFixed2(3, 0)).toBeNull();
+  });
+});
+
+describe("monthYear", () => {
+  it("gives month and year with a zero-padded month", () => {
+    expect(monthYear("2021-07-22")).toBe("07.2021");
+    expect(monthYear("2021-10-25")).toBe("10.2021");
+  });
+  it("rejects a bad date", () => {
+    expect(() => monthYear("2021-7-2")).toThrow();
   });
 });

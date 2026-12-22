@@ -1,6 +1,6 @@
 # Data pipeline
 
-Status: current, after T01, T07, T15 and T12 (D55–D63, D82, D83, D94–D96, D100, D101). Python project in `backend/` (uv, Python 3.14,
+Status: current, after T01, T07, T15, T12 and T30 (D55–D63, D82, D83, D94–D96, D100–D103). Python project in `backend/` (uv, Python 3.14,
 package `maccabipedia`); the read API (T04) shares it, see `api.md`. Wiki is only read, never written (D51).
 
 ## Folders
@@ -13,15 +13,16 @@ backend/src/maccabipedia/
   cargo/                 client.py (paged, checked), config.py (seasons, tables), snapshot.py
   domain/                enums, models (Pydantic), rules, shelf, season_slug: what the build and the API share; imports nothing from dataset/ or api/
   dataset/               ids, build (orchestrates), refusals (refusals.txt rows), validate
-  dataset/tables/        one module per output table (games, seasons, venues, teams, competitions, achievements, people, lineups, events, player_lines, periods, officials; game_rows, player_rows, boxscores and common are shared helpers); no file access
+  dataset/tables/        one module per output table (games, seasons, venues, teams, competitions, achievements, people, lineups, events, player_lines, periods, officials; game_rows, player_rows, boxscores, profiles, season_pages, squads and common are shared helpers); no file access
 data/
   raw/cargo/manifest.json, games/{f,b,v}_games/<1976-77>.json,
   achievements/{f,b,v}_achievements/<1976-77>.json,
   lookups/{f,b,v}_{opponents,stadiums,competitions}.json,
-  players/{f,b,v}_players/<1976-77>.json
+  players/{f,b,v}_players/<1976-77>.json,
+  lookups/{f,b,v}_profiles.json, season_pages/{b,v}_season_pages.json
   ids.json                                         the ID registry
   static/manifest.json, seasons.json, venues.json, people.json  shared
-  static/<sport>/teams.json, competitions.json, achievements.json, games/<1976-77>.json,
+  static/<sport>/teams.json, competitions.json, achievements.json, profiles.json, (basketball, volleyball) season_captains.json, season_staff.json, games/<1976-77>.json,
     lineups/, officials/ and (football) events/, (basketball, volleyball) periods/, player_lines/, per season
 ```
 
@@ -45,7 +46,7 @@ requests; a second `build` changes no byte.
 
 - **Export:** `export --seasons all` (default `slice`: the seasons in `config.py`) asks each games and titles table for its seasons and counts, stops on a label that is not `YYYY` / `YYYY/YY`, and refuses the repo's own `data/`. The manifest is saved after every file (write, then rename), so a killed run resumes without refetching finished files; to refetch one table, delete its files. Counts are compared with `COUNT(*)`; a file that differs is refetched.
 - **Where:** `C:/dev/maccabipedia-full-data/` (outside git, kept for later tasks), started from a copy of `data/ids.json`. Its IDs are throwaway: two runs may number new keys differently.
-- **Measured (2026-12-22):** 8,729 games (football 3,577, basketball 3,663, volleyball 1,489), 232,744 player rows; 373,910 rows in 1,043 files, about 1,085 requests, 25-30 minutes; raw plus static plus IDs 176 MB on disk, 8 MB packed by git; largest file 2.5 MB (`people.json`). Start of the API 20.5 s (the check 14.3 s, the load 3.9 s), 470 MB; build 55 s, peak 770 MB.
+- **Measured (2026-12-22):** 8,729 games (football 3,577, basketball 3,663, volleyball 1,489), 232,744 player rows; 373,910 rows in 1,043 files (1,050 with the squad files of T30), about 1,085 requests, 25-30 minutes; raw plus static plus IDs 176 MB on disk, 8 MB packed by git; largest file 2.5 MB (`people.json`). Start of the API 20.5 s (the check 14.3 s, the load 3.9 s), 470 MB; build 55 s, peak 770 MB.
 - **Dry run:** `build --dry-run` needs a folder outside the repo. Strict and dry-run builds run **one path** and list the same problems; each stage leaves out the refused row and what hangs on it (a refused game's player rows go with it). Difference: the strict build writes nothing on a problem and stops right after the read stage when that finds any (a damaged raw file only causes misleading follow-on problems); the dry run goes on, writes `static/`, runs the check, writes every refusal and warning to `<dir>/refusals.txt` (tab-separated: kind, stage, table, page ID, page name, text; `dataset/refusals.py`) and exits 1 if any refusal.
 - **Refusal rules (D100):**
   - Cargo sends digits-only text as a number (`1937`, `2000`); text columns are read through `numeric_text` in `tables/common.py`.
@@ -91,6 +92,9 @@ requests; a second `build` changes no byte.
 | `basketball/player_lines/<season>.json` | `game_id, line, minutes, points, two_made, two_att, three_made, three_att, ft_made, ft_att, rebounds, assists, steals, blocks, turnovers, fouls` |
 | `volleyball/player_lines/<season>.json` | `game_id, line, points` |
 | `<sport>/periods/<season>.json` (basketball, volleyball) | `game_id, kind, number, maccabi, opponent` |
+| `<sport>/profiles.json` | `person_id, position, home_player, naturalized, foreign, wiki_page_id, wiki_page_name`; `position` is one integer enum across sports (D102) |
+| `<sport>/season_captains.json` (basketball, volleyball) | `season_id, person_id` |
+| `<sport>/season_staff.json` (basketball, volleyball) | `season_id, line, name, role`: names only, no person IDs |
 | `<sport>/officials/<season>.json` | `game_id, person_id, role, side`: head coaches only, from the raw games' `CoachMaccabi` / `CoachOpponent` |
 | `manifest.json` | format version (2), raw manifest sha256, row counts per file, `file_sha256`: the SHA-256 of every other static file by relative path |
 
@@ -139,6 +143,15 @@ requests; a second `build` changes no byte.
 - **Periods:** half / quarter / overtime / set / golden_set. Written only when every period of the game is known and they add up: to the score in basketball, to the sets count and the points totals in volleyball; `TotalSets*` leaves the golden set out and `TotalPoints*` includes its points (measured on the wiki's 5 golden-set games), and the check does the same. When they do not add up (e.g. basketball 52234's halves) no periods are written and the build warns; it never fails on them, nor on goals that do not add up.
 - **Validate** adds: references resolve; `line` unique per game; events and stat lines point at a line; enums in range; period numbers contiguous, at most one golden set.
 
+## Squad data (T30, D102, D103)
+
+- **Export (read only, about 10 requests):** each sport's profile table whole (`Profiles`, `Basketball_Players`, `Volleyball_Players`) to `raw/cargo/lookups/{f,b,v}_profiles.json`; the wikitext of every basketball and volleyball season page (`api.php`, `prop=revisions`, 50 titles a request) to `raw/cargo/season_pages/{b,v}_season_pages.json` (`_pageID`, `_pageName`, `wikitext`; a pseudo-table `season_pages` in the manifest). Football pages are not fetched: no staff or captain in any.
+- **Matching:** Maccabi people only (`person:` keys, coaches too), same sport, the page name without its prefix, by `match_key`. No match is no row and one warning per sport with the count; two pages for one key stop the build. Whole wiki: football 798 of 989, basketball 405 of 440, volleyball 269 of 283.
+- **Positions:** the wiki's `MainPosition` codes map to one enum (`domain/squad.py`): football 1-4 goalkeeper, defender, midfielder, attacker; basketball 1, 3, 5 guard, forward, center; volleyball 1-5 libero, outside hitter, setter, middle blocker, opposite. Empty is null; an unknown code is null with a warning.
+- **Season page text:** `קפטן` / `קפטנים` (commas) and `צוות מקצועי` (`name^role`, commas), parsed in `tables/season_pages.py`. A captain not in the season's lineups is a warning and left out. Staff exist only in volleyball pages (33 of 53 seasons); the head coach comes from the games, so a staff row with a head-coach role is dropped in the API. Football captains are derived from the lineups (`games.md`).
+- **Check:** `dataset/validate_squad.py`: the people exist and are Maccabi's, one row per person and per page, a position belongs to its sport, rows sorted; captains and staff point at existing seasons. The squad files are new; `people.json`, `ids.json` and every other file stayed byte-identical.
+- **Not stored:** captains from the lineups, games played, numbers, top scorers: derived (D58, D103).
+
 ## Season titles (T07, D83)
 
 - `domain/shelf.py` holds every shelf rule: `SHELF_ORDER` (per sport, the agreed importance
@@ -164,7 +177,7 @@ requests; a second `build` changes no byte.
   unofficial; the season matches the file and `played_on`; enums in
   range; awarded override pairs agree with `awarded`; row counts match the manifest; the files on disk are exactly the manifest's `file_sha256` keys (a missing, extra or changed file fails, `Thumbs.db` too).
   `build` also checks the derived result against `ResultOpt`.
-- Tests (684) include `test_static_up_to_date.py`: rebuilding the committed raw gives
+- Tests (767) include `test_static_up_to_date.py`: rebuilding the committed raw gives
   byte-identical `data/static/`. Fixtures live in `backend/tests/dataset/fixtures/`.
 
 ## The first slice (D50-D53)

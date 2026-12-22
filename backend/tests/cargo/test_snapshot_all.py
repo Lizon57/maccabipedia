@@ -28,6 +28,7 @@ class FakeWiki:
         self.kill_on_table: str | None = None  # raise Killed at the first row export of it
         self.short_first: set[str] = set()  # the first row export of these tables misses a row
         self.always_short: set[str] = set()
+        self.missing_pages: set[str] = set()  # season page titles that do not exist
         self._seen: set[str] = set()
         page_id = 100
         for sport in config.SPORTS:
@@ -43,6 +44,11 @@ class FakeWiki:
             self._seasons(sport.achievements_table, {"1937": 1, "1976/77": 2, "1943/44": 1})
             for table in sport.lookup_tables:
                 self.tables[table] = [{"Name": "a", "_pageID": "1"}, {"Name": "b", "_pageID": "2"}]
+            self.tables[sport.profiles_table] = [
+                {"FullHebName": "a", "_pageName": "p", "_pageID": "7"},
+                {"FullHebName": "b", "_pageName": "q", "_pageID": "8"},
+            ]
+            self.fields[sport.profiles_table] = ["FullHebName"]
             for table in (sport.games_table, sport.achievements_table, sport.players_table):
                 self.fields[table] = ["Season", "Opponent"]
             for table in sport.lookup_tables:
@@ -65,6 +71,21 @@ class FakeWiki:
         query = {
             k: v[0] for k, v in urllib.parse.parse_qs(urllib.parse.urlsplit(url).query).items()
         }
+        if query.get("action") == "query":  # api.php: the wikitext of season pages
+            titles = query["titles"].split("|")
+            self.log.append({"kind": "pages", "table": "season_pages", "where": query["titles"]})
+            pages: list[dict[str, Any]] = [
+                {"title": t, "missing": True}
+                if t in self.missing_pages
+                else {
+                    "pageid": 5000 + number,
+                    "title": t,
+                    "revisions": [{"slots": {"main": {"content": f"text of {t}"}}}],
+                }
+                for number, t in reversed(list(enumerate(titles)))  # not in `_pageID` order
+            ]
+            reply = {"batchcomplete": True, "query": {"pages": pages}}
+            return Response(200, "application/json; charset=utf-8", json.dumps(reply).encode())
         if query.get("action") == "cargofields":
             body: object = {"cargofields": dict.fromkeys(self.fields[query["table"]], "String")}
             self.log.append({"kind": "fields", "table": query["table"], "where": ""})
@@ -122,8 +143,9 @@ def test_all_takes_every_season_the_wiki_lists(tmp_path: Path) -> None:
     snapshot.run(tmp_path, False, client_for(wiki), seasons="all")
     root = tmp_path / "raw" / "cargo"
     paths = {f["path"] for f in manifest_of(tmp_path)["files"]}
-    # games and players: 3 seasons (1937 read as text); titles: 3 (one has no games); 3 lookups
-    assert len(paths) == 3 * (3 + 3 + 3 + 3)
+    # games and players: 3 seasons (1937 read as text); titles: 3 (one has no games); 3 lookups,
+    # a profiles table, and a season pages file for basketball and volleyball
+    assert len(paths) == 3 * (3 + 3 + 3 + 3 + 1) + 2
     assert "games/f_games/1937.json" in paths
     assert "games/f_games/1966-68.json" in paths
     assert "achievements/f_achievements/1943-44.json" in paths
@@ -191,7 +213,7 @@ def test_the_manifest_is_saved_after_every_file_and_a_restart_does_not_refetch(
     with pytest.raises(Killed):
         snapshot.run(tmp_path, False, client_for(killed), seasons="all")
     finished = {f["path"] for f in manifest_of(tmp_path)["files"]}
-    assert len(finished) == 12  # all of football: games, titles, players, lookups
+    assert len(finished) == 13  # all of football: games, titles, players, lookups, profiles
     assert "players/f_players/1976-77.json" in finished
     assert not list((tmp_path / "raw" / "cargo").rglob("*.tmp"))
     for path in finished:  # every listed file is on disk, whole
@@ -203,7 +225,7 @@ def test_the_manifest_is_saved_after_every_file_and_a_restart_does_not_refetch(
     assert not fetched_tables & {"Football_Games", "Achievements", "Games_Events", "Opponents"}
     assert "Basketball_Games" in fetched_tables
     full = {f["path"] for f in manifest_of(tmp_path)["files"]}
-    assert len(full) == 3 * 12
+    assert len(full) == 3 * 13 + 2
     assert finished < full
 
     again = FakeWiki()  # a third run: only discovery, nothing fetched
@@ -235,8 +257,8 @@ def test_requests_keep_the_page_size_the_pause_and_a_generic_agent(tmp_path: Pat
 def test_the_slice_scope_asks_nothing_more(tmp_path: Path) -> None:
     wiki = FakeWiki()
     snapshot.run(tmp_path, False, client_for(wiki))
-    assert {r["kind"] for r in wiki.log} == {"fields", "rows"}
-    assert len(manifest_of(tmp_path)["files"]) == 36
+    assert {r["kind"] for r in wiki.log} == {"fields", "rows", "pages"}
+    assert len(manifest_of(tmp_path)["files"]) == 3 * 13 + 2  # the slice: 3 seasons a sport
 
 
 def test_unknown_scope_is_refused(tmp_path: Path) -> None:
@@ -329,3 +351,69 @@ def test_a_run_killed_between_a_games_file_and_its_players_leaves_the_players_un
     ]
     rows = {f["path"]: f["rows"] for f in manifest_of(tmp_path)["files"]}
     assert rows["players/f_players/1937.json"] == 5
+
+
+def test_season_pages_are_fetched_for_basketball_and_volleyball_only(tmp_path: Path) -> None:
+    wiki = FakeWiki()
+    wiki.missing_pages = {"כדורסל:עונת 1966/68"}
+    snapshot.run(tmp_path, False, client_for(wiki), seasons="all")
+    asked = [r["where"] for r in wiki.log if r["kind"] == "pages"]
+    assert asked == [
+        "כדורסל:עונת 1937|כדורסל:עונת 1966/68|כדורסל:עונת 1976/77",
+        "כדורעף:עונת 1937|כדורעף:עונת 1966/68|כדורעף:עונת 1976/77",
+    ]
+    manifest = manifest_of(tmp_path)
+    entry = next(f for f in manifest["files"] if f["path"] == "season_pages/b_season_pages.json")
+    assert (entry["table"], entry["sport"], entry["season"]) == ("season_pages", "basketball", None)
+    assert entry["fields"] == ["_pageID", "_pageName", "wikitext"]
+    assert entry["rows"] == 2  # the missing page has no row
+    rows = json.loads((tmp_path / "raw" / "cargo" / entry["path"]).read_text(encoding="utf-8"))
+    assert [r["_pageID"] for r in rows] == sorted(r["_pageID"] for r in rows)  # by `_pageID`
+    assert rows[0]["wikitext"] == f"text of {rows[0]['_pageName']}"
+    assert not any("f_season_pages" in f["path"] for f in manifest["files"])  # football: none
+
+
+def test_season_pages_are_fetched_again_only_when_the_seasons_change(tmp_path: Path) -> None:
+    snapshot.run(tmp_path, False, client_for(FakeWiki()), seasons="all")
+    same = FakeWiki()
+    snapshot.run(tmp_path, False, client_for(same), seasons="all")
+    assert not [r for r in same.log if r["kind"] == "pages"]
+    grown = FakeWiki()  # the wiki gained a season with games in basketball
+    grown.tables["Basketball_Games"].append(
+        {"Season": "2000/01", "Opponent": "x", "_pageID": "9999", "_pageName": "new"}
+    )
+    grown.tables["Basketball_Player_Game_Events_Summary"].append(
+        {"_pageID": "9999", "PlayerName": "new"}
+    )
+    snapshot.run(tmp_path, False, client_for(grown), seasons="all")
+    pages = [r["where"] for r in grown.log if r["kind"] == "pages"]
+    assert len(pages) == 1 and "כדורסל:עונת 2000/01" in pages[0]
+
+
+def test_a_season_page_that_comes_back_under_another_title_stops_the_export(
+    tmp_path: Path,
+) -> None:
+    wiki = FakeWiki()
+    original = wiki.__call__
+
+    def redirecting(url: str, headers: Mapping[str, str], timeout: float) -> Response:
+        reply = original(url, headers, timeout)
+        if "action=query" in url:
+            return Response(200, reply.content_type, reply.body.replace(b"1937", b"1938"))
+        return reply
+
+    client = CargoClient(redirecting, sleep=lambda _: None)
+    with pytest.raises(CargoError, match="not asked for"):
+        snapshot.run(tmp_path, False, client, seasons="all")
+
+
+def test_the_client_refuses_too_many_titles_and_a_strange_answer() -> None:
+    client = client_for(FakeWiki())
+    with pytest.raises(CargoError, match="at most 50 titles"):
+        client.season_pages([f"t{n}" for n in range(51)])
+
+    def odd(url: str, headers: object, timeout: float) -> Response:
+        return Response(200, "application/json", b'{"error": "x"}')
+
+    with pytest.raises(CargoError, match="unexpected answer"):
+        CargoClient(odd, sleep=lambda _: None).season_pages(["a"])

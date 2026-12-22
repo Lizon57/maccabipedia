@@ -1,0 +1,283 @@
+// What the season's squad section shows, as data (T30). The API sends the players already in
+// the owner's order (games, then goals / points, then name) and has set `top_scorer`, `captain`
+// and the profile flags; this file groups them by position, puts words on every number and
+// decides once which players are cards and which fall into the "up to 3 games" line.
+// Strings only, no `Date`.
+import type { SeasonGames, Sport, SquadCoach, SquadPlayer, SquadStaff } from "../api/types";
+import { monthYear, shortDate } from "../format";
+import {
+  cleanSheetsShort,
+  cleanSheetsText,
+  drawsText,
+  FEW_GAMES_PREFIX,
+  gamesText,
+  goalsText,
+  HEAD_COACH_LABEL,
+  ICON_LABEL,
+  lossesText,
+  NEVER_PLAYED,
+  NO_POSITION_LABEL,
+  PARTIAL_LINEUPS_NOTE,
+  PLAYERS_LABEL,
+  POSITION_LABEL,
+  POSITIONS_BY_SPORT,
+  playerGamesShort,
+  playerGamesText,
+  playersCountText,
+  pointsText,
+  SQUAD_TITLE,
+  STAFF_TITLE,
+  TOP_SCORER_LABEL,
+  winsText,
+} from "../labels";
+
+/** The profile icons, by the name the legend gives them. */
+export type IconKind = keyof typeof ICON_LABEL;
+
+/** A text with a phone form; `short` equals `full` when the words do not change. */
+export type Words = { full: string; short: string };
+
+/** A players-with-few-games line is for positions where at least two players have this few. */
+export const FEW_GAMES_MAX = 3;
+
+export type PlayerCard = {
+  id: number;
+  name: string;
+  /** null: no badge (never "לא ידוע"). 0 is a real number. */
+  number: number | null;
+  games: Words;
+  /** "17 שערים" / "1022 נקודות"; null for none or unknown. */
+  scored: string | null;
+  clean: Words | null;
+  icons: IconKind[];
+  topScorer: boolean;
+};
+
+export type FewGamesLine = {
+  prefix: string;
+  items: { id: number; number: number | null; name: string; note: string | null }[];
+};
+
+export type PositionRow = {
+  key: string;
+  title: string;
+  count: Words;
+  cards: PlayerCard[];
+  few: FewGamesLine | null;
+};
+
+export type CoachRow = {
+  /** Unique in the card: one person can have two stints. */
+  key: string;
+  /** null: a placeholder name, shown as "לא ידוע". */
+  name: string | null;
+  role: Words;
+  record: string;
+};
+
+export type StaffForm = "solo" | "multi" | "coach-roles" | "multi-roles";
+
+export type StaffCardModel = {
+  title: string;
+  coaches: CoachRow[];
+  staff: { key: string; name: string; role: string | null }[];
+  form: StaffForm;
+};
+
+export type LegendItem = {
+  key: string;
+  kind: "icon" | "top-scorer";
+  icon?: IconKind;
+  label: string;
+};
+
+export type SquadModel = {
+  title: string;
+  /** "לפי ההרכבים הידועים" when some official game has no or a short lineup; else null. */
+  partialNote: string | null;
+  staff: StaffCardModel | null;
+  rows: PositionRow[];
+  legend: LegendItem[];
+  topScorerLabel: string;
+};
+
+const ICON_ORDER: IconKind[] = ["captain", "home", "naturalized", "foreign"];
+
+function iconsOf(player: SquadPlayer): IconKind[] {
+  const has: Record<IconKind, boolean> = {
+    captain: player.captain,
+    home: player.home_player,
+    naturalized: player.naturalized,
+    foreign: player.foreign,
+  };
+  return ICON_ORDER.filter((kind) => has[kind]);
+}
+
+function scoredText(sport: Sport, value: number | null): string | null {
+  if (value === null || value <= 0) return null;
+  return sport === "football" ? goalsText(value) : pointsText(value);
+}
+
+function cardOf(sport: Sport, player: SquadPlayer): PlayerCard {
+  const played = player.games > 0;
+  return {
+    id: player.person.id,
+    name: player.person.name,
+    number: player.number,
+    games: { full: playerGamesText(player.games), short: playerGamesShort(player.games) },
+    // A player who never played shows only "לא שיחק".
+    scored: played ? scoredText(sport, player.scored) : null,
+    clean:
+      played && player.clean_sheets > 0
+        ? {
+            full: cleanSheetsText(player.clean_sheets),
+            short: cleanSheetsShort(player.clean_sheets),
+          }
+        : null,
+    icons: iconsOf(player),
+    topScorer: player.top_scorer,
+  };
+}
+
+/** Players of a position with few games are one line under the cards when two or more have so
+ * few and somebody has more; the top scorer always keeps a card. */
+function splitFew(players: SquadPlayer[]): { cards: SquadPlayer[]; few: SquadPlayer[] } {
+  const few = players.filter((p) => p.games <= FEW_GAMES_MAX && !p.top_scorer);
+  const hasMore = players.some((p) => p.games > FEW_GAMES_MAX);
+  if (few.length < 2 || !hasMore) return { cards: players, few: [] };
+  return { cards: players.filter((p) => !few.includes(p)), few };
+}
+
+function fewLine(sport: Sport, few: SquadPlayer[]): FewGamesLine {
+  return {
+    prefix: FEW_GAMES_PREFIX,
+    items: few.map((p) => ({
+      id: p.person.id,
+      number: p.number,
+      name: p.person.name,
+      // A goal or point count in brackets; "לא שיחק" for one who never played.
+      note: p.games > 0 ? scoredText(sport, p.scored) : NEVER_PLAYED,
+    })),
+  };
+}
+
+function rowOf(sport: Sport, key: string, title: string, players: SquadPlayer[]): PositionRow {
+  const { cards, few } = splitFew(players);
+  const total = playersCountText(players.length);
+  return {
+    key,
+    title,
+    count: { full: total, short: String(players.length) },
+    cards: cards.map((p) => cardOf(sport, p)),
+    few: few.length > 0 ? fewLine(sport, few) : null,
+  };
+}
+
+/** A row per position in the sport's order, "ללא עמדה" last; one row "שחקנים" when no player has
+ * a position. A position with no player has no row. */
+function positionRows(sport: Sport, players: SquadPlayer[]): PositionRow[] {
+  if (players.every((p) => p.position === null)) {
+    return players.length > 0 ? [rowOf(sport, "all", PLAYERS_LABEL, players)] : [];
+  }
+  const rows: PositionRow[] = [];
+  for (const position of POSITIONS_BY_SPORT[sport]) {
+    const inRow = players.filter((p) => p.position === position);
+    if (inRow.length > 0) rows.push(rowOf(sport, position, POSITION_LABEL[position], inRow));
+  }
+  // A position of another sport (a data slip) lands with the unpositioned players.
+  const placed = new Set<string>(POSITIONS_BY_SPORT[sport]);
+  const rest = players.filter((p) => p.position === null || !placed.has(p.position));
+  if (rest.length > 0) rows.push(rowOf(sport, "none", NO_POSITION_LABEL, rest));
+  return rows;
+}
+
+function datesWords(coach: SquadCoach, lone: boolean): Words {
+  const sameDay = coach.first_game === coach.last_game;
+  const full = `${HEAD_COACH_LABEL} · ${
+    sameDay
+      ? shortDate(coach.first_game)
+      : `${shortDate(coach.first_game)} עד ${shortDate(coach.last_game)}`
+  }`;
+  if (lone) return { full, short: HEAD_COACH_LABEL };
+  const from = monthYear(coach.first_game);
+  const to = monthYear(coach.last_game);
+  return { full, short: `${HEAD_COACH_LABEL} · ${from === to ? from : `${from} עד ${to}`}` };
+}
+
+function recordText(sport: Sport, coach: SquadCoach): string {
+  const parts = [winsText(coach.wins)];
+  if (sport === "football") parts.push(drawsText(coach.draws));
+  parts.push(lossesText(coach.losses));
+  return `${gamesText(coach.games)}: ${parts.join(" · ")}`;
+}
+
+/** A person listed twice with the same role still gets two keys (a counter per name and role). */
+function staffRows(staff: SquadStaff[]): StaffCardModel["staff"] {
+  const seen = new Map<string, number>();
+  return staff.map((s) => {
+    const base = `${s.role ?? ""}|${s.name}`;
+    const count = (seen.get(base) ?? 0) + 1;
+    seen.set(base, count);
+    return { key: `${base}|${count}`, name: s.name, role: s.role };
+  });
+}
+
+function staffCard(
+  sport: Sport,
+  coaches: SquadCoach[],
+  staff: SquadStaff[],
+): StaffCardModel | null {
+  if (coaches.length === 0 && staff.length === 0) return null;
+  const lone = coaches.length === 1;
+  let form: StaffForm;
+  if (staff.length > 0) form = lone ? "coach-roles" : "multi-roles";
+  else form = lone ? "solo" : "multi";
+  return {
+    title: STAFF_TITLE,
+    coaches: coaches.map((c) => ({
+      key: `${c.person.id}-${c.first_game}`,
+      name: c.person.placeholder ? null : c.person.name,
+      role: datesWords(c, lone),
+      record: recordText(sport, c),
+    })),
+    staff: staffRows(staff),
+    form,
+  };
+}
+
+function legendOf(sport: Sport, rows: PositionRow[]): LegendItem[] {
+  const seen = new Set<IconKind>();
+  let top = false;
+  for (const row of rows) {
+    for (const card of row.cards) {
+      for (const icon of card.icons) seen.add(icon);
+      if (card.topScorer) top = true;
+    }
+  }
+  const items: LegendItem[] = ICON_ORDER.filter((kind) => seen.has(kind)).map((kind) => ({
+    key: kind,
+    kind: "icon",
+    icon: kind,
+    label: ICON_LABEL[kind],
+  }));
+  if (top) items.push({ key: "top", kind: "top-scorer", label: TOP_SCORER_LABEL[sport] });
+  return items;
+}
+
+/** The section's model, or null when the season has neither lineups nor staff (no section). */
+export function squadModel(data: SeasonGames): SquadModel | null {
+  const { sport, squad } = data;
+  // `לא ידוע` is not a player; the API already drops it, this is only a guard.
+  const players = squad.players.filter((p) => !p.person.placeholder);
+  const staff = staffCard(sport, squad.coaches, squad.staff);
+  const rows = positionRows(sport, players);
+  if (staff === null && rows.length === 0) return null;
+  return {
+    title: SQUAD_TITLE,
+    partialNote: squad.lineups_partial && rows.length > 0 ? PARTIAL_LINEUPS_NOTE : null,
+    staff,
+    rows,
+    legend: legendOf(sport, rows),
+    topScorerLabel: TOP_SCORER_LABEL[sport],
+  };
+}

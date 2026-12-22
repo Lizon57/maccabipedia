@@ -1,10 +1,10 @@
 // The season page's games list as data: official games only, grouped by competition.
 // Groups follow the shelf (the API sends `achievements` already in shelf order), then the
 // other official competitions by their first game. Pure, so the page and the tests share it.
-import type { GameSummary, SeasonGames } from "./api/types";
-import { scoreText, shortDate } from "./format";
-import { gamesText, homeAwayLabel, resultText } from "./labels";
-import { links } from "./routes";
+import type { GameSummary, SeasonGames } from "../api/types";
+import { scoreText, shortDate } from "../format";
+import { gamesText, homeAwayLabel, resultText } from "../labels";
+import { links } from "../routes";
 
 export type GameRow = {
   id: number;

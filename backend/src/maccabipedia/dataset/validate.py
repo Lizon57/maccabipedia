@@ -9,6 +9,7 @@ from typing import Any
 
 from pydantic import BaseModel, ValidationError
 
+from maccabipedia.dataset import validate_squad
 from maccabipedia.domain import shelf
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import (
@@ -121,6 +122,9 @@ def check(data_dir: Path) -> dict[str, int]:
         counts[relative] = len(rows)
         all_ids.update(row.model_dump()["id"] for row in rows)
 
+    def load_here[M: BaseModel](path: Path, model: type[M]) -> list[M]:
+        return _load(path, model, static, problems)
+
     seasons = _load(static / "seasons.json", Season, static, problems)
     venues = _load(static / "venues.json", Venue, static, problems)
     record("seasons.json", seasons)
@@ -158,9 +162,21 @@ def check(data_dir: Path) -> dict[str, int]:
             keys = [(game.played_on, game.id) for game in games]
             if keys != sorted(keys):
                 problems.append(f"{path.name}: games are not sorted by date and id")
-        found = _check_boxscores(sport, folder, static, game_file, people, problems)
+        lineup_people: dict[str, set[int]] = {}
+        found = _check_boxscores(sport, folder, static, game_file, people, problems, lineup_people)
         for relative, count in found.items():
             counts[relative] = count
+        counts.update(
+            validate_squad.check(
+                sport,
+                folder,
+                load_here,
+                people,
+                season_by_id,
+                lineup_people,
+                problems,
+            )
+        )
         entries = _load(folder / "achievements.json", Achievement, static, problems)
         counts[f"{sport.value}/achievements.json"] = len(entries)
         _check_achievements(sport, entries, competitions, season_by_id, problems)
@@ -196,8 +212,12 @@ def _check_boxscores(
     game_file: dict[int, str],
     people: Sequence[Person],
     problems: list[str],
+    lineup_people: dict[str, set[int]],
 ) -> dict[str, int]:
-    """The boxscore tables of one sport (T15): every reference resolves, lines are unique."""
+    """The boxscore tables of one sport (T15): every reference resolves, lines are unique.
+
+    Fills ``lineup_people``: season file stem -> the IDs of the Maccabi people in its lineups.
+    """
     person_by_id = {person.id: person for person in people}
     counts: dict[str, int] = {}
 
@@ -238,6 +258,8 @@ def _check_boxscores(
             if (row.game_id, row.line) in lines:
                 problems.append(f"{where}: line appears twice in the game")
             lines[(row.game_id, row.line)] = row
+            if row.side == "maccabi":
+                lineup_people.setdefault(path.stem, set()).add(row.person_id)
             if row.line < 1 or (row.number is not None and row.number < 0):
                 problems.append(f"{where}: line is below 1 or number is negative")
             person_ok(where, row.person_id, row.side)
