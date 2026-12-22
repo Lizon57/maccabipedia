@@ -36,7 +36,7 @@ Postgres migration must follow this, not the draft.
 
 | Draft | Now |
 |---|---|
-| `achievements.result NOT NULL` | Nullable: null is an unknown or running result. Key `(season_id, competition_id)` unchanged; a duplicate stops the build (T12 decides 1966/68 and 1958/60) |
+| `achievements.result NOT NULL` | Nullable: null is an unknown or running result. `edition` added (`1966/67`, null when the wiki gives none); key `(season_id, competition_id, edition)`. A duplicate stops the build, except entries without an edition in a season over two years (1958/60; D100) |
 | No order for a season's titles | `competitions.shelf_rank int`, null when on no shelf; the order of a shelf, set from `SHELF_ORDER` in `domain/shelf.py` |
 
 ## Changes for boxscores (T15, D94–D96)

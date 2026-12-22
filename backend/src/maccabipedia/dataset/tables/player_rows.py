@@ -42,6 +42,7 @@ GOAL_HOW: dict[int, str | None] = {
     38: None,
     39: None,
 }
+DISALLOWED_GOAL = 13  # EventType 13 (15 rows, subtypes 131-133): no goal, so not stored
 EVENT_OF_TYPE: dict[int, str] = {3: "goal", 4: "assist", 5: "sub_in", 6: "sub_out"}
 CARD_OF_SUBTYPE: dict[int, str] = {71: "yellow", 74: "yellow", 72: "second_yellow", 73: "red"}
 BASKETBALL_STATS: dict[str, str] = {  # our column -> the wiki's column
@@ -100,6 +101,7 @@ class Decoded:
     players: list[PlayerDraft] = field(default_factory=list)
     events: list[EventDraft] = field(default_factory=list)
     stats: list[StatDraft] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)  # rows left out or read with a guess
 
 
 def _int(row: Row, column: str, where: str, problems: list[str]) -> int | None:
@@ -192,6 +194,8 @@ def decode_football(rows: Sequence[Row], problems: list[str]) -> Decoded:
             sub = _int(row, "SubType", where, problems)
             minute = _int(row, "Minute", where, problems)
             if side is None or name is None or kind is None:
+                continue
+            if kind == DISALLOWED_GOAL:  # known, and not stored: it never changed the score
                 continue
             if sub not in KNOWN_SUBTYPES.get(kind, set()):
                 problems.append(f"{where}: unknown EventType/SubType {kind}/{sub}")
@@ -286,12 +290,25 @@ def decode_basketball(rows: Sequence[Row], problems: list[str]) -> Decoded:
     return decoded
 
 
+def _blank(value: object) -> bool:
+    return value is None or (isinstance(value, str) and not value.strip())
+
+
+def _empty_line(row: Row) -> bool:
+    """An unfilled template line: no name, no number and no points (a nameless line with
+    a number or points is a real mistake and stays refused)."""
+    return all(_blank(row.get(column)) for column in ("PlayerName", "PlayerNumber", "PlayerScore"))
+
+
 def decode_volleyball(rows: Sequence[Row], problems: list[str]) -> Decoded:
     decoded = Decoded()
     for page_id, page_rows in _by_page(rows, problems).items():
         parsed: list[tuple[str, int, Row, str]] = []
         for index, row in enumerate(page_rows):
             where = f"{page_id} Volleyball_Players_Game_Events row {index + 1}"
+            if _empty_line(row):
+                decoded.warnings.append(f"volleyball {page_id}: row {index + 1} is empty, left out")
+                continue
             side = _side(row, 2, where, problems)
             name = _name(row, where, problems)
             if side is not None and name is not None:

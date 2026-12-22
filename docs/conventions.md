@@ -25,6 +25,8 @@ A convention that changes the plan gets both a bullet and a decision row (D89).
 
 - Never compare raw names; normalise in one place (`canonical_text` / `match_key`): quotes
   `׳ ״ ’ ”` and `''`, HTML entities, `_` as space, NFC (D45).
+- Cargo sends digits-only text as a number (`1937`, `2000`): read text columns through
+  `numeric_text` (`tables/common.py`), never `str(...)` or an `isinstance(str)` check (D100).
 - Derived facts (result, weekday) are never stored (D58).
 - Wiki keys (`_pageName`, `_pageID`) and the read-only rule: `CLAUDE.md`, Ground rules (D51).
 

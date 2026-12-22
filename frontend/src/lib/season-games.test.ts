@@ -114,6 +114,12 @@ describe("seasonGamesModel", () => {
     });
   });
 
+  it("an unknown home / away is null, and it stays out of the accessible name", () => {
+    const row = seasonGamesModel(season([game({ home_away: null })]))[0]?.games[0];
+    expect(row?.homeAway).toBeNull();
+    expect(row?.accessibleName).not.toContain("null");
+  });
+
   it("keeps an empty stage and a missing venue as null", () => {
     const row = seasonGamesModel(season([game({ venue: null, fixture: null })]))[0]?.games[0];
     expect(row?.fixture).toBeNull();

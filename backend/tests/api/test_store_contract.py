@@ -190,7 +190,7 @@ def test_unknown_season_label_shape_stops_start_up(data_copy: Path) -> None:
     manifest["file_sha256"]["seasons.json"] = hashlib.sha256(changed).hexdigest()
     (static / "manifest.json").write_text(json.dumps(manifest), "utf-8")
 
-    with pytest.raises(ValueError, match="1976/1977"):
+    with pytest.raises(CheckError, match=r"1976/1977.*unknown shape"):
         StaticStore.load(data_copy)
 
 

@@ -28,6 +28,13 @@ Opener = Callable[[str, Mapping[str, str], float], Response]
 Row = dict[str, Any]
 
 
+def _as_count(table: str, value: object) -> int:
+    try:
+        return int(str(value))
+    except ValueError:
+        raise CargoError(f"{table}: COUNT(*) is not a number: {value!r}") from None
+
+
 def urllib_opener(url: str, headers: Mapping[str, str], timeout: float) -> Response:
     request = urllib.request.Request(url, headers=dict(headers))
     try:
@@ -92,6 +99,35 @@ class CargoClient:
 
     def export(self, table: str, fields: list[str], where: str | None = None) -> list[Row]:
         """All rows of a table, paged by ``limit``/``offset`` until a short page."""
+        return self._paged(table, fields, where, config.ORDER_BY, None)
+
+    def count(self, table: str, where: str | None = None) -> int:
+        """The wiki's own ``COUNT(*)`` of a table, optionally filtered."""
+        rows = self._paged(table, ["COUNT(*)=n"], where, None, None)
+        if len(rows) != 1:
+            raise CargoError(f"{table}: COUNT(*) gave {len(rows)} rows: {str(rows)[:500]}")
+        return _as_count(table, rows[0].get("n"))
+
+    def season_counts(self, table: str) -> dict[str, int]:
+        """Every ``Season`` label of a table with its row count (labels read as text)."""
+        rows = self._paged(table, ["Season", "COUNT(*)=n"], None, "Season", "Season")
+        counts: dict[str, int] = {}
+        for row in rows:
+            # Cargo sends numeric text ("1937") as a number: a season label is text.
+            label = str(row.get("Season", ""))
+            if label in counts:
+                raise CargoError(f"{table}: season {label!r} listed twice")
+            counts[label] = _as_count(table, row.get("n"))
+        return counts
+
+    def _paged(
+        self,
+        table: str,
+        fields: list[str],
+        where: str | None,
+        order_by: str | None,
+        group_by: str | None,
+    ) -> list[Row]:
         rows: list[Row] = []
         offset = 0
         while True:
@@ -100,10 +136,13 @@ class CargoClient:
                 "format": "json",
                 "tables": table,
                 "fields": ",".join(fields),
-                "order by": config.ORDER_BY,
-                "limit": str(self._page_size),
-                "offset": str(offset),
             }
+            if order_by:
+                params["order by"] = order_by
+            if group_by:
+                params["group by"] = group_by
+            params["limit"] = str(self._page_size)
+            params["offset"] = str(offset)
             if where:
                 params["where"] = where
             data = self._get_json(f"{config.ENDPOINT}?{urllib.parse.urlencode(params)}")

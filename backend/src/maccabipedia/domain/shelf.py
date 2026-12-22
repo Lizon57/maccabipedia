@@ -87,7 +87,8 @@ SHELF_ORDER: dict[Sport, tuple[str, ...]] = {
         "הליגה האדריאטית",
     ),
     Sport.VOLLEYBALL: (
-        # league (ליגה ארצית, ליגה א, ליגה ב have no lookup row yet: they stop the build, T12)
+        # league (ליגה ארצית, ליגה א, ליגה ב have no lookup row yet: their entries are refused
+        # and left out until the owner adds the rows, T12 Q1)
         "ליגת העל",
         "הליגה הלאומית",
         "ליגה ארצית",
@@ -97,7 +98,7 @@ SHELF_ORDER: dict[Sport, tuple[str, ...]] = {
         "גביע המדינה",
         # league cup
         "גביע אטקין",
-        # other domestic (no lookup row yet, T12)
+        # other domestic (no lookup row yet, as above)
         "מגן ההתאחדות",
         # Europe, by tier
         "ליגת האלופות",
@@ -167,10 +168,14 @@ def season_shelf(
 
     Unofficial entries stay in the static data (the wiki's facts) but are dropped here, so
     they are never shown and never counted. The sort is stable and an unranked official
-    competition goes last; the build refuses that case, so it only guards the order.
+    competition goes last; the build refuses that case, so it only guards the order. A
+    competition twice in a season (two editions) keeps its rows next to each other, by edition.
     """
     official = [row for row in rows if competitions[row.competition_id].is_official]
-    return sorted(official, key=lambda row: _rank_key(competitions[row.competition_id]))
+    return sorted(
+        official,
+        key=lambda row: (*_rank_key(competitions[row.competition_id]), row.edition or ""),
+    )
 
 
 def _rank_key(competition: Competition) -> tuple[bool, int]:

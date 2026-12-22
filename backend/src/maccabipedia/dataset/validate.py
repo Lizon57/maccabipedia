@@ -27,6 +27,7 @@ from maccabipedia.domain.models import (
     VolleyballLine,
 )
 from maccabipedia.domain.rules import awarded_winner_agrees
+from maccabipedia.domain.season_slug import date_allowed, is_multi_year, season_years
 
 FORMAT_VERSION = 2
 
@@ -62,9 +63,20 @@ def _load[M: BaseModel](path: Path, model: type[M], static: Path, problems: list
             problems.append(f"{name}: row {index} has fields {list(raw_row)}, expected {expected}")
             break
     if model is Achievement:  # no id: sorted by its key
-        keys = [(r.model_dump()["season_id"], r.model_dump()["competition_id"]) for r in rows]
+        keys = [
+            (
+                r.model_dump()["season_id"],
+                r.model_dump()["competition_id"],
+                r.model_dump()["edition"] or "",
+            )
+            for r in rows
+        ]
         if keys != sorted(keys):
-            problems.append(f"{name}: rows are not sorted by season and competition")
+            problems.append(f"{name}: rows are not sorted by season, competition and edition")
+    elif model is Season:  # sorted by year, not by id: later seasons get later ids
+        years = [y for r in rows if (y := _years(r.model_dump()["label"])) is not None]
+        if years != sorted(years):
+            problems.append(f"{name}: rows are not sorted by first, then last year")
     elif model is not Game and "id" in model.model_fields:
         ids: list[int] = [row.model_dump()["id"] for row in rows]
         if ids != sorted(ids):
@@ -118,7 +130,9 @@ def check(data_dir: Path) -> dict[str, int]:
     season_by_id = {season.id: season for season in seasons}
     venue_ids = {venue.id for venue in venues}
     for season in seasons:
-        if season.start_year != int(season.label[:4]):
+        if _years(season.label) is None:
+            problems.append(f"season {season.id}: label {season.label!r} has an unknown shape")
+        elif season.start_year != season_years(season.label)[0]:
             problems.append(f"season {season.id}: start_year does not match {season.label!r}")
 
     for sport in Sport:
@@ -131,12 +145,10 @@ def check(data_dir: Path) -> dict[str, int]:
         competition_ids = {competition.id for competition in competitions}
         games_dir = folder / "games"
         files = sorted(games_dir.glob("*.json")) if games_dir.exists() else []
-        game_season_ids: set[int] = set()
         game_file: dict[int, str] = {}  # game id -> its season file's stem
         for path in files:
             games = _load(path, Game, static, problems)
             record(path.relative_to(static).as_posix(), games)
-            game_season_ids.update(game.season_id for game in games)
             game_file.update({game.id: path.stem for game in games})
             for game in games:
                 _check_game(
@@ -151,7 +163,7 @@ def check(data_dir: Path) -> dict[str, int]:
             counts[relative] = count
         entries = _load(folder / "achievements.json", Achievement, static, problems)
         counts[f"{sport.value}/achievements.json"] = len(entries)
-        _check_achievements(sport, entries, competitions, game_season_ids, season_by_id, problems)
+        _check_achievements(sport, entries, competitions, season_by_id, problems)
 
     problems += [f"id {i} is used {n} times" for i, n in sorted(all_ids.items()) if n > 1]
     problems += [f"wiki_page_id {i} used {n} times" for i, n in sorted(page_ids.items()) if n > 1]
@@ -163,6 +175,18 @@ def check(data_dir: Path) -> dict[str, int]:
     if problems:
         raise CheckError(problems)
     return counts
+
+
+def _years(label: str) -> tuple[int, int] | None:
+    """The (first, last) year of a label; ``None`` for an unknown shape (reported elsewhere)."""
+    try:
+        return season_years(label)
+    except ValueError:
+        return None
+
+
+def _is_multi_year(label: str) -> bool:
+    return _years(label) is not None and is_multi_year(label)
 
 
 def _check_boxscores(
@@ -303,7 +327,6 @@ def _check_achievements(
     sport: Sport,
     entries: Sequence[Achievement],
     competitions: Sequence[Competition],
-    game_season_ids: set[int],
     season_by_id: dict[int, Season],
     problems: list[str],
 ) -> None:
@@ -314,21 +337,26 @@ def _check_achievements(
     for competition in competitions:
         if competition.shelf_rank is not None and not competition.is_official:
             problems.append(f"{sport.value} competition {competition.id}: ranked but not official")
-    seen: set[tuple[int, int]] = set()
+    seen: set[tuple[int, int, str | None]] = set()
     for entry in entries:
         where = f"{sport.value} achievement {entry.season_id}/{entry.competition_id}"
-        if entry.season_id not in season_by_id:
+        season = season_by_id.get(entry.season_id)
+        # A season with titles and no games is fine (D100). A competition twice in a season
+        # needs an edition each, or the season spans over two years (`1966/68`).
+        multi_year = season is not None and _is_multi_year(season.label)
+        if season is None:
             problems.append(f"{where}: season_id does not exist")
-        elif entry.season_id not in game_season_ids:
-            problems.append(f"{where}: the season has no games in {sport.value}")
+        elif entry.edition is not None and not multi_year:
+            problems.append(f"{where}: an edition, but season {season.label!r} is one season")
         found = by_id.get(entry.competition_id)
         if found is None:
             problems.append(f"{where}: competition_id is not a {sport.value} competition")
         elif found.is_official and found.shelf_rank is None:
             problems.append(f"{where}: an official competition with no shelf_rank")
-        if (entry.season_id, entry.competition_id) in seen:
+        slot = (entry.season_id, entry.competition_id, entry.edition)
+        if slot in seen and not (entry.edition is None and multi_year):
             problems.append(f"{where}: appears twice")
-        seen.add((entry.season_id, entry.competition_id))
+        seen.add(slot)
         try:
             clean = shelf.clean_result(entry.result)
         except ValueError as error:
@@ -355,7 +383,7 @@ def _check_game(
     else:
         if path.stem != season.label.replace("/", "-"):
             problems.append(f"{where}: season {season.label!r} is in file {path.name}")
-        if game.played_on.year not in (season.start_year, season.start_year + 1):
+        if _years(season.label) is not None and not date_allowed(season.label, game.played_on):
             problems.append(f"{where}: played_on {game.played_on} is outside {season.label}")
     if game.opponent_id not in team_ids:
         problems.append(f"{where}: opponent_id {game.opponent_id} is not a {sport.value} team")

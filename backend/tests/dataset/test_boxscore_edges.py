@@ -1,7 +1,7 @@
 """Edge rules of the boxscore tables (T15), each pinned by a test that fails when it breaks."""
 
 from maccabipedia.dataset.tables import officials, periods
-from maccabipedia.dataset.tables.player_rows import decode_football
+from maccabipedia.dataset.tables.player_rows import decode_football, decode_volleyball
 from maccabipedia.domain.rules import has_extra_time
 from tests.dataset.fixtures import boxscores as fx
 
@@ -113,3 +113,41 @@ def test_the_golden_set_is_not_a_set_but_its_points_are_in_the_total() -> None:
         assert (raw["TotalSetsMaccabi"], raw["TotalSetsOpponent"]) == sets
         assert (raw["TotalPointsMaccabi"], raw["TotalPointsOpponent"]) == points
         assert periods.points_problem(1, raw, found) is None
+
+
+def test_a_disallowed_goal_is_known_and_not_stored() -> None:
+    # EventType 13 (15 rows on the wiki): no goal, no event, no problem.
+    rows = [
+        fx.football_row(PAGE, "דני כהן", 1, 1, number=9),
+        fx.football_row(PAGE, "דני כהן", 1, 13, 131, minute=30),
+    ]
+    problems: list[str] = []
+    decoded = decode_football(rows, problems)
+    assert problems == []
+    assert decoded.events == []
+    assert [p.name for p in decoded.players] == ["דני כהן"]
+
+
+def test_an_empty_volleyball_player_line_is_dropped_with_a_warning() -> None:
+    rows = [
+        fx.volleyball_row(PAGE, "דני כהן", 1, 7, number=3),
+        fx.volleyball_row(PAGE, "", 1),  # an unfilled template line
+        {**fx.volleyball_row(PAGE, "", 2), "PlayerName": None},
+    ]
+    problems: list[str] = []
+    decoded = decode_volleyball(rows, problems)
+    assert problems == []
+    assert [p.name for p in decoded.players] == ["דני כהן"]
+    assert [s.line for s in decoded.stats] == [1]
+    assert decoded.warnings == [
+        f"volleyball {PAGE}: row 2 is empty, left out",
+        f"volleyball {PAGE}: row 3 is empty, left out",
+    ]
+
+
+def test_a_nameless_volleyball_line_with_a_value_is_still_refused() -> None:
+    for extra in ({"points": 4}, {"number": 8}):
+        row = fx.volleyball_row(PAGE, "", 1, **extra)
+        problems: list[str] = []
+        assert decode_volleyball([row], problems).players == []
+        assert any("PlayerName is missing" in p for p in problems)

@@ -2,12 +2,13 @@ from typing import Any
 
 import pytest
 
-from maccabipedia.dataset.decode import (
+from maccabipedia.dataset.tables import games
+from maccabipedia.dataset.tables.common import RawFile, unescape_row
+from maccabipedia.dataset.tables.game_rows import (
     SPORT_COLUMNS,
     DecodeError,
     decode_game,
     decode_games,
-    unescape_row,
 )
 from maccabipedia.domain.enums import Awarded, HomeAway, Penalties, Sport
 from maccabipedia.domain.rules import AWARDED_DEFAULT
@@ -164,10 +165,10 @@ def test_errors_are_collected_by_page_id(sport: Sport) -> None:
         raw(sport),
         raw(sport, _pageID="9", Technical="5", Hour="99:99"),
     ]
-    with pytest.raises(DecodeError) as caught:
-        decode_games(rows, sport)
-    problems = caught.value.problems
+    games, problems, refused = decode_games(rows, sport)
+    assert [g.page_id for g in games] == [100]  # the good row stays
     assert len(problems) == 3
+    assert refused == {7, 9}
     assert problems[0].startswith("7: ")
     assert all(p.startswith(("7: ", "9: ")) for p in problems)
 
@@ -175,7 +176,8 @@ def test_errors_are_collected_by_page_id(sport: Sport) -> None:
 @pytest.mark.parametrize("sport", SPORTS)
 def test_decode_games_returns_all_good_rows(sport: Sport) -> None:
     rows = [raw(sport, _pageID="1"), raw(sport, _pageID="2")]
-    assert [g.page_id for g in decode_games(rows, sport)] == [1, 2]
+    games, problems, refused = decode_games(rows, sport)
+    assert ([g.page_id for g in games], problems, refused) == ([1, 2], [], set())
 
 
 @pytest.mark.parametrize("value", ["-1", "", None])
@@ -257,22 +259,12 @@ def test_an_undecodable_name_is_collected_by_page_id(sport: Sport) -> None:
         raw(sport, _pageID="5", Opponent=BAD_ENTITY),
         raw(sport, _pageID="6", Stadium=BAD_ENTITY),
     ]
-    with pytest.raises(DecodeError) as caught:
-        decode_games(rows, sport)
-    assert [p.split(":")[0] for p in caught.value.problems] == ["5", "6"]
-    assert "Opponent" in caught.value.problems[0]
-    assert "Stadium" in caught.value.problems[1]
-
-
-def test_unescape_row_refuses_an_entity_left_after_three_passes() -> None:
-    with pytest.raises(ValueError, match="entity"):
-        unescape_row({"Opponent": BAD_ENTITY})
-    assert unescape_row({"a": "&quot;", "n": 1, "l": ["&amp;"], "x": None}) == {
-        "a": '"',
-        "n": 1,
-        "l": ["&"],
-        "x": None,
-    }
+    games, problems, refused = decode_games(rows, sport)
+    assert games == []
+    assert refused == {5, 6}
+    assert [p.split(":")[0] for p in problems] == ["5", "6"]
+    assert "Opponent" in problems[0]
+    assert "Stadium" in problems[1]
 
 
 @pytest.mark.parametrize("sport", SPORTS)
@@ -297,3 +289,60 @@ def test_any_other_date_precision_fails(sport: Sport, precision: int) -> None:
 def test_a_date_must_be_exactly_a_day(sport: Sport, date_text: str) -> None:
     with pytest.raises(DecodeError, match="Date is not a date"):
         decode_game(raw(sport, Date=date_text), sport)
+
+
+@pytest.mark.parametrize("sport", SPORTS)
+@pytest.mark.parametrize("blank", ["", None, "  "])
+def test_a_blank_home_away_is_unknown(sport: Sport, blank: str | None) -> None:
+    assert decode_game(raw(sport, HomeAway=blank), sport).home_away is None
+
+
+@pytest.mark.parametrize("sport", SPORTS)
+def test_cargo_numbers_are_read_as_text(sport: Sport) -> None:
+    # A season "1937" and an hour "2000" come as numbers: the hour is a typo (a warning).
+    game = decode_game(raw(sport, Season=1937, Hour=2000), sport)
+    assert game.season_label == "1937"
+    assert game.kickoff == "20:00"
+    assert len(game.warnings) == 1
+    assert "2000" in game.warnings[0]
+
+
+@pytest.mark.parametrize("sport", SPORTS)
+@pytest.mark.parametrize(
+    ("hour", "expected"),
+    [('21"00', "21:00"), ("20L00", "20:00"), ("2000", "20:00"), ("900", "09:00")],
+)
+def test_an_hour_with_a_stray_character_is_read_with_a_warning(
+    sport: Sport, hour: str, expected: str
+) -> None:
+    game = decode_game(raw(sport, _pageID="51675", Hour=hour), sport)
+    assert game.kickoff == expected
+    assert game.warnings == (f"{sport.value} 51675: Hour {hour!r} read as {expected}",)
+
+
+@pytest.mark.parametrize("sport", SPORTS)
+@pytest.mark.parametrize("hour", ["2500", "20L99", "20LL00", "2", "ab:cd"])
+def test_an_hour_that_is_no_time_even_as_a_typo_fails(sport: Sport, hour: str) -> None:
+    with pytest.raises(DecodeError, match="Hour"):
+        decode_game(raw(sport, Hour=hour), sport)
+
+
+@pytest.mark.parametrize("sport", SPORTS)
+def test_a_normal_hour_has_no_warning(sport: Sport) -> None:
+    assert decode_game(raw(sport), sport).warnings == ()
+
+
+def test_only_the_known_golden_set_game_may_differ_from_result_opt() -> None:
+    # Volleyball 37467 (T12 Q3): sets 1:3 is a loss, the wiki's ResultOpt says win. Any other
+    # game with the same disagreement is still refused.
+    def decided(page_id: str) -> tuple[list[str], int]:
+        row = raw(Sport.VOLLEYBALL, _pageID=page_id, score=(1, 3), ResultOpt="1")
+        file = RawFile("Volleyball_Games", Sport.VOLLEYBALL, "1976/77", [row])
+        problems: list[str] = []
+        result = games.by_sport([file], problems)
+        return problems, len(result.decoded[Sport.VOLLEYBALL])
+
+    assert decided("37467") == ([], 1)
+    problems, kept = decided("37468")
+    assert kept == 0
+    assert "disagrees with ResultOpt=1" in problems[0]

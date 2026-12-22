@@ -44,7 +44,7 @@ from maccabipedia.domain.models import (
     Venue,
     VolleyballLine,
 )
-from maccabipedia.domain.season_slug import season_slug
+from maccabipedia.domain.season_slug import season_slug, season_years
 
 
 def _read[M: BaseModel](path: Path, model: type[M]) -> list[M]:
@@ -102,7 +102,7 @@ class _SportData:
     by_season: dict[str, list[Game]]  # season slug -> games (same order)
     records: dict[str, Record]  # season slug -> record (official games only)
     shelves: dict[str, list[Achievement]]  # season slug -> shelf (official, by rank)
-    seasons: list[Season]  # seasons with games, by start_year
+    seasons: list[Season]  # seasons with games, by first then last year
     boxes: dict[int, BoxscoreRows]  # game id -> its boxscore rows (games with player rows)
 
 
@@ -177,7 +177,8 @@ class StaticStore:
                     for slug, rows in shelves.items()
                 },
                 seasons=sorted(
-                    (slug_season[slug] for slug in by_season), key=lambda s: s.start_year
+                    (slug_season[slug] for slug in by_season),
+                    key=lambda s: season_years(s.label),
                 ),
                 boxes=_read_boxes(folder, sport),
             )

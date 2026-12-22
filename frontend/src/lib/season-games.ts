@@ -3,7 +3,7 @@
 // other official competitions by their first game. Pure, so the page and the tests share it.
 import type { GameSummary, SeasonGames } from "./api/types";
 import { scoreText, shortDate } from "./format";
-import { gamesText, HOME_AWAY_LABEL, resultText } from "./labels";
+import { gamesText, homeAwayLabel, resultText } from "./labels";
 import { links } from "./routes";
 
 export type GameRow = {
@@ -13,7 +13,8 @@ export type GameRow = {
   date: string; // 18.09.1976
   fixture: string | null; // the stage; nothing when empty
   opponent: string;
-  homeAway: string;
+  /** null when the wiki leaves it blank: the page shows "לא ידוע". */
+  homeAway: string | null;
   score: GameSummary["score"];
   resultText: string;
   win: boolean; // from the API's `result`, awarded and penalty wins too
@@ -47,7 +48,7 @@ function row(game: GameSummary, data: SeasonGames): GameRow {
     date,
     fixture: game.fixture,
     opponent: game.opponent.name,
-    homeAway: HOME_AWAY_LABEL[game.home_away],
+    homeAway: homeAwayLabel(game.home_away),
     score,
     resultText: text,
     win: game.result === "win",

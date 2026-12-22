@@ -108,7 +108,9 @@ Commands, from `backend/`:
 | Command | Does |
 |---|---|
 | `uv run mp-data export [--refresh]` | Fetch the raw Cargo snapshot |
+| `uv run mp-data --data-dir <dir> export --seasons all` | Whole-wiki snapshot, only outside the repo (`docs/data-pipeline.md`) |
 | `uv run mp-data build` | Raw snapshot to `data/static/` and `data/ids.json`, then check |
+| `uv run mp-data --data-dir <dir> build --dry-run` | Build listing every refusal in `<dir>/refusals.txt`, only outside the repo |
 | `uv run mp-data check` | Validate `data/static/` |
 | `uv run mp-api serve [--data-dir PATH] [--host H] [--port N]` | Serve the read API from `data/static/` (default `127.0.0.1:8000`) |
 | `uv run mp-api openapi [--check]` | Write `backend/openapi.json`; with `--check`, fail if it is out of date |

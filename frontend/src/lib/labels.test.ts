@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   gamesText,
   HOME_AWAY_LABEL,
+  homeAwayLabel,
   MACCABI_NAME,
   officialGamesText,
   resultText,
@@ -37,6 +38,8 @@ describe("labels", () => {
     expect(Object.keys(SPORT_LABEL)).toEqual(["football", "basketball", "volleyball"]);
     expect(HOME_AWAY_LABEL.neutral).toBe("נייטרלי");
     expect(HOME_AWAY_LABEL.radius).toBe("רדיוס");
+    expect(homeAwayLabel("home")).toBe("בית");
+    expect(homeAwayLabel(null)).toBeNull();
     expect(UNKNOWN).toBe("לא ידוע");
     expect(MACCABI_NAME).toBe("מכבי תל אביב");
   });

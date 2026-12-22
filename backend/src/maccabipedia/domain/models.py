@@ -53,13 +53,15 @@ class Competition(Row):
 class Achievement(Row):
     """One season-page title entry (the wiki's `הישגים`): a stage reached, or a title won.
 
-    No ``id``: the key is ``(season_id, competition_id)``. ``result`` is the wiki's text
-    (``זכיה`` for a title, else the stage); null when empty or ``לא ידוע``. ``won`` is
-    derived (``shelf.is_won``), never stored (D58).
+    No ``id``: the key is ``(season_id, competition_id, edition)``. ``edition`` is the
+    wiki's year of a competition played twice in a season (``1966/67``), else null.
+    ``result`` is the wiki's text (``זכיה`` for a title, else the stage); null when empty
+    or ``לא ידוע``. ``won`` is derived (``shelf.is_won``), never stored (D58).
     """
 
     season_id: int
     competition_id: int
+    edition: str | None = None
     result: str | None
     wiki_page_id: int
     wiki_page_name: str
@@ -73,7 +75,7 @@ class Game(Row):
     competition_id: int
     fixture: str | None
     opponent_id: int
-    home_away: HomeAway
+    home_away: HomeAway | None  # null when the wiki leaves it blank (D100)
     venue_id: int | None
     crowd: int | None
     score_maccabi: int | None

@@ -374,8 +374,8 @@
     "_pageID"
    ],
    "query": "fixture sample",
-   "rows": 6,
-   "sha256": "0ef72750ee24acb0a1c727ef5954625cdc1daf047b4d5007645eb0d423cd0aa1"
+   "rows": 7,
+   "sha256": "c4773adb24790edab924d5bf530fc7571f687427ef840dc87070fef7d9d590ab"
   },
   {
    "path": "games/v_games/1976-77.json",
@@ -581,8 +581,8 @@
     "_pageID"
    ],
    "query": "fixture sample",
-   "rows": 6,
-   "sha256": "b39bd4b4b111bb91712b1d24320e6b6066d67fe161ed07adf5b4add7aaca8426"
+   "rows": 7,
+   "sha256": "ece1fa3b60d0857aa2e04ccf0a17ea4590c832bd0def9e730036f804539f6083"
   },
   {
    "path": "achievements/f_achievements/1976-77.json",

@@ -113,10 +113,10 @@ def test_football_events_keep_the_wiki_order_and_map_subtypes(data_dir: Path) ->
 
 
 def test_an_unknown_football_event_stops_with_the_page_id(data_dir: Path) -> None:
-    rows = [*football_rows(), fx.football_row(FOOTBALL_PAGE, "דני כהן", 1, 13, 131, minute=5)]
+    rows = [*football_rows(), fx.football_row(FOOTBALL_PAGE, "דני כהן", 1, 14, 141, minute=5)]
     add_players(data_dir, "football", "1976/77", rows)
     with pytest.raises(
-        build.BuildError, match=rf"{FOOTBALL_PAGE} .*unknown EventType/SubType 13/131"
+        build.BuildError, match=rf"{FOOTBALL_PAGE} .*unknown EventType/SubType 14/141"
     ):
         build.build(data_dir)
     rows = [*football_rows(), fx.football_row(FOOTBALL_PAGE, "דני כהן", 1, 3, 77, minute=5)]

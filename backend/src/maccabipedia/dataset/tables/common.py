@@ -6,10 +6,26 @@ from dataclasses import dataclass
 from typing import Any
 
 from maccabipedia.domain.enums import Sport
-from maccabipedia.text.names import canonical_text, match_key
+from maccabipedia.text.names import canonical_text, decode_entities, match_key
 
 Row = Mapping[str, Any]
 SPORT_ORDER = list(Sport)
+
+
+def unescape_value(value: Any) -> Any:
+    """Decode the HTML entities of every string inside a raw value, once (D45)."""
+    if isinstance(value, str):
+        return decode_entities(value)
+    if isinstance(value, list):
+        return [unescape_value(item) for item in value]
+    if isinstance(value, dict):
+        return {key: unescape_value(item) for key, item in value.items()}
+    return value
+
+
+def unescape_row(row: Row) -> dict[str, Any]:
+    """One raw row with every string decoded; raises ``ValueError`` when one is refused."""
+    return {key: unescape_value(value) for key, value in row.items()}
 
 
 @dataclass(frozen=True)
@@ -34,6 +50,29 @@ class Lookup:
         """The row for the key when exactly one row matches, else ``None``."""
         rows = self.index.get(key, [])
         return rows[0] if len(rows) == 1 else None
+
+
+def numeric_text(value: object) -> str | None:
+    """A raw value read as text: Cargo sends text made of digits only (a season ``1937``, an
+    hour ``2000``) as a number. Text stays as it is; anything else (``None``, a bool, a list)
+    is not text and gives ``None``."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return str(value)
+    return value if isinstance(value, str) else None
+
+
+def page_id_of(row: Row) -> int | None:
+    """A raw row's ``_pageID``: a number, or digits as text; ``None`` for anything else."""
+    page_id = row.get("_pageID")
+    if isinstance(page_id, bool):
+        return None
+    if isinstance(page_id, int):
+        return page_id
+    if isinstance(page_id, str) and page_id.strip().isdigit():
+        return int(page_id)
+    return None
 
 
 def text(value: object) -> str | None:

@@ -4,19 +4,27 @@ The build reads only ``data/raw/cargo/`` (through its ``manifest.json``) and ``i
 It collects every problem it finds and fails listing them all, then runs the static checks.
 The per-table work lives in ``dataset/tables/``; this module reads the raw files, runs the
 tables in a fixed order and writes the output.
+
+Strict and dry-run builds take **one path**: the same stages, in the same order (read, lookups,
+games, achievements, drafts, boxscores), each leaving out the row it refuses and everything that
+hangs on it, so every problem is found in one pass. The strict build raises one ``BuildError``
+with every problem and writes nothing; it also stops right after the read stage when that found
+any, because a damaged file only causes misleading follow-on problems. A **dry run**
+(``mp-data build --dry-run``, T12, for a data folder outside the repo) goes on: it writes
+``static/`` from what is left, runs the check and lists every refusal and warning
+in ``refusals.txt`` (``refusals.py``).
 """
 
 import hashlib
 import json
 import shutil
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from pydantic import BaseModel
 
 from maccabipedia.dataset import validate
-from maccabipedia.dataset.decode import unescape_row
 from maccabipedia.dataset.ids import (
     IdRegistry,
     competition_key,
@@ -25,6 +33,7 @@ from maccabipedia.dataset.ids import (
     team_key,
     venue_key,
 )
+from maccabipedia.dataset.refusals import Refusal, Refusals, write_refusals
 from maccabipedia.dataset.tables import (
     achievements,
     boxscores,
@@ -34,8 +43,18 @@ from maccabipedia.dataset.tables import (
     teams,
     venues,
 )
-from maccabipedia.dataset.tables.common import SPORT_ORDER, Lookup, RawFile, Row
+from maccabipedia.dataset.tables.common import (
+    SPORT_ORDER,
+    Lookup,
+    RawFile,
+    Row,
+    page_id_of,
+    unescape_row,
+)
+from maccabipedia.dataset.tables.game_rows import DecodedGame
+from maccabipedia.dataset.validate import CheckError
 from maccabipedia.domain.enums import Sport
+from maccabipedia.text.names import match_key
 
 FORMAT_VERSION = 2
 
@@ -63,44 +82,187 @@ class BuildReport:
     row_counts: dict[str, int] = field(default_factory=dict)
     result_checks_skipped: int = 0
     warnings: list[str] = field(default_factory=list)
+    refusals: list[Refusal] = field(default_factory=list)  # every refusal and warning
 
 
 def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def read_raw(data_dir: Path) -> tuple[list[RawFile], str]:
-    """Read every file the raw manifest lists: check its hash and row count, decode its strings."""
+def read_raw(data_dir: Path, refusals: list[Refusal]) -> tuple[list[RawFile], str, set[int]]:
+    """Read every file the raw manifest lists: check its hash and row count, decode its strings.
+
+    A problem is appended to ``refusals`` (stage ``read``): a file with a wrong hash or count is
+    still read, a row whose strings cannot be decoded is left out. Also returns the ``_pageID``
+    of every row left out.
+    """
     cargo = data_dir / "raw" / "cargo"
     manifest_bytes = (cargo / "manifest.json").read_bytes()
     manifest = json.loads(manifest_bytes)
     files: list[RawFile] = []
-    problems: list[str] = []
+    dropped: set[int] = set()
+
+    def refuse(table: str, page_id: int | None, page_name: str, value: str) -> None:
+        refusals.append(Refusal("refusal", "read", table, page_id, page_name, value))
+
     for entry in manifest["files"]:
         path = cargo / entry["path"]
         data = path.read_bytes()
+        table = entry["table"]
         if _sha256(data) != entry["sha256"]:
-            problems.append(f"{entry['path']}: sha256 differs from the raw manifest")
+            refuse(table, None, "", f"{entry['path']}: sha256 differs from the raw manifest")
         raw_rows = json.loads(data)
         if len(raw_rows) != entry["rows"]:
-            problems.append(f"{entry['path']}: {len(raw_rows)} rows, manifest says {entry['rows']}")
+            refuse(
+                table,
+                None,
+                "",
+                f"{entry['path']}: {len(raw_rows)} rows, manifest says {entry['rows']}",
+            )
         rows: list[Row] = []
         for raw_row in raw_rows:
             try:
                 rows.append(unescape_row(raw_row))  # every string is decoded here, once (D45)
             except ValueError as error:
-                problems.append(f"{entry['table']} {raw_row.get('_pageID')}: {error}")
-        files.append(RawFile(entry["table"], Sport(entry["sport"]), entry["season"], rows))
-    if problems:
-        raise BuildError(problems)
-    return files, _sha256(manifest_bytes)
+                page_id = page_id_of(raw_row)
+                if page_id is not None:
+                    dropped.add(page_id)
+                name = raw_row.get("_pageName")
+                refuse(
+                    table,
+                    page_id,
+                    name if isinstance(name, str) else "",
+                    f"{table} {raw_row.get('_pageID')}: {error}",
+                )
+        files.append(RawFile(table, Sport(entry["sport"]), entry["season"], rows))
+    return files, _sha256(manifest_bytes), dropped
 
 
-def build(data_dir: Path) -> BuildReport:
-    """Build ``data/static/`` and ``data/ids.json`` from ``data/raw/cargo/``."""
-    raw_files, raw_manifest_sha = read_raw(data_dir)
+@dataclass
+class _LeftOut:
+    """What a competition with a refused lookup row took with it."""
+
+    name: str
+    games: int = 0
+    titles: int = 0
+
+
+@dataclass
+class _Drafts:
+    """Phase 1: every entity the games refer to, as drafts (no IDs yet)."""
+
+    season_labels: set[str] = field(default_factory=set)
+    venue_names: venues.VenueNames = field(default_factory=dict)
+    teams: dict[Sport, dict[str, teams.TeamDraft]] = field(
+        default_factory=lambda: {sport: {} for sport in SPORT_ORDER}
+    )
+    competitions: dict[Sport, dict[str, competitions.CompetitionDraft]] = field(
+        default_factory=lambda: {sport: {} for sport in SPORT_ORDER}
+    )
+    refused_pages: set[int] = field(default_factory=set)  # games left out here
+
+
+def _collect_drafts(
+    decoded: dict[Sport, list[DecodedGame]],
+    entries: dict[Sport, list[achievements.AchievementDraft]],
+    lookups: Mapping[Sport, tuple[Lookup, Lookup, Lookup]],
+    game_seasons: dict[Sport, set[str]],
+    problems: list[str],
+) -> _Drafts:
+    """Drafts of every referenced entity, games taken in a fixed order.
+
+    A game with a problem is left out of ``decoded`` and so is an entry of ``entries``; the
+    problems are appended to ``problems``. ``game_seasons`` are the seasons that had game rows,
+    refused or not: the titles of a season whose games were all refused are left out with one
+    line each.
+    """
+    found = _Drafts()
+    for sport_index, sport in enumerate(SPORT_ORDER):
+        if sport not in lookups:
+            continue
+        opponent_lookup, venue_lookup, competition_lookup = lookups[sport]
+        # Every lookup flag is checked here, once: a bad one refuses its competition.
+        bad_keys = competitions.check_flags(competition_lookup, problems)
+        left_out: dict[str, _LeftOut] = {}  # by the refused competition's key
+        kept: list[DecodedGame] = []
+        for game in sorted(decoded[sport], key=lambda g: (g.played_on, g.page_id)):
+            accepted = competitions.collect(
+                sport,
+                found.competitions[sport],
+                competition_lookup,
+                game.competition_name,
+                game.page_id,
+                problems,
+                bad_keys,
+            )
+            if accepted:  # drafts are added only for a kept game
+                accepted = teams.collect(
+                    found.teams[sport], opponent_lookup, game.opponent_name, game.page_id, problems
+                )
+            if not accepted:
+                found.refused_pages.add(game.page_id)
+                key = match_key(game.competition_name)
+                if key in bad_keys:
+                    left_out.setdefault(key, _LeftOut(game.competition_name)).games += 1
+                continue
+            kept.append(game)
+            found.season_labels.add(game.season_label)
+            venues.collect(found.venue_names, venue_lookup, game.venue_name, sport_index)
+        for entry in entries[sport]:
+            key = match_key(entry.competition_name)
+            if key in bad_keys:
+                left_out.setdefault(key, _LeftOut(entry.competition_name)).titles += 1
+        surviving = achievements.check(
+            sport,
+            entries[sport],
+            competition_lookup,
+            found.competitions[sport],
+            problems,
+            bad_keys,
+        )
+        alive = {game.season_label for game in kept}
+        still: list[achievements.AchievementDraft] = []
+        for entry in surviving:
+            if entry.season_label in game_seasons[sport] and entry.season_label not in alive:
+                problems.append(
+                    f"{achievements.where(sport, entry)}: its season's games were all "
+                    "refused, the title entry is left out"
+                )
+                continue
+            still.append(entry)
+        for out in left_out.values():
+            problems.append(
+                f"{sport.value} competition {out.name!r}: {out.games} game(s) and {out.titles} "
+                "title entry(ies) left out, its lookup row is refused"
+            )
+        entries[sport] = still
+        decoded[sport] = kept
+        # A season with titles and no games is kept (D100).
+        found.season_labels.update(entry.season_label for entry in still)
+    return found
+
+
+def build(data_dir: Path, dry_run: bool = False) -> BuildReport:
+    """Build ``data/static/`` and ``data/ids.json`` from ``data/raw/cargo/``.
+
+    Every stage leaves out what it refuses and goes on, so the problems of one input are the
+    same in both modes, except that the strict build stops after a read stage with problems.
+    The strict build then raises a ``BuildError`` with all of them before
+    writing anything; with ``dry_run`` they are only in ``report.refusals`` and the build is
+    written from what is left. The caller (the CLI) keeps a dry run away from the repo's own
+    ``data/``.
+    """
     report = BuildReport()
+    raw_files, raw_manifest_sha, refused_pages = read_raw(data_dir, report.refusals)
+    refusals = Refusals(raw_files, report.refusals)
+    if report.refusals and not dry_run:
+        # Strict stops here: a damaged file or row would only cause follow-on problems below.
+        raise BuildError([r.value for r in report.refusals])
     problems: list[str] = []
+
+    def stage(name: str, table: str = "", *, players: bool = False) -> None:
+        """End of a stage: its problems become refusals (and the next stage goes on)."""
+        refusals.take(problems, name, table, players=players)
 
     lookups: dict[Sport, tuple[Lookup, Lookup, Lookup]] = {}
     for sport, (opp_table, std_table, comp_table) in LOOKUP_TABLES.items():
@@ -111,57 +273,61 @@ def build(data_dir: Path) -> BuildReport:
             continue
         lookups[sport] = (
             Lookup(by_table[opp_table].rows),
-            Lookup(by_table[std_table].rows),
+            venues.lookup(sport, by_table[std_table].rows),
             Lookup(by_table[comp_table].rows),
         )
+    stage("lookups")
 
-    decoded, report.result_checks_skipped = games.by_sport(raw_files, problems)
+    result = games.by_sport(raw_files, problems)
+    decoded, report.result_checks_skipped = result.decoded, result.result_checks_skipped
+    refused_pages |= result.refused_pages
+    stage("games")
     entries = achievements.by_sport(raw_files, problems)
+    stage("achievements")
     seen_pages: dict[int, Sport] = {}
     for sport, sport_games in decoded.items():
-        if len(sport_games) != games.count_rows(raw_files, sport):
+        if len(sport_games) + result.refused_rows[sport] != games.count_rows(raw_files, sport):
             problems.append(f"{sport.value}: decoded game count differs from the raw rows")
+        unique: list[DecodedGame] = []
         for game in sport_games:
-            if game.page_id in seen_pages:
+            if game.page_id in seen_pages:  # the later one is left out
                 problems.append(f"{game.page_id}: _pageID appears twice")
+                continue
             seen_pages[game.page_id] = sport
-    parts = boxscores.collect(raw_files, decoded, problems)
-    report.warnings = parts.warnings
-    if problems:
-        raise BuildError(problems)
+            unique.append(game)
+        decoded[sport] = unique
+    for sport in SPORT_ORDER:
+        if sport not in lookups:  # no lookup tables: nothing to build on
+            refused_pages.update(game.page_id for game in decoded[sport])
+            decoded[sport], entries[sport] = [], []
+    stage("games")
 
-    # Phase 1: drafts of every referenced entity, games taken in a fixed order.
-    season_labels: set[str] = set()
-    venue_names: venues.VenueNames = {}
-    team_drafts: dict[Sport, dict[str, teams.TeamDraft]] = {sport: {} for sport in SPORT_ORDER}
-    competition_drafts: dict[Sport, dict[str, competitions.CompetitionDraft]] = {
-        sport: {} for sport in SPORT_ORDER
+    game_seasons = {
+        sport: {
+            f.season
+            for f in raw_files
+            if f.rows
+            and f.sport == sport
+            and f.season is not None
+            and f.table == games.GAMES_TABLES[sport]
+        }
+        for sport in SPORT_ORDER
     }
-    for sport_index, sport in enumerate(SPORT_ORDER):
-        opponent_lookup, venue_lookup, competition_lookup = lookups[sport]
-        for game in sorted(decoded[sport], key=lambda g: (g.played_on, g.page_id)):
-            season_labels.add(game.season_label)
-            teams.collect(
-                team_drafts[sport], opponent_lookup, game.opponent_name, game.page_id, problems
-            )
-            competitions.collect(
-                competition_drafts[sport],
-                competition_lookup,
-                game.competition_name,
-                game.page_id,
-                problems,
-            )
-            venues.collect(venue_names, venue_lookup, game.venue_name, sport_index)
-        achievements.check(
-            sport,
-            entries[sport],
-            {game.season_label for game in decoded[sport]},
-            competition_lookup,
-            competition_drafts[sport],
-            problems,
-        )
-    if problems:
-        raise BuildError(problems)
+    drafts = _collect_drafts(decoded, entries, lookups, game_seasons, problems)
+    refused_pages |= drafts.refused_pages
+    stage("drafts")
+    parts = boxscores.collect(raw_files, decoded, problems, refused_pages)
+    stage("boxscores", players=True)
+    report.warnings = [*result.warnings, *parts.warnings]
+    for warning in result.warnings:
+        refusals.add("warning", "games", "", warning)
+    for warning in parts.warnings:
+        refusals.add("warning", "boxscores", "", warning)
+    refused = [r.value for r in report.refusals if r.kind == "refusal"]
+    if refused and not dry_run:
+        raise BuildError(refused)
+    season_labels, venue_names = drafts.season_labels, drafts.venue_names
+    team_drafts, competition_drafts = drafts.teams, drafts.competitions
 
     # Phase 2: IDs, one space for everything.
     registry = IdRegistry.load(data_dir / "ids.json")
@@ -221,12 +387,28 @@ def _write_json(path: Path, value: object) -> None:
         file.write(text)
 
 
-def run(data_dir: Path) -> BuildReport:
-    """``mp-data build``: raw -> static, then the static checks."""
-    report = build(data_dir)
+def run(data_dir: Path, dry_run: bool = False) -> BuildReport:
+    """``mp-data build``: raw -> static, then the static checks.
+
+    A dry run also writes ``<data_dir>/refusals.txt`` and, when anything was refused, raises
+    ``BuildError`` at the end (``static/`` and the file are written by then).
+    """
+    report = build(data_dir, dry_run)
     print(f"built {sum(report.row_counts.values())} rows in {len(report.row_counts)} files")
     print(f"ResultOpt checks skipped (no ResultOpt or no score): {report.result_checks_skipped}")
     for warning in report.warnings:
         print(f"warning: {warning}")
-    validate.run(data_dir)
+    if not dry_run:
+        validate.run(data_dir)
+        return report
+    try:
+        validate.run(data_dir)
+    except CheckError as error:
+        for problem in error.problems:
+            report.refusals.append(Refusal("refusal", "check", "static", None, "", problem))
+    path = write_refusals(data_dir, report.refusals)
+    refused = sum(1 for r in report.refusals if r.kind == "refusal")
+    print(f"dry run: {refused} refusal(s), {len(report.refusals) - refused} warning(s): {path}")
+    if refused:
+        raise BuildError([f"dry run refused {refused} item(s), listed in {path}"])
     return report

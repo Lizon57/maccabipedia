@@ -236,9 +236,9 @@ export interface components {
             opponent: components["schemas"]["TeamRef"];
             /**
              * Home Away
-             * @enum {string}
+             * @description Null when the wiki leaves it blank.
              */
-            home_away: "home" | "away" | "neutral" | "radius";
+            home_away: ("home" | "away" | "neutral" | "radius") | null;
             venue: components["schemas"]["VenueRef"] | null;
             score: components["schemas"]["Score"] | null;
             /** Result */
@@ -290,9 +290,9 @@ export interface components {
             opponent: components["schemas"]["TeamRef"];
             /**
              * Home Away
-             * @enum {string}
+             * @description Null when the wiki leaves it blank.
              */
-            home_away: "home" | "away" | "neutral" | "radius";
+            home_away: ("home" | "away" | "neutral" | "radius") | null;
             venue: components["schemas"]["VenueRef"] | null;
             score: components["schemas"]["Score"] | null;
             /** Result */

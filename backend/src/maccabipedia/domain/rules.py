@@ -69,17 +69,21 @@ def is_clean_sheet(game: _Scored, sport: Sport) -> bool:
 
 
 def derive_result(game: _Scored) -> Result | None:
-    """Awarded decides; else the higher score; on a tie penalties decide, else a draw."""
+    """Awarded decides, then a shoot-out, then the higher score, else a draw.
+
+    A shoot-out decides even when the played score is not a tie (the second leg of a tie that
+    was level on aggregate: the wiki counts it "ניצחון בפנדלים", T12 Q3).
+    """
     if game.awarded is not None:
         return Result.WIN if game.awarded is Awarded.WIN else Result.LOSS
     if game.score_maccabi is None or game.score_opponent is None:
         return None
-    if game.score_maccabi != game.score_opponent:
-        return Result.WIN if game.score_maccabi > game.score_opponent else Result.LOSS
     if game.penalties is Penalties.WON:
         return Result.WIN
     if game.penalties is Penalties.LOST:
         return Result.LOSS
+    if game.score_maccabi != game.score_opponent:
+        return Result.WIN if game.score_maccabi > game.score_opponent else Result.LOSS
     return Result.DRAW
 
 

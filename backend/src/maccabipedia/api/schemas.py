@@ -94,7 +94,7 @@ class GameSummary(_Model):
     competition: CompetitionRef
     fixture: str | None
     opponent: TeamRef
-    home_away: HomeAwayName
+    home_away: HomeAwayName | None = Field(description="Null when the wiki leaves it blank.")
     venue: VenueRef | None
     score: Score | None
     result: ResultName | None

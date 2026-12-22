@@ -4,7 +4,8 @@ from pathlib import Path
 import pytest
 from pydantic import TypeAdapter, ValidationError
 
-from maccabipedia.dataset.decode import SPORT_COLUMNS, decode_games, unescape_row
+from maccabipedia.dataset.tables.common import unescape_row
+from maccabipedia.dataset.tables.game_rows import SPORT_COLUMNS, decode_games
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import Game, Team
 
@@ -75,7 +76,8 @@ def test_fixture_games_decode_for_every_sport() -> None:
             for path in sorted((FIXTURES / "games" / f"{sport.value[0]}_games").glob("*.json"))
             for row in map(unescape_row, json.loads(path.read_text("utf-8")))
         ]
-        games = decode_games(rows, sport)
+        games, problems, _ = decode_games(rows, sport)
+        assert problems == []
         assert len(games) == expected[sport]
         assert SPORT_COLUMNS[sport].score_maccabi in rows[0]
     adapter = TypeAdapter(list[Team])

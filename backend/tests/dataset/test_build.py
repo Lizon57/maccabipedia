@@ -416,13 +416,21 @@ def build_problems(data_dir: Path) -> str:
 
 def test_achievements_are_built_per_sport_without_an_id(data_dir: Path) -> None:
     build.run(data_dir)
-    fields = ["season_id", "competition_id", "result", "wiki_page_id", "wiki_page_name"]
+    fields = [
+        "season_id",
+        "competition_id",
+        "edition",
+        "result",
+        "wiki_page_id",
+        "wiki_page_name",
+    ]
     for sport in Sport:
         entries = built_entries(data_dir, sport.value)
         assert entries
         assert all(list(entry) == fields for entry in entries)
-        keys = [(e["season_id"], e["competition_id"]) for e in entries]
+        keys = [(e["season_id"], e["competition_id"], e["edition"] or "") for e in entries]
         assert keys == sorted(keys)
+        assert all(e["edition"] is None for e in entries)
     assert len(built_entries(data_dir, "football")) == 6  # 2 + 4 + 0
     assert not (data_dir / "static" / "football" / "games" / "achievements.json").exists()
 
@@ -611,15 +619,20 @@ def test_the_same_competition_twice_in_a_season_stops_the_build(data_dir: Path) 
     assert "listed twice" in build_problems(data_dir)
 
 
-def test_an_entry_for_a_season_with_no_games_stops_the_build(data_dir: Path) -> None:
+def test_an_entry_for_a_season_with_no_games_is_kept_with_its_season(data_dir: Path) -> None:
     replace_rows(
         data_dir,
         "achievements/f_achievements/2021-22.json",
         [entry_row("2021/22", "גביע הטוטו", "גמר")],
     )
-    build.build(data_dir)  # 2021/22 has games: fine
+    build.build(data_dir)  # 2021/22 has games
     replace_rows(data_dir, "games/f_games/2021-22.json", [])
-    assert "the season has no games" in build_problems(data_dir)
+    build.run(data_dir)  # no games: the season and its entry stay (T12 Q4)
+    seasons = {s["id"]: s["label"] for s in read(data_dir / "static" / "seasons.json")}
+    assert "2021/22" in seasons.values()
+    assert [seasons[e["season_id"]] for e in built_entries(data_dir, "football")].count(
+        "2021/22"
+    ) == 1
 
 
 def test_an_entry_whose_season_differs_from_its_file_stops_the_build(data_dir: Path) -> None:

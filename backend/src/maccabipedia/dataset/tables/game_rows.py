@@ -1,41 +1,23 @@
 """One raw Cargo game row -> ``DecodedGame``, one code path for every sport.
 
 The row is what the build read from the raw file, with its strings already decoded once
-(``unescape_row``); integers may still be text.
-Problems are collected, not raised one by one: ``decode_games`` raises one ``DecodeError``
-listing every problem by ``_pageID``. This module never touches the ID registry.
+(``unescape_row``, in ``common``); integers may still be text.
+Problems are collected, not raised one by one: ``decode_games`` returns the good games and the
+problems of the bad rows, each led by its ``_pageID``. This module never touches the ID registry.
 """
 
 import re
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date
-from typing import Any
 
+from maccabipedia.dataset.tables.common import Row, numeric_text, page_id_of
 from maccabipedia.domain.enums import Awarded, HomeAway, Penalties, Sport
 from maccabipedia.domain.rules import (
     awarded_winner_agrees,
     default_awarded_score,
 )
-from maccabipedia.text.names import canonical_text, decode_entities
-
-Row = Mapping[str, Any]
-
-
-def unescape_value(value: Any) -> Any:
-    """Decode the HTML entities of every string inside a raw value, once (D45)."""
-    if isinstance(value, str):
-        return decode_entities(value)
-    if isinstance(value, list):
-        return [unescape_value(item) for item in value]
-    if isinstance(value, dict):
-        return {key: unescape_value(item) for key, item in value.items()}
-    return value
-
-
-def unescape_row(row: Row) -> dict[str, Any]:
-    """One raw row with every string decoded; raises ``ValueError`` when one is refused."""
-    return {key: unescape_value(value) for key, value in row.items()}
+from maccabipedia.text.names import canonical_text
 
 
 @dataclass(frozen=True)
@@ -62,6 +44,9 @@ HOME_AWAY_BY_TEXT: dict[str, HomeAway] = {
 }
 
 _HOUR = re.compile(r"^(\d{1,2}):(\d{2})(?::(\d{2}))?$")
+# A typo on the wiki: one stray character, or none, between the hour and the minutes
+# (`21"00`, `20L00`, `2000`). Read as the time it means, with a warning.
+_HOUR_TYPO = re.compile(r"^(\d{1,2})\D?(\d{2})$")
 
 
 @dataclass(frozen=True)
@@ -76,7 +61,7 @@ class DecodedGame:
     competition_name: str
     fixture: str | None
     opponent_name: str
-    home_away: HomeAway
+    home_away: HomeAway | None  # null: the wiki leaves it blank (D100)
     venue_name: str | None
     crowd: int | None
     score_maccabi: int | None
@@ -86,6 +71,7 @@ class DecodedGame:
     awarded_maccabi: int | None
     awarded_opponent: int | None
     result_opt: int | None  # raw ``ResultOpt``, only for the build's check
+    warnings: tuple[str, ...] = ()  # what was read with a guess (an hour typo)
 
 
 class DecodeError(ValueError):
@@ -102,6 +88,7 @@ class _RowReader:
     def __init__(self, row: Row) -> None:
         self.row = row
         self.problems: list[str] = []
+        self.warnings: list[str] = []
 
     def problem(self, text: str) -> None:
         self.problems.append(text)
@@ -112,10 +99,10 @@ class _RowReader:
             if required:
                 self.problem(f"{column} is missing")
             return None
-        if not isinstance(value, str):
+        found = numeric_text(value)  # Cargo sends digits-only text as a number
+        if found is None:
             self.problem(f"{column} is not text: {value!r}")
-            return None
-        return value
+        return found
 
     def name(self, column: str, *, required: bool = False) -> str | None:
         value = self.text(column, required=required)
@@ -176,23 +163,30 @@ def _read_date(reader: _RowReader) -> date | None:
         return None
 
 
-def _read_kickoff(reader: _RowReader) -> str | None:
+def _read_kickoff(reader: _RowReader, sport: Sport, page_id: int | None) -> str | None:
     text = reader.text("Hour")
     if text is None:
         return None
     match = _HOUR.fullmatch(text.strip())
+    typo = False
+    if match is None:
+        match = _HOUR_TYPO.fullmatch(text.strip())
+        typo = match is not None
     if match is None or int(match.group(1)) > 23 or int(match.group(2)) > 59:
         reader.problem(f"Hour is not a time: {text!r}")
         return None
-    if match.group(3) is not None and int(match.group(3)) > 59:
+    if not typo and match.group(3) is not None and int(match.group(3)) > 59:
         reader.problem(f"Hour is not a time: {text!r}")
         return None
     kickoff = f"{int(match.group(1)):02d}:{match.group(2)}"
+    if typo:
+        reader.warnings.append(f"{sport.value} {page_id}: Hour {text!r} read as {kickoff}")
     return None if kickoff == "00:00" else kickoff
 
 
 def _read_home_away(reader: _RowReader) -> HomeAway | None:
-    text = reader.name("HomeAway", required=True)
+    """Blank is unknown (null); any other text must be one of the four known values."""
+    text = reader.name("HomeAway")
     if text is None:
         return None
     home_away = HOME_AWAY_BY_TEXT.get(text)
@@ -265,7 +259,7 @@ def decode_game(row: Row, sport: Sport) -> DecodedGame:
     page_name = raw_page_name.strip() if raw_page_name is not None else None
     season_label = reader.name("Season", required=True)
     played_on = _read_date(reader)
-    kickoff = _read_kickoff(reader)
+    kickoff = _read_kickoff(reader, sport, page_id)
     competition = reader.name("Competition", required=True)
     fixture = reader.name("Leg")
     opponent = reader.name("Opponent", required=True)
@@ -281,7 +275,6 @@ def decode_game(row: Row, sport: Sport) -> DecodedGame:
         raise DecodeError([f"{label}: {problem}" for problem in reader.problems])
     assert page_id is not None and page_name is not None and season_label is not None
     assert played_on is not None and competition is not None and opponent is not None
-    assert home_away is not None
     return DecodedGame(
         page_id=page_id,
         page_name=page_name,
@@ -301,18 +294,24 @@ def decode_game(row: Row, sport: Sport) -> DecodedGame:
         awarded_maccabi=awarded_m,
         awarded_opponent=awarded_o,
         result_opt=result_opt,
+        warnings=tuple(reader.warnings),
     )
 
 
-def decode_games(rows: Iterable[Row], sport: Sport) -> list[DecodedGame]:
-    """Decode every row; one ``DecodeError`` lists the problems of all bad rows."""
+def decode_games(
+    rows: Iterable[Row], sport: Sport
+) -> tuple[list[DecodedGame], list[str], set[int]]:
+    """Decode every row: the good games, the problems of the bad rows, and the ``_pageID`` of
+    each bad row that has one (those rows are left out)."""
     games: list[DecodedGame] = []
     problems: list[str] = []
+    refused: set[int] = set()
     for row in rows:
         try:
             games.append(decode_game(row, sport))
         except DecodeError as error:
             problems.extend(error.problems)
-    if problems:
-        raise DecodeError(problems)
-    return games
+            page_id = page_id_of(row)
+            if page_id is not None:
+                refused.add(page_id)
+    return games, problems, refused

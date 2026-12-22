@@ -1,11 +1,25 @@
 """The ``venues.json`` table: one space for all sports, a lookup name beats a game's value."""
 
+from collections.abc import Sequence
+
 from maccabipedia.dataset.ids import IdRegistry, venue_key
-from maccabipedia.dataset.tables.common import SPORT_ORDER, Lookup, text
+from maccabipedia.dataset.tables.common import SPORT_ORDER, Lookup, Row, text
+from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import Venue
 from maccabipedia.text.names import match_key
 
 VenueNames = dict[str, tuple[int, str]]  # match_key -> (priority, name)
+
+# Volleyball's venue lookup leaves `OriginalName` empty and keeps the name in `CurrentName`.
+NAME_COLUMN: dict[Sport, str] = {Sport.VOLLEYBALL: "CurrentName"}
+
+
+def lookup(sport: Sport, rows: Sequence[Row]) -> Lookup:
+    """The sport's venue lookup, indexed by the column that holds its names."""
+    column = NAME_COLUMN.get(sport)
+    if column is None:
+        return Lookup(rows)
+    return Lookup([{**row, "OriginalName": row.get(column)} for row in rows])
 
 
 def collect(

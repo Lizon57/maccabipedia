@@ -2,6 +2,7 @@ import json
 
 import pytest
 
+from maccabipedia.dataset.tables.games import RESULT_OPT_DIFFERS
 from maccabipedia.domain.enums import Awarded, Penalties, Result, Sport
 from maccabipedia.domain.models import Game
 from maccabipedia.domain.rules import (
@@ -115,3 +116,20 @@ def test_is_clean_sheet(sport: Sport) -> None:
         ),
         sport,
     )
+
+
+def test_a_shoot_out_decides_even_when_the_played_score_is_not_a_tie() -> None:
+    # T12 Q3, football pages 8149 and 10045: lost 1:2, level on aggregate, won the shoot-out.
+    played = {"score_maccabi": 1, "score_opponent": 2}
+    assert derive_result(make_game(penalties=Penalties.WON, **played)) is Result.WIN
+    assert derive_result(
+        make_game(penalties=Penalties.LOST, score_maccabi=2, score_opponent=1)
+    ) is (Result.LOSS)
+    assert derive_result(make_game(penalties=Penalties.WON)) is None  # no score: no result
+
+
+def test_the_golden_set_game_stays_a_loss_and_is_the_one_known_difference() -> None:
+    # T12 Q3 + D96, volleyball 37467: lost the sets 1:3, won the golden set (the wiki: a win).
+    assert derive_result(make_game(score_maccabi=1, score_opponent=3)) is Result.LOSS
+    assert (Sport.VOLLEYBALL, 37467) in RESULT_OPT_DIFFERS
+    assert len(RESULT_OPT_DIFFERS) == 1

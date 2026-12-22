@@ -6,15 +6,15 @@ model rows of each output file, keyed by season. Nothing here reads or writes fi
 """
 
 from collections import defaultdict
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 
 from pydantic import BaseModel
 
-from maccabipedia.dataset.decode import DecodedGame
 from maccabipedia.dataset.ids import IdRegistry, game_key
 from maccabipedia.dataset.tables import events, lineups, officials, periods, player_lines
-from maccabipedia.dataset.tables.common import RawFile
+from maccabipedia.dataset.tables.common import RawFile, Row, page_id_of
+from maccabipedia.dataset.tables.game_rows import DecodedGame
 from maccabipedia.dataset.tables.games import GAMES_TABLES, season_filename
 from maccabipedia.dataset.tables.people import People, key_of
 from maccabipedia.dataset.tables.player_rows import (
@@ -48,10 +48,45 @@ class Parts:
     warnings: list[str]
 
 
+def _decode_pages(
+    sport: Sport,
+    player_rows: Sequence[Row],
+    game_pages: set[int],
+    refused_pages: Collection[int],
+    problems: list[str],
+) -> Decoded:
+    """Decode the player rows one game at a time; a game with any problem adds nothing.
+
+    The rows of a refused game go with it, silently: that game was already reported, and a
+    second wave of problems about its players would only bury the cause.
+    """
+    by_page: dict[int | None, list[Row]] = defaultdict(list)
+    for row in player_rows:
+        by_page[page_id_of(row)].append(row)
+    decoded = Decoded()
+    for page_id in sorted(by_page, key=lambda p: (p is None, p or 0)):
+        if page_id in refused_pages:
+            continue
+        found: list[str] = []
+        page = DECODERS[sport](by_page[page_id], found)
+        problems.extend(found)
+        if found or page_id is None:
+            continue
+        if page_id not in game_pages:
+            problems.append(f"{page_id}: player rows of a page that is not a {sport.value} game")
+            continue
+        decoded.players += page.players
+        decoded.events += page.events
+        decoded.stats += page.stats
+        decoded.warnings += page.warnings
+    return decoded
+
+
 def collect(
     raw_files: Sequence[RawFile],
     games: dict[Sport, list[DecodedGame]],
     problems: list[str],
+    refused_pages: Collection[int] = (),
 ) -> Parts:
     parts = Parts({sport: SportParts() for sport in Sport}, People(), [])
     for sport in Sport:
@@ -65,19 +100,16 @@ def collect(
             and raw_file.table == PLAYERS_TABLES[sport.value]
             for row in raw_file.rows
         ]
-        mine.decoded = DECODERS[sport](player_rows, problems)
-        strangers = {d.page_id for d in mine.decoded.players} - page_ids
-        problems.extend(
-            f"{page_id}: player rows of a page that is not a {sport.value} game"
-            for page_id in sorted(strangers)
-        )
+        mine.decoded = _decode_pages(sport, player_rows, page_ids, refused_pages, problems)
+        parts.warnings += mine.decoded.warnings
         raw_games = {
-            int(row["_pageID"]): row
+            page_id: row
             for raw_file in raw_files
             if raw_file.sport == sport
             and raw_file.season is not None
             and raw_file.table == GAMES_TABLES[sport]
             for row in raw_file.rows
+            if (page_id := page_id_of(row)) in page_ids
         }
         for game in sorted(games[sport], key=lambda g: g.page_id):
             row = raw_games[game.page_id]

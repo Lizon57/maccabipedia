@@ -32,7 +32,7 @@ def test_errors_print_message_and_exit_1(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    def fail(*_: object) -> None:
+    def fail(*_: object, **__: object) -> None:
         raise error
 
     monkeypatch.setattr(target, fail)
@@ -50,6 +50,99 @@ def test_errors_print_message_and_exit_1(
 def test_success_returns_0(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("maccabipedia.dataset.validate.run", lambda _: None)
     assert main(["check"]) == 0
+
+
+def test_scope_and_dry_run_are_passed_on(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    calls: list[tuple[object, ...]] = []
+    monkeypatch.setattr(
+        "maccabipedia.cargo.snapshot.run",
+        lambda data_dir, refresh, client=None, seasons="slice": calls.append(
+            ("export", data_dir, refresh, seasons)
+        ),
+    )
+    monkeypatch.setattr(
+        "maccabipedia.dataset.build.run",
+        lambda data_dir, dry_run=False: calls.append(("build", data_dir, dry_run)),
+    )
+    out = str(tmp_path)
+    assert main(["--data-dir", out, "export"]) == 0
+    assert main(["--data-dir", out, "export", "--seasons", "all", "--refresh"]) == 0
+    assert main(["--data-dir", out, "build"]) == 0
+    assert main(["--data-dir", out, "build", "--dry-run"]) == 0
+    assert calls == [
+        ("export", tmp_path, False, "slice"),
+        ("export", tmp_path, True, "all"),
+        ("build", tmp_path, False),
+        ("build", tmp_path, True),
+    ]
+
+
+def test_dry_run_with_refusals_exits_1(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def refuse(data_dir: Path, dry_run: bool = False) -> None:
+        raise BuildError(["bad hour in 7"])
+
+    monkeypatch.setattr("maccabipedia.dataset.build.run", refuse)
+    assert main(["--data-dir", str(tmp_path), "build", "--dry-run"]) == 1
+    assert "bad hour in 7" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["export", "--seasons", "all"],
+        ["build", "--dry-run"],
+        ["--data-dir", "{repo}", "export", "--seasons", "all"],
+        ["--data-dir", "{repo}/static", "build", "--dry-run"],
+        ["--data-dir", "{repo}/../data", "build", "--dry-run"],
+        ["--data-dir", "{repo}/..", "export", "--seasons", "all"],  # the repo itself
+        ["--data-dir", "{repo}/../backend/scratch", "build", "--dry-run"],  # any folder in it
+        ["--data-dir", "{repo}/../docs", "export", "--seasons", "all"],
+    ],
+)
+def test_all_and_dry_run_refuse_the_whole_repo(
+    argv: list[str], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    check_refused(argv, monkeypatch, capsys)
+
+
+def test_all_and_dry_run_work_outside_the_repo(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    calls: list[str] = []
+    monkeypatch.setattr("maccabipedia.cargo.snapshot.run", lambda *_, **__: calls.append("export"))
+    monkeypatch.setattr("maccabipedia.dataset.build.run", lambda *_, **__: calls.append("build"))
+    out = str(tmp_path)
+    assert main(["--data-dir", out, "export", "--seasons", "all"]) == 0
+    assert main(["--data-dir", out, "build", "--dry-run"]) == 0
+    assert calls == ["export", "build"]
+
+
+def check_refused(
+    argv: list[str], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def must_not_run(*_: object, **__: object) -> None:
+        raise AssertionError("ran inside the repo")
+
+    monkeypatch.setattr("maccabipedia.cargo.snapshot.run", must_not_run)
+    monkeypatch.setattr("maccabipedia.dataset.build.run", must_not_run)
+    repo = str(default_data_dir())
+    assert main([part.replace("{repo}", repo) for part in argv]) == 1
+    err = capsys.readouterr().err
+    assert "never runs inside the repo" in err
+    assert "Traceback" not in err
+
+
+def test_slice_export_and_plain_build_still_run_on_the_repo_data(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[str] = []
+    monkeypatch.setattr("maccabipedia.cargo.snapshot.run", lambda *_, **__: calls.append("export"))
+    monkeypatch.setattr("maccabipedia.dataset.build.run", lambda *_, **__: calls.append("build"))
+    assert main(["export"]) == 0
+    assert main(["build"]) == 0
+    assert calls == ["export", "build"]
 
 
 @pytest.mark.parametrize("command", ["build", "check"])

@@ -58,7 +58,7 @@
     "volleyball/teams.json": 39
   },
   "file_sha256": {
-    "basketball/achievements.json": "6bfc745ea89e9da92df9db612767dccc6077fa31b12e2255ef4b68eb3d8982a7",
+    "basketball/achievements.json": "f8d73a8299c4c096999dcb307fcf49f0a8a09629e3ed7c30543460015c72820f",
     "basketball/competitions.json": "49b898c8f8d4dd85c96c47379e4cdf8f496597bcf56bdf58a21a0fcd49b195d6",
     "basketball/games/1976-77.json": "ca2e49059ebe1ff4867a3af211b4c639d4f1b20f14c45aaf070c23f9be1d5a8f",
     "basketball/games/2011-12.json": "d273aa6bc65e71405c57154cb6569ea079933ee0a58514c188761891b700260d",
@@ -76,7 +76,7 @@
     "basketball/player_lines/2011-12.json": "1e6a027d403859f7d4712b4781e90df077e2d17c58354226952b1786087a65c1",
     "basketball/player_lines/2025-26.json": "d60d67b327e8941741b6158dc73d96eb6d9bb9e292f10f9238433f8cfe547d4d",
     "basketball/teams.json": "913a96894cdb4e7d3ce1d5a2841e6c4d897738d17cd04846371c7dc22a925582",
-    "football/achievements.json": "68a5e6f80c33a7851fe0f0ecbf686e3557ac99a8c432b993456846068db299b2",
+    "football/achievements.json": "b4d00dbbd3e688b032332808cd7e33d81d6ce241fed33ae7a9b39003735d1402",
     "football/competitions.json": "82ea6e406c7dee3ed1b9d0afd1d0a65a7d598fc3d6b10b8338a0317ed4befe3b",
     "football/events/1976-77.json": "2ac21d97068949328b0ca902e060fa8de5090e9dac8243676cbddbce058e8333",
     "football/events/1993-94.json": "cec03c5ad8f5d0b0d5df205a0394ce57b6f879b60473e1c8d0a71901e803bc01",
@@ -94,7 +94,7 @@
     "people.json": "9094f381c8be5c4f0d26fded7749456f6266b01c68500bcf8f05a761f85fbe52",
     "seasons.json": "74a1952c9841d86482471aecf5af919a0ee2695efbef748c7ff0bcc24ce4da6a",
     "venues.json": "06eefe494dfe57c0bc1fcf43940db4133ea6d7049b0e648ba289445f0eadf8c7",
-    "volleyball/achievements.json": "0bf5c5e8938b6d3bb8d9f343c0a33334dafe2d2fd6c0468df1e63345184b54e7",
+    "volleyball/achievements.json": "ab0ffc3f1d82337ffe6cb0afecc717358a608356e8ee9215adf609070293d090",
     "volleyball/competitions.json": "fc26cf2213f0824c6ea288add983f133434674bffb38ba48e916d4af0c287c15",
     "volleyball/games/1976-77.json": "0d6ce9c54406804c99c8bed96fc35e17ef798bf5e32dbebf19bc4c61efa818d5",
     "volleyball/games/1997-98.json": "079aaad5d1308d7baca0f3e4ed4271aa284777f0ab91659a4ab807e3f5d3611c",

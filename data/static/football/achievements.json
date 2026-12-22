@@ -2,6 +2,7 @@
   {
     "season_id": 495,
     "competition_id": 13,
+    "edition": null,
     "result": "זכיה",
     "wiki_page_id": 1427,
     "wiki_page_name": "עונת 1976/77"
@@ -9,6 +10,7 @@
   {
     "season_id": 495,
     "competition_id": 17,
+    "edition": null,
     "result": "זכיה",
     "wiki_page_id": 1427,
     "wiki_page_name": "עונת 1976/77"
@@ -16,6 +18,7 @@
   {
     "season_id": 496,
     "competition_id": 11,
+    "edition": null,
     "result": "שלב הבתים - מקום 5",
     "wiki_page_id": 1487,
     "wiki_page_name": "עונת 1993/94"
@@ -23,6 +26,7 @@
   {
     "season_id": 496,
     "competition_id": 12,
+    "edition": null,
     "result": "חצי גמר",
     "wiki_page_id": 1487,
     "wiki_page_name": "עונת 1993/94"
@@ -30,6 +34,7 @@
   {
     "season_id": 496,
     "competition_id": 13,
+    "edition": null,
     "result": "זכיה",
     "wiki_page_id": 1487,
     "wiki_page_name": "עונת 1993/94"
@@ -37,6 +42,7 @@
   {
     "season_id": 496,
     "competition_id": 14,
+    "edition": null,
     "result": "זכיה",
     "wiki_page_id": 1487,
     "wiki_page_name": "עונת 1993/94"
@@ -44,6 +50,7 @@
   {
     "season_id": 496,
     "competition_id": 17,
+    "edition": null,
     "result": "מקום 2",
     "wiki_page_id": 1487,
     "wiki_page_name": "עונת 1993/94"
@@ -51,6 +58,7 @@
   {
     "season_id": 499,
     "competition_id": 10,
+    "edition": null,
     "result": "גמר",
     "wiki_page_id": 23485,
     "wiki_page_name": "עונת 2021/22"
@@ -58,6 +66,7 @@
   {
     "season_id": 499,
     "competition_id": 12,
+    "edition": null,
     "result": "מקום 6",
     "wiki_page_id": 23485,
     "wiki_page_name": "עונת 2021/22"
@@ -65,6 +74,7 @@
   {
     "season_id": 499,
     "competition_id": 13,
+    "edition": null,
     "result": "חצי גמר",
     "wiki_page_id": 23485,
     "wiki_page_name": "עונת 2021/22"
@@ -72,6 +82,7 @@
   {
     "season_id": 499,
     "competition_id": 15,
+    "edition": null,
     "result": "פלייאוף שמינית גמר",
     "wiki_page_id": 23485,
     "wiki_page_name": "עונת 2021/22"
@@ -79,6 +90,7 @@
   {
     "season_id": 499,
     "competition_id": 18,
+    "edition": null,
     "result": "מקום 3",
     "wiki_page_id": 23485,
     "wiki_page_name": "עונת 2021/22"

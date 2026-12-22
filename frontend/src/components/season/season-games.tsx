@@ -62,7 +62,9 @@ function GamesTable({ group, headingId }: { group: GamesGroup; headingId: string
             <td className={styles.opponent}>
               <Name name={game.opponent} />
             </td>
-            <td>{game.homeAway}</td>
+            <td>
+              <ValueOrUnknown value={game.homeAway} />
+            </td>
             <td>
               <ResultLink game={game} />
             </td>
@@ -90,7 +92,8 @@ function GamesList({ group, headingId }: { group: GamesGroup; headingId: string 
           <div className={styles.line2}>
             <bdi dir="ltr">{game.date}</bdi>
             {game.fixture && ` · ${game.fixture}`}
-            {` · ${game.homeAway}`}
+            {" · "}
+            <ValueOrUnknown value={game.homeAway} />
           </div>
         </li>
       ))}

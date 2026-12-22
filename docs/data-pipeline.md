@@ -1,6 +1,6 @@
 # Data pipeline
 
-Status: current, after T01, T07 and T15 (D55–D63, D82, D83, D94–D96). Python project in `backend/` (uv, Python 3.14,
+Status: current, after T01, T07, T15 and T12 (D55–D63, D82, D83, D94–D96, D100, D101). Python project in `backend/` (uv, Python 3.14,
 package `maccabipedia`); the read API (T04) shares it, see `api.md`. Wiki is only read, never written (D51).
 
 ## Folders
@@ -12,8 +12,8 @@ backend/src/maccabipedia/
   text/names.py          decode_entities, canonical_text, match_key (D45)
   cargo/                 client.py (paged, checked), config.py (seasons, tables), snapshot.py
   domain/                enums, models (Pydantic), rules, shelf, season_slug: what the build and the API share; imports nothing from dataset/ or api/
-  dataset/               ids, decode, build (orchestrates), validate
-  dataset/tables/        one module per output table (games, seasons, venues, teams, competitions, achievements, people, lineups, events, player_lines, periods, officials; player_rows, boxscores and common are shared helpers); no file access
+  dataset/               ids, build (orchestrates), refusals (refusals.txt rows), validate
+  dataset/tables/        one module per output table (games, seasons, venues, teams, competitions, achievements, people, lineups, events, player_lines, periods, officials; game_rows, player_rows, boxscores and common are shared helpers); no file access
 data/
   raw/cargo/manifest.json, games/{f,b,v}_games/<1976-77>.json,
   achievements/{f,b,v}_achievements/<1976-77>.json,
@@ -32,12 +32,31 @@ Everything in `data/` is committed.
 | Command | Does |
 |---|---|
 | `uv run mp-data export [--refresh]` | Fetches missing raw files from Cargo (all with `--refresh`) |
+| `uv run mp-data --data-dir <dir> export --seasons all` | The whole wiki, outside the repo (below) |
 | `uv run mp-data build` | Raw to `data/static/` and `data/ids.json`, then runs `check` |
+| `uv run mp-data --data-dir <dir> build --dry-run` | Build with every refusal listed (below) |
 | `uv run mp-data check` | Validates `data/static/` alone |
 | `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest` | Quality gate |
 
 `--data-dir` defaults to `<repo>/data`. A second `export` without `--refresh` makes no
 requests; a second `build` changes no byte.
+
+## The whole wiki (T12, D100, D101)
+
+- **Export:** `export --seasons all` (default `slice`: the seasons in `config.py`) asks each games and titles table for its seasons and counts, stops on a label that is not `YYYY` / `YYYY/YY`, and refuses the repo's own `data/`. The manifest is saved after every file (write, then rename), so a killed run resumes without refetching finished files; to refetch one table, delete its files. Counts are compared with `COUNT(*)`; a file that differs is refetched.
+- **Where:** `C:/dev/maccabipedia-full-data/` (outside git, kept for later tasks), started from a copy of `data/ids.json`. Its IDs are throwaway: two runs may number new keys differently.
+- **Measured (2026-12-22):** 8,729 games (football 3,577, basketball 3,663, volleyball 1,489), 232,744 player rows; 373,910 rows in 1,043 files, about 1,085 requests, 25-30 minutes; raw plus static plus IDs 176 MB on disk, 8 MB packed by git; largest file 2.5 MB (`people.json`). Start of the API 20.5 s (the check 14.3 s, the load 3.9 s), 470 MB; build 55 s, peak 770 MB.
+- **Dry run:** `build --dry-run` needs a folder outside the repo. Strict and dry-run builds run **one path** and list the same problems; each stage leaves out the refused row and what hangs on it (a refused game's player rows go with it). Difference: the strict build writes nothing on a problem and stops right after the read stage when that finds any (a damaged raw file only causes misleading follow-on problems); the dry run goes on, writes `static/`, runs the check, writes every refusal and warning to `<dir>/refusals.txt` (tab-separated: kind, stage, table, page ID, page name, text; `dataset/refusals.py`) and exits 1 if any refusal.
+- **Refusal rules (D100):**
+  - Cargo sends digits-only text as a number (`1937`, `2000`); text columns are read through `numeric_text` in `tables/common.py`.
+  - Blank `HomeAway` is null (22 football games, 1923-1943); any other unknown value is refused.
+  - Hour typos (`21"00`, `20L00`, `2000`) are read as the time they mean, with a warning. A game date more than a year outside its season's years is refused; outside the label's own years but within a year is a warning. Seasons sort by first year, then last (`1955` before `1955/56`).
+  - A volleyball player row with no name, number or points is dropped with a warning; nameless with a value is refused. Goals of type 13 (disallowed) are not stored, like type 8.
+  - A game competition with no unique lookup row refuses its games, except `NO_LOOKUP_UNOFFICIAL` (football `ידידות`, `משחקי הבכורה`). The four flags of **every** lookup row are checked, used or not.
+  - Achievements: `edition` (`1966/67`) is the entry's own `Season` when it differs from its page's label; key `(season, competition, edition)`; a repeat without an edition is allowed only on a season page over two years (football 1966/68, basketball 1958/60). A season with titles and no games (football 1937/38, 1943; volleyball 1972/73, 1985/86) is kept.
+  - Volleyball's lookup keeps its name in `CurrentName`.
+- **Refused for now (Q1):** the four volleyball competitions `ליגה א`, `ליגה ב`, `ליגה ארצית`, `מגן ההתאחדות` have no lookup row, so the build refuses their 7 title entries and 1 game. The wiki is not edited for this (owner); our build gets a rule when the full data is committed (D100).
+- **Left on the wiki (warnings, stop nothing):** goals that do not add up to the score in 114 football games, periods in 42 basketball and 4 volleyball games, 9 empty player lines, 5 hours, 9 dates outside the label.
 
 ## Raw snapshot
 
@@ -64,7 +83,7 @@ requests; a second `build` changes no byte.
 | `venues.json` (shared) | `id, name` |
 | `<sport>/teams.json` | `id, name, country, wiki_group` |
 | `<sport>/competitions.json` | `id, name, current_name, is_league, is_cup, is_international, is_official, shelf_rank` (null when on no shelf) |
-| `<sport>/achievements.json` | `season_id, competition_id, result` (null = unknown or running), `wiki_page_id, wiki_page_name`; sorted by `(season_id, competition_id)` |
+| `<sport>/achievements.json` | `season_id, competition_id, edition` (null unless the wiki gives the entry's own year, D100), `result` (null = unknown or running), `wiki_page_id, wiki_page_name`; sorted by `(season_id, competition_id, edition)` |
 | `<sport>/games/<season>.json` | see `games.md`; same fields for every sport |
 | `people.json` (shared) | `id, name, is_stub, stub_sport` (D95) |
 | `<sport>/lineups/<season>.json` | `game_id, line, side, person_id, number, starter, captain, goalkeeper, played`: the same columns in every sport (D60) |
@@ -131,13 +150,10 @@ requests; a second `build` changes no byte.
   problems, on: a competition with no unique lookup row (its official flag is unknown, never
   guessed); an official competition not in `SHELF_ORDER`; a ranked competition that is not
   official; a result that looks like a title but is not `זכיה` (contains `זכי`, `אליפות`,
-  `אלוף`, or is `מקום 1`); a season that differs from the file's or has no games; the same
-  competition twice in a season.
+  `אלוף`, or is `מקום 1`); a season that differs from the file's; the same
+  competition twice in a season (unless it has an `edition`, or the page covers over two
+  years: D100). A season with titles and no games is kept.
 - A competition with title entries but no games is built from its lookup row.
-- Open for T12 (they stop the full build): football 1966/68 (`Season` values `1966/67` /
-  `1967/68`, two `גביע המדינה` rows), basketball 1958/60 (`גביע אירופה לאלופות` twice), and
-  four volleyball title competitions with no lookup row (`ליגה א`, `ליגה ב`, `ליגה ארצית`,
-  `מגן ההתאחדות`).
 
 ## Quality gate
 
@@ -148,7 +164,7 @@ requests; a second `build` changes no byte.
   unofficial; the season matches the file and `played_on`; enums in
   range; awarded override pairs agree with `awarded`; row counts match the manifest; the files on disk are exactly the manifest's `file_sha256` keys (a missing, extra or changed file fails, `Thumbs.db` too).
   `build` also checks the derived result against `ResultOpt`.
-- Tests (497) include `test_static_up_to_date.py`: rebuilding the committed raw gives
+- Tests (684) include `test_static_up_to_date.py`: rebuilding the committed raw gives
   byte-identical `data/static/`. Fixtures live in `backend/tests/dataset/fixtures/`.
 
 ## The first slice (D50-D53)
@@ -163,4 +179,4 @@ Source: Cargo, read only; snapshots, not a sync, each record keeping `_pageName`
 | Volleyball | 1976/77, 1997/98, 2022/23 |
 
 Chosen for variety (competitions, home/away/neutral, venues, old seasons with gaps);
-1976/77 is in all three sports. 469 games, 7 distinct seasons, 140 venues; about 12.9k lineup rows and 2.8k people. Size now: raw 6.6 MB (5.8 MB of it the players files), static 4.3 MB; the tech lead's estimate for the whole wiki is about 120 MB raw and 80 MB static and about 250k rows parsed at API start-up, which T12 measures.
+1976/77 is in all three sports. 469 games, 7 distinct seasons, 140 venues; about 12.9k lineup rows and 2.8k people. Size now: raw 6.6 MB (5.8 MB of it the players files), static 4.3 MB; the whole wiki is measured above (T12). The slice stays the committed data until the owner decides (D101).

@@ -65,6 +65,14 @@ describe("gameHeroModel: sides", () => {
     expect(m.away).toEqual({ name: "מכבי תל אביב", score: 2, winner: true });
   });
 
+  it("unknown home / away: Maccabi on the start side, the fact is unknown, the title stays", () => {
+    const m = gameHeroModel(game({ home_away: null }));
+    expect(m.home.name).toBe("מכבי תל אביב");
+    expect(m.away.name).toBe('בית"ר תל אביב');
+    expect(m.facts.find((f) => f.label === "סוג משחק")?.value).toBeNull();
+    expect(m.pageTitle).toContain('מכבי תל אביב נגד בית"ר תל אביב');
+  });
+
   it("radius: Maccabi on the start side", () => {
     const m = gameHeroModel(game({ home_away: "radius" }));
     expect(m.home.name).toBe("מכבי תל אביב");

@@ -21,6 +21,11 @@ export const HOME_AWAY_LABEL: Record<HomeAwayName, string> = {
   radius: "רדיוס",
 };
 
+/** The label of a game's home / away value; null (the wiki left it blank) is unknown, not a guess. */
+export function homeAwayLabel(homeAway: HomeAwayName | null): string | null {
+  return homeAway === null ? null : HOME_AWAY_LABEL[homeAway];
+}
+
 export const RESULT_LABEL: Record<ResultName, string> = {
   win: "ניצחון",
   draw: "תיקו",

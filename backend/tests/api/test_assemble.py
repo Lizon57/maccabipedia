@@ -59,7 +59,7 @@ REFS = Refs(
 def make_game(
     *,
     id: int = 1,
-    home_away: HomeAway = HomeAway.HOME,
+    home_away: HomeAway | None = HomeAway.HOME,
     venue_id: int | None = 30,
     score: tuple[int, int] | None = None,
     penalties: Penalties | None = None,
@@ -324,3 +324,9 @@ def test_season_slug_and_label(label: str, slug: str) -> None:
 def test_season_ref() -> None:
     ref = assemble.season_ref(Season(id=7, label="1999/00", start_year=1999))
     assert (ref.id, ref.label, ref.slug, ref.start_year) == (7, "1999/00", "1999-00", 1999)
+
+
+@pytest.mark.parametrize("sport", SPORTS)
+def test_a_blank_home_away_is_null(sport: Sport) -> None:
+    game = make_game(home_away=None)
+    assert assemble.game_summary(game, sport, REFS).home_away is None

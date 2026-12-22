@@ -102,7 +102,7 @@ def _summary_fields(game: Game, sport: Sport, refs: Refs) -> dict[str, object]:
         "competition": competition_ref(competition),
         "fixture": game.fixture,
         "opponent": TeamRef(id=opponent.id, name=opponent.name),
-        "home_away": HOME_AWAY_NAMES[game.home_away],
+        "home_away": None if game.home_away is None else HOME_AWAY_NAMES[game.home_away],
         "venue": None if venue is None else VenueRef(id=venue.id, name=venue.name),
         **_result_fields(game, sport),
     }

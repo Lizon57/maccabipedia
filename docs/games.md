@@ -20,7 +20,7 @@ What happened in a game (lineups, events, player lines, periods, coaches) is in 
 | `competition_id` | int | This sport's `competitions.json` |
 | `fixture` | text or null | The wiki's `Leg` as shown: `מחזור 33`, `חצי גמר`, `רבע גמר - משחק 2`. Nothing cut, spelling variants kept. No `match_day`, no `leg` field; the series game number stays inside it (parsed later, with series) |
 | `opponent_id` | int | This sport's `teams.json` |
-| `home_away` | enum | 1 home, 2 away, 3 neutral, 4 radius |
+| `home_away` | enum or null | 1 home, 2 away, 3 neutral, 4 radius; null when the wiki leaves it blank (22 football games, 1923-1943, D100) |
 | `venue_id` | int or null | Shared `venues.json` |
 | `crowd` | int or null | 0 and blank are null |
 | `score_maccabi`, `score_opponent` | int or null | The **played** score in the sport's main unit (goals, points, sets) |
@@ -38,7 +38,9 @@ score, the weekday, Cargo's `MatchDay`.
 ## Derived (`domain/rules.py`, the one place; the API reads it too (`api.md`))
 
 - **Result:** `awarded` decides if set; otherwise the higher score; on a tie `penalties`
-  decides, else draw; no score means no result. The build checks it against Cargo
+  decides, else draw; no score means no result. A shoot-out decides even when the played
+  score is not level (the second leg of a tie level on aggregate: football 8149, 10045,
+  D100); volleyball 37467 stays a loss, the golden set being outside the match (D96). The build checks it against Cargo
   `ResultOpt` (1/2/3 = win/draw/loss) and fails on a mismatch.
 - **Technical score** (D61), as (winner, loser) per sport: football 3:0, basketball 20:0,
   volleyball 3:0 (sets). `awarded_score` returns null when `awarded` is null, the override

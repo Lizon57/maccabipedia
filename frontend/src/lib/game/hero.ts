@@ -2,7 +2,7 @@
 // The winner comes from the API's `result` only (D66): no result rule is re-derived here.
 import type { GameDetail, Sport } from "../api/types";
 import { formatCrowd, hebrewDate, hebrewFullDate } from "../format";
-import { HOME_AWAY_LABEL, MACCABI_NAME, resultText, SPORT_LABEL } from "../labels";
+import { homeAwayLabel, MACCABI_NAME, resultText, SPORT_LABEL } from "../labels";
 import { links } from "../routes";
 
 export type HeroSide = {
@@ -49,6 +49,7 @@ export function nameParts(name: string): string[] {
 }
 
 export function gameHeroModel(game: GameDetail): GameHeroModel {
+  // An unknown home / away (null) puts Maccabi on the home side, as for a neutral ground.
   const maccabiHome = game.home_away !== "away";
 
   const maccabi: HeroSide = {
@@ -97,7 +98,7 @@ export function gameHeroModel(game: GameDetail): GameHeroModel {
       { label: "שעה", value: game.kickoff },
       { label: "מגרש", value: game.venue?.name ?? null },
       { label: "קהל", value: game.crowd === null ? null : formatCrowd(game.crowd) },
-      { label: "סוג משחק", value: HOME_AWAY_LABEL[game.home_away] },
+      { label: "סוג משחק", value: homeAwayLabel(game.home_away) },
     ],
   };
 }

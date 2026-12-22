@@ -17,6 +17,14 @@ def default_data_dir() -> Path:
     return Path(__file__).resolve().parents[3] / "data"
 
 
+def refuse_inside_repo(data_dir: Path, what: str) -> None:
+    """Stop a command that must never write inside the repo (``data/`` or any other folder)."""
+    repo = default_data_dir().resolve().parent
+    resolved = data_dir.resolve()
+    if resolved == repo or repo in resolved.parents:
+        raise ValueError(f"{what} never runs inside the repo ({repo}); use --data-dir outside it")
+
+
 def make_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="mp-data", description=__doc__)
     parser.add_argument(
@@ -25,7 +33,20 @@ def make_parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
     export = commands.add_parser("export", help="fetch the raw Cargo snapshot")
     export.add_argument("--refresh", action="store_true", help="fetch every file again")
-    commands.add_parser("build", help="raw snapshot -> static JSON, then check")
+    export.add_argument(
+        "--seasons",
+        choices=snapshot.SCOPES,
+        default="slice",
+        help="slice: the seasons in config.py (default); all: every season on the wiki "
+        "(needs --data-dir outside the repo)",
+    )
+    build_command = commands.add_parser("build", help="raw snapshot -> static JSON, then check")
+    build_command.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="list every refusal in one pass (writes refusals.txt; needs --data-dir "
+        "outside the repo); exits 1 if there is any",
+    )
     commands.add_parser("check", help="validate data/static/")
     return parser
 
@@ -35,9 +56,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     data_dir: Path = args.data_dir if args.data_dir is not None else default_data_dir()
     try:
         if args.command == "export":
-            snapshot.run(data_dir, args.refresh)
+            if args.seasons == "all":
+                refuse_inside_repo(data_dir, "export --seasons all")
+            snapshot.run(data_dir, args.refresh, seasons=args.seasons)
         elif args.command == "build":
-            build.run(data_dir)
+            if args.dry_run:
+                refuse_inside_repo(data_dir, "build --dry-run")
+            build.run(data_dir, args.dry_run)
         else:
             validate.run(data_dir)
     except (CargoError, BuildError, CheckError, OSError, ValueError) as error:
