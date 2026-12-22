@@ -26,6 +26,7 @@ docs/*
 !docs/data-pipeline.md
 !docs/decisions.md
 !docs/conventions.md
+!docs/code-review.md
 !docs/schema/
 !docs/tasks/
 docs/tasks/*
