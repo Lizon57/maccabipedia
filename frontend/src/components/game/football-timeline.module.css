@@ -1,0 +1,357 @@
+/* The football timeline. Positions come from the view-model as custom properties: --at is a
+   percent of the plot, --top a px offset from the strip's top. The strip is never narrower than
+   820px (the layout was computed at that width), so a narrower box scrolls. The wide layout (team
+   names beside the bar, no scroll hint) starts where the box holds the names column (120px), its
+   gap (16px) and the 820px strip: a container query on the box, not on the viewport. */
+.timeline-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  container: timeline / inline-size;
+}
+
+.sides {
+  margin: 0;
+  color: var(--color-fg-muted);
+  font-size: var(--text-2xs);
+}
+
+.sides strong {
+  color: var(--color-fg-strong);
+}
+
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--color-fg-brand);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+}
+
+.hint-arrow {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-inline: calc(-1 * var(--space-3));
+}
+
+.names-col {
+  display: none;
+}
+
+.scroll-box {
+  position: relative;
+  min-inline-size: 0;
+}
+
+.scroll {
+  overflow-x: auto;
+  padding-inline: var(--space-3);
+  padding-block-end: 10px;
+}
+
+.fade {
+  position: absolute;
+  inset-block: 0 10px;
+  inset-inline-end: 0;
+  inline-size: 36px;
+  /* rtl-ok: the fade sits on the end side of the strip: left in this RTL page, `to right` is white at the edge */
+  background: linear-gradient(to right, var(--color-bg-surface), transparent);
+  pointer-events: none;
+}
+
+.strip {
+  position: relative;
+  block-size: calc(var(--height) * 1px);
+  min-inline-size: calc(820px + var(--overflow) * 1px);
+  font-size: var(--text-sm);
+}
+
+.plot {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: calc(100% - var(--overflow) * 1px);
+}
+
+.halftime {
+  position: absolute;
+  inset-block: 0 26px;
+  inset-inline-start: calc(var(--at) * 1%);
+  border-inline-start: 2px dashed var(--color-border);
+}
+
+.bar {
+  position: absolute;
+  inset-block-start: calc(var(--top) * 1px);
+  inset-inline-start: 0;
+  inline-size: calc(var(--end) * 1%);
+  block-size: 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-level);
+  overflow: hidden;
+}
+
+.segment {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--from) / var(--end) * 100%);
+  inline-size: calc(var(--length) / var(--end) * 100%);
+}
+
+.lead {
+  background: var(--color-bg-accent);
+}
+
+.behind {
+  background: var(--color-bg-inverse);
+}
+
+.level {
+  background: var(--color-bg-level);
+}
+
+/* A label sits in a zero-width anchor on its minute; justify-content sets which way it hangs. */
+.anchor {
+  position: absolute;
+  inset-inline-start: calc(var(--at) * 1%);
+  inline-size: 0;
+  display: flex;
+  align-items: flex-start;
+}
+
+.up {
+  inset-block-start: calc(var(--top) * 1px);
+  block-size: 30px;
+}
+
+.down {
+  inset-block-start: calc(var(--top) * 1px);
+  block-size: 30px;
+}
+
+.hang-earlier {
+  justify-content: flex-end;
+}
+
+.hang-center {
+  justify-content: center;
+}
+
+.hang-later {
+  justify-content: flex-start;
+}
+
+.label {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  block-size: 30px;
+  padding-inline: 10px;
+  border: 1px solid var(--color-border-goal-label);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-goal-label);
+  color: var(--color-fg);
+  white-space: nowrap;
+}
+
+.name {
+  font-weight: 700;
+}
+
+.suffix {
+  font-weight: 600;
+}
+
+.minute {
+  color: var(--color-fg-secondary);
+  font-weight: 700;
+}
+
+.chip {
+  padding-inline: 6px;
+  border-radius: var(--radius-xs);
+  background: var(--color-bg-inverse);
+  color: var(--color-fg-inverse);
+  font-size: var(--text-2xs);
+  font-weight: 800;
+}
+
+/* The stem joins the label to the bar, on the anchor's own x: 2px wide, centred on it. */
+.stem {
+  position: absolute;
+  inline-size: 2px;
+  inset-inline-start: -1px;
+  background: var(--color-bg-inverse);
+}
+
+.up .stem {
+  inset-block-start: 30px;
+  block-size: calc(var(--stem) * 1px);
+}
+
+.down .stem {
+  inset-block-end: 30px;
+  block-size: calc(var(--stem) * 1px);
+}
+
+.mark {
+  position: absolute;
+  inset-block-start: calc(var(--top) * 1px);
+  inset-inline-start: calc(var(--at) * 1%);
+  inline-size: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.mark-icons {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+
+.tick {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: calc(var(--at) * 1%);
+  inline-size: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.tick-start {
+  justify-content: flex-start;
+}
+
+.tick-end {
+  justify-content: flex-end;
+}
+
+.tick-center {
+  justify-content: center;
+}
+
+.tick-text {
+  flex: none;
+  color: var(--color-fg-secondary);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+}
+
+.tick-phone .tick-text {
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  color: var(--color-fg-muted);
+}
+
+.footnote {
+  margin: 0;
+  color: var(--color-fg-secondary);
+  font-size: var(--text-xs);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) 14px;
+  margin: var(--space-3) 0 0;
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border-soft);
+  color: var(--color-fg-secondary);
+  font-size: var(--text-2xs);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  display: inline-block;
+  inline-size: 22px;
+  block-size: 8px;
+  border-radius: var(--radius-pill);
+}
+
+.legend-wide {
+  display: none;
+}
+
+/* The strip needs 820px: where the card's content is that wide nothing scrolls (unless a label
+   overflows the bar's end, which drops `fits`), so the hint and the edge fade go. */
+@container timeline (min-width: 820px) {
+  .fits .hint,
+  .fits .fade {
+    display: none;
+  }
+}
+
+@container timeline (min-width: 956px) {
+  .sides,
+  .hint,
+  .fade {
+    display: none;
+  }
+
+  .frame {
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: var(--space-4);
+    margin-inline: 0;
+  }
+
+  .names-col {
+    position: relative;
+    display: block;
+    block-size: calc(var(--height) * 1px);
+    color: var(--color-fg-strong);
+    font-size: var(--text-sm);
+    font-weight: 800;
+  }
+
+  .team-name {
+    position: absolute;
+    inset-block-start: calc(var(--top) * 1px);
+    inset-inline-start: 0;
+    margin: 0;
+  }
+
+  .team-opponent {
+    color: var(--color-fg-secondary);
+  }
+
+  .scroll {
+    padding-inline: 0;
+    padding-block-end: 0;
+  }
+
+  .tick-phone {
+    display: none;
+  }
+
+  .legend {
+    font-size: var(--text-xs);
+    gap: var(--space-2) 18px;
+  }
+
+  .legend-wide {
+    display: inline;
+  }
+
+  .legend-narrow {
+    display: none;
+  }
+}

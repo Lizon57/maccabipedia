@@ -11,14 +11,15 @@ from pathlib import Path
 import pytest
 
 from maccabipedia.api import assemble
-from maccabipedia.api.schemas import SEASON_SLUG_PATTERN, GameDetail, Score
+from maccabipedia.api.schemas import SEASON_SLUG_PATTERN, Boxscore, GameDetail, Score
 from maccabipedia.api.store.base import Store
 from maccabipedia.api.store.static import StaticStore
 from maccabipedia.cli import default_data_dir
-from maccabipedia.dataset import shelf
-from maccabipedia.dataset.enums import Sport
-from maccabipedia.dataset.models import Achievement, Competition, Game
 from maccabipedia.dataset.validate import CheckError
+from maccabipedia.domain import shelf
+from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.models import Achievement, Competition, Game
+from maccabipedia.domain.season_slug import season_slug
 
 
 @pytest.fixture(params=["static"])
@@ -209,7 +210,7 @@ def test_achievements_equal_season_shelf_of_the_rows(store: Store) -> None:
             for raw in json.loads((root / sport.value / "achievements.json").read_text("utf-8"))
         ]
         seasons = {
-            s["id"]: assemble.season_slug(s["label"])
+            s["id"]: season_slug(s["label"])
             for s in json.loads((root / "seasons.json").read_text("utf-8"))
         }
         for summary in store.seasons(sport):
@@ -223,3 +224,55 @@ def test_achievements_equal_season_shelf_of_the_rows(store: Store) -> None:
             assert all(a.competition.official for a in page.achievements)
             ranks = [refs.competitions[a.competition.id].shelf_rank for a in page.achievements]
             assert ranks == sorted(ranks)  # type: ignore[type-var]
+
+
+def _box(store: Store, sport: Sport, page_id: int) -> Boxscore | None:
+    return _by_wiki_page(store, sport, page_id).boxscore
+
+
+def test_a_football_boxscore_has_lines_events_coaches_and_a_running_score(store: Store) -> None:
+    box = _box(store, Sport.FOOTBALL, 27914)  # the derby, 3:2
+    assert box is not None
+    assert [s.side for s in box.sides] == ["maccabi", "opponent"]
+    lines = [p.line for s in box.sides for p in s.players]
+    assert len(lines) == len(set(lines))  # unique across both sides
+    assert all(s.coach is not None for s in box.sides)
+    goals = [e for e in box.events if e.event == "goal"]
+    assert len(goals) == 5 and all(e.score_after is not None for e in goals)
+    last = max(goals, key=lambda e: e.minute or 0).score_after
+    assert last is not None and (last.maccabi, last.opponent) == (3, 2)
+    assert box.extra_time is False and box.periods == []
+
+
+def test_football_goals_without_a_minute_have_no_running_score(store: Store) -> None:
+    box = _box(store, Sport.FOOTBALL, 15375)  # 1993/94, four goals, no minutes
+    assert box is not None
+    goals = [e for e in box.events if e.event == "goal"]
+    assert len(goals) == 4 and all(e.minute is None and e.score_after is None for e in goals)
+
+
+def test_extra_time_and_a_second_yellow_come_from_the_events(store: Store) -> None:
+    box = _box(store, Sport.FOOTBALL, 8979)
+    assert box is not None and box.extra_time is True
+    assert "second_yellow" in {e.event for e in box.events}
+
+
+def test_a_basketball_boxscore_has_periods_and_stat_lines(store: Store) -> None:
+    box = _box(store, Sport.BASKETBALL, 55196)  # one overtime
+    assert box is not None
+    assert [(p.kind, p.number) for p in box.periods][-1] == ("overtime", 1)
+    players = [p for s in box.sides for p in s.players]
+    assert all(p.basketball is not None for p in players)
+    assert sum(p.basketball.points or 0 for p in box.sides[0].players if p.basketball) == 107
+
+
+def test_a_volleyball_boxscore_totals_the_sets(store: Store) -> None:
+    box = _box(store, Sport.VOLLEYBALL, 37372)
+    assert box is not None
+    assert [s.total_points for s in box.sides] == [105, 100]
+    assert [p.kind for p in box.periods] == ["set"] * 5
+
+
+@pytest.mark.parametrize(("sport", "page"), [(Sport.BASKETBALL, 64608), (Sport.VOLLEYBALL, 47696)])
+def test_an_awarded_game_has_no_boxscore(store: Store, sport: Sport, page: int) -> None:
+    assert _box(store, sport, page) is None

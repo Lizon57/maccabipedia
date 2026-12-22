@@ -14,7 +14,7 @@ from maccabipedia.api.schemas import (
     SportSummary,
 )
 from maccabipedia.api.store.base import Store
-from maccabipedia.dataset.enums import Sport
+from maccabipedia.domain.enums import Sport
 
 router = APIRouter(prefix="/api")
 

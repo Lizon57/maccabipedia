@@ -59,3 +59,12 @@ def match_key(text: str) -> str:
     text = unicodedata.normalize("NFC", text)
     text = text.replace("'", "").replace('"', "")
     return collapse_whitespace(text).casefold()
+
+
+# The wiki's stand-in for a player nobody knows: `לא-ידוע-<team>`, `לא-ידוע2-<team>` ...
+_PLACEHOLDER = re.compile(r"^לא-ידוע\d*-.+$")
+
+
+def is_placeholder_name(text: str) -> bool:
+    """True for the wiki's stand-in names for an unknown player (shown as `לא ידוע`)."""
+    return _PLACEHOLDER.fullmatch(canonical_text(text)) is not None

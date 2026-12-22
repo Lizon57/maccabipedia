@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { GameDetail } from "./api/types";
-import { gameHeroModel, nameParts } from "./game";
+import type { GameDetail } from "../api/types";
+import { gameHeroModel, nameParts } from "./hero";
 
 function game(over: Partial<GameDetail> = {}): GameDetail {
   return {
@@ -24,6 +24,7 @@ function game(over: Partial<GameDetail> = {}): GameDetail {
     wiki_page_name: "x",
     previous: null,
     next: null,
+    boxscore: null,
     ...over,
   };
 }

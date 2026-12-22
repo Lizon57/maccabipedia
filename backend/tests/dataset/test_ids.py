@@ -1,6 +1,5 @@
 from pathlib import Path
 
-from maccabipedia.dataset.enums import Sport
 from maccabipedia.dataset.ids import (
     IdRegistry,
     competition_key,
@@ -9,6 +8,7 @@ from maccabipedia.dataset.ids import (
     team_key,
     venue_key,
 )
+from maccabipedia.domain.enums import Sport
 
 
 def test_new_keys_get_ids_in_sorted_order_whatever_the_input_order() -> None:

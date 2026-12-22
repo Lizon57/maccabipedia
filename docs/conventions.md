@@ -35,14 +35,16 @@ A convention that changes the plan gets both a bullet and a decision row (D89).
 ## API
 
 - No version in the path until O3; English sport paths (never IDs or Hebrew); lowercase enum
-  strings; derived facts come from `rules.py`; an unknown value is a 404; the season slug is
+  strings; derived facts come from `domain/rules.py`; an unknown value is a 404; the season slug is
   `1976-77`. Why: clean TS types and one source of rules (D66; detail in `api.md`).
 
 ## UI
 
 - **No red anywhere**, results included: a result is told in words, with neutral styling
   (the winner's score box yellow, the other outlined); the owner's rule, so it holds for
-  every later task, and `styles/no-red.test.ts` fails on any red (D77).
+  every later task, and `styles/no-red.test.ts` fails on any red (D77). The one exception is
+  the red card icon (`--card-red`, owner, 2026-12-21): the test allows that single literal,
+  read in one rule (D98).
 - **No opponent symbols:** team names only; the Maccabi symbol appears only in the header
   disc, because opponent logos will never be uploaded (D78).
 - Pages take every URL from `routes.ts` (`paths`, `links`); an unbuilt page is muted
@@ -63,6 +65,9 @@ A convention that changes the plan gets both a bullet and a decision row (D89).
 - Content layout switches at 48rem; 75rem is only the shell's disc clearance, so tablets get
   desktop content with the phone header (D80). An `@media` length is a `--viewport-*` value
   (`tokens.test.ts`).
+- A block whose layout depends on its own box (the timeline, the period strip, a table's hint)
+  uses a container query on its card, at the width its content needs, not a viewport media
+  query: 75rem stays the shell's only (D80, D99).
 - **Class names are kebab-case**: `^[a-z][a-z0-9]*(-[a-z0-9]+)*$` (`line1` passes). One-word
   names are read as `styles.card`, hyphenated ones as `styles["crumb-link"]` (what Biome's
   `useLiteralKeys` enforces). TS props stay camelCase. `styles/class-names.test.ts` enforces it.
@@ -78,6 +83,9 @@ A convention that changes the plan gets both a bullet and a decision row (D89).
 - Dates are plain `YYYY-MM-DD` strings: never `new Date(...)`.
 - Scores render in `dir="ltr"`; Maccabi's score first everywhere, except the game hero where
   the boxes follow the team sides (D79).
+- A game result is written with a colon, `3:2` (no spaces, never `3–2` or `3-2`), in every
+  sport, running scores in a boxscore included: one form the reader learns once, and the
+  one `scoreText` / `ScoreText` already give, so always use them.
 
 ## Docs and tasks
 

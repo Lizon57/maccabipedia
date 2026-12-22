@@ -1,0 +1,67 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { volleyballGame } from "@/lib/game/period-stats.fixtures";
+import { VolleyballPoints } from "./volleyball-points";
+
+const html = (game = volleyballGame()) =>
+  renderToStaticMarkup(createElement(VolleyballPoints, { boxscore: game }));
+
+describe("VolleyballPoints", () => {
+  it("draws a table per team with the points, the footer and the note", () => {
+    const out = html();
+    expect(out).toContain("שחקנים");
+    expect(out.match(/<table/g)).toHaveLength(2);
+    expect(out).toContain("נקודות שחקנים");
+    expect(out).toContain("מטעויות היריבה");
+    expect(out).toContain("סה״כ נקודות");
+    expect(out).toContain("נקודה שלא נרשמה לשחקן היא טעות של היריבה");
+  });
+
+  it("sizes each bar by the --share variable and gives a 0 no bar", () => {
+    const out = html();
+    expect(out).toContain("--share:100%");
+    expect(out).toContain("--share:60.9%");
+    expect(out.match(/class="[^"]*bar[^"]*"/g)).toHaveLength(2);
+  });
+
+  it("lists who did not play with the number, and the coach", () => {
+    const out = html();
+    expect(out).toContain("יגור מוטורני (4)");
+    expect(out).toContain("גיא כהן");
+    expect(out).toContain("גל גלילי");
+  });
+
+  it("gives a team without points no points column and no footer", () => {
+    const out = html();
+    // Only Maccabi's table has the footer and the points head.
+    expect(out.match(/נקודות שחקנים/g)).toHaveLength(1);
+    expect(out.match(/>נקודות</g)).toHaveLength(1);
+  });
+
+  it("reads an unknown number as 'מספר לא ידוע' and an unknown name as 'לא ידוע'", () => {
+    const out = html();
+    expect(out).toContain("מספר לא ידוע");
+    expect(out).toContain("לא ידוע");
+  });
+});
+
+describe("VolleyballPoints: shirt 0 and a single team", () => {
+  it("shows shirt number 0 and does not read it as unknown", () => {
+    const game = volleyballGame();
+    const first = game.sides[0]?.players[0];
+    if (first) first.number = 0;
+    const out = html(game);
+    expect(out).toMatch(/<td[^>]*>0<\/td>/);
+  });
+
+  it("draws one table and no tabs for a team-less opponent", () => {
+    const game = volleyballGame();
+    const side = game.sides[1];
+    if (side) side.players = [];
+    const out = html(game);
+    expect(out.match(/<table/g)).toHaveLength(1);
+    expect(out).not.toContain('role="tablist"');
+    expect(out).toContain("team-title-shown");
+  });
+});

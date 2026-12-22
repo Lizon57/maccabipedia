@@ -229,6 +229,233 @@
         "title": "Achievement",
         "description": "One entry of the season's shelf (the wiki's `הישגים`), official competitions only."
       },
+      "BasketballLine": {
+        "properties": {
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Points"
+          },
+          "two_made": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Two Made"
+          },
+          "two_att": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Two Att"
+          },
+          "three_made": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Three Made"
+          },
+          "three_att": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Three Att"
+          },
+          "ft_made": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ft Made"
+          },
+          "ft_att": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ft Att"
+          },
+          "rebounds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rebounds"
+          },
+          "assists": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assists"
+          },
+          "steals": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steals"
+          },
+          "blocks": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blocks"
+          },
+          "turnovers": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turnovers"
+          },
+          "fouls": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fouls"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "minutes",
+          "points",
+          "two_made",
+          "two_att",
+          "three_made",
+          "three_att",
+          "ft_made",
+          "ft_att",
+          "rebounds",
+          "assists",
+          "steals",
+          "blocks",
+          "turnovers",
+          "fouls"
+        ],
+        "title": "BasketballLine",
+        "description": "A player's stat line, as the wiki stores it (2-pointers apart from 3-pointers). A stat\nis null when it is unknown: 0 or null for every played line of both sides."
+      },
+      "Boxscore": {
+        "properties": {
+          "sides": {
+            "items": {
+              "$ref": "#/components/schemas/Side"
+            },
+            "type": "array",
+            "title": "Sides",
+            "description": "Two: Maccabi first, then the opponent."
+          },
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/Period"
+            },
+            "type": "array",
+            "title": "Periods",
+            "description": "Basketball and volleyball; empty when a period is unknown."
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/FootballEvent"
+            },
+            "type": "array",
+            "title": "Events",
+            "description": "Football only, in the wiki's order."
+          },
+          "extra_time": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extra Time",
+            "description": "Football only: a minute above 100 occurs."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sides",
+          "periods",
+          "events",
+          "extra_time"
+        ],
+        "title": "Boxscore"
+      },
       "CompetitionRef": {
         "properties": {
           "id": {
@@ -267,6 +494,106 @@
           "detail"
         ],
         "title": "ErrorResponse"
+      },
+      "FootballEvent": {
+        "properties": {
+          "line": {
+            "type": "integer",
+            "title": "Line",
+            "description": "The `PlayerLine.line` of the player, on `side`."
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "maccabi",
+              "opponent"
+            ],
+            "title": "Side",
+            "description": "The side of the player's line."
+          },
+          "event": {
+            "type": "string",
+            "enum": [
+              "goal",
+              "assist",
+              "yellow",
+              "second_yellow",
+              "red",
+              "sub_in",
+              "sub_out"
+            ],
+            "title": "Event"
+          },
+          "how": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "penalty",
+                  "own_goal",
+                  "header",
+                  "free_kick"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "How",
+            "description": "Goals only."
+          },
+          "minute": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minute",
+            "description": "Null when unknown."
+          },
+          "counts_for": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "maccabi",
+                  "opponent"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Counts For",
+            "description": "Goals only: the side the goal counts for (an own goal counts for the other)."
+          },
+          "score_after": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Score"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Goals only: the running score, Maccabi first. Null on every goal unless every goal has a minute and the goals add up to the played score."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "line",
+          "side",
+          "event",
+          "how",
+          "minute",
+          "counts_for",
+          "score_after"
+        ],
+        "title": "FootballEvent"
       },
       "GameDetail": {
         "properties": {
@@ -437,6 +764,17 @@
                 "type": "null"
               }
             ]
+          },
+          "boxscore": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Boxscore"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Lineups, events and period scores; null when the game has no player rows."
           }
         },
         "additionalProperties": false,
@@ -461,7 +799,8 @@
           "wiki_page_id",
           "wiki_page_name",
           "previous",
-          "next"
+          "next",
+          "boxscore"
         ],
         "title": "GameDetail"
       },
@@ -652,6 +991,169 @@
         ],
         "title": "Health"
       },
+      "Period": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "half",
+              "quarter",
+              "overtime",
+              "set",
+              "golden_set"
+            ],
+            "title": "Kind"
+          },
+          "number": {
+            "type": "integer",
+            "title": "Number",
+            "description": "Counts within its kind: quarters 1-4, overtimes 1-4, sets 1-5, golden set 1."
+          },
+          "maccabi": {
+            "type": "integer",
+            "title": "Maccabi"
+          },
+          "opponent": {
+            "type": "integer",
+            "title": "Opponent"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "number",
+          "maccabi",
+          "opponent"
+        ],
+        "title": "Period"
+      },
+      "PersonRef": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "placeholder": {
+            "type": "boolean",
+            "title": "Placeholder",
+            "description": "The wiki's stand-in for an unknown player (`לא-ידוע-…`): show `לא ידוע`."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "placeholder"
+        ],
+        "title": "PersonRef"
+      },
+      "PlayerLine": {
+        "properties": {
+          "line": {
+            "type": "integer",
+            "title": "Line",
+            "description": "Unique within the game, across both sides (two people can share a name)."
+          },
+          "person": {
+            "$ref": "#/components/schemas/PersonRef"
+          },
+          "number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number",
+            "description": "Shirt number; null when unknown."
+          },
+          "starter": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starter",
+            "description": "Null when the wiki does not flag starters, and for a football player who has only event rows (no lineup or bench row)."
+          },
+          "captain": {
+            "type": "boolean",
+            "title": "Captain"
+          },
+          "goalkeeper": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goalkeeper",
+            "description": "Football only; null in the other sports."
+          },
+          "played": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Played",
+            "description": "Basketball and volleyball: whether the player took part (the `לא שיחקו` line); null in football."
+          },
+          "basketball": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BasketballLine"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Basketball only."
+          },
+          "points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Points",
+            "description": "Volleyball only: the player's points; null for a side with no recorded points."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "line",
+          "person",
+          "number",
+          "starter",
+          "captain",
+          "goalkeeper",
+          "played",
+          "basketball",
+          "points"
+        ],
+        "title": "PlayerLine"
+      },
       "Record": {
         "properties": {
           "games": {
@@ -810,6 +1312,62 @@
           "record"
         ],
         "title": "SeasonSummary"
+      },
+      "Side": {
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "maccabi",
+              "opponent"
+            ],
+            "title": "Side"
+          },
+          "team_name": {
+            "type": "string",
+            "title": "Team Name"
+          },
+          "coach": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PersonRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "total_points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Points",
+            "description": "Volleyball: the sum of the side's set points; null in the other sports."
+          },
+          "players": {
+            "items": {
+              "$ref": "#/components/schemas/PlayerLine"
+            },
+            "type": "array",
+            "title": "Players",
+            "description": "In the wiki's order."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "side",
+          "team_name",
+          "coach",
+          "total_points",
+          "players"
+        ],
+        "title": "Side"
       },
       "Sport": {
         "type": "string",

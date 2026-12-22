@@ -20,7 +20,7 @@ def make_client() -> CargoClient:
 
 def test_jobs_cover_the_slice() -> None:
     all_jobs = snapshot.jobs()
-    assert len([j for j in all_jobs if j.season]) == 18  # 9 games + 9 achievements
+    assert len([j for j in all_jobs if j.season]) == 27  # 9 games + 9 achievements + 9 players
     assert len([j for j in all_jobs if j.season is None]) == 9
     assert "games/f_games/1976-77.json" in {j.path for j in all_jobs}
     assert config.SPORTS[0].games_table == "Football_Games"
@@ -41,6 +41,28 @@ def test_achievements_get_one_job_per_season_and_table() -> None:
     assert by_path["achievements/v_achievements/2022-23.json"].table == "Volleyball_Achievements"
 
 
+def test_players_are_asked_for_by_game_page_in_chunks(tmp_path: Path) -> None:
+    games = [{"_pageID": page_id} for page_id in range(config.PLAYERS_CHUNK + 5, 0, -1)]
+    root = tmp_path / "raw" / "cargo"
+    (root / "games" / "f_games").mkdir(parents=True)
+    (root / "games" / "f_games" / "1976-77.json").write_text(json.dumps(games), encoding="utf-8")
+    job = next(j for j in snapshot.jobs() if j.path == "players/f_players/1976-77.json")
+    assert job.table == "Games_Events"
+    assert job.ids_from == "games/f_games/1976-77.json"
+    urls: list[str] = []
+
+    def opener(url: str, headers: object, timeout: float) -> Response:
+        urls.append(url)
+        return Response(200, "application/json", b'[{"_pageID": 1}]')
+
+    client = CargoClient(opener, sleep=lambda _: None)
+    rows = snapshot._export_players(client, job, ["PlayerName"], root)
+    assert len(urls) == 2  # 65 games: a chunk of 60 and a chunk of 5
+    assert "_pageID+IN+%281%2C2%2C3" in urls[0] and "%2C60%29" in urls[0]
+    assert "%2861%2C62%2C63%2C64%2C65%29" in urls[1]
+    assert len(rows) == 2
+
+
 def test_file_names_are_lowercase_with_sport_prefix() -> None:
     paths = {j.path for j in snapshot.jobs()}
     assert "games/b_games/2011-12.json" in paths
@@ -57,7 +79,7 @@ def test_run_writes_raw_files_and_manifest(tmp_path: Path) -> None:
     # values stay untouched (still escaped), UTF-8
     assert "בית&quot;ר" in game_file.read_text(encoding="utf-8")
     manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
-    assert len(manifest["files"]) == 27
+    assert len(manifest["files"]) == 36
     entry = next(f for f in manifest["files"] if f["path"] == "games/f_games/1976-77.json")
     assert entry["rows"] == 1
     assert entry["season"] == "1976/77"

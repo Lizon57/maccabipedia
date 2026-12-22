@@ -12,8 +12,8 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
-from maccabipedia.dataset.enums import Awarded, HomeAway, Penalties, Sport
-from maccabipedia.dataset.rules import (
+from maccabipedia.domain.enums import Awarded, HomeAway, Penalties, Sport
+from maccabipedia.domain.rules import (
     awarded_winner_agrees,
     default_awarded_score,
 )

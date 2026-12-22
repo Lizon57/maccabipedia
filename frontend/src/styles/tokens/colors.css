@@ -6,6 +6,11 @@
   --color-bg-inverse: var(--blue-950);
   --color-bg-inverse-raised: var(--blue-900);
   --color-bg-accent: var(--yellow-500);
+  --color-bg-tint: var(--blue-50);
+  --color-bg-track: var(--gray-100);
+  --color-bg-level: var(--gray-300);
+  --color-bg-goal-label: var(--yellow-50);
+  --color-bg-won-set: var(--yellow-50);
 
   --color-fg: var(--gray-950);
   --color-fg-secondary: var(--gray-800);
@@ -25,6 +30,8 @@
   --color-border-strong: var(--gray-500);
   --color-border-hover: var(--gray-800);
   --color-border-accent: var(--yellow-500);
+  --color-border-goal-label: var(--yellow-600);
+  --color-border-won-set: var(--yellow-600);
   --color-border-inverse: var(--blue-500);
   --color-border-inverse-soft: var(--blue-700);
   --color-border-inverse-strong: var(--white);
@@ -33,6 +40,11 @@
   --color-focus-ring: var(--blue-950);
   --color-shadow: var(--blue-950);
   --color-scrim: color-mix(in srgb, var(--blue-950) 35%, transparent);
+
+  --color-card-stroke: var(--yellow-800);
+  --color-icon-in: var(--blue-500);
+  --color-icon-out: var(--gray-500);
+  --color-card-red: var(--card-red);
 
   --result-winner-bg: var(--color-bg-accent);
   --result-winner-fg: var(--color-fg-on-accent);

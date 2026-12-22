@@ -1,0 +1,128 @@
+/* The boxscore tables: navy head, hairline rows, tinted rows (the bench), an optional sticky first
+   column and a sideways scroll with a hint (phones). Cells are `start`-aligned; `numeric` ones
+   centre. */
+.wrap {
+  container: data-table / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--color-fg-brand);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+}
+
+.hint-arrow {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.scroll {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+}
+
+.clip {
+  overflow: clip;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+}
+
+.tint > * {
+  background: var(--color-bg-tint);
+}
+
+.sticky {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--color-bg-surface);
+}
+
+.numeric {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--color-bg-surface);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+:where(.table) :where(th, td) {
+  text-align: start;
+}
+
+.table th,
+.table td {
+  padding: 9px var(--space-3);
+  border-block-end: 1px solid var(--color-border-soft);
+  vertical-align: middle;
+}
+
+.table thead th {
+  background: var(--color-bg-inverse);
+  color: var(--color-fg-inverse);
+  font-size: var(--text-xs);
+  font-weight: 800;
+}
+
+.table tbody th[scope="row"] {
+  font-weight: 600;
+}
+
+.table tbody tr:last-child > * {
+  border-block-end: 0;
+}
+
+.table tfoot th,
+.table tfoot td {
+  background: var(--color-bg-page);
+  font-weight: 800;
+}
+
+/* The label is regular weight (like a player's name); the sums stay strong. */
+.table tfoot th[scope="row"] {
+  font-weight: 600;
+}
+
+/* A sticky cell in the head keeps the navy; in a tinted row, the tint. */
+.table thead .sticky {
+  background: var(--color-bg-inverse);
+}
+
+.table .tint > .sticky {
+  background: var(--color-bg-tint);
+}
+
+/* The scroll hint only matters where a table can overflow. A table that fits from 48rem hides it
+   there; one with a minimum width (WIDE_TABLE) keeps it until its box is that wide. */
+@media (min-width: 48rem) {
+  .hint:not(.hint-wide) {
+    display: none;
+  }
+}
+
+@container data-table (min-width: 820px) {
+  .hint-wide {
+    display: none;
+  }
+}

@@ -3,9 +3,10 @@
 Everything here is the same for every sport; the only per-sport input is ``AWARDED_DEFAULT``.
 """
 
+from collections.abc import Iterable, Mapping, Sequence
 from typing import Protocol
 
-from maccabipedia.dataset.enums import Awarded, Penalties, Result, Sport
+from maccabipedia.domain.enums import Awarded, Penalties, Result, Sport
 
 # The score of an awarded game as (winner, loser): football 3:0, basketball 20:0 (FIBA
 # forfeit), volleyball 3:0 in sets. Older eras are handled by per-game overrides.
@@ -80,3 +81,66 @@ def derive_result(game: _Scored) -> Result | None:
     if game.penalties is Penalties.LOST:
         return Result.LOSS
     return Result.DRAW
+
+
+# --- Boxscore rules (T15) ---------------------------------------------------------------
+
+
+def other_side(side: str) -> str:
+    return "opponent" if side == "maccabi" else "maccabi"
+
+
+def goal_counts_for(side: str, how: str | None) -> str:
+    """The side a goal counts for: an own goal counts for the other side."""
+    return other_side(side) if how == "own_goal" else side
+
+
+def running_scores(
+    goals: Sequence[tuple[str, int | None]], played: tuple[int, int] | None
+) -> list[tuple[int, int]] | None:
+    """The score after each goal, as (Maccabi, opponent), in the order of ``goals``.
+
+    ``goals`` is (side the goal counts for, minute) in the wiki's order. The scores are known
+    only when every goal has a minute and the goals add up to the played score; otherwise
+    ``None`` (the running score cannot be trusted). Ties in the minute keep the wiki's order.
+    """
+    if played is None or any(minute is None for _, minute in goals):
+        return None
+    order = sorted(range(len(goals)), key=lambda i: (goals[i][1] or 0, i))
+    scores: list[tuple[int, int]] = [(0, 0)] * len(goals)
+    maccabi = opponent = 0
+    for index in order:
+        if goals[index][0] == "maccabi":
+            maccabi += 1
+        else:
+            opponent += 1
+        scores[index] = (maccabi, opponent)
+    if (maccabi, opponent) != played:
+        return None
+    return scores
+
+
+EXTRA_TIME_AFTER = 100
+
+
+def has_extra_time(minutes: Iterable[int | None]) -> bool:
+    """Football: extra time happened iff a minute is above 100 (the wiki has no flag)."""
+    return any(minute is not None and minute > EXTRA_TIME_AFTER for minute in minutes)
+
+
+def unknown_stats(played_lines: Iterable[Mapping[str, int | None]]) -> frozenset[str]:
+    """Basketball: a stat that is 0 or null on every played line of both sides is unknown.
+
+    The wiki stores a stat nobody recorded as 0, so an all-zero column carries no fact. Lines
+    of players who did not play are not passed in: they are 0 by definition.
+    """
+    lines = list(played_lines)
+    if not lines:
+        return frozenset()
+    return frozenset(stat for stat in lines[0] if all(not line[stat] for line in lines))
+
+
+def volleyball_total_points(periods: Iterable[tuple[int, int]]) -> tuple[int, int]:
+    """Volleyball points of a game as (Maccabi, opponent): the sum of its set points (D58)."""
+    pairs = list(periods)
+    return sum(m for m, _ in pairs), sum(o for _, o in pairs)

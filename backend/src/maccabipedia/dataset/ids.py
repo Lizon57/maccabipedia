@@ -9,7 +9,7 @@ import json
 from collections.abc import Iterable
 from pathlib import Path
 
-from maccabipedia.dataset.enums import Sport
+from maccabipedia.domain.enums import Sport
 
 
 def game_key(wiki_page_id: int) -> str:
@@ -74,3 +74,13 @@ class IdRegistry:
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("w", encoding="utf-8", newline="\n") as file:
             file.write(self.dumps())
+
+
+def person_key(sport: Sport, match_key: str) -> str:
+    """A Maccabi player or a coach of Maccabi (D36); per sport until T11 merges people."""
+    return f"person:{sport.value}:{match_key}"
+
+
+def stub_key(sport: Sport, match_key: str) -> str:
+    """A name-only opponent player or coach, never matched to a person (D37)."""
+    return f"stub:{sport.value}:{match_key}"

@@ -1,0 +1,105 @@
+.team {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+/* The phone tabs already name the team: the heading shows from 48rem, and with scripts off (no tabs). */
+.team-title {
+  display: none;
+  margin: 0;
+  color: var(--color-fg-strong);
+  font-size: var(--text-md);
+  font-weight: 800;
+}
+
+@media (min-width: 48rem) {
+  .team-title {
+    display: block;
+  }
+}
+
+@media (scripting: none) {
+  .team-title {
+    display: block;
+  }
+}
+
+.col-number {
+  inline-size: 14%;
+}
+
+.col-name {
+  inline-size: 48%;
+}
+
+.col-points {
+  inline-size: 38%;
+}
+
+.number {
+  color: var(--color-fg-secondary);
+  font-weight: 800;
+}
+
+.points-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.value,
+.sum {
+  display: inline-block;
+  inline-size: 24px;
+  color: var(--color-fg-strong);
+  font-weight: 800;
+  text-align: end;
+}
+
+.zero {
+  color: var(--color-fg-muted);
+  font-weight: 700;
+}
+
+.room {
+  display: flex;
+  flex: 1;
+}
+
+.bar {
+  inline-size: var(--share);
+  block-size: 10px;
+  border-radius: var(--radius-pill);
+}
+
+.maccabi {
+  background: var(--color-bg-accent);
+}
+
+.opponent {
+  background: var(--color-bg-inverse);
+}
+
+.errors th,
+.errors td,
+.errors .sum {
+  color: var(--color-fg-secondary);
+  font-weight: 600;
+}
+
+.note {
+  margin: 0;
+  color: var(--color-fg-secondary);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+}
+
+/* A single team has no tabs: its name always shows. */
+.team-title-shown {
+  margin: 0;
+  color: var(--color-fg-strong);
+  font-size: var(--text-md);
+  font-weight: 800;
+}

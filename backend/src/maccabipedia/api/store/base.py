@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Protocol
 
 from maccabipedia.api.schemas import GameDetail, SeasonGames, SeasonSummary, SportSummary
-from maccabipedia.dataset.enums import Sport
+from maccabipedia.domain.enums import Sport
 
 
 class Store(Protocol):

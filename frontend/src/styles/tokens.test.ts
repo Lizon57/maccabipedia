@@ -78,9 +78,10 @@ describe("palette", () => {
     ...["blue", "yellow", "gray"].flatMap((hue) => steps.map((s) => `--${hue}-${s}`)),
     "--white",
     "--black",
+    "--card-red",
   ];
 
-  it("is 3 ramps of 11 steps plus white and black, all 6-digit hex", () => {
+  it("is 3 ramps of 11 steps, white, black and the red card, all 6-digit hex", () => {
     const decls = [...palette.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)];
     expect(decls.map((m) => m[1])).toEqual(expected);
     for (const m of decls) expect(m[2], m[1]).toMatch(/^#[0-9a-f]{6}$/);

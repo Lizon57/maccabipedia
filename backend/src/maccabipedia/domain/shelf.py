@@ -11,8 +11,8 @@
 from collections.abc import Iterable, Mapping
 from enum import StrEnum
 
-from maccabipedia.dataset.enums import Sport
-from maccabipedia.dataset.models import Achievement, Competition
+from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.models import Achievement, Competition
 from maccabipedia.text.names import canonical_text, match_key
 
 WON_RESULT = "זכיה"  # the only won word on the wiki (measured on all three sports)

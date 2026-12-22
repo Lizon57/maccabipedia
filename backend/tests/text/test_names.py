@@ -1,6 +1,12 @@
 import pytest
 
-from maccabipedia.text.names import canonical_text, collapse_whitespace, decode_entities, match_key
+from maccabipedia.text.names import (
+    canonical_text,
+    collapse_whitespace,
+    decode_entities,
+    is_placeholder_name,
+    match_key,
+)
 
 
 def test_decodes_named_entity() -> None:
@@ -67,3 +73,11 @@ def test_collapse_whitespace() -> None:
 def test_canonical_text_trims_and_collapses_whitespace() -> None:
     assert canonical_text("  מכבי \t  תל_אביב  ") == "מכבי תל אביב"
     assert canonical_text("חצי\u00a0 גמר\n") == "חצי גמר"
+
+
+def test_placeholder_names_are_recognised() -> None:
+    assert is_placeholder_name("לא-ידוע-האקן")
+    assert is_placeholder_name("לא-ידוע2-אולבורג")
+    assert not is_placeholder_name("לאון פרידריך")
+    assert not is_placeholder_name("לא ידוע")
+    assert not is_placeholder_name("דני כהן")

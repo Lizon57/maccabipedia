@@ -19,3 +19,11 @@ export type GameSummary = components["schemas"]["GameSummary"];
 export type CompetitionRef = components["schemas"]["CompetitionRef"];
 export type Achievement = components["schemas"]["Achievement"];
 export type TitleName = NonNullable<Achievement["title"]>;
+
+// The game boxscore (T15): lineups, football events, period scores.
+export type Boxscore = components["schemas"]["Boxscore"];
+export type BoxscoreSide = components["schemas"]["Side"];
+export type PlayerLine = components["schemas"]["PlayerLine"];
+export type FootballEvent = components["schemas"]["FootballEvent"];
+export type TeamSide = FootballEvent["side"];
+export type BoxscorePeriod = components["schemas"]["Period"];

@@ -3,7 +3,9 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 // Owner rule (T08): no red anywhere in the UI. Scans every .css and .tsx under src/ for colour
-// literals and fails on a red hue.
+// literals and fails on a red hue. One exception (T15, owner 2026-12-21, D77): the red card icon.
+// Exactly one red literal is allowed, the `--card-red` palette value, and the role built on it
+// is read in one stylesheet only.
 
 const SRC = path.join(import.meta.dirname, "..");
 
@@ -114,6 +116,47 @@ function sourceFiles(dir: string): string[] {
   return out;
 }
 
+/** The one allowed red: the `--card-red` declaration in the palette. */
+const CARD_RED_FILE = "styles/tokens/palette.css";
+const CARD_RED_DECL = /(--card-red\s*:\s*)(#[0-9a-fA-F]{6})\s*;/;
+const CARD_RED_ROLE_USER = "components/game/event-icons.module.css";
+
+/** The custom properties whose value is the palette red: there must be exactly one (the role). */
+function cardRedRoles(files: Record<string, string>): string[] {
+  const roles: string[] = [];
+  for (const text of Object.values(files)) {
+    const css = text.replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const m of css.matchAll(/(--[\w-]+)\s*:\s*([^;{}]*var\(\s*--card-red\b[^;{}]*)/g)) {
+      roles.push(m[1] as string);
+    }
+    // A direct read of the palette red outside a custom property counts as a role of its own.
+    for (const m of css.matchAll(/([\w-]+)\s*:\s*([^;{}]*var\(\s*--card-red\b[^;{}]*)/g)) {
+      if (!(m[1] as string).startsWith("--")) roles.push(`${m[1]} (direct)`);
+    }
+  }
+  return roles;
+}
+
+/** "file: selector" for every rule that reads the custom property. */
+function rulesReading(prop: string, files: Record<string, string>): string[] {
+  const out: string[] = [];
+  const read = new RegExp(`var\\(\\s*${prop}\\b`);
+  for (const [file, text] of Object.entries(files)) {
+    const css = text.replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (read.test(m[2] as string)) out.push(`${file}: ${(m[1] as string).trim()}`);
+    }
+  }
+  return out;
+}
+
+/** Reds in a file, minus the card-red declaration itself. */
+function redsExceptCardRed(file: string, text: string): string[] {
+  const rel = path.relative(SRC, file).replaceAll("\\", "/");
+  const body = rel === CARD_RED_FILE ? text.replace(CARD_RED_DECL, "$1;") : text;
+  return findReds(body, file.endsWith(".css") ? "css" : "tsx");
+}
+
 describe("no red anywhere", () => {
   it("detects reds and leaves the site palette alone", () => {
     expect(findReds("color: #d00;")).toEqual(["#d00"]);
@@ -154,10 +197,63 @@ describe("no red anywhere", () => {
     const files = sourceFiles(SRC);
     expect(files.length).toBeGreaterThan(5);
     const hits = files.flatMap((file) =>
-      findReds(readFileSync(file, "utf8"), file.endsWith(".css") ? "css" : "tsx").map(
+      redsExceptCardRed(file, readFileSync(file, "utf8")).map(
         (lit) => `${path.relative(SRC, file)}: ${lit}`,
       ),
     );
     expect(hits).toEqual([]);
+  });
+
+  it("allows exactly one red literal: --card-red in the palette", () => {
+    const palette = readFileSync(path.join(SRC, CARD_RED_FILE), "utf8");
+    const decl = palette.match(CARD_RED_DECL);
+    expect(decl, "--card-red is declared in palette.css").not.toBeNull();
+    expect(findReds(decl?.[2] ?? "")).toEqual([decl?.[2]]);
+    expect(redsExceptCardRed(path.join(SRC, CARD_RED_FILE), palette)).toEqual([]);
+    const all = sourceFiles(SRC).flatMap((file) => findReds(readFileSync(file, "utf8")));
+    expect(all).toHaveLength(1);
+  });
+
+  it("reads --card-red in exactly one role, and that role only in the .red-card rule", () => {
+    const files = Object.fromEntries(
+      sourceFiles(SRC).map((file) => [
+        path.relative(SRC, file).replaceAll("\\", "/"),
+        readFileSync(file, "utf8"),
+      ]),
+    );
+    expect(cardRedRoles(files)).toEqual(["--color-card-red"]);
+    expect(rulesReading("--color-card-red", files)).toEqual([`${CARD_RED_ROLE_USER}: .red-card`]);
+  });
+
+  it("the card-red check fails on a second role or on the red in another rule", () => {
+    const base = {
+      "styles/tokens/colors.css": ":root { --color-card-red: var(--card-red); }",
+      [CARD_RED_ROLE_USER]: ".red-card { fill: var(--color-card-red); }",
+    };
+    expect(cardRedRoles(base)).toEqual(["--color-card-red"]);
+    // A second role built on the palette red.
+    expect(
+      cardRedRoles({
+        ...base,
+        "styles/tokens/colors.css": ":root { --a: var(--card-red); --b: var(--card-red); }",
+      }),
+    ).toHaveLength(2);
+    // The palette red read straight from a component.
+    expect(
+      cardRedRoles({ ...base, "components/x.module.css": ".x { fill: var(--card-red); }" }),
+    ).toHaveLength(2);
+    // The role read by another rule of the same file, or by another file.
+    expect(
+      rulesReading("--color-card-red", {
+        [CARD_RED_ROLE_USER]:
+          ".red-card { fill: var(--color-card-red); }\n.arrow-out { fill: var(--color-card-red); }",
+      }),
+    ).toEqual([`${CARD_RED_ROLE_USER}: .red-card`, `${CARD_RED_ROLE_USER}: .arrow-out`]);
+    expect(
+      rulesReading("--color-card-red", {
+        ...base,
+        "components/y.module.css": ".y { color: var(--color-card-red); }",
+      }),
+    ).toHaveLength(2);
   });
 });

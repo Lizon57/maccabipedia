@@ -2,9 +2,9 @@ import json
 
 import pytest
 
-from maccabipedia.dataset.enums import Awarded, Penalties, Result, Sport
-from maccabipedia.dataset.models import Game
-from maccabipedia.dataset.rules import (
+from maccabipedia.domain.enums import Awarded, Penalties, Result, Sport
+from maccabipedia.domain.models import Game
+from maccabipedia.domain.rules import (
     AWARDED_DEFAULT,
     awarded_score,
     awarded_winner_agrees,

@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from maccabipedia.api.schemas import (
     Achievement,
     AwardedName,
+    Boxscore,
     CompetitionRef,
     GameDetail,
     GameLink,
@@ -26,10 +27,11 @@ from maccabipedia.api.schemas import (
     TitleName,
     VenueRef,
 )
-from maccabipedia.dataset import rules, shelf
-from maccabipedia.dataset.enums import Awarded, HomeAway, Penalties, Result, Sport
-from maccabipedia.dataset.models import Achievement as AchievementRow
-from maccabipedia.dataset.models import Competition, Game, Season, Team, Venue
+from maccabipedia.domain import rules, shelf
+from maccabipedia.domain.enums import Awarded, HomeAway, Penalties, Result, Sport
+from maccabipedia.domain.models import Achievement as AchievementRow
+from maccabipedia.domain.models import Competition, Game, Season, Team, Venue
+from maccabipedia.domain.season_slug import season_slug
 
 HOME_AWAY_NAMES: dict[HomeAway, HomeAwayName] = {
     HomeAway.HOME: "home",
@@ -63,16 +65,6 @@ def competition_ref(competition: Competition) -> CompetitionRef:
     return CompetitionRef(
         id=competition.id, name=competition.name, official=competition.is_official
     )
-
-
-def season_slug(label: str) -> str:
-    """`1976/77` -> `1976-77`; a single-year label (`1937`) is its own slug."""
-    return label.replace("/", "-")
-
-
-def season_label(slug: str) -> str:
-    """The inverse of `season_slug`."""
-    return slug.replace("-", "/")
 
 
 def season_ref(season: Season) -> SeasonRef:
@@ -136,6 +128,7 @@ def game_detail(
     refs: Refs,
     previous: Game | None,
     next_game: Game | None,
+    boxscore: Boxscore | None = None,
 ) -> GameDetail:
     played = (
         None
@@ -153,6 +146,7 @@ def game_detail(
             "wiki_page_name": game.wiki_page_name,
             "previous": None if previous is None else game_link(previous, refs),
             "next": None if next_game is None else game_link(next_game, refs),
+            "boxscore": boxscore,
         }
     )
 

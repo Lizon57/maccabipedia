@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { AdjacentGames } from "@/components/game/adjacent-games";
+import { Boxscore } from "@/components/game/boxscore";
 import { GameHero } from "@/components/game/game-hero";
 import { PageColumn } from "@/components/ui/page-column";
 import { getGame } from "@/lib/api/client";
 import type { GameDetail, Sport } from "@/lib/api/types";
-import { gameHeroModel } from "@/lib/game";
+import { gameHeroModel } from "@/lib/game/hero";
 import { parseGameId, parseSport } from "@/lib/params";
 
 type Loaded = { sport: Sport; game: GameDetail };
@@ -46,6 +47,9 @@ export default async function GamePage(props: PageProps<"/[sport]/games/[gameId]
         topEnd={hasAdjacent ? adjacent("hero") : undefined}
       />
       {hasAdjacent && <PageColumn>{adjacent("row")}</PageColumn>}
+      <PageColumn>
+        <Boxscore game={game} sport={sport} />
+      </PageColumn>
     </>
   );
 }

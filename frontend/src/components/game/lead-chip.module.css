@@ -1,0 +1,46 @@
+/* The wrapper adds no box: the chip and its words are items of the card's footer row. */
+.lead {
+  display: contents;
+}
+
+.chip {
+  padding-inline: 3px;
+  border-radius: var(--radius-xs);
+  font-weight: 800;
+}
+
+.ahead {
+  background: var(--color-bg-accent);
+  color: var(--color-fg-on-accent);
+}
+
+.behind {
+  background: var(--color-bg-inverse);
+  color: var(--color-fg-inverse);
+}
+
+.level {
+  background: var(--color-bg-track);
+  color: var(--color-fg-strong);
+}
+
+.words {
+  font-weight: 700;
+}
+
+/* "מכבי " before "מובילה" only where the row has room. */
+.prefix {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .prefix {
+    display: inline;
+  }
+}
+
+@media (min-width: 48rem) {
+  .chip {
+    padding-inline: 6px;
+  }
+}

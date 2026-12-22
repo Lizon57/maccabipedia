@@ -18,6 +18,7 @@ class SportConfig:
     venues_table: str
     competitions_table: str
     achievements_table: str  # the season page's `הישגים`: one row per competition
+    players_table: str  # the game page's players (and events): no season column
 
     @property
     def games_dir(self) -> str:
@@ -26,6 +27,10 @@ class SportConfig:
     @property
     def achievements_dir(self) -> str:
         return f"achievements/{self.prefix}_achievements"
+
+    @property
+    def players_dir(self) -> str:
+        return f"players/{self.prefix}_players"
 
     @property
     def lookup_files(self) -> tuple[str, str, str]:
@@ -51,6 +56,7 @@ SPORTS: tuple[SportConfig, ...] = (
         venues_table="Stadiums",
         competitions_table="Competitions",
         achievements_table="Achievements",
+        players_table="Games_Events",
     ),
     SportConfig(
         sport="basketball",
@@ -61,6 +67,7 @@ SPORTS: tuple[SportConfig, ...] = (
         venues_table="Basketball_Stadiums",
         competitions_table="Basketball_Competitions",
         achievements_table="Basketball_Achievements",
+        players_table="Basketball_Player_Game_Events_Summary",
     ),
     SportConfig(
         sport="volleyball",
@@ -71,6 +78,7 @@ SPORTS: tuple[SportConfig, ...] = (
         venues_table="Volleyball_Stadiums",
         competitions_table="Volleyball_Competitions",
         achievements_table="Volleyball_Achievements",
+        players_table="Volleyball_Players_Game_Events",
     ),
 )
 
@@ -78,3 +86,5 @@ SPORTS: tuple[SportConfig, ...] = (
 SYSTEM_FIELDS: tuple[str, ...] = ("_pageName", "_pageID")
 ORDER_BY = "_pageID,_ID"
 PAGE_SIZE = 500
+# The player tables have no season: they are asked for by game page, this many per request.
+PLAYERS_CHUNK = 60

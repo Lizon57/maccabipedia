@@ -1,9 +1,9 @@
 // Everything the game hero shows, as data. One pure function, so the page and the tests share it.
 // The winner comes from the API's `result` only (D66): no result rule is re-derived here.
-import type { GameDetail, Sport } from "./api/types";
-import { formatCrowd, hebrewDate, hebrewFullDate } from "./format";
-import { HOME_AWAY_LABEL, MACCABI_NAME, resultText, SPORT_LABEL } from "./labels";
-import { links } from "./routes";
+import type { GameDetail, Sport } from "../api/types";
+import { formatCrowd, hebrewDate, hebrewFullDate } from "../format";
+import { HOME_AWAY_LABEL, MACCABI_NAME, resultText, SPORT_LABEL } from "../labels";
+import { links } from "../routes";
 
 export type HeroSide = {
   name: string;

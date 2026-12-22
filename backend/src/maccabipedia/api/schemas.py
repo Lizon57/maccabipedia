@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from maccabipedia.dataset.enums import Sport
+from maccabipedia.domain.enums import Sport
 
 # A season slug: "1976-77" for a two-year season, "1937" for a single-year one (Q1).
 SEASON_SLUG_PATTERN = r"^\d{4}(-\d{2})?$"
@@ -130,6 +130,106 @@ class GameLink(_Model):
     opponent: TeamRef
 
 
+# The boxscore (T15): one contract for every sport (D60). A part a sport lacks is `[]` or null.
+SideName = Literal["maccabi", "opponent"]
+PeriodKind = Literal["half", "quarter", "overtime", "set", "golden_set"]
+FootballEventName = Literal["goal", "assist", "yellow", "second_yellow", "red", "sub_in", "sub_out"]
+FootballEventHow = Literal["penalty", "own_goal", "header", "free_kick"]
+
+
+class PersonRef(_Model):
+    id: int
+    name: str
+    placeholder: bool = Field(
+        description="The wiki's stand-in for an unknown player (`לא-ידוע-…`): show `לא ידוע`."
+    )
+
+
+class BasketballLine(_Model):
+    """A player's stat line, as the wiki stores it (2-pointers apart from 3-pointers). A stat
+    is null when it is unknown: 0 or null for every played line of both sides."""
+
+    minutes: int | None
+    points: int | None
+    two_made: int | None
+    two_att: int | None
+    three_made: int | None
+    three_att: int | None
+    ft_made: int | None
+    ft_att: int | None
+    rebounds: int | None
+    assists: int | None
+    steals: int | None
+    blocks: int | None
+    turnovers: int | None
+    fouls: int | None
+
+
+class PlayerLine(_Model):
+    line: int = Field(
+        description="Unique within the game, across both sides (two people can share a name)."
+    )
+    person: PersonRef
+    number: int | None = Field(description="Shirt number; null when unknown.")
+    starter: bool | None = Field(
+        description="Null when the wiki does not flag starters, and for a football player who has "
+        "only event rows (no lineup or bench row)."
+    )
+    captain: bool
+    goalkeeper: bool | None = Field(description="Football only; null in the other sports.")
+    played: bool | None = Field(
+        description="Basketball and volleyball: whether the player took part (the `לא שיחקו` "
+        "line); null in football."
+    )
+    basketball: BasketballLine | None = Field(description="Basketball only.")
+    points: int | None = Field(
+        description="Volleyball only: the player's points; null for a side with no recorded points."
+    )
+
+
+class Side(_Model):
+    side: SideName
+    team_name: str
+    coach: PersonRef | None
+    total_points: int | None = Field(
+        description="Volleyball: the sum of the side's set points; null in the other sports."
+    )
+    players: list[PlayerLine] = Field(description="In the wiki's order.")
+
+
+class Period(_Model):
+    kind: PeriodKind
+    number: int = Field(
+        description="Counts within its kind: quarters 1-4, overtimes 1-4, sets 1-5, golden set 1."
+    )
+    maccabi: int
+    opponent: int
+
+
+class FootballEvent(_Model):
+    line: int = Field(description="The `PlayerLine.line` of the player, on `side`.")
+    side: SideName = Field(description="The side of the player's line.")
+    event: FootballEventName
+    how: FootballEventHow | None = Field(description="Goals only.")
+    minute: int | None = Field(description="Null when unknown.")
+    counts_for: SideName | None = Field(
+        description="Goals only: the side the goal counts for (an own goal counts for the other)."
+    )
+    score_after: Score | None = Field(
+        description="Goals only: the running score, Maccabi first. Null on every goal unless "
+        "every goal has a minute and the goals add up to the played score."
+    )
+
+
+class Boxscore(_Model):
+    sides: list[Side] = Field(description="Two: Maccabi first, then the opponent.")
+    periods: list[Period] = Field(
+        description="Basketball and volleyball; empty when a period is unknown."
+    )
+    events: list[FootballEvent] = Field(description="Football only, in the wiki's order.")
+    extra_time: bool | None = Field(description="Football only: a minute above 100 occurs.")
+
+
 class GameDetail(GameSummary):
     sport: Sport
     season: SeasonRef
@@ -139,3 +239,6 @@ class GameDetail(GameSummary):
     wiki_page_name: str
     previous: GameLink | None
     next: GameLink | None
+    boxscore: Boxscore | None = Field(
+        description="Lineups, events and period scores; null when the game has no player rows."
+    )

@@ -1,0 +1,79 @@
+/* One panel per team. Below 48rem the tab list shows and the other panel is `hidden` (already in
+   the server's HTML). From 48rem, and with scripting off, the tab list is hidden and every panel
+   shows (side by side from 48rem). */
+.tabs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-track);
+}
+
+.tab {
+  min-block-size: var(--touch-target);
+  padding-inline: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-fg-strong);
+  font-size: var(--text-sm);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tab[aria-selected="true"] {
+  background: var(--color-bg-inverse);
+  color: var(--color-fg-inverse);
+}
+
+.panels {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-inline-size: 0;
+}
+
+.panel {
+  min-inline-size: 0;
+}
+
+@media (min-width: 48rem) {
+  .list {
+    display: none;
+  }
+
+  .panels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--space-5);
+  }
+
+  .stacked {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  /* Author rule beats the browser's `[hidden]`: both teams show side by side. */
+  .panel[hidden] {
+    display: block;
+  }
+}
+
+@media (scripting: none) {
+  .list {
+    display: none;
+  }
+
+  .panel[hidden] {
+    display: block;
+  }
+}

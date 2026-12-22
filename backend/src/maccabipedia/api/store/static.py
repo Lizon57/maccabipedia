@@ -7,14 +7,16 @@ across FastAPI's thread pool. Response models are built per request by `assemble
 
 import hashlib
 import re
+from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Self
 
 from pydantic import BaseModel, TypeAdapter
 
-from maccabipedia.api import assemble
+from maccabipedia.api import assemble, boxscore
 from maccabipedia.api.assemble import Refs
+from maccabipedia.api.boxscore import BoxscoreRows
 from maccabipedia.api.schemas import (
     SEASON_SLUG_PATTERN,
     Achievement,
@@ -24,14 +26,72 @@ from maccabipedia.api.schemas import (
     SeasonSummary,
     SportSummary,
 )
-from maccabipedia.dataset import shelf, validate
-from maccabipedia.dataset.enums import Sport
-from maccabipedia.dataset.models import Achievement as AchievementRow
-from maccabipedia.dataset.models import Competition, Game, Season, Team, Venue
+from maccabipedia.dataset import validate
+from maccabipedia.domain import shelf
+from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.models import Achievement as AchievementRow
+from maccabipedia.domain.models import (
+    BasketballLine,
+    Competition,
+    FootballEvent,
+    Game,
+    Lineup,
+    Official,
+    Period,
+    Person,
+    Season,
+    Team,
+    Venue,
+    VolleyballLine,
+)
+from maccabipedia.domain.season_slug import season_slug
 
 
 def _read[M: BaseModel](path: Path, model: type[M]) -> list[M]:
     return TypeAdapter(list[model]).validate_json(path.read_bytes())  # type: ignore[valid-type]
+
+
+def _read_all[M: BaseModel](folder: Path, model: type[M]) -> list[M]:
+    """Every season file of a table folder (none when the sport has no such table)."""
+    rows: list[M] = []
+    for path in sorted(folder.glob("*.json")) if folder.exists() else []:
+        rows.extend(_read(path, model))
+    return rows
+
+
+def _read_boxes(folder: Path, sport: Sport) -> dict[int, BoxscoreRows]:
+    """One `BoxscoreRows` per game that has player rows (rows keep the files' order)."""
+    lineups: dict[int, list[Lineup]] = defaultdict(list)
+    for lineup in _read_all(folder / "lineups", Lineup):
+        lineups[lineup.game_id].append(lineup)
+    events: dict[int, list[FootballEvent]] = defaultdict(list)
+    for event in _read_all(folder / "events", FootballEvent):
+        events[event.game_id].append(event)
+    basketball: dict[int, dict[int, BasketballLine]] = defaultdict(dict)
+    volleyball: dict[int, dict[int, VolleyballLine]] = defaultdict(dict)
+    if sport is Sport.BASKETBALL:
+        for stat in _read_all(folder / "player_lines", BasketballLine):
+            basketball[stat.game_id][stat.line] = stat
+    elif sport is Sport.VOLLEYBALL:
+        for points in _read_all(folder / "player_lines", VolleyballLine):
+            volleyball[points.game_id][points.line] = points
+    periods: dict[int, list[Period]] = defaultdict(list)
+    for period in _read_all(folder / "periods", Period):
+        periods[period.game_id].append(period)
+    officials: dict[int, list[Official]] = defaultdict(list)
+    for official in _read_all(folder / "officials", Official):
+        officials[official.game_id].append(official)
+    return {
+        game_id: BoxscoreRows(
+            lineups=rows,
+            events=events.get(game_id, []),
+            basketball=basketball.get(game_id, {}),
+            volleyball=volleyball.get(game_id, {}),
+            periods=periods.get(game_id, []),
+            officials=officials.get(game_id, []),
+        )
+        for game_id, rows in lineups.items()
+    }
 
 
 @dataclass(frozen=True)
@@ -43,13 +103,19 @@ class _SportData:
     records: dict[str, Record]  # season slug -> record (official games only)
     shelves: dict[str, list[Achievement]]  # season slug -> shelf (official, by rank)
     seasons: list[Season]  # seasons with games, by start_year
+    boxes: dict[int, BoxscoreRows]  # game id -> its boxscore rows (games with player rows)
 
 
 class StaticStore:
     def __init__(
-        self, seasons: dict[int, Season], data: dict[Sport, _SportData], data_version: str
+        self,
+        seasons: dict[int, Season],
+        people: dict[int, Person],
+        data: dict[Sport, _SportData],
+        data_version: str,
     ) -> None:
         self._seasons = seasons
+        self._people = people
         self._data = data
         self._data_version = data_version
 
@@ -60,7 +126,7 @@ class StaticStore:
         data_version = hashlib.sha256((static / "manifest.json").read_bytes()).hexdigest()
         seasons = _read(static / "seasons.json", Season)
         for season in seasons:
-            slug = assemble.season_slug(season.label)
+            slug = season_slug(season.label)
             if not re.fullmatch(SEASON_SLUG_PATTERN, slug):
                 raise ValueError(
                     f"season {season.id}: label {season.label!r} has an unknown shape "
@@ -68,6 +134,7 @@ class StaticStore:
                 )
         season_by_id = {season.id: season for season in seasons}
         venues = {venue.id: venue for venue in _read(static / "venues.json", Venue)}
+        people = {person.id: person for person in _read(static / "people.json", Person)}
 
         data: dict[Sport, _SportData] = {}
         for sport in Sport:
@@ -86,13 +153,13 @@ class StaticStore:
             games.sort(key=lambda game: (game.played_on, game.id))
             by_season: dict[str, list[Game]] = {}
             for game in games:
-                slug = assemble.season_slug(season_by_id[game.season_id].label)
+                slug = season_slug(season_by_id[game.season_id].label)
                 by_season.setdefault(slug, []).append(game)
             shelves: dict[str, list[AchievementRow]] = {}
             for row in _read(folder / "achievements.json", AchievementRow):
-                slug = assemble.season_slug(season_by_id[row.season_id].label)
+                slug = season_slug(season_by_id[row.season_id].label)
                 shelves.setdefault(slug, []).append(row)
-            slug_season = {assemble.season_slug(season.label): season for season in seasons}
+            slug_season = {season_slug(season.label): season for season in seasons}
             data[sport] = _SportData(
                 refs=refs,
                 games=games,
@@ -112,8 +179,9 @@ class StaticStore:
                 seasons=sorted(
                     (slug_season[slug] for slug in by_season), key=lambda s: s.start_year
                 ),
+                boxes=_read_boxes(folder, sport),
             )
-        return cls(season_by_id, data, data_version)
+        return cls(season_by_id, people, data, data_version)
 
     def data_version(self) -> str:
         return self._data_version
@@ -133,7 +201,7 @@ class StaticStore:
         return [
             SeasonSummary(
                 season=assemble.season_ref(season),
-                record=data.records[assemble.season_slug(season.label)],
+                record=data.records[season_slug(season.label)],
             )
             for season in data.seasons
         ]
@@ -158,4 +226,18 @@ class StaticStore:
             return None
         previous = data.games[index - 1] if index > 0 else None
         following = data.games[index + 1] if index + 1 < len(data.games) else None
-        return assemble.game_detail(data.games[index], sport, data.refs, previous, following)
+        game = data.games[index]
+        rows = data.boxes.get(game.id)
+        played = (
+            None
+            if game.score_maccabi is None or game.score_opponent is None
+            else (game.score_maccabi, game.score_opponent)
+        )
+        box = (
+            None
+            if rows is None
+            else boxscore.boxscore(
+                sport, rows, data.refs.teams[game.opponent_id].name, played, self._people
+            )
+        )
+        return assemble.game_detail(game, sport, data.refs, previous, following, box)

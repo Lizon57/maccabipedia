@@ -6,8 +6,9 @@ import pytest
 from maccabipedia.api import assemble
 from maccabipedia.api.assemble import Refs
 from maccabipedia.api.schemas import SEASON_SLUG_PATTERN, Record, Score
-from maccabipedia.dataset.enums import Awarded, HomeAway, Penalties, Sport
-from maccabipedia.dataset.models import Achievement, Competition, Game, Season, Team, Venue
+from maccabipedia.domain.enums import Awarded, HomeAway, Penalties, Sport
+from maccabipedia.domain.models import Achievement, Competition, Game, Season, Team, Venue
+from maccabipedia.domain.season_slug import season_label, season_slug
 
 SPORTS = list(Sport)
 DEFAULT_AWARDED = {
@@ -315,8 +316,8 @@ def test_competition_ref_carries_the_official_flag() -> None:
     [("1976/77", "1976-77"), ("1999/00", "1999-00"), ("1937", "1937")],
 )
 def test_season_slug_and_label(label: str, slug: str) -> None:
-    assert assemble.season_slug(label) == slug
-    assert assemble.season_label(slug) == label
+    assert season_slug(label) == slug
+    assert season_label(slug) == label
     assert re.fullmatch(SEASON_SLUG_PATTERN, slug)
 
 

@@ -5,8 +5,8 @@ import pytest
 from pydantic import TypeAdapter, ValidationError
 
 from maccabipedia.dataset.decode import SPORT_COLUMNS, decode_games, unescape_row
-from maccabipedia.dataset.enums import Sport
-from maccabipedia.dataset.models import Game, Team
+from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.models import Game, Team
 
 FIXTURES = Path(__file__).parent / "fixtures" / "data" / "raw" / "cargo"
 

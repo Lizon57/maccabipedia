@@ -3,7 +3,7 @@ import { Fragment } from "react";
 import { PageColumn } from "@/components/ui/page-column";
 import { ResultChip } from "@/components/ui/result-chip";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
-import { nameParts } from "@/lib/game";
+import { nameParts } from "@/lib/game/hero";
 import type { GameRow, GamesGroup } from "@/lib/season-games";
 import styles from "./season-games.module.css";
 

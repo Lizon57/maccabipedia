@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from "react";
 import { FactsList } from "@/components/ui/facts-list";
 import { type CrumbItem, HeroBand } from "@/components/ui/hero-band";
 import type { Sport } from "@/lib/api/types";
-import { type BreadcrumbItem, type GameHeroModel, type HeroSide, nameParts } from "@/lib/game";
+import { type BreadcrumbItem, type GameHeroModel, type HeroSide, nameParts } from "@/lib/game/hero";
 import styles from "./game-hero.module.css";
 
 type Props = {

@@ -9,10 +9,24 @@ from typing import Any
 
 from pydantic import BaseModel, ValidationError
 
-from maccabipedia.dataset import shelf
-from maccabipedia.dataset.enums import Sport
-from maccabipedia.dataset.models import Achievement, Competition, Game, Season, Team, Venue
-from maccabipedia.dataset.rules import awarded_winner_agrees
+from maccabipedia.domain import shelf
+from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.models import (
+    Achievement,
+    BasketballLine,
+    Competition,
+    FootballEvent,
+    Game,
+    Lineup,
+    Official,
+    Period,
+    Person,
+    Season,
+    Team,
+    Venue,
+    VolleyballLine,
+)
+from maccabipedia.domain.rules import awarded_winner_agrees
 
 FORMAT_VERSION = 2
 
@@ -51,7 +65,7 @@ def _load[M: BaseModel](path: Path, model: type[M], static: Path, problems: list
         keys = [(r.model_dump()["season_id"], r.model_dump()["competition_id"]) for r in rows]
         if keys != sorted(keys):
             problems.append(f"{name}: rows are not sorted by season and competition")
-    elif model is not Game:
+    elif model is not Game and "id" in model.model_fields:
         ids: list[int] = [row.model_dump()["id"] for row in rows]
         if ids != sorted(ids):
             problems.append(f"{name}: rows are not sorted by id")
@@ -99,6 +113,8 @@ def check(data_dir: Path) -> dict[str, int]:
     venues = _load(static / "venues.json", Venue, static, problems)
     record("seasons.json", seasons)
     record("venues.json", venues)
+    people = _load(static / "people.json", Person, static, problems)
+    record("people.json", people)
     season_by_id = {season.id: season for season in seasons}
     venue_ids = {venue.id for venue in venues}
     for season in seasons:
@@ -116,10 +132,12 @@ def check(data_dir: Path) -> dict[str, int]:
         games_dir = folder / "games"
         files = sorted(games_dir.glob("*.json")) if games_dir.exists() else []
         game_season_ids: set[int] = set()
+        game_file: dict[int, str] = {}  # game id -> its season file's stem
         for path in files:
             games = _load(path, Game, static, problems)
             record(path.relative_to(static).as_posix(), games)
             game_season_ids.update(game.season_id for game in games)
+            game_file.update({game.id: path.stem for game in games})
             for game in games:
                 _check_game(
                     game, path, sport, season_by_id, team_ids, competition_ids, venue_ids, problems
@@ -128,6 +146,9 @@ def check(data_dir: Path) -> dict[str, int]:
             keys = [(game.played_on, game.id) for game in games]
             if keys != sorted(keys):
                 problems.append(f"{path.name}: games are not sorted by date and id")
+        found = _check_boxscores(sport, folder, static, game_file, people, problems)
+        for relative, count in found.items():
+            counts[relative] = count
         entries = _load(folder / "achievements.json", Achievement, static, problems)
         counts[f"{sport.value}/achievements.json"] = len(entries)
         _check_achievements(sport, entries, competitions, game_season_ids, season_by_id, problems)
@@ -142,6 +163,140 @@ def check(data_dir: Path) -> dict[str, int]:
     if problems:
         raise CheckError(problems)
     return counts
+
+
+def _check_boxscores(
+    sport: Sport,
+    folder: Path,
+    static: Path,
+    game_file: dict[int, str],
+    people: Sequence[Person],
+    problems: list[str],
+) -> dict[str, int]:
+    """The boxscore tables of one sport (T15): every reference resolves, lines are unique."""
+    person_by_id = {person.id: person for person in people}
+    counts: dict[str, int] = {}
+
+    def files[M: BaseModel](name: str, model: type[M]) -> list[tuple[Path, list[M]]]:
+        found = sorted((folder / name).glob("*.json")) if (folder / name).exists() else []
+        loaded = [(path, _load(path, model, static, problems)) for path in found]
+        for path, rows in loaded:
+            counts[path.relative_to(static).as_posix()] = len(rows)
+            for row in rows:
+                game_id = row.model_dump()["game_id"]
+                if game_id not in game_file:
+                    problems.append(f"{sport.value} {path.name}: game {game_id} does not exist")
+                elif game_file[game_id] != path.stem:
+                    problems.append(
+                        f"{sport.value} {path.name}: game {game_id} is in another season"
+                    )
+        return loaded
+
+    def sorted_by(path: Path, rows: Sequence[Any], key: Any) -> None:
+        keys = [key(row) for row in rows]
+        if keys != sorted(keys):
+            problems.append(f"{sport.value} {path.name}: rows are not sorted")
+
+    def person_ok(where: str, person_id: int, side: str) -> None:
+        person = person_by_id.get(person_id)
+        if person is None:
+            problems.append(f"{where}: person {person_id} does not exist")
+        elif person.is_stub != (side == "opponent"):
+            problems.append(f"{where}: person {person_id} is a stub only for the opponent")
+        elif person.is_stub and person.stub_sport != sport:
+            problems.append(f"{where}: stub {person_id} belongs to {person.stub_sport}")
+
+    lines: dict[tuple[int, int], Lineup] = {}
+    for path, rows in files("lineups", Lineup):
+        sorted_by(path, rows, lambda r: (r.game_id, r.line))
+        for row in rows:
+            where = f"{sport.value} {path.name} game {row.game_id} line {row.line}"
+            if (row.game_id, row.line) in lines:
+                problems.append(f"{where}: line appears twice in the game")
+            lines[(row.game_id, row.line)] = row
+            if row.line < 1 or (row.number is not None and row.number < 0):
+                problems.append(f"{where}: line is below 1 or number is negative")
+            person_ok(where, row.person_id, row.side)
+            football = sport is Sport.FOOTBALL
+            if (row.goalkeeper is not None) != football or (row.played is None) != football:
+                problems.append(f"{where}: goalkeeper / played do not fit {sport.value}")
+
+    for path, coach_rows in files("officials", Official):
+        sorted_by(path, coach_rows, lambda r: (r.game_id, r.side != "maccabi"))
+        seen: set[tuple[int, str]] = set()
+        for coach in coach_rows:
+            where = f"{sport.value} {path.name} game {coach.game_id}"
+            if (coach.game_id, coach.side) in seen:
+                problems.append(f"{where}: two {coach.side} coaches")
+            seen.add((coach.game_id, coach.side))
+            person_ok(where, coach.person_id, coach.side)
+
+    def points_to_line(path: Path, rows: Sequence[Any]) -> None:
+        for row in rows:
+            if (row.game_id, row.line) not in lines:
+                problems.append(
+                    f"{sport.value} {path.name}: game {row.game_id} has no line {row.line}"
+                )
+        keys = [(row.game_id, row.line) for row in rows]
+        if len(set(keys)) != len(keys):
+            problems.append(f"{sport.value} {path.name}: a line has two stat rows")
+        sorted_by(path, rows, lambda r: (r.game_id, r.line))
+
+    if sport is Sport.FOOTBALL:
+        for path, event_rows in files("events", FootballEvent):
+            sorted_by(path, event_rows, lambda r: r.game_id)
+            for event in event_rows:
+                if (event.game_id, event.line) not in lines:
+                    problems.append(
+                        f"{sport.value} {path.name}: game {event.game_id} has no line {event.line}"
+                    )
+                if event.minute is not None and event.minute < 1:
+                    problems.append(f"{sport.value} {path.name}: minute below 1: {event.minute}")
+                if event.how is not None and event.event != "goal":
+                    problems.append(f"{sport.value} {path.name}: only a goal has a `how`")
+    elif sport is Sport.BASKETBALL:
+        for path, stat_rows in files("player_lines", BasketballLine):
+            points_to_line(path, stat_rows)
+    else:
+        for path, point_rows in files("player_lines", VolleyballLine):
+            points_to_line(path, point_rows)
+    if sport is not Sport.FOOTBALL:
+        _check_periods(sport, files("periods", Period), sorted_by, problems)
+    return counts
+
+
+PERIOD_KINDS: dict[Sport, tuple[str, ...]] = {
+    Sport.BASKETBALL: ("half", "quarter", "overtime"),
+    Sport.VOLLEYBALL: ("set", "golden_set"),
+}
+
+
+def _check_periods(
+    sport: Sport,
+    found: Sequence[tuple[Path, list[Period]]],
+    sorted_by: Any,
+    problems: list[str],
+) -> None:
+    order = ("half", "quarter", "overtime", "set", "golden_set")
+    for path, rows in found:
+        sorted_by(path, rows, lambda r: (r.game_id, order.index(r.kind), r.number))
+        numbers: dict[tuple[int, str], list[int]] = {}
+        for row in rows:
+            where = f"{sport.value} {path.name} game {row.game_id}"
+            if row.kind not in PERIOD_KINDS[sport]:
+                problems.append(f"{where}: a {row.kind} is not a {sport.value} period")
+            if min(row.maccabi, row.opponent) < 0:
+                problems.append(f"{where}: a negative period score")
+            numbers.setdefault((row.game_id, row.kind), []).append(row.number)
+        for (game_id, kind), listed in numbers.items():
+            if listed != list(range(1, len(listed) + 1)):
+                problems.append(f"{sport.value} game {game_id}: {kind} numbers are not 1..n")
+            if kind == "golden_set" and len(listed) > 1:
+                problems.append(f"{sport.value} game {game_id}: two golden sets")
+        for game_id in {g for g, k in numbers if k == "half"} & {
+            g for g, k in numbers if k == "quarter"
+        }:
+            problems.append(f"{sport.value} game {game_id}: halves and quarters together")
 
 
 def _check_achievements(

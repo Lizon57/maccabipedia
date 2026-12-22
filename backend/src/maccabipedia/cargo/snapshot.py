@@ -20,6 +20,7 @@ class Job:
     season: str | None  # None for lookups
     path: str  # relative to data/raw/cargo, forward slashes
     where: str | None
+    ids_from: str | None = None  # players: the games file (same root) whose `_pageID`s to ask for
 
 
 def jobs() -> list[Job]:
@@ -32,6 +33,10 @@ def jobs() -> list[Job]:
             path = f"{sport.achievements_dir}/{season.replace('/', '-')}.json"
             where = f"Season='{season}'"
             result.append(Job(sport.achievements_table, sport.sport, season, path, where))
+        for season in sport.seasons:
+            games_path = f"{sport.games_dir}/{season.replace('/', '-')}.json"
+            path = f"{sport.players_dir}/{season.replace('/', '-')}.json"
+            result.append(Job(sport.players_table, sport.sport, season, path, None, games_path))
         for table, path in zip(sport.lookup_tables, sport.lookup_files, strict=True):
             result.append(Job(table, sport.sport, None, path, None))
     return result
@@ -43,7 +48,26 @@ def _dump(value: object) -> bytes:
 
 def _query_text(job: Job, fields: list[str]) -> str:
     text = f"tables={job.table}; fields={','.join(fields)}; order by={config.ORDER_BY}"
+    if job.ids_from:
+        return (
+            f"{text}; where=_pageID IN (the game pages of {job.ids_from}, "
+            f"{config.PLAYERS_CHUNK} per request)"
+        )
     return f"{text}; where={job.where}" if job.where else text
+
+
+def _export_players(
+    client: CargoClient, job: Job, fields: list[str], root: Path
+) -> list[dict[str, Any]]:
+    """The player rows of every game in the job's games file, in chunks, in `_pageID` order."""
+    games = json.loads((root / str(job.ids_from)).read_text(encoding="utf-8"))
+    page_ids = sorted({int(game["_pageID"]) for game in games})
+    rows: list[dict[str, Any]] = []
+    for start in range(0, len(page_ids), config.PLAYERS_CHUNK):
+        chunk = page_ids[start : start + config.PLAYERS_CHUNK]
+        where = f"_pageID IN ({','.join(str(page_id) for page_id in chunk)})"
+        rows.extend(client.export(job.table, fields, where))
+    return rows
 
 
 def run(data_dir: Path, refresh: bool, client: CargoClient | None = None) -> None:
@@ -72,7 +96,10 @@ def run(data_dir: Path, refresh: bool, client: CargoClient | None = None) -> Non
         if job.table not in fields_cache:
             fields_cache[job.table] = [*client.fields(job.table), *config.SYSTEM_FIELDS]
         fields = fields_cache[job.table]
-        rows = client.export(job.table, fields, job.where)
+        if job.ids_from:
+            rows = _export_players(client, job, fields, root)
+        else:
+            rows = client.export(job.table, fields, job.where)
         content = _dump(rows)
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(content)

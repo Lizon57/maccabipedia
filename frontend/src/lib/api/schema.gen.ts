@@ -108,6 +108,64 @@ export interface components {
              */
             title: ("championship" | "trophy") | null;
         };
+        /**
+         * BasketballLine
+         * @description A player's stat line, as the wiki stores it (2-pointers apart from 3-pointers). A stat
+         *     is null when it is unknown: 0 or null for every played line of both sides.
+         */
+        BasketballLine: {
+            /** Minutes */
+            minutes: number | null;
+            /** Points */
+            points: number | null;
+            /** Two Made */
+            two_made: number | null;
+            /** Two Att */
+            two_att: number | null;
+            /** Three Made */
+            three_made: number | null;
+            /** Three Att */
+            three_att: number | null;
+            /** Ft Made */
+            ft_made: number | null;
+            /** Ft Att */
+            ft_att: number | null;
+            /** Rebounds */
+            rebounds: number | null;
+            /** Assists */
+            assists: number | null;
+            /** Steals */
+            steals: number | null;
+            /** Blocks */
+            blocks: number | null;
+            /** Turnovers */
+            turnovers: number | null;
+            /** Fouls */
+            fouls: number | null;
+        };
+        /** Boxscore */
+        Boxscore: {
+            /**
+             * Sides
+             * @description Two: Maccabi first, then the opponent.
+             */
+            sides: components["schemas"]["Side"][];
+            /**
+             * Periods
+             * @description Basketball and volleyball; empty when a period is unknown.
+             */
+            periods: components["schemas"]["Period"][];
+            /**
+             * Events
+             * @description Football only, in the wiki's order.
+             */
+            events: components["schemas"]["FootballEvent"][];
+            /**
+             * Extra Time
+             * @description Football only: a minute above 100 occurs.
+             */
+            extra_time: boolean | null;
+        };
         /** CompetitionRef */
         CompetitionRef: {
             /** Id */
@@ -124,6 +182,42 @@ export interface components {
         ErrorResponse: {
             /** Detail */
             detail: string;
+        };
+        /** FootballEvent */
+        FootballEvent: {
+            /**
+             * Line
+             * @description The `PlayerLine.line` of the player, on `side`.
+             */
+            line: number;
+            /**
+             * Side
+             * @description The side of the player's line.
+             * @enum {string}
+             */
+            side: "maccabi" | "opponent";
+            /**
+             * Event
+             * @enum {string}
+             */
+            event: "goal" | "assist" | "yellow" | "second_yellow" | "red" | "sub_in" | "sub_out";
+            /**
+             * How
+             * @description Goals only.
+             */
+            how: ("penalty" | "own_goal" | "header" | "free_kick") | null;
+            /**
+             * Minute
+             * @description Null when unknown.
+             */
+            minute: number | null;
+            /**
+             * Counts For
+             * @description Goals only: the side the goal counts for (an own goal counts for the other).
+             */
+            counts_for: ("maccabi" | "opponent") | null;
+            /** @description Goals only: the running score, Maccabi first. Null on every goal unless every goal has a minute and the goals add up to the played score. */
+            score_after: components["schemas"]["Score"] | null;
         };
         /** GameDetail */
         GameDetail: {
@@ -164,6 +258,8 @@ export interface components {
             wiki_page_name: string;
             previous: components["schemas"]["GameLink"] | null;
             next: components["schemas"]["GameLink"] | null;
+            /** @description Lineups, events and period scores; null when the game has no player rows. */
+            boxscore: components["schemas"]["Boxscore"] | null;
         };
         /** GameLink */
         GameLink: {
@@ -217,6 +313,73 @@ export interface components {
             data_version: string;
             /** Openapi Sha256 */
             openapi_sha256: string;
+        };
+        /** Period */
+        Period: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "half" | "quarter" | "overtime" | "set" | "golden_set";
+            /**
+             * Number
+             * @description Counts within its kind: quarters 1-4, overtimes 1-4, sets 1-5, golden set 1.
+             */
+            number: number;
+            /** Maccabi */
+            maccabi: number;
+            /** Opponent */
+            opponent: number;
+        };
+        /** PersonRef */
+        PersonRef: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /**
+             * Placeholder
+             * @description The wiki's stand-in for an unknown player (`לא-ידוע-…`): show `לא ידוע`.
+             */
+            placeholder: boolean;
+        };
+        /** PlayerLine */
+        PlayerLine: {
+            /**
+             * Line
+             * @description Unique within the game, across both sides (two people can share a name).
+             */
+            line: number;
+            person: components["schemas"]["PersonRef"];
+            /**
+             * Number
+             * @description Shirt number; null when unknown.
+             */
+            number: number | null;
+            /**
+             * Starter
+             * @description Null when the wiki does not flag starters, and for a football player who has only event rows (no lineup or bench row).
+             */
+            starter: boolean | null;
+            /** Captain */
+            captain: boolean;
+            /**
+             * Goalkeeper
+             * @description Football only; null in the other sports.
+             */
+            goalkeeper: boolean | null;
+            /**
+             * Played
+             * @description Basketball and volleyball: whether the player took part (the `לא שיחקו` line); null in football.
+             */
+            played: boolean | null;
+            /** @description Basketball only. */
+            basketball: components["schemas"]["BasketballLine"] | null;
+            /**
+             * Points
+             * @description Volleyball only: the player's points; null for a side with no recorded points.
+             */
+            points: number | null;
         };
         /**
          * Record
@@ -293,6 +456,27 @@ export interface components {
         SeasonSummary: {
             season: components["schemas"]["SeasonRef"];
             record: components["schemas"]["Record"];
+        };
+        /** Side */
+        Side: {
+            /**
+             * Side
+             * @enum {string}
+             */
+            side: "maccabi" | "opponent";
+            /** Team Name */
+            team_name: string;
+            coach: components["schemas"]["PersonRef"] | null;
+            /**
+             * Total Points
+             * @description Volleyball: the sum of the side's set points; null in the other sports.
+             */
+            total_points: number | null;
+            /**
+             * Players
+             * @description In the wiki's order.
+             */
+            players: components["schemas"]["PlayerLine"][];
         };
         /**
          * Sport

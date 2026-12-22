@@ -9,8 +9,8 @@ from maccabipedia.dataset.decode import (
     decode_games,
     unescape_row,
 )
-from maccabipedia.dataset.enums import Awarded, HomeAway, Penalties, Sport
-from maccabipedia.dataset.rules import AWARDED_DEFAULT
+from maccabipedia.domain.enums import Awarded, HomeAway, Penalties, Sport
+from maccabipedia.domain.rules import AWARDED_DEFAULT
 
 SPORTS = list(Sport)
 

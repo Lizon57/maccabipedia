@@ -1,11 +1,13 @@
 # Games
 
-Status: current, after T01 (D56–D63). Slice: 9 sport-seasons, 469 games (football 151,
+Status: current, after T01 and T15 (D56–D63, D94–D96). Slice: 9 sport-seasons, 469 games (football 151,
 basketball 207, volleyball 111). Pipeline and file layout: `data-pipeline.md`.
 
 One game table per sport (`static/<sport>/games/<season>.json`), **identical columns in
 every sport** (D60, D62). The sport is the folder, never a field. A fact a sport lacks is
 null (`penalties` outside football).
+
+What happened in a game (lineups, events, player lines, periods, coaches) is in separate tables keyed by `game_id`: `data-pipeline.md` (Players, events and periods); how the API and page show them: `api.md`, `frontend.md` (Boxscore).
 
 ## A game record
 
@@ -33,7 +35,7 @@ are not marked.
 Enums are small integers, null = none (D58). Not stored: the sport, the result, the shown
 score, the weekday, Cargo's `MatchDay`.
 
-## Derived (`dataset/rules.py`, the one place; the API reads it too (`api.md`))
+## Derived (`domain/rules.py`, the one place; the API reads it too (`api.md`))
 
 - **Result:** `awarded` decides if set; otherwise the higher score; on a tie `penalties`
   decides, else draw; no score means no result. The build checks it against Cargo
@@ -52,6 +54,7 @@ score, the weekday, Cargo's `MatchDay`.
 |---|---|---|---|
 | 0:0 | A real draw, kept | Means "never entered": no score | Same as basketball |
 | Technical default | 3:0 | 20:0 | 3:0 sets (per-set points, e.g. 25:0, wait for periods) |
+| Parts of a game | Goals, cards, substitutions with a minute | Quarters (halves in old games), overtimes, a stat line per player | Sets, an optional golden set (outside the sets count), points per player |
 | `penalties` | Cargo `Penalties` | Always null | Always null |
 
 ## Known data traps
@@ -63,6 +66,7 @@ score, the weekday, Cargo's `MatchDay`.
 - `Opponent` and `Stadium` on games are quote-stripped. Display names come from the sport's lookup (`OriginalName`) when exactly one row matches, else the game's value. Basketball lookups miss 47 of 70 opponents and 65 of 68 venues, so the fallback is common.
 - Lookup name columns differ (`Volleyball_Stadiums.OriginalName` is always null, the name is in `CurrentName`); matching on `OriginalName` with the fallback gives the same output for the slice. Revisit when venue details are added.
 - One football game has no `Leg` (fixture null). Friendlies (`ידידות`) have no `Competitions` row, so all their flags are false.
+- Boxscore traps (T15): football shirt number 0 is unknown but basketball 0 is a real number; minutes are plain integers (93 = 90+3), some goals and cards have none (1976/77, 1993/94), and the wiki lists events by player, not by time; own goals are stored under the scorer's team; a penalty goal has a goal row and a companion row; the wiki stores a basketball stat nobody recorded as 0; placeholder names `לא-ידוע-…` stand for unknown players; one name can be on both teams, or twice on a side with two numbers; halves-only basketball games exist (1976/77); awarded games have no player rows.
 - Spelling variants in `fixture` (`שלב הבתים` / `שלב בתים`) are left to the later stages work.
 - Cargo can answer an error as an HTML page with status 200; the client checks for JSON.
 

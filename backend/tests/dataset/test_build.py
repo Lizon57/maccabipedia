@@ -6,9 +6,12 @@ from typing import Any
 
 import pytest
 
-from maccabipedia.dataset import build, shelf, validate
-from maccabipedia.dataset.enums import Sport
-from maccabipedia.dataset.models import Achievement, Competition
+from maccabipedia.dataset import build, validate
+from maccabipedia.dataset.tables import achievements
+from maccabipedia.dataset.tables.common import RawFile
+from maccabipedia.domain import shelf
+from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.models import Achievement, Competition
 
 FIXTURE_DATA = Path(__file__).parent / "fixtures" / "data"
 GAME_FIELDS = [
@@ -128,6 +131,7 @@ def test_ids_are_one_space_and_rebuilds_are_byte_identical(data_dir: Path) -> No
         for path in (data_dir / "static").rglob("*.json")
         if path.name not in ("manifest.json", "achievements.json")
         for row in read(path)
+        if "id" in row  # the boxscore tables point at ids, they have none
     ]
     assert len(everything) == len(set(everything))
     assert b"\r" not in ids
@@ -502,10 +506,10 @@ def test_a_season_with_no_entries_builds(data_dir: Path) -> None:
 
 
 def test_an_integer_season_is_compared_as_text() -> None:
-    raw_file = build._RawFile("Achievements", Sport.FOOTBALL, "1957", [])
+    raw_file = RawFile("Achievements", Sport.FOOTBALL, "1957", [])
     row = entry_row("1957", "ליגה לאומית", "מקום 2") | {"Season": 1957}
     problems: list[str] = []
-    draft = build._decode_achievement(row, raw_file, problems)
+    draft = achievements.decode(row, raw_file, problems)
     assert problems == []
     assert draft is not None
     assert draft.season_label == "1957"

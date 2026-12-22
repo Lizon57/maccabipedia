@@ -8,5 +8,7 @@
   --text-base: 16px;
   --text-md: 18px;
   --text-lg: 20px;
+  --text-xl: 22px;
+  --text-2xl: 28px;
   --text-display: 38px;
 }

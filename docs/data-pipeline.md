@@ -1,6 +1,6 @@
 # Data pipeline
 
-Status: current, after T01 and T07 (D55–D63, D82, D83). Python project in `backend/` (uv, Python 3.14,
+Status: current, after T01, T07 and T15 (D55–D63, D82, D83, D94–D96). Python project in `backend/` (uv, Python 3.14,
 package `maccabipedia`); the read API (T04) shares it, see `api.md`. Wiki is only read, never written (D51).
 
 ## Folders
@@ -11,14 +11,18 @@ backend/src/maccabipedia/
   api/                   the read API, mp-api serve | openapi (api.md)
   text/names.py          decode_entities, canonical_text, match_key (D45)
   cargo/                 client.py (paged, checked), config.py (seasons, tables), snapshot.py
-  dataset/               enums, models (Pydantic), ids, decode, rules, shelf, build, validate
+  domain/                enums, models (Pydantic), rules, shelf, season_slug: what the build and the API share; imports nothing from dataset/ or api/
+  dataset/               ids, decode, build (orchestrates), validate
+  dataset/tables/        one module per output table (games, seasons, venues, teams, competitions, achievements, people, lineups, events, player_lines, periods, officials; player_rows, boxscores and common are shared helpers); no file access
 data/
   raw/cargo/manifest.json, games/{f,b,v}_games/<1976-77>.json,
   achievements/{f,b,v}_achievements/<1976-77>.json,
-  lookups/{f,b,v}_{opponents,stadiums,competitions}.json
+  lookups/{f,b,v}_{opponents,stadiums,competitions}.json,
+  players/{f,b,v}_players/<1976-77>.json
   ids.json                                         the ID registry
-  static/manifest.json, seasons.json, venues.json  shared
-  static/<sport>/teams.json, competitions.json, achievements.json, games/<1976-77>.json
+  static/manifest.json, seasons.json, venues.json, people.json  shared
+  static/<sport>/teams.json, competitions.json, achievements.json, games/<1976-77>.json,
+    lineups/, officials/ and (football) events/, (basketball, volleyball) periods/, player_lines/, per season
 ```
 
 Everything in `data/` is committed.
@@ -41,8 +45,8 @@ requests; a second `build` changes no byte.
   and one per achievements table (`Achievements`, `Basketball_Achievements`,
   `Volleyball_Achievements`) and season (`Season='<label>'`),
   named in lowercase with a sport prefix (f football, b basketball, v volleyball),
-  one per lookup table (opponents, stadiums, competitions, for each sport). Nothing after
-  `export` calls the wiki.
+  one per lookup table (opponents, stadiums, competitions, for each sport), and one per
+  players table and season (T15, below). Nothing after `export` calls the wiki.
 - Every column of the table is fetched (`cargofields`) plus `_pageName`, `_pageID`, so
   adding a field later needs no re-export.
 - Client: stdlib `urllib`, generic User-Agent `maccabipedia-new-site-exporter/<version>`,
@@ -62,6 +66,13 @@ requests; a second `build` changes no byte.
 | `<sport>/competitions.json` | `id, name, current_name, is_league, is_cup, is_international, is_official, shelf_rank` (null when on no shelf) |
 | `<sport>/achievements.json` | `season_id, competition_id, result` (null = unknown or running), `wiki_page_id, wiki_page_name`; sorted by `(season_id, competition_id)` |
 | `<sport>/games/<season>.json` | see `games.md`; same fields for every sport |
+| `people.json` (shared) | `id, name, is_stub, stub_sport` (D95) |
+| `<sport>/lineups/<season>.json` | `game_id, line, side, person_id, number, starter, captain, goalkeeper, played`: the same columns in every sport (D60) |
+| `football/events/<season>.json` | `game_id, line, event, how, minute` |
+| `basketball/player_lines/<season>.json` | `game_id, line, minutes, points, two_made, two_att, three_made, three_att, ft_made, ft_att, rebounds, assists, steals, blocks, turnovers, fouls` |
+| `volleyball/player_lines/<season>.json` | `game_id, line, points` |
+| `<sport>/periods/<season>.json` (basketball, volleyball) | `game_id, kind, number, maccabi, opponent` |
+| `<sport>/officials/<season>.json` | `game_id, person_id, role, side`: head coaches only, from the raw games' `CoachMaccabi` / `CoachOpponent` |
 | `manifest.json` | format version (2), raw manifest sha256, row counts per file, `file_sha256`: the SHA-256 of every other static file by relative path |
 
 - Table-shaped: one row per record, references by ID, UTF-8, LF, indent 2, rows sorted by
@@ -99,9 +110,19 @@ requests; a second `build` changes no byte.
    (`decisions.md`), not a silent null.
 4. Run the quality gate; commit `data/raw/`, `data/static/`, `data/ids.json`.
 
+## Players, events and periods (T15, D94–D96)
+
+- **Export:** each sport's players table (`Games_Events`, `Basketball_Player_Game_Events_Summary`, `Volleyball_Players_Game_Events`; `SportConfig.players_table`) has no season column, so it is queried by `_pageID IN (…)` for that season's raw games, in chunks of 60, `order by=_pageID,_ID` (the wiki's order breaks minute ties); raw to `raw/cargo/players/{f,b,v}_players/<season>.json`. Periods and coaches are already in the raw games.
+- **People (D95):** keys `person:<sport>:<match_key>` (Maccabi players, coaches) and `stub:<sport>:<match_key>` (opponents); the wiki's disambiguator stays in the name (`טל בן חיים (החלוץ)`).
+- **Lineups:** keyed by `line`, unique per game. Football: one row per player with any event, `played` null, `goalkeeper` from the wiki's subtypes 111 (starter) / 211 (bench), number 0 and negative = null, event-only lines `starter` null. Basketball: `starter` null for a whole side with none flagged, `played` from `IsPlayed`, `goalkeeper` null, number 0 kept, negative null. Volleyball: `Team` 2 is the opponent, `starter` null, a duplicate name with two numbers kept as two lines. Awarded games have no player rows.
+- **Events:** goal / assist / yellow / second_yellow / red / sub_in / sub_out; `how` penalty / own_goal / header / free_kick / null (goal subtypes 30–39 are one known table; only 32 header, 33 own goal, 34 free kick and 35 penalty set `how`); minute 0 becomes null. A goal comes from type 3 only (a penalty goal's companion row is not a second goal). An unknown type or subtype stops the build, listing page IDs.
+- **Player lines:** basketball null points with minutes become 0; volleyball null is 0 when any player of the side has points, else null for the whole side (names-only seasons).
+- **Periods:** half / quarter / overtime / set / golden_set. Written only when every period of the game is known and they add up: to the score in basketball, to the sets count and the points totals in volleyball; `TotalSets*` leaves the golden set out and `TotalPoints*` includes its points (measured on the wiki's 5 golden-set games), and the check does the same. When they do not add up (e.g. basketball 52234's halves) no periods are written and the build warns; it never fails on them, nor on goals that do not add up.
+- **Validate** adds: references resolve; `line` unique per game; events and stat lines point at a line; enums in range; period numbers contiguous, at most one golden set.
+
 ## Season titles (T07, D83)
 
-- `dataset/shelf.py` holds every shelf rule: `SHELF_ORDER` (per sport, the agreed importance
+- `domain/shelf.py` holds every shelf rule: `SHELF_ORDER` (per sport, the agreed importance
   groups; a competition's position is its `competitions.shelf_rank`), `clean_result`
   (`לא ידוע` and empty become null), `is_won` (the result is exactly `זכיה`), `title_kind`
   (`championship` for a league, else `trophy`) and `season_shelf` (official entries only, by
@@ -127,14 +148,13 @@ requests; a second `build` changes no byte.
   unofficial; the season matches the file and `played_on`; enums in
   range; awarded override pairs agree with `awarded`; row counts match the manifest; the files on disk are exactly the manifest's `file_sha256` keys (a missing, extra or changed file fails, `Thumbs.db` too).
   `build` also checks the derived result against `ResultOpt`.
-- Tests (435) include `test_static_up_to_date.py`: rebuilding the committed raw gives
+- Tests (497) include `test_static_up_to_date.py`: rebuilding the committed raw gives
   byte-identical `data/static/`. Fixtures live in `backend/tests/dataset/fixtures/`.
 
 ## The first slice (D50-D53)
 
 Source: Cargo, read only; snapshots, not a sync, each record keeping `_pageName` and
-`_pageID`. Fields so far are basic only; not yet periods (quarters, sets), coaches,
-referees, lineups, events, box scores, videos or media.
+`_pageID`. Games carry their basic fields; boxscores (lineups, events, player lines, periods, head coaches) come from T15; referees, videos and media are not built yet.
 
 | Sport | Seasons |
 |---|---|
@@ -143,4 +163,4 @@ referees, lineups, events, box scores, videos or media.
 | Volleyball | 1976/77, 1997/98, 2022/23 |
 
 Chosen for variety (competitions, home/away/neutral, venues, old seasons with gaps);
-1976/77 is in all three sports. 469 games, 7 distinct seasons, 140 venues.
+1976/77 is in all three sports. 469 games, 7 distinct seasons, 140 venues; about 12.9k lineup rows and 2.8k people. Size now: raw 6.6 MB (5.8 MB of it the players files), static 4.3 MB; the tech lead's estimate for the whole wiki is about 120 MB raw and 80 MB static and about 250k rows parsed at API start-up, which T12 measures.

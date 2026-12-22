@@ -17,7 +17,8 @@ from maccabipedia.api.schemas import (
     TeamRef,
     VenueRef,
 )
-from maccabipedia.dataset.enums import Sport
+from maccabipedia.domain.enums import Sport
+from tests.api.boxscore_samples import basketball_boxscore, football_boxscore
 
 SEASON_TWO_YEARS = SeasonRef(id=496, label="1993/94", slug="1993-94", start_year=1993)
 SEASON_SINGLE_YEAR = SeasonRef(id=12, label="1937", slug="1937", start_year=1937)
@@ -115,6 +116,7 @@ class FakeStore:
                     opponent=OPPONENT,
                 ),
                 next=None,
+                boxscore=football_boxscore(),
             ),
             (Sport.BASKETBALL, BASKETBALL_GAME_ID): GameDetail(
                 **basketball.model_dump(),
@@ -126,6 +128,7 @@ class FakeStore:
                 wiki_page_name="משחק:02-01-1977",
                 previous=None,
                 next=None,
+                boxscore=basketball_boxscore(),
             ),
         }
 

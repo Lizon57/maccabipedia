@@ -1,0 +1,115 @@
+"""Edge rules of the boxscore tables (T15), each pinned by a test that fails when it breaks."""
+
+from maccabipedia.dataset.tables import officials, periods
+from maccabipedia.dataset.tables.player_rows import decode_football
+from maccabipedia.domain.rules import has_extra_time
+from tests.dataset.fixtures import boxscores as fx
+
+PAGE = 8971
+
+
+def test_the_lineup_rows_number_beats_the_event_rows_number() -> None:
+    # Page 8971: one player with two numbers; the lineup row's wins, whatever the order.
+    rows = [
+        fx.football_row(PAGE, "דני כהן", 1, 3, 31, minute=10, number=7),  # an event row first
+        fx.football_row(PAGE, "דני כהן", 1, 1, number=9),  # the lineup row
+        fx.football_row(PAGE, "דני כהן", 1, 7, 73, minute=50, number=11),
+    ]
+    problems: list[str] = []
+    players = decode_football(rows, problems).players
+    assert problems == []
+    assert [p.number for p in players] == [9]
+
+
+def test_maccabis_lines_come_first_even_when_the_opponent_is_listed_first() -> None:
+    rows = [
+        fx.football_row(PAGE, "יריב א", 0, 1, number=1),
+        fx.football_row(PAGE, "יריב ב", 0, 1, number=2),
+        fx.football_row(PAGE, "מכבי א", 1, 1, number=1),
+        fx.football_row(PAGE, "מכבי ב", 1, 1, number=2),
+    ]
+    players = decode_football(rows, []).players
+    assert [(p.line, p.side, p.name) for p in players] == [
+        (1, "maccabi", "מכבי א"),
+        (2, "maccabi", "מכבי ב"),
+        (3, "opponent", "יריב א"),
+        (4, "opponent", "יריב ב"),
+    ]
+
+
+def _quarters(*scores: tuple[int, int], total: tuple[int, int]) -> dict[str, int]:
+    row: dict[str, int] = {"TotalPointsMaccabi": total[0], "TotalPointsOpponent": total[1]}
+    for ordinal, (maccabi, opponent) in zip(periods.BASKETBALL_ORDINALS, scores, strict=False):
+        row[f"{ordinal}QuarterPointsMaccabi"] = maccabi
+        row[f"{ordinal}QuarterPointsOpponent"] = opponent
+    return row
+
+
+def test_a_basketball_game_with_a_gap_between_quarters_gets_no_periods() -> None:
+    row = _quarters((20, 10), (20, 10), (20, 10), (20, 10), total=(80, 40))
+    del row["SecondQuarterPointsMaccabi"], row["SecondQuarterPointsOpponent"]
+    found, warning = periods.basketball(1, row)
+    assert found == []
+    assert warning is not None and "gap" in warning
+
+
+def test_a_basketball_overtime_with_a_gap_gets_no_periods() -> None:
+    row = _quarters((20, 10), (20, 10), (20, 10), (20, 10), total=(85, 45))
+    row["SecondOvertimePointsMaccabi"] = 5
+    row["SecondOvertimePointsOpponent"] = 5
+    found, warning = periods.basketball(1, row)
+    assert found == [] and warning is not None and "gap" in warning
+
+
+def test_volleyball_sets_with_a_gap_get_no_periods() -> None:
+    row = {
+        "FirstSetPointsMaccabi": 25,
+        "FirstSetPointsOpponent": 20,
+        "ThirdSetPointsMaccabi": 25,
+        "ThirdSetPointsOpponent": 20,
+        "TotalSetsMaccabi": 2,
+        "TotalSetsOpponent": 0,
+    }
+    found, warning = periods.volleyball(1, row)
+    assert found == [] and warning is not None and "gap" in warning
+
+
+def test_volleyball_sets_must_add_up_to_the_sets_count() -> None:
+    sets = {
+        "FirstSetPointsMaccabi": 25,
+        "FirstSetPointsOpponent": 20,
+        "SecondSetPointsMaccabi": 25,
+        "SecondSetPointsOpponent": 20,
+    }
+    good, warning = periods.volleyball(1, {**sets, "TotalSetsMaccabi": 2, "TotalSetsOpponent": 0})
+    assert warning is None and [(p.maccabi, p.opponent) for p in good] == [(25, 20), (25, 20)]
+    bad, warning = periods.volleyball(1, {**sets, "TotalSetsMaccabi": 1, "TotalSetsOpponent": 1})
+    assert bad == [] and warning is not None and "sets count" in warning
+
+
+def test_an_unknown_coach_has_no_row_and_a_known_one_does() -> None:
+    row = {"CoachMaccabi": "לא ידוע", "CoachOpponent": "דני כהן"}
+    assert [(c.side, c.name) for c in officials.coaches(1, row)] == [("opponent", "דני כהן")]
+    assert officials.coaches(1, {"CoachMaccabi": "", "CoachOpponent": None}) == []
+
+
+def test_extra_time_starts_above_100_and_a_105_minute_game_has_it() -> None:
+    # Pages 8958 and 27382 peak at exactly 105: they have extra time.
+    assert not has_extra_time([100])
+    assert has_extra_time([101])
+    assert has_extra_time([105])
+
+
+def test_the_golden_set_is_not_a_set_but_its_points_are_in_the_total() -> None:
+    # Pages 32036 and 37467: TotalSets leave the golden set out, TotalPoints include it.
+    for raw, golden, sets, points in (
+        (fx.GOLDEN_SET, (15, 12), (3, 1), (111, 101)),
+        (fx.GOLDEN_SET_LOST, (15, 8), (1, 3), (95, 104)),
+    ):
+        found, warning = periods.volleyball(1, raw)
+        assert warning is None
+        assert [p.kind for p in found] == ["set"] * 4 + ["golden_set"]
+        assert (found[-1].maccabi, found[-1].opponent) == golden
+        assert (raw["TotalSetsMaccabi"], raw["TotalSetsOpponent"]) == sets
+        assert (raw["TotalPointsMaccabi"], raw["TotalPointsOpponent"]) == points
+        assert periods.points_problem(1, raw, found) is None

@@ -1,0 +1,109 @@
+.team {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+/* The phone tabs already name the team: the heading shows from 48rem, where both teams show. */
+.team-title {
+  display: none;
+  margin: 0;
+  color: var(--color-fg-strong);
+  font-size: var(--text-md);
+  font-weight: 800;
+}
+
+/* The phone tabs already name the team: the heading shows from 48rem, where both teams show. */
+@media (min-width: 48rem) {
+  .team-title {
+    display: block;
+  }
+}
+
+/* Without scripts both teams show (the tabs are hidden), so each needs its name. */
+@media (scripting: none) {
+  .team-title {
+    display: block;
+  }
+}
+
+/* Two sticky columns: the shirt number, then the name just after it. */
+.number {
+  inline-size: 44px;
+  min-inline-size: 44px;
+  padding-inline: var(--space-2);
+  text-align: center;
+}
+
+.number-cell {
+  color: var(--color-fg-secondary);
+  font-weight: 800;
+}
+
+.name-first,
+.name-second {
+  min-inline-size: 140px;
+  white-space: nowrap;
+}
+
+th.name-second {
+  inset-inline-start: 44px;
+}
+
+.abbr {
+  text-decoration: none;
+  cursor: help;
+}
+
+.points {
+  color: var(--color-fg-strong);
+  font-weight: 800;
+}
+
+.percent {
+  display: block;
+  color: var(--color-fg-secondary);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+}
+
+.note {
+  margin: 0;
+  color: var(--color-fg-secondary);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px var(--space-4);
+  margin: 0;
+  color: var(--color-fg-secondary);
+  font-size: var(--text-xs);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  display: inline-block;
+  inline-size: 18px;
+  block-size: 12px;
+  border: 1px solid var(--color-bg-level);
+  border-radius: var(--radius-xs);
+  background: var(--color-bg-tint);
+}
+
+/* A single team has no tabs: its name always shows. */
+.team-title-shown {
+  margin: 0;
+  color: var(--color-fg-strong);
+  font-size: var(--text-md);
+  font-weight: 800;
+}

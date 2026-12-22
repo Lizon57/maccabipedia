@@ -43,12 +43,15 @@ function ratio(a: string, b: string): number {
 }
 
 const LIGHT = ["color-bg-page", "color-bg-surface"];
+const TINT = ["color-bg-tint", "color-bg-goal-label", "color-bg-won-set", "color-bg-track"];
 const NAVY = ["color-bg-inverse", "color-bg-inverse-raised"];
 
 const text: [string, string[]][] = [
   ["color-fg", LIGHT],
   ["color-fg-secondary", LIGHT],
-  ["color-fg-muted", LIGHT],
+  ["color-fg-muted", [...LIGHT, ...TINT]],
+  ["color-fg", TINT],
+  ["color-fg-secondary", TINT],
   ["color-fg-strong", [...LIGHT, "color-bg-accent"]],
   ["color-fg-brand", LIGHT],
   ["color-fg-on-accent", ["color-bg-accent"]],
@@ -68,6 +71,11 @@ const faint: [string, string[]][] = [
   ["result-plain-border", LIGHT],
   ["color-focus-ring", LIGHT],
   ["color-focus", ["color-focus-ring"]],
+  // Graphics with an accessible name (WCAG 1.4.11): the event icons and the card strokes.
+  ["color-card-red", LIGHT],
+  ["color-card-stroke", LIGHT],
+  ["color-icon-in", [...LIGHT, ...TINT]],
+  ["color-icon-out", [...LIGHT, "color-bg-tint"]],
 ];
 
 // Decorative lines: the content next to them carries the meaning. Each floor is the real ratio
@@ -84,6 +92,9 @@ const decorative: [string, string, number][] = [
   ["result-plain-border-inverse", "color-bg-inverse", 2.4],
   ["color-border-inverse-soft", "color-bg-inverse", 1.5],
   ["color-border-inverse-soft", "color-bg-inverse-raised", 1.4],
+  ["color-border-goal-label", "color-bg-goal-label", 1.5],
+  ["color-bg-level", "color-bg-surface", 1.6],
+  ["color-bg-tint", "color-bg-surface", 1.05],
 ];
 
 const cases = (min: number, rows: [string, string[]][]) =>

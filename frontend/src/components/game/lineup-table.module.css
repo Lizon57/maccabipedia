@@ -1,0 +1,51 @@
+.col-number {
+  inline-size: 18%;
+}
+
+.col-name {
+  inline-size: 46%;
+}
+
+.col-name-wide {
+  inline-size: 64%;
+}
+
+.col-events {
+  inline-size: 36%;
+}
+
+.number {
+  padding-inline-end: 6px;
+  color: var(--color-fg-secondary);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.number-cell,
+.name-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.event {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-inline-end: 10px;
+  color: var(--color-fg-secondary);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.event-note {
+  font-weight: 600;
+}
+
+.note {
+  margin: 0;
+  color: var(--color-fg-secondary);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+}

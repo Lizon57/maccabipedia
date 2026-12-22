@@ -1,9 +1,9 @@
 import pytest
 
-from maccabipedia.dataset import shelf
-from maccabipedia.dataset.enums import Sport
-from maccabipedia.dataset.models import Achievement, Competition
-from maccabipedia.dataset.shelf import TitleKind
+from maccabipedia.domain import shelf
+from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.models import Achievement, Competition
+from maccabipedia.domain.shelf import TitleKind
 from maccabipedia.text.names import match_key
 
 
