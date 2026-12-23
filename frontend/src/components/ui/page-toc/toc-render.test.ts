@@ -70,6 +70,19 @@ describe("TocLines", () => {
     expect(out).toMatch(new RegExp(`href="#${defender}"[^>]*aria-current="location"`));
   });
 
+  it("a closed part is the marked place: its own line is current, not blue, and no entry is", () => {
+    const out = lines(parts, { part: squadPart.id, entry: squadPart.id });
+    expect(count(out, "aria-current")).toBe(1);
+    expect(out).toMatch(new RegExp(`href="#${squadPart.id}"[^>]*aria-current="location"`));
+    expect(out).not.toContain("data-reading");
+  });
+
+  it("a place inside a part turns that part's line blue, and only that", () => {
+    const out = lines(parts, { part: squadPart.id, entry: defender });
+    expect(count(out, 'data-reading="true"')).toBe(1);
+    expect(out).toMatch(new RegExp(`href="#${squadPart.id}"[^>]*data-reading="true"`));
+  });
+
   it("is no nav: the frame owns the one nav", () => {
     expect(lines(parts)).not.toContain("<nav");
   });
@@ -92,6 +105,13 @@ describe("TocBar", () => {
     expect(out).toContain("סגל");
     expect(out).toMatch(/<b[^>]*>הגנה<\/b>/);
     expect(out).not.toContain("תוכן עניינים");
+  });
+
+  it("reads a closed part by its short name alone: the bar is the place", () => {
+    const out = bar(parts, { part: squadPart.id, entry: squadPart.id });
+    expect(out).toContain("סגל");
+    expect(out).not.toContain(" · ");
+    expect(out).not.toContain("<b");
   });
 
   it("reads a part with no sections alone", () => {
@@ -147,8 +167,33 @@ describe("the frame's CSS", () => {
     expect(css).toMatch(/\.wrap > :last-child\s*\{[^}]*min-block-size:\s*calc\(100lvh/);
   });
 
+  it("gives that height up when the last part is closed: only its bar, no blank screen (T39)", () => {
+    const rule = css.match(/\.wrap > :last-child:has\(\[data-closed\]\)\s*\{([^}]*)\}/);
+    expect(rule?.[1]).toMatch(/min-block-size:\s*auto/);
+  });
+
   it("does not print that height", () => {
     const print = css.slice(css.indexOf("@media print"));
     expect(print).toMatch(/\.wrap > :last-child\s*\{[^}]*min-block-size:\s*auto/);
+  });
+});
+
+describe("the lines' CSS at 96rem", () => {
+  const css = readFileSync(new URL("./toc-lines.module.css", import.meta.url), "utf8");
+  const wide = css.slice(css.indexOf("@media (min-width: 96rem)"));
+
+  it("lets the marked name's pill hang over the gap, so it never widens the list", () => {
+    expect(wide).toMatch(
+      /\.line\[aria-current="location"\] \.name\s*\{[^}]*margin-inline-end:\s*calc\(-2 \* var\(--space-3\) - 24px\)/,
+    );
+  });
+
+  it("keeps a marked part's line at the part's own length, its pill over the gap too", () => {
+    expect(wide).toMatch(
+      /\.line-part\[aria-current="location"\]::before\s*\{[^}]*inline-size:\s*30px/,
+    );
+    expect(wide).toMatch(
+      /\.line-part\[aria-current="location"\] \.name\s*\{[^}]*margin-inline-end:\s*calc\(-2 \* var\(--space-2\)\)/,
+    );
   });
 });

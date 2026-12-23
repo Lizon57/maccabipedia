@@ -1,0 +1,135 @@
+"use client";
+
+import { type ReactNode, type Ref, useEffect, useRef, useSyncExternalStore } from "react";
+import styles from "./section-card.module.css";
+import { useVisitState } from "./use-visit-state";
+
+type Props = {
+  /** The heading's id; the section is labelled by it and the visit state is kept under it. */
+  id: string;
+  title: ReactNode;
+  /** Shown beside the title while the section is closed; null for none. */
+  count: string | null;
+  /** The classes of the section and its heading, from `SectionCard`, so any look can fold. */
+  sectionClass: string | undefined;
+  titleClass: string | undefined;
+  children: ReactNode;
+};
+
+const subscribe = () => () => {};
+
+/** The plus (closed) or minus (open): the upright stroke scales to 0 when open. Silent. */
+function Sign() {
+  return (
+    <svg
+      className={styles.sign}
+      viewBox="0 0 24 24"
+      width="22"
+      height="22"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M5 12h14" />
+      <path className={styles["sign-upright"]} d="M12 5v14" />
+    </svg>
+  );
+}
+
+function Face({ title, count }: { title: ReactNode; count: string | null }) {
+  return (
+    <>
+      <span className={styles["fold-text"]}>
+        <span>{title}</span>
+        {count !== null && <span className={styles["fold-count"]}>{count}</span>}
+      </span>
+      <Sign />
+    </>
+  );
+}
+
+type ViewProps = Props & {
+  closed: boolean;
+  /** The client form: a button. Off, the server's form: a span of the same class. */
+  asButton: boolean;
+  onToggle: () => void;
+  buttonRef?: Ref<HTMLButtonElement>;
+};
+
+/** The folding section as drawn, from its state: the `<section>` carries `data-closed` while
+ * closed (the contents list reads it), and its `<h2>` holds one `<button>` that is the whole
+ * bar. The count shows only while closed. */
+export function FoldView({
+  id,
+  title,
+  count,
+  sectionClass,
+  titleClass,
+  closed,
+  asButton,
+  onToggle,
+  buttonRef,
+  children,
+}: ViewProps) {
+  const shown = closed ? count : null;
+  return (
+    <section className={sectionClass} aria-labelledby={id} data-closed={closed ? "" : undefined}>
+      <h2 id={id} className={`${titleClass} ${styles.folded}`}>
+        {asButton ? (
+          <button
+            ref={buttonRef}
+            type="button"
+            className={`${styles.fold} ${styles["fold-button"]}`}
+            aria-expanded={!closed}
+            onClick={onToggle}
+          >
+            <Face title={title} count={shown} />
+          </button>
+        ) : (
+          <span className={styles.fold}>
+            <Face title={title} count={shown} />
+          </span>
+        )}
+      </h2>
+      <div className={styles.content} hidden={closed}>
+        {children}
+      </div>
+    </section>
+  );
+}
+
+/** A section that folds. The server sends the bar's face as a plain `<span>` and the section
+ * open; the button replaces it when scripts run, so nothing jumps. The state comes back on Back
+ * and forward (`useVisitState`). */
+export function SectionFold(props: Props) {
+  const [closed, setClosed] = useVisitState(props.id, false);
+  const hydrated = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
+  const button = useRef<HTMLButtonElement>(null);
+  const pressed = useRef(false);
+
+  // Closing shortens the page: keep the pressed bar on screen.
+  useEffect(() => {
+    if (closed && pressed.current) button.current?.scrollIntoView({ block: "nearest" });
+    pressed.current = false;
+  }, [closed]);
+
+  return (
+    <FoldView
+      {...props}
+      closed={closed}
+      asButton={hydrated}
+      buttonRef={button}
+      onToggle={() => {
+        pressed.current = true;
+        setClosed(!closed);
+      }}
+    />
+  );
+}

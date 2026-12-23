@@ -55,12 +55,14 @@ export function TocLines({ parts, current, onJump }: Props) {
             <a
               href={`#${part.id}`}
               className={`${styles.line} ${styles["line-part"]}`}
+              // The part is the marked place when it stands alone or is closed (T39: its bar is
+              // then the one place); blue only when the marked place is an entry inside it.
               data-reading={
-                part.entries.length > 0 && current.part === part.id ? "true" : undefined
+                part.entries.length > 0 && current.part === part.id && current.entry !== part.id
+                  ? "true"
+                  : undefined
               }
-              aria-current={
-                part.entries.length === 0 && current.part === part.id ? "location" : undefined
-              }
+              aria-current={current.entry === part.id ? "location" : undefined}
               onClick={(event) => {
                 // The part is a place of its own: its heading, no entry of the list.
                 onJump({ id: part.id, label: part.label, count: null }, event);

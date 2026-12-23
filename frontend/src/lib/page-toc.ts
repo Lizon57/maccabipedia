@@ -34,10 +34,17 @@ export type TocPart = {
 /** A list needs both parts and at least this many places to jump to. */
 export const MIN_TOC_PLACES = 3;
 
-/** Every place to jump to, in page order: a part's entries, or the part itself when it has none. */
-export function placesOf(parts: readonly TocPart[]): TocEntry[] {
+/** Every place to jump to, in page order: a part's entries, or the part itself when it has none.
+ * A closed part (T39, `closed` holds part ids) is one place, itself: its entries are not on the
+ * page, the reader sees only its bar. */
+export function placesOf(
+  parts: readonly TocPart[],
+  closed: ReadonlySet<string> = new Set(),
+): TocEntry[] {
   return parts.flatMap((part) =>
-    part.entries.length > 0 ? part.entries : [{ id: part.id, label: part.label, count: null }],
+    part.entries.length > 0 && !closed.has(part.id)
+      ? part.entries
+      : [{ id: part.id, label: part.label, count: null }],
   );
 }
 
@@ -75,6 +82,12 @@ export function markedEntry(
   return marked;
 }
 
+/** Whether the reader is at the page's end. It needs a scroll: with both sections closed a tall
+ * window does not scroll at all, and there the first place is marked, not the last (T39). */
+export function atPageEnd(viewportHeight: number, scrollY: number, scrollHeight: number): boolean {
+  return scrollY > 0 && viewportHeight + scrollY >= scrollHeight - 2;
+}
+
 /** How long the page must have rested before the next scroll counts as the reader's own. */
 export const HOLD_REST_MS = 150;
 
@@ -85,13 +98,12 @@ export function holdReleased(restMs: number, userInput: boolean): boolean {
   return userInput || restMs >= HOLD_REST_MS;
 }
 
-/** The part a place belongs to (a part that stands alone is its own place). */
+/** The part a place belongs to: its entry, or the part itself (a part that stands alone, or a
+ * closed one, is its own place). */
 export function partOf(parts: readonly TocPart[], entryId: string | null): TocPart | null {
   if (entryId === null) return null;
   return (
-    parts.find((part) =>
-      part.entries.length > 0 ? part.entries.some((e) => e.id === entryId) : part.id === entryId,
-    ) ?? null
+    parts.find((part) => part.id === entryId || part.entries.some((e) => e.id === entryId)) ?? null
   );
 }
 

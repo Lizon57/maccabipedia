@@ -62,3 +62,11 @@ export function seasonGamesModel(data: SeasonGames): KindTab[] {
     }),
   })).filter((tab) => tab.groups.length > 0);
 }
+
+/** All the games of the tabs, for the games bar's count. */
+export function gamesCount(kinds: readonly KindTab[]): number {
+  return kinds.reduce(
+    (sum, kind) => sum + kind.groups.reduce((inKind, group) => inKind + group.count, 0),
+    0,
+  );
+}

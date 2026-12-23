@@ -16,6 +16,11 @@
   min-block-size: calc(100lvh + var(--space-2));
 }
 
+/* A closed last part is only its bar: no extra screen of blank page below it (T39). */
+.wrap > :last-child:has([data-closed]) {
+  min-block-size: auto;
+}
+
 .nav {
   position: sticky;
   inset-block-start: 0;

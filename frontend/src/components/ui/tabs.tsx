@@ -6,11 +6,11 @@ import {
   useEffect,
   useId,
   useRef,
-  useState,
   useSyncExternalStore,
 } from "react";
 import { hashId } from "@/lib/hash";
 import styles from "./tabs.module.css";
+import { useVisitState } from "./use-visit-state";
 
 export type Tab = {
   /** Stable key, also the suffix of the DOM ids. */
@@ -57,6 +57,14 @@ function useWide(): boolean {
   );
 }
 
+/** The key under which a tab list keeps its selected tab for the visit; null when a tab has no
+ * `id` (the game pages), so nothing is kept. */
+export function tabsVisitKey(tabs: readonly Tab[]): string | null {
+  return tabs.every((tab) => tab.id !== undefined)
+    ? `tabs|${tabs.map((tab) => tab.id).join(",")}`
+    : null;
+}
+
 /** The index of the tab whose `id` the address (`#games-cup`) names, or null. */
 export function tabForHash(tabs: readonly { id?: string }[], hash: string): number | null {
   const id = hashId(hash);
@@ -84,16 +92,20 @@ export function nextTab(key: string, index: number, count: number, rtl: boolean)
 export function Tabs({ label, tabs, wide = "tabs", look = "pills" }: Props) {
   const base = useId();
   const isWide = useWide();
-  const [selected, setSelected] = useState(0);
+  // Tabs with ids keep the open one on Back and forward; the games tab of a season stays as left.
+  const [kept, setSelected] = useVisitState<number | null>(tabsVisitKey(tabs), null);
+  const selected = kept ?? 0;
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const idOf = (kind: string, tab: Tab) =>
     kind === "panel" && tab.id !== undefined ? tab.id : `${base}-${kind}-${tab.key}`;
   // With every panel showing there are no tabs to belong to: plain groups.
   const role = isWide && wide !== "tabs" ? "group" : "tabpanel";
 
-  // The address names a tab: open it when the page loads (a link, a reload).
+  // The address names a tab: open it when the page loads (a link, a reload), unless a tab kept
+  // from this visit (Back) says otherwise.
   // biome-ignore lint/correctness/useExhaustiveDependencies: on mount only; `tabs` is read once
   useEffect(() => {
+    if (kept !== null) return;
     const index = tabForHash(tabs, window.location.hash);
     if (index !== null) setSelected(index);
   }, []);

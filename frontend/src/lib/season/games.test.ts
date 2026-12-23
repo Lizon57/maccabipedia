@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Achievement, CompetitionRef, GameSummary, SeasonGames } from "../api/types";
-import { seasonGamesModel } from "./games";
+import { gamesCount, seasonGamesModel } from "./games";
 
 const LEAGUE: CompetitionRef = { id: 1, name: "ליגה לאומית", official: true, kind: "league" };
 const CUP: CompetitionRef = { id: 2, name: "גביע המדינה", official: true, kind: "cup" };
@@ -132,5 +132,20 @@ describe("seasonGamesModel", () => {
     const g = game();
     const data: SeasonGames = { ...season([g]), sport: "volleyball" };
     expect(seasonGamesModel(data)[0]?.groups[0]?.cards[0]?.href).toBe(`/volleyball/games/${g.id}`);
+  });
+});
+
+describe("gamesCount", () => {
+  const seasonOf = (games: GameSummary[]): SeasonGames =>
+    ({ sport: "football", games, achievements: [] }) as unknown as SeasonGames;
+  it("is zero with no official game", () => {
+    expect(gamesCount(seasonGamesModel(seasonOf([game({ competition: FRIENDLY })])))).toBe(0);
+  });
+  it("counts one game", () => {
+    expect(gamesCount(seasonGamesModel(seasonOf([game()])))).toBe(1);
+  });
+  it("sums the games of every tab", () => {
+    const games = [game(), game(), game({ competition: CUP }), game({ competition: EUROPE })];
+    expect(gamesCount(seasonGamesModel(seasonOf(games)))).toBe(4);
   });
 });

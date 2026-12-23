@@ -20,7 +20,9 @@ type Props = {
  * nav's `--toc-progress` (0 to 1), set by the page's hook without a render. */
 export function TocBar({ parts, current, onJump, onTop }: Props) {
   const [open, setOpen] = useState(false);
-  // Parts the reader opened or closed by hand since the list last opened.
+  // Which parts are open: fixed when the list opens (to the current part), then changed only by the
+  // reader, so scrolling under a focused link never folds the group it sits in. Before the list
+  // has opened, the groups follow the current part.
   const [manual, setManual] = useState<Record<string, boolean>>({});
   const summary = useRef<HTMLElement>(null);
 
@@ -57,7 +59,13 @@ export function TocBar({ parts, current, onJump, onTop }: Props) {
           className={styles.now}
           onClick={(event) => {
             event.preventDefault();
-            if (!open) setManual({});
+            if (!open) {
+              setManual(
+                Object.fromEntries(
+                  parts.map((p) => [p.id, current.part === null || current.part === p.id]),
+                ),
+              );
+            }
             setOpen(!open);
           }}
         >

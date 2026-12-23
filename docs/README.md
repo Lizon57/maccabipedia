@@ -18,7 +18,7 @@ carried over to this repository (D48, D52); each doc is filled in step by step.
 | `schema/` | target design | The data model's design, its SQL draft and the Cargo mapping; grown task by task. Its README lists the changes since the draft (T01, T07, T15, T30) |
 | `stack.md` | reviewed | Next.js, FastAPI, PostgreSQL, Docker, and why each was chosen |
 | `architecture.md` | current | What runs today on one page: pipeline, data folder and its safe swap, the API, the site and its gate, CI (D108, D109). Database, CDN, bots and chatbot come when built |
-| `frontend.md` | current | The Next.js app (T05–T08, T36, T38): stack and pins, commands, structure, content design system, design tokens, game page and boxscore, season page, games list and squad, table of contents, site shell and font, the gate and error pages, rules, known limits (D67–D108) |
+| `frontend.md` | current | The Next.js app (T05–T08, T36, T38, T39): stack and pins, commands, structure, content design system, design tokens, game page and boxscore, season page, games list and squad (folding sections), table of contents, site shell and font, the gate and error pages, rules, known limits (D67–D108) |
 | `api.md` | current | The read API (T04, T07, T15, T30, T31, T36): run, endpoints, health identity, rules, the boxscore and squad contracts, structure. Paging, caching tags, writes and auth still to write |
 | `config-engine.md` | to write | `defineCollection`: fields, generated pages, escape hatches, blocks |
 | `design-system.md` | to write | Plain CSS + tokens, RTL rules, folder structure, `/styleguide` |

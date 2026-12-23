@@ -3,6 +3,7 @@
 import { type MouseEvent, type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { hashId } from "@/lib/hash";
 import {
+  atPageEnd,
   holdReleased,
   landingOf,
   markedEntry,
@@ -13,6 +14,7 @@ import {
   type TocEntry,
   type TocPart,
 } from "@/lib/page-toc";
+import { useVisitState } from "../use-visit-state";
 
 type Hold = { id: string; lastScrollAt: number };
 
@@ -23,6 +25,16 @@ const byId = (id: string) => document.getElementById(id);
 /** A click that the browser should handle itself: a new tab, a download, a middle click. */
 function isModified(event: MouseEvent<HTMLAnchorElement>): boolean {
   return event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+}
+
+/** A part's `<section>`, which carries `data-closed` while it is folded (T39). */
+const sectionOf = (part: TocPart) => byId(part.id)?.closest("section") ?? null;
+
+/** The ids of the parts that are folded now, read from the DOM like the open games tab. */
+function closedParts(parts: readonly TocPart[]): Set<string> {
+  return new Set(
+    parts.filter((part) => sectionOf(part)?.hasAttribute("data-closed")).map((p) => p.id),
+  );
 }
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -51,6 +63,7 @@ export function usePageToc(
   const measure = useRef<() => void>(() => {});
 
   useEffect(() => {
+    // Every place when all is open: the tabs below are read from it.
     const entries = placesOf(parts);
     let frame = 0;
 
@@ -66,12 +79,17 @@ export function usePageToc(
 
     function run() {
       frame = 0;
-      const places = entries.map(placeOf);
+      // A closed section is one place, its bar: its entries are not on the page.
+      const places = placesOf(parts, closedParts(parts)).map(placeOf);
       const held = hold.current;
-      // A held entry whose panel got hidden (the reader changed tab) is dropped.
+      // A held entry whose panel got hidden (the reader changed tab) or whose section got closed
+      // is dropped.
       if (held !== null && places.find((p) => p.id === held.id)?.top == null) hold.current = null;
-      const atEnd =
-        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      const atEnd = atPageEnd(
+        window.innerHeight,
+        window.scrollY,
+        document.documentElement.scrollHeight,
+      );
       const id = hold.current?.id ?? markedEntry(places, window.innerHeight, atEnd);
       const part = partOf(parts, id);
       setCurrent((prev) =>
@@ -136,6 +154,12 @@ export function usePageToc(
       if (panel !== null)
         observer.observe(panel, { attributes: true, attributeFilter: ["hidden"] });
     }
+    // A section folded or opened changes the page at once: the mark and the progress follow.
+    for (const part of parts) {
+      const section = sectionOf(part);
+      if (section !== null)
+        observer.observe(section, { attributes: true, attributeFilter: ["data-closed"] });
+    }
 
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", schedule, { passive: true });
@@ -173,6 +197,12 @@ export function usePageToc(
     (entry: TocEntry, event: MouseEvent<HTMLAnchorElement>) => {
       if (event.defaultPrevented || isModified(event)) return;
       event.preventDefault();
+      // A closed section opens first (its own button, as the reader would), so the jump below
+      // measures the open page.
+      const part = partOf(parts, entry.id);
+      if (part !== null && sectionOf(part)?.hasAttribute("data-closed")) {
+        byId(part.id)?.querySelector("button")?.click();
+      }
       // The address stays as it is: the browser keeps the reader's place on Back by itself. A games
       // entry opens its tab the way the reader would (and so holds, like a tab the reader opens).
       if (entry.landing !== undefined) {
@@ -182,7 +212,7 @@ export function usePageToc(
       }
       goTo(entry);
     },
-    [goTo],
+    [goTo, parts],
   );
 
   const onTop = useCallback((event: MouseEvent<HTMLAnchorElement>) => {
@@ -193,20 +223,31 @@ export function usePageToc(
   }, []);
 
   // A link opened in a new tab names a games tab whose panel is hidden at load, so the browser
-  // cannot land on it: scroll once, once `Tabs` has opened it. A reload keeps the place.
+  // cannot land on it: scroll once, once `Tabs` has opened it. Once per visit: Back and forward
+  // bring the flag back (`useVisitState`), so they keep the reader's place; a link opened in a new
+  // tab starts fresh (a reload is skipped below: the browser keeps its place). The flag is set only
+  // when the scroll happens, so React's double effect in dev still scrolls.
+  const [scrolled, setScrolled] = useVisitState<boolean>("toc-link-scrolled", false);
   useEffect(() => {
+    if (scrolled) return;
     const timing = performance.getEntriesByType("navigation")[0] as
       | PerformanceNavigationTiming
       | undefined;
     // Only the page the document was loaded with: a page the router reached from another address
-    // is skipped. (Back from a game to a page opened by such a link does scroll again, to the link.)
+    // is skipped.
     if (timing?.type !== "navigate" || timing.name !== window.location.href) return;
     const id = hashId(window.location.hash);
     const entry = placesOf(parts).find((e) => e.id === id);
     if (entry?.landing === undefined) return;
-    const frame = requestAnimationFrame(() => requestAnimationFrame(() => goTo(entry)));
+    // Two frames, so `Tabs` has laid out its tab; the cleanup cancels whichever is pending.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        setScrolled(true);
+        goTo(entry);
+      });
+    });
     return () => cancelAnimationFrame(frame);
-  }, [parts, goTo]);
+  }, [parts, goTo, scrolled, setScrolled]);
 
   return { current, stuck, onJump, onTop };
 }

@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { nextTab, Tabs, tabForHash } from "./tabs";
+import { nextTab, type Tab, Tabs, tabForHash, tabsVisitKey } from "./tabs";
+import { keepVisit } from "./use-visit-state";
 
 const tabs = [
   { key: "a", label: "מכבי", name: "מכבי", content: createElement("p", null, "תוכן א") },
@@ -123,5 +124,28 @@ describe("tabs with ids", () => {
 
   it("names no tab when none has an id (the game pages)", () => {
     expect(tabForHash(tabs as { id?: string }[], "#a")).toBeNull();
+  });
+});
+
+describe("the tab kept for a visit", () => {
+  const withIds = tabs.map((tab, i) => ({ ...tab, id: `panel-${i}` }));
+  const panelsOf = (out: string) => out.match(/<div[^>]*class="[^"]*_panel_[^"]*"[^>]*>/g) ?? [];
+
+  it("keys a list by its ids, and keeps nothing for tabs without ids", () => {
+    expect(tabsVisitKey(withIds)).toBe("tabs|panel-0,panel-1");
+    expect(tabsVisitKey(tabs)).toBeNull();
+    expect(tabsVisitKey([withIds[0] as Tab, tabs[1] as Tab])).toBeNull();
+  });
+  it("opens the kept tab instead of the first", () => {
+    keepVisit(1, tabsVisitKey(withIds), 1);
+    const panels = panelsOf(render({ tabs: withIds }));
+    expect(panels[0]).toContain("hidden");
+    expect(panels[1]).not.toContain("hidden");
+  });
+  it("opens the first tab of a list without ids, kept or not", () => {
+    keepVisit(1, tabsVisitKey(tabs), 1);
+    const panels = panelsOf(render());
+    expect(panels[0]).not.toContain("hidden");
+    expect(panels[1]).toContain("hidden");
   });
 });

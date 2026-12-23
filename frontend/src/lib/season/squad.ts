@@ -97,6 +97,9 @@ export type SquadModel = {
   partialNote: string | null;
   staff: StaffCardModel | null;
   rows: PositionRow[];
+  /** "43 שחקנים", the sum of the position counts, shown on the closed bar; null with no player
+   * (staff only). */
+  countText: string | null;
   legend: LegendItem[];
   topScorerLabel: string;
 };
@@ -277,6 +280,8 @@ export function squadModel(data: SeasonGames): SquadModel | null {
     partialNote: squad.lineups_partial && rows.length > 0 ? PARTIAL_LINEUPS_NOTE : null,
     staff,
     rows,
+    // Every player lands in a row, so the rows' sum is the players' count.
+    countText: rows.length > 0 ? playersCountText(players.length) : null,
     legend: legendOf(sport, rows),
     topScorerLabel: TOP_SCORER_LABEL[sport],
   };

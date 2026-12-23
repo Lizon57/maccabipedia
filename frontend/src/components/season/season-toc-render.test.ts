@@ -101,3 +101,38 @@ describe("the season page's table of contents", () => {
     expect(out).not.toContain("aria-current");
   });
 });
+
+describe("the season page's folding bars", () => {
+  const out = page(season([LEAGUE, CUP, LEAGUE]));
+  const contentStart = out.search(/<div class="[^"]*content[^"]*">/);
+  it("gives the squad and the games a folding bar each, open", () => {
+    expect(out).not.toContain("data-closed");
+    for (const id of ["squad-heading", "games-heading"]) {
+      // The server form of the bar: the heading holds the face span, then the content wrapper.
+      expect(out, id).toMatch(
+        new RegExp(
+          `<h2 id="${id}"[^>]*><span class="[^"]*fold[^"]*">.*?</h2><div class="[^"]*content[^"]*">`,
+        ),
+      );
+    }
+    expect(out.match(/<div class="[^"]*content[^"]*">/g)).toHaveLength(2);
+  });
+  it("keeps the squad's first line first inside its content when partial", () => {
+    const base = season([LEAGUE]);
+    const html = page({ ...base, squad: { ...base.squad, lineups_partial: true } });
+    const note = html.indexOf("לפי ההרכבים הידועים");
+    const content = html.search(/<div class="[^"]*content[^"]*">/);
+    expect(note).toBeGreaterThan(content);
+    // Nothing of the squad comes before it: no staff card and no position row.
+    expect(note).toBeLessThan(html.indexOf('id="squad-position-'));
+    expect(html.slice(content, note)).not.toContain("<li");
+    expect(contentStart).toBeGreaterThan(0);
+  });
+  it("gives a season with no games a plain bar over its line", () => {
+    const none = renderToStaticMarkup(createElement(SeasonGames, { kinds: [], noGames: true }));
+    expect(none).not.toContain("<button");
+    expect(none).toContain("אין משחקים ידועים לעונה זו");
+    expect(none).not.toContain("<svg");
+    expect(none).not.toMatch(/<div class="[^"]*content/);
+  });
+});

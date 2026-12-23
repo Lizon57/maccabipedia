@@ -154,6 +154,22 @@
     box-shadow: none;
   }
 
+  /* The marked name's pill and longer line hang over the gap: they never widen the list, so the
+     lines stay put. */
+  .line[aria-current="location"] .name {
+    /* 24px: the marked line, 42px, less 18px */
+    margin-inline-end: calc(-2 * var(--space-3) - 24px);
+  }
+
+  .line-part[aria-current="location"]::before {
+    inline-size: 30px;
+  }
+
+  .line-part[aria-current="location"] .name {
+    margin-inline-end: calc(-2 * var(--space-2));
+    padding-inline: var(--space-2);
+  }
+
   .line[aria-current="location"] .name,
   .lines:not([data-dismissed]) .list:is(:hover, :focus-within) .name {
     opacity: 1;

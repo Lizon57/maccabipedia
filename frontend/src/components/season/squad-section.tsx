@@ -12,7 +12,7 @@ import { StaffCard } from "./staff-card";
 export function SquadSection({ model }: { model: SquadModel }) {
   return (
     <PageColumn className={styles.root}>
-      <SectionCard id={SQUAD_HEADING} title={model.title} bare>
+      <SectionCard id={SQUAD_HEADING} title={model.title} bar fold={{ count: model.countText }}>
         {model.partialNote !== null && <p className={styles.note}>{model.partialNote}</p>}
         {model.staff !== null && <StaffCard model={model.staff} />}
         <div className={styles.rows}>

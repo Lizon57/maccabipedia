@@ -326,3 +326,29 @@ describe("squadModel: keys", () => {
     expect(new Set(model?.staff?.coaches.map((c) => c.key)).size).toBe(2);
   });
 });
+
+describe("squadModel: countText", () => {
+  it("is the number of players, in words", () => {
+    const players = [player({}), player({}), player({})];
+    expect(squadModel(seasonWith("football", { players }))?.countText).toBe("3 שחקנים");
+  });
+  it("says one player in words", () => {
+    expect(squadModel(seasonWith("football", { players: [player({})] }))?.countText).toBe(
+      "שחקן אחד",
+    );
+  });
+  it("is the sum of the position rows", () => {
+    const players = [
+      player({ position: "goalkeeper" }),
+      player({ position: "defender" }),
+      player({ position: "defender" }),
+      player({ position: null }),
+    ];
+    const model = squadModel(seasonWith("football", { players }));
+    expect(model?.rows.length).toBeGreaterThan(1);
+    expect(model?.countText).toBe("4 שחקנים");
+  });
+  it("is null for staff only", () => {
+    expect(squadModel(seasonWith("football", { coaches: [coach({})] }))?.countText).toBeNull();
+  });
+});
