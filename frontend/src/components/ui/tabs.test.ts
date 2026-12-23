@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { nextTab, Tabs } from "./tabs";
+import { nextTab, Tabs, tabForHash } from "./tabs";
 
 const tabs = [
   { key: "a", label: "מכבי", name: "מכבי", content: createElement("p", null, "תוכן א") },
@@ -94,5 +94,34 @@ describe("the CSS", () => {
     expect(base).toMatch(/\.look-bar \.tab\s*\{[^}]*flex-direction:\s*column/);
     expect(base).not.toMatch(/flex-wrap/);
     expect(media("min-width: 48rem")).toMatch(/\.look-bar \.tab\s*\{[^}]*flex-direction:\s*row/);
+  });
+});
+
+describe("tabs with ids", () => {
+  const withIds = tabs.map((tab, i) => ({ ...tab, id: `games-${i}` }));
+
+  it("uses the id as the panel's id, and the button controls it", () => {
+    const out = render({ tabs: withIds });
+    expect(out).toContain('id="games-0"');
+    expect(out).toContain('id="games-1"');
+    expect(out).toContain('aria-controls="games-1"');
+  });
+
+  it("keeps the generated ids when no tab has one", () => {
+    expect(render()).not.toContain('id="games-0"');
+    expect(render()).toMatch(/aria-controls="[^"]*-panel-a"/);
+  });
+
+  it("reads the tab an address names; anything else names none", () => {
+    expect(tabForHash(withIds, "#games-1")).toBe(1);
+    expect(tabForHash(withIds, "#games-0")).toBe(0);
+    expect(tabForHash(withIds, "#other")).toBeNull();
+    expect(tabForHash(withIds, "")).toBeNull();
+    expect(tabForHash(withIds, "#")).toBeNull();
+    expect(tabForHash(withIds, "#%E0%A4%A")).toBeNull();
+  });
+
+  it("names no tab when none has an id (the game pages)", () => {
+    expect(tabForHash(tabs as { id?: string }[], "#a")).toBeNull();
   });
 });

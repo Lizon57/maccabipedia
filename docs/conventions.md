@@ -67,7 +67,8 @@ A convention that changes the plan gets both a bullet and a decision row (D89).
   `<main>` (D75).
 - Content layout switches at 48rem; 75rem is only the shell's disc clearance, so tablets get
   desktop content with the phone header (D80). An `@media` length is a `--viewport-*` value
-  (`tokens.test.ts`).
+  (`tokens.test.ts`). Only a block in the page's free margin may use the two margin widths,
+  80rem and 96rem (D107).
 - A block whose layout depends on its own box (the timeline, the period strip, a table's hint)
   uses a container query on its card, at the width its content needs, not a viewport media
   query: 75rem stays the shell's only (D80, D99).

@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { positionHeadingId } from "@/lib/season/section-ids";
 import type { PositionRow as PositionRowModel } from "@/lib/season/squad";
 import { PlayerCard } from "./player-card";
 import styles from "./position-row.module.css";
@@ -12,7 +13,7 @@ export function PositionRow({
   row: PositionRowModel;
   topScorerLabel: string;
 }) {
-  const headingId = `squad-position-${row.key}`;
+  const headingId = positionHeadingId(row.key);
   return (
     <section className={styles.row} aria-labelledby={headingId}>
       <h3 id={headingId} className={styles.title}>

@@ -161,6 +161,10 @@ for (const [path, status, text] of [
     "שוערים",
     "מלך השערים",
     'aria-label="שחקן בית"',
+    // The table of contents (T38): one navigation, the cup entry, and the panel it opens.
+    'aria-label="תוכן עניינים"',
+    'href="#games-cup"',
+    'id="games-cup"',
   ]) {
     if (!squadHtml.includes(mark)) fail(squadName, `missing ${mark}`);
   }

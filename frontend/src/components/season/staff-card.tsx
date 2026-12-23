@@ -1,4 +1,5 @@
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
+import { STAFF_HEADING } from "@/lib/season/section-ids";
 import type { StaffCardModel } from "@/lib/season/squad";
 import { CoachSilhouette } from "./player-icons";
 import styles from "./staff-card.module.css";
@@ -8,11 +9,8 @@ import { WordsText } from "./words";
  * the other roles. The form (one coach, several, with roles) only changes the layout. */
 export function StaffCard({ model }: { model: StaffCardModel }) {
   return (
-    <section
-      className={`${styles.card} ${styles[model.form]}`}
-      aria-labelledby="squad-staff-heading"
-    >
-      <h3 id="squad-staff-heading" className={styles.title}>
+    <section className={`${styles.card} ${styles[model.form]}`} aria-labelledby={STAFF_HEADING}>
+      <h3 id={STAFF_HEADING} className={styles.title}>
         {model.title}
       </h3>
       <div className={styles.body}>

@@ -3,6 +3,9 @@
   --viewport-narrow: 23rem;
   --viewport-content: 48rem;
   --viewport-shell: 75rem;
+  /* Blocks that live in the free margin of a page (D107): with a mouse from 80rem; the names fit from 96rem. */
+  --viewport-margin: 80rem;
+  --viewport-margin-wide: 96rem;
 
   --content-max-width: 1200px;
   --page-gutter: 16px;

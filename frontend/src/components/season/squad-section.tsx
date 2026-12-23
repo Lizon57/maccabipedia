@@ -1,5 +1,6 @@
 import { PageColumn } from "@/components/ui/page-column";
 import { SectionCard } from "@/components/ui/section-card";
+import { SQUAD_HEADING } from "@/lib/season/section-ids";
 import type { SquadModel } from "@/lib/season/squad";
 import { SquadLegend } from "./legend";
 import { PositionRow } from "./position-row";
@@ -11,7 +12,7 @@ import { StaffCard } from "./staff-card";
 export function SquadSection({ model }: { model: SquadModel }) {
   return (
     <PageColumn className={styles.root}>
-      <SectionCard id="squad-heading" title={model.title} bare>
+      <SectionCard id={SQUAD_HEADING} title={model.title} bare>
         {model.partialNote !== null && <p className={styles.note}>{model.partialNote}</p>}
         {model.staff !== null && <StaffCard model={model.staff} />}
         <div className={styles.rows}>

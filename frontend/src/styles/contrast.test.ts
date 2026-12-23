@@ -59,6 +59,8 @@ const text: [string, string[]][] = [
   ["color-fg-inverse-secondary", ["color-bg-brand", ...NAVY]],
   ["color-fg-inverse-muted", NAVY],
   ["color-fg-inverse-accent", NAVY],
+  // The table of contents' bar: the section in yellow on the brand blue.
+  ["color-fg-inverse-accent", ["color-bg-brand"]],
   ["result-winner-fg", ["result-winner-bg"]],
 ];
 
@@ -78,6 +80,9 @@ const faint: [string, string[]][] = [
   ["color-fg-inverse-accent", ["color-bg-brand"]],
   ["color-fg-muted", ["color-bg-tint"]],
   ["color-icon-out", [...LIGHT, "color-bg-tint"]],
+  // The table of contents' lines on the page: the grey ones are all a laptop shows (T38), the blue
+  // one marks the place, the long dark ones the two parts.
+  ["color-bg-brand", LIGHT],
 ];
 
 // Decorative lines: the content next to them carries the meaning. Each floor is the real ratio

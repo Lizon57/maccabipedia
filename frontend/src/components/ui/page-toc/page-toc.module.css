@@ -1,0 +1,65 @@
+/*
+ * The block's frame (T38). The wrapper holds the sections, the nav sits in it as the first child.
+ * Wide design (a mouse and a free margin, D107): the nav is the margin itself, absolute, and the
+ * lines inside it are sticky. Everywhere else: the nav is a zero-height sticky row and the bar in
+ * it appears once the reader is past it. No ancestor clips, or sticky would not work.
+ */
+
+.wrap {
+  position: relative;
+}
+
+/* The last part fills a screen: a jump must be able to bring its heading, and the ones before it,
+   to the top, but the page would end first when what follows a heading is shorter than the
+   window. The box starts 32px above its heading, so a little over one full screen is enough. */
+.wrap > :last-child {
+  min-block-size: calc(100lvh + var(--space-2));
+}
+
+.nav {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-toc);
+  block-size: 0;
+}
+
+/* Without scripts nothing measures "stuck": the bar stands in the page and sticks from there. */
+@media (scripting: none) {
+  .nav {
+    block-size: auto;
+  }
+}
+
+@media (min-width: 80rem) and (hover: hover) and (pointer: fine) {
+  .nav {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    /* The free margin beside the content column and its gutters. */
+    inline-size: max(0px, calc((100% - var(--content-max-width)) / 2 + var(--page-gutter)));
+    block-size: auto;
+    pointer-events: none;
+  }
+}
+
+/* Jumps, links and Tab focus stop clear of the bar (its height and a little air), or of the
+   lines' top edge. Set here, on the root, only while a list is on the page. */
+:global(:root):has(.nav) {
+  scroll-padding-block-start: calc(var(--toc-bar-height) + var(--space-3));
+}
+
+@media (min-width: 80rem) and (hover: hover) and (pointer: fine) {
+  :global(:root):has(.nav) {
+    scroll-padding-block-start: var(--space-5);
+  }
+}
+
+@media print {
+  .nav {
+    display: none;
+  }
+
+  .wrap > :last-child {
+    min-block-size: auto;
+  }
+}

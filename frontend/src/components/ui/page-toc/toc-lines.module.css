@@ -1,0 +1,162 @@
+/*
+ * The lines (design C): a short line per place in the margin beside the content. A mouse and
+ * 80rem of window only (D107); the bar is the rest. Names: 80rem to 96rem on hover or focus in a
+ * white card over the page's edge; from 96rem beside the lines, the one in view always. A closed
+ * name is clipped, never display: none, so the link keeps its name for a reader.
+ */
+
+.lines {
+  display: none;
+}
+
+.name {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.list,
+.entries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  /* Rows touch inside a part (each link 26px high); the parts are told apart by the gap. */
+  gap: var(--space-3);
+}
+
+.entries {
+  display: flex;
+  flex-direction: column;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 26px;
+  border-radius: var(--radius-sm);
+  color: var(--color-fg-secondary);
+  font-size: var(--text-sm);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.line::before {
+  content: "";
+  flex: none;
+  inline-size: 18px;
+  block-size: 3px;
+  border-radius: 2px;
+  background: var(--color-border-strong);
+}
+
+.line-part {
+  color: var(--color-fg-strong);
+  font-weight: 800;
+}
+
+.line-part::before {
+  inline-size: 30px;
+  background: var(--color-fg-strong);
+}
+
+/* The part being read: its long line turns blue (the line only, not its text). */
+.line-part[data-reading="true"]::before {
+  background: var(--color-bg-brand);
+}
+
+.line:hover {
+  color: var(--color-fg-brand);
+}
+
+.line:hover::before {
+  background: var(--color-bg-brand);
+}
+
+.line[aria-current="location"]::before {
+  inline-size: 42px;
+  block-size: 5px;
+  background: var(--color-bg-brand);
+}
+
+.line[aria-current="location"] .name {
+  padding: 1px var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-accent);
+  color: var(--color-fg-on-accent);
+  font-weight: 800;
+}
+
+@media (min-width: 80rem) and (hover: hover) and (pointer: fine) {
+  .lines {
+    display: block;
+    block-size: 100%;
+    padding-block-start: var(--space-6);
+    box-sizing: border-box;
+  }
+
+  .list {
+    position: sticky;
+    inset-block-start: var(--space-5);
+    inline-size: max-content;
+    margin-inline: var(--space-1) auto;
+    padding: var(--space-3) var(--space-2);
+    border-radius: var(--radius-md);
+    pointer-events: auto;
+  }
+
+  /* Opened by hover or focus on the lines themselves, not by passing over the content. */
+  .lines:not([data-dismissed]) .list:is(:hover, :focus-within) {
+    padding-inline: var(--space-3) var(--space-4);
+    background: var(--color-bg-surface);
+    box-shadow: var(--shadow-panel);
+  }
+
+  .lines:not([data-dismissed]) .list:is(:hover, :focus-within) .name {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+}
+
+@media (min-width: 96rem) {
+  .lines {
+    /* The names have room: they stay in the layout and fade, so the lines never move. */
+    --names-gap: var(--space-5);
+  }
+
+  .list {
+    margin-inline: auto var(--names-gap);
+    padding: 0;
+  }
+
+  .name {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    overflow: visible;
+    clip-path: none;
+    opacity: 0;
+  }
+
+  .lines:not([data-dismissed]) .list:is(:hover, :focus-within) {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .line[aria-current="location"] .name,
+  .lines:not([data-dismissed]) .list:is(:hover, :focus-within) .name {
+    opacity: 1;
+  }
+}

@@ -3,6 +3,7 @@ import { SectionCard } from "@/components/ui/section-card";
 import { Tabs } from "@/components/ui/tabs";
 import { GAMES_TITLE, gamesText, KIND_TABS_LABEL } from "@/lib/labels";
 import type { CompetitionGroup, KindTab } from "@/lib/season/games";
+import { competitionHeadingId, GAMES_HEADING, kindPanelId } from "@/lib/season/section-ids";
 import { GameCard } from "./game-card";
 import { KindIcon } from "./kind-icon";
 import styles from "./season-games.module.css";
@@ -12,7 +13,7 @@ function Groups({ groups }: { groups: CompetitionGroup[] }) {
   return (
     <div className={styles.groups}>
       {groups.map((group) => {
-        const headingId = `games-competition-${group.competitionId}`;
+        const headingId = competitionHeadingId(group.competitionId);
         return (
           <div key={group.competitionId}>
             <h3 id={headingId} className={styles.heading}>
@@ -39,7 +40,7 @@ export function SeasonGames({ kinds }: { kinds: KindTab[] }) {
   if (first === undefined) return null;
   return (
     <PageColumn className={styles.root}>
-      <SectionCard id="games-heading" title={GAMES_TITLE} bar>
+      <SectionCard id={GAMES_HEADING} title={GAMES_TITLE} bar>
         {kinds.length === 1 ? (
           <Groups groups={first.groups} />
         ) : (
@@ -48,6 +49,7 @@ export function SeasonGames({ kinds }: { kinds: KindTab[] }) {
             look="bar"
             tabs={kinds.map(({ kind, label, groups }) => ({
               key: kind,
+              id: kindPanelId(kind),
               label: (
                 <>
                   <KindIcon kind={kind} />

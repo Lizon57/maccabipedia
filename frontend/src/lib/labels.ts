@@ -216,3 +216,13 @@ export const KIND_ORDER: readonly CompetitionKind[] = ["league", "cup", "interna
 
 /** A card's note when the wiki leaves home / away blank. */
 export const UNKNOWN_HOME_AWAY_NOTE = `בית או חוץ: ${UNKNOWN}`;
+
+// ---- Table of contents (T38) ----
+
+export const TOC_LABEL = "תוכן עניינים";
+export const TOP_LABEL = "לראש העמוד";
+/** The staff's entry: shorter than its heading ("הצוות המקצועי"). */
+export const TOC_STAFF_LABEL = "צוות מקצועי";
+/** The parts' names in the bar. */
+export const TOC_SQUAD_SHORT = "סגל";
+export const TOC_GAMES_SHORT = "משחקים";

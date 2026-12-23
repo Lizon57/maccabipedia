@@ -3,16 +3,21 @@
 import {
   type KeyboardEvent,
   type ReactNode,
+  useEffect,
   useId,
   useRef,
   useState,
   useSyncExternalStore,
 } from "react";
+import { hashId } from "@/lib/hash";
 import styles from "./tabs.module.css";
 
 export type Tab = {
   /** Stable key, also the suffix of the DOM ids. */
   key: string;
+  /** A stable id for the panel, also its `#` address: loading the page with `#<id>` opens the tab.
+   * Give it to every tab or to none (the game pages give none). */
+  id?: string;
   /** What the tab button shows: a word, or an icon and a word. */
   label: ReactNode;
   /** The panel's accessible name. */
@@ -52,6 +57,14 @@ function useWide(): boolean {
   );
 }
 
+/** The index of the tab whose `id` the address (`#games-cup`) names, or null. */
+export function tabForHash(tabs: readonly { id?: string }[], hash: string): number | null {
+  const id = hashId(hash);
+  if (id === null) return null;
+  const index = tabs.findIndex((tab) => tab.id === id);
+  return index === -1 ? null : index;
+}
+
 /** The tab a key moves to, or null for a key that does nothing. The next tab is on the left in an RTL
  * page, so there ArrowLeft goes forward and ArrowRight back. */
 export function nextTab(key: string, index: number, count: number, rtl: boolean): number | null {
@@ -73,9 +86,17 @@ export function Tabs({ label, tabs, wide = "tabs", look = "pills" }: Props) {
   const isWide = useWide();
   const [selected, setSelected] = useState(0);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
-  const idOf = (kind: string, key: string) => `${base}-${kind}-${key}`;
+  const idOf = (kind: string, tab: Tab) =>
+    kind === "panel" && tab.id !== undefined ? tab.id : `${base}-${kind}-${tab.key}`;
   // With every panel showing there are no tabs to belong to: plain groups.
   const role = isWide && wide !== "tabs" ? "group" : "tabpanel";
+
+  // The address names a tab: open it when the page loads (a link, a reload).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: on mount only; `tabs` is read once
+  useEffect(() => {
+    const index = tabForHash(tabs, window.location.hash);
+    if (index !== null) setSelected(index);
+  }, []);
 
   function move(to: number) {
     const next = (to + tabs.length) % tabs.length;
@@ -102,9 +123,9 @@ export function Tabs({ label, tabs, wide = "tabs", look = "pills" }: Props) {
             }}
             type="button"
             role="tab"
-            id={idOf("tab", tab.key)}
+            id={idOf("tab", tab)}
             aria-selected={i === selected}
-            aria-controls={idOf("panel", tab.key)}
+            aria-controls={idOf("panel", tab)}
             tabIndex={i === selected ? 0 : -1}
             className={styles.tab}
             onClick={() => setSelected(i)}
@@ -119,7 +140,7 @@ export function Tabs({ label, tabs, wide = "tabs", look = "pills" }: Props) {
           <div
             key={tab.key}
             className={styles.panel}
-            id={idOf("panel", tab.key)}
+            id={idOf("panel", tab)}
             {...{ role, "aria-label": tab.name }}
             hidden={i !== selected}
           >

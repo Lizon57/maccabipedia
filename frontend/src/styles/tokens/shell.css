@@ -11,6 +11,9 @@
   --symbol-size-header-phone: 74px;
   --shell-overhang: 32px;
 
+  --toc-bar-height: 52px; /* the phone bar: 48px row and the 4px progress line */
+
+  --z-toc: 10;
   --z-header: 40;
   --z-drawer: 50;
 }
