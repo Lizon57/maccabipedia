@@ -14,7 +14,7 @@ function Badges({ row }: { row: LineupRow }) {
 }
 
 function Name({ row }: { row: LineupRow }) {
-  return row.placeholder ? <ValueOrUnknown value={null} /> : <>{row.name}</>;
+  return row.placeholder ? <ValueOrUnknown value={null} /> : row.name;
 }
 
 /** One team's table: number (when the team has numbers), name, events. Glove and armband follow

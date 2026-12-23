@@ -17,14 +17,13 @@ in ``refusals.txt`` (``refusals.py``).
 
 import hashlib
 import json
-import shutil
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from pydantic import BaseModel
 
-from maccabipedia.dataset import validate
+from maccabipedia.dataset import output, validate
 from maccabipedia.dataset.ids import (
     IdRegistry,
     competition_key,
@@ -85,6 +84,8 @@ class BuildReport:
     result_checks_skipped: int = 0
     warnings: list[str] = field(default_factory=list)
     refusals: list[Refusal] = field(default_factory=list)  # every refusal and warning
+    season_lines: list[str] = field(default_factory=list)  # seasons with captains / staff
+    check_summary: str = ""  # the check's one line, when it passed
 
 
 def _sha256(data: bytes) -> str:
@@ -244,7 +245,7 @@ def _collect_drafts(
     return found
 
 
-def build(data_dir: Path, dry_run: bool = False) -> BuildReport:
+def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> BuildReport:
     """Build ``data/static/`` and ``data/ids.json`` from ``data/raw/cargo/``.
 
     Every stage leaves out what it refuses and goes on, so the problems of one input are the
@@ -253,8 +254,16 @@ def build(data_dir: Path, dry_run: bool = False) -> BuildReport:
     writing anything; with ``dry_run`` they are only in ``report.refusals`` and the build is
     written from what is left. The caller (the CLI) keeps a dry run away from the repo's own
     ``data/``.
+
+    The files go to ``static.new/`` and are checked there; only then ``static/`` is swapped for
+    it and ``ids.json`` saved, last (``output.py``). A build that fails before the swap leaves
+    ``static/`` and ``ids.json`` as they were. A dry run swaps even when the check found
+    problems (they are refusals); ``accept_fall`` lets a fall in the season pages' captains or
+    staff through (a dry run only warns).
     """
     report = BuildReport()
+    recovered: list[str] = []
+    output.recover(data_dir, recovered)
     raw_files, raw_manifest_sha, refused_pages = read_raw(data_dir, report.refusals)
     refusals = Refusals(raw_files, report.refusals)
     if report.refusals and not dry_run:
@@ -325,6 +334,7 @@ def build(data_dir: Path, dry_run: bool = False) -> BuildReport:
     squad_parts = squads.collect(raw_files, decoded, entries, parts, problems)
     stage("squad")
     report.warnings = [
+        *recovered,
         *result.warnings,
         *parts.warnings,
         *squad_parts.warnings,
@@ -377,53 +387,77 @@ def build(data_dir: Path, dry_run: bool = False) -> BuildReport:
     outputs.update(boxscores.rows(parts, decoded, registry))
     outputs.update(squads.rows(squad_parts, registry))
 
-    # Phase 4: write. The static folder is rebuilt from scratch.
-    static = data_dir / "static"
-    if static.exists():
-        shutil.rmtree(static)
-    for relative, rows in sorted(outputs.items()):
-        _write_json(static / relative, [row.model_dump(mode="json") for row in rows])
-        report.row_counts[relative] = len(rows)
-    manifest = {
-        "format_version": FORMAT_VERSION,
-        "raw_manifest_sha256": raw_manifest_sha,
-        "row_counts": report.row_counts,
-        # Every other static file's SHA-256: the manifest's own hash is the data version.
-        "file_sha256": {
-            relative: _sha256((static / relative).read_bytes()) for relative in sorted(outputs)
-        },
-    }
-    _write_json(static / "manifest.json", manifest)
-    registry.save(data_dir / "ids.json")
+    # Phase 4: write to `static.new`, check it, swap, save the registry last.
+    static, new = data_dir / output.STATIC, data_dir / output.NEW
+    try:
+        report.row_counts = output.write_new(data_dir, outputs, raw_manifest_sha, FORMAT_VERSION)
+        try:
+            report.check_summary = validate.summary(validate.check(data_dir, new))
+        except CheckError as error:
+            if not dry_run:
+                raise
+            for problem in error.problems:
+                report.refusals.append(Refusal("refusal", "check", "static", None, "", problem))
+        _check_season_pages(static, new, report, dry_run, accept_fall)
+        output.write_registry(data_dir, registry.dumps())
+        output.swap(data_dir)
+        output.publish_registry(data_dir)
+    except Exception:
+        output.discard_new(data_dir, strict=False)
+        raise
+    output.remove_old(data_dir, report.warnings)
     return report
 
 
-def _write_json(path: Path, value: object) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    text = json.dumps(value, ensure_ascii=False, indent=2) + "\n"
-    with path.open("w", encoding="utf-8", newline="\n") as file:
-        file.write(text)
+def _season_counts(static: Path) -> dict[str, int] | None:
+    """The folder's season page counts, or None when it is missing or unreadable."""
+    try:
+        return output.season_counts(static) if static.exists() else None
+    except OSError, ValueError, KeyError, TypeError:
+        return None
 
 
-def run(data_dir: Path, dry_run: bool = False) -> BuildReport:
-    """``mp-data build``: raw -> static, then the static checks.
+def _check_season_pages(
+    static: Path, new: Path, report: BuildReport, dry_run: bool, accept_fall: bool
+) -> None:
+    """Seasons with a captain / staff against the data being replaced: a renamed template
+    parameter on the wiki would empty them without a word (T36)."""
+    report.season_lines, falls = output.fall_check(
+        output.season_counts(new), _season_counts(static)
+    )
+    if not falls:
+        return
+    if dry_run:
+        for fall in falls:
+            report.warnings.append(f"season pages fell: {fall}")
+            report.refusals.append(Refusal("warning", "season_pages", "", None, "", fall))
+    elif not accept_fall:
+        raise BuildError(
+            [
+                *(f"season pages fell by more than half: {fall}" for fall in falls),
+                "a renamed template parameter on the wiki would do this; if the fall is real, "
+                "build again with --accept-fall",
+            ]
+        )
+
+
+def run(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> BuildReport:
+    """``mp-data build``: raw -> static, checked before it replaces the old data.
 
     A dry run also writes ``<data_dir>/refusals.txt`` and, when anything was refused, raises
     ``BuildError`` at the end (``static/`` and the file are written by then).
     """
-    report = build(data_dir, dry_run)
+    report = build(data_dir, dry_run, accept_fall)
     print(f"built {sum(report.row_counts.values())} rows in {len(report.row_counts)} files")
     print(f"ResultOpt checks skipped (no ResultOpt or no score): {report.result_checks_skipped}")
+    for line in report.season_lines:
+        print(f"season pages, {line}")
     for warning in report.warnings:
         print(f"warning: {warning}")
+    if report.check_summary:
+        print(report.check_summary)
     if not dry_run:
-        validate.run(data_dir)
         return report
-    try:
-        validate.run(data_dir)
-    except CheckError as error:
-        for problem in error.problems:
-            report.refusals.append(Refusal("refusal", "check", "static", None, "", problem))
     path = write_refusals(data_dir, report.refusals)
     refused = sum(1 for r in report.refusals if r.kind == "refusal")
     print(f"dry run: {refused} refusal(s), {len(report.refusals) - refused} warning(s): {path}")

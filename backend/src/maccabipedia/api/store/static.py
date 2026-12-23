@@ -118,7 +118,8 @@ class _SportData:
     by_season: dict[str, list[Game]]  # season slug -> games (same order)
     records: dict[str, Record]  # season slug -> record (official games only)
     shelves: dict[str, list[Achievement]]  # season slug -> shelf (official, by rank)
-    seasons: list[Season]  # seasons with games, by first then last year
+    seasons: list[Season]  # seasons with games or a shown title, by first then last year
+    by_slug: dict[str, Season]  # season slug -> season (every season, not only the listed)
     boxes: dict[int, BoxscoreRows]  # game id -> its boxscore rows (games with player rows)
     officials: dict[int, list[Official]]  # game id -> head coaches (games with no lineup too)
     profiles: dict[int, Profile]  # person id -> profile
@@ -175,11 +176,23 @@ class StaticStore:
             for game in games:
                 slug = season_slug(season_by_id[game.season_id].label)
                 by_season.setdefault(slug, []).append(game)
-            shelves: dict[str, list[AchievementRow]] = {}
+            shelf_rows: dict[str, list[AchievementRow]] = {}
             for row in _read(folder / "achievements.json", AchievementRow):
                 slug = season_slug(season_by_id[row.season_id].label)
-                shelves.setdefault(slug, []).append(row)
+                shelf_rows.setdefault(slug, []).append(row)
             slug_season = {season_slug(season.label): season for season in seasons}
+            shelves = {
+                slug: shown
+                for slug, rows in shelf_rows.items()
+                if (
+                    shown := [
+                        assemble.achievement(row, refs)
+                        for row in shelf.season_shelf(rows, refs.competitions)
+                    ]
+                )
+            }
+            # a season with no games but a shown title is kept (D100): zero record, no games
+            listed = set(by_season) | set(shelves)
             officials = _read_officials(folder)
             captains: dict[str, set[int]] = defaultdict(set)
             for captain in _read_if_there(folder / "season_captains.json", SeasonCaptain):
@@ -193,20 +206,15 @@ class StaticStore:
                 position={game.id: index for index, game in enumerate(games)},
                 by_season=by_season,
                 records={
-                    slug: assemble.season_record(rows, sport, refs)
-                    for slug, rows in by_season.items()
+                    slug: assemble.season_record(by_season.get(slug, []), sport, refs)
+                    for slug in listed
                 },
-                shelves={
-                    slug: [
-                        assemble.achievement(row, refs)
-                        for row in shelf.season_shelf(rows, refs.competitions)
-                    ]
-                    for slug, rows in shelves.items()
-                },
+                shelves=shelves,
                 seasons=sorted(
-                    (slug_season[slug] for slug in by_season),
+                    (slug_season[slug] for slug in listed),
                     key=lambda s: season_years(s.label),
                 ),
+                by_slug=slug_season,
                 boxes=_read_boxes(folder, sport, officials),
                 officials=officials,
                 profiles={
@@ -225,7 +233,7 @@ class StaticStore:
         return [
             SportSummary(
                 sport=sport,
-                season_count=len(self._data[sport].by_season),
+                season_count=len(self._data[sport].seasons),
                 game_count=len(self._data[sport].games),
             )
             for sport in Sport
@@ -243,12 +251,13 @@ class StaticStore:
 
     def season_games(self, sport: Sport, season_slug: str) -> SeasonGames | None:
         data = self._data[sport]
-        rows = data.by_season.get(season_slug)
-        if rows is None:
+        season = data.by_slug.get(season_slug)
+        if season is None or season_slug not in data.records:
             return None
+        rows = data.by_season.get(season_slug, [])
         return SeasonGames(
             sport=sport,
-            season=assemble.season_ref(self._seasons[rows[0].season_id]),
+            season=assemble.season_ref(season),
             record=data.records[season_slug],
             achievements=data.shelves.get(season_slug, []),
             games=[assemble.game_summary(game, sport, data.refs) for game in rows],

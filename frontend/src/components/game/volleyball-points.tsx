@@ -10,7 +10,7 @@ import styles from "./volleyball-points.module.css";
 const TITLE_ID = "players-title";
 
 function Name({ name, placeholder }: { name: string; placeholder: boolean }) {
-  return placeholder ? <ValueOrUnknown value={null} /> : <>{name}</>;
+  return placeholder ? <ValueOrUnknown value={null} /> : name;
 }
 
 function Points({

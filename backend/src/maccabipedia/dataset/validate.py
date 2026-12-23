@@ -101,9 +101,10 @@ def _check_file_hashes(static: Path, expected: dict[str, str], problems: list[st
             problems.append(f"{name}: sha256 differs from manifest.json")
 
 
-def check(data_dir: Path) -> dict[str, int]:
-    """Validate ``data/static/``; returns the row count per file or raises ``CheckError``."""
-    static = data_dir / "static"
+def check(data_dir: Path, static: Path | None = None) -> dict[str, int]:
+    """Validate ``data/static/`` (or the given folder, e.g. the build's ``static.new/``);
+    returns the row count per file or raises ``CheckError``."""
+    static = static if static is not None else data_dir / "static"
     problems: list[str] = []
     manifest_path = static / "manifest.json"
     if not manifest_path.exists():
@@ -437,8 +438,11 @@ def _check_game(
         problems.append(f"{where}: fixture has stray spaces or is empty: {fixture!r}")
 
 
+def summary(counts: dict[str, int]) -> str:
+    games = sum(n for name, n in counts.items() if "/games/" in name)
+    return f"static data is valid: {games} games in {len(counts)} files"
+
+
 def run(data_dir: Path) -> None:
     """``mp-data check``."""
-    counts = check(data_dir)
-    games = sum(n for name, n in counts.items() if "/games/" in name)
-    print(f"static data is valid: {games} games in {len(counts)} files")
+    print(summary(check(data_dir)))

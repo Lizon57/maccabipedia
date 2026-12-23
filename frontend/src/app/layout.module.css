@@ -1,6 +1,5 @@
 /* Full-bleed: pages that want the 1200px column wrap their content in <PageColumn>. */
 .main {
   flex: 1 0 auto;
-  box-sizing: border-box;
   inline-size: 100%;
 }

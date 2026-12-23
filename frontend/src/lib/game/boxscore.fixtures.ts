@@ -86,7 +86,7 @@ export function mkBoxscore(spec: {
     sides: [maccabi, opponent],
     periods: [],
     events,
-    extra_time: spec.extraTime ?? (max > 100 ? true : false),
+    extra_time: spec.extraTime ?? max > 100,
   };
 }
 

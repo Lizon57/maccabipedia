@@ -201,6 +201,8 @@ export function playersCountText(count: number): string {
 export type CompetitionKind = CompetitionRef["kind"];
 
 export const GAMES_TITLE = "משחקים";
+/** Under the games bar of a season with no game at all. */
+export const NO_GAMES_TEXT = "אין משחקים ידועים לעונה זו";
 /** The accessible name of the kind tab list. */
 export const KIND_TABS_LABEL = "בחירת מסגרת";
 

@@ -7,19 +7,16 @@ from pathlib import Path
 
 from maccabipedia.cargo import snapshot
 from maccabipedia.cargo.client import CargoError
+from maccabipedia.console import use_utf8_output
 from maccabipedia.dataset import build, validate
 from maccabipedia.dataset.build import BuildError
 from maccabipedia.dataset.validate import CheckError
-
-
-def default_data_dir() -> Path:
-    """``<repo>/data``, found from this file's own path (backend/src/maccabipedia/cli.py)."""
-    return Path(__file__).resolve().parents[3] / "data"
+from maccabipedia.paths import default_data_dir, repo_data_dir
 
 
 def refuse_inside_repo(data_dir: Path, what: str) -> None:
     """Stop a command that must never write inside the repo (``data/`` or any other folder)."""
-    repo = default_data_dir().resolve().parent
+    repo = repo_data_dir().resolve().parent
     resolved = data_dir.resolve()
     if resolved == repo or repo in resolved.parents:
         raise ValueError(f"{what} never runs inside the repo ({repo}); use --data-dir outside it")
@@ -28,7 +25,10 @@ def refuse_inside_repo(data_dir: Path, what: str) -> None:
 def make_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="mp-data", description=__doc__)
     parser.add_argument(
-        "--data-dir", type=Path, default=None, help="data folder (default: <repo>/data)"
+        "--data-dir",
+        type=Path,
+        default=None,
+        help="data folder (default: $MP_DATA_DIR, else <repo>/data)",
     )
     commands = parser.add_subparsers(dest="command", required=True)
     export = commands.add_parser("export", help="fetch the raw Cargo snapshot")
@@ -47,17 +47,14 @@ def make_parser() -> argparse.ArgumentParser:
         help="list every refusal in one pass (writes refusals.txt; needs --data-dir "
         "outside the repo); exits 1 if there is any",
     )
+    build_command.add_argument(
+        "--accept-fall",
+        action="store_true",
+        help="let a fall of more than half in the seasons with captains or staff through "
+        "(a renamed wiki template parameter would look the same: check the wiki first)",
+    )
     commands.add_parser("check", help="validate data/static/")
     return parser
-
-
-def use_utf8_output() -> None:
-    """Make stdout and stderr UTF-8: the warnings and errors hold Hebrew, and a Windows
-    console or pipe may be cp1252. A stream with no `reconfigure` is left as it is."""
-    for stream in (sys.stdout, sys.stderr):
-        reconfigure = getattr(stream, "reconfigure", None)
-        if callable(reconfigure):
-            reconfigure(encoding="utf-8", errors="replace")
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -72,7 +69,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         elif args.command == "build":
             if args.dry_run:
                 refuse_inside_repo(data_dir, "build --dry-run")
-            build.run(data_dir, args.dry_run)
+            build.run(data_dir, args.dry_run, args.accept_fall)
         else:
             validate.run(data_dir)
     except (CargoError, BuildError, CheckError, OSError, ValueError) as error:

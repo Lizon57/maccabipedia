@@ -10,7 +10,7 @@ const TITLE_ID = "stats-title";
 
 function NumberCell({ number }: { number: number | null }) {
   // A shirt number 0 is a number: test for null, never for truthiness.
-  return number === null ? <span className="sr-only">מספר לא ידוע</span> : <>{number}</>;
+  return number === null ? <span className="sr-only">מספר לא ידוע</span> : number;
 }
 
 function SideTable({ side }: { side: BasketballSide }) {

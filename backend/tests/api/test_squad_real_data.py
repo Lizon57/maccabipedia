@@ -7,8 +7,8 @@ import pytest
 
 from maccabipedia.api.schemas import SeasonGames, SquadPlayer
 from maccabipedia.api.store.static import StaticStore
-from maccabipedia.cli import default_data_dir
 from maccabipedia.domain.enums import Sport
+from maccabipedia.paths import repo_data_dir
 
 SEASONS = [
     (Sport.FOOTBALL, "1976-77"),
@@ -25,7 +25,7 @@ SEASONS = [
 
 @pytest.fixture(scope="module")
 def store() -> Iterator[StaticStore]:
-    yield StaticStore.load(default_data_dir())
+    yield StaticStore.load(repo_data_dir())
 
 
 def season(store: StaticStore, sport: Sport, slug: str) -> SeasonGames:

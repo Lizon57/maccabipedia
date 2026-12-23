@@ -9,8 +9,9 @@ import uvicorn
 
 from maccabipedia.api.app import create_app, spec_text
 from maccabipedia.api.store.static import StaticStore
-from maccabipedia.cli import default_data_dir, use_utf8_output
+from maccabipedia.console import use_utf8_output
 from maccabipedia.dataset.validate import CheckError
+from maccabipedia.paths import default_data_dir
 
 
 def default_openapi_path() -> Path:
@@ -28,7 +29,10 @@ def make_parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
     serve = commands.add_parser("serve", help="serve the API from data/static/")
     serve.add_argument(
-        "--data-dir", type=Path, default=None, help="data folder (default: <repo>/data)"
+        "--data-dir",
+        type=Path,
+        default=None,
+        help="data folder (default: $MP_DATA_DIR, else <repo>/data)",
     )
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8000)

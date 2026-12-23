@@ -70,11 +70,6 @@ class IdRegistry:
         ordered = dict(sorted(self._ids.items(), key=lambda item: item[1]))
         return json.dumps(ordered, ensure_ascii=False, indent=2) + "\n"
 
-    def save(self, path: Path) -> None:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("w", encoding="utf-8", newline="\n") as file:
-            file.write(self.dumps())
-
 
 def person_key(sport: Sport, match_key: str) -> str:
     """A Maccabi player or a coach of Maccabi (D36); per sport until T11 merges people."""

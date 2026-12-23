@@ -3,8 +3,8 @@
 import shutil
 from pathlib import Path
 
-from maccabipedia.cli import default_data_dir
 from maccabipedia.dataset import build
+from maccabipedia.paths import repo_data_dir
 
 
 def _files(root: Path) -> dict[str, bytes]:
@@ -12,7 +12,7 @@ def _files(root: Path) -> dict[str, bytes]:
 
 
 def test_committed_static_matches_a_fresh_build(tmp_path: Path) -> None:
-    real = default_data_dir()
+    real = repo_data_dir()
 
     # Work on copies only: the real data/ is never written.
     shutil.copytree(real / "raw", tmp_path / "raw")

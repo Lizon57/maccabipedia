@@ -4,6 +4,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import openapiTS, { astToString } from "openapi-typescript";
+import { sha256File } from "./health.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const args = process.argv.slice(2);
@@ -30,7 +31,12 @@ const header =
 const spec = JSON.parse(readFileSync(specPath, "utf8"));
 const ast = await openapiTS(spec);
 const body = astToString(ast).replace(/\r\n/g, "\n").trimEnd();
-const generated = `${header}${body}\n`;
+// The contract the site was built against: what /api/health must report (the gate, T36).
+// Hash of the spec file's bytes, as `health.mjs` and the API itself hash it.
+const contract =
+  "\n// SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.\n" +
+  `export const OPENAPI_SHA256 = "${sha256File(specPath)}";\n`;
+const generated = `${header}${body}\n${contract}`;
 
 if (check) {
   const current = existsSync(outPath) ? readFileSync(outPath) : null;

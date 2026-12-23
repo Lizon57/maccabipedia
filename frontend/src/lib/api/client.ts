@@ -1,9 +1,12 @@
-// The one API client. Server-side only: it reads process.env and must not be imported by a
-// "use client" file. Every call is uncached (D68); cache tags will go here later.
+// The one API client. Server-side only: it reads process.env, and `server-only` makes
+// `next build` and `next dev` fail on any "use client" file that reaches it (T36). Every call
+// is uncached (D68); cache tags will go here later.
+import "server-only";
+import { API_BASE_URL } from "./base-url";
 import type { GameDetail, SeasonGames, SeasonSummary, Sport } from "./types";
 
-// next.config.ts repeats this default for the /api rewrite.
-export const API_BASE_URL = process.env.API_INTERNAL_URL ?? "http://127.0.0.1:8000";
+/** One call's whole budget, the body included: a hung API fails a page instead of hanging it. */
+export const API_TIMEOUT_MS = 5000;
 
 export class ApiError extends Error {
   readonly status: number;
@@ -19,24 +22,47 @@ export class ApiError extends Error {
   }
 }
 
-/** GET base + path. 404 gives null; any other failure throws ApiError. */
+function failed(error: unknown, url: string, status = 0): ApiError {
+  const timedOut = error instanceof Error && error.name === "TimeoutError";
+  const reason = timedOut
+    ? `no answer in ${API_TIMEOUT_MS} ms`
+    : error instanceof Error
+      ? error.message
+      : String(error);
+  return new ApiError(`API request failed: ${reason}`, status, url, "");
+}
+
+/** GET base + path. 404 gives null; any other failure (a timeout while reading the body too)
+ * throws ApiError. */
 async function getJson<T>(path: string): Promise<T | null> {
   const url = `${API_BASE_URL}${path}`;
+  const signal = AbortSignal.timeout(API_TIMEOUT_MS);
   let response: Response;
   try {
-    response = await fetch(url, { cache: "no-store", headers: { Accept: "application/json" } });
+    response = await fetch(url, {
+      cache: "no-store",
+      headers: { Accept: "application/json" },
+      signal,
+    });
   } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
-    throw new ApiError(`API request failed: ${reason}`, 0, url, "");
+    throw failed(error, url);
   }
+  // The timeout covers the body: a read that stalls rejects like a failed fetch.
+  const readText = async (): Promise<string> => {
+    try {
+      return await response.text();
+    } catch (error) {
+      throw failed(error, url, response.status);
+    }
+  };
   if (response.status === 404) return null;
   if (!response.ok) {
-    const body = await response.text();
+    const body = await readText();
     throw new ApiError(`API returned ${response.status}`, response.status, url, body.slice(0, 500));
   }
   const contentType = response.headers.get("content-type") ?? "";
   if (!contentType.includes("application/json")) {
-    const body = await response.text();
+    const body = await readText();
     throw new ApiError(
       `API returned ${contentType || "no content-type"} instead of JSON`,
       response.status,
@@ -44,7 +70,7 @@ async function getJson<T>(path: string): Promise<T | null> {
       body.slice(0, 500),
     );
   }
-  const text = await response.text();
+  const text = await readText();
   try {
     return JSON.parse(text) as T;
   } catch {

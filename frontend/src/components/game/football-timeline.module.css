@@ -154,7 +154,6 @@
 }
 
 .label {
-  box-sizing: border-box;
   display: flex;
   flex: none;
   align-items: center;

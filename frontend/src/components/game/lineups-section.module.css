@@ -28,6 +28,7 @@
 
 .swatch {
   display: inline-block;
+  box-sizing: content-box; /* 18px by 12px plus the border (borders snap at 125%) */
   inline-size: 18px;
   block-size: 12px;
   border: 1px solid var(--color-bg-level);

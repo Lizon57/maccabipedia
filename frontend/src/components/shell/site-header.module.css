@@ -31,7 +31,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  box-sizing: border-box;
   inline-size: var(--disc-size);
   block-size: var(--disc-size);
   border: var(--disc-border) solid var(--color-border-inverse-strong);

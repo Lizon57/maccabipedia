@@ -64,11 +64,13 @@ export function HeroBand({
                   ))}
                 </ol>
               </nav>
-              <p
-                className={`${styles.accent} ${accentTone === "white" ? styles["accent-white"] : ""}`}
-              >
-                {accent}
-              </p>
+              {accent ? (
+                <p
+                  className={`${styles.accent} ${accentTone === "white" ? styles["accent-white"] : ""}`}
+                >
+                  {accent}
+                </p>
+              ) : null}
             </div>
             {topEnd ? <div className={styles["top-end"]}>{topEnd}</div> : null}
           </div>

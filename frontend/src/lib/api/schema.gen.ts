@@ -772,3 +772,6 @@ export interface operations {
         };
     };
 }
+
+// SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
+export const OPENAPI_SHA256 = "fc478167b500dc93165e999b6a181f2db4f90cd626e6543b634d6c4f9850e804";

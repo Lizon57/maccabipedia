@@ -95,7 +95,7 @@ Never edit that repository from here.
 | Path | What |
 |---|---|
 | `.claude/agents/` | The team (see Workflow) |
-| `docs/` | Roadmap, task files, decisions, stack, data pipeline, games, features, target schema (partly tracked: see `.gitignore`) |
+| `docs/` | Roadmap, task files, decisions, architecture, stack, data pipeline, API, front end, games, features, target schema (partly tracked: see `.gitignore`) |
 | `docs/conventions.md` | The standing rules, imported above |
 | `frontend/` | The Next.js app (pnpm): site shell, game page, shared UI blocks, generated API types, RTL and no-red checks (`docs/frontend.md`) |
 | `backend/` | The Python project (uv): `mp-data` pipeline and the read API `mp-api` (`docs/data-pipeline.md`, `docs/api.md`) |
@@ -103,16 +103,16 @@ Never edit that repository from here.
 | `.github/dependabot.yml` | Dependabot: weekly dependency PRs for `frontend`, `backend` and the workflows (D92) |
 | `data/` | Committed raw Cargo snapshot, ID registry (`ids.json`) and static JSON |
 
-Commands, from `backend/`:
+Commands, from `backend/` (the data folder of every `mp-data` and `mp-api` command is `--data-dir`, else `$MP_DATA_DIR`, else the checkout's `data/`):
 
 | Command | Does |
 |---|---|
 | `uv run mp-data export [--refresh]` | Fetch the raw Cargo snapshot |
 | `uv run mp-data --data-dir <dir> export --seasons all` | Whole-wiki snapshot, only outside the repo (`docs/data-pipeline.md`) |
-| `uv run mp-data build` | Raw snapshot to `data/static/` and `data/ids.json`, then check |
+| `uv run mp-data build [--accept-fall]` | Raw snapshot to `data/static/` and `data/ids.json`, checked before it replaces the old data; `--accept-fall` lets a real fall in season-page captains or staff through |
 | `uv run mp-data --data-dir <dir> build --dry-run` | Build listing every refusal in `<dir>/refusals.txt`, only outside the repo |
 | `uv run mp-data check` | Validate `data/static/` |
-| `uv run mp-api serve [--data-dir PATH] [--host H] [--port N]` | Serve the read API from `data/static/` (default `127.0.0.1:8000`) |
+| `uv run mp-api serve [--data-dir PATH] [--host H] [--port N]` | Serve the read API from the data folder's `static/` (default `127.0.0.1:8000`) |
 | `uv run mp-api openapi [--check]` | Write `backend/openapi.json`; with `--check`, fail if it is out of date |
 | `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest` | Quality gate |
 

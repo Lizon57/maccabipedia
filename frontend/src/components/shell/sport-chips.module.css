@@ -22,7 +22,6 @@
   align-items: center;
   justify-content: center;
   gap: var(--chip-gap, 4px);
-  box-sizing: border-box;
   min-block-size: var(--chip-block-size, 28px);
   padding-inline: var(--chip-padding-inline, 10px);
   border-radius: var(--chip-radius, 999px);
@@ -48,6 +47,7 @@
   display: var(--chip-box-display, none);
   align-items: center;
   justify-content: center;
+  box-sizing: content-box; /* 18px plus the border (borders snap at 125%) */
   inline-size: 18px;
   block-size: 18px;
   border-radius: 5px;

@@ -151,3 +151,12 @@ def test_a_nameless_volleyball_line_with_a_value_is_still_refused() -> None:
         problems: list[str] = []
         assert decode_volleyball([row], problems).players == []
         assert any("PlayerName is missing" in p for p in problems)
+
+
+def test_a_bad_volleyball_player_score_is_one_problem() -> None:
+    row = {**fx.volleyball_row(PAGE, "דני כהן", 1, 7, number=3), "PlayerScore": "שבע"}
+    problems: list[str] = []
+    decode_volleyball([row], problems)
+    assert [p for p in problems if "PlayerScore" in p] == [
+        f"{PAGE} row 1: PlayerScore is not an integer: 'שבע'"
+    ]

@@ -57,6 +57,17 @@ describe("token files", () => {
     expect(readdirSync(TOKENS).sort()).toEqual([...ORDER].sort());
   });
 
+  it("every --text-* size is in rem, so the browser's font size scales the text", () => {
+    const sizes = [
+      ...stripComments(read(path.join(TOKENS, "typography.css"))).matchAll(
+        /(--text-[\w-]+)\s*:\s*([^;]+);/g,
+      ),
+    ];
+    expect(sizes.length).toBeGreaterThan(0);
+    const notRem = sizes.filter((m) => !/^\d*\.?\d+rem$/.test((m[2] as string).trim()));
+    expect(notRem.map((m) => m[1])).toEqual([]);
+  });
+
   it("each token is defined in one file only", () => {
     const owner = new Map<string, string>();
     const dupes: string[] = [];

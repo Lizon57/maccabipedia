@@ -100,7 +100,6 @@
     display: block;
     block-size: 100%;
     padding-block-start: var(--space-6);
-    box-sizing: border-box;
   }
 
   .list {

@@ -15,7 +15,7 @@ from fastapi.responses import JSONResponse, Response
 from maccabipedia.api.routes import get_store, router
 from maccabipedia.api.store.base import Store
 from maccabipedia.api.store.static import StaticStore
-from maccabipedia.cli import default_data_dir
+from maccabipedia.paths import default_data_dir
 
 __all__ = ["create_app", "default_app", "get_store"]
 

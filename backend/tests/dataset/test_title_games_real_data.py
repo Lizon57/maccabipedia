@@ -2,7 +2,7 @@
 
 import json
 
-from maccabipedia.cli import default_data_dir
+from maccabipedia.paths import repo_data_dir
 
 # Page IDs and dates of the games the wiki's title-game categories mark in our 9 seasons.
 TITLE_GAMES = {
@@ -28,7 +28,7 @@ TITLE_GAMES = {
 def test_the_committed_games_mark_exactly_the_title_games() -> None:
     for sport, expected in TITLE_GAMES.items():
         found: dict[int, str] = {}
-        for path in (default_data_dir() / "static" / sport / "games").glob("*.json"):
+        for path in (repo_data_dir() / "static" / sport / "games").glob("*.json"):
             for game in json.loads(path.read_text(encoding="utf-8")):
                 if game["won_title"]:
                     found[game["wiki_page_id"]] = game["played_on"]

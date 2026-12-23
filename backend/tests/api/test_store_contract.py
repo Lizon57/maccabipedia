@@ -14,23 +14,23 @@ from maccabipedia.api import assemble
 from maccabipedia.api.schemas import SEASON_SLUG_PATTERN, Boxscore, GameDetail, Score
 from maccabipedia.api.store.base import Store
 from maccabipedia.api.store.static import StaticStore
-from maccabipedia.cli import default_data_dir
 from maccabipedia.dataset.validate import CheckError
 from maccabipedia.domain import shelf
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import Achievement, Competition, Game
 from maccabipedia.domain.season_slug import season_slug
+from maccabipedia.paths import repo_data_dir
 
 
 @pytest.fixture(params=["static"])
 def store(request: pytest.FixtureRequest) -> Store:
     if request.param == "static":
-        return StaticStore.load(default_data_dir())
+        return StaticStore.load(repo_data_dir())
     raise ValueError(f"unknown store param: {request.param!r}")
 
 
 def test_data_version_is_the_manifest_hash(store: Store) -> None:
-    manifest = default_data_dir() / "static" / "manifest.json"
+    manifest = repo_data_dir() / "static" / "manifest.json"
     assert store.data_version() == hashlib.sha256(manifest.read_bytes()).hexdigest()
 
 
@@ -96,21 +96,22 @@ def test_radius_game(store: Store) -> None:
 
 def _refs(sport: Sport) -> assemble.Refs:
     """Only `competitions` is read by `season_record`."""
-    path = default_data_dir() / "static" / sport.value / "competitions.json"
+    path = repo_data_dir() / "static" / sport.value / "competitions.json"
     comps = [Competition.model_validate(raw) for raw in json.loads(path.read_text("utf-8"))]
     return assemble.Refs(seasons={}, teams={}, competitions={c.id: c for c in comps}, venues={})
 
 
 def test_every_record_adds_up_and_equals_record_of_games(store: Store) -> None:
-    root = default_data_dir() / "static"
+    root = repo_data_dir() / "static"
     for sport in Sport:
         for summary in store.seasons(sport):
             r = summary.record
             assert r.wins + r.draws + r.losses + r.no_result == r.games
             path = root / sport.value / "games" / f"{summary.season.slug}.json"
+            # a season with a shown title and no games has no games file (whole wiki, T36)
             rows = [
                 Game.model_validate_json(json.dumps(raw))
-                for raw in json.loads(path.read_text("utf-8"))
+                for raw in (json.loads(path.read_text("utf-8")) if path.exists() else [])
             ]
             assert assemble.season_record(rows, sport, _refs(sport)) == r
             page = store.season_games(sport, summary.season.slug)
@@ -144,7 +145,7 @@ def test_games_of_other_sports_and_non_games_are_none(store: Store) -> None:
     team_ids = {
         t["id"]
         for t in json.loads(
-            (default_data_dir() / "static" / "football" / "teams.json").read_text("utf-8")
+            (repo_data_dir() / "static" / "football" / "teams.json").read_text("utf-8")
         )
     }
     for team_id in team_ids:
@@ -175,7 +176,7 @@ def test_unknown_or_malformed_season_is_none(store: Store) -> None:
 
 @pytest.fixture
 def data_copy(tmp_path: Path) -> Iterator[Path]:
-    shutil.copytree(default_data_dir() / "static", tmp_path / "static")
+    shutil.copytree(repo_data_dir() / "static", tmp_path / "static")
     yield tmp_path
 
 
@@ -202,7 +203,7 @@ def test_invalid_data_stops_start_up(data_copy: Path) -> None:
 
 def test_achievements_equal_season_shelf_of_the_rows(store: Store) -> None:
     """Official entries only, by rank, as `shelf.season_shelf` (a Postgres store must match)."""
-    root = default_data_dir() / "static"
+    root = repo_data_dir() / "static"
     for sport in Sport:
         refs = _refs(sport)
         rows = [

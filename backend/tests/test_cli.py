@@ -5,14 +5,16 @@ from pathlib import Path
 import pytest
 
 from maccabipedia.cargo.client import CargoError
-from maccabipedia.cli import default_data_dir, main, use_utf8_output
+from maccabipedia.cli import main
+from maccabipedia.console import use_utf8_output
 from maccabipedia.dataset.build import BuildError
 from maccabipedia.dataset.validate import CheckError
+from maccabipedia.paths import repo_data_dir
 
 
 def test_default_data_dir_is_next_to_backend() -> None:
-    assert (default_data_dir().parent / "backend" / "pyproject.toml").exists()
-    assert default_data_dir().name == "data"
+    assert (repo_data_dir().parent / "backend" / "pyproject.toml").exists()
+    assert repo_data_dir().name == "data"
 
 
 @pytest.mark.parametrize(
@@ -64,25 +66,29 @@ def test_scope_and_dry_run_are_passed_on(monkeypatch: pytest.MonkeyPatch, tmp_pa
     )
     monkeypatch.setattr(
         "maccabipedia.dataset.build.run",
-        lambda data_dir, dry_run=False: calls.append(("build", data_dir, dry_run)),
+        lambda data_dir, dry_run=False, accept_fall=False: calls.append(
+            ("build", data_dir, dry_run, accept_fall)
+        ),
     )
     out = str(tmp_path)
     assert main(["--data-dir", out, "export"]) == 0
     assert main(["--data-dir", out, "export", "--seasons", "all", "--refresh"]) == 0
     assert main(["--data-dir", out, "build"]) == 0
     assert main(["--data-dir", out, "build", "--dry-run"]) == 0
+    assert main(["--data-dir", out, "build", "--accept-fall"]) == 0
     assert calls == [
         ("export", tmp_path, False, "slice"),
         ("export", tmp_path, True, "all"),
-        ("build", tmp_path, False),
-        ("build", tmp_path, True),
+        ("build", tmp_path, False, False),
+        ("build", tmp_path, True, False),
+        ("build", tmp_path, False, True),
     ]
 
 
 def test_dry_run_with_refusals_exits_1(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    def refuse(data_dir: Path, dry_run: bool = False) -> None:
+    def refuse(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> None:
         raise BuildError(["bad hour in 7"])
 
     monkeypatch.setattr("maccabipedia.dataset.build.run", refuse)
@@ -129,7 +135,7 @@ def check_refused(
 
     monkeypatch.setattr("maccabipedia.cargo.snapshot.run", must_not_run)
     monkeypatch.setattr("maccabipedia.dataset.build.run", must_not_run)
-    repo = str(default_data_dir())
+    repo = str(repo_data_dir())
     assert main([part.replace("{repo}", repo) for part in argv]) == 1
     err = capsys.readouterr().err
     assert "never runs inside the repo" in err

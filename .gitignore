@@ -11,6 +11,11 @@ node_modules/
 *.tsbuildinfo
 next-env.d.ts
 
+# A build in progress or crashed (backend/src/maccabipedia/dataset/output.py)
+data/static.new/
+data/static.old/
+data/ids.json.new
+
 # Local
 .env
 .env.*
@@ -18,7 +23,7 @@ next-env.d.ts
 .DS_Store
 Thumbs.db
 
-# Planning docs: kept local for now, tracked later by the owner
+# Planning docs: only the ones listed below are tracked (the owner decides which)
 docs/*
 !docs/roadmap.md
 !docs/stack.md
@@ -27,6 +32,10 @@ docs/*
 !docs/decisions.md
 !docs/conventions.md
 !docs/code-review.md
+!docs/architecture.md
+!docs/README.md
+!docs/api.md
+!docs/frontend.md
 !docs/schema/
 !docs/tasks/
 docs/tasks/*

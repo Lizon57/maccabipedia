@@ -1,0 +1,40 @@
+// The gate's question (T36): is the API there, and is it the one this site was built for?
+// Used by `proxy.ts` before every page. No `server-only` (the proxy bundle is not a server
+// component bundle), but it is as server-side as `client.ts`: it reads process.env.
+import { API_BASE_URL } from "./base-url";
+import { OPENAPI_SHA256 } from "./schema.gen";
+
+/** `ok`; `down` (no good answer in time); `contract`: it answers, with another contract. */
+export type ApiState = "ok" | "down" | "contract";
+
+export const HEALTH_TIMEOUT_MS = 2000;
+
+/** Never throws, and never takes longer than `HEALTH_TIMEOUT_MS` (the body is read under the
+ * same signal). Any difference of the contract hash counts: a hash has no order. */
+export async function apiState(): Promise<ApiState> {
+  const url = `${API_BASE_URL}/api/health`;
+  let body: unknown;
+  try {
+    const response = await fetch(url, {
+      cache: "no-store",
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(HEALTH_TIMEOUT_MS),
+    });
+    if (response.status !== 200) return "down";
+    if (!(response.headers.get("content-type") ?? "").includes("application/json")) return "down";
+    body = await response.json();
+  } catch {
+    return "down";
+  }
+  if (typeof body !== "object" || body === null) return "down";
+  const { status, openapi_sha256: hash } = body as Record<string, unknown>;
+  if (status !== "ok") return "down";
+  if (hash === OPENAPI_SHA256) return "ok";
+  console.error(
+    `The API at ${API_BASE_URL} serves another contract than this site was built with: ` +
+      `API ${typeof hash === "string" ? hash : "(none)"}, site ${OPENAPI_SHA256}. ` +
+      "Restart the API from this checkout (`pnpm dev` from the repo root), or rebuild the site. " +
+      "If the API schema changed: run `uv run mp-api openapi` in backend/, then `pnpm api:types` in frontend/.",
+  );
+  return "contract";
+}

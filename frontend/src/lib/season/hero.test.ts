@@ -299,6 +299,17 @@ describe("edge cases", () => {
     );
     expect(m.span).toBe("ספטמבר 1976 – יוני 1977");
   });
+  it("has no count, span or facts for a season with no game at all, but keeps its shelf", () => {
+    const m = seasonHeroModel(
+      season("football", "1937/38", record({}), [entry("ליגה", null, "championship")], []),
+      NONE,
+    );
+    expect(m.gamesCount).toBeNull();
+    expect(m.span).toBeNull();
+    expect(m.facts).toBeNull();
+    expect(m.titles).toEqual({ count: 1, word: "תואר" });
+    expect(m.shelf).toHaveLength(1);
+  });
   it("has no span for a season with no games, and a single official game", () => {
     expect(seasonHeroModel(season("football", "1937", record({}), [], []), NONE).span).toBeNull();
     const one = seasonHeroModel(

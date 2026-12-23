@@ -45,3 +45,9 @@
     gap: var(--space-4);
   }
 }
+
+/* The line under the bar of a season with no game at all. */
+.empty {
+  margin: 0;
+  font-size: var(--text-md);
+}

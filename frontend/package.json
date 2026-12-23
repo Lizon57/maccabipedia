@@ -11,7 +11,7 @@
     "dev": "next dev --port 3000",
     "build": "next build",
     "start": "next start --port 3000",
-    "lint": "biome check . && node scripts/check-rtl.mjs",
+    "lint": "biome check --error-on-warnings . && node scripts/check-rtl.mjs",
     "format": "biome check --write .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",

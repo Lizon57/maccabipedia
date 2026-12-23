@@ -18,7 +18,8 @@ export type SeasonHeroModel = {
   breadcrumb: CrumbItem[];
   /** The months of the official games (all games when none is official); null with no games. */
   span: string | null;
-  gamesCount: string;
+  /** null when the season has no game at all: no line (the games section says so). */
+  gamesCount: string | null;
   /** null when no title was won: no box at all. */
   titles: { count: number; word: string } | null;
   /** API order; [] means no shelf. */
@@ -115,7 +116,7 @@ export function seasonHeroModel(
       { key: "seasons", label: "כל העונות", href: links.sportsSeasons() },
     ],
     span: seasonSpan(data),
-    gamesCount: officialGamesText(data.record.games),
+    gamesCount: data.games.length === 0 ? null : officialGamesText(data.record.games),
     titles: won > 0 ? { count: won, word: titlesWord(won) } : null,
     shelf: data.achievements.map(shelfCard),
     facts: data.record.games > 0 ? SEASON_FACTS[data.sport](data.record) : null,

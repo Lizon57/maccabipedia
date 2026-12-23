@@ -24,7 +24,7 @@ def test_a_new_key_does_not_move_old_ids(tmp_path: Path) -> None:
     path = tmp_path / "ids.json"
     registry = IdRegistry()
     registry.assign(["m", "z"])
-    registry.save(path)
+    path.write_text(registry.dumps(), encoding="utf-8", newline="\n")
 
     again = IdRegistry.load(path)
     again.assign(["a", "m", "z"])
@@ -37,11 +37,11 @@ def test_stable_across_runs(tmp_path: Path) -> None:
     path = tmp_path / "ids.json"
     registry = IdRegistry()
     registry.assign(["x", "y"])
-    registry.save(path)
+    path.write_text(registry.dumps(), encoding="utf-8", newline="\n")
     first = path.read_bytes()
     again = IdRegistry.load(path)
     again.assign(["x", "y"])
-    again.save(path)
+    path.write_text(again.dumps(), encoding="utf-8", newline="\n")
     assert path.read_bytes() == first
     assert first.endswith(b"\n")
     assert b"\r" not in first

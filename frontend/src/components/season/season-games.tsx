@@ -1,7 +1,7 @@
 import { PageColumn } from "@/components/ui/page-column";
 import { SectionCard } from "@/components/ui/section-card";
 import { Tabs } from "@/components/ui/tabs";
-import { GAMES_TITLE, gamesText, KIND_TABS_LABEL } from "@/lib/labels";
+import { GAMES_TITLE, gamesText, KIND_TABS_LABEL, NO_GAMES_TEXT } from "@/lib/labels";
 import type { CompetitionGroup, KindTab } from "@/lib/season/games";
 import { competitionHeadingId, GAMES_HEADING, kindPanelId } from "@/lib/season/section-ids";
 import { GameCard } from "./game-card";
@@ -34,10 +34,21 @@ function Groups({ groups }: { groups: CompetitionGroup[] }) {
 }
 
 /** "משחקים": the season's official games under a title bar, in a tab per kind of competition. A
- * season with one kind has no tab list; with scripting off every kind shows, one after another. */
-export function SeasonGames({ kinds }: { kinds: KindTab[] }) {
+ * season with one kind has no tab list; with scripting off every kind shows, one after another.
+ * `noGames`: the season has no game at all (not even an unofficial one), and says so. A season
+ * with only unofficial games shows nothing, as before. */
+export function SeasonGames({ kinds, noGames = false }: { kinds: KindTab[]; noGames?: boolean }) {
   const [first] = kinds;
-  if (first === undefined) return null;
+  if (first === undefined) {
+    if (!noGames) return null;
+    return (
+      <PageColumn className={styles.root}>
+        <SectionCard id={GAMES_HEADING} title={GAMES_TITLE} bar>
+          <p className={styles.empty}>{NO_GAMES_TEXT}</p>
+        </SectionCard>
+      </PageColumn>
+    );
+  }
   return (
     <PageColumn className={styles.root}>
       <SectionCard id={GAMES_HEADING} title={GAMES_TITLE} bar>

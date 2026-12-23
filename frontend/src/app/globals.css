@@ -1,5 +1,12 @@
 @import "../styles/tokens.css";
 
+/* One box model for every element: a width or height includes padding and border. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 /* The shell fills the window: header on top, main takes the rest (a footer would sit at the
    bottom even on a short page). */
 body {

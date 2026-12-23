@@ -303,7 +303,7 @@ def _empty_line(row: Row) -> bool:
 def decode_volleyball(rows: Sequence[Row], problems: list[str]) -> Decoded:
     decoded = Decoded()
     for page_id, page_rows in _by_page(rows, problems).items():
-        parsed: list[tuple[str, int, Row, str]] = []
+        parsed: list[tuple[str, int, Row, str, int | None]] = []
         for index, row in enumerate(page_rows):
             where = f"{page_id} Volleyball_Players_Game_Events row {index + 1}"
             if _empty_line(row):
@@ -312,16 +312,13 @@ def decode_volleyball(rows: Sequence[Row], problems: list[str]) -> Decoded:
             side = _side(row, 2, where, problems)
             name = _name(row, where, problems)
             if side is not None and name is not None:
-                parsed.append((side, index, row, name))
-        scored = {
-            side
-            for side, index, row, _ in parsed
-            if _int(row, "PlayerScore", f"{page_id} row {index + 1}", problems) is not None
-        }
-        lines = _number_lines([(side, index) for side, index, _, _ in parsed])
-        for side, index, row, name in parsed:
+                # read once: a bad value is one problem, not one per loop
+                points = _int(row, "PlayerScore", f"{page_id} row {index + 1}", problems)
+                parsed.append((side, index, row, name, points))
+        scored = {side for side, _, _, _, points in parsed if points is not None}
+        lines = _number_lines([(side, index) for side, index, _, _, _ in parsed])
+        for side, index, row, name, points in parsed:
             where = f"{page_id} row {index + 1}"
-            points = _int(row, "PlayerScore", where, problems)
             if points is None and side in scored:
                 points = 0  # a side with recorded points: no entry means none scored
             decoded.players.append(

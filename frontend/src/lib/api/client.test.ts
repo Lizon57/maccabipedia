@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { API_BASE_URL, ApiError, getGame, getSeasonGames, listSeasons } from "./client";
+import { API_BASE_URL } from "./base-url";
+import { ApiError, getGame, getSeasonGames, listSeasons } from "./client";
 
 function stubFetch(response: Response | Error) {
   const fn = vi.fn(async () => {
@@ -106,5 +107,80 @@ describe("listSeasons", () => {
     await expect(listSeasons("basketball")).rejects.toBeInstanceOf(ApiError);
     stubFetch(new Response("boom", { status: 500, headers: { "content-type": "text/plain" } }));
     await expect(listSeasons("basketball")).rejects.toMatchObject({ status: 500 });
+  });
+});
+
+describe("the timeout", () => {
+  const timeoutError = () => new DOMException("The operation timed out.", "TimeoutError");
+
+  /** Replaces the 5 s timer by a signal the test fires itself. */
+  function controlledTimeout() {
+    const controller = new AbortController();
+    const spy = vi.spyOn(AbortSignal, "timeout").mockReturnValue(controller.signal);
+    return { spy, fire: () => controller.abort(timeoutError()) };
+  }
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it("gives every call a 5 s signal", async () => {
+    const { spy } = controlledTimeout();
+    const fetchMock = stubFetch(json([]));
+    await listSeasons("football");
+    expect(spy).toHaveBeenCalledWith(5000);
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
+  });
+
+  it("turns a request that never answers into an ApiError", async () => {
+    const { fire } = controlledTimeout();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        (_url: string, init: RequestInit) =>
+          new Promise<Response>((_resolve, reject) => {
+            init.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+          }),
+      ),
+    );
+    const pending = getGame("football", 1).catch((e) => e);
+    fire();
+    const error = await pending;
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error.status).toBe(0);
+    expect(error.message).toContain("no answer in 5000 ms");
+  });
+
+  it("turns a body that stalls into an ApiError too, so fetchSeasonList cannot rethrow it", async () => {
+    const { fire } = controlledTimeout();
+    const stalled = new ReadableStream({
+      start(stream) {
+        stream.enqueue(new TextEncoder().encode("[{"));
+      },
+    });
+    const response = new Response(stalled, { headers: { "content-type": "application/json" } });
+    // The stream is cancelled by the abort in a real fetch; here the read rejects when it fires.
+    vi.spyOn(response, "text").mockImplementation(
+      () =>
+        new Promise<string>((_resolve, reject) => {
+          setTimeout(() => reject(timeoutError()), 0);
+        }),
+    );
+    stubFetch(response);
+    const pending = listSeasons("football").catch((e) => e);
+    fire();
+    const error = await pending;
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error.status).toBe(200);
+    expect(error.message).toContain("no answer in 5000 ms");
+  });
+
+  it("does the same for a stalled error body", async () => {
+    controlledTimeout();
+    const response = new Response("x", { status: 502 });
+    vi.spyOn(response, "text").mockRejectedValue(timeoutError());
+    stubFetch(response);
+    await expect(getGame("football", 1)).rejects.toMatchObject({ name: "ApiError", status: 502 });
   });
 });

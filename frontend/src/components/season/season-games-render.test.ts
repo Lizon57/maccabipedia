@@ -31,7 +31,7 @@ function game(over: Partial<GameSummary> = {}): GameSummary {
   };
 }
 
-function render(games: GameSummary[]): string {
+function render(games: GameSummary[], noGames = false): string {
   const data: SeasonData = {
     sport: "football",
     season: { id: 1, label: "2021/22", slug: "2021-22", start_year: 2021 },
@@ -49,7 +49,9 @@ function render(games: GameSummary[]): string {
     games,
     squad: { coaches: [], staff: [], players: [], lineups_partial: false },
   };
-  return renderToStaticMarkup(createElement(SeasonGames, { kinds: seasonGamesModel(data) }));
+  return renderToStaticMarkup(
+    createElement(SeasonGames, { kinds: seasonGamesModel(data), noGames }),
+  );
 }
 
 const linksOf = (out: string) => out.match(/<a [^>]*>[\s\S]*?<\/a>/g) ?? [];
@@ -73,6 +75,21 @@ const HEAD = "29 באוגוסט 2021 מחזור 1";
 describe("SeasonGames", () => {
   it("renders nothing for a season with no official game", () => {
     expect(render([game({ competition: FRIENDLY })])).toBe("");
+    // Unofficial games are games: the empty line is only for a season with none at all.
+    expect(render([game({ competition: FRIENDLY })], false)).toBe("");
+  });
+
+  it("says so under the bar of a season with no game at all", () => {
+    const out = render([], true);
+    expect(out).toContain('aria-labelledby="games-heading"');
+    expect(out).toContain('id="games-heading"');
+    expect(textOf(out)).toBe("משחקים אין משחקים ידועים לעונה זו");
+    expect(linksOf(out)).toEqual([]);
+    expect(render([], false)).toBe("");
+  });
+
+  it("never shows the empty line beside real games", () => {
+    expect(render([game()], true)).not.toContain("אין משחקים ידועים");
   });
 
   it("has one link per official game, and no aria-label on or in any of them", () => {

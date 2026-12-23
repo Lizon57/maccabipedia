@@ -40,7 +40,7 @@ export function SeasonHero({ model, sport, topEnd }: Props) {
             {model.h1}
             <span className="sr-only">{model.h1Sport}</span>
           </h1>
-          <p className={styles.count}>{model.gamesCount}</p>
+          {model.gamesCount !== null && <p className={styles.count}>{model.gamesCount}</p>}
         </div>
         {model.titles && (
           <p className={styles.titles}>

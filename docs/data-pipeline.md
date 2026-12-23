@@ -1,6 +1,6 @@
 # Data pipeline
 
-Status: current, after T01, T07, T15, T12, T30 and T35 (D55–D63, D82, D83, D94–D96, D100–D103, D106). Python project in `backend/` (uv, Python 3.14,
+Status: current, after T01, T07, T15, T12, T30, T35 and T36 (D55–D63, D82, D83, D94–D96, D100–D103, D106, D109). Python project in `backend/` (uv, Python 3.14,
 package `maccabipedia`); the read API (T04) shares it, see `api.md`. Wiki is only read, never written (D51).
 
 ## Folders
@@ -8,11 +8,13 @@ package `maccabipedia`); the read API (T04) shares it, see `api.md`. Wiki is onl
 ```
 backend/src/maccabipedia/
   cli.py                 mp-data export | build | check
+  paths.py               repo_data_dir() (the checkout's data/), default_data_dir() (MP_DATA_DIR, else the checkout)
+  console.py             use_utf8_output (shared by both commands; the API never imports cli.py)
   api/                   the read API, mp-api serve | openapi (api.md)
   text/names.py          decode_entities, canonical_text, match_key (D45)
   cargo/                 client.py (paged, checked), config.py (seasons, tables), snapshot.py
   domain/                enums, models (Pydantic), rules, shelf, season_slug: what the build and the API share; imports nothing from dataset/ or api/
-  dataset/               ids, build (orchestrates), refusals (refusals.txt rows), validate
+  dataset/               ids, build (orchestrates), output (write beside, swap, recover, fall check), refusals (refusals.txt rows), validate
   dataset/tables/        one module per output table (games, seasons, venues, teams, competitions, achievements, people, lineups, events, player_lines, periods, officials; game_rows, player_rows, boxscores, profiles, season_pages, squads and common are shared helpers); no file access
 data/
   raw/cargo/manifest.json, games/{f,b,v}_games/<1976-77>.json,
@@ -22,6 +24,7 @@ data/
   lookups/{f,b,v}_profiles.json, season_pages/{b,v}_season_pages.json,
   lookups/{f,b,v}_title_games.json
   ids.json                                         the ID registry
+  static.new/, static.old/, ids.json.new           only while a build runs or crashed (git-ignored)
   static/manifest.json, seasons.json, venues.json, people.json  shared
   static/<sport>/teams.json, competitions.json, achievements.json, profiles.json, (basketball, volleyball) season_captains.json, season_staff.json, games/<1976-77>.json,
     lineups/, officials/ and (football) events/, (basketball, volleyball) periods/, player_lines/, per season
@@ -35,18 +38,26 @@ Everything in `data/` is committed.
 |---|---|
 | `uv run mp-data export [--refresh]` | Fetches missing raw files from Cargo (all with `--refresh`) |
 | `uv run mp-data --data-dir <dir> export --seasons all` | The whole wiki, outside the repo (below) |
-| `uv run mp-data build` | Raw to `data/static/` and `data/ids.json`, then runs `check` |
+| `uv run mp-data build [--accept-fall]` | Raw to `data/static/` and `data/ids.json`, checked before it replaces the old data (below). `--accept-fall` lets a real fall in the season pages' captains or staff through |
 | `uv run mp-data --data-dir <dir> build --dry-run` | Build with every refusal listed (below) |
 | `uv run mp-data check` | Validates `data/static/` alone |
 | `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest` | Quality gate |
 
-`--data-dir` defaults to `<repo>/data`. A second `export` without `--refresh` makes no
-requests; a second `build` changes no byte.
+`--data-dir` defaults to `$MP_DATA_DIR` (empty counts as unset), else `<repo>/data`; `mp-api serve`
+reads the same variable. `refuse_inside_repo` and the tests always use the checkout, never the
+variable. A second `export` without `--refresh` makes no requests; a second `build` changes no byte.
+
+## Safe build (T36, D109)
+
+- **Order:** write `static.new/` and `ids.json.new` (never into the live `ids.json`), check `static.new/`, swap `static` to `static.old` and `static.new` to `static`, replace `ids.json` in one atomic step (a failure undoes the swap), delete `static.old/`. A build that fails before the swap changes nothing; a dry run swaps even after a failed check, since that is its purpose.
+- **Crashes** (`output.py` holds the table): the next build runs `recover` first, putting `static.old/` back if `static/` is missing and deleting the leftovers. After a crash between the swap and the registry replace the data is new and the registry old; the same raw files give the same IDs, and the static up-to-date test stops that state from being committed.
+- **Windows:** a folder cannot be renamed while a program has a file in it open or a terminal stands in it; a refused rename is retried for 2 s, then the old folder is put back and the error names the folder to free. Failing to delete `static.old/` is only a warning.
+- **Fall check:** counts, per sport, the seasons with a captain and with staff (`season_captains.json`, `season_staff.json`), new against the `static/` being replaced, printed as "season pages, basketball captains: 3 seasons (was 3)". Fewer than half stops the build before the swap; `--accept-fall` lets it through (a renamed wiki template parameter looks the same, so check the wiki first). No manifest field. Committed data today: basketball captains 3, volleyball captains 1, staff 2 (whole wiki 74 / 22 / 32; basketball pages fill no staff). It compares counts, so growing from the slice to the whole wiki passes.
 
 ## The whole wiki (T12, D100, D101)
 
 - **Export:** `export --seasons all` (default `slice`: the seasons in `config.py`) asks each games and titles table for its seasons and counts, stops on a label that is not `YYYY` / `YYYY/YY`, and refuses the repo's own `data/`. The manifest is saved after every file (write, then rename), so a killed run resumes without refetching finished files; to refetch one table, delete its files. Counts are compared with `COUNT(*)`; a file that differs is refetched.
-- **Where:** `C:/dev/maccabipedia-full-data/` (outside git, kept for later tasks), started from a copy of `data/ids.json`. Its IDs are throwaway: two runs may number new keys differently.
+- **Where:** a folder outside the repo (we keep one beside it, `maccabipedia-full-data/`, for later tasks), started from a copy of `data/ids.json`. Its IDs are throwaway: two runs may number new keys differently.
 - **Measured (2026-12-22):** 8,729 games (football 3,577, basketball 3,663, volleyball 1,489), 232,744 player rows; 373,910 rows in 1,043 files (1,050 with the squad files of T30), about 1,085 requests, 25-30 minutes; raw plus static plus IDs 176 MB on disk, 8 MB packed by git; largest file 2.5 MB (`people.json`). Start of the API 20.5 s (the check 14.3 s, the load 3.9 s), 470 MB; build 55 s, peak 770 MB.
 - **Dry run:** `build --dry-run` needs a folder outside the repo. Strict and dry-run builds run **one path** and list the same problems; each stage leaves out the refused row and what hangs on it (a refused game's player rows go with it). Difference: the strict build writes nothing on a problem and stops right after the read stage when that finds any (a damaged raw file only causes misleading follow-on problems); the dry run goes on, writes `static/`, runs the check, writes every refusal and warning to `<dir>/refusals.txt` (tab-separated: kind, stage, table, page ID, page name, text; `dataset/refusals.py`) and exits 1 if any refusal.
 - **Refusal rules (D100):**
@@ -187,7 +198,7 @@ requests; a second `build` changes no byte.
   unofficial; the season matches the file and `played_on`; enums in
   range; awarded override pairs agree with `awarded`; row counts match the manifest; the files on disk are exactly the manifest's `file_sha256` keys (a missing, extra or changed file fails, `Thumbs.db` too).
   `build` also checks the derived result against `ResultOpt`.
-- Tests (767) include `test_static_up_to_date.py`: rebuilding the committed raw gives
+- Tests (840) include `test_static_up_to_date.py`: rebuilding the committed raw gives
   byte-identical `data/static/`. Fixtures live in `backend/tests/dataset/fixtures/`.
 
 ## The first slice (D50-D53)
