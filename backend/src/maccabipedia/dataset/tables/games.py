@@ -1,7 +1,7 @@
 """The ``<sport>/games/<season>.json`` tables."""
 
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass, field
 
 from maccabipedia.dataset.ids import (
@@ -119,9 +119,13 @@ def count_rows(raw_files: Sequence[RawFile], sport: Sport) -> int:
 
 
 def rows_by_season(
-    sport: Sport, games: Sequence[DecodedGame], registry: IdRegistry
+    sport: Sport,
+    games: Sequence[DecodedGame],
+    registry: IdRegistry,
+    title_pages: Collection[int],
 ) -> dict[str, list[Game]]:
-    """The sport's games as model rows, per season label (unsorted)."""
+    """The sport's games as model rows, per season label (unsorted); ``title_pages`` are the
+    pages the wiki marks as title games."""
     per_season: dict[str, list[Game]] = defaultdict(list)
     for game in games:
         per_season[game.season_label].append(
@@ -148,6 +152,7 @@ def rows_by_season(
                 awarded=game.awarded,
                 awarded_maccabi=game.awarded_maccabi,
                 awarded_opponent=game.awarded_opponent,
+                won_title=game.page_id in title_pages,
                 wiki_page_id=game.page_id,
                 wiki_page_name=game.page_name,
             )

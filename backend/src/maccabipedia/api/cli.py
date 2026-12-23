@@ -9,7 +9,7 @@ import uvicorn
 
 from maccabipedia.api.app import create_app, spec_text
 from maccabipedia.api.store.static import StaticStore
-from maccabipedia.cli import default_data_dir
+from maccabipedia.cli import default_data_dir, use_utf8_output
 from maccabipedia.dataset.validate import CheckError
 
 
@@ -55,6 +55,7 @@ def _openapi(check: bool, path: Path) -> int:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    use_utf8_output()
     args = make_parser().parse_args(argv)
     try:
         if args.command == "serve":

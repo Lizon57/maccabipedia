@@ -84,6 +84,8 @@ class Game(Row):
     awarded: Awarded | None
     awarded_maccabi: int | None
     awarded_opponent: int | None
+    # The wiki marks the game that won a title (its title-game categories); a fact, not derived.
+    won_title: bool = False
     wiki_page_id: int
     wiki_page_name: str
 

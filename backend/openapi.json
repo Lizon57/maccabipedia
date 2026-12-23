@@ -730,6 +730,22 @@
             ],
             "title": "Penalties"
           },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "championship",
+                  "trophy"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title",
+            "description": "The title this game won, as the wiki marks it (also when drawn or lost); null for any other game."
+          },
           "sport": {
             "$ref": "#/components/schemas/Sport"
           },
@@ -812,6 +828,7 @@
           "result",
           "awarded",
           "penalties",
+          "title",
           "sport",
           "season",
           "crowd",
@@ -974,6 +991,22 @@
               }
             ],
             "title": "Penalties"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "championship",
+                  "trophy"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title",
+            "description": "The title this game won, as the wiki marks it (also when drawn or lost); null for any other game."
           }
         },
         "additionalProperties": false,
@@ -990,7 +1023,8 @@
           "score",
           "result",
           "awarded",
-          "penalties"
+          "penalties",
+          "title"
         ],
         "title": "GameSummary"
       },

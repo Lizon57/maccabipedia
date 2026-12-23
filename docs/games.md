@@ -1,6 +1,6 @@
 # Games
 
-Status: current, after T01, T15 and T30 (D56–D63, D94–D96, D103). Slice: 9 sport-seasons, 469 games (football 151,
+Status: current, after T01, T15, T30 and T35 (D56–D63, D94–D96, D103, D106). Slice: 9 sport-seasons, 469 games (football 151,
 basketball 207, volleyball 111). Pipeline and file layout: `data-pipeline.md`.
 
 One game table per sport (`static/<sport>/games/<season>.json`), **identical columns in
@@ -27,12 +27,13 @@ What happened in a game (lineups, events, player lines, periods, coaches) is in 
 | `penalties` | enum or null | 1 won, 2 lost the penalty shoot-out; null none. Football only; no score or per-kick data until game events exist |
 | `awarded` | enum or null | 1 technical win, 2 technical loss, null none (the default) |
 | `awarded_maccabi`, `awarded_opponent` | int or null | Override of the technical score; both set or both null |
+| `won_title` | bool | The wiki lists the game in its title-game category (T35, D106): a stored fact, true also for a draw or a loss; 14 in the slice |
 | `wiki_page_id`, `wiki_page_name` | int, text | The wiki's `_pageID` and exact title (not quote-normalised) |
 
 `radius` (4): our home game moved elsewhere as a punishment; the opponent's punishments
 are not marked.
 
-Enums are small integers, null = none (D58). Not stored: the sport, the result, the shown
+Enums are small integers, null = none (D58). Never worked out from a final, a table or a result: `won_title` only as the wiki marks it. Not stored: the sport, the result, the shown
 score, the weekday, Cargo's `MatchDay`.
 
 ## Derived (`domain/rules.py`, the one place; the API reads it too (`api.md`))

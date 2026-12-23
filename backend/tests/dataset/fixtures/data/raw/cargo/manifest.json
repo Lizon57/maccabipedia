@@ -727,6 +727,45 @@
    "query": "fixture sample of Season='2022/23'",
    "rows": 2,
    "sha256": "3bdfc7bc4c3b90761a669c8ddcc0550171f225f0b84137dfe627d1c5edba354f"
+  },
+  {
+   "path": "lookups/f_title_games.json",
+   "table": "title_games",
+   "sport": "football",
+   "season": null,
+   "fields": [
+    "_pageID",
+    "_pageName"
+   ],
+   "query": "api.php action=query list=categorymembers cmtitle=קטגוריה:משחקי זכייה בתואר (כדורגל)",
+   "rows": 2,
+   "sha256": "cc802dc20c5dcb7b10fa201a279514cd33e37ab7ecb05e1953c7d721e02dc6df"
+  },
+  {
+   "path": "lookups/b_title_games.json",
+   "table": "title_games",
+   "sport": "basketball",
+   "season": null,
+   "fields": [
+    "_pageID",
+    "_pageName"
+   ],
+   "query": "api.php action=query list=categorymembers cmtitle=קטגוריה:משחקי זכייה בתואר (כדורסל)",
+   "rows": 2,
+   "sha256": "53f439072bc3b43f4703faf5b0ee9d2ef6117eb0b23d8a3a94cabe90dec4e72a"
+  },
+  {
+   "path": "lookups/v_title_games.json",
+   "table": "title_games",
+   "sport": "volleyball",
+   "season": null,
+   "fields": [
+    "_pageID",
+    "_pageName"
+   ],
+   "query": "api.php action=query list=categorymembers cmtitle=קטגוריה:משחקי זכייה בתואר (כדורעף)",
+   "rows": 2,
+   "sha256": "5d9706ffd7d2605f07dc34f7070f9ba91dc8bd19719be803db8e73b74a75662f"
   }
  ]
 }

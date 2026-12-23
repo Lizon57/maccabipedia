@@ -21,6 +21,7 @@ class SportConfig:
     players_table: str  # the game page's players (and events): no season column
     profiles_table: str  # one row per Maccabi player page: position, home / naturalized / foreign
     season_page_prefix: str  # namespace of the season pages: "" (football), "כדורסל:", "כדורעף:"
+    title_games_category: str  # the wiki category of the games that won a title (T35)
 
     @property
     def games_dir(self) -> str:
@@ -41,6 +42,10 @@ class SportConfig:
     @property
     def season_pages_file(self) -> str:
         return f"season_pages/{self.prefix}_season_pages.json"
+
+    @property
+    def title_games_file(self) -> str:
+        return f"lookups/{self.prefix}_title_games.json"
 
     @property
     def has_season_pages(self) -> bool:
@@ -78,6 +83,7 @@ SPORTS: tuple[SportConfig, ...] = (
         players_table="Games_Events",
         profiles_table="Profiles",
         season_page_prefix="",
+        title_games_category="קטגוריה:משחקי זכייה בתואר (כדורגל)",
     ),
     SportConfig(
         sport="basketball",
@@ -91,6 +97,7 @@ SPORTS: tuple[SportConfig, ...] = (
         players_table="Basketball_Player_Game_Events_Summary",
         profiles_table="Basketball_Players",
         season_page_prefix="כדורסל:",
+        title_games_category="קטגוריה:משחקי זכייה בתואר (כדורסל)",
     ),
     SportConfig(
         sport="volleyball",
@@ -104,6 +111,7 @@ SPORTS: tuple[SportConfig, ...] = (
         players_table="Volleyball_Players_Game_Events",
         profiles_table="Volleyball_Players",
         season_page_prefix="כדורעף:",
+        title_games_category="קטגוריה:משחקי זכייה בתואר (כדורעף)",
     ),
 )
 
@@ -115,5 +123,7 @@ PAGE_SIZE = 500
 PLAYERS_CHUNK = 60
 # Pseudo-table of the raw manifest for the season pages' wikitext (`api.php`, not Cargo).
 SEASON_PAGES_TABLE = "season_pages"
+# Pseudo-table of the raw manifest for a category's members (`api.php list=categorymembers`).
+TITLE_GAMES_TABLE = "title_games"
 # `api.php` gives the text of at most this many pages in one request.
 SEASON_PAGES_CHUNK = 50

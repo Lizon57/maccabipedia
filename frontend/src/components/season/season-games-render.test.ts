@@ -26,6 +26,7 @@ function game(over: Partial<GameSummary> = {}): GameSummary {
     result: "win",
     awarded: null,
     penalties: null,
+    title: null,
     ...over,
   };
 }
@@ -150,5 +151,30 @@ describe("SeasonGames", () => {
       penalties: "lost",
     });
     expect(textOf(card)).toBe(`${HEAD} הפועל חיפה 1 מכבי תל אביב 1 הפסד בפנדלים 1:1`);
+  });
+
+  it("reads a title game's words once, after the teams, then the result", () => {
+    const card = onlyCard({ home_away: "away", title: "championship" });
+    expect(textOf(card)).toBe(`${HEAD} הפועל חיפה 2 מכבי תל אביב 3 זכייה באליפות 3:2 ניצחון`);
+    // The trophy is decoration: hidden, with no text of its own, and in Maccabi's row (the second).
+    expect(card.match(/<svg [^>]*aria-hidden="true"/g)).toHaveLength(1);
+    expect(card.indexOf("<svg")).toBeGreaterThan(card.indexOf("מכבי תל אביב"));
+    expect(card).not.toContain("aria-label");
+  });
+
+  it("puts the title words above the muted note, and keeps a lost title game's result", () => {
+    const card = onlyCard({
+      home_away: "neutral",
+      title: "trophy",
+      score: { maccabi: 0, opponent: 1 },
+      result: "loss",
+    });
+    expect(textOf(card)).toBe(`${HEAD} מכבי תל אביב 0 הפועל חיפה 1 זכייה בתואר נייטרלי 0:1 הפסד`);
+  });
+
+  it("has no title line and no trophy for a game with no title", () => {
+    const card = onlyCard({});
+    expect(card).not.toContain("<svg");
+    expect(card).not.toContain("זכייה");
   });
 });

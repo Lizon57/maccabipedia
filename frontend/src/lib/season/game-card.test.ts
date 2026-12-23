@@ -18,6 +18,7 @@ function game(over: Partial<GameSummary> = {}): GameSummary {
     result: "win",
     awarded: null,
     penalties: null,
+    title: null,
     ...over,
   };
 }
@@ -34,9 +35,10 @@ describe("gameCardModel", () => {
       date: "29 באוגוסט 2021",
       stage: "מחזור 1",
       rows: [
-        { name: MACCABI_NAME, unknown: false, score: 3, winner: true },
-        { name: "הפועל חיפה", unknown: false, score: 2, winner: false },
+        { name: MACCABI_NAME, unknown: false, score: 3, winner: true, trophy: false },
+        { name: "הפועל חיפה", unknown: false, score: 2, winner: false, trophy: false },
       ],
+      title: null,
       edge: "win",
       note: null,
       spoken: "3:2 ניצחון",
@@ -126,6 +128,67 @@ describe("gameCardModel", () => {
   it("has a null stage when the wiki has none", () => {
     expect(card({ fixture: null }).stage).toBeNull();
     expect(card({ fixture: "" }).stage).toBeNull();
+  });
+
+  it("has no title words and no trophy for a game with no title", () => {
+    const none = card();
+    expect(none.title).toBeNull();
+    expect(none.rows.map((row) => row.trophy)).toEqual([false, false]);
+  });
+
+  it("puts the title words on a won title, the trophy in Maccabi's row", () => {
+    const won = card({ title: "championship" });
+    expect(won.title).toBe("זכייה באליפות");
+    expect(won.rows.map((row) => [row.name, row.trophy])).toEqual([
+      [MACCABI_NAME, true],
+      ["הפועל חיפה", false],
+    ]);
+    expect(card({ title: "trophy" }).title).toBe("זכייה בתואר");
+  });
+
+  it("names an international competition a league as any other title, not a championship", () => {
+    // The API sends "trophy" for הליגה האדריאטית: the shelf's rule, one place.
+    const competition = {
+      id: 5,
+      name: "הליגה האדריאטית",
+      official: true,
+      kind: "international",
+    } as const;
+    expect(card({ competition, title: "trophy" }).title).toBe("זכייה בתואר");
+  });
+
+  it("keeps the trophy in Maccabi's row for an away game: below, with the title line after both", () => {
+    const away = card({ home_away: "away", title: "championship" });
+    expect(away.rows.map((row) => [row.name, row.trophy])).toEqual([
+      ["הפועל חיפה", false],
+      [MACCABI_NAME, true],
+    ]);
+    expect(away.title).toBe("זכייה באליפות");
+  });
+
+  it("does not read the result: a title game lost, drawn or won on penalties keeps its badge", () => {
+    const lost = card({
+      title: "championship",
+      score: { maccabi: 0, opponent: 1 },
+      result: "loss",
+    });
+    expect(lost).toMatchObject({ title: "זכייה באליפות", edge: "loss", spoken: "0:1 הפסד" });
+    const draw = card({ title: "trophy", score: { maccabi: 1, opponent: 1 }, result: "draw" });
+    expect(draw).toMatchObject({ title: "זכייה בתואר", edge: "plain", spoken: "1:1 תיקו" });
+    const shootout = card({
+      title: "trophy",
+      score: { maccabi: 1, opponent: 1 },
+      result: "win",
+      penalties: "won",
+    });
+    expect(shootout).toMatchObject({ title: "זכייה בתואר", edge: "win", note: "ניצחון בפנדלים" });
+    expect(shootout.rows[0].trophy).toBe(true);
+  });
+
+  it("shows no badge when the API does not send the field yet", () => {
+    const old = { ...game() } as Partial<GameSummary>;
+    delete old.title;
+    expect(gameCardModel(old as GameSummary, "football").title).toBeNull();
   });
 
   it("links by the sport it is given", () => {

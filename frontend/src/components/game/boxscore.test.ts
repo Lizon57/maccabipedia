@@ -21,6 +21,7 @@ function game(over: Partial<GameDetail> = {}): GameDetail {
     result: "win",
     awarded: null,
     penalties: null,
+    title: null,
     sport: "football",
     season: { id: 5, label: "2019/20", slug: "2019-20", start_year: 2019 },
     crowd: null,

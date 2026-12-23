@@ -2,13 +2,15 @@
 // The winner comes from the API's `result` only (D66): no result rule is re-derived here.
 import type { GameDetail, Sport } from "../api/types";
 import { formatCrowd, hebrewDate, hebrewFullDate } from "../format";
-import { homeAwayLabel, MACCABI_NAME, resultText, SPORT_LABEL } from "../labels";
+import { GAME_TITLE_LABEL, homeAwayLabel, MACCABI_NAME, resultText, SPORT_LABEL } from "../labels";
 import { links } from "../routes";
 
 export type HeroSide = {
   name: string;
   score: number | null;
   winner: boolean;
+  /** The title badge's words, on Maccabi's side only; null for the opponent and for no title. */
+  title: string | null;
 };
 
 export type BreadcrumbKind = "sport" | "season" | "competition";
@@ -52,15 +54,19 @@ export function gameHeroModel(game: GameDetail): GameHeroModel {
   // An unknown home / away (null) puts Maccabi on the home side, as for a neutral ground.
   const maccabiHome = game.home_away !== "away";
 
+  // By truthiness: an API that does not send `title` yet shows no badge, not an empty one.
+  const title = game.title ? GAME_TITLE_LABEL[game.title] : null;
   const maccabi: HeroSide = {
     name: MACCABI_NAME,
     score: game.score?.maccabi ?? null,
     winner: game.result === "win",
+    title,
   };
   const opponent: HeroSide = {
     name: game.opponent.name,
     score: game.score?.opponent ?? null,
     winner: game.result === "loss",
+    title: null,
   };
   const home = maccabiHome ? maccabi : opponent;
   const away = maccabiHome ? opponent : maccabi;
@@ -70,6 +76,7 @@ export function gameHeroModel(game: GameDetail): GameHeroModel {
   const fixtureSuffix = game.fixture ? `, ${game.fixture}` : "";
   const named = (side: HeroSide) =>
     side.score === null ? side.name : `${side.name} ${side.score}`;
+  const titleSuffix = title === null ? "" : ` · ${title}`;
 
   return {
     home,
@@ -91,7 +98,7 @@ export function gameHeroModel(game: GameDetail): GameHeroModel {
         href: links.competition(game.sport, game.competition.id),
       },
     ],
-    h1: `${named(home)}, ${named(away)} · ${result} · ${competition}${fixtureSuffix}`,
+    h1: `${named(home)}, ${named(away)} · ${result}${titleSuffix} · ${competition}${fixtureSuffix}`,
     pageTitle: `${home.name} נגד ${away.name} · ${hebrewDate(game.played_on)} · ${competition}`,
     facts: [
       { label: "תאריך", value: hebrewFullDate(game.played_on) },

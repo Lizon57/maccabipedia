@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import { FactsList } from "@/components/ui/facts-list";
 import { HeroBand } from "@/components/ui/hero-band";
+import { TrophyIcon } from "@/components/ui/trophy-icon";
 import type { Sport } from "@/lib/api/types";
 import type { CrumbItem } from "@/lib/crumbs";
 import { type BreadcrumbItem, type GameHeroModel, type HeroSide, nameParts } from "@/lib/game/hero";
@@ -36,7 +37,7 @@ function ScoreBox({ side, hasScore }: { side: HeroSide; hasScore: boolean }) {
 
 function Team({ side, area }: { side: HeroSide; area: string }) {
   return (
-    <div className={`${styles.team} ${area}`}>
+    <div className={`${styles.team} ${side.title !== null ? styles.titled : ""} ${area}`}>
       <p className={styles.name}>
         {nameParts(side.name).map((part, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: parts are a fixed split of one name
@@ -46,6 +47,12 @@ function Team({ side, area }: { side: HeroSide; area: string }) {
           </Fragment>
         ))}
       </p>
+      {side.title !== null && (
+        <p className={styles.pill}>
+          <TrophyIcon className={styles["pill-icon"]} />
+          {side.title}
+        </p>
+      )}
     </div>
   );
 }

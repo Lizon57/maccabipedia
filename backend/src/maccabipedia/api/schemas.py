@@ -104,6 +104,10 @@ class GameSummary(_Model):
     result: ResultName | None
     awarded: AwardedName | None
     penalties: PenaltiesName | None
+    title: TitleName | None = Field(
+        description="The title this game won, as the wiki marks it (also when drawn or lost); "
+        "null for any other game."
+    )
 
 
 class Achievement(_Model):

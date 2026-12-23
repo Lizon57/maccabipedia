@@ -2,7 +2,8 @@
 
 - ``SHELF_ORDER``: the agreed importance order of the competitions that have title entries
   on the wiki (structure knowledge §8b), per sport. A competition's position is its rank.
-- ``clean_result`` / ``is_won`` / ``title_kind``: the wiki's result text and what it means.
+- ``clean_result`` / ``is_won`` / ``title_kind`` / ``won_kind``: the wiki's result text, and
+  what it means.
 - ``season_shelf``: the one filter (official only) and order (by rank) of a season's shelf.
   Every store calls it, so a later PostgresStore must give the same result
   (``WHERE c.is_official ORDER BY c.shelf_rank``).
@@ -153,6 +154,11 @@ def title_kind(result: str | None, is_league: bool) -> TitleKind | None:
     """Null when not won; ``CHAMPIONSHIP`` for a league, ``TROPHY`` for any other competition."""
     if not is_won(result):
         return None
+    return won_kind(is_league)
+
+
+def won_kind(is_league: bool) -> TitleKind:
+    """The one league / other rule: a league title is a championship, any other a trophy."""
     return TitleKind.CHAMPIONSHIP if is_league else TitleKind.TROPHY
 
 

@@ -1,6 +1,6 @@
 # Data pipeline
 
-Status: current, after T01, T07, T15, T12 and T30 (D55–D63, D82, D83, D94–D96, D100–D103). Python project in `backend/` (uv, Python 3.14,
+Status: current, after T01, T07, T15, T12, T30 and T35 (D55–D63, D82, D83, D94–D96, D100–D103, D106). Python project in `backend/` (uv, Python 3.14,
 package `maccabipedia`); the read API (T04) shares it, see `api.md`. Wiki is only read, never written (D51).
 
 ## Folders
@@ -19,7 +19,8 @@ data/
   achievements/{f,b,v}_achievements/<1976-77>.json,
   lookups/{f,b,v}_{opponents,stadiums,competitions}.json,
   players/{f,b,v}_players/<1976-77>.json,
-  lookups/{f,b,v}_profiles.json, season_pages/{b,v}_season_pages.json
+  lookups/{f,b,v}_profiles.json, season_pages/{b,v}_season_pages.json,
+  lookups/{f,b,v}_title_games.json
   ids.json                                         the ID registry
   static/manifest.json, seasons.json, venues.json, people.json  shared
   static/<sport>/teams.json, competitions.json, achievements.json, profiles.json, (basketball, volleyball) season_captains.json, season_staff.json, games/<1976-77>.json,
@@ -151,6 +152,15 @@ requests; a second `build` changes no byte.
 - **Season page text:** `קפטן` / `קפטנים` (commas) and `צוות מקצועי` (`name^role`, commas), parsed in `tables/season_pages.py`. A captain not in the season's lineups is a warning and left out. Staff exist only in volleyball pages (33 of 53 seasons); the head coach comes from the games, so a staff row with a head-coach role is dropped in the API. Football captains are derived from the lineups (`games.md`).
 - **Check:** `dataset/validate_squad.py`: the people exist and are Maccabi's, one row per person and per page, a position belongs to its sport, rows sorted; captains and staff point at existing seasons. The squad files are new; `people.json`, `ids.json` and every other file stayed byte-identical.
 - **Not stored:** captains from the lineups, games played, numbers, top scorers: derived (D58, D103).
+
+## Title games (T35, D106)
+
+- **Export (read only, 3 requests):** each sport's wiki category `משחקי זכייה בתואר (כדורגל / כדורסל / כדורעף)` (`SportConfig.title_games_category`) by `api.php list=categorymembers` (`category_members`: 500 a page, follows `continue`) to `raw/cargo/lookups/{f,b,v}_title_games.json`, rows `_pageID`, `_pageName` sorted by ID. One file per sport, not per season; manifest table `title_games`, season null. In both scopes (`slice`, `all`); a changed category name refetches.
+- **An empty category stops the export** (a missing one also answers 200 with no members), as does a member that is not a page (games moved to a subcategory): nothing is written, so a badge never vanishes quietly. The build likewise stops on a sport whose file is missing or empty.
+- **Build (`tables/title_games.py`):** a game is a title game when its page ID is in its sport's file; `won_title` is written on every game (`games.rows_by_season`). Members that are not among our games are one warning per sport with the count (slice: 70 of 73 in football).
+- **Gaps list (warnings, for the owner):** a won title (`shelf.is_won`, unofficial too) of a season and competition (`match_key`) with no marked game, and a marked game with no such title. Slice: 3 (basketball 2011/12 league and `הליגה האדריאטית`, football 1993/94 `גביע לייבו`). Whole wiki: 74 and 3.
+- **Output:** `cli.use_utf8_output()` makes stdout and stderr UTF-8 (the warnings hold Hebrew; a Windows console may be cp1252).
+- **Slice result:** 14 title games (football 3, basketball 7, volleyball 4); `format_version` stays 2. A whole-wiki export made before T35 needs a new `export --seasons all` for the 3 files (T32): 175 games (73 / 72 / 30).
 
 ## Season titles (T07, D83)
 

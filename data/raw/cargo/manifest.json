@@ -1,7 +1,7 @@
 {
  "manifest_version": 1,
  "exporter": "maccabipedia-new-site-exporter/0.1.0",
- "exported_at": "2026-12-22T14:03:42+00:00",
+ "exported_at": "2026-12-22T20:40:02+00:00",
  "files": [
   {
    "path": "games/f_games/1976-77.json",
@@ -289,6 +289,19 @@
    "query": "tables=Profiles; fields=FullHebName,FullForeignName,ProfilePicture,DoB,DoD,BornPlaceCity,BornPlaceCountry,Height,MainNumber,NumbersWithoutMain,MainPosition,Position,ProfRole,PreferFoot,DoJ,DoL,WholeCareer,HomePlayer,RootedPlayer,ForeignPlayer,_pageName,_pageID; order by=_pageID,_ID",
    "rows": 807,
    "sha256": "ad4534af526a986a09ee8cc3f3bf1f963ef70cccc6ab8093fed70ab8a26d9c7e"
+  },
+  {
+   "path": "lookups/f_title_games.json",
+   "table": "title_games",
+   "sport": "football",
+   "season": null,
+   "fields": [
+    "_pageID",
+    "_pageName"
+   ],
+   "query": "api.php action=query list=categorymembers cmtitle=קטגוריה:משחקי זכייה בתואר (כדורגל)",
+   "rows": 73,
+   "sha256": "fe24bdd00f5f33e62276dffef721c20c0944be715e72118ea5d95d454191b173"
   },
   {
    "path": "games/b_games/1976-77.json",
@@ -735,6 +748,19 @@
    "sha256": "13105d42659571725f2888601c70241f9a2b08b43f0efb675a9ed2b561a6260c"
   },
   {
+   "path": "lookups/b_title_games.json",
+   "table": "title_games",
+   "sport": "basketball",
+   "season": null,
+   "fields": [
+    "_pageID",
+    "_pageName"
+   ],
+   "query": "api.php action=query list=categorymembers cmtitle=קטגוריה:משחקי זכייה בתואר (כדורסל)",
+   "rows": 72,
+   "sha256": "5b50c9597a45f122004f2042f5cdbc5b0fe54a6a6704c052ba57959fe292dd19"
+  },
+  {
    "path": "games/v_games/1976-77.json",
    "table": "Volleyball_Games",
    "sport": "volleyball",
@@ -1087,6 +1113,19 @@
    "query": "api.php action=query prop=revisions rvprop=content; 3 season page titles (4dcd4f1d6121), 50 per request",
    "rows": 3,
    "sha256": "1514c6a5259e35670bf0c4834be87b005af23eae70762ee3c32dfb3e72683903"
+  },
+  {
+   "path": "lookups/v_title_games.json",
+   "table": "title_games",
+   "sport": "volleyball",
+   "season": null,
+   "fields": [
+    "_pageID",
+    "_pageName"
+   ],
+   "query": "api.php action=query list=categorymembers cmtitle=קטגוריה:משחקי זכייה בתואר (כדורעף)",
+   "rows": 30,
+   "sha256": "ea3649c0ba178a8206df898e0675d48ee2ac4fa3d803ee475696c7915ad55256"
   }
  ]
 }

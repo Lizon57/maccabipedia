@@ -63,6 +63,13 @@ export const TITLE_LABEL: Record<TitleName, string> = {
   trophy: "זכייה",
 };
 
+/** The words of a game that won a title: "זכייה באליפות" for a league, "זכייה בתואר" for any other
+ * competition. The competition is not named: it is on the page already. */
+export const GAME_TITLE_LABEL: Record<TitleName, string> = {
+  championship: "זכייה באליפות",
+  trophy: "זכייה בתואר",
+};
+
 /** "35 משחקים רשמיים", "משחק רשמי אחד", "אין משחקים רשמיים". */
 export function officialGamesText(count: number): string {
   if (count === 0) return "אין משחקים רשמיים";

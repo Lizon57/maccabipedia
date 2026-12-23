@@ -42,6 +42,7 @@ from maccabipedia.dataset.tables import (
     seasons,
     squads,
     teams,
+    title_games,
     venues,
 )
 from maccabipedia.dataset.tables.common import (
@@ -317,17 +318,26 @@ def build(data_dir: Path, dry_run: bool = False) -> BuildReport:
     drafts = _collect_drafts(decoded, entries, lookups, game_seasons, problems)
     refused_pages |= drafts.refused_pages
     stage("drafts")
+    title_parts = title_games.collect(raw_files, decoded, entries, problems)
+    stage("title_games", title_games.TITLE_GAMES_TABLE)
     parts = boxscores.collect(raw_files, decoded, problems, refused_pages)
     stage("boxscores", players=True)
     squad_parts = squads.collect(raw_files, decoded, entries, parts, problems)
     stage("squad")
-    report.warnings = [*result.warnings, *parts.warnings, *squad_parts.warnings]
+    report.warnings = [
+        *result.warnings,
+        *parts.warnings,
+        *squad_parts.warnings,
+        *title_parts.warnings,
+    ]
     for warning in result.warnings:
         refusals.add("warning", "games", "", warning)
     for warning in parts.warnings:
         refusals.add("warning", "boxscores", "", warning)
     for warning in squad_parts.warnings:
         refusals.add("warning", "squad", "", warning)
+    for warning in title_parts.warnings:
+        refusals.add("warning", "title_games", title_games.TITLE_GAMES_TABLE, warning)
     refused = [r.value for r in report.refusals if r.kind == "refusal"]
     if refused and not dry_run:
         raise BuildError(refused)
@@ -357,7 +367,9 @@ def build(data_dir: Path, dry_run: bool = False) -> BuildReport:
         outputs[f"{sport.value}/achievements.json"] = achievements.rows(
             sport, entries[sport], registry
         )
-        for label, season_games in games.rows_by_season(sport, decoded[sport], registry).items():
+        for label, season_games in games.rows_by_season(
+            sport, decoded[sport], registry, title_parts.page_ids[sport]
+        ).items():
             outputs[f"{sport.value}/games/{games.season_filename(label)}.json"] = sorted(
                 season_games, key=lambda g: (g.played_on, g.id)
             )

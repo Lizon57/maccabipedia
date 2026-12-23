@@ -16,6 +16,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8254,
     "wiki_page_name": "משחק:18-09-1976 מכבי חיפה נגד מכבי תל אביב - ליגה לאומית"
   },
@@ -36,6 +37,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8255,
     "wiki_page_name": "משחק:02-10-1976 מכבי תל אביב נגד הפועל יהוד - ליגה לאומית"
   },
@@ -56,6 +58,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8256,
     "wiki_page_name": "משחק:09-10-1976 בית\"ר ירושלים נגד מכבי תל אביב - ליגה לאומית"
   },
@@ -76,6 +79,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8257,
     "wiki_page_name": "משחק:16-10-1976 הפועל באר שבע נגד מכבי תל אביב - ליגה לאומית"
   },
@@ -96,6 +100,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8258,
     "wiki_page_name": "משחק:23-10-1976 מכבי תל אביב נגד שמשון תל אביב - ליגה לאומית"
   },
@@ -116,6 +121,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8259,
     "wiki_page_name": "משחק:30-10-1976 הפועל כפר סבא נגד מכבי תל אביב - ליגה לאומית"
   },
@@ -136,6 +142,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8260,
     "wiki_page_name": "משחק:06-11-1976 מכבי תל אביב נגד מכבי נתניה - ליגה לאומית"
   },
@@ -156,6 +163,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8261,
     "wiki_page_name": "משחק:13-11-1976 מכבי תל אביב נגד בית\"ר ירושלים - ליגה לאומית"
   },
@@ -176,6 +184,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8262,
     "wiki_page_name": "משחק:20-11-1976 מכבי תל אביב נגד הפועל באר שבע - ליגה לאומית"
   },
@@ -196,6 +205,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8263,
     "wiki_page_name": "משחק:27-11-1976 שמשון תל אביב נגד מכבי תל אביב - ליגה לאומית"
   },
@@ -216,6 +226,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8264,
     "wiki_page_name": "משחק:04-12-1976 מכבי פתח תקווה נגד מכבי תל אביב - ליגה לאומית"
   },
@@ -236,6 +247,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8265,
     "wiki_page_name": "משחק:11-12-1976 מכבי תל אביב נגד הפועל חיפה - ליגה לאומית"
   },
@@ -256,6 +268,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8266,
     "wiki_page_name": "משחק:18-12-1976 הפועל ירושלים נגד מכבי תל אביב - ליגה לאומית"
   },
@@ -276,6 +289,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8267,
     "wiki_page_name": "משחק:25-12-1976 מכבי תל אביב נגד בית\"ר תל אביב - ליגה לאומית"
   },
@@ -296,6 +310,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8268,
     "wiki_page_name": "משחק:01-01-1977 הפועל תל אביב נגד מכבי תל אביב - ליגה לאומית"
   },
@@ -316,6 +331,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8269,
     "wiki_page_name": "משחק:08-01-1977 מכבי תל אביב נגד הכח רמת גן - ליגה לאומית"
   },
@@ -336,6 +352,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8270,
     "wiki_page_name": "משחק:15-01-1977 מכבי יפו נגד מכבי תל אביב - ליגה לאומית"
   },
@@ -356,6 +373,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8271,
     "wiki_page_name": "משחק:22-01-1977 מכבי תל אביב נגד הפועל עכו - ליגה לאומית"
   },
@@ -376,6 +394,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8272,
     "wiki_page_name": "משחק:29-01-1977 מכבי תל אביב נגד מכבי חיפה - ליגה לאומית"
   },
@@ -396,6 +415,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8273,
     "wiki_page_name": "משחק:01-02-1977 בית\"ר נתניה נגד מכבי תל אביב - גביע המדינה"
   },
@@ -416,6 +436,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8274,
     "wiki_page_name": "משחק:05-02-1977 הפועל יהוד נגד מכבי תל אביב - ליגה לאומית"
   },
@@ -436,6 +457,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8275,
     "wiki_page_name": "משחק:26-03-1977 מכבי תל אביב נגד הפועל כפר סבא - ליגה לאומית"
   },
@@ -456,6 +478,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8276,
     "wiki_page_name": "משחק:02-04-1977 מכבי נתניה נגד מכבי תל אביב - ליגה לאומית"
   },
@@ -476,6 +499,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8277,
     "wiki_page_name": "משחק:06-04-1977 מכבי תל אביב נגד שמשון תל אביב - גביע המדינה"
   },
@@ -496,6 +520,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8278,
     "wiki_page_name": "משחק:09-04-1977 מכבי תל אביב נגד מכבי פתח תקווה - ליגה לאומית"
   },
@@ -516,6 +541,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8279,
     "wiki_page_name": "משחק:16-04-1977 הפועל חיפה נגד מכבי תל אביב - ליגה לאומית"
   },
@@ -536,6 +562,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8280,
     "wiki_page_name": "משחק:23-04-1977 מכבי תל אביב נגד הפועל ירושלים - ליגה לאומית"
   },
@@ -556,6 +583,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8281,
     "wiki_page_name": "משחק:30-04-1977 בית\"ר תל אביב נגד מכבי תל אביב - ליגה לאומית"
   },
@@ -576,6 +604,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8282,
     "wiki_page_name": "משחק:04-05-1977 הפועל כפר סבא נגד מכבי תל אביב - גביע המדינה"
   },
@@ -596,6 +625,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8283,
     "wiki_page_name": "משחק:07-05-1977 מכבי תל אביב נגד הפועל תל אביב - ליגה לאומית"
   },
@@ -616,6 +646,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8284,
     "wiki_page_name": "משחק:14-05-1977 הכח רמת גן נגד מכבי תל אביב - ליגה לאומית"
   },
@@ -636,6 +667,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8285,
     "wiki_page_name": "משחק:21-05-1977 מכבי תל אביב נגד מכבי יפו - ליגה לאומית"
   },
@@ -656,6 +688,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 8286,
     "wiki_page_name": "משחק:24-05-1977 מכבי נתניה נגד מכבי תל אביב - גביע המדינה"
   },
@@ -676,6 +709,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": true,
     "wiki_page_id": 8287,
     "wiki_page_name": "משחק:28-05-1977 הפועל עכו נגד מכבי תל אביב - ליגה לאומית"
   },
@@ -696,6 +730,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": true,
     "wiki_page_id": 8288,
     "wiki_page_name": "משחק:01-06-1977 בית\"ר תל אביב נגד מכבי תל אביב - גביע המדינה"
   }

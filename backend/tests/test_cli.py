@@ -1,9 +1,11 @@
+import io
+import sys
 from pathlib import Path
 
 import pytest
 
 from maccabipedia.cargo.client import CargoError
-from maccabipedia.cli import default_data_dir, main
+from maccabipedia.cli import default_data_dir, main, use_utf8_output
 from maccabipedia.dataset.build import BuildError
 from maccabipedia.dataset.validate import CheckError
 
@@ -178,3 +180,26 @@ def test_corrupt_static_file_is_a_one_line_error(
     err = capsys.readouterr().err
     assert err.strip()
     assert "Traceback" not in err
+
+
+def test_hebrew_prints_through_a_cp1252_stream(monkeypatch: pytest.MonkeyPatch) -> None:
+    raw = io.BytesIO()
+    stream = io.TextIOWrapper(raw, encoding="cp1252", errors="strict")
+    monkeypatch.setattr(sys, "stdout", stream)
+    monkeypatch.setattr(sys, "stderr", stream)
+    use_utf8_output()
+    print("warning: football 1993/94 'גביע לייבו'")
+    stream.flush()
+    assert "גביע לייבו" in raw.getvalue().decode("utf-8")
+
+
+def test_a_stream_that_cannot_be_reconfigured_is_left_alone(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class Plain:
+        def write(self, text: str) -> int:
+            return len(text)
+
+    monkeypatch.setattr(sys, "stdout", Plain())
+    monkeypatch.setattr(sys, "stderr", Plain())
+    use_utf8_output()

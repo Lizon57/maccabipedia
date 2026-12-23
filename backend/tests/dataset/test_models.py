@@ -28,6 +28,7 @@ GAME = {
     "awarded": None,
     "awarded_maccabi": None,
     "awarded_opponent": None,
+    "won_title": False,
     "wiki_page_id": 8979,
     "wiki_page_name": "משחק",
 }

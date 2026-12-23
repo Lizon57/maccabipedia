@@ -137,6 +137,51 @@ class CargoClient:
                 ) from None
         return sorted(rows, key=lambda row: row["_pageID"])
 
+    def category_members(self, title: str) -> list[Row]:
+        """The pages of a category (``list=categorymembers``), following ``continue``.
+
+        One row per member: ``_pageID``, ``_pageName``, sorted by ``_pageID``. A missing
+        category also answers with an empty list, so no members is an error, and so is a
+        member that is not a page (a subcategory would hide its games quietly).
+        """
+        members: list[Row] = []
+        carry: dict[str, str] = {}
+        while True:
+            query = urllib.parse.urlencode(
+                {
+                    "action": "query",
+                    "list": "categorymembers",
+                    "cmtitle": title,
+                    "cmprop": "ids|title|type",
+                    "cmlimit": "500",
+                    "format": "json",
+                    "formatversion": "2",
+                    **carry,
+                }
+            )
+            data = self._get_json(f"{config.API_ENDPOINT}?{query}")
+            found = data.get("query", {}).get("categorymembers") if isinstance(data, dict) else None
+            if not isinstance(found, list):
+                raise CargoError(f"category {title}: unexpected answer {str(data)[:500]}")
+            members.extend(found)
+            more = data.get("continue")
+            if more is None:
+                break
+            if not isinstance(more, dict):
+                raise CargoError(f"category {title}: unexpected continue {str(more)[:200]}")
+            carry = {str(key): str(value) for key, value in more.items()}
+        if not members:
+            raise CargoError(f"category {title}: no members (does the category exist?)")
+        rows: list[Row] = []
+        for member in members:
+            if not isinstance(member, dict) or member.get("type") != "page":
+                raise CargoError(f"category {title}: a member is not a page: {str(member)[:200]}")
+            try:
+                rows.append({"_pageID": member["pageid"], "_pageName": member["title"]})
+            except KeyError:
+                raise CargoError(f"category {title}: member without id: {member}") from None
+        return sorted(rows, key=lambda row: row["_pageID"])
+
     def export(self, table: str, fields: list[str], where: str | None = None) -> list[Row]:
         """All rows of a table, paged by ``limit``/``offset`` until a short page."""
         return self._paged(table, fields, where, config.ORDER_BY, None)

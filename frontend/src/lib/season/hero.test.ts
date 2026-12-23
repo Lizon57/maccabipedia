@@ -32,6 +32,7 @@ function game(played_on: string, official = true): GameSummary {
     result: null,
     awarded: null,
     penalties: null,
+    title: null,
   };
 }
 

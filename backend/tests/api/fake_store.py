@@ -52,6 +52,7 @@ def _summary(game_id: int, played_on: date, *, score: Score | None) -> GameSumma
         result="win" if score is not None else None,
         awarded=None,
         penalties="won" if score is not None else None,
+        title=None,
     )
 
 

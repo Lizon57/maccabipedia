@@ -31,6 +31,7 @@ GAME_FIELDS = [
     "awarded",
     "awarded_maccabi",
     "awarded_opponent",
+    "won_title",
     "wiki_page_id",
     "wiki_page_name",
 ]

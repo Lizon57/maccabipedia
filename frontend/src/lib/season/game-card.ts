@@ -3,6 +3,7 @@
 import type { GameSummary, HomeAwayName, Sport } from "../api/types";
 import { hebrewDate, scoreText } from "../format";
 import {
+  GAME_TITLE_LABEL,
   HOME_AWAY_LABEL,
   MACCABI_NAME,
   resultText,
@@ -18,6 +19,8 @@ export type GameCardRow = {
   /** null when the game has no score: the card shows "–". */
   score: number | null;
   winner: boolean;
+  /** Maccabi's row: the title badge's trophy sits after the name when the game won a title. */
+  trophy: boolean;
 };
 
 /** The card's bottom edge: a Maccabi win, a loss, or `plain` (a draw, or no result). */
@@ -32,6 +35,9 @@ export type GameCardModel = {
   stage: string | null;
   /** Top, then bottom: the home team on top; Maccabi on top for neutral, radius and unknown. */
   rows: [GameCardRow, GameCardRow];
+  /** "זכייה באליפות" / "זכייה בתואר" when the game won a title; null otherwise (no line). Told by
+   * the API's `title` alone, never by the result. */
+  title: string | null;
   edge: GameCardEdge;
   /** The muted line: "נייטרלי · הפסד בפנדלים"; null when there is nothing to say. */
   note: string | null;
@@ -68,17 +74,21 @@ function spoken(game: GameSummary): string | null {
 }
 
 export function gameCardModel(game: GameSummary, sport: Sport): GameCardModel {
+  // By truthiness: an API that does not send `title` yet shows no badge, not an empty one.
+  const title = game.title ? GAME_TITLE_LABEL[game.title] : null;
   const maccabi: GameCardRow = {
     name: MACCABI_NAME,
     unknown: false,
     score: game.score?.maccabi ?? null,
     winner: game.result === "win",
+    trophy: title !== null,
   };
   const opponent: GameCardRow = {
     name: game.opponent.name,
     unknown: game.opponent.name === UNKNOWN,
     score: game.score?.opponent ?? null,
     winner: game.result === "loss",
+    trophy: false,
   };
   return {
     id: game.id,
@@ -86,6 +96,7 @@ export function gameCardModel(game: GameSummary, sport: Sport): GameCardModel {
     date: hebrewDate(game.played_on),
     stage: game.fixture || null,
     rows: game.home_away === "away" ? [opponent, maccabi] : [maccabi, opponent],
+    title,
     edge: game.result === "win" || game.result === "loss" ? game.result : "plain",
     note: note(game),
     spoken: spoken(game),

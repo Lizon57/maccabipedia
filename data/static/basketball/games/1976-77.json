@@ -16,6 +16,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 52238,
     "wiki_page_name": "כדורסל:11-10-1976 מכבי תל אביב נגד הפועל ירושלים - הליגה הלאומית"
   },
@@ -36,6 +37,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 58321,
     "wiki_page_name": "כדורסל:14-10-1976 אולימפיאקוס נגד מכבי תל אביב - גביע אירופה לאלופות"
   },
@@ -56,6 +58,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 52245,
     "wiki_page_name": "כדורסל:18-10-1976 מכבי רמת גן נגד מכבי תל אביב - הליגה הלאומית"
   },
@@ -76,6 +79,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 58327,
     "wiki_page_name": "כדורסל:21-10-1976 דינמו בוקרשט נגד מכבי תל אביב - גביע אירופה לאלופות"
   },
@@ -96,6 +100,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 58331,
     "wiki_page_name": "כדורסל:28-10-1976 מכבי תל אביב נגד סינודינה בולוניה - גביע אירופה לאלופות"
   },
@@ -116,6 +121,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 52229,
     "wiki_page_name": "כדורסל:01-11-1976 מכבי תל אביב נגד מכבי דרום תל אביב - הליגה הלאומית"
   },
@@ -136,6 +142,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 58317,
     "wiki_page_name": "כדורסל:04-11-1976 מכבי תל אביב נגד אולימפיאקוס - גביע אירופה לאלופות"
   },
@@ -156,6 +163,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 52239,
     "wiki_page_name": "כדורסל:11-11-1976 מכבי תל אביב נגד הפועל גבת/יגור - הליגה הלאומית"
   },
@@ -176,6 +184,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 65603,
     "wiki_page_name": "כדורסל:14-11-1976 מכבי תל אביב נגד מכבי דרום תל אביב - גביע המדינה"
   },
@@ -196,6 +205,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 58324,
     "wiki_page_name": "כדורסל:18-11-1976 מכבי תל אביב נגד דינמו בוקרשט - גביע אירופה לאלופות"
   },
@@ -216,6 +226,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 52248,
     "wiki_page_name": "כדורסל:22-11-1976 מכבי תל אביב נגד הפועל גבעת ברנר - הליגה הלאומית"
   },
@@ -236,6 +247,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 58329,
     "wiki_page_name": "כדורסל:25-11-1976 סינודינה בולוניה נגד מכבי תל אביב - גביע אירופה לאלופות"
   },
@@ -256,6 +268,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 52253,
     "wiki_page_name": "כדורסל:29-11-1976 הפועל עפולה/יזרעאל נגד מכבי תל אביב - הליגה הלאומית"
   },
@@ -276,6 +289,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 52234,
     "wiki_page_name": "כדורסל:06-12-1976 מכבי תל אביב נגד מכבי חיפה - הליגה הלאומית"
   },
@@ -296,6 +310,7 @@
     "awarded": 1,
     "awarded_maccabi": 2,
     "awarded_opponent": 1,
+    "won_title": false,
     "wiki_page_id": 64609,
     "wiki_page_name": "כדורסל:09-12-1976 מכבי תל אביב נגד ספרטק ברנו - גביע אירופה לאלופות"
   },
@@ -316,6 +331,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 52240,
     "wiki_page_name": "כדורסל:12-12-1976 הפועל רמת גן נגד מכבי תל אביב - הליגה הלאומית"
   },
@@ -336,6 +352,7 @@
     "awarded": 1,
     "awarded_maccabi": 2,
     "awarded_opponent": 1,
+    "won_title": false,
     "wiki_page_id": 64608,
     "wiki_page_name": "כדורסל:16-12-1976 מכבי תל אביב נגד צסקא מוסקבה - גביע אירופה לאלופות"
   },
@@ -356,6 +373,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 52247,
     "wiki_page_name": "כדורסל:20-12-1976 מכבי תל אביב נגד הפועל תל אביב - הליגה הלאומית"
   },
@@ -376,6 +394,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 52251,
     "wiki_page_name": "כדורסל:27-12-1976 אליצור תל אביב נגד מכבי תל אביב - הליגה הלאומית"
   },
@@ -396,6 +415,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 65605,
     "wiki_page_name": "כדורסל:02-01-1977 מכבי תל אביב נגד הפועל איתן/גבת - גביע המדינה"
   },
@@ -416,6 +436,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 58320,
     "wiki_page_name": "כדורסל:13-01-1977 מכבי תל אביב נגד מובילג'ירג'י וארזה - גביע אירופה לאלופות"
   },
@@ -436,6 +457,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 52243,
     "wiki_page_name": "כדורסל:17-01-1977 הפועל ירושלים נגד מכבי תל אביב - הליגה הלאומית"
   },
@@ -456,6 +478,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 58326,
     "wiki_page_name": "כדורסל:20-01-1977 ראסינג מכלן נגד מכבי תל אביב - גביע אירופה לאלופות"
   },
@@ -476,6 +499,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 52249,
     "wiki_page_name": "כדורסל:24-01-1977 מכבי תל אביב נגד מכבי רמת גן - הליגה הלאומית"
   },
@@ -496,6 +520,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 58330,
     "wiki_page_name": "כדורסל:27-01-1977 מכבי תל אביב נגד ריאל מדריד - גביע אירופה לאלופות"
   },
@@ -516,6 +541,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 52254,
     "wiki_page_name": "כדורסל:31-01-1977 הפועל גבת/יגור נגד מכבי תל אביב - הליגה הלאומית"
   },
@@ -536,6 +562,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 52235,
     "wiki_page_name": "כדורסל:07-02-1977 מכבי דרום תל אביב נגד מכבי תל אביב - הליגה הלאומית"
   },
@@ -556,6 +583,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 58322,
     "wiki_page_name": "כדורסל:15-02-1977 ספרטק ברנו נגד מכבי תל אביב - גביע אירופה לאלופות"
   },
@@ -576,6 +604,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 58323,
     "wiki_page_name": "כדורסל:17-02-1977 צסקא מוסקבה נגד מכבי תל אביב - גביע אירופה לאלופות"
   },
@@ -596,6 +625,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 65608,
     "wiki_page_name": "כדורסל:23-02-1977 הפועל מעגן מיכאל נגד מכבי תל אביב - גביע המדינה"
   },
@@ -616,6 +646,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 52250,
     "wiki_page_name": "כדורסל:27-02-1977 הפועל גבעת ברנר נגד מכבי תל אביב - הליגה הלאומית"
   },
@@ -636,6 +667,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 58315,
     "wiki_page_name": "כדורסל:02-03-1977 מובילג'ירג'י וארזה נגד מכבי תל אביב - גביע אירופה לאלופות"
   },
@@ -656,6 +688,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 52236,
     "wiki_page_name": "כדורסל:07-03-1977 מכבי תל אביב נגד הפועל עפולה/יזרעאל - הליגה הלאומית"
   },
@@ -676,6 +709,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 58318,
     "wiki_page_name": "כדורסל:10-03-1977 מכבי תל אביב נגד ראסינג מכלן - גביע אירופה לאלופות"
   },
@@ -696,6 +730,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 52242,
     "wiki_page_name": "כדורסל:14-03-1977 מכבי חיפה נגד מכבי תל אביב - הליגה הלאומית"
   },
@@ -716,6 +751,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 52246,
     "wiki_page_name": "כדורסל:20-03-1977 מכבי תל אביב נגד הפועל רמת גן - הליגה הלאומית"
   },
@@ -736,6 +772,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 58328,
     "wiki_page_name": "כדורסל:23-03-1977 ריאל מדריד נגד מכבי תל אביב - גביע אירופה לאלופות"
   },
@@ -756,6 +793,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": true,
     "wiki_page_id": 52252,
     "wiki_page_name": "כדורסל:28-03-1977 הפועל תל אביב נגד מכבי תל אביב - הליגה הלאומית"
   },
@@ -776,6 +814,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 52232,
     "wiki_page_name": "כדורסל:04-04-1977 מכבי תל אביב נגד אליצור תל אביב - הליגה הלאומית"
   },
@@ -796,6 +835,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": true,
     "wiki_page_id": 64595,
     "wiki_page_name": "כדורסל:07-04-1977 מכבי תל אביב נגד מובילג'ירג'י וארזה - גביע אירופה לאלופות"
   },
@@ -816,6 +856,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 65616,
     "wiki_page_name": "כדורסל:14-04-1977 מכבי תל אביב נגד הפועל רמת גן - גביע המדינה"
   },
@@ -836,6 +877,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": true,
     "wiki_page_id": 64219,
     "wiki_page_name": "כדורסל:25-04-1977 מכבי תל אביב נגד הפועל תל אביב - גביע המדינה"
   }

@@ -25,6 +25,7 @@ Postgres migration must follow this, not the draft.
 |---|---|---|
 | One `games`, `teams`, `competitions` table with a `sport` column | One table per sport (`football_games`, `basketball_teams`, …), no `sport` column, identical columns; `seasons` and `venues` shared; IDs stay in one space; a cross-sport query is a `UNION ALL` view | D62, D57, D60 |
 | `stage_id`, `match_day`, `leg` | `fixture` text (the wiki's `Leg`, e.g. `מחזור 33`, `חצי גמר`); no stages table yet | D63 |
+| (none) | `won_title` boolean: the wiki's title-game categories, by page ID (T35); stored, not derived | D106 |
 | `is_awarded` boolean | `awarded` 1 technical win / 2 technical loss / null | D58 |
 | Technical score implied | `awarded_maccabi`, `awarded_opponent`: null override; default per sport is a backend constant (football 3:0, basketball 20:0, volleyball 3:0); `score_*` hold the played score only | D61 |
 | `shootout_maccabi`, `shootout_opponent` | `penalties` 1 won / 2 lost / null (Cargo has no shoot-out score) | D58, D59 |

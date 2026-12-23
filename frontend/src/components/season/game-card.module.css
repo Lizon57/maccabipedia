@@ -70,8 +70,41 @@
   overflow-wrap: anywhere;
 }
 
+/* The title badge's trophy: a small yellow disc right after Maccabi's name, its own item so a wrapped
+   name never pushes it or the score off the first line. The score keeps the end side. */
+.trophy {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: 18px;
+  block-size: 18px;
+  margin-inline-start: calc(var(--space-1) - var(--space-2));
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-accent);
+  color: var(--color-fg-on-accent);
+}
+
+.trophy-icon {
+  inline-size: 14px;
+  block-size: 14px;
+}
+
 .score {
   flex: none;
+}
+
+.trophy + .score {
+  margin-inline-start: auto;
+}
+
+/* The title words: their own line under the two rows, above the muted note. */
+.title {
+  display: block;
+  padding: 0 var(--space-2) var(--space-1);
+  color: var(--color-fg);
+  font-weight: 700;
 }
 
 .note {

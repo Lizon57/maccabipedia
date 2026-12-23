@@ -16,6 +16,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53934,
     "wiki_page_name": "כדורסל:01-10-2011 נובו מסטו נגד מכבי תל אביב - הליגה האדריאטית"
   },
@@ -36,6 +37,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53947,
     "wiki_page_name": "כדורסל:03-10-2011 לאשקו נגד מכבי תל אביב - הליגה האדריאטית"
   },
@@ -56,6 +58,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53958,
     "wiki_page_name": "כדורסל:06-10-2011 מכבי תל אביב נגד ציבונה - הליגה האדריאטית"
   },
@@ -76,6 +79,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53972,
     "wiki_page_name": "כדורסל:10-10-2011 מכבי תל אביב נגד ברק נתניה - גביע צ'אנס"
   },
@@ -96,6 +100,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53980,
     "wiki_page_name": "כדורסל:11-10-2011 מכבי תל אביב נגד הפועל ירושלים - גביע צ'אנס"
   },
@@ -116,6 +121,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": true,
     "wiki_page_id": 53987,
     "wiki_page_name": "כדורסל:13-10-2011 מכבי תל אביב נגד הפועל חולון - גביע צ'אנס"
   },
@@ -136,6 +142,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53994,
     "wiki_page_name": "כדורסל:16-10-2011 גלבוע גליל נגד מכבי תל אביב - ליגת העל"
   },
@@ -156,6 +163,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54006,
     "wiki_page_name": "כדורסל:20-10-2011 ארמאני מילאנו נגד מכבי תל אביב - יורוליג"
   },
@@ -176,6 +184,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54014,
     "wiki_page_name": "כדורסל:22-10-2011 שירוקי נגד מכבי תל אביב - הליגה האדריאטית"
   },
@@ -196,6 +205,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54024,
     "wiki_page_name": "כדורסל:24-10-2011 עירוני אשקלון נגד מכבי תל אביב - ליגת העל"
   },
@@ -216,6 +226,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54033,
     "wiki_page_name": "כדורסל:27-10-2011 מכבי תל אביב נגד פרטיזן בלגרד - יורוליג"
   },
@@ -236,6 +247,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54040,
     "wiki_page_name": "כדורסל:29-10-2011 מכבי תל אביב נגד פרטיזן - הליגה האדריאטית"
   },
@@ -256,6 +268,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54045,
     "wiki_page_name": "כדורסל:31-10-2011 מכבי תל אביב נגד ברק נתניה - ליגת העל"
   },
@@ -276,6 +289,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53949,
     "wiki_page_name": "כדורסל:03-11-2011 מכבי תל אביב נגד ריאל מדריד - יורוליג"
   },
@@ -296,6 +310,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53960,
     "wiki_page_name": "כדורסל:06-11-2011 מכבי אשדוד נגד מכבי תל אביב - ליגת העל"
   },
@@ -316,6 +331,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53973,
     "wiki_page_name": "כדורסל:10-11-2011 אנאדולו אפס נגד מכבי תל אביב - יורוליג"
   },
@@ -336,6 +352,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53982,
     "wiki_page_name": "כדורסל:12-11-2011 בודוצ'נוסט נגד מכבי תל אביב - הליגה האדריאטית"
   },
@@ -356,6 +373,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53997,
     "wiki_page_name": "כדורסל:17-11-2011 מכבי תל אביב נגד שרלרואה - יורוליג"
   },
@@ -376,6 +394,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54004,
     "wiki_page_name": "כדורסל:19-11-2011 מכבי תל אביב נגד לובליאנה - הליגה האדריאטית"
   },
@@ -396,6 +415,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54007,
     "wiki_page_name": "כדורסל:20-11-2011 מכבי תל אביב נגד הפועל ירושלים - ליגת העל"
   },
@@ -416,6 +436,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54025,
     "wiki_page_name": "כדורסל:24-11-2011 מכבי תל אביב נגד ארמאני מילאנו - יורוליג"
   },
@@ -436,6 +457,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54029,
     "wiki_page_name": "כדורסל:26-11-2011 מכבי תל אביב נגד צדביטה - הליגה האדריאטית"
   },
@@ -456,6 +478,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54037,
     "wiki_page_name": "כדורסל:28-11-2011 מכבי חיפה נגד מכבי תל אביב - ליגת העל"
   },
@@ -476,6 +499,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53937,
     "wiki_page_name": "כדורסל:01-12-2011 פרטיזן בלגרד נגד מכבי תל אביב - יורוליג"
   },
@@ -496,6 +520,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53951,
     "wiki_page_name": "כדורסל:03-12-2011 הכוכב האדום בלגרד נגד מכבי תל אביב - הליגה האדריאטית"
   },
@@ -516,6 +541,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53957,
     "wiki_page_name": "כדורסל:05-12-2011 מכבי תל אביב נגד הפועל חולון - ליגת העל"
   },
@@ -536,6 +562,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53966,
     "wiki_page_name": "כדורסל:08-12-2011 ריאל מדריד נגד מכבי תל אביב - יורוליג"
   },
@@ -556,6 +583,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53976,
     "wiki_page_name": "כדורסל:10-12-2011 ק.ק זאגרב נגד מכבי תל אביב - הליגה האדריאטית"
   },
@@ -576,6 +604,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53984,
     "wiki_page_name": "כדורסל:12-12-2011 מכבי ראשון לציון נגד מכבי תל אביב - ליגת העל"
   },
@@ -596,6 +625,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53992,
     "wiki_page_name": "כדורסל:15-12-2011 מכבי תל אביב נגד אנאדולו אפס - יורוליג"
   },
@@ -616,6 +646,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53999,
     "wiki_page_name": "כדורסל:17-12-2011 מכבי תל אביב נגד דומזאלה - הליגה האדריאטית"
   },
@@ -636,6 +667,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54000,
     "wiki_page_name": "כדורסל:18-12-2011 מכבי תל אביב נגד מ.כ הבקעה - ליגת העל"
   },
@@ -656,6 +688,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54017,
     "wiki_page_name": "כדורסל:22-12-2011 שרלרואה נגד מכבי תל אביב - יורוליג"
   },
@@ -676,6 +709,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54026,
     "wiki_page_name": "כדורסל:25-12-2011 השרון הרצליה נגד מכבי תל אביב - ליגת העל"
   },
@@ -696,6 +730,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54034,
     "wiki_page_name": "כדורסל:27-12-2011 רדניצקי נגד מכבי תל אביב - הליגה האדריאטית"
   },
@@ -716,6 +751,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54041,
     "wiki_page_name": "כדורסל:29-12-2011 המופארם נגד מכבי תל אביב - הליגה האדריאטית"
   },
@@ -736,6 +772,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53932,
     "wiki_page_name": "כדורסל:01-01-2012 מכבי תל אביב נגד גלבוע גליל - ליגת העל"
   },
@@ -756,6 +793,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53954,
     "wiki_page_name": "כדורסל:05-01-2012 מכבי תל אביב נגד לאשקו - הליגה האדריאטית"
   },
@@ -776,6 +814,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53961,
     "wiki_page_name": "כדורסל:07-01-2012 מכבי תל אביב נגד נובו מסטו - הליגה האדריאטית"
   },
@@ -796,6 +835,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 69497,
     "wiki_page_name": "כדורסל:09-01-2012 השרון הרצליה נגד מכבי תל אביב - גביע המדינה"
   },
@@ -816,6 +856,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 69498,
     "wiki_page_name": "כדורסל:12-01-2012 הפועל עפולה נגד מכבי תל אביב - גביע המדינה"
   },
@@ -836,6 +877,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53988,
     "wiki_page_name": "כדורסל:14-01-2012 ציבונה נגד מכבי תל אביב - הליגה האדריאטית"
   },
@@ -856,6 +898,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53993,
     "wiki_page_name": "כדורסל:16-01-2012 מכבי תל אביב נגד עירוני אשקלון - ליגת העל"
   },
@@ -876,6 +919,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54001,
     "wiki_page_name": "כדורסל:19-01-2012 ז'לגיריס קובנה נגד מכבי תל אביב - יורוליג"
   },
@@ -896,6 +940,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54008,
     "wiki_page_name": "כדורסל:21-01-2012 פרטיזן נגד מכבי תל אביב - הליגה האדריאטית"
   },
@@ -916,6 +961,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54019,
     "wiki_page_name": "כדורסל:23-01-2012 ברק נתניה נגד מכבי תל אביב - ליגת העל"
   },
@@ -936,6 +982,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54027,
     "wiki_page_name": "כדורסל:26-01-2012 מכבי תל אביב נגד ברצלונה - יורוליג"
   },
@@ -956,6 +1003,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54035,
     "wiki_page_name": "כדורסל:28-01-2012 מכבי תל אביב נגד שירוקי - הליגה האדריאטית"
   },
@@ -976,6 +1024,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54042,
     "wiki_page_name": "כדורסל:30-01-2012 מכבי תל אביב נגד מכבי אשדוד - ליגת העל"
   },
@@ -996,6 +1045,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53938,
     "wiki_page_name": "כדורסל:02-02-2012 קאנטו נגד מכבי תל אביב - יורוליג"
   },
@@ -1016,6 +1066,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53953,
     "wiki_page_name": "כדורסל:04-02-2012 לובליאנה נגד מכבי תל אביב - הליגה האדריאטית"
   },
@@ -1036,6 +1087,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53968,
     "wiki_page_name": "כדורסל:09-02-2012 מכבי תל אביב נגד קאנטו - יורוליג"
   },
@@ -1056,6 +1108,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 69499,
     "wiki_page_name": "כדורסל:13-02-2012 מכבי תל אביב נגד הפועל חולון - גביע המדינה"
   },
@@ -1076,6 +1129,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": true,
     "wiki_page_id": 64257,
     "wiki_page_name": "כדורסל:16-02-2012 מכבי תל אביב נגד מכבי ראשון לציון - גביע המדינה"
   },
@@ -1096,6 +1150,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54002,
     "wiki_page_name": "כדורסל:19-02-2012 הפועל ירושלים נגד מכבי תל אביב - ליגת העל"
   },
@@ -1116,6 +1171,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54020,
     "wiki_page_name": "כדורסל:23-02-2012 מכבי תל אביב נגד ז'לגיריס קובנה - יורוליג"
   },
@@ -1136,6 +1192,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54028,
     "wiki_page_name": "כדורסל:26-02-2012 מכבי תל אביב נגד מכבי חיפה - ליגת העל"
   },
@@ -1156,6 +1213,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54030,
     "wiki_page_name": "כדורסל:27-02-2012 מכבי תל אביב נגד המופארם - הליגה האדריאטית"
   },
@@ -1176,6 +1234,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54038,
     "wiki_page_name": "כדורסל:29-02-2012 ברצלונה נגד מכבי תל אביב - יורוליג"
   },
@@ -1196,6 +1255,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53944,
     "wiki_page_name": "כדורסל:03-03-2012 צדביטה נגד מכבי תל אביב - הליגה האדריאטית"
   },
@@ -1216,6 +1276,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53955,
     "wiki_page_name": "כדורסל:05-03-2012 הפועל חולון נגד מכבי תל אביב - ליגת העל"
   },
@@ -1236,6 +1297,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53969,
     "wiki_page_name": "כדורסל:10-03-2012 מכבי תל אביב נגד ק.ק זאגרב - הליגה האדריאטית"
   },
@@ -1256,6 +1318,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53977,
     "wiki_page_name": "כדורסל:11-03-2012 מכבי תל אביב נגד מכבי ראשון לציון - ליגת העל"
   },
@@ -1276,6 +1339,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53985,
     "wiki_page_name": "כדורסל:13-03-2012 דומזאלה נגד מכבי תל אביב - הליגה האדריאטית"
   },
@@ -1296,6 +1360,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53990,
     "wiki_page_name": "כדורסל:15-03-2012 מכבי תל אביב נגד הכוכב האדום בלגרד - הליגה האדריאטית"
   },
@@ -1316,6 +1381,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53995,
     "wiki_page_name": "כדורסל:17-03-2012 מכבי תל אביב נגד רדניצקי - הליגה האדריאטית"
   },
@@ -1336,6 +1402,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54005,
     "wiki_page_name": "כדורסל:20-03-2012 פנאתינייקוס נגד מכבי תל אביב - יורוליג"
   },
@@ -1356,6 +1423,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54011,
     "wiki_page_name": "כדורסל:22-03-2012 פנאתינייקוס נגד מכבי תל אביב - יורוליג"
   },
@@ -1376,6 +1444,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54021,
     "wiki_page_name": "כדורסל:24-03-2012 מכבי תל אביב נגד השרון הרצליה - ליגת העל"
   },
@@ -1396,6 +1465,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54032,
     "wiki_page_name": "כדורסל:27-03-2012 מכבי תל אביב נגד פנאתינייקוס - יורוליג"
   },
@@ -1416,6 +1486,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54039,
     "wiki_page_name": "כדורסל:29-03-2012 מכבי תל אביב נגד פנאתינייקוס - יורוליג"
   },
@@ -1436,6 +1507,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54044,
     "wiki_page_name": "כדורסל:31-03-2012 מ.כ הבקעה נגד מכבי תל אביב - ליגת העל"
   },
@@ -1456,6 +1528,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53956,
     "wiki_page_name": "כדורסל:05-04-2012 פנאתינייקוס נגד מכבי תל אביב - יורוליג"
   },
@@ -1476,6 +1549,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53964,
     "wiki_page_name": "כדורסל:08-04-2012 מכבי תל אביב נגד גלבוע גליל - ליגת העל"
   },
@@ -1496,6 +1570,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53978,
     "wiki_page_name": "כדורסל:11-04-2012 מכבי ראשון לציון נגד מכבי תל אביב - ליגת העל"
   },
@@ -1516,6 +1591,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53989,
     "wiki_page_name": "כדורסל:14-04-2012 מכבי תל אביב נגד בודוצ'נוסט - הליגה האדריאטית"
   },
@@ -1536,6 +1612,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53991,
     "wiki_page_name": "כדורסל:15-04-2012 מכבי תל אביב נגד הפועל חולון - ליגת העל"
   },
@@ -1556,6 +1633,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54003,
     "wiki_page_name": "כדורסל:19-04-2012 מכבי תל אביב נגד עירוני אשקלון - ליגת העל"
   },
@@ -1576,6 +1654,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54012,
     "wiki_page_name": "כדורסל:22-04-2012 הפועל ירושלים נגד מכבי תל אביב - ליגת העל"
   },
@@ -1596,6 +1675,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54036,
     "wiki_page_name": "כדורסל:28-04-2012 מכבי תל אביב נגד בודוצ'נוסט - הליגה האדריאטית"
   },
@@ -1616,6 +1696,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54043,
     "wiki_page_name": "כדורסל:30-04-2012 מכבי תל אביב נגד צדביטה - הליגה האדריאטית"
   },
@@ -1636,6 +1717,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53942,
     "wiki_page_name": "כדורסל:02-05-2012 מכבי תל אביב נגד מ.כ הבקעה - ליגת העל"
   },
@@ -1656,6 +1738,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53962,
     "wiki_page_name": "כדורסל:07-05-2012 מ.כ הבקעה נגד מכבי תל אביב - ליגת העל"
   },
@@ -1676,6 +1759,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 53971,
     "wiki_page_name": "כדורסל:10-05-2012 מכבי תל אביב נגד מ.כ הבקעה - ליגת העל"
   },
@@ -1696,6 +1780,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54013,
     "wiki_page_name": "כדורסל:22-05-2012 מכבי תל אביב נגד הפועל חולון - ליגת העל"
   },
@@ -1716,6 +1801,7 @@
     "awarded": null,
     "awarded_maccabi": null,
     "awarded_opponent": null,
+    "won_title": false,
     "wiki_page_id": 54023,
     "wiki_page_name": "כדורסל:24-05-2012 מכבי תל אביב נגד מכבי אשדוד - ליגת העל"
   }

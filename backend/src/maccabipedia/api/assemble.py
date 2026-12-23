@@ -105,6 +105,9 @@ def _summary_fields(game: Game, sport: Sport, refs: Refs) -> dict[str, object]:
     competition = refs.competitions[game.competition_id]
     opponent = refs.teams[game.opponent_id]
     venue = None if game.venue_id is None else refs.venues[game.venue_id]
+    title: TitleName | None = (
+        shelf.won_kind(competition.is_league).value if game.won_title else None
+    )
     return {
         "id": game.id,
         "played_on": game.played_on,
@@ -114,6 +117,7 @@ def _summary_fields(game: Game, sport: Sport, refs: Refs) -> dict[str, object]:
         "opponent": TeamRef(id=opponent.id, name=opponent.name),
         "home_away": None if game.home_away is None else HOME_AWAY_NAMES[game.home_away],
         "venue": None if venue is None else VenueRef(id=venue.id, name=venue.name),
+        "title": title,
         **_result_fields(game, sport),
     }
 

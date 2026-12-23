@@ -8,6 +8,10 @@ from maccabipedia.cargo.client import CargoClient, Response
 
 
 def fake_opener(url: str, headers: object, timeout: float) -> Response:
+    if "list=categorymembers" in url:  # a title games category
+        members = [{"pageid": 7, "ns": 0, "title": "title game", "type": "page"}]
+        answer = {"query": {"categorymembers": members}}
+        return Response(200, "application/json", json.dumps(answer).encode())
     if "action=query" in url:  # a season page's wikitext
         titles = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)["titles"][0].split("|")
         pages = [
@@ -15,8 +19,9 @@ def fake_opener(url: str, headers: object, timeout: float) -> Response:
             for n, t in enumerate(titles, 1)
         ]
         return Response(200, "application/json", json.dumps({"query": {"pages": pages}}).encode())
+    body: object
     if "cargofields" in url:
-        body: object = {"cargofields": {"Season": "String", "Opponent": "String"}}
+        body = {"cargofields": {"Season": "String", "Opponent": "String"}}
     else:
         body = [{"Opponent": "בית&quot;ר", "_pageName": "x", "_pageID": "1"}]
     return Response(200, "application/json", json.dumps(body).encode())
@@ -29,8 +34,9 @@ def make_client() -> CargoClient:
 def test_jobs_cover_the_slice() -> None:
     all_jobs = snapshot.jobs()
     assert len([j for j in all_jobs if j.season]) == 27  # 9 games + 9 achievements + 9 players
-    # 9 lookups, 3 profiles tables, 2 season pages files (basketball and volleyball)
-    assert len([j for j in all_jobs if j.season is None]) == 14
+    # 9 lookups, 3 profiles tables, 3 title games files, 2 season pages files (basketball and
+    # volleyball)
+    assert len([j for j in all_jobs if j.season is None]) == 17
     assert "games/f_games/1976-77.json" in {j.path for j in all_jobs}
     assert config.SPORTS[0].games_table == "Football_Games"
 
@@ -88,7 +94,7 @@ def test_run_writes_raw_files_and_manifest(tmp_path: Path) -> None:
     # values stay untouched (still escaped), UTF-8
     assert "בית&quot;ר" in game_file.read_text(encoding="utf-8")
     manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
-    assert len(manifest["files"]) == 41
+    assert len(manifest["files"]) == 44
     entry = next(f for f in manifest["files"] if f["path"] == "games/f_games/1976-77.json")
     assert entry["rows"] == 1
     assert entry["season"] == "1976/77"

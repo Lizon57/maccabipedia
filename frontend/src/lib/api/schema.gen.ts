@@ -253,6 +253,11 @@ export interface components {
             awarded: ("win" | "loss") | null;
             /** Penalties */
             penalties: ("won" | "lost") | null;
+            /**
+             * Title
+             * @description The title this game won, as the wiki marks it (also when drawn or lost); null for any other game.
+             */
+            title: ("championship" | "trophy") | null;
             sport: components["schemas"]["Sport"];
             season: components["schemas"]["SeasonRef"];
             /** Crowd */
@@ -307,6 +312,11 @@ export interface components {
             awarded: ("win" | "loss") | null;
             /** Penalties */
             penalties: ("won" | "lost") | null;
+            /**
+             * Title
+             * @description The title this game won, as the wiki marks it (also when drawn or lost); null for any other game.
+             */
+            title: ("championship" | "trophy") | null;
         };
         /** Health */
         Health: {

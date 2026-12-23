@@ -115,3 +115,50 @@ def test_fields_unexpected_answer() -> None:
     client, _ = make([ok({"error": {"code": "x"}})])
     with pytest.raises(CargoError, match="unexpected answer"):
         client.fields("T")
+
+
+CATEGORY = "קטגוריה:משחקי זכייה בתואר (כדורגל)"
+
+
+def member(page_id: int, kind: str = "page") -> dict[str, object]:
+    return {"pageid": page_id, "ns": 0, "title": f"משחק {page_id}", "type": kind}
+
+
+def test_category_members_follow_continue_until_there_is_none() -> None:
+    first = {
+        "continue": {"cmcontinue": "page|X|9", "continue": "-||"},
+        "query": {"categorymembers": [member(30), member(10)]},
+    }
+    second = {"batchcomplete": True, "query": {"categorymembers": [member(20)]}}
+    client, opener = make([ok(first), ok(second)])
+    rows = client.category_members(CATEGORY)
+    assert rows == [
+        {"_pageID": 10, "_pageName": "משחק 10"},
+        {"_pageID": 20, "_pageName": "משחק 20"},
+        {"_pageID": 30, "_pageName": "משחק 30"},
+    ]
+    one, two = (query(call[0]) for call in opener.calls)
+    assert one["cmtitle"] == [CATEGORY] and one["cmlimit"] == ["500"]
+    assert one["list"] == ["categorymembers"] and one["formatversion"] == ["2"]
+    assert "cmcontinue" not in one
+    assert (two["cmcontinue"], two["continue"]) == (["page|X|9"], ["-||"])
+
+
+def test_a_category_with_no_members_is_an_error() -> None:
+    client, _ = make([ok({"batchcomplete": True, "query": {"categorymembers": []}})])
+    with pytest.raises(CargoError, match="no members"):
+        client.category_members(CATEGORY)
+
+
+def test_a_subcategory_member_is_an_error() -> None:
+    answer = {"query": {"categorymembers": [member(1), member(2, "subcat")]}}
+    client, _ = make([ok(answer)])
+    with pytest.raises(CargoError, match="not a page"):
+        client.category_members(CATEGORY)
+
+
+@pytest.mark.parametrize("answer", [{"error": {"code": "x"}}, {"query": {}}, []])
+def test_a_category_answer_without_the_list_is_an_error(answer: object) -> None:
+    client, _ = make([ok(answer)])
+    with pytest.raises(CargoError, match="unexpected answer"):
+        client.category_members(CATEGORY)

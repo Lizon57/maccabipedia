@@ -27,6 +27,8 @@ SEASON_LABEL = re.compile(r"\d{4}(/\d{2})?")
 FETCH_ATTEMPTS = 3
 # The raw season-pages file (`api.php`): one row per page that exists.
 SEASON_PAGE_FIELDS = ("_pageID", "_pageName", "wikitext")
+# The raw title-games file (`api.php`): the pages of a category.
+CATEGORY_FIELDS = ("_pageID", "_pageName")
 
 
 @dataclass(frozen=True)
@@ -39,6 +41,7 @@ class Job:
     ids_from: str | None = None  # players: the games file (same root) whose `_pageID`s to ask for
     expected_rows: int | None = None  # the wiki's count found by discovery (scope `all`)
     titles: tuple[str, ...] = ()  # season pages: the page titles whose wikitext to fetch
+    category: str | None = None  # title games: the category whose members to list
 
 
 @dataclass
@@ -112,6 +115,16 @@ def jobs(plan: Mapping[str, SportSeasons] | None = None) -> list[Job]:
                     titles=page_titles,
                 )
             )
+        result.append(
+            Job(
+                config.TITLE_GAMES_TABLE,
+                sport.sport,
+                None,
+                sport.title_games_file,
+                None,
+                category=sport.title_games_category,
+            )
+        )
     return result
 
 
@@ -128,6 +141,8 @@ def _write_atomic(path: Path, content: bytes) -> None:
 
 
 def _query_text(job: Job, fields: list[str]) -> str:
+    if job.category:
+        return f"api.php action=query list=categorymembers cmtitle={job.category}"
     if job.titles:  # the list itself is long: its count and hash say which pages were asked for
         digest = hashlib.sha256("\n".join(job.titles).encode("utf-8")).hexdigest()[:12]
         return (
@@ -211,6 +226,8 @@ def _export_season_pages(client: CargoClient, job: Job) -> list[dict[str, Any]]:
 def _fetch(
     client: CargoClient, job: Job, fields: list[str], root: Path, verify: bool
 ) -> list[dict[str, Any]]:
+    if job.category:
+        return client.category_members(job.category)
     if job.titles:
         return _export_season_pages(client, job)
     if job.ids_from:
@@ -237,8 +254,8 @@ def _is_reusable(root: Path, job: Job, entry: dict[str, Any] | None) -> bool:
         return False
     if job.expected_rows is not None and entry["rows"] != job.expected_rows:
         return False
-    if job.titles and entry["query"] != _query_text(job, entry["fields"]):
-        return False  # other seasons than last time
+    if (job.titles or job.category) and entry["query"] != _query_text(job, entry["fields"]):
+        return False  # other seasons, or another category, than last time
     return bool(hashlib.sha256(target.read_bytes()).hexdigest() == entry["sha256"])
 
 
@@ -305,6 +322,8 @@ def run(
             fields_cache[job.table] = (
                 list(SEASON_PAGE_FIELDS)
                 if job.titles
+                else list(CATEGORY_FIELDS)
+                if job.category
                 else [*client.fields(job.table), *config.SYSTEM_FIELDS]
             )
         fields = fields_cache[job.table]

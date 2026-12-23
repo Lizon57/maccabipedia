@@ -3,6 +3,7 @@ import {
   cleanSheetsShort,
   cleanSheetsText,
   drawsText,
+  GAME_TITLE_LABEL,
   gamesText,
   goalsText,
   HOME_AWAY_LABEL,
@@ -61,6 +62,7 @@ describe("labels", () => {
 describe("season labels", () => {
   it("says the title words", () => {
     expect(TITLE_LABEL).toEqual({ championship: "אליפות", trophy: "זכייה" });
+    expect(GAME_TITLE_LABEL).toEqual({ championship: "זכייה באליפות", trophy: "זכייה בתואר" });
     expect(titlesWord(1)).toBe("תואר");
     expect(titlesWord(2)).toBe("תארים");
     expect(titlesWord(3)).toBe("תארים");

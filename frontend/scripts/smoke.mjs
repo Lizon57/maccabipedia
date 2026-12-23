@@ -128,6 +128,13 @@ for (const [path, status, text] of [
   ]) {
     if (!html.includes(mark)) fail(name, `missing ${mark}`);
   }
+  // The title badge (T35): 1976/77 won the league and the cup, so its list has two marked games
+  // and the page carries both sets of words, the cup's in a hidden tab panel too.
+  const titled = list?.games?.filter((game) => game.title) ?? [];
+  if (titled.length !== 2) fail(name, `${titled.length} title games in the list, expected 2`);
+  for (const mark of ["זכייה באליפות", "זכייה בתואר"]) {
+    if (!html.includes(mark)) fail(name, `missing the title mark ${mark}`);
+  }
   if (html.includes('href="#"')) fail(name, 'has href="#"');
   pass(name);
 

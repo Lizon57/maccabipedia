@@ -6,9 +6,11 @@ import pytest
 from maccabipedia.api import assemble
 from maccabipedia.api.assemble import Refs
 from maccabipedia.api.schemas import SEASON_SLUG_PATTERN, Record, Score
+from maccabipedia.domain import shelf
 from maccabipedia.domain.enums import Awarded, HomeAway, Penalties, Sport
 from maccabipedia.domain.models import Achievement, Competition, Game, Season, Team, Venue
 from maccabipedia.domain.season_slug import season_label, season_slug
+from maccabipedia.domain.shelf import TitleKind
 
 SPORTS = list(Sport)
 DEFAULT_AWARDED = {
@@ -68,6 +70,7 @@ def make_game(
     season_id: int = 5,
     competition_id: int = 20,
     played_on: date = date(1976, 12, 9),
+    won_title: bool = False,
 ) -> Game:
     return Game(
         id=id,
@@ -86,6 +89,7 @@ def make_game(
         awarded=awarded,
         awarded_maccabi=None if awarded_score is None else awarded_score[0],
         awarded_opponent=None if awarded_score is None else awarded_score[1],
+        won_title=won_title,
         wiki_page_id=900 + id,
         wiki_page_name=f'משחק:{id} "x"',
     )
@@ -297,6 +301,31 @@ def test_achievement_title_kinds() -> None:
     assert (league.title, league.stage, league.competition.name) == ("championship", None, "ליגה")
     cup = assemble.achievement(_entry(22, "זכיה"), REFS)
     assert (cup.title, cup.stage) == ("trophy", None)
+
+
+@pytest.mark.parametrize(
+    ("score", "result"),
+    [((2, 1), "win"), ((1, 1), "draw"), ((0, 3), "loss")],
+)
+def test_a_title_game_has_a_title_whatever_the_result(score: tuple[int, int], result: str) -> None:
+    league = assemble.game_summary(make_game(score=score, won_title=True), Sport.FOOTBALL, REFS)
+    assert (league.title, league.result) == ("championship", result)
+    cup = assemble.game_summary(
+        make_game(score=score, won_title=True, competition_id=22), Sport.FOOTBALL, REFS
+    )
+    assert (cup.title, cup.result) == ("trophy", result)
+
+
+def test_a_game_without_the_mark_has_no_title() -> None:
+    summary = assemble.game_summary(make_game(score=(2, 1)), Sport.FOOTBALL, REFS)
+    assert summary.title is None
+    detail = assemble.game_detail(make_game(won_title=True), Sport.FOOTBALL, REFS, None, None)
+    assert detail.title == "championship"
+
+
+def test_won_kind_is_the_one_rule() -> None:
+    assert shelf.won_kind(True) is TitleKind.CHAMPIONSHIP
+    assert shelf.won_kind(False) is TitleKind.TROPHY
 
 
 def test_achievement_stage_and_unknown() -> None:

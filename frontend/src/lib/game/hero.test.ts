@@ -16,6 +16,7 @@ function game(over: Partial<GameDetail> = {}): GameDetail {
     result: "win",
     awarded: null,
     penalties: null,
+    title: null,
     sport: "football",
     season: { id: 5, label: "1976/77", slug: "1976-77", start_year: 1976 },
     crowd: 30000,
@@ -32,8 +33,8 @@ function game(over: Partial<GameDetail> = {}): GameDetail {
 describe("gameHeroModel: sides", () => {
   it("neutral win: Maccabi on the start side, the winner", () => {
     const m = gameHeroModel(game());
-    expect(m.home).toEqual({ name: "מכבי תל אביב", score: 1, winner: true });
-    expect(m.away).toEqual({ name: 'בית"ר תל אביב', score: 0, winner: false });
+    expect(m.home).toEqual({ name: "מכבי תל אביב", score: 1, winner: true, title: null });
+    expect(m.away).toEqual({ name: 'בית"ר תל אביב', score: 0, winner: false, title: null });
     expect(m.resultText).toBe("ניצחון");
     expect(m.note).toBeNull();
     expect(m.longScore).toBe(false);
@@ -61,8 +62,8 @@ describe("gameHeroModel: sides", () => {
     const m = gameHeroModel(
       game({ home_away: "away", score: { maccabi: 2, opponent: 1 }, result: "win" }),
     );
-    expect(m.home).toEqual({ name: 'בית"ר תל אביב', score: 1, winner: false });
-    expect(m.away).toEqual({ name: "מכבי תל אביב", score: 2, winner: true });
+    expect(m.home).toEqual({ name: 'בית"ר תל אביב', score: 1, winner: false, title: null });
+    expect(m.away).toEqual({ name: "מכבי תל אביב", score: 2, winner: true, title: null });
   });
 
   it("unknown home / away: Maccabi on the start side, the fact is unknown, the title stays", () => {
@@ -147,6 +148,59 @@ describe("gameHeroModel: penalties, awarded, no score", () => {
     const m = gameHeroModel(game({ score: { maccabi: 0, opponent: 0 }, result: "draw" }));
     expect(m.home.score).toBe(0);
     expect(m.away.score).toBe(0);
+  });
+});
+
+describe("gameHeroModel: title badge", () => {
+  it("has no words on either side and the h1 as before for no title", () => {
+    const m = gameHeroModel(game());
+    expect([m.home.title, m.away.title]).toEqual([null, null]);
+    expect(m.h1).not.toContain("זכייה");
+  });
+
+  it("puts the words on Maccabi's side, in the h1 after the result", () => {
+    const m = gameHeroModel(game({ title: "trophy" }));
+    expect([m.home.title, m.away.title]).toEqual(["זכייה בתואר", null]);
+    expect(m.h1).toBe('מכבי תל אביב 1, בית"ר תל אביב 0 · ניצחון · זכייה בתואר · גביע המדינה, גמר');
+    // The browser tab title does not change.
+    expect(m.pageTitle).toBe('מכבי תל אביב נגד בית"ר תל אביב · 1 ביוני 1977 · גביע המדינה');
+  });
+
+  it("an away league title: the words on the away side, the result before them", () => {
+    const m = gameHeroModel(
+      game({
+        title: "championship",
+        home_away: "away",
+        competition: { id: 2, name: "ליגה לאומית", official: true, kind: "league" },
+        fixture: "מחזור 30",
+        score: { maccabi: 2, opponent: 1 },
+      }),
+    );
+    expect([m.home.title, m.away.title]).toEqual([null, "זכייה באליפות"]);
+    expect(m.away.name).toBe("מכבי תל אביב");
+    expect(m.h1).toBe(
+      'בית"ר תל אביב 1, מכבי תל אביב 2 · ניצחון · זכייה באליפות · ליגה לאומית, מחזור 30',
+    );
+  });
+
+  it("does not read the result: a lost or drawn title game keeps its words", () => {
+    const lost = gameHeroModel(
+      game({ title: "championship", score: { maccabi: 0, opponent: 1 }, result: "loss" }),
+    );
+    expect(lost.home.title).toBe("זכייה באליפות");
+    expect(lost.h1).toContain("הפסד · זכייה באליפות");
+    const draw = gameHeroModel(
+      game({ title: "trophy", score: { maccabi: 1, opponent: 1 }, result: "draw" }),
+    );
+    expect(draw.h1).toContain("תיקו · זכייה בתואר");
+  });
+
+  it("shows no badge when the API does not send the field yet", () => {
+    const old = { ...game() } as Partial<GameDetail>;
+    delete old.title;
+    const m = gameHeroModel(old as GameDetail);
+    expect(m.home.title).toBeNull();
+    expect(m.h1).not.toContain("זכייה");
   });
 });
 

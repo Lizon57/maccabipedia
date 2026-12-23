@@ -30,6 +30,7 @@ function game(over: Partial<GameSummary> = {}): GameSummary {
     result: "win",
     awarded: null,
     penalties: null,
+    title: null,
     ...over,
   };
 }

@@ -39,6 +39,7 @@ CREATE TABLE games (
   is_awarded      boolean NOT NULL DEFAULT false,  -- technical result
   awarded_maccabi   int,
   awarded_opponent  int,
+  won_title       boolean NOT NULL DEFAULT false,  -- in the wiki's title-game category (T35, D106)
   series_id       bigint,                    -- groups the games of one tie/series (FK below)
   summary         text                       -- '|סיכום משחק='; longer prose goes in entities.body
 );

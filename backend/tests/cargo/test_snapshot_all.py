@@ -71,6 +71,14 @@ class FakeWiki:
         query = {
             k: v[0] for k, v in urllib.parse.parse_qs(urllib.parse.urlsplit(url).query).items()
         }
+        if query.get("list") == "categorymembers":  # api.php: a title games category
+            self.log.append({"kind": "category", "table": "title_games", "where": query["cmtitle"]})
+            members = [
+                {"pageid": 7000 + n, "ns": 0, "title": f"title game {n}", "type": "page"}
+                for n in (2, 1)  # not in `_pageID` order
+            ]
+            reply = {"batchcomplete": True, "query": {"categorymembers": members}}
+            return Response(200, "application/json; charset=utf-8", json.dumps(reply).encode())
         if query.get("action") == "query":  # api.php: the wikitext of season pages
             titles = query["titles"].split("|")
             self.log.append({"kind": "pages", "table": "season_pages", "where": query["titles"]})
@@ -144,8 +152,8 @@ def test_all_takes_every_season_the_wiki_lists(tmp_path: Path) -> None:
     root = tmp_path / "raw" / "cargo"
     paths = {f["path"] for f in manifest_of(tmp_path)["files"]}
     # games and players: 3 seasons (1937 read as text); titles: 3 (one has no games); 3 lookups,
-    # a profiles table, and a season pages file for basketball and volleyball
-    assert len(paths) == 3 * (3 + 3 + 3 + 3 + 1) + 2
+    # a profiles table, a title games file, and a season pages file for basketball and volleyball
+    assert len(paths) == 3 * (3 + 3 + 3 + 3 + 1 + 1) + 2
     assert "games/f_games/1937.json" in paths
     assert "games/f_games/1966-68.json" in paths
     assert "achievements/f_achievements/1943-44.json" in paths
@@ -213,7 +221,9 @@ def test_the_manifest_is_saved_after_every_file_and_a_restart_does_not_refetch(
     with pytest.raises(Killed):
         snapshot.run(tmp_path, False, client_for(killed), seasons="all")
     finished = {f["path"] for f in manifest_of(tmp_path)["files"]}
-    assert len(finished) == 13  # all of football: games, titles, players, lookups, profiles
+    assert (
+        len(finished) == 14
+    )  # all of football: games, titles, players, lookups, profiles, title games
     assert "players/f_players/1976-77.json" in finished
     assert not list((tmp_path / "raw" / "cargo").rglob("*.tmp"))
     for path in finished:  # every listed file is on disk, whole
@@ -225,7 +235,7 @@ def test_the_manifest_is_saved_after_every_file_and_a_restart_does_not_refetch(
     assert not fetched_tables & {"Football_Games", "Achievements", "Games_Events", "Opponents"}
     assert "Basketball_Games" in fetched_tables
     full = {f["path"] for f in manifest_of(tmp_path)["files"]}
-    assert len(full) == 3 * 13 + 2
+    assert len(full) == 3 * 14 + 2
     assert finished < full
 
     again = FakeWiki()  # a third run: only discovery, nothing fetched
@@ -257,8 +267,8 @@ def test_requests_keep_the_page_size_the_pause_and_a_generic_agent(tmp_path: Pat
 def test_the_slice_scope_asks_nothing_more(tmp_path: Path) -> None:
     wiki = FakeWiki()
     snapshot.run(tmp_path, False, client_for(wiki))
-    assert {r["kind"] for r in wiki.log} == {"fields", "rows", "pages"}
-    assert len(manifest_of(tmp_path)["files"]) == 3 * 13 + 2  # the slice: 3 seasons a sport
+    assert {r["kind"] for r in wiki.log} == {"fields", "rows", "pages", "category"}
+    assert len(manifest_of(tmp_path)["files"]) == 3 * 14 + 2  # the slice: 3 seasons a sport
 
 
 def test_unknown_scope_is_refused(tmp_path: Path) -> None:
@@ -371,6 +381,34 @@ def test_season_pages_are_fetched_for_basketball_and_volleyball_only(tmp_path: P
     assert [r["_pageID"] for r in rows] == sorted(r["_pageID"] for r in rows)  # by `_pageID`
     assert rows[0]["wikitext"] == f"text of {rows[0]['_pageName']}"
     assert not any("f_season_pages" in f["path"] for f in manifest["files"])  # football: none
+
+
+def test_title_games_are_one_file_a_sport_and_fetched_again_when_the_category_changes(
+    tmp_path: Path,
+) -> None:
+    wiki = FakeWiki()
+    snapshot.run(tmp_path, False, client_for(wiki), seasons="all")
+    files = {f["path"]: f for f in manifest_of(tmp_path)["files"]}
+    entry = files["lookups/b_title_games.json"]
+    assert (entry["table"], entry["sport"], entry["season"]) == ("title_games", "basketball", None)
+    assert entry["fields"] == ["_pageID", "_pageName"] and entry["rows"] == 2
+    rows = json.loads((tmp_path / "raw" / "cargo" / entry["path"]).read_text(encoding="utf-8"))
+    assert [row["_pageID"] for row in rows] == [7001, 7002]
+    assert [r["where"] for r in wiki.log if r["kind"] == "category"] == [
+        f"קטגוריה:משחקי זכייה בתואר ({name})" for name in ("כדורגל", "כדורסל", "כדורעף")
+    ]
+    again = FakeWiki()
+    snapshot.run(tmp_path, False, client_for(again), seasons="all")
+    assert not [r for r in again.log if r["kind"] == "category"]
+    path = tmp_path / "raw" / "cargo" / "manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    for item in manifest["files"]:
+        if item["path"] == "lookups/v_title_games.json":
+            item["query"] = "another category"
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    renamed = FakeWiki()
+    snapshot.run(tmp_path, False, client_for(renamed), seasons="all")
+    assert [r["table"] for r in renamed.log if r["kind"] == "category"] == ["title_games"]
 
 
 def test_season_pages_are_fetched_again_only_when_the_seasons_change(tmp_path: Path) -> None:
