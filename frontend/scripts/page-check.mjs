@@ -1,42 +1,44 @@
 // Checks pages of the running site in a real browser, at several widths, and saves a picture of each.
-// Usage: node scripts/page-check.mjs [--widths=390,1280] [--out=<folder>] [--scale=1] [--status=200] <path>...
+// Usage: node scripts/page-check.mjs [--widths=390,1280] [--out=<folder>] [--scale=1] [--status=200]
+//          [--max-kb=N] <path>...
 //   env: WEB_URL (default http://localhost:3000; not 127.0.0.1, where `next dev` blocks its scripts)
 //   e.g. node scripts/page-check.mjs --out=C:/tmp/shots home football/seasons/2021-22 players/12
 //   ("home" is /; no first slash, because Git Bash turns "/x" into a Windows path)
-// Per page and width: HTTP status, errors in the page, sideways scroll, and basic accessibility
-// (names of links, buttons, fields and pictures; repeated ids; one h1). Not a full audit: axe is T17.
+// Per page and width: HTTP status, errors in the page, sideways scroll, one h1, repeated ids, axe (WCAG 2.1
+// A and AA). `--max-kb=N` also fails a page whose HTML is over N KB gzipped (T18's page budget).
+// It looks at any running site (the owner's committed data); the browser tests (`pnpm e2e`) are
+// the guard on the sample. Runs in the installed Chrome through Playwright, never a download.
 // Exit code: 0 all pass, 1 a check failed, 2 wrong usage.
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { openBrowser } from "./browser.mjs";
+import { gzipSync } from "node:zlib";
+import AxeBuilder from "@axe-core/playwright";
+import { chromium } from "@playwright/test";
 
 const DEFAULT_WIDTHS = [390, 1280];
 /** Pages open at once: the dev server renders each request, so more is not faster. */
 const AT_ONCE = 4;
-/** The accessibility roles that say nothing to a screen reader without a name. */
-const NEED_A_NAME = new Set([
-  "link",
-  "button",
-  "image",
-  "img",
-  "textbox",
-  "searchbox",
-  "combobox",
-  "checkbox",
-  "radio",
-  "tab",
-  "dialog",
-]);
+/** Below this width a page is opened as on a phone (the content's switch, D80). */
+const PHONE_BELOW = 768;
+const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
 export function parseArgs(args) {
-  const options = { widths: DEFAULT_WIDTHS, out: null, scale: 1, status: 200, paths: [] };
+  const options = {
+    widths: DEFAULT_WIDTHS,
+    out: null,
+    scale: 1,
+    status: 200,
+    maxKb: null,
+    paths: [],
+  };
   for (const arg of args) {
-    const [, name, value] = arg.match(/^--([a-z]+)=(.+)$/) ?? [];
+    const [, name, value] = arg.match(/^--([a-z-]+)=(.+)$/) ?? [];
     if (name === "widths") options.widths = value.split(",").map(Number);
     else if (name === "out") options.out = value;
     else if (name === "scale") options.scale = Number(value);
     else if (name === "status") options.status = Number(value);
+    else if (name === "max-kb") options.maxKb = Number(value);
     else if (/^(-|[A-Za-z]:)/.test(arg)) {
       // Git Bash turns "/players/12" into "C:/Program Files/Git/players/12".
       const hint = arg.startsWith("-") ? "" : " (in Git Bash leave out the first slash)";
@@ -44,9 +46,9 @@ export function parseArgs(args) {
     } else options.paths.push(arg === "home" ? "/" : `/${arg.replace(/^\//, "")}`);
   }
   if (options.paths.length === 0) throw new Error("name at least one page, e.g. players/12");
-  const { widths, scale, status } = options;
-  if (![...widths, scale, status].every((number) => number > 0)) {
-    throw new Error("--widths, --scale and --status take positive numbers");
+  const { widths, scale, status, maxKb } = options;
+  if (![...widths, scale, status, ...(maxKb === null ? [] : [maxKb])].every((n) => n > 0)) {
+    throw new Error("--widths, --scale, --status and --max-kb take positive numbers");
   }
   return options;
 }
@@ -57,19 +59,19 @@ export function shotName(pagePath, width) {
   return `${name || "home"}-${width}.png`;
 }
 
-/** Roles in the browser's accessibility tree that need a name and have none, counted by role. */
-export function namelessRoles(nodes) {
-  const counts = {};
-  for (const node of nodes) {
-    const role = node.role?.value;
-    if (node.ignored || !NEED_A_NAME.has(role) || node.name?.value?.trim()) continue;
-    counts[role] = (counts[role] ?? 0) + 1;
-  }
-  return counts;
+/** The size of a page's HTML once gzipped, in KB (1 KB = 1024 bytes), to one decimal. */
+export function gzipKb(html) {
+  return Math.round((gzipSync(Buffer.from(html, "utf8")).length / 1024) * 10) / 10;
+}
+
+/** A violation of axe as one line: its rule, how many places, the first one. */
+export function axeLine(violation) {
+  const first = violation.nodes[0]?.target?.join(" ") ?? "";
+  return `axe ${violation.id}: ${violation.nodes.length} place(s), first ${first}`.slice(0, 300);
 }
 
 /** The problems of one page at one width, as lines; none is a pass. */
-export function problems({ status, expected, errors, facts, nameless }) {
+export function problems({ status, expected, errors, facts, axe, kb, maxKb }) {
   const lines = [];
   if (status !== expected) lines.push(`status ${status}, expected ${expected}`);
   if (facts.scrollWidth > facts.clientWidth) {
@@ -78,7 +80,8 @@ export function problems({ status, expected, errors, facts, nameless }) {
   }
   if (facts.headings !== 1) lines.push(`${facts.headings} h1 headings, expected 1`);
   if (facts.repeatedIds.length > 0) lines.push(`repeated ids: ${facts.repeatedIds.join(", ")}`);
-  for (const [role, count] of Object.entries(nameless)) lines.push(`${count} ${role} with no name`);
+  for (const line of axe) lines.push(line);
+  if (maxKb !== null && kb > maxKb) lines.push(`HTML is ${kb} KB gzipped, over --max-kb=${maxKb}`);
   for (const error of new Set(errors)) lines.push(`error: ${error.slice(0, 300)}`);
   return lines;
 }
@@ -110,28 +113,59 @@ function readFacts() {
 }
 
 async function checkPage(browser, web, options, { pagePath, width }) {
-  const tab = await browser.tab({ width, scale: options.scale });
-  try {
-    const status = await tab.go(new URL(pagePath, web).href);
-    // `next dev` adds its own badge, with a picture that has no name: not our page.
-    await tab.ev('document.querySelectorAll("nextjs-portal").forEach((badge) => badge.remove())');
-    const facts = await tab.ev(`(${readFacts})()`);
-    const { nodes } = await tab.call("Accessibility.getFullAXTree");
-    if (options.out) {
-      await tab.shot(path.join(options.out, shotName(pagePath, width)), { full: true });
+  const phone = width < PHONE_BELOW;
+  const context = await browser.newContext({
+    viewport: { width, height: phone ? 844 : 900 },
+    deviceScaleFactor: options.scale,
+    isMobile: phone,
+    hasTouch: phone,
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message.split("\n")[0]));
+  page.on("console", (message) => {
+    // A failed load is reported by its response below, with the address.
+    if (message.type() === "error" && !message.text().startsWith("Failed to load resource")) {
+      errors.push(message.text());
     }
-    // The page asked for a 404 or 503: the browser logs that status itself.
+  });
+  page.on("response", (response) => {
+    if (response.status() >= 400 && !response.url().endsWith("/favicon.ico")) {
+      // The page asked for a 404 or 503: its own address is not an error.
+      if (response.request().resourceType() !== "document") {
+        errors.push(`${response.status()} ${response.url()}`);
+      }
+    }
+  });
+  try {
+    const response = await page.goto(new URL(pagePath, web).href, { timeout: 30_000 });
+    await page.evaluate(() => document.fonts.ready);
+    // `next dev` adds its own badge, with a picture that has no name: not our page.
+    await page.evaluate(() => {
+      for (const badge of document.querySelectorAll("nextjs-portal")) badge.remove();
+    });
+    const facts = await page.evaluate(readFacts);
+    const { violations } = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+    const kb = gzipKb((await response?.text()) ?? "");
+    if (options.out) {
+      await page.screenshot({
+        path: path.join(options.out, shotName(pagePath, width)),
+        fullPage: true,
+      });
+    }
     return problems({
-      status,
+      status: response?.status() ?? 0,
       expected: options.status,
-      errors: tab.errors(),
+      errors,
       facts,
-      nameless: namelessRoles(nodes),
+      axe: violations.map(axeLine),
+      kb,
+      maxKb: options.maxKb,
     });
   } catch (error) {
     return [error instanceof Error ? error.message : String(error)];
   } finally {
-    await tab.close();
+    await context.close();
   }
 }
 
@@ -150,7 +184,7 @@ async function main() {
   );
   const results = new Map();
   const queue = [...jobs];
-  const browser = await openBrowser();
+  const browser = await chromium.launch({ channel: "chrome" });
   try {
     await Promise.all(
       Array.from({ length: AT_ONCE }, async () => {

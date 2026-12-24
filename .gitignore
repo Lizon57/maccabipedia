@@ -11,6 +11,11 @@ node_modules/
 *.tsbuildinfo
 next-env.d.ts
 
+# Browser tests (T17): their report and the sample they serve
+frontend/test-results/
+frontend/playwright-report/
+backend/.sample/
+
 # A build in progress or crashed (backend/src/maccabipedia/dataset/output.py)
 data/static.new/
 data/static.old/

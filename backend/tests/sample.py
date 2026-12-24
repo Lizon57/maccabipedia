@@ -9,6 +9,8 @@ Page IDs are the raw fixture's: football 1976/77 8254 (4:2) 8255 (1:1) 8273 (2:0
 64219 (played, official) 64608 (awarded); 2025/26 55558; volleyball 1976/77 40218; 2022/23 36517.
 """
 
+import shutil
+import sys
 from pathlib import Path
 
 from maccabipedia.dataset import build
@@ -209,3 +211,36 @@ def build_sample(target: Path) -> Path:
 
     build.build(data)
     return data
+
+
+# Written beside `data/` by `main`: only a `data/` with it beside may be replaced.
+SAMPLE_MARKER = ".maccabipedia-sample"
+
+
+def main(argv: list[str] | None = None) -> int:
+    """`uv run python -m tests.sample <folder>`: build the sample in ``<folder>/data``.
+
+    The browser tests and the dev loop's ``--sample`` serve it. A ``<folder>/data`` left by an
+    earlier run is replaced; nothing else in the folder is touched. A ``data/`` without the
+    marker an earlier run wrote is not ours: it is refused, never deleted.
+    """
+    args = sys.argv[1:] if argv is None else argv
+    if len(args) != 1:
+        print("usage: python -m tests.sample <folder>", file=sys.stderr)
+        return 2
+    target = Path(args[0])
+    # Deletes only what an earlier run made (it left the marker), so `..` can never wipe `data/`;
+    # the marker is written before the build, so an interrupted build is replaced next time.
+    data, marker = target / "data", target / SAMPLE_MARKER
+    if data.exists() and not marker.exists():
+        print(f"refusing: {data} was not made by this script (no {SAMPLE_MARKER})", file=sys.stderr)
+        return 2
+    shutil.rmtree(data, ignore_errors=True)
+    target.mkdir(parents=True, exist_ok=True)
+    marker.write_text("made by tests/sample.py; its data/ may be replaced\n", encoding="utf-8")
+    print(build_sample(target))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

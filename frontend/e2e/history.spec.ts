@@ -1,0 +1,134 @@
+import { expect, type Locator, type Page, test } from "@playwright/test";
+import { paths, playerPath } from "./sample";
+import { open, ready, settled, wheel } from "./sound";
+
+const SEASON = paths.season("football", "1976-77");
+
+/** A place on the page to compare after coming back: the window's scroll and a link's top. */
+async function placeOf(link: Locator) {
+  return await link.evaluate((element) => ({
+    scroll: Math.round(window.scrollY),
+    top: Math.round(element.getBoundingClientRect().top),
+  }));
+}
+
+async function pressLink(link: Locator): Promise<void> {
+  const href = await link.getAttribute("href");
+  await link.click();
+  await expect(link.page()).toHaveURL(new RegExp(`${href}$`));
+}
+
+test.describe("Back and Forward", () => {
+  for (const [kind, tab, card] of [
+    ["a league game", "ליגה", 4],
+    ["a cup game", "גביע", 0],
+  ] as const) {
+    test(`from ${kind} keep the season's tab and the card's place @smoke`, async ({ page }) => {
+      await open(page, SEASON);
+      await page.getByRole("tab", { name: tab }).click();
+      const link = page
+        .getByRole("tabpanel", { name: tab })
+        .locator('a[href^="/football/games/"]')
+        .nth(card);
+      await link.evaluate((element) => element.scrollIntoView({ block: "center" }));
+      await settled(page);
+      const before = await placeOf(link);
+      expect(before.scroll).toBeGreaterThan(300);
+
+      await pressLink(link);
+      await expect(page.getByRole("heading", { level: 1 })).not.toContainText("עונת");
+      await page.goBack();
+      await ready(page);
+      await expect(page).toHaveURL(new RegExp(`${SEASON}$`));
+      await expect(page.getByRole("tab", { name: tab })).toHaveAttribute("aria-selected", "true");
+      await settled(page);
+      expect(await placeOf(link)).toEqual(before);
+
+      // Forward and Back again: the same place.
+      await page.goForward();
+      await expect(page).not.toHaveURL(new RegExp(`${SEASON}$`));
+      await page.goBack();
+      await settled(page);
+      await expect(page.getByRole("tab", { name: tab })).toHaveAttribute("aria-selected", "true");
+      expect(await placeOf(link)).toEqual(before);
+    });
+  }
+
+  test("from a player's season row keep the open seasons and the place", async ({ page }) => {
+    await open(page, await playerPath("football", 8254, "חלוץ"));
+    const openers = page.getByRole("button", { name: /^פירוט לפי מסגרת/ });
+    const first = openers.first();
+    const second = openers.nth(1);
+    // The newest season starts open and the older one closed: turn both over.
+    const firstWas = await first.getAttribute("aria-expanded");
+    const secondWas = await second.getAttribute("aria-expanded");
+    expect(firstWas).not.toBe(secondWas);
+    await first.click();
+    await second.click();
+    await expect(first).toHaveAttribute("aria-expanded", String(firstWas !== "true"));
+    await expect(second).toHaveAttribute("aria-expanded", String(secondWas !== "true"));
+
+    const row = page.locator('tbody a[href^="/football/seasons/"]').nth(1);
+    await row.evaluate((element) => element.scrollIntoView({ block: "center" }));
+    await wheel(page, 40);
+    const before = await placeOf(row);
+    await pressLink(row);
+    await page.goBack();
+    await ready(page);
+    await expect(page.getByRole("tab", { name: "לפי עונה" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(first).toHaveAttribute("aria-expanded", String(firstWas !== "true"));
+    await expect(second).toHaveAttribute("aria-expanded", String(secondWas !== "true"));
+    await settled(page);
+    expect(await placeOf(row)).toEqual(before);
+  });
+});
+
+test.describe("a new visit and a reload start open", () => {
+  /** Close the squad section and choose the cup: what a reader leaves behind. */
+  async function leaveTraces(page: Page): Promise<void> {
+    await page.locator("#squad-heading button").click();
+    await expect(page.locator("section[data-closed]")).toHaveCount(1);
+    await page.getByRole("tab", { name: "גביע" }).click();
+    await expect(page.getByRole("tab", { name: "גביע" })).toHaveAttribute("aria-selected", "true");
+  }
+
+  async function expectStartsOpen(page: Page): Promise<void> {
+    await expect(page.locator("section[data-closed]")).toHaveCount(0);
+    await expect(page.getByRole("tab", { name: "ליגה" })).toHaveAttribute("aria-selected", "true");
+  }
+
+  test("a reload", async ({ page }) => {
+    await open(page, SEASON);
+    await leaveTraces(page);
+    await page.reload();
+    await ready(page);
+    await expectStartsOpen(page);
+  });
+
+  test("a new visit by a link", async ({ page }) => {
+    await open(page, SEASON);
+    await leaveTraces(page);
+    // To the next season by its link and back by the previous one's: a new visit, not Back.
+    await page
+      .getByRole("navigation", { name: "עונות סמוכות" })
+      .first()
+      .getByRole("link")
+      .last()
+      .click();
+    await expect(page).toHaveURL(/1993-94$/);
+    // The old page's `data-hydrated` stays through a link: wait for the new season's heading.
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("עונת 1993/94");
+    await page
+      .getByRole("navigation", { name: "עונות סמוכות" })
+      .first()
+      .getByRole("link")
+      .first()
+      .click();
+    await expect(page).toHaveURL(new RegExp(`${SEASON}$`));
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("עונת 1976/77");
+    await expectStartsOpen(page);
+  });
+});

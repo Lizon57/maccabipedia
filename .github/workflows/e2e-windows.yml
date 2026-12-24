@@ -14,6 +14,7 @@ on:
       - "backend/pyproject.toml"
       - "backend/uv.lock"
       - "backend/src/maccabipedia/api/cli.py"
+      - "backend/tests/sample.py"
       - ".gitattributes"
       - ".github/workflows/**"
       - "!frontend/scripts/*.test.mjs"
@@ -28,6 +29,7 @@ on:
       - "backend/pyproject.toml"
       - "backend/uv.lock"
       - "backend/src/maccabipedia/api/cli.py"
+      - "backend/tests/sample.py"
       - ".gitattributes"
       - ".github/workflows/**"
       - "!frontend/scripts/*.test.mjs"
@@ -70,5 +72,7 @@ jobs:
       - name: pnpm install --frozen-lockfile (frontend)
         working-directory: frontend
         run: pnpm install --frozen-lockfile
-      - name: pnpm dev --then smoke
-        run: pnpm dev --then smoke
+      # The dev loop's processes on Windows are the point (D86): only the `@smoke` tests run,
+      # in the installed Chrome of the image (159 on windows-2025).
+      - name: pnpm dev --sample --then e2e:smoke
+        run: pnpm dev --sample --then e2e:smoke

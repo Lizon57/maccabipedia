@@ -13,7 +13,15 @@ describe("parseCli", () => {
   });
 
   it("--then implies low-memory", () => {
-    expect(parseCli(["--then", "smoke"])).toMatchObject({ thenScript: "smoke", lowMemory: true });
+    expect(parseCli(["--then", "e2e"])).toMatchObject({ thenScript: "e2e", lowMemory: true });
+  });
+
+  it("--sample is off unless given", () => {
+    expect(parseCli([])).toMatchObject({ sample: false });
+    expect(parseCli(["--sample", "--then", "e2e"])).toMatchObject({
+      sample: true,
+      thenScript: "e2e",
+    });
   });
 });
 

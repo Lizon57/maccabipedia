@@ -13,6 +13,8 @@ const REST_MS = 150;
 export function HeaderFrame({ className, children }: { className?: string; children: ReactNode }) {
   const [state, setState] = useState({ slim: false, up: false });
   useEffect(() => {
+    // The browser tests wait for this before any click or key: earlier, nothing answers.
+    document.documentElement.dataset.hydrated = "";
     let scroll = AT_TOP;
     let jumpedAt = -Infinity;
     const onScroll = () => {

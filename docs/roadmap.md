@@ -4,7 +4,7 @@ Always 10 open tasks. The user picks one; its owner runs it (`CLAUDE.md`). A tas
 
 - **Priority:** 1 = next, agreed by the tech lead and product manager. **Owner:** product or tech. **Need:** must / should / nice. **Effort:** S (a day or less) / M (a few days) / L (a week+).
 - **Parked:** candidates outside the 10, in order; the first come back at the next refill.
-- **Health review** every 3 finished tasks. Last: T43, 2026-12-24; 2 of 3 finished since (T29, T47).
+- **Health review** every 3 finished tasks. Last: T43, 2026-12-24; 3 of 3 finished since (T29, T47, T17): the review is due at `/task-finish`.
   - Dropped, to revisit: build problems as records (at sync); relaxing the no-`Date` rule; search-engine basics and a staging deployment (launch phase); the Cargo retry policy, back-end naming polish, one breadcrumb type, per-page labels and `nav.ts` using `params.ts` (when next touched); splitting `dataset/validate.py` at about 500 lines; subfolders in `components/game/` at a second user; one shared state for the contents list, folds and tabs; the 503 page's words in `labels.ts`.
   - Dropped: T21, season page by competition (owner, 2026-12-22; T31 replaced it).
   - Open owner decision: O3, is the API public (if not, block the `/api/*` rewrite in production).
@@ -16,7 +16,6 @@ Always 10 open tasks. The user picks one; its owner runs it (`CLAUDE.md`). A tas
 | 1 | T32 | **The whole wiki goes in.** The full export, static JSON and ID registry committed (D55, D101), so player pages show whole careers. The owner said yes on 2026-12-24; it starts with his four answers (notes). | tech | should | L | open |
 | 2 | T45 | **What the header info bar shows (פס הנתונים).** Decide with the owner which facts the dark bar shows on each of the nine pages (season, game, player, per sport) and in what order, then build it. | product | should | S | open |
 | 3 | T46 | **The legends behind a "?" (מקרא בלחיצה).** Rows that explain icons and colours move into a small window opened from a "?" beside the section's title, to save height. Mockup first. | product | should | S | open |
-| 4 | T17 | **Browser tests (Playwright).** An `e2e` script through `pnpm dev --then e2e` (D84, D86, D123) replaces `pnpm smoke`; Playwright and axe are new dev dependencies. It takes over the tasks' hand checks and the behaviours T47's deleted source-text tests named (notes). | tech | should | M | open |
 | 5 | T44 | **Players list (כל השחקנים)** at `/<sport>/players`: every player of the sport, found by name, sorted, filtered by position or decade, linking to his page; mockups first. Needs T32 and one new API endpoint. | product | should | M | open |
 | 6 | T18 | **Page caching and full-HTML 404s.** Pages cached until the data changes (`data_version` as key, the API's `ETag`), so they stay up while the API restarts; the menu gets one small answer, not three season lists. No `connection()` in the root layout, which also gives a Hebrew 404 without JavaScript. | tech | should | M | open |
 | 7 | T42 | **Season leaders (שיאני העונה).** Top-player lists on the season page, official games only, each showing the first few and opening to all; a list shows only when its numbers are known. Mockups first. | product | should | M | open |
@@ -49,7 +48,6 @@ Owner, need, effort.
 
 | ID | Task | Done on |
 |---|---|---|
-| T30 | Season squad and staff | 2026-12-22 |
 | T31 | Season games as match cards | 2026-12-22 |
 | T35 | Title-winning game badge | 2026-12-22 |
 | T38 | Table of contents | 2026-12-23 |
@@ -59,5 +57,6 @@ Owner, need, effort.
 | T43 | Fast data check | 2026-12-24 |
 | T29 | Player page | 2026-12-24 |
 | T47 | Faster CI, fewer tests, shorter docs | 2026-12-24 |
+| T17 | Browser tests (Playwright) | 2026-12-24 |
 
 Earlier tasks: git history; each decision row names its task.

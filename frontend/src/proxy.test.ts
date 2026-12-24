@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { UNAVAILABLE_HEADER } from "@/lib/api/gate";
 import { OPENAPI_SHA256 } from "@/lib/api/schema.gen";
 import { config, proxy } from "./proxy";
@@ -28,11 +28,6 @@ function forwarded(response: Response, name: string): string | null {
   if (!overridden.split(",").includes(name)) return null;
   return response.headers.get(`x-middleware-request-${name}`);
 }
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-  vi.restoreAllMocks();
-});
 
 describe("proxy", () => {
   it("lets a page through when the API is healthy, without the unavailable header", async () => {

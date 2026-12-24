@@ -16,14 +16,11 @@ The owner answers four questions at the start, each with our suggestion:
 - **Export:** fresh, with T35's `title_games` files; T40 later adds its own files and only those are fetched. Hand the owner the title-gaps list (74 won titles with no marked game, 3 marked with no won title); it does not block.
 - **Before T11** a club with several names is several rows in a player's "לפי יריבה"; no address has a club or competition ID, so an ID T11 retires was never public.
 - **Tests (D111):** only `test_real_data.py` and `test_static_up_to_date.py` read the committed data; the full rebuild test runs in CI only. Measure both again (34 s and about 60 s, before T29). Not invariants (true on the slice only): seasons in date order (9 overlaps), an awarded game has no boxscore (8 do), coaches' games equal the record (95 seasons differ), players' points within the record.
-- **Checks:** the smoke script's paths; CI's `mp-data check` and the up-to-date test keep working (D86). GitHub reads only the first 3,000 changed files of a push: run a skipped workflow by hand (D123).
+- **Checks:** by hand with `page-check` on the committed data (the browser tests run on the sample and do not move): Zahavi 12974, Sharp 12037, Sokolov 969, the 14 title badges, 1937/38, the 1930s; and the page weight below, `--max-kb=25` on Sharp's player page and `--max-kb=21` on a season page. CI's `mp-data check` and the up-to-date test keep working (D86). GitHub reads only the first 3,000 changed files of a push: run a skipped workflow by hand (D123).
 
 ## T17 Browser tests
 
-- Decides the fate of `scripts/page-check.mjs` and `browser.mjs` (D118): replaced, or kept for quick looks. It runs on the test sample, so T32 does not move it; each later page task adds its own tests (T40 lists its checks here if it runs first). `smoke`'s identity check (D85) moves to Playwright's setup; the plan decides whether the Windows leg runs browsers (D86, D123).
-- **Test data (D111):** the sample can be served (`build_sample(folder)`, `backend/tests/sample.py`, then `mp-api serve --data-dir <folder>/data`). `smoke.mjs` pins the nine seasons until T32 (two of its 404s then exist: football 1975/76, basketball 1993/94).
-- **Page weight budget** joins here (T18: 25 KB gzip for the heaviest player page, Sharp's; a season page 21 KB).
-- **Test setup, left by T47:** remove the stale `next@16.5.2` exception from `frontend/pnpm-workspace.yaml` (16.5.3 is pinned); turn on `unstubGlobals`, `unstubEnvs` and `restoreMocks` in the Vitest config, replacing the `conventions.md` line about putting back a replaced global; have the 8 lines of `isolate: false` (`vitest.config.ts`, `vitest.setup.ts`) reviewed: no reviewer saw them.
+- The browser tests are built (T17, `frontend.md`, Not guarded); this list is what they replace.
 
 **Checks done by hand so far, one list.** Each is unguarded until this task.
 
@@ -71,6 +68,7 @@ It opens by a press, a tap or the keyboard, as the timeline's event cards do, an
 ## T18 Caching
 
 - Measured on the whole wiki: the menu's three lists are 232 seasons, 44 KB on every page view, more than a season page's own answer.
+- **Page weight budget** (set in T17, `frontend.md`): 25 KB gzip for the heaviest player page (Sharp's), 21 KB for a season page; check with `page-check --max-kb=N` on the committed data. A CI guard would cost a second build.
 - The gate (`proxy.ts`, D108) asks `/api/health` before every page view and prefetch: a cached page must be served while the API is down, with health's `data_version` as the key (`/api/health` itself is never cached, D85). A hung season call takes up to 10 s today; the cache removes it. The 404 page shares the 503 page's card (`ui/unavailable.tsx`). If `cacheComponents` is turned on, recheck `useVisitState` (D110; `frontend.md`). Hosting: D20, D68; "היום לפני…" needs its own rule (T33).
 
 ## T33 Home page

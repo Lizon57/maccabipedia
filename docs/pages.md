@@ -32,7 +32,7 @@ The reader sees a navy hero (breadcrumb, competition line, the two teams with th
 - **Team tabs:** the server renders the phone state (Maccabi selected, the other panel `hidden`); from 48rem or with scripts off every panel shows, so nothing jumps at hydration and no-JS readers get both teams (D99).
 - **Basketball:** a stat nobody recorded in the whole game is dropped (the wiki stores it as 0, D96). On phones the number, name and points stay in view while the table scrolls sideways, because the points are what people look for (D122).
 - **Volleyball:** the golden set never changes the sets count; its cell says who won (D96). "מטעויות היריבה" is `total_points` minus the players' points, hidden below 0 or with points missing.
-- **Not yet proved:** browser checks were throwaway scripts (D94); a real screen reader and non-Chrome browsers wait for T17.
+- **Not yet proved:** a real screen reader and non-Chrome browsers; the browser tests and what they leave out: `frontend.md`.
 
 ## Site shell
 
@@ -84,7 +84,7 @@ The reader sees a hero, details, a titles card and the career table by season, k
 - **By opponent:** the 15 with the most games, with the whole number when more; names are plain text until T19.
 - **Unknown numbers (D115):** "–" in a table, left out of the strip, never 0. A sum over the known games only carries `*` and a footnote. A basketball row with a stat recorded in under half its games shows "–", with one line under the table. There is no star on those rows: it would mark most since 1989.
 - **Why the tall table has 9px cell sides at every width:** the widest basketball table (13 columns) then fits 860px with its scrollbar, and none of the 78 longest careers overflows at 1280 with its rows open. In print there is no maximum height.
-- **Back keeps** the open tab, the open seasons and the table's scroll place (`use-visit-state`, `ScrollRegion`); T17 checks it from a season row.
+- **Back keeps** the open tab, the open seasons and the table's scroll place (`use-visit-state`, `ScrollRegion`); a browser test checks it from a season row.
 - **Known limit:** in development the first render of a big player page takes 3.5 to 5 s, which pushes the header's season lists past their 5 s limit; T18 settles it.
 
 ## Table of contents (D107)

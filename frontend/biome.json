@@ -4,6 +4,8 @@
     "includes": [
       "**",
       "!**/.next",
+      "!**/test-results",
+      "!**/playwright-report",
       "!**/node_modules",
       "!**/src/lib/api/schema.gen.ts",
       "!**/next-env.d.ts"

@@ -1,0 +1,183 @@
+import { expect, test } from "@playwright/test";
+import { gamePath, paths } from "./sample";
+import { expectSound, open, settled, wheel } from "./sound";
+
+const HEADER = "header";
+const PHONE = { width: 390, height: 844 };
+const LAPTOP = { width: 1280, height: 800 };
+
+test.describe("the frame of every page", () => {
+  test("home has the shell @smoke", async ({ page }) => {
+    await expectSound(page, "/");
+    await expect(page.getByRole("link", { name: "דילוג לתוכן" })).toBeAttached();
+    await expect(page.getByRole("banner")).toBeVisible();
+    await expect(page.getByRole("link", { name: "מכביפדיה, לעמוד הראשי" }).first()).toBeAttached();
+    await expect(page.getByRole("navigation", { name: "תפריט ראשי" })).toBeAttached();
+    await expect(page.locator('img[src="/maccabi-symbol.svg"]')).toBeAttached();
+    await expect(page.locator("#main-content")).toBeAttached();
+  });
+
+  test("an unknown address is a 404 with the same shell @smoke", async ({ page }) => {
+    expect(await open(page, "/nope")).toBe(404);
+    await expect(page.getByText("הדף לא נמצא")).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "תפריט ראשי" })).toBeAttached();
+    await expect(page.locator('img[src="/maccabi-symbol.svg"]')).toBeAttached();
+    await expect(page.locator('a[href="#"]')).toHaveCount(0);
+    await expect(page.locator("#main-content")).toBeAttached();
+  });
+
+  test("the menu lists the seasons of the sample, as links @smoke", async ({ page }) => {
+    await open(page, "/");
+    const nav = page.getByRole("navigation", { name: "תפריט ראשי" });
+    for (const href of [
+      paths.season("football", "2021-22"),
+      paths.season("basketball", "2025-26"),
+      paths.season("volleyball", "2022-23"),
+    ]) {
+      await expect(nav.locator(`a[href="${href}"]`)).toHaveCount(1);
+    }
+    await expect(page.locator('a[href="#"]')).toHaveCount(0);
+  });
+
+  test("a game of another sport, a bad ID and an unknown ID or season are 404", async ({
+    page,
+  }) => {
+    const football = await gamePath("football", 8254);
+    const id = football.split("/").pop();
+    for (const path of [
+      `/basketball/games/${id}`,
+      "/football/games/abc",
+      "/football/games/999999999",
+      "/football/seasons/1975-76",
+      "/football/seasons/abc",
+      "/basketball/seasons/1993-94",
+    ]) {
+      expect(await open(page, path), path).toBe(404);
+    }
+  });
+});
+
+test.describe("the header on a laptop", () => {
+  test.use({ viewport: LAPTOP });
+
+  test("goes slim by scrolling down and whole again on the way up", async ({ page }) => {
+    await open(page, paths.season("football", "1976-77"));
+    const header = page.locator(HEADER);
+    const top = () => header.evaluate((element) => element.getBoundingClientRect().top);
+    expect(await top()).toBe(0);
+
+    await wheel(page, 900);
+    await expect(header).toHaveAttribute("data-slim", "");
+    // Slim: the first row has left with the page, only the menu row stays.
+    await expect.poll(top).toBeLessThan(0);
+
+    await wheel(page, -150);
+    await expect(header).toHaveAttribute("data-up", "");
+    await expect.poll(top).toBe(0);
+
+    await wheel(page, 150);
+    await expect(header).not.toHaveAttribute("data-up", "");
+    await expect.poll(top).toBeLessThan(0);
+  });
+
+  test("its own links and buttons do not scroll the page on focus", async ({ page }) => {
+    await open(page, paths.season("football", "1976-77"));
+    await wheel(page, 900);
+    const y = await page.evaluate(() => window.scrollY);
+    expect(y).toBeGreaterThan(100);
+    const count = await page.locator("header :is(a, button, summary)").count();
+    expect(count).toBeGreaterThan(5);
+    let took = 0;
+    for (let i = 0; i < count; i++) {
+      const focused = await page
+        .locator("header :is(a, button, summary)")
+        .nth(i)
+        .evaluate((element) => {
+          if (!element.checkVisibility({ visibilityProperty: true })) return false;
+          (element as HTMLElement).focus();
+          return document.activeElement === element;
+        });
+      if (focused) {
+        took++;
+        expect(await page.evaluate(() => window.scrollY), `focus ${i}`).toBe(y);
+      }
+    }
+    expect(took, "header links that took focus").toBeGreaterThan(0);
+  });
+
+  test("an open menu holds the page still", async ({ page }) => {
+    await open(page, paths.season("football", "1976-77"));
+    await wheel(page, 500);
+    const y = await page.evaluate(() => window.scrollY);
+    await page.locator("header summary", { hasText: "עונות" }).first().click();
+    await expect(page.locator("header details[open]")).toHaveCount(1);
+    await page.mouse.move(600, 600);
+    await page.mouse.wheel(0, 700);
+    await page.keyboard.press("PageDown");
+    await settled(page);
+    expect(await page.evaluate(() => window.scrollY)).toBe(y);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("header details[open]")).toHaveCount(0);
+    await wheel(page, 300);
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(y);
+  });
+
+  test("a contents jump by a 100 ms mouse press, with the whole header showing", async ({
+    page,
+  }) => {
+    await open(page, paths.season("football", "1976-77"));
+    await wheel(page, 900);
+    await wheel(page, -150);
+    await expect(page.locator(HEADER)).toHaveAttribute("data-up", "");
+
+    const toc = page.getByRole("navigation", { name: "תוכן עניינים" });
+    const link = toc.getByRole("link", { name: "משחקים", exact: true });
+    const box = await link.boundingBox();
+    if (box === null) throw new Error("the contents entry has no box");
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(100); // a real press lasts about this long: that is the test
+    await page.mouse.up();
+    await settled(page);
+
+    // The heading lands under the header as it stands once the jump is over.
+    const { heading, bottom } = await page.evaluate(() => ({
+      heading: document.getElementById("games-heading")?.getBoundingClientRect().top ?? -1,
+      bottom: document.querySelector("header")?.getBoundingClientRect().bottom ?? 0,
+    }));
+    expect(heading).toBeGreaterThanOrEqual(bottom - 1);
+    expect(heading).toBeLessThan(bottom + 120);
+  });
+});
+
+test.describe("the header on a phone", () => {
+  test.use({ viewport: PHONE, hasTouch: true, isMobile: true });
+
+  test("goes slim by scrolling: the chips row and the site's name leave", async ({ page }) => {
+    await open(page, paths.season("football", "1976-77"));
+    const header = page.locator(HEADER);
+    await expect(header).not.toHaveAttribute("data-slim", "");
+    await expect(page.getByText("מכביפדיה", { exact: true })).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 900));
+    await expect(header).toHaveAttribute("data-slim", "");
+    await expect(page.getByText("מכביפדיה", { exact: true })).toBeHidden();
+  });
+
+  test("Tab and Shift+Tab stay in the open menu, never reaching the page behind", async ({
+    page,
+  }) => {
+    await open(page, paths.season("football", "1976-77"));
+    await page.getByRole("button", { name: "פתיחת התפריט" }).click();
+    await expect(page.getByRole("button", { name: "סגירת התפריט" })).toBeVisible();
+    const behind = () =>
+      page.evaluate(() => document.activeElement?.closest("#main-content") !== null);
+    for (const key of ["Tab", "Shift+Tab"]) {
+      for (let i = 0; i < 35; i++) {
+        await page.keyboard.press(key);
+        expect(await behind(), `${key} ${i}`).toBe(false);
+      }
+    }
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("button", { name: "פתיחת התפריט" })).toBeFocused();
+  });
+});

@@ -60,8 +60,7 @@ data, or changes the API contract for several pages).
   finding does not reopen a proof of the whole site or the whole wiki.
 - A check of over 5 minutes must be written in the plan the user approved. If one turns out
   to be needed later, stop and ask through the main session.
-- Pages are checked with `frontend/scripts/page-check.mjs`; a one-off browser script imports
-  `scripts/browser.mjs`. Do not write another harness.
+- Pages are checked by the browser tests of their spec file (`frontend/e2e/`, `pnpm dev --sample --then e2e`) and, on the committed data, with `frontend/scripts/page-check.mjs`; a one-off browser script imports `chromium` from `@playwright/test`. Do not write another harness.
 - Run a long command in the background and wait for its notice (`Yield`), not with `sleep`.
 
 **Health review, every 3 finished tasks.** When 3 tasks have been finished since the last review (`docs/roadmap.md` notes the last one), `/task-finish` has the tech lead step back from the task and review the whole code base: does the file structure still fit, does the design system (tokens, shared components, CSS conventions) need work, and is the code ready for the next tasks at scale (the whole wiki, Postgres)? Each finding becomes a tech task on the roadmap, a decision, or is dropped with a reason; nothing is fixed outside a task.
@@ -117,7 +116,7 @@ Never edit that repository from here.
 | `.claude/agents/` | The team (see Workflow) |
 | `docs/` | Roadmap and its notes, task files, decisions, architecture, stack, data pipeline, API, front end, pages (what each page shows), games, features, target schema (partly tracked: see `.gitignore`) |
 | `docs/conventions.md` | The standing rules, imported above |
-| `frontend/` | The Next.js app (pnpm): site shell, game, season and player pages, shared UI blocks, generated API types, RTL and no-red checks (`docs/frontend.md`; what each page shows: `docs/pages.md`) |
+| `frontend/` | The Next.js app (pnpm): site shell, game, season and player pages, shared UI blocks, generated API types, RTL and no-red checks, browser tests in `e2e/` (`docs/frontend.md`; what each page shows: `docs/pages.md`) |
 | `backend/` | The Python project (uv): `mp-data` pipeline and the read API `mp-api` (`docs/data-pipeline.md`, `docs/api.md`) |
 | `.github/workflows/` | CI, one file per job by path: `backend.yml`, `frontend.yml`, `e2e.yml`, `e2e-windows.yml` (also weekly); a docs-only push starts nothing (D86, D123) |
 | `.github/dependabot.yml` | Dependabot: weekly dependency PRs for `frontend`, `backend` and the workflows (D92) |
@@ -141,12 +140,13 @@ From `frontend/` (pnpm; `docs/frontend.md`):
 | Command | Does |
 |---|---|
 | `pnpm dev` / `pnpm build` / `pnpm start` | Next on port 3000 (the build needs no API) |
-| `pnpm dev [--api-port N] [--web-port N] [--low-memory] [--then <script>]` (from the **repo root**) | Dev loop: API and web together, held ports named, Ctrl+C stops both (`docs/frontend.md`) |
+| `pnpm dev [--api-port N] [--web-port N] [--low-memory] [--sample] [--then <script>]` (from the **repo root**) | Dev loop: API and web together, held ports named, Ctrl+C stops both; `--sample` serves the test sample (`docs/frontend.md`) |
+| `pnpm dev --sample --then e2e` (from the **repo root**) | Browser tests (Playwright, installed Chrome) on the sample: the one command, locally and in CI; `e2e:smoke` runs only the `@smoke` subset (Windows CI) |
+| `pnpm e2e [<spec>]` | The browser tests against servers already running on the sample (`docs/frontend.md`, Browser tests) |
 | `pnpm check` | Quality gate: Biome + RTL lint, `api:types:check`, typecheck, Vitest |
 | `pnpm lint` / `pnpm format` / `pnpm typecheck` / `pnpm test` | The parts of the gate |
 | `pnpm api:types` / `pnpm api:types:check` | Regenerate / verify TS types from `backend/openapi.json` |
-| `node scripts/page-check.mjs [--widths=390,1280] [--out=<folder>] <page>...` | Check pages of the running site in Chrome (`WEB_URL`, default `http://localhost:3000`): status, errors, sideways scroll, names, pictures (`docs/frontend.md`) |
-| `pnpm smoke` | Check the running web (`WEB_URL`, default :3000): the API behind it is this checkout's, the shell, the `/api` rewrite |
+| `node scripts/page-check.mjs [--widths=390,1280] [--out=<folder>] [--max-kb=N] <page>...` | Check pages of any running site in Chrome (`WEB_URL`, default `http://localhost:3000`): status, errors, sideways scroll, axe, pictures, gzipped size; the way to look at the committed data (`docs/frontend.md`) |
 
 Grows with each task; keep this table current.
 

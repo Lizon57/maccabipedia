@@ -1,5 +1,5 @@
 // One command for the whole app: the API and the web, prefixed output, both stopped on Ctrl+C.
-// Usage (repo root): pnpm dev [--api-port N] [--web-port N] [--low-memory] [--then <script>]
+// Usage (repo root): pnpm dev [--api-port N] [--web-port N] [--low-memory] [--sample] [--then <script>]
 // It never shares a port and never touches a server it did not start (D84).
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import {
   classify,
-  describe,
+  describeApi,
   expectedIdentity,
   isPortHeld,
   looksLikeMaccabiWeb,
@@ -25,6 +25,7 @@ export const USAGE = `Usage: pnpm dev [options]
   --api-port <n>     API port (default 8000)
   --web-port <n>     web port (default 3000)
   --low-memory       next build, then next start, instead of next dev
+  --sample           serve the test sample (backend/.sample, rebuilt at each start), not data/
   --then <script>    low-memory, wait until ready, run \`pnpm run <script>\` in frontend/
                      against both servers, stop both, exit with its code
   --help             this text
@@ -66,6 +67,7 @@ export function parseCli(argv) {
         "api-port": { type: "string" },
         "web-port": { type: "string" },
         "low-memory": { type: "boolean" },
+        sample: { type: "boolean" },
         // biome-ignore lint/suspicious/noThenProperty: the flag is named --then (parseArgs option, not a thenable)
         then: { type: "string" },
         help: { type: "boolean" },
@@ -78,12 +80,13 @@ export function parseCli(argv) {
   const webPort = parsePort("--web-port", values["web-port"] ?? "3000");
   if (apiPort === webPort) throw new UsageError("--api-port and --web-port must differ");
   if (values.then !== undefined && values.then.trim() === "") {
-    throw new UsageError("--then needs a script name, e.g. --then smoke");
+    throw new UsageError("--then needs a script name, e.g. --then e2e");
   }
   return {
     apiPort,
     webPort,
     help: values.help === true,
+    sample: values.sample === true,
     thenScript: values.then,
     lowMemory: values["low-memory"] === true || values.then !== undefined,
   };
@@ -101,11 +104,11 @@ export function portMessage(port, role, holder, platform = process.platform) {
   let what;
   if (holder.kind === "web") {
     const behind = holder.classification
-      ? `; its /api reaches ${describe(holder.classification)}`
+      ? `; its /api reaches ${describeApi(holder.classification)}`
       : "";
     what = `a MaccabiPedia web server${behind}`;
   } else if (holder.kind === "api") {
-    what = describe(holder.classification);
+    what = describeApi(holder.classification);
   } else {
     what = `a foreign program (${holder.reason})`;
   }
@@ -156,7 +159,7 @@ async function main(argv) {
     console.log(USAGE);
     return 0;
   }
-  const { apiPort, webPort, lowMemory, thenScript } = options;
+  const { apiPort, webPort, lowMemory, thenScript, sample } = options;
   const frontendDir = path.join(REPO_ROOT, "frontend");
   const backendDir = path.join(REPO_ROOT, "backend");
   const nextBin = path.join(frontendDir, "node_modules", "next", "dist", "bin", "next");
@@ -181,12 +184,18 @@ async function main(argv) {
     );
     return 1;
   }
+  const sampleDir = path.join(backendDir, ".sample");
+  const dataDir = sample ? path.join(sampleDir, "data") : undefined;
   let expected;
   try {
-    expected = expectedIdentity(REPO_ROOT);
+    expected = expectedIdentity(REPO_ROOT, dataDir);
   } catch (error) {
-    console.error(`cannot read the checkout's identity files: ${error.message}`);
-    return 1;
+    // The sample is built after the ports are checked: until then it may not exist.
+    if (!sample) {
+      console.error(`cannot read the checkout's identity files: ${error.message}`);
+      return 1;
+    }
+    expected = { ...expectedIdentity(REPO_ROOT, path.join(REPO_ROOT, "data")), data_version: "" };
   }
 
   // 2. Ports: report every held one, then stop.
@@ -281,6 +290,25 @@ async function main(argv) {
   const webUrl = `http://127.0.0.1:${webPort}`;
 
   const run = async () => {
+    // 2b. The sample (D111): rebuilt each start, from the test code, in backend/.sample.
+    if (sample) {
+      const build = launch(
+        "sample",
+        "uv",
+        ["run", "python", "-m", "tests.sample", sampleDir],
+        {},
+        backendDir,
+      );
+      const code = await build.exited;
+      forget(build);
+      if (shuttingDown) return;
+      if (code !== 0) {
+        await shutdown(1, `[sample] building the sample failed (exit ${code})`);
+        return;
+      }
+      expected = expectedIdentity(REPO_ROOT, dataDir);
+    }
+
     // 3. Build (low memory): with no API running, as CI does (D68).
     if (lowMemory) {
       const build = launch("build", process.execPath, [nextBin, "build"], apiEnv, frontendDir);
@@ -300,7 +328,14 @@ async function main(argv) {
     const api = launch(
       "api",
       "uv",
-      ["run", "mp-api", "serve", "--port", String(apiPort)],
+      [
+        "run",
+        "mp-api",
+        "serve",
+        "--port",
+        String(apiPort),
+        ...(dataDir === undefined ? [] : ["--data-dir", dataDir]),
+      ],
       {},
       backendDir,
     );
@@ -317,7 +352,7 @@ async function main(argv) {
           {
             contract:
               "warning: backend/openapi.json is out of date: run `uv run mp-api openapi`, then `pnpm api:types`.",
-            data: "warning: the API's data differs from data/static/manifest.json (rebuilt after it started?).",
+            data: "warning: the API's data differs from its data folder's manifest (rebuilt after it started?).",
             identity:
               "warning: the API's /api/health reports no data or contract hash (older code).",
           }[key],

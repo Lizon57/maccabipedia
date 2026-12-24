@@ -13,8 +13,14 @@ export default defineConfig({
   test: {
     // Test files share their workers: a worker a file costs more than the tests themselves
     // (7.4 s to 3.2 s, measured 2026-12-24). `vitest.setup.ts` clears the loaded modules
-    // before each file; a test that changes a global must put it back.
+    // before each file; a test that changes a global other than by the stubs below must put it back.
     isolate: false,
+    // Put back before each test what `vi.stubGlobal`, `vi.stubEnv` and `vi.spyOn` replaced, so
+    // a test never needs its own `afterEach` for it; `vitest.setup.ts` does the same at the
+    // start of each file, which covers the last test of the file before.
+    unstubGlobals: true,
+    unstubEnvs: true,
+    restoreMocks: true,
     environment: "node",
     setupFiles: ["./vitest.setup.ts"],
     include: ["src/**/*.test.ts", "scripts/**/*.test.mjs"],

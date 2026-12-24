@@ -13,7 +13,7 @@ Status: current. Code in `backend/src/maccabipedia/api/`; the contract is the co
 
 | Path | Returns |
 |---|---|
-| `/api/health` | `{status, data_version, openapi_sha256}` (D85): `data_version` is opaque (static store: SHA-256 of `manifest.json`), `openapi_sha256` hashes the running app's spec as `mp-api openapi` writes it. The dev loop, `pnpm smoke` and the site's gate (D108) compare it with the checkout's |
+| `/api/health` | `{status, data_version, openapi_sha256}` (D85): `data_version` is opaque (static store: SHA-256 of `manifest.json`), `openapi_sha256` hashes the running app's spec as `mp-api openapi` writes it. The dev loop, the browser tests' setup and the site's gate (D108) compare it with the checkout's |
 | `/api/sports` | Each sport with season and game counts (`season_count` includes seasons with titles and no games; `game_count` counts all games, unofficial too) |
 | `/api/sports/{sport}/seasons` | Seasons with their record (official games only), those with titles and no games too |
 | `/api/sports/{sport}/seasons/{season}/games` | The season, its record, its title `achievements`, all its games and its `squad` |

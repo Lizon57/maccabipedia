@@ -1,4 +1,4 @@
-// Shared helpers for the dev loop and the smoke check: what the checkout's API should say
+// Shared helpers for the dev loop and the browser tests' setup: what the checkout's API should say
 // about itself, how to ask a running server, and how to tell a stale one from a current one.
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -10,10 +10,13 @@ export function sha256File(file) {
   return createHash("sha256").update(readFileSync(file)).digest("hex");
 }
 
-/** What `/api/health` must report for this checkout (D85). */
-export function expectedIdentity(repoRoot) {
+/**
+ * What `/api/health` must report for this checkout (D85). `dataDir` is the data folder the API
+ * serves: the checkout's `data/`, or the sample's (`pnpm dev --sample`).
+ */
+export function expectedIdentity(repoRoot, dataDir = path.join(repoRoot, "data")) {
   return {
-    data_version: sha256File(path.join(repoRoot, "data", "static", "manifest.json")),
+    data_version: sha256File(path.join(dataDir, "static", "manifest.json")),
     openapi_sha256: sha256File(path.join(repoRoot, "backend", "openapi.json")),
   };
 }
@@ -71,7 +74,7 @@ const STALE_REASON = {
 };
 
 /** One phrase naming what a classification found ("a current MaccabiPedia API", ...). */
-export function describe(classification) {
+export function describeApi(classification) {
   if (classification.kind === "current") {
     return "a current MaccabiPedia API (same data and contract as this checkout)";
   }

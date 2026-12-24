@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { API_BASE_URL } from "./base-url";
 import { apiState, HEALTH_TIMEOUT_MS } from "./health";
 import { OPENAPI_SHA256 } from "./schema.gen";
@@ -15,11 +15,6 @@ function stubFetch(result: Response | Error) {
   vi.stubGlobal("fetch", fn);
   return fn;
 }
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-  vi.restoreAllMocks();
-});
 
 describe("apiState", () => {
   it("is ok for the same contract, asking /api/health with a 2 s signal", async () => {

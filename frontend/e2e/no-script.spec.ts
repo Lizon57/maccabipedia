@@ -1,0 +1,52 @@
+import { expect, test } from "@playwright/test";
+import { gamePath, paths, playerPath } from "./sample";
+
+// A reader with scripts off (`@media (scripting: none)`): nothing may need a script to be read.
+test.use({ javaScriptEnabled: false });
+
+test.describe("with scripts off", () => {
+  test("a player's three views and every row of them show @smoke", async ({ page }) => {
+    await page.goto(await playerPath("football", 8254, "חלוץ"));
+    await expect(page.getByRole("tablist")).toBeHidden();
+    const views = page.locator('[role="tabpanel"]');
+    await expect(views).toHaveCount(3);
+    for (const name of ["לפי עונה", "לפי מסגרת", "לפי יריבה"]) {
+      await expect(page.getByRole("tabpanel", { name })).toBeVisible();
+    }
+    const rows = page.locator("tbody tr");
+    const count = await rows.count();
+    expect(count).toBeGreaterThanOrEqual(10);
+    for (const row of await rows.all()) await expect(row).toBeVisible();
+  });
+
+  test("a boxscore shows both teams' lineups, at any width @smoke", async ({ page }) => {
+    for (const width of [390, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(await gamePath("football", 8254));
+      await expect(page.getByRole("tablist", { name: "בחירת קבוצה" })).toBeHidden();
+      await expect(page.getByRole("tabpanel", { name: "מכבי תל אביב" })).toBeVisible();
+      await expect(page.getByRole("tabpanel", { name: "מכבי חיפה" })).toBeVisible();
+    }
+  });
+
+  test("the fold sign is hidden, and the sections stay open", async ({ page, browser }) => {
+    await page.goto(paths.season("football", "1976-77"));
+    await expect(page.locator("#squad-heading svg")).toBeHidden();
+    await expect(page.locator("#games-heading svg")).toBeHidden();
+    await expect(page.locator("#squad-heading button")).toHaveCount(0);
+    await expect(page.locator("section[data-closed]")).toHaveCount(0);
+    await expect(page.locator("#squad-staff-heading")).toBeAttached();
+    await expect(page.getByRole("tabpanel", { name: "ליגה" })).toBeVisible();
+    await expect(page.getByRole("tabpanel", { name: "גביע" })).toBeVisible();
+
+    // The same page with scripts on has the sign: the check above is not vacuous.
+    const context = await browser.newContext({ javaScriptEnabled: true });
+    try {
+      const scripted = await context.newPage();
+      await scripted.goto(paths.season("football", "1976-77"));
+      await expect(scripted.locator("#squad-heading svg")).toBeVisible();
+    } finally {
+      await context.close();
+    }
+  });
+});

@@ -6,7 +6,7 @@ import path from "node:path";
 import { afterEach, expect, it, describe as suite } from "vitest";
 import {
   classify,
-  describe,
+  describeApi,
   expectedIdentity,
   isPortHeld,
   probeHealth,
@@ -31,6 +31,22 @@ suite("expectedIdentity", () => {
       );
       expect(identity.openapi_sha256).toBe(sha256File(path.join(root, "backend", "openapi.json")));
       expect(identity.openapi_sha256).toMatch(/^[0-9a-f]{64}$/);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("reads the manifest of another data folder when given one", () => {
+    const root = mkdtempSync(path.join(os.tmpdir(), "mp-health-"));
+    try {
+      mkdirSync(path.join(root, "other", "static"), { recursive: true });
+      mkdirSync(path.join(root, "backend"));
+      writeFileSync(path.join(root, "other", "static", "manifest.json"), "{}\n");
+      writeFileSync(path.join(root, "backend", "openapi.json"), "{}\n");
+      // No data/ folder in root: only the given folder can have been read.
+      expect(expectedIdentity(root, path.join(root, "other")).data_version).toBe(
+        "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      );
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -79,15 +95,15 @@ suite("classify", () => {
   });
 });
 
-suite("describe", () => {
+suite("describeApi", () => {
   it("names each class", () => {
-    expect(describe({ kind: "current" })).toContain("current MaccabiPedia API");
-    expect(describe({ kind: "stale", differs: ["data"] })).toContain("data differs");
-    expect(describe({ kind: "stale", differs: ["contract"] })).toContain("contract differs");
-    expect(describe({ kind: "stale", differs: ["identity"] })).toContain(
+    expect(describeApi({ kind: "current" })).toContain("current MaccabiPedia API");
+    expect(describeApi({ kind: "stale", differs: ["data"] })).toContain("data differs");
+    expect(describeApi({ kind: "stale", differs: ["contract"] })).toContain("contract differs");
+    expect(describeApi({ kind: "stale", differs: ["identity"] })).toContain(
       "no data or contract hash",
     );
-    expect(describe({ kind: "foreign", reason: "connection refused" })).toContain(
+    expect(describeApi({ kind: "foreign", reason: "connection refused" })).toContain(
       "not a MaccabiPedia",
     );
   });

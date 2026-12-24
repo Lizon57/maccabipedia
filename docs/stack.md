@@ -64,7 +64,7 @@ puts content in Node, owns the schema, and adds a large dependency. We build a
 `defineCollection` engine ourselves (not designed yet).
 
 **Playwright over Cypress.** Already used in this repo; runs Chrome, Firefox and
-WebKit (iPhone Safari); free parallel runs; screenshot comparison built in.
+WebKit (iPhone Safari); free parallel runs. We drive the installed Chrome only, and compare no pictures (D124).
 
 **REST over GraphQL.** Easier to cache at the CDN, no extra dependency.
 
@@ -109,5 +109,5 @@ managed Postgres (Neon auto-suspends; self-hosted is cheaper and closer).
 ## Front-end versions (T05, D67; supersede D31 where they differ)
 
 Next 16.5.2 (security release; D31 said 16.4.5), React 19.3.1, TypeScript 6.0.3, pnpm 12.29.0
-(D31: 12.18.0), Node 24, Biome 2.6.11, Vitest 5.1.2 (Vite 8.4.2), `openapi-typescript` 7.13.0 (D69).
+(D31: 12.18.0), Node 24, Biome 2.6.11, Vitest 5.1.2 (Vite 8.4.2), Playwright with axe (D124), `openapi-typescript` 7.13.0 (D69).
 Details in `frontend.md`.

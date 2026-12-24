@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { API_BASE_URL } from "./base-url";
 import { ApiError, getGame, getPlayer, getSeasonGames, listSeasons } from "./client";
 
@@ -24,8 +24,6 @@ const GAME = {
   previous: null,
   next: null,
 };
-
-afterEach(() => vi.unstubAllGlobals());
 
 describe("getGame", () => {
   it("returns the body on 200 and calls the right URL without caching", async () => {
@@ -135,8 +133,6 @@ describe("the timeout", () => {
     const spy = vi.spyOn(AbortSignal, "timeout").mockReturnValue(controller.signal);
     return { spy, fire: () => controller.abort(timeoutError()) };
   }
-
-  afterEach(() => vi.restoreAllMocks());
 
   it("gives every call a 5 s signal", async () => {
     const { spy } = controlledTimeout();
