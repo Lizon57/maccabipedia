@@ -230,11 +230,13 @@ def test_check_catches_a_season_file_mismatch_and_bad_fixture(built_copy: Path) 
     rows = read(path)
     rows[0]["fixture"] = " מחזור  1"
     rows[1]["played_on"] = "1990-01-01"
+    rows[2]["fixture"] = "גמר משחק 2"
     path.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     with pytest.raises(validate.CheckError) as caught:
         validate.check(built_copy)
     text = str(caught.value)
-    assert "fixture" in text
+    assert "fixture has stray spaces" in text
+    assert "fixture has no ' - '" in text
     assert "outside" in text
 
 

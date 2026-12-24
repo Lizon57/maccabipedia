@@ -4,6 +4,7 @@ from maccabipedia.text.names import (
     canonical_text,
     collapse_whitespace,
     decode_entities,
+    fixture_text,
     is_placeholder_name,
     match_key,
 )
@@ -87,3 +88,23 @@ def test_placeholder_names_are_recognised() -> None:
     assert not is_placeholder_name("(לא ידוע")
     assert not is_placeholder_name("לא ידוע כהן")
     assert not is_placeholder_name("דני כהן")
+
+
+@pytest.mark.parametrize(
+    ("wiki", "ours"),
+    [
+        ("גמר פלייאוף משחק 2", "גמר פלייאוף - משחק 2"),
+        ("פלייאוף - חצי גמר משחק 3", "פלייאוף - חצי גמר - משחק 3"),
+        ("פלייאוף אליפות- משחק 3", "פלייאוף אליפות - משחק 3"),
+        # Already as we write it.
+        ("רבע גמר פלייאוף - משחק 1", "רבע גמר פלייאוף - משחק 1"),
+        # No stage before it, or not a game number.
+        ("משחק 2", "משחק 2"),
+        ("משחק דירוג 5/6", "משחק דירוג 5/6"),
+        ("מחזור 11, משחק חוזר", "מחזור 11, משחק חוזר"),
+        ("פלייאוף - מחזור 4", "פלייאוף - מחזור 4"),
+    ],
+)
+def test_fixture_text_puts_a_dash_before_the_game_number(wiki: str, ours: str) -> None:
+    assert fixture_text(wiki) == ours
+    assert fixture_text(ours) == ours

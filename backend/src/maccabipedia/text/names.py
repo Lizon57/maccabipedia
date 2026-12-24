@@ -3,6 +3,7 @@
 - ``decode_entities``: HTML entities only (for text that must stay the wiki's exact title).
 - ``canonical_text``: the stored and shown form of a name.
 - ``match_key``: the form used only to match names against each other.
+- ``fixture_text``: a game's stage, with one dash before its game number.
 """
 
 import html
@@ -59,6 +60,18 @@ def match_key(text: str) -> str:
     text = unicodedata.normalize("NFC", text)
     text = text.replace("'", "").replace('"', "")
     return collapse_whitespace(text).casefold()
+
+
+# What stands between a stage and its game number: a space, or a dash with any spaces.
+_BEFORE_GAME_NUMBER = re.compile(r"(?:\s*-\s*|\s+)(?=משחק \d)")
+
+
+def fixture_text(text: str) -> str:
+    """A game's stage as we write it: ``גמר פלייאוף משחק 2`` is ``גמר פלייאוף - משחק 2`` (D121).
+
+    The wiki writes both. A bare ``משחק 2`` and ``משחק דירוג 5/6`` stay as they are.
+    """
+    return _BEFORE_GAME_NUMBER.sub(" - ", text)
 
 
 # The wiki's stand-in for a player nobody knows: `לא-ידוע-<team>`, `לא-ידוע2-<team>` ..., and the

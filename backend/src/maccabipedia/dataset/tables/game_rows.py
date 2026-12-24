@@ -17,7 +17,7 @@ from maccabipedia.domain.rules import (
     awarded_winner_agrees,
     default_awarded_score,
 )
-from maccabipedia.text.names import canonical_text
+from maccabipedia.text.names import canonical_text, fixture_text
 
 
 @dataclass(frozen=True)
@@ -261,7 +261,8 @@ def decode_game(row: Row, sport: Sport) -> DecodedGame:
     played_on = _read_date(reader)
     kickoff = _read_kickoff(reader, sport, page_id)
     competition = reader.name("Competition", required=True)
-    fixture = reader.name("Leg")
+    leg = reader.name("Leg")
+    fixture = fixture_text(leg) if leg is not None else None
     opponent = reader.name("Opponent", required=True)
     home_away = _read_home_away(reader)
     venue = reader.name("Stadium")

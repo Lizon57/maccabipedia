@@ -30,6 +30,7 @@ from maccabipedia.domain.models import (
 )
 from maccabipedia.domain.rules import awarded_winner_agrees
 from maccabipedia.domain.season_slug import date_allowed, is_multi_year, season_years
+from maccabipedia.text.names import fixture_text
 
 FORMAT_VERSION = 2
 
@@ -458,6 +459,8 @@ def _check_game(
     fixture = game.fixture
     if fixture is not None and (not fixture or fixture != " ".join(fixture.split())):
         problems.append(f"{where}: fixture has stray spaces or is empty: {fixture!r}")
+    elif fixture is not None and fixture != fixture_text(fixture):
+        problems.append(f"{where}: fixture has no ' - ' before its game number: {fixture!r}")
 
 
 def summary(counts: dict[str, int]) -> str:
