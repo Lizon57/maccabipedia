@@ -72,25 +72,31 @@ A header only (footer: T16); what the reader sees: `pages.md`. One header DOM se
 
 ## Browser tests (T17, D124, D125)
 
-`pnpm dev --sample --then e2e` (repo root) is the one command, locally and in CI. It runs on the sample, not `data/`, so T32 moves no test (D111). Playwright drives the installed Chrome; nothing is downloaded. Windows runs only `@smoke` (`e2e:smoke`): its point is the dev loop's processes (D86).
+`pnpm dev --sample --then e2e` (repo root) is the one command, locally and in CI. It runs on the sample, not `data/`, so T32 moves no test (D111). Playwright drives the installed Chrome. Windows runs only `@smoke` (`e2e:smoke`): its point is the dev loop's processes (D86).
 
-- **One spec** against servers left running: `pnpm dev --sample --low-memory`, then `pnpm e2e <spec>` from `frontend/` (`WEB_URL` is `127.0.0.1:3000`; for `next dev` use `localhost`). `e2e/global-setup.mjs` stops the run unless the API behind the web is the sample, on this checkout's contract (D85).
+- **One spec** against running servers: `pnpm dev --sample --low-memory`, then `pnpm e2e <spec>` from `frontend/` (`WEB_URL` is `127.0.0.1:3000`; for `next dev` use `localhost`). `e2e/global-setup.mjs` stops the run unless the API behind the web is the sample, on this checkout's contract (D85).
 - **Each page task adds its spec file** (`conventions.md`). Games are found by wiki page, players through a lineup link, never by ID. `@smoke` only for what the dev loop must prove.
-- **Hydration:** `header-frame.tsx` sets `data-hydrated` on `<html>`; a click or key waits for it. Geometry waits for fonts.
+- **Songs:** `songPath(wikiPageId)` in `e2e/sample.ts` reads the sample's `ids.json`, since no endpoint lists songs.
+- **Hydration:** `header-frame.tsx` sets `data-hydrated` on `<html>`; a click or key waits for it.
 - **No picture comparisons:** Chrome and fonts differ per OS (158 on Ubuntu, 159 on Windows); tests assert rules (boxes, scroll, visibility). RTL overflow goes left: compare `left` / `right`.
-- Prove a new test by breaking its behaviour once on purpose; some breaks pass unseen (below).
+- Prove a new test by breaking its behaviour once on purpose.
 
 **Not guarded** (by hand, or no page yet):
 
-- Committed-data pages (Zahavi, Sharp, Sokolov, the 14 badges, 1937/38, the 1930s): `page-check` at T32. The weight budget (`--max-kb`: 25 player, 21 season) is T18's and T32's (`roadmap-notes.md`).
-- The 503 page (API stopped, hung, other contract), Ctrl+C on the dev loop, a real phone, a screen reader, non-Chrome.
-- Text geometry: a name split mid-word, the trophy alone on a line, the long hero name and its pill, text past a card's edge, the staff-card forms, the corner badge, the open panel's height, the 96rem pill, the progress line, one line at 1536, phone previous / next cards at 44px.
-- The hero top row's minimum height under the disc: the sample's texts are too short to reach it.
-- Timeline: a card opening to the other side or shifted sideways (no sample card needs it); hover opening on a laptop.
-- Contents on a phone with the games section closed (the page cannot scroll); a games link in a new tab; click and hold of the mark.
-- A player page's view after Back (open seasons and place are tested); print of closed seasons.
-- Axe with every section closed on three seasons only; the table hint at 48rem (the sample has none); basketball's sticky column at 390 on real data (a column is injected).
+- Committed-data pages (Zahavi, Sharp, Sokolov, the 14 badges, 1937/38, the 1930s): `page-check` at T32.
+- The 503 page, Ctrl+C on the dev loop, a real phone, a screen reader, non-Chrome.
+- Text geometry: a name split mid-word, the trophy alone on a line, text past a card's edge, the corner badge, the 96rem pill, the progress line, phone previous / next cards at 44px.
+- Timeline: a card opening to the other side; hover opening on a laptop.
+- Contents on a phone with the games section closed; a games link in a new tab; click and hold of the mark.
+- Print of closed seasons.
+- Axe with every section closed on three seasons only; basketball's sticky column at 390 on real data.
 - The boxscore parts `pages.md` lists as not proved; the player table's inside scroll and a jump to גביע on real phones.
+
+## Song page blocks (T49)
+
+- `HeroBand` takes an optional `art` and `SectionCard` an `action` on its bar (the chords switch); `ui/external-link` is the one new-tab link.
+- **Video:** our own drawn picture in an `<a>` to the video, so nothing is asked of YouTube; with scripts a press swaps in a `youtube-nocookie.com` iframe and moves focus to it.
+- **Switch:** `role="switch"`; the server sends chords hidden by CSS, and `@media (scripting: none)` shows them and hides the switch.
 
 ## Page check (D118, D125)
 

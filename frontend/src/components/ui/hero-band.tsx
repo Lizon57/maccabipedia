@@ -11,6 +11,9 @@ type Props = {
   /** The id of the hero's `<h1>` (in `children`); the section is labelled by it. */
   labelledBy: string;
   crumbs: CrumbItem[];
+  /** A drawing of its own in place of the sport's court (the song page's music staff). It sits on
+   * the end side of the 1200px column from 48rem, centred behind the text on phones. */
+  art?: ReactNode;
   /** The yellow line under the breadcrumb. */
   accent: ReactNode;
   /** The accent line colour: "yellow" (the game page, the default) or "white". */
@@ -32,6 +35,7 @@ export function HeroBand({
   crumbs,
   accent,
   accentTone = "yellow",
+  art: ownArt,
   topEnd,
   facts,
   children,
@@ -40,11 +44,17 @@ export function HeroBand({
   return (
     <section className={styles.band} aria-labelledby={labelledBy}>
       <div className={styles.stage}>
-        {art && (
-          <div className={styles.art} aria-hidden="true">
-            <div className={styles.landscape}>{art.landscape}</div>
-            <div className={styles.portrait}>{art.portrait}</div>
+        {ownArt ? (
+          <div className={styles["own-art"]} aria-hidden="true">
+            <div className={styles["own-art-box"]}>{ownArt}</div>
           </div>
+        ) : (
+          art && (
+            <div className={styles.art} aria-hidden="true">
+              <div className={styles.landscape}>{art.landscape}</div>
+              <div className={styles.portrait}>{art.portrait}</div>
+            </div>
+          )
         )}
 
         <PageColumn className={styles.main}>

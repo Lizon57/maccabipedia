@@ -42,6 +42,7 @@ class Job:
     expected_rows: int | None = None  # the wiki's count found by discovery (scope `all`)
     titles: tuple[str, ...] = ()  # season pages: the page titles whose wikitext to fetch
     category: str | None = None  # title games: the category whose members to list
+    songs_branch: int | None = None  # song pages: the Cargo `Songs.BranchId` to list, then fetch
 
 
 @dataclass
@@ -117,6 +118,16 @@ def jobs(plan: Mapping[str, SportSeasons] | None = None) -> list[Job]:
             )
         result.append(
             Job(
+                config.SONGS_TABLE,
+                sport.sport,
+                None,
+                sport.songs_file,
+                None,
+                songs_branch=sport.songs_branch,
+            )
+        )
+        result.append(
+            Job(
                 config.TITLE_GAMES_TABLE,
                 sport.sport,
                 None,
@@ -141,6 +152,11 @@ def _write_atomic(path: Path, content: bytes) -> None:
 
 
 def _query_text(job: Job, fields: list[str]) -> str:
+    if job.songs_branch is not None:
+        return (
+            f"Cargo Songs BranchId={job.songs_branch}: the page IDs; api.php action=query "
+            f"prop=revisions rvprop=content pageids, {config.SEASON_PAGES_CHUNK} per request"
+        )
     if job.category:
         return f"api.php action=query list=categorymembers cmtitle={job.category}"
     if job.titles:  # the list itself is long: its count and hash say which pages were asked for
@@ -223,9 +239,35 @@ def _export_season_pages(client: CargoClient, job: Job) -> list[dict[str, Any]]:
     return sorted(rows, key=lambda row: row["_pageID"])
 
 
+def _export_songs(client: CargoClient, job: Job) -> list[dict[str, Any]]:
+    """The wikitext of every song page of one sport, sorted by `_pageID`. The IDs come from Cargo's
+    `Songs` table and their number must equal its `COUNT(*)`; every page must come back."""
+    where = f"BranchId={job.songs_branch}"
+    listed = _verified(
+        f"{job.path} (page IDs)",
+        lambda: client.export(config.SONGS_CARGO_TABLE, ["_pageID"], where),
+        lambda: client.count(config.SONGS_CARGO_TABLE, where),
+        None,
+    )
+    page_ids = sorted({int(row["_pageID"]) for row in listed})
+    if len(page_ids) != len(listed):
+        raise CargoError(f"{job.path}: a song page is listed twice")
+    rows: list[dict[str, Any]] = []
+    for start in range(0, len(page_ids), config.SEASON_PAGES_CHUNK):
+        rows.extend(client.pages_by_id(page_ids[start : start + config.SEASON_PAGES_CHUNK]))
+    missing = sorted(set(page_ids) - {int(row["_pageID"]) for row in rows})
+    if missing:
+        raise CargoError(
+            f"{job.path}: {len(missing)} song page(s) did not come back, e.g. {missing[:3]}"
+        )
+    return sorted(rows, key=lambda row: row["_pageID"])
+
+
 def _fetch(
     client: CargoClient, job: Job, fields: list[str], root: Path, verify: bool
 ) -> list[dict[str, Any]]:
+    if job.songs_branch is not None:
+        return _export_songs(client, job)
     if job.category:
         return client.category_members(job.category)
     if job.titles:
@@ -321,7 +363,7 @@ def run(
         if job.table not in fields_cache:
             fields_cache[job.table] = (
                 list(SEASON_PAGE_FIELDS)
-                if job.titles
+                if job.titles or job.songs_branch is not None
                 else list(CATEGORY_FIELDS)
                 if job.category
                 else [*client.fields(job.table), *config.SYSTEM_FIELDS]

@@ -22,6 +22,7 @@ class SportConfig:
     profiles_table: str  # one row per Maccabi player page: position, home / naturalized / foreign
     season_page_prefix: str  # namespace of the season pages: "" (football), "כדורסל:", "כדורעף:"
     title_games_category: str  # the wiki category of the games that won a title (T35)
+    songs_branch: int  # the Cargo `Songs.BranchId` of the sport's songs (T49)
 
     @property
     def games_dir(self) -> str:
@@ -46,6 +47,10 @@ class SportConfig:
     @property
     def title_games_file(self) -> str:
         return f"lookups/{self.prefix}_title_games.json"
+
+    @property
+    def songs_file(self) -> str:
+        return f"lookups/{self.prefix}_songs.json"
 
     @property
     def has_season_pages(self) -> bool:
@@ -84,6 +89,7 @@ SPORTS: tuple[SportConfig, ...] = (
         profiles_table="Profiles",
         season_page_prefix="",
         title_games_category="קטגוריה:משחקי זכייה בתואר (כדורגל)",
+        songs_branch=1001,
     ),
     SportConfig(
         sport="basketball",
@@ -98,6 +104,7 @@ SPORTS: tuple[SportConfig, ...] = (
         profiles_table="Basketball_Players",
         season_page_prefix="כדורסל:",
         title_games_category="קטגוריה:משחקי זכייה בתואר (כדורסל)",
+        songs_branch=1002,
     ),
     SportConfig(
         sport="volleyball",
@@ -112,6 +119,7 @@ SPORTS: tuple[SportConfig, ...] = (
         profiles_table="Volleyball_Players",
         season_page_prefix="כדורעף:",
         title_games_category="קטגוריה:משחקי זכייה בתואר (כדורעף)",
+        songs_branch=1003,
     ),
 )
 
@@ -127,3 +135,7 @@ SEASON_PAGES_TABLE = "season_pages"
 TITLE_GAMES_TABLE = "title_games"
 # `api.php` gives the text of at most this many pages in one request.
 SEASON_PAGES_CHUNK = 50
+# Pseudo-table of the raw manifest for the song pages' wikitext (`api.php` by page ID, T49).
+SONGS_TABLE = "songs"
+# The wiki's own table that lists the song pages, by sport (`BranchId`).
+SONGS_CARGO_TABLE = "Songs"

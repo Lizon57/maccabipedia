@@ -1,0 +1,42 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: var(--color-fg);
+  font-size: var(--text-base);
+  line-height: 1.6;
+}
+
+.paragraph {
+  margin: 0;
+}
+
+.title {
+  margin: var(--space-2) 0 0;
+  color: var(--color-fg-strong);
+  font-size: var(--text-base);
+  font-weight: 800;
+}
+
+.notes {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.notes li::marker {
+  color: var(--color-fg-brand);
+  font-weight: 800;
+}
+
+/* Plain inline, not a box: a box would be a place to break the line before it, and the arrow
+   must stay with the last word of its note. */
+.back {
+  padding-inline: var(--space-2);
+  color: var(--color-fg-brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

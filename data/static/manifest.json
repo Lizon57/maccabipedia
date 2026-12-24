@@ -1,6 +1,6 @@
 {
-  "format_version": 2,
-  "raw_manifest_sha256": "672777a38726b65b0d0e5d1cd24acf0b0b47a7bbe9222d5b89cb4338f7fcea09",
+  "format_version": 3,
+  "raw_manifest_sha256": "5d935e1fdbe05e7c41d435f4100defc6553ff6ec3925cb1690134ad2aa2dca61",
   "row_counts": {
     "basketball/achievements.json": 13,
     "basketball/competitions.json": 9,
@@ -22,6 +22,7 @@
     "basketball/profiles.json": 52,
     "basketball/season_captains.json": 3,
     "basketball/season_staff.json": 0,
+    "basketball/songs.json": 53,
     "basketball/teams.json": 70,
     "football/achievements.json": 12,
     "football/competitions.json": 9,
@@ -38,6 +39,7 @@
     "football/officials/1993-94.json": 110,
     "football/officials/2021-22.json": 116,
     "football/profiles.json": 102,
+    "football/songs.json": 422,
     "football/teams.json": 42,
     "people.json": 2782,
     "seasons.json": 7,
@@ -62,6 +64,7 @@
     "volleyball/profiles.json": 37,
     "volleyball/season_captains.json": 1,
     "volleyball/season_staff.json": 6,
+    "volleyball/songs.json": 7,
     "volleyball/teams.json": 39
   },
   "file_sha256": {
@@ -85,6 +88,7 @@
     "basketball/profiles.json": "947df4ca4bb8d882871f5b2837c67c6370b3fb8b0f57994c183ae481607dd17e",
     "basketball/season_captains.json": "9f01725a8302e9ee59cf1019f65753e307baf4424d751040f83fac52119bfd5f",
     "basketball/season_staff.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "basketball/songs.json": "31de3155779b4e13c57b325fb2a49f7df0564a0c666eb5777f7ffa954807136d",
     "basketball/teams.json": "913a96894cdb4e7d3ce1d5a2841e6c4d897738d17cd04846371c7dc22a925582",
     "football/achievements.json": "b4d00dbbd3e688b032332808cd7e33d81d6ce241fed33ae7a9b39003735d1402",
     "football/competitions.json": "82ea6e406c7dee3ed1b9d0afd1d0a65a7d598fc3d6b10b8338a0317ed4befe3b",
@@ -101,6 +105,7 @@
     "football/officials/1993-94.json": "f56eedc3c3143783472d396f0902329e70bd2aceedea90fbe62ad8782bf75452",
     "football/officials/2021-22.json": "86e318709f3c1cf1cff965030d294b5e73597c92c161d2cb7deee1c71a2ff1a5",
     "football/profiles.json": "db0ed1ade5d9e09c6d1cf271291e9137b9cff14cb677d568119e179468bf530d",
+    "football/songs.json": "344e239cef8936c355c586b3c2df777a85cdbafd552e00af1394dbf3a1c09e4f",
     "football/teams.json": "2e054b0bd9487c35d8765dd4adfac7ae3088645e90e4a542be0a780af12272a2",
     "people.json": "9094f381c8be5c4f0d26fded7749456f6266b01c68500bcf8f05a761f85fbe52",
     "seasons.json": "74a1952c9841d86482471aecf5af919a0ee2695efbef748c7ff0bcc24ce4da6a",
@@ -125,6 +130,7 @@
     "volleyball/profiles.json": "5bd05f565c2b0afdc279217c5b7a00ef786b661a6405175bfc9f3fff2e50cf34",
     "volleyball/season_captains.json": "7171e19b11f6d97378809f12a9581ee6a7385af324bc7f229ce0ae2c008bfe5a",
     "volleyball/season_staff.json": "2f41f187c9df7078c935b346ac14434569e77174b124b5655a53d0f9903f6544",
+    "volleyball/songs.json": "cc9f89adc13280bba2b0eb9d13215052a9395c90d11cafa376b66bf1d6759e49",
     "volleyball/teams.json": "953d99e16b16846ffef7558eaca9ec33f2cf8b6237f51fbf8d4649c6de3953a9"
   }
 }

@@ -15,7 +15,15 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from maccabipedia.domain.enums import Awarded, Foot, HomeAway, Penalties, Position, Sport
+from maccabipedia.domain.enums import (
+    Awarded,
+    Foot,
+    HomeAway,
+    Penalties,
+    Position,
+    SongKind,
+    Sport,
+)
 
 KICKOFF_PATTERN = r"^([01]\d|2[0-3]):[0-5]\d$"
 # A birth or death date holds what is known: a day (`1987-07-25`) or only the year (`1909`).
@@ -218,3 +226,89 @@ class SeasonStaff(Row):
     line: int
     name: str
     role: str | None
+
+
+class SongRun(Row):
+    """A piece of song text with one look. ``link`` is a wiki page title (the API turns it into a
+    link when we hold the page, T32); ``url`` an outside http(s) link; ``source`` a footnote's
+    place (1-based) in the song's ``sources``, its text then empty; ``chord`` (words only) stands
+    over the run's first word."""
+
+    text: str
+    bold: bool
+    url: str | None
+    link: str | None
+    source: int | None
+    chord: str | None
+
+
+class SongLine(Row):
+    runs: list[SongRun]
+    notes: list[int]  # numbers of the song's `line_notes` that start in this line
+
+
+class SongNote(Row):
+    number: int
+    runs: list[SongRun]
+
+
+class SongVideo(Row):
+    site: Literal["youtube", "facebook", "soundcloud"]
+    youtube_id: str | None
+    url: str
+
+
+class SongExtra(Row):
+    """A part after the song's template: a box or a chapter, with its title."""
+
+    title: str
+    paragraphs: list[list[SongRun]]
+    videos: list[SongVideo]
+    image: str | None  # a wiki file name
+
+
+class SongChordShape(Row):
+    name: str
+    frets: str  # six of `x` and `0`-`9`, low E string first
+
+
+class SongChords(Row):
+    shapes: list[SongChordShape]
+    tabs: list[str]
+
+
+class SongGame(Row):
+    """The premiere game as the song's template names it (from the page title)."""
+
+    opponent: str
+    played_on: date
+    competition: str
+    page_title: str
+
+
+class Song(Row):
+    """One song page (T49). The sport is the folder. ``title`` is the template's `שם השיר`
+    (the player's name on a player song), else the page's name."""
+
+    id: int
+    wiki_page_id: int
+    wiki_page_name: str
+    name: str
+    title: str
+    kind: SongKind
+    season: str | None
+    win_season: str | None
+    premiere_game: SongGame | None
+    organisation: str | None
+    performer: list[SongRun]
+    original_name: str | None
+    original_performer: str | None
+    original_url: str | None
+    stanzas: list[list[SongLine]]
+    chords: SongChords | None
+    videos: list[SongVideo]  # the first is the main one
+    about: list[list[SongRun]]
+    line_notes: list[SongNote]
+    sources: list[list[SongRun]]
+    source_link: list[SongRun]
+    extras: list[SongExtra]

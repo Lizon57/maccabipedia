@@ -12,6 +12,7 @@ from tests.api.fake_store import (
     BASKETBALL_GAME_ID,
     FOOTBALL_GAME_ID,
     FOOTBALL_PREVIOUS_ID,
+    SONG_ID,
     FakeStore,
 )
 
@@ -111,9 +112,21 @@ def test_get_game_with_previous_and_hebrew_unescaped(client: TestClient) -> None
         "/api/sports/football/games/abc",
         "/api/sports/football/games/999999",
         f"/api/sports/football/games/{BASKETBALL_GAME_ID}",
+        "/api/songs/999999",
+        "/api/songs/abc",
     ],
 )
 def test_bad_or_unknown_path_is_404(client: TestClient, path: str) -> None:
     response = client.get(path)
     assert response.status_code == 404
     assert response.json() == {"detail": "Not Found"}
+
+
+def test_a_song_answers_with_its_lists_never_null(client: TestClient) -> None:
+    response = client.get(f"/api/songs/{SONG_ID}")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["id"] == SONG_ID and body["kind"] == "stands" and body["sport"] == "football"
+    assert body["stanzas"][0][0]["notes"] == [1]
+    for name in ("same_tune", "about", "sources", "source_link", "extras", "performer"):
+        assert body[name] == []

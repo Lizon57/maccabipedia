@@ -104,6 +104,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/songs/{song_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Song */
+        get: operations["get_song"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -460,10 +477,49 @@ export interface components {
              */
             competitions: components["schemas"]["CompetitionTotals"][];
         };
+        /** LyricLine */
+        LyricLine: {
+            /** Runs */
+            runs: components["schemas"]["LyricRun"][];
+            /**
+             * Notes
+             * @description `number`s of the line notes starting here, in order.
+             */
+            notes: number[];
+        };
+        /** LyricRun */
+        LyricRun: {
+            /** Text */
+            text: string;
+            /** Bold */
+            bold: boolean;
+            link: components["schemas"]["PageLink"] | null;
+            /**
+             * Chord
+             * @description Stands over the first word of the run.
+             */
+            chord: string | null;
+        };
         /** OpponentTotals */
         OpponentTotals: {
             opponent: components["schemas"]["TeamRef"];
             total: components["schemas"]["CareerTotals"];
+        };
+        /**
+         * PageLink
+         * @description A link to a page of ours. Season: sport and slug; game: sport and id; player, song: id.
+         */
+        PageLink: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "player" | "season" | "game" | "song";
+            sport: components["schemas"]["Sport"] | null;
+            /** Id */
+            id: number | null;
+            /** Slug */
+            slug: string | null;
         };
         /** Period */
         Period: {
@@ -751,6 +807,182 @@ export interface components {
              */
             players: components["schemas"]["PlayerLine"][];
         };
+        /** SongChordShape */
+        SongChordShape: {
+            /** Name */
+            name: string;
+            /**
+             * Frets
+             * @description Six of `x` and `0`-`9`, low E string first.
+             */
+            frets: string;
+        };
+        /** SongChords */
+        SongChords: {
+            /** Shapes */
+            shapes: components["schemas"]["SongChordShape"][];
+            /**
+             * Tabs
+             * @description Tab lines, as written.
+             */
+            tabs: string[];
+        };
+        /** SongExtra */
+        SongExtra: {
+            /** Title */
+            title: string;
+            /** Paragraphs */
+            paragraphs: components["schemas"]["TextRun"][][];
+            /** Videos */
+            videos: components["schemas"]["SongVideo"][];
+            /**
+             * Image
+             * @description A wiki file name.
+             */
+            image: string | null;
+        };
+        /** SongLineNote */
+        SongLineNote: {
+            /** Number */
+            number: number;
+            /** Runs */
+            runs: components["schemas"]["TextRun"][];
+        };
+        /** SongOrganisation */
+        SongOrganisation: {
+            /** Name */
+            name: string;
+            /**
+             * Other Songs
+             * @description Songs of the same organisation besides this one.
+             */
+            other_songs: number;
+        };
+        /** SongOriginal */
+        SongOriginal: {
+            /** Name */
+            name: string | null;
+            /** Performer */
+            performer: string | null;
+            /** Url */
+            url: string | null;
+        };
+        /** SongPage */
+        SongPage: {
+            /** Id */
+            id: number;
+            /**
+             * Name
+             * @description The wiki page's name without `שיר:`.
+             */
+            name: string;
+            /** Other Name */
+            other_name: string | null;
+            sport: components["schemas"]["Sport"];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "stands" | "player" | "studio" | "championship";
+            /** Wiki Page Id */
+            wiki_page_id: number;
+            /** Wiki Page Name */
+            wiki_page_name: string;
+            season: components["schemas"]["SongSeason"] | null;
+            win_season: components["schemas"]["SongSeason"] | null;
+            premiere_game: components["schemas"]["SongPremiereGame"] | null;
+            organisation: components["schemas"]["SongOrganisation"] | null;
+            /** Performer */
+            performer: components["schemas"]["TextRun"][];
+            original: components["schemas"]["SongOriginal"] | null;
+            player: components["schemas"]["SongPlayer"] | null;
+            /** Same Tune */
+            same_tune: components["schemas"]["SongRef"][];
+            /** Stanzas */
+            stanzas: components["schemas"]["LyricLine"][][];
+            chords: components["schemas"]["SongChords"] | null;
+            /**
+             * Videos
+             * @description The first is the main one.
+             */
+            videos: components["schemas"]["SongVideo"][];
+            /**
+             * About
+             * @description Paragraphs.
+             */
+            about: components["schemas"]["TextRun"][][];
+            /** Line Notes */
+            line_notes: components["schemas"]["SongLineNote"][];
+            /** Sources */
+            sources: components["schemas"]["TextRun"][][];
+            /** Source Link */
+            source_link: components["schemas"]["TextRun"][];
+            /** Extras */
+            extras: components["schemas"]["SongExtra"][];
+        };
+        /** SongPlayer */
+        SongPlayer: {
+            /** Name */
+            name: string;
+            /**
+             * Id
+             * @description Null when he has no player page.
+             */
+            id: number | null;
+            /** @description His sport; null when we do not hold him. */
+            sport: components["schemas"]["Sport"] | null;
+            /** Other Songs */
+            other_songs: components["schemas"]["SongRef"][];
+        };
+        /** SongPremiereGame */
+        SongPremiereGame: {
+            /** Opponent */
+            opponent: string;
+            /**
+             * Played On
+             * @description `YYYY-MM-DD`.
+             */
+            played_on: string;
+            /** Competition */
+            competition: string;
+            /**
+             * Id
+             * @description Null when we hold no page of that game.
+             */
+            id: number | null;
+        };
+        /** SongRef */
+        SongRef: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+        };
+        /** SongSeason */
+        SongSeason: {
+            /** Label */
+            label: string;
+            /**
+             * Slug
+             * @description Null when we hold no page of that season.
+             */
+            slug: string | null;
+        };
+        /** SongVideo */
+        SongVideo: {
+            /**
+             * Site
+             * @enum {string}
+             */
+            site: "youtube" | "facebook" | "soundcloud";
+            /**
+             * Youtube Id
+             * @description The 11-character ID, YouTube only.
+             */
+            youtube_id: string | null;
+            /** Url */
+            url: string;
+        };
         /**
          * Sport
          * @description The sport is a folder in the static data, never a field of a row (D62).
@@ -875,6 +1107,24 @@ export interface components {
             id: number;
             /** Name */
             name: string;
+        };
+        /** TextRun */
+        TextRun: {
+            /** Text */
+            text: string;
+            /** Bold */
+            bold: boolean;
+            /**
+             * Url
+             * @description An outside link (http or https).
+             */
+            url: string | null;
+            link: components["schemas"]["PageLink"] | null;
+            /**
+             * Source
+             * @description A footnote: its 1-based place in `sources`; `text` is then empty.
+             */
+            source: number | null;
         };
         /** TitleGroup */
         TitleGroup: {
@@ -1089,7 +1339,38 @@ export interface operations {
             };
         };
     };
+    get_song: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                song_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SongPage"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "fbf859ac203e62e2682034065961ed5e60d3175f42a98da32bc8dc9d1f59163c";
+export const OPENAPI_SHA256 = "d4f8c45ee8e633acc421fbe9a74ca8d1a697294a4d6cd5e00be49806c9a7d1e6";

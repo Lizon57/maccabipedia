@@ -112,3 +112,11 @@ describe("FoldView, the client form", () => {
     expect(pressed).toBe(1);
   });
 });
+
+describe("SectionCard with an action", () => {
+  const out = render({ bar: true, action: createElement("div", null, "מתג") });
+  it("puts the control on the bar beside the heading, not inside it", () => {
+    expect(out).toMatch(/<h2 id="x-heading" class="[^"]*">כותרת<\/h2><div>מתג<\/div>/);
+    expect(out).toContain("<p>תוכן</p>");
+  });
+});

@@ -49,3 +49,16 @@ export type KindTotals = components["schemas"]["KindTotals"];
 export type TitleGroup = components["schemas"]["TitleGroup"];
 export type OpponentTotals = components["schemas"]["OpponentTotals"];
 export type FootName = NonNullable<PlayerPage["foot"]>;
+
+// The song page (T49): words, chords, videos and the facts of one song.
+export type SongPage = components["schemas"]["SongPage"];
+export type SongKindName = SongPage["kind"];
+export type SongRef = components["schemas"]["SongRef"];
+export type SongSeason = components["schemas"]["SongSeason"];
+export type SongVideo = components["schemas"]["SongVideo"];
+export type SongExtra = components["schemas"]["SongExtra"];
+export type SongLineNote = components["schemas"]["SongLineNote"];
+export type LyricLine = components["schemas"]["LyricLine"];
+export type LyricRun = components["schemas"]["LyricRun"];
+export type TextRun = components["schemas"]["TextRun"];
+export type PageLink = components["schemas"]["PageLink"];

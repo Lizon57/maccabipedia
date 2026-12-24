@@ -220,6 +220,45 @@
           }
         }
       }
+    },
+    "/api/songs/{song_id}": {
+      "get": {
+        "summary": "Get Song",
+        "operationId": "get_song",
+        "parameters": [
+          {
+            "name": "song_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Song Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SongPage"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1394,6 +1433,75 @@
         ],
         "title": "KindTotals"
       },
+      "LyricLine": {
+        "properties": {
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/LyricRun"
+            },
+            "type": "array",
+            "title": "Runs"
+          },
+          "notes": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Notes",
+            "description": "`number`s of the line notes starting here, in order."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "runs",
+          "notes"
+        ],
+        "title": "LyricLine"
+      },
+      "LyricRun": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "bold": {
+            "type": "boolean",
+            "title": "Bold"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "chord": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chord",
+            "description": "Stands over the first word of the run."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text",
+          "bold",
+          "link",
+          "chord"
+        ],
+        "title": "LyricRun"
+      },
       "OpponentTotals": {
         "properties": {
           "opponent": {
@@ -1410,6 +1518,62 @@
           "total"
         ],
         "title": "OpponentTotals"
+      },
+      "PageLink": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "player",
+              "season",
+              "game",
+              "song"
+            ],
+            "title": "Kind"
+          },
+          "sport": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Sport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "sport",
+          "id",
+          "slug"
+        ],
+        "title": "PageLink",
+        "description": "A link to a page of ours. Season: sport and slug; game: sport and id; player, song: id."
       },
       "Period": {
         "properties": {
@@ -2088,6 +2252,570 @@
         ],
         "title": "Side"
       },
+      "SongChordShape": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "frets": {
+            "type": "string",
+            "title": "Frets",
+            "description": "Six of `x` and `0`-`9`, low E string first."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "frets"
+        ],
+        "title": "SongChordShape"
+      },
+      "SongChords": {
+        "properties": {
+          "shapes": {
+            "items": {
+              "$ref": "#/components/schemas/SongChordShape"
+            },
+            "type": "array",
+            "title": "Shapes"
+          },
+          "tabs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tabs",
+            "description": "Tab lines, as written."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "shapes",
+          "tabs"
+        ],
+        "title": "SongChords"
+      },
+      "SongExtra": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "paragraphs": {
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/TextRun"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Paragraphs"
+          },
+          "videos": {
+            "items": {
+              "$ref": "#/components/schemas/SongVideo"
+            },
+            "type": "array",
+            "title": "Videos"
+          },
+          "image": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image",
+            "description": "A wiki file name."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "paragraphs",
+          "videos",
+          "image"
+        ],
+        "title": "SongExtra"
+      },
+      "SongLineNote": {
+        "properties": {
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/TextRun"
+            },
+            "type": "array",
+            "title": "Runs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "number",
+          "runs"
+        ],
+        "title": "SongLineNote"
+      },
+      "SongOrganisation": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "other_songs": {
+            "type": "integer",
+            "title": "Other Songs",
+            "description": "Songs of the same organisation besides this one."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "other_songs"
+        ],
+        "title": "SongOrganisation"
+      },
+      "SongOriginal": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "performer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Performer"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "performer",
+          "url"
+        ],
+        "title": "SongOriginal"
+      },
+      "SongPage": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "The wiki page's name without `שיר:`."
+          },
+          "other_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Other Name"
+          },
+          "sport": {
+            "$ref": "#/components/schemas/Sport"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "stands",
+              "player",
+              "studio",
+              "championship"
+            ],
+            "title": "Kind"
+          },
+          "wiki_page_id": {
+            "type": "integer",
+            "title": "Wiki Page Id"
+          },
+          "wiki_page_name": {
+            "type": "string",
+            "title": "Wiki Page Name"
+          },
+          "season": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SongSeason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "win_season": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SongSeason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "premiere_game": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SongPremiereGame"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "organisation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SongOrganisation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "performer": {
+            "items": {
+              "$ref": "#/components/schemas/TextRun"
+            },
+            "type": "array",
+            "title": "Performer"
+          },
+          "original": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SongOriginal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "player": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SongPlayer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "same_tune": {
+            "items": {
+              "$ref": "#/components/schemas/SongRef"
+            },
+            "type": "array",
+            "title": "Same Tune"
+          },
+          "stanzas": {
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/LyricLine"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Stanzas"
+          },
+          "chords": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SongChords"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "videos": {
+            "items": {
+              "$ref": "#/components/schemas/SongVideo"
+            },
+            "type": "array",
+            "title": "Videos",
+            "description": "The first is the main one."
+          },
+          "about": {
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/TextRun"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "About",
+            "description": "Paragraphs."
+          },
+          "line_notes": {
+            "items": {
+              "$ref": "#/components/schemas/SongLineNote"
+            },
+            "type": "array",
+            "title": "Line Notes"
+          },
+          "sources": {
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/TextRun"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "source_link": {
+            "items": {
+              "$ref": "#/components/schemas/TextRun"
+            },
+            "type": "array",
+            "title": "Source Link"
+          },
+          "extras": {
+            "items": {
+              "$ref": "#/components/schemas/SongExtra"
+            },
+            "type": "array",
+            "title": "Extras"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "other_name",
+          "sport",
+          "kind",
+          "wiki_page_id",
+          "wiki_page_name",
+          "season",
+          "win_season",
+          "premiere_game",
+          "organisation",
+          "performer",
+          "original",
+          "player",
+          "same_tune",
+          "stanzas",
+          "chords",
+          "videos",
+          "about",
+          "line_notes",
+          "sources",
+          "source_link",
+          "extras"
+        ],
+        "title": "SongPage"
+      },
+      "SongPlayer": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id",
+            "description": "Null when he has no player page."
+          },
+          "sport": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Sport"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "His sport; null when we do not hold him."
+          },
+          "other_songs": {
+            "items": {
+              "$ref": "#/components/schemas/SongRef"
+            },
+            "type": "array",
+            "title": "Other Songs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "id",
+          "sport",
+          "other_songs"
+        ],
+        "title": "SongPlayer"
+      },
+      "SongPremiereGame": {
+        "properties": {
+          "opponent": {
+            "type": "string",
+            "title": "Opponent"
+          },
+          "played_on": {
+            "type": "string",
+            "title": "Played On",
+            "description": "`YYYY-MM-DD`."
+          },
+          "competition": {
+            "type": "string",
+            "title": "Competition"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id",
+            "description": "Null when we hold no page of that game."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "opponent",
+          "played_on",
+          "competition",
+          "id"
+        ],
+        "title": "SongPremiereGame"
+      },
+      "SongRef": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "SongRef"
+      },
+      "SongSeason": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug",
+            "description": "Null when we hold no page of that season."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "slug"
+        ],
+        "title": "SongSeason"
+      },
+      "SongVideo": {
+        "properties": {
+          "site": {
+            "type": "string",
+            "enum": [
+              "youtube",
+              "facebook",
+              "soundcloud"
+            ],
+            "title": "Site"
+          },
+          "youtube_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Youtube Id",
+            "description": "The 11-character ID, YouTube only."
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "site",
+          "youtube_id",
+          "url"
+        ],
+        "title": "SongVideo"
+      },
       "Sport": {
         "type": "string",
         "enum": [
@@ -2360,6 +3088,62 @@
           "name"
         ],
         "title": "TeamRef"
+      },
+      "TextRun": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "bold": {
+            "type": "boolean",
+            "title": "Bold"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url",
+            "description": "An outside link (http or https)."
+          },
+          "link": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source",
+            "description": "A footnote: its 1-based place in `sources`; `text` is then empty."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text",
+          "bold",
+          "url",
+          "link",
+          "source"
+        ],
+        "title": "TextRun"
       },
       "TitleGroup": {
         "properties": {

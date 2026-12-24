@@ -31,3 +31,8 @@ export function parseSeasonSlug(value: string): string | null {
 export function parsePlayerId(value: string): number | null {
   return parseGameId(value);
 }
+
+/** A song ID from a URL segment: the same shape as a game ID. Else null. */
+export function parseSongId(value: string): number | null {
+  return parseGameId(value);
+}

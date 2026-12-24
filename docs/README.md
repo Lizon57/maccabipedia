@@ -13,11 +13,11 @@ say, within its size limit (D123).
 | `tasks/` | current | One file per picked task (`TEMPLATE.md`): description, tech plan, log |
 | `decisions.md` | current | Every decision with its reason and rejected options, and the open questions |
 | `conventions.md` | current | The standing rules for code, UI, docs, tests and commits (D89) |
-| `data-pipeline.md` | current | Export, snapshot, static JSON, ID registry, the safe build, whole-wiki measurements and refusal rules, the test sample |
+| `data-pipeline.md` | current | Export, snapshot, static JSON, ID registry, songs and chord files, the safe build, whole-wiki measurements and refusal rules, the test sample |
 | `games.md` | current | The game record, enums, derived result, sport rules, data traps |
 | `api.md` | current | The read API: endpoints, health identity, rules, contracts |
 | `frontend.md` | current | The Next.js app: how it is built and run, tokens, shell, the gate and error pages, browser tests and what they leave out, known limits |
-| `pages.md` | current | What each page shows and why: game, boxscore, season, squad, contents list, player |
+| `pages.md` | current | What each page shows and why: game, boxscore, season, squad, contents list, player, song |
 | `architecture.md` | current | What runs today on one page: pipeline, data folder, API, site, dev loop and CI |
 | `stack.md` | reviewed | The chosen stack (Next.js, FastAPI, PostgreSQL, Docker) and why |
 | `schema/` | target design | The data model, its SQL draft and Cargo mapping; its README lists the differences since |

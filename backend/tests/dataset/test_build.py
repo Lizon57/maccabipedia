@@ -295,7 +295,7 @@ def test_check_catches_achievements_not_sorted_by_their_key(built_copy: Path) ->
 def test_manifest_lists_every_static_file_with_its_sha256(built: Built) -> None:
     static = built.path / "static"
     manifest = read(static / "manifest.json")
-    assert manifest["format_version"] == 2
+    assert manifest["format_version"] == validate.FORMAT_VERSION
     listed = manifest["file_sha256"]
     on_disk = {
         p.relative_to(static).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()

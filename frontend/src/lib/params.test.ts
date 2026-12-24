@@ -1,7 +1,14 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { parseGameId, parsePlayerId, parseSeasonSlug, parseSport, SPORTS } from "./params";
+import {
+  parseGameId,
+  parsePlayerId,
+  parseSeasonSlug,
+  parseSongId,
+  parseSport,
+  SPORTS,
+} from "./params";
 
 const spec = JSON.parse(
   readFileSync(path.join(import.meta.dirname, "..", "..", "..", "backend", "openapi.json"), "utf8"),
@@ -83,6 +90,13 @@ describe("parseSeasonSlug", () => {
 describe("contract drift", () => {
   it("SPORTS equals the Sport enum, in order", () => {
     expect([...SPORTS]).toEqual(spec.components.schemas.Sport.enum);
+  });
+});
+
+describe("parseSongId", () => {
+  it("takes the shape of a game ID", () => {
+    expect(parseSongId("482")).toBe(482);
+    for (const value of ["0", "01", "abc", "-1", "1.5", ""]) expect(parseSongId(value)).toBeNull();
   });
 });
 

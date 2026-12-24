@@ -1,7 +1,7 @@
 {
  "manifest_version": 1,
  "exporter": "maccabipedia-new-site-exporter/0.1.0",
- "exported_at": "2026-12-22T20:40:02+00:00",
+ "exported_at": "2026-12-24T21:11:03+00:00",
  "files": [
   {
    "path": "games/f_games/1976-77.json",
@@ -289,6 +289,20 @@
    "query": "tables=Profiles; fields=FullHebName,FullForeignName,ProfilePicture,DoB,DoD,BornPlaceCity,BornPlaceCountry,Height,MainNumber,NumbersWithoutMain,MainPosition,Position,ProfRole,PreferFoot,DoJ,DoL,WholeCareer,HomePlayer,RootedPlayer,ForeignPlayer,_pageName,_pageID; order by=_pageID,_ID",
    "rows": 807,
    "sha256": "ad4534af526a986a09ee8cc3f3bf1f963ef70cccc6ab8093fed70ab8a26d9c7e"
+  },
+  {
+   "path": "lookups/f_songs.json",
+   "table": "songs",
+   "sport": "football",
+   "season": null,
+   "fields": [
+    "_pageID",
+    "_pageName",
+    "wikitext"
+   ],
+   "query": "Cargo Songs BranchId=1001: the page IDs; api.php action=query prop=revisions rvprop=content pageids, 50 per request",
+   "rows": 422,
+   "sha256": "062562dc327bb81a48e85fe78152a1d1d288a54a8d061a47b8dd374c51d541b0"
   },
   {
    "path": "lookups/f_title_games.json",
@@ -748,6 +762,20 @@
    "sha256": "13105d42659571725f2888601c70241f9a2b08b43f0efb675a9ed2b561a6260c"
   },
   {
+   "path": "lookups/b_songs.json",
+   "table": "songs",
+   "sport": "basketball",
+   "season": null,
+   "fields": [
+    "_pageID",
+    "_pageName",
+    "wikitext"
+   ],
+   "query": "Cargo Songs BranchId=1002: the page IDs; api.php action=query prop=revisions rvprop=content pageids, 50 per request",
+   "rows": 53,
+   "sha256": "3dbae00e206c90807e75b6a50627ebe21d2b37d88b5c66316f8edec8f405e5b5"
+  },
+  {
    "path": "lookups/b_title_games.json",
    "table": "title_games",
    "sport": "basketball",
@@ -1113,6 +1141,20 @@
    "query": "api.php action=query prop=revisions rvprop=content; 3 season page titles (4dcd4f1d6121), 50 per request",
    "rows": 3,
    "sha256": "1514c6a5259e35670bf0c4834be87b005af23eae70762ee3c32dfb3e72683903"
+  },
+  {
+   "path": "lookups/v_songs.json",
+   "table": "songs",
+   "sport": "volleyball",
+   "season": null,
+   "fields": [
+    "_pageID",
+    "_pageName",
+    "wikitext"
+   ],
+   "query": "Cargo Songs BranchId=1003: the page IDs; api.php action=query prop=revisions rvprop=content pageids, 50 per request",
+   "rows": 7,
+   "sha256": "f416434d5b51f93d17c1266df57f02c8d4b9995459eb93edff1e5659cdb4bfb5"
   },
   {
    "path": "lookups/v_title_games.json",

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { gamePath, paths, playerPath } from "./sample";
+import { gamePath, paths, playerPath, songPath } from "./sample";
 
 // A reader with scripts off (`@media (scripting: none)`): nothing may need a script to be read.
 test.use({ javaScriptEnabled: false });
@@ -45,6 +45,31 @@ test.describe("with scripts off", () => {
       const scripted = await context.newPage();
       await scripted.goto(paths.season("football", "1976-77"));
       await expect(scripted.locator("#squad-heading svg")).toBeVisible();
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("a song shows its chords and tabs without the switch, and each video is a link", async ({
+    page,
+    browser,
+  }) => {
+    await page.goto(await songPath(900001));
+    await expect(page.getByRole("switch")).toBeHidden();
+    await expect(
+      page.locator("#words-heading").locator("xpath=../..").locator("b[dir=ltr]").first(),
+    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "טאבים לגיטרה" })).toBeVisible();
+    const video = page.locator("#videos-heading").locator("xpath=..").getByRole("link").first();
+    await expect(video).toHaveAttribute("href", /^https:\/\/www\.youtube\.com\/watch\?v=/);
+    await expect(page.locator("iframe")).toHaveCount(0);
+
+    // The same page with scripts on hides them at first: the check above is not vacuous.
+    const context = await browser.newContext({ javaScriptEnabled: true });
+    try {
+      const scripted = await context.newPage();
+      await scripted.goto(await songPath(900001));
+      await expect(scripted.getByRole("switch")).toBeVisible();
     } finally {
       await context.close();
     }

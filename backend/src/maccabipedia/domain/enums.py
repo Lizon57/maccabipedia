@@ -74,3 +74,12 @@ class Position(IntEnum):
     SETTER = 10
     MIDDLE_BLOCKER = 11
     OPPOSITE = 12
+
+
+class SongKind(IntEnum):
+    """The wiki's song category (`קטגוריה`): stands, player, studio or title song (T49)."""
+
+    STANDS = 1
+    PLAYER = 2
+    STUDIO = 3
+    CHAMPIONSHIP = 4

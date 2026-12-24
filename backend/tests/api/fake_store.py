@@ -8,15 +8,21 @@ from maccabipedia.api.schemas import (
     GameDetail,
     GameLink,
     GameSummary,
+    LyricLine,
+    LyricRun,
     PlayerPage,
     Record,
     Score,
     SeasonGames,
     SeasonRef,
     SeasonSummary,
+    SongLineNote,
+    SongPage,
+    SongVideo,
     SportSummary,
     Squad,
     TeamRef,
+    TextRun,
     VenueRef,
 )
 from maccabipedia.domain.enums import Sport
@@ -37,6 +43,7 @@ FOOTBALL_GAME_ID = 1042
 FOOTBALL_PREVIOUS_ID = 77
 FOOTBALL_SINGLE_YEAR_ID = 5
 BASKETBALL_GAME_ID = 2001
+SONG_ID = 5000
 
 
 def _summary(game_id: int, played_on: date, *, score: Score | None) -> GameSummary:
@@ -67,6 +74,42 @@ def _record(games: int, wins: int, scored: int, conceded: int) -> Record:
         scored=scored,
         conceded=conceded,
         clean_sheets=0,
+    )
+
+
+def _text(text: str) -> TextRun:
+    return TextRun(text=text, bold=False, url=None, link=None, source=None)
+
+
+def _song() -> SongPage:
+    """A small invented song: words with a line note, a video and a note."""
+    run = LyricRun(text="מילה", bold=False, link=None, chord=None)
+    return SongPage(
+        id=SONG_ID,
+        name="שיר לדוגמה",
+        other_name=None,
+        sport=Sport.FOOTBALL,
+        kind="stands",
+        wiki_page_id=900000,
+        wiki_page_name="שיר:שיר לדוגמה",
+        season=None,
+        win_season=None,
+        premiere_game=None,
+        organisation=None,
+        performer=[],
+        original=None,
+        player=None,
+        same_tune=[],
+        stanzas=[[LyricLine(runs=[run], notes=[1])]],
+        chords=None,
+        videos=[
+            SongVideo(site="youtube", youtube_id="aaaaaaaaaaa", url="https://youtu.be/aaaaaaaaaaa")
+        ],
+        about=[],
+        line_notes=[SongLineNote(number=1, runs=[_text("הערה")])],
+        sources=[],
+        source_link=[],
+        extras=[],
     )
 
 
@@ -164,3 +207,6 @@ class FakeStore:
 
     def player(self, player_id: int) -> PlayerPage | None:
         return None
+
+    def song(self, song_id: int) -> SongPage | None:
+        return _song() if song_id == SONG_ID else None

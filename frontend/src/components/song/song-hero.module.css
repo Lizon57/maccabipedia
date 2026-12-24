@@ -1,0 +1,82 @@
+/* The song hero's own rows (T49): the kind line and the name. The band, the staff behind, the
+   breadcrumb and the facts strip are `ui/hero-band`. Phone layout by default. */
+
+.row {
+  padding-block: var(--space-2) var(--space-4);
+}
+
+.kind {
+  margin: 0;
+  color: var(--color-fg-inverse);
+  font-size: var(--text-base);
+  font-weight: 800;
+}
+
+.name {
+  margin: 0;
+  color: var(--color-fg-inverse-accent);
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* A season in brackets at the end of the name: small, beside it. */
+.sub {
+  margin-inline-start: var(--space-2);
+  color: var(--color-fg-inverse);
+  font-size: 0.6em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.facts {
+  --muted-text: var(--color-fg-inverse-disabled);
+}
+
+.below {
+  display: block;
+  margin-block-start: 2px;
+  color: var(--color-fg-inverse-secondary);
+  font-size: var(--text-xs);
+  font-weight: 400;
+}
+
+.same {
+  margin: 0;
+  color: var(--color-fg-inverse);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.same-rule {
+  margin-block-start: var(--space-3);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border-inverse-soft);
+}
+
+.same-label {
+  color: var(--color-fg-inverse-secondary);
+}
+
+@media (min-width: 48rem) {
+  .row {
+    padding-block: var(--space-5) var(--space-6);
+  }
+
+  .kind {
+    font-size: var(--text-lg);
+  }
+
+  .name {
+    font-size: 56px;
+  }
+}
+
+/* From the shell's breakpoint the staff stands at the end side of the column: the name keeps clear. */
+@media (min-width: 75rem) {
+  .name {
+    max-inline-size: calc(100% - 28rem - var(--space-5));
+  }
+}

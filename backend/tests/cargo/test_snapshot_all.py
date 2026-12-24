@@ -30,6 +30,12 @@ class FakeWiki:
         self.always_short: set[str] = set()
         self.missing_pages: set[str] = set()  # season page titles that do not exist
         self._seen: set[str] = set()
+        # three song pages in each sport's branch (Cargo's `Songs`: 1001, 1002, 1003)
+        self.tables[config.SONGS_CARGO_TABLE] = [
+            {"_pageID": str(9000 + 10 * branch + n), "BranchId": str(1000 + branch)}
+            for branch in (1, 2, 3)
+            for n in range(3)
+        ]
         page_id = 100
         for sport in config.SPORTS:
             games = self._seasons(sport.games_table, {"1937": 2, "1976/77": 3, "1966/68": 1})
@@ -78,6 +84,19 @@ class FakeWiki:
                 for n in (2, 1)  # not in `_pageID` order
             ]
             reply = {"batchcomplete": True, "query": {"categorymembers": members}}
+            return Response(200, "application/json; charset=utf-8", json.dumps(reply).encode())
+        if query.get("action") == "query" and "pageids" in query:  # api.php: song pages by ID
+            ids = query["pageids"].split("|")
+            self.log.append({"kind": "pages", "table": "songs", "where": query["pageids"]})
+            song_pages = [
+                {
+                    "pageid": int(page_id),
+                    "title": f"שיר:song {page_id}",
+                    "revisions": [{"slots": {"main": {"content": f"text of {page_id}"}}}],
+                }
+                for page_id in reversed(ids)  # not in `_pageID` order
+            ]
+            reply = {"batchcomplete": True, "query": {"pages": song_pages}}
             return Response(200, "application/json; charset=utf-8", json.dumps(reply).encode())
         if query.get("action") == "query":  # api.php: the wikitext of season pages
             titles = query["titles"].split("|")
@@ -129,6 +148,8 @@ class FakeWiki:
     def _select(rows: list[dict[str, Any]], where: str) -> list[dict[str, Any]]:
         if match := re.fullmatch(r"Season='(.*)'", where):
             return [r for r in rows if str(r["Season"]) == match.group(1)]
+        if match := re.fullmatch(r"BranchId=(\d+)", where):
+            return [r for r in rows if r["BranchId"] == match.group(1)]
         if match := re.fullmatch(r"_pageID IN \((.*)\)", where):
             ids = set(match.group(1).split(","))
             return [r for r in rows if r["_pageID"] in ids]
@@ -152,8 +173,9 @@ def test_all_takes_every_season_the_wiki_lists(tmp_path: Path) -> None:
     root = tmp_path / "raw" / "cargo"
     paths = {f["path"] for f in manifest_of(tmp_path)["files"]}
     # games and players: 3 seasons (1937 read as text); titles: 3 (one has no games); 3 lookups,
-    # a profiles table, a title games file, and a season pages file for basketball and volleyball
-    assert len(paths) == 3 * (3 + 3 + 3 + 3 + 1 + 1) + 2
+    # a profiles table, a title games file, a songs file, and a season pages file for basketball
+    # and volleyball
+    assert len(paths) == 3 * (3 + 3 + 3 + 3 + 1 + 1 + 1) + 2
     assert "games/f_games/1937.json" in paths
     assert "games/f_games/1966-68.json" in paths
     assert "achievements/f_achievements/1943-44.json" in paths
@@ -222,8 +244,8 @@ def test_the_manifest_is_saved_after_every_file_and_a_restart_does_not_refetch(
         snapshot.run(tmp_path, False, client_for(killed), seasons="all")
     finished = {f["path"] for f in manifest_of(tmp_path)["files"]}
     assert (
-        len(finished) == 14
-    )  # all of football: games, titles, players, lookups, profiles, title games
+        len(finished) == 15
+    )  # all of football: games, titles, players, lookups, profiles, title games, songs
     assert "players/f_players/1976-77.json" in finished
     assert not list((tmp_path / "raw" / "cargo").rglob("*.tmp"))
     for path in finished:  # every listed file is on disk, whole
@@ -235,7 +257,7 @@ def test_the_manifest_is_saved_after_every_file_and_a_restart_does_not_refetch(
     assert not fetched_tables & {"Football_Games", "Achievements", "Games_Events", "Opponents"}
     assert "Basketball_Games" in fetched_tables
     full = {f["path"] for f in manifest_of(tmp_path)["files"]}
-    assert len(full) == 3 * 14 + 2
+    assert len(full) == 3 * 15 + 2
     assert finished < full
 
     again = FakeWiki()  # a third run: only discovery, nothing fetched
@@ -267,8 +289,8 @@ def test_requests_keep_the_page_size_the_pause_and_a_generic_agent(tmp_path: Pat
 def test_the_slice_scope_asks_nothing_more(tmp_path: Path) -> None:
     wiki = FakeWiki()
     snapshot.run(tmp_path, False, client_for(wiki))
-    assert {r["kind"] for r in wiki.log} == {"fields", "rows", "pages", "category"}
-    assert len(manifest_of(tmp_path)["files"]) == 3 * 14 + 2  # the slice: 3 seasons a sport
+    assert {r["kind"] for r in wiki.log} == {"fields", "rows", "pages", "category", "count"}
+    assert len(manifest_of(tmp_path)["files"]) == 3 * 15 + 2  # the slice: 3 seasons a sport
 
 
 def test_unknown_scope_is_refused(tmp_path: Path) -> None:
@@ -367,7 +389,7 @@ def test_season_pages_are_fetched_for_basketball_and_volleyball_only(tmp_path: P
     wiki = FakeWiki()
     wiki.missing_pages = {"כדורסל:עונת 1966/68"}
     snapshot.run(tmp_path, False, client_for(wiki), seasons="all")
-    asked = [r["where"] for r in wiki.log if r["kind"] == "pages"]
+    asked = [r["where"] for r in wiki.log if r["kind"] == "pages" and r["table"] == "season_pages"]
     assert asked == [
         "כדורסל:עונת 1937|כדורסל:עונת 1966/68|כדורסל:עונת 1976/77",
         "כדורעף:עונת 1937|כדורעף:עונת 1966/68|כדורעף:עונת 1976/77",
@@ -455,3 +477,27 @@ def test_the_client_refuses_too_many_titles_and_a_strange_answer() -> None:
 
     with pytest.raises(CargoError, match="unexpected answer"):
         CargoClient(odd, sleep=lambda _: None).season_pages(["a"])
+
+
+def test_song_pages_are_listed_by_cargo_and_fetched_by_id(tmp_path: Path) -> None:
+    wiki = FakeWiki()
+    snapshot.run(tmp_path, False, client_for(wiki))
+    root = tmp_path / "raw" / "cargo"
+    rows = json.loads((root / "lookups" / "b_songs.json").read_text(encoding="utf-8"))
+    # Cargo's `Songs` of branch 1002 lists 9020, 9021, 9022; the file is sorted by `_pageID`
+    assert [r["_pageID"] for r in rows] == [9020, 9021, 9022]
+    assert rows[0] == {"_pageID": 9020, "_pageName": "שיר:song 9020", "wikitext": "text of 9020"}
+    entry = next(f for f in manifest_of(tmp_path)["files"] if f["path"] == "lookups/b_songs.json")
+    assert (entry["table"], entry["sport"], entry["rows"]) == ("songs", "basketball", 3)
+    asked = [r["where"] for r in wiki.log if r["kind"] == "pages" and r["table"] == "songs"]
+    assert asked == ["9010|9011|9012", "9020|9021|9022", "9030|9031|9032"]
+    assert {r["where"] for r in wiki.exports("Songs")} == {
+        f"BranchId={b}" for b in (1001, 1002, 1003)
+    }
+
+
+def test_a_song_list_that_misses_a_row_stops_the_export(tmp_path: Path) -> None:
+    wiki = FakeWiki()
+    wiki.always_short = {"Songs"}
+    with pytest.raises(CargoError, match=r"f_songs\.json.*2 rows fetched, the wiki counts 3"):
+        snapshot.run(tmp_path, False, client_for(wiki))

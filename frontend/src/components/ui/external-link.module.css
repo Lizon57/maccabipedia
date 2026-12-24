@@ -1,0 +1,11 @@
+/* A link to another site (T49): the small arrow follows the text, inline, so a link inside a
+   paragraph still wraps like text. */
+.link {
+  overflow-wrap: anywhere;
+}
+
+.icon {
+  display: inline-block;
+  margin-inline-start: var(--space-1);
+  vertical-align: -2px;
+}

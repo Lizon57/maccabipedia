@@ -1,0 +1,246 @@
+/* The song's words (T49): the stanzas, the chords over their words, the guitar block, and the
+   switch on the section's bar. The chords are in the HTML from the server and hidden by CSS until
+   the switch is on; without scripts they show and the switch goes. */
+
+.frame {
+  min-inline-size: 0;
+}
+
+.paper {
+  position: relative;
+  min-block-size: 17rem;
+}
+
+/* The treble clef behind the words, faint, a little in from the end side. */
+.clef {
+  position: absolute;
+  inset-block-start: var(--space-5);
+  inset-inline-end: 12%;
+  inline-size: 7rem;
+  block-size: 14.5rem;
+  color: var(--color-border-soft);
+  pointer-events: none;
+}
+
+.words {
+  position: relative;
+  padding-inline: var(--space-2);
+  color: var(--color-fg);
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.stanza + .stanza {
+  margin-block-start: var(--space-5);
+}
+
+.line {
+  margin: 0;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.link {
+  color: var(--color-fg-brand);
+  text-underline-offset: 3px;
+}
+
+.ref {
+  font-size: var(--text-2xs);
+  line-height: 0;
+}
+
+.ref a {
+  position: relative;
+  display: inline-block;
+  padding-inline: var(--space-1);
+  line-height: 1;
+  color: var(--color-fg-brand);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+/* A word with its chord: only when the chords show. Then the chord stands over the word's start
+   and the pair wraps as one. */
+.chord {
+  display: none;
+  color: var(--color-fg-brand);
+  font-size: var(--text-sm);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.frame[data-chords="on"] .seg {
+  display: inline-flex;
+  flex-direction: column;
+  vertical-align: bottom;
+}
+
+.frame[data-chords="on"] .chord {
+  display: block;
+  align-self: flex-start;
+  padding-inline-end: var(--space-2);
+}
+
+.frame[data-chords="on"] .line + .line {
+  margin-block-start: var(--space-1);
+}
+
+/* The guitar block: the chord shapes, then the tab lines. */
+.guitar {
+  display: none;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-block-start: var(--space-5);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--color-border-soft);
+}
+
+.frame[data-chords="on"] .guitar {
+  display: flex;
+}
+
+.guitar-title {
+  margin: 0;
+  color: var(--color-fg-strong);
+  font-size: var(--text-base);
+  font-weight: 800;
+}
+
+.shapes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  color: var(--color-fg-strong);
+  list-style: none;
+}
+
+.shapes li {
+  direction: ltr;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: var(--text-base);
+}
+
+/* Tab lines are monospace, left to right, and scroll inside their own box. */
+/* One box for all the lines, as wide as they are, at the start (right) of the column; its text and scrolling go left to right. */
+.tab {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  margin-inline-start: auto;
+  overflow-x: auto;
+  color: var(--color-fg);
+  font:
+    500 0.8125rem / 1.35 Consolas,
+    "Roboto Mono",
+    ui-monospace,
+    monospace;
+}
+
+.tab pre {
+  margin: 0;
+  padding-block-end: var(--space-1);
+  font: inherit;
+}
+
+/* The switch on the bar: 44px tall though the bar is thinner. */
+.switch {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--touch-target);
+  margin-block: calc(-1 * var(--space-1));
+  padding-inline: var(--space-1);
+  border: 0;
+  background: none;
+  color: var(--color-fg-inverse);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.switch:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 0;
+  box-shadow: none;
+}
+
+.knob {
+  position: relative;
+  flex: none;
+  inline-size: 44px;
+  block-size: 24px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-fg-inverse) 28%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--color-fg-inverse);
+}
+
+.knob::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-start: 4px;
+  inline-size: 16px;
+  block-size: 16px;
+  border-radius: 50%;
+  background: var(--color-fg-inverse);
+  transition: inset-inline-start 0.14s ease-out;
+}
+
+.switch[aria-checked="true"] .knob {
+  background: var(--color-bg-accent);
+  box-shadow: none;
+}
+
+.switch[aria-checked="true"] .knob::after {
+  inset-inline-start: 24px;
+  background: var(--color-fg-strong);
+}
+
+@media (min-width: 48rem) {
+  .clef {
+    inset-inline-end: 8%;
+    inline-size: 9rem;
+    block-size: 18.5rem;
+  }
+}
+
+/* No scripts: the chords and tabs show, and the switch that would do nothing is gone. */
+@media (scripting: none) {
+  .seg {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: bottom;
+  }
+
+  .chord {
+    display: block;
+    align-self: flex-start;
+    padding-inline-end: var(--space-2);
+  }
+
+  .line + .line {
+    margin-block-start: var(--space-1);
+  }
+
+  .guitar {
+    display: flex;
+  }
+
+  .switch {
+    display: none;
+  }
+}
+
+/* The number is small; the link around it is a finger tall (44px) and as wide as its number, so that neighbours do not overlap. */
+.ref a::after {
+  content: "";
+  position: absolute;
+  inset-block: -16px;
+  inset-inline: 0;
+}

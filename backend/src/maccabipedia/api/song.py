@@ -1,0 +1,264 @@
+"""The song page (T49): the stored song rows plus what is derived across all songs.
+
+Derived here at load, never stored (D58): the songs on the same tune, a player's other songs and
+an organisation's others, and every link. A link stays a wiki page title in `static/`; it becomes a
+`PageLink` only when we hold the page, so a later task that adds pages turns links on with no
+change to the data (T32). A page we do not hold is plain text.
+"""
+
+import re
+from collections import defaultdict
+from collections.abc import Iterable, Mapping, Sequence
+
+from maccabipedia.api.schemas import (
+    LyricLine,
+    LyricRun,
+    PageLink,
+    SongChords,
+    SongChordShape,
+    SongExtra,
+    SongLineNote,
+    SongOrganisation,
+    SongOriginal,
+    SongPage,
+    SongPlayer,
+    SongPremiereGame,
+    SongRef,
+    SongSeason,
+    SongVideo,
+    TextRun,
+)
+from maccabipedia.domain.enums import SongKind, Sport
+from maccabipedia.domain.models import Game, Song, SongRun
+from maccabipedia.domain.models import SongVideo as VideoRow
+from maccabipedia.text.names import match_key
+
+KIND_NAMES: dict[SongKind, str] = {
+    SongKind.STANDS: "stands",
+    SongKind.PLAYER: "player",
+    SongKind.STUDIO: "studio",
+    SongKind.CHAMPIONSHIP: "championship",
+}
+SPORT_PREFIX: dict[str, Sport] = {"כדורסל": Sport.BASKETBALL, "כדורעף": Sport.VOLLEYBALL}
+_PREFIX = re.compile(r"(כדורסל|כדורעף)\s*:\s*(.*)", re.DOTALL)
+_SEASON_TITLE = re.compile(r"עונת\s+(\d{4}(?:/\d{2})?)")
+_TRAILING_BRACKETS = re.compile(r"\s*\([^()]*\)\s*$")
+SONG_PAGE_PREFIX = "שיר:"
+_NAMESPACE_SPACE = re.compile(r"^([^:]{1,12}):\s+")
+
+
+def title_key(title: str) -> str:
+    """A page title as a key: spaces after the namespace colon (`שיר: x`) and underscores do not
+    matter, nor do quotes (`match_key`)."""
+    name = " ".join(title.replace("_", " ").split()).lstrip(":")
+    return match_key(_NAMESPACE_SPACE.sub(r"\1:", name))
+
+
+class SongIndex:
+    """Every song, and the lookups that links and the derived facts need."""
+
+    def __init__(
+        self,
+        songs: Mapping[Sport, Sequence[Song]],
+        seasons: Mapping[Sport, Mapping[str, str]],
+        games: Iterable[tuple[Sport, Game]],
+        players: Mapping[Sport, Mapping[str, int]],
+    ) -> None:
+        """``seasons``: per sport, a season label to its slug (the seasons that have a page);
+        ``players``: per sport, ``match_key(name)`` to the person ID of everyone with a page."""
+        self._songs: dict[int, tuple[Sport, Song]] = {
+            song.id: (sport, song) for sport, rows in songs.items() for song in rows
+        }
+        self._seasons = seasons
+        self._players = players
+        self._song_by_title: dict[str, int] = {}
+        self._games: dict[str, tuple[Sport, int] | None] = {}
+        self._sport_games: dict[Sport, dict[str, int]] = defaultdict(dict)
+        for sport, game in games:
+            key = title_key(game.wiki_page_name)
+            self._sport_games[sport][key] = game.id
+            # The same title in two sports is no link at all: it could lead to the wrong game.
+            self._games[key] = None if key in self._games else (sport, game.id)
+        self._same_tune: dict[tuple[str, str], list[int]] = defaultdict(list)
+        self._organisation: dict[str, list[int]] = defaultdict(list)
+        self._player_songs: dict[tuple[Sport, str], list[int]] = defaultdict(list)
+        for song_id, (sport, song) in sorted(self._songs.items()):
+            self._song_by_title[title_key(song.wiki_page_name)] = song_id
+            if song.original_name and song.original_performer:
+                tune = (match_key(song.original_name), match_key(song.original_performer))
+                self._same_tune[tune].append(song_id)
+            if song.organisation:
+                self._organisation[match_key(song.organisation)].append(song_id)
+            if song.kind is SongKind.PLAYER:
+                self._player_songs[(sport, match_key(song.title))].append(song_id)
+
+    def has(self, song_id: int) -> bool:
+        return song_id in self._songs
+
+    def _ref(self, song_id: int) -> SongRef:
+        return SongRef(id=song_id, name=self._songs[song_id][1].name)
+
+    def _refs(self, song_ids: Iterable[int]) -> list[SongRef]:
+        return sorted((self._ref(i) for i in song_ids), key=lambda ref: (ref.name, ref.id))
+
+    def link(self, title: str | None, song_sport: Sport) -> PageLink | None:
+        """The link for a wiki page title, when we hold that page; else ``None``."""
+        if not title:
+            return None
+        name = " ".join(title.replace("_", " ").split()).lstrip(":")
+        name = _NAMESPACE_SPACE.sub(r"\1:", name)
+        # Football games are `משחק:...`, the other sports' `כדורסל:...` and `כדורעף:...`: a game
+        # title is tried before a player of the same prefix.
+        found = self._games.get(title_key(name))
+        if found is not None:
+            return PageLink(kind="game", sport=found[0], id=found[1], slug=None)
+        if name.startswith("משחק:"):
+            return None
+        if name.startswith(SONG_PAGE_PREFIX):
+            song_id = self._song_by_title.get(title_key(name))
+            if song_id is None:
+                return None
+            return PageLink(kind="song", sport=None, id=song_id, slug=None)
+        sport = Sport.FOOTBALL
+        rest = name
+        if prefixed := _PREFIX.fullmatch(name):
+            sport, rest = SPORT_PREFIX[prefixed.group(1)], prefixed.group(2).strip()
+        if season := _SEASON_TITLE.fullmatch(rest):
+            slug = self._seasons.get(sport, {}).get(season.group(1))
+            if slug is None:
+                return None
+            return PageLink(kind="season", sport=sport, id=None, slug=slug)
+        person = self._players.get(sport, {}).get(match_key(rest))
+        if person is None:
+            return None
+        return PageLink(kind="player", sport=None, id=person, slug=None)
+
+    def _season(self, label: str | None, sport: Sport) -> SongSeason | None:
+        if label is None:
+            return None
+        return SongSeason(label=label, slug=self._seasons.get(sport, {}).get(label))
+
+    def _text(self, runs: Iterable[SongRun], sport: Sport) -> list[TextRun]:
+        return [
+            TextRun(
+                text=run.text,
+                bold=run.bold,
+                url=run.url,
+                link=self.link(run.link, sport),
+                source=run.source,
+            )
+            for run in runs
+        ]
+
+    def _lyric(self, run: SongRun, sport: Sport) -> LyricRun:
+        return LyricRun(
+            text=run.text, bold=run.bold, link=self.link(run.link, sport), chord=run.chord
+        )
+
+    @staticmethod
+    def _video(video: VideoRow) -> SongVideo:
+        return SongVideo(site=video.site, youtube_id=video.youtube_id, url=video.url)
+
+    def page(self, song_id: int) -> SongPage | None:
+        found = self._songs.get(song_id)
+        if found is None:
+            return None
+        sport, song = found
+        premiere = song.premiere_game
+        game_id = None
+        if premiere is not None:
+            game_id = self._sport_games[sport].get(title_key(premiere.page_title))
+        player = None
+        if song.kind is SongKind.PLAYER:
+            others = self._player_songs[(sport, match_key(song.title))]
+            player = SongPlayer(
+                name=song.title,
+                id=self._players.get(sport, {}).get(match_key(song.title)),
+                sport=sport,
+                other_songs=self._refs(i for i in others if i != song_id),
+            )
+        same_tune: list[SongRef] = []
+        if song.original_name and song.original_performer:
+            key = (match_key(song.original_name), match_key(song.original_performer))
+            same_tune = self._refs(i for i in self._same_tune[key] if i != song_id)
+        organisation = None
+        if song.organisation:
+            others = self._organisation[match_key(song.organisation)]
+            organisation = SongOrganisation(
+                name=song.organisation, other_songs=len([i for i in others if i != song_id])
+            )
+        original = None
+        if song.original_name or song.original_performer or song.original_url:
+            original = SongOriginal(
+                name=song.original_name,
+                performer=song.original_performer,
+                url=song.original_url,
+            )
+        chords = None
+        if song.chords is not None:
+            chords = SongChords(
+                shapes=[SongChordShape(name=s.name, frets=s.frets) for s in song.chords.shapes],
+                tabs=list(song.chords.tabs),
+            )
+        return SongPage(
+            id=song.id,
+            name=song.name,
+            other_name=_other_name(song),
+            sport=sport,
+            kind=KIND_NAMES[song.kind],  # type: ignore[arg-type]
+            wiki_page_id=song.wiki_page_id,
+            wiki_page_name=song.wiki_page_name,
+            season=self._season(song.season, sport),
+            win_season=self._season(song.win_season, sport),
+            premiere_game=None
+            if premiere is None
+            else SongPremiereGame(
+                opponent=premiere.opponent,
+                played_on=premiere.played_on.isoformat(),
+                competition=premiere.competition,
+                id=game_id,
+            ),
+            organisation=organisation,
+            performer=self._text(song.performer, sport),
+            original=original,
+            player=player,
+            same_tune=same_tune,
+            stanzas=[
+                [
+                    LyricLine(
+                        runs=[self._lyric(run, sport) for run in line.runs], notes=list(line.notes)
+                    )
+                    for line in stanza
+                ]
+                for stanza in song.stanzas
+            ],
+            chords=chords,
+            videos=[self._video(v) for v in song.videos],
+            about=[self._text(p, sport) for p in song.about],
+            line_notes=[
+                SongLineNote(number=n.number, runs=self._text(n.runs, sport))
+                for n in song.line_notes
+            ],
+            sources=[self._text(s, sport) for s in song.sources],
+            source_link=self._text(song.source_link, sport),
+            extras=[
+                SongExtra(
+                    title=e.title,
+                    paragraphs=[self._text(p, sport) for p in e.paragraphs],
+                    videos=[self._video(v) for v in e.videos],
+                    image=e.image,
+                )
+                for e in song.extras
+            ],
+        )
+
+
+def _other_name(song: Song) -> str | None:
+    """The template's own name for a song that is not a player's, when it says something the page's
+    name does not (the wiki shows it as the first fact)."""
+    if song.kind is SongKind.PLAYER:
+        return None
+    plain = _TRAILING_BRACKETS.sub("", song.name)
+    if match_key(song.title) in {match_key(song.name), match_key(plain)}:
+        return None
+    return song.title

@@ -17,6 +17,8 @@ def test_committed_static_matches_a_fresh_build(tmp_path: Path) -> None:
     # Work on copies only: the real data/ is never written.
     shutil.copytree(real / "raw", tmp_path / "raw")
     shutil.copy(real / "ids.json", tmp_path / "ids.json")
+    if (real / "chords").is_dir():  # the hand-written chords are part of what the build reads
+        shutil.copytree(real / "chords", tmp_path / "chords")
     build.build(tmp_path)
 
     assert (tmp_path / "ids.json").read_bytes() == (real / "ids.json").read_bytes()

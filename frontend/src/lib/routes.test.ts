@@ -12,6 +12,7 @@ describe("paths", () => {
     expect(paths.sport("football")).toBe("/football");
     expect(paths.competition("football", 3)).toBe("/football/competitions/3");
     expect(paths.player(9)).toBe("/players/9");
+    expect(paths.song(9)).toBe("/songs/9");
   });
 
   it("encodes each segment", () => {
@@ -31,6 +32,7 @@ describe("links", () => {
       sport: links.sport("football"),
       competition: links.competition("football", 1),
       player: links.player(1),
+      song: links.song(1),
     };
     for (const kind of Object.keys(BUILT) as PageKind[]) {
       expect(calls[kind] === null, kind).toBe(!BUILT[kind]);

@@ -1,0 +1,15 @@
+/* Links on the navy hero: underlined, thin, in the text colour. */
+/* A link is kept whole on one line when it fits (a song's name, a name with a number). */
+.link {
+  display: inline-block;
+  max-inline-size: 100%;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--color-fg-inverse-muted);
+  text-underline-offset: 4px;
+}
+
+.link:hover {
+  text-decoration-color: currentColor;
+}

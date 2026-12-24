@@ -28,6 +28,46 @@
   pointer-events: none;
 }
 
+/* A drawing of its own (T49): faint, behind the text. Phones: centred. From 48rem it stands in the
+   1200px column on the end side, and from 75rem below the disc as the court does. */
+.own-art {
+  position: absolute;
+  inset-block: var(--space-4);
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  color: var(--color-fg-inverse);
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+.own-art-box {
+  inline-size: min(100%, 22rem);
+  padding-inline: var(--page-gutter);
+}
+
+@media (min-width: 48rem) {
+  .own-art {
+    inset-inline: 0;
+    justify-content: flex-start;
+    margin-inline: auto;
+    max-inline-size: var(--content-max-width);
+    padding-inline: var(--page-gutter);
+  }
+
+  .own-art-box {
+    inline-size: min(40%, 28rem);
+    padding-inline: 0;
+    margin-inline-start: auto;
+  }
+}
+
+@media (min-width: 75rem) {
+  .own-art {
+    inset-block-start: calc(var(--shell-overhang) + var(--space-4));
+  }
+}
+
 .landscape,
 .portrait {
   position: absolute;

@@ -12,7 +12,8 @@ export type PageKind =
   | "sportsSeasons"
   | "sport"
   | "competition"
-  | "player";
+  | "player"
+  | "song";
 
 export const BUILT: Readonly<Record<PageKind, boolean>> = {
   home: true,
@@ -24,6 +25,7 @@ export const BUILT: Readonly<Record<PageKind, boolean>> = {
   sport: false, // reserved, no page planned
   competition: false, // reserved, no page planned
   player: true, // T29
+  song: true, // T49
 };
 
 const seg = encodeURIComponent;
@@ -39,6 +41,7 @@ export const paths = {
   competition: (sport: Sport, id: number): string =>
     `/${seg(sport)}/competitions/${seg(String(id))}`,
   player: (id: number): string => `/players/${seg(String(id))}`,
+  song: (id: number): string => `/songs/${seg(String(id))}`,
 } as const satisfies Record<PageKind, (...args: never[]) => string>;
 
 function gated<A extends unknown[]>(kind: PageKind, path: (...args: A) => string) {
@@ -56,6 +59,7 @@ export const links = {
   sport: gated("sport", paths.sport),
   competition: gated("competition", paths.competition),
   player: gated("player", paths.player),
+  song: gated("song", paths.song),
 } as const;
 
 /**

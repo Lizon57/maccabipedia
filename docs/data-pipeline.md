@@ -15,8 +15,9 @@ backend/src/maccabipedia/
 data/
   raw/cargo/                     manifest.json and the files below
     games/ achievements/ players/  {f,b,v}_<table>/<1976-77>.json
-    lookups/                     {f,b,v}_opponents, stadiums, competitions, profiles, title_games
+    lookups/                     {f,b,v}_opponents, stadiums, competitions, profiles, title_games, songs
     season_pages/                {b,v}_season_pages.json
+  chords/                        hand-written <wiki page id>.cho (below); absent = none
   ids.json                       the ID registry
   static/                        manifest.json, seasons.json, venues.json, people.json (shared), <sport>/... (below)
   static.new/, static.old/, ids.json.new   only while a build runs or crashed (git-ignored)
@@ -29,13 +30,13 @@ Everything else in `data/` is committed. Commands: `CLAUDE.md`, Layout. `--data-
 - **Order:** write `static.new/` and `ids.json.new` (never into the live `ids.json`), check `static.new/`, swap `static` to `static.old` and `static.new` to `static`, replace `ids.json` in one atomic step (a failure undoes the swap), delete `static.old/`. A build that fails before the swap changes nothing; a dry run swaps even after a failed check, since that is its purpose.
 - **Crashes:** the next build runs `recover` first, putting `static.old/` back if `static/` is missing and deleting leftovers. After a crash between the swap and the registry replace the data is new and the registry old; the same raw files give the same IDs, and the static up-to-date test stops that state from being committed.
 - **Windows:** a folder cannot be renamed while a program has a file in it open or a terminal stands in it; a refused rename is retried for 2 s, then the old folder is put back and the error names the folder to free.
-- **Fall check:** counts, per sport, the seasons with a captain and with staff (`season_captains.json`, `season_staff.json`), new against the `static/` being replaced. Committed data: basketball captains 3 seasons, volleyball captains 1, staff 2; whole wiki 74 / 22 / 32 (basketball season pages fill no staff). Fewer than half stops the build before the swap; `--accept-fall` lets it through (a renamed wiki template parameter looks the same, so check the wiki first). No manifest field, so it compares counts and growing from the slice to the whole wiki passes.
+- **Fall check:** counts, per sport, the seasons with a captain and with staff (`season_captains.json`, `season_staff.json`), new against the `static/` being replaced. Committed data: basketball captains 3 seasons, volleyball captains 1, staff 2; whole wiki 74 / 22 / 32 (basketball season pages fill no staff). Fewer than half stops the build before the swap; `--accept-fall` lets it through. No manifest field, so it compares counts and growing from the slice to the whole wiki passes.
 
 ## The whole wiki (D100, D101)
 
 - **Export:** `export --seasons all` (default `slice`: the seasons in `config.py`) asks each games and titles table for its seasons and counts, stops on a label that is not `YYYY` / `YYYY/YY`, and refuses the repo's own `data/`. The manifest is saved after every file (write, then rename), so a killed run resumes. A file whose count differs from `COUNT(*)` is refetched.
 - **Where:** a folder outside the repo (`maccabipedia-full-data/` beside it), from a copy of `data/ids.json`; its IDs are throwaway.
-- **Measured (2026-12-22):** 8,729 games (football 3,577, basketball 3,663, volleyball 1,489), 232,744 player rows; 373,910 rows in 1,043 files, about 1,085 requests, 25-30 minutes; largest file `people.json`. Against the limits fixed before (D101): build 55 s (120), peak 770 MB (2 GB), disk 176 MB (250), packed 8 MB (50), largest file 2.5 MB (10), API start 20.5 s (30; 6.7 s since D112), memory 470 MB (1 GB), slowest answer 6 ms (50), largest response 30 KB (300). `mp-data check` 6.0 s (was 14.6).
+- **Measured (2026-12-22):** 8,729 games, 232,744 player rows; 373,910 rows in 1,043 files, about 1,085 requests, 25-30 minutes. Against the limits fixed before (D101): build 55 s (120), peak 770 MB (2 GB), disk 176 MB (250), packed 8 MB (50), largest file 2.5 MB (10), API start 20.5 s (30; 6.7 s since D112), memory 470 MB (1 GB), slowest answer 6 ms (50), largest response 30 KB (300). `mp-data check` 6.0 s (was 14.6).
 - **Dry run:** `build --dry-run` needs a folder outside the repo. Strict and dry-run builds run **one path** and list the same problems; each stage leaves out the refused row and what hangs on it. The strict build writes nothing on a problem and stops after the read stage when that finds any (a damaged raw file only causes misleading follow-on problems); the dry run goes on, writes `static/`, runs the check, writes every refusal and warning to `<dir>/refusals.txt` and exits 1 if any refusal.
 - **Refusal rules (D100):**
   - Cargo sends digits-only text as a number (`1937`, `2000`); text columns are read through `numeric_text` in `tables/common.py`.
@@ -46,7 +47,7 @@ Everything else in `data/` is committed. Commands: `CLAUDE.md`, Layout. `--data-
   - Achievements: `edition` (`1966/67`) is the entry's own `Season` when it differs from its page's label; key `(season, competition, edition)`; a repeat without an edition is allowed only on a season page over two years (football 1966/68, basketball 1958/60). A season with titles and no games (football 1937/38, 1943; volleyball 1972/73, 1985/86) is kept.
   - Volleyball's lookup keeps its name in `CurrentName`.
 - **Refused for now (Q1):** the four volleyball competitions `ליגה א`, `ליגה ב`, `ליגה ארצית`, `מגן ההתאחדות` have no lookup row, so the build refuses their 7 title entries and 1 game. The wiki is not edited for this (owner); our build gets a rule when the full data is committed. Not as official leagues: a league flag would show second-tier wins as "אליפות" and count two false doubles (1972/73, 1973/74).
-- **Left on the wiki (warnings only):** goals not adding up to the score in 114 football games, periods in 42 basketball and 4 volleyball games, 9 empty player lines, 5 hours, 9 dates outside the label.
+- **Left on the wiki (warnings only):** goals not adding up in 114 football games, periods in 42 basketball and 4 volleyball games, 9 empty player lines, 5 hours, 9 dates outside the label.
 
 ## Raw snapshot
 
@@ -119,6 +120,16 @@ The row shapes are the Pydantic models in `domain/models.py`. What the code cann
 Every shelf rule is in `domain/shelf.py`, the one filter and order for every store (`api.md`). Order is a fact of the competition (`shelf_rank`, the agreed importance groups): it reproduces the written order of official entries on all 226 season pages with `|הישגים=`; Cargo row order does not (volleyball 1991/92). Won is the result exactly `זכיה`, the only won word on the wiki; empty and `לא ידוע` are null; a league is the wiki's `League` flag.
 
 - The build **stops**, listing all problems, on: a competition with no unique lookup row (its official flag is unknown, never guessed); an official competition not in `SHELF_ORDER`; a ranked competition that is not official; a result that looks like a title but is not `זכיה` (contains `זכי`, `אליפות`, `אלוף`, or is `מקום 1`); a season that differs from the file's; the same competition twice in a season (unless it has an `edition`, or the page covers over two years: D100).
+
+## Songs (T49, D127-D129)
+
+- **Export:** the song pages' wikitext, not Cargo columns, because Cargo lacks "על השיר", the original song's link, the win season, the performer, the source link and the extras. Cargo `Songs` (`BranchId` 1001 / 1002 / 1003) gives only the page IDs; `wikitext` comes by `pageids`, 50 a request, into `lookups/{f,b,v}_songs.json`. It stops when the lists miss `COUNT(*)` or a page.
+- **Parser** (`text/wikitext.py`): a whitelist, no HTML ever. Anything else (unknown template parameter or tag, a note whose quote is not in the words, a malformed video link) is a build warning, never a refusal. A video with an 11-character ID fixed where clear (`?si=` tails), else dropped.
+- **Typos read as meant:** `קישור שיר מקור`, `שם ארגון`; `שנת זכיה` is `עונת זכיה`.
+- **Static:** `<sport>/songs.json`; IDs `song:wiki:<_pageID>`; `FORMAT_VERSION` 3. Links stay wiki titles (`api.md`).
+- **Lyrics are in `data/` (D127):** copyright text in a repo that D27 calls public. It is private today; the owner decides before it is ever made public.
+- **Chord files (D129):** `data/chords/<wiki page id>.cho`, written by hand (none for real songs yet). The song's whole words, one line each, an empty line between stanzas, with `[Am]` before the word it stands over; `{define: Am x02210}` gives a chord shape (six frets, low E first, `x` = not played); `{start_of_tab}` ... `{end_of_tab}` holds tab lines as they are. With the marks removed the words must equal the wiki's, else the build warns and the song has no chords (never chords over the wrong words); an unknown `{directive}` is the same. `test_static_up_to_date.py` copies the folder too.
+- **Counts:** 482 songs; 52 with more videos, because page 274's one extra link has a 10-character ID.
 
 ## Quality gate
 

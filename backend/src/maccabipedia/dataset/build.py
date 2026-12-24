@@ -39,6 +39,7 @@ from maccabipedia.dataset.tables import (
     competitions,
     games,
     seasons,
+    songs,
     squads,
     teams,
     title_games,
@@ -331,12 +332,15 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
     stage("boxscores", players=True)
     squad_parts = squads.collect(raw_files, decoded, entries, parts, problems)
     stage("squad")
+    song_parts = songs.collect(raw_files, data_dir / "chords", problems)
+    stage("songs", songs.SONGS_TABLE)
     report.warnings = [
         *recovered,
         *result.warnings,
         *parts.warnings,
         *squad_parts.warnings,
         *title_parts.warnings,
+        *song_parts.warnings,
     ]
     for warning in result.warnings:
         refusals.add("warning", "games", "", warning)
@@ -346,6 +350,8 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
         refusals.add("warning", "squad", "", warning)
     for warning in title_parts.warnings:
         refusals.add("warning", "title_games", title_games.TITLE_GAMES_TABLE, warning)
+    for warning in song_parts.warnings:
+        refusals.add("warning", "songs", songs.SONGS_TABLE, warning)
     refused = [r.value for r in report.refusals if r.kind == "refusal"]
     if refused and not dry_run:
         raise BuildError(refused)
@@ -361,6 +367,7 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
         keys += [competition_key(sport, k) for k in competition_drafts[sport]]
         keys += [game_key(g.page_id) for g in decoded[sport]]
     keys += boxscores.keys(parts)
+    keys += songs.keys(song_parts)
     registry.assign(keys)
 
     # Phase 3: models, written in a fixed order.
@@ -384,6 +391,7 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
 
     outputs.update(boxscores.rows(parts, decoded, registry))
     outputs.update(squads.rows(squad_parts, registry))
+    outputs.update(songs.rows(song_parts, registry))
 
     # Phase 4: write to `static.new`, check it, swap, save the registry last.
     static, new = data_dir / output.STATIC, data_dir / output.NEW

@@ -19,6 +19,7 @@ Status: current. Code in `backend/src/maccabipedia/api/`; the contract is the co
 | `/api/sports/{sport}/seasons/{season}/games` | The season, its record, its title `achievements`, all its games and its `squad` |
 | `/api/sports/{sport}/games/{game_id}` | One game, with `previous` / `next` across the whole sport by date, and its `boxscore` |
 | `/api/players/{player_id}` | A Maccabi player's whole page |
+| `/api/songs/{song_id}` | One song's whole page (any sport) |
 
 - `{sport}`: `football | basketball | volleyball`. `{game_id}`: the registry ID (D57, global: another sport's game or a team ID is a 404).
 - `{player_id}`: a person's registry ID; one who took part in no official game, an opponent's player, a placeholder name or a coach who never played is a 404. A person of two sports has one page per ID (T28 merges them).
@@ -54,6 +55,11 @@ Conventions (enums, paths, versioning): `conventions.md`, API.
   - **Titles (D113):** won entries of the seasons he took part in; a league is one `championship` row, the rest group by the competition's `current_name`, in shelf order (`shelf.TITLE_GROUP_NAMES` renames two, one `יורוליג` as `גביע אירופה`). Basketball: equal to the wiki's own count for 362 of 403 players; the 41 that differ are ours on purpose (25 are 2025/26 and 2026/27 not yet counted there, 14 from 1953-1966 where the wiki misses cups, 2 count fewer seasons than the lineups show).
   - **Unknown numbers (D115):** `scored` and the per-sport totals are null when no game of the row records them; a basketball stat is recorded in a game when 2 or more non-zero Maccabi lines have it (shots by their attempts), and shows when recorded in at least `MIN_SHARE_RECORDED` (half) of the row's games, else null (one stray value, rebounds in 28 games of 1980/81, is no record). So a basketball row can show null where its parts have numbers, and a stat's rows can add up to less than the total (never more). Wins, losses and draws follow the shown-score rule; eight basketball careers with a drawn game have wins plus losses one short of the games (accepted).
   - Shirt numbers over 99 are dropped (`squad.worn_numbers`): one basketball card of 2011/12 changes from 113 to 13.
+- **Song page (T49, D127-D128).** `GET /api/songs/{song_id}` returns `SongPage`: one request per page, never other songs' words; `{song_id}` is the registry ID (`song:wiki:<_pageID>`), unknown is a 404. Built by `api/song.py`.
+  - **Structured text, never HTML (D128):** words, "על השיר", notes and extras are lists of `TextRun` / `LyricRun` (text, bold, outside `url`, optional `link`, a chord, a `source` number), so the front end draws them without parsing.
+  - **Links are resolved by the store at start:** `static/` keeps wiki titles (`עונת`, `משחק:`, `שיר:`, a person), the store turns each into a `PageLink` only when we hold the page (a person with `has_page`, the sport's prefix `כדורסל:` / `כדורעף:`); T32 turns more on with no change here. No `link` means plain text.
+  - Derived at load over all sports, never stored: same-tune songs (original name and performer both known and equal), other songs of a player (his sport) and of an organisation.
+  - `LyricLine.notes` lists the line notes starting in the line (several may share one); `chords` is null when the song has none. `videos[0]` is the main one.
 - `wiki_page_name` is the wiki's exact title, for later redirects.
 
 ## Structure

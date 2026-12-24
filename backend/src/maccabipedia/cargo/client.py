@@ -116,12 +116,14 @@ class CargoClient:
                 "formatversion": "2",
             }
         )
-        data = self._get_json(f"{config.API_ENDPOINT}?{query}")
+        return self._page_rows(
+            f"{len(titles)} page title(s)", self._get_json(f"{config.API_ENDPOINT}?{query}")
+        )
+
+    def _page_rows(self, what: str, data: Any) -> list[Row]:
         pages = data.get("query", {}).get("pages") if isinstance(data, dict) else None
         if not isinstance(pages, list):
-            raise CargoError(
-                f"revisions of {len(titles)} page(s): unexpected answer {str(data)[:500]}"
-            )
+            raise CargoError(f"revisions of {what}: unexpected answer {str(data)[:500]}")
         rows: list[Row] = []
         for page in pages:
             if page.get("missing") or page.get("invalid"):
@@ -136,6 +138,26 @@ class CargoClient:
                     f"page {page.get('title')!r}: no wikitext in {str(page)[:300]}"
                 ) from None
         return sorted(rows, key=lambda row: row["_pageID"])
+
+    def pages_by_id(self, page_ids: Sequence[int]) -> list[Row]:
+        """The wikitext of the pages with these IDs (at most `SEASON_PAGES_CHUNK`): one row per
+        page that exists, as `season_pages` gives, sorted by `_pageID`."""
+        if len(page_ids) > config.SEASON_PAGES_CHUNK:
+            raise CargoError(f"at most {config.SEASON_PAGES_CHUNK} pages a request")
+        query = urllib.parse.urlencode(
+            {
+                "action": "query",
+                "prop": "revisions",
+                "rvprop": "content",
+                "rvslots": "main",
+                "pageids": "|".join(str(page_id) for page_id in page_ids),
+                "format": "json",
+                "formatversion": "2",
+            }
+        )
+        return self._page_rows(
+            f"{len(page_ids)} page ID(s)", self._get_json(f"{config.API_ENDPOINT}?{query}")
+        )
 
     def category_members(self, title: str) -> list[Row]:
         """The pages of a category (``list=categorymembers``), following ``continue``.

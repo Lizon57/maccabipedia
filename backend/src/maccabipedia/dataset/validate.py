@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 from collections import Counter
 from collections.abc import Sequence
 from functools import cache
@@ -24,6 +25,8 @@ from maccabipedia.domain.models import (
     Period,
     Person,
     Season,
+    Song,
+    SongRun,
     Team,
     Venue,
     VolleyballLine,
@@ -32,7 +35,7 @@ from maccabipedia.domain.rules import awarded_winner_agrees
 from maccabipedia.domain.season_slug import date_allowed, is_multi_year, season_years
 from maccabipedia.text.names import fixture_text
 
-FORMAT_VERSION = 2
+FORMAT_VERSION = 3
 
 
 class CheckError(Exception):
@@ -137,6 +140,7 @@ def check(data_dir: Path, static: Path | None = None) -> dict[str, int]:
     counts: dict[str, int] = {}
     all_ids: Counter[int] = Counter()
     page_ids: Counter[int] = Counter()
+    song_pages: Counter[int] = Counter()
 
     def record(
         relative: str, rows: Sequence[Season | Venue | Person | Team | Competition | Game]
@@ -199,12 +203,20 @@ def check(data_dir: Path, static: Path | None = None) -> dict[str, int]:
                 problems,
             )
         )
+        songs = _load(folder / "songs.json", Song, static, problems)
+        counts[f"{sport.value}/songs.json"] = len(songs)
+        all_ids.update(song.id for song in songs)
+        song_pages.update(song.wiki_page_id for song in songs)
+        _check_songs(sport, songs, problems)
         entries = _load(folder / "achievements.json", Achievement, static, problems)
         counts[f"{sport.value}/achievements.json"] = len(entries)
         _check_achievements(sport, entries, competitions, season_by_id, problems)
 
     problems += [f"id {i} is used {n} times" for i, n in sorted(all_ids.items()) if n > 1]
     problems += [f"wiki_page_id {i} used {n} times" for i, n in sorted(page_ids.items()) if n > 1]
+    problems += [
+        f"song wiki_page_id {i} used {n} times" for i, n in sorted(song_pages.items()) if n > 1
+    ]
     if counts != expected_counts:
         problems.append(
             "row counts differ from manifest.json: "
@@ -213,6 +225,45 @@ def check(data_dir: Path, static: Path | None = None) -> dict[str, int]:
     if problems:
         raise CheckError(problems)
     return counts
+
+
+def _check_songs(sport: Sport, songs: Sequence[Song], problems: list[str]) -> None:
+    """The song rules that hold for any data (T49): notes, sources and videos agree with the
+    text that points to them, and a chord stands only on a word."""
+    for song in songs:
+        where = f"{sport.value} song {song.wiki_page_id}"
+        numbers = [note.number for note in song.line_notes]
+        if numbers != list(range(1, len(numbers) + 1)):
+            problems.append(f"{where}: line notes are not numbered 1, 2, 3 ...")
+        pointed = [n for stanza in song.stanzas for line in stanza for n in line.notes]
+        if len(pointed) != len(set(pointed)) or not set(pointed) <= set(numbers):
+            problems.append(f"{where}: a line points to a note twice or to one that does not exist")
+        runs: list[SongRun] = [
+            *song.performer,
+            *song.source_link,
+            *(run for stanza in song.stanzas for line in stanza for run in line.runs),
+            *(run for paragraph in song.about for run in paragraph),
+            *(run for note in song.line_notes for run in note.runs),
+            *(run for source in song.sources for run in source),
+            *(run for extra in song.extras for paragraph in extra.paragraphs for run in paragraph),
+        ]
+        for run in runs:
+            if run.source is not None and not 1 <= run.source <= len(song.sources):
+                problems.append(f"{where}: a footnote points to source {run.source}, none there")
+            if run.source is not None and run.text:
+                problems.append(f"{where}: a footnote run has text")
+            if run.chord is not None and not run.text:
+                problems.append(f"{where}: a chord on an empty run")
+        videos = [*song.videos, *(video for extra in song.extras for video in extra.videos)]
+        for video in videos:
+            if (video.site == "youtube") != (video.youtube_id is not None) or (
+                video.youtube_id is not None and len(video.youtube_id) != 11
+            ):
+                problems.append(f"{where}: video {video.url!r} has a wrong YouTube ID")
+        if song.chords is not None and any(
+            not re.fullmatch(r"[x0-9]{6}", shape.frets) for shape in song.chords.shapes
+        ):
+            problems.append(f"{where}: a chord shape does not have six frets")
 
 
 def _years(label: str) -> tuple[int, int] | None:

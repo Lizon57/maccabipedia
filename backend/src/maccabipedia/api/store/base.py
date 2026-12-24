@@ -9,6 +9,7 @@ from maccabipedia.api.schemas import (
     PlayerPage,
     SeasonGames,
     SeasonSummary,
+    SongPage,
     SportSummary,
 )
 from maccabipedia.domain.enums import Sport
@@ -30,3 +31,5 @@ class Store(Protocol):
     def game(self, sport: Sport, game_id: int) -> GameDetail | None: ...
 
     def player(self, player_id: int) -> PlayerPage | None: ...
+
+    def song(self, song_id: int) -> SongPage | None: ...

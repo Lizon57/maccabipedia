@@ -25,8 +25,10 @@ from maccabipedia.api.schemas import (
     Record,
     SeasonGames,
     SeasonSummary,
+    SongPage,
     SportSummary,
 )
+from maccabipedia.api.song import SongIndex
 from maccabipedia.dataset import validate
 from maccabipedia.dataset.validate_squad import HAS_SEASON_TEXT
 from maccabipedia.domain import appearances, career, shelf
@@ -47,12 +49,13 @@ from maccabipedia.domain.models import (
     Season,
     SeasonCaptain,
     SeasonStaff,
+    Song,
     Team,
     Venue,
     VolleyballLine,
 )
 from maccabipedia.domain.season_slug import season_slug, season_years
-from maccabipedia.text.names import is_placeholder_name
+from maccabipedia.text.names import is_placeholder_name, match_key
 
 
 def _name(path: Path) -> str:
@@ -167,6 +170,27 @@ def _players(
     return pages, dict(player_games), career.known_seasons_of(partial)
 
 
+def _song_index(
+    static: Path, data: Mapping[Sport, _SportData], people: Mapping[int, Person]
+) -> SongIndex:
+    """The song rows of every sport with what links to: seasons that have a page, games, and
+    the people who have a player page (a name two of them share is no link)."""
+    songs = {sport: _read(static / sport.value / "songs.json", Song) for sport in Sport}
+    seasons = {
+        sport: {season.label: season_slug(season.label) for season in sport_data.seasons}
+        for sport, sport_data in data.items()
+    }
+    games = [(sport, game) for sport, sport_data in data.items() for game in sport_data.games]
+    players: dict[Sport, dict[str, int]] = {}
+    for sport, sport_data in data.items():
+        by_name: dict[str, int | None] = {}
+        for person_id in sorted(sport_data.pages):
+            key = match_key(people[person_id].name)
+            by_name[key] = None if key in by_name else person_id
+        players[sport] = {key: found for key, found in by_name.items() if found is not None}
+    return SongIndex(songs, seasons, games, players)
+
+
 @dataclass(frozen=True)
 class _SportData:
     refs: Refs
@@ -195,7 +219,9 @@ class StaticStore:
         data: dict[Sport, _SportData],
         data_version: str,
         player_sport: dict[int, Sport],
+        songs: SongIndex,
     ) -> None:
+        self._songs = songs
         self._seasons = seasons
         self._people = people
         self._data = data
@@ -297,7 +323,8 @@ class StaticStore:
         player_sport = {
             person: sport for sport, sport_data in data.items() for person in sport_data.pages
         }
-        return cls(season_by_id, people, data, data_version, player_sport)
+        songs = _song_index(static, data, people)
+        return cls(season_by_id, people, data, data_version, player_sport, songs)
 
     def data_version(self) -> str:
         return self._data_version
@@ -387,3 +414,6 @@ class StaticStore:
             player.player_appearances(sport, player_id, games, data.boxes),
             data.view,
         )
+
+    def song(self, song_id: int) -> SongPage | None:
+        return self._songs.page(song_id)

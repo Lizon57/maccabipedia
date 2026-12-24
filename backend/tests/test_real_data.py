@@ -19,6 +19,7 @@ from maccabipedia.api.schemas import (
     GameSummary,
     PlayerPage,
     SeasonGames,
+    SongPage,
 )
 from maccabipedia.api.store.static import StaticStore
 from maccabipedia.domain.enums import Sport
@@ -27,6 +28,7 @@ from maccabipedia.text.names import is_placeholder_name
 
 MAX_SEASON_ANSWER = 60_000  # characters: a season page stays a small answer, with room to grow
 MAX_PLAYER_ANSWER = 60_000  # a player page too (the largest on the whole wiki is 34,000)
+MAX_SONG_ANSWER = 60_000  # a song page too (the largest today is 5 KB)
 # The files that may read the committed data (`repo_data_dir`): this one and the checks that
 # are about the committed files themselves.
 READS_COMMITTED_DATA = {
@@ -357,6 +359,38 @@ def test_the_marked_title_games_are_the_raw_category_pages_that_are_ours(walk: W
         marked = {game.wiki_page_id for game in games if game.title is not None}
         assert marked == category & ours, sport.value
         assert all(game.competition.official for game in games if game.title is not None)
+
+
+# --- Songs (T49) -----------------------------------------------------------------------------
+
+
+def _every_song(walk: Walk) -> list[SongPage]:
+    registry = json.loads((repo_data_dir() / "ids.json").read_text("utf-8"))
+    found = [walk.store.song(i) for k, i in sorted(registry.items()) if k.startswith("song:wiki:")]
+    assert None not in found, "a song has an ID and no page"
+    return [page for page in found if page is not None]
+
+
+def test_every_song_answers_small_and_whole(walk: Walk) -> None:
+    songs = _every_song(walk)
+    assert songs, "the data holds no song"
+    assert len({s.wiki_page_id for s in songs}) == len(songs)
+    for song in songs:
+        where = f"song {song.wiki_page_id}"
+        assert len(song.model_dump_json()) < MAX_SONG_ANSWER, where
+        assert song.name and song.wiki_page_name.endswith(song.name), where
+        assert [n.number for n in song.line_notes] == list(range(1, len(song.line_notes) + 1))
+        assert [v.site for v in song.videos if v.site == "youtube" and not v.youtube_id] == []
+
+
+def test_a_song_never_lists_itself_and_player_songs_are_one_players(walk: Walk) -> None:
+    for song in _every_song(walk):
+        assert song.id not in {r.id for r in song.same_tune}, song.wiki_page_id
+        if song.player is None:
+            assert song.kind != "player", song.wiki_page_id
+            continue
+        assert song.id not in {r.id for r in song.player.other_songs}, song.wiki_page_id
+        assert song.player.sport == song.sport
 
 
 # --- Guard -----------------------------------------------------------------------------------

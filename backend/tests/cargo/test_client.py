@@ -162,3 +162,25 @@ def test_a_category_answer_without_the_list_is_an_error(answer: object) -> None:
     client, _ = make([ok(answer)])
     with pytest.raises(CargoError, match="unexpected answer"):
         client.category_members(CATEGORY)
+
+
+def test_pages_by_id_asks_for_the_ids_and_skips_a_missing_page() -> None:
+    pages = [
+        {"pageid": 30, "title": "ל", "revisions": [{"slots": {"main": {"content": "ג"}}}]},
+        {"pageid": 99, "title": "אין", "missing": True},
+        {"pageid": 10, "title": "ק", "revisions": [{"slots": {"main": {"content": "א"}}}]},
+    ]
+    client, opener = make([ok({"query": {"pages": pages}})])
+    rows = client.pages_by_id([30, 99, 10])
+    assert rows == [
+        {"_pageID": 10, "_pageName": "ק", "wikitext": "א"},
+        {"_pageID": 30, "_pageName": "ל", "wikitext": "ג"},
+    ]
+    asked = query(opener.calls[0][0])
+    assert asked["pageids"] == ["30|99|10"] and "titles" not in asked
+
+
+def test_pages_by_id_takes_at_most_one_request_of_ids() -> None:
+    client, _ = make([])
+    with pytest.raises(CargoError, match="at most"):
+        client.pages_by_id(list(range(config.SEASON_PAGES_CHUNK + 1)))

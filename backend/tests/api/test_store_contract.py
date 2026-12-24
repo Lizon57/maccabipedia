@@ -268,7 +268,9 @@ def test_start_up_refuses_another_format_version(data_copy: Path) -> None:
     manifest = json.loads(path.read_text("utf-8"))
     manifest["format_version"] = 1
     path.write_text(json.dumps(manifest), "utf-8")
-    assert _start_problems(data_copy) == ["manifest.json: format_version is not 2"]
+    assert _start_problems(data_copy) == [
+        f"manifest.json: format_version is not {validate.FORMAT_VERSION}"
+    ]
 
 
 def _games(data_copy: Path) -> list[dict[str, Any]]:

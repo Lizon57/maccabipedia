@@ -1,10 +1,13 @@
 // Finding things in the sample (D111): a game or a player by what the wiki calls it, never by
 // an ID, because adding a row to the sample moves the IDs.
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import type {
   GameDetail,
   GameSummary,
   SeasonGames,
   SeasonSummary,
+  SongPage,
   Sport,
 } from "../src/lib/api/types";
 import { paths } from "../src/lib/routes";
@@ -59,3 +62,19 @@ export async function playerPath(sport: Sport, wikiPageId: number, name: string)
 }
 
 export { paths };
+
+/** The address of a song by its wiki page (a song has no list to look in): the sample's
+ * `ids.json` gives its ID. The file is the sample the servers run on, built at their start. */
+export async function songPath(wikiPageId: number): Promise<string> {
+  const file = path.join(import.meta.dirname, "..", "..", "backend", ".sample", "data", "ids.json");
+  const ids = JSON.parse(await readFile(file, "utf8")) as Record<string, number>;
+  const id = ids[`song:wiki:${wikiPageId}`];
+  if (id === undefined) throw new Error(`no song with wiki page ${wikiPageId} in the sample`);
+  return paths.song(id);
+}
+
+/** The API's answer for a song of the sample, by its wiki page. */
+export async function songPage(wikiPageId: number): Promise<SongPage> {
+  const address = await songPath(wikiPageId);
+  return api<SongPage>(address);
+}
