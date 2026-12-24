@@ -9,17 +9,11 @@ import pytest
 
 from maccabipedia.dataset import build
 from tests.dataset.fixtures import boxscores as fx
-from tests.dataset.helpers import add_players, copy_fixture, edit_game
-from tests.dataset.test_build import edit_file, entry_row
+from tests.dataset.helpers import add_players, edit_file, edit_game, entry_row
 
 FOOTBALL_PAGE = 8254  # 1976/77
 OTHER_FOOTBALL_PAGE = 8255
 FOOTBALL_SEASON = "1976/77"
-
-
-@pytest.fixture
-def data_dir(tmp_path: Path) -> Path:
-    return copy_fixture(tmp_path)
 
 
 def static_bytes(data_dir: Path) -> dict[str, bytes]:

@@ -9,7 +9,6 @@ from maccabipedia.dataset import build, validate
 from tests.dataset.fixtures import boxscores as fx
 from tests.dataset.helpers import (
     add_players,
-    copy_fixture,
     edit_game,
     game_id,
     read_static,
@@ -20,11 +19,6 @@ FOOTBALL_PAGE = 8254  # 1976/77, 4:2
 BASKETBALL_PAGE = 55558  # 2025/26
 BASKETBALL_OLD_PAGE = 52229  # 1976/77
 VOLLEYBALL_PAGE = 36517  # 2022/23
-
-
-@pytest.fixture
-def data_dir(tmp_path: Path) -> Path:
-    return copy_fixture(tmp_path)
 
 
 def football_rows() -> list[dict[str, Any]]:
@@ -151,11 +145,13 @@ def test_basketball_lines_rules_and_three_overtimes(data_dir: Path) -> None:
         fx.basketball_row(page, "ג ג", 1, points=None, minutes=None, played=0),
         fx.basketball_row(page, "ד ד", 0, points=5, minutes=20),  # no starters on this side
     ]
+    rows[0]["IsCaptain"] = 1  # the only captain
     add_players(data_dir, "basketball", "2025/26", rows)
     report = build_static(data_dir)
     lines = read_static(data_dir, "basketball/lineups/2025-26.json")
     assert [row["starter"] for row in lines] == [True, False, False, None]
     assert [row["played"] for row in lines] == [True, True, False, True]
+    assert [row["captain"] for row in lines] == [True, False, False, False]
     stats = read_static(data_dir, "basketball/player_lines/2025-26.json")
     assert [row["points"] for row in stats] == [12, 0, None, 5]  # null with minutes -> 0
     periods = rows_of(

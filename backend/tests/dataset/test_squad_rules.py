@@ -7,7 +7,7 @@ import pytest
 from maccabipedia.domain import squad
 from maccabipedia.domain.enums import Position, Sport
 from maccabipedia.domain.models import Lineup
-from tests.dataset.test_rules import make_game
+from tests.dataset.helpers import make_game
 
 
 def line(**overrides: object) -> Lineup:

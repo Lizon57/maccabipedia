@@ -1,11 +1,14 @@
-"""Store contract on the real `data/static/`; a Postgres param is added later."""
+"""Store contract on the sample (``tests/sample.py``); a Postgres param is added later.
+
+The numbers are worked out by hand from the raw fixture rows and the sample's additions; the
+committed ``data/`` is only read by ``tests/test_real_data.py``.
+"""
 
 import hashlib
 import itertools
 import json
 import re
 import shutil
-from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -19,23 +22,28 @@ from maccabipedia.domain import shelf
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import Achievement, Competition, Game
 from maccabipedia.domain.season_slug import season_slug
-from maccabipedia.paths import repo_data_dir
+from tests.sample import SECOND_COACH
 
 
 @pytest.fixture(params=["static"])
-def store(request: pytest.FixtureRequest) -> Store:
+def store(request: pytest.FixtureRequest, sample_store: StaticStore) -> Store:
     if request.param == "static":
-        return StaticStore.load(repo_data_dir())
+        return sample_store
     raise ValueError(f"unknown store param: {request.param!r}")
 
 
-def test_data_version_is_the_manifest_hash(store: Store) -> None:
-    manifest = repo_data_dir() / "static" / "manifest.json"
+@pytest.fixture
+def root(sample: Path) -> Path:
+    return sample / "static"
+
+
+def test_data_version_is_the_manifest_hash(store: Store, root: Path) -> None:
+    manifest = root / "manifest.json"
     assert store.data_version() == hashlib.sha256(manifest.read_bytes()).hexdigest()
 
 
 def _all_games(store: Store, sport: Sport) -> list[GameDetail]:
-    """Every game of a sport as details, walking the whole sport via `next`."""
+    """Every game of a sport as details, walking the seasons in order."""
     ids = [
         g.id
         for s in store.seasons(sport)
@@ -63,46 +71,58 @@ def test_sports_in_enum_order(store: Store) -> None:
         assert summary.game_count == sum(len(p.games) for p in pages if p is not None)
 
 
-def test_basketball_1976_77_has_42_games(store: Store) -> None:
+def test_the_sports_have_the_seasons_and_games_of_the_sample(store: Store) -> None:
+    # Football: 1937/38 (a title, no games), 1976/77 (9), 1993/94 (4), 2021/22 (4) = 17 games.
+    # Basketball: 1976/77 (8), 2011/12 (4), 2025/26 (4) = 16. Volleyball: 7 + 4 + 4 = 15.
+    counts = {s.sport: (s.season_count, s.game_count) for s in store.sports()}
+    assert counts == {
+        Sport.FOOTBALL: (4, 17),
+        Sport.BASKETBALL: (3, 16),
+        Sport.VOLLEYBALL: (3, 15),
+    }
+
+
+def test_basketball_1976_77_has_eight_games_and_six_official(store: Store) -> None:
     page = store.season_games(Sport.BASKETBALL, "1976-77")
     assert page is not None
     assert page.season.label == "1976/77"
-    assert page.record.games == 42
-    assert len(page.games) == 42
+    # 52229, 64608, 58323, 9000011, 9000012, 52232, 64595, 64219; the two 9000011/2 are in the
+    # unofficial `ליגה לאומית`, so the record counts 6.
+    assert len(page.games) == 8
+    assert page.record.games == 6
 
 
 def test_awarded_basketball_game(store: Store) -> None:
-    game = _by_wiki_page(store, Sport.BASKETBALL, 64609)
-    assert game.played_on.isoformat() == "1976-12-09"
+    game = _by_wiki_page(store, Sport.BASKETBALL, 64608)
+    assert game.played_on.isoformat() == "1976-12-16"
     assert game.awarded == "win"
-    assert game.score == Score(maccabi=2, opponent=1)
+    assert game.score == Score(maccabi=2, opponent=1)  # the raw row's 2:1 is the awarded score
     assert game.played_score is None
     assert game.result == "win"
 
 
-def test_football_cup_semi_final_penalties(store: Store) -> None:
-    game = _by_wiki_page(store, Sport.FOOTBALL, 8979)
-    assert game.played_on.isoformat() == "1994-05-17"
-    assert game.score == Score(maccabi=3, opponent=3)
+def test_football_cup_game_won_on_penalties(store: Store) -> None:
+    game = _by_wiki_page(store, Sport.FOOTBALL, 23940)  # the sample sets Penalties=1 (won)
+    assert game.played_on.isoformat() == "2021-08-22"
+    assert game.score == Score(maccabi=1, opponent=1)
     assert game.penalties == "won"
     assert game.result == "win"
 
 
 def test_radius_game(store: Store) -> None:
-    game = _by_wiki_page(store, Sport.FOOTBALL, 28696)
-    assert game.played_on.isoformat() == "2022-05-07"
+    game = _by_wiki_page(store, Sport.FOOTBALL, 8963)  # the sample sets HomeAway=רדיוס
+    assert game.played_on.isoformat() == "1994-02-19"
     assert game.home_away == "radius"
 
 
-def _refs(sport: Sport) -> assemble.Refs:
+def _refs(root: Path, sport: Sport) -> assemble.Refs:
     """Only `competitions` is read by `season_record`."""
-    path = repo_data_dir() / "static" / sport.value / "competitions.json"
+    path = root / sport.value / "competitions.json"
     comps = [Competition.model_validate(raw) for raw in json.loads(path.read_text("utf-8"))]
     return assemble.Refs(seasons={}, teams={}, competitions={c.id: c for c in comps}, venues={})
 
 
-def test_every_record_adds_up_and_equals_record_of_games(store: Store) -> None:
-    root = repo_data_dir() / "static"
+def test_every_record_adds_up_and_equals_record_of_games(store: Store, root: Path) -> None:
     for sport in Sport:
         for summary in store.seasons(sport):
             r = summary.record
@@ -113,7 +133,7 @@ def test_every_record_adds_up_and_equals_record_of_games(store: Store) -> None:
                 Game.model_validate_json(json.dumps(raw))
                 for raw in (json.loads(path.read_text("utf-8")) if path.exists() else [])
             ]
-            assert assemble.season_record(rows, sport, _refs(sport)) == r
+            assert assemble.season_record(rows, sport, _refs(root, sport)) == r
             page = store.season_games(sport, summary.season.slug)
             assert page is not None
             assert page.record == r
@@ -125,8 +145,6 @@ def test_every_record_adds_up_and_equals_record_of_games(store: Store) -> None:
 def test_previous_next_are_inverse_and_follow_date_order(store: Store) -> None:
     for sport in Sport:
         games = _all_games(store, sport)
-        if not games:
-            continue
         keys = [(g.played_on, g.id) for g in games]
         assert keys == sorted(keys)
         assert games[0].previous is None
@@ -138,16 +156,11 @@ def test_previous_next_are_inverse_and_follow_date_order(store: Store) -> None:
             assert after.previous.id == before.id
 
 
-def test_games_of_other_sports_and_non_games_are_none(store: Store) -> None:
+def test_games_of_other_sports_and_non_games_are_none(store: Store, root: Path) -> None:
     basketball_id = _all_games(store, Sport.BASKETBALL)[0].id
     assert store.game(Sport.FOOTBALL, basketball_id) is None
     assert store.game(Sport.BASKETBALL, basketball_id) is not None
-    team_ids = {
-        t["id"]
-        for t in json.loads(
-            (repo_data_dir() / "static" / "football" / "teams.json").read_text("utf-8")
-        )
-    }
+    team_ids = {t["id"] for t in json.loads((root / "football" / "teams.json").read_text("utf-8"))}
     for team_id in team_ids:
         assert store.game(Sport.FOOTBALL, team_id) is None
     assert store.game(Sport.FOOTBALL, -1) is None
@@ -161,23 +174,52 @@ def test_seasons_ascending_with_valid_slugs(store: Store) -> None:
         for summary in seasons:
             assert re.fullmatch(SEASON_SLUG_PATTERN, summary.season.slug)
             assert store.season_games(sport, summary.season.slug) is not None
+    assert [s.season.slug for s in store.seasons(Sport.FOOTBALL)] == [
+        "1937-38",
+        "1976-77",
+        "1993-94",
+        "2021-22",
+    ]
 
 
 def test_unknown_or_malformed_season_is_none(store: Store) -> None:
     assert store.season_games(Sport.FOOTBALL, "1976") is None
     assert store.season_games(Sport.FOOTBALL, "2030-31") is None
-    # basketball has 1976-77 and football too, but a season with no games of the sport is None
+    assert store.season_games(Sport.FOOTBALL, "1000-01") is None
+    # a season with no games of the sport is None (football has 1993-94, basketball does not)
     absent = {s.season.slug for s in store.seasons(Sport.FOOTBALL)} - {
         s.season.slug for s in store.seasons(Sport.BASKETBALL)
     }
+    assert absent == {"1937-38", "1993-94", "2021-22"}
     for slug in absent:
         assert store.season_games(Sport.BASKETBALL, slug) is None
 
 
+def test_a_season_with_a_shown_title_and_no_games_is_listed_and_served(store: Store) -> None:
+    """Football 1937/38: one official entry (`גביע המדינה`, a win) and no game (T36; D100)."""
+    summary = next(s for s in store.seasons(Sport.FOOTBALL) if s.season.slug == "1937-38")
+    assert summary.record.games == 0
+    assert (summary.record.wins, summary.record.scored, summary.record.clean_sheets) == (0, 0, 0)
+    page = store.season_games(Sport.FOOTBALL, "1937-38")
+    assert page is not None
+    assert page.games == []
+    assert page.record == summary.record
+    assert [a.competition.name for a in page.achievements] == ["גביע המדינה"]
+    assert (page.squad.players, page.squad.coaches) == ([], [])
+
+
+def test_a_season_with_only_an_unofficial_title_and_no_games_is_not_a_season(
+    store: Store,
+) -> None:
+    """Football 1942/43: one entry in `גביע לייבו`, which is not official."""
+    assert "1942-43" not in [s.season.slug for s in store.seasons(Sport.FOOTBALL)]
+    assert store.season_games(Sport.FOOTBALL, "1942-43") is None
+
+
 @pytest.fixture
-def data_copy(tmp_path: Path) -> Iterator[Path]:
-    shutil.copytree(repo_data_dir() / "static", tmp_path / "static")
-    yield tmp_path
+def data_copy(root: Path, tmp_path: Path) -> Path:
+    shutil.copytree(root, tmp_path / "static")
+    return tmp_path
 
 
 def test_unknown_season_label_shape_stops_start_up(data_copy: Path) -> None:
@@ -201,11 +243,10 @@ def test_invalid_data_stops_start_up(data_copy: Path) -> None:
         StaticStore.load(data_copy)
 
 
-def test_achievements_equal_season_shelf_of_the_rows(store: Store) -> None:
+def test_achievements_equal_season_shelf_of_the_rows(store: Store, root: Path) -> None:
     """Official entries only, by rank, as `shelf.season_shelf` (a Postgres store must match)."""
-    root = repo_data_dir() / "static"
     for sport in Sport:
-        refs = _refs(sport)
+        refs = _refs(root, sport)
         rows = [
             Achievement.model_validate(raw)
             for raw in json.loads((root / sport.value / "achievements.json").read_text("utf-8"))
@@ -232,48 +273,94 @@ def _box(store: Store, sport: Sport, page_id: int) -> Boxscore | None:
 
 
 def test_a_football_boxscore_has_lines_events_coaches_and_a_running_score(store: Store) -> None:
-    box = _box(store, Sport.FOOTBALL, 27914)  # the derby, 3:2
+    box = _box(store, Sport.FOOTBALL, 8254)  # 4:2, every goal has a minute
     assert box is not None
     assert [s.side for s in box.sides] == ["maccabi", "opponent"]
+    assert [s.team_name for s in box.sides] == ["מכבי תל אביב", "מכבי חיפה"]
+    assert [s.coach.name if s.coach else None for s in box.sides] == [
+        "יעקב גרונדמן",
+        "שמעון שנהר",
+    ]
     lines = [p.line for s in box.sides for p in s.players]
     assert len(lines) == len(set(lines))  # unique across both sides
-    assert all(s.coach is not None for s in box.sides)
+    assert [p.person.name for p in box.sides[0].players] == ["שוער", "חלוץ", "לא ידוע"]
     goals = [e for e in box.events if e.event == "goal"]
-    assert len(goals) == 5 and all(e.score_after is not None for e in goals)
-    last = max(goals, key=lambda e: e.minute or 0).score_after
-    assert last is not None and (last.maccabi, last.opponent) == (3, 2)
+    # In the wiki's order: Maccabi at 10, 20, 60, the opponent's own goal at 30 (it counts for
+    # Maccabi), the opponent at 40 and 50. By minute 1:0, 2:0, 3:0 (own goal), 3:1, 3:2, 4:2.
+    assert [e.minute for e in goals] == [10, 20, 60, 30, 40, 50]
+    assert [(e.score_after.maccabi, e.score_after.opponent) for e in goals if e.score_after] == [
+        (1, 0),
+        (2, 0),
+        (4, 2),
+        (3, 0),
+        (3, 1),
+        (3, 2),
+    ]
+    own = goals[3]
+    assert (own.how, own.side, own.counts_for) == ("own_goal", "opponent", "maccabi")
     assert box.extra_time is False and box.periods == []
 
 
 def test_football_goals_without_a_minute_have_no_running_score(store: Store) -> None:
-    box = _box(store, Sport.FOOTBALL, 15375)  # 1993/94, four goals, no minutes
+    box = _box(store, Sport.FOOTBALL, 8255)  # 1:1, two goals, no minutes
     assert box is not None
     goals = [e for e in box.events if e.event == "goal"]
-    assert len(goals) == 4 and all(e.minute is None and e.score_after is None for e in goals)
+    assert len(goals) == 2 and all(e.minute is None and e.score_after is None for e in goals)
 
 
 def test_extra_time_and_a_second_yellow_come_from_the_events(store: Store) -> None:
-    box = _box(store, Sport.FOOTBALL, 8979)
+    box = _box(store, Sport.FOOTBALL, 8273)  # goals at 105 and 110, yellows at 30 and 112
     assert box is not None and box.extra_time is True
-    assert "second_yellow" in {e.event for e in box.events}
+    assert [e.event for e in box.events] == ["goal", "goal", "yellow", "second_yellow"]
+    assert [
+        (e.score_after.maccabi, e.score_after.opponent) for e in box.events[:2] if e.score_after
+    ] == [
+        (1, 0),
+        (2, 0),
+    ]
+
+
+def test_a_football_game_with_two_coaches_in_a_season_names_each_one(store: Store) -> None:
+    page = store.season_games(Sport.FOOTBALL, "1993-94")
+    assert page is not None
+    assert [c.person.name for c in page.squad.coaches] == ["אברהם גרנט", SECOND_COACH]
 
 
 def test_a_basketball_boxscore_has_periods_and_stat_lines(store: Store) -> None:
-    box = _box(store, Sport.BASKETBALL, 55196)  # one overtime
+    box = _box(store, Sport.BASKETBALL, 55558)  # 105:103 after three overtimes
     assert box is not None
-    assert [(p.kind, p.number) for p in box.periods][-1] == ("overtime", 1)
+    assert [(p.kind, p.number) for p in box.periods] == [
+        ("quarter", 1),
+        ("quarter", 2),
+        ("quarter", 3),
+        ("quarter", 4),
+        ("overtime", 1),
+        ("overtime", 2),
+        ("overtime", 3),
+    ]
     players = [p for s in box.sides for p in s.players]
     assert all(p.basketball is not None for p in players)
-    assert sum(p.basketball.points or 0 for p in box.sides[0].players if p.basketball) == 107
+    # Maccabi's one line is 20 points (number 0), the opponent's 5.
+    assert [
+        sum(p.basketball.points or 0 for p in s.players if p.basketball) for s in box.sides
+    ] == [
+        20,
+        5,
+    ]
+    assert [p.number for p in box.sides[0].players] == [0]
 
 
 def test_a_volleyball_boxscore_totals_the_sets(store: Store) -> None:
-    box = _box(store, Sport.VOLLEYBALL, 37372)
+    box = _box(store, Sport.VOLLEYBALL, 36517)  # sets 20:25 26:24 25:19 25:21, golden set 15:12
     assert box is not None
-    assert [s.total_points for s in box.sides] == [105, 100]
-    assert [p.kind for p in box.periods] == ["set"] * 5
+    # Maccabi 20 + 26 + 25 + 25 + 15 = 111; the opponent 25 + 24 + 19 + 21 + 12 = 101.
+    assert [s.total_points for s in box.sides] == [111, 101]
+    assert [p.kind for p in box.periods] == ["set"] * 4 + ["golden_set"]
 
 
-@pytest.mark.parametrize(("sport", "page"), [(Sport.BASKETBALL, 64608), (Sport.VOLLEYBALL, 47696)])
+@pytest.mark.parametrize(
+    ("sport", "page"), [(Sport.BASKETBALL, 64608), (Sport.VOLLEYBALL, 9000021)]
+)
 def test_an_awarded_game_has_no_boxscore(store: Store, sport: Sport, page: int) -> None:
+    assert _by_wiki_page(store, sport, page).awarded == "win"
     assert _box(store, sport, page) is None

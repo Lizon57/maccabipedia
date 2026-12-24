@@ -1,33 +1,60 @@
-"""The full app on `data/static/` (smoke): every endpoint over real data."""
+"""The full app on the sample (smoke): every endpoint over built data.
+
+``default_app()`` reads ``MP_DATA_DIR``, so it is pointed at the sample. The numbers are worked
+out by hand from the raw fixture rows and the sample's additions (``tests/sample.py``).
+"""
 
 import hashlib
 from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 
 from maccabipedia.api.app import default_app
 from maccabipedia.api.cli import default_openapi_path
-from maccabipedia.paths import repo_data_dir
+from maccabipedia.paths import DATA_DIR_VARIABLE
 
 SPORTS = ["football", "basketball", "volleyball"]
 
 
 @pytest.fixture(scope="module")
-def client() -> Iterator[TestClient]:
-    with TestClient(default_app()) as test_client:
-        yield test_client
+def client(sample: Path) -> Iterator[TestClient]:
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv(DATA_DIR_VARIABLE, str(sample))
+        with TestClient(default_app()) as test_client:
+            yield test_client
 
 
-def _first_season_slug(client: TestClient, sport: str) -> str | None:
-    seasons = client.get(f"/api/sports/{sport}/seasons").json()
-    return str(seasons[0]["season"]["slug"]) if seasons else None
+def _season(client: TestClient, sport: str, slug: str) -> dict[str, Any]:
+    response = client.get(f"/api/sports/{sport}/seasons/{slug}/games")
+    assert response.status_code == 200
+    page: dict[str, Any] = response.json()
+    return page
 
 
-def test_health_and_sports(client: TestClient) -> None:
+def _shelf(page: dict[str, Any]) -> list[tuple[str, str | None, str | None]]:
+    return [(a["competition"]["name"], a["stage"], a["title"]) for a in page["achievements"]]
+
+
+def _facts(page: dict[str, Any]) -> tuple[int, int, int, int, int, int, int]:
+    r = page["record"]
+    return (
+        r["games"],
+        r["wins"],
+        r["draws"],
+        r["losses"],
+        r["scored"],
+        r["conceded"],
+        r["clean_sheets"],
+    )
+
+
+def test_health_and_sports(client: TestClient, sample: Path) -> None:
     health = client.get("/api/health").json()
     assert health["status"] == "ok"
-    manifest = repo_data_dir() / "static" / "manifest.json"
+    manifest = sample / "static" / "manifest.json"
     assert health["data_version"] == hashlib.sha256(manifest.read_bytes()).hexdigest()
     spec = default_openapi_path().read_bytes()
     assert health["openapi_sha256"] == hashlib.sha256(spec).hexdigest()
@@ -45,9 +72,7 @@ def test_each_sport_season_and_game(client: TestClient, sport: str) -> None:
             record["wins"] + record["draws"] + record["losses"] + record["no_result"]
             == (record["games"])
         )
-    slug = _first_season_slug(client, sport)
-    if slug is None:
-        pytest.skip(f"no {sport} games in the data")
+    slug = next(s["season"]["slug"] for s in seasons.json() if s["record"]["games"] > 0)
     page = client.get(f"/api/sports/{sport}/seasons/{slug}/games")
     assert page.status_code == 200
     first = page.json()["games"][0]
@@ -57,68 +82,46 @@ def test_each_sport_season_and_game(client: TestClient, sport: str) -> None:
     assert game.json()["sport"] == sport
 
 
-def test_next_links_back_through_previous(client: TestClient) -> None:
-    page = client.get("/api/sports/football/seasons/1993-94/games").json()
-    game = client.get(f"/api/sports/football/games/{page['games'][0]['id']}").json()
-    following = game["next"]
-    assert following is not None
-    back = client.get(f"/api/sports/football/games/{following['id']}").json()
-    assert back["previous"]["id"] == game["id"]
-
-
 def test_known_facts(client: TestClient) -> None:
-    page = client.get("/api/sports/basketball/seasons/1976-77/games").json()
-    assert page["record"]["games"] == len(page["games"]) == 42
+    page = _season(client, "basketball", "1976-77")
+    assert page["record"]["games"] == 6  # 8 games, two in the unofficial `ליגה לאומית`
+    assert len(page["games"]) == 8
     by_page_id = {}
     for sport in ("basketball", "football"):
         for season in client.get(f"/api/sports/{sport}/seasons").json():
             slug = season["season"]["slug"]
-            for summary in client.get(f"/api/sports/{sport}/seasons/{slug}/games").json()["games"]:
+            for summary in _season(client, sport, slug)["games"]:
                 game = client.get(f"/api/sports/{sport}/games/{summary['id']}").json()
                 by_page_id[game["wiki_page_id"]] = game
-    awarded = by_page_id[64609]
+    awarded = by_page_id[64608]
     assert awarded["awarded"] == "win"
     assert awarded["score"] == {"maccabi": 2, "opponent": 1}
     assert awarded["played_score"] is None
     assert awarded["result"] == "win"
-    cup = by_page_id[8979]
-    assert cup["score"] == {"maccabi": 3, "opponent": 3}
+    cup = by_page_id[23940]
+    assert cup["score"] == {"maccabi": 1, "opponent": 1}
     assert cup["penalties"] == "won"
     assert cup["result"] == "win"
 
 
-def _season(client: TestClient, sport: str, slug: str) -> dict:  # type: ignore[type-arg]
-    response = client.get(f"/api/sports/{sport}/seasons/{slug}/games")
-    assert response.status_code == 200
-    return response.json()  # type: ignore[no-any-return]
-
-
-def _shelf(page: dict) -> list[tuple[str, str | None, str | None]]:  # type: ignore[type-arg]
-    return [(a["competition"]["name"], a["stage"], a["title"]) for a in page["achievements"]]
-
-
-def _facts(page: dict) -> tuple[int, int, int, int, int, int, int]:  # type: ignore[type-arg]
-    r = page["record"]
-    return (
-        r["games"],
-        r["wins"],
-        r["draws"],
-        r["losses"],
-        r["scored"],
-        r["conceded"],
-        r["clean_sheets"],
-    )
-
-
 def test_official_records_as_the_wiki(client: TestClient) -> None:
-    assert _facts(_season(client, "football", "1976-77")) == (35, 21, 10, 4, 60, 27, 15)
-    assert _facts(_season(client, "football", "2021-22"))[:1] == (57,)
-    assert _facts(_season(client, "football", "2021-22"))[4:] == (100, 54, 18)
-    assert _season(client, "football", "1993-94")["record"]["games"] == 55
+    # (games, wins, draws, losses, scored, conceded, clean sheets), official games only.
+    # Football 1976/77: 9 games, 6 wins (8254 8256 8267 8273 9000002 and the awarded 9000001),
+    # draws 8255 8261, loss the awarded 9000003; goals 4+1+2+1+3+1+2+2+0 = 16, conceded
+    # 2+1+0+1+0+0+0+1+3 = 8; clean sheets 8256 9000001 8267 8273.
+    assert _facts(_season(client, "football", "1976-77")) == (9, 6, 2, 1, 16, 8, 4)
+    # 2021/22: 23936 (2:1) and 23940 (1:1, won on penalties); the two friendlies do not count.
+    assert _facts(_season(client, "football", "2021-22")) == (2, 2, 0, 0, 3, 2, 0)
+    # 1993/94: 1:0, 2:3, 1:1 lost on penalties, 2:1.
+    assert _facts(_season(client, "football", "1993-94")) == (4, 2, 0, 2, 6, 5, 1)
+    # Basketball 1976/77: 118 + 2 (awarded) + 91 + 112 + 78 + 78 = 479; 79 + 1 + 79 + 91 + 77 + 77
+    # = 404; the games 9000011 and 9000012 are unofficial.
     bball = _season(client, "basketball", "1976-77")["record"]
-    assert (bball["games"], bball["wins"], bball["losses"]) == (42, 35, 7)
+    assert (bball["games"], bball["wins"], bball["losses"]) == (6, 6, 0)
+    assert (bball["scored"], bball["conceded"]) == (479, 404)
+    # Volleyball 2022/23, in sets: 3+2+0+3 = 8 and 1+3+3+0 = 7.
     vball = _season(client, "volleyball", "2022-23")["record"]
-    assert (vball["scored"], vball["conceded"]) == (133, 36)
+    assert (vball["scored"], vball["conceded"]) == (8, 7)
 
 
 def test_season_list_records_are_official_only(client: TestClient) -> None:
@@ -126,22 +129,21 @@ def test_season_list_records_are_official_only(client: TestClient) -> None:
         s["season"]["slug"]: s["record"]["games"]
         for s in client.get("/api/sports/football/seasons").json()
     }
-    assert by_slug["2021-22"] == 57
-    assert by_slug["1993-94"] == 55
+    assert by_slug == {"1937-38": 0, "1976-77": 9, "1993-94": 4, "2021-22": 2}  # 4 games in 2021/22
 
 
-def test_football_1993_94_shelf_has_four_cards_and_one_title(client: TestClient) -> None:
+def test_football_1993_94_shelf_has_three_cards_and_no_title(client: TestClient) -> None:
     page = _season(client, "football", "1993-94")
     assert _shelf(page) == [
         ("ליגה לאומית", "מקום 2", None),
-        ("גביע המדינה", None, "trophy"),
         ("גביע הטוטו", "חצי גמר", None),
         ("גביע האינטרטוטו", "שלב הבתים - מקום 5", None),
     ]
-    assert sum(a["title"] is not None for a in page["achievements"]) == 1
+    assert all(a["title"] is None for a in page["achievements"])
     assert "גביע לייבו" not in [a["competition"]["name"] for a in page["achievements"]]
     # The games list is complete: the unofficial games are there, flagged.
-    assert any(not g["competition"]["official"] for g in page["games"])
+    games_2021 = _season(client, "football", "2021-22")["games"]
+    assert [g["competition"]["official"] for g in games_2021] == [False, False, True, True]
 
 
 def test_other_slice_shelves(client: TestClient) -> None:
@@ -150,15 +152,14 @@ def test_other_slice_shelves(client: TestClient) -> None:
         ("ליגה לאומית", "championship"),
         ("גביע המדינה", "trophy"),
     ]
-    f21 = _shelf(_season(client, "football", "2021-22"))
-    assert f21[0][0] == "ליגת העל" and f21[0][2] is None
-    assert not any(title for _, _, title in f21)
+    assert _shelf(_season(client, "football", "2021-22")) == []
     b76 = _shelf(_season(client, "basketball", "1976-77"))
     assert [(n, t) for n, _, t in b76] == [
         ("הליגה הלאומית", "championship"),
         ("גביע המדינה", "trophy"),
         ("גביע אירופה לאלופות", "trophy"),
     ]
+    assert _shelf(_season(client, "football", "1937-38")) == [("גביע המדינה", None, "trophy")]
 
 
 @pytest.mark.parametrize(
@@ -166,11 +167,12 @@ def test_other_slice_shelves(client: TestClient) -> None:
     [
         (
             "football",
-            "2021-22",
-            {"ליגת העל": "league", "גביע המדינה": "cup", "גביע הטוטו": "other"},
+            "1976-77",
+            {"ליגה לאומית": "league", "גביע המדינה": "cup"},
         ),
+        ("football", "2021-22", {"הליגה האזורית": "international", "גביע הטוטו": "other"}),
         ("volleyball", "1997-98", {"CEV CUP": "international"}),
-        ("volleyball", "2022-23", {"גביע האתגר": "international", "גביע אטקין": "other"}),
+        ("volleyball", "2022-23", {"גביע האתגר": "international", "ליגת העל": "league"}),
     ],
 )
 def test_competition_kinds(
@@ -179,6 +181,12 @@ def test_competition_kinds(
     games = _season(client, sport, slug)["games"]
     kinds = {g["competition"]["name"]: g["competition"]["kind"] for g in games}
     assert {name: kinds.get(name) for name in expected} == expected
+
+
+def test_a_season_with_only_a_title_is_served_empty(client: TestClient) -> None:
+    page = _season(client, "football", "1937-38")
+    assert page["games"] == [] and page["record"]["games"] == 0
+    assert client.get("/api/sports/football/seasons/1942-43/games").status_code == 404
 
 
 def test_404s(client: TestClient) -> None:

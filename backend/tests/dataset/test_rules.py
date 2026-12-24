@@ -1,10 +1,8 @@
-import json
-
 import pytest
 
 from maccabipedia.dataset.tables.games import RESULT_OPT_DIFFERS
 from maccabipedia.domain.enums import Awarded, CompetitionKind, Penalties, Result, Sport
-from maccabipedia.domain.models import Competition, Game
+from maccabipedia.domain.models import Competition
 from maccabipedia.domain.rules import (
     AWARDED_DEFAULT,
     awarded_score,
@@ -15,33 +13,9 @@ from maccabipedia.domain.rules import (
     is_clean_sheet,
     shown_score,
 )
+from tests.dataset.helpers import make_game
 
 SPORTS = list(Sport)
-
-
-def make_game(**overrides: object) -> Game:
-    fields: dict[str, object] = {
-        "id": 1,
-        "season_id": 1,
-        "played_on": "1977-01-01",
-        "kickoff": None,
-        "competition_id": 1,
-        "fixture": None,
-        "opponent_id": 1,
-        "home_away": 1,
-        "venue_id": None,
-        "crowd": None,
-        "score_maccabi": None,
-        "score_opponent": None,
-        "penalties": None,
-        "awarded": None,
-        "awarded_maccabi": None,
-        "awarded_opponent": None,
-        "wiki_page_id": 1,
-        "wiki_page_name": "x",
-    }
-    fields.update(overrides)
-    return Game.model_validate_json(json.dumps(fields))
 
 
 @pytest.mark.parametrize("sport", SPORTS)

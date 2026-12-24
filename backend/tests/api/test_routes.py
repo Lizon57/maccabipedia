@@ -16,7 +16,7 @@ from tests.api.fake_store import (
 )
 
 
-@pytest.fixture
+@pytest.fixture(scope="module")
 def client() -> Iterator[TestClient]:
     with TestClient(create_app(FakeStore)) as test_client:
         yield test_client

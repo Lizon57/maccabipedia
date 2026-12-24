@@ -96,6 +96,13 @@ A convention that changes the plan gets both a bullet and a decision row (D89).
   sport, running scores in a boxscore included: one form the reader learns once, and the
   one `scoreText` / `ScoreText` already give, so always use them.
 
+## Tests
+
+- A test never pins a fact of a committed game, because T40, T11 and T32 change `data/`: facts go in the sample (`backend/tests/sample.py`), the expected number worked out by hand in a comment; rules that hold for any data go in `tests/test_real_data.py` (D111).
+- Shared data (`built`, `sample`, `sample_store`) is read only and checked at teardown; a test that writes uses `built_copy` or `data_dir`.
+- Find a game by `wiki_page_id`, never by ID: adding a row to the sample moves IDs.
+- Shared helpers live in `tests/dataset/helpers.py`; no test file imports from another.
+
 ## Docs and tasks
 
 - A choice that changes the plan gets a row in `docs/decisions.md`, and the docs it touches

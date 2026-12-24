@@ -18,8 +18,7 @@ import pytest
 from maccabipedia.api.store.static import StaticStore
 from maccabipedia.dataset import build, output, validate
 from maccabipedia.dataset.validate import CheckError
-from tests.dataset.helpers import FIXTURE_DATA, copy_fixture
-from tests.dataset.test_build import replace_rows
+from tests.dataset.helpers import FIXTURE_DATA, replace_rows
 
 GAMES = "games/f_games/2021-22.json"
 
@@ -53,17 +52,22 @@ def data_with_2021_games(tmp_path: Path, name: str, *, games: bool) -> Path:
     return data_dir
 
 
-@pytest.fixture
-def staged(tmp_path: Path) -> tuple[Path, dict[str, bytes], dict[str, bytes]]:
-    """A data folder built from the smaller raw data, its raw then switched to the larger.
+Staged = tuple[Path, dict[str, bytes], dict[str, bytes]]
 
-    Returns the folder, what it holds now (``before``), and what the same two builds in a row
-    give when none is interrupted (``reference``): the next build must end exactly there.
+
+@pytest.fixture(scope="module")
+def staged_master(tmp_path_factory: pytest.TempPathFactory) -> Staged:
+    """The two builds, done once for the module and never written to (read only).
+
+    A data folder built from the smaller raw data, its raw then switched to the larger; what it
+    holds (``before``); and what the same two builds in a row give when none is interrupted
+    (``reference``). Built in setup, before any test patches ``os.fsync``, ``Path.rename`` or more.
     """
-    larger = data_with_2021_games(tmp_path, "larger", games=True)
-    data_dir = data_with_2021_games(tmp_path, "data", games=False)
+    root = tmp_path_factory.mktemp("staged")
+    larger = data_with_2021_games(root, "larger", games=True)
+    data_dir = data_with_2021_games(root, "data", games=False)
     build.build(data_dir)
-    reference_dir = tmp_path / "reference"
+    reference_dir = root / "reference"
     shutil.copytree(data_dir, reference_dir)
     before = tree(data_dir)
     for folder in (data_dir, reference_dir):
@@ -76,7 +80,14 @@ def staged(tmp_path: Path) -> tuple[Path, dict[str, bytes], dict[str, bytes]]:
     return data_dir, before, reference
 
 
-Staged = tuple[Path, dict[str, bytes], dict[str, bytes]]
+@pytest.fixture
+def staged(staged_master: Staged, tmp_path: Path) -> Staged:
+    """The master's data folder copied for this test (it may change it), with ``before`` and
+    ``reference``: the next build must end exactly at ``reference``."""
+    master, before, reference = staged_master
+    data_dir = tmp_path / "data"
+    shutil.copytree(master, data_dir)
+    return data_dir, before, reference
 
 
 def rebuild_reaches_the_reference(data_dir: Path, reference: dict[str, bytes]) -> build.BuildReport:
@@ -463,8 +474,7 @@ def test_a_dry_run_swaps_even_when_the_check_found_problems(
     ]
 
 
-def test_a_first_build_has_nothing_to_replace(tmp_path: Path) -> None:
-    data_dir = copy_fixture(tmp_path)
+def test_a_first_build_has_nothing_to_replace(data_dir: Path) -> None:
     assert not (data_dir / "static").exists()
     report = build.build(data_dir)
     assert folders(data_dir) == {"raw", "static", "ids.json"}

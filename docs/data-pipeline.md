@@ -1,6 +1,6 @@
 # Data pipeline
 
-Status: current, after T01, T07, T15, T12, T30, T35 and T36 (D55–D63, D82, D83, D94–D96, D100–D103, D106, D109). Python project in `backend/` (uv, Python 3.14,
+Status: current, after T01, T07, T15, T12, T30, T35, T36 and T37 (D55–D63, D82, D83, D94–D96, D100–D103, D106, D109, D111). Python project in `backend/` (uv, Python 3.14,
 package `maccabipedia`); the read API (T04) shares it, see `api.md`. Wiki is only read, never written (D51).
 
 ## Folders
@@ -44,8 +44,8 @@ Everything in `data/` is committed.
 | `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest` | Quality gate |
 
 `--data-dir` defaults to `$MP_DATA_DIR` (empty counts as unset), else `<repo>/data`; `mp-api serve`
-reads the same variable. `refuse_inside_repo` and the tests always use the checkout, never the
-variable. A second `export` without `--refresh` makes no requests; a second `build` changes no byte.
+reads the same variable. `refuse_inside_repo` always uses the checkout, never the
+variable; the tests point it nowhere (D111). A second `export` without `--refresh` makes no requests; a second `build` changes no byte.
 
 ## Safe build (T36, D109)
 
@@ -143,7 +143,7 @@ variable. A second `export` without `--refresh` makes no requests; a second `bui
 3. `uv run mp-data build`. It stops, listing by `_pageID`, any unknown enum value, bad
    hour, contradicting awarded score or `ResultOpt` mismatch; a new value is a decision
    (`decisions.md`), not a silent null.
-4. Run the quality gate; commit `data/raw/`, `data/static/`, `data/ids.json`.
+4. Run the quality gate (no test needs rewriting: none pins a committed game, D111); commit `data/raw/`, `data/static/`, `data/ids.json`.
 
 ## Players, events and periods (T15, D94–D96)
 
@@ -198,8 +198,7 @@ variable. A second `export` without `--refresh` makes no requests; a second `bui
   unofficial; the season matches the file and `played_on`; enums in
   range; awarded override pairs agree with `awarded`; row counts match the manifest; the files on disk are exactly the manifest's `file_sha256` keys (a missing, extra or changed file fails, `Thumbs.db` too).
   `build` also checks the derived result against `ResultOpt`.
-- Tests (840) include `test_static_up_to_date.py`: rebuilding the committed raw gives
-  byte-identical `data/static/`. Fixtures live in `backend/tests/dataset/fixtures/`.
+- Tests (841, about 70 s, D111): the raw fixture (48 games, `backend/tests/dataset/fixtures/`) and the **sample** built from it in code (`tests/sample.py`, `build_sample(folder)`: more games, boxscores, titles and profiles) are built once a session by `conftest.py`; the store contract tests and the squad and app tests run on the sample. `test_real_data.py` checks the committed data by invariants only; `test_static_up_to_date.py` rebuilds the committed raw and expects byte-identical `data/static/`. These two (about 35 s and 60 s on the whole wiki) are the only ones that read `data/`. In tests `MP_DATA_DIR` points nowhere, so only `repo_data_dir()` reaches `data/`.
 
 ## The first slice (D50-D53)
 

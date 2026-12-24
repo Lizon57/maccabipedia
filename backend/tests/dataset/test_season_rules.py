@@ -23,51 +23,7 @@ from maccabipedia.domain.season_slug import (
     season_years,
 )
 from maccabipedia.text.names import match_key
-from tests.dataset.helpers import copy_fixture, read_static
-
-
-@pytest.fixture
-def data_dir(tmp_path: Path) -> Path:
-    return copy_fixture(tmp_path)
-
-
-def put_file(
-    data_dir: Path, relative: str, table: str, sport: str, season: str | None, rows: Any
-) -> None:
-    """Write (or replace) a raw file and list it in the raw manifest with the right hash."""
-    cargo = data_dir / "raw" / "cargo"
-    text = json.dumps(rows, ensure_ascii=False, indent=1) + "\n"
-    (cargo / relative).parent.mkdir(parents=True, exist_ok=True)
-    (cargo / relative).write_text(text, encoding="utf-8", newline="\n")
-    manifest = json.loads((cargo / "manifest.json").read_text(encoding="utf-8"))
-    manifest["files"] = [f for f in manifest["files"] if f["path"] != relative]
-    manifest["files"].append(
-        {
-            "path": relative,
-            "table": table,
-            "sport": sport,
-            "season": season,
-            "fields": [],
-            "query": "fixture",
-            "rows": len(rows),
-            "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
-        }
-    )
-    (cargo / "manifest.json").write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n"
-    )
-
-
-def entry_row(
-    season: str, page: str, competition: str, result: str | None = "זכיה"
-) -> dict[str, Any]:
-    return {
-        "Season": season,
-        "Competition": competition,
-        "Achievement": result,
-        "_pageName": page,
-        "_pageID": 14909,
-    }
+from tests.dataset.helpers import add_raw_file, entry_row, read_static
 
 
 def competition_lookup(*names: str, official: int = 1) -> Lookup:
@@ -132,14 +88,13 @@ def test_a_season_of_an_unknown_shape_stops_the_build() -> None:
         seasons.rows(["1976-77"], registry)
 
 
-def test_check_wants_seasons_in_year_order_and_a_known_shape(data_dir: Path) -> None:
-    build.build(data_dir)
-    path = data_dir / "static" / "seasons.json"
+def test_check_wants_seasons_in_year_order_and_a_known_shape(built_copy: Path) -> None:
+    path = built_copy / "static" / "seasons.json"
     rows = json.loads(path.read_text(encoding="utf-8"))
     rows.reverse()
     path.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     with pytest.raises(validate.CheckError, match="not sorted by first, then last year"):
-        validate.check(data_dir)
+        validate.check(built_copy)
 
 
 # --- Game date against the season's years --------------------------------------------------
@@ -217,25 +172,24 @@ def test_check_backs_up_the_date_window_on_every_label_shape(
     ],
 )
 def test_check_allows_a_game_one_year_around_the_season(
-    data_dir: Path, played_on: str, fits: bool
+    built_copy: Path, played_on: str, fits: bool
 ) -> None:
-    build.build(data_dir)
-    path = next((data_dir / "static" / "football" / "games").glob("1976-77.json"))
+    path = next((built_copy / "static" / "football" / "games").glob("1976-77.json"))
     rows = json.loads(path.read_text(encoding="utf-8"))
     rows[0]["played_on"] = played_on
     rows.sort(key=lambda g: (g["played_on"], g["id"]))
     path.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    manifest_path = data_dir / "static" / "manifest.json"
+    manifest_path = built_copy / "static" / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     manifest["file_sha256"]["football/games/1976-77.json"] = hashlib.sha256(
         path.read_bytes()
     ).hexdigest()
     manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
     if fits:
-        validate.check(data_dir)
+        validate.check(built_copy)
     else:
         with pytest.raises(validate.CheckError, match="is outside 1976/77"):
-            validate.check(data_dir)
+            validate.check(built_copy)
 
 
 # --- Titles: the season page, the edition, repeats ------------------------------------------
@@ -254,21 +208,25 @@ def decode(row: dict[str, Any], file_season: str) -> tuple[AchievementDraft | No
 
 
 def test_an_entry_takes_the_season_of_its_page_and_keeps_its_own_year_as_the_edition() -> None:
-    found, problems = decode(entry_row("1966/67", "עונת 1966/68", "גביע המדינה"), "1966/67")
+    found, problems = decode(
+        entry_row("1966/67", "גביע המדינה", page="עונת 1966/68", page_id=14909), "1966/67"
+    )
     assert problems == []
     assert found is not None
     assert (found.season_label, found.edition) == ("1966/68", "1966/67")
 
 
 def test_an_entry_of_its_own_page_has_no_edition_and_the_namespace_is_ignored() -> None:
-    found, problems = decode(entry_row("2011/12", "כדורסל:עונת 2011/12", "ליגת העל"), "2011/12")
+    found, problems = decode(
+        entry_row("2011/12", "ליגת העל", page="כדורסל:עונת 2011/12", page_id=14909), "2011/12"
+    )
     assert problems == []
     assert found is not None
     assert (found.season_label, found.edition) == ("2011/12", None)
 
 
 def test_a_single_year_season_given_as_a_number_is_read_as_text() -> None:
-    row = entry_row("1937", "עונת 1937", "ליגה לאומית") | {"Season": 1937}
+    row = entry_row("1937", "ליגה לאומית", page="עונת 1937", page_id=14909) | {"Season": 1937}
     found, problems = decode(row, "1937")
     assert problems == []
     assert found is not None
@@ -276,7 +234,9 @@ def test_a_single_year_season_given_as_a_number_is_read_as_text() -> None:
 
 
 def test_a_page_that_is_not_a_season_page_is_refused_with_the_table_and_page_id() -> None:
-    found, problems = decode(entry_row("1976/77", "ליגה לאומית", "ליגה לאומית"), "1976/77")
+    found, problems = decode(
+        entry_row("1976/77", "ליגה לאומית", page="ליגה לאומית", page_id=14909), "1976/77"
+    )
     assert found is None
     assert problems[0].startswith("Achievements 14909 ")
     assert "not a season page" in problems[0]
@@ -387,25 +347,24 @@ def test_the_shelf_keeps_two_editions_of_a_cup_together_in_edition_order() -> No
 
 
 def test_check_allows_repeats_only_with_an_edition_or_on_a_multi_year_season(
-    data_dir: Path,
+    built_copy: Path,
 ) -> None:
-    build.build(data_dir)
-    path = data_dir / "static" / "football" / "achievements.json"
+    path = built_copy / "static" / "football" / "achievements.json"
     rows = json.loads(path.read_text(encoding="utf-8"))
     rows.append(dict(rows[-1], edition="1975/76"))
     path.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     with pytest.raises(validate.CheckError, match=r"an edition, but season .* is one season"):
-        validate.check(data_dir)
+        validate.check(built_copy)
 
 
 def test_a_season_with_titles_and_no_games_is_built_and_checked(data_dir: Path) -> None:
-    put_file(
+    add_raw_file(
         data_dir,
         "achievements/f_achievements/1937-38.json",
         "Achievements",
         "football",
-        "1937/38",
-        [entry_row("1937/38", "עונת 1937/38", "ליגה לאומית")],
+        [entry_row("1937/38", "ליגה לאומית", page="עונת 1937/38", page_id=14909)],
+        season="1937/38",
     )
     build.run(data_dir)
     labels = [s["label"] for s in read_static(data_dir, "seasons.json")]
@@ -420,22 +379,22 @@ def test_a_season_with_titles_and_no_games_is_built_and_checked(data_dir: Path) 
 def test_a_dry_run_keeps_a_titles_only_season_and_lists_a_refused_entry_once(
     data_dir: Path,
 ) -> None:
-    put_file(
+    add_raw_file(
         data_dir,
         "achievements/f_achievements/1937-38.json",
         "Achievements",
         "football",
-        "1937/38",
-        [entry_row("1937/38", "עונת 1937/38", "ליגה לאומית")],
+        [entry_row("1937/38", "ליגה לאומית", page="עונת 1937/38", page_id=14909)],
+        season="1937/38",
     )
     # an entry whose competition has no lookup row at all
-    put_file(
+    add_raw_file(
         data_dir,
         "achievements/f_achievements/1943.json",
         "Achievements",
         "football",
-        "1943",
-        [entry_row("1943", "עונת 1943", "מפעל שלא קיים")],
+        [entry_row("1943", "מפעל שלא קיים", page="עונת 1943", page_id=14909)],
+        season="1943",
     )
     with pytest.raises(build.BuildError):
         build.run(data_dir, dry_run=True)
@@ -462,14 +421,14 @@ def test_a_volleyball_title_with_no_lookup_row_stops_the_build_and_a_dry_run_lea
         )
     )
     before = len(rows)
-    rows.append(entry_row("1976/77", "כדורעף:עונת 1976/77", "ליגה ב", "זכיה"))
-    put_file(
+    rows.append(entry_row("1976/77", "ליגה ב", "זכיה", page="כדורעף:עונת 1976/77", page_id=14909))
+    add_raw_file(
         data_dir,
         "achievements/v_achievements/1976-77.json",
         "Volleyball_Achievements",
         "volleyball",
-        "1976/77",
         rows,
+        season="1976/77",
     )
     with pytest.raises(build.BuildError, match="no unique lookup row"):
         build.build(data_dir)
@@ -538,7 +497,9 @@ def test_a_game_with_an_unknown_competition_is_left_out_by_a_dry_run(data_dir: P
     rows = json.loads(path.read_text(encoding="utf-8"))
     page_id = rows[0]["_pageID"]
     rows[0]["Competition"] = "מפעל שלא קיים"
-    put_file(data_dir, "games/f_games/1976-77.json", "Football_Games", "football", "1976/77", rows)
+    add_raw_file(
+        data_dir, "games/f_games/1976-77.json", "Football_Games", "football", rows, season="1976/77"
+    )
     with pytest.raises(build.BuildError, match="has no row in the competitions lookup"):
         build.build(data_dir)
     with pytest.raises(build.BuildError):
@@ -558,8 +519,13 @@ def test_a_volleyball_national_league_game_with_no_row_is_refused_and_listed(
     rows = json.loads(path.read_text(encoding="utf-8"))
     page_id = rows[0]["_pageID"]
     rows[0]["Competition"] = "ליגה ארצית"
-    put_file(
-        data_dir, "games/v_games/1976-77.json", "Volleyball_Games", "volleyball", "1976/77", rows
+    add_raw_file(
+        data_dir,
+        "games/v_games/1976-77.json",
+        "Volleyball_Games",
+        "volleyball",
+        rows,
+        season="1976/77",
     )
     with pytest.raises(build.BuildError, match="has no row in the competitions lookup"):
         build.build(data_dir)
@@ -627,20 +593,20 @@ def test_a_title_entry_with_a_bad_flag_lookup_row_is_refused_and_keeps_no_compet
             "_pageID": 46642,
         }
     )
-    put_file(data_dir, "lookups/f_competitions.json", "Competitions", "football", None, rows)
+    add_raw_file(data_dir, "lookups/f_competitions.json", "Competitions", "football", rows)
     entries = json.loads(
         (data_dir / "raw/cargo/achievements/f_achievements/1993-94.json").read_text(
             encoding="utf-8"
         )
     )
-    entries.append(entry_row("1993/94", "עונת 1993/94", "גביע המלחמה"))
-    put_file(
+    entries.append(entry_row("1993/94", "גביע המלחמה", page="עונת 1993/94", page_id=14909))
+    add_raw_file(
         data_dir,
         "achievements/f_achievements/1993-94.json",
         "Achievements",
         "football",
-        "1993/94",
         entries,
+        season="1993/94",
     )
     with pytest.raises(build.BuildError, match="Official is not 0 or 1"):
         build.build(data_dir)

@@ -15,7 +15,6 @@ from tests.dataset.fixtures import boxscores as fx
 from tests.dataset.helpers import (
     add_players,
     add_raw_file,
-    copy_fixture,
     profile_row,
     read_static,
     season_page_row,
@@ -24,11 +23,6 @@ from tests.dataset.helpers import (
 FOOTBALL_PAGE = 8254  # 1976/77
 BASKETBALL_PAGE = 52229  # 1976/77
 KEEPER, STRIKER, SUB = "דני כהן", "יוסי לוי", "אבי דהן"
-
-
-@pytest.fixture
-def data_dir(tmp_path: Path) -> Path:
-    return copy_fixture(tmp_path)
 
 
 def profile_file(sport: Sport, rows: list[dict[str, Any]]) -> RawFile:

@@ -9,7 +9,7 @@ from maccabipedia.cli import main
 from maccabipedia.console import use_utf8_output
 from maccabipedia.dataset.build import BuildError
 from maccabipedia.dataset.validate import CheckError
-from maccabipedia.paths import repo_data_dir
+from maccabipedia.paths import DATA_DIR_VARIABLE, repo_data_dir
 
 
 def test_default_data_dir_is_next_to_backend() -> None:
@@ -112,6 +112,7 @@ def test_dry_run_with_refusals_exits_1(
 def test_all_and_dry_run_refuse_the_whole_repo(
     argv: list[str], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    monkeypatch.delenv(DATA_DIR_VARIABLE, raising=False)  # the no-argument cases use the default
     check_refused(argv, monkeypatch, capsys)
 
 
@@ -145,12 +146,17 @@ def check_refused(
 def test_slice_export_and_plain_build_still_run_on_the_repo_data(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    calls: list[str] = []
-    monkeypatch.setattr("maccabipedia.cargo.snapshot.run", lambda *_, **__: calls.append("export"))
-    monkeypatch.setattr("maccabipedia.dataset.build.run", lambda *_, **__: calls.append("build"))
+    monkeypatch.delenv(DATA_DIR_VARIABLE, raising=False)  # no --data-dir: the repo's data/
+    calls: list[tuple[str, Path]] = []
+    monkeypatch.setattr(
+        "maccabipedia.cargo.snapshot.run", lambda folder, *_, **__: calls.append(("export", folder))
+    )
+    monkeypatch.setattr(
+        "maccabipedia.dataset.build.run", lambda folder, *_, **__: calls.append(("build", folder))
+    )
     assert main(["export"]) == 0
     assert main(["build"]) == 0
-    assert calls == ["export", "build"]
+    assert calls == [("export", repo_data_dir()), ("build", repo_data_dir())]
 
 
 @pytest.mark.parametrize("command", ["build", "check"])

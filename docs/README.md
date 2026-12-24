@@ -10,7 +10,7 @@ carried over to this repository (D48, D52); each doc is filled in step by step.
 |---|---|---|
 | `roadmap.md` | current | The 10 open tasks to pick from, and the done ones (D54) |
 | `tasks/` | current | One file per picked task (`TEMPLATE.md`): description, tech plan, log |
-| `data-pipeline.md` | current | Cargo export, raw snapshot, static JSON layout, ID registry, season titles and shelf rules, players, events and periods, the whole-wiki export, dry run and refusal rules, squad data (profiles, season pages), title games, adding a season, quality gate, the first slice (D50–D63, D82, D83, D94–D103, D106, D109), the safe build and its fall check; the API is in `api.md` |
+| `data-pipeline.md` | current | Cargo export, raw snapshot, static JSON layout, ID registry, season titles and shelf rules, players, events and periods, the whole-wiki export, dry run and refusal rules, squad data (profiles, season pages), title games, adding a season, quality gate, the first slice (D50–D63, D82, D83, D94–D103, D106, D109, D111), the safe build and its fall check, the test sample; the API is in `api.md` |
 | `games.md` | current | The game record field by field, enums, technical score, derived result, sport rules, squad rules, boxscore parts, data traps |
 | `conventions.md` | current | The standing rules of how we write code, UI, docs and commits, one bullet each (D89); `decisions.md` keeps the choices |
 | `launch-phases.md` | reference | The original phases from planning to launch, definitions of done, risks |

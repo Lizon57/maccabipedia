@@ -84,6 +84,6 @@ are not built yet.
   sync methods) -> `store/static.py` (`StaticStore`, in memory). `assemble.py` builds the
   response models from dataset rows and rules, for any store (`boxscore.py` the boxscore, `squad.py` the squad). The rows' models and every rule live in `maccabipedia/domain/` (`enums`, `models`, `rules`, `shelf`, `season_slug`), which imports nothing from `dataset/` or `api/`. `schemas.py` is the contract. `StaticStore` also loads `achievements.json` and keeps each
   season's shelf, and indexes people, lineups, events, periods, player lines, officials and profiles by game or person, and the season's captains and staff; `season_record` in `assemble.py` is the one official-only count.
-- A `PostgresStore` later implements `Store`; `tests/api/test_store_contract.py` is
-  parametrised over stores.
+- A `PostgresStore` later implements `Store`; `tests/api/test_store_contract.py` runs on the
+  test sample (D111), and a new store joins as one more `store` parameter.
 - Sync routes (D33). No CORS: Next forwards `/api/*` (D32).

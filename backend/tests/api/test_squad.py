@@ -20,7 +20,7 @@ from maccabipedia.domain.models import (
     SeasonStaff,
     VolleyballLine,
 )
-from tests.dataset.test_rules import make_game
+from tests.dataset.helpers import make_game
 
 BASKETBALL_STATS = [
     n for n in BasketballLine.model_fields if n not in ("game_id", "line", "points")
