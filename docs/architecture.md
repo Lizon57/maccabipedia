@@ -2,7 +2,7 @@
 
 Status: current, after T29 and T43 (D108, D109, D112, D113). This page is only what exists; the planned parts
 (database, CDN, bots, chatbot) are in `stack.md` and `launch-phases.md`. Detail lives in
-`data-pipeline.md`, `api.md` and `frontend.md`.
+`data-pipeline.md`, `api.md`, `frontend.md` and `pages.md`.
 
 ```
 Cargo (live wiki, read only)
@@ -46,4 +46,4 @@ Next.js site (127.0.0.1:3000)   proxy.ts (gate) -> pages, rendered per request
 ## Dev loop and CI
 
 - `pnpm dev` at the repo root starts the API and the site together (D84).
-- CI (`.github/workflows/ci.yml`, D86): `backend` (quality gate, `mp-data check`), `frontend` (`pnpm check`, Biome failing on warnings), `e2e` (`pnpm dev --then smoke`, Ubuntu and Windows). Dependabot opens weekly dependency PRs (D92).
+- CI (`.github/workflows/`, D86, D123): `backend` (quality gate, `mp-data check`), `frontend` (`pnpm check`), `e2e` (`pnpm dev --then smoke`, Ubuntu) and `e2e-windows` (same, weekly and when scripts, locks or workflows change), each only when its paths change; a docs-only push starts nothing. Dependabot opens weekly dependency PRs (D92).

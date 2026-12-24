@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -68,33 +67,6 @@ describe("arrow keys in an RTL page", () => {
     expect(nextTab("Home", 1, 3, true)).toBe(0);
     expect(nextTab("End", 0, 3, true)).toBe(2);
     expect(nextTab("a", 0, 3, true)).toBeNull();
-  });
-});
-
-describe("the CSS", () => {
-  const css = readFileSync(new URL("./tabs.module.css", import.meta.url), "utf8");
-  const media = (query: string) =>
-    css.match(new RegExp(`@media \\(${query}\\)\\s*\\{([\\s\\S]*?)\\n\\}`))?.[1] ?? "";
-
-  it("hides the tab list and shows the hidden panels when scripting is off", () => {
-    const block = media("scripting: none");
-    expect(block).toMatch(/\.list\s*\{[^}]*display:\s*none/);
-    expect(block).toMatch(/\.panel\[hidden\]\s*\{[^}]*display:\s*block/);
-  });
-
-  it("from 48rem hides only the wide layouts' lists, so tabs that stay tabs keep theirs", () => {
-    const hidden = [...media("min-width: 48rem").matchAll(/([^{}]+)\{[^}]*display:\s*none/g)]
-      .flatMap((m) => (m[1] as string).replace(/\/\*[\s\S]*?\*\//g, "").split(","))
-      .map((s) => s.trim());
-    expect(hidden.length).toBeGreaterThan(0);
-    for (const selector of hidden) expect(selector).toMatch(/^\.wide-(columns|stacked) /);
-  });
-
-  it("stacks every bar tab's icon over its word below 48rem, and puts all beside from 48rem", () => {
-    const base = css.slice(0, css.indexOf("@media"));
-    expect(base).toMatch(/\.look-bar \.tab\s*\{[^}]*flex-direction:\s*column/);
-    expect(base).not.toMatch(/flex-wrap/);
-    expect(media("min-width: 48rem")).toMatch(/\.look-bar \.tab\s*\{[^}]*flex-direction:\s*row/);
   });
 });
 

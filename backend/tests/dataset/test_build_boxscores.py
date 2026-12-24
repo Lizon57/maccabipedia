@@ -1,14 +1,17 @@
 """The boxscore tables of the build (T15): football events, basketball and volleyball lines."""
 
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
 import pytest
 
 from maccabipedia.dataset import build, validate
+from tests.conftest import Built, assert_unchanged, digest_files
 from tests.dataset.fixtures import boxscores as fx
 from tests.dataset.helpers import (
     add_players,
+    copy_fixture,
     edit_game,
     game_id,
     read_static,
@@ -54,9 +57,22 @@ def build_static(data_dir: Path) -> build.BuildReport:
     return report
 
 
-def test_football_lineups_events_and_people(data_dir: Path) -> None:
-    add_players(data_dir, "football", "1976/77", football_rows())
-    build_static(data_dir)
+@pytest.fixture(scope="module")
+def football_built(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Built]:
+    """The fixture with the football rows added and built once; the two tests that only read it
+    share it, read only and checked at teardown like `built` (a test that changes rows or files
+    keeps its own ``data_dir``)."""
+    path = copy_fixture(tmp_path_factory.mktemp("football-built"))
+    add_players(path, "football", "1976/77", football_rows())
+    report = build.build(path)
+    validate.check(path)
+    before = digest_files(path)
+    yield Built(path, report)
+    assert_unchanged(path, before, "football_built")
+
+
+def test_football_lineups_events_and_people(football_built: Built) -> None:
+    data_dir = football_built.path
     lineups = read_static(data_dir, "football/lineups/1976-77.json")
     # Maccabi's lines first, then the opponent's, in the wiki's order; unique across the game
     assert [(row["line"], row["side"]) for row in lineups] == [
@@ -85,9 +101,8 @@ def test_football_lineups_events_and_people(data_dir: Path) -> None:
     assert all(p["stub_sport"] == "football" for p in same if p["is_stub"])
 
 
-def test_football_events_keep_the_wiki_order_and_map_subtypes(data_dir: Path) -> None:
-    add_players(data_dir, "football", "1976/77", football_rows())
-    report = build_static(data_dir)
+def test_football_events_keep_the_wiki_order_and_map_subtypes(football_built: Built) -> None:
+    data_dir, report = football_built.path, football_built.report
     events = read_static(data_dir, "football/events/1976-77.json")
     shown = [(e["event"], e["how"], e["minute"]) for e in events]
     assert shown[:3] == [("sub_in", None, 60), ("sub_out", None, 60), ("goal", "penalty", 10)]
@@ -125,8 +140,8 @@ def test_player_rows_of_another_page_stop_the_build(data_dir: Path) -> None:
         build.build(data_dir)
 
 
-def test_coaches_become_officials_and_the_opponents_coach_a_stub(data_dir: Path) -> None:
-    build_static(data_dir)
+def test_coaches_become_officials_and_the_opponents_coach_a_stub(built: Built) -> None:
+    data_dir = built.path
     officials = read_static(data_dir, "football/officials/1976-77.json")
     people = {p["id"]: p for p in read_static(data_dir, "people.json")}
     game = next(row for row in officials if row["side"] == "opponent")
@@ -287,8 +302,8 @@ def test_every_goal_subtype_of_the_table_builds_and_one_outside_it_stops(data_di
         build.build(data_dir)
 
 
-def test_awarded_games_have_no_periods(data_dir: Path) -> None:
-    build_static(data_dir)
+def test_awarded_games_have_no_periods(built: Built) -> None:
+    data_dir = built.path
     awarded = {"basketball": 64608, "volleyball": 9000021}
     for sport, page in awarded.items():
         for path in (data_dir / "static" / sport / "periods").glob("*.json"):

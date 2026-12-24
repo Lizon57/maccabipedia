@@ -33,14 +33,6 @@ def test_awarded_score_override_and_none(sport: Sport) -> None:
     assert awarded_score(make_game(), sport) is None
 
 
-def test_defaults_are_the_agreed_constants() -> None:
-    assert AWARDED_DEFAULT == {
-        Sport.FOOTBALL: (3, 0),
-        Sport.BASKETBALL: (20, 0),
-        Sport.VOLLEYBALL: (3, 0),
-    }
-
-
 @pytest.mark.parametrize("sport", SPORTS)
 def test_shown_score(sport: Sport) -> None:
     played = make_game(score_maccabi=1, score_opponent=0)

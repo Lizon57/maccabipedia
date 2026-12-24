@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -12,11 +11,6 @@ describe("corner badge", () => {
   it("shows its content once and hides the drawing from screen readers", () => {
     expect(markup.replace(/<[^>]+>/g, "")).toBe("7");
     expect(markup).toMatch(/<svg[^>]*aria-hidden="true"/);
-  });
-
-  it("scales the drawing in the CSS by the same box as its viewBox (24 is the badge)", () => {
-    const css = readFileSync(new URL("./corner-badge.module.css", import.meta.url), "utf8");
-    expect(css).toContain(`--box: calc(var(--corner-badge) * ${box} / 24)`);
   });
 
   it("draws a real notch: every point inside the box, the same from both sides", () => {

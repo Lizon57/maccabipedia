@@ -26,12 +26,13 @@ Thumbs.db
 # Planning docs: only the ones listed below are tracked (the owner decides which)
 docs/*
 !docs/roadmap.md
+!docs/roadmap-notes.md
+!docs/pages.md
 !docs/stack.md
 !docs/games.md
 !docs/data-pipeline.md
 !docs/decisions.md
 !docs/conventions.md
-!docs/code-review.md
 !docs/architecture.md
 !docs/README.md
 !docs/api.md

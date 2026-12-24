@@ -99,19 +99,6 @@ def make_game(
 
 
 @pytest.mark.parametrize("sport", SPORTS)
-@pytest.mark.parametrize(
-    ("score", "result"),
-    [((2, 1), "win"), ((1, 1), "draw"), ((0, 3), "loss")],
-)
-def test_plain_results(sport: Sport, score: tuple[int, int], result: str) -> None:
-    summary = assemble.game_summary(make_game(score=score), sport, REFS)
-    assert summary.score == Score(maccabi=score[0], opponent=score[1])
-    assert summary.result == result
-    assert summary.awarded is None
-    assert summary.penalties is None
-
-
-@pytest.mark.parametrize("sport", SPORTS)
 def test_summary_fields(sport: Sport) -> None:
     summary = assemble.game_summary(make_game(score=(2, 1)), sport, REFS)
     assert summary.id == 1
@@ -126,55 +113,29 @@ def test_summary_fields(sport: Sport) -> None:
 
 
 @pytest.mark.parametrize("sport", SPORTS)
-def test_awarded_default_score(sport: Sport) -> None:
-    n = DEFAULT_AWARDED[sport]
-    win = assemble.game_detail(make_game(awarded=Awarded.WIN), sport, REFS, None, None)
-    assert win.awarded == "win"
-    assert win.result == "win"
-    assert win.score == Score(maccabi=n, opponent=0)
-    assert win.played_score is None
-
-    loss = assemble.game_detail(make_game(awarded=Awarded.LOSS), sport, REFS, None, None)
-    assert loss.awarded == "loss"
-    assert loss.result == "loss"
-    assert loss.score == Score(maccabi=0, opponent=n)
-    assert loss.played_score is None
-
-
-@pytest.mark.parametrize("sport", SPORTS)
-def test_awarded_override_score(sport: Sport) -> None:
-    game = make_game(awarded=Awarded.WIN, awarded_score=(2, 1))
-    detail = assemble.game_detail(game, sport, REFS, None, None)
-    assert detail.score == Score(maccabi=2, opponent=1)
-    assert detail.played_score is None
-    assert detail.result == "win"
-
-
-@pytest.mark.parametrize("sport", SPORTS)
-def test_played_score_is_set_when_played(sport: Sport) -> None:
+def test_played_score_and_the_api_strings_of_awarded_and_penalties(sport: Sport) -> None:
+    """The rules themselves (result, shown and awarded score) are proved in
+    ``dataset/test_rules.py``; here only what assembly adds: the strings, the score box and
+    ``played_score``, which is null for an awarded game."""
     detail = assemble.game_detail(make_game(score=(3, 3)), sport, REFS, None, None)
     assert detail.played_score == Score(maccabi=3, opponent=3)
     assert detail.score == detail.played_score
+    assert (detail.awarded, detail.penalties) == (None, None)
 
+    shoot_out = assemble.game_detail(
+        make_game(score=(3, 3), penalties=Penalties.LOST), sport, REFS, None, None
+    )
+    assert (shoot_out.penalties, shoot_out.result) == ("lost", "loss")
 
-@pytest.mark.parametrize("sport", SPORTS)
-@pytest.mark.parametrize(
-    ("penalties", "name", "result"),
-    [(Penalties.WON, "won", "win"), (Penalties.LOST, "lost", "loss")],
-)
-def test_penalties_decide_a_tie(sport: Sport, penalties: Penalties, name: str, result: str) -> None:
-    summary = assemble.game_summary(make_game(score=(3, 3), penalties=penalties), sport, REFS)
-    assert summary.penalties == name
-    assert summary.result == result
-    assert summary.score == Score(maccabi=3, opponent=3)
+    awarded = assemble.game_detail(
+        make_game(awarded=Awarded.WIN, awarded_score=(2, 1)), sport, REFS, None, None
+    )
+    assert (awarded.awarded, awarded.result) == ("win", "win")
+    assert awarded.score == Score(maccabi=2, opponent=1)
+    assert awarded.played_score is None
 
-
-@pytest.mark.parametrize("sport", SPORTS)
-def test_no_score_has_no_result(sport: Sport) -> None:
-    detail = assemble.game_detail(make_game(), sport, REFS, None, None)
-    assert detail.score is None
-    assert detail.result is None
-    assert detail.played_score is None
+    unplayed = assemble.game_detail(make_game(), sport, REFS, None, None)
+    assert (unplayed.score, unplayed.result, unplayed.played_score) == (None, None, None)
 
 
 @pytest.mark.parametrize("sport", SPORTS)

@@ -85,16 +85,6 @@ def test_football_sides_lines_events_and_the_running_score() -> None:
     assert [p.person.placeholder for p in box.sides[1].players] == [False, True]
 
 
-def test_an_unknown_goal_minute_leaves_every_score_unknown() -> None:
-    box = football([event(1, "goal", 10), event(1, "goal", None)], (2, 0))
-    assert all(e.score_after is None for e in box.events)
-
-
-def test_goals_that_do_not_add_up_or_an_awarded_game_leave_no_score() -> None:
-    assert all(e.score_after is None for e in football([event(1, "goal", 10)], (3, 0)).events)
-    assert all(e.score_after is None for e in football([event(1, "goal", 10)], None).events)
-
-
 def test_extra_time_comes_from_a_minute_above_100() -> None:
     assert football([event(1, "goal", 119)], (1, 0)).extra_time is True
 

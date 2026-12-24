@@ -142,8 +142,6 @@ export function basketballGame(periods: BoxscorePeriod[] = QUARTERS): Boxscore {
   );
 }
 
-export const FOUR_QUARTERS = QUARTERS;
-
 export function threeOvertimes(): BoxscorePeriod[] {
   return [
     period("quarter", 1, 20, 22),
@@ -188,8 +186,6 @@ const SETS = [
   period("set", 4, 24, 26),
   period("set", 5, 15, 12),
 ];
-
-export const FIVE_SETS = SETS;
 
 /** Page 32036: 3:1 in sets, then a golden set (15:12) outside the sets count. */
 export const GOLDEN_SET = [

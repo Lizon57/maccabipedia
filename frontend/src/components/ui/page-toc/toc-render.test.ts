@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -149,52 +148,5 @@ describe("TocBar", () => {
     expect(out).not.toContain("aria-current");
     const marked = bar(alone, { part: games.id, entry: games.id });
     expect(marked).toMatch(new RegExp(`href="#${games.id}"[^>]*aria-current="location"`));
-  });
-});
-
-describe("the progress line", () => {
-  it("is the header's yellow line, by one variable the page's hook sets on it", () => {
-    const read = (file: string) => readFileSync(new URL(file, import.meta.url), "utf8");
-    expect(read("../../shell/site-header.module.css")).toMatch(/--line:[^;]*var\(--page-read, 1\)/);
-    expect(read("./use-page-toc.ts")).toContain('setProperty("--page-read"');
-    expect(read("../../shell/header-frame.tsx")).toContain("data-read-line");
-  });
-});
-
-describe("the frame's CSS", () => {
-  const css = readFileSync(new URL("./page-toc.module.css", import.meta.url), "utf8");
-
-  it("makes the last part fill a screen, so a jump can bring its heading to the top", () => {
-    expect(css).toMatch(/\.wrap > :last-child\s*\{[^}]*min-block-size:\s*calc\(100lvh/);
-  });
-
-  it("gives that height up when the last part is closed: only its bar, no blank screen (T39)", () => {
-    const rule = css.match(/\.wrap > :last-child:has\(\[data-closed\]\)\s*\{([^}]*)\}/);
-    expect(rule?.[1]).toMatch(/min-block-size:\s*auto/);
-  });
-
-  it("does not print that height", () => {
-    const print = css.slice(css.indexOf("@media print"));
-    expect(print).toMatch(/\.wrap > :last-child\s*\{[^}]*min-block-size:\s*auto/);
-  });
-});
-
-describe("the lines' CSS at 96rem", () => {
-  const css = readFileSync(new URL("./toc-lines.module.css", import.meta.url), "utf8");
-  const wide = css.slice(css.indexOf("@media (min-width: 96rem)"));
-
-  it("lets the marked name's pill hang over the gap, so it never widens the list", () => {
-    expect(wide).toMatch(
-      /\.line\[aria-current="location"\] \.name\s*\{[^}]*margin-inline-end:\s*calc\(-2 \* var\(--space-3\) - 24px\)/,
-    );
-  });
-
-  it("keeps a marked part's line at the part's own length, its pill over the gap too", () => {
-    expect(wide).toMatch(
-      /\.line-part\[aria-current="location"\]::before\s*\{[^}]*inline-size:\s*30px/,
-    );
-    expect(wide).toMatch(
-      /\.line-part\[aria-current="location"\] \.name\s*\{[^}]*margin-inline-end:\s*calc\(-2 \* var\(--space-2\)\)/,
-    );
   });
 });

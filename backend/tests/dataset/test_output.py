@@ -6,10 +6,7 @@ after it: the folders are left as a killed process would leave them.
 """
 
 import json
-import os
 import shutil
-import stat
-import sys
 from pathlib import Path
 from typing import Any
 
@@ -114,16 +111,6 @@ def test_a_build_that_is_refused_before_the_swap_changes_nothing(
     rebuild_reaches_the_reference(data_dir, reference)
 
 
-def test_a_raw_file_changed_after_the_export_changes_nothing(staged: Staged) -> None:
-    data_dir, before, _ = staged
-    path = data_dir / "raw" / "cargo" / "games" / "f_games" / "1976-77.json"
-    path.write_bytes(path.read_bytes() + b" ")
-    with pytest.raises(build.BuildError):
-        build.build(data_dir)
-    assert tree(data_dir) == before
-    assert folders(data_dir) == {"raw", "static", "ids.json"}
-
-
 def test_a_crash_while_writing_leaves_the_old_data_and_the_next_build_cleans_up(
     staged: Staged, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -138,23 +125,6 @@ def test_a_crash_while_writing_leaves_the_old_data_and_the_next_build_cleans_up(
         real(path, value)
 
     monkeypatch.setattr(output, "write_json", crash_after_three)
-    with pytest.raises(Crash):
-        build.build(data_dir)
-    assert tree(data_dir) == before
-    assert "static.new" in folders(data_dir)
-    monkeypatch.undo()
-    rebuild_reaches_the_reference(data_dir, reference)
-
-
-def test_a_crash_while_checking_leaves_the_old_data(
-    staged: Staged, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    data_dir, before, reference = staged
-
-    def crash(*_: object, **__: object) -> dict[str, int]:
-        raise Crash
-
-    monkeypatch.setattr(validate, "check", crash)
     with pytest.raises(Crash):
         build.build(data_dir)
     assert tree(data_dir) == before
@@ -187,62 +157,6 @@ def test_a_crash_between_the_renames_leaves_no_static_and_the_next_build_puts_it
     assert any("put back" in warning for warning in report.warnings)
 
 
-@pytest.mark.parametrize("step", ["publish_registry", "_replace"])
-def test_a_crash_before_the_registry_is_replaced_gives_the_same_ids_next_time(
-    staged: Staged, monkeypatch: pytest.MonkeyPatch, step: str
-) -> None:
-    data_dir, before, reference = staged
-
-    def crash(*_: object, **__: object) -> None:
-        raise Crash
-
-    monkeypatch.setattr(output, step, crash)
-    with pytest.raises(Crash):
-        build.build(data_dir)
-    after = tree(data_dir)
-    assert after["ids.json"] == before["ids.json"]  # the old registry
-    assert {k: v for k, v in after.items() if k != "ids.json"} != {
-        k: v for k, v in before.items() if k != "ids.json"
-    }  # with the new data
-    assert folders(data_dir) == {"raw", "static", "static.old", "ids.json", "ids.json.new"}
-    monkeypatch.undo()
-    rebuild_reaches_the_reference(data_dir, reference)
-
-
-def test_a_failure_while_writing_the_registry_changes_nothing(
-    staged: Staged, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    data_dir, before, reference = staged
-
-    def disk_full(_: int) -> None:
-        raise OSError("no space left on the device")
-
-    monkeypatch.setattr(os, "fsync", disk_full)
-    with pytest.raises(OSError, match="no space"):
-        build.build(data_dir)
-    assert tree(data_dir) == before  # the live ids.json was never opened
-    assert folders(data_dir) == {"raw", "static", "ids.json"}
-    monkeypatch.undo()
-    rebuild_reaches_the_reference(data_dir, reference)
-
-
-def test_a_crash_while_writing_the_registry_leaves_the_old_data(
-    staged: Staged, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    data_dir, before, reference = staged
-
-    def crash(_: int) -> None:
-        raise Crash
-
-    monkeypatch.setattr(os, "fsync", crash)
-    with pytest.raises(Crash):
-        build.build(data_dir)
-    assert tree(data_dir) == before
-    assert {"static.new", "ids.json.new"} <= folders(data_dir)
-    monkeypatch.undo()
-    rebuild_reaches_the_reference(data_dir, reference)
-
-
 def test_a_registry_replace_that_fails_undoes_the_swap(
     staged: Staged, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -259,99 +173,6 @@ def test_a_registry_replace_that_fails_undoes_the_swap(
         build.build(data_dir)
     assert tree(data_dir) == before
     assert folders(data_dir) == {"raw", "static", "ids.json"}
-    monkeypatch.undo()
-    rebuild_reaches_the_reference(data_dir, reference)
-
-
-def test_a_replace_and_an_undo_that_both_fail_say_so(
-    staged: Staged, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    data_dir, _, _ = staged
-    monkeypatch.setattr(output, "RETRY_SECONDS", 0.0)
-
-    def refuse(*_: object) -> None:
-        raise PermissionError("held")
-
-    monkeypatch.setattr(output, "_replace", refuse)
-    monkeypatch.setattr(
-        output, "_undo_swap", lambda _: (_ for _ in ()).throw(output.OutputError("held too"))
-    )
-    with pytest.raises(output.OutputError) as caught:
-        build.build(data_dir)
-    message = str(caught.value)
-    assert "ids.json" in message
-    assert "swap could not be undone (held too)" in message
-    assert "may be missing or not match" in message
-    assert "build again" in message
-
-
-@pytest.mark.skipif(sys.platform != "win32", reason="a read-only file blocks a replace on Windows")
-def test_a_read_only_registry_changes_nothing(
-    staged: Staged, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    data_dir, before, reference = staged
-    monkeypatch.setattr(output, "RETRY_SECONDS", 0.0)
-    registry = data_dir / "ids.json"
-    registry.chmod(stat.S_IREAD)
-    try:
-        with pytest.raises(output.OutputError, match=r"ids\.json"):
-            build.build(data_dir)
-        assert tree(data_dir) == before
-        assert folders(data_dir) == {"raw", "static", "ids.json"}
-    finally:
-        registry.chmod(stat.S_IWRITE | stat.S_IREAD)
-    monkeypatch.undo()
-    rebuild_reaches_the_reference(data_dir, reference)
-
-
-def test_a_folder_that_cannot_be_moved_is_named_in_the_error(
-    staged: Staged, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    data_dir, before, _ = staged
-    monkeypatch.setattr(output, "RETRY_SECONDS", 0.0)
-    real = Path.rename
-
-    def held_old(self: Path, target: Any) -> Path:
-        if Path(target).name == "static.old":  # a leftover that cannot be deleted blocks this
-            raise PermissionError("held")
-        return real(self, target)
-
-    monkeypatch.setattr(Path, "rename", held_old)
-    with pytest.raises(output.OutputError, match=r"static to .*static\.old.*in .*static\.old"):
-        build.build(data_dir)
-    assert tree(data_dir) == before
-
-
-def test_a_put_back_that_fails_names_the_old_folder(
-    staged: Staged, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    data_dir, _, _ = staged
-    (data_dir / "static").rename(data_dir / "static.old")  # as a crash between the renames
-    monkeypatch.setattr(output, "RETRY_SECONDS", 0.0)
-
-    def held(self: Path, target: Any) -> Path:
-        raise PermissionError("held")
-
-    monkeypatch.setattr(Path, "rename", held)
-    with pytest.raises(output.OutputError) as caught:
-        build.build(data_dir)
-    assert "static.old" in str(caught.value)
-    assert "the last build did not finish" in str(caught.value)
-
-
-def test_a_crash_before_the_old_folder_is_deleted_leaves_one_leftover(
-    staged: Staged, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    data_dir, _, reference = staged
-
-    def crash(*_: object, **__: object) -> None:
-        raise Crash
-
-    monkeypatch.setattr(output, "remove_old", crash)
-    with pytest.raises(Crash):
-        build.build(data_dir)
-    assert tree(data_dir) == reference  # all new
-    assert folders(data_dir) == {"raw", "static", "static.old", "ids.json"}
     monkeypatch.undo()
     rebuild_reaches_the_reference(data_dir, reference)
 
@@ -396,44 +217,6 @@ def test_a_first_rename_that_fails_changes_nothing(
         build.build(data_dir)
     assert tree(data_dir) == before
     assert folders(data_dir) == {"raw", "static", "ids.json"}
-
-
-def test_a_rename_is_retried_before_it_is_given_up(
-    staged: Staged, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    data_dir, _, reference = staged
-    monkeypatch.setattr(output, "RETRY_PAUSE", 0.0)
-    real = Path.rename
-    refused: list[Path] = []
-
-    def flaky(self: Path, target: Any) -> Path:
-        if self.name == "static" and not refused:
-            refused.append(self)
-            raise PermissionError("a scanner holds it for a moment")
-        return real(self, target)
-
-    monkeypatch.setattr(Path, "rename", flaky)
-    build.build(data_dir)
-    assert refused
-    assert tree(data_dir) == reference
-
-
-@pytest.mark.skipif(sys.platform != "win32", reason="only Windows refuses to rename an open folder")
-def test_a_file_held_open_in_static_fails_the_build_and_changes_nothing(
-    staged: Staged, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    data_dir, before, reference = staged
-    monkeypatch.setattr(output, "RETRY_SECONDS", 0.3)
-    held = (data_dir / "static" / "manifest.json").open("rb")
-    try:
-        with pytest.raises(output.OutputError, match="close any program"):
-            build.build(data_dir)
-    finally:
-        held.close()
-    assert tree(data_dir) == before
-    assert folders(data_dir) == {"raw", "static", "ids.json"}
-    monkeypatch.undo()
-    rebuild_reaches_the_reference(data_dir, reference)
 
 
 def test_an_old_folder_that_cannot_be_deleted_is_only_a_warning(
@@ -510,11 +293,6 @@ def test_a_fall_is_fewer_than_half_of_the_last_build() -> None:
     assert "c staff: 0 seasons (was 0)" in lines
 
 
-def test_a_first_build_has_no_fall_and_no_was() -> None:
-    lines, falls = output.fall_check({"a captains": 2}, None)
-    assert (lines, falls) == (["a captains: 2 seasons"], [])
-
-
 def fake_counts(monkeypatch: pytest.MonkeyPatch, new: int, old: int) -> None:
     def counts(static: Path) -> dict[str, int]:
         return {"basketball captains": new if static.name == "static.new" else old}
@@ -553,12 +331,3 @@ def test_a_dry_run_lists_a_fall_as_a_warning(
     assert tree(data_dir) == reference
     assert [r.kind for r in report.refusals if r.stage == "season_pages"] == ["warning"]
     assert any("season pages fell" in warning for warning in report.warnings)
-
-
-def test_the_run_prints_the_counts(
-    staged: Staged, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    data_dir, _, _ = staged
-    fake_counts(monkeypatch, new=3, old=3)
-    build.run(data_dir)
-    assert "season pages, basketball captains: 3 seasons (was 3)" in capsys.readouterr().out

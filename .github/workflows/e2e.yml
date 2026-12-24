@@ -1,0 +1,68 @@
+name: e2e
+
+# `!` patterns come last: they cut files out of the patterns above them. A change that only
+# touches tests runs no e2e (the backend and frontend workflows run those tests).
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "data/**"
+      - "frontend/**"
+      - "package.json"
+      - ".gitattributes"
+      - ".github/workflows/e2e.yml"
+      - "!backend/tests/**"
+      - "!frontend/**/*.test.ts"
+      - "!frontend/scripts/*.test.mjs"
+  pull_request:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "data/**"
+      - "frontend/**"
+      - "package.json"
+      - ".gitattributes"
+      - ".github/workflows/e2e.yml"
+      - "!backend/tests/**"
+      - "!frontend/**/*.test.ts"
+      - "!frontend/scripts/*.test.mjs"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.21"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.22.2"
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: uv sync --locked (backend)
+        working-directory: backend
+        run: uv sync --locked
+      - name: pnpm install --frozen-lockfile (frontend)
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+      - name: pnpm dev --then smoke
+        run: pnpm dev --then smoke

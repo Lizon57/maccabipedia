@@ -1,4 +1,8 @@
 import { vi } from "vitest";
 
+// Test files share their workers (`isolate: false` in `vitest.config.ts`), so each file starts
+// with no loaded modules: a `vi.mock` then reaches a module an earlier file had already loaded.
+vi.resetModules();
+
 // `useRouter` throws outside Next. `bfcacheId` is the same on Back and forward, new on a link.
 vi.mock("next/navigation", () => ({ useRouter: () => ({ bfcacheId: 1 }) }));

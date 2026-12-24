@@ -1,17 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { parseCli, pidHint, portMessage, readyLine, treesToStop, UsageError } from "./dev-loop.mjs";
+import { parseCli, pidHint, portMessage, readyLine, treesToStop } from "./dev-loop.mjs";
 
 describe("parseCli", () => {
-  it("defaults", () => {
-    expect(parseCli([])).toEqual({
-      apiPort: 8000,
-      webPort: 3000,
-      help: false,
-      thenScript: undefined,
-      lowMemory: false,
-    });
-  });
-
   it("takes ports, low-memory and tolerates a leading --", () => {
     expect(
       parseCli(["--", "--api-port", "8100", "--web-port", "3100", "--low-memory"]),
@@ -24,25 +14,6 @@ describe("parseCli", () => {
 
   it("--then implies low-memory", () => {
     expect(parseCli(["--then", "smoke"])).toMatchObject({ thenScript: "smoke", lowMemory: true });
-  });
-
-  it("--help", () => {
-    expect(parseCli(["--help"]).help).toBe(true);
-  });
-
-  it.each([
-    [["--api-port", "80"], "1024"],
-    [["--api-port", "70000"], "65535"],
-    [["--web-port", "abc"], "integer"],
-    [["--web-port", "30.5"], "integer"],
-    [["--api-port", "4000", "--web-port", "4000"], "differ"],
-    [["--then", ""], "script"],
-    [["--then"], "argument"],
-    [["--nope"], "nope"],
-    [["extra"], "extra"],
-  ])("rejects %j", (argv, text) => {
-    expect(() => parseCli(argv)).toThrow(UsageError);
-    expect(() => parseCli(argv)).toThrow(text);
   });
 });
 

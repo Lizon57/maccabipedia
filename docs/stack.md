@@ -30,7 +30,7 @@ The data is small; the problem is render cost, caching and editing, not scale.
 | Monitoring | JSON logs, **Sentry** free tier (web + api), an external uptime check alerting to Telegram, `pg_stat_statements` |
 | Runtime | **Docker Compose** on one VPS: `caddy`, `web`, `api`, `worker`, `db` |
 | Hosting | **Hetzner** VPS (prod + staging), **Cloudflare** CDN + DNS, **Cloudflare R2** for files and backups |
-| CI/CD | **GitHub Actions**, images in **GitHub Container Registry**. `.github/workflows/ci.yml` runs since T10 (D86): `backend`, `frontend`, `e2e`; Dependabot (`.github/dependabot.yml`, D92) opens the update PRs |
+| CI/CD | **GitHub Actions**, images in **GitHub Container Registry**. `.github/workflows/` runs since T10, one file per job by path (D86, D123): `backend`, `frontend`, `e2e`, `e2e-windows`; Dependabot (`.github/dependabot.yml`, D92) opens the update PRs |
 
 ## Why each choice
 
@@ -61,7 +61,7 @@ JSONB for the flexible parts. Mongo's strengths (documents, sharding) we don't n
 
 **Build the CMS, not Payload CMS.** Payload fits the "portals from config" idea but
 puts content in Node, owns the schema, and adds a large dependency. We build a
-`defineCollection` engine ourselves (see `config-engine.md`).
+`defineCollection` engine ourselves (not designed yet).
 
 **Playwright over Cypress.** Already used in this repo; runs Chrome, Firefox and
 WebKit (iPhone Safari); free parallel runs; screenshot comparison built in.

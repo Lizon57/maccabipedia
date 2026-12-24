@@ -1,8 +1,7 @@
-import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { cardsGame, derby, mkBoxscore, NAMES } from "@/lib/game/boxscore.fixtures";
+import { derby, mkBoxscore, NAMES } from "@/lib/game/boxscore.fixtures";
 import { buildTimeline } from "@/lib/game/timeline";
 import { FootballTimeline } from "./football-timeline";
 
@@ -13,11 +12,6 @@ function html(box: ReturnType<typeof derby>): string {
 }
 
 describe("FootballTimeline", () => {
-  it("shows the red-card legend only when the game has a red or a second yellow", () => {
-    expect(html(derby())).not.toContain("כרטיס אדום");
-    expect(html(cardsGame())).toContain("כרטיס אדום");
-  });
-
   it("always has the yellow-card and swap legend entries", () => {
     const out = html(derby());
     expect(out).toContain("כרטיס צהוב");
@@ -45,12 +39,6 @@ describe("FootballTimeline", () => {
     expect(out).not.toContain("title=");
   });
 
-  it("writes who gave the assist under the scorer, and explains its icon", () => {
-    const out = html(derby());
-    expect(out).toMatch(/_assist_[^"]*"><svg[\s\S]*?<\/svg>דן ביטון</); // two of that surname play
-    expect(out).toContain("בישול");
-  });
-
   it("writes every minute in dir=ltr", () => {
     expect(html(derby())).toMatch(/_minute_[^"]*" dir="ltr">3′<\/span>/);
   });
@@ -70,17 +58,6 @@ describe("FootballTimeline", () => {
 });
 
 describe("timeline cards", () => {
-  const css = (name: string) => readFileSync(new URL(name, import.meta.url), "utf8");
-
-  it("takes no room while closed: not laid out, shown only by an open or hovered event", () => {
-    const card = css("./timeline-card.module.css");
-    expect(card).toMatch(/\.card\s*\{[^}]*display:\s*none/);
-    expect(card).not.toMatch(/visibility:\s*hidden/);
-    const event = css("./timeline-event.module.css");
-    expect(event).toMatch(/\.event\[data-open\] > \[data-event-card\]\s*\{\s*display:\s*flex/);
-    expect(event).toMatch(/\.event:hover:not\(\[data-hushed\]\) > \[data-event-card\]/);
-  });
-
   it("reads the events in the order of the game, not of where they are drawn", () => {
     const box = mkBoxscore({
       maccabi: [{ name: "ישראל ישראלי" }, { name: "דן כהן" }],

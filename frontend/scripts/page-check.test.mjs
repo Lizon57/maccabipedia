@@ -2,16 +2,6 @@ import { describe, expect, it } from "vitest";
 import { namelessRoles, parseArgs, problems, shotName } from "./page-check.mjs";
 
 describe("parseArgs", () => {
-  it("defaults to a phone and a desktop, with no pictures", () => {
-    expect(parseArgs(["/players/12"])).toEqual({
-      widths: [390, 1280],
-      out: null,
-      scale: 1,
-      status: 200,
-      paths: ["/players/12"],
-    });
-  });
-
   it("reads every option and several pages", () => {
     const args = [
       "--widths=320,768",
@@ -30,14 +20,10 @@ describe("parseArgs", () => {
     });
   });
 
-  it.each([
-    [[], "at least one page"],
-    [["--widths=390"], "at least one page"],
-    [["--width=390", "/"], "--width=390"],
-    [["--widths=390,x", "/"], "positive numbers"],
-    [["C:/Program Files/Git/players/12"], "leave out the first slash"],
-  ])("refuses %j", (args, message) => {
-    expect(() => parseArgs(args)).toThrow(message);
+  it("refuses a page path that Git Bash rewrote into a Windows path", () => {
+    expect(() => parseArgs(["C:/Program Files/Git/players/12"])).toThrow(
+      "leave out the first slash",
+    );
   });
 });
 

@@ -40,6 +40,7 @@ the work (a junior through the tech lead, docs through the docs maintainer).
   for names, paths or files the task renamed or retired; the `CLAUDE.md` Layout and
   commands tables match the tree; new docs the user wants tracked are in `.gitignore`'s
   allow-list (ask if unsure).
+- **Doc size limits** (`docs-maintainer.md`, D123): `wc -c` on the limited docs and the longest row of `decisions.md`; over a limit goes back to the docs maintainer. Delete the finished task's section from `roadmap-notes.md`, and keep Done at the last 10 tasks.
 - **Agents:** no task agent is still running; stop only those this session started.
 
 ## 3. Health review (every 3 finished tasks)
@@ -72,7 +73,7 @@ The roadmap must hold **10 open tasks in priority order** after this step.
    specific changes they want and why (the tech lead on effort, dependencies and
    feasibility, and may push back; the product manager on reader value). At most two
    rounds. Whatever they still disagree on goes to the user as one short question.
-3. **Write it.** The tech lead writes `docs/roadmap.md`: Open table sorted by priority with a
+3. **Write it.** The tech lead writes `docs/roadmap.md` (a task's notes go in `docs/roadmap-notes.md`): Open table sorted by priority with a
    `Priority` column (1 = next), every row with owner, need, effort, status `open`. Fix
    any row that is out of date with what the finished task changed.
 

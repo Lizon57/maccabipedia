@@ -107,12 +107,17 @@ A convention that changes the plan gets both a bullet and a decision row (D89).
 - Find a game by `wiki_page_id`, never by ID: adding a row to the sample moves IDs.
 - Tests run in parallel (`-n 6 --dist worksteal`), so a test never depends on another's order or on a fixed port or shared path (D118).
 - Shared helpers live in `tests/dataset/helpers.py`; no test file imports from another.
+- Front-end test files share their workers (`isolate: false`, less than half the time): a test that replaces a global or spies on one puts it back in `afterEach`. Module mocks are safe, because `vitest.setup.ts` clears the loaded modules before each file.
+- A rule is tested once, where it lives; a higher layer (render, page, browser) tests only what it adds, so a change breaks one test, not five (D123).
+- No test matches the text of a source file outside `styles/`, except a guard that keeps two files in agreement (the breakpoint in CSS and in `DESKTOP_QUERY`, the hero art's imports); what the reader sees is checked in a browser, because a text match passes when the page is broken and fails on a harmless rewrite (D123).
 
 ## Docs and tasks
 
 - A choice that changes the plan gets a row in `docs/decisions.md`, and the docs it touches
   are updated in the same commit.
 - Conventions live here, decisions in `decisions.md` (D89).
+- A doc says what the code cannot say: why, the rule behind a choice, a measured fact, a trap, a limit, where to look. Never sizes, names or file lists the code holds (D123).
+- Each doc has a size limit; the numbers are in `.claude/agents/docs-maintainer.md` (D123).
 
 ## Git
 

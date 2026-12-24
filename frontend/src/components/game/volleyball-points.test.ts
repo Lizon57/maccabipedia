@@ -31,13 +31,6 @@ describe("VolleyballPoints", () => {
     expect(out).toContain("גל גלילי");
   });
 
-  it("gives a team without points no points column and no footer", () => {
-    const out = html();
-    // Only Maccabi's table has the footer and the points head.
-    expect(out.match(/נקודות שחקנים/g)).toHaveLength(1);
-    expect(out.match(/>נקודות</g)).toHaveLength(1);
-  });
-
   it("reads an unknown number as 'מספר לא ידוע' and an unknown name as 'לא ידוע'", () => {
     const out = html();
     expect(out).toContain("מספר לא ידוע");

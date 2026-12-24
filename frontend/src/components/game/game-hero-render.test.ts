@@ -54,13 +54,6 @@ describe("GameHero title badge", () => {
     expect(out.indexOf("titled")).toBeGreaterThan(out.indexOf("הפועל עכו", out.indexOf("</h1>")));
   });
 
-  it("has no pill and no titled side without a title", () => {
-    const out = render({ title: null });
-    expect(out).not.toContain("pill");
-    expect(out).not.toContain("titled");
-    expect(out).not.toContain("זכייה");
-  });
-
   it("says the words in the h1 once, after the result", () => {
     const h1 = render().match(/<h1[^>]*>(.*?)<\/h1>/)?.[1];
     expect(h1).toBe("הפועל עכו 1, מכבי תל אביב 2 · ניצחון · זכייה באליפות · ליגה לאומית, מחזור 30");

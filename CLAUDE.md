@@ -115,11 +115,11 @@ Never edit that repository from here.
 | Path | What |
 |---|---|
 | `.claude/agents/` | The team (see Workflow) |
-| `docs/` | Roadmap, task files, decisions, architecture, stack, data pipeline, API, front end, games, features, target schema (partly tracked: see `.gitignore`) |
+| `docs/` | Roadmap and its notes, task files, decisions, architecture, stack, data pipeline, API, front end, pages (what each page shows), games, features, target schema (partly tracked: see `.gitignore`) |
 | `docs/conventions.md` | The standing rules, imported above |
-| `frontend/` | The Next.js app (pnpm): site shell, game, season and player pages, shared UI blocks, generated API types, RTL and no-red checks (`docs/frontend.md`) |
+| `frontend/` | The Next.js app (pnpm): site shell, game, season and player pages, shared UI blocks, generated API types, RTL and no-red checks (`docs/frontend.md`; what each page shows: `docs/pages.md`) |
 | `backend/` | The Python project (uv): `mp-data` pipeline and the read API `mp-api` (`docs/data-pipeline.md`, `docs/api.md`) |
-| `.github/workflows/ci.yml` | CI: `backend`, `frontend`, `e2e` jobs (D86) |
+| `.github/workflows/` | CI, one file per job by path: `backend.yml`, `frontend.yml`, `e2e.yml`, `e2e-windows.yml` (also weekly); a docs-only push starts nothing (D86, D123) |
 | `.github/dependabot.yml` | Dependabot: weekly dependency PRs for `frontend`, `backend` and the workflows (D92) |
 | `data/` | Committed raw Cargo snapshot, ID registry (`ids.json`) and static JSON |
 
@@ -134,7 +134,7 @@ Commands, from `backend/` (the data folder of every `mp-data` and `mp-api` comma
 | `uv run mp-data check` | Validate `data/static/` |
 | `uv run mp-api serve [--data-dir PATH] [--host H] [--port N]` | Serve the read API from the data folder's `static/` (default `127.0.0.1:8000`) |
 | `uv run mp-api openapi [--check]` | Write `backend/openapi.json`; with `--check`, fail if it is out of date |
-| `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest -n 6 --dist worksteal` | Quality gate (about 40 s; a single test file is faster without `-n`) |
+| `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest -n 6 --dist worksteal` | Quality gate (about 30 s; a single test file is faster without `-n`) |
 
 From `frontend/` (pnpm; `docs/frontend.md`):
 

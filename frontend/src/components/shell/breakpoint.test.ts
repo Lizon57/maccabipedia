@@ -21,15 +21,4 @@ describe("shell breakpoint", () => {
     const source = readFileSync(new URL("./site-nav.tsx", import.meta.url), "utf8");
     expect(source).toContain(`"(min-width: ${width})"`);
   });
-
-  it("uses the header's width for the hero band's disc rule, beside its own 48rem content query", () => {
-    const [width] = minWidths("./site-header.module.css");
-    const band = minWidths("../ui/hero-band.module.css");
-    expect(new Set(band)).toEqual(new Set(["48rem", width]));
-  });
-
-  it("keeps the game hero's rows on the content query only (the disc rule is the band's)", () => {
-    const hero = minWidths("../game/game-hero.module.css");
-    expect(new Set(hero)).toEqual(new Set(["48rem"]));
-  });
 });

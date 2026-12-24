@@ -7,7 +7,7 @@ One game table per sport (`static/<sport>/games/<season>.json`), **identical col
 every sport** (D60, D62). The sport is the folder, never a field. A fact a sport lacks is
 null (`penalties` outside football).
 
-What happened in a game (lineups, events, player lines, periods, coaches) is in separate tables keyed by `game_id`: `data-pipeline.md` (Players, events and periods); how the API and page show them: `api.md`, `frontend.md` (Boxscore).
+What happened in a game (lineups, events, player lines, periods, coaches) is in separate tables keyed by `game_id`: `data-pipeline.md` (Players, events and periods); how the API and page show them: `api.md`, `pages.md` (Boxscore).
 
 ## A game record
 

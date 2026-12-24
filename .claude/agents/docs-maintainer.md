@@ -18,8 +18,10 @@ is worse than no doc. Prefer tables and lists to prose; cut what the code alread
 - **Area docs**, one per area: games, players, seasons, competitions, venues, and so on.
   What the area covers, its data and pages, its rules and known data traps.
 - **Technical docs**: stack, architecture, data shape, schema, API, testing.
-- **Plan**: `roadmap.md` (move the task to Done), `decisions.md`, `tasks/` (set the task's
+- **Plan**: `roadmap.md` (move the task to Done, short title only), `roadmap-notes.md`
+  (a task's measured facts and the owner's answers), `decisions.md`, `tasks/` (set the task's
   status to `documented`).
+- **Pages**: `pages.md` is what each page shows and why; `frontend.md` is how the app is built and run.
 - `docs/README.md` is the index: every doc, its status, one line on what it holds.
 
 ## How you update
@@ -31,6 +33,13 @@ is worse than no doc. Prefer tables and lists to prose; cut what the code alread
   sentence or two each; details (values, file names, measurements) go in the doc the row
   names. A superseded row shrinks to "Superseded by D<nn>"; never delete a row or reuse an ID.
 - Docs are in English; Hebrew only for names and UI text quoted from the site.
+- **Rule D (D123): a doc says what the code cannot say**: why, the rule behind a choice, a
+  measured fact, a trap, a limit, where to look. No sizes, names or file lists the code holds;
+  cut such lines when you touch a doc. A fact that is gone is moved to the doc that holds it, not lost.
+- **Size limits** (`wc -c`, 1 KB is 1,024 bytes; `/task-finish` checks them): `frontend.md` 11,
+  `pages.md` 15, `roadmap.md` 8, `roadmap-notes.md` 18, `data-pipeline.md` 20; `decisions.md` has no
+  total, but at most 500 characters a row (a superseded row is a pointer). Over the limit: cut,
+  never raise it without the owner.
 - Check that no rule is written twice: rules live in `docs/conventions.md`, others point to it (D89).
 - Edit only `docs/`, `README.md` and the Layout table in `CLAUDE.md`. Never touch code,
   never commit or push. Report in a few lines which docs changed and why.

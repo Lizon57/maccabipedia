@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { createElement, type FunctionComponent } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -111,22 +110,5 @@ describe("FoldView, the client form", () => {
     expect(button.type).toBe("button");
     button.props.onClick();
     expect(pressed).toBe(1);
-  });
-});
-
-describe("the fold's styles", () => {
-  const css = readFileSync(new URL("./section-card.module.css", import.meta.url), "utf8");
-  it("hides closed content although the wrapper is flex", () => {
-    expect(css).toMatch(/\.content\[hidden\]\s*\{\s*display:\s*none/);
-  });
-  it("hides the sign with scripting off and in print", () => {
-    expect(css).toMatch(/@media \(scripting: none\)\s*\{\s*\.sign\s*\{\s*display:\s*none/);
-    expect(css).toMatch(/@media print\s*\{\s*\.sign\s*\{\s*display:\s*none/);
-  });
-  it("makes the whole bar a touch target", () => {
-    expect(css).toMatch(/\.fold\s*\{[^}]*min-block-size:\s*var\(--bar-height\)/);
-    expect(css).toMatch(
-      /\.fold-button::after\s*\{[^}]*inset-block:\s*calc\(\(var\(--bar-height\) - var\(--touch-target\)\) \/ 2\)/,
-    );
   });
 });

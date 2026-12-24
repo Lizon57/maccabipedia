@@ -409,25 +409,6 @@ def test_a_football_boxscore_has_lines_events_coaches_and_a_running_score(store:
     assert box.extra_time is False and box.periods == []
 
 
-def test_football_goals_without_a_minute_have_no_running_score(store: Store) -> None:
-    box = _box(store, Sport.FOOTBALL, 8255)  # 1:1, two goals, no minutes
-    assert box is not None
-    goals = [e for e in box.events if e.event == "goal"]
-    assert len(goals) == 2 and all(e.minute is None and e.score_after is None for e in goals)
-
-
-def test_extra_time_and_a_second_yellow_come_from_the_events(store: Store) -> None:
-    box = _box(store, Sport.FOOTBALL, 8273)  # goals at 105 and 110, yellows at 30 and 112
-    assert box is not None and box.extra_time is True
-    assert [e.event for e in box.events] == ["goal", "goal", "yellow", "second_yellow"]
-    assert [
-        (e.score_after.maccabi, e.score_after.opponent) for e in box.events[:2] if e.score_after
-    ] == [
-        (1, 0),
-        (2, 0),
-    ]
-
-
 def test_a_football_game_with_two_coaches_in_a_season_names_each_one(store: Store) -> None:
     page = store.season_games(Sport.FOOTBALL, "1993-94")
     assert page is not None

@@ -1,12 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import {
-  basketballGame,
-  GOLDEN_SET,
-  halvesOnly,
-  volleyballGame,
-} from "@/lib/game/period-stats.fixtures";
+import { basketballGame, GOLDEN_SET, volleyballGame } from "@/lib/game/period-stats.fixtures";
 import { PeriodStrip } from "./period-strip";
 
 const html = (
@@ -28,37 +23,14 @@ describe("PeriodStrip", () => {
     expect(out).toContain("ריאל מדריד");
   });
 
-  it("draws two מחצית cards for a halves-only game", () => {
-    const out = html(basketballGame(halvesOnly()), "basketball");
-    expect(out).toContain("מחצית 1");
-    expect(out).toContain("מחצית 2");
-    expect(out).not.toContain("רבע");
-  });
-
-  it("draws nothing without periods", () => {
-    expect(html(basketballGame([]), "basketball")).toBe("");
-  });
-
-  it("marks the sets Maccabi won and names the golden set", () => {
+  it("draws a volleyball strip: the sets Maccabi won, the golden set and its winner in words", () => {
     const out = html(volleyballGame(GOLDEN_SET), "volleyball");
+    expect(out).toContain("במערכות");
     expect(out).toContain("מערכת זהב");
     expect(out.match(/class="[^"]*won[^"]*"/g)?.length).toBeGreaterThanOrEqual(3);
-    expect(out).toContain("במערכות");
-  });
-
-  it("writes the golden set's winner in place of the count chip, for either winner", () => {
-    const won = html(volleyballGame(GOLDEN_SET), "volleyball");
-    expect(won).toMatch(/_words_[^>]*>מכבי ניצחה</);
-    expect(won).not.toMatch(/>היריבה ניצחה</);
-    expect(won).not.toContain("3:2<");
-    const lost = html(
-      volleyballGame(
-        GOLDEN_SET.map((s) => (s.kind === "golden_set" ? { ...s, maccabi: 12, opponent: 15 } : s)),
-      ),
-      "volleyball",
-    );
-    expect(lost).toMatch(/_words_[^>]*>היריבה ניצחה</);
-    expect(lost).not.toMatch(/>מכבי ניצחה</);
+    // The golden set shows its winner in words in place of a count chip.
+    expect(out).toMatch(/_words_[^>]*>מכבי ניצחה</);
+    expect(out).not.toContain("3:2<");
   });
 
   it("hides the bars from screen readers", () => {

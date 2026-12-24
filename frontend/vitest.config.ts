@@ -11,6 +11,10 @@ export default defineConfig({
     },
   },
   test: {
+    // Test files share their workers: a worker a file costs more than the tests themselves
+    // (7.4 s to 3.2 s, measured 2026-12-24). `vitest.setup.ts` clears the loaded modules
+    // before each file; a test that changes a global must put it back.
+    isolate: false,
     environment: "node",
     setupFiles: ["./vitest.setup.ts"],
     include: ["src/**/*.test.ts", "scripts/**/*.test.mjs"],

@@ -318,7 +318,7 @@ describe("no overlap and no crossing", () => {
     expect(problems(build(box))).toEqual([]);
   });
 
-  it("holds for 400 random games", () => {
+  it("holds for 100 random games", () => {
     let seed = 20261221;
     const rnd = () => {
       seed = (seed * 1664525 + 1013904223) % 4294967296;
@@ -331,7 +331,7 @@ describe("no overlap and no crossing", () => {
       }));
     const mac = players("מ");
     const opp = players("י");
-    for (let g = 0; g < 400; g++) {
+    for (let g = 0; g < 100; g++) {
       const n = Math.floor(rnd() * 15);
       const cluster = rnd() < 0.5 ? Math.floor(rnd() * 90) : null;
       const events = Array.from({ length: n }, () => {

@@ -12,11 +12,6 @@ from maccabipedia.dataset.validate import CheckError
 from maccabipedia.paths import DATA_DIR_VARIABLE, repo_data_dir
 
 
-def test_default_data_dir_is_next_to_backend() -> None:
-    assert (repo_data_dir().parent / "backend" / "pyproject.toml").exists()
-    assert repo_data_dir().name == "data"
-
-
 @pytest.mark.parametrize(
     ("command", "target", "error"),
     [

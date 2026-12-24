@@ -7,8 +7,6 @@ Every number is worked out by hand from the raw fixture rows and the sample's ad
 from datetime import date
 from typing import Any
 
-import pytest
-
 from maccabipedia.api.schemas import SeasonGames, SquadPlayer
 from maccabipedia.api.store.static import StaticStore
 from maccabipedia.domain.enums import Sport
@@ -113,60 +111,21 @@ def test_volleyball_2022_23_squad_and_staff(sample_store: StaticStore) -> None:
     assert [(s.name, s.role) for s in page.squad.staff] == [("ב", "יושב ראש")]
 
 
-@pytest.mark.parametrize(
-    ("sport", "slug", "expected"),
-    [
-        # גרונדמן: 8254 W, 8255 D, 8256 W, 8261 D, 8267 W, 8273 W (9000001-3 name no coach)
-        (
-            Sport.FOOTBALL,
-            "1976-77",
-            [("יעקב גרונדמן", date(1976, 9, 18), date(1977, 2, 1), 6, 4, 2, 0)],
-        ),
-        # The sample names a second coach for 8958 (1:1, lost on penalties) and 8963 (2:1).
-        (
-            Sport.FOOTBALL,
-            "1993-94",
-            [
-                ("אברהם גרנט", date(1993, 9, 11), date(1993, 12, 25), 2, 1, 0, 1),
-                (SECOND_COACH, date(1994, 1, 18), date(1994, 2, 19), 2, 1, 0, 1),
-            ],
-        ),
-        # 55558 W (105:103), 56169 L, 56168 L, 57800 W
-        (
-            Sport.BASKETBALL,
-            "2025-26",
-            [("עודד קטש", date(2025, 12, 16), date(2026, 2, 1), 4, 2, 0, 2)],
-        ),
-        # 36517 W, 36521 L, 36526 L, 36545 W
-        (
-            Sport.VOLLEYBALL,
-            "2022-23",
-            [("גל גלילי", date(2023, 2, 7), date(2023, 4, 19), 4, 2, 0, 2)],
-        ),
-    ],
-)
-def test_the_coaches_in_date_order_with_their_records(
-    sample_store: StaticStore, sport: Sport, slug: str, expected: list[tuple[Any, ...]]
-) -> None:
-    coaches = season(sample_store, sport, slug).squad.coaches
+def test_the_coaches_in_date_order_with_their_records(sample_store: StaticStore) -> None:
+    # The sample names a second coach for 8958 (1:1, lost on penalties) and 8963 (2:1).
+    coaches = season(sample_store, Sport.FOOTBALL, "1993-94").squad.coaches
     got = [
         (c.person.name, c.first_game, c.last_game, c.games, c.wins, c.draws, c.losses)
         for c in coaches
     ]
-    assert got == expected
+    assert got == [
+        ("אברהם גרנט", date(1993, 9, 11), date(1993, 12, 25), 2, 1, 0, 1),
+        (SECOND_COACH, date(1994, 1, 18), date(1994, 2, 19), 2, 1, 0, 1),
+    ]
 
 
-@pytest.mark.parametrize(
-    ("sport", "slug", "partial"),
-    [
-        # A game with a score and fewer Maccabi lines than a team fields makes it partial.
-        (Sport.FOOTBALL, "1976-77", True),  # 8256 has a score and no lineup
-        (Sport.FOOTBALL, "1937-38", False),  # no games
-        (Sport.BASKETBALL, "1976-77", False),  # 5 lines in each played official game; 64608 awarded
-        (Sport.BASKETBALL, "2025-26", True),  # 55558 has 1 line, the others none
-        (Sport.VOLLEYBALL, "1976-77", True),  # 40218 has 2 lines of 6
-        (Sport.VOLLEYBALL, "2022-23", True),  # 36517 has 1 line
-    ],
-)
-def test_partial_lineups(sample_store: StaticStore, sport: Sport, slug: str, partial: bool) -> None:
-    assert season(sample_store, sport, slug).squad.lineups_partial is partial
+def test_a_played_game_with_a_score_and_no_lineup_makes_the_lineups_partial(
+    sample_store: StaticStore,
+) -> None:
+    # 8256 has a score and no lineup; the size rule itself is in `dataset/test_squad_rules.py`.
+    assert season(sample_store, Sport.FOOTBALL, "1976-77").squad.lineups_partial is True

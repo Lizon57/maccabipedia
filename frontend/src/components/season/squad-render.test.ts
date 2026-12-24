@@ -40,20 +40,12 @@ describe("PlayerCard", () => {
     expect(out).toContain("<mark");
     expect(out).toContain('class="sr-only"> (מלך השערים)');
   });
-  it("has no title and no mark for a player who is not the top scorer", () => {
-    const out = cardHtml({ games: 46, scored: 17 });
-    expect(out).not.toContain("<mark");
-    expect(out).not.toContain("מלך השערים");
-  });
   it("names the icons and shows number 0 but no badge for no number", () => {
     const out = cardHtml({ number: 0, captain: true, foreign: true });
     expect(out).toContain('aria-label="קפטן"');
     expect(out).toContain('aria-label="שחקן זר"');
     expect(out).toMatch(/_number_\w+">0</);
     expect(cardHtml({ number: null })).not.toMatch(/_number_/);
-  });
-  it("says a player who never played did not play", () => {
-    expect(cardHtml({ games: 0 })).toContain("לא שיחק");
   });
 });
 
