@@ -1,6 +1,4 @@
 .root {
-  --legend-space: var(--space-1); /* on top of the section's own gap */
-
   padding-block-start: var(--space-6);
 }
 

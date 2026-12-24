@@ -140,6 +140,7 @@ again when that part is rebuilt here, unless a newer row says otherwise.
 | D128 | **Song text is structured, never HTML** (T49): lists of runs with bold, outside links and page links; the API resolves page links, only for pages we hold | The front end draws it without parsing; T32 turns links on with no change | HTML from the wiki; links resolved in the browser |
 | D129 | **Chords are hand-written files** `data/chords/<wiki page id>.cho` (T49); the build refuses them, with a warning, when the words differ from the wiki's | A chord must never stand over the wrong word; no source of chords exists | Chords in the wiki's text; showing them anyway |
 | D130 | **One CD-cover picture in `frontend/public/songs/`** (T49), the wiki's 480px version, until T34 settles picture storage | One song's page has it; no storage yet | Hot-linking the wiki's file |
+| D131 | **A legend opens from its section's title** (T46, owner chose mockup B, 2026-12-25, without the "?" icon): the title gets a dotted underline; a sheet on phones, a window under the title from 48rem. The browser's `popover` plus CSS anchor positioning, no script of ours. On a folding bar the title opens the legend and the rest folds. Quarters' and sets' team colours stay in view at the end of the title's row. Rejected: a "?" icon, a row in the page, one legend per page, our own script. |
 
 ## Open
 

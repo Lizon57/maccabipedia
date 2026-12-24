@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { type LegendGroup, LegendSwatch } from "@/components/ui/legend";
 import { SectionCard } from "@/components/ui/section-card";
 import type { Boxscore } from "@/lib/api/types";
 import { buildPeriods, type PeriodCard, type PeriodSport } from "@/lib/game/periods";
@@ -9,6 +10,13 @@ const TITLE_ID = "flow-title";
 
 /** Cards per row on a wide screen: four quarters, five sets. */
 const COLUMNS = { basketball: 4, volleyball: 5 } as const;
+
+const WON_SET: LegendGroup[] = [
+  {
+    key: "won",
+    entries: [{ key: "won", sign: <LegendSwatch kind="won-set" />, label: "מערכה שמכבי ניצחה" }],
+  },
+];
 
 function shareStyle(share: number): CSSProperties {
   return { "--share": `${share}%` } as CSSProperties;
@@ -72,6 +80,22 @@ function Card({
   );
 }
 
+/** Whose colour is whose on the bars: always in view, because the bars mean nothing without it. */
+function Teams({ maccabi, opponent }: { maccabi: string; opponent: string }) {
+  return (
+    <p className={styles.teams}>
+      <span className={styles.team}>
+        <LegendSwatch kind="maccabi" />
+        {maccabi}
+      </span>
+      <span className={styles.team}>
+        <LegendSwatch kind="opponent" />
+        {opponent}
+      </span>
+    </p>
+  );
+}
+
 /** "מהלך המשחק" for basketball (quarters, overtimes or two halves) and volleyball (sets): one
  * card per period: a set's score, bars scaled to the highest period and the running score.
  * Below 48rem basketball shows two cards in a row and volleyball becomes one row per set (same
@@ -88,7 +112,14 @@ export function PeriodStrip({ boxscore, sport }: { boxscore: Boxscore; sport: Pe
   } as CSSProperties;
   const strip = model.sport === "volleyball" ? styles["strip-sets"] : styles["strip-quarters"];
   return (
-    <SectionCard id={TITLE_ID} title="מהלך המשחק">
+    <SectionCard
+      id={TITLE_ID}
+      title="מהלך המשחק"
+      action={<Teams maccabi={model.maccabiName} opponent={model.opponentName} />}
+      legend={
+        model.sport === "volleyball" && model.cards.some((card) => card.won) ? WON_SET : undefined
+      }
+    >
       <div className={strip}>
         {model.sport === "volleyball" ? (
           <p className={styles["row-head"]} aria-hidden="true">
@@ -111,16 +142,6 @@ export function PeriodStrip({ boxscore, sport }: { boxscore: Boxscore; sport: Pe
             />
           ))}
         </ol>
-        <p className={styles.legend}>
-          <span className={styles["legend-item"]}>
-            <span className={`${styles.swatch} ${styles.maccabi}`} />
-            {model.maccabiName}
-          </span>
-          <span className={styles["legend-item"]}>
-            <span className={`${styles.swatch} ${styles.opponent}`} />
-            {model.opponentName}
-          </span>
-        </p>
       </div>
     </SectionCard>
   );

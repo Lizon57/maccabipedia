@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { DataTable, Td, Th, Tr } from "@/components/ui/data-table";
 import { KindIcon } from "@/components/ui/kind-icon";
-import { Legend } from "@/components/ui/legend";
+import { iconLegend } from "@/components/ui/legend";
 import { MaybeLink } from "@/components/ui/maybe-link";
 import { PlayerIcon } from "@/components/ui/player-icons";
 import { SectionCard } from "@/components/ui/section-card";
@@ -162,7 +162,6 @@ export function CareerSection({ model }: { model: PlayerModel }) {
         )}
         <Foot columns={columns} cells={model.total} />
       </DataTable>
-      <Legend items={model.legend} />
     </>
   );
   const kind = (
@@ -213,7 +212,7 @@ export function CareerSection({ model }: { model: PlayerModel }) {
     </>
   );
   return (
-    <SectionCard id={CAREER_HEADING} title={CAREER_TITLE} bar>
+    <SectionCard id={CAREER_HEADING} title={CAREER_TITLE} bar legend={iconLegend(model.legend)}>
       <div className={styles.career}>
         <div
           className={model.titles === null ? styles.grid : `${styles.grid} ${styles["with-side"]}`}

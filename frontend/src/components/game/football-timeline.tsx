@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { type LegendEntry, type LegendGroup, LegendSwatch } from "@/components/ui/legend";
 import { SectionCard } from "@/components/ui/section-card";
 import type { Tick, TimelineLabel, TimelineMark, TimelineModel } from "@/lib/game/timeline";
 import { inGameOrder } from "@/lib/game/timeline-place";
@@ -113,7 +114,31 @@ function eventsOf(model: TimelineModel): ReactNode[] {
     .map((event) => event.node);
 }
 
-/** "מהלך המשחק": the bar, its goal labels and marks, then the legend. Server-rendered; the strip
+/** What the bar's colours and the marks mean. A yellow card and a swap are always there, the other marks
+ * only when the game has them. A gray bar (the score is not
+ * known all through) has no colours to explain. */
+function legendOf(model: TimelineModel): LegendGroup[] {
+  const colours: LegendEntry[] = [
+    { key: "lead", sign: <LegendSwatch kind="maccabi" />, label: "מכבי ביתרון" },
+    { key: "level", sign: <LegendSwatch kind="level" />, label: "שוויון" },
+    { key: "behind", sign: <LegendSwatch kind="opponent" />, label: "היריבה ביתרון" },
+  ];
+  const marks: LegendEntry[] = [];
+  if (model.legend.assist) {
+    marks.push({ key: "assist", sign: <EventIcon kind="assist" />, label: "בישול" });
+  }
+  marks.push({ key: "yellow", sign: <EventIcon kind="yellow-card" />, label: "כרטיס צהוב" });
+  if (model.legend.red) {
+    marks.push({ key: "red-card", sign: <EventIcon kind="red-card" />, label: "כרטיס אדום" });
+  }
+  marks.push({ key: "swap", sign: <EventIcon kind="sub-swap" />, label: "חילוף" });
+  if (model.hasUnknownMinute) marks.push({ key: "unknown", sign: "*", label: "דקה לא ידועה" });
+  const groups: LegendGroup[] = [{ key: "marks", name: "הסימנים", entries: marks }];
+  if (model.lead) groups.unshift({ key: "colours", name: "הצבע על הפס", entries: colours });
+  return groups;
+}
+
+/** "מהלך המשחק": the bar, its goal labels and marks; the title opens the legend. Server-rendered; the strip
  * is a focusable, named region that scrolls sideways when the bar (820px at least) is wider than
  * the box. Every event is a button that opens its card (`timeline-event`). */
 export function FootballTimeline({ model }: Props) {
@@ -157,7 +182,7 @@ export function FootballTimeline({ model }: Props) {
     </section>
   );
   return (
-    <SectionCard id={TITLE_ID} title="מהלך המשחק">
+    <SectionCard id={TITLE_ID} title="מהלך המשחק" legend={legendOf(model)}>
       <div
         className={
           model.overflow === 0 ? `${styles["timeline-box"]} ${styles.fits}` : styles["timeline-box"]
@@ -196,45 +221,6 @@ export function FootballTimeline({ model }: Props) {
             <span className={styles.fade} aria-hidden="true" />
           </div>
         </div>
-        {model.hasUnknownMinute ? <p className={styles.footnote}>* דקה לא ידועה</p> : null}
-        <p className={styles.legend}>
-          {model.lead ? (
-            <>
-              <span className={styles["legend-item"]}>
-                <span className={`${styles.swatch} ${styles.lead}`} />
-                מכבי ביתרון
-              </span>
-              <span className={styles["legend-item"]}>
-                <span className={`${styles.swatch} ${styles.level}`} />
-                שוויון
-              </span>
-              <span className={styles["legend-item"]}>
-                <span className={`${styles.swatch} ${styles.behind}`} />
-                היריבה ביתרון
-              </span>
-            </>
-          ) : null}
-          {model.legend.assist ? (
-            <span className={styles["legend-item"]}>
-              <EventIcon kind="assist" />
-              בישול
-            </span>
-          ) : null}
-          <span className={styles["legend-item"]}>
-            <EventIcon kind="yellow-card" />
-            כרטיס צהוב
-          </span>
-          {model.legend.red ? (
-            <span className={styles["legend-item"]}>
-              <EventIcon kind="red-card" />
-              כרטיס אדום
-            </span>
-          ) : null}
-          <span className={styles["legend-item"]}>
-            <EventIcon kind="sub-swap" />
-            חילוף
-          </span>
-        </p>
       </div>
     </SectionCard>
   );

@@ -18,17 +18,17 @@ The reader sees a navy hero (breadcrumb, competition line, the two teams with th
 
 ### Boxscore (D94-D99)
 
-`components/game/boxscore.tsx`, from `GameDetail.boxscore`. Football: a timeline, then lineups. Basketball: a strip of quarters, then a stat table per team. Volleyball: a strip of sets, then a points table. Awarded games show nothing; a game with no boxscore shows one muted line.
+`components/game/boxscore.tsx`, from `GameDetail.boxscore`. Football: a timeline, then lineups. Basketball: a strip of quarters, then a stat table per team. Volleyball: a strip of sets, then a points table. Legends (incl. "* דקה לא ידועה", volleyball "מערכה שמכבי ניצחה") open from the section's title (D131). Awarded games show nothing; a game with no boxscore shows one muted line.
 
-- **Timeline layout is computed once, on the server, at 820px with conservative label widths (D97).** The bar never renders narrower; narrower boxes scroll sideways. So no browser measuring, no server / client difference, and no label overlap. Minute order beats even spacing: marks are never spread past a neighbour. Placement prefers the later goal on top (owner, 2026-12-24).
+- **Timeline layout is computed once, on the server, at 820px with conservative label widths (D97).** The bar never renders narrower. No browser measuring, no label overlap. Minute order beats even spacing: marks are never spread past a neighbour. Placement prefers the later goal on top (owner, 2026-12-24).
 - **An assist is shown only when one goal and one assist of that team share the minute**, because the wiki does not tie them. 11 of 10,044 goals are ambiguous and show none; never on an own goal (D122).
-- **Unknown minutes:** events sit in a `*` end zone after the last mark, in the wiki's order, with no fill (the wiki lists events by player, not time; `*` is the owner's rule). A goal without a minute makes the whole bar gray with no lead colours and no chips; no goal or card with a minute, no timeline.
+- **Unknown minutes:** events sit in a `*` end zone after the last mark, in the wiki's order, with no fill (the wiki lists events by player, not time). A goal without a minute makes the whole bar gray with no lead colours and no chips; no goal or card with a minute, no timeline.
 - **Every event is a button opening a small card** (minute, score, a row per player with a word), not a `title` tooltip: touch has no hover (D122). Extra time is a minute above 100 (no flag, D96).
 - **Red card:** the one red in the site (D98). A second yellow is a yellow and a red icon side by side.
 - **Sort orders are the owner's designs (D99):** football goalkeeper, then number, substitutes by minute on; basketball starters, then minutes, points, number; volleyball points, then number. The wiki's order breaks ties. A team with no known number has no number column.
 - **Coach** beside the team name, not under the table; "לא ידוע" muted when unknown; a placeholder player name (`לא-ידוע-…`) shows "לא ידוע" (owner, 2026-12-24, D120).
 - **Team tabs:** the server renders the phone state (Maccabi selected, the other panel `hidden`); from 48rem or with scripts off every panel shows, so nothing jumps at hydration and no-JS readers get both teams (D99).
-- **Basketball:** a stat nobody recorded in the whole game is dropped (the wiki stores it as 0, D96). On phones the number, name and points stay in view while the table scrolls sideways, because the points are what people look for (D122).
+- **Basketball:** a stat nobody recorded in the whole game is dropped (the wiki stores it as 0, D96). On phones the number, name and points stay in view while the table scrolls sideways (D122).
 - **Volleyball:** the golden set never changes the sets count; its cell says who won (D96). "מטעויות היריבה" is `total_points` minus the players' points, hidden below 0 or with points missing.
 - **Not yet proved:** a real screen reader, non-Chrome browsers (`frontend.md`).
 
@@ -61,7 +61,7 @@ The reader sees a hero (month span of the official games, the season as `<h1>`, 
 
 From `SeasonGames.squad`, official games only; the title bar folds like the games list's (closed: the player count); position rows do not fold.
 
-- **One card at every width** (owner, 2026-12-22): the number as a box on the corner. A player is a card or in the few-games line, never both; the legend is made from the cards.
+- **One card at every width** (owner, 2026-12-22): the number as a box on the corner. A player is a card or in the few-games line, never both; its legend is made from the cards.
 - **Number:** none when unknown, never "לא ידוע"; 0 is a real shirt in basketball. A zero stat is left out; one is in words ("שער אחד").
 - **Unknown goals:** goals unknown all season: games only, no top scorer.
 - **Few games:** two or more players of a position with up to 3 games beside others with more go in one line under the cards; the top scorer keeps a card.
@@ -75,7 +75,7 @@ The reader sees a hero, details, a titles card and the career table by season, k
 
 - **Names lead here** (links on since 2026-12-24, the owner's choice, before T32): `NameLink` in the squad, the few-games line, lineups, bench and stat tables. Not the timeline's labels, not coaches. A person with no page is plain text, never muted and never "(בקרוב)".
 - **The yellow box is the number of appearances**, never the shirt number. Goalkeepers: clean sheets instead of goals.
-- **Details shown:** position, birth date with age, birthplace, height, stronger foot (football), shirt numbers, periods. The breadcrumb "כדורגל › כל השחקנים" is muted "(בקרוב)" until T44. Under the table, a legend of this player's own icons and the trophy.
+- **Details shown:** position, birth date with age, birthplace, height, stronger foot (football), shirt numbers, periods. The breadcrumb "כדורגל › כל השחקנים" is muted "(בקרוב)" until T44. The career title opens a legend of the player's icons and the trophy.
 - **A missing detail has no line**, never "לא ידוע"; no age when a death date is known or the age is over 100 (`israelToday()` once per page, D116).
 - **Career** is one plain bar (no fold, no contents list). The pill tabs have ids, so Back keeps the open view; all three views are in the HTML.
 - **By season:** newest first, a button opens one tinted row per competition; the newest starts open, and without scripts every row shows.

@@ -89,7 +89,7 @@ test.describe("Back and Forward", () => {
 test.describe("a new visit and a reload start open", () => {
   /** Close the squad section and choose the cup: what a reader leaves behind. */
   async function leaveTraces(page: Page): Promise<void> {
-    await page.locator("#squad-heading button").click();
+    await page.locator('section[aria-labelledby="squad-heading"] [data-fold]').click();
     await expect(page.locator("section[data-closed]")).toHaveCount(1);
     await page.getByRole("tab", { name: "גביע" }).click();
     await expect(page.getByRole("tab", { name: "גביע" })).toHaveAttribute("aria-selected", "true");

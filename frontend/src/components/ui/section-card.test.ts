@@ -120,3 +120,22 @@ describe("SectionCard with an action", () => {
     expect(out).toContain("<p>תוכן</p>");
   });
 });
+
+describe("SectionCard with a legend", () => {
+  const legend = [{ key: "g", entries: [{ key: "a", sign: "*", label: "דקה לא ידועה" }] }];
+
+  it("makes the title the button of its window, which is a sibling of the heading", () => {
+    const out = render({ legend });
+    expect(out).toMatch(/<h2 id="x-heading"[^>]*><button[^>]*popoverTarget="x-heading-legend"/i);
+    expect(out).toMatch(/<\/h2><div id="x-heading-legend" popover="auto"/);
+    expect(out).toContain("מקרא: כותרת");
+    expect(out).toContain("דקה לא ידועה");
+  });
+  it("with nothing to explain, the title is plain", () => {
+    expect(render({ legend: [] })).not.toContain("<button");
+  });
+  it("on a folding bar the heading holds the title only: the fold is beside it", () => {
+    const out = render({ bar: true, fold: { count: "43 שחקנים" }, legend });
+    expect(out).toMatch(/<h2 id="x-heading"[^>]*><button[^>]*>כותרת<\/button><\/h2><span/);
+  });
+});

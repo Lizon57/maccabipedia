@@ -7,9 +7,9 @@ Per task of `roadmap.md`: measured numbers, the owner's answers, dependencies; w
 The owner answers four questions at the start, each with our suggestion:
 
 1. **Volleyball's four competitions** with no row on the wiki (`ליגה א`, `ליגה ב`, `ליגה ארצית`, `מגן ההתאחדות`: 7 title entries, 1 game; the wiki is not edited, D100). Suggestion: not official, so out of `SHELF_ORDER` too; as official leagues, second-tier wins would show as "אליפות", with two false doubles. First settle whether `ליגה ארצית` is the lookup's `הליגה הארצית`.
-2. **Football's `ליגת החירום`**, three games of 1948 (72518 to 72520): official or not is his decision.
+2. **Football's `ליגת החירום`**, three games of 1948 (72518 to 72520): official or not is the owner's decision.
 3. **Two shares of known numbers.** 80% to name a season's top scorer (T30) or leader (T42): under it are 13 old football seasons and at least six volleyball ones. Half to show a player's own total, as now (`MIN_SHARE_RECORDED`, D115): 80% there would hide some of Sharp's career totals, recorded in 78-90% of his games.
-4. **Old football players** show 0 where the wiki may only lack the number (12871, 1929 to 1933). Suggestion: goals "–" for a season with too few known scorers, `*` on a total with such gaps; assists and cards "–" before a first season he picks.
+4. **Old football players** show 0 where the wiki may only lack the number (12871, 1929 to 1933). Suggestion: goals "–" for a season with too few known scorers, `*` on a total with such gaps; assists and cards "–" before a first season the owner picks.
 
 - **The nine committed seasons:** save every season's and game's API answer before and compare after (as T29 did); explain every difference. The committed `ids.json` keeps every ID.
 - **Data:** a warning for shirt numbers above 99 (T29 drops them); 10 old volleyball seasons have hand-written squad lists (`סגל=`). A cup played twice in a season shows its year (`edition`); `title-shelf.tsx` keys cards by competition name, so 1966/68's two `גביע המדינה` need another key.
@@ -26,26 +26,15 @@ The owner answers four questions at the start, each with our suggestion:
 - **Search** is a plain form with the filters in the address (`?q=…&sport=…&kind=…`): no JavaScript needed, shareable, survives Back; searching while typing is an extra. The API filters by `match_key`. T44 and T13 reuse it.
 - Links to turn on: `routes.ts`, `nav.ts` ("שירים"), the song page's breadcrumb and organisation line, which lead to the filtered list.
 - The list endpoint can replace `songPath`'s reading of `ids.json` (`e2e/sample.ts`).
-- `pages.md` is 21 bytes under its limit: cut as you write (T45 and T46 too).
+- `pages.md` is almost at its limit: cut as you write (T45 and T51 too).
 
 ## T45 Info bar
 
-The owner's request, 2026-12-24: he decides, so nothing is built before every bar is agreed. Per bar: today's facts, what else the data gives and for which years, then he picks. An unknown fact drops out of the bar. Shown today:
+The owner's request, 2026-12-24: the owner decides, so nothing is built before every bar is agreed. Per bar: today's facts, what else the data gives and for which years, then the owner picks. An unknown fact drops out of the bar. Shown today:
 
 - **Season** (official games; `lib/season/hero.ts`): football ניצחונות (%), תיקו, הפסדים, שערים, רשתות נקיות; basketball ניצחונות (%), הפסדים, נקודות למשחק, הפרש למשחק; volleyball ניצחונות (%), הפסדים, מערכות, יחס מערכות.
 - **Game** (`lib/game/hero.ts`), the same in all three: תאריך, שעה, מגרש, קהל, סוג משחק.
 - **Player** (`lib/player/model.ts`): football שערים, שערים למשחק, בישולים, ניצחונות, תארים (a goalkeeper: רשתות נקיות, בהרכב, בישולים, ניצחונות, תארים); basketball נקודות, נקודות למשחק, אסיסטים, ניצחונות, תארים; volleyball נקודות, נקודות למשחק, שיא במשחק, ניצחונות, תארים.
-
-## T46 Legends
-
-The owner's request, 2026-12-24. What each legend shows, and when, moves behind the "?":
-
-- **Football timeline:** the lead colours (no lead legend on a gray bar); "בישול" only when used; red only when the game has a red card; the footnote "* דקה לא ידועה".
-- **Lineups:** glove = goalkeeper, yellow "C" = captain, substitutes tinted. **Basketball:** the chips יתרון / פיגור / שוויון and the bench tint. **Volleyball:** the sets Maccabi won are tinted.
-- **Season squad and player page** (`ui/legend`): the icons shown and the trophy.
-- **Already removed by the owner, do not bring back** (2026-12-24): the lines explaining abbreviations and points, and a score line under the basketball quarters, which stay two in a row on phones.
-
-It opens by a press, a tap or the keyboard, as the timeline's event cards do, and stays inside the window. The owner decides whether the quarters' and sets' team colours stay in view: the bars mean nothing without them on a phone.
 
 ## T48 Browser-test fixes
 
@@ -55,6 +44,12 @@ From T17's run (health review, 2026-12-24). Each case it adds leaves `frontend.m
 - **Print:** a player's closed seasons print their rows by competition, as `data-table.module.css:173` says (paper cannot open a season); a case in `print.spec.ts`.
 - **Sample cases with no test today** (rows in `tests/sample.py`, D111): a hero text long enough to reach the header disc (the top row's minimum height, `--shell-overhang`); a timeline card that must open to the other side and one shifted sideways; a table that overflows at 390, with its hint; a basketball boxscore wide enough to scroll at 390, replacing the injected column.
 - **A test only:** a player page's view (not only open seasons and place) kept after Back.
+
+## T51 Songs on the player and season pages
+
+- **Shown today**, on the nine seasons: 40 of the 251 player songs, on 38 players' pages (at most 3 each); 12 season songs (football 2021/22 has 6 and 1976/77 one, basketball 2011/12 has 5). The rest appear by themselves after T32, up to 24 in a season (football 2007/08), so the list is compact.
+- The API already matches songs to players and seasons at its start (`SongIndex`, `api/song.py`): a lookup by season, one field in each of the two answers, one shared list block. A name two people of one sport share gets no link, as on the song page.
+- **Product manager, at the start:** does a season also show its title songs (the win season, `עונת זכיה`)? Where does the block sit on the season page, and does it get an entry in the contents list?
 
 ## T44 Players list
 
@@ -96,7 +91,7 @@ Shows Maccabi's games on this date in all three sports; every item links to a pa
   - **Matching:** football tickets name no game, so match by the exact date in the file name (2 dates on the whole wiki have two games); an unreadable date, or one that fits no game or two, gives no icon and a build warning. Programme icons follow the real files, not the wiki's broken lookup.
   - The export is sized for the whole wiki (after T32 it fetches only its own files) and gives `Job` in `cargo/snapshot.py` an explicit kind (songs, T49, are its latest special case). Test rows go in the sample through `add_raw_file`, never in the fixture on disk (D111).
 - **T41** (health review, 2026-12-23): `openapi.json` must not change; the contract tests on the sample pass unchanged (D111). Also keyword arguments in `api/assemble.py`, enum-name tables derived from the enums, `SideName` and `PeriodKind` defined once, the season label to file name once (five copies).
-- **T27:** proof that nothing moved: `page-check` pictures before and after (T17 compares no pictures), plus the browser tests' geometry; it adds the `px-ok` marker. Counted at the T17 review (2026-12-24): 382 lines with a px value in component styles (286 at T43, same count); 11 bare `z-index` numbers, the order told in comments (`site-nav.module.css:258`), so `--layer-*` tokens; the screen-reader-only style written four times (`globals.css`, `staff-card`, `words`, `toc-lines`); the yellow trophy disc drawn in four places (`career-table`, `titles-card`, `ui/legend`, `game-card`); the tall table's hairline gaps are checked in the pictures. Keep the five `box-sizing: content-box` elements. The fold's colours fit only the blue bar, so a folding white card needs its own. `basketball-stats` and `lineups-section` hold a copy of `ui/legend.tsx`, `period-strip` and `football-timeline` near copies. Also: a `cx()` helper, the two `contrast.test.ts` asserts left from T23, no block drawn twice (previous / next, hero art, squad words). T49 came after the count: the song page's px sizes are not in it.
+- **T27:** proof that nothing moved: `page-check` pictures before and after (T17 compares no pictures), plus the browser tests' geometry; it adds the `px-ok` marker. Counted after T46 (2026-12-25): 398 lines with a px value in component styles, song page included (411 at T49, same count); 12 bare `z-index` numbers, the order told in comments (`site-nav.module.css:258`): extend the three `--z-*` tokens (`tokens/shell.css`), no second family; the screen-reader-only style written four times (`globals.css`, `staff-card`, `words`, `toc-lines`); the yellow trophy disc drawn in four places (`career-table`, `titles-card`, `ui/legend`, `game-card`); the tall table's hairline gaps are checked in the pictures. Keep the three `box-sizing: content-box` elements. The fold's colours fit only the blue bar, so a folding white card needs its own. The legend copies are gone (T46, D131). Also: a `cx()` helper, the two `contrast.test.ts` asserts left from T23, no block drawn twice (previous / next, hero art, squad words). **Ask the owner when it is picked:** drop `/styleguide`? D5 paired it with Playwright screenshots, which D125 left out; `stack.md` still promises it.
 - **T34:** as T30's canvas: the coach's photo replaces the silhouette, the team photo sits beside the staff card (under it on phones); with no photo the page stays as today; later photos follow the same answer. On the whole wiki 66 of 103 coaches (8.8 MB) and 123 of 231 seasons (138 MB) have a photo, as originals, no licence or credit in the files checked. Setting up R2 in the task makes it L. It also moves the CD cover out of `frontend/public/songs/` (D130).
 - **T28:** the page name in `profiles.json` becomes the display name. 2 names appear in two sports on the whole wiki (`אורי כהן`, `נוימן`). A retired ID's `/players/<id>` answers 301 to the kept one; a merged person needs one page with a section per sport (a page is per ID today, `features.md`).
 - **Postgres:** `schema/` first follows D95's departures. **T09** turns the grey "כל העונות" into a link; records are official only; with the full data the menu links 4 of each sport's 53 to 103 seasons.

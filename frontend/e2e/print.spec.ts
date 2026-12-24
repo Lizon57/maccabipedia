@@ -77,7 +77,9 @@ test.describe("on paper", () => {
     const { page, close } = await onScreen(browser, 1280);
     try {
       await open(page, SEASON);
-      await expect(page.locator("#squad-heading svg")).toBeVisible();
+      await expect(
+        page.locator('section[aria-labelledby="squad-heading"] > :first-child svg'),
+      ).toBeVisible();
       const filler = () =>
         page.evaluate(() => {
           const wrap = document.querySelector("nav[aria-label='תוכן עניינים']")?.parentElement;
@@ -88,7 +90,9 @@ test.describe("on paper", () => {
       // On screen the last part is kept as tall as a window, so a jump can put it on top.
       expect(Number.parseFloat(String(await filler()))).toBeGreaterThan(500);
       await page.emulateMedia({ media: "print" });
-      await expect(page.locator("#squad-heading svg")).toBeHidden();
+      await expect(
+        page.locator('section[aria-labelledby="squad-heading"] > :first-child svg'),
+      ).toBeHidden();
       await expect(page.getByRole("navigation", { name: "תוכן עניינים" })).toBeHidden();
       expect(Number.parseFloat(String(await filler())) || 0).toBe(0);
     } finally {

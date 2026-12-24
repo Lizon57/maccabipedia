@@ -27,7 +27,8 @@ describe("PeriodStrip", () => {
     const out = html(volleyballGame(GOLDEN_SET), "volleyball");
     expect(out).toContain("במערכות");
     expect(out).toContain("מערכת זהב");
-    expect(out.match(/class="[^"]*won[^"]*"/g)?.length).toBeGreaterThanOrEqual(3);
+    expect(out.match(/<li class="[^"]*_won_[^"]*"/g)?.length).toBeGreaterThanOrEqual(3);
+    expect(out).toContain("מערכה שמכבי ניצחה");
     // The golden set shows its winner in words in place of a count chip.
     expect(out).toMatch(/_words_[^>]*>מכבי ניצחה</);
     expect(out).not.toContain("3:2<");

@@ -20,6 +20,15 @@
   font-weight: 800;
 }
 
+/* A title with something at the end of its row (the teams' colours), under it when narrow. */
+.title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+}
+
 @media (min-width: 48rem) {
   .card {
     padding: var(--space-4) var(--space-5) var(--space-3);
@@ -29,6 +38,7 @@
 .title.bar,
 .bar-row {
   --bar-height: 36px;
+  --legend-line: var(--color-fg-inverse-accent); /* the dotted line under a title with a legend */
 
   display: flex;
   align-items: center;
@@ -92,6 +102,38 @@
 .fold-button:focus-visible {
   outline: 3px solid var(--color-focus-ring);
   outline-offset: 2px;
+}
+
+/* The title is a button of its own (its legend): the fold's button stands beside it, and its press
+   target is still the whole bar, under the title. */
+.title.legend-bar {
+  position: relative;
+  padding-block: 0;
+  padding-inline-end: 0;
+}
+
+.legend-heading {
+  z-index: 1;
+  margin: 0;
+  font: inherit;
+}
+
+.legend-bar > .fold {
+  position: static;
+  flex: 1;
+  inline-size: auto;
+  min-inline-size: min-content; /* large text: the title wraps before the count meets the sign */
+}
+
+.legend-bar > .fold-button:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.legend-bar:has(> .fold-button:focus-visible) {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring);
 }
 
 /* The title and the count wrap as two whole pieces; the sign stays whole at the end. */

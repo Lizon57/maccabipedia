@@ -1,3 +1,4 @@
+import { type LegendGroup, LegendSwatch } from "@/components/ui/legend";
 import { SectionCard } from "@/components/ui/section-card";
 import { Tabs } from "@/components/ui/tabs";
 import type { LineupSide } from "@/lib/game/lineups";
@@ -7,6 +8,17 @@ import styles from "./lineups-section.module.css";
 import { TeamHeading } from "./team-heading";
 
 const TITLE_ID = "lineups-title";
+
+const LEGEND: LegendGroup[] = [
+  {
+    key: "lineups",
+    entries: [
+      { key: "glove", sign: <EventIcon kind="glove" />, label: "שוער" },
+      { key: "captain", sign: <EventIcon kind="captain" />, label: "קפטן" },
+      { key: "bench", sign: <LegendSwatch kind="bench" />, label: "נכנס מהספסל" },
+    ],
+  },
+];
 
 /** "הרכבים": a table per team. Phones pick the team with the pills; from 48rem (and without
  * JavaScript) both show, Maccabi first. */
@@ -26,26 +38,12 @@ export function LineupsSection({ sides }: { sides: LineupSide[] }) {
     ),
   }));
   return (
-    <SectionCard id={TITLE_ID} title="הרכבים" bare>
+    <SectionCard id={TITLE_ID} title="הרכבים" bare legend={LEGEND}>
       {single ? (
         <div>{tabs[0]?.content}</div>
       ) : (
         <Tabs label="בחירת קבוצה" tabs={tabs} wide="columns" />
       )}
-      <p className={styles.legend}>
-        <span className={styles["legend-item"]}>
-          <EventIcon kind="glove" />
-          שוער
-        </span>
-        <span className={styles["legend-item"]}>
-          <EventIcon kind="captain" />
-          קפטן
-        </span>
-        <span className={styles["legend-item"]}>
-          <span className={styles.swatch} />
-          נכנס מהספסל
-        </span>
-      </p>
     </SectionCard>
   );
 }

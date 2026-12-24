@@ -1,4 +1,5 @@
 import { DataTable, Td, Th, Tr } from "@/components/ui/data-table";
+import { type LegendGroup, LegendSwatch } from "@/components/ui/legend";
 import { NameLink } from "@/components/ui/name-link";
 import { SectionCard } from "@/components/ui/section-card";
 import { Tabs } from "@/components/ui/tabs";
@@ -10,6 +11,13 @@ import styles from "./basketball-stats.module.css";
 import { TeamHeading } from "./team-heading";
 
 const TITLE_ID = "stats-title";
+
+const BENCH: LegendGroup[] = [
+  {
+    key: "bench",
+    entries: [{ key: "bench", sign: <LegendSwatch kind="bench" />, label: "עלה מהספסל" }],
+  },
+];
 
 function NumberCell({ number }: { number: number | null }) {
   // A shirt number 0 is a number: test for null, never for truthiness.
@@ -120,7 +128,7 @@ function SideNotes({ side }: { side: BasketballSide }) {
 
 /** "סטטיסטיקה" of a basketball game: a stats table per team, each under its name. Phones pick
  * the team with the pills; from 48rem both show, one under the other (13 columns need the width).
- * Under the tables: the bench tint. The short column names are `abbr`s with their full words. */
+ * The title opens the legend: the bench tint. The short column names are `abbr`s with their full words. */
 export function BasketballStats({ boxscore }: { boxscore: Boxscore }) {
   const model = buildBasketball(boxscore);
   if (!model) return null;
@@ -138,20 +146,12 @@ export function BasketballStats({ boxscore }: { boxscore: Boxscore }) {
     ),
   }));
   return (
-    <SectionCard id={TITLE_ID} title="סטטיסטיקה" bare>
+    <SectionCard id={TITLE_ID} title="סטטיסטיקה" bare legend={model.hasBench ? BENCH : undefined}>
       {single ? (
         <div>{tabs[0]?.content}</div>
       ) : (
         <Tabs label="בחירת קבוצה" tabs={tabs} wide="stacked" />
       )}
-      {model.hasBench ? (
-        <p className={styles.legend}>
-          <span className={styles["legend-item"]}>
-            <span className={styles.swatch} />
-            עלה מהספסל
-          </span>
-        </p>
-      ) : null}
     </SectionCard>
   );
 }

@@ -188,6 +188,10 @@ export const TOP_SCORER_LABEL: Record<Sport, string> = {
   volleyball: "מלך הנקודות",
 };
 
+/** The window that explains a section's signs and colours, and the name of its close button. */
+export const LEGEND_TITLE = "מקרא";
+export const LEGEND_CLOSE = "סגירת המקרא";
+
 /** The legend's words for the four profile icons (also the icons' accessible names). */
 export const ICON_LABEL = {
   captain: "קפטן",

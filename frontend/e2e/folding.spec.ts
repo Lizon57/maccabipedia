@@ -4,7 +4,7 @@ import { paths } from "./sample";
 import { onScreen, open, settled } from "./sound";
 
 const SEASON = paths.season("football", "1976-77");
-const SQUAD = "#squad-heading button";
+const SQUAD = 'section[aria-labelledby="squad-heading"] [data-fold]';
 const GAMES = "#games-heading button";
 
 const closedParts = (page: Page) => page.locator("section[data-closed]");
@@ -169,7 +169,7 @@ test.describe("the contents", () => {
           // Back to open for the next entry.
           while ((await closedParts(page).count()) > 0) {
             await page.evaluate(() => window.scrollTo(0, 0));
-            await closedParts(page).first().locator("h2 button").click();
+            await closedParts(page).first().locator("[data-fold]").click();
           }
         }
       } finally {

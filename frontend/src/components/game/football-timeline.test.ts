@@ -30,7 +30,7 @@ describe("FootballTimeline", () => {
     const events = (model?.labels.length ?? 0) + (model?.marks.length ?? 0);
     expect(out.match(/data-event-card/g)).toHaveLength(events);
     // A button each, closed, with the event in words, in the order of the game.
-    const names = [...out.matchAll(/<button[^>]*aria-label="([^"]+)"/g)];
+    const names = [...out.matchAll(/<button[^>]*aria-label="(דקה[^"]+)"/g)];
     expect(names).toHaveLength(events);
     const minutes = names.map((m) => Number(/^דקה (\d+)/.exec(m[1] ?? "")?.[1]));
     expect(minutes).toEqual([...minutes].sort((a, b) => a - b));

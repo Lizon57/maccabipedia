@@ -55,6 +55,7 @@ A convention that changes the plan gets both a bullet and a decision row (D89).
   disc and in the slim phone header's logo, because opponent logos will never be uploaded (D78).
 - Pages take every URL from `routes.ts` (`paths`, `links`); an unbuilt page is muted
   "(בקרוב)" text, never `href="#"` (D71, D74).
+- A section whose signs or colours need explaining passes `legend` to `SectionCard`; never a legend row in the page (D131).
 - Unknown values show "לא ידוע" in the muted role colour, via `ValueOrUnknown`; in a list of facts
   (`FactsList`: the hero's info bar) an unknown one is left out and the others share its room
   (owner, 2026-12-24).
@@ -67,7 +68,7 @@ A convention that changes the plan gets both a bullet and a decision row (D89).
   palette name in a component (D87; `tokens.test.ts`).
 - Spacing, type and radius by tokens, not literals, so later pages build on the same pieces (D75).
 - `--text-*` tokens are in rem (13px = `0.8125rem`), so a reader's larger browser font enlarges the text; `tokens.test.ts` checks it.
-- One global `box-sizing: border-box` (`globals.css`), so a width means the box. `content-box` only on a drawn element whose exact size matters (swatches, the volleyball set card, the chip's check box: five today), each with a comment saying what it draws.
+- One global `box-sizing: border-box` (`globals.css`), so a width means the box. `content-box` only on a drawn element whose exact size matters (swatches, the volleyball set card, the chip's check box: three today), each with a comment saying what it draws.
 - Shared blocks live in `components/ui/`, page-only ones in `components/<page>/`: no per-page
   copies of a shared block (D75).
 - Pages are full-bleed and put content in `PageColumn` (1200px column), not a column in

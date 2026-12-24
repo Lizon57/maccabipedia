@@ -6,7 +6,7 @@
   border-block-start: 1px solid var(--color-border);
 }
 
-/* The legend follows: the section's gap is enough. */
+/* The section ends here: its own gap is enough. */
 .row:last-child {
   padding-block-end: 0;
 }

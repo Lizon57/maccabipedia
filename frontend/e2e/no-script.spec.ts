@@ -31,9 +31,13 @@ test.describe("with scripts off", () => {
 
   test("the fold sign is hidden, and the sections stay open", async ({ page, browser }) => {
     await page.goto(paths.season("football", "1976-77"));
-    await expect(page.locator("#squad-heading svg")).toBeHidden();
+    await expect(
+      page.locator('section[aria-labelledby="squad-heading"] > :first-child svg'),
+    ).toBeHidden();
     await expect(page.locator("#games-heading svg")).toBeHidden();
-    await expect(page.locator("#squad-heading button")).toHaveCount(0);
+    await expect(page.locator('section[aria-labelledby="squad-heading"] [data-fold]')).toHaveCount(
+      0,
+    );
     await expect(page.locator("section[data-closed]")).toHaveCount(0);
     await expect(page.locator("#squad-staff-heading")).toBeAttached();
     await expect(page.getByRole("tabpanel", { name: "ליגה" })).toBeVisible();
@@ -44,7 +48,9 @@ test.describe("with scripts off", () => {
     try {
       const scripted = await context.newPage();
       await scripted.goto(paths.season("football", "1976-77"));
-      await expect(scripted.locator("#squad-heading svg")).toBeVisible();
+      await expect(
+        scripted.locator('section[aria-labelledby="squad-heading"] > :first-child svg'),
+      ).toBeVisible();
     } finally {
       await context.close();
     }

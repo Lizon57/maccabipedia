@@ -124,29 +124,3 @@ td.points-column {
   font-size: var(--text-xs);
   line-height: 1.6;
 }
-
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px var(--space-4);
-  margin: 0;
-  color: var(--color-fg-secondary);
-  font-size: var(--text-xs);
-}
-
-.legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.swatch {
-  display: inline-block;
-  box-sizing: content-box; /* 18px by 12px plus the border (borders snap at 125%) */
-  inline-size: 18px;
-  block-size: 12px;
-  border: 1px solid var(--color-bg-level);
-  border-radius: var(--radius-xs);
-  background: var(--color-bg-tint);
-}

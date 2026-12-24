@@ -207,7 +207,7 @@ export function usePageToc(
       // measures the open page.
       const part = partOf(parts, entry.id);
       if (part !== null && sectionOf(part)?.hasAttribute("data-closed")) {
-        byId(part.id)?.querySelector("button")?.click();
+        sectionOf(part)?.querySelector<HTMLElement>("[data-fold]")?.click();
       }
       // The address stays as it is: the browser keeps the reader's place on Back by itself. A games
       // entry opens its tab the way the reader would (and so holds, like a tab the reader opens).

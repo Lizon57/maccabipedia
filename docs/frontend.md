@@ -94,16 +94,16 @@ A header only (footer: T16); what the reader sees: `pages.md`. One header DOM se
 
 ## Song page blocks (T49)
 
-- `HeroBand` takes an optional `art` and `SectionCard` an `action` on its bar (the chords switch); `ui/external-link` is the one new-tab link.
+- `HeroBand` takes an optional `art` and `SectionCard` an `action` on its bar (the chords switch); `ui/external-link` is the one new-tab link. `SectionCard` takes `legend` (D131); `data-fold` marks the fold button, beside the title.
 - **Video:** our own drawn picture in an `<a>` to the video, so nothing is asked of YouTube; with scripts a press swaps in a `youtube-nocookie.com` iframe and moves focus to it.
 - **Switch:** `role="switch"`; the server sends chords hidden by CSS, and `@media (scripting: none)` shows them and hides the switch.
 
 ## Page check (D118, D125)
 
-`node scripts/page-check.mjs --out=C:/tmp/shots home players/12` is the quick look at **any** running site, the owner's committed data included, where the browser tests cannot go. Playwright's `chromium`, the installed Chrome.
+`node scripts/page-check.mjs --out=C:/tmp/shots home players/12` looks at **any** running site, the owner's committed data included, where the browser tests cannot go.
 
 - Per page and width: status (`--status=N`), page errors, sideways scroll, one `h1`, repeated ids, axe (WCAG 2.1 A and AA). `--max-kb=N` fails a page whose gzipped HTML is over N KB.
-- `--widths=390,1280` (default; under 768 a phone), `--out` for pictures. `WEB_URL` names the site (`localhost` for `next dev`). Paths go without the first slash; `home` is `/`.
+- `--widths=390,1280` (default; under 768 a phone), `--out` for pictures. `WEB_URL` names the site (`localhost` for `next dev`). `home` is `/`.
 - A one-off script imports `chromium` from `@playwright/test`; no other harness.
 
 ## Rules

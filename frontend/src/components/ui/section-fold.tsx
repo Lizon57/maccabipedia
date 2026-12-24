@@ -8,6 +8,9 @@ type Props = {
   /** The heading's id; the section is labelled by it and the visit state is kept under it. */
   id: string;
   title: ReactNode;
+  /** The window of the title's legend. With it the title is a button of its own (`LegendTitle`), so
+   * the fold's button stands beside the `<h2>`, not around the title, and still covers the bar. */
+  legend?: ReactNode;
   /** Shown beside the title while the section is closed; null for none. */
   count: string | null;
   /** The classes of the section and its heading, from `SectionCard`, so any look can fold. */
@@ -39,15 +42,64 @@ function Sign() {
   );
 }
 
+function Count({ count }: { count: string }) {
+  return <span className={styles["fold-count"]}>{count}</span>;
+}
+
 function Face({ title, count }: { title: ReactNode; count: string | null }) {
   return (
     <>
       <span className={styles["fold-text"]}>
         <span>{title}</span>
-        {count !== null && <span className={styles["fold-count"]}>{count}</span>}
+        {count !== null && <Count count={count} />}
       </span>
       <Sign />
     </>
+  );
+}
+
+/** The bar of a section whose title opens its legend: the title, and the fold's button beside it. A
+ * press anywhere on the bar but the title folds. */
+function LegendBar({
+  id,
+  title,
+  count,
+  titleClass,
+  closed,
+  asButton,
+  onToggle,
+  buttonRef,
+}: Omit<ViewProps, "children" | "legend" | "sectionClass">) {
+  const countId = `${id}-count`;
+  const face = (
+    <>
+      <span className={styles["fold-text"]} id={countId}>
+        {count !== null && <Count count={count} />}
+      </span>
+      <Sign />
+    </>
+  );
+  return (
+    <div className={`${titleClass} ${styles["legend-bar"]}`}>
+      <h2 id={id} className={styles["legend-heading"]}>
+        {title}
+      </h2>
+      {asButton ? (
+        <button
+          ref={buttonRef}
+          type="button"
+          className={`${styles.fold} ${styles["fold-button"]}`}
+          aria-expanded={!closed}
+          aria-labelledby={`${id} ${countId}`}
+          data-fold=""
+          onClick={onToggle}
+        >
+          {face}
+        </button>
+      ) : (
+        <span className={styles.fold}>{face}</span>
+      )}
+    </div>
   );
 }
 
@@ -61,7 +113,7 @@ type ViewProps = Props & {
 
 /** The folding section as drawn, from its state: the `<section>` carries `data-closed` while
  * closed (the contents list reads it), and its `<h2>` holds one `<button>` that is the whole
- * bar. The count shows only while closed. */
+ * bar (or, when the title opens a legend, stands beside it). The count shows only while closed. */
 export function FoldView({
   id,
   title,
@@ -72,9 +124,30 @@ export function FoldView({
   asButton,
   onToggle,
   buttonRef,
+  legend,
   children,
 }: ViewProps) {
   const shown = closed ? count : null;
+  if (legend !== undefined && legend !== null) {
+    return (
+      <section className={sectionClass} aria-labelledby={id} data-closed={closed ? "" : undefined}>
+        <LegendBar
+          id={id}
+          title={title}
+          count={shown}
+          titleClass={titleClass}
+          closed={closed}
+          asButton={asButton}
+          onToggle={onToggle}
+          buttonRef={buttonRef}
+        />
+        {legend}
+        <div className={styles.content} hidden={closed}>
+          {children}
+        </div>
+      </section>
+    );
+  }
   return (
     <section className={sectionClass} aria-labelledby={id} data-closed={closed ? "" : undefined}>
       <h2 id={id} className={`${titleClass} ${styles.folded}`}>
@@ -84,6 +157,7 @@ export function FoldView({
             type="button"
             className={`${styles.fold} ${styles["fold-button"]}`}
             aria-expanded={!closed}
+            data-fold=""
             onClick={onToggle}
           >
             <Face title={title} count={shown} />

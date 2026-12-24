@@ -178,7 +178,7 @@ for (const target of TARGETS) {
         const axe = await axeViolations(page, target.axeSkip);
         if (axe.length > 0) found["axe at 1280"] = axe;
         if (target.season === true) {
-          const bars = page.locator('h2 button[aria-expanded="true"]');
+          const bars = page.locator('[data-fold][aria-expanded="true"]');
           expect(await bars.count(), "bars to close").toBeGreaterThan(0);
           while ((await bars.count()) > 0) await bars.first().click();
           const closed = await axeViolations(page, target.axeSkip);
