@@ -37,7 +37,7 @@ exact-version Next 16.5.2 security exception).
 | `src/lib/api/base-url.ts`, `health.ts`, `gate.ts` | `API_BASE_URL` (no `server-only`: the proxy reads it); `apiState()` (`ok`, `down` or `contract`; 2 s; never throws); the header name, path and developer note shared by the proxy and `/unavailable` (see "The gate") |
 | `src/proxy.ts` | The gate (D108) |
 | `src/lib/params.ts` | `SPORTS`, `parseSport`, `parseGameId`, `parseSeasonSlug`, `parsePlayerId` (a test keeps `SPORTS` equal to `openapi.json`) |
-| `src/lib/routes.ts` | The URL table (D74): `paths`, `links` (null while not built), `BUILT`, and `playerHref(person)` (null while `BUILT.player` is off or `has_page` is false). Flip `BUILT.<kind>` when a page lands; `BUILT.player` stays off until T32, and gates only the links, the page answers in every build |
+| `src/lib/routes.ts` | The URL table (D74): `paths`, `links` (null while not built), `BUILT`, and `playerHref(person)` (null when `has_page` is false). Flip `BUILT.<kind>` when a page lands |
 | `src/lib/labels.ts` | Hebrew labels, exhaustive over the API enums: sports, home/away, result, `UNKNOWN` ("לא ידוע"), `resultText` (ניצחון / הפסד טכני / ניצחון בפנדלים / "תוצאה לא ידועה"), `TITLE_LABEL`, `officialGamesText`, `gamesText`, `titlesWord`, the squad's words (T30: position names, count words with a phone form, the legend's names) and the games list's (T31: kind names, their tab order) |
 | `src/lib/format.ts` | Hebrew date (weekday, `1 ביוני 1977`), short date `01.06.1977`, crowd with a comma, `scoreText`, `monthSpan`, `monthYear` (`07.2021`), `percent`, `fixed1` / `fixed2` / `signedFixed2` (integer rounding half away from zero, U+2212 minus, null on a 0 denominator); strings only, never `new Date` |
 | `src/lib/game/` | The game page's view-models (D91): `hero.ts` (`gameHeroModel(game)`: all the hero shows, as data; `nameParts`, breaks after "/"); the boxscore's, below |
@@ -165,7 +165,7 @@ Checked in headless Chrome at 1280, 1440, 768, 390 and 320 by throwaway scripts 
 
 ## Player page (T29, D113–D116)
 
-`/players/<id>`, one template for the three sports, official games only; from `GET /api/players/{id}` (`api.md`), one request, answered in every build. A malformed ID or a person with no page is a 404. The title is the player's name; `israelToday()` is called once in the page and passed down (D116). Names in the season squad and the boxscores lead here only when `BUILT.player` is on (T32): `NameLink` (squad cards, few-games line, lineups, bench, stat tables, "לא שיחקו"; not the timeline's labels, not coaches), and while it is off they look as before.
+`/players/<id>`, one template for the three sports, official games only; from `GET /api/players/{id}` (`api.md`), one request. A malformed ID or a person with no page is a 404. The title is the player's name; `israelToday()` is called once in the page and passed down (D116). Names in the season squad and the boxscores lead here (links on since 2026-12-24, the owner's choice, before T32): `NameLink` (squad cards, few-games line, lineups, bench, stat tables, "לא שיחקו"; not the timeline's labels, not coaches); a person with no page stays plain text. Until T32 a page counts only the nine seasons we hold.
 
 | Part | How |
 |---|---|

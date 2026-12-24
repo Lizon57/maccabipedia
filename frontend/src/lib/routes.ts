@@ -23,7 +23,7 @@ export const BUILT: Readonly<Record<PageKind, boolean>> = {
   sportsSeasons: false, // T09
   sport: false, // reserved, no page planned
   competition: false, // reserved, no page planned
-  player: false, // T29: the page is built; its links go on with T32
+  player: true, // T29
 };
 
 const seg = encodeURIComponent;
@@ -59,9 +59,9 @@ export const links = {
 } as const;
 
 /**
- * A Maccabi player's page address, or null: the page is not switched on (`BUILT.player`, off until
- * T32) or he has none (`has_page` false: never in an official game, so the address would be a
- * 404). Callers render the name bare on null (`NameLink`), never muted text.
+ * A Maccabi player's page address, or null when he has none (`has_page` false: never in an
+ * official game, so the address would be a 404). Callers render the name bare on null
+ * (`NameLink`), never muted text.
  */
 export function playerHref(person: { id: number; has_page: boolean }): string | null {
   return person.has_page ? links.player(person.id) : null;

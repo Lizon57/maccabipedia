@@ -9,8 +9,7 @@ import { playerModel } from "@/lib/player/model";
 import { israelToday } from "@/lib/today";
 
 /** Validates the address, then fetches the player once per request (shared by the metadata and the
- * page). A malformed ID, or no page for him (an opponent, a name never in an official game): 404.
- * The page answers in every build; `BUILT.player` only switches the links to it (T32). */
+ * page). A malformed ID, or no page for him (an opponent, a name never in an official game): 404. */
 const loadPlayer = cache(async (idParam: string): Promise<PlayerPage> => {
   const id = parsePlayerId(idParam);
   if (id === null) notFound();
