@@ -53,13 +53,14 @@ const text: [string, string[]][] = [
   ["color-fg", TINT],
   ["color-fg-secondary", TINT],
   ["color-fg-strong", [...LIGHT, "color-bg-accent"]],
-  ["color-fg-brand", [...LIGHT, "color-bg-track"]],
+  // On the accent: the squad's top scorer.
+  ["color-fg-brand", [...LIGHT, "color-bg-track", "color-bg-accent"]],
   ["color-fg-on-accent", ["color-bg-accent"]],
   ["color-fg-inverse", ["color-bg-brand", ...NAVY]],
   ["color-fg-inverse-secondary", ["color-bg-brand", ...NAVY]],
   ["color-fg-inverse-muted", NAVY],
   ["color-fg-inverse-accent", NAVY],
-  // The table of contents' bar: the section in yellow on the brand blue.
+  // The table of contents' bar (the section) and the squad's shirt numbers: yellow on the brand blue.
   ["color-fg-inverse-accent", ["color-bg-brand"]],
   ["result-winner-fg", ["result-winner-bg"]],
 ];
@@ -67,6 +68,8 @@ const text: [string, string[]][] = [
 const faint: [string, string[]][] = [
   ["color-fg-disabled", ["color-bg-surface"]],
   ["color-fg-inverse-disabled", NAVY],
+  // Unbuilt menu entries on the slim header's blue.
+  ["color-fg-inverse-muted", ["color-bg-brand"]],
   ["color-border-strong", LIGHT],
   ["color-border-hover", LIGHT],
   ["color-border-inverse-strong", ["color-bg-brand"]],

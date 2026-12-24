@@ -175,26 +175,88 @@ describe("derby 3:2", () => {
     expect(model.span).toBe(95);
   });
 
-  it("keeps the designs' height: one row each side", () => {
-    expect(model.height).toBe(264);
-    expect(model.barTop).toBe(115);
+  it("takes one row each side, two lines high where an assist is known", () => {
+    // 12 of padding, then 44 (scorer and assist) + 10 of gap + 34 for the marks.
+    expect(model.barTop).toBe(100);
+    // The bar (12), the opponent's row 30 + 10 + 34, the gap and the axis (8 + 26).
+    expect(model.height).toBe(100 + 12 + 74 + 34);
     expect(model.labels.every((l) => l.row === 0)).toBe(true);
   });
 
   it("groups cards and substitutions by side and minute", () => {
     const at56 = model.marks.find((m) => m.side === "maccabi" && m.at === 58.95);
     expect(at56?.icons).toEqual(["sub-swap"]);
-    expect(at56?.title).toBe("56′ יובאנוביץ׳ נכנס, אלמוג יצא");
-    expect(model.marks.find((m) => m.title.startsWith("49′"))?.icons).toEqual(["yellow-card"]);
+    expect(at56?.card).toEqual({
+      minuteText: "56′",
+      score: null,
+      rows: [
+        { icon: "sub-in", text: "ג׳ורג׳ה יובאנוביץ׳", note: "נכנס" },
+        { icon: "sub-out", text: "אילון אלמוג", note: "יצא" },
+      ],
+    });
+    expect(model.marks.find((m) => m.card.minuteText === "49′")?.icons).toEqual(["yellow-card"]);
   });
 
-  it("tells the goals in order for screen readers", () => {
-    expect(model.goalsText[0]).toBe("דקה 3: פריצה, מכבי תל אביב, 1:0");
-    expect(model.goalsText).toHaveLength(5);
+  it("says every event in words for screen readers", () => {
+    expect(model.labels[0]?.spoken).toBe(
+      "דקה 3, שער למכבי תל אביב: סטיפה פריצה, בישול: דן ביטון, 1:0",
+    );
+    expect(model.marks.find((m) => m.card.minuteText === "56′")?.spoken).toBe(
+      "דקה 56, מכבי תל אביב: ג׳ורג׳ה יובאנוביץ׳ נכנס, אילון אלמוג יצא",
+    );
   });
 
   it("is clean", () => {
     expect(problems(model)).toEqual([]);
+  });
+});
+
+describe("assists", () => {
+  const players = [{ name: "א כהן" }, { name: "ב לוי" }, { name: "ג דנון" }];
+  const assistsOf = (events: Parameters<typeof mkBoxscore>[0]["events"]) =>
+    build(mkBoxscore({ maccabi: players, opponent: [{ name: "ד אורן" }], events })).labels.map(
+      (l) => l.assist,
+    );
+  const goal = { side: "maccabi", who: "א כהן", event: "goal", minute: 20 } as const;
+  const assist = { side: "maccabi", who: "ב לוי", event: "assist", minute: 20 } as const;
+
+  it("shows the only assist of the goal's team and minute, on the chip, its card and in the legend", () => {
+    const model = build(mkBoxscore({ maccabi: players, opponent: [], events: [goal, assist] }));
+    expect(model.labels[0]?.assist).toBe("לוי");
+    expect(model.labels[0]?.card.rows).toEqual([
+      { icon: "goal", text: "א כהן", note: "" },
+      { icon: "assist", text: "ב לוי", note: "בישול" },
+    ]);
+    expect(model.legend.assist).toBe(true);
+  });
+
+  it("does not guess: two goals or two assists in one minute, another minute, an own goal", () => {
+    expect(assistsOf([goal, { ...goal, who: "ג דנון" }, assist])).toEqual([null, null]);
+    expect(assistsOf([goal, assist, { ...assist, who: "ג דנון" }])).toEqual([null]);
+    expect(assistsOf([goal, { ...assist, minute: 21 }])).toEqual([null]);
+    expect(assistsOf([{ ...goal, how: "own_goal" }, assist])).toEqual([null]);
+  });
+});
+
+describe("rows", () => {
+  const rowsAt = (minutes: number[]) =>
+    new Map(build(busy("maccabi", minutes)).labels.map((l) => [l.minuteText, l.row]));
+
+  it("puts a goal that comes close after another on top of it, and a lone one next to the bar", () => {
+    const rows = rowsAt([40, 41, 80]);
+    expect(rows.get("41′")).toBe(0);
+    expect(rows.get("40′")).toBe(1);
+    expect(rows.get("80′")).toBe(1);
+  });
+
+  it("keeps two goals in one row when one can hang back and the other forward", () => {
+    expect([...rowsAt([40, 45]).values()]).toEqual([0, 0]);
+  });
+
+  it("goes under an earlier goal only near kick-off, where that one has no room to hang back", () => {
+    const rows = rowsAt([2, 6]);
+    expect(rows.get("2′")).toBe(0);
+    expect(rows.get("6′")).toBe(1);
   });
 });
 
@@ -384,13 +446,13 @@ describe("unknown minutes", () => {
   });
 
   it("marks a card with an unknown minute in the zone", () => {
-    const card = model.marks.find((m) => m.title.startsWith("*"));
+    const card = model.marks.find((m) => m.card.minuteText === "*");
     expect(card?.at).toBeGreaterThan(88);
     expect(card?.icons).toEqual(["yellow-card"]);
   });
 
-  it("reads a goal without a minute in the screen-reader list", () => {
-    expect(model.goalsText.at(-1)).toContain("דקה לא ידועה");
+  it("says that a goal's minute is not known", () => {
+    expect(model.labels.find((l) => l.minuteText === "*")?.spoken).toContain("דקה לא ידועה");
   });
 });
 
@@ -398,8 +460,8 @@ describe("cards", () => {
   const model = build(cardsGame());
 
   it("draws a second yellow as its own icon and shows the red legend", () => {
-    expect(model.marks.find((m) => m.title.startsWith("70′"))?.icons).toEqual(["second-yellow"]);
-    expect(model.marks.find((m) => m.title.startsWith("80′"))?.icons).toEqual(["red-card"]);
+    expect(model.marks.find((m) => m.card.minuteText === "70′")?.icons).toEqual(["second-yellow"]);
+    expect(model.marks.find((m) => m.card.minuteText === "80′")?.icons).toEqual(["red-card"]);
     expect(model.legend.red).toBe(true);
     expect(build(derby()).legend.red).toBe(false);
   });
@@ -452,8 +514,8 @@ describe("goal labels, legend and span", () => {
       twoSides([{ side: "maccabi", who: "לא-ידוע-מכבי", event: "goal", minute: 20 }]),
     );
     expect(model.labels.map((l) => l.name)).toEqual(["לא ידוע"]);
-    expect(model.goalsText[0]).toContain("לא ידוע");
-    expect(model.goalsText[0]).not.toContain("לא-ידוע-מכבי");
+    expect(model.labels[0]?.spoken).toContain("לא ידוע");
+    expect(model.labels[0]?.spoken).not.toContain("לא-ידוע-מכבי");
   });
 
   it("turns the red-card legend on for a red or a second yellow, not for a yellow", () => {

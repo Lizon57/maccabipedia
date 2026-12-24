@@ -28,19 +28,32 @@ const names = (over: Partial<GameSummary>) => card(over).rows.map((row) => row.n
 const winners = (over: Partial<GameSummary>) => card(over).rows.map((row) => row.winner);
 
 describe("gameCardModel", () => {
-  it("writes a home win: date in words, stage, rows, yellow edge, no note", () => {
+  it("writes a home win: date in words, stage, rows, yellow edge", () => {
     expect(card()).toEqual({
       id: 42,
       href: "/football/games/42",
       date: "29 באוגוסט 2021",
       stage: "מחזור 1",
       rows: [
-        { name: MACCABI_NAME, unknown: false, score: 3, winner: true, trophy: false },
-        { name: "הפועל חיפה", unknown: false, score: 2, winner: false, trophy: false },
+        {
+          name: MACCABI_NAME,
+          unknown: false,
+          score: 3,
+          winner: true,
+          decided: null,
+          trophy: false,
+        },
+        {
+          name: "הפועל חיפה",
+          unknown: false,
+          score: 2,
+          winner: false,
+          decided: null,
+          trophy: false,
+        },
       ],
       title: null,
       edge: "win",
-      note: null,
       spoken: "3:2 ניצחון",
     });
   });
@@ -52,37 +65,28 @@ describe("gameCardModel", () => {
       [MACCABI_NAME, 0, false],
     ]);
     expect(away.edge).toBe("loss");
-    expect(away.note).toBeNull();
     // Maccabi first in the spoken score, whatever the order of the rows.
     expect(away.spoken).toBe("0:1 הפסד");
   });
 
-  it("keeps Maccabi on top for a neutral or radius game, and says which", () => {
-    for (const [home_away, word] of [
-      ["neutral", "נייטרלי"],
-      ["radius", "רדיוס"],
-    ] as const) {
+  it("keeps Maccabi on top for a neutral, radius or unknown place, and does not say which", () => {
+    for (const home_away of ["neutral", "radius", null] as const) {
       expect(names({ home_away })).toEqual([MACCABI_NAME, "הפועל חיפה"]);
-      expect(card({ home_away }).note).toBe(word);
+      expect(JSON.stringify(card({ home_away }))).not.toMatch(/נייטרלי|רדיוס|בית או חוץ/);
     }
-  });
-
-  it("keeps Maccabi on top when home / away is unknown, and says so", () => {
-    expect(names({ home_away: null })).toEqual([MACCABI_NAME, "הפועל חיפה"]);
-    expect(card({ home_away: null }).note).toBe("בית או חוץ: לא ידוע");
   });
 
   it("has no winner and a plain edge on a draw", () => {
     const draw = { score: { maccabi: 1, opponent: 1 }, result: "draw" } as const;
     expect(winners(draw)).toEqual([false, false]);
-    expect(card(draw)).toMatchObject({ edge: "plain", note: null, spoken: "1:1 תיקו" });
+    expect(card(draw)).toMatchObject({ edge: "plain", spoken: "1:1 תיקו" });
   });
 
-  it("has no score, no winner, a plain edge and the note when there is no score", () => {
+  it("has no score, no winner, a plain edge when there is no score; the reader hears why", () => {
     const none = card({ score: null, result: null });
     expect(none.rows.map((row) => row.score)).toEqual([null, null]);
     expect(none.rows.map((row) => row.winner)).toEqual([false, false]);
-    expect(none).toMatchObject({ edge: "plain", note: "תוצאה לא ידועה", spoken: null });
+    expect(none).toMatchObject({ edge: "plain", spoken: "תוצאה לא ידועה" });
   });
 
   it("marks an unknown opponent name", () => {
@@ -91,33 +95,25 @@ describe("gameCardModel", () => {
     expect(opponent).toMatchObject({ name: "לא ידוע", unknown: true });
   });
 
-  it("writes a technical result in words", () => {
-    expect(card({ awarded: "win", score: { maccabi: 3, opponent: 0 } })).toMatchObject({
-      edge: "win",
-      note: "ניצחון טכני",
-      spoken: "3:0",
-    });
-    expect(
-      card({ awarded: "loss", result: "loss", score: { maccabi: 0, opponent: 3 } }),
-    ).toMatchObject({ edge: "loss", note: "הפסד טכני", spoken: "0:3" });
+  it("says beside the winner that a result was technical", () => {
+    const won = card({ awarded: "win", score: { maccabi: 3, opponent: 0 } });
+    expect(won.rows.map((row) => row.decided)).toEqual(["ט׳", null]);
+    expect(won).toMatchObject({ edge: "win", spoken: "3:0 ניצחון טכני" });
+    const lost = card({ awarded: "loss", result: "loss", score: { maccabi: 0, opponent: 3 } });
+    expect(lost.rows.map((row) => row.decided)).toEqual([null, "ט׳"]);
+    expect(lost).toMatchObject({ edge: "loss", spoken: "0:3 הפסד טכני" });
   });
 
-  it("shows a shoot-out as the played draw with the winner bold, explained by the note", () => {
+  it("shows a shoot-out as the played draw, the winner bold with the word beside it", () => {
     const draw = { maccabi: 1, opponent: 1 };
     const won = card({ score: draw, result: "win", penalties: "won" });
     expect(won.rows.map((row) => row.winner)).toEqual([true, false]);
-    expect(won).toMatchObject({ edge: "win", note: "ניצחון בפנדלים", spoken: "1:1" });
+    expect(won.rows.map((row) => row.decided)).toEqual(["בפנ׳", null]);
+    expect(won).toMatchObject({ edge: "win", spoken: "1:1 ניצחון בפנדלים" });
     const lost = card({ score: draw, result: "loss", penalties: "lost" });
     expect(lost.rows.map((row) => row.winner)).toEqual([false, true]);
-    expect(lost).toMatchObject({ edge: "loss", note: "הפסד בפנדלים", spoken: "1:1" });
-  });
-
-  it("joins the home / away part and the result part, in that order", () => {
-    const over = { home_away: "neutral", result: "loss", penalties: "lost" } as const;
-    expect(card(over).note).toBe("נייטרלי · הפסד בפנדלים");
-    expect(card({ home_away: null, score: null, result: null }).note).toBe(
-      "בית או חוץ: לא ידוע · תוצאה לא ידועה",
-    );
+    expect(lost.rows.map((row) => row.decided)).toEqual([null, "בפנ׳"]);
+    expect(lost).toMatchObject({ edge: "loss", spoken: "1:1 הפסד בפנדלים" });
   });
 
   it("keeps a long English name whole", () => {
@@ -181,7 +177,7 @@ describe("gameCardModel", () => {
       result: "win",
       penalties: "won",
     });
-    expect(shootout).toMatchObject({ title: "זכייה בתואר", edge: "win", note: "ניצחון בפנדלים" });
+    expect(shootout).toMatchObject({ title: "זכייה בתואר", edge: "win" });
     expect(shootout.rows[0].trophy).toBe(true);
   });
 

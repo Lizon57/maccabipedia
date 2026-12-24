@@ -1,8 +1,6 @@
-import { Fragment } from "react";
 import { MaybeLink } from "@/components/ui/maybe-link";
 import { TrophyIcon } from "@/components/ui/trophy-icon";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
-import { nameParts } from "@/lib/game/hero";
 import type { GameCardEdge, GameCardModel, GameCardRow } from "@/lib/season/game-card";
 import styles from "./game-card.module.css";
 
@@ -12,31 +10,20 @@ const EDGE: Record<GameCardEdge, string | undefined> = {
   plain: "",
 };
 
-/** A team name that may break after "/" as well as at spaces, isolated so that an English or
- * mixed name keeps its own direction. */
-function Name({ name }: { name: string }) {
-  return (
-    <bdi>
-      {nameParts(name).map((part, index) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one fixed name
-        <Fragment key={index}>
-          {index > 0 && <wbr />}
-          {part}
-        </Fragment>
-      ))}
-    </bdi>
-  );
-}
-
 function TeamRow({ row }: { row: GameCardRow }) {
   return (
     <span className={row.winner ? `${styles.team} ${styles.winner}` : styles.team}>
-      <span className={styles.name}>
-        <ValueOrUnknown value={row.unknown ? null : <Name name={row.name} />} />
-      </span>
       {row.trophy && (
         <span className={styles.trophy}>
           <TrophyIcon className={styles["trophy-icon"]} />
+        </span>
+      )}
+      <span className={styles.name}>
+        <ValueOrUnknown value={row.unknown ? null : <bdi>{row.name}</bdi>} />
+      </span>
+      {row.decided !== null && (
+        <span className={styles.decided} aria-hidden="true">
+          ({row.decided})
         </span>
       )}
       <span className={styles.score}>{row.score ?? "–"}</span>
@@ -45,8 +32,8 @@ function TeamRow({ row }: { row: GameCardRow }) {
 }
 
 /** One game as a card, the whole of it the link to the game. It has no `aria-label`: its accessible
- * name is its own text in reading order (date, stage, teams and scores, title words, note), then the result in
- * words for screen readers. The card fills its grid cell. */
+ * name is its own text in reading order (date, stage, teams and scores); screen readers also hear the
+ * title words (the trophy says it to the eye) and the result in words. The card fills its grid cell. */
 export function GameCard({ card }: { card: GameCardModel }) {
   return (
     <MaybeLink href={card.href} className={`${styles.card} ${EDGE[card.edge]}`}>
@@ -55,9 +42,8 @@ export function GameCard({ card }: { card: GameCardModel }) {
       {card.rows.map((row) => (
         <TeamRow key={row.name} row={row} />
       ))}
-      {card.title !== null && <span className={styles.title}>{card.title}</span>}
-      {card.note !== null && <span className={styles.note}>{card.note}</span>}
-      {card.spoken !== null && <span className="sr-only">{card.spoken}</span>}
+      {card.title !== null && <span className="sr-only">{card.title}</span>}
+      <span className="sr-only">{card.spoken}</span>
     </MaybeLink>
   );
 }

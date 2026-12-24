@@ -1,5 +1,5 @@
-/* The period cards. Desktop: a grid of cards (score, two bars, the running score). Below 48rem
-   basketball keeps the cards, smaller; volleyball turns each card into one row with the grid
+/* The period cards. Desktop: a grid of cards (a set's score, two bars, the running score). Below 48rem
+   basketball keeps the cards, two in a row; volleyball turns each card into one row with the grid
    areas label / score / bars / lead. */
 .strip-quarters,
 .strip-sets {
@@ -11,8 +11,8 @@
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-  gap: var(--space-1);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -21,9 +21,9 @@
 .card {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-2);
   min-inline-size: 0;
-  padding: var(--space-1);
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-border-soft);
   border-radius: var(--radius-sm);
   background: var(--color-bg-surface);
@@ -44,7 +44,7 @@
 .score {
   margin: 0;
   color: var(--color-fg-strong);
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   font-weight: 800;
   text-align: end;
 }
@@ -139,6 +139,12 @@
   border-radius: var(--radius-pill);
 }
 
+/* A quarter's score is these two numbers only. */
+.strip-quarters .bar-value {
+  color: var(--color-fg-strong);
+  font-size: var(--text-sm);
+}
+
 /* Volleyball on a phone: a row per set (reset from 48rem). */
 .strip-sets .cards {
   grid-template-columns: minmax(0, 1fr);
@@ -157,10 +163,6 @@
 
 .strip-sets .label {
   font-size: var(--text-xs);
-}
-
-.strip-sets .score {
-  font-size: var(--text-md);
 }
 
 .strip-sets .bar-value {
@@ -215,8 +217,7 @@
     font-size: var(--text-xs);
   }
 
-  .score,
-  .strip-sets .score {
+  .score {
     font-size: var(--text-2xl);
   }
 
@@ -249,21 +250,5 @@
     display: block;
     flex: none;
     inline-size: 92px;
-  }
-}
-
-/* The note after the team names: its own line on phones (no stray dot at a wrap), inline with a
-   leading dot from 48rem. */
-.legend-note {
-  flex-basis: 100%;
-}
-
-@media (min-width: 48rem) {
-  .legend-note {
-    flex-basis: auto;
-  }
-
-  .legend-note::before {
-    content: "· ";
   }
 }

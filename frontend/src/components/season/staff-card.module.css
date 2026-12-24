@@ -136,7 +136,7 @@
 
   .name {
     display: block;
-    font-size: var(--text-md);
+    font-size: var(--text-base);
   }
 
   .role,
@@ -171,7 +171,7 @@
   }
 
   .solo .name {
-    font-size: var(--text-xl);
+    font-size: var(--text-md);
   }
 
   .solo .role,

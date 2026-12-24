@@ -41,8 +41,6 @@ export type PeriodsModel = {
   cards: PeriodCard[];
   maccabiName: string;
   opponentName: string;
-  /** The legend's last line, after the two team swatches. */
-  legendNote: string;
   /** The list's accessible name. */
   listLabel: string;
 };
@@ -63,15 +61,9 @@ const AFTER: Record<BoxscorePeriod["kind"], string> = {
   golden_set: "במערכות",
 };
 
-const NOTE: Record<PeriodSport, { legendNote: string; listLabel: string }> = {
-  basketball: {
-    legendNote: "התוצאה המצטברת בצהוב כשמכבי מובילה, בכחול כשהיא בפיגור",
-    listLabel: "תוצאות לפי חלקי המשחק",
-  },
-  volleyball: {
-    legendNote: "מערכה שמכבי ניצחה ברקע צהוב · מצב המערכות בצהוב כשמכבי מובילה, בכחול כשהיא בפיגור",
-    listLabel: "תוצאות לפי מערכות",
-  },
+const LIST_LABEL: Record<PeriodSport, string> = {
+  basketball: "תוצאות לפי חלקי המשחק",
+  volleyball: "תוצאות לפי מערכות",
 };
 
 function labelOf(period: BoxscorePeriod): string {
@@ -148,6 +140,6 @@ export function buildPeriods(
     cards,
     maccabiName: names.maccabi,
     opponentName: names.opponent,
-    ...NOTE[sport],
+    listLabel: LIST_LABEL[sport],
   };
 }

@@ -153,11 +153,30 @@ a.link:hover {
   }
 }
 
-/* ---------- Desktop: the navy row 2 with panels ---------- */
+/* ---------- Focus ---------- */
+
+/* The header's own controls never scroll the page on focus (site-header.module.css gives them a
+   large negative scroll-margin). The phone menu is a scroll box of its own: its links and sections
+   must scroll into it, so they take that margin back. Doubled class: wins over the header's rule
+   whichever file loads first. */
+.nav.nav :is(a, summary) {
+  scroll-margin-block-start: 0;
+}
+
+/* ---------- Desktop: the menu row (navy while the whole header shows) with panels ---------- */
 
 @media (min-width: 75rem) {
   .menu-button {
     display: none;
+  }
+
+  /* The row's own links and sections sit in the header again; the panel's links are in a scroll box. */
+  .nav.nav :is(a, summary) {
+    scroll-margin-block-start: -12rem;
+  }
+
+  .nav.nav .panel a {
+    scroll-margin-block-start: 0;
   }
 
   .nav.nav,
@@ -169,11 +188,15 @@ a.link:hover {
     inset: auto;
     z-index: auto;
     overflow: visible;
-    min-block-size: var(--header-row-2-desktop);
-    background: var(--color-bg-inverse);
+    min-block-size: calc(var(--header-row-2-desktop) + var(--header-line));
+    /* Always there; an open panel starts right under it. */
+    border-block-end: var(--header-line) solid;
+    border-image: var(--line) 1;
+    background: var(--menu-row-bg, var(--color-bg-inverse));
+    transition: background-color 0.2s ease-out;
     color: var(--color-fg-inverse);
     /* Muted entries on the navy row. */
-    --muted-text: var(--color-fg-inverse-disabled);
+    --muted-text: var(--menu-row-muted, var(--color-fg-inverse-disabled));
   }
 
   .gap {
@@ -195,8 +218,7 @@ a.link:hover {
     min-block-size: 0;
     padding-inline: 18px;
     gap: 5px;
-    border-block-start: 3px solid transparent;
-    border-block-end: 3px solid transparent;
+    border-block-end: 0;
     border-inline-start: 0;
     font-size: 16px;
     font-weight: 500;
@@ -215,13 +237,12 @@ a.link:hover {
 
   .summary.current,
   a.plain.current {
-    border-block-end-color: var(--color-border-accent);
     border-inline-start: 0;
     color: var(--color-fg-inverse-accent);
     font-weight: 500;
   }
 
-  /* The page behind, dimmed while a panel is open (a click on it is an outside click). */
+  /* The page behind, dimmed and blurred while a panel is open (a click on it is an outside click). */
   .nav:has(details[open])::before {
     content: "";
     /* Fixed: covers everything below the menu row down to the viewport bottom, however far the
@@ -231,21 +252,28 @@ a.link:hover {
     inset-inline: 0;
     inset-block-start: var(
       --dim-top,
-      calc(var(--header-row-1-desktop) + var(--header-row-2-desktop))
+      calc(var(--header-row-1-desktop) + var(--header-row-2-desktop) + var(--header-line))
     );
     inset-block-end: 0;
     z-index: 0; /* below the panel and the symbol disc (z-index 2), inside the header's stacking context */
     background: var(--color-scrim);
+    backdrop-filter: blur(6px);
   }
 
   /* Full-width white panel under the header, anchored to the nav (the row spans the header). */
   .panel {
     position: absolute;
     inset-inline: 0;
-    inset-block-start: 100%;
+    inset-block-start: calc(100% + var(--header-line));
     z-index: 1;
+    /* A low window: the panel scrolls, the page cannot. */
+    max-block-size: calc(
+      100dvh -
+      var(--dim-top, var(--header-row-1-desktop) + var(--header-row-2-desktop) + var(--header-line))
+    );
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 0;
-    border-block-start: 4px solid var(--color-border-accent);
     background: var(--color-bg-surface);
     box-shadow: var(--shadow-panel);
     color: var(--color-fg);

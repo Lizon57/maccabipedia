@@ -1,0 +1,72 @@
+/* A round badge on a card's top end corner; the card's edge curves in round it. The corner is really
+   cut out, so whatever is behind the card shows there (the hero's court lines).
+   The card sets: --corner-badge (the badge's size), --corner-fill, --corner-line (its colours),
+   --corner-line-width and --corner-radius (its other corners). */
+
+/* The surface below is the card's: its own is see-through, its border kept only for its room. */
+.card.card {
+  position: relative;
+  isolation: isolate;
+  border-color: transparent;
+  background: none;
+}
+
+.root {
+  /* BOX / BADGE and OUT / BADGE in corner-badge.tsx. */
+  --box: calc(var(--corner-badge) * 29 / 24);
+  --out: calc(var(--corner-badge) * 4 / 24);
+
+  position: absolute;
+  inset: calc(-1 * var(--corner-line-width, 1px));
+  z-index: -1;
+}
+
+/* The whole card but the square of the corner, clipped to an L (a mask leaves a hairline of the
+   card there at some screen densities). It ends a pixel inside the drawn corner, so no seam shows
+   between them, and its outer sides run past the card, so they cut nothing. */
+.surface {
+  --side: calc(var(--box) - 1px);
+
+  position: absolute;
+  inset: 0;
+  border: var(--corner-line-width, 1px) solid var(--corner-line);
+  border-radius: var(--corner-radius);
+  background: var(--corner-fill);
+  clip-path: polygon(
+    calc(100% + 9px) -9px,
+    var(--side) -9px,
+    var(--side) var(--side),
+    -9px var(--side),
+    -9px calc(100% + 9px),
+    calc(100% + 9px) calc(100% + 9px)
+  );
+}
+
+.corner {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  inline-size: var(--box);
+  block-size: var(--box);
+}
+
+.fill {
+  fill: var(--corner-fill);
+}
+
+.edge {
+  fill: none;
+  stroke: var(--corner-line);
+  vector-effect: non-scaling-stroke;
+}
+
+.badge {
+  position: absolute;
+  inset-block-start: calc(-1 * var(--out));
+  inset-inline-end: calc(-1 * var(--out));
+  display: grid;
+  place-items: center;
+  inline-size: var(--corner-badge);
+  block-size: var(--corner-badge);
+  border-radius: 50%;
+}

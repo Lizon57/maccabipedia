@@ -60,6 +60,7 @@
 
 .table {
   inline-size: 100%;
+  min-inline-size: var(--table-min, var(--table-wide, auto));
   border-collapse: separate;
   border-spacing: 0;
   background: var(--color-bg-surface);
@@ -125,6 +126,11 @@
   .hint-wide {
     display: none;
   }
+}
+
+/* A table with nothing to scroll (`SideScroll` marks it `data-fits`) needs no hint at any width. */
+.wrap:has(> .scroll[data-fits]) > .hint {
+  display: none;
 }
 
 /* The tall form (T29): a maximum height, and the scroll goes both ways. The head and the total row

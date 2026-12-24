@@ -1,8 +1,10 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { SectionCard } from "@/components/ui/section-card";
 import type { Tick, TimelineLabel, TimelineMark, TimelineModel } from "@/lib/game/timeline";
+import { inGameOrder } from "@/lib/game/timeline-place";
 import { EventIcon } from "./event-icons";
 import styles from "./football-timeline.module.css";
+import { TimelineEvent } from "./timeline-event";
 
 type Props = { model: TimelineModel };
 
@@ -23,16 +25,6 @@ const TICK_ALIGN = {
   end: styles["tick-end"],
 } as const;
 
-/** A key for every text, also when a text repeats (a player with two goals at `*`). */
-export function uniqueKeys(texts: string[]): { key: string; text: string }[] {
-  const seen = new Map<string, number>();
-  return texts.map((text) => {
-    const n = (seen.get(text) ?? 0) + 1;
-    seen.set(text, n);
-    return { key: `${text}#${n}`, text };
-  });
-}
-
 function tickClass(tick: Tick): string {
   const phone = tick.kind === "phone" ? styles["tick-phone"] : "";
   return [styles.tick, TICK_ALIGN[tick.align], phone].filter(Boolean).join(" ");
@@ -40,60 +32,96 @@ function tickClass(tick: Tick): string {
 
 function GoalLabel({ label }: { label: TimelineLabel }) {
   return (
-    <span
+    <TimelineEvent
       className={`${styles.anchor} ${styles[label.side === "maccabi" ? "up" : "down"]} ${HANG_CLASS[label.hang]}`}
-      style={vars({ "--at": label.at, "--top": label.top, "--stem": label.stemLength })}
-    >
-      <span className={styles.label}>
-        <EventIcon kind="goal" scale={16 / 15} />
-        <strong className={styles.name}>
-          {label.name}
-          {label.suffix ? <span className={styles.suffix}> {label.suffix}</span> : null}
-        </strong>
-        <span className={styles.minute} dir="ltr">
-          {label.minuteText}
-        </span>
-        {label.chip ? (
-          <span className={styles.chip} dir="ltr">
-            {label.chip}
+      buttonClassName={styles.label}
+      style={vars({
+        "--at": label.at,
+        "--top": label.top,
+        "--stem": label.stemLength,
+        "--height": label.box.bottom - label.box.top,
+        "--inset": label.inset,
+      })}
+      spoken={label.spoken}
+      card={label.card}
+      side={label.side}
+      stem={
+        <>
+          <span className={styles.stem} />
+          <span className={styles.ball}>
+            <EventIcon kind="goal" />
           </span>
-        ) : null}
+        </>
+      }
+    >
+      <strong className={styles.name}>
+        {label.name}
+        {label.suffix ? <span className={styles.suffix}> {label.suffix}</span> : null}
+      </strong>
+      <span className={styles.minute} dir="ltr">
+        {label.minuteText}
       </span>
-      <span className={styles.stem} />
-    </span>
+      {label.chip ? (
+        <span className={styles.chip} dir="ltr">
+          {label.chip}
+        </span>
+      ) : null}
+      {label.assist !== null ? (
+        <span className={styles.assist}>
+          <EventIcon kind="assist" />
+          {label.assist}
+        </span>
+      ) : null}
+    </TimelineEvent>
   );
 }
 
 function Mark({ mark }: { mark: TimelineMark }) {
   return (
-    <span
-      className={styles.mark}
-      title={mark.title}
+    <TimelineEvent
+      className={styles.mark ?? ""}
+      buttonClassName={styles["mark-icons"]}
       style={vars({ "--at": mark.at, "--top": mark.top })}
+      spoken={mark.spoken}
+      card={mark.card}
+      side={mark.side}
     >
-      <span className={styles["mark-icons"]}>
-        {mark.icons.map((icon) => (
-          <EventIcon key={icon} kind={icon} scale={icon === "sub-swap" ? 1 : 12 / 10} />
-        ))}
-      </span>
-    </span>
+      {mark.icons.map((icon) => (
+        <EventIcon key={icon} kind={icon} scale={icon === "sub-swap" ? 1 : 12 / 10} />
+      ))}
+    </TimelineEvent>
   );
+}
+
+/** The events in the order of the game, for the keyboard and for screen readers. */
+function eventsOf(model: TimelineModel): ReactNode[] {
+  return [
+    ...model.labels.map((label) => ({
+      zone: label.zone,
+      order: label.order,
+      at: label.at,
+      node: <GoalLabel key={label.key} label={label} />,
+    })),
+    ...model.marks.map((mark) => ({
+      zone: mark.zone,
+      order: mark.order,
+      at: mark.at,
+      node: <Mark key={mark.key} mark={mark} />,
+    })),
+  ]
+    .sort(inGameOrder)
+    .map((event) => event.node);
 }
 
 /** "מהלך המשחק": the bar, its goal labels and marks, then the legend. Server-rendered; the strip
  * is a focusable, named region that scrolls sideways when the bar (820px at least) is wider than
- * the box. The goals are also an ordered list for screen readers. */
+ * the box. Every event is a button that opens its card (`timeline-event`). */
 export function FootballTimeline({ model }: Props) {
   const wide = vars({ "--overflow": model.overflow, "--height": model.height });
   const region = (
     // biome-ignore lint/a11y/noNoninteractiveTabindex: the strip scrolls sideways, so the keyboard must reach it
     <section className={styles.scroll} tabIndex={0} aria-label="ציר הזמן של המשחק, נגלל לצדדים">
-      <ol className="sr-only">
-        {uniqueKeys(model.goalsText).map(({ key, text }) => (
-          <li key={key}>{text}</li>
-        ))}
-      </ol>
-      <div className={styles.strip} aria-hidden="true">
+      <div className={styles.strip}>
         <div className={styles.plot}>
           <span className={styles.halftime} style={vars({ "--at": model.halftimeAt })} />
           {model.extraTimeAt !== null ? (
@@ -111,16 +139,12 @@ export function FootballTimeline({ model }: Props) {
               />
             ))}
           </span>
-          {model.labels.map((label) => (
-            <GoalLabel key={label.key} label={label} />
-          ))}
-          {model.marks.map((mark) => (
-            <Mark key={mark.key} mark={mark} />
-          ))}
+          {eventsOf(model)}
           {model.ticks.map((tick) => (
             <span
               key={`${tick.kind}-${tick.text}`}
               className={tickClass(tick)}
+              aria-hidden="true"
               style={vars({ "--at": tick.at })}
             >
               <span className={styles["tick-text"]} dir="ltr">
@@ -190,6 +214,12 @@ export function FootballTimeline({ model }: Props) {
               </span>
             </>
           ) : null}
+          {model.legend.assist ? (
+            <span className={styles["legend-item"]}>
+              <EventIcon kind="assist" />
+              בישול
+            </span>
+          ) : null}
           <span className={styles["legend-item"]}>
             <EventIcon kind="yellow-card" />
             כרטיס צהוב
@@ -202,8 +232,7 @@ export function FootballTimeline({ model }: Props) {
           ) : null}
           <span className={styles["legend-item"]}>
             <EventIcon kind="sub-swap" />
-            חילוף <span className={styles["legend-wide"]}>(פרטים בריחוף ובטבלה)</span>
-            <span className={styles["legend-narrow"]}>(פרטים בטבלה)</span>
+            חילוף
           </span>
         </p>
       </div>

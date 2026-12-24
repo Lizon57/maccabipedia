@@ -1,13 +1,47 @@
 /* Phone layout by default; the desktop layout starts at the shell breakpoint (75rem; step 5
    copies the measured value from site-nav.module.css and breakpoint.test.ts keeps them equal). */
+
+/* How much of the header stays over the page once it is scrolled: what sticks under it, and jumps,
+   keep clear of it. Without scripts the header scrolls away with the page. */
+:global(:root) {
+  --header-stuck: var(--header-row-1-phone);
+
+  scroll-padding-block-start: calc(var(--header-stuck) + var(--space-3));
+}
+
+/* The header is always in view: focus in it must not scroll the page to clear the root's padding.
+   The open phone menu and the desktop panels are their own scroll boxes: site-nav.module.css takes
+   their links out of this (scroll-margin 0), or Shift+Tab would leave a link above their top edge. */
+.header :is(a, button, summary) {
+  scroll-margin-block-start: -12rem;
+}
+
 .header {
   --row-1: var(--header-row-1-phone);
   --row-2: var(--header-row-2-phone);
   --disc-size: var(--disc-size-phone);
   --disc-border: var(--disc-border-phone);
   --symbol-size: var(--symbol-size-header-phone);
+  /* The yellow line. On a page with a table of contents its bar stands right under the header: the
+     line is then the reader's progress (--page-read, 0 to 1, set by use-page-toc.ts). */
+  --line: linear-gradient(
+    to left,
+    var(--color-border-accent) calc(var(--page-read, 1) * 100%),
+    var(--color-bg-inverse) 0
+  );
+  /* What turns slim (the rule below): the line under row 1, how much of the bottom is cut, and
+     which parts show. */
+  --row-1-line: none;
+  --cut: -100lvh; /* nothing cut: the open menu hangs under the header */
+  --full-visibility: visible;
+  --full-opacity: 1;
+  --logo-visibility: hidden;
+  --logo-opacity: 0;
+  --disc-transform: none;
+  --slim-transition: opacity 0.2s ease-out, transform 0.2s ease-out, visibility 0.2s;
 
-  position: relative;
+  position: sticky;
+  inset-block-start: 0;
   z-index: var(--z-header);
   display: grid;
   grid-template-columns: 100px 1fr auto auto;
@@ -15,12 +49,48 @@
   align-items: center;
   column-gap: 4px;
   /* Row 1 blue, row 2 (the chips) navy, as in mockup E phone. */
-  background: linear-gradient(
-    to bottom,
-    var(--color-bg-brand) var(--row-1),
-    var(--color-bg-inverse) var(--row-1) calc(var(--row-1) + var(--row-2)),
-    var(--color-bg-brand) calc(var(--row-1) + var(--row-2))
-  );
+  background:
+    var(--row-1-line) 0 calc(var(--row-1) - var(--header-line)) / 100% var(--header-line) no-repeat,
+    linear-gradient(
+      to bottom,
+      var(--color-bg-brand) var(--row-1),
+      var(--color-bg-inverse) var(--row-1) calc(var(--row-1) + var(--row-2)),
+      var(--color-bg-brand) calc(var(--row-1) + var(--row-2))
+    );
+  clip-path: inset(0 0 var(--cut));
+  transition: clip-path 0.2s ease-out;
+}
+
+/* A scrolled phone: row 1 alone with the yellow line, the logo in place of the symbol and the
+   site's name. The chips' row is cut away (taps there reach the page), and comes back while the
+   menu is open. */
+.header[data-slim]:not(:has(nav[data-open="true"])) {
+  --row-1-line: var(--line);
+  --cut: var(--row-2);
+  --full-visibility: hidden;
+  --full-opacity: 0;
+  --logo-visibility: visible;
+  --logo-opacity: 1;
+  --disc-transform: scale(0.6);
+}
+
+.logo {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: var(--space-3);
+  display: flex;
+  align-items: center;
+  block-size: calc(var(--row-1) - var(--header-line));
+  visibility: var(--logo-visibility);
+  opacity: var(--logo-opacity);
+  transition: var(--slim-transition);
+}
+
+.logo > img {
+  inline-size: auto;
+  block-size: 42px;
+  /* The logo's own edge is the row's blue: a thin dark one keeps its letters whole. */
+  filter: drop-shadow(0 0 1px var(--color-bg-inverse)) drop-shadow(0 0 1px var(--color-bg-inverse));
 }
 
 .disc {
@@ -37,6 +107,10 @@
   border-radius: 50%;
   background: var(--color-bg-accent);
   box-shadow: var(--shadow-disc);
+  transform: var(--disc-transform);
+  visibility: var(--full-visibility);
+  opacity: var(--full-opacity);
+  transition: var(--slim-transition);
 }
 
 .title {
@@ -46,6 +120,9 @@
   font-size: 20px;
   font-weight: 800;
   line-height: 1.1;
+  visibility: var(--full-visibility);
+  opacity: var(--full-opacity);
+  transition: var(--slim-transition);
 }
 
 .search-form {
@@ -70,6 +147,9 @@
   margin-inline-end: 8px;
   padding: 0;
   padding-block-end: 4px;
+  visibility: var(--full-visibility);
+  opacity: var(--full-opacity);
+  transition: var(--slim-transition);
 }
 
 .nav {
@@ -78,9 +158,13 @@
 }
 
 @media (min-width: 75rem) {
+  :global(:root) {
+    --header-stuck: calc(var(--header-row-2-desktop) + var(--header-line));
+  }
+
   .header {
     --row-1: var(--header-row-1-desktop);
-    --row-2: var(--header-row-2-desktop);
+    --row-2: calc(var(--header-row-2-desktop) + var(--header-line));
     --disc-size: var(--disc-size-desktop);
     --disc-border: var(--disc-border-desktop);
     --symbol-size: var(--symbol-size-header-desktop);
@@ -95,21 +179,53 @@
     --chip-icon-size: 17px;
     --chip-gap: 6px;
 
+    /* Scrolled, the first row leaves with the page and the menu row stays. */
+    inset-block-start: calc(-1 * var(--row-1));
+    clip-path: none;
+    transition: inset-block-start 0.2s ease-out;
     background: var(--color-bg-brand);
     grid-template-columns: 1fr 210px 1fr;
     column-gap: 0;
   }
 
   .disc {
+    transform-origin: 50% 100%;
     inset-inline-start: 50%;
     margin-inline-start: calc(var(--disc-size) / -2);
     inset-block-start: calc(var(--row-1) + var(--row-2) + var(--shell-overhang) - var(--disc-size));
   }
 
   .title,
+  .logo,
   .search-button,
   .menu-button {
     display: none;
+  }
+
+  /* Every part stays; the symbol shrinks into the menu row, still hanging a little under it. */
+  .header[data-slim]:not(:has(nav[data-open="true"])) {
+    --full-visibility: visible;
+    --full-opacity: 1;
+    --disc-transform: translateY(-20px) scale(0.42);
+    --menu-row-bg: var(--color-bg-brand);
+    --menu-row-muted: var(--color-fg-inverse-muted);
+  }
+
+  /* On the way up the whole header is back, over the page. */
+  .header[data-slim][data-up]:not(:has(nav[data-open="true"])) {
+    --disc-transform: none;
+    --menu-row-bg: var(--color-bg-inverse);
+    --menu-row-muted: var(--color-fg-inverse-disabled);
+
+    inset-block-start: 0;
+  }
+
+  :global(:root):has(.header[data-up]) {
+    --header-stuck: calc(
+      var(--header-row-1-desktop) +
+      var(--header-row-2-desktop) +
+      var(--header-line)
+    );
   }
 
   .chips {
@@ -126,5 +242,45 @@
     grid-column: 3;
     justify-self: end;
     margin-inline-end: 32px;
+  }
+}
+
+@media (scripting: none) {
+  :global(:root) {
+    --header-stuck: 0px;
+  }
+
+  .header {
+    position: relative;
+    inset-block-start: 0;
+  }
+}
+
+/* The header prints whole, even when the page was scrolled before printing. */
+@media print {
+  .header {
+    position: relative;
+    inset-block-start: 0;
+    clip-path: none;
+  }
+
+  .header[data-slim]:not(:has(nav[data-open="true"])) {
+    --row-1-line: none;
+    --cut: -100lvh;
+    --full-visibility: visible;
+    --full-opacity: 1;
+    --logo-visibility: hidden;
+    --logo-opacity: 0;
+    --disc-transform: none;
+    --menu-row-bg: var(--color-bg-inverse);
+    --menu-row-muted: var(--color-fg-inverse-disabled);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header {
+    --slim-transition: none;
+
+    transition: none;
   }
 }

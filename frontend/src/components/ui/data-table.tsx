@@ -1,9 +1,12 @@
-import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from "react";
 import styles from "./data-table.module.css";
 import { ScrollRegion } from "./scroll-region";
+import { SideScroll } from "./side-scroll";
 
 /** The one width a table keeps before it scrolls sideways (the 13-column basketball table): the
- * scroll hint shows until the table's box is this wide (a container query in the CSS). */
+ * scroll hint shows until the table's box is this wide (a container query in the CSS). A table
+ * with no minimum width (the basketball table on a phone) scrolls only if its content is wider
+ * than its box, so its `SideScroll` hides the hint while it fits (`data-fits`). */
 export const WIDE_TABLE = "820px";
 
 type TableProps = {
@@ -13,7 +16,8 @@ type TableProps = {
    * `hint` or `minWidth` makes the table a focusable, named scroll region (the keyboard can
    * scroll it); without both it is a plain table that never scrolls. */
   hint?: string;
-  /** The width the table keeps before it scrolls sideways (a CSS length, e.g. "820px"). */
+  /** The width the table keeps before it scrolls sideways (a CSS length, e.g. "820px"). The place
+   * it stands in may ask for less on a phone: `--table-min` in its CSS. */
   minWidth?: typeof WIDE_TABLE;
   /** The tall form (T29): the table keeps a maximum height (560px, 440px on phones) and scrolls
    * inside both ways; the head row, the first column and the `<tfoot>` stay in view. A scroll
@@ -32,7 +36,10 @@ export function DataTable({ caption, hint, minWidth, tall, scrollKey, children }
   const scrolls = Boolean(hint || minWidth || tall);
   const scrollClass = tall ? `${styles.scroll} ${styles.tall}` : styles.scroll;
   const table = (
-    <table className={styles.table} style={minWidth ? { minInlineSize: minWidth } : undefined}>
+    <table
+      className={styles.table}
+      style={minWidth ? ({ "--table-wide": minWidth } as CSSProperties) : undefined}
+    >
       <caption className="sr-only">{caption}</caption>
       {children}
     </table>
@@ -59,14 +66,9 @@ export function DataTable({ caption, hint, minWidth, tall, scrollKey, children }
             {table}
           </ScrollRegion>
         ) : (
-          <section
-            className={scrollClass}
-            aria-label={caption}
-            // biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll region must take focus so the keyboard can scroll it
-            tabIndex={0}
-          >
+          <SideScroll className={scrollClass} label={caption}>
             {table}
-          </section>
+          </SideScroll>
         )
       ) : (
         <div className={styles.clip}>{table}</div>

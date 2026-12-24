@@ -10,8 +10,10 @@ import {
   AXIS_H,
   BAR_H,
   type Box,
+  type EventCard,
   type Hang,
   LABEL_H,
+  LABEL_H_ASSIST,
   laneHeight,
   layoutLane,
   MARK_CLEAR,
@@ -22,7 +24,8 @@ import {
   type Pending,
   placeSide,
   REF_WIDTH,
-  ROW_PITCH,
+  ROW_GAP,
+  rowHeights,
   STEM_SPACING,
   STEM_W,
   TOP_PAD,
@@ -36,11 +39,14 @@ export type TimelineLabel = {
   name: string;
   /** "(עצמי)" or "(פנדל)". */
   suffix: string | null;
+  /** Who gave the assist (short name), when the game's events tell. */
+  assist: string | null;
   /** "93′", or "*" when the minute is unknown. */
   minuteText: string;
   /** "2:1", Maccabi first; null when the score after the goal cannot be trusted. */
   chip: string | null;
   hang: Hang;
+  inset: number;
   /** 0 is the outermost row. */
   row: number;
   /** The stem's x in px of the reference width, and its percent. */
@@ -56,6 +62,9 @@ export type TimelineLabel = {
   stemLength: number;
   /** Label top in px from the strip's top (up) or from the bar's bottom (down), as drawn. */
   top: number;
+  card: EventCard;
+  /** The whole goal in words, for screen readers. */
+  spoken: string;
 };
 
 export type TimelineMark = {
@@ -70,7 +79,9 @@ export type TimelineMark = {
   at: number;
   top: number;
   icons: MarkIcon[];
-  title: string;
+  card: EventCard;
+  /** The cards and substitutions of that minute in words, for screen readers. */
+  spoken: string;
 };
 
 export type Segment = { at: number; length: number; tone: "lead" | "behind" };
@@ -108,9 +119,7 @@ export type TimelineModel = {
   /** True when lead colours, lead legend and score chips can be trusted. */
   lead: boolean;
   hasUnknownMinute: boolean;
-  legend: { red: boolean };
-  /** The goals in order, for screen readers. */
-  goalsText: string[];
+  legend: { red: boolean; assist: boolean };
 };
 
 const MARK_ICONS_ORDER: MarkIcon[] = ["yellow-card", "second-yellow", "red-card", "sub-swap"];
@@ -129,6 +138,13 @@ const CARD_TITLE: Record<string, string> = {
   second_yellow: "כרטיס צהוב שני",
   red: "כרטיס אדום",
 };
+
+const HOW_NOTE = {
+  own_goal: "עצמי",
+  penalty: "פנדל",
+  header: "נגיחה",
+  free_kick: "בעיטה חופשית",
+} as const satisfies Record<NonNullable<FootballEvent["how"]>, string>;
 
 /**
  * The timeline, or null when no goal or card has a known minute (the lineup tables still show
@@ -150,6 +166,11 @@ export function buildTimeline(
     return shortOf.get(`${side}:${line}`) ?? player.person.name;
   };
 
+  const fullNameOf = (side: TeamSide, line: number): string => {
+    const player = playerOf(side, line);
+    return !player || player.person.placeholder ? UNKNOWN : player.person.name;
+  };
+
   const events: Ev[] = boxscore.events.map((e, index) => ({
     e,
     index,
@@ -158,6 +179,16 @@ export function buildTimeline(
   const goals = events.filter((x) => x.e.event === "goal");
   const cards = events.filter((x) => CARD_EVENTS.has(x.e.event));
   const subs = events.filter((x) => SUB_EVENTS.has(x.e.event));
+  // The wiki does not tie an assist to its goal: they belong together when they are the only ones of
+  // the team in that minute.
+  const assistOf = (goal: Ev): Ev | null => {
+    if (goal.e.minute === null || goal.e.how === "own_goal") return null;
+    const same = (x: Ev) => x.e.side === goal.e.side && x.e.minute === goal.e.minute;
+    const assists = events.filter((x) => x.e.event === "assist" && same(x));
+    const assist = assists[0];
+    if (!assist || assists.length > 1 || goals.filter(same).length > 1) return null;
+    return assist.player?.person.placeholder ? null : assist;
+  };
   if (![...goals, ...cards].some((x) => x.e.minute !== null)) return null;
 
   // ---- span: 95, 100 or 120 (extra time)
@@ -196,11 +227,14 @@ export function buildTimeline(
     const stemX = Math.max(xOf(x), prev ? prev.stemX + STEM_SPACING : 0);
     const name = nameOf(x.e.side, x.e.line);
     const suffix = x.e.how === "own_goal" ? "(עצמי)" : x.e.how === "penalty" ? "(פנדל)" : null;
+    const given = assistOf(x);
+    const assist = given ? nameOf(given.e.side, given.e.line) : null;
     const minuteText = minuteString(x.e.minute);
     const chip = lead && x.e.score_after ? scoreText(x.e.score_after) : null;
     const shape: LabelShape = {
       nameLength: name.length,
       suffix: x.e.how === "own_goal" ? "own_goal" : x.e.how === "penalty" ? "penalty" : null,
+      assistLength: assist?.length ?? null,
       minuteDigits: minuteText.replace("′", "").length,
       chipDigits: chip ? chip.replace(":", "").length : null,
     };
@@ -209,12 +243,34 @@ export function buildTimeline(
       side,
       name,
       suffix,
+      assist,
       minuteText,
       chip,
+      card: {
+        minuteText,
+        score: chip,
+        rows: [
+          {
+            icon: "goal",
+            text: fullNameOf(x.e.side, x.e.line),
+            note: x.e.how ? HOW_NOTE[x.e.how] : "",
+          },
+          ...(given
+            ? [
+                {
+                  icon: "assist" as const,
+                  text: fullNameOf(given.e.side, given.e.line),
+                  note: "בישול",
+                },
+              ]
+            : []),
+        ],
+      },
       order: x.e.minute ?? x.index,
       zone: x.e.minute === null,
       stemX,
       width: labelWidth(shape),
+      height: assist === null ? LABEL_H : LABEL_H_ASSIST,
     });
   }
   const up = placeSide(pendingBySide.maccabi, REF_WIDTH);
@@ -224,40 +280,64 @@ export function buildTimeline(
     Math.max(0, ...[...up.placed, ...down.placed].map((q) => q.right - REF_WIDTH - STEM_W / 2)),
   );
 
-  const laneUp = laneHeight(up.rows);
-  const laneDown = laneHeight(down.rows);
+  const upHeights = rowHeights(up);
+  const downHeights = rowHeights(down);
+  const laneUp = laneHeight(upHeights);
+  const laneDown = laneHeight(downHeights);
   const barTop = TOP_PAD + laneUp;
   const barBottom = barTop + BAR_H;
   const height = barBottom + laneDown + 8 + AXIS_H;
 
+  const minuteWords = (minute: number | null) =>
+    minute === null ? "דקה לא ידועה" : `דקה ${minute}`;
+  const spokenOf = new Map(
+    goals.map((x) => {
+      const how = x.e.how === "own_goal" ? " (עצמי)" : x.e.how === "penalty" ? " (פנדל)" : "";
+      const score = lead && x.e.score_after ? `, ${scoreText(x.e.score_after)}` : "";
+      const team = names[sideOfGoal(x)];
+      const given = assistOf(x);
+      const assist = given ? `, בישול: ${fullNameOf(given.e.side, given.e.line)}` : "";
+      const scorer = fullNameOf(x.e.side, x.e.line);
+      return [
+        `goal-${x.index}`,
+        `${minuteWords(x.e.minute)}, שער ל${team}: ${scorer}${how}${assist}${score}`,
+      ];
+    }),
+  );
+
   const labels: TimelineLabel[] = [];
-  for (const [side, set] of [
-    ["maccabi", up],
-    ["opponent", down],
+  for (const [side, set, heights] of [
+    ["maccabi", up, upHeights],
+    ["opponent", down, downHeights],
   ] as const) {
     for (const q of set.placed) {
       const isUp = side === "maccabi";
-      // Row 0 is the outermost: the top of the strip (up) or the bottom of the lane (down).
-      const top = isUp
-        ? TOP_PAD + q.row * ROW_PITCH
-        : barBottom + laneDown - LABEL_H - q.row * ROW_PITCH;
+      // Row 0 is the outermost: the top of the strip (up) or the bottom of the lane (down). A label
+      // lower than its row stands at the row's edge nearest the bar.
+      const toBar = heights.slice(0, q.row + 1).reduce((sum, h) => sum + h + ROW_GAP, -ROW_GAP);
+      const top = isUp ? TOP_PAD + toBar - q.p.height : barBottom + laneDown - toBar;
+      const bottom = top + q.p.height;
       const stem = isUp
-        ? { x: q.p.stemX, top: top + LABEL_H, bottom: barTop }
+        ? { x: q.p.stemX, top: bottom, bottom: barTop }
         : { x: q.p.stemX, top: barBottom, bottom: top };
       labels.push({
         key: q.p.key,
         side,
         name: q.p.name,
         suffix: q.p.suffix,
+        assist: q.p.assist,
+        card: q.p.card,
         minuteText: q.p.minuteText,
         chip: q.p.chip,
         order: q.p.order,
         zone: q.p.zone,
         hang: q.hang,
+        inset: q.inset,
+        spoken: spokenOf.get(q.p.key) ?? "",
         row: q.row,
         stemX: q.p.stemX,
         at: pct(q.p.stemX),
-        box: { left: q.left, right: q.right, top, bottom: top + LABEL_H },
+        box: { left: q.left, right: q.right, top, bottom },
         stem,
         stemLength: stem.bottom - stem.top,
         top,
@@ -293,7 +373,7 @@ export function buildTimeline(
     order: number;
     zone: boolean;
     icons: Set<MarkIcon>;
-    titles: string[];
+    card: EventCard;
     key: string;
   };
   const groups = new Map<string, Group>();
@@ -304,7 +384,7 @@ export function buildTimeline(
       order,
       zone,
       icons: new Set<MarkIcon>(),
-      titles: [],
+      card: { minuteText: minuteString(zone ? null : order), score: null, rows: [] },
       key,
     };
     groups.set(key, g);
@@ -320,9 +400,11 @@ export function buildTimeline(
     const key = c.e.minute === null ? `u-${c.index}` : `${c.e.side}-${c.e.minute}`;
     const g = group(c.e.side, key, xOf(c), c.e.minute ?? c.index, c.e.minute === null);
     g.icons.add(icon);
-    g.titles.push(
-      `${minuteString(c.e.minute)} ${CARD_TITLE[c.e.event]}: ${nameOf(c.e.side, c.e.line)}`,
-    );
+    g.card.rows.push({
+      icon,
+      text: fullNameOf(c.e.side, c.e.line),
+      note: CARD_TITLE[c.e.event] ?? "",
+    });
   }
   const subMinutes = new Set(
     subs.filter((x) => x.e.minute !== null).map((x) => `${x.e.side}-${x.e.minute}`),
@@ -330,8 +412,8 @@ export function buildTimeline(
   for (const key of subMinutes) {
     const here = subs.filter((x) => `${x.e.side}-${x.e.minute}` === key);
     const first = here[0] as Ev;
-    const ins = here.filter((x) => x.e.event === "sub_in").map((x) => nameOf(x.e.side, x.e.line));
-    const outs = here.filter((x) => x.e.event === "sub_out").map((x) => nameOf(x.e.side, x.e.line));
+    const namesOf = (event: "sub_in" | "sub_out") =>
+      here.filter((x) => x.e.event === event).map((x) => fullNameOf(x.e.side, x.e.line));
     const g = group(
       first.e.side,
       key,
@@ -340,10 +422,19 @@ export function buildTimeline(
       false,
     );
     g.icons.add("sub-swap");
-    const joined = (list: string[]) => list.join(" ו");
-    const inText = ins.length ? `${joined(ins)} ${ins.length > 1 ? "נכנסו" : "נכנס"}` : "";
-    const outText = outs.length ? `${joined(outs)} ${outs.length > 1 ? "יצאו" : "יצא"}` : "";
-    g.titles.push(`${first.e.minute}′ ${[inText, outText].filter(Boolean).join(", ")}`);
+    const [ins, outs] = [namesOf("sub_in"), namesOf("sub_out")];
+    if (ins.length)
+      g.card.rows.push({
+        icon: "sub-in",
+        text: ins.join(", "),
+        note: ins.length > 1 ? "נכנסו" : "נכנס",
+      });
+    if (outs.length)
+      g.card.rows.push({
+        icon: "sub-out",
+        text: outs.join(", "),
+        note: outs.length > 1 ? "יצאו" : "יצא",
+      });
   }
   const wallsOf = (side: TeamSide, zone: boolean): Wall[] => {
     const stems = (side === "maccabi" ? up : down).placed
@@ -385,7 +476,10 @@ export function buildTimeline(
       at: pct(placed.x),
       top: marksTop(g.side),
       icons: MARK_ICONS_ORDER.filter((i) => g.icons.has(i)),
-      title: g.titles.join(" · "),
+      card: g.card,
+      spoken: `${minuteWords(g.card.minuteText === "*" ? null : g.order)}, ${names[g.side]}: ${g.card.rows
+        .map((row) => `${row.text} ${row.note}`)
+        .join(", ")}`,
     };
   });
 
@@ -410,18 +504,6 @@ export function buildTimeline(
       align: "center",
     });
 
-  // ---- screen readers: the goals in order
-  const goalsText = [...goals]
-    .sort((a, b) => (a.e.minute ?? 1e9) - (b.e.minute ?? 1e9) || a.index - b.index)
-    .map((x) => {
-      const side = sideOfGoal(x);
-      const minute = x.e.minute === null ? "דקה לא ידועה" : `דקה ${x.e.minute}`;
-      const how = x.e.how === "own_goal" ? " (עצמי)" : x.e.how === "penalty" ? " (פנדל)" : "";
-      const score = lead && x.e.score_after ? `, ${scoreText(x.e.score_after)}` : "";
-      const team = side === "maccabi" ? names.maccabi : names.opponent;
-      return `${minute}: ${nameOf(x.e.side, x.e.line)}${how}, ${team}${score}`;
-    });
-
   return {
     width: REF_WIDTH,
     overflow,
@@ -431,8 +513,8 @@ export function buildTimeline(
     barEnd: pct(knownWidth),
     maccabiName: names.maccabi,
     opponentName: names.opponent,
-    maccabiNameTop: up.rows === 0 ? Math.max(0, barTop - 36) : 40,
-    opponentNameTop: down.rows === 0 ? barBottom + 12 : barBottom + 38,
+    maccabiNameTop: Math.max(0, barTop - 36),
+    opponentNameTop: barBottom + 16,
     span,
     extraTime,
     labels,
@@ -443,7 +525,9 @@ export function buildTimeline(
     extraTimeAt: extraTime ? pct(xOfMinute(90)) : null,
     lead,
     hasUnknownMinute: unknownItems.length > 0,
-    legend: { red: events.some((x) => x.e.event === "red" || x.e.event === "second_yellow") },
-    goalsText,
+    legend: {
+      red: events.some((x) => x.e.event === "red" || x.e.event === "second_yellow"),
+      assist: labels.some((l) => l.assist !== null),
+    },
   };
 }

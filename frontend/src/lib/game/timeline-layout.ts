@@ -7,13 +7,24 @@
 //
 // Labels go above the bar for Maccabi goals and below for the opponent's. A label sits on a stem;
 // it may hang toward earlier minutes (its box ends at the stem), centred, or toward later minutes
-// (its box starts at the stem). Rows run from the outermost (row 0) toward the bar. A label takes
-// the first row where it keeps 12px from every label of that row and no stem crosses a label: its
-// own stem passes the rows between it and the bar, and the stems of outer-row labels pass its row.
-// When no existing row fits, a new row opens next to the bar; there "toward later minutes" always
-// fits (stems are at least STEM_SPACING apart and every earlier stem is at a smaller x), at worst
-// past the bar's end (`overflow`).
+// (its box starts at the stem). Rows run from the outermost (row 0) toward the bar. In a row labels
+// keep 12px apart, and no stem crosses a label: a label's own stem passes the rows between it and
+// the bar, and the stems of outer-row labels pass its row.
+//
+// A goal stands next to the bar; one that comes close after it goes on top of it. Goals are few, so
+// `placeSide` weighs whole arrangements (a beam search), not label by label: nothing past the bar's
+// end if it can be helped, then the fewest rows, then the later goal on top.
 import type { TeamSide } from "../api/types";
+
+/** The card an event opens under the pointer: its minute, then a row per thing that happened. */
+export type EventCard = {
+  minuteText: string;
+  /** The score after a goal, when it can be trusted. */
+  score: string | null;
+  rows: { icon: CardIcon; text: string; note: string }[];
+};
+export type CardIcon =
+  "goal" | "assist" | "yellow-card" | "second-yellow" | "red-card" | "sub-in" | "sub-out";
 
 export type MarkIcon = "yellow-card" | "red-card" | "second-yellow" | "sub-swap";
 
@@ -22,7 +33,10 @@ export const REF_WIDTH = 820;
 export const ZONE_SHARE = 0.12;
 
 export const LABEL_H = 30;
-export const ROW_PITCH = 38;
+/** A label with the assist on a second line. */
+export const LABEL_H_ASSIST = 44;
+/** Rows are this far apart: the ball on a label's edge reaches into it. */
+export const ROW_GAP = 10;
 export const LABEL_GAP = 12;
 export const STEM_W = 2;
 /** A stem keeps this clear of a label it passes. */
@@ -30,8 +44,7 @@ export const STEM_CLEAR = 3;
 /** Stems of one side are at least this far apart (a nudge only where minutes are crowded). */
 export const STEM_SPACING = 6;
 export const TOP_PAD = 12;
-export const MIN_LANE = 103;
-export const MARK_ZONE = 32;
+export const MARK_ZONE = 34;
 export const BAR_H = 12;
 export const AXIS_H = 26;
 export const MARK_H = 17;
@@ -52,15 +65,30 @@ export function markWidth(icons: MarkIcon[]): number {
 export const MARK_CLEAR = 3;
 
 export type Hang = "earlier" | "center" | "later";
-export const HANG_ORDER: Hang[] = ["earlier", "center", "later"];
+/** The stem stands this far in from the label's end, so the ball joins a straight edge and not the
+ * rounded corner; at the very end (TIGHT) only where goals are too close for it. */
+export const INSET = 14;
+const TIGHT = STEM_W / 2;
+const HANGS: { hang: Hang; inset: number }[] = [
+  { hang: "earlier", inset: INSET },
+  { hang: "center", inset: 0 },
+  { hang: "later", inset: INSET },
+  { hang: "earlier", inset: TIGHT },
+  { hang: "later", inset: TIGHT },
+];
 
 export type Box = { left: number; right: number; top: number; bottom: number };
 
 /** The label box for a hang at stem x with the estimated width. */
-export function boxFor(stemX: number, width: number, hang: Hang): { left: number; right: number } {
-  if (hang === "earlier") return { left: stemX + STEM_W / 2 - width, right: stemX + STEM_W / 2 };
+export function boxFor(
+  stemX: number,
+  width: number,
+  hang: Hang,
+  inset: number,
+): { left: number; right: number } {
+  if (hang === "earlier") return { left: stemX + inset - width, right: stemX + inset };
   if (hang === "center") return { left: stemX - width / 2, right: stemX + width / 2 };
-  return { left: stemX - STEM_W / 2, right: stemX - STEM_W / 2 + width };
+  return { left: stemX - inset, right: stemX - inset + width };
 }
 
 export function stemHitsBox(stemX: number, box: { left: number; right: number }): boolean {
@@ -72,64 +100,104 @@ export type Pending = {
   side: TeamSide;
   name: string;
   suffix: string | null;
+  assist: string | null;
   minuteText: string;
   chip: string | null;
+  card: EventCard;
   order: number;
   zone: boolean;
   stemX: number;
   width: number;
+  height: number;
 };
 
-export type Placement = { p: Pending; row: number; hang: Hang; left: number; right: number };
+export type Placement = {
+  p: Pending;
+  row: number;
+  hang: Hang;
+  /** How far the stem stands in from the label's end (not for `center`). */
+  inset: number;
+  left: number;
+  right: number;
+};
 
-/**
- * Rows and hangs for one side's labels, in x order. A label tries the existing rows from the
- * outermost, then a new row next to the bar, then a new outermost row (its stem then passes every
- * other row: this is what lets a late goal clear an earlier one that sits close by).
- */
-export function placeSide(
-  pending: Pending[],
-  limit: number,
-): { placed: Placement[]; rows: number } {
-  const placed: Placement[] = [];
-  for (const p of pending) {
-    const keys = [...new Set(placed.map((q) => q.row))].sort((x, y) => x - y);
-    const inner = keys.length ? (keys[keys.length - 1] as number) + 1 : 0;
-    const outer = keys.length ? (keys[0] as number) - 1 : null;
-    const candidates = outer === null ? [...keys, inner] : [...keys, inner, outer];
-    let found: Omit<Placement, "p"> | null = null;
-    for (const row of candidates) {
-      for (const hang of HANG_ORDER) {
-        const box = boxFor(p.stemX, p.width, hang);
-        if (box.left < -STEM_W / 2 || box.right > limit + STEM_W / 2) continue;
-        const clash = placed.some((q) => {
-          if (q.row === row)
-            return box.left < q.right + LABEL_GAP && q.left < box.right + LABEL_GAP;
-          // q is outer: its stem passes this row. q is inner: this stem passes q's row.
-          return q.row < row ? stemHitsBox(q.p.stemX, box) : stemHitsBox(p.stemX, q);
-        });
-        if (!clash) {
-          found = { row, hang, ...box };
-          break;
-        }
-      }
-      if (found) break;
+export type SideLayout = { placed: Placement[]; rows: number };
+
+/** An arrangement of the labels so far, and what it costs. */
+type State = { placed: Placement[]; cost: number };
+
+/** What an arrangement is judged by, from the worst: a label past the bar's end makes the strip
+ * scroll; a row makes it taller; an earlier goal above a later one; a label away from the bar; a
+ * hang other than toward earlier minutes. */
+const COST = { overflow: 10_000, row: 100, underneath: 10, away: 1, hang: 0.1 };
+/** Arrangements kept after each label: far more than a side's goals need. */
+const BEAM = 200;
+
+/** Every place `p` can take beside the labels already placed. */
+function placesFor(p: Pending, placed: Placement[], limit: number): State[] {
+  const keys = [...new Set(placed.map((q) => q.row))].sort((x, y) => x - y);
+  const outer = keys.length ? (keys[0] as number) - 1 : 0;
+  const inner = keys.length ? (keys.at(-1) as number) + 1 : 0;
+  const states: State[] = [];
+  for (const row of new Set([outer, ...keys, inner])) {
+    const opened = !keys.includes(row);
+    for (const [h, { hang, inset }] of HANGS.entries()) {
+      const box = boxFor(p.stemX, p.width, hang, inset);
+      if (box.left < -STEM_W / 2) continue;
+      const past = Math.max(0, box.right - limit - STEM_W / 2);
+      // Only as the last resort, and that one always fits: next to the bar, toward later minutes
+      // (stems are at least STEM_SPACING apart and every earlier stem is at a smaller x).
+      if (past > 0 && !(row === inner && hang === "later" && inset === TIGHT)) continue;
+      const clash = placed.some((q) => {
+        if (q.row === row) return box.left < q.right + LABEL_GAP && q.left < box.right + LABEL_GAP;
+        // q is outer: its stem passes this row. q is inner: this stem passes q's row.
+        return q.row < row ? stemHitsBox(q.p.stemX, box) : stemHitsBox(p.stemX, q);
+      });
+      if (clash) continue;
+      const above = placed.filter((q) => q.row < row && box.left < q.right + LABEL_GAP).length;
+      const cost =
+        (past > 0 ? COST.overflow + past : 0) +
+        (opened ? COST.row : 0) +
+        above * COST.underneath +
+        keys.filter((k) => k > row).length * COST.away +
+        h * COST.hang;
+      states.push({ placed: [...placed, { p, row, hang, inset, ...box }], cost });
     }
-    if (!found) {
-      // Always fits: every stem placed so far is at least STEM_SPACING to the left.
-      found = { row: inner, hang: "later", ...boxFor(p.stemX, p.width, "later") };
-    }
-    placed.push({ p, ...found });
   }
-  // Row keys become 0 (outermost) .. n-1.
-  const order = [...new Set(placed.map((q) => q.row))].sort((x, y) => x - y);
-  for (const q of placed) q.row = order.indexOf(q.row);
-  return { placed, rows: order.length };
+  return states;
 }
 
-/** A side with no goal keeps only the room for its marks. */
-export function laneHeight(rows: number): number {
-  return rows === 0 ? MARK_ZONE + 12 : Math.max(MIN_LANE, rows * ROW_PITCH + MARK_ZONE);
+/** Rows and hangs for one side's labels, given in x order. */
+export function placeSide(pending: Pending[], limit: number): SideLayout {
+  let beam: State[] = [{ placed: [], cost: 0 }];
+  for (const p of pending) {
+    beam = beam
+      .flatMap((state) =>
+        placesFor(p, state.placed, limit).map((next) => ({
+          placed: next.placed,
+          cost: state.cost + next.cost,
+        })),
+      )
+      .sort((a, b) => a.cost - b.cost)
+      .slice(0, BEAM);
+  }
+  const placed = (beam[0] as State).placed;
+  // Row keys become 0 (outermost) .. n-1.
+  const order = [...new Set(placed.map((q) => q.row))].sort((x, y) => x - y);
+  return { placed: placed.map((q) => ({ ...q, row: order.indexOf(q.row) })), rows: order.length };
+}
+
+/** The height of each row, outermost first: its tallest label. */
+export function rowHeights({ placed, rows }: SideLayout): number[] {
+  return Array.from({ length: rows }, (_, row) =>
+    Math.max(...placed.filter((q) => q.row === row).map((q) => q.p.height)),
+  );
+}
+
+/** From the outer edge of a side to the bar. A side with no goal keeps only the room for its marks. */
+export function laneHeight(heights: number[]): number {
+  if (heights.length === 0) return MARK_ZONE + 12;
+  return heights.reduce((sum, h) => sum + h + ROW_GAP, 0) + MARK_ZONE;
 }
 
 export type LaneItem = { order: number; want: number; width: number };

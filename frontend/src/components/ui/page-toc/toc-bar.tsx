@@ -16,8 +16,8 @@ type Props = {
 /** The phone design: a thin blue bar saying where the reader is, and a list that opens over the
  * page. Native `<details>` all through, so without scripts the bar reads "תוכן עניינים", opens the
  * full list, and every link works. With scripts the open state is held here: the click is taken
- * over, so a choice, a tap outside or Escape can close it. The progress line is a child of the
- * nav's `--toc-progress` (0 to 1), set by the page's hook without a render. */
+ * over, so a choice, a tap outside or Escape can close it. The reader's progress is
+ * the header's yellow line, right above the bar. */
 export function TocBar({ parts, current, onJump, onTop }: Props) {
   const [open, setOpen] = useState(false);
   // Which parts are open: fixed when the list opens (to the current part), then changed only by the
@@ -165,9 +165,6 @@ export function TocBar({ parts, current, onJump, onTop }: Props) {
           </a>
         </div>
       </details>
-      <div className={styles.progress} aria-hidden="true">
-        <div className={styles["progress-fill"]} />
-      </div>
     </div>
   );
 }

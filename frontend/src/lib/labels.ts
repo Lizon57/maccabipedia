@@ -58,6 +58,13 @@ export function resultText({ result, awarded, penalties }: ResultFields): string
   return text;
 }
 
+/** How a game that was not simply won was decided, short for a game card: "ט׳" (technical),
+ * "בפנ׳" (penalties); null for any other. */
+export function decidedBy({ awarded, penalties }: Omit<ResultFields, "result">): string | null {
+  if (awarded !== null) return "ט׳";
+  return penalties !== null ? "בפנ׳" : null;
+}
+
 /** The word on a won shelf card: "אליפות" for a league, "זכייה" for any other competition. */
 export const TITLE_LABEL: Record<TitleName, string> = {
   championship: "אליפות",
@@ -216,9 +223,6 @@ export const KIND_LABEL: Record<CompetitionKind, string> = {
 
 /** The order of the tabs; a season shows only the kinds it has. */
 export const KIND_ORDER: readonly CompetitionKind[] = ["league", "cup", "international", "other"];
-
-/** A card's note when the wiki leaves home / away blank. */
-export const UNKNOWN_HOME_AWAY_NOTE = `בית או חוץ: ${UNKNOWN}`;
 
 // ---- Table of contents (T38) ----
 

@@ -50,7 +50,7 @@ function scrollToHeading(id: string) {
 
 /** Where the reader is, and what a click does (T38). One passive scroll listener and a resize one;
  * a frame later it reads at most a few heading tops, then writes: the marked entry and "stuck"
- * only when they change, the progress straight into a CSS variable. The open games tab is read
+ * only when they change, the progress straight into a CSS variable of the header. The open games tab is read
  * from the DOM (its panel's `hidden`), so nothing is shared with `Tabs`. */
 export function usePageToc(
   parts: TocPart[],
@@ -65,6 +65,7 @@ export function usePageToc(
   useEffect(() => {
     // Every place when all is open: the tabs below are read from it.
     const entries = placesOf(parts);
+    const line = document.querySelector<HTMLElement>("[data-read-line]");
     let frame = 0;
 
     function placeOf(entry: TocEntry): Place {
@@ -100,11 +101,15 @@ export function usePageToc(
 
       const box = wrap.current?.getBoundingClientRect();
       if (box !== undefined) {
-        const isStuck = box.top <= 0 && box.bottom > 0;
+        // The nav is the wrapper's first child: once it sticks (under the header) it is below its top.
+        const navTop = nav.current?.getBoundingClientRect().top ?? 0;
+        const isStuck = navTop > box.top && box.bottom > 0;
         setStuck((prev) => (prev === isStuck ? prev : isStuck));
         const range = Math.max(1, box.height - window.innerHeight);
         const progress = Math.min(1, Math.max(0, -box.top / range));
-        nav.current?.style.setProperty("--toc-progress", progress.toFixed(4));
+        // The header's yellow line shows it, only while the bar stands under the header.
+        if (isStuck) line?.style.setProperty("--page-read", progress.toFixed(4));
+        else line?.style.removeProperty("--page-read");
       }
     }
 
@@ -168,6 +173,7 @@ export function usePageToc(
     schedule();
     return () => {
       cancelAnimationFrame(frame);
+      line?.style.removeProperty("--page-read");
       observer.disconnect();
       document.removeEventListener("click", onTabInput, true);
       document.removeEventListener("keydown", onTabInput, true);

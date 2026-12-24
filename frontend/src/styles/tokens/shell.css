@@ -1,6 +1,7 @@
 :root {
   --header-row-1-desktop: 76px;
   --header-row-2-desktop: 52px;
+  --header-line: 4px; /* the yellow line under the desktop menu row and a scrolled phone's header */
   --header-row-1-phone: 54px;
   --header-row-2-phone: 42px;
   --disc-size-desktop: 152px;
@@ -11,7 +12,7 @@
   --symbol-size-header-phone: 74px;
   --shell-overhang: 32px;
 
-  --toc-bar-height: 52px; /* the phone bar: 48px row and the 4px progress line */
+  --toc-bar-height: 48px;
 
   --z-toc: 10;
   --z-header: 40;

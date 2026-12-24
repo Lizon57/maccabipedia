@@ -124,6 +124,9 @@ describe("the fold's styles", () => {
     expect(css).toMatch(/@media print\s*\{\s*\.sign\s*\{\s*display:\s*none/);
   });
   it("makes the whole bar a touch target", () => {
-    expect(css).toMatch(/\.fold\s*\{[^}]*min-block-size:\s*var\(--touch-target\)/);
+    expect(css).toMatch(/\.fold\s*\{[^}]*min-block-size:\s*var\(--bar-height\)/);
+    expect(css).toMatch(
+      /\.fold-button::after\s*\{[^}]*inset-block:\s*calc\(\(var\(--bar-height\) - var\(--touch-target\)\) \/ 2\)/,
+    );
   });
 });

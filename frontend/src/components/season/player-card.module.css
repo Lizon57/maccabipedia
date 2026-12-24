@@ -26,16 +26,16 @@
   padding-inline: var(--space-1);
   border-radius: var(--radius-xs);
   background: var(--color-bg-brand);
-  color: var(--color-fg-inverse);
-  font-size: var(--text-xs);
-  font-weight: 800;
+  color: var(--color-fg-inverse-accent);
+  font-size: var(--text-base);
+  font-weight: 500;
   line-height: 21px;
   text-align: center;
 }
 
 .top .number {
   background: var(--color-bg-accent);
-  color: var(--color-fg-on-accent);
+  color: var(--color-fg-brand);
 }
 
 .name {
@@ -73,7 +73,7 @@
   padding-inline: var(--space-1);
   border-radius: var(--radius-pill);
   background: var(--color-bg-accent);
-  color: var(--color-fg-on-accent);
+  color: var(--color-fg-brand);
   font-weight: 700;
 }
 
@@ -98,7 +98,6 @@
     inset-block-start: -8px;
     inset-inline-start: -7px;
     min-inline-size: 32px;
-    font-size: var(--text-base);
     line-height: 25px;
   }
 

@@ -1,5 +1,5 @@
 /*
- * The bar (design D): a thin blue bar at the top of the screen once the reader is past the hero,
+ * The bar (design D): a thin blue bar under the slim header once the reader is past the hero,
  * and the list that opens under it. Used wherever the lines are not: phones, tablets, narrow
  * windows, touch-only screens. In the nav's zero-height row it is absolute and see-through until
  * the nav says it is stuck; by opacity, never visibility, so it stays in the reading and Tab order.
@@ -26,10 +26,6 @@
     position: relative;
     opacity: 1;
     pointer-events: auto;
-  }
-
-  .progress {
-    display: none;
   }
 
   .drop {
@@ -63,7 +59,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  block-size: calc(var(--toc-bar-height) - 4px);
+  block-size: var(--toc-bar-height);
   padding-inline: var(--space-4);
   background: var(--color-bg-brand);
   color: var(--color-fg-inverse);
@@ -86,17 +82,6 @@
   transform: rotate(180deg);
 }
 
-.progress {
-  block-size: 4px;
-  background: var(--color-bg-inverse);
-}
-
-.progress-fill {
-  inline-size: calc(var(--toc-progress, 0) * 100%);
-  block-size: 100%;
-  background: var(--color-bg-accent);
-}
-
 /* A tap outside closes the list; the page is not dimmed. */
 .scrim {
   position: fixed;
@@ -106,9 +91,8 @@
 .drop {
   position: absolute;
   inset-inline: 0;
-  /* Under the progress line (4px), which stays in view while the list is open. */
-  inset-block-start: calc(100% + 4px);
-  max-block-size: calc(100dvh - var(--toc-bar-height));
+  inset-block-start: 100%;
+  max-block-size: calc(100dvh - var(--header-stuck) - var(--toc-bar-height));
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--color-bg-surface);

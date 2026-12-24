@@ -5,27 +5,6 @@
   min-inline-size: 0;
 }
 
-/* The phone tabs already name the team: the heading shows from 48rem, and with scripts off (no tabs). */
-.team-title {
-  display: none;
-  margin: 0;
-  color: var(--color-fg-strong);
-  font-size: var(--text-md);
-  font-weight: 800;
-}
-
-@media (min-width: 48rem) {
-  .team-title {
-    display: block;
-  }
-}
-
-@media (scripting: none) {
-  .team-title {
-    display: block;
-  }
-}
-
 .col-number {
   inline-size: 14%;
 }
@@ -94,12 +73,4 @@
   color: var(--color-fg-secondary);
   font-size: var(--text-xs);
   line-height: 1.6;
-}
-
-/* A single team has no tabs: its name always shows. */
-.team-title-shown {
-  margin: 0;
-  color: var(--color-fg-strong);
-  font-size: var(--text-md);
-  font-weight: 800;
 }

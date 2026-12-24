@@ -43,11 +43,10 @@
   text-align: center;
 }
 
-/* The score sits at the end, on the first line of a name that wraps. */
+/* One line: a long name is cut (its page has it whole), the trophy, the word and the score never. */
 .team {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  align-items: center;
   gap: var(--space-2);
   padding: 2px var(--space-2);
 }
@@ -56,7 +55,7 @@
   padding-block-start: var(--space-1);
 }
 
-/* The second row: a note or the screen reader text may follow it, so no "last child" rule. */
+/* The second row: the screen reader text follows it, so no "last child" rule. */
 .team + .team {
   padding-block-end: var(--space-2);
 }
@@ -67,11 +66,18 @@
 
 .name {
   min-inline-size: 0;
-  overflow-wrap: anywhere;
 }
 
-/* The title badge's trophy: a small yellow disc right after Maccabi's name, its own item so a wrapped
-   name never pushes it or the score off the first line. The score keeps the end side. */
+/* The cut is on the name itself, in its own direction, so an English name keeps its beginning. */
+.name > bdi {
+  display: block;
+  overflow: hidden;
+  text-align: match-parent;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The title badge's trophy: a small yellow disc before Maccabi's name. */
 .trophy {
   flex: none;
   display: flex;
@@ -79,7 +85,7 @@
   justify-content: center;
   inline-size: 18px;
   block-size: 18px;
-  margin-inline-start: calc(var(--space-1) - var(--space-2));
+  margin-inline-end: calc(var(--space-1) - var(--space-2));
   border-radius: var(--radius-pill);
   background: var(--color-bg-accent);
   color: var(--color-fg-on-accent);
@@ -92,23 +98,14 @@
 
 .score {
   flex: none;
-}
-
-.trophy + .score {
   margin-inline-start: auto;
 }
 
-/* The title words: their own line under the two rows, above the muted note. */
-.title {
-  display: block;
-  padding: 0 var(--space-2) var(--space-1);
-  color: var(--color-fg);
-  font-weight: 700;
-}
-
-.note {
-  display: block;
-  padding: 0 var(--space-2) var(--space-1);
+/* How the winner won, when the score does not tell. */
+.decided {
+  flex: none;
+  margin-inline-start: calc(var(--space-1) - var(--space-2));
   color: var(--color-fg-muted);
   font-size: var(--text-2xs);
+  font-weight: 400;
 }

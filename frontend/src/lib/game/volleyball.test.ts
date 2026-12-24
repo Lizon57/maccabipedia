@@ -33,7 +33,6 @@ describe("volleyball players", () => {
       [null, 0, false],
       [null, 0, false],
     ]);
-    expect(model?.hasPoints).toBe(true);
   });
 
   it("never shows a negative error count", () => {

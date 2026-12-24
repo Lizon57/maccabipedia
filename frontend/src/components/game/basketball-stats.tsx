@@ -4,14 +4,21 @@ import { SectionCard } from "@/components/ui/section-card";
 import { Tabs } from "@/components/ui/tabs";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
 import type { Boxscore } from "@/lib/api/types";
-import { type BasketballSide, buildBasketball } from "@/lib/game/basketball";
+import { type BasketballSide, buildBasketball, type StatColumn } from "@/lib/game/basketball";
+import { UNKNOWN } from "@/lib/labels";
 import styles from "./basketball-stats.module.css";
+import { TeamHeading } from "./team-heading";
 
 const TITLE_ID = "stats-title";
 
 function NumberCell({ number }: { number: number | null }) {
   // A shirt number 0 is a number: test for null, never for truthiness.
   return number === null ? <span className="sr-only">מספר לא ידוע</span> : number;
+}
+
+/** The points stay in view beside the name while a phone scrolls the table. */
+function stuck(column: StatColumn | undefined) {
+  return column?.strong ? { sticky: true, className: styles["points-column"] } : {};
 }
 
 function SideTable({ side }: { side: BasketballSide }) {
@@ -30,10 +37,10 @@ function SideTable({ side }: { side: BasketballSide }) {
             </Th>
           ) : null}
           <Th scope="col" sticky className={nameClass}>
-            {side.teamName}
+            שחקן
           </Th>
           {side.columns.map((c) => (
-            <Th key={c.key} scope="col" numeric>
+            <Th key={c.key} scope="col" numeric {...stuck(c)}>
               <abbr title={c.title} className={styles.abbr}>
                 {c.label}
               </abbr>
@@ -50,18 +57,19 @@ function SideTable({ side }: { side: BasketballSide }) {
               </Td>
             ) : null}
             <Th scope="row" sticky className={nameClass}>
-              {row.placeholder ? (
-                <ValueOrUnknown value={null} />
-              ) : (
-                <NameLink href={row.href}>{row.name}</NameLink>
-              )}
+              {/* The name twice: the hidden one (CSS) keeps the column as wide as the longest name. */}
+              <span className={styles["name-box"]} data-name={row.placeholder ? UNKNOWN : row.name}>
+                <span className={styles["name-text"]}>
+                  {row.placeholder ? (
+                    <ValueOrUnknown value={null} />
+                  ) : (
+                    <NameLink href={row.href}>{row.name}</NameLink>
+                  )}
+                </span>
+              </span>
             </Th>
             {row.cells.map((cell, i) => (
-              <Td
-                key={side.columns[i]?.key}
-                numeric
-                className={side.columns[i]?.strong ? styles.points : undefined}
-              >
+              <Td key={side.columns[i]?.key} numeric {...stuck(side.columns[i])}>
                 <span dir="ltr">{cell.text}</span>
               </Td>
             ))}
@@ -75,11 +83,7 @@ function SideTable({ side }: { side: BasketballSide }) {
             סה״כ
           </Th>
           {side.totals.map((cell, i) => (
-            <Td
-              key={side.columns[i]?.key}
-              numeric
-              className={side.columns[i]?.strong ? styles.points : undefined}
-            >
+            <Td key={side.columns[i]?.key} numeric {...stuck(side.columns[i])}>
               <span dir="ltr">{cell.text}</span>
               {cell.percentText ? (
                 <span className={styles.percent} dir="ltr">
@@ -95,34 +99,28 @@ function SideTable({ side }: { side: BasketballSide }) {
 }
 
 function SideNotes({ side }: { side: BasketballSide }) {
+  if (side.notPlayed.length === 0) return null;
   return (
-    <>
-      {side.notPlayed.length > 0 ? (
-        <p className={styles.note}>
-          לא שיחקו:{" "}
-          {side.notPlayed.map((p, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: the same name can repeat; the list never reorders
-            <span key={i}>
-              {i > 0 ? ", " : null}
-              {p.placeholder ? (
-                <ValueOrUnknown value={null} />
-              ) : (
-                <NameLink href={p.href}>{p.name}</NameLink>
-              )}
-            </span>
-          ))}
-        </p>
-      ) : null}
-      <p className={styles.note}>
-        מאמן: <ValueOrUnknown value={side.coach} />
-      </p>
-    </>
+    <p className={styles.note}>
+      לא שיחקו:{" "}
+      {side.notPlayed.map((p, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: the same name can repeat; the list never reorders
+        <span key={i}>
+          {i > 0 ? ", " : null}
+          {p.placeholder ? (
+            <ValueOrUnknown value={null} />
+          ) : (
+            <NameLink href={p.href}>{p.name}</NameLink>
+          )}
+        </span>
+      ))}
+    </p>
   );
 }
 
 /** "סטטיסטיקה" of a basketball game: a stats table per team, each under its name. Phones pick
  * the team with the pills; from 48rem both show, one under the other (13 columns need the width).
- * Under the tables: the bench tint and the abbreviations. */
+ * Under the tables: the bench tint. The short column names are `abbr`s with their full words. */
 export function BasketballStats({ boxscore }: { boxscore: Boxscore }) {
   const model = buildBasketball(boxscore);
   if (!model) return null;
@@ -132,10 +130,8 @@ export function BasketballStats({ boxscore }: { boxscore: Boxscore }) {
     label: side.teamName,
     name: side.teamName,
     content: (
-      <div className={styles.team}>
-        <h3 className={single ? styles["team-title-shown"] : styles["team-title"]}>
-          {side.teamName}
-        </h3>
+      <div className={side.showNumbers ? `${styles.team} ${styles.numbered}` : styles.team}>
+        <TeamHeading name={side.teamName} coach={side.coach} single={single} />
         <SideTable side={side} />
         <SideNotes side={side} />
       </div>
@@ -156,12 +152,6 @@ export function BasketballStats({ boxscore }: { boxscore: Boxscore }) {
           </span>
         </p>
       ) : null}
-      <p className={styles.legend}>
-        {model.columns
-          .filter((c) => "value" in c)
-          .map((c) => `${c.label} ${c.title}`)
-          .join(" · ")}
-      </p>
     </SectionCard>
   );
 }

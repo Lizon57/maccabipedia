@@ -1,0 +1,31 @@
+.button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* The event whose card is open stands over every other event. */
+.event[data-open],
+.event:focus-within {
+  z-index: 3;
+}
+
+.event[data-open] > [data-event-card] {
+  display: flex;
+}
+
+/* Only a real pointer: on a phone the hover of a tap would stay after the second tap closes. */
+@media (hover: hover) {
+  .event:hover {
+    z-index: 4;
+  }
+
+  /* Escape puts the card away until the pointer leaves and comes back. */
+  .event:hover:not([data-hushed]) > [data-event-card] {
+    display: flex;
+  }
+}

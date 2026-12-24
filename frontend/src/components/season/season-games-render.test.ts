@@ -135,10 +135,10 @@ describe("SeasonGames", () => {
     expect(textOf(onlyCard({}))).toBe(`${HEAD} מכבי תל אביב 3 הפועל חיפה 2 3:2 ניצחון`);
   });
 
-  it("shows a dash for both scores and the note when there is no score", () => {
+  it("shows a dash for both scores when there is no score; the words are for screen readers", () => {
     const card = onlyCard({ score: null, result: null });
     expect(textOf(card)).toBe(`${HEAD} מכבי תל אביב – הפועל חיפה – תוצאה לא ידועה`);
-    expect(card).not.toContain("sr-only");
+    expect(card).toContain('<span class="sr-only">תוצאה לא ידועה</span>');
   });
 
   it("shows an unknown opponent as muted לא ידוע", () => {
@@ -148,45 +148,48 @@ describe("SeasonGames", () => {
     expect(textOf(card)).toBe(`${HEAD} מכבי תל אביב 3 לא ידוע 2 3:2 ניצחון`);
   });
 
-  it("keeps Maccabi on top and says when home / away is unknown", () => {
+  it("keeps Maccabi on top when home / away is unknown", () => {
     expect(textOf(onlyCard({ home_away: null }))).toBe(
-      `${HEAD} מכבי תל אביב 3 הפועל חיפה 2 בית או חוץ: לא ידוע 3:2 ניצחון`,
+      `${HEAD} מכבי תל אביב 3 הפועל חיפה 2 3:2 ניצחון`,
     );
   });
 
-  it("says a technical result once: the note, then the score alone", () => {
+  it("writes a technical win beside the winner, hidden from screen readers, who hear it once", () => {
     const card = onlyCard({ awarded: "win", score: { maccabi: 3, opponent: 0 } });
-    expect(textOf(card)).toBe(`${HEAD} מכבי תל אביב 3 הפועל חיפה 0 ניצחון טכני 3:0`);
-    expect(card).toContain('<span class="sr-only">3:0</span>');
+    expect(textOf(card)).toBe(`${HEAD} מכבי תל אביב (ט׳) 3 הפועל חיפה 0 3:0 ניצחון טכני`);
+    expect(card).toMatch(/aria-hidden="true">\(ט׳\)</);
   });
 
-  it("says a shoot-out once, the home team on top", () => {
+  it("writes a shoot-out beside its winner, the home team on top", () => {
     const card = onlyCard({
       home_away: "away",
       score: { maccabi: 1, opponent: 1 },
       result: "loss",
       penalties: "lost",
     });
-    expect(textOf(card)).toBe(`${HEAD} הפועל חיפה 1 מכבי תל אביב 1 הפסד בפנדלים 1:1`);
+    expect(textOf(card)).toBe(`${HEAD} הפועל חיפה (בפנ׳) 1 מכבי תל אביב 1 1:1 הפסד בפנדלים`);
   });
 
   it("reads a title game's words once, after the teams, then the result", () => {
     const card = onlyCard({ home_away: "away", title: "championship" });
     expect(textOf(card)).toBe(`${HEAD} הפועל חיפה 2 מכבי תל אביב 3 זכייה באליפות 3:2 ניצחון`);
-    // The trophy is decoration: hidden, with no text of its own, and in Maccabi's row (the second).
+    // The words are for screen readers only; the trophy is decoration: hidden, with no text of its
+    // own, right before Maccabi's name (the second row).
+    expect(card).toContain('<span class="sr-only">זכייה באליפות</span>');
     expect(card.match(/<svg [^>]*aria-hidden="true"/g)).toHaveLength(1);
-    expect(card.indexOf("<svg")).toBeGreaterThan(card.indexOf("מכבי תל אביב"));
+    expect(card.indexOf("<svg")).toBeGreaterThan(card.indexOf("הפועל חיפה"));
+    expect(card.indexOf("<svg")).toBeLessThan(card.indexOf("מכבי תל אביב"));
     expect(card).not.toContain("aria-label");
   });
 
-  it("puts the title words above the muted note, and keeps a lost title game's result", () => {
+  it("reads the title words after the teams, and keeps a lost title game's result", () => {
     const card = onlyCard({
       home_away: "neutral",
       title: "trophy",
       score: { maccabi: 0, opponent: 1 },
       result: "loss",
     });
-    expect(textOf(card)).toBe(`${HEAD} מכבי תל אביב 0 הפועל חיפה 1 זכייה בתואר נייטרלי 0:1 הפסד`);
+    expect(textOf(card)).toBe(`${HEAD} מכבי תל אביב 0 הפועל חיפה 1 זכייה בתואר 0:1 הפסד`);
   });
 
   it("has no title line and no trophy for a game with no title", () => {

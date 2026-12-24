@@ -60,4 +60,8 @@
   .card {
     padding: var(--space-4);
   }
+
+  .heading {
+    font-size: var(--text-base);
+  }
 }

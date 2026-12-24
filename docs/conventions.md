@@ -50,11 +50,14 @@ A convention that changes the plan gets both a bullet and a decision row (D89).
   every later task, and `styles/no-red.test.ts` fails on any red (D77). The one exception is
   the red card icon (`--card-red`, owner, 2026-12-21): the test allows that single literal,
   read in one rule (D98).
+- **Title sizes:** a section's `<h2>` is 18px (`--text-md`), a title inside a section 16px (`--text-base`); a tap target is 44px (`--touch-target`) even when the drawn bar is thinner (D119); the one exception for touch is a small icon on the football timeline, where crowded minutes leave no room (the lineup tables say the same).
 - **No opponent symbols:** team names only; the Maccabi symbol appears only in the header
-  disc, because opponent logos will never be uploaded (D78).
+  disc and in the slim phone header's logo, because opponent logos will never be uploaded (D78).
 - Pages take every URL from `routes.ts` (`paths`, `links`); an unbuilt page is muted
   "(בקרוב)" text, never `href="#"` (D71, D74).
-- Unknown values show "לא ידוע" in the muted role colour, via `ValueOrUnknown` / `FactsList`.
+- Unknown values show "לא ידוע" in the muted role colour, via `ValueOrUnknown`; in a list of facts
+  (`FactsList`: the hero's info bar) an unknown one is left out and the others share its room
+  (owner, 2026-12-24).
 
 ## CSS
 

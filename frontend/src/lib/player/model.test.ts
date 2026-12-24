@@ -78,7 +78,7 @@ describe("playerModel hero", () => {
     expect(strip(hitter())("נקודות")).toEqual({ text: "300", star: true });
     expect(strip(hitter())("נקודות למשחק")).toEqual({ text: "10.0" });
   });
-  it('gives a null assists total no value in the strip, so it reads "לא ידוע"', () => {
+  it("gives a null assists total no value in the strip, so it does not show", () => {
     const page = guard();
     const basketball = { ...page.total.basketball, assists: null } as NonNullable<
       typeof page.total.basketball

@@ -1,6 +1,6 @@
 // Everything the game hero shows, as data. One pure function, so the page and the tests share it.
 // The winner comes from the API's `result` only (D66): no result rule is re-derived here.
-import type { GameDetail, Sport } from "../api/types";
+import type { GameDetail } from "../api/types";
 import { formatCrowd, hebrewDate, hebrewFullDate } from "../format";
 import { GAME_TITLE_LABEL, homeAwayLabel, MACCABI_NAME, resultText, SPORT_LABEL } from "../labels";
 import { links } from "../routes";
@@ -20,6 +20,7 @@ export type GameHeroModel = {
   home: HeroSide;
   away: HeroSide;
   resultText: string;
+  /** Under the result, for a game decided on penalties only. */
   note: string | null;
   /** Either score has three digits (basketball): smaller digits. */
   longScore: boolean;
@@ -29,15 +30,8 @@ export type GameHeroModel = {
   h1: string;
   /** Without the " | מכביפדיה" suffix (the layout's title template adds it). */
   pageTitle: string;
-  /** `value` null shows "לא ידוע". */
+  /** A fact with a null value is not known, and does not show. */
   facts: { label: string; value: string | null }[];
-};
-
-// A Record over Sport: handball fails `tsc` here until it is given an answer.
-const SCORE_UNIT_NOTE: Record<Sport, string | null> = {
-  football: null,
-  basketball: null,
-  volleyball: "התוצאה במערכות",
 };
 
 const PENALTIES_NOTE = "הוכרע בדו-קרב פנדלים";
@@ -82,7 +76,7 @@ export function gameHeroModel(game: GameDetail): GameHeroModel {
     home,
     away,
     resultText: result,
-    note: game.penalties !== null ? PENALTIES_NOTE : SCORE_UNIT_NOTE[game.sport],
+    note: game.penalties !== null ? PENALTIES_NOTE : null,
     longScore: (game.score?.maccabi ?? 0) >= 100 || (game.score?.opponent ?? 0) >= 100,
     competitionLine: game.fixture ? `${competition} · ${game.fixture}` : competition,
     breadcrumb: [

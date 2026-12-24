@@ -1,17 +1,17 @@
+/* The number takes what it needs (with the glove or the armband), the events the room of two side by
+   side, the name the rest. */
 .col-number {
-  inline-size: 18%;
-}
-
-.col-name {
-  inline-size: 46%;
-}
-
-.col-name-wide {
-  inline-size: 64%;
+  inline-size: 1%;
 }
 
 .col-events {
   inline-size: 36%;
+}
+
+@media (min-width: 48rem) {
+  .col-events {
+    inline-size: 26%;
+  }
 }
 
 .number {

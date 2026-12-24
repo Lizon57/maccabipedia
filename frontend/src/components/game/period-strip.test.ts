@@ -15,11 +15,13 @@ const html = (
 ) => renderToStaticMarkup(createElement(PeriodStrip, { boxscore, sport }));
 
 describe("PeriodStrip", () => {
-  it("draws a card per quarter with its score and lead chip, and the legend", () => {
+  it("draws a card per quarter with its lead chip, and the legend", () => {
     const out = html(basketballGame(), "basketball");
     expect(out).toContain("מהלך המשחק");
     expect(out).toContain("רבע 4");
-    expect(out).toContain('dir="ltr">17:27<');
+    // The bars' numbers are the quarter's score; its own line is for screen readers.
+    expect(out).toContain('<p class="sr-only" dir="ltr">17:27<');
+    expect(out).toMatch(/bar-value[^>]*>17<[\s\S]*bar-value[^>]*>27</);
     expect(out).toContain("פיגור 10");
     expect(out).toContain("אחרי הרבע");
     expect(out).toContain("מכבי תל אביב");

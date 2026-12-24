@@ -152,11 +152,12 @@ describe("TocBar", () => {
   });
 });
 
-describe("the bar's progress line", () => {
-  it("is drawn by CSS from --toc-progress, which the page's hook sets on the nav", () => {
-    const css = readFileSync(new URL("./toc-bar.module.css", import.meta.url), "utf8");
-    expect(css).toMatch(/\.progress-fill\s*\{[^}]*var\(--toc-progress/);
-    expect(bar(parts)).toContain('aria-hidden="true"><div class="');
+describe("the progress line", () => {
+  it("is the header's yellow line, by one variable the page's hook sets on it", () => {
+    const read = (file: string) => readFileSync(new URL(file, import.meta.url), "utf8");
+    expect(read("../../shell/site-header.module.css")).toMatch(/--line:[^;]*var\(--page-read, 1\)/);
+    expect(read("./use-page-toc.ts")).toContain('setProperty("--page-read"');
+    expect(read("../../shell/header-frame.tsx")).toContain("data-read-line");
   });
 });
 

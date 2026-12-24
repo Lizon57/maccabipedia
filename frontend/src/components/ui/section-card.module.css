@@ -16,7 +16,7 @@
 .title {
   margin: 0;
   color: var(--color-fg-strong);
-  font-size: var(--text-lg);
+  font-size: var(--text-md); /* titles inside a section are a step smaller, --text-base */
   font-weight: 800;
 }
 
@@ -24,19 +24,19 @@
   .card {
     padding: var(--space-4) var(--space-5) var(--space-3);
   }
-
-  .title {
-    font-size: var(--text-xl);
-  }
 }
 
 .title.bar {
-  padding: var(--space-2) var(--space-3);
+  --bar-height: 36px;
+
+  display: flex;
+  align-items: center;
+  min-block-size: var(--bar-height);
+  padding: var(--space-1) var(--space-3);
   border-inline-start: 5px solid var(--color-bg-accent);
   border-radius: var(--radius-sm);
   background: var(--color-bg-brand);
   color: var(--color-fg-inverse);
-  font-size: var(--text-lg);
 }
 
 /* A folding section (T39): the padding moves from the heading to the button, so all of the bar is
@@ -46,13 +46,14 @@
 }
 
 .fold {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-3);
   inline-size: 100%;
-  min-block-size: var(--touch-target);
+  min-block-size: var(--bar-height);
   margin: 0;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-1) var(--space-3);
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -63,6 +64,14 @@
 
 .fold-button {
   cursor: pointer;
+}
+
+/* The bar is thinner than a finger needs: the button takes taps a little above and below it. */
+.fold-button::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block: calc((var(--bar-height) - var(--touch-target)) / 2);
 }
 
 .fold-button:focus-visible {

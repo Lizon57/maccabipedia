@@ -8,14 +8,13 @@ const html = (game = volleyballGame()) =>
   renderToStaticMarkup(createElement(VolleyballPoints, { boxscore: game }));
 
 describe("VolleyballPoints", () => {
-  it("draws a table per team with the points, the footer and the note", () => {
+  it("draws a table per team with the points and the footer", () => {
     const out = html();
     expect(out).toContain("שחקנים");
     expect(out.match(/<table/g)).toHaveLength(2);
     expect(out).toContain("נקודות שחקנים");
     expect(out).toContain("מטעויות היריבה");
     expect(out).toContain("סה״כ נקודות");
-    expect(out).toContain("נקודה שלא נרשמה לשחקן היא טעות של היריבה");
   });
 
   it("sizes each bar by the --share variable and gives a 0 no bar", () => {
@@ -62,6 +61,8 @@ describe("VolleyballPoints: shirt 0 and a single team", () => {
     const out = html(game);
     expect(out.match(/<table/g)).toHaveLength(1);
     expect(out).not.toContain('role="tablist"');
-    expect(out).toContain("team-title-shown");
+    // No tab names the team, so its heading shows at every width, with the coach beside it.
+    expect(out).not.toContain("tabbed");
+    expect(out).toMatch(/<h3[^>]*>מכבי תל אביב<\/h3><p[^>]*>מאמן: /);
   });
 });

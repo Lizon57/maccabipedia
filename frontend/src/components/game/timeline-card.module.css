@@ -1,0 +1,68 @@
+/* An event's card on the timeline: not laid out at all until its event is open or under the pointer
+   (`timeline-event.module.css` shows it), so a closed card widens nothing and scrolls nothing. It
+   takes no pointer itself, so the events beside it stay in reach. */
+.card {
+  position: absolute;
+  /* Right to left: half the card back over its minute (the event is a zero-width anchor), then as far
+     as `timeline-event` finds it must move, sideways and up or down, to stay whole in the strip. */
+  inset-inline-start: 0;
+  transform: translate(calc(50% + var(--shift-x, 0px)), var(--shift-y, 0px));
+  display: none;
+  flex-direction: column;
+  gap: var(--space-1);
+  inline-size: max-content;
+  max-inline-size: min(320px, calc(100vw - 4 * var(--space-4)));
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-panel);
+  color: var(--color-fg);
+  font-size: var(--text-xs);
+  line-height: 1.35;
+  pointer-events: none;
+}
+
+/* Maccabi's events are above the bar and open down, the opponent's open up (where that side has no
+   room in the strip, `timeline-event` opens the card on the other side). */
+.maccabi {
+  inset-block-start: calc(100% + 6px);
+}
+
+.opponent {
+  inset-block-end: calc(100% + 6px);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-fg-secondary);
+  font-weight: 800;
+}
+
+.score {
+  padding-inline: 6px;
+  border-radius: var(--radius-xs);
+  background: var(--color-bg-inverse);
+  color: var(--color-fg-inverse);
+  font-size: var(--text-2xs);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  align-items: start;
+  gap: 6px;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  block-size: 1.35em;
+}
+
+.note {
+  color: var(--color-fg-muted);
+}

@@ -56,7 +56,7 @@
 }
 
 .scroll {
-  overflow-x: auto;
+  overflow: auto hidden; /* sideways only: an event's card must not make it scroll down */
   padding-inline: var(--space-3);
   padding-block-end: 10px;
 }
@@ -131,18 +131,19 @@
   align-items: flex-start;
 }
 
-.up {
-  inset-block-start: calc(var(--top) * 1px);
-  block-size: 30px;
-}
-
+.up,
 .down {
   inset-block-start: calc(var(--top) * 1px);
-  block-size: 30px;
+  block-size: calc(var(--height) * 1px);
 }
 
 .hang-earlier {
   justify-content: flex-end;
+}
+
+/* The stem stands a little in from the label's end. */
+.hang-earlier .label {
+  margin-inline-end: calc(var(--inset) * -1px);
 }
 
 .hang-center {
@@ -153,12 +154,19 @@
   justify-content: flex-start;
 }
 
-.label {
-  display: flex;
+.hang-later .label {
+  margin-inline-start: calc(var(--inset) * -1px);
+}
+
+/* The name, the minute and the score; the assist is a second line under them. */
+.anchor .label {
+  display: grid;
   flex: none;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  align-content: center;
   align-items: center;
-  gap: var(--space-2);
-  block-size: 30px;
+  block-size: calc(var(--height) * 1px);
   padding-inline: 10px;
   border: 1px solid var(--color-border-goal-label);
   border-radius: var(--radius-sm);
@@ -168,7 +176,20 @@
 }
 
 .name {
+  margin-inline-end: var(--space-2);
   font-weight: 700;
+}
+
+.assist {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-fg-secondary);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  line-height: 1.2;
 }
 
 .suffix {
@@ -181,6 +202,7 @@
 }
 
 .chip {
+  margin-inline-end: var(--space-2); /* it is `ltr`: its end side faces the minute */
   padding-inline: 6px;
   border-radius: var(--radius-xs);
   background: var(--color-bg-inverse);
@@ -189,7 +211,8 @@
   font-weight: 800;
 }
 
-/* The stem joins the label to the bar, on the anchor's own x: 2px wide, centred on it. */
+/* The stem joins the label to the bar, on the anchor's own x: 2px wide, centred on it. The ball sits
+   where they meet, over the label's edge. */
 .stem {
   position: absolute;
   inline-size: 2px;
@@ -197,13 +220,30 @@
   background: var(--color-bg-inverse);
 }
 
+.ball {
+  position: absolute;
+  inset-inline-start: -8px;
+  display: inline-flex;
+  border-radius: 50%;
+  background: var(--color-bg-surface);
+  pointer-events: none;
+}
+
+.up .ball {
+  inset-block-start: calc(var(--height) * 1px - 6px);
+}
+
+.down .ball {
+  inset-block-end: calc(var(--height) * 1px - 6px);
+}
+
 .up .stem {
-  inset-block-start: 30px;
+  inset-block-start: calc(var(--height) * 1px);
   block-size: calc(var(--stem) * 1px);
 }
 
 .down .stem {
-  inset-block-end: 30px;
+  inset-block-end: calc(var(--height) * 1px);
   block-size: calc(var(--stem) * 1px);
 }
 
@@ -217,9 +257,17 @@
 }
 
 .mark-icons {
+  position: relative;
   display: flex;
   flex: none;
   gap: 2px;
+}
+
+/* More to press than the small icon. */
+.mark-icons::before {
+  content: "";
+  position: absolute;
+  inset: -8px -5px;
 }
 
 .tick {
@@ -286,16 +334,17 @@
   border-radius: var(--radius-pill);
 }
 
-.legend-wide {
-  display: none;
-}
-
 /* The strip needs 820px: where the card's content is that wide nothing scrolls (unless a label
    overflows the bar's end, which drops `fits`), so the hint and the edge fade go. */
 @container timeline (min-width: 820px) {
   .fits .hint,
   .fits .fade {
     display: none;
+  }
+
+  /* Nothing to scroll: a tall card may hang out of the strip. */
+  .fits .scroll {
+    overflow: visible;
   }
 }
 
@@ -344,13 +393,5 @@
   .legend {
     font-size: var(--text-xs);
     gap: var(--space-2) 18px;
-  }
-
-  .legend-wide {
-    display: inline;
-  }
-
-  .legend-narrow {
-    display: none;
   }
 }

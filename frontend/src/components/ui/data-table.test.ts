@@ -78,3 +78,19 @@ describe("DataTable tall form", () => {
     expect(css).toMatch(/@media print\s*\{\s*\.tall\s*\{[^}]*max-block-size:\s*none/);
   });
 });
+
+describe("DataTable hint of a table that fits", () => {
+  it("hides the hint at any width once the scroll region is marked as fitting", () => {
+    const css = readFileSync(new URL("./data-table.module.css", import.meta.url), "utf8");
+    expect(css).toMatch(/\.wrap:has\(> \.scroll\[data-fits\]\) > \.hint\s*\{\s*display:\s*none/);
+    const source = readFileSync(new URL("./side-scroll.tsx", import.meta.url), "utf8");
+    expect(source).toMatch(
+      /toggleAttribute\("data-fits", element\.scrollWidth <= element\.clientWidth\)/,
+    );
+    expect(source).toContain("watch.disconnect()");
+  });
+  it("leaves the hint in the server markup, for a reader without scripts", () => {
+    expect(html({ hint: "גללו" })).toMatch(/_hint_/);
+    expect(html({ hint: "גללו" })).not.toContain("data-fits");
+  });
+});

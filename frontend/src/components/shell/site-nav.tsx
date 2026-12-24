@@ -12,6 +12,7 @@ import styles from "./site-nav.module.css";
 // site-nav.module.css and site-header.module.css (breakpoint.test.ts checks the two CSS files).
 const DESKTOP_QUERY = "(min-width: 75rem)";
 const NAV_ID = "site-nav";
+const SCROLL_KEYS = new Set([" ", "PageUp", "PageDown", "Home", "End", "ArrowUp", "ArrowDown"]);
 
 function Entry({
   item,
@@ -131,7 +132,8 @@ export function SiteNav({
     return () => query.removeEventListener("change", onChange);
   }, []);
 
-  // While a panel is open, keep the dim layer's top at the menu row's bottom edge as the page scrolls.
+  // While a panel is open, keep the dim layer's top at the menu row's bottom edge as the page scrolls,
+  // and once the header has stopped sliding (it moves for 0.2s, and the row moves with it).
   useEffect(() => {
     const nav = navRef.current;
     if (!panelOpen || !nav) return;
@@ -140,10 +142,47 @@ export function SiteNav({
     update();
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
+    const header = nav.closest("header");
+    header?.addEventListener("transitionend", update);
     return () => {
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
+      header?.removeEventListener("transitionend", update);
       nav.style.removeProperty("--dim-top");
+    };
+  }, [panelOpen]);
+
+  // While a desktop panel is open the page stands still: the wheel, touch and keys do not scroll it.
+  // Its scrollbar stays (hiding it would leave a gap or shift the page); pressing it is an outside
+  // click, which closes the panel.
+  useEffect(() => {
+    if (!panelOpen) return;
+    const held = () => window.matchMedia(DESKTOP_QUERY).matches;
+    const onMove = (event: WheelEvent | TouchEvent) => {
+      // Ctrl and the wheel, or two fingers, zoom.
+      if (!held() || event.ctrlKey || ("touches" in event && event.touches.length > 1)) return;
+      // A panel taller than a low window scrolls itself.
+      const panel = (event.target as Element).closest("details[open] > div");
+      if (panel && panel.scrollHeight > panel.clientHeight) return;
+      event.preventDefault();
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as Element;
+      // Space presses a menu button, and writes in a field, where the arrows move too.
+      if (!held() || !SCROLL_KEYS.has(event.key) || target.closest("input, textarea")) return;
+      if (event.key === " " && target.closest("summary, button")) return;
+      // A panel taller than a low window scrolls itself, by the keys too.
+      const panel = target.closest("details[open] > div");
+      if (panel && panel.scrollHeight > panel.clientHeight) return;
+      event.preventDefault();
+    };
+    document.addEventListener("wheel", onMove, { passive: false });
+    document.addEventListener("touchmove", onMove, { passive: false });
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("wheel", onMove);
+      document.removeEventListener("touchmove", onMove);
+      document.removeEventListener("keydown", onKeyDown);
     };
   }, [panelOpen]);
 
@@ -175,12 +214,11 @@ export function SiteNav({
     };
   }, [panelOpen, drawerOpen, closeDrawer, closePanels]);
 
-  // The phone drawer: scroll to top, lock the page, make it inert, open a section, focus in.
+  // The phone drawer: lock the page where it is, make it inert, open a section, focus in.
   useEffect(() => {
     if (!drawerOpen) return;
     const nav = navRef.current;
     if (!nav) return;
-    window.scrollTo(0, 0);
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const behind = [document.getElementById("main-content")];

@@ -34,12 +34,7 @@ export function LineupTable({ side }: { side: LineupSide }) {
               מס׳
             </th>
           ) : null}
-          <th
-            scope="col"
-            className={side.showNumbers ? styles["col-name"] : styles["col-name-wide"]}
-          >
-            {side.teamName}
-          </th>
+          <th scope="col">שחקן</th>
           <th scope="col" className={styles["col-events"]}>
             אירועים
           </th>
@@ -78,26 +73,20 @@ export function LineupTable({ side }: { side: LineupSide }) {
   );
 }
 
-/** The bench and coach lines under one table. */
+/** The bench line under one table. */
 export function LineupNotes({ side }: { side: LineupSide }) {
+  if (side.benchItems.length === 0) return null;
   return (
-    <>
-      {side.benchItems.length > 0 ? (
-        <p className={styles.note}>
-          על הספסל:{" "}
-          {side.benchItems.map((item, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: the same name can repeat; the list never reorders
-            <span key={i}>
-              {i > 0 ? ", " : null}
-              <NameLink href={item.href}>{item.name}</NameLink>
-              {item.rest}
-            </span>
-          ))}
-        </p>
-      ) : null}
-      <p className={styles.note}>
-        מאמן: <ValueOrUnknown value={side.coach} />
-      </p>
-    </>
+    <p className={styles.note}>
+      על הספסל:{" "}
+      {side.benchItems.map((item, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: the same name can repeat; the list never reorders
+        <span key={i}>
+          {i > 0 ? ", " : null}
+          <NameLink href={item.href}>{item.name}</NameLink>
+          {item.rest}
+        </span>
+      ))}
+    </p>
   );
 }

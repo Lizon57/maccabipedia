@@ -48,7 +48,7 @@ import {
   scoredCell,
 } from "./columns";
 
-/** A fact of the strip or the details; a null value reads "לא ידוע" (the strip only). */
+/** A fact of the strip or the details; one with a null value is not known, and does not show. */
 export type Stat = { label: string; value: Cell | null };
 export type Detail = { label: string; value: string };
 

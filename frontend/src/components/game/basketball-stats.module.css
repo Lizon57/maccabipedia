@@ -1,38 +1,17 @@
 .team {
+  /* 44px of content plus the cell padding (--space-3 on each side, from data-table): the number's
+     width, which the name's sticky offset must equal */
+  --number-width: calc(44px + 2 * var(--space-3));
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   min-inline-size: 0;
 }
 
-/* The phone tabs already name the team: the heading shows from 48rem, where both teams show. */
-.team-title {
-  display: none;
-  margin: 0;
-  color: var(--color-fg-strong);
-  font-size: var(--text-md);
-  font-weight: 800;
-}
-
-/* The phone tabs already name the team: the heading shows from 48rem, where both teams show. */
-@media (min-width: 48rem) {
-  .team-title {
-    display: block;
-  }
-}
-
-/* Without scripts both teams show (the tabs are hidden), so each needs its name. */
-@media (scripting: none) {
-  .team-title {
-    display: block;
-  }
-}
-
 /* Two sticky columns: the shirt number, then the name just after it. */
 .number {
-  /* 44px of content plus the cell padding (--space-3 on each side, from data-table) */
-  inline-size: calc(44px + 2 * var(--space-3));
-  min-inline-size: calc(44px + 2 * var(--space-3));
+  inline-size: var(--number-width);
+  min-inline-size: var(--number-width);
   padding-inline: var(--space-2);
   text-align: center;
 }
@@ -49,7 +28,7 @@
 }
 
 th.name-second {
-  inset-inline-start: 44px;
+  inset-inline-start: var(--number-width);
 }
 
 .abbr {
@@ -57,9 +36,79 @@ th.name-second {
   cursor: help;
 }
 
-.points {
+td.points-column {
   color: var(--color-fg-strong);
   font-weight: 800;
+}
+
+/* As wide as the whole name, always: the hidden copy holds the column while the name is cut. */
+.name-box {
+  display: inline-grid;
+  grid-template-columns: max-content;
+}
+
+.name-box::after {
+  content: attr(data-name);
+  grid-area: 1 / 1;
+  block-size: 0;
+  visibility: hidden;
+}
+
+.name-text {
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+}
+
+/* Phones: the number, the name and the points take only the room they need and stay in view; the
+   rest scrolls under them. The name is whole until the table scrolls, then at most 100px. */
+@media (width < 48rem) {
+  .team {
+    --cell-pad: 7px;
+    --table-min: auto;
+    --number-room: 0px;
+    --name-room: 112px; /* 100px of name and the cell's padding */
+  }
+
+  .numbered {
+    --number-room: 34px;
+  }
+
+  .team .number {
+    inline-size: var(--number-room);
+    min-inline-size: var(--number-room);
+    padding-inline: 4px;
+  }
+
+  .team .name-first,
+  .team .name-second {
+    min-inline-size: var(--name-room);
+    padding-inline: 6px;
+  }
+
+  .team .name-second {
+    inset-inline-start: var(--number-room);
+  }
+
+  .team .points-column {
+    inset-inline-start: calc(var(--number-room) + var(--name-room));
+  }
+
+  [data-scrolled] .name-text {
+    max-inline-size: 100px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* The edge the other columns go under (the row's end side is the left). */
+  [data-scrolled] .points-column {
+    box-shadow: -1px 0 0 var(--color-border);
+  }
+}
+
+@media (min-width: 48rem) {
+  .team .points-column {
+    position: static;
+  }
 }
 
 .percent {
@@ -100,12 +149,4 @@ th.name-second {
   border: 1px solid var(--color-bg-level);
   border-radius: var(--radius-xs);
   background: var(--color-bg-tint);
-}
-
-/* A single team has no tabs: its name always shows. */
-.team-title-shown {
-  margin: 0;
-  color: var(--color-fg-strong);
-  font-size: var(--text-md);
-  font-weight: 800;
 }

@@ -17,13 +17,11 @@
 .navy {
   --facts-label: var(--color-fg-inverse-muted);
   --facts-value: var(--color-fg-inverse);
-  --unknown-color: var(--color-fg-inverse-muted);
 }
 
 .light {
   --facts-label: var(--color-fg-muted);
   --facts-value: var(--color-fg);
-  --unknown-color: var(--color-fg-muted);
 }
 
 .fact {

@@ -43,8 +43,6 @@ export type VolleyballSide = {
 
 export type VolleyballModel = {
   sides: VolleyballSide[];
-  /** Some team has points: the note about how a player's points are counted shows. */
-  hasPoints: boolean;
 };
 
 /** By points, highest first (an unknown count last), then shirt number (none last), then the
@@ -113,5 +111,5 @@ export function buildVolleyball(boxscore: Boxscore): VolleyballModel | null {
   const sides = boxscore.sides
     .filter((side) => side.players.length > 0)
     .map((side) => sideModel(side, max));
-  return { sides, hasPoints: sides.some((s) => s.hasPoints) };
+  return { sides };
 }

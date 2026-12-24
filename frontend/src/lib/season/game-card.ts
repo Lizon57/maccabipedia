@@ -1,15 +1,8 @@
 // One game as a card (T31), as data. It takes the game and the sport only, no season, so the
 // other lists of games can reuse it. Pure, so the component and the tests share it.
-import type { GameSummary, HomeAwayName, Sport } from "../api/types";
+import type { GameSummary, Sport } from "../api/types";
 import { hebrewDate, scoreText } from "../format";
-import {
-  GAME_TITLE_LABEL,
-  HOME_AWAY_LABEL,
-  MACCABI_NAME,
-  resultText,
-  UNKNOWN,
-  UNKNOWN_HOME_AWAY_NOTE,
-} from "../labels";
+import { decidedBy, GAME_TITLE_LABEL, MACCABI_NAME, resultText, UNKNOWN } from "../labels";
 import { links } from "../routes";
 
 export type GameCardRow = {
@@ -19,7 +12,9 @@ export type GameCardRow = {
   /** null when the game has no score: the card shows "–". */
   score: number | null;
   winner: boolean;
-  /** Maccabi's row: the title badge's trophy sits after the name when the game won a title. */
+  /** The winner's row, when the score alone does not tell how: "ט׳", "בפנ׳". */
+  decided: string | null;
+  /** Maccabi's row: the title badge's trophy sits before the name when the game won a title. */
   trophy: boolean;
 };
 
@@ -35,42 +30,18 @@ export type GameCardModel = {
   stage: string | null;
   /** Top, then bottom: the home team on top; Maccabi on top for neutral, radius and unknown. */
   rows: [GameCardRow, GameCardRow];
-  /** "זכייה באליפות" / "זכייה בתואר" when the game won a title; null otherwise (no line). Told by
+  /** "זכייה באליפות" / "זכייה בתואר" when the game won a title, for screen readers; null otherwise. Told by
    * the API's `title` alone, never by the result. */
   title: string | null;
   edge: GameCardEdge;
-  /** The muted line: "נייטרלי · הפסד בפנדלים"; null when there is nothing to say. */
-  note: string | null;
-  /** Screen readers only, after the visible text: "3:2 ניצחון", Maccabi first; the score
-   * alone when the note already says the result. null with no score. */
-  spoken: string | null;
+  /** Screen readers only, after the visible text: "3:2 ניצחון", "1:1 הפסד בפנדלים", Maccabi first;
+   * the result alone with no score. */
+  spoken: string;
 };
 
-// Home and away need no note: the order of the rows says it.
-const HOME_AWAY_NOTE: Record<HomeAwayName, string | null> = {
-  home: null,
-  away: null,
-  neutral: HOME_AWAY_LABEL.neutral,
-  radius: HOME_AWAY_LABEL.radius,
-};
-
-/** A plain win, draw or loss is told by the scores and the winner; anything else is written. */
-function resultInNote(game: GameSummary): boolean {
-  return game.result === null || game.awarded !== null || game.penalties !== null;
-}
-
-function note(game: GameSummary): string | null {
-  const place = game.home_away === null ? UNKNOWN_HOME_AWAY_NOTE : HOME_AWAY_NOTE[game.home_away];
-  const parts = [place, resultInNote(game) ? resultText(game) : null].filter(
-    (part) => part !== null,
-  );
-  return parts.length > 0 ? parts.join(" · ") : null;
-}
-
-function spoken(game: GameSummary): string | null {
-  if (game.score === null) return null;
-  const score = scoreText(game.score);
-  return resultInNote(game) ? score : `${score} ${resultText(game)}`;
+function spoken(game: GameSummary): string {
+  const result = resultText(game);
+  return game.score === null ? result : `${scoreText(game.score)} ${result}`;
 }
 
 export function gameCardModel(game: GameSummary, sport: Sport): GameCardModel {
@@ -81,6 +52,7 @@ export function gameCardModel(game: GameSummary, sport: Sport): GameCardModel {
     unknown: false,
     score: game.score?.maccabi ?? null,
     winner: game.result === "win",
+    decided: game.result === "win" ? decidedBy(game) : null,
     trophy: title !== null,
   };
   const opponent: GameCardRow = {
@@ -88,6 +60,7 @@ export function gameCardModel(game: GameSummary, sport: Sport): GameCardModel {
     unknown: game.opponent.name === UNKNOWN,
     score: game.score?.opponent ?? null,
     winner: game.result === "loss",
+    decided: game.result === "loss" ? decidedBy(game) : null,
     trophy: false,
   };
   return {
@@ -98,7 +71,6 @@ export function gameCardModel(game: GameSummary, sport: Sport): GameCardModel {
     rows: game.home_away === "away" ? [opponent, maccabi] : [maccabi, opponent],
     title,
     edge: game.result === "win" || game.result === "loss" ? game.result : "plain",
-    note: note(game),
     spoken: spoken(game),
   };
 }

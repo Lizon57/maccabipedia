@@ -123,16 +123,13 @@ describe("gameHeroModel: penalties, awarded, no score", () => {
     ]);
   });
 
-  it("awarded volleyball keeps the sets note", () => {
+  it("volleyball has no note, a technical result included", () => {
+    expect(gameHeroModel(game({ sport: "volleyball" })).note).toBeNull();
     const m = gameHeroModel(
       game({ sport: "volleyball", score: { maccabi: 3, opponent: 0 }, awarded: "win" }),
     );
     expect(m.resultText).toBe("ניצחון טכני");
-    expect(m.note).toBe("התוצאה במערכות");
-  });
-
-  it("volleyball: sets note", () => {
-    expect(gameHeroModel(game({ sport: "volleyball" })).note).toBe("התוצאה במערכות");
+    expect(m.note).toBeNull();
   });
 
   it("no score: no winner, null scores, unknown result", () => {

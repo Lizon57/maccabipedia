@@ -6,6 +6,7 @@ import { Tabs } from "@/components/ui/tabs";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
 import type { Boxscore } from "@/lib/api/types";
 import { buildVolleyball, type VolleyballSide } from "@/lib/game/volleyball";
+import { TeamHeading } from "./team-heading";
 import styles from "./volleyball-points.module.css";
 
 const TITLE_ID = "players-title";
@@ -121,25 +122,19 @@ function SideTable({ side }: { side: VolleyballSide }) {
 }
 
 function SideNotes({ side }: { side: VolleyballSide }) {
+  if (side.notPlayed.length === 0) return null;
   return (
-    <>
-      {side.notPlayed.length > 0 ? (
-        <p className={styles.note}>
-          לא שיחקו:{" "}
-          {side.notPlayed.map((p, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: the same name can repeat; the list never reorders
-            <span key={i}>
-              {i > 0 ? ", " : null}
-              <Name name={p.name} placeholder={p.placeholder} href={p.href} />
-              {p.number === null ? null : ` (${p.number})`}
-            </span>
-          ))}
-        </p>
-      ) : null}
-      <p className={styles.note}>
-        מאמן: <ValueOrUnknown value={side.coach} />
-      </p>
-    </>
+    <p className={styles.note}>
+      לא שיחקו:{" "}
+      {side.notPlayed.map((p, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: the same name can repeat; the list never reorders
+        <span key={i}>
+          {i > 0 ? ", " : null}
+          <Name name={p.name} placeholder={p.placeholder} href={p.href} />
+          {p.number === null ? null : ` (${p.number})`}
+        </span>
+      ))}
+    </p>
   );
 }
 
@@ -155,9 +150,7 @@ export function VolleyballPoints({ boxscore }: { boxscore: Boxscore }) {
     name: side.teamName,
     content: (
       <div className={styles.team}>
-        <h3 className={single ? styles["team-title-shown"] : styles["team-title"]}>
-          {side.teamName}
-        </h3>
+        <TeamHeading name={side.teamName} coach={side.coach} single={single} />
         <SideTable side={side} />
         <SideNotes side={side} />
       </div>
@@ -170,11 +163,6 @@ export function VolleyballPoints({ boxscore }: { boxscore: Boxscore }) {
       ) : (
         <Tabs label="בחירת קבוצה" tabs={tabs} wide="columns" />
       )}
-      {model.hasPoints ? (
-        <p className={styles.note}>
-          נקודות השחקן: התקפה, חסימה והגשה. נקודה שלא נרשמה לשחקן היא טעות של היריבה.
-        </p>
-      ) : null}
     </SectionCard>
   );
 }

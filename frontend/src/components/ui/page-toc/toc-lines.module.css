@@ -104,7 +104,8 @@
 
   .list {
     position: sticky;
-    inset-block-start: var(--space-5);
+    inset-block-start: calc(var(--header-stuck) + var(--space-5));
+    transition: inset-block-start 0.2s ease-out; /* with the header */
     inline-size: max-content;
     margin-inline: var(--space-1) auto;
     padding: var(--space-3) var(--space-2);

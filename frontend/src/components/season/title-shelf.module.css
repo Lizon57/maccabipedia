@@ -9,12 +9,11 @@
 }
 
 .card {
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
   min-inline-size: 0;
-  padding: var(--space-3);
+  padding: var(--space-2) var(--space-3);
   border: 2px solid transparent;
   border-radius: var(--radius-md);
   overflow-wrap: break-word;
@@ -42,20 +41,25 @@
 }
 
 .won {
+  --corner-badge: 24px;
+  --corner-fill: var(--result-winner-bg);
+  --corner-line: var(--result-winner-bg);
+  --corner-line-width: 2px;
+  --corner-radius: var(--radius-md);
   --unknown-color: var(--result-winner-fg);
-  border-color: var(--result-winner-bg);
-  background: var(--result-winner-bg);
   color: var(--result-winner-fg);
   /* The text keeps clear of the cup in the top end corner. */
-  padding-inline-end: calc(var(--space-3) + 24px + var(--space-1));
+  padding-inline-end: calc(var(--corner-badge) + var(--space-1));
 }
 
-.icon {
-  position: absolute;
-  inset-block-start: var(--space-2);
-  inset-inline-end: var(--space-2);
-  inline-size: 24px;
-  block-size: 24px;
+.cup {
+  background: var(--result-winner-bg);
+  color: var(--result-winner-fg);
+}
+
+.cup > svg {
+  inline-size: 16px;
+  block-size: 16px;
 }
 
 @media (min-width: 48rem) {

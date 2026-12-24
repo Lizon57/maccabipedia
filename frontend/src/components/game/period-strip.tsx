@@ -46,7 +46,8 @@ function Card({
   return (
     <li className={card.won ? `${styles.card} ${styles.won}` : styles.card}>
       <p className={styles.label}>{card.label}</p>
-      <p className={styles.score} dir="ltr">
+      {/* A quarter's score is the numbers beside its bars, which are hidden from screen readers. */}
+      <p className={names === null ? styles.score : "sr-only"} dir="ltr">
         {card.scoreText}
       </p>
       <div className={styles.bars} aria-hidden="true">
@@ -72,8 +73,8 @@ function Card({
 }
 
 /** "מהלך המשחק" for basketball (quarters, overtimes or two halves) and volleyball (sets): one
- * card per period with its score, bars scaled to the highest period and the running score.
- * Below 48rem basketball keeps smaller cards and volleyball becomes one row per set (same
+ * card per period: a set's score, bars scaled to the highest period and the running score.
+ * Below 48rem basketball shows two cards in a row and volleyball becomes one row per set (same
  * markup, CSS only). The bars say nothing the numbers do not, so they are `aria-hidden`. */
 export function PeriodStrip({ boxscore, sport }: { boxscore: Boxscore; sport: PeriodSport }) {
   const [maccabi, opponent] = boxscore.sides;
@@ -119,7 +120,6 @@ export function PeriodStrip({ boxscore, sport }: { boxscore: Boxscore; sport: Pe
             <span className={`${styles.swatch} ${styles.opponent}`} />
             {model.opponentName}
           </span>
-          <span className={styles["legend-note"]}>{model.legendNote}</span>
         </p>
       </div>
     </SectionCard>
