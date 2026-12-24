@@ -4,7 +4,7 @@
 
 Owner: product | tech · Need: must | should | nice · Effort: S | M | L
 Status: described
-<!-- described → planned → plan approved → in progress → code review → tech lead review → owner review → documented -->
+<!-- described → planned → plan approved → in progress → review → documented -->
 
 ## Motivation
 
@@ -28,10 +28,13 @@ Status: described
 
 ## Technical plan (tech lead)
 
+- **Team:** one developer and `code-reviewer` (S, M) · two and all reviewers (L) (D117).
 - **Files / data shapes / interfaces:** only what the code will not show.
 - **Flow** (one line per step: who, does, depends on, checked by; never two juniors on one file):
   - 1 junior-developer-1 …
   - 2 junior-developer-2 …
+
+- **Checks:** the tests, and the pages and widths for `page-check.mjs`. Any check over 5 minutes on its own line, with its time.
 
 ## Log
 

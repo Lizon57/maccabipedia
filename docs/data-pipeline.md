@@ -41,7 +41,7 @@ Everything in `data/` is committed.
 | `uv run mp-data build [--accept-fall]` | Raw to `data/static/` and `data/ids.json`, checked before it replaces the old data (below). `--accept-fall` lets a real fall in the season pages' captains or staff through |
 | `uv run mp-data --data-dir <dir> build --dry-run` | Build with every refusal listed (below) |
 | `uv run mp-data check` | Validates `data/static/` alone |
-| `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest` | Quality gate |
+| `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest -n 6 --dist worksteal` | Quality gate |
 
 `--data-dir` defaults to `$MP_DATA_DIR` (empty counts as unset), else `<repo>/data`; `mp-api serve`
 reads the same variable. `refuse_inside_repo` always uses the checkout, never the

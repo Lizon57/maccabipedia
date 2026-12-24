@@ -23,6 +23,7 @@ exact-version Next 16.5.2 security exception).
 | `pnpm typecheck` | `next typegen && tsc --noEmit` |
 | `pnpm test` | Vitest (`src/**/*.test.ts`, `scripts/**/*.test.mjs`); `vitest.setup.ts` holds the one `next/navigation` mock (`useRouter` throws outside Next) |
 | `pnpm api:types` / `api:types:check` | Regenerate / verify `src/lib/api/schema.gen.ts` (the types and `OPENAPI_SHA256`, the hash of the spec file) from `../backend/openapi.json`. After a schema change in the API: `uv run mp-api openapi` in `backend/`, then `pnpm api:types` here; until both, the gate answers 503 |
+| `node scripts/page-check.mjs <page>...` | Look at pages of the running site in a real browser (below, "Page check") |
 | `pnpm smoke` | End-to-end check; needs the API and the web running (`WEB_URL`, default `http://127.0.0.1:3000`); its first check fails if the API behind the web serves other data or contract than this checkout |
 
 ## Structure
@@ -57,7 +58,7 @@ exact-version Next 16.5.2 security exception).
 | `src/components/season/` | Season page only: `season-hero`, `title-shelf`, `adjacent-seasons`, `season-games`, `game-card`, and the squad (below): `squad-section`, `staff-card`, `position-row`, `player-card`, `words` (full / phone word forms) |
 | `src/lib/nav.ts` | The one menu definition (`buildMenu(latest)`, `sectionForPath`); "משחקים" is current on `/<sport>/games/<id>`, "עונות" on `/<sport>/seasons/<slug>` |
 | `public/` | `maccabi-symbol.svg`: the Maccabi symbol (the header disc) |
-| `scripts/` | `api-types.mjs`, `check-rtl.mjs`, `smoke.mjs`, `dev-loop.mjs`, `health.mjs`, `process-tree.mjs` (with `*.test.mjs`) |
+| `scripts/` | `api-types.mjs`, `check-rtl.mjs`, `smoke.mjs`, `dev-loop.mjs`, `health.mjs`, `process-tree.mjs`, `page-check.mjs`, `browser.mjs` (tests in `*.test.mjs`) |
 | `AGENTS.md` | Written by `next dev` (Next's agent rules); committed as written, never edited |
 
 ## Content design system (T08, D74, D75, D77)
@@ -237,6 +238,22 @@ a malformed ID, an unknown ID). The season page: football 1976/77 has the shelf 
 `עונות סמוכות`, the games list (its title, a competition heading, a game link) and the link to 1993/94; 1993/94 has no `גביע לייבו`; three 404s (unknown season,
 malformed slug, another sport's season); `/` has the latest seasons in its menu. No `href="#"`
 anywhere.
+
+## Page check (D118)
+
+`node scripts/page-check.mjs --out=C:/tmp/shots home players/12 football/seasons/2021-22`
+opens each page in the installed Chrome or Edge (`CHROME_PATH` for another) at each width and
+prints `ok` or `FAIL` with the reasons; 16 checks take about 13 s on a production build.
+
+- Checks: HTTP status (`--status=404`), errors in the page, sideways scroll and the widest
+  element, one `h1`, repeated ids, and links, buttons, fields and pictures with no name. Not a
+  full accessibility audit: axe comes with T17.
+- `--widths=390,1280` (default; under 768 it acts as a phone), `--scale=1`, `--out` for
+  full-page pictures. `WEB_URL` names the site: `localhost`, not `127.0.0.1`, where `next dev`
+  blocks its own scripts.
+- Page paths go without the first slash (Git Bash turns `/x` into a Windows path); `home` is `/`.
+- For anything else (clicks, keys, no JavaScript) import `openBrowser` from
+  `scripts/browser.mjs`: `tab.go`, `tab.ev`, `tab.shot`, and `tab.call` for any DevTools command.
 
 ## Dev loop (T10, D84)
 

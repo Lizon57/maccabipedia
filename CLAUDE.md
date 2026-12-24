@@ -24,32 +24,52 @@ stops and reports it; the main session takes it to whoever can answer.
    `docs/tasks/TEMPLATE.md`: motivation, way to implement, pitfalls, scaling, definition
    of done, and anything else needed. **Keep it short:** about 100 lines including the
    plan, bullets over prose, no tables that tests already enforce (T23 is the model).
-4. **Tech plan.** The tech lead adds the technical plan: how it is built, files, and the
-   flow of the two juniors (who does what, in what order, what runs in parallel; never
-   two juniors on the same file).
+4. **Tech plan.** The tech lead adds the technical plan: how it is built, files, the team
+   (below), who does what in what order, and the checks (below).
 5. **The user approves the plan.** Nothing is implemented before that.
-6. **Implementation.** The juniors read the task file, ask the owner or the tech lead
+6. **Implementation.** The developers read the task file, ask the owner or the tech lead
    (through the main session) until nothing is unclear, then build and test their parts.
-7. **Code review** when both are done: bugs and conventions. A rejection goes to the
-   junior who owns that code, who fixes it and sends it back for a recheck, until the
-   reviewer approves.
-8. **Tech lead approval**: was it done the best way? A rejection starts again from 6–7
-   with the tech lead's findings.
-9. **Owner approval** (the product manager, for product tasks): was the job done well?
-   A rejection goes back the same way.
-10. **Docs.** Only after the owner approves, the docs maintainer updates `docs/`.
+7. **One joint review** when the building is done: every reviewer of the task starts at the
+   same time, on the same code and the same pictures, and the main session merges their
+   findings into **one list**. Never one reviewer after another.
+8. **One fix round.** Each finding goes to the developer who owns that code. A finding that
+   is no bug, breaks no rule and changes nothing the reader sees is noted, not fixed. Then whoever
+   raised a finding rechecks **only the lines changed for it**, and approves.
+9. **Gate.** The main session runs both full quality gates once, on the final code.
+10. **Docs.** Only after the review approves, the docs maintainer updates `docs/`.
 11. **The main session tells the user** the task is ready, with a suggested commit message.
 12. **`/task-finish`** (the user runs it once they approve the task): checks the task is
     closed everywhere, removes leftovers, and has the tech lead and product manager refill
     the roadmap to 10 and agree its priority order. The project is then at point zero,
     ready for the next task (`.claude/skills/task-finish/SKILL.md`).
 
+**The team follows the size (D117).**
+
+| Effort | Builds | Reviews |
+|---|---|---|
+| S, M | One developer | `code-reviewer`, who also checks the definition of done and the pictures |
+| L | Two developers, never on the same file | `code-reviewer`, `tech-lead` and, on a product task, `product-manager` |
+
+The plan may ask for the full team on an S or M task, with the reason (it rewrites stored
+data, or changes the API contract for several pages).
+
+**Checks are as big as the change (D117).**
+- While building and fixing, run only the tests of the files you changed. The full gates are
+  step 9's; nobody else runs them.
+- A fix is proved where it changed: that test, or that page at the widths it touches. A
+  finding does not reopen a proof of the whole site or the whole wiki.
+- A check of over 5 minutes must be written in the plan the user approved. If one turns out
+  to be needed later, stop and ask through the main session.
+- Pages are checked with `frontend/scripts/page-check.mjs`; a one-off browser script imports
+  `scripts/browser.mjs`. Do not write another harness.
+- Run a long command in the background and wait for its notice (`Yield`), not with `sleep`.
+
 **Health review, every 3 finished tasks.** When 3 tasks have been finished since the last review (`docs/roadmap.md` notes the last one), `/task-finish` has the tech lead step back from the task and review the whole code base: does the file structure still fit, does the design system (tokens, shared components, CSS conventions) need work, and is the code ready for the next tasks at scale (the whole wiki, Postgres)? Each finding becomes a tech task on the roadmap, a decision, or is dropped with a reason; nothing is fixed outside a task.
 
 Any reviewer who rejects the same task 3 times stops the loop and the question goes to
 the user. Every approval and rejection is logged at the end of the task file, and the
 task's status line is kept current: `described → planned → plan approved → in progress
-→ code review → tech lead review → owner review → documented`.
+→ review → documented`.
 
 ## Ground rules
 
@@ -114,7 +134,7 @@ Commands, from `backend/` (the data folder of every `mp-data` and `mp-api` comma
 | `uv run mp-data check` | Validate `data/static/` |
 | `uv run mp-api serve [--data-dir PATH] [--host H] [--port N]` | Serve the read API from the data folder's `static/` (default `127.0.0.1:8000`) |
 | `uv run mp-api openapi [--check]` | Write `backend/openapi.json`; with `--check`, fail if it is out of date |
-| `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest` | Quality gate |
+| `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest -n 6 --dist worksteal` | Quality gate (about 40 s; a single test file is faster without `-n`) |
 
 From `frontend/` (pnpm; `docs/frontend.md`):
 
@@ -125,6 +145,7 @@ From `frontend/` (pnpm; `docs/frontend.md`):
 | `pnpm check` | Quality gate: Biome + RTL lint, `api:types:check`, typecheck, Vitest |
 | `pnpm lint` / `pnpm format` / `pnpm typecheck` / `pnpm test` | The parts of the gate |
 | `pnpm api:types` / `pnpm api:types:check` | Regenerate / verify TS types from `backend/openapi.json` |
+| `node scripts/page-check.mjs [--widths=390,1280] [--out=<folder>] <page>...` | Check pages of the running site in Chrome (`WEB_URL`, default `http://localhost:3000`): status, errors, sideways scroll, names, pictures (`docs/frontend.md`) |
 | `pnpm smoke` | Check the running web (`WEB_URL`, default :3000): the API behind it is this checkout's, the shell, the `/api` rewrite |
 
 Grows with each task; keep this table current.

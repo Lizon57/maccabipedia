@@ -20,7 +20,7 @@ Check each item; fix it yourself when it is bookkeeping, otherwise send it to th
 the work (a junior through the tech lead, docs through the docs maintainer).
 
 - `docs/tasks/T<nn>-*.md`: status `documented`; every definition-of-done box ticked; the
-  Log has the code-review approval, the tech lead approval, the owner approval and the docs
+  Log has the approval of every reviewer the task's team has (`CLAUDE.md`, D117) and the docs
   update. Add a Log row: `task finished (user approved)`.
 - `docs/roadmap.md`: the task is under **Done** with its date, and not under Open.
 - Notes left for later in the task's Log (by the tech lead, reviewer or owner) are either
@@ -30,7 +30,7 @@ the work (a junior through the tech lead, docs through the docs maintainer).
 ## 2. No leftovers
 
 - **Quality gate** green from `backend/` (and the web app's checks once it exists):
-  `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest`,
+  `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest -n 6 --dist worksteal`,
   plus `uv run mp-data check`.
 - **Working tree** (`git status --short --untracked-files=all`): every change belongs to
   the task. No temp files, scratch scripts, stray folders, caches outside `.gitignore`, or

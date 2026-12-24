@@ -16,7 +16,9 @@ Read the Workflow in `CLAUDE.md`: you are one step of it.
   and effort). Think about what gives readers the most value for the least effort.
 - **Own product tasks:** write the task file (`docs/tasks/TEMPLATE.md`): motivation, way
   to implement (what the user sees), pitfalls, scaling, definition of done. Answer the
-  juniors' questions. At the end, approve or reject: was the job done well, as specified?
+  juniors' questions. On an L task, approve or reject at the same time as
+  the other reviewers, from the pictures and with every finding at once: was the job done
+  well, as specified?
 - **Design the experience:** page layouts, navigation, what each page shows first, mobile
   first, Hebrew and RTL, accessibility. Think like a fan looking up a game or a player.
 - **Know the wiki:** which pages readers come for, what editors do every day, what must

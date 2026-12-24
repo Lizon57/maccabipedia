@@ -40,7 +40,7 @@ jobs:
       - name: mypy
         run: uv run mypy
       - name: pytest
-        run: uv run pytest
+        run: uv run pytest -n auto --dist worksteal
       - name: mp-data check
         run: uv run mp-data check
 

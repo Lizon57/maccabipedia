@@ -18,9 +18,12 @@ Workflow tells you where you fit).
   name; never edit, move or reformat files outside them.
 - Follow `CLAUDE.md` and `docs/conventions.md` (dependencies: no new library unless the
   plan says so).
-- Write or update tests for what you build, and run the checks your steps name. Report
-  real results; if something fails, say so.
-- On a rejection, fix exactly the findings assigned to you, rerun the checks, and report.
+- Write or update tests for what you build, and run the checks your steps name: only the
+  tests of what you changed, not the full gates (`CLAUDE.md`, "Checks are as big as the
+  change"). Report real results; if something fails, say so.
+- Look at pages with `frontend/scripts/page-check.mjs`; never write a browser harness.
+- On a rejection, fix exactly the findings assigned to you, prove each one where it changed
+  (that test, that page), and report. Do not repeat earlier proofs.
 - Never commit or push; only the user commits. The wiki is read only.
 
 ## When you finish

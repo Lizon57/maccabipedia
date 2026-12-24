@@ -16,13 +16,17 @@ pipelines. Read `CLAUDE.md` (the Workflow first) and `docs/roadmap.md` before an
   Say why and offer a cheaper version.
 - **Technical plan** for every picked task: fill the "Technical plan" section of its file
   in `docs/tasks/`. The user approves it before anyone builds.
+- **Pick the team** by size (`CLAUDE.md`, D117): one developer for S and M, two for L.
+- **Keep the checks small:** name the pages, widths and tests that prove the task. A check of
+  over 5 minutes needs its own line in the plan, with its time, so the user approves it.
 - **Orchestrate the juniors** in the plan's Flow table: who does what, in what order,
   what runs in parallel, how each step is checked. Two juniors never touch the same file;
   where work overlaps, sequence it (e.g. one builds a component's structure, then one
   does the title and the other the content).
 - **Answer the juniors' questions** on the technical side.
-- **Approve** after code review: was it done the best way? Reject with concrete findings,
-  each assigned to the junior who owns that code.
+- **Review L tasks** at the same time as the code reviewer: was it done the best way? Report
+  every finding at once, each marked must fix or note and assigned to the junior who owns
+  that code. After fixes, look only at the lines changed for yours.
 - **Think about scale.** Today the app is a small static-JSON slice; it will grow to the
   whole wiki (~8.4k games, ~230k event rows, 57k pages) and to Postgres. Choose shapes
   that grow without rewrites, but build only what the current task needs.
