@@ -15,9 +15,11 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from maccabipedia.domain.enums import Awarded, HomeAway, Penalties, Position, Sport
+from maccabipedia.domain.enums import Awarded, Foot, HomeAway, Penalties, Position, Sport
 
 KICKOFF_PATTERN = r"^([01]\d|2[0-3]):[0-5]\d$"
+# A birth or death date holds what is known: a day (`1987-07-25`) or only the year (`1909`).
+PARTIAL_DATE_PATTERN = r"^\d{4}(-\d{2}-\d{2})?$"
 
 
 class Row(BaseModel):
@@ -180,14 +182,22 @@ class Official(Row):
 
 
 class Profile(Row):
-    """What a Maccabi player's profile page says (T30): his main position and the three flags
-    the season page shows as icons. One row per person with a matching profile page."""
+    """What a Maccabi player's profile page says: his main position and the three flags the
+    season page shows as icons (T30), and the facts of the player page (T29). One row per person
+    with a matching profile page; a fact the page does not give is null."""
 
     person_id: int
     position: Position | None
     home_player: bool
     naturalized: bool
     foreign: bool
+    foreign_name: str | None
+    birth_date: str | None = Field(pattern=PARTIAL_DATE_PATTERN)
+    death_date: str | None = Field(pattern=PARTIAL_DATE_PATTERN)
+    birth_city: str | None
+    birth_country: str | None
+    height_cm: int | None
+    foot: Foot | None  # football only
     wiki_page_id: int
     wiki_page_name: str
 

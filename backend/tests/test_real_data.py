@@ -12,13 +12,21 @@ from pathlib import Path
 
 import pytest
 
-from maccabipedia.api.schemas import SEASON_SLUG_PATTERN, GameDetail, GameSummary, SeasonGames
+from maccabipedia.api.schemas import (
+    SEASON_SLUG_PATTERN,
+    CareerTotals,
+    GameDetail,
+    GameSummary,
+    PlayerPage,
+    SeasonGames,
+)
 from maccabipedia.api.store.static import StaticStore
 from maccabipedia.domain.enums import Sport
 from maccabipedia.paths import repo_data_dir
 from maccabipedia.text.names import is_placeholder_name
 
 MAX_SEASON_ANSWER = 60_000  # characters: a season page stays a small answer, with room to grow
+MAX_PLAYER_ANSWER = 60_000  # a player page too (the largest on the whole wiki is 34,000)
 # The files that may read the committed data (`repo_data_dir`): this one and the checks that
 # are about the committed files themselves.
 READS_COMMITTED_DATA = {
@@ -49,6 +57,8 @@ class Walk:
 
     pages: list[tuple[Sport, SeasonGames]]
     details: dict[Sport, list[GameDetail]]
+    store: StaticStore
+    players: list[PlayerPage]  # every person any squad or boxscore says has a page
 
 
 @pytest.fixture(scope="module")
@@ -65,7 +75,19 @@ def walk() -> Walk:
                 game = store.game(sport, card.id)
                 assert game is not None, f"{sport.value} game {card.id} is listed, not served"
                 details[sport].append(game)
-    return Walk(pages, details)
+    ids = {p.person.id for _, page in pages for p in page.squad.players if p.person.has_page}
+    for games in details.values():
+        for game in games:
+            if game.boxscore is not None:
+                ids |= {
+                    line.person.id
+                    for side in game.boxscore.sides
+                    for line in side.players
+                    if line.person.has_page
+                }
+    found = [store.player(person_id) for person_id in sorted(ids)]
+    assert None not in found, "has_page says a page, the store has none"
+    return Walk(pages, details, store, [page for page in found if page is not None])
 
 
 def _where(sport: Sport, page: SeasonGames) -> str:
@@ -151,6 +173,138 @@ def test_every_squad_has_its_coaches_in_order_within_the_record(walk: Walk) -> N
         for name in ("games", "wins", "draws", "losses"):
             total = sum(getattr(c, name) for c in coaches)
             assert total <= getattr(page.record, name), f"{where}: coaches' {name} too many"
+
+
+# --- Players ---------------------------------------------------------------------------------
+
+_SUMMED = ("games", "wins", "draws", "losses", "scored_games")
+
+
+def _flat(totals: CareerTotals) -> dict[str, int]:
+    """Every sum of a row as a number (an unknown sum is 0 here, both sides alike); `best` is a
+    maximum, so it is left out."""
+    out = {name: getattr(totals, name) for name in _SUMMED}
+    out["scored"] = totals.scored or 0
+    for part in (totals.football, totals.volleyball):
+        if part is not None:
+            for name, value in part.model_dump().items():
+                if name != "best":
+                    out[name] = value or 0
+    return out
+
+
+def _basketball_adds_up(total: CareerTotals, rows: list[CareerTotals], where: str) -> None:
+    """A basketball stat shows its stored sum, or is null when recorded in under half the games
+    (each row by its own games): the rows equal the total when none is null, at most the total
+    when one is, and nothing is said when the total is null."""
+    if total.basketball is None:
+        return
+    for name in (
+        "two_made",
+        "two_att",
+        "three_made",
+        "three_att",
+        "ft_made",
+        "ft_att",
+        "rebounds",
+        "assists",
+        "steals",
+    ):
+        whole = getattr(total.basketball, name)
+        if whole is None:
+            continue
+        parts = [getattr(row.basketball, name) for row in rows if row.basketball is not None]
+        added = sum(part or 0 for part in parts)
+        if None in parts:
+            assert added <= whole, f"{where}: {name} rows {added} above the total {whole}"
+        else:
+            assert added == whole, f"{where}: {name} rows {added} are not the total {whole}"
+
+
+def _added(rows: Iterable[CareerTotals]) -> dict[str, int]:
+    total: dict[str, int] = {}
+    for row in rows:
+        for name, value in _flat(row).items():
+            total[name] = total.get(name, 0) + value
+    return total
+
+
+def test_every_player_page_adds_up_in_every_view(walk: Walk) -> None:
+    assert walk.players, "no player page"
+    for page in walk.players:
+        where = f"{page.sport.value} {page.person.name}"
+        total = _flat(page.total)
+        seasons = [s for period in page.periods for s in period.seasons]
+        for rows in (
+            [p.total for p in page.periods],
+            [s.total for s in seasons],
+            [c.total for s in seasons for c in s.competitions],
+            [k.total for k in page.kinds],
+            [c.total for k in page.kinds for c in k.competitions],
+        ):
+            _basketball_adds_up(page.total, rows, where)
+        for period in page.periods:
+            _basketball_adds_up(period.total, [s.total for s in period.seasons], where)
+        for season in seasons:
+            _basketball_adds_up(season.total, [c.total for c in season.competitions], where)
+        assert _added(p.total for p in page.periods) == total, f"{where}: periods"
+        assert _added(s.total for s in seasons) == total, f"{where}: seasons"
+        assert _added(c.total for s in seasons for c in s.competitions) == total, where
+        assert _added(k.total for k in page.kinds) == total, f"{where}: kinds"
+        assert _added(c.total for k in page.kinds for c in k.competitions) == total, where
+        for period in page.periods:
+            assert _added(s.total for s in period.seasons) == _flat(period.total), where
+        for season in seasons:
+            assert _added(c.total for c in season.competitions) == _flat(season.total), where
+        for kind in page.kinds:
+            assert _added(c.total for c in kind.competitions) == _flat(kind.total), where
+            _basketball_adds_up(kind.total, [c.total for c in kind.competitions], where)
+        if page.opponent_count <= len(page.opponents):
+            assert _added(o.total for o in page.opponents) == total, f"{where}: opponents"
+            _basketball_adds_up(page.total, [o.total for o in page.opponents], where)
+        assert sum(s.titles for s in seasons) == sum(len(t.seasons) for t in page.titles), where
+        wins_draws_losses = page.total.wins + page.total.draws + page.total.losses
+        assert wins_draws_losses <= page.total.games, where
+
+
+def test_every_player_page_is_in_order(walk: Walk) -> None:
+    for page in walk.players:
+        where = f"{page.sport.value} {page.person.name}"
+        assert page.total.games >= 1 and page.person.has_page and not page.person.placeholder
+        assert not is_placeholder_name(page.person.name), where
+        starts = [period.first_game for period in page.periods]
+        assert starts == sorted(starts), f"{where}: periods"
+        for period in page.periods:
+            assert period.first_game <= period.last_game, where
+            years = [s.season.start_year for s in period.seasons]
+            assert years == sorted(years), f"{where}: seasons"
+        assert [p.current for p in page.periods[:-1]] == [False] * (len(page.periods) - 1), where
+        assert page.opponent_count >= len(page.opponents) and len(page.opponents) <= 15, where
+        games = [o.total.games for o in page.opponents]
+        assert games == sorted(games, reverse=True), f"{where}: opponents"
+        assert all(0 <= number <= 99 for number in page.numbers), f"{where}: a typo number"
+        assert page.captain == any(s.captain for p in page.periods for s in p.seasons), where
+        assert len(page.model_dump_json()) < MAX_PLAYER_ANSWER, where
+        kinds = [k.kind for k in page.kinds]
+        assert kinds == sorted(set(kinds), key=["league", "cup", "international", "other"].index)
+        assert (page.foot is None) or page.sport is Sport.FOOTBALL, where
+
+
+def test_has_page_is_exactly_who_has_a_page(walk: Walk) -> None:
+    has_page = {page.person.id for page in walk.players}  # a page per person, built once
+    for sport, games in walk.details.items():
+        for game in games:
+            if game.boxscore is None:
+                continue
+            for side in game.boxscore.sides:
+                for line in side.players:
+                    where = f"{sport.value} game {game.id} {line.person.name}"
+                    if line.person.has_page:
+                        assert line.person.id in has_page, where
+                    else:
+                        assert walk.store.player(line.person.id) is None, where
+                    if side.side == "opponent" or line.person.placeholder:
+                        assert not line.person.has_page, where
 
 
 # --- Games -----------------------------------------------------------------------------------

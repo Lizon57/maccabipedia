@@ -1,12 +1,12 @@
 """`api/squad.py` over small hand-made seasons (T30): every rule the season page relies on."""
 
 import json
-from collections.abc import Mapping, Sequence
+from collections.abc import Container, Mapping, Sequence
 from datetime import date, timedelta
 from typing import Any
 
-from maccabipedia.api.boxscore import BoxscoreRows
 from maccabipedia.api.squad import build_squad
+from maccabipedia.domain.appearances import BoxscoreRows
 from maccabipedia.domain.enums import Position, Sport
 from maccabipedia.domain.models import (
     BasketballLine,
@@ -84,9 +84,10 @@ def squad_of(
     profiles: Mapping[int, Profile] | None = None,
     captains: Sequence[int] = (),
     staff: Sequence[SeasonStaff] = (),
+    pages: Container[int] = frozenset(),
 ) -> Any:
     return build_squad(
-        sport, games, boxes, officials or {}, profiles or {}, captains, staff, PEOPLE
+        sport, games, boxes, officials or {}, profiles or {}, captains, staff, PEOPLE, pages
     )
 
 
@@ -157,6 +158,13 @@ def test_the_players_come_in_the_owners_order_with_profile_flags() -> None:
             home_player=True,
             naturalized=False,
             foreign=False,
+            foreign_name=None,
+            birth_date=None,
+            death_date=None,
+            birth_city=None,
+            birth_country=None,
+            height_cm=None,
+            foot=None,
             wiki_page_id=1,
             wiki_page_name="x",
         ),
@@ -166,6 +174,13 @@ def test_the_players_come_in_the_owners_order_with_profile_flags() -> None:
             home_player=False,
             naturalized=True,
             foreign=True,
+            foreign_name=None,
+            birth_date=None,
+            death_date=None,
+            birth_city=None,
+            birth_country=None,
+            height_cm=None,
+            foot=None,
             wiki_page_id=2,
             wiki_page_name="y",
         ),

@@ -6,7 +6,7 @@ A reference missing from `Refs` raises `KeyError`: the build and CI (`mp-data ch
 guarantee it cannot happen, the start does not, so it is a bug, not a 404.
 """
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Container, Iterable, Mapping
 from dataclasses import dataclass
 
 from maccabipedia.api.schemas import (
@@ -63,9 +63,15 @@ class Refs:
     venues: Mapping[int, Venue]
 
 
-def person_ref(person: Person) -> PersonRef:
-    """A person as the API shows him; the wiki's stand-in names are marked `placeholder`."""
-    return PersonRef(id=person.id, name=person.name, placeholder=is_placeholder_name(person.name))
+def person_ref(person: Person, pages: Container[int]) -> PersonRef:
+    """A person as the API shows him; the wiki's stand-in names are marked `placeholder`.
+    ``pages``: the people of the sport who have a player page (`has_page`)."""
+    return PersonRef(
+        id=person.id,
+        name=person.name,
+        placeholder=is_placeholder_name(person.name),
+        has_page=person.id in pages,
+    )
 
 
 def competition_ref(competition: Competition) -> CompetitionRef:

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BUILT, links, type PageKind, paths } from "./routes";
+import { BUILT, links, type PageKind, paths, playerHref } from "./routes";
 
 describe("paths", () => {
   it("gives every page type its path shape", () => {
@@ -46,5 +46,15 @@ describe("links", () => {
     expect(links.season("football", "1976-77")).toBe("/football/seasons/1976-77");
     expect(links.sport("football")).toBeNull();
     expect(links.competition("football", 1)).toBeNull();
+  });
+});
+
+describe("playerHref", () => {
+  it("is null for a person with no page, whatever the switch says", () => {
+    expect(playerHref({ id: 9, has_page: false })).toBeNull();
+  });
+  it("follows the switch for a person with a page", () => {
+    expect(playerHref({ id: 9, has_page: true })).toBe(links.player(9));
+    expect(playerHref({ id: 9, has_page: true }) === null).toBe(!BUILT.player);
   });
 });

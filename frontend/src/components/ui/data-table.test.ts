@@ -33,3 +33,48 @@ describe("DataTable scroll hint", () => {
     expect(css).toMatch(/\.wrap\s*\{[^}]*container:\s*data-table \/ inline-size/);
   });
 });
+
+describe("DataTable tall form", () => {
+  const tall = renderToStaticMarkup(
+    createElement(
+      DataTable,
+      { caption: "טבלה", tall: true } as Parameters<typeof DataTable>[0],
+      createElement("tbody"),
+    ),
+  );
+  it("is a focusable, named scroll region with the tall class, even with no hint", () => {
+    expect(tall).toMatch(/<section class="[^"]*_tall_[^"]*" aria-label="טבלה" tabindex="0"/);
+    expect(html({ hint: "גללו" })).not.toMatch(/_tall_/);
+  });
+  it("keeps the head, the total row and the first column in view, up to 560px and 440px", () => {
+    const css = readFileSync(new URL("./data-table.module.css", import.meta.url), "utf8");
+    expect(css).toMatch(/\.tall thead\s*\{[^}]*position:\s*sticky/);
+    expect(css).toMatch(/\.tall tfoot\s*\{[^}]*inset-block-end:\s*0/);
+    expect(css).toMatch(/\.tall\s*\{[^}]*max-block-size:\s*440px/);
+  });
+  it("sticks the head and the total row as row groups, with a background, so no hairline gaps show", () => {
+    const css = readFileSync(new URL("./data-table.module.css", import.meta.url), "utf8");
+    expect(css).toMatch(/\.tall thead\s*\{[^}]*position:\s*sticky[^}]*background:/);
+    expect(css).toMatch(/\.tall tfoot\s*\{[^}]*position:\s*sticky[^}]*background:/);
+    expect(css).not.toMatch(/\.tall thead th\s*\{[^}]*position:\s*sticky/);
+  });
+  it("keeps the same cell padding at every width, so the wide career tables fit", () => {
+    const css = readFileSync(new URL("./data-table.module.css", import.meta.url), "utf8");
+    expect(css.match(/--cell-pad:/g)).toHaveLength(1);
+    expect(css).toMatch(/\.tall\s*\{[^}]*--cell-pad:\s*9px/);
+  });
+  it("shows the wide hint (until the box is 820px) for a tall table with a hint", () => {
+    const withHint = renderToStaticMarkup(
+      createElement(
+        DataTable,
+        { caption: "טבלה", tall: true, hint: "גללו" } as Parameters<typeof DataTable>[0],
+        createElement("tbody"),
+      ),
+    );
+    expect(withHint).toMatch(/_hint-wide_/);
+  });
+  it("prints every row: no maximum height and nothing sticky on paper", () => {
+    const css = readFileSync(new URL("./data-table.module.css", import.meta.url), "utf8");
+    expect(css).toMatch(/@media print\s*\{\s*\.tall\s*\{[^}]*max-block-size:\s*none/);
+  });
+});

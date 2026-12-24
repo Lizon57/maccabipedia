@@ -1,0 +1,140 @@
+/* The player hero's own rows (T29): the appearances box, the name and its icons, the details
+   panel. The band, breadcrumb and facts strip are `ui/hero-band`. Phone layout by default.
+   The hero sizes its panel by its own box: below about 1040px (a tablet, a narrow window) the
+   panel goes under the name at full width, from there it stands at the end side. */
+
+.hero {
+  container: player-hero / inline-size;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-3) var(--space-4);
+}
+
+/* The yellow box: the number large, the word under it. */
+.box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-inline-size: 92px;
+  margin: 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--result-winner-bg);
+  color: var(--result-winner-fg);
+  line-height: 1;
+}
+
+.number {
+  font-size: 40px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.word {
+  margin-block-start: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 800;
+}
+
+.id {
+  min-inline-size: 0;
+}
+
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.title {
+  margin: 0;
+  color: var(--color-fg-inverse-accent);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.icons {
+  display: inline-flex;
+  gap: var(--space-2);
+}
+
+.icons > svg {
+  inline-size: 24px;
+  block-size: 24px;
+}
+
+.foreign {
+  margin: var(--space-1) 0 0;
+  color: var(--color-fg-inverse-secondary);
+  font-size: var(--text-md);
+  text-align: start;
+}
+
+/* Phones get the details as a card under the band. */
+.panel {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .row {
+    gap: var(--space-5);
+    padding-block: var(--space-4) var(--space-5);
+  }
+
+  .box {
+    min-inline-size: 136px;
+    padding: var(--space-3) var(--space-5);
+  }
+
+  .number {
+    font-size: 64px;
+  }
+
+  .word {
+    font-size: var(--text-md);
+  }
+
+  .title {
+    font-size: 56px;
+  }
+
+  .icons {
+    gap: var(--space-2);
+  }
+
+  .icons > svg {
+    inline-size: 30px;
+    block-size: 30px;
+  }
+
+  .foreign {
+    font-size: var(--text-lg);
+  }
+
+  .panel {
+    display: block;
+    grid-column: 1 / -1;
+    padding: var(--space-4);
+    border: 1px solid var(--color-border-inverse-soft);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-inverse-raised);
+  }
+}
+
+@container player-hero (min-width: 1040px) {
+  .row {
+    grid-template-columns: auto minmax(0, 1fr) 520px;
+  }
+
+  .panel {
+    grid-column: auto;
+  }
+}

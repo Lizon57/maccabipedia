@@ -138,6 +138,17 @@ export function fixed2(num: number, den: number): string | null {
   return twoDecimals(hundredths(num, den));
 }
 
+/**
+ * `num / den` with one decimal ("7.2"), by integer arithmetic like `fixed2` (points per game on
+ * the player page). `null` when `den` is 0. `num` must be >= 0.
+ */
+export function fixed1(num: number, den: number): string | null {
+  if (den <= 0) return null;
+  if (num < 0) throw new RangeError(`fixed1 needs a non-negative numerator: ${num}`);
+  const tenths = Math.floor((num * 20 + den) / (2 * den));
+  return `${Math.floor(tenths / 10)}.${tenths % 10}`;
+}
+
 /** Like `fixed2`, with the sign kept: "+18.45", "−3.10" (U+2212), "0.00". */
 export function signedFixed2(num: number, den: number): string | null {
   if (den <= 0) return null;

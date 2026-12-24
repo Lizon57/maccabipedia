@@ -472,3 +472,14 @@ def test_a_volleyball_boxscore_totals_the_sets(store: Store) -> None:
 def test_an_awarded_game_has_no_boxscore(store: Store, sport: Sport, page: int) -> None:
     assert _by_wiki_page(store, sport, page).awarded == "win"
     assert _box(store, sport, page) is None
+
+
+def test_a_player_has_a_page_and_anyone_else_has_none(store: Store) -> None:
+    squad = store.season_games(Sport.FOOTBALL, "1976-77")
+    assert squad is not None
+    for player in squad.squad.players:
+        page = store.player(player.person.id)
+        assert page is not None and page.person == player.person and player.person.has_page
+        assert page.sport is Sport.FOOTBALL
+    assert all(not coach.person.has_page for coach in squad.squad.coaches)
+    assert store.player(999_999) is None

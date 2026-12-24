@@ -56,7 +56,7 @@ Postgres migration must follow this, not the draft.
 
 | Draft | Now |
 |---|---|
-| `person_sport_profiles`: `main_position` text, `positions[]`, `main_number`, `roles[]`, `is_home_grown`, `is_foreign`, `whole_career`; `person_spells` | `<sport>/profiles.json`: `position` (one integer enum across sports), `home_player`, `naturalized`, `foreign`, `wiki_page_id`, `wiki_page_name`, per person and sport; no number (derived from the lineups, D103), no spells yet |
+| `person_sport_profiles`: `main_position` text, `positions[]`, `main_number`, `roles[]`, `is_home_grown`, `is_foreign`, `whole_career`; `person_spells` | `<sport>/profiles.json`: `position` (one integer enum across sports), `home_player`, `naturalized`, `foreign`, the personal details (`foreign_name`, `birth_date` and `death_date` as text, a year alone when only it is known, `birth_city`, `birth_country`, `height_cm`, `foot`; T29), `wiki_page_id`, `wiki_page_name`, per person and sport; no number (derived from the lineups, D103), no spells yet |
 | `season_captains` from `Volleyball_Season_Captain` | `season_captains` for basketball and volleyball, read from the season pages' wikitext; lineup captains are derived (more than 5 games), never stored |
 | Staff in `person_spells` | `season_staff`: `season_id, line, name, role`, names only, no person IDs until a page needs them |
 

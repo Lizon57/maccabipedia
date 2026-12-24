@@ -1,0 +1,63 @@
+/* The titles card (T29): a white card, a row per competition won. */
+.card {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+}
+
+.heading {
+  margin: 0 0 var(--space-3);
+  color: var(--color-fg-strong);
+  font-size: var(--text-md);
+  font-weight: 800;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  font-size: var(--text-sm);
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.trophy {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+  margin-block-start: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-accent);
+  color: var(--color-fg-on-accent);
+}
+
+.trophy > svg {
+  inline-size: 14px;
+  block-size: 14px;
+}
+
+.name {
+  color: var(--color-fg-strong);
+}
+
+.seasons {
+  margin: 0;
+  color: var(--color-fg-secondary);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+
+@media (min-width: 48rem) {
+  .card {
+    padding: var(--space-4);
+  }
+}

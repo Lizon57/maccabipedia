@@ -8,7 +8,7 @@ describe("basketball statistics", () => {
 
   it("lists the players who played (same minutes: most points first), the others under לא שיחקו", () => {
     expect(mac?.rows.map((r) => r.name)).toEqual(["לוני ווקר", "אושיי בריסט", "טי.ג׳יי ליף"]);
-    expect(mac?.notPlayed).toEqual([{ name: "ג׳ון דיברתולומיאו", placeholder: false }]);
+    expect(mac?.notPlayed).toEqual([{ name: "ג׳ון דיברתולומיאו", placeholder: false, href: null }]);
     expect(mac?.coach).toBe("עודד קטש");
     expect(opp?.coach).toBeNull();
   });

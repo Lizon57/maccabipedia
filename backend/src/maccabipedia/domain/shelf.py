@@ -110,6 +110,11 @@ SHELF_ORDER: dict[Sport, tuple[str, ...]] = {
 }
 
 
+# The player page (T29) names a title row by the competition's current name; these two read
+# better as the fans say them (the Euroleague's old name; the Winner Cup, which is also the league).
+TITLE_GROUP_NAMES = {"יורוליג": "גביע אירופה", "גביע ווינר סל": "גביע ווינר והליגה"}
+
+
 def _ranks() -> dict[Sport, dict[str, int]]:
     ranks: dict[Sport, dict[str, int]] = {}
     for sport, names in SHELF_ORDER.items():

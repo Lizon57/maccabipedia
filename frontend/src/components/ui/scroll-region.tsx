@@ -1,0 +1,55 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
+import { keepVisit, readVisit } from "./use-visit-state";
+
+type Place = { top: number; left: number };
+
+type Props = {
+  /** The key the place is kept under for this visit (Back and forward), unique on the page. */
+  scrollKey: string;
+  className: string | undefined;
+  /** The region's accessible name. */
+  label: string;
+  children: ReactNode;
+};
+
+/** The scroll region of a `DataTable` that keeps its place on Back and forward: a link or a
+ * reload starts at the top. Only the open view is restored (a hidden one has no size). */
+export function ScrollRegion({ scrollKey, className, label, children }: Props) {
+  const { bfcacheId } = useRouter();
+  const element = useRef<HTMLElement>(null);
+  const frame = useRef(0);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: restores once, as the page is drawn
+  useLayoutEffect(() => {
+    const place = readVisit<Place | null>(bfcacheId, scrollKey, null);
+    if (place !== null && element.current !== null) {
+      element.current.scrollTop = place.top;
+      element.current.scrollLeft = place.left;
+    }
+    return () => cancelAnimationFrame(frame.current);
+  }, []);
+
+  function onScroll() {
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => {
+      const el = element.current;
+      if (el !== null) keepVisit(bfcacheId, scrollKey, { top: el.scrollTop, left: el.scrollLeft });
+    });
+  }
+
+  return (
+    <section
+      ref={element}
+      className={className}
+      aria-label={label}
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll region must take focus so the keyboard can scroll it
+      tabIndex={0}
+      onScroll={onScroll}
+    >
+      {children}
+    </section>
+  );
+}

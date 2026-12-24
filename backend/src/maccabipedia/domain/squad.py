@@ -1,4 +1,4 @@
-"""The squad rules (T30): who took part, his number, the captains, the top scorers, the coaches'
+"""The squad rules (T30): his numbers, the captains, the top scorers, the coaches'
 records. Pure, over the dataset's rows of **official** games (D82); the season page uses them
 and the player page (T29) will again.
 """
@@ -10,7 +10,7 @@ from datetime import date
 
 from maccabipedia.domain import rules
 from maccabipedia.domain.enums import Position, Result, Sport
-from maccabipedia.domain.models import Game, Lineup
+from maccabipedia.domain.models import Game
 
 # The wiki's `MainPosition` codes, per sport (cargo-declarations: Volleyball_Players_Positions).
 POSITION_OF_CODE: dict[Sport, dict[int, Position]] = {
@@ -36,8 +36,8 @@ MIN_LINEUP_LINES: dict[Sport, int] = {Sport.FOOTBALL: 11, Sport.BASKETBALL: 5, S
 CAPTAIN_AFTER_GAMES = 5
 # A season page's staff row with one of these roles is the head coach, who comes from the games.
 HEAD_COACH_ROLES = frozenset({"מאמן", "מאמן ראשי"})
-# Football events that show the player was on the pitch (besides starting).
-_ON_PITCH_EVENTS = frozenset({"sub_in", "goal", "assist"})
+# A shirt number above this is a typo on the wiki (a card of 2011/12 says 113): it is no number.
+MAX_SHIRT_NUMBER = 99
 
 
 def position_of_code(sport: Sport, code: int | None) -> Position | None:
@@ -53,38 +53,25 @@ def position_of_code(sport: Sport, code: int | None) -> Position | None:
         raise ValueError(f"{sport.value}: unknown MainPosition {code}") from None
 
 
-def took_part(sport: Sport, line: Lineup, events: Collection[str]) -> bool:
-    """Whether the lineup row's player played. ``events`` are the event names of his line.
-
-    Football has no played flag: he started, came on, or has a goal or an assist (69 old lines
-    have no starter flag). The other sports store `played`.
-    """
-    if sport is Sport.FOOTBALL:
-        return line.starter is True or not _ON_PITCH_EVENTS.isdisjoint(events)
-    return line.played is True
-
-
-def is_starting_goalkeeper(line: Lineup) -> bool:
-    """A clean sheet goes to the goalkeeper who started."""
-    return line.side == "maccabi" and line.goalkeeper is True and line.starter is True
-
-
-def main_number(sport: Sport, worn: Iterable[tuple[date, int, int | None]]) -> int | None:
-    """The number worn in most games; a tie goes to the one worn earliest.
+def worn_numbers(sport: Sport, worn: Iterable[tuple[date, int, int | None]]) -> list[int]:
+    """The shirt numbers worn, most games first; a tie goes to the one worn earliest.
 
     ``worn`` is (played on, game id, number) for each of his lines. 0 is a real number in
-    basketball; in football it means unknown (D95).
+    basketball; in football it means unknown (D95). A number above 99 is a typo and is dropped.
     """
     games: dict[int, set[int]] = defaultdict(set)
     first: dict[int, tuple[date, int]] = {}
     for played_on, game_id, number in worn:
-        if number is None or (sport is Sport.FOOTBALL and number == 0):
+        if number is None or number > MAX_SHIRT_NUMBER or (sport is Sport.FOOTBALL and number == 0):
             continue
         games[number].add(game_id)
         first[number] = min(first.get(number, (played_on, game_id)), (played_on, game_id))
-    if not games:
-        return None
-    return min(games, key=lambda number: (-len(games[number]), first[number], number))
+    return sorted(games, key=lambda number: (-len(games[number]), first[number], number))
+
+
+def main_number(sport: Sport, worn: Iterable[tuple[date, int, int | None]]) -> int | None:
+    """The number worn in most games (`worn_numbers`' first); ``None`` when there is none."""
+    return next(iter(worn_numbers(sport, worn)), None)
 
 
 def season_captains(stored: Collection[int], captain_games: Mapping[int, int]) -> set[int]:

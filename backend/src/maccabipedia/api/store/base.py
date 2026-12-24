@@ -4,7 +4,13 @@ from __future__ import annotations
 
 from typing import Protocol
 
-from maccabipedia.api.schemas import GameDetail, SeasonGames, SeasonSummary, SportSummary
+from maccabipedia.api.schemas import (
+    GameDetail,
+    PlayerPage,
+    SeasonGames,
+    SeasonSummary,
+    SportSummary,
+)
 from maccabipedia.domain.enums import Sport
 
 
@@ -22,3 +28,5 @@ class Store(Protocol):
     def season_games(self, sport: Sport, season_slug: str) -> SeasonGames | None: ...
 
     def game(self, sport: Sport, game_id: int) -> GameDetail | None: ...
+
+    def player(self, player_id: int) -> PlayerPage | None: ...

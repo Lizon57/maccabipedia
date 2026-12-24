@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ICON_LABEL } from "@/lib/labels";
-import type { IconKind } from "@/lib/season/squad";
+import type { IconKind } from "@/lib/legend";
 import { CoachSilhouette, PlayerIcon } from "./player-icons";
 
 const KINDS = Object.keys(ICON_LABEL) as IconKind[];

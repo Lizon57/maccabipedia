@@ -1,7 +1,7 @@
+import { CoachSilhouette } from "@/components/ui/player-icons";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
 import { STAFF_HEADING } from "@/lib/season/section-ids";
 import type { StaffCardModel } from "@/lib/season/squad";
-import { CoachSilhouette } from "./player-icons";
 import styles from "./staff-card.module.css";
 import { WordsText } from "./words";
 

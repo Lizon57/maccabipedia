@@ -9,7 +9,7 @@ from pydantic import BaseModel
 from maccabipedia.dataset import build, validate, validate_squad
 from maccabipedia.dataset.tables import profiles, season_pages
 from maccabipedia.dataset.tables.common import RawFile
-from maccabipedia.domain.enums import Position, Sport
+from maccabipedia.domain.enums import Foot, Position, Sport
 from maccabipedia.domain.models import Person, Profile, Season, SeasonCaptain, SeasonStaff
 from tests.dataset.fixtures import boxscores as fx
 from tests.dataset.helpers import (
@@ -165,6 +165,76 @@ def test_a_profile_gives_position_and_the_three_flags() -> None:
     assert parts.warnings[0] == (
         "football: 2 of 2 Maccabi people have a profile; 0 profile pages match nobody"
     )
+
+
+def test_a_profile_gives_the_player_page_facts() -> None:
+    rows = [
+        profile_row(
+            KEEPER,
+            1,
+            FullForeignName="Danny &quot;D&quot; Cohen",
+            DoB="1987-07-25",
+            DoB__precision=1,
+            DoD="2010-01-01",
+            DoD__precision=3,
+            BornPlaceCity=" ראשון  לציון",
+            BornPlaceCountry="ארה&quot;ב",
+            Height=180,
+            PreferFoot=2,
+        ),
+        profile_row(STRIKER, 2),
+    ]
+    parts, problems = collect_profiles(rows)
+    assert not problems
+    keeper, striker = parts.drafts[Sport.FOOTBALL]
+    assert keeper.foreign_name == 'Danny "D" Cohen'
+    # a year-only date (precision 3) is only the year
+    assert (keeper.birth_date, keeper.death_date) == ("1987-07-25", "2010")
+    assert (keeper.birth_city, keeper.birth_country) == ("ראשון לציון", 'ארה"ב')
+    assert (keeper.height_cm, keeper.foot) == (180, Foot.LEFT)
+    assert (striker.foreign_name, striker.birth_date, striker.height_cm, striker.foot) == (
+        None,
+        None,
+        None,
+        None,
+    )
+
+
+def test_only_football_has_a_foot() -> None:
+    parts, problems = collect_profiles(
+        [profile_row("כדורסל:טל", 1, PreferFoot=1)], Sport.BASKETBALL, "טל"
+    )
+    assert not problems and parts.drafts[Sport.BASKETBALL][0].foot is None
+
+
+@pytest.mark.parametrize(
+    "columns",
+    [
+        {"DoB": "1987-07-25", "DoB__precision": 2},  # a precision we do not know
+        {"DoB": "1987-07-25", "DoB__precision": None},  # a date with no precision
+        {"DoB": None, "DoB__precision": 1},  # a precision with no date
+        {"DoB": "1987-02-30", "DoB__precision": 1},  # not a day
+        {"DoD": "25.07.1987", "DoD__precision": 1},  # another shape
+        {"Height": "tall"},
+        {"Height": 18},  # a typo, not centimetres
+        {"PreferFoot": 4},
+    ],
+)
+def test_a_detail_that_cannot_be_read_stops_the_build(columns: dict[str, Any]) -> None:
+    _, problems = collect_profiles([profile_row(KEEPER, 1, **columns)])
+    assert len(problems) == 1
+
+
+def test_a_page_stored_twice_that_differs_in_a_detail_loses_only_that_detail() -> None:
+    rows = [
+        profile_row(KEEPER, 1, DoB="1950-01-01", DoB__precision=3, Height=180, MainPosition=1),
+        profile_row(KEEPER, 1, DoB="1951-01-01", DoB__precision=3, Height=180, MainPosition=1),
+    ]
+    parts, problems = collect_profiles(rows)
+    assert not problems
+    (keeper,) = parts.drafts[Sport.FOOTBALL]
+    assert (keeper.birth_date, keeper.height_cm) == (None, 180)
+    assert any("differ in birth_date, taken as none" in w for w in parts.warnings)
 
 
 def test_the_codes_of_each_sport_have_their_own_positions() -> None:
@@ -362,6 +432,13 @@ def profile_model(person_id: int, position: Position | None, page: int) -> Profi
         home_player=False,
         naturalized=False,
         foreign=False,
+        foreign_name=None,
+        birth_date=None,
+        death_date=None,
+        birth_city=None,
+        birth_country=None,
+        height_cm=None,
+        foot=None,
         wiki_page_id=page,
         wiki_page_name="x",
     )
@@ -430,3 +507,35 @@ def test_football_has_profiles_only() -> None:
         problems,
     )
     assert result == {"football/profiles.json": 1} and not problems
+
+
+def test_the_check_finds_a_bad_player_page_fact() -> None:
+    def with_facts(person_id: int, **facts: Any) -> Profile:
+        return profile_model(person_id, None, person_id).model_copy(update=facts)
+
+    good = [
+        with_facts(1, birth_date="1987-07-25", death_date="2010", height_cm=180, foot=Foot.BOTH),
+        with_facts(2, birth_city="חיפה", foreign_name="A B"),
+    ]
+    assert run_check(Sport.FOOTBALL, {"profiles.json": good}, {}) == []
+
+    bad = [
+        with_facts(1, birth_date="1987-02-30"),
+        with_facts(2, death_date="87"),
+        with_facts(1, height_cm=18),
+        with_facts(2, birth_city=" חיפה"),
+        with_facts(1, birth_date="1990", death_date="1980"),
+    ]
+    problems = "\n".join(run_check(Sport.FOOTBALL, {"profiles.json": bad}, {}))
+    for expected in (
+        "birth_date '1987-02-30' is not a date or a year",
+        "death_date '87' is not a date or a year",
+        "height 18 cm is out of range",
+        "birth_city is empty or has stray spaces",
+        "died before he was born",
+    ):
+        assert expected in problems
+    basketball = [with_facts(1, foot=Foot.LEFT)]
+    assert "a foot is football only" in "\n".join(
+        run_check(Sport.BASKETBALL, {"profiles.json": basketball}, {})
+    )

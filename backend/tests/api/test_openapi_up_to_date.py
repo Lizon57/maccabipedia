@@ -21,7 +21,14 @@ def test_openapi_is_lf_utf8_with_final_newline() -> None:
 def test_operation_ids_are_route_names() -> None:
     spec = json.loads(openapi_text())
     ids = {op["operationId"] for path in spec["paths"].values() for op in path.values()}
-    assert ids == {"health", "list_sports", "list_seasons", "get_season_games", "get_game"}
+    assert ids == {
+        "health",
+        "list_sports",
+        "list_seasons",
+        "get_season_games",
+        "get_game",
+        "get_player",
+    }
 
 
 def _operations(spec: dict[str, Any]) -> list[dict[str, Any]]:

@@ -55,7 +55,7 @@ function line(i: number, spec: Spec, kind: "basketball" | "volleyball"): PlayerL
   const played = spec.played ?? true;
   return {
     line: i,
-    person: { id: i, name: spec.name, placeholder: spec.placeholder ?? false },
+    person: { id: i, name: spec.name, placeholder: spec.placeholder ?? false, has_page: false },
     number: spec.number ?? null,
     starter: spec.starter ?? null,
     captain: false,
@@ -84,7 +84,10 @@ function build(
   ) => ({
     side: s,
     team_name: names[s],
-    coach: coach === null ? null : { id: 900 + offset, name: coach, placeholder: false },
+    coach:
+      coach === null
+        ? null
+        : { id: 900 + offset, name: coach, placeholder: false, has_page: false },
     total_points: totals[s === "maccabi" ? 0 : 1],
     players: specs.map((spec, i) => line(offset + i + 1, spec, kind)),
   });

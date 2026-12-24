@@ -1,6 +1,7 @@
 import type {
   AwardedName,
   CompetitionRef,
+  FootName,
   HomeAwayName,
   PenaltiesName,
   PositionName,
@@ -228,3 +229,153 @@ export const TOC_STAFF_LABEL = "צוות מקצועי";
 /** The parts' names in the bar. */
 export const TOC_SQUAD_SHORT = "סגל";
 export const TOC_GAMES_SHORT = "משחקים";
+
+// ---- Player page (T29) ----
+
+/** The one position a player has, as the wiki says it (the squad's rows use the plural). */
+export const POSITION_ONE_LABEL: Record<PositionName, string> = {
+  goalkeeper: "שוער",
+  defender: "הגנה",
+  midfielder: "קישור",
+  attacker: "התקפה",
+  guard: "גארד",
+  forward: "פורוורד",
+  center: "סנטר",
+  libero: "ליברו",
+  outside_hitter: "קבלן",
+  setter: "מוסר",
+  middle_blocker: "חוסם אמצע",
+  opposite: "מצליב",
+};
+
+export const FOOT_LABEL: Record<FootName, string> = {
+  right: "ימין",
+  left: "שמאל",
+  both: "שתי רגליים",
+};
+
+export const ALL_PLAYERS_LABEL = "כל השחקנים";
+
+/** "7 עונות במכבי", "עונה אחת במכבי". */
+export function seasonsAtMaccabiText(count: number): string {
+  return count === 1 ? "עונה אחת במכבי" : `${count} עונות במכבי`;
+}
+
+/** The word under the appearances number: "הופעות", "הופעה" for one. */
+export function appearancesWord(count: number): string {
+  return count === 1 ? "הופעה" : "הופעות";
+}
+
+export const DETAILS_TITLE = "פרטים";
+export const DETAIL_LABEL = {
+  position: "עמדה",
+  birthDate: "תאריך לידה",
+  birthPlace: "מקום לידה",
+  height: "גובה",
+  foot: "רגל חזקה",
+  number: "מספר חולצה",
+  numbers: "מספרי חולצה",
+} as const;
+
+/** The unit after a height in metres: "1.80 מ׳". */
+export const METRES_SUFFIX = "מ׳";
+
+export const AT_MACCABI = "במכבי";
+export const PERIOD_UNTIL_NOW = "היום";
+
+/** "3 תקופות במכבי": the label over the period pills of a player who left and came back. */
+export function periodsCountText(count: number): string {
+  return `${count} תקופות במכבי`;
+}
+
+const PERIOD_ORDINAL = [
+  "ראשונה",
+  "שנייה",
+  "שלישית",
+  "רביעית",
+  "חמישית",
+  "שישית",
+  "שביעית",
+  "שמינית",
+  "תשיעית",
+  "עשירית",
+] as const;
+
+/** "תקופה שנייה": the grey subtotal row of a player with several periods. `index` counts from 0. */
+export function periodRowText(index: number): string {
+  const ordinal = PERIOD_ORDINAL[index];
+  return ordinal === undefined ? `תקופה ${index + 1}` : `תקופה ${ordinal}`;
+}
+
+/** "10 תארים", "תואר אחד" (the card's heading, the icons' name). */
+export function titlesCountText(count: number): string {
+  return count === 1 ? "תואר אחד" : `${count} תארים`;
+}
+
+export const TITLE_LEGEND_LABEL = "תואר";
+
+export const CAREER_TITLE = "קריירה במכבי";
+export const CAREER_VIEWS_LABEL = "איך לסכם את הקריירה";
+export const CAREER_VIEW_LABEL = {
+  season: "לפי עונה",
+  kind: "לפי מסגרת",
+  opponent: "לפי יריבה",
+} as const;
+export const CAREER_FIRST_COLUMN = { season: "עונה", kind: "מסגרת", opponent: "יריבה" } as const;
+export const TOTAL_ROW_LABEL = "סך הכול";
+export const SCROLL_HINT = "אפשר לגלול את הטבלה הצידה ולמטה";
+
+/** The button that opens a season's competitions; named by its season. */
+export function seasonOpenerName(season: string): string {
+  return `פירוט לפי מסגרת: ${season}`;
+}
+
+/** Under the by-opponent table when he has more opponents than the table lists. */
+export function opponentsNoteText(shown: number, all: number): string {
+  return `${shown} היריבות עם הכי הרבה משחקים, מתוך ${all}`;
+}
+
+export const POINTS_STAR_NOTE =
+  "* בחלק מהמשחקים הניקוד לא ידוע, והסכום הוא של המשחקים הידועים בלבד.";
+export const BASKETBALL_PARTIAL_NOTE =
+  "קליעות, ריבאונדים, אסיסטים וחטיפות לא נרשמו בכל המשחקים, והסכום הוא של מה שנרשם. קו (–) מסמן נתון שנרשם בפחות ממחצית המשחקים.";
+
+/** The facts strip and the table heads: [short, full] (the full name is the heading's title). */
+export const PLAYER_STAT = {
+  games: ["מש׳", "משחקים"],
+  starts: ["בהרכב", "בהרכב הפותח"],
+  goals: ["שערים", "שערים"],
+  cleanSheets: ["רשתות נקיות", "רשתות נקיות"],
+  penalties: ["פנדלים", "מתוכם בפנדל"],
+  perGame: ["למשחק", "ממוצע למשחק"],
+  assists: ["בישולים", "בישולים"],
+  yellow: ["צהובים", "כרטיסים צהובים"],
+  red: ["אדומים", "כרטיסים אדומים"],
+  points: ["נק׳", "נקודות"],
+  two: ["2 נק׳", "קליעות לשתיים"],
+  three: ["3 נק׳", "קליעות לשלוש"],
+  freeThrows: ["עונשין", "קליעות עונשין"],
+  rebounds: ["ריב׳", "ריבאונדים"],
+  basketAssists: ["אס׳", "אסיסטים"],
+  steals: ["חט׳", "חטיפות"],
+  best: ["שיא", "שיא נקודות במשחק"],
+  tenPlus: ["10+ נק׳", "משחקים עם 10 נקודות ויותר"],
+  wins: ["נצ׳", "ניצחונות"],
+  draws: ["ת׳", "תיקו"],
+  losses: ["הפ׳", "הפסדים"],
+} as const satisfies Record<string, readonly [string, string]>;
+
+/** The strip's own words (the long forms). */
+export const STRIP_LABEL = {
+  goals: "שערים",
+  goalsPerGame: "שערים למשחק",
+  assists: "בישולים",
+  cleanSheets: "רשתות נקיות",
+  starts: "בהרכב",
+  points: "נקודות",
+  pointsPerGame: "נקודות למשחק",
+  basketAssists: "אסיסטים",
+  best: "שיא במשחק",
+  wins: "ניצחונות",
+  titles: "תארים",
+} as const;

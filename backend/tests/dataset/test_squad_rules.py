@@ -4,7 +4,7 @@ from datetime import date
 
 import pytest
 
-from maccabipedia.domain import squad
+from maccabipedia.domain import appearances, squad
 from maccabipedia.domain.enums import Position, Sport
 from maccabipedia.domain.models import Lineup
 from tests.dataset.helpers import make_game
@@ -44,28 +44,30 @@ def test_every_sport_has_its_own_position_codes() -> None:
 
 def test_a_football_player_took_part_when_he_started_came_on_or_has_a_goal_or_assist() -> None:
     football = Sport.FOOTBALL
-    assert squad.took_part(football, line(starter=True), [])
-    assert not squad.took_part(football, line(starter=False), [])  # an unused substitute
-    assert squad.took_part(football, line(starter=False), ["sub_in"])
-    assert not squad.took_part(football, line(starter=False), ["yellow", "sub_out"])
+    assert appearances.took_part(football, line(starter=True), [])
+    assert not appearances.took_part(football, line(starter=False), [])  # an unused substitute
+    assert appearances.took_part(football, line(starter=False), ["sub_in"])
+    assert not appearances.took_part(football, line(starter=False), ["yellow", "sub_out"])
     # 69 old lines have no starter flag: a goal or an assist shows he played
-    assert squad.took_part(football, line(starter=None), ["goal"])
-    assert squad.took_part(football, line(starter=None), ["assist"])
-    assert not squad.took_part(football, line(starter=None), ["yellow"])
+    assert appearances.took_part(football, line(starter=None), ["goal"])
+    assert appearances.took_part(football, line(starter=None), ["assist"])
+    assert not appearances.took_part(football, line(starter=None), ["yellow"])
 
 
 def test_the_other_sports_use_the_played_flag() -> None:
     for sport in (Sport.BASKETBALL, Sport.VOLLEYBALL):
-        assert squad.took_part(sport, line(played=True), [])
-        assert not squad.took_part(sport, line(played=False), [])
+        assert appearances.took_part(sport, line(played=True), [])
+        assert not appearances.took_part(sport, line(played=False), [])
 
 
 def test_only_a_starting_maccabi_goalkeeper_gets_the_clean_sheet() -> None:
-    assert squad.is_starting_goalkeeper(line(goalkeeper=True, starter=True))
-    assert not squad.is_starting_goalkeeper(line(goalkeeper=True, starter=False))
-    assert not squad.is_starting_goalkeeper(line(goalkeeper=False, starter=True))
-    assert not squad.is_starting_goalkeeper(line(goalkeeper=True, starter=True, side="opponent"))
-    assert not squad.is_starting_goalkeeper(line(goalkeeper=True, starter=None))
+    assert appearances.is_starting_goalkeeper(line(goalkeeper=True, starter=True))
+    assert not appearances.is_starting_goalkeeper(line(goalkeeper=True, starter=False))
+    assert not appearances.is_starting_goalkeeper(line(goalkeeper=False, starter=True))
+    assert not appearances.is_starting_goalkeeper(
+        line(goalkeeper=True, starter=True, side="opponent")
+    )
+    assert not appearances.is_starting_goalkeeper(line(goalkeeper=True, starter=None))
 
 
 D1, D2, D3 = date(2021, 8, 1), date(2021, 8, 8), date(2021, 8, 15)
@@ -182,3 +184,19 @@ def test_a_coach_back_after_another_keeps_his_first_and_last_game() -> None:
     ]
     tally = squad.tally_coaches(games)[7]
     assert (tally.first_game, tally.last_game) == (date(2021, 8, 1), date(2021, 8, 22))
+
+
+def test_worn_numbers_come_most_worn_first_and_a_typo_is_no_number() -> None:
+    worn = [
+        (D1, 1, 7),
+        (D1, 2, 7),
+        (D2, 3, 9),
+        (D1, 4, 113),  # a typo (a basketball card of 2011/12): no number
+        (D1, 5, 113),
+        (D1, 6, 100),
+        (D1, 7, 99),  # the largest real number
+    ]
+    assert squad.worn_numbers(Sport.BASKETBALL, worn) == [7, 99, 9]  # 99 and 9 tie: earliest
+    assert squad.main_number(Sport.BASKETBALL, worn) == 7
+    assert squad.main_number(Sport.VOLLEYBALL, [(D1, 1, 113)]) is None  # only a typo: none
+    assert squad.worn_numbers(Sport.FOOTBALL, [(D1, 1, 0), (D1, 2, 0), (D2, 3, 4)]) == [4]

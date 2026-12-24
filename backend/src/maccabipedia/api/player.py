@@ -1,0 +1,280 @@
+"""A player's career (T29): the rows of his official games -> the `PlayerPage` response model.
+
+Store-agnostic and pure (D65): a store passes the player's official games (those in which he has
+a Maccabi line) with their boxscore rows, and the lookups. What he did in a game is
+`domain/appearances.py`; periods, titles and the order of rows are `domain/career.py`.
+"""
+
+from collections import defaultdict
+from collections.abc import Collection, Container, Mapping, Sequence
+from dataclasses import dataclass
+from datetime import date
+
+from maccabipedia.api import assemble
+from maccabipedia.api.assemble import Refs
+from maccabipedia.api.schemas import (
+    BasketballTotals,
+    CareerTotals,
+    CompetitionTotals,
+    FootballTotals,
+    FootName,
+    KindTotals,
+    OpponentTotals,
+    PlayerPage,
+    PlayerPeriod,
+    PlayerSeason,
+    PositionName,
+    TeamRef,
+    TitleGroup,
+    VolleyballTotals,
+)
+from maccabipedia.api.squad import POSITION_NAMES
+from maccabipedia.domain import appearances, career, rules, shelf, squad
+from maccabipedia.domain.appearances import Appearance, BoxscoreRows, Totals
+from maccabipedia.domain.enums import CompetitionKind, Foot, Sport
+from maccabipedia.domain.models import Achievement, Competition, Game, Person, Profile
+from maccabipedia.domain.season_slug import season_slug, season_years
+
+FOOT_NAMES: dict[Foot, FootName] = {Foot.RIGHT: "right", Foot.LEFT: "left", Foot.BOTH: "both"}
+
+
+@dataclass(frozen=True)
+class SportView:
+    """What a player's page needs from his sport's data (a store fills it)."""
+
+    refs: Refs
+    boxes: Mapping[int, BoxscoreRows]
+    profiles: Mapping[int, Profile]
+    known_seasons: Collection[career.SeasonKey]  # seasons with a full Maccabi lineup somewhere
+    shelves: Mapping[int, Sequence[Achievement]]  # season id -> its official entries
+    captains: Mapping[str, Collection[int]]  # season slug -> the season page's captains
+    pages: Container[int]  # the people who have a player page
+
+
+def career_totals(sport: Sport, totals: Totals) -> CareerTotals:
+    football = basketball = volleyball = None
+    if sport is Sport.FOOTBALL:
+        football = FootballTotals(
+            starts=totals.starts,
+            penalties=totals.penalties,
+            assists=totals.assists,
+            yellow=totals.yellow,
+            red=totals.red,
+            clean_sheets=totals.clean_sheets,
+        )
+    elif sport is Sport.BASKETBALL:
+        basketball = BasketballTotals(
+            two_made=totals.sum_of("two_made"),
+            two_att=totals.sum_of("two_att"),
+            three_made=totals.sum_of("three_made"),
+            three_att=totals.sum_of("three_att"),
+            ft_made=totals.sum_of("ft_made"),
+            ft_att=totals.sum_of("ft_att"),
+            rebounds=totals.sum_of("rebounds"),
+            assists=totals.sum_of("assists"),
+            steals=totals.sum_of("steals"),
+            partial=totals.partial,
+        )
+    else:
+        known = totals.scored_games > 0
+        volleyball = VolleyballTotals(
+            best=totals.best if known else None, ten_plus=totals.ten_plus if known else None
+        )
+    return CareerTotals(
+        games=totals.games,
+        wins=totals.wins,
+        draws=totals.draws,
+        losses=totals.losses,
+        scored=totals.scored_or_none,
+        scored_games=totals.scored_games,
+        football=football,
+        basketball=basketball,
+        volleyball=volleyball,
+    )
+
+
+class _Leaf:
+    """One season in one competition: his totals and the date of its first game."""
+
+    def __init__(self, sport: Sport, first_game: date) -> None:
+        self.totals = Totals(sport)
+        self.first_game = first_game
+
+
+def _merged(sport: Sport, parts: Sequence[Totals]) -> Totals:
+    total = Totals(sport)
+    for part in parts:
+        total.merge(part)
+    return total
+
+
+def build_player(
+    sport: Sport,
+    person: Person,
+    games: Sequence[tuple[Game, Appearance]],
+    view: SportView,
+) -> PlayerPage | None:
+    """The page of one player. ``games``: every official game in which he has a Maccabi line,
+    with what he did, in date order. ``None`` when he took part in none (he has no page)."""
+    refs = view.refs
+    played = [(game, app) for game, app in games if app.took_part]
+    if not played:
+        return None
+    profile = view.profiles.get(person.id)
+
+    def label_of(game: Game) -> str:
+        return refs.seasons[game.season_id].label
+
+    # seasons -> competitions: his totals
+    leaves: dict[str, dict[int, _Leaf]] = defaultdict(dict)
+    season_ids: dict[str, int] = {}
+    opponent_totals: dict[int, Totals] = defaultdict(lambda: Totals(sport))
+    for game, app in played:
+        season_ids[label_of(game)] = game.season_id
+        by_competition = leaves[label_of(game)]
+        leaf = by_competition.setdefault(game.competition_id, _Leaf(sport, game.played_on))
+        leaf.totals.add(game, app)
+        opponent_totals[game.opponent_id].add(game, app)
+    captain_games: dict[str, int] = defaultdict(int)
+    for game, app in games:
+        captain_games[label_of(game)] += app.captain
+    captain_seasons = {
+        label
+        for label in leaves
+        if person.id
+        in squad.season_captains(
+            view.captains.get(season_slug(label), ()), {person.id: captain_games[label]}
+        )
+    }
+
+    # titles: the won official entries of the seasons he took part in
+    won: list[tuple[str, Competition]] = []
+    titles_of: dict[str, int] = defaultdict(int)
+    for label, season_id in season_ids.items():
+        for entry in view.shelves.get(season_id, ()):
+            if shelf.is_won(entry.result):
+                won.append((label, refs.competitions[entry.competition_id]))
+                titles_of[label] += 1
+    season_key = {label: season_years(label) for label in leaves}
+
+    def season_page(label: str) -> PlayerSeason:
+        by_competition = leaves[label]
+        order = sorted(by_competition, key=lambda c: (by_competition[c].first_game, c))
+        return PlayerSeason(
+            season=assemble.season_ref(refs.seasons[season_ids[label]]),
+            captain=label in captain_seasons,
+            titles=titles_of[label],
+            total=career_totals(
+                sport, _merged(sport, [leaf.totals for leaf in by_competition.values()])
+            ),
+            competitions=[
+                CompetitionTotals(
+                    competition=assemble.competition_ref(refs.competitions[c]),
+                    total=career_totals(sport, by_competition[c].totals),
+                )
+                for c in order
+            ],
+        )
+
+    periods: list[PlayerPeriod] = []
+    groups = career.split_periods(season_key.values(), view.known_seasons)
+    label_of_key = {key: label for label, key in season_key.items()}
+    for index, keys in enumerate(groups):
+        labels = [label_of_key[key] for key in keys]
+        dates = [game.played_on for game, _ in played if label_of(game) in set(labels)]
+        periods.append(
+            PlayerPeriod(
+                first_game=min(dates),
+                last_game=max(dates),
+                current=index == len(groups) - 1
+                and career.is_current(keys[-1], view.known_seasons),
+                total=career_totals(
+                    sport,
+                    _merged(
+                        sport, [leaf.totals for label in labels for leaf in leaves[label].values()]
+                    ),
+                ),
+                seasons=[season_page(label) for label in labels],
+            )
+        )
+
+    # by competition kind
+    by_kind: dict[CompetitionKind, dict[int, Totals]] = defaultdict(dict)
+    for by_competition in leaves.values():
+        for competition_id, leaf in by_competition.items():
+            kind = rules.competition_kind(refs.competitions[competition_id])
+            by_kind[kind].setdefault(competition_id, Totals(sport)).merge(leaf.totals)
+    kinds = [
+        KindTotals(
+            kind=kind.value,
+            total=career_totals(sport, _merged(sport, list(by_kind[kind].values()))),
+            competitions=[
+                CompetitionTotals(
+                    competition=assemble.competition_ref(refs.competitions[c]),
+                    total=career_totals(sport, by_kind[kind][c]),
+                )
+                for c in sorted(
+                    by_kind[kind],
+                    key=lambda c: (-by_kind[kind][c].games, refs.competitions[c].name),
+                )
+            ],
+        )
+        for kind in career.KIND_ORDER
+        if kind in by_kind
+    ]
+
+    # by opponent: the 15 with the most games
+    names = {opponent: refs.teams[opponent].name for opponent in opponent_totals}
+    top = career.top_opponents({o: t.games for o, t in opponent_totals.items()}, names)
+    opponents = [
+        OpponentTotals(
+            opponent=TeamRef(id=refs.teams[o].id, name=refs.teams[o].name),
+            total=career_totals(sport, opponent_totals[o]),
+        )
+        for o in top
+    ]
+
+    position: PositionName | None = (
+        None if profile is None or profile.position is None else POSITION_NAMES[profile.position]
+    )
+    return PlayerPage(
+        sport=sport,
+        person=assemble.person_ref(person, view.pages),
+        foreign_name=None if profile is None else profile.foreign_name,
+        position=position,
+        birth_date=None if profile is None else profile.birth_date,
+        death_date=None if profile is None else profile.death_date,
+        birth_city=None if profile is None else profile.birth_city,
+        birth_country=None if profile is None else profile.birth_country,
+        height_cm=None if profile is None else profile.height_cm,
+        foot=None if profile is None or profile.foot is None else FOOT_NAMES[profile.foot],
+        numbers=squad.worn_numbers(
+            sport,
+            [(game.played_on, game.id, n) for game, app in played for n in app.numbers],
+        ),
+        captain=bool(captain_seasons),
+        home_player=profile is not None and profile.home_player,
+        naturalized=profile is not None and profile.naturalized,
+        foreign=profile is not None and profile.foreign,
+        total=career_totals(
+            sport, _merged(sport, [leaf.totals for by in leaves.values() for leaf in by.values()])
+        ),
+        periods=periods,
+        titles=[
+            TitleGroup(title=row.title.value, name=row.name, seasons=list(row.seasons))
+            for row in career.title_rows(won, season_key)
+        ],
+        kinds=kinds,
+        opponents=opponents,
+        opponent_count=len(opponent_totals),
+    )
+
+
+def player_appearances(
+    sport: Sport, person_id: int, games: Sequence[Game], boxes: Mapping[int, BoxscoreRows]
+) -> list[tuple[Game, Appearance]]:
+    """What the person did in each of the games (all of which have his Maccabi line)."""
+    return [
+        (game, appearances.appearances(sport, game, boxes[game.id], (person_id,))[person_id])
+        for game in games
+    ]

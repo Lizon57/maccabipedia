@@ -36,11 +36,16 @@ export function mkBoxscore(spec: {
     coach:
       spec.coaches?.[s] === undefined || spec.coaches[s] === null
         ? null
-        : { id: personId++, name: spec.coaches[s] as string, placeholder: false },
+        : { id: personId++, name: spec.coaches[s] as string, placeholder: false, has_page: false },
     total_points: null,
     players: players.map((p, i) => ({
       line: i + 1,
-      person: { id: personId++, name: p.name, placeholder: p.placeholder ?? false },
+      person: {
+        id: personId++,
+        name: p.name,
+        placeholder: p.placeholder ?? false,
+        has_page: false,
+      },
       number: p.number ?? null,
       starter: p.starter ?? null,
       captain: p.captain ?? false,

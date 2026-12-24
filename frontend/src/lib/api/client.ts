@@ -3,7 +3,7 @@
 // is uncached (D68); cache tags will go here later.
 import "server-only";
 import { API_BASE_URL } from "./base-url";
-import type { GameDetail, SeasonGames, SeasonSummary, Sport } from "./types";
+import type { GameDetail, PlayerPage, SeasonGames, SeasonSummary, Sport } from "./types";
 
 /** One call's whole budget, the body included: a hung API fails a page instead of hanging it. */
 export const API_TIMEOUT_MS = 5000;
@@ -100,4 +100,10 @@ export async function listSeasons(sport: Sport): Promise<SeasonSummary[]> {
     throw new ApiError("API returned 404 for the seasons list", 404, `${API_BASE_URL}${path}`, "");
   }
   return body;
+}
+
+/** The ID must be validated by the caller (`parsePlayerId`). 404 gives null: no such person, or
+ * one with no page (never in an official game). */
+export function getPlayer(id: number): Promise<PlayerPage | null> {
+  return getJson<PlayerPage>(`/api/players/${encodeURIComponent(String(id))}`);
 }

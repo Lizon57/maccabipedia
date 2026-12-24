@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { playerHref } from "../routes";
 import { squadModel } from "./squad";
 import { coach, emptySquad, player, seasonWith } from "./squad.fixtures";
 
@@ -137,8 +138,8 @@ describe("squadModel: few games", () => {
     expect(row?.cards.map((c) => c.name)).toEqual(["ארבעים"]);
     expect(row?.few?.prefix).toBe("עד 3 משחקים");
     expect(row?.few?.items).toEqual([
-      { id: expect.any(Number), number: 35, name: "שלושה", note: null },
-      { id: expect.any(Number), number: 26, name: "אחד", note: "שער אחד" },
+      { id: expect.any(Number), number: 35, name: "שלושה", href: null, note: null },
+      { id: expect.any(Number), number: 26, name: "אחד", href: null, note: "שער אחד" },
     ]);
   });
   it("never shows a player as a card and in the line", () => {
@@ -350,5 +351,18 @@ describe("squadModel: countText", () => {
   });
   it("is null for staff only", () => {
     expect(squadModel(seasonWith("football", { coaches: [coach({})] }))?.countText).toBeNull();
+  });
+});
+
+describe("squadModel: links to player pages", () => {
+  it("gives a card and a few-games item the address playerHref gives, null for no page", () => {
+    const top = player({ position: "attacker", games: 40 });
+    const few = player({ position: "attacker", games: 2 });
+    const none = player({ position: "attacker", games: 1 });
+    top.person.has_page = true;
+    few.person.has_page = true;
+    const row = squadModel(seasonWith("football", { players: [top, few, none] }))?.rows[0];
+    expect(row?.cards[0]?.href).toBe(playerHref(top.person));
+    expect(row?.few?.items.map((item) => item.href)).toEqual([playerHref(few.person), null]);
   });
 });

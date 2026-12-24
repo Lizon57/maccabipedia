@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { cardsGame, derby, mkBoxscore, noNumbers, unknownMinutes } from "./boxscore.fixtures";
-import { buildLineups } from "./lineups";
+import { buildLineups, type LineupSide } from "./lineups";
+
+/** The bench line as one text, or null with nobody on the bench. */
+const benchLine = (side: LineupSide | undefined) =>
+  side?.benchItems.length ? side.benchItems.map((i) => `${i.name}${i.rest}`).join(", ") : null;
 
 describe("derby lineups", () => {
   const [mac, opp] = buildLineups(derby());
@@ -20,7 +24,7 @@ describe("derby lineups", () => {
   });
 
   it("puts the players who did not play on the bench line, goalkeeper marked", () => {
-    expect(mac?.bench).toBe("ייני, טננבאום (שוער), בלטקסה");
+    expect(benchLine(mac)).toBe("ייני, טננבאום (שוער), בלטקסה");
   });
 
   it("marks goalkeeper and captain, and keeps each player's events by minute", () => {
@@ -135,7 +139,7 @@ describe("missing data", () => {
       ["ט י", true],
     ]);
     expect(mac?.rows[1]?.events.map((e) => e.kind)).toEqual(["yellow-card"]);
-    expect(mac?.bench).toBe("ח");
+    expect(benchLine(mac)).toBe("ח");
   });
 
   it("keeps a bench player (starter false) with no sub_in on the bench even with another event", () => {
@@ -146,7 +150,7 @@ describe("missing data", () => {
     });
     const [mac] = buildLineups(box);
     expect(mac?.rows).toEqual([]);
-    expect(mac?.bench).toBe("ב (כרטיס צהוב 80′)");
+    expect(benchLine(mac)).toBe("ב (כרטיס צהוב 80′)");
   });
 
   it("shows a placeholder player as unknown", () => {
@@ -220,7 +224,7 @@ describe("bench names, coach and bench cards", () => {
       events: [],
     });
     const [mac] = buildLineups(box);
-    expect(mac?.bench).toBe("דן כהן, לוי");
+    expect(benchLine(mac)).toBe("דן כהן, לוי");
   });
 
   it("also counts a player of the other team", () => {
@@ -229,7 +233,7 @@ describe("bench names, coach and bench cards", () => {
       opponent: [{ name: "יוסי כהן", starter: true }],
       events: [],
     });
-    expect(buildLineups(box)[0]?.bench).toBe("דן כהן");
+    expect(benchLine(buildLineups(box)[0])).toBe("דן כהן");
   });
 
   it("shows a placeholder coach as no coach", () => {
@@ -260,7 +264,7 @@ describe("bench names, coach and bench cards", () => {
         { side: "maccabi", who: "ג גימל", event: "yellow", minute: null },
       ],
     });
-    expect(buildLineups(box)[0]?.bench).toBe(
+    expect(benchLine(buildLineups(box)[0])).toBe(
       "אלף (שוער), בית (כרטיס אדום 91′), גימל (כרטיס צהוב *)",
     );
   });
@@ -277,7 +281,7 @@ describe("bench names, coach and bench cards", () => {
         { side: "maccabi", who: "ב בית", event: "assist", minute: 30 },
       ],
     });
-    expect(buildLineups(box)[0]?.bench).toBe("אלף (שער 7′ (פנדל)), בית (בישול 30′)");
+    expect(benchLine(buildLineups(box)[0])).toBe("אלף (שער 7′ (פנדל)), בית (בישול 30′)");
   });
 
   it("gives every event of a player its own key, also two goals at the same unknown minute", () => {

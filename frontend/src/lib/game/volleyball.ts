@@ -1,10 +1,13 @@
 // The volleyball players tables "שחקנים" as data (T15): per team each player's points with a bar,
 // the footer (player points, the opponent's errors, the total), the players who did not play.
 import type { Boxscore, BoxscoreSide, PlayerLine, TeamSide } from "../api/types";
+import { playerHref } from "../routes";
 
 export type VolleyballRow = {
   line: number;
   name: string;
+  /** His player page, or null (off, or he has none): the name stays plain text. */
+  href: string | null;
   /** The wiki's stand-in for an unknown player: show "לא ידוע", muted. */
   placeholder: boolean;
   number: number | null;
@@ -34,7 +37,7 @@ export type VolleyballSide = {
   rows: VolleyballRow[];
   footer: VolleyballFooter | null;
   /** "גיא כהן (8)": who did not play, with the number when known. */
-  notPlayed: { name: string; placeholder: boolean; number: number | null }[];
+  notPlayed: { name: string; placeholder: boolean; href: string | null; number: number | null }[];
   coach: string | null;
 };
 
@@ -62,6 +65,7 @@ function sideModel(side: BoxscoreSide, max: number): VolleyballSide {
     return {
       line: l.line,
       name: l.person.name,
+      href: playerHref(l.person),
       placeholder: l.person.placeholder,
       number: l.number,
       points,
@@ -86,7 +90,12 @@ function sideModel(side: BoxscoreSide, max: number): VolleyballSide {
       : null,
     notPlayed: side.players
       .filter((p) => p.played === false)
-      .map((p) => ({ name: p.person.name, placeholder: p.person.placeholder, number: p.number })),
+      .map((p) => ({
+        name: p.person.name,
+        placeholder: p.person.placeholder,
+        href: playerHref(p.person),
+        number: p.number,
+      })),
     coach: side.coach?.name ?? null,
   };
 }

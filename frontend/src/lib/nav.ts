@@ -90,6 +90,8 @@ const SECTION_PATHS: readonly (readonly [RegExp, SectionId])[] = [
   [new RegExp(`^/(${SPORTS.join("|")})/games/[1-9]\\d*$`), "games"],
   // A season page: /<sport>/seasons/<slug>.
   [new RegExp(`^/(${SPORTS.join("|")})/seasons/\\d{4}(-\\d{2})?$`), "seasons"],
+  // A player page: /players/<id>.
+  [/^\/players\/[1-9]\d*$/, "people"],
 ];
 
 /** The menu section of a page (marked current in the menu), or null. */

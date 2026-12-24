@@ -50,6 +50,14 @@ class CompetitionKind(StrEnum):
     OTHER = "other"
 
 
+class Foot(IntEnum):
+    """A footballer's stronger foot, the wiki's own `PreferFoot` codes (T29)."""
+
+    RIGHT = 1
+    LEFT = 2
+    BOTH = 3
+
+
 class Position(IntEnum):
     """A player's main position (the wiki's `MainPosition`, T30). Each sport has its own codes
     on the wiki, so the values here are unique across sports and `domain/squad.py` maps them."""

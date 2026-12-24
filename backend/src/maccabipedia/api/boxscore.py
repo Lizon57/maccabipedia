@@ -5,8 +5,7 @@ A store collects one game's rows into `BoxscoreRows` and calls `boxscore`. The d
 the volleyball points total) come only from `domain/rules.py`.
 """
 
-from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from collections.abc import Container, Mapping, Sequence
 
 from maccabipedia.api.assemble import person_ref
 from maccabipedia.api.schemas import (
@@ -20,30 +19,13 @@ from maccabipedia.api.schemas import (
     SideName,
 )
 from maccabipedia.domain import rules
+from maccabipedia.domain.appearances import BASKETBALL_STATS, BoxscoreRows
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import BasketballLine as BasketballLineRow
-from maccabipedia.domain.models import FootballEvent as FootballEventRow
-from maccabipedia.domain.models import Lineup, Official, Person
-from maccabipedia.domain.models import Period as PeriodRow
-from maccabipedia.domain.models import VolleyballLine as VolleyballLineRow
+from maccabipedia.domain.models import Lineup, Person
 
 MACCABI_NAME = "מכבי תל אביב"
 SIDES: tuple[SideName, SideName] = ("maccabi", "opponent")
-BASKETBALL_STATS = tuple(
-    name for name in BasketballLineRow.model_fields if name not in ("game_id", "line")
-)
-
-
-@dataclass(frozen=True)
-class BoxscoreRows:
-    """Every boxscore row of one game, as the dataset stores them."""
-
-    lineups: Sequence[Lineup]
-    events: Sequence[FootballEventRow] = ()
-    basketball: Mapping[int, BasketballLineRow] = field(default_factory=dict)  # by line
-    volleyball: Mapping[int, VolleyballLineRow] = field(default_factory=dict)  # by line
-    periods: Sequence[PeriodRow] = ()
-    officials: Sequence[Official] = ()
 
 
 def _basketball_lines(
@@ -108,6 +90,7 @@ def boxscore(
     opponent_name: str,
     played: tuple[int, int] | None,
     people: Mapping[int, Person],
+    pages: Container[int],
 ) -> Boxscore | None:
     """The game's boxscore; null when the game has no player rows."""
     if not rows.lineups:
@@ -132,12 +115,12 @@ def boxscore(
             Side(
                 side=side,
                 team_name=MACCABI_NAME if side == "maccabi" else opponent_name,
-                coach=None if coach is None else person_ref(people[coach.person_id]),
+                coach=None if coach is None else person_ref(people[coach.person_id], pages),
                 total_points=total,
                 players=[
                     PlayerLine(
                         line=line.line,
-                        person=person_ref(people[line.person_id]),
+                        person=person_ref(people[line.person_id], pages),
                         number=line.number,
                         starter=line.starter,
                         captain=line.captain,

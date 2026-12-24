@@ -1,6 +1,6 @@
 # Games
 
-Status: current, after T01, T15, T30 and T35 (D56–D63, D94–D96, D103, D106). Slice: 9 sport-seasons, 469 games (football 151,
+Status: current, after T01, T15, T29, T30 and T35 (D56–D63, D94–D96, D103, D106, D113–D115). Slice: 9 sport-seasons, 469 games (football 151,
 basketball 207, volleyball 111). Pipeline and file layout: `data-pipeline.md`.
 
 One game table per sport (`static/<sport>/games/<season>.json`), **identical columns in
@@ -62,18 +62,29 @@ score, the weekday, Cargo's `MatchDay`.
 
 ## Squad rules (`domain/squad.py`, T30, D103)
 
-Pure, over **official** games only (D82); the season page uses them and the player page (T29) will again.
+Pure, over **official** games only (D82); the season page and the player page (T29) both use them. What one player did in one game (`took_part`, goals, assists, cards, points, clean sheet) is `domain/appearances.py`, the one place; `squad.py` keeps numbers, captains, top scorers and coaches.
 
 | Rule | Is |
 |---|---|
 | Took part | Football: started, came on, or has a goal or assist (69 old lines have no starter flag). Basketball, volleyball: `played`. A person counts once a game; his lines' points add up. `לא ידוע` is not a player |
-| Number | Worn in most games, a tie to the earliest. 0 is real in basketball, unknown in football (D95); over 99 is a typo (T32) |
+| Number | Worn in most games, a tie to the earliest (the player page lists all, most worn first). 0 is real in basketball, unknown in football (D95); over 99 is a typo and is no number (T29) |
 | Clean sheet | A football game with a shown opponent score of 0 goes to the goalkeeper who started; an own goal is nobody's |
 | Captains | The season page's captains (basketball, volleyball) plus anyone captain in more than 5 games (the wiki's `שליפת קפטנים`); football has only the second |
 | Top scorer | Most goals / points, above 0; a tie marks all; unknown counts for nothing; a player whose every line is null has `scored` null |
 | Coaches | Head coaches from `officials`; each game's result by `derive_result` (a shoot-out decides), so the records add up to the hero's |
 | Partial lineups | A game with a result, not awarded, with no lineup or under 11 / 5 / 6 Maccabi lines (football / basketball / volleyball) |
 | Order | Position, then most games, then most goals / points, then name |
+
+## Player rules (`domain/appearances.py`, `career.py`, T29, D113–D115)
+
+| Rule | Is |
+|---|---|
+| Goals, cards | A goal event counts unless an own goal; penalties are goals with `how` penalty; a red is `red` or `second_yellow`; an assist is the event |
+| Points | Football: goals. Basketball, volleyball: the line's points; unknown in a game when the game has none recorded. A sum with unknown games is flagged and per game counts known games only |
+| Other basketball stats | Recorded in a game when 2 or more non-zero Maccabi lines have it; shown in a row when recorded in at least half of its games (D115) |
+| Known season | A season with an official game with a full Maccabi lineup; only a missed known season splits a period (D114) |
+| Titles | Won official entries of the seasons he took part in (D113) |
+| Record | Wins, draws and losses by the result rule above; the percent is of all his official games, as on the season page |
 
 ## Known data traps
 
@@ -86,7 +97,8 @@ Pure, over **official** games only (D82); the season page uses them and the play
 - One football game has no `Leg` (fixture null). Friendlies (`ידידות`) have no `Competitions` row, so all their flags are false.
 - Boxscore traps (T15): football shirt number 0 is unknown but basketball 0 is a real number; minutes are plain integers (93 = 90+3), some goals and cards have none (1976/77, 1993/94), and the wiki lists events by player, not by time; own goals are stored under the scorer's team; a penalty goal has a goal row and a companion row; the wiki stores a basketball stat nobody recorded as 0; placeholder names `לא-ידוע-…` stand for unknown players; one name can be on both teams, or twice on a side with two numbers; halves-only basketball games exist (1976/77); awarded games have no player rows.
 - Spelling variants in `fixture` (`שלב הבתים` / `שלב בתים`) are left to the later stages work.
-- Squad traps (T30): a shirt number above 99 is a typo (113 for מילאן מצ'באן in basketball 2011/12), still shown until T32 decides; 1976/77 football has no number in 97% of the lineup rows; volleyball 1976/77 and 1997/98 have no points; 10 old volleyball seasons have hand-written squad lists (`סגל=`) nobody reads yet; football seasons before 1948 often lack scorers (13 seasons; T32 sets a rule).
+- Squad traps (T30): a shirt number above 99 is a typo (113 for מילאן מצ'באן in basketball 2011/12), dropped since T29; 1976/77 football has no number in 97% of the lineup rows; volleyball 1976/77 and 1997/98 have no points; 10 old volleyball seasons have hand-written squad lists (`סגל=`) nobody reads yet; football seasons before 1948 often lack scorers (13 seasons; T32 sets a rule).
+- Player traps (T29): old football players show 0 goals, assists and cards where the wiki may only lack them (12871, 1929 to 1933); T32 needs a rule before the links go on. A basketball stat is stored as 0 when unrecorded and sometimes holds one stray value (rebounds in 28 games of 1980/81, one player each). 17 birth dates and 4 death dates are exact to the year only; 104 profiles have a death date.
 - Cargo can answer an error as an HTML page with status 200; the client checks for JSON.
 
 ## Competitions note

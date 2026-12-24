@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  fixed1,
   fixed2,
   formatCrowd,
   hebrewDate,
@@ -66,11 +67,15 @@ describe("hebrewWeekday", () => {
 
   it("agrees with Date over every day of 1900 to 2030 (UTC)", () => {
     const names = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
+    const wrong: string[] = [];
     for (let t = Date.UTC(1900, 0, 1); t <= Date.UTC(2030, 11, 31); t += 86_400_000) {
       const d = new Date(t);
       const iso = d.toISOString().slice(0, 10);
-      expect(hebrewWeekday(iso)).toBe(`יום ${names[d.getUTCDay()]}`);
+      const want = `יום ${names[d.getUTCDay()]}`;
+      if (hebrewWeekday(iso) !== want)
+        wrong.push(`${iso}: ${hebrewWeekday(iso)} instead of ${want}`);
     }
+    expect(wrong).toEqual([]);
   });
 });
 
@@ -151,6 +156,24 @@ describe("fixed2", () => {
   });
   it("refuses a negative numerator", () => {
     expect(() => fixed2(-1, 2)).toThrow(RangeError);
+  });
+});
+
+describe("fixed1", () => {
+  it("gives one decimal", () => {
+    expect(fixed1(5846, 807)).toBe("7.2"); // 7.244
+    expect(fixed1(20, 1)).toBe("20.0");
+    expect(fixed1(0, 5)).toBe("0.0");
+  });
+  it("rounds half up, without float traps", () => {
+    expect(fixed1(1, 8)).toBe("0.1"); // 0.125
+    expect(fixed1(3, 8)).toBe("0.4"); // 0.375
+    expect(fixed1(1, 20)).toBe("0.1"); // 0.05
+    expect(fixed1(1, 30)).toBe("0.0");
+  });
+  it("is null with a zero denominator, and refuses a negative numerator", () => {
+    expect(fixed1(5, 0)).toBeNull();
+    expect(() => fixed1(-1, 2)).toThrow(RangeError);
   });
 });
 

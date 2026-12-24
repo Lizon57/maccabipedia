@@ -181,6 +181,45 @@
           }
         }
       }
+    },
+    "/api/players/{player_id}": {
+      "get": {
+        "summary": "Get Player",
+        "operationId": "get_player",
+        "parameters": [
+          {
+            "name": "player_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Player Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerPage"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -407,6 +446,130 @@
         "title": "BasketballLine",
         "description": "A player's stat line, as the wiki stores it (2-pointers apart from 3-pointers). A stat\nis null when it is unknown: 0 or null for every played line of both sides."
       },
+      "BasketballTotals": {
+        "properties": {
+          "two_made": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Two Made"
+          },
+          "two_att": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Two Att"
+          },
+          "three_made": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Three Made"
+          },
+          "three_att": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Three Att"
+          },
+          "ft_made": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ft Made"
+          },
+          "ft_att": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ft Att"
+          },
+          "rebounds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rebounds"
+          },
+          "assists": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assists"
+          },
+          "steals": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steals"
+          },
+          "partial": {
+            "type": "boolean",
+            "title": "Partial",
+            "description": "Some of these stats are recorded in fewer games than he played, so their sums miss games (or are null)."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "two_made",
+          "two_att",
+          "three_made",
+          "three_att",
+          "ft_made",
+          "ft_att",
+          "rebounds",
+          "assists",
+          "steals",
+          "partial"
+        ],
+        "title": "BasketballTotals",
+        "description": "Stored sums over all his games; a sum is null when the stat is recorded in under half of\nthem (a stat is recorded in a game when at least two Maccabi players have a value in it; shot\ncounts by their attempts). Points are `CareerTotals.scored`."
+      },
       "Boxscore": {
         "properties": {
           "sides": {
@@ -456,6 +619,90 @@
         ],
         "title": "Boxscore"
       },
+      "CareerTotals": {
+        "properties": {
+          "games": {
+            "type": "integer",
+            "title": "Games",
+            "description": "Official games he took part in."
+          },
+          "wins": {
+            "type": "integer",
+            "title": "Wins",
+            "description": "By the site's result rule: a shoot-out decides."
+          },
+          "draws": {
+            "type": "integer",
+            "title": "Draws"
+          },
+          "losses": {
+            "type": "integer",
+            "title": "Losses"
+          },
+          "scored": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scored",
+            "description": "Goals (football) or points (basketball, volleyball) over the games where it is known; null when no game has it."
+          },
+          "scored_games": {
+            "type": "integer",
+            "title": "Scored Games",
+            "description": "Games where `scored` is known (below `games`: some are missing)."
+          },
+          "football": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FootballTotals"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "basketball": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BasketballTotals"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "volleyball": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VolleyballTotals"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "games",
+          "wins",
+          "draws",
+          "losses",
+          "scored",
+          "scored_games",
+          "football",
+          "basketball",
+          "volleyball"
+        ],
+        "title": "CareerTotals",
+        "description": "What a row of the career table says. The sport's own part is set, the other two are null."
+      },
       "CompetitionRef": {
         "properties": {
           "id": {
@@ -492,6 +739,23 @@
           "kind"
         ],
         "title": "CompetitionRef"
+      },
+      "CompetitionTotals": {
+        "properties": {
+          "competition": {
+            "$ref": "#/components/schemas/CompetitionRef"
+          },
+          "total": {
+            "$ref": "#/components/schemas/CareerTotals"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "competition",
+          "total"
+        ],
+        "title": "CompetitionTotals"
       },
       "ErrorResponse": {
         "properties": {
@@ -606,6 +870,50 @@
           "score_after"
         ],
         "title": "FootballEvent"
+      },
+      "FootballTotals": {
+        "properties": {
+          "starts": {
+            "type": "integer",
+            "title": "Starts",
+            "description": "Official games he started."
+          },
+          "penalties": {
+            "type": "integer",
+            "title": "Penalties",
+            "description": "Goals from a penalty (own goals never count)."
+          },
+          "assists": {
+            "type": "integer",
+            "title": "Assists"
+          },
+          "yellow": {
+            "type": "integer",
+            "title": "Yellow",
+            "description": "Yellow cards (a second yellow is not counted here)."
+          },
+          "red": {
+            "type": "integer",
+            "title": "Red",
+            "description": "Red cards, a second yellow included."
+          },
+          "clean_sheets": {
+            "type": "integer",
+            "title": "Clean Sheets",
+            "description": "Games he started as the goalkeeper with a clean sheet."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "starts",
+          "penalties",
+          "assists",
+          "yellow",
+          "red",
+          "clean_sheets"
+        ],
+        "title": "FootballTotals"
       },
       "GameDetail": {
         "properties": {
@@ -1053,6 +1361,56 @@
         ],
         "title": "Health"
       },
+      "KindTotals": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "league",
+              "cup",
+              "international",
+              "other"
+            ],
+            "title": "Kind"
+          },
+          "total": {
+            "$ref": "#/components/schemas/CareerTotals"
+          },
+          "competitions": {
+            "items": {
+              "$ref": "#/components/schemas/CompetitionTotals"
+            },
+            "type": "array",
+            "title": "Competitions",
+            "description": "Most games first."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "total",
+          "competitions"
+        ],
+        "title": "KindTotals"
+      },
+      "OpponentTotals": {
+        "properties": {
+          "opponent": {
+            "$ref": "#/components/schemas/TeamRef"
+          },
+          "total": {
+            "$ref": "#/components/schemas/CareerTotals"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "opponent",
+          "total"
+        ],
+        "title": "OpponentTotals"
+      },
       "Period": {
         "properties": {
           "kind": {
@@ -1104,6 +1462,11 @@
             "type": "boolean",
             "title": "Placeholder",
             "description": "The wiki's stand-in for an unknown player (`לא-ידוע-…`): show `לא ידוע`."
+          },
+          "has_page": {
+            "type": "boolean",
+            "title": "Has Page",
+            "description": "A Maccabi player who took part in at least one official game: `GET /api/players/{id}` answers for him (T29). False for everyone else."
           }
         },
         "additionalProperties": false,
@@ -1111,7 +1474,8 @@
         "required": [
           "id",
           "name",
-          "placeholder"
+          "placeholder",
+          "has_page"
         ],
         "title": "PersonRef"
       },
@@ -1215,6 +1579,295 @@
           "points"
         ],
         "title": "PlayerLine"
+      },
+      "PlayerPage": {
+        "properties": {
+          "sport": {
+            "$ref": "#/components/schemas/Sport"
+          },
+          "person": {
+            "$ref": "#/components/schemas/PersonRef"
+          },
+          "foreign_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Foreign Name"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "goalkeeper",
+                  "defender",
+                  "midfielder",
+                  "attacker",
+                  "guard",
+                  "forward",
+                  "center",
+                  "libero",
+                  "outside_hitter",
+                  "setter",
+                  "middle_blocker",
+                  "opposite"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "birth_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birth Date",
+            "description": "As stored: `1987-07-25`, or only the year (`1909`) when that is all known."
+          },
+          "death_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Death Date",
+            "description": "As `birth_date`."
+          },
+          "birth_city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birth City"
+          },
+          "birth_country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birth Country"
+          },
+          "height_cm": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height Cm"
+          },
+          "foot": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "right",
+                  "left",
+                  "both"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Foot",
+            "description": "Football only."
+          },
+          "numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Numbers",
+            "description": "Shirt numbers, most worn first; none over 99."
+          },
+          "captain": {
+            "type": "boolean",
+            "title": "Captain",
+            "description": "Captain in at least one season."
+          },
+          "home_player": {
+            "type": "boolean",
+            "title": "Home Player"
+          },
+          "naturalized": {
+            "type": "boolean",
+            "title": "Naturalized"
+          },
+          "foreign": {
+            "type": "boolean",
+            "title": "Foreign"
+          },
+          "total": {
+            "$ref": "#/components/schemas/CareerTotals"
+          },
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/PlayerPeriod"
+            },
+            "type": "array",
+            "title": "Periods",
+            "description": "Oldest first; one unless he left and came back."
+          },
+          "titles": {
+            "items": {
+              "$ref": "#/components/schemas/TitleGroup"
+            },
+            "type": "array",
+            "title": "Titles",
+            "description": "Leagues as one `אליפות` row, then league, cup, international, other."
+          },
+          "kinds": {
+            "items": {
+              "$ref": "#/components/schemas/KindTotals"
+            },
+            "type": "array",
+            "title": "Kinds",
+            "description": "Only the kinds he played in."
+          },
+          "opponents": {
+            "items": {
+              "$ref": "#/components/schemas/OpponentTotals"
+            },
+            "type": "array",
+            "title": "Opponents",
+            "description": "The 15 opponents with the most games (then by name)."
+          },
+          "opponent_count": {
+            "type": "integer",
+            "title": "Opponent Count",
+            "description": "All his opponents."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sport",
+          "person",
+          "foreign_name",
+          "position",
+          "birth_date",
+          "death_date",
+          "birth_city",
+          "birth_country",
+          "height_cm",
+          "foot",
+          "numbers",
+          "captain",
+          "home_player",
+          "naturalized",
+          "foreign",
+          "total",
+          "periods",
+          "titles",
+          "kinds",
+          "opponents",
+          "opponent_count"
+        ],
+        "title": "PlayerPage"
+      },
+      "PlayerPeriod": {
+        "properties": {
+          "first_game": {
+            "type": "string",
+            "format": "date",
+            "title": "First Game"
+          },
+          "last_game": {
+            "type": "string",
+            "format": "date",
+            "title": "Last Game"
+          },
+          "current": {
+            "type": "boolean",
+            "title": "Current",
+            "description": "No known season of the sport comes after his last one (still at Maccabi)."
+          },
+          "total": {
+            "$ref": "#/components/schemas/CareerTotals"
+          },
+          "seasons": {
+            "items": {
+              "$ref": "#/components/schemas/PlayerSeason"
+            },
+            "type": "array",
+            "title": "Seasons",
+            "description": "Oldest first."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "first_game",
+          "last_game",
+          "current",
+          "total",
+          "seasons"
+        ],
+        "title": "PlayerPeriod"
+      },
+      "PlayerSeason": {
+        "properties": {
+          "season": {
+            "$ref": "#/components/schemas/SeasonRef"
+          },
+          "captain": {
+            "type": "boolean",
+            "title": "Captain",
+            "description": "Captain in this season (the squad's rule)."
+          },
+          "titles": {
+            "type": "integer",
+            "title": "Titles",
+            "description": "Titles of this season, official, that he took part in."
+          },
+          "total": {
+            "$ref": "#/components/schemas/CareerTotals"
+          },
+          "competitions": {
+            "items": {
+              "$ref": "#/components/schemas/CompetitionTotals"
+            },
+            "type": "array",
+            "title": "Competitions",
+            "description": "By the date of the first game."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "season",
+          "captain",
+          "titles",
+          "total",
+          "competitions"
+        ],
+        "title": "PlayerSeason"
       },
       "Record": {
         "properties": {
@@ -1708,6 +2361,39 @@
         ],
         "title": "TeamRef"
       },
+      "TitleGroup": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "enum": [
+              "championship",
+              "trophy"
+            ],
+            "title": "Title"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "`אליפות` for every league, else the competition's name."
+          },
+          "seasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Seasons",
+            "description": "Season labels, oldest first."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "name",
+          "seasons"
+        ],
+        "title": "TitleGroup"
+      },
       "VenueRef": {
         "properties": {
           "id": {
@@ -1726,6 +2412,41 @@
           "name"
         ],
         "title": "VenueRef"
+      },
+      "VolleyballTotals": {
+        "properties": {
+          "best": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best",
+            "description": "Most points in one game; null when none is known."
+          },
+          "ten_plus": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ten Plus",
+            "description": "Games with 10 or more points; null when no game's points are known."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "best",
+          "ten_plus"
+        ],
+        "title": "VolleyballTotals"
       }
     }
   }

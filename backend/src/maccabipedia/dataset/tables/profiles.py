@@ -4,17 +4,21 @@ Matching is by name, Maccabi people only (``person:`` keys, coaches too) and wit
 the profile's page name without its namespace, through ``match_key``. A profile that matches
 nobody gets no row, a person with no profile has none; both are only counted (one warning per
 sport). Two pages for one key stop the build. A page stored twice (21 on the wiki) must say the
-same in both rows.
+same in both rows, except a personal detail (T29): one that differs becomes null, with a
+warning. The details are read as the wiki gives them; a value that cannot be read (a date of
+another precision or shape, a height that is no number, an unknown foot code) stops the build.
 """
 
 from collections import defaultdict
 from collections.abc import Collection, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from datetime import date
+from typing import Any
 
 from maccabipedia.dataset.ids import IdRegistry, person_key
 from maccabipedia.dataset.tables.common import RawFile, Row, numeric_text, page_id_of
 from maccabipedia.domain import squad
-from maccabipedia.domain.enums import Position, Sport
+from maccabipedia.domain.enums import Foot, Position, Sport
 from maccabipedia.domain.models import Profile
 from maccabipedia.text.names import canonical_text, match_key
 
@@ -33,6 +37,21 @@ FLAG_COLUMNS = (
 )
 
 
+# The wiki's `DoB__precision` / `DoD__precision`: 1 a day, 3 only the year (the day is a stand-in).
+DAY, YEAR = 1, 3
+# The personal details of a draft: a page stored twice that differs in one of them loses it.
+DETAILS = (
+    "foreign_name",
+    "birth_date",
+    "death_date",
+    "birth_city",
+    "birth_country",
+    "height_cm",
+    "foot",
+)
+MIN_HEIGHT_CM, MAX_HEIGHT_CM = 100, 250
+
+
 @dataclass(frozen=True)
 class ProfileDraft:
     person_key: str
@@ -40,6 +59,13 @@ class ProfileDraft:
     home_player: bool
     naturalized: bool
     foreign: bool
+    foreign_name: str | None
+    birth_date: str | None
+    death_date: str | None
+    birth_city: str | None
+    birth_country: str | None
+    height_cm: int | None
+    foot: Foot | None
     page_id: int
     page_name: str
 
@@ -73,6 +99,57 @@ def _position(sport: Sport, row: Row, where: str, warnings: list[str]) -> Positi
     except ValueError:
         warnings.append(f"{sport.value} {where}: unknown MainPosition {text!r}, taken as none")
         return None
+
+
+def _text(row: Row, column: str) -> str | None:
+    """A detail's text, canonical; empty is none."""
+    value = numeric_text(row.get(column))
+    return canonical_text(value) or None if value is not None else None
+
+
+def _partial_date(row: Row, column: str, where: str, problems: list[str]) -> str | None:
+    """`1987-07-25` for a known day, `1909` when only the year is (precision 3); else problem."""
+    value, precision = row.get(column), row.get(f"{column}__precision")
+    if value is None and precision is None:
+        return None
+    try:
+        if (
+            not isinstance(value, str)
+            or precision not in (DAY, YEAR)
+            or isinstance(precision, bool)
+        ):
+            raise ValueError
+        day = date.fromisoformat(value)
+    except ValueError:
+        problems.append(f"{where}: {column} {value!r} with precision {precision!r} is not readable")
+        return None
+    return value if precision == DAY else f"{day.year:04d}"
+
+
+def _height(row: Row, where: str, problems: list[str]) -> int | None:
+    text = numeric_text(row.get("Height"))
+    if text is None or not text.strip():
+        return None
+    if text.strip().isdigit() and MIN_HEIGHT_CM <= int(text) <= MAX_HEIGHT_CM:
+        return int(text)
+    problems.append(f"{where}: Height {row.get('Height')!r} is not a height in cm")
+    return None
+
+
+def _foot(sport: Sport, row: Row, where: str, problems: list[str]) -> Foot | None:
+    """Football's `PreferFoot` (the other sports have no such column)."""
+    if sport is not Sport.FOOTBALL or row.get("PreferFoot") is None:
+        return None
+    try:
+        return Foot(row["PreferFoot"])
+    except ValueError:
+        problems.append(f"{where}: PreferFoot {row['PreferFoot']!r} is not 1, 2 or 3")
+        return None
+
+
+def cleared(detail: str) -> dict[str, Any]:
+    """The `replace` argument that sets one personal detail to none."""
+    return {detail: None}
 
 
 def _stored(draft: ProfileDraft) -> tuple[object, ...]:
@@ -119,6 +196,13 @@ def collect(
                     ProfileDraft(
                         person_key=person_key(sport, match_key(page_title(sport, name))),
                         position=_position(sport, row, where, parts.warnings),
+                        foreign_name=_text(row, "FullForeignName"),
+                        birth_date=_partial_date(row, "DoB", where, problems),
+                        death_date=_partial_date(row, "DoD", where, problems),
+                        birth_city=_text(row, "BornPlaceCity"),
+                        birth_country=_text(row, "BornPlaceCountry"),
+                        height_cm=_height(row, where, problems),
+                        foot=_foot(sport, row, where, problems),
                         page_id=page_id,
                         page_name=name,
                         **{
@@ -134,6 +218,13 @@ def collect(
                     "rows say different things"
                 )
                 continue
+            for detail in DETAILS:
+                if any(getattr(draft, detail) != getattr(first, detail) for draft in drafts[1:]):
+                    parts.warnings.append(
+                        f"{sport.value} profile {page_id} {first.page_name!r}: its {len(drafts)} "
+                        f"rows differ in {detail}, taken as none"
+                    )
+                    first = replace(first, **cleared(detail))
             if first.person_key not in known:
                 unmatched += 1
                 continue
@@ -162,6 +253,13 @@ def rows(drafts: Sequence[ProfileDraft], registry: IdRegistry) -> list[Profile]:
                 home_player=draft.home_player,
                 naturalized=draft.naturalized,
                 foreign=draft.foreign,
+                foreign_name=draft.foreign_name,
+                birth_date=draft.birth_date,
+                death_date=draft.death_date,
+                birth_city=draft.birth_city,
+                birth_country=draft.birth_country,
+                height_cm=draft.height_cm,
+                foot=draft.foot,
                 wiki_page_id=draft.page_id,
                 wiki_page_name=draft.page_name,
             )

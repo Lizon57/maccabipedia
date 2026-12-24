@@ -1,6 +1,7 @@
+import { NameLink } from "@/components/ui/name-link";
+import { PlayerIcon } from "@/components/ui/player-icons";
 import type { PlayerCard as PlayerCardModel } from "@/lib/season/squad";
 import styles from "./player-card.module.css";
-import { PlayerIcon } from "./player-icons";
 import { WordsText } from "./words";
 
 /** One player: the number as a badge off the top corner, the name, then games, goals and the
@@ -18,7 +19,7 @@ export function PlayerCard({
       <span
         className={card.number !== null ? styles.name : `${styles.name} ${styles["no-number"]}`}
       >
-        {card.name}
+        <NameLink href={card.href}>{card.name}</NameLink>
       </span>
       <span className={styles.line}>
         <span className={styles.stats}>

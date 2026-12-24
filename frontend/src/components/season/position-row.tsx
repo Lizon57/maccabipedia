@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { NameLink } from "@/components/ui/name-link";
 import { positionHeadingId } from "@/lib/season/section-ids";
 import type { PositionRow as PositionRowModel } from "@/lib/season/squad";
 import { PlayerCard } from "./player-card";
@@ -41,7 +42,7 @@ export function PositionRow({
                   {item.number !== null && (
                     <strong className={styles["item-number"]}>{item.number} </strong>
                   )}
-                  {item.name}
+                  <NameLink href={item.href}>{item.name}</NameLink>
                   {item.note !== null && ` (${item.note})`}
                   {index < all.length - 1 && ","}
                 </span>

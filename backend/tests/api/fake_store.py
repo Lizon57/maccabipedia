@@ -8,6 +8,7 @@ from maccabipedia.api.schemas import (
     GameDetail,
     GameLink,
     GameSummary,
+    PlayerPage,
     Record,
     Score,
     SeasonGames,
@@ -160,3 +161,6 @@ class FakeStore:
 
     def game(self, sport: Sport, game_id: int) -> GameDetail | None:
         return self._games.get((sport, game_id))
+
+    def player(self, player_id: int) -> PlayerPage | None:
+        return None

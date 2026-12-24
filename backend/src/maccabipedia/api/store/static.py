@@ -16,12 +16,12 @@ from typing import Self
 
 from pydantic import BaseModel, ValidationError
 
-from maccabipedia.api import assemble, boxscore, squad
+from maccabipedia.api import assemble, boxscore, player, squad
 from maccabipedia.api.assemble import Refs
-from maccabipedia.api.boxscore import BoxscoreRows
 from maccabipedia.api.schemas import (
     Achievement,
     GameDetail,
+    PlayerPage,
     Record,
     SeasonGames,
     SeasonSummary,
@@ -29,7 +29,9 @@ from maccabipedia.api.schemas import (
 )
 from maccabipedia.dataset import validate
 from maccabipedia.dataset.validate_squad import HAS_SEASON_TEXT
-from maccabipedia.domain import shelf
+from maccabipedia.domain import appearances, career, shelf
+from maccabipedia.domain import squad as squad_rules
+from maccabipedia.domain.appearances import BoxscoreRows
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import Achievement as AchievementRow
 from maccabipedia.domain.models import (
@@ -50,6 +52,7 @@ from maccabipedia.domain.models import (
     VolleyballLine,
 )
 from maccabipedia.domain.season_slug import season_slug, season_years
+from maccabipedia.text.names import is_placeholder_name
 
 
 def _name(path: Path) -> str:
@@ -132,6 +135,38 @@ def _read_boxes(
     }
 
 
+def _players(
+    sport: Sport,
+    games: list[Game],
+    boxes: Mapping[int, BoxscoreRows],
+    refs: Refs,
+    seasons: Mapping[int, Season],
+    people: Mapping[int, Person],
+) -> tuple[frozenset[int], dict[int, list[Game]], set[career.SeasonKey]]:
+    """Who has a player page, the official games of every Maccabi person (date order), and the
+    sport's known seasons (T29): those with an official game whose Maccabi lineup is full."""
+    took_part: set[int] = set()
+    player_games: dict[int, list[Game]] = defaultdict(list)
+    partial: dict[career.SeasonKey, list[bool]] = defaultdict(list)
+    for game in games:
+        if not refs.competitions[game.competition_id].is_official:
+            continue
+        rows = boxes.get(game.id)
+        lines = [] if rows is None else [line for line in rows.lineups if line.side == "maccabi"]
+        partial[season_years(seasons[game.season_id].label)].append(
+            squad_rules.lineup_is_partial(sport, len(lines))
+        )
+        if rows is None:
+            continue
+        for person_id in {line.person_id for line in lines}:
+            player_games[person_id].append(game)
+        took_part |= appearances.participants(sport, rows)
+    pages = frozenset(
+        person_id for person_id in took_part if not is_placeholder_name(people[person_id].name)
+    )
+    return pages, dict(player_games), career.known_seasons_of(partial)
+
+
 @dataclass(frozen=True)
 class _SportData:
     refs: Refs
@@ -147,6 +182,9 @@ class _SportData:
     profiles: dict[int, Profile]  # person id -> profile
     captains: dict[str, set[int]]  # season slug -> the season page's captains (person ids)
     staff: dict[str, list[SeasonStaff]]  # season slug -> the season page's staff
+    pages: frozenset[int]  # people with a player page: took part in an official game (T29)
+    player_games: dict[int, list[Game]]  # person id -> official games with a Maccabi line of his
+    view: player.SportView  # what a player page reads
 
 
 class StaticStore:
@@ -156,11 +194,13 @@ class StaticStore:
         people: dict[int, Person],
         data: dict[Sport, _SportData],
         data_version: str,
+        player_sport: dict[int, Sport],
     ) -> None:
         self._seasons = seasons
         self._people = people
         self._data = data
         self._data_version = data_version
+        self._player_sport = player_sport  # person id -> his sport, for everyone with a page
 
     @classmethod
     def load(cls, data_dir: Path) -> Self:
@@ -196,15 +236,14 @@ class StaticStore:
                 slug = season_slug(season_by_id[row.season_id].label)
                 shelf_rows.setdefault(slug, []).append(row)
             slug_season = {season_slug(season.label): season for season in seasons}
+            shelf_ordered = {
+                slug: shelf.season_shelf(rows, refs.competitions)
+                for slug, rows in shelf_rows.items()
+            }
             shelves = {
                 slug: shown
-                for slug, rows in shelf_rows.items()
-                if (
-                    shown := [
-                        assemble.achievement(row, refs)
-                        for row in shelf.season_shelf(rows, refs.competitions)
-                    ]
-                )
+                for slug, rows in shelf_ordered.items()
+                if (shown := [assemble.achievement(row, refs) for row in rows])
             }
             # a season with no games but a shown title is kept (D100): zero record, no games
             listed = set(by_season) | set(shelves)
@@ -215,6 +254,14 @@ class StaticStore:
             staff: dict[str, list[SeasonStaff]] = defaultdict(list)
             for member in _read_season_text(folder / "season_staff.json", SeasonStaff, sport):
                 staff[season_slug(season_by_id[member.season_id].label)].append(member)
+            boxes = _read_boxes(folder, sport, officials)
+            profiles = {
+                profile.person_id: profile for profile in _read(folder / "profiles.json", Profile)
+            }
+            pages, player_games, known_seasons = _players(
+                sport, games, boxes, refs, season_by_id, people
+            )
+            captains_by_slug = dict(captains)
             data[sport] = _SportData(
                 refs=refs,
                 games=games,
@@ -230,16 +277,27 @@ class StaticStore:
                     key=lambda s: season_years(s.label),
                 ),
                 by_slug=slug_season,
-                boxes=_read_boxes(folder, sport, officials),
+                boxes=boxes,
                 officials=officials,
-                profiles={
-                    profile.person_id: profile
-                    for profile in _read(folder / "profiles.json", Profile)
-                },
-                captains=dict(captains),
+                profiles=profiles,
+                captains=captains_by_slug,
                 staff=dict(staff),
+                pages=pages,
+                player_games=player_games,
+                view=player.SportView(
+                    refs=refs,
+                    boxes=boxes,
+                    profiles=profiles,
+                    known_seasons=known_seasons,
+                    shelves={rows[0].season_id: rows for rows in shelf_ordered.values() if rows},
+                    captains=captains_by_slug,
+                    pages=pages,
+                ),
             )
-        return cls(season_by_id, people, data, data_version)
+        player_sport = {
+            person: sport for sport, sport_data in data.items() for person in sport_data.pages
+        }
+        return cls(season_by_id, people, data, data_version, player_sport)
 
     def data_version(self) -> str:
         return self._data_version
@@ -285,6 +343,7 @@ class StaticStore:
                 data.captains.get(season_slug, set()),
                 data.staff.get(season_slug, []),
                 self._people,
+                data.pages,
             ),
         )
 
@@ -306,7 +365,25 @@ class StaticStore:
             None
             if rows is None
             else boxscore.boxscore(
-                sport, rows, data.refs.teams[game.opponent_id].name, played, self._people
+                sport,
+                rows,
+                data.refs.teams[game.opponent_id].name,
+                played,
+                self._people,
+                data.pages,
             )
         )
         return assemble.game_detail(game, sport, data.refs, previous, following, box)
+
+    def player(self, player_id: int) -> PlayerPage | None:
+        sport = self._player_sport.get(player_id)
+        if sport is None:
+            return None
+        data = self._data[sport]
+        games = data.player_games[player_id]
+        return player.build_player(
+            sport,
+            self._people[player_id],
+            player.player_appearances(sport, player_id, games, data.boxes),
+            data.view,
+        )

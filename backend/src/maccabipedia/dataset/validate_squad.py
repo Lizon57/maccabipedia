@@ -2,6 +2,7 @@
 volleyball, ``season_captains.json`` and ``season_staff.json``. Called by ``validate.check``."""
 
 from collections.abc import Collection, Mapping, Sequence
+from datetime import date
 from pathlib import Path
 from typing import Protocol
 
@@ -19,6 +20,16 @@ class Loader(Protocol):
 
 
 HAS_SEASON_TEXT = (Sport.BASKETBALL, Sport.VOLLEYBALL)
+
+
+def _is_partial_date(value: str) -> bool:
+    """A real day (`1987-07-25`) or only a year (`1909`)."""
+    try:
+        if len(value) == 4:
+            return value.isdigit()
+        return date.fromisoformat(value) is not None
+    except ValueError:
+        return False
 
 
 def check(
@@ -48,6 +59,7 @@ def check(
     profiles: list[Profile] = load(folder / "profiles.json", Profile)
     counts[f"{sport.value}/profiles.json"] = len(profiles)
     allowed = set(POSITION_OF_CODE[sport].values())
+    texts = ("foreign_name", "birth_city", "birth_country")
     seen_people: set[int] = set()
     seen_pages: set[int] = set()
     for profile in profiles:
@@ -61,6 +73,20 @@ def check(
         seen_pages.add(profile.wiki_page_id)
         if profile.position is not None and profile.position not in allowed:
             problems.append(f"{where}: position {profile.position.name} is not a {sport.value} one")
+        for name in texts:
+            value = getattr(profile, name)
+            if value is not None and (not value or value != " ".join(value.split())):
+                problems.append(f"{where}: {name} is empty or has stray spaces")
+        for name in ("birth_date", "death_date"):
+            value = getattr(profile, name)
+            if value is not None and not _is_partial_date(value):
+                problems.append(f"{where}: {name} {value!r} is not a date or a year")
+        if profile.height_cm is not None and not 100 <= profile.height_cm <= 250:
+            problems.append(f"{where}: height {profile.height_cm} cm is out of range")
+        if profile.foot is not None and sport is not Sport.FOOTBALL:
+            problems.append(f"{where}: a foot is football only")
+        if profile.birth_date and profile.death_date and profile.death_date < profile.birth_date:
+            problems.append(f"{where}: died before he was born")
     if [p.person_id for p in profiles] != sorted(p.person_id for p in profiles):
         problems.append(f"{sport.value} profiles.json: rows are not sorted by person_id")
 

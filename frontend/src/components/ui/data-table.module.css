@@ -73,7 +73,7 @@
 
 .table th,
 .table td {
-  padding: 9px var(--space-3);
+  padding: 9px var(--cell-pad, var(--space-3));
   border-block-end: 1px solid var(--color-border-soft);
   vertical-align: middle;
 }
@@ -124,5 +124,55 @@
 @container data-table (min-width: 820px) {
   .hint-wide {
     display: none;
+  }
+}
+
+/* The tall form (T29): a maximum height, and the scroll goes both ways. The head and the total row
+   stick as row groups (not cell by cell: cells of a fractional width leave hairline gaps where the
+   table shows through), each with its own background; the first column sticks to the start. The
+   corner cell is a sticky cell inside a sticky group, so it stays above the group's other cells. */
+.tall {
+  /* Less padding at the sides, at every width: the wide career tables then fit their box. */
+  --cell-pad: 9px;
+  max-block-size: 440px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+
+.tall thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--color-bg-inverse);
+}
+
+.tall tfoot {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 2;
+  background: var(--color-bg-page);
+}
+
+.tall tfoot th,
+.tall tfoot td {
+  border-block-start: 1px solid var(--color-border);
+}
+
+@media (min-width: 48rem) {
+  .tall {
+    max-block-size: 560px;
+  }
+}
+
+/* On paper every row prints: no maximum height, no inside scroll, nothing sticky. */
+@media print {
+  .tall {
+    max-block-size: none;
+    overflow: visible;
+  }
+
+  .tall thead,
+  .tall tfoot {
+    position: static;
   }
 }

@@ -1,6 +1,6 @@
 # Data pipeline
 
-Status: current, after T01, T07, T15, T12, T30, T35, T36, T37 and T43 (D55–D63, D82, D83, D94–D96, D100–D103, D106, D109, D111, D112). Python project in `backend/` (uv, Python 3.14,
+Status: current, after T01, T07, T15, T12, T29, T30, T35, T36, T37 and T43 (D55–D63, D82, D83, D94–D96, D100–D103, D106, D109, D111, D112). Python project in `backend/` (uv, Python 3.14,
 package `maccabipedia`); the read API (T04) shares it, see `api.md`. Wiki is only read, never written (D51).
 
 ## Folders
@@ -104,7 +104,7 @@ variable; the tests point it nowhere (D111). A second `export` without `--refres
 | `basketball/player_lines/<season>.json` | `game_id, line, minutes, points, two_made, two_att, three_made, three_att, ft_made, ft_att, rebounds, assists, steals, blocks, turnovers, fouls` |
 | `volleyball/player_lines/<season>.json` | `game_id, line, points` |
 | `<sport>/periods/<season>.json` (basketball, volleyball) | `game_id, kind, number, maccabi, opponent` |
-| `<sport>/profiles.json` | `person_id, position, home_player, naturalized, foreign, wiki_page_id, wiki_page_name`; `position` is one integer enum across sports (D102) |
+| `<sport>/profiles.json` | `person_id, position, home_player, naturalized, foreign, foreign_name, birth_date, death_date, birth_city, birth_country, height_cm, foot, wiki_page_id, wiki_page_name`; `position` is one integer enum across sports (D102); the personal details are in "Squad data" |
 | `<sport>/season_captains.json` (basketball, volleyball) | `season_id, person_id` |
 | `<sport>/season_staff.json` (basketball, volleyball) | `season_id, line, name, role`: names only, no person IDs |
 | `<sport>/officials/<season>.json` | `game_id, person_id, role, side`: head coaches only, from the raw games' `CoachMaccabi` / `CoachOpponent` |
@@ -162,6 +162,7 @@ variable; the tests point it nowhere (D111). A second `export` without `--refres
 - **Positions:** the wiki's `MainPosition` codes map to one enum (`domain/squad.py`): football 1-4 goalkeeper, defender, midfielder, attacker; basketball 1, 3, 5 guard, forward, center; volleyball 1-5 libero, outside hitter, setter, middle blocker, opposite. Empty is null; an unknown code is null with a warning.
 - **Season page text:** `קפטן` / `קפטנים` (commas) and `צוות מקצועי` (`name^role`, commas), parsed in `tables/season_pages.py`. A captain not in the season's lineups is a warning and left out. Staff exist only in volleyball pages (33 of 53 seasons); the head coach comes from the games, so a staff row with a head-coach role is dropped in the API. Football captains are derived from the lineups (`games.md`).
 - **Check:** `dataset/validate_squad.py`: the people exist and are Maccabi's, one row per person and per page, a position belongs to its sport, rows sorted; captains and staff point at existing seasons. The squad files are new; `people.json`, `ids.json` and every other file stayed byte-identical.
+- **Personal details (T29):** read from the same profile rows, no new request. Texts through `canonical_text` (`ארה&quot;ב`), empty is null; `foot` (football only) is the wiki's `PreferFoot` code, 1 right, 2 left, 3 both. `birth_date` / `death_date` hold only what is known: `1987-07-25`, or `1909` when `DoB__precision` is 3 (year only: 17 births, 4 deaths); any other precision or shape stops the build. `height_cm` is whole cm from 100 to 250, else the build stops. A page stored twice (21) whose rows differ in a detail (only דוד פריש, birth year) gets null there with a warning; a differing position or flag still stops the build. `FORMAT_VERSION` stays 2 (no new file, and the models have no defaults, D112). Other profile facts stay unread.
 - **Not stored:** captains from the lineups, games played, numbers, top scorers: derived (D58, D103).
 
 ## Title games (T35, D106)
@@ -199,7 +200,7 @@ variable; the tests point it nowhere (D111). A second `export` without `--refres
   range; awarded override pairs agree with `awarded`; row counts match the manifest; the files on disk are exactly the manifest's `file_sha256` keys (a missing, extra or changed file fails, `Thumbs.db` too).
   `build` also checks the derived result against `ResultOpt`. Each file is parsed once, whole; a damaged JSON file is one listed problem and the rest is still checked. The field order is guarded by the hash, the build's own test and `test_static_up_to_date.py`, not by `check`.
 - **What the API start covers (D112):** `mp-api serve` runs only the manifest part (`validate.check_files`: manifest, format version, every file's hash) and then parses each file with its model; it does not run the row rules, which are `build`'s and CI's `mp-data check`. It also refuses a single-file table missing from both disk and manifest (`<file>: file is missing (run `mp-data build`)`), and a file that does not fit its model gives one line with the file, the count, the first bad row and field. A season file or table folder missing from both disk and manifest is not noticed, so adding a table raises `FORMAT_VERSION`; row models have no defaults (`conventions.md`). Hand edits that also fix the manifest may start the API with rows that break a rule.
-- Tests (868, about 73 s, D111): the raw fixture (48 games, `backend/tests/dataset/fixtures/`) and the **sample** built from it in code (`tests/sample.py`, `build_sample(folder)`: more games, boxscores, titles and profiles) are built once a session by `conftest.py`; the store contract tests and the squad and app tests run on the sample. `test_real_data.py` checks the committed data by invariants only; `test_static_up_to_date.py` rebuilds the committed raw and expects byte-identical `data/static/`. These two (about 35 s and 60 s on the whole wiki) are the only ones that read `data/`. In tests `MP_DATA_DIR` points nowhere, so only `repo_data_dir()` reaches `data/`.
+- Tests (921, about 73 s, D111): the raw fixture (48 games, `backend/tests/dataset/fixtures/`) and the **sample** built from it in code (`tests/sample.py`, `build_sample(folder)`: more games, boxscores, titles and profiles) are built once a session by `conftest.py`; the store contract tests and the squad and app tests run on the sample. `test_real_data.py` checks the committed data by invariants only; `test_static_up_to_date.py` rebuilds the committed raw and expects byte-identical `data/static/`. These two (about 35 s and 60 s on the whole wiki) are the only ones that read `data/`. In tests `MP_DATA_DIR` points nowhere, so only `repo_data_dir()` reaches `data/`.
 
 ## The first slice (D50-D53)
 

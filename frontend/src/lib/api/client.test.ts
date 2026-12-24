@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { API_BASE_URL } from "./base-url";
-import { ApiError, getGame, getSeasonGames, listSeasons } from "./client";
+import { ApiError, getGame, getPlayer, getSeasonGames, listSeasons } from "./client";
 
 function stubFetch(response: Response | Error) {
   const fn = vi.fn(async () => {
@@ -90,6 +90,22 @@ describe("getSeasonGames", () => {
   it("returns null on 404", async () => {
     stubFetch(json({ detail: "x" }, 404));
     await expect(getSeasonGames("football", "1975-76")).resolves.toBeNull();
+  });
+});
+
+describe("getPlayer", () => {
+  it("calls the player's URL and returns the body", async () => {
+    const body = { sport: "football", person: { id: 12974 } };
+    const fetchMock = stubFetch(json(body));
+    await expect(getPlayer(12974)).resolves.toEqual(body);
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${API_BASE_URL}/api/players/12974`,
+      expect.objectContaining({ cache: "no-store" }),
+    );
+  });
+  it("returns null on 404 (no such person, or one with no page)", async () => {
+    stubFetch(json({ detail: "x" }, 404));
+    await expect(getPlayer(1)).resolves.toBeNull();
   });
 });
 

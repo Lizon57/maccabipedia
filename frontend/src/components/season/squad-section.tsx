@@ -1,8 +1,8 @@
+import { Legend } from "@/components/ui/legend";
 import { PageColumn } from "@/components/ui/page-column";
 import { SectionCard } from "@/components/ui/section-card";
 import { SQUAD_HEADING } from "@/lib/season/section-ids";
 import type { SquadModel } from "@/lib/season/squad";
-import { SquadLegend } from "./legend";
 import { PositionRow } from "./position-row";
 import styles from "./squad-section.module.css";
 import { StaffCard } from "./staff-card";
@@ -20,7 +20,7 @@ export function SquadSection({ model }: { model: SquadModel }) {
             <PositionRow key={row.key} row={row} topScorerLabel={model.topScorerLabel} />
           ))}
         </div>
-        <SquadLegend items={model.legend} />
+        <Legend items={model.legend} />
       </SectionCard>
     </PageColumn>
   );

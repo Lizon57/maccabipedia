@@ -96,6 +96,12 @@ describe("sectionForPath", () => {
     }
     expect(sectionForPath("/football/seasons/1937")).toBe("seasons");
   });
+  it("marks a player page as the people section", () => {
+    expect(sectionForPath("/players/12974")).toBe("people");
+    for (const p of ["/players", "/players/abc", "/players/01", "/players/1/x"]) {
+      expect(sectionForPath(p), p).toBeNull();
+    }
+  });
   it("does not match other paths under seasons", () => {
     for (const p of [
       "/football/seasons",

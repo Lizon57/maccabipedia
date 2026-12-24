@@ -7,7 +7,7 @@ export function player(over: Partial<SquadPlayer> & { name?: string }): SquadPla
   const { name, ...rest } = over;
   const id = nextId++;
   return {
-    person: { id, name: name ?? `שחקן ${id}`, placeholder: false },
+    person: { id, name: name ?? `שחקן ${id}`, placeholder: false, has_page: false },
     number: id,
     position: null,
     games: 10,
@@ -26,7 +26,7 @@ export function coach(over: Partial<SquadCoach> & { name?: string }): SquadCoach
   const { name, ...rest } = over;
   const id = 1000 + nextId++;
   return {
-    person: { id, name: name ?? `מאמן ${id}`, placeholder: false },
+    person: { id, name: name ?? `מאמן ${id}`, placeholder: false, has_page: false },
     first_game: "2021-07-22",
     last_game: "2021-10-25",
     games: 18,

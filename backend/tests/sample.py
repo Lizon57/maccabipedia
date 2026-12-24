@@ -22,6 +22,7 @@ FOREIGNER = "זר"  # the opponent's player in football 8254 and 8255, and in ba
 FRIENDLY_SCORER = "ידידותי"
 SECOND_COACH = "מאמן שני"
 BASKETBALL_ZERO = "אפס"  # number 0, no profile
+BENCH = "ספסל"  # listed on the bench of football 8935 (1993/94) and never on the pitch
 
 BASKETBALL_1976_GAMES = (52229, 58323, 52232, 64595, 64219)  # the played official games
 FOOTBALL_1976_LEAGUE_GOALS_MINUTES = (10, 20, 60)
@@ -81,6 +82,9 @@ def build_sample(target: Path) -> Path:
             f(23936, STRIKER, 1, 1, number=9),
         ],
     )
+    # 1993/94 has a lineup of one line only (a bench player): a season with lines that are not a
+    # full lineup, so it is not a known season (T29) and a player skipping it keeps one period.
+    helpers.add_players(data, "football", "1993/94", [f(8935, BENCH, 1, 2)])
     helpers.edit_game(data, "football", 23940, Penalties=1, ResultOpt=1)  # won on penalties
     helpers.edit_game(data, "football", 8963, HomeAway="רדיוס")
     for page in (8958, 8963):
@@ -106,7 +110,17 @@ def build_sample(target: Path) -> Path:
         [
             b(55558, BASKETBALL_ZERO, 1, points=20, number=0),
             b(55558, FOREIGNER, 0, points=5),
+            # `שחקן 1` is back after a gap: 2011/12 is a known season (below) he missed
+            b(56169, "שחקן 1", 1, points=7, number=11),
         ],
+    )
+    # 2011/12: one official game with a full Maccabi lineup, so the season is known (T29: a
+    # player who skips a known season has a second period); nobody of 1976/77 is in it.
+    helpers.add_players(
+        data,
+        "basketball",
+        "2011/12",
+        [b(53934, f"ישן {n}", 1, points=2 * n) for n in range(1, 6)],
     )
     helpers.add_raw_file(
         data,
@@ -147,8 +161,30 @@ def build_sample(target: Path) -> Path:
         "Profiles",
         "football",
         [
-            helpers.profile_row(KEEPER, 11, MainPosition=1, HomePlayer=1),
-            helpers.profile_row(STRIKER, 12, MainPosition=4, RootedPlayer=1),
+            helpers.profile_row(
+                KEEPER,
+                11,
+                MainPosition=1,
+                HomePlayer=1,
+                FullForeignName="Danny Keeper",
+                DoB="1950-03-04",
+                DoB__precision=1,
+                BornPlaceCity="חיפה",
+                BornPlaceCountry="ישראל",
+                Height=185,
+                PreferFoot=3,
+            ),
+            helpers.profile_row(
+                STRIKER,
+                12,
+                MainPosition=4,
+                RootedPlayer=1,
+                DoB="1960-01-01",
+                DoB__precision=3,  # only the year is known
+                DoD="2020-02-02",
+                DoD__precision=1,
+                PreferFoot=2,
+            ),
         ],
     )
     helpers.add_raw_file(

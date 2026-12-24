@@ -87,6 +87,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/players/{player_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Player */
+        get: operations["get_player"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -143,6 +160,37 @@ export interface components {
             /** Fouls */
             fouls: number | null;
         };
+        /**
+         * BasketballTotals
+         * @description Stored sums over all his games; a sum is null when the stat is recorded in under half of
+         *     them (a stat is recorded in a game when at least two Maccabi players have a value in it; shot
+         *     counts by their attempts). Points are `CareerTotals.scored`.
+         */
+        BasketballTotals: {
+            /** Two Made */
+            two_made: number | null;
+            /** Two Att */
+            two_att: number | null;
+            /** Three Made */
+            three_made: number | null;
+            /** Three Att */
+            three_att: number | null;
+            /** Ft Made */
+            ft_made: number | null;
+            /** Ft Att */
+            ft_att: number | null;
+            /** Rebounds */
+            rebounds: number | null;
+            /** Assists */
+            assists: number | null;
+            /** Steals */
+            steals: number | null;
+            /**
+             * Partial
+             * @description Some of these stats are recorded in fewer games than he played, so their sums miss games (or are null).
+             */
+            partial: boolean;
+        };
         /** Boxscore */
         Boxscore: {
             /**
@@ -166,6 +214,39 @@ export interface components {
              */
             extra_time: boolean | null;
         };
+        /**
+         * CareerTotals
+         * @description What a row of the career table says. The sport's own part is set, the other two are null.
+         */
+        CareerTotals: {
+            /**
+             * Games
+             * @description Official games he took part in.
+             */
+            games: number;
+            /**
+             * Wins
+             * @description By the site's result rule: a shoot-out decides.
+             */
+            wins: number;
+            /** Draws */
+            draws: number;
+            /** Losses */
+            losses: number;
+            /**
+             * Scored
+             * @description Goals (football) or points (basketball, volleyball) over the games where it is known; null when no game has it.
+             */
+            scored: number | null;
+            /**
+             * Scored Games
+             * @description Games where `scored` is known (below `games`: some are missing).
+             */
+            scored_games: number;
+            football: components["schemas"]["FootballTotals"] | null;
+            basketball: components["schemas"]["BasketballTotals"] | null;
+            volleyball: components["schemas"]["VolleyballTotals"] | null;
+        };
         /** CompetitionRef */
         CompetitionRef: {
             /** Id */
@@ -183,6 +264,11 @@ export interface components {
              * @enum {string}
              */
             kind: "league" | "cup" | "international" | "other";
+        };
+        /** CompetitionTotals */
+        CompetitionTotals: {
+            competition: components["schemas"]["CompetitionRef"];
+            total: components["schemas"]["CareerTotals"];
         };
         /** ErrorResponse */
         ErrorResponse: {
@@ -224,6 +310,36 @@ export interface components {
             counts_for: ("maccabi" | "opponent") | null;
             /** @description Goals only: the running score, Maccabi first. Null on every goal unless every goal has a minute and the goals add up to the played score. */
             score_after: components["schemas"]["Score"] | null;
+        };
+        /** FootballTotals */
+        FootballTotals: {
+            /**
+             * Starts
+             * @description Official games he started.
+             */
+            starts: number;
+            /**
+             * Penalties
+             * @description Goals from a penalty (own goals never count).
+             */
+            penalties: number;
+            /** Assists */
+            assists: number;
+            /**
+             * Yellow
+             * @description Yellow cards (a second yellow is not counted here).
+             */
+            yellow: number;
+            /**
+             * Red
+             * @description Red cards, a second yellow included.
+             */
+            red: number;
+            /**
+             * Clean Sheets
+             * @description Games he started as the goalkeeper with a clean sheet.
+             */
+            clean_sheets: number;
         };
         /** GameDetail */
         GameDetail: {
@@ -330,6 +446,25 @@ export interface components {
             /** Openapi Sha256 */
             openapi_sha256: string;
         };
+        /** KindTotals */
+        KindTotals: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "league" | "cup" | "international" | "other";
+            total: components["schemas"]["CareerTotals"];
+            /**
+             * Competitions
+             * @description Most games first.
+             */
+            competitions: components["schemas"]["CompetitionTotals"][];
+        };
+        /** OpponentTotals */
+        OpponentTotals: {
+            opponent: components["schemas"]["TeamRef"];
+            total: components["schemas"]["CareerTotals"];
+        };
         /** Period */
         Period: {
             /**
@@ -358,6 +493,11 @@ export interface components {
              * @description The wiki's stand-in for an unknown player (`לא-ידוע-…`): show `לא ידוע`.
              */
             placeholder: boolean;
+            /**
+             * Has Page
+             * @description A Maccabi player who took part in at least one official game: `GET /api/players/{id}` answers for him (T29). False for everyone else.
+             */
+            has_page: boolean;
         };
         /** PlayerLine */
         PlayerLine: {
@@ -396,6 +536,122 @@ export interface components {
              * @description Volleyball only: the player's points; null for a side with no recorded points.
              */
             points: number | null;
+        };
+        /** PlayerPage */
+        PlayerPage: {
+            sport: components["schemas"]["Sport"];
+            person: components["schemas"]["PersonRef"];
+            /** Foreign Name */
+            foreign_name: string | null;
+            /** Position */
+            position: ("goalkeeper" | "defender" | "midfielder" | "attacker" | "guard" | "forward" | "center" | "libero" | "outside_hitter" | "setter" | "middle_blocker" | "opposite") | null;
+            /**
+             * Birth Date
+             * @description As stored: `1987-07-25`, or only the year (`1909`) when that is all known.
+             */
+            birth_date: string | null;
+            /**
+             * Death Date
+             * @description As `birth_date`.
+             */
+            death_date: string | null;
+            /** Birth City */
+            birth_city: string | null;
+            /** Birth Country */
+            birth_country: string | null;
+            /** Height Cm */
+            height_cm: number | null;
+            /**
+             * Foot
+             * @description Football only.
+             */
+            foot: ("right" | "left" | "both") | null;
+            /**
+             * Numbers
+             * @description Shirt numbers, most worn first; none over 99.
+             */
+            numbers: number[];
+            /**
+             * Captain
+             * @description Captain in at least one season.
+             */
+            captain: boolean;
+            /** Home Player */
+            home_player: boolean;
+            /** Naturalized */
+            naturalized: boolean;
+            /** Foreign */
+            foreign: boolean;
+            total: components["schemas"]["CareerTotals"];
+            /**
+             * Periods
+             * @description Oldest first; one unless he left and came back.
+             */
+            periods: components["schemas"]["PlayerPeriod"][];
+            /**
+             * Titles
+             * @description Leagues as one `אליפות` row, then league, cup, international, other.
+             */
+            titles: components["schemas"]["TitleGroup"][];
+            /**
+             * Kinds
+             * @description Only the kinds he played in.
+             */
+            kinds: components["schemas"]["KindTotals"][];
+            /**
+             * Opponents
+             * @description The 15 opponents with the most games (then by name).
+             */
+            opponents: components["schemas"]["OpponentTotals"][];
+            /**
+             * Opponent Count
+             * @description All his opponents.
+             */
+            opponent_count: number;
+        };
+        /** PlayerPeriod */
+        PlayerPeriod: {
+            /**
+             * First Game
+             * Format: date
+             */
+            first_game: string;
+            /**
+             * Last Game
+             * Format: date
+             */
+            last_game: string;
+            /**
+             * Current
+             * @description No known season of the sport comes after his last one (still at Maccabi).
+             */
+            current: boolean;
+            total: components["schemas"]["CareerTotals"];
+            /**
+             * Seasons
+             * @description Oldest first.
+             */
+            seasons: components["schemas"]["PlayerSeason"][];
+        };
+        /** PlayerSeason */
+        PlayerSeason: {
+            season: components["schemas"]["SeasonRef"];
+            /**
+             * Captain
+             * @description Captain in this season (the squad's rule).
+             */
+            captain: boolean;
+            /**
+             * Titles
+             * @description Titles of this season, official, that he took part in.
+             */
+            titles: number;
+            total: components["schemas"]["CareerTotals"];
+            /**
+             * Competitions
+             * @description By the date of the first game.
+             */
+            competitions: components["schemas"]["CompetitionTotals"][];
         };
         /**
          * Record
@@ -620,12 +876,43 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** TitleGroup */
+        TitleGroup: {
+            /**
+             * Title
+             * @enum {string}
+             */
+            title: "championship" | "trophy";
+            /**
+             * Name
+             * @description `אליפות` for every league, else the competition's name.
+             */
+            name: string;
+            /**
+             * Seasons
+             * @description Season labels, oldest first.
+             */
+            seasons: string[];
+        };
         /** VenueRef */
         VenueRef: {
             /** Id */
             id: number;
             /** Name */
             name: string;
+        };
+        /** VolleyballTotals */
+        VolleyballTotals: {
+            /**
+             * Best
+             * @description Most points in one game; null when none is known.
+             */
+            best: number | null;
+            /**
+             * Ten Plus
+             * @description Games with 10 or more points; null when no game's points are known.
+             */
+            ten_plus: number | null;
         };
     };
     responses: never;
@@ -771,7 +1058,38 @@ export interface operations {
             };
         };
     };
+    get_player: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                player_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayerPage"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "fc478167b500dc93165e999b6a181f2db4f90cd626e6543b634d6c4f9850e804";
+export const OPENAPI_SHA256 = "fbf859ac203e62e2682034065961ed5e60d3175f42a98da32bc8dc9d1f59163c";

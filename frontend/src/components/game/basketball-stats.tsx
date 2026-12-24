@@ -1,4 +1,5 @@
 import { DataTable, Td, Th, Tr } from "@/components/ui/data-table";
+import { NameLink } from "@/components/ui/name-link";
 import { SectionCard } from "@/components/ui/section-card";
 import { Tabs } from "@/components/ui/tabs";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
@@ -49,7 +50,11 @@ function SideTable({ side }: { side: BasketballSide }) {
               </Td>
             ) : null}
             <Th scope="row" sticky className={nameClass}>
-              {row.placeholder ? <ValueOrUnknown value={null} /> : row.name}
+              {row.placeholder ? (
+                <ValueOrUnknown value={null} />
+              ) : (
+                <NameLink href={row.href}>{row.name}</NameLink>
+              )}
             </Th>
             {row.cells.map((cell, i) => (
               <Td
@@ -99,7 +104,11 @@ function SideNotes({ side }: { side: BasketballSide }) {
             // biome-ignore lint/suspicious/noArrayIndexKey: the same name can repeat; the list never reorders
             <span key={i}>
               {i > 0 ? ", " : null}
-              {p.placeholder ? <ValueOrUnknown value={null} /> : p.name}
+              {p.placeholder ? (
+                <ValueOrUnknown value={null} />
+              ) : (
+                <NameLink href={p.href}>{p.name}</NameLink>
+              )}
             </span>
           ))}
         </p>

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { ICON_LABEL } from "@/lib/labels";
-import type { IconKind } from "@/lib/season/squad";
+import type { IconKind } from "@/lib/legend";
 import styles from "./player-icons.module.css";
 
 // The squad's four profile icons and the no-photo silhouette (T30), drawn here as inline SVG

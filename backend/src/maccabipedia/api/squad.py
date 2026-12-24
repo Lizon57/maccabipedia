@@ -6,12 +6,11 @@ and head coaches, the profiles, the captains and staff the season page names. Ev
 """
 
 from collections import defaultdict
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Collection, Container, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 
 from maccabipedia.api.assemble import person_ref
-from maccabipedia.api.boxscore import BoxscoreRows
 from maccabipedia.api.schemas import (
     PositionName,
     Squad,
@@ -19,7 +18,8 @@ from maccabipedia.api.schemas import (
     SquadPlayer,
     SquadStaff,
 )
-from maccabipedia.domain import rules, squad
+from maccabipedia.domain import appearances, squad
+from maccabipedia.domain.appearances import BoxscoreRows
 from maccabipedia.domain.enums import Position, Sport
 from maccabipedia.domain.models import Game, Official, Person, Profile, SeasonStaff
 from maccabipedia.text.names import canonical_text, is_placeholder_name
@@ -51,15 +51,6 @@ class _Tally:
     worn: list[tuple[date, int, int | None]] = field(default_factory=list)
 
 
-def _points(sport: Sport, rows: BoxscoreRows, line: int, goals: Mapping[int, int]) -> int | None:
-    """The points of one line: goals (football, an own goal is nobody's), else the stat line."""
-    if sport is Sport.FOOTBALL:
-        return goals.get(line, 0)
-    if sport is Sport.BASKETBALL:
-        return rows.basketball[line].points if line in rows.basketball else None
-    return rows.volleyball[line].points if line in rows.volleyball else None
-
-
 def _tallies(
     sport: Sport, games: Sequence[Game], boxes: Mapping[int, BoxscoreRows]
 ) -> dict[int, _Tally]:
@@ -68,36 +59,22 @@ def _tallies(
         rows = boxes.get(game.id)
         if rows is None:
             continue
-        events: dict[int, set[str]] = defaultdict(set)
-        goals: dict[int, int] = defaultdict(int)
-        for event in rows.events:
-            events[event.line].add(event.event)
-            if event.event == "goal" and event.how != "own_goal":
-                goals[event.line] += 1
-        clean = rules.is_clean_sheet(game, sport)
-        by_person: dict[int, list[int]] = defaultdict(list)
-        for index, line in enumerate(rows.lineups):
-            if line.side == "maccabi":
-                by_person[line.person_id].append(index)
-        for person_id, indexes in by_person.items():
+        for person_id, appearance in appearances.appearances(sport, game, rows).items():
             tally = tallies[person_id]
-            lines = [rows.lineups[index] for index in indexes]
-            if any(squad.took_part(sport, line, events[line.line]) for line in lines):
-                tally.games += 1
-            if clean and any(squad.is_starting_goalkeeper(line) for line in lines):
-                tally.clean_sheets += 1
-            if any(line.captain for line in lines):
-                tally.captain_games += 1
-            for line in lines:
-                tally.worn.append((game.played_on, game.id, line.number))
-                points = _points(sport, rows, line.line, goals)
-                if points is not None:
-                    tally.scored = (tally.scored or 0) + points
+            tally.games += appearance.took_part
+            tally.clean_sheets += appearance.clean_sheet
+            tally.captain_games += appearance.captain
+            tally.worn.extend((game.played_on, game.id, number) for number in appearance.numbers)
+            if appearance.points is not None:
+                tally.scored = (tally.scored or 0) + appearance.points
     return tallies
 
 
 def _coaches(
-    games: Sequence[Game], officials: Mapping[int, Sequence[Official]], people: Mapping[int, Person]
+    games: Sequence[Game],
+    officials: Mapping[int, Sequence[Official]],
+    people: Mapping[int, Person],
+    pages: Container[int],
 ) -> list[SquadCoach]:
     coached = [
         (game, official.person_id)
@@ -109,7 +86,7 @@ def _coaches(
     ordered = sorted(tallies, key=lambda person: (tallies[person].first_game, people[person].name))
     return [
         SquadCoach(
-            person=person_ref(people[person]),
+            person=person_ref(people[person], pages),
             first_game=tallies[person].first_game,
             last_game=tallies[person].last_game,
             games=tallies[person].games,
@@ -140,6 +117,7 @@ def build_squad(
     stored_captains: Collection[int],
     staff: Sequence[SeasonStaff],
     people: Mapping[int, Person],
+    pages: Container[int],
 ) -> Squad:
     """The squad of one season. ``games`` are its official games, in date order."""
     tallies = _tallies(sport, games, boxes)
@@ -158,7 +136,7 @@ def build_squad(
         profile = profiles.get(person_id)
         position = None if profile is None else profile.position
         player = SquadPlayer(
-            person=person_ref(people[person_id]),
+            person=person_ref(people[person_id], pages),
             number=squad.main_number(sport, tally.worn),
             position=None if position is None else POSITION_NAMES[position],
             games=tally.games,
@@ -183,7 +161,7 @@ def build_squad(
         for game in games
     )
     return Squad(
-        coaches=_coaches(games, officials, people),
+        coaches=_coaches(games, officials, people, pages),
         staff=_staff(staff),
         players=[player for _, player in sorted(players, key=lambda item: item[0])],
         lineups_partial=partial,

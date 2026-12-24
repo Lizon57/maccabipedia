@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { DataTable, Td, Th } from "@/components/ui/data-table";
+import { NameLink } from "@/components/ui/name-link";
 import { SectionCard } from "@/components/ui/section-card";
 import { Tabs } from "@/components/ui/tabs";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
@@ -9,8 +10,16 @@ import styles from "./volleyball-points.module.css";
 
 const TITLE_ID = "players-title";
 
-function Name({ name, placeholder }: { name: string; placeholder: boolean }) {
-  return placeholder ? <ValueOrUnknown value={null} /> : name;
+function Name({
+  name,
+  placeholder,
+  href,
+}: {
+  name: string;
+  placeholder: boolean;
+  href: string | null;
+}) {
+  return placeholder ? <ValueOrUnknown value={null} /> : <NameLink href={href}>{name}</NameLink>;
 }
 
 function Points({
@@ -68,7 +77,7 @@ function SideTable({ side }: { side: VolleyballSide }) {
               </Td>
             ) : null}
             <Th scope="row">
-              <Name name={row.name} placeholder={row.placeholder} />
+              <Name name={row.name} placeholder={row.placeholder} href={row.href} />
             </Th>
             {side.hasPoints ? (
               <Td>
@@ -121,7 +130,7 @@ function SideNotes({ side }: { side: VolleyballSide }) {
             // biome-ignore lint/suspicious/noArrayIndexKey: the same name can repeat; the list never reorders
             <span key={i}>
               {i > 0 ? ", " : null}
-              <Name name={p.name} placeholder={p.placeholder} />
+              <Name name={p.name} placeholder={p.placeholder} href={p.href} />
               {p.number === null ? null : ` (${p.number})`}
             </span>
           ))}

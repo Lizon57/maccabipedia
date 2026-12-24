@@ -53,9 +53,11 @@ def test_football_2021_22_leaves_out_the_friendly(sample_store: StaticStore) -> 
     assert page.squad.coaches[0].games == 2  # 23936 and 23940, not the two friendlies
 
 
-def test_football_1993_94_has_no_lineups(sample_store: StaticStore) -> None:
+def test_football_1993_94_has_only_a_bench_line(sample_store: StaticStore) -> None:
     page = season(sample_store, Sport.FOOTBALL, "1993-94")
-    assert page.squad.players == []
+    # 8935 lists one player on the bench: in the squad with 0 games, and never on the pitch
+    assert [facts(p) for p in page.squad.players] == [("ספסל", None, None, 0, 0)]
+    assert not page.squad.players[0].person.has_page
 
 
 def test_basketball_1976_77_squad(sample_store: StaticStore) -> None:
@@ -79,9 +81,12 @@ def test_basketball_1976_77_squad(sample_store: StaticStore) -> None:
 def test_basketball_2025_26_squad(sample_store: StaticStore) -> None:
     page = season(sample_store, Sport.BASKETBALL, "2025-26")
     # 55558 (three overtimes): one Maccabi line, number 0 (real in basketball), 20 points, no
-    # profile; the opponent's line is not in the squad.
-    assert [facts(p) for p in page.squad.players] == [("אפס", 0, None, 1, 20)]
-    assert page.squad.players[0].top_scorer
+    # profile; the opponent's line is not in the squad. 56169: `שחקן 1`, number 11, 7 points.
+    assert [facts(p) for p in page.squad.players] == [
+        ("אפס", 0, None, 1, 20),
+        ("שחקן 1", 11, None, 1, 7),
+    ]
+    assert page.squad.players[0].top_scorer and not page.squad.players[1].top_scorer
     assert not any(p.captain for p in page.squad.players)
 
 

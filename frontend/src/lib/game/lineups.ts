@@ -1,6 +1,7 @@
 // The football lineup tables "הרכבים" as data (T15): per team the starters, the substitutes who
 // came on (tinted), the bench line and the coach, with each player's events.
 import type { Boxscore, BoxscoreSide, FootballEvent, PlayerLine, TeamSide } from "../api/types";
+import { playerHref } from "../routes";
 import { shortNames, spaceBeforeParen, surname } from "./names";
 
 export type LineupEventKind =
@@ -22,6 +23,8 @@ export type LineupEvent = {
 export type LineupRow = {
   line: number;
   name: string;
+  /** His player page, or null (off, or he has none): the name stays plain text. */
+  href: string | null;
   /** The wiki's stand-in for an unknown player: show "לא ידוע", muted. */
   placeholder: boolean;
   number: number | null;
@@ -32,14 +35,17 @@ export type LineupRow = {
   events: LineupEvent[];
 };
 
+/** A bench player: the linked name, then what follows it ("(שוער)", "(בישול 30′)"). */
+export type BenchItem = { name: string; rest: string; href: string | null };
+
 export type LineupSide = {
   side: TeamSide;
   teamName: string;
   /** False when nobody on the team has a known shirt number: no מס׳ column. */
   showNumbers: boolean;
   rows: LineupRow[];
-  /** "בלטקסה, טננבאום (שוער)", or null when nobody is on the bench. */
-  bench: string | null;
+  /** The bench line as parts ("בלטקסה", then " (שוער)"), so a name can be a link; empty with nobody on the bench. */
+  benchItems: BenchItem[];
   /** The coach's name; null shows "לא ידוע". */
   coach: string | null;
   hasUnknownMinute: boolean;
@@ -114,6 +120,7 @@ function lineupSide(
     const row: LineupRow = {
       line: p.line,
       name: p.person.placeholder ? "" : spaceBeforeParen(p.person.name),
+      href: playerHref(p.person),
       placeholder: p.person.placeholder,
       number: p.number,
       goalkeeper: p.goalkeeper === true,
@@ -138,23 +145,25 @@ function lineupSide(
 
   // A bench player who never came on but has a goal, an assist or a card has it, with its minute,
   // after his name, so everything the timeline shows is also here as text.
-  const benchText = bench
-    .map((p) => {
-      const name = p.person.placeholder ? "לא ידוע" : shortOf(p.person.name);
-      const shown = eventsOf(p)
-        .filter((e) => e.kind !== "sub-in" && e.kind !== "sub-out")
-        .map((e) => `${e.label} ${e.minuteText}${e.suffix ? ` ${e.suffix}` : ""}`);
-      const notes = [...(p.goalkeeper ? ["שוער"] : []), ...shown];
-      return notes.length ? `${name} (${notes.join(", ")})` : name;
-    })
-    .join(", ");
+  const benchItems = bench.map((p): BenchItem => {
+    const name = p.person.placeholder ? "לא ידוע" : shortOf(p.person.name);
+    const shown = eventsOf(p)
+      .filter((e) => e.kind !== "sub-in" && e.kind !== "sub-out")
+      .map((e) => `${e.label} ${e.minuteText}${e.suffix ? ` ${e.suffix}` : ""}`);
+    const notes = [...(p.goalkeeper ? ["שוער"] : []), ...shown];
+    return {
+      name,
+      rest: notes.length ? ` (${notes.join(", ")})` : "",
+      href: p.person.placeholder ? null : playerHref(p.person),
+    };
+  });
 
   return {
     side: side.side,
     teamName: side.team_name,
     showNumbers: side.players.some((p) => p.number !== null),
     rows,
-    bench: benchText || null,
+    benchItems,
     coach: side.coach && !side.coach.placeholder ? side.coach.name : null,
     hasUnknownMinute: rows.some((r) => r.events.some((e) => e.minute === null)),
   };

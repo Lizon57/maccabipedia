@@ -26,3 +26,8 @@ const SEASON_SLUG_RE = /^\d{4}(-\d{2})?$/;
 export function parseSeasonSlug(value: string): string | null {
   return SEASON_SLUG_RE.test(value) ? value : null;
 }
+
+/** A player ID from a URL segment: the same shape as a game ID. Else null. */
+export function parsePlayerId(value: string): number | null {
+  return parseGameId(value);
+}

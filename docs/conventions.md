@@ -89,7 +89,7 @@ A convention that changes the plan gets both a bullet and a decision row (D89).
 - A page's view-models live in `lib/<page>/` (mirroring `components/<page>/`), shared helpers
   flat in `lib/`; `lib/` never imports from `components/` (shared prop types live in `lib/`),
   so the folders stay navigable as pages grow (D91).
-- Dates are plain `YYYY-MM-DD` strings: never `new Date(...)`.
+- Dates are plain `YYYY-MM-DD` strings: never `new Date(...)`. "Today" is `israelToday()` (`lib/today.ts`), asked once per page and passed down, never read from a clock in a component (D116).
 - Scores render in `dir="ltr"`; Maccabi's score first everywhere, except where the layout follows
   the team sides: the game hero's boxes (D79) and the season game cards, home team on top with
   each score beside its team, no colon (their spoken result stays Maccabi first; D105).

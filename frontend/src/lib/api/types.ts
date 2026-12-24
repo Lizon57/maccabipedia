@@ -34,3 +34,18 @@ export type SquadCoach = components["schemas"]["SquadCoach"];
 export type SquadStaff = components["schemas"]["SquadStaff"];
 export type SquadPlayer = components["schemas"]["SquadPlayer"];
 export type PositionName = NonNullable<SquadPlayer["position"]>;
+
+// The player page (T29): one career, official games only.
+export type PlayerPage = components["schemas"]["PlayerPage"];
+export type PersonRef = components["schemas"]["PersonRef"];
+export type CareerTotals = components["schemas"]["CareerTotals"];
+export type FootballTotals = components["schemas"]["FootballTotals"];
+export type BasketballTotals = components["schemas"]["BasketballTotals"];
+export type VolleyballTotals = components["schemas"]["VolleyballTotals"];
+export type PlayerPeriod = components["schemas"]["PlayerPeriod"];
+export type PlayerSeason = components["schemas"]["PlayerSeason"];
+export type CompetitionTotals = components["schemas"]["CompetitionTotals"];
+export type KindTotals = components["schemas"]["KindTotals"];
+export type TitleGroup = components["schemas"]["TitleGroup"];
+export type OpponentTotals = components["schemas"]["OpponentTotals"];
+export type FootName = NonNullable<PlayerPage["foot"]>;

@@ -1,0 +1,41 @@
+import { TrophyIcon } from "@/components/ui/trophy-icon";
+import type { PlayerModel } from "@/lib/player/model";
+import styles from "./titles-card.module.css";
+
+/** "10 תארים": a row per competition with its trophy, the count and the seasons. Shown twice (a
+ * card of its own on phones, in the career section from 48rem); CSS shows one. */
+export function TitlesCard({
+  titles,
+  headingId,
+  level,
+}: {
+  titles: NonNullable<PlayerModel["titles"]>;
+  headingId?: string;
+  /** The heading's level: 2 as a card of its own, 3 inside the career section. */
+  level: 2 | 3;
+}) {
+  const Heading = level === 2 ? "h2" : "h3";
+  return (
+    <div className={styles.card}>
+      <Heading id={headingId} className={styles.heading}>
+        {titles.heading}
+      </Heading>
+      <ul className={styles.list}>
+        {titles.rows.map((row) => (
+          <li key={row.key} className={styles.item}>
+            <span className={styles.trophy} aria-hidden="true">
+              <TrophyIcon />
+            </span>
+            <div>
+              <b className={styles.name}>
+                {row.count === null ? null : `${row.count} · `}
+                {row.name}
+              </b>
+              <p className={styles.seasons}>{row.seasons}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

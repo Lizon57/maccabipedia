@@ -9,6 +9,7 @@ from maccabipedia.api.schemas import (
     ErrorResponse,
     GameDetail,
     Health,
+    PlayerPage,
     SeasonGames,
     SeasonSummary,
     SportSummary,
@@ -67,6 +68,14 @@ def get_season_games(
 @router.get("/sports/{sport}/games/{game_id}", response_model=GameDetail, responses=NOT_FOUND)
 def get_game(sport: Sport, game_id: int, store: StoreDep) -> GameDetail:
     found = store.game(sport, game_id)
+    if found is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return found
+
+
+@router.get("/players/{player_id}", response_model=PlayerPage, responses=NOT_FOUND)
+def get_player(player_id: int, store: StoreDep) -> PlayerPage:
+    found = store.player(player_id)
     if found is None:
         raise HTTPException(status_code=404, detail="Not Found")
     return found

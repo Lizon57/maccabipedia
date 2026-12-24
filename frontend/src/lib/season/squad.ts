@@ -30,9 +30,8 @@ import {
   TOP_SCORER_LABEL,
   winsText,
 } from "../labels";
-
-/** The profile icons, by the name the legend gives them. */
-export type IconKind = keyof typeof ICON_LABEL;
+import { ICON_ORDER, type IconKind, type LegendItem } from "../legend";
+import { playerHref } from "../routes";
 
 /** A text with a phone form; `short` equals `full` when the words do not change. */
 export type Words = { full: string; short: string };
@@ -43,6 +42,8 @@ export const FEW_GAMES_MAX = 3;
 export type PlayerCard = {
   id: number;
   name: string;
+  /** His player page, or null (the page is off, or he has none: the name stays plain text). */
+  href: string | null;
   /** null: no badge (never "לא ידוע"). 0 is a real number. */
   number: number | null;
   games: Words;
@@ -55,7 +56,13 @@ export type PlayerCard = {
 
 export type FewGamesLine = {
   prefix: string;
-  items: { id: number; number: number | null; name: string; note: string | null }[];
+  items: {
+    id: number;
+    number: number | null;
+    name: string;
+    href: string | null;
+    note: string | null;
+  }[];
 };
 
 export type PositionRow = {
@@ -84,13 +91,6 @@ export type StaffCardModel = {
   form: StaffForm;
 };
 
-export type LegendItem = {
-  key: string;
-  kind: "icon" | "top-scorer";
-  icon?: IconKind;
-  label: string;
-};
-
 export type SquadModel = {
   title: string;
   /** "לפי ההרכבים הידועים" when some official game has no or a short lineup; else null. */
@@ -103,8 +103,6 @@ export type SquadModel = {
   legend: LegendItem[];
   topScorerLabel: string;
 };
-
-const ICON_ORDER: IconKind[] = ["captain", "home", "naturalized", "foreign"];
 
 function iconsOf(player: SquadPlayer): IconKind[] {
   const has: Record<IconKind, boolean> = {
@@ -126,6 +124,7 @@ function cardOf(sport: Sport, player: SquadPlayer): PlayerCard {
   return {
     id: player.person.id,
     name: player.person.name,
+    href: playerHref(player.person),
     number: player.number,
     games: { full: playerGamesText(player.games), short: playerGamesShort(player.games) },
     // A player who never played shows only "לא שיחק".
@@ -158,6 +157,7 @@ function fewLine(sport: Sport, few: SquadPlayer[]): FewGamesLine {
       id: p.person.id,
       number: p.number,
       name: p.person.name,
+      href: playerHref(p.person),
       // A goal or point count in brackets; "לא שיחק" for one who never played.
       note: p.games > 0 ? scoredText(sport, p.scored) : NEVER_PLAYED,
     })),

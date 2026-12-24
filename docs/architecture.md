@@ -1,6 +1,6 @@
 # Architecture, what runs today
 
-Status: current, after T43 (D108, D109, D112). This page is only what exists; the planned parts
+Status: current, after T29 and T43 (D108, D109, D112, D113). This page is only what exists; the planned parts
 (database, CDN, bots, chatbot) are in `stack.md` and `launch-phases.md`. Detail lives in
 `data-pipeline.md`, `api.md` and `frontend.md`.
 

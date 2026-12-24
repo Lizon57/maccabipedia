@@ -18,6 +18,7 @@ AwardedName = Literal["win", "loss"]
 PenaltiesName = Literal["won", "lost"]
 TitleName = Literal["championship", "trophy"]
 CompetitionKindName = Literal["league", "cup", "international", "other"]
+FootName = Literal["right", "left", "both"]
 
 
 class _Model(BaseModel):
@@ -126,6 +127,10 @@ class PersonRef(_Model):
     name: str
     placeholder: bool = Field(
         description="The wiki's stand-in for an unknown player (`לא-ידוע-…`): show `לא ידוע`."
+    )
+    has_page: bool = Field(
+        description="A Maccabi player who took part in at least one official game: "
+        "`GET /api/players/{id}` answers for him (T29). False for everyone else."
     )
 
 
@@ -320,3 +325,132 @@ class GameDetail(GameSummary):
     boxscore: Boxscore | None = Field(
         description="Lineups, events and period scores; null when the game has no player rows."
     )
+
+
+# The player page (T29): one career, official games only (D82), one request per page (D65).
+# Seasons, periods and title years come oldest first; the page turns them round.
+class FootballTotals(_Model):
+    starts: int = Field(description="Official games he started.")
+    penalties: int = Field(description="Goals from a penalty (own goals never count).")
+    assists: int
+    yellow: int = Field(description="Yellow cards (a second yellow is not counted here).")
+    red: int = Field(description="Red cards, a second yellow included.")
+    clean_sheets: int = Field(description="Games he started as the goalkeeper with a clean sheet.")
+
+
+class BasketballTotals(_Model):
+    """Stored sums over all his games; a sum is null when the stat is recorded in under half of
+    them (a stat is recorded in a game when at least two Maccabi players have a value in it; shot
+    counts by their attempts). Points are `CareerTotals.scored`."""
+
+    two_made: int | None
+    two_att: int | None
+    three_made: int | None
+    three_att: int | None
+    ft_made: int | None
+    ft_att: int | None
+    rebounds: int | None
+    assists: int | None
+    steals: int | None
+    partial: bool = Field(
+        description="Some of these stats are recorded in fewer games than he played, so their "
+        "sums miss games (or are null)."
+    )
+
+
+class VolleyballTotals(_Model):
+    best: int | None = Field(description="Most points in one game; null when none is known.")
+    ten_plus: int | None = Field(
+        description="Games with 10 or more points; null when no game's points are known."
+    )
+
+
+class CareerTotals(_Model):
+    """What a row of the career table says. The sport's own part is set, the other two are null."""
+
+    games: int = Field(description="Official games he took part in.")
+    wins: int = Field(description="By the site's result rule: a shoot-out decides.")
+    draws: int
+    losses: int
+    scored: int | None = Field(
+        description="Goals (football) or points (basketball, volleyball) over the games where "
+        "it is known; null when no game has it."
+    )
+    scored_games: int = Field(
+        description="Games where `scored` is known (below `games`: some are missing)."
+    )
+    football: FootballTotals | None
+    basketball: BasketballTotals | None
+    volleyball: VolleyballTotals | None
+
+
+class CompetitionTotals(_Model):
+    competition: CompetitionRef
+    total: CareerTotals
+
+
+class PlayerSeason(_Model):
+    season: SeasonRef
+    captain: bool = Field(description="Captain in this season (the squad's rule).")
+    titles: int = Field(description="Titles of this season, official, that he took part in.")
+    total: CareerTotals
+    competitions: list[CompetitionTotals] = Field(description="By the date of the first game.")
+
+
+class PlayerPeriod(_Model):
+    first_game: date
+    last_game: date
+    current: bool = Field(
+        description="No known season of the sport comes after his last one (still at Maccabi)."
+    )
+    total: CareerTotals
+    seasons: list[PlayerSeason] = Field(description="Oldest first.")
+
+
+class KindTotals(_Model):
+    kind: CompetitionKindName
+    total: CareerTotals
+    competitions: list[CompetitionTotals] = Field(description="Most games first.")
+
+
+class TitleGroup(_Model):
+    title: TitleName
+    name: str = Field(description="`אליפות` for every league, else the competition's name.")
+    seasons: list[str] = Field(description="Season labels, oldest first.")
+
+
+class OpponentTotals(_Model):
+    opponent: TeamRef
+    total: CareerTotals
+
+
+class PlayerPage(_Model):
+    sport: Sport
+    person: PersonRef
+    foreign_name: str | None
+    position: PositionName | None
+    birth_date: str | None = Field(
+        description="As stored: `1987-07-25`, or only the year (`1909`) when that is all known."
+    )
+    death_date: str | None = Field(description="As `birth_date`.")
+    birth_city: str | None
+    birth_country: str | None
+    height_cm: int | None
+    foot: FootName | None = Field(description="Football only.")
+    numbers: list[int] = Field(description="Shirt numbers, most worn first; none over 99.")
+    captain: bool = Field(description="Captain in at least one season.")
+    home_player: bool
+    naturalized: bool
+    foreign: bool
+    total: CareerTotals
+    periods: list[PlayerPeriod] = Field(
+        description="Oldest first; one unless he left and came back."
+    )
+    titles: list[TitleGroup] = Field(
+        description="Leagues as one `אליפות` row, then league, cup, international, other."
+    )
+    kinds: list[KindTotals] = Field(description="Only the kinds he played in.")
+    opponents: list[OpponentTotals] = Field(
+        description="The 15 opponents with the most games (then by name)."
+    )
+    opponent_count: int = Field(description="All his opponents.")

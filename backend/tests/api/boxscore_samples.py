@@ -13,7 +13,7 @@ from maccabipedia.api.schemas import (
 
 
 def _person(person_id: int, name: str, *, placeholder: bool = False) -> PersonRef:
-    return PersonRef(id=person_id, name=name, placeholder=placeholder)
+    return PersonRef(id=person_id, name=name, placeholder=placeholder, has_page=False)
 
 
 def _player(
