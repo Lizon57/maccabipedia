@@ -30,6 +30,7 @@ COMPETITION = Competition(
     is_cup=False,
     is_international=False,
     is_official=True,
+    shelf_rank=None,
 )
 UNOFFICIAL = Competition(
     id=21,
@@ -39,6 +40,7 @@ UNOFFICIAL = Competition(
     is_cup=True,
     is_international=False,
     is_official=False,
+    shelf_rank=None,
 )
 CUP = Competition(
     id=22,
@@ -48,6 +50,7 @@ CUP = Competition(
     is_cup=True,
     is_international=False,
     is_official=True,
+    shelf_rank=None,
 )
 VENUE = Venue(id=30, name="בלומפילד")
 REFS = Refs(
@@ -290,6 +293,7 @@ def _entry(competition_id: int, result: str | None) -> Achievement:
     return Achievement(
         season_id=5,
         competition_id=competition_id,
+        edition=None,
         result=result,
         wiki_page_id=1,
         wiki_page_name="x",

@@ -205,6 +205,7 @@ def make_game(**overrides: object) -> Game:
         "awarded": None,
         "awarded_maccabi": None,
         "awarded_opponent": None,
+        "won_title": False,
         "wiki_page_id": 1,
         "wiki_page_name": "x",
     }

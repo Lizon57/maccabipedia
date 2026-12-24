@@ -3,11 +3,13 @@ from pathlib import Path
 
 import pytest
 from pydantic import TypeAdapter, ValidationError
+from pydantic_core import PydanticUndefined
 
 from maccabipedia.dataset.tables.common import unescape_row
 from maccabipedia.dataset.tables.game_rows import SPORT_COLUMNS, decode_games
+from maccabipedia.domain import models
 from maccabipedia.domain.enums import Sport
-from maccabipedia.domain.models import Game, Team
+from maccabipedia.domain.models import Game, Row, Team
 
 FIXTURES = Path(__file__).parent / "fixtures" / "data" / "raw" / "cargo"
 
@@ -62,6 +64,21 @@ def test_strict_types() -> None:
 def test_team_requires_every_field() -> None:
     with pytest.raises(ValidationError):
         Team.model_validate_json('{"id": 1, "name": "x"}')
+
+
+def test_no_row_model_has_a_default() -> None:
+    """A file written before a field existed must fail to parse (T43): the API start checks
+    hashes and shape only, so a default would let an older build be served."""
+    found = [
+        value
+        for value in vars(models).values()
+        if isinstance(value, type) and issubclass(value, Row) and value is not Row
+    ]
+    assert len(found) >= 12
+    for model in found:
+        for name, field in model.model_fields.items():
+            assert field.default is PydanticUndefined, f"{model.__name__}.{name} has a default"
+            assert field.default_factory is None, f"{model.__name__}.{name} has a default"
 
 
 def test_fixture_games_decode_for_every_sport() -> None:

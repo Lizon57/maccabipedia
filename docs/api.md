@@ -1,6 +1,6 @@
 # Read API
 
-Status: current, after T04, T07, T15, T30, T31, T35 and T36 (D64–D66, D82, D83, D94–D96, D102, D103, D105, D106, D108, D109). Code in `backend/src/maccabipedia/api/`; the
+Status: current, after T04, T07, T15, T30, T31, T35, T36 and T43 (D64–D66, D82, D83, D94–D96, D102, D103, D105, D106, D108, D109, D112). Code in `backend/src/maccabipedia/api/`; the
 contract is the committed `backend/openapi.json`. Writes, auth, paging and caching tags
 are not built yet.
 
@@ -8,7 +8,7 @@ are not built yet.
 
 | Command (from `backend/`) | Does |
 |---|---|
-| `uv run mp-api serve [--data-dir PATH] [--host H] [--port N]` | Loads the data folder (`--data-dir`, else `$MP_DATA_DIR`, else the checkout) after `check`; invalid data stops start-up, and so does a missing `static/` (the message says to run `mp-data build`). Serves on `127.0.0.1:8000` |
+| `uv run mp-api serve [--data-dir PATH] [--host H] [--port N]` | Loads the data folder (`--data-dir`, else `$MP_DATA_DIR`, else the checkout) after `check_files` (manifest, format version, hashes; not the row rules, D112); a changed or missing file, a file that does not fit its model, a single-file table missing from both disk and manifest, or a missing `static/` stops start-up, with one line per problem naming the file (the message says to run `mp-data build`). Serves on `127.0.0.1:8000` |
 | `uv run mp-api openapi [--check]` | Writes `backend/openapi.json` (deterministic); `--check` exits 1 if it differs. A test fails on drift (D12) |
 
 ## Endpoints (all GET, JSON, under `/api`)
@@ -25,7 +25,7 @@ are not built yet.
   global: another sport's game or a team ID is a 404).
 - `{season}`: the label with `-` for `/` (`1976-77`, `1999-00`); a single-year label is
   its own slug (`1937`). Pattern `^\d{4}(-\d{2})?$`. A label of any other shape stops
-  start-up.
+  the build (`validate.check`), not the start (D112).
 - Any bad or unknown path value is 404 `{"detail": "Not Found"}`; the spec lists no 422.
 - **A season with titles and no games** (T36; football 1937/38 and 1943 on the whole wiki, volleyball 1972/73 and 1985/86 too once T32 rules on their competitions; none in the committed slice): listed, and its season answers 200 with a zero `Record`, `games: []`, its `achievements` and a `squad` with no players or coaches. A season with neither games nor a shown title is a 404. `openapi.json` did not change.
 - **After a schema change** (a model or route edit): `uv run mp-api openapi` in `backend/`, then `pnpm api:types` in `frontend/`. Until then the site's gate shows the 503 page (the API's `openapi_sha256` differs from `OPENAPI_SHA256` in `schema.gen.ts`); in development the page and the server log say so and name both commands (`frontend.md`).

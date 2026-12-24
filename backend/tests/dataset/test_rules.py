@@ -135,5 +135,6 @@ def test_competition_kind(
         is_cup=cup,
         is_international=international,
         is_official=True,
+        shelf_rank=None,
     )
     assert competition_kind(competition) is kind

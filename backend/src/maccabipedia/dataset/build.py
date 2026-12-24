@@ -53,11 +53,9 @@ from maccabipedia.dataset.tables.common import (
     unescape_row,
 )
 from maccabipedia.dataset.tables.game_rows import DecodedGame
-from maccabipedia.dataset.validate import CheckError
+from maccabipedia.dataset.validate import FORMAT_VERSION, CheckError
 from maccabipedia.domain.enums import Sport
 from maccabipedia.text.names import match_key
-
-FORMAT_VERSION = 2
 
 # Lookup tables per sport: (opponents, venues, competitions).
 LOOKUP_TABLES: dict[Sport, tuple[str, str, str]] = {

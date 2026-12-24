@@ -204,7 +204,7 @@ Twenty-two changes in four groups, by when they must land. Effort: S is a day or
 
 7. Identity by wiki page ID with an alias map; T11 widened to people and venues. L
 8. Build problems as records instead of text. M
-9. A fast data check, and a hash-only check when the API starts. M
+9. A fast data check, and a hash-only check when the API starts. M. **Done** (T43, D112)
 10. Test fixtures apart from the committed data. M
 11. Count the season pages that carry captains and staff, and stop on a sharp fall (bug 5). S
 

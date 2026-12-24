@@ -238,6 +238,58 @@ def test_check_catches_a_season_file_mismatch_and_bad_fixture(built_copy: Path) 
     assert "outside" in text
 
 
+def test_check_lists_a_field_missing_from_a_file(built_copy: Path) -> None:
+    """A defaulted field used to parse without its column (T43): now it is a problem."""
+    path = built_copy / "static" / "football" / "games" / "1976-77.json"
+    rows = read(path)
+    for row in rows:
+        del row["won_title"]
+    path.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    with pytest.raises(validate.CheckError) as caught:
+        validate.check(built_copy)
+    assert any(
+        p.startswith("football/games/1976-77.json: ") and "invalid value" in p and "won_title" in p
+        for p in caught.value.problems
+    )
+
+
+def test_check_lists_a_cut_off_file_and_still_checks_the_others(built_copy: Path) -> None:
+    static = built_copy / "static"
+    cut = static / "football" / "games" / "1976-77.json"
+    cut.write_bytes(cut.read_bytes()[:-20])
+    football_team = read(static / "football" / "teams.json")[0]["id"]
+    other = static / "basketball" / "games" / "1976-77.json"
+    rows = read(other)
+    rows[0]["opponent_id"] = football_team
+    other.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    with pytest.raises(validate.CheckError) as caught:
+        validate.check(built_copy)
+    problems = caught.value.problems
+    [cut_problem] = [
+        p for p in problems if p.startswith("football/games/1976-77.json: ") and "invalid" in p
+    ]
+    assert len(cut_problem) < 400  # not the whole file (pydantic's `input`)
+    assert any("not a basketball team" in p for p in problems)
+
+
+def test_check_catches_rows_not_sorted_by_id(built_copy: Path) -> None:
+    path = built_copy / "static" / "football" / "teams.json"
+    rows = read(path)
+    rows.reverse()
+    path.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    with pytest.raises(validate.CheckError, match=r"teams\.json: rows are not sorted by id"):
+        validate.check(built_copy)
+
+
+def test_check_catches_achievements_not_sorted_by_their_key(built_copy: Path) -> None:
+    path = built_copy / "static" / "football" / "achievements.json"
+    rows = read(path)
+    rows.reverse()
+    path.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    with pytest.raises(validate.CheckError, match="not sorted by season, competition and edition"):
+        validate.check(built_copy)
+
+
 def test_manifest_lists_every_static_file_with_its_sha256(built: Built) -> None:
     static = built.path / "static"
     manifest = read(static / "manifest.json")

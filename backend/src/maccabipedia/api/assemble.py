@@ -2,8 +2,8 @@
 
 Every store (static today, Postgres later) fills a `Refs` and calls these functions, so the
 derived facts (result, shown score, record) and the enum names are built in one place.
-A reference missing from `Refs` raises `KeyError`: `validate.check` guarantees it cannot
-happen, so it is a bug, not a 404.
+A reference missing from `Refs` raises `KeyError`: the build and CI (`mp-data check`)
+guarantee it cannot happen, the start does not, so it is a bug, not a 404.
 """
 
 from collections.abc import Iterable, Mapping

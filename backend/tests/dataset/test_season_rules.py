@@ -2,12 +2,14 @@
 
 import hashlib
 import json
+import re
 from datetime import date
 from pathlib import Path
 from typing import Any
 
 import pytest
 
+from maccabipedia.api.schemas import SEASON_SLUG_PATTERN
 from maccabipedia.dataset import build, validate
 from maccabipedia.dataset.ids import IdRegistry, competition_key, season_key
 from maccabipedia.dataset.tables import achievements, competitions, seasons, venues
@@ -20,6 +22,7 @@ from maccabipedia.domain.season_slug import (
     date_allowed,
     date_in_label,
     is_multi_year,
+    season_slug,
     season_years,
 )
 from maccabipedia.text.names import match_key
@@ -97,6 +100,43 @@ def test_check_wants_seasons_in_year_order_and_a_known_shape(built_copy: Path) -
         validate.check(built_copy)
 
 
+def test_check_refuses_a_season_label_of_an_unknown_shape(built_copy: Path) -> None:
+    """The label's shape is a rule of the check (and so of the build's swap), not of the start."""
+    path = built_copy / "static" / "seasons.json"
+    rows = json.loads(path.read_text(encoding="utf-8"))
+    rows.append({"id": 10_000_000, "label": "1976/1977", "start_year": 1976})
+    path.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    with pytest.raises(validate.CheckError, match=r"1976/1977.*has an unknown shape"):
+        validate.check(built_copy)
+
+
+@pytest.mark.parametrize(
+    "label",
+    [
+        "1937",
+        "1976/77",
+        "1999/00",
+        "1966/68",
+        "1976/1977",
+        "76/77",
+        "1976/7",
+        "1976/197",
+        "",
+        "אחר",
+        "1976/77x",
+    ],
+)
+def test_a_label_gives_a_url_slug_exactly_when_the_check_accepts_its_shape(label: str) -> None:
+    """The check's label rule and the API's URL pattern stay in step (the store no longer
+    repeats the rule at start). A label that already is a slug (`1976-77`) is left out."""
+    try:
+        season_years(label)
+        accepted = True
+    except ValueError:
+        accepted = False
+    assert accepted is (re.fullmatch(SEASON_SLUG_PATTERN, season_slug(label)) is not None)
+
+
 # --- Game date against the season's years --------------------------------------------------
 
 # label, date, inside the label itself, allowed (one year before its first or after its last)
@@ -153,6 +193,7 @@ def test_check_backs_up_the_date_window_on_every_label_shape(
         awarded=None,
         awarded_maccabi=None,
         awarded_opponent=None,
+        won_title=False,
         wiki_page_id=5,
         wiki_page_name="x",
     )

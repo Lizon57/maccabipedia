@@ -1,25 +1,25 @@
 """StaticStore: `data/static/` loaded once into memory (D65).
 
-`load` runs `validate.check` first (a `CheckError` stops start-up), then parses each file with
-its dataset model and builds the indexes. After that it is read-only, so it is safe to share
+`load` runs `validate.check_files` first (manifest, format version and hashes; a `CheckError`
+stops start-up), then parses each file with its dataset model, a file that does not fit its model
+being a `CheckError` too, and builds the indexes. The row rules are `mp-data check`'s, run by the
+build and CI, not at start (D112). After that it is read-only, so it is safe to share
 across FastAPI's thread pool. Response models are built per request by `assemble.py`.
 """
 
 import hashlib
-import re
 from collections import defaultdict
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Self
 
-from pydantic import BaseModel, TypeAdapter
+from pydantic import BaseModel, ValidationError
 
 from maccabipedia.api import assemble, boxscore, squad
 from maccabipedia.api.assemble import Refs
 from maccabipedia.api.boxscore import BoxscoreRows
 from maccabipedia.api.schemas import (
-    SEASON_SLUG_PATTERN,
     Achievement,
     GameDetail,
     Record,
@@ -28,6 +28,7 @@ from maccabipedia.api.schemas import (
     SportSummary,
 )
 from maccabipedia.dataset import validate
+from maccabipedia.dataset.validate_squad import HAS_SEASON_TEXT
 from maccabipedia.domain import shelf
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import Achievement as AchievementRow
@@ -51,8 +52,29 @@ from maccabipedia.domain.models import (
 from maccabipedia.domain.season_slug import season_slug, season_years
 
 
+def _name(path: Path) -> str:
+    """The file's name as the check writes it: relative to the folder with ``manifest.json``."""
+    static = next(parent for parent in path.parents if (parent / "manifest.json").exists())
+    return path.relative_to(static).as_posix()
+
+
 def _read[M: BaseModel](path: Path, model: type[M]) -> list[M]:
-    return TypeAdapter(list[model]).validate_json(path.read_bytes())  # type: ignore[valid-type]
+    """One file's rows; a missing file or one that does not fit its model stops start-up."""
+    if not path.exists():
+        raise validate.CheckError([f"{_name(path)}: file is missing (run `mp-data build`)"])
+    try:
+        return validate.read_rows(path, model)
+    except ValidationError as error:
+        first = error.errors()[0]
+        where = ", ".join(
+            f"{'row' if index == 0 else 'field'} {part}" for index, part in enumerate(first["loc"])
+        )
+        raise validate.CheckError(
+            [
+                f"{_name(path)}: {error.error_count()} invalid value(s), the first"
+                f"{' at ' + where if where else ''}: {first['msg']} (run `mp-data build`)"
+            ]
+        ) from None
 
 
 def _read_all[M: BaseModel](folder: Path, model: type[M]) -> list[M]:
@@ -63,9 +85,9 @@ def _read_all[M: BaseModel](folder: Path, model: type[M]) -> list[M]:
     return rows
 
 
-def _read_if_there[M: BaseModel](path: Path, model: type[M]) -> list[M]:
+def _read_season_text[M: BaseModel](path: Path, model: type[M], sport: Sport) -> list[M]:
     """A single-file table that only some sports have (football has no captains or staff)."""
-    return _read(path, model) if path.exists() else []
+    return _read(path, model) if sport in HAS_SEASON_TEXT else []
 
 
 def _read_officials(folder: Path) -> dict[int, list[Official]]:
@@ -142,17 +164,10 @@ class StaticStore:
 
     @classmethod
     def load(cls, data_dir: Path) -> Self:
-        validate.check(data_dir)  # raises CheckError with every problem
+        validate.check_files(data_dir)  # raises CheckError with every problem
         static = data_dir / "static"
         data_version = hashlib.sha256((static / "manifest.json").read_bytes()).hexdigest()
         seasons = _read(static / "seasons.json", Season)
-        for season in seasons:
-            slug = season_slug(season.label)
-            if not re.fullmatch(SEASON_SLUG_PATTERN, slug):
-                raise ValueError(
-                    f"season {season.id}: label {season.label!r} has an unknown shape "
-                    f"(slug {slug!r} does not match {SEASON_SLUG_PATTERN})"
-                )
         season_by_id = {season.id: season for season in seasons}
         venues = {venue.id: venue for venue in _read(static / "venues.json", Venue)}
         people = {person.id: person for person in _read(static / "people.json", Person)}
@@ -195,10 +210,10 @@ class StaticStore:
             listed = set(by_season) | set(shelves)
             officials = _read_officials(folder)
             captains: dict[str, set[int]] = defaultdict(set)
-            for captain in _read_if_there(folder / "season_captains.json", SeasonCaptain):
+            for captain in _read_season_text(folder / "season_captains.json", SeasonCaptain, sport):
                 captains[season_slug(season_by_id[captain.season_id].label)].add(captain.person_id)
             staff: dict[str, list[SeasonStaff]] = defaultdict(list)
-            for member in _read_if_there(folder / "season_staff.json", SeasonStaff):
+            for member in _read_season_text(folder / "season_staff.json", SeasonStaff, sport):
                 staff[season_slug(season_by_id[member.season_id].label)].append(member)
             data[sport] = _SportData(
                 refs=refs,

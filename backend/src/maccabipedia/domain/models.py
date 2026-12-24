@@ -4,6 +4,10 @@ Field order is the order written to the files (the sample record in the T01 task
 Rows are strict and reject unknown fields, so a sport, a weekday or a sport-only column
 cannot slip in. Load files with ``model_validate_json`` / ``TypeAdapter.validate_json``
 (strict mode accepts JSON integers for the enums there).
+
+No field has a default: a file written before a field existed must fail to parse, because
+the API start checks only hashes and shape (T43). A change that keeps the shape but changes
+what a field means raises ``validate.FORMAT_VERSION``.
 """
 
 from datetime import date
@@ -47,7 +51,7 @@ class Competition(Row):
     is_international: bool
     is_official: bool
     # Place on the season shelf (D83, ``shelf.SHELF_ORDER``); null when on no shelf.
-    shelf_rank: int | None = None
+    shelf_rank: int | None
 
 
 class Achievement(Row):
@@ -61,7 +65,7 @@ class Achievement(Row):
 
     season_id: int
     competition_id: int
-    edition: str | None = None
+    edition: str | None
     result: str | None
     wiki_page_id: int
     wiki_page_name: str
@@ -85,7 +89,7 @@ class Game(Row):
     awarded_maccabi: int | None
     awarded_opponent: int | None
     # The wiki marks the game that won a title (its title-game categories); a fact, not derived.
-    won_title: bool = False
+    won_title: bool
     wiki_page_id: int
     wiki_page_name: str
 

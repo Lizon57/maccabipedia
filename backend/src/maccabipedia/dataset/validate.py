@@ -4,10 +4,11 @@ import hashlib
 import json
 from collections import Counter
 from collections.abc import Sequence
+from functools import cache
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from maccabipedia.dataset import validate_squad
 from maccabipedia.domain import shelf
@@ -44,45 +45,48 @@ class CheckError(Exception):
         super().__init__(f"check failed with {len(self.problems)} problem(s):\n{shown}{suffix}")
 
 
+@cache
+def _adapter[M: BaseModel](model: type[M]) -> TypeAdapter[list[M]]:
+    """One list adapter per model: building one per file would cost 0.4 s on the whole wiki."""
+    return TypeAdapter(list[model])  # type: ignore[valid-type]
+
+
+def read_rows[M: BaseModel](path: Path, model: type[M]) -> list[M]:
+    """The one parser of a static file (raises ``ValidationError``); field order is the hash's."""
+    return _adapter(model).validate_json(path.read_bytes())
+
+
 def _load[M: BaseModel](path: Path, model: type[M], static: Path, problems: list[str]) -> list[M]:
-    """Parse one file with its model; rows must also carry exactly the model's fields."""
+    """Parse one file with its model and check its order; a bad file is one more problem."""
     name = path.relative_to(static).as_posix()
     if not path.exists():
         problems.append(f"{name}: file is missing")
         return []
-    raw_rows = json.loads(path.read_text(encoding="utf-8"))
-    rows: list[M] = []
     try:
-        for raw_row in raw_rows:
-            rows.append(model.model_validate_json(json.dumps(raw_row)))
+        rows = read_rows(path, model)
     except ValidationError as error:
-        problems.append(f"{name}: {error.error_count()} invalid value(s): {error.errors()[:3]}")
+        # a whole-file error (cut-off JSON) has no row, and its input is the entire file
+        whole_file = not error.errors()[0]["loc"]
+        shown = error.errors(include_input=not whole_file)[:3]
+        problems.append(f"{name}: {error.error_count()} invalid value(s): {shown}")
         return []
-    expected = list(model.model_fields)
-    for index, raw_row in enumerate(raw_rows):
-        if list(raw_row) != expected:
-            problems.append(f"{name}: row {index} has fields {list(raw_row)}, expected {expected}")
-            break
     if model is Achievement:  # no id: sorted by its key
         keys = [
-            (
-                r.model_dump()["season_id"],
-                r.model_dump()["competition_id"],
-                r.model_dump()["edition"] or "",
-            )
+            (r.season_id, r.competition_id, r.edition or "")
             for r in rows
+            if isinstance(r, Achievement)
         ]
         if keys != sorted(keys):
             problems.append(f"{name}: rows are not sorted by season, competition and edition")
     elif model is Season:  # sorted by year, not by id: later seasons get later ids
-        years = [y for r in rows if (y := _years(r.model_dump()["label"])) is not None]
+        years = [y for r in rows if isinstance(r, Season) and (y := _years(r.label)) is not None]
         if years != sorted(years):
             problems.append(f"{name}: rows are not sorted by first, then last year")
     elif model is not Game and "id" in model.model_fields:
-        ids: list[int] = [row.model_dump()["id"] for row in rows]
+        ids: list[int] = [row.id for row in rows]  # type: ignore[attr-defined]
         if ids != sorted(ids):
             problems.append(f"{name}: rows are not sorted by id")
-    return list(rows)
+    return rows
 
 
 def _check_file_hashes(static: Path, expected: dict[str, str], problems: list[str]) -> None:
@@ -101,27 +105,43 @@ def _check_file_hashes(static: Path, expected: dict[str, str], problems: list[st
             problems.append(f"{name}: sha256 differs from manifest.json")
 
 
-def check(data_dir: Path, static: Path | None = None) -> dict[str, int]:
-    """Validate ``data/static/`` (or the given folder, e.g. the build's ``static.new/``);
-    returns the row count per file or raises ``CheckError``."""
-    static = static if static is not None else data_dir / "static"
-    problems: list[str] = []
+def _check_manifest(static: Path, problems: list[str]) -> dict[str, Any]:
+    """The manifest, its format version and every file's hash; raises when there is no manifest."""
     manifest_path = static / "manifest.json"
     if not manifest_path.exists():
         raise CheckError([f"{manifest_path}: missing (run `mp-data build`)"])
     manifest: dict[str, Any] = json.loads(manifest_path.read_text(encoding="utf-8"))
     if manifest.get("format_version") != FORMAT_VERSION:
         problems.append(f"manifest.json: format_version is not {FORMAT_VERSION}")
-    expected_counts: dict[str, int] = manifest.get("row_counts", {})
     _check_file_hashes(static, manifest.get("file_sha256", {}), problems)
+    return manifest
+
+
+def check_files(data_dir: Path) -> None:
+    """The cheap part of ``check``, run at API start: no row is read; raises ``CheckError``."""
+    problems: list[str] = []
+    _check_manifest(data_dir / "static", problems)
+    if problems:
+        raise CheckError(problems)
+
+
+def check(data_dir: Path, static: Path | None = None) -> dict[str, int]:
+    """Validate ``data/static/`` (or the given folder, e.g. the build's ``static.new/``);
+    returns the row count per file or raises ``CheckError``."""
+    static = static if static is not None else data_dir / "static"
+    problems: list[str] = []
+    manifest = _check_manifest(static, problems)
+    expected_counts: dict[str, int] = manifest.get("row_counts", {})
 
     counts: dict[str, int] = {}
     all_ids: Counter[int] = Counter()
     page_ids: Counter[int] = Counter()
 
-    def record(relative: str, rows: Sequence[BaseModel]) -> None:
+    def record(
+        relative: str, rows: Sequence[Season | Venue | Person | Team | Competition | Game]
+    ) -> None:
         counts[relative] = len(rows)
-        all_ids.update(row.model_dump()["id"] for row in rows)
+        all_ids.update(row.id for row in rows)
 
     def load_here[M: BaseModel](path: Path, model: type[M]) -> list[M]:
         return _load(path, model, static, problems)
@@ -222,13 +242,15 @@ def _check_boxscores(
     person_by_id = {person.id: person for person in people}
     counts: dict[str, int] = {}
 
-    def files[M: BaseModel](name: str, model: type[M]) -> list[tuple[Path, list[M]]]:
+    def files[M: Lineup | Official | FootballEvent | BasketballLine | VolleyballLine | Period](
+        name: str, model: type[M]
+    ) -> list[tuple[Path, list[M]]]:
         found = sorted((folder / name).glob("*.json")) if (folder / name).exists() else []
         loaded = [(path, _load(path, model, static, problems)) for path in found]
         for path, rows in loaded:
             counts[path.relative_to(static).as_posix()] = len(rows)
             for row in rows:
-                game_id = row.model_dump()["game_id"]
+                game_id = row.game_id
                 if game_id not in game_file:
                     problems.append(f"{sport.value} {path.name}: game {game_id} does not exist")
                 elif game_file[game_id] != path.stem:

@@ -9,7 +9,9 @@ import itertools
 import json
 import re
 import shutil
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -17,6 +19,7 @@ from maccabipedia.api import assemble
 from maccabipedia.api.schemas import SEASON_SLUG_PATTERN, Boxscore, GameDetail, Score
 from maccabipedia.api.store.base import Store
 from maccabipedia.api.store.static import StaticStore
+from maccabipedia.dataset import validate
 from maccabipedia.dataset.validate import CheckError
 from maccabipedia.domain import shelf
 from maccabipedia.domain.enums import Sport
@@ -222,25 +225,130 @@ def data_copy(root: Path, tmp_path: Path) -> Path:
     return tmp_path
 
 
-def test_unknown_season_label_shape_stops_start_up(data_copy: Path) -> None:
+def _rewrite(data_copy: Path, relative: str, rows: list[dict[str, Any]]) -> None:
+    """Replace one static file's rows and fix its manifest hash, so only the rows are bad."""
     static = data_copy / "static"
-    seasons = json.loads((static / "seasons.json").read_text("utf-8"))
-    seasons.append({"id": 10_000_000, "label": "1976/1977", "start_year": 1976})
-    changed = json.dumps(seasons, ensure_ascii=False).encode("utf-8")
-    (static / "seasons.json").write_bytes(changed)
+    changed = json.dumps(rows, ensure_ascii=False, indent=2).encode("utf-8")
+    (static / relative).write_bytes(changed)
     manifest = json.loads((static / "manifest.json").read_text("utf-8"))
-    manifest["row_counts"]["seasons.json"] += 1
-    manifest["file_sha256"]["seasons.json"] = hashlib.sha256(changed).hexdigest()
+    manifest["file_sha256"][relative] = hashlib.sha256(changed).hexdigest()
     (static / "manifest.json").write_text(json.dumps(manifest), "utf-8")
 
-    with pytest.raises(CheckError, match=r"1976/1977.*unknown shape"):
-        StaticStore.load(data_copy)
+
+GAMES_FILE = "football/games/1976-77.json"
 
 
-def test_invalid_data_stops_start_up(data_copy: Path) -> None:
-    (data_copy / "static" / "manifest.json").unlink()
-    with pytest.raises(CheckError):
+def _start_problems(data_copy: Path) -> list[str]:
+    with pytest.raises(CheckError) as caught:
         StaticStore.load(data_copy)
+    return caught.value.problems
+
+
+def test_start_up_without_a_build_says_so(tmp_path: Path) -> None:
+    assert _start_problems(tmp_path) == [
+        f"{tmp_path / 'static' / 'manifest.json'}: missing (run `mp-data build`)"
+    ]
+
+
+def test_start_up_refuses_a_hand_edited_missing_and_extra_file(data_copy: Path) -> None:
+    static = data_copy / "static"
+    venues = static / "venues.json"
+    venues.write_bytes(venues.read_bytes() + b"\n")
+    (static / "seasons.json").unlink()
+    (static / "extra.json").write_text("[]\n", "utf-8")
+    assert _start_problems(data_copy) == [
+        "extra.json: file is not in manifest.json",
+        "seasons.json: file is missing",
+        "venues.json: sha256 differs from manifest.json",
+    ]
+
+
+def test_start_up_refuses_another_format_version(data_copy: Path) -> None:
+    path = data_copy / "static" / "manifest.json"
+    manifest = json.loads(path.read_text("utf-8"))
+    manifest["format_version"] = 1
+    path.write_text(json.dumps(manifest), "utf-8")
+    assert _start_problems(data_copy) == ["manifest.json: format_version is not 2"]
+
+
+def _games(data_copy: Path) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = json.loads((data_copy / "static" / GAMES_FILE).read_text("utf-8"))
+    return rows
+
+
+@pytest.mark.parametrize(
+    ("damage", "words"),
+    [
+        (lambda row: row.pop("won_title"), "won_title"),  # a file from before the field
+        (lambda row: row.update(weekday=3), "weekday"),
+        (lambda row: row.update(crowd="many"), "crowd"),
+    ],
+    ids=["missing", "added", "other type"],
+)
+def test_start_up_refuses_a_field_missing_added_or_of_another_type_with_the_hashes_right(
+    data_copy: Path, damage: Callable[[dict[str, Any]], object], words: str
+) -> None:
+    rows = _games(data_copy)
+    damage(rows[1])
+    _rewrite(data_copy, GAMES_FILE, rows)
+    [problem] = _start_problems(data_copy)
+    assert problem.startswith(f"{GAMES_FILE}: 1 invalid value(s), the first at row 1")
+    assert words in problem
+    assert problem.endswith("(run `mp-data build`)")
+    assert len(problem) < 400  # one line, not one per row
+
+
+def test_start_up_names_a_file_that_is_cut_off(data_copy: Path) -> None:
+    path = data_copy / "static" / GAMES_FILE
+    cut = path.read_bytes()[:-20]
+    path.write_bytes(cut)
+    manifest_path = data_copy / "static" / "manifest.json"
+    manifest = json.loads(manifest_path.read_text("utf-8"))
+    manifest["file_sha256"][GAMES_FILE] = hashlib.sha256(cut).hexdigest()
+    manifest_path.write_text(json.dumps(manifest), "utf-8")
+    [problem] = _start_problems(data_copy)
+    assert problem.startswith(f"{GAMES_FILE}: 1 invalid value(s), the first")
+
+
+def test_start_up_does_not_run_the_row_rules(
+    data_copy: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Rows that break a rule with the hashes right start (only `mp-data check` tells, D112),
+    and the start never calls `validate.check`."""
+    rows = _games(data_copy)
+    rows.reverse()  # games no longer sorted by date and id
+    _rewrite(data_copy, GAMES_FILE, rows)
+    with pytest.raises(CheckError, match="not sorted by date and id"):
+        validate.check(data_copy)
+
+    def refuse(*_: object, **__: object) -> None:
+        raise AssertionError("the start must not run validate.check")
+
+    monkeypatch.setattr(validate, "check", refuse)
+    store = StaticStore.load(data_copy)
+    assert store.sports()
+
+
+@pytest.mark.parametrize(
+    "relative",
+    [
+        "seasons.json",
+        "football/teams.json",
+        "football/profiles.json",
+        "basketball/season_staff.json",
+    ],
+)
+def test_start_up_refuses_a_file_missing_from_disk_and_manifest(
+    data_copy: Path, relative: str
+) -> None:
+    """An older build from before a table existed: no hash tells, so the read must."""
+    static = data_copy / "static"
+    (static / relative).unlink()
+    manifest_path = static / "manifest.json"
+    manifest = json.loads(manifest_path.read_text("utf-8"))
+    del manifest["file_sha256"][relative]
+    manifest_path.write_text(json.dumps(manifest), "utf-8")
+    assert _start_problems(data_copy) == [f"{relative}: file is missing (run `mp-data build`)"]
 
 
 def test_achievements_equal_season_shelf_of_the_rows(store: Store, root: Path) -> None:

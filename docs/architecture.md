@@ -1,6 +1,6 @@
 # Architecture, what runs today
 
-Status: current, after T36 (D108, D109). This page is only what exists; the planned parts
+Status: current, after T43 (D108, D109, D112). This page is only what exists; the planned parts
 (database, CDN, bots, chatbot) are in `stack.md` and `launch-phases.md`. Detail lives in
 `data-pipeline.md`, `api.md` and `frontend.md`.
 
@@ -33,7 +33,7 @@ Next.js site (127.0.0.1:3000)   proxy.ts (gate) -> pages, rendered per request
 ## The API (`mp-api`)
 
 - Read only, JSON, `StaticStore` in memory behind a `Store` protocol; the contract is `backend/openapi.json`.
-- Reads and checks the whole folder at start and holds no file after, so a new build is picked up by a restart.
+- At start it checks the manifest, the format version, every file's hash and that each file fits its model; the row rules are the build's and CI's (`mp-data check`, D112). It holds no file after, so a new build is picked up by a restart.
 - `/api/health` answers `status`, `data_version` and `openapi_sha256` (D85).
 
 ## The site (`frontend/`)

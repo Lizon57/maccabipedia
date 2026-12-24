@@ -26,6 +26,7 @@ def entry(competition_id: int, result: str | None = None) -> Achievement:
     return Achievement(
         season_id=1,
         competition_id=competition_id,
+        edition=None,
         result=result,
         wiki_page_id=10,
         wiki_page_name="עונת 1976/77",
