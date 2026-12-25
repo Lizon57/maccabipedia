@@ -2,12 +2,18 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { basketballGame, GOLDEN_SET, volleyballGame } from "@/lib/game/period-stats.fixtures";
+import { buildPeriods } from "@/lib/game/periods";
 import { PeriodStrip } from "./period-strip";
 
-const html = (
-  boxscore: Parameters<typeof PeriodStrip>[0]["boxscore"],
-  sport: "basketball" | "volleyball",
-) => renderToStaticMarkup(createElement(PeriodStrip, { boxscore, sport }));
+const html = (boxscore: Parameters<typeof buildPeriods>[0], sport: "basketball" | "volleyball") => {
+  const [maccabi, opponent] = boxscore.sides;
+  const model = buildPeriods(boxscore, sport, {
+    maccabi: maccabi?.team_name ?? "",
+    opponent: opponent?.team_name ?? "",
+  });
+  if (!model) throw new Error("the fixture has no periods");
+  return renderToStaticMarkup(createElement(PeriodStrip, { model }));
+};
 
 describe("PeriodStrip", () => {
   it("draws a card per quarter with its lead chip, and the legend", () => {

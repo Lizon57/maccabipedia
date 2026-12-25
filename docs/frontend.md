@@ -22,10 +22,9 @@ Next (App Router, Turbopack), React, strict TypeScript, Biome, Vitest, Playwrigh
 | Path | What |
 |---|---|
 | `src/app/` | Routes. `layout.tsx` owns the skip link, the header and one full-width `<main>`: pages never add their own `<main>` and put content in `PageColumn`. The error pages: "The gate" |
-| `src/lib/api/` | `schema.gen.ts` is generated, never edited; `client.ts` is the one server-side `no-store` client (D68) |
+| `src/lib/api/` | `schema.gen.ts` is generated, never edited; `client.ts`: the one server-side `no-store` client (D68) |
 | `src/lib/` | Flat shared helpers: `routes.ts` (the URL table, D74: flip `BUILT.<kind>` when a page lands), `labels.ts`, `nav.ts` (the one menu definition) |
-| `src/lib/<page>/` | A page's view-models, as data, with their tests (D91) |
-| `src/components/shell/`, `ui/`, `<page>/` | The header and nav; shared blocks (server components, CSS modules); page-only blocks |
+| `src/lib/<page>/`, `src/components/<page>/` | A page's view-models and blocks (D91); shared blocks in `ui/`, the header in `shell/` |
 
 - `client.ts`: a 5 s budget per call, body included; a failure is an `ApiError`; a 404 gives `null`.
 
@@ -45,8 +44,7 @@ A header only (footer: T16); what it shows: `pages/shell.md`. One DOM serves bot
 - **Menu:** defined only in `lib/nav.ts`. An entry with `href: null` is a page not built: grey text with a screen-reader "(בקרוב)", never an `<a>`. To mark a page built, set its `href` from `routes.links`.
 - **Seasons in the menu:** `/api/menu`, one small kept answer. A failed load leaves only "כל העונות"; the layout reads `headers()` first, outside any try, so every page is per request and `next build` bakes nothing (needs no API).
 - **Sticky header (D120):** it keeps its full room in the page, so nothing moves; `--header-stuck` (on the root) is how much stays, and `scroll-padding` reads it so jumps and focus clear the header. Without scripts it is 0.
-- **Menus** are native `<details name="site-nav">`, no JavaScript needed; on a phone `@media (scripting: none)` shows the nav inline.
-- **Breakpoint 75rem** (phone layout below, tablets included) is in two CSS files and `DESKTOP_QUERY`, kept equal by a test.
+- **Menus** are native `<details name="site-nav">`; with scripts off a phone shows the nav inline.
 
 ## The gate and the error pages (D108, D132)
 
@@ -98,7 +96,8 @@ A header only (footer: T16); what it shows: `pages/shell.md`. One DOM serves bot
 
 ## Opponent page blocks (T19)
 
-- **`ui/jump.ts` `jumpTo(id)`:** an in-page link that scrolls to a heading and focuses it with no `#` entry, because a `#` entry made Back stop on the same page. `ScrollRegion`'s `resetKey` scrolls a table to the top when it changes, never on the first draw.
+- **`ui/jump.ts` `jumpTo(id)`:** an in-page link that scrolls to a heading and focuses it with no `#` entry, so one Back leaves the page. `ScrollRegion`'s `resetKey` scrolls a table to the top when it changes, never on the first draw.
+- **`shell/hash-entries.tsx`:** Next ignores `popstate` on an entry with no state, which a plain `#` link makes; one layout listener gives the entry the page's state, so `#` links stay plain (the skip link works with scripts off). Limit: a `#` typed in the address bar.
 - **`opponent-scope`** (client) holds the name and rows in a context, so the hero art stays on the server; `lib/opponent/model.ts` gives the browser display strings only, never the raw answer.
 
 ## Page check (D118, D125)

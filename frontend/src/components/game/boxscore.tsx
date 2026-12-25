@@ -40,40 +40,47 @@ function Football({ game, boxscore }: Parts): Drawn {
   };
 }
 
-function hasStrip(boxscore: BoxscoreData, sport: PeriodSport): boolean {
-  return buildPeriods(boxscore, sport, { maccabi: "", opponent: "" }) !== null;
+/** The period strip's model, with the real names of the two sides. */
+function strip(boxscore: BoxscoreData, sport: PeriodSport) {
+  const [maccabi, opponent] = boxscore.sides;
+  return buildPeriods(boxscore, sport, {
+    maccabi: maccabi?.team_name ?? "",
+    opponent: opponent?.team_name ?? "",
+  });
 }
 
 function Basketball({ boxscore }: Parts): Drawn {
-  const model = buildBasketball(boxscore);
+  const periods = strip(boxscore, "basketball");
+  const stats = buildBasketball(boxscore);
   return {
-    any: hasStrip(boxscore, "basketball") || model !== null,
-    tables: model?.sides.map((side) => side.side) ?? [],
+    any: periods !== null || stats !== null,
+    tables: stats?.sides.map((side) => side.side) ?? [],
     parts: (
       <>
-        <PeriodStrip boxscore={boxscore} sport="basketball" />
-        <BasketballStats boxscore={boxscore} />
+        {periods ? <PeriodStrip model={periods} /> : null}
+        {stats ? <BasketballStats model={stats} /> : null}
       </>
     ),
   };
 }
 
 function Volleyball({ boxscore }: Parts): Drawn {
-  const model = buildVolleyball(boxscore);
+  const periods = strip(boxscore, "volleyball");
+  const points = buildVolleyball(boxscore);
   return {
-    any: hasStrip(boxscore, "volleyball") || model !== null,
-    tables: model?.sides.map((side) => side.side) ?? [],
+    any: periods !== null || points !== null,
+    tables: points?.sides.map((side) => side.side) ?? [],
     parts: (
       <>
-        <PeriodStrip boxscore={boxscore} sport="volleyball" />
-        <VolleyballPoints boxscore={boxscore} />
+        {periods ? <PeriodStrip model={periods} /> : null}
+        {points ? <VolleyballPoints model={points} /> : null}
       </>
     ),
   };
 }
 
-// One entry per sport; handball fails `tsc` until it is given one. Each part draws nothing when it
-// has no data, so a game with only some of them shows only those.
+// One entry per sport; handball fails `tsc` until it is given one. A part with no data is not drawn,
+// so a game with only some of them shows only those.
 const BOXSCORE: Record<Sport, (parts: Parts) => Drawn> = {
   football: Football,
   basketball: Basketball,

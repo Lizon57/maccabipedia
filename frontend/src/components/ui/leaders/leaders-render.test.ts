@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { Leaders } from "@/lib/api/types";
 import { leadersModel } from "@/lib/leaders";
+import { keepVisit } from "../use-visit-state";
 import { LeaderTabs } from "./leader-tabs";
 
 // The block keeps its rows through the router's visit id; a render needs none.
@@ -15,7 +16,8 @@ function lines(count: number): { person_id: number; value: number }[] {
   }));
 }
 
-const data = (rows: number, kinds = 2): Leaders => ({
+// `count`: how many players the list has in all, when it sends only its first rows (the opponent page).
+const data = (rows: number, kinds = 2, count = rows): Leaders => ({
   people: Array.from({ length: rows }, (_, index) => ({
     id: index + 1,
     name: `שחקן ${index + 1}`,
@@ -26,7 +28,7 @@ const data = (rows: number, kinds = 2): Leaders => ({
     {
       kind: "all",
       games: 4,
-      lists: [{ stat: "appearances", recorded: 4, count: rows, rows: lines(rows) }],
+      lists: [{ stat: "appearances", recorded: 4, count, rows: lines(rows) }],
     },
     ...(kinds > 1
       ? [
@@ -40,8 +42,8 @@ const data = (rows: number, kinds = 2): Leaders => ({
   ],
 });
 
-function render(leaders: Leaders): string {
-  const model = leadersModel(leaders, "football", "leaders");
+function render(leaders: Leaders, prefix = "leaders"): string {
+  const model = leadersModel(leaders, "football", prefix);
   if (model === null) throw new Error("no model");
   return renderToStaticMarkup(createElement(LeaderTabs, { model }));
 }
@@ -60,6 +62,18 @@ describe("LeaderTabs", () => {
     const out = render(data(6, 1));
     expect(out).not.toContain("עוד");
     expect(out).not.toContain('role="tablist"');
+  });
+
+  it("says how many of the list's players show when all its rows are open, and not before", () => {
+    // 30 rows of 492 players. The rows opened are kept per visit and card id: an id of its own,
+    // because the kept rows are shared by every test of the file.
+    const leaders = data(30, 1, 492);
+    expect(render(leaders, "foot-closed")).not.toContain("הראשונים מתוך");
+    keepVisit(1, "leaders-rows|foot-open-all-appearances", 30);
+    const open = render(leaders, "foot-open");
+    expect(open).toContain("30 הראשונים מתוך 492");
+    expect(open).not.toContain("עוד");
+    expect(open).toContain("פחות");
   });
 
   it("links a player with a page and names the panel and tab", () => {

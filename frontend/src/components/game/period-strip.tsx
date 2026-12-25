@@ -1,8 +1,7 @@
 import type { CSSProperties } from "react";
 import { type LegendGroup, LegendSwatch } from "@/components/ui/legend";
 import { SectionCard } from "@/components/ui/section-card";
-import type { Boxscore } from "@/lib/api/types";
-import { buildPeriods, type PeriodCard, type PeriodSport } from "@/lib/game/periods";
+import type { PeriodCard, PeriodsModel } from "@/lib/game/periods";
 import { LeadChip } from "./lead-chip";
 import styles from "./period-strip.module.css";
 
@@ -100,13 +99,7 @@ function Teams({ maccabi, opponent }: { maccabi: string; opponent: string }) {
  * card per period: a set's score, bars scaled to the highest period and the running score.
  * Below 48rem basketball shows two cards in a row and volleyball becomes one row per set (same
  * markup, CSS only). The bars say nothing the numbers do not, so they are `aria-hidden`. */
-export function PeriodStrip({ boxscore, sport }: { boxscore: Boxscore; sport: PeriodSport }) {
-  const [maccabi, opponent] = boxscore.sides;
-  const model = buildPeriods(boxscore, sport, {
-    maccabi: maccabi?.team_name ?? "",
-    opponent: opponent?.team_name ?? "",
-  });
-  if (!model) return null;
+export function PeriodStrip({ model }: { model: PeriodsModel }) {
   const style = {
     "--columns": Math.min(model.cards.length, COLUMNS[model.sport]),
   } as CSSProperties;

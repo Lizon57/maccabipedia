@@ -2,10 +2,14 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { volleyballGame } from "@/lib/game/period-stats.fixtures";
+import { buildVolleyball } from "@/lib/game/volleyball";
 import { VolleyballPoints } from "./volleyball-points";
 
-const html = (game = volleyballGame()) =>
-  renderToStaticMarkup(createElement(VolleyballPoints, { boxscore: game }));
+const html = (game = volleyballGame()) => {
+  const model = buildVolleyball(game);
+  if (!model) throw new Error("the fixture has no points");
+  return renderToStaticMarkup(createElement(VolleyballPoints, { model }));
+};
 
 describe("VolleyballPoints", () => {
   it("draws a table per team with the points and the footer", () => {

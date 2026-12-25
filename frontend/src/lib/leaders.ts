@@ -1,6 +1,6 @@
-// The season leaders (T42) as data: the API's `Leaders` into cards of ranked rows, in a tab per kind
-// of competition. Knows nothing of a season, only of the sport and an id prefix, so the opponent
-// page can take it as it is. Pure.
+// The leaders (T42, T60) as data: the API's `Leaders` into cards of ranked rows, in a tab per kind
+// of competition. Knows nothing of a page, only of the sport and an id prefix, so the season and the
+// opponent page take it as it is. Pure.
 import type { LeaderKindName, LeaderStatName, Leaders, Sport } from "./api/types";
 import {
   KIND_LABEL,

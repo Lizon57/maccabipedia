@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { gamePath, memberOpponentPath, opponentPath } from "./sample";
-import { axeViolations, open, problems, watchErrors } from "./sound";
+import { axeViolations, open, problems, ready, watchErrors } from "./sound";
 
 // The sample's club of two names (tests/sample.py): `הפועל יהוד` five games, `יהוד החדשה` two (the
 // last one and a State Cup game), seven official games. 8254's `מכבי חיפה` has one name, two games.
@@ -18,17 +18,9 @@ const row = (page: Page, name: string) => balance(page).getByRole("button", { na
 const toggle = (page: Page) => page.getByRole("group", { name: "סטטיסטיקה לפי שם הקבוצה" });
 const hero = (page: Page) => page.locator("section[aria-labelledby='opponent-title']");
 /** axe from the top of the page: scrolled, the header lies over the breadcrumb and axe reads its
- * blue as the text's background. */
+ * blue as the text's background. `axeViolations` itself waits for the header to settle. */
 async function axeAtTop(page: Page): Promise<string[]> {
   await page.evaluate(() => window.scrollTo(0, 0));
-  // The header answers the scroll event, then changes in a 0.2s transition: axe reads the page once
-  // the header has answered (no `data-slim`) and is still, or it meets the menu row half changed.
-  await page.waitForFunction(
-    () =>
-      window.scrollY === 0 &&
-      document.querySelector("header[data-slim]") === null &&
-      document.getAnimations().length === 0,
-  );
   return axeViolations(page);
 }
 
@@ -489,5 +481,19 @@ test.describe("the leaders follow the name, not the balance rows", () => {
     await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
     await expect(nameButton(page, OLD)).toHaveAttribute("aria-pressed", "true");
     await expect(goalsTop(page)).toHaveText("1");
+  });
+
+  test("Back brings back the tab the reader chose", async ({ page }) => {
+    await open(page, await TWO_NAMES());
+    const cup = leaders(page).getByRole("tab", { name: "גביע" });
+    await cup.click();
+    // The cup's top scorer of all names has 2 goals (the sample's club, above).
+    await expect(goalsTop(page)).toHaveText("2");
+    await leaders(page).locator("ol:visible a").first().click();
+    await expect(page).toHaveURL(/\/players\//);
+    await page.goBack();
+    await ready(page);
+    await expect(cup).toHaveAttribute("aria-selected", "true");
+    await expect(goalsTop(page)).toHaveText("2");
   });
 });

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { reducedMotion } from "@/components/ui/jump";
 import { PageColumn } from "@/components/ui/page-column";
 import type { CrumbItem } from "@/lib/crumbs";
 import { cx } from "@/lib/cx";
@@ -23,8 +24,6 @@ export type SlideView = {
 };
 
 type Props = { slides: readonly SlideView[]; crumbs: CrumbItem[] };
-
-const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** The portal's banner: photos of the stands, one at a time, each with its words and a button
  * to a list. Everything is in one grid cell, so the height is the tallest slide's and never

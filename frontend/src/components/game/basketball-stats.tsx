@@ -4,8 +4,7 @@ import { NameLink } from "@/components/ui/name-link";
 import { SectionCard } from "@/components/ui/section-card";
 import { Tabs } from "@/components/ui/tabs";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
-import type { Boxscore } from "@/lib/api/types";
-import { type BasketballSide, buildBasketball, type StatColumn } from "@/lib/game/basketball";
+import type { BasketballModel, BasketballSide, StatColumn } from "@/lib/game/basketball";
 import { UNKNOWN } from "@/lib/labels";
 import styles from "./basketball-stats.module.css";
 import { TeamHeading } from "./team-heading";
@@ -129,9 +128,7 @@ function SideNotes({ side }: { side: BasketballSide }) {
 /** "סטטיסטיקה" of a basketball game: a stats table per team, each under its name. Phones pick
  * the team with the pills; from 48rem both show, one under the other (13 columns need the width).
  * The title opens the legend: the bench tint. The short column names are `abbr`s with their full words. */
-export function BasketballStats({ boxscore }: { boxscore: Boxscore }) {
-  const model = buildBasketball(boxscore);
-  if (!model) return null;
+export function BasketballStats({ model }: { model: BasketballModel }) {
   const single = model.sides.length === 1;
   const tabs = model.sides.map((side) => ({
     key: side.side,

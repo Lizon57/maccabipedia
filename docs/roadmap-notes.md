@@ -24,17 +24,6 @@ The owner answers four questions at the start, each with our suggestion:
 - **Checks:** by hand with `page-check` on the committed data: wiki pages Zahavi 12974, Sharp 12037, Sokolov 969 at 390 and 1280; a goalkeeper, a player with no profile, one with no titles, one with one game; a few player songs and the 10 with a premiere game, whose links turn on (D128); the 14 title badges, none in football 2021/22 and volleyball 1976/77; 1937/38, the 1930s; new cases: a game with unknown home / away, one with a coach and no lineup (D145), 1966/68's repeated cup; and the page weight budget (T17): `--max-kb=25` on Sharp's player page, `--max-kb=30` on a season page (26.7 to 28.4 KB since T42), and measure the largest club's opponent page again with T60's lists (246 games; page the table only if too heavy). **Kept answers (T18):** measure the web server's memory with the whole wiki (estimate: 105 MB of answers; `CAP_BYTES` is 64 MB). GitHub reads only the first 3,000 changed files of a push: run a skipped workflow by hand (D123).
 - **Docs:** `data-pipeline.md` has 45 bytes left: cut its "The first slice" section, which this task ends.
 
-## T59 Small fixes from the health review
-
-- **Plain `#` links and Back** (not reproduced; T19's review met it: a `#` link, another page, Back: the wrong page stays): the skip link (`app/layout.tsx`, every page) and the song page's (`about-section.tsx`, `runs.tsx`, `words-section.tsx`). First a failing browser test for each; if it passes, no fix.
-- **Song links: not simply `jumpTo`** (`ui/jump.ts`): it adds no history entry, so Back would no longer return from a note to the line. The "↩" covers only some notes; check sources too. **The skip link must work before scripts load.**
-- `warnings` in `teams.collect` becomes required: a caller without it loses the warning about disagreeing club groups.
-- `reducedMotion()`: keep `ui/jump.ts`'s, drop `songs/banner.tsx`'s.
-- **The axe wait** (the race fixed in `opponent.spec.ts`): `e2e/pages.spec.ts` (sections closed) and `e2e/legend.spec.ts` (768, 1280) run axe while the header may still change colour. `axeViolations` (`e2e/sound.ts`) waits two frames, then until no animation runs; `opponent.spec.ts` keeps only its scroll to the top.
-- **Models built twice a page:** `game/boxscore.tsx`, then again in `basketball-stats`, `volleyball-points`, `period-strip`. Pass the model down, as football does.
-- Stale comments call the leaders block the season's only: `ui/leaders/leader-tabs.tsx`, `lib/leaders.ts`.
-- **Two checks left from T60:** the foot at row 30 ("30 הראשונים מתוך …"; a render test if the sample would need many rows), and in the opponent page's Back test the open tab.
-
 ## T45 Info bar
 
 The owner's request, 2026-12-24: nothing is built before the owner agrees every bar. Per bar: today's facts, what else the data gives and for which years. An unknown fact drops out. Shown today:
@@ -52,6 +41,7 @@ The owner's request, 2026-12-24: nothing is built before the owner agrees every 
 ## T61 Loading and error states
 
 - The error pages have no retry and there is no `loading.tsx`. It streams: check that a missing page still answers 404 (T18) and shows with scripts off.
+- The mockups include a filtered list and a full page.
 
 ## T62 Logger
 
@@ -80,10 +70,12 @@ The owner's request, 2026-12-24: nothing is built before the owner agrees every 
 
 Shows Maccabi's games on this date in all three sports; every item links to a page that exists; `/` is only a heading today. No sync yet (D51), so "last games" go stale: show their dates and lead with "on this day". That changes at midnight Israel time by itself, as pages are drawn per view (D132). The endpoint takes the day from the caller (`israelToday()`, D116) in its **path**: an answer to a query is not kept. With the API down just after midnight nothing is kept for the new day: plan for it, or home is the 503. The latest seasons: `/api/menu` has 4 per sport. Days with few games need a designed state (24 have under 5, none zero). One mockup includes a way to every season; if picked, T09 is absorbed.
 
+## T58 Opponents list
+
+- Rows are the clubs that have a page (`club_index`, `api/opponent.py`): not friendlies-only, not `לא ידוע`. 286 football clubs on the whole wiki. One new endpoint with every name and `official_record`, counted once at the API's start; filtered as T44; turns on the breadcrumb's "יריבות". `/<sport>/opponents` needs a sport check in `page-exists.ts` (T18).
+
 ## Parked
 
-- **T58:**
-  - Rows are the clubs that have a page (`club_index`, `api/opponent.py`): not friendlies-only, not `לא ידוע`. 286 football clubs on the whole wiki. One new endpoint with every name and `official_record`, counted once at the API's start; filtered as T44; turns on the breadcrumb's "יריבות". `/<sport>/opponents` needs a sport check in `page-exists.ts` (T18).
 - **T57:**
   - T19 built the four tiles muted, with a place for the number; the owner first agrees how the items open.
   - **Cargo:** `Football_Game_Posters`, `Basketball_Game_Posters`, `Basketball_Game_Tickets`, `Basketball_Game_Scarfs`, `Volleyball_Game_Posters` have `fileName, gamePage`; `Scarves` has a `Game` field. No table was seen for football tickets or programmes: T40's note covers matching those by date. Measure first how many items each sport has and how many find their game.
@@ -111,4 +103,4 @@ Shows Maccabi's games on this date in all three sports; every item links to a pa
 
 ## Dropped by health reviews, to revisit
 
-build problems as records (at sync); `data/` growing with every re-export (8 MB packed, T12); relaxing the no-`Date` rule; search-engine basics (launch phase); back-end naming polish, one breadcrumb type, per-page labels and `nav.ts` using `params.ts` (when next touched); subfolders in `components/game/` at a second user; one shared state for the contents list, folds and tabs; the 503 page's words in `labels.ts`; font-weight tokens; splitting `labels.ts` (still readable), or `validate.py` (when T57 adds a table); one label for the kind tabs of leaders and games (a few lines); one coaches and staff card (different content).
+build problems as records (at sync); `data/` growing with every re-export (8 MB packed, T12); relaxing the no-`Date` rule; search-engine basics (launch phase); back-end naming polish, one breadcrumb type, per-page labels and `nav.ts` using `params.ts` (when next touched); subfolders in `components/game/` at a second user; one shared state for the contents list, folds and tabs; the 503 page's words in `labels.ts`; font-weight tokens; splitting `labels.ts` (still readable), or `validate.py` (when T57 adds a table); one label for the kind tabs of leaders and games (a few lines); one coaches and staff card (different content); Back onto a `#` entry: one typed by hand shows the wrong page, and from another page it lands at the target, not at the reader's place (T59).

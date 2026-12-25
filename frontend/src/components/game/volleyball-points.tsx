@@ -4,8 +4,7 @@ import { NameLink } from "@/components/ui/name-link";
 import { SectionCard } from "@/components/ui/section-card";
 import { Tabs } from "@/components/ui/tabs";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
-import type { Boxscore } from "@/lib/api/types";
-import { buildVolleyball, type VolleyballSide } from "@/lib/game/volleyball";
+import type { VolleyballModel, VolleyballSide } from "@/lib/game/volleyball";
 import { TeamHeading } from "./team-heading";
 import styles from "./volleyball-points.module.css";
 
@@ -140,9 +139,7 @@ function SideNotes({ side }: { side: VolleyballSide }) {
 
 /** "שחקנים" of a volleyball game: a table per team with each player's points and a bar scaled to
  * the top scorer. Phones pick the team with the pills; from 48rem both show side by side. */
-export function VolleyballPoints({ boxscore }: { boxscore: Boxscore }) {
-  const model = buildVolleyball(boxscore);
-  if (!model) return null;
+export function VolleyballPoints({ model }: { model: VolleyballModel }) {
   const single = model.sides.length === 1;
   const tabs = model.sides.map((side) => ({
     key: side.side,

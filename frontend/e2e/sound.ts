@@ -87,8 +87,28 @@ export async function expectSound(page: Page, path: string): Promise<void> {
  * may break it on: the rule still guards every other node. */
 export type KnownFinding = { rule: string; htmlIncludes: string };
 
-/** axe, WCAG 2.1 A and AA, on the page as it is open now: a line per violated rule. */
+/** Wait until the page is still: two frames in a row with no running animation. Two, so a scroll event
+ * has reached the header and React has drawn; no animation, because axe would read the colour of a
+ * header or a menu half changed. */
+async function stillPage(page: Page): Promise<void> {
+  await page.evaluate(
+    () =>
+      new Promise<void>((done) => {
+        let calm = 0;
+        const frame = () => {
+          const running = document.getAnimations().some((a) => a.playState === "running");
+          calm = running ? 0 : calm + 1;
+          if (calm >= 2) done();
+          else requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
+      }),
+  );
+}
+
+/** axe, WCAG 2.1 A and AA, on the page as it is open now, once it is still: a line per violated rule. */
 export async function axeViolations(page: Page, known: KnownFinding[] = []): Promise<string[]> {
+  await stillPage(page);
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();

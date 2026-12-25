@@ -38,7 +38,7 @@ function Panel({
 }
 
 /** The leaders of a page: a tab per kind of competition, each with its cards. With one kind to
- * show there is no tab list. The shared block of the season and (later) the opponent page. */
+ * show there is no tab list. The shared block of the season and the opponent page. */
 export function LeaderTabs({ model }: { model: LeadersModel }) {
   const [only] = model.kinds;
   if (!model.tabs && only !== undefined)

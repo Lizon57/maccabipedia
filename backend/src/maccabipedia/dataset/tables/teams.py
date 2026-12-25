@@ -27,7 +27,7 @@ def collect(
     opponent_name: str,
     page_id: int,
     problems: list[str],
-    warnings: list[str] | None = None,
+    warnings: list[str],
 ) -> bool:
     """Add a game's opponent (first one wins); an empty name is a problem.
 
@@ -42,7 +42,7 @@ def collect(
         return False
     if key not in drafts:
         label, disagree = groups.club_label(opponent_lookup.index.get(key, []), opponent_name)
-        if disagree and warnings is not None:
+        if disagree:
             warnings.append(
                 f"{page_id}: opponent {opponent_name!r} has lookup rows with different "
                 "CanonicalName values, so it has no group"

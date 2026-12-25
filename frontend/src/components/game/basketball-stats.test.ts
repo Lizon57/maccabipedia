@@ -1,11 +1,15 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { buildBasketball } from "@/lib/game/basketball";
 import { basketballGame } from "@/lib/game/period-stats.fixtures";
 import { BasketballStats } from "./basketball-stats";
 
-const html = (game = basketballGame()) =>
-  renderToStaticMarkup(createElement(BasketballStats, { boxscore: game }));
+const html = (game = basketballGame()) => {
+  const model = buildBasketball(game);
+  if (!model) throw new Error("the fixture has no statistics");
+  return renderToStaticMarkup(createElement(BasketballStats, { model }));
+};
 
 describe("BasketballStats", () => {
   it("draws a table per team with abbreviated, explained headings", () => {

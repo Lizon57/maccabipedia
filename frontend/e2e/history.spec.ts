@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { paths, playerPath } from "./sample";
+import { paths, playerPath, songPage, songPath } from "./sample";
 import { open, ready, settled, wheel } from "./sound";
 
 const SEASON = paths.season("football", "1976-77");
@@ -165,5 +165,80 @@ test.describe("a new visit and a reload start open", () => {
     await expect(page).toHaveURL(new RegExp(`${SEASON}$`));
     await expect(page.getByRole("heading", { level: 1 })).toContainText("עונת 1976/77");
     await expectStartsOpen(page);
+  });
+});
+
+// Back after a link to a place on the same page (`#`): such a link makes a history entry of its own,
+// and Back onto it must bring the page back, not only the address.
+test.describe("Back after a link to a place on the page", () => {
+  /** Away by a link of the menu (a router link, a new visit), to a page with another h1. */
+  async function leaveBySiteLink(page: Page): Promise<void> {
+    const other = paths.season("football", "2021-22");
+    await page.locator("header summary", { hasText: "עונות" }).first().click();
+    await page
+      .getByRole("navigation", { name: "תפריט ראשי" })
+      .locator(`a[href="${other}"]`)
+      .click();
+    await expect(page).toHaveURL(new RegExp(`${other}$`));
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("2021");
+  }
+
+  test("the skip link: Back brings the season page back, not only its address", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await open(page, SEASON);
+    const title = await page.getByRole("heading", { level: 1 }).innerText();
+    await page.keyboard.press("Tab");
+    const skip = page.locator("a.skip-link");
+    await expect(skip).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/#main-content$/);
+    await expect(page.locator("main")).toBeFocused();
+    // The same link pressed again.
+    await skip.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("main")).toBeFocused();
+
+    await leaveBySiteLink(page);
+    await page.goBack();
+    await ready(page);
+    await expect(page).toHaveURL(new RegExp(`${SEASON}#main-content$`));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+  });
+
+  test("a song's notes and sources: Back brings the song back, then goes line by line", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const song = await songPage(900001);
+    const note = song.stanzas.flat().flatMap((line) => line.notes)[0];
+    expect(note, "the sample's first song has a note on a line").toBeDefined();
+    const address = await songPath(900001);
+    await open(page, address);
+    const title = await page.getByRole("heading", { level: 1 }).innerText();
+
+    await page.locator(`#note-ref-${note}`).click();
+    await expect(page).toHaveURL(new RegExp(`#note-${note}$`));
+    await page.locator(`#note-${note} a[href="#note-ref-${note}"]`).click();
+    await expect(page).toHaveURL(new RegExp(`#note-ref-${note}$`));
+
+    const mark = page.locator('a[id^="source-ref-"]').first();
+    const number = ((await mark.getAttribute("id")) ?? "").replace("source-ref-", "");
+    expect(number, "the sample's first song has a source mark").not.toBe("");
+    await mark.click();
+    await expect(page).toHaveURL(new RegExp(`#source-${number}$`));
+    await page.locator(`#source-${number} a[href="#source-ref-${number}"]`).click();
+    await expect(page).toHaveURL(new RegExp(`#source-ref-${number}$`));
+
+    await leaveBySiteLink(page);
+    await page.goBack();
+    await ready(page);
+    await expect(page).toHaveURL(new RegExp(`${address}#source-ref-${number}$`));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+
+    await page.goBack();
+    await expect(page).toHaveURL(new RegExp(`#source-${number}$`));
+    await expect(page.locator(`#source-${number}`)).toBeInViewport();
   });
 });

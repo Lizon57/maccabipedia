@@ -7,6 +7,14 @@ const games = (page: Page) => page.locator('section[aria-labelledby="games-headi
 test.use({ javaScriptEnabled: false });
 
 test.describe("with scripts off", () => {
+  test("the skip link takes the reader to the content @smoke", async ({ page }) => {
+    await page.goto(paths.season("football", "1976-77"));
+    await page.keyboard.press("Tab");
+    await expect(page.locator("a.skip-link")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/#main-content$/);
+  });
+
   test("a player's three views and every row of them show @smoke", async ({ page }) => {
     await page.goto(await playerPath("football", 8254, "חלוץ"));
     await expect(page.getByRole("tablist")).toBeHidden();

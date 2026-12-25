@@ -242,7 +242,9 @@ def test_competition_collect_says_whether_the_game_is_accepted() -> None:
 def test_team_collect_says_whether_the_game_is_accepted() -> None:
     drafts: dict[str, teams.TeamDraft] = {}
     problems: list[str] = []
-    assert teams.collect(drafts, Lookup([]), "הפועל", 8000, problems) is True
-    assert teams.collect(drafts, Lookup([]), "", 8001, problems) is False
+    warnings: list[str] = []
+    assert teams.collect(drafts, Lookup([]), "הפועל", 8000, problems, warnings) is True
+    assert teams.collect(drafts, Lookup([]), "", 8001, problems, warnings) is False
     assert problems == ["8001: empty opponent name"]
+    assert warnings == []
     assert list(drafts) == [match_key("הפועל")]
