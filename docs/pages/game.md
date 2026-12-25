@@ -9,7 +9,7 @@ The reader sees a navy hero (breadcrumb, competition line, the two teams with th
 
 ## Boxscore (D94-D99)
 
-`components/game/boxscore.tsx`, from `GameDetail.boxscore`. Football: a timeline, then lineups. Basketball: a strip of quarters, then a stat table per team. Volleyball: a strip of sets, then a points table. Legends (incl. "* דקה לא ידועה", volleyball "מערכה שמכבי ניצחה") open from the section's title (D131). Awarded games show nothing; a game with no boxscore shows one muted line.
+`components/game/boxscore.tsx`, from `GameDetail.boxscore`. Football: a timeline, then lineups. Basketball: a strip of quarters, then a stat table per team. Volleyball: a strip of sets, then a points table. Legends (incl. "* דקה לא ידועה", volleyball "מערכה שמכבי ניצחה") open from the section's title (D131). Awarded games show nothing; a game with no boxscore, or with no table or strip drawn, shows one muted line.
 
 - **Timeline layout is computed once, on the server, at 820px with conservative label widths (D97).** The bar never renders narrower. No browser measuring, no label overlap. Minute order beats even spacing: marks are never spread past a neighbour. Placement prefers the later goal on top (owner, 2026-12-24).
 - **An assist is shown only when one goal and one assist of that team share the minute**, because the wiki does not tie them. 11 of 10,044 goals are ambiguous and show none; never on an own goal (D122).
@@ -21,3 +21,4 @@ The reader sees a navy hero (breadcrumb, competition line, the two teams with th
 - **Team tabs:** the server renders the phone state (Maccabi selected, the other panel `hidden`); from 48rem or with scripts off every panel shows, so nothing jumps at hydration and no-JS readers get both teams (D99).
 - **Basketball:** a stat nobody recorded in the whole game is dropped (the wiki stores it as 0, D96). On phones the number, name and points stay in view while the table scrolls sideways (D122).
 - **Volleyball:** the golden set never changes the sets count; its cell says who won (D96). "מטעויות היריבה" is `total_points` minus the players' points, hidden below 0 or with points missing.
+- **Coaches card ("מאמנים", T64):** a game with no lineup still has its known coach and periods in the API. After the other parts the card lists, for each team with a known coach and no table drawn on the page, team and coach (plain text; an unknown or placeholder coach has no line, none at all no card). It asks which tables the sport's own model drew, not the player count: basketball draws none when no stat is known. Where a table shows, the coach stays in its heading.

@@ -46,16 +46,42 @@ class SeasonTextParts:
     warnings: list[str]
 
 
+ITEM_SEPARATOR = re.compile(r"[,\n]")  # a line break separates items like a comma
+
+
+def _value_after(rest: str) -> str:
+    """The value that starts at ``rest`` (the text after ``=``), line by line.
+
+    It stops at a line that starts (after blanks) with ``|`` or ``}}``, unless a ``{{`` of the
+    value itself is still open, and at a ``}}`` ending a line that closes the page's template
+    (more ``}}`` than ``{{`` so far): that ``}}`` and what follows are not the value.
+    """
+    taken: list[str] = []
+    depth = 0
+    for index, line in enumerate(rest.split("\n")):
+        if index and depth <= 0 and line.lstrip().startswith(("|", "}}")):
+            break
+        depth += line.count("{{") - line.count("}}")
+        if depth < 0 and line.rstrip().endswith("}}"):
+            taken.append(line.rstrip().removesuffix("}}"))
+            break
+        taken.append(line)
+    return "\n".join(taken).strip()
+
+
 def parameter(wikitext: str, names: Sequence[str]) -> str | None:
-    """The first non-empty value of these template parameters, each on a line of its own, trimmed.
+    """The first non-empty value of these template parameters, each starting a line, trimmed.
+
+    A value may take several lines; ``_value_after`` says where it ends.
 
     A parameter that is empty (or written twice, the first time empty) does not hide a filled
     one. ``None`` when the page has none of them; ``""`` when all that it has are empty.
     """
     found: str | None = None
     for name in names:
-        for match in re.finditer(rf"^\|\s*{re.escape(name)}\s*=(.*)$", wikitext, re.MULTILINE):
-            value = match.group(1).strip()
+        start = rf"^\|[ \t]*{re.escape(name)}[ \t]*="
+        for match in re.finditer(start, wikitext, re.MULTILINE):
+            value = _value_after(wikitext[match.end() :])
             if value:
                 return value
             found = ""
@@ -65,7 +91,7 @@ def parameter(wikitext: str, names: Sequence[str]) -> str | None:
 def parse_captains(wikitext: str) -> list[str]:
     """The captains' names, in the page's order (``קפטנים=א, ב``); stand-ins left out."""
     value = parameter(wikitext, CAPTAIN_PARAMETERS) or ""
-    names = [canonical_text(item) for item in value.split(",")]
+    names = [canonical_text(item) for item in ITEM_SEPARATOR.split(value)]
     return [name for name in names if name and not is_placeholder_name(name)]
 
 
@@ -74,7 +100,7 @@ def parse_staff(wikitext: str) -> list[tuple[str, str | None]]:
     no ``^`` has no role; an item with no name is skipped."""
     value = parameter(wikitext, (STAFF_PARAMETER,)) or ""
     staff: list[tuple[str, str | None]] = []
-    for item in value.split(","):
+    for item in ITEM_SEPARATOR.split(value):
         name, _, role = item.partition("^")
         name, role = canonical_text(name), canonical_text(role)
         if name:

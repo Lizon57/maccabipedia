@@ -49,6 +49,59 @@ def test_captains_are_read_from_one_or_two_parameters() -> None:
     ]
 
 
+def test_a_value_on_several_lines_is_read_whole() -> None:
+    text = "{{x\n|קפטנים=א א\nב ב,\nג ג\n\n|סגל=\n}}"
+    assert season_pages.parse_captains(text) == ["א א", "ב ב", "ג ג"]
+    staff = "{{x\n|צוות מקצועי=אסף^יושב ראש\nלואיס^עוזר מאמן,\n\nעומר\n|סגל=\n}}"
+    assert season_pages.parse_staff(staff) == [
+        ("אסף", "יושב ראש"),
+        ("לואיס", "עוזר מאמן"),
+        ("עומר", None),
+    ]
+
+
+def test_the_templates_closing_braces_are_no_part_of_the_value() -> None:
+    assert season_pages.parse_captains("{{x\n|קפטנים=א א, ב ב}}") == ["א א", "ב ב"]
+    assert season_pages.parse_captains("{{x\n|קפטנים=א א\nב ב\n}}") == ["א א", "ב ב"]
+    # a value with its own template keeps its braces
+    assert season_pages.parameter("|x={{t|1}}\n}}", ["x"]) == "{{t|1}}"
+
+
+def test_a_value_stops_at_the_template_end_even_with_text_after_it() -> None:
+    staff = "{{x\n|צוות מקצועי=אסף^מאמן}}\n[[קטגוריה:עונות]]"
+    assert season_pages.parse_staff(staff) == [("אסף", "מאמן")]
+    assert season_pages.parse_captains("{{x\n|קפטנים=א א, ב ב\n}}\ntext א") == ["א א", "ב ב"]
+    assert season_pages.parameter("{{x|k=v}}\nrest", ["k"]) is None  # not at a line start
+    assert season_pages.parameter("|k=v}}\nrest", ["k"]) == "v"
+
+
+def test_a_value_stops_at_an_indented_parameter_or_closing_braces() -> None:
+    text = "{{x\n|צוות מקצועי=אסף^מאמן\n |סגל=ב^שוער\n}}"
+    assert season_pages.parse_staff(text) == [("אסף", "מאמן")]
+    text = "{{x\n|צוות מקצועי=אסף^מאמן\n }}\nגל^שוער"
+    assert season_pages.parse_staff(text) == [("אסף", "מאמן")]
+
+
+def test_a_value_keeps_its_own_links_and_balanced_templates() -> None:
+    text = "{{x\n|k=[[a|b]] {{t|1}}\n{{u\n|p=2\n}} end\n|n=z\n}}"
+    assert season_pages.parameter(text, ["k"]) == "[[a|b]] {{t|1}}\n{{u\n|p=2\n}} end"
+    assert season_pages.parameter("|k=[[a|b]]}}\nrest", ["k"]) == "[[a|b]]"
+
+
+def test_an_empty_parameter_does_not_reach_into_the_next_line() -> None:
+    text = "{{x\n|צוות מקצועי=\n|סגל=א^ב\n}}"
+    assert season_pages.parse_staff(text) == []
+    assert season_pages.parameter(text, ["צוות מקצועי"]) == ""
+    assert season_pages.parameter("|צוות מקצועי=\n\n\n|סגל=א", ["צוות מקצועי"]) == ""
+
+
+def test_a_digit_that_is_not_a_decimal_is_a_named_problem_not_a_crash() -> None:
+    problems: list[str] = []
+    assert profiles._height({"Height": "\u00b2"}, "row 1", problems) is None
+    assert len(problems) == 1 and "not a height" in problems[0]
+    assert validate_squad._is_partial_date("\u00b2\u00b2\u00b2\u00b2") is False
+
+
 def test_an_empty_parameter_does_not_hide_a_filled_one() -> None:
     # first empty, second filled
     assert season_pages.parse_captains("|קפטן=\n|קפטנים=א א, ב ב") == ["א א", "ב ב"]

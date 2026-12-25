@@ -24,7 +24,7 @@ class GameRows:
     game: Game
     previous: Game | None  # the sport's game before it, by (played_on, id)
     following: Game | None  # and after it
-    box: BoxscoreRows | None  # its player rows; none when it has no lineup rows
+    box: BoxscoreRows  # its rows; no lineup rows when the game has none
     people: Mapping[int, Person]
     pages: Container[int]  # the people who have a player page
     opponents: Container[int]  # the clubs that have a page (group IDs)
@@ -37,17 +37,14 @@ def build_game(rows: GameRows) -> GameDetail:
         if game.score_maccabi is None or game.score_opponent is None
         else (game.score_maccabi, game.score_opponent)
     )
-    box = (
-        None
-        if rows.box is None
-        else boxscore.boxscore(
-            rows.sport,
-            rows.box,
-            rows.refs.teams[game.opponent_id].name,
-            played,
-            rows.people,
-            rows.pages,
-        )
+    box = boxscore.boxscore(
+        rows.sport,
+        rows.box,
+        rows.refs.teams[game.opponent_id].name,
+        played,
+        rows.people,
+        rows.pages,
+        awarded=game.awarded is not None,
     )
     return assemble.game_detail(
         game,

@@ -295,7 +295,7 @@ export interface components {
             events: components["schemas"]["FootballEvent"][];
             /**
              * Extra Time
-             * @description Football only: a minute above 100 occurs.
+             * @description Football only: a minute above 100 occurs; null with no player rows.
              */
             extra_time: boolean | null;
         };
@@ -489,7 +489,7 @@ export interface components {
             opponent_has_page: boolean;
             previous: components["schemas"]["GameLink"] | null;
             next: components["schemas"]["GameLink"] | null;
-            /** @description Lineups, events and period scores; null when the game has no player rows. */
+            /** @description Lineups, events and period scores. Sides may have no players: a known coach or period scores still show. Null when the game has nothing at all, or is awarded with no player rows. */
             boxscore: components["schemas"]["Boxscore"] | null;
         };
         /** GameLink */
@@ -1846,4 +1846,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "f69e3a1a2c2684962de1e0112401d9413b3ecff10a007efc26ec816a2b660cc4";
+export const OPENAPI_SHA256 = "389decc52ead302b1c01e01c38682c3da023ccb6d68343091a63b66efa733ea7";

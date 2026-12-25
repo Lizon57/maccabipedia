@@ -63,6 +63,32 @@ def test_a_game_with_no_player_rows_has_no_boxscore() -> None:
     )
 
 
+def test_a_known_coach_alone_makes_a_boxscore_with_empty_sides() -> None:
+    rows = BoxscoreRows(
+        lineups=[], officials=[Official(game_id=7, person_id=4, role="head_coach", side="maccabi")]
+    )
+    box = boxscore(Sport.FOOTBALL, rows, "x", (1, 0), PEOPLE, frozenset())
+    assert box is not None
+    assert [s.players for s in box.sides] == [[], []]
+    assert [s.coach.name if s.coach else None for s in box.sides] == ["מאמן מכבי", None]
+    assert box.extra_time is None and box.events == []
+
+
+def test_periods_alone_make_a_boxscore_and_total_the_sets() -> None:
+    periods = [Period(game_id=7, kind="set", number=1, maccabi=25, opponent=20)]
+    rows = BoxscoreRows(lineups=[], periods=periods)
+    box = boxscore(Sport.VOLLEYBALL, rows, "x", None, PEOPLE, frozenset())
+    assert box is not None and len(box.periods) == 1
+    assert [s.total_points for s in box.sides] == [25, 20]
+
+
+def test_an_awarded_game_with_no_player_rows_has_no_boxscore_even_with_a_coach() -> None:
+    rows = BoxscoreRows(
+        lineups=[], officials=[Official(game_id=7, person_id=4, role="head_coach", side="maccabi")]
+    )
+    assert boxscore(Sport.FOOTBALL, rows, "x", (3, 0), PEOPLE, frozenset(), awarded=True) is None
+
+
 def test_football_sides_lines_events_and_the_running_score() -> None:
     events = [event(2, "goal", 70, "own_goal"), event(1, "goal", 10), event(1, "yellow", 30)]
     box = football(events, (2, 0))

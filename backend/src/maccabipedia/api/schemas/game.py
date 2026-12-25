@@ -99,7 +99,9 @@ class Boxscore(Model):
         description="Basketball and volleyball; empty when a period is unknown."
     )
     events: list[FootballEvent] = Field(description="Football only, in the wiki's order.")
-    extra_time: bool | None = Field(description="Football only: a minute above 100 occurs.")
+    extra_time: bool | None = Field(
+        description="Football only: a minute above 100 occurs; null with no player rows."
+    )
 
 
 class GameDetail(GameSummary):
@@ -116,5 +118,9 @@ class GameDetail(GameSummary):
     previous: GameLink | None
     next: GameLink | None
     boxscore: Boxscore | None = Field(
-        description="Lineups, events and period scores; null when the game has no player rows."
+        description=(
+            "Lineups, events and period scores. Sides may have no players: a known coach or "
+            "period scores still show. Null when the game has nothing at all, or is awarded "
+            "with no player rows."
+        )
     )

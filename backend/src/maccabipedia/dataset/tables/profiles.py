@@ -130,7 +130,7 @@ def _height(row: Row, where: str, problems: list[str]) -> int | None:
     text = numeric_text(row.get("Height"))
     if text is None or not text.strip():
         return None
-    if text.strip().isdigit() and MIN_HEIGHT_CM <= int(text) <= MAX_HEIGHT_CM:
+    if text.strip().isdecimal() and MIN_HEIGHT_CM <= int(text) <= MAX_HEIGHT_CM:
         return int(text)
     problems.append(f"{where}: Height {row.get('Height')!r} is not a height in cm")
     return None

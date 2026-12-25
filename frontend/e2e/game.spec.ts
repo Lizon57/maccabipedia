@@ -173,3 +173,31 @@ for (const width of [390, 900]) {
     }
   });
 }
+
+// A game with no lineup still tells its known coach (T64): 8261 is football with a coach and no
+// lineup, 53942 basketball with quarters and a coach and no lineup.
+for (const width of [390, 900]) {
+  test(`a game with no lineup shows its coaches card at ${width}`, async ({ browser }) => {
+    const { page, close } = await onScreen(browser, width);
+    try {
+      for (const [sport, wikiPage] of [
+        ["football", 8261],
+        ["basketball", 53942],
+      ] as const) {
+        await open(page, await gamePath(sport, wikiPage));
+        await expect(page.getByRole("heading", { name: /^(מאמן|מאמנים)$/ })).toBeVisible();
+        if (sport === "basketball") {
+          await expect(page.getByRole("heading", { name: "מהלך המשחק" })).toBeVisible();
+        } else {
+          await expect(page.getByText("אין עדיין נתוני הרכב")).toBeVisible();
+        }
+        const sideways = await page.evaluate(
+          () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        );
+        expect(sideways, `${sport} ${wikiPage}: no sideways scroll`).toBe(false);
+      }
+    } finally {
+      await close();
+    }
+  });
+}

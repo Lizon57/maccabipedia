@@ -4,7 +4,7 @@ Always 10 open tasks. The user picks one; its owner runs it (`CLAUDE.md`). A tas
 
 - **Priority:** 1 = next, agreed by the tech lead and product manager. **Owner:** product or tech. **Need:** must / should / nice. **Effort:** S (a day or less) / M (a few days) / L (a week+).
 - **Parked:** candidates outside the 10, in order; the first come back at the next refill.
-- **Health review** every 3 finished tasks. Last: T19, 2026-12-25; 2 of 3 finished since (T42, T60).
+- **Health review** every 3 finished tasks. Last: T19, 2026-12-25; 3 of 3 finished since (T42, T60, T64): the review is due at `/task-finish`.
   - Dropped, to revisit: `roadmap-notes.md`, end.
   - Dropped: T21, season page by competition (owner, 2026-12-22; T31 replaced it).
   - Open owner decision: O3, is the API public (if not, block the `/api/*` rewrite in production).
@@ -13,16 +13,17 @@ Always 10 open tasks. The user picks one; its owner runs it (`CLAUDE.md`). A tas
 
 | Priority | ID | Task | Owner | Need | Effort | Status |
 |---|---|---|---|---|---|---|
-| 1 | T32 | **The whole wiki goes in.** The full export, static JSON and ID registry committed (D55, D101), so player pages show whole careers. The owner said yes on 2026-12-24; it starts with the owner's four answers (notes). | tech | should | L | open |
-| 2 | T59 | **Small fixes from the health review.** Links inside a page (the skip link, a song's notes and sources) must not break Back after another page is opened, with a browser test; `warnings` in `teams.collect` becomes required; one `reducedMotion`. | tech | should | S | open |
-| 3 | T45 | **What the header info bar shows (פס הנתונים).** Decide with the owner which facts the dark bar shows on each page (season, game, player, opponent; per sport) and in what order, then build it; the song page's bar stays as chosen in T49. | product | should | S | open |
-| 4 | T55 | **Hovers and transitions (ריחוף ומעברים).** Go over every hover and press on the site, choose one set of transitions with the owner, then build it. | product | should | S | open |
-| 5 | T61 | **Loading and error states (טעינה ושגיאות).** A loading state while a page opens or a list is filtered, and a clear message with "נסו שוב" when it fails; a missing page keeps its own 404. Mockups first, phone included; after T55. | product | should | M | open |
-| 6 | T62 | **Logger.** One logger for the API and the web server, JSON lines (D25), each request and error with one ID. | tech | should | S | open |
-| 7 | T54 | **Richer tiles (כרטיסים עשירים).** The song tile becomes one shared tile with variants that hold more data and look more professional, for the other portals (players, opponents, home page); mockups first. After T55, before T44, T58, T33 and T51. | product | should | M | open |
-| 8 | T44 | **Players list (כל השחקנים)** at `/<sport>/players`: every player of the sport, found by name, sorted, filtered by position or decade, linking to his page; mockups first. Needs T32 and one new API endpoint. | product | should | M | open |
-| 9 | T51 | **Songs on the player and season pages (שירים).** The player page lists the player's songs and the season page the songs first sung that season, each a link; no songs, no block. No export; after T32 and T54, uses T54's tile. | product | should | S | open |
-| 10 | T33 | **Home page (דף הבית)** at `/`: three mockups on real data for the owner to pick from, with "היום לפני…", the latest seasons and the last games per sport. Needs T32 and one new API endpoint. | product | should | M | open |
+| 1 | T65 | **Backend review: cleanups.** Table names once, the build in steps; no behaviour change. After T64. | tech | should | M | in progress |
+| 2 | T32 | **The whole wiki goes in.** The full export, static JSON and ID registry committed (D55, D101), so player pages show whole careers. The owner said yes on 2026-12-24; it starts with the owner's four answers (notes). | tech | should | L | open |
+| 3 | T59 | **Small fixes from the health review.** Links inside a page (the skip link, a song's notes and sources) must not break Back after another page is opened, with a browser test; `warnings` in `teams.collect` becomes required; one `reducedMotion`. | tech | should | S | open |
+| 4 | T45 | **What the header info bar shows (פס הנתונים).** Decide with the owner which facts the dark bar shows on each page (season, game, player, opponent; per sport) and in what order, then build it; the song page's bar stays as chosen in T49. | product | should | S | open |
+| 5 | T55 | **Hovers and transitions (ריחוף ומעברים).** Go over every hover and press, choose one set of transitions with the owner, build it. | product | should | S | open |
+| 6 | T61 | **Loading and error states (טעינה ושגיאות).** A loading state while a page opens or a list filters, and a message with "נסו שוב" when it fails. Mockups first; after T55. | product | should | M | open |
+| 7 | T62 | **Logger.** One logger for the API and the web server, JSON lines (D25), each request and error with one ID. | tech | should | S | open |
+| 8 | T54 | **Richer tiles (כרטיסים עשירים).** The song tile becomes one shared tile with richer variants for the other portals; mockups first. After T55, before T44, T58, T33 and T51. | product | should | M | open |
+| 9 | T44 | **Players list (כל השחקנים)** at `/<sport>/players`: every player of the sport, found by name, sorted, filtered by position or decade, linking to his page; mockups first. Needs T32 and one new API endpoint. | product | should | M | open |
+| 10 | T51 | **Songs on the player and season pages (שירים).** The player page lists the player's songs, the season page the songs first sung that season. After T32 and T54, uses T54's tile. | product | should | S | open |
+| 11 | T33 | **Home page (דף הבית)** at `/`: three mockups on real data for the owner to pick from, with "היום לפני…", the latest seasons and the last games per sport. Needs T32 and one new API endpoint. | product | should | M | open |
 
 ## Parked
 
@@ -51,7 +52,6 @@ Owner, need, effort.
 
 | ID | Task | Done on |
 |---|---|---|
-| T46 | Legends behind the section's title | 2026-12-25 |
 | T18 | Kept API answers and full-HTML 404s | 2026-12-25 |
 | T27 | Design-system pass | 2026-12-25 |
 | T41 | Page assembly out of the store, and fixes from the browser tests | 2026-12-25 |
@@ -61,5 +61,6 @@ Owner, need, effort.
 | T19 | Opponent page | 2026-12-25 |
 | T42 | Season leaders | 2026-12-25 |
 | T60 | Top players on the opponent page | 2026-12-25 |
+| T64 | Backend review: bugs (coaches without lineup, export retries, digits, season page values) | 2026-12-25 |
 
 Earlier tasks: git history; each decision row names its task.

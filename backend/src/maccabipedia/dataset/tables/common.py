@@ -70,7 +70,7 @@ def page_id_of(row: Row) -> int | None:
         return None
     if isinstance(page_id, int):
         return page_id
-    if isinstance(page_id, str) and page_id.strip().isdigit():
+    if isinstance(page_id, str) and page_id.strip().isdecimal():
         return int(page_id)
     return None
 

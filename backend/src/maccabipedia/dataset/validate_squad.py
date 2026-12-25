@@ -27,7 +27,7 @@ def _is_partial_date(value: str) -> bool:
     """A real day (`1987-07-25`) or only a year (`1909`)."""
     try:
         if len(value) == 4:
-            return value.isdigit()
+            return value.isdecimal()
         return date.fromisoformat(value) is not None
     except ValueError:
         return False

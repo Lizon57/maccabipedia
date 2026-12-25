@@ -1,3 +1,4 @@
+import http.client
 import json
 import urllib.parse
 from collections.abc import Mapping
@@ -5,20 +6,20 @@ from collections.abc import Mapping
 import pytest
 
 from maccabipedia.cargo import config
-from maccabipedia.cargo.client import CargoClient, CargoError, Response
+from maccabipedia.cargo.client import CargoClient, CargoError, Response, _seconds
 
 JSON = "application/json; charset=utf-8"
 
 
 class FakeOpener:
-    def __init__(self, responses: list[Response | OSError]) -> None:
+    def __init__(self, responses: list[Response | Exception]) -> None:
         self.responses = responses
         self.calls: list[tuple[str, Mapping[str, str], float]] = []
 
     def __call__(self, url: str, headers: Mapping[str, str], timeout: float) -> Response:
         self.calls.append((url, headers, timeout))
         item = self.responses.pop(0)
-        if isinstance(item, OSError):
+        if isinstance(item, Exception):
             raise item
         return item
 
@@ -27,7 +28,7 @@ def ok(value: object) -> Response:
     return Response(200, JSON, json.dumps(value).encode())
 
 
-def make(responses: list[Response | OSError], **kwargs: int) -> tuple[CargoClient, FakeOpener]:
+def make(responses: list[Response | Exception], **kwargs: int) -> tuple[CargoClient, FakeOpener]:
     opener = FakeOpener(responses)
     return CargoClient(opener, sleep=lambda _: None, **kwargs), opener
 
@@ -38,22 +39,22 @@ def query(url: str) -> dict[str, list[str]]:
 
 def test_html_error_page_raises_with_body() -> None:
     html = Response(200, "text/html", b"<html>Cargo error: bad table</html>")
-    client, opener = make([html, html, html])
+    client, opener = make([html] * 4)
     with pytest.raises(CargoError, match="Cargo error: bad table"):
         client.export("Football_Games", ["Season"])
-    assert len(opener.calls) == 3
+    assert len(opener.calls) == 4
 
 
 def test_non_200_raises() -> None:
     bad = Response(500, JSON, b"{}")
-    client, _ = make([bad, bad, bad])
+    client, _ = make([bad] * 4)
     with pytest.raises(CargoError, match="status 500"):
         client.export("T", ["a"])
 
 
 def test_invalid_json_raises() -> None:
     bad = Response(200, JSON, b"not json")
-    client, _ = make([bad, bad, bad])
+    client, _ = make([bad] * 4)
     with pytest.raises(CargoError, match="not valid JSON"):
         client.export("T", ["a"])
 
@@ -184,3 +185,59 @@ def test_pages_by_id_takes_at_most_one_request_of_ids() -> None:
     client, _ = make([])
     with pytest.raises(CargoError, match="at most"):
         client.pages_by_id(list(range(config.SEASON_PAGES_CHUNK + 1)))
+
+
+def test_a_cut_off_answer_is_retried_then_succeeds() -> None:
+    client, opener = make([http.client.IncompleteRead(b"ab", 5), ok([{"a": 1}])])
+    assert client.export("T", ["a"]) == [{"a": 1}]
+    assert len(opener.calls) == 2
+
+
+def test_a_cut_off_answer_every_time_ends_as_a_cargo_error() -> None:
+    client, opener = make([http.client.IncompleteRead(b"ab", 5)] * 4)
+    with pytest.raises(CargoError, match="IncompleteRead"):
+        client.export("T", ["a"])
+    assert len(opener.calls) == 4
+
+
+def waits(responses: list[Response | Exception]) -> list[float]:
+    sleeps: list[float] = []
+    client = CargoClient(FakeOpener(responses), sleep=sleeps.append)
+    with pytest.raises(CargoError):
+        client.export("T", ["a"])
+    return sleeps
+
+
+def test_the_wait_after_each_failure_grows_threefold() -> None:
+    assert waits([OSError("x")] * 4) == [3.0, 9.0, 27.0]
+
+
+def late(seconds: float | None) -> Response:
+    return Response(429, JSON, b"{}", retry_after=seconds)
+
+
+def test_retry_after_longer_than_ours_is_waited() -> None:
+    assert waits([late(10), late(None), late(None), late(None)]) == [10.0, 9.0, 27.0]
+
+
+def test_retry_after_shorter_than_ours_changes_nothing() -> None:
+    assert waits([late(1), late(None), late(None), late(None)]) == [3.0, 9.0, 27.0]
+
+
+def test_retry_after_over_two_minutes_is_cut_to_two_minutes() -> None:
+    assert waits([late(9999), late(None), late(None), late(None)]) == [120.0, 9.0, 27.0]
+
+
+@pytest.mark.parametrize(
+    ("header", "seconds"),
+    [
+        ("30", 30.0),
+        (" 7 ", 7.0),
+        ("Wed, 21 Oct 2026 07:28:00 GMT", None),
+        ("-5", None),
+        ("²", None),
+    ],
+)
+def test_retry_after_is_read_only_in_its_seconds_form(header: str, seconds: float | None) -> None:
+    assert _seconds(header) == seconds
+    assert _seconds(None) is None

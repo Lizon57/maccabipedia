@@ -1,5 +1,6 @@
 """A small, careful Cargo client: sequential, paged, and strict about what comes back."""
 
+import http.client
 import json
 import time
 import urllib.error
@@ -21,6 +22,7 @@ class Response:
     status: int
     content_type: str
     body: bytes
+    retry_after: float | None = None  # the `Retry-After` header, seconds form only
 
 
 # (url, headers, timeout in seconds) -> Response. Tests pass a fake.
@@ -35,13 +37,29 @@ def _as_count(table: str, value: object) -> int:
         raise CargoError(f"{table}: COUNT(*) is not a number: {value!r}") from None
 
 
+MAX_RETRY_AFTER = 120.0  # seconds: the longest wait we take from a `Retry-After`
+BACKOFF = 3  # the wait after the n-th failure is delay * BACKOFF ** n
+
+
+def _seconds(value: str | None) -> float | None:
+    """`Retry-After` in its seconds form; the date form (or anything else) is None."""
+    if value is None or not value.strip().isdecimal():
+        return None
+    return float(value.strip())
+
+
 def urllib_opener(url: str, headers: Mapping[str, str], timeout: float) -> Response:
     request = urllib.request.Request(url, headers=dict(headers))
     try:
         with urllib.request.urlopen(request, timeout=timeout) as reply:
             return Response(reply.status, reply.headers.get("Content-Type", ""), reply.read())
     except urllib.error.HTTPError as error:
-        return Response(error.code, error.headers.get("Content-Type", ""), error.read())
+        return Response(
+            error.code,
+            error.headers.get("Content-Type", ""),
+            error.read(),
+            _seconds(error.headers.get("Retry-After")),
+        )
 
 
 class CargoClient:
@@ -52,7 +70,7 @@ class CargoClient:
         sleep: Callable[[float], None] = time.sleep,
         delay: float = 1.0,
         timeout: float = 60.0,
-        attempts: int = 3,
+        attempts: int = 4,
         page_size: int = config.PAGE_SIZE,
     ) -> None:
         self._opener = opener
@@ -64,18 +82,26 @@ class CargoClient:
         self.request_count = 0
 
     def _get_json(self, url: str) -> Any:
-        """GET and parse; tries up to ``attempts`` times, with the delay between requests."""
+        """GET and parse; tries up to ``attempts`` times.
+
+        Between good requests the wait is the delay; after the n-th failure it is
+        ``delay * 3**n`` or the server's `Retry-After` (at most 120 s), the longer.
+        """
         headers = {"User-Agent": config.USER_AGENT, "Accept": "application/json"}
         last_error = CargoError(f"{url}: no attempt made")
-        for _ in range(self._attempts):
+        wait = self._delay
+        for attempt in range(1, self._attempts + 1):
             if self.request_count:
-                self._sleep(self._delay)
+                self._sleep(wait)
             self.request_count += 1
+            wait = self._delay * BACKOFF**attempt
             try:
                 response = self._opener(url, headers, self._timeout)
-            except OSError as error:
-                last_error = CargoError(f"{url}: {error}")
+            except (OSError, http.client.HTTPException) as error:
+                last_error = CargoError(f"{url}: {error!r}")
                 continue
+            if response.retry_after is not None:
+                wait = max(wait, min(response.retry_after, MAX_RETRY_AFTER))
             body = response.body.decode("utf-8", errors="replace")
             if response.status != 200 or "json" not in response.content_type.lower():
                 last_error = CargoError(

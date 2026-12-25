@@ -746,7 +746,7 @@
               }
             ],
             "title": "Extra Time",
-            "description": "Football only: a minute above 100 occurs."
+            "description": "Football only: a minute above 100 occurs; null with no player rows."
           }
         },
         "additionalProperties": false,
@@ -1288,7 +1288,7 @@
                 "type": "null"
               }
             ],
-            "description": "Lineups, events and period scores; null when the game has no player rows."
+            "description": "Lineups, events and period scores. Sides may have no players: a known coach or period scores still show. Null when the game has nothing at all, or is awarded with no player rows."
           }
         },
         "additionalProperties": false,

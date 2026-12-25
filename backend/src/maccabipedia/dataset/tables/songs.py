@@ -444,7 +444,7 @@ def collect(raw_files: Sequence[RawFile], chords_dir: Path, problems: list[str])
                 parts.drafts[raw.sport].append(SongDraft(page_id, fields))
     if chords_dir.is_dir():
         for path in sorted(chords_dir.glob("*.cho")):
-            if not path.stem.isdigit() or int(path.stem) not in seen:
+            if not path.stem.isdecimal() or int(path.stem) not in seen:
                 parts.warnings.append(f"{path.name}: a chord file with no song of that page ID")
     return parts
 

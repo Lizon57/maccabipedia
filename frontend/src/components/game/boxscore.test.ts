@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { GameDetail } from "@/lib/api/types";
 import { derby, mkBoxscore } from "@/lib/game/boxscore.fixtures";
+import { basketballGame, volleyballGame } from "@/lib/game/period-stats.fixtures";
 import { Boxscore } from "./boxscore";
 
 const NO_DATA = "אין עדיין נתוני הרכב ומהלך משחק למשחק זה";
@@ -60,5 +61,69 @@ describe("Boxscore", () => {
   it("says there is no data for a football boxscore with no players and no known minute", () => {
     const empty = mkBoxscore({ maccabi: [], opponent: [], events: [] });
     expect(html(game({ boxscore: empty }))).toContain(NO_DATA);
+  });
+});
+
+describe("Boxscore with no players (T64)", () => {
+  const named = (maccabi: string | null, opponent: string | null) => {
+    const box = mkBoxscore({ maccabi: [], opponent: [], events: [] });
+    const [m, o] = box.sides;
+    const person = (name: string) => ({ id: 70, name, placeholder: false, has_page: false });
+    if (m && maccabi) m.coach = person(maccabi);
+    if (o && opponent) o.coach = person(opponent);
+    return box;
+  };
+
+  it("shows the no-data line and a coaches card when only coaches are known", () => {
+    const out = html(game({ boxscore: named("יעקב", "יחיאל") }));
+    expect(out).toContain(NO_DATA);
+    expect(out).toContain("מאמנים");
+    expect(out).toContain("יעקב");
+    expect(out.indexOf(NO_DATA)).toBeLessThan(out.indexOf("מאמנים"));
+  });
+
+  it("writes the title in the singular for one coach, and has no card for none", () => {
+    const one = html(game({ boxscore: named(null, "יחיאל") }));
+    expect(one).toContain("מאמן");
+    expect(one).not.toContain("מאמנים");
+    expect(html(game({ boxscore: named(null, null) }))).not.toContain("מאמן");
+  });
+
+  it("shows the coach card in basketball and volleyball too", () => {
+    for (const sport of ["basketball", "volleyball"] as const) {
+      const out = html(game({ boxscore: named("יעקב", null) }), sport);
+      expect(out).toContain(NO_DATA);
+      expect(out).toContain("יעקב");
+    }
+  });
+
+  it("shows nothing for an awarded game, whatever it holds", () => {
+    expect(html(game({ awarded: "win", boxscore: named("יעקב", "יחיאל") }))).toBe("");
+  });
+
+  it("keeps the coach in the table's heading, with no card, where a table is drawn", () => {
+    const box = mkBoxscore({
+      maccabi: [{ name: "שחקן" }],
+      opponent: [{ name: "אחר" }],
+      events: [],
+      coaches: { maccabi: "יעקב", opponent: "יחיאל" },
+    });
+    expect(html(game({ boxscore: box }))).not.toContain("מאמנים");
+  });
+});
+
+describe("Boxscore with periods but no players (T64)", () => {
+  it("draws the strip and the coaches, without the no-data line", () => {
+    for (const [sport, make] of [
+      ["basketball", basketballGame],
+      ["volleyball", volleyballGame],
+    ] as const) {
+      const box = make();
+      for (const side of box.sides) side.players = [];
+      const out = html(game({ boxscore: box }), sport);
+      expect(out).toContain("מהלך המשחק");
+      expect(out).not.toContain(NO_DATA);
+      expect(out).toContain("מאמן");
+    }
   });
 });

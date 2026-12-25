@@ -90,9 +90,13 @@ def boxscore(
     played: tuple[int, int] | None,
     people: Mapping[int, Person],
     pages: Container[int],
+    awarded: bool = False,
 ) -> Boxscore | None:
-    """The game's boxscore; null when the game has no player rows."""
-    if not rows.lineups:
+    """The game's boxscore; players may be empty (a known coach or period still shows).
+
+    Null when the game has nothing at all, or is awarded and has no player rows.
+    """
+    if not rows.lineups and (awarded or not (rows.periods or rows.officials)):
         return None
     side_of: dict[int, SideName] = {line.line: line.side for line in rows.lineups}
     basketball = (
@@ -142,5 +146,9 @@ def boxscore(
         sides=sides,
         periods=periods,
         events=_events(rows, side_of, played) if football else [],
-        extra_time=rules.has_extra_time(e.minute for e in rows.events) if football else None,
+        extra_time=(
+            rules.has_extra_time(e.minute for e in rows.events)
+            if football and rows.lineups
+            else None
+        ),
     )

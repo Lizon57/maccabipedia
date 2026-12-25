@@ -98,8 +98,19 @@ def _read_officials(folder: Path) -> dict[int, list[Official]]:
     return officials
 
 
+def _read_periods(folder: Path) -> dict[int, list[Period]]:
+    """The period scores by game: games with no lineup have them too."""
+    periods: dict[int, list[Period]] = defaultdict(list)
+    for period in _read_all(folder / "periods", Period):
+        periods[period.game_id].append(period)
+    return periods
+
+
 def _read_boxes(
-    folder: Path, sport: Sport, officials: Mapping[int, list[Official]]
+    folder: Path,
+    sport: Sport,
+    officials: Mapping[int, list[Official]],
+    periods: Mapping[int, list[Period]],
 ) -> dict[int, BoxscoreRows]:
     """One `BoxscoreRows` per game that has player rows (rows keep the files' order)."""
     lineups: dict[int, list[Lineup]] = defaultdict(list)
@@ -116,9 +127,6 @@ def _read_boxes(
     elif sport is Sport.VOLLEYBALL:
         for points in _read_all(folder / "player_lines", VolleyballLine):
             volleyball[points.game_id][points.line] = points
-    periods: dict[int, list[Period]] = defaultdict(list)
-    for period in _read_all(folder / "periods", Period):
-        periods[period.game_id].append(period)
     return {
         game_id: BoxscoreRows(
             lineups=rows,
@@ -142,6 +150,7 @@ class _SportData:
     achievements: dict[int, list[Achievement]]  # season id -> the season page's title rows
     boxes: dict[int, BoxscoreRows]  # game id -> its boxscore rows (games with player rows)
     officials: dict[int, list[Official]]  # game id -> head coaches (games with no lineup too)
+    periods: dict[int, list[Period]]  # game id -> period scores (games with no lineup too)
     profiles: dict[int, Profile]  # person id -> profile
     captains: dict[int, set[int]]  # season id -> the season page's captains (person ids)
     staff: dict[int, list[SeasonStaff]]  # season id -> the season page's staff
@@ -207,7 +216,8 @@ class StaticStore(RecordStore):
             staff: dict[int, list[SeasonStaff]] = defaultdict(list)
             for member in _read_season_text(folder / "season_staff.json", SeasonStaff, sport):
                 staff[member.season_id].append(member)
-            boxes = _read_boxes(folder, sport, officials)
+            periods = _read_periods(folder)
+            boxes = _read_boxes(folder, sport, officials, periods)
             profiles = {
                 profile.person_id: profile for profile in _read(folder / "profiles.json", Profile)
             }
@@ -222,6 +232,7 @@ class StaticStore(RecordStore):
                 achievements=dict(achievements),
                 boxes=boxes,
                 officials=officials,
+                periods=periods,
                 profiles=profiles,
                 captains=dict(captains),
                 staff=dict(staff),
@@ -297,7 +308,12 @@ class StaticStore(RecordStore):
             game=data.games[index],
             previous=data.games[index - 1] if index > 0 else None,
             following=data.games[index + 1] if index + 1 < len(data.games) else None,
-            box=data.boxes.get(game_id),
+            box=data.boxes.get(game_id)
+            or BoxscoreRows(
+                lineups=[],
+                periods=data.periods.get(game_id, []),
+                officials=data.officials.get(game_id, []),
+            ),
             people=self._people,
             pages=data.careers.pages,
             opponents=data.opponents.keys(),

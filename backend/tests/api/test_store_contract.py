@@ -450,6 +450,34 @@ def test_a_volleyball_boxscore_totals_the_sets(store: Store) -> None:
     assert [p.kind for p in box.periods] == ["set"] * 4 + ["golden_set"]
 
 
+def test_a_game_with_a_coach_and_no_lineup_still_has_a_boxscore(store: Store) -> None:
+    box = _box(store, Sport.FOOTBALL, 8261)
+    assert box is not None
+    assert [s.players for s in box.sides] == [[], []]
+    assert [s.coach.name if s.coach else None for s in box.sides] == ["יעקב גרונדמן", "יחיאל מור"]
+    assert box.extra_time is None and box.events == [] and box.periods == []
+
+
+def test_a_game_with_periods_and_a_coach_but_no_lineup_keeps_both(store: Store) -> None:
+    basketball = _box(store, Sport.BASKETBALL, 53942)
+    assert basketball is not None and [s.players for s in basketball.sides] == [[], []]
+    assert basketball.periods and any(s.coach for s in basketball.sides)
+    volleyball = _box(store, Sport.VOLLEYBALL, 40222)
+    assert volleyball is not None and [s.players for s in volleyball.sides] == [[], []]
+    assert volleyball.periods and any(s.coach for s in volleyball.sides)
+    assert all(s.total_points is not None for s in volleyball.sides)
+
+
+def test_a_game_with_nothing_at_all_has_no_boxscore(store: Store) -> None:
+    empty = [
+        g
+        for sport in Sport
+        for g in _all_games(store, sport)
+        if g.boxscore is None and g.awarded is None
+    ]
+    assert empty  # the sample has such games
+
+
 @pytest.mark.parametrize(
     ("sport", "page"), [(Sport.BASKETBALL, 64608), (Sport.VOLLEYBALL, 9000021)]
 )
