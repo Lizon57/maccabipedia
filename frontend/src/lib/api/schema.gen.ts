@@ -36,6 +36,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/menu": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Menu */
+        get: operations["get_menu"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Pages */
+        get: operations["list_pages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sports/{sport}/seasons": {
         parameters: {
             query?: never;
@@ -500,6 +534,26 @@ export interface components {
              */
             chord: string | null;
         };
+        /**
+         * Menu
+         * @description What the site's menu needs: one small answer instead of the three season lists.
+         */
+        Menu: {
+            /**
+             * Sports
+             * @description Every sport, in the order of `/api/sports`.
+             */
+            sports: components["schemas"]["MenuSport"][];
+        };
+        /** MenuSport */
+        MenuSport: {
+            sport: components["schemas"]["Sport"];
+            /**
+             * Seasons
+             * @description The 4 newest seasons, newest first.
+             */
+            seasons: components["schemas"]["SeasonRef"][];
+        };
         /** OpponentTotals */
         OpponentTotals: {
             opponent: components["schemas"]["TeamRef"];
@@ -520,6 +574,25 @@ export interface components {
             id: number | null;
             /** Slug */
             slug: string | null;
+        };
+        /**
+         * PageList
+         * @description Every page that exists (T18): the site answers 404 for any other address without asking
+         *     the page. Game IDs are global, so `games` of another sport never answers for this one.
+         */
+        PageList: {
+            /** Sports */
+            sports: components["schemas"]["SportPages"][];
+            /**
+             * Players
+             * @description IDs of the people who have a player page.
+             */
+            players: number[];
+            /**
+             * Songs
+             * @description IDs of the songs.
+             */
+            songs: number[];
         };
         /** Period */
         Period: {
@@ -769,6 +842,10 @@ export interface components {
              */
             games: components["schemas"]["GameSummary"][];
             squad: components["schemas"]["Squad"];
+            /** @description The sport's season before this one in the list of seasons; null at the start. */
+            previous: components["schemas"]["SeasonRef"] | null;
+            /** @description The sport's season after this one in the list of seasons; null at the end. */
+            next: components["schemas"]["SeasonRef"] | null;
         };
         /** SeasonRef */
         SeasonRef: {
@@ -989,6 +1066,20 @@ export interface components {
          * @enum {string}
          */
         Sport: "football" | "basketball" | "volleyball";
+        /** SportPages */
+        SportPages: {
+            sport: components["schemas"]["Sport"];
+            /**
+             * Seasons
+             * @description Slugs of the seasons that have a page, oldest first.
+             */
+            seasons: string[];
+            /**
+             * Games
+             * @description IDs of the sport's games, in date order.
+             */
+            games: number[];
+        };
         /** SportSummary */
         SportSummary: {
             sport: components["schemas"]["Sport"];
@@ -1213,6 +1304,46 @@ export interface operations {
             };
         };
     };
+    get_menu: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Menu"];
+                };
+            };
+        };
+    };
+    list_pages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageList"];
+                };
+            };
+        };
+    };
     list_seasons: {
         parameters: {
             query?: never;
@@ -1373,4 +1504,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "d4f8c45ee8e633acc421fbe9a74ca8d1a697294a4d6cd5e00be49806c9a7d1e6";
+export const OPENAPI_SHA256 = "c6c6a6c83cd696d75848c402448fcfcf3aee56ffa0b86af441208cd8b1e62786";

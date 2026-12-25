@@ -130,3 +130,13 @@ def test_a_song_answers_with_its_lists_never_null(client: TestClient) -> None:
     assert body["stanzas"][0][0]["notes"] == [1]
     for name in ("same_tune", "about", "sources", "source_link", "extras", "performer"):
         assert body[name] == []
+
+
+def test_menu_and_pages_have_one_entry_per_sport(client: TestClient) -> None:
+    menu = client.get("/api/menu").json()
+    assert [entry["sport"] for entry in menu["sports"]] == ["football", "basketball", "volleyball"]
+    assert [s["slug"] for s in menu["sports"][0]["seasons"]] == ["1993-94", "1937"]
+    pages = client.get("/api/pages").json()
+    assert [entry["sport"] for entry in pages["sports"]] == ["football", "basketball", "volleyball"]
+    assert pages["sports"][0]["games"] == [FOOTBALL_GAME_ID]
+    assert pages["songs"] == [SONG_ID]

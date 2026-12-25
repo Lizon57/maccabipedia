@@ -10,6 +10,9 @@ from maccabipedia.api.schemas import (
     GameSummary,
     LyricLine,
     LyricRun,
+    Menu,
+    MenuSport,
+    PageList,
     PlayerPage,
     Record,
     Score,
@@ -19,6 +22,7 @@ from maccabipedia.api.schemas import (
     SongLineNote,
     SongPage,
     SongVideo,
+    SportPages,
     SportSummary,
     Squad,
     TeamRef,
@@ -139,6 +143,8 @@ class FakeStore:
                 ],
                 games=[previous, current],
                 squad=EMPTY_SQUAD,
+                previous=SEASON_SINGLE_YEAR,
+                next=None,
             ),
             (Sport.FOOTBALL, "1937"): SeasonGames(
                 sport=Sport.FOOTBALL,
@@ -147,6 +153,8 @@ class FakeStore:
                 achievements=[],
                 games=[old],
                 squad=EMPTY_SQUAD,
+                previous=None,
+                next=SEASON_TWO_YEARS,
             ),
         }
         self._games = {
@@ -190,6 +198,28 @@ class FakeStore:
             SportSummary(sport=Sport.BASKETBALL, season_count=0, game_count=1),
             SportSummary(sport=Sport.VOLLEYBALL, season_count=0, game_count=0),
         ]
+
+    def menu(self) -> Menu:
+        return Menu(
+            sports=[
+                MenuSport(sport=sport, seasons=[s.season for s in reversed(self.seasons(sport))])
+                for sport in Sport
+            ]
+        )
+
+    def pages(self) -> PageList:
+        return PageList(
+            sports=[
+                SportPages(
+                    sport=sport,
+                    seasons=[s.season.slug for s in self.seasons(sport)],
+                    games=[game for (game_sport, game) in self._games if game_sport == sport],
+                )
+                for sport in Sport
+            ],
+            players=[],
+            songs=[SONG_ID],
+        )
 
     def seasons(self, sport: Sport) -> list[SeasonSummary]:
         found = [

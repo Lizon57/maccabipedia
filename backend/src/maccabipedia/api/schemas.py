@@ -92,6 +92,32 @@ class SeasonSummary(_Model):
     record: Record
 
 
+class MenuSport(_Model):
+    sport: Sport
+    seasons: list[SeasonRef] = Field(description="The 4 newest seasons, newest first.")
+
+
+class Menu(_Model):
+    """What the site's menu needs: one small answer instead of the three season lists."""
+
+    sports: list[MenuSport] = Field(description="Every sport, in the order of `/api/sports`.")
+
+
+class SportPages(_Model):
+    sport: Sport
+    seasons: list[str] = Field(description="Slugs of the seasons that have a page, oldest first.")
+    games: list[int] = Field(description="IDs of the sport's games, in date order.")
+
+
+class PageList(_Model):
+    """Every page that exists (T18): the site answers 404 for any other address without asking
+    the page. Game IDs are global, so `games` of another sport never answers for this one."""
+
+    sports: list[SportPages]
+    players: list[int] = Field(description="IDs of the people who have a player page.")
+    songs: list[int] = Field(description="IDs of the songs.")
+
+
 class GameSummary(_Model):
     id: int
     played_on: date
@@ -212,6 +238,12 @@ class SeasonGames(_Model):
     )
     games: list[GameSummary] = Field(description="All games, official or not.")
     squad: Squad
+    previous: SeasonRef | None = Field(
+        description="The sport's season before this one in the list of seasons; null at the start."
+    )
+    next: SeasonRef | None = Field(
+        description="The sport's season after this one in the list of seasons; null at the end."
+    )
 
 
 class GameLink(_Model):

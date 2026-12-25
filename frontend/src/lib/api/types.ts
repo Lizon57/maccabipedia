@@ -62,3 +62,7 @@ export type LyricLine = components["schemas"]["LyricLine"];
 export type LyricRun = components["schemas"]["LyricRun"];
 export type TextRun = components["schemas"]["TextRun"];
 export type PageLink = components["schemas"]["PageLink"];
+
+// The menu and the list of pages (T18).
+export type Menu = components["schemas"]["Menu"];
+export type PageList = components["schemas"]["PageList"];

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { API_BASE_URL } from "./base-url";
-import { ApiError, getGame, getPlayer, getSeasonGames, listSeasons } from "./client";
+import { ApiError, getGame, getMenu, getPlayer, getSeasonGames } from "./client";
 
 function stubFetch(response: Response | Error) {
   const fn = vi.fn(async () => {
@@ -107,20 +107,20 @@ describe("getPlayer", () => {
   });
 });
 
-describe("listSeasons", () => {
-  it("calls the seasons URL", async () => {
-    const fetchMock = stubFetch(json([]));
-    await expect(listSeasons("basketball")).resolves.toEqual([]);
+describe("getMenu", () => {
+  it("calls the menu URL", async () => {
+    const fetchMock = stubFetch(json({ sports: [] }));
+    await expect(getMenu()).resolves.toEqual({ sports: [] });
     expect(fetchMock).toHaveBeenCalledWith(
-      `${API_BASE_URL}/api/sports/basketball/seasons`,
+      `${API_BASE_URL}/api/menu`,
       expect.objectContaining({ cache: "no-store" }),
     );
   });
-  it("throws ApiError on a 404 (a sport always has a list) and on a 500", async () => {
+  it("throws ApiError on a 404 (the API always has a menu) and on a 500", async () => {
     stubFetch(json({ detail: "x" }, 404));
-    await expect(listSeasons("basketball")).rejects.toBeInstanceOf(ApiError);
+    await expect(getMenu()).rejects.toBeInstanceOf(ApiError);
     stubFetch(new Response("boom", { status: 500, headers: { "content-type": "text/plain" } }));
-    await expect(listSeasons("basketball")).rejects.toMatchObject({ status: 500 });
+    await expect(getMenu()).rejects.toMatchObject({ status: 500 });
   });
 });
 
@@ -137,7 +137,7 @@ describe("the timeout", () => {
   it("gives every call a 5 s signal", async () => {
     const { spy } = controlledTimeout();
     const fetchMock = stubFetch(json([]));
-    await listSeasons("football");
+    await getMenu();
     expect(spy).toHaveBeenCalledWith(5000);
     expect(fetchMock).toHaveBeenCalledWith(
       expect.any(String),
@@ -157,6 +157,7 @@ describe("the timeout", () => {
       ),
     );
     const pending = getGame("football", 1).catch((e) => e);
+    await new Promise((resolve) => setTimeout(resolve, 0)); // the call is waiting for its answer
     fire();
     const error = await pending;
     expect(error).toBeInstanceOf(ApiError);
@@ -164,7 +165,7 @@ describe("the timeout", () => {
     expect(error.message).toContain("no answer in 5000 ms");
   });
 
-  it("turns a body that stalls into an ApiError too, so fetchSeasonList cannot rethrow it", async () => {
+  it("turns a body that stalls into an ApiError too, so no caller has to catch anything else", async () => {
     const { fire } = controlledTimeout();
     const stalled = new ReadableStream({
       start(stream) {
@@ -180,7 +181,7 @@ describe("the timeout", () => {
         }),
     );
     stubFetch(response);
-    const pending = listSeasons("football").catch((e) => e);
+    const pending = getMenu().catch((e) => e);
     fire();
     const error = await pending;
     expect(error).toBeInstanceOf(ApiError);

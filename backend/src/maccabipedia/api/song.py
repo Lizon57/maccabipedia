@@ -92,6 +92,10 @@ class SongIndex:
             if song.kind is SongKind.PLAYER:
                 self._player_songs[(sport, match_key(song.title))].append(song_id)
 
+    def ids(self) -> list[int]:
+        """Every song's registry ID, in order."""
+        return sorted(self._songs)
+
     def has(self, song_id: int) -> bool:
         return song_id in self._songs
 

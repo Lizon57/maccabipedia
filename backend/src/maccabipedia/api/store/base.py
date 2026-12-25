@@ -6,6 +6,8 @@ from typing import Protocol
 
 from maccabipedia.api.schemas import (
     GameDetail,
+    Menu,
+    PageList,
     PlayerPage,
     SeasonGames,
     SeasonSummary,
@@ -23,6 +25,10 @@ class Store(Protocol):
         ...
 
     def sports(self) -> list[SportSummary]: ...
+
+    def menu(self) -> Menu: ...
+
+    def pages(self) -> PageList: ...
 
     def seasons(self, sport: Sport) -> list[SeasonSummary]: ...
 

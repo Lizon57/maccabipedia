@@ -193,3 +193,51 @@ def test_404s(client: TestClient) -> None:
     assert client.get("/api/sports/handball/seasons").status_code == 404
     assert client.get("/api/sports/football/seasons/1976/games").status_code == 404
     assert client.get("/api/sports/football/games/999999999").status_code == 404
+
+
+def test_the_menu_is_each_sports_four_newest_seasons_newest_first(client: TestClient) -> None:
+    menu = client.get("/api/menu").json()
+    assert [entry["sport"] for entry in menu["sports"]] == SPORTS
+    for entry in menu["sports"]:
+        listed = [s["season"] for s in client.get(f"/api/sports/{entry['sport']}/seasons").json()]
+        assert entry["seasons"] == listed[-4:][::-1]
+    # Football has exactly four seasons in the sample, so all of them show.
+    football = next(entry for entry in menu["sports"] if entry["sport"] == "football")
+    assert [s["slug"] for s in football["seasons"]] == ["2021-22", "1993-94", "1976-77", "1937-38"]
+
+
+def test_every_listed_page_answers_and_no_other_kind_is_listed(client: TestClient) -> None:
+    pages = client.get("/api/pages").json()
+    assert [entry["sport"] for entry in pages["sports"]] == SPORTS
+    by_sport = {entry["sport"]: entry for entry in pages["sports"]}
+    for sport, entry in by_sport.items():
+        listed = [s["season"]["slug"] for s in client.get(f"/api/sports/{sport}/seasons").json()]
+        assert entry["seasons"] == listed
+        for slug in entry["seasons"]:
+            assert client.get(f"/api/sports/{sport}/seasons/{slug}/games").status_code == 200
+        for game_id in entry["games"]:
+            assert client.get(f"/api/sports/{sport}/games/{game_id}").status_code == 200
+    for player_id in pages["players"]:
+        assert client.get(f"/api/players/{player_id}").status_code == 200
+    for song_id in pages["songs"]:
+        assert client.get(f"/api/songs/{song_id}").status_code == 200
+    # An ID is listed under one kind and one sport only (IDs are global, D57).
+    football, basketball = by_sport["football"]["games"], by_sport["basketball"]["games"]
+    assert football and basketball
+    assert not set(football) & set(basketball)
+    assert not set(football) & set(pages["players"])
+    assert not set(football) & set(pages["songs"])
+    assert not set(pages["players"]) & set(pages["songs"])
+    for game_id in basketball[:3]:
+        assert client.get(f"/api/sports/football/games/{game_id}").status_code == 404
+    for game_id in football[:3]:
+        assert client.get(f"/api/players/{game_id}").status_code == 404
+
+
+def test_a_season_names_its_neighbours_as_the_list_orders_them(client: TestClient) -> None:
+    for sport in SPORTS:
+        listed = [s["season"] for s in client.get(f"/api/sports/{sport}/seasons").json()]
+        for index, season in enumerate(listed):
+            page = _season(client, sport, season["slug"])
+            assert page["previous"] == (listed[index - 1] if index > 0 else None)
+            assert page["next"] == (listed[index + 1] if index + 1 < len(listed) else None)

@@ -47,7 +47,7 @@ The reader sees a hero (month span of the official games, the season as `<h1>`, 
 - **Official games only (D82).** Facts are in `<bdi dir="ltr">`; none when there are no official games. Win percent is over all official games; basketball per-game figures average over scored games (`games - no_result`); a ratio with a 0 denominator shows `–`.
 - **The shelf is the API's `achievements`**, already official and in order; the front end has no rule of its own. The titles box counts cards with a `title`. The round corner badge is only on won cards (owner, 2026-12-24, D119).
 - **Not built yet:** the breadcrumb's sport and "כל העונות" are muted "(בקרוב)"; shelf cards are not links; per-competition numbers and the league table.
-- **Previous / next season** come from the sport's season list by position, never by label arithmetic (football jumps 1976/77 to 1993/94). A failed list load means no links, the page still renders.
+- **Previous / next season** come with the season's own answer (`previous` / `next`), by position in the sport's season list, never by label arithmetic (football jumps 1976/77 to 1993/94).
 - **A season with titles and no games** (none in the committed slice): shelf as usual, but no count, no month span, no facts, and the muted line "אין משחקים ידועים לעונה זו" in place of the games.
 
 ### Games list (D105)
@@ -83,7 +83,7 @@ The reader sees a hero, details, a titles card and the career table by season, k
 - **Unknown numbers (D115):** "–" in a table, left out of the strip, never 0. A sum over the known games only carries `*` and a footnote. A basketball row with a stat recorded in under half its games shows "–", with one line under the table. There is no star on those rows: it would mark most since 1989.
 - **The tall table has 9px cell sides at every width:** the widest basketball table (13 columns) then fits 860px with its scrollbar. In print there is no maximum height.
 - **Back keeps** the open tab, the open seasons and the table's scroll place (`use-visit-state`, `ScrollRegion`).
-- **Known limit:** in development a big player page's first render takes 3.5 to 5 s, past the header's 5 s limit; T18.
+- **Known limit:** in development a big player page's first render takes 3.5 to 5 s, past the header's 5 s limit.
 
 ## Song page: `/songs/<id>`
 

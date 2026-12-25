@@ -9,6 +9,8 @@ from maccabipedia.api.schemas import (
     ErrorResponse,
     GameDetail,
     Health,
+    Menu,
+    PageList,
     PlayerPage,
     SeasonGames,
     SeasonSummary,
@@ -43,6 +45,16 @@ def health(request: Request, store: StoreDep) -> Health:
 @router.get("/sports", response_model=list[SportSummary])
 def list_sports(store: StoreDep) -> list[SportSummary]:
     return store.sports()
+
+
+@router.get("/menu", response_model=Menu)
+def get_menu(store: StoreDep) -> Menu:
+    return store.menu()
+
+
+@router.get("/pages", response_model=PageList)
+def list_pages(store: StoreDep) -> PageList:
+    return store.pages()
 
 
 @router.get("/sports/{sport}/seasons", response_model=list[SeasonSummary], responses=NOT_FOUND)

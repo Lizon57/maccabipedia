@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { SiteHeader } from "@/components/shell/site-header";
-import { UNAVAILABLE_HEADER } from "@/lib/api/gate";
-import type { SeasonRef, Sport } from "@/lib/api/types";
+import { ApiError, getMenu } from "@/lib/api/client";
+import { NOT_FOUND_HEADER, STATE_HEADER, UNAVAILABLE_HEADER } from "@/lib/api/gate";
 import { buildMenu, type LatestSeasons } from "@/lib/nav";
-import { SPORTS } from "@/lib/params";
-import { latestSeasons, loadSeasonList } from "@/lib/season/list";
 import { siteFont } from "./font";
 import "./globals.css";
 import styles from "./layout.module.css";
@@ -18,26 +15,34 @@ export const metadata: Metadata = {
 
 const NO_SEASONS: LatestSeasons = { football: [], basketball: [], volleyball: [] };
 
-async function loadLatestSeasons(): Promise<LatestSeasons> {
-  const latest: Record<Sport, SeasonRef[]> = { football: [], basketball: [], volleyball: [] };
-  await Promise.all(
-    SPORTS.map(async (sport) => {
-      const list = await loadSeasonList(sport);
-      latest[sport] = list ? latestSeasons(list) : [];
-    }),
-  );
-  return latest;
+/** One small answer of the API, kept in memory. The shell does not fail when it cannot be had,
+ * unless `strict`: the API is not good, so the menu is a kept answer or nothing, and nothing
+ * means this server cannot draw the page (the gate answers 503). */
+async function loadLatestSeasons(strict: boolean): Promise<LatestSeasons> {
+  try {
+    const menu = await getMenu();
+    const latest: { -readonly [S in keyof LatestSeasons]: LatestSeasons[S] } = { ...NO_SEASONS };
+    for (const entry of menu.sports) latest[entry.sport] = entry.seasons;
+    return latest;
+  } catch (error) {
+    if (strict || !(error instanceof ApiError)) throw error;
+    console.error(`menu failed: ${error.message} ${error.url} ${error.bodyStart}`);
+    return NO_SEASONS;
+  }
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  // First, and outside any try: it makes every page render per request (D68). Otherwise
-  // `next build` prerenders the pages, the API call fails, and the menu without seasons is
-  // baked in.
-  await connection();
-  // The 503 page (proxy.ts) must not call the API: with a hung API the three season lists
-  // would add a second timeout. Its menu has no seasons, as when the lists fail.
-  const unavailable = (await headers()).has(UNAVAILABLE_HEADER);
-  const menu = buildMenu(unavailable ? NO_SEASONS : await loadLatestSeasons());
+  // `headers()` first, and outside any try: it makes every page render per request (D68).
+  // Otherwise `next build` prerenders the pages, the API call fails, and the menu without
+  // seasons is baked in.
+  // The 503 page (proxy.ts) must not call the API: with a hung API the menu would add a second
+  // timeout. Its menu has no seasons, as when the menu fails.
+  const seen = await headers();
+  const unavailable = seen.has(UNAVAILABLE_HEADER);
+  // The 404 page needs no kept answer, so for it a missing menu is no failure.
+  const needsKept =
+    ["down", "contract"].includes(seen.get(STATE_HEADER) ?? "") && !seen.has(NOT_FOUND_HEADER);
+  const menu = buildMenu(unavailable ? NO_SEASONS : await loadLatestSeasons(needsKept));
   return (
     <html lang="he" dir="rtl" className={siteFont.variable}>
       <body>

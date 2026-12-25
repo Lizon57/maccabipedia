@@ -45,6 +45,42 @@
         }
       }
     },
+    "/api/menu": {
+      "get": {
+        "summary": "Get Menu",
+        "operationId": "get_menu",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Menu"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pages": {
+      "get": {
+        "summary": "List Pages",
+        "operationId": "list_pages",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/sports/{sport}/seasons": {
       "get": {
         "summary": "List Seasons",
@@ -1502,6 +1538,47 @@
         ],
         "title": "LyricRun"
       },
+      "Menu": {
+        "properties": {
+          "sports": {
+            "items": {
+              "$ref": "#/components/schemas/MenuSport"
+            },
+            "type": "array",
+            "title": "Sports",
+            "description": "Every sport, in the order of `/api/sports`."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sports"
+        ],
+        "title": "Menu",
+        "description": "What the site's menu needs: one small answer instead of the three season lists."
+      },
+      "MenuSport": {
+        "properties": {
+          "sport": {
+            "$ref": "#/components/schemas/Sport"
+          },
+          "seasons": {
+            "items": {
+              "$ref": "#/components/schemas/SeasonRef"
+            },
+            "type": "array",
+            "title": "Seasons",
+            "description": "The 4 newest seasons, newest first."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sport",
+          "seasons"
+        ],
+        "title": "MenuSport"
+      },
       "OpponentTotals": {
         "properties": {
           "opponent": {
@@ -1574,6 +1651,42 @@
         ],
         "title": "PageLink",
         "description": "A link to a page of ours. Season: sport and slug; game: sport and id; player, song: id."
+      },
+      "PageList": {
+        "properties": {
+          "sports": {
+            "items": {
+              "$ref": "#/components/schemas/SportPages"
+            },
+            "type": "array",
+            "title": "Sports"
+          },
+          "players": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Players",
+            "description": "IDs of the people who have a player page."
+          },
+          "songs": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Songs",
+            "description": "IDs of the songs."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sports",
+          "players",
+          "songs"
+        ],
+        "title": "PageList",
+        "description": "Every page that exists (T18): the site answers 404 for any other address without asking\nthe page. Game IDs are global, so `games` of another sport never answers for this one."
       },
       "Period": {
         "properties": {
@@ -2136,6 +2249,28 @@
           },
           "squad": {
             "$ref": "#/components/schemas/Squad"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SeasonRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The sport's season before this one in the list of seasons; null at the start."
+          },
+          "next": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SeasonRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The sport's season after this one in the list of seasons; null at the end."
           }
         },
         "additionalProperties": false,
@@ -2146,7 +2281,9 @@
           "record",
           "achievements",
           "games",
-          "squad"
+          "squad",
+          "previous",
+          "next"
         ],
         "title": "SeasonGames"
       },
@@ -2825,6 +2962,37 @@
         ],
         "title": "Sport",
         "description": "The sport is a folder in the static data, never a field of a row (D62)."
+      },
+      "SportPages": {
+        "properties": {
+          "sport": {
+            "$ref": "#/components/schemas/Sport"
+          },
+          "seasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Seasons",
+            "description": "Slugs of the seasons that have a page, oldest first."
+          },
+          "games": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Games",
+            "description": "IDs of the sport's games, in date order."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sport",
+          "seasons",
+          "games"
+        ],
+        "title": "SportPages"
       },
       "SportSummary": {
         "properties": {

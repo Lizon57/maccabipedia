@@ -1,9 +1,10 @@
 // The one API client. Server-side only: it reads process.env, and `server-only` makes
 // `next build` and `next dev` fail on any "use client" file that reaches it (T36). Every call
-// is uncached (D68); cache tags will go here later.
+// is uncached at Next (D68); the good answers are kept in memory by `kept.ts` (T18).
 import "server-only";
 import { API_BASE_URL } from "./base-url";
-import type { GameDetail, PlayerPage, SeasonGames, SeasonSummary, SongPage, Sport } from "./types";
+import { anyAnswer, currentAnswer, isKeepable, type Keeping, keeping, kept } from "./kept";
+import type { GameDetail, Menu, PlayerPage, SeasonGames, SongPage, Sport } from "./types";
 
 /** One call's whole budget, the body included: a hung API fails a page instead of hanging it. */
 export const API_TIMEOUT_MS = 5000;
@@ -32,10 +33,41 @@ function failed(error: unknown, url: string, status = 0): ApiError {
   return new ApiError(`API request failed: ${reason}`, status, url, "");
 }
 
+function parse<T>(text: string, url: string): T {
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new ApiError("API returned invalid JSON", 200, url, text.slice(0, 500));
+  }
+}
+
 /** GET base + path. 404 gives null; any other failure (a timeout while reading the body too)
- * throws ApiError. */
+ * throws ApiError. A good answer is kept (`kept.ts`): used again while it is current, and when
+ * the API fails; with the API not good (the gate says so) the API is never asked. */
 async function getJson<T>(path: string): Promise<T | null> {
   const url = `${API_BASE_URL}${path}`;
+  const mode = isKeepable(path) ? await keeping() : null;
+  if (mode !== null) {
+    const current = currentAnswer(path, mode, Date.now());
+    if (current !== null) return parse<T>(current, url);
+    if (mode.state === "down") {
+      throw new ApiError("API is not available and no answer is kept", 0, url, "");
+    }
+  }
+  try {
+    return await fetchJson<T>(path, url, mode);
+  } catch (error) {
+    // The API failed: a kept answer of any version or age is better than no page.
+    if (!(error instanceof ApiError) || mode === null) throw error;
+    const old = anyAnswer(path);
+    if (old === null) throw error;
+    console.error(`API failed, a kept answer is used: ${error.message} ${url}`);
+    return parse<T>(old, url);
+  }
+}
+
+async function fetchJson<T>(path: string, url: string, mode: Keeping | null): Promise<T | null> {
+  const asked = Date.now();
   const signal = AbortSignal.timeout(API_TIMEOUT_MS);
   let response: Response;
   try {
@@ -55,7 +87,10 @@ async function getJson<T>(path: string): Promise<T | null> {
       throw failed(error, url, response.status);
     }
   };
-  if (response.status === 404) return null;
+  if (response.status === 404) {
+    kept.delete(path);
+    return null;
+  }
   if (!response.ok) {
     const body = await readText();
     throw new ApiError(`API returned ${response.status}`, response.status, url, body.slice(0, 500));
@@ -71,11 +106,9 @@ async function getJson<T>(path: string): Promise<T | null> {
     );
   }
   const text = await readText();
-  try {
-    return JSON.parse(text) as T;
-  } catch {
-    throw new ApiError("API returned invalid JSON", response.status, url, text.slice(0, 500));
-  }
+  const body = parse<T>(text, url);
+  if (mode?.state === "ok") kept.set(path, text, mode.version, asked);
+  return body;
 }
 
 /** The sport must be validated by the caller (parseSport) and the ID too (parseGameId). */
@@ -92,13 +125,11 @@ export function getSeasonGames(sport: Sport, slug: string): Promise<SeasonGames 
   );
 }
 
-/** A sport's seasons with their records, in order of start year. */
-export async function listSeasons(sport: Sport): Promise<SeasonSummary[]> {
-  const path = `/api/sports/${encodeURIComponent(sport)}/seasons`;
-  const body = await getJson<SeasonSummary[]>(path);
-  if (body === null) {
-    throw new ApiError("API returned 404 for the seasons list", 404, `${API_BASE_URL}${path}`, "");
-  }
+/** What the menu needs: each sport's newest seasons. The API always has it, so a 404 is a failure. */
+export async function getMenu(): Promise<Menu> {
+  const body = await getJson<Menu>("/api/menu");
+  if (body === null)
+    throw new ApiError("API returned 404 for the menu", 404, `${API_BASE_URL}/api/menu`, "");
   return body;
 }
 

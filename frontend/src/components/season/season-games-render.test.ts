@@ -48,6 +48,8 @@ function render(games: GameSummary[], noGames = false): string {
     achievements: [],
     games,
     squad: { coaches: [], staff: [], players: [], lineups_partial: false },
+    previous: null,
+    next: null,
   };
   return renderToStaticMarkup(
     createElement(SeasonGames, { kinds: seasonGamesModel(data), noGames }),

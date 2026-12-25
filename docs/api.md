@@ -15,7 +15,9 @@ Status: current. Code in `backend/src/maccabipedia/api/`; the contract is the co
 |---|---|
 | `/api/health` | `{status, data_version, openapi_sha256}` (D85): `data_version` is opaque (static store: SHA-256 of `manifest.json`), `openapi_sha256` hashes the running app's spec as `mp-api openapi` writes it. The dev loop, the browser tests' setup and the site's gate (D108) compare it with the checkout's |
 | `/api/sports` | Each sport with season and game counts (`season_count` includes seasons with titles and no games; `game_count` counts all games, unofficial too) |
-| `/api/sports/{sport}/seasons` | Seasons with their record (official games only), those with titles and no games too |
+| `/api/sports/{sport}/seasons` | Seasons with their record (official games only), those with titles and no games too. The site no longer calls it (the menu and the season's neighbours have their own answers); tests and later pages do |
+| `/api/menu` | Per sport its 4 newest seasons, newest first: the menu's one small answer instead of three full lists (T18) |
+| `/api/pages` | Every address that has a page: per sport the season slugs and game IDs, then player IDs (those with a page) and song IDs. The gate answers 404 for any other (T18, `frontend.md`). **A new kind of page is added here and in `lib/page-exists.ts`**, or its addresses pass the gate unchecked |
 | `/api/sports/{sport}/seasons/{season}/games` | The season, its record, its title `achievements`, all its games and its `squad` |
 | `/api/sports/{sport}/games/{game_id}` | One game, with `previous` / `next` across the whole sport by date, and its `boxscore` |
 | `/api/players/{player_id}` | A Maccabi player's whole page |

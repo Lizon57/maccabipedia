@@ -27,3 +27,25 @@ export function developerNote(state: Exclude<ApiState, "ok">): string {
     `ואז ${ltr("pnpm api:types")} ב-${ltr("frontend")}.`
   );
 }
+
+// What the gate tells the page (T18). Each is a request header the proxy sets and whose
+// incoming copies it deletes, so a reader cannot forge one.
+
+/** `ok`, `down` or `contract`: the API's state as the gate saw it. */
+export const STATE_HEADER = "x-site-state";
+
+/** The data version the API answered health with, only when the state is `ok`. */
+export const VERSION_HEADER = "x-site-version";
+
+/** Marks the gate's own request for a page while the API is not good; it carries a token that
+ * only this web server knows. Any request with the header starts no asking of its own: a reader
+ * who forges it only gets a page that may fail. */
+export const PROBE_HEADER = "x-site-probe";
+
+/** Set on the rewrite to `NOT_FOUND_PATH`: the 404 page needs no kept answer, so with the API
+ * not good it is drawn with whatever menu there is (none is no failure). */
+export const NOT_FOUND_HEADER = "x-site-not-found";
+
+/** An address no route has: the gate rewrites an unknown page to it, and the page of
+ * `not-found.tsx` answers with status 404 and the whole site around it. */
+export const NOT_FOUND_PATH = "/page-not-found";

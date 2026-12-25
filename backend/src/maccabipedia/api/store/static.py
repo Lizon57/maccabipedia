@@ -21,11 +21,15 @@ from maccabipedia.api.assemble import Refs
 from maccabipedia.api.schemas import (
     Achievement,
     GameDetail,
+    Menu,
+    MenuSport,
+    PageList,
     PlayerPage,
     Record,
     SeasonGames,
     SeasonSummary,
     SongPage,
+    SportPages,
     SportSummary,
 )
 from maccabipedia.api.song import SongIndex
@@ -339,6 +343,33 @@ class StaticStore:
             for sport in Sport
         ]
 
+    def menu(self) -> Menu:
+        return Menu(
+            sports=[
+                MenuSport(
+                    sport=sport,
+                    seasons=[
+                        assemble.season_ref(s) for s in reversed(self._data[sport].seasons[-4:])
+                    ],
+                )
+                for sport in Sport
+            ]
+        )
+
+    def pages(self) -> PageList:
+        return PageList(
+            sports=[
+                SportPages(
+                    sport=sport,
+                    seasons=[season_slug(season.label) for season in self._data[sport].seasons],
+                    games=[game.id for game in self._data[sport].games],
+                )
+                for sport in Sport
+            ],
+            players=sorted(self._player_sport),
+            songs=self._songs.ids(),
+        )
+
     def seasons(self, sport: Sport) -> list[SeasonSummary]:
         data = self._data[sport]
         return [
@@ -355,6 +386,7 @@ class StaticStore:
         if season is None or season_slug not in data.records:
             return None
         rows = data.by_season.get(season_slug, [])
+        index = data.seasons.index(season)
         return SeasonGames(
             sport=sport,
             season=assemble.season_ref(season),
@@ -371,6 +403,12 @@ class StaticStore:
                 data.staff.get(season_slug, []),
                 self._people,
                 data.pages,
+            ),
+            previous=assemble.season_ref(data.seasons[index - 1]) if index > 0 else None,
+            next=(
+                assemble.season_ref(data.seasons[index + 1])
+                if index + 1 < len(data.seasons)
+                else None
             ),
         )
 

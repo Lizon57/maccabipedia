@@ -38,7 +38,7 @@ The data is small; the problem is render cost, caching and editing, not scale.
 far more JavaScript than today (charts, sortable tables, stats filters, toasts, a chat
 that stays open across pages). Next.js gives one React tree with shared state,
 layouts that persist across navigation, server components that send no JS for static
-parts, and built-in per-page refresh (`revalidateTag`) when a bot uploads a game.
+parts. Its page cache is not used: the web server keeps the API's answers instead (D132).
 Next.js is itself a big dependency (its caching model changed in 13, 14, 15 and 16;
 critical security fixes in 2025), so we keep it thin: no database access from Next,
 no auth logic in Next, the major version and caching mode written down in `decisions.md`.

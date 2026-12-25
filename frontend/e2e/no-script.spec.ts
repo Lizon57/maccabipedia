@@ -56,6 +56,30 @@ test.describe("with scripts off", () => {
     }
   });
 
+  test("an address with no page is a 404 in the HTML, with the site around it @smoke", async ({
+    page,
+  }) => {
+    // An unknown address, an unknown game, season, player and song, and the malformed ones: the
+    // gate answers them (T18), so no page runs and no script is needed to see it.
+    for (const address of [
+      "/nope",
+      "/football/games/999999999",
+      "/football/games/abc",
+      "/cricket/games/1",
+      "/football/seasons/1975-76",
+      "/basketball/seasons/abc",
+      "/players/999999999",
+      "/songs/999999999",
+      "/songs/abc",
+    ]) {
+      const response = await page.goto(address);
+      expect(response?.status(), address).toBe(404);
+      await expect(page.getByRole("heading", { name: "הדף לא נמצא" }), address).toBeVisible();
+      await expect(page.getByRole("navigation", { name: "תפריט ראשי" }), address).toBeAttached();
+      await expect(page.getByRole("link", { name: "חזרה לדף הבית" }), address).toBeVisible();
+    }
+  });
+
   test("a song shows its chords and tabs without the switch, and each video is a link", async ({
     page,
     browser,

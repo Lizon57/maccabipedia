@@ -12,13 +12,10 @@ import type { SeasonGames as SeasonGamesData, Sport } from "@/lib/api/types";
 import { parseSeasonSlug, parseSport } from "@/lib/params";
 import { seasonGamesModel } from "@/lib/season/games";
 import { seasonHeroModel } from "@/lib/season/hero";
-import { adjacentSeasons, loadSeasonList } from "@/lib/season/list";
 import { squadModel } from "@/lib/season/squad";
 import { seasonToc } from "@/lib/season/toc";
 
 type Loaded = { sport: Sport; data: SeasonGamesData };
-
-const NO_NEIGHBOURS = { previous: null, next: null };
 
 /** Validates the URL parameters, then fetches the season once per request (shared by the
  * metadata and the page). A bad sport, a malformed slug, or no such season in this sport: 404. */
@@ -36,15 +33,14 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const { sport, season } = await props.params;
   const { data } = await loadSeason(sport, season);
-  return { title: seasonHeroModel(data, NO_NEIGHBOURS).pageTitle };
+  return { title: seasonHeroModel(data, data).pageTitle };
 }
 
 export default async function SeasonPage(props: PageProps<"/[sport]/seasons/[season]">) {
   const { sport: sportParam, season } = await props.params;
   const { sport, data } = await loadSeason(sportParam, season);
-  // Neighbours come from the sport's list of seasons; without the list there are none.
-  const list = await loadSeasonList(sport);
-  const { previous, next } = list ? adjacentSeasons(list, data.season.slug) : NO_NEIGHBOURS;
+  // The neighbours are the API's, from the sport's list of seasons, never arithmetic on a label.
+  const { previous, next } = data;
   const adjacent = (variant: "hero" | "row") => (
     <AdjacentSeasons variant={variant} sport={sport} previous={previous} next={next} />
   );
@@ -61,7 +57,7 @@ export default async function SeasonPage(props: PageProps<"/[sport]/seasons/[sea
   return (
     <>
       <SeasonHero
-        model={seasonHeroModel(data, { previous, next })}
+        model={seasonHeroModel(data, data)}
         sport={sport}
         topEnd={hasAdjacent ? adjacent("hero") : undefined}
       />

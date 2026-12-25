@@ -1,6 +1,6 @@
 # Architecture, what runs today
 
-Status: current, after T29 and T43 (D108, D109, D112, D113). This page is only what exists; the planned parts
+Status: current, after T18 (D108, D109, D112, D113, D132). This page is only what exists; the planned parts
 (database, CDN, bots, chatbot) are in `stack.md` and `launch-phases.md`. Detail lives in
 `data-pipeline.md`, `api.md`, `frontend.md` and `pages.md`.
 
@@ -14,7 +14,7 @@ mp-api serve  (FastAPI, 127.0.0.1:8000)   reads data/static/ once at start
    ^
    |  /api/*  (the browser, rewritten by Next)      server components (API_INTERNAL_URL)
    |
-Next.js site (127.0.0.1:3000)   proxy.ts (gate) -> pages, rendered per request
+Next.js site (127.0.0.1:3000)   proxy.ts (gate) -> pages, rendered per request, API answers kept in memory
 ```
 
 ## Pipeline (`backend/`, `mp-data`)
@@ -34,12 +34,13 @@ Next.js site (127.0.0.1:3000)   proxy.ts (gate) -> pages, rendered per request
 
 - Read only, JSON, `StaticStore` in memory behind a `Store` protocol; the contract is `backend/openapi.json`.
 - At start it checks the manifest, the format version, every file's hash and that each file fits its model; the row rules are the build's and CI's (`mp-data check`, D112). It holds no file after, so a new build is picked up by a restart.
-- `/api/health` answers `status`, `data_version` and `openapi_sha256` (D85).
+- `/api/health` answers `status`, `data_version` and `openapi_sha256` (D85); `/api/menu` and `/api/pages` are the site's small answers for the menu and the list of existing pages.
 
 ## The site (`frontend/`)
 
 - Next.js App Router; server components call the API through one client with a 5 s timeout, `no-store` (D68). The browser reaches `/api/*` through a Next rewrite (D32).
-- **The gate** (`src/proxy.ts`, D108): before every page it asks `/api/health` (2 s). No good answer, or another contract than the site was built with, answers a real 503 with the Hebrew "העמוד לא זמין כרגע" page, scripts on or off. The page itself cannot answer 503.
+- **The gate** (`src/proxy.ts`, D108, D132): before every page it learns the API's state from `/api/health` (remembered 1 s). An address with no page is a full-HTML 404; a good API gives the page; with no good API, or another contract, a page whose answers are all kept is still 200, else a real 503 with the Hebrew "העמוד לא זמין כרגע" page. A page itself can answer neither 404 nor 503 as full HTML.
+- **Caching (D132):** the web server keeps the API's good answers in memory (64 MB, not on disk, lost at restart), valid while the `data_version` the gate saw is the same and for 10 minutes; they are used when the API fails. Pages are drawn per request, so nothing freezes; Next's page cache is off, and finished pages are Cloudflare's job later (D20). Each web server keeps its own.
 - One endpoint failing while health is fine shows `error.tsx` (status 500; blank without scripts).
 - Types are generated from `openapi.json`; `schema.gen.ts` also holds the contract hash the gate compares.
 
