@@ -105,4 +105,4 @@ Pure, over **official** games only (D82); the season page and the player page (T
 
 `is_cup` comes from Cargo's `Trophy` column, which marks the **State Cup and its
 predecessors only**. The Toto Cup (גביע הטוטו) reads `is_cup: false`. Do not treat the
-flag as "any cup"; fix at source or in the aliases work (T11) before showing it.
+flag as "any cup"; fix at source before showing it (T11 did not).

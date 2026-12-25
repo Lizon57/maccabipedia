@@ -181,13 +181,14 @@ def build_player(
     # seasons -> competitions: his totals
     leaves: dict[str, dict[int, _Leaf]] = defaultdict(dict)
     season_ids: dict[str, int] = {}
+    # By club, not by name: a club that was renamed is one row (T11); the key is its `group_id`.
     opponent_totals: dict[int, Totals] = defaultdict(lambda: Totals(sport))
     for game, app in played:
         season_ids[label_of(game)] = game.season_id
         by_competition = leaves[label_of(game)]
         leaf = by_competition.setdefault(game.competition_id, _Leaf(sport, game.played_on))
         leaf.totals.add(game, app)
-        opponent_totals[game.opponent_id].add(game, app)
+        opponent_totals[refs.teams[game.opponent_id].group_id].add(game, app)
     captain_games: dict[str, int] = defaultdict(int)
     for game, app in games:
         captain_games[label_of(game)] += app.captain
@@ -277,11 +278,13 @@ def build_player(
     ]
 
     # by opponent: the 15 with the most games
-    names = {opponent: refs.teams[opponent].name for opponent in opponent_totals}
+    names = {group: refs.teams[group].group_name for group in opponent_totals}
     top = career.top_opponents({o: t.games for o, t in opponent_totals.items()}, names)
     opponents = [
         OpponentTotals(
-            opponent=TeamRef(id=refs.teams[o].id, name=refs.teams[o].name),
+            opponent=TeamRef(
+                id=o, name=names[o]
+            ),  # under the name of Maccabi's latest game against the club, whether or not he played
             total=career_totals(sport, opponent_totals[o]),
         )
         for o in top

@@ -7,6 +7,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from maccabipedia.dataset.tables.common import Lookup
 from maccabipedia.domain.models import Game
 
 FIXTURE_DATA = Path(__file__).parent / "fixtures" / "data"
@@ -220,3 +221,29 @@ def make_game(**overrides: object) -> Game:
     }
     fields.update(overrides)
     return Game.model_validate_json(json.dumps(fields))
+
+
+def competition_lookup(*names: str, official: int = 1) -> Lookup:
+    return Lookup(
+        [
+            {
+                "OriginalName": name,
+                "CurrentName": None,
+                "League": 1,
+                "International": 0,
+                "Trophy": 0,
+                "Official": official,
+                "_pageID": 1,
+            }
+            for name in names
+        ]
+    )
+
+
+def lookup_rows(*rows: dict[str, Any]) -> Lookup:
+    return Lookup(list(rows))
+
+
+def competition_row(name: str, **flags: Any) -> dict[str, Any]:
+    base = {"League": 0, "Trophy": 1, "International": 0, "Official": 1}
+    return {"OriginalName": name, "CurrentName": None, "_pageID": 77} | base | flags

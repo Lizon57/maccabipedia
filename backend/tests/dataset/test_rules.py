@@ -128,5 +128,6 @@ def test_competition_kind(
         is_international=international,
         is_official=True,
         shelf_rank=None,
+        group_id=1,
     )
     assert competition_kind(competition) is kind

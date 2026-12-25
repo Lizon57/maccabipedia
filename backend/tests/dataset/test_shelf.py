@@ -19,6 +19,7 @@ def competition(
         is_international=False,
         is_official=official,
         shelf_rank=rank,
+        group_id=id_,
     )
 
 

@@ -129,6 +129,47 @@ def _season_page(text: str) -> str:
     return "{{x\n" + text + "\n}}"
 
 
+NEW_NAME = "יהוד החדשה"  # the club of `הפועל יהוד` under its later name
+DISAGREED = "נאק ברדה"  # two lookup rows with different `CanonicalName`: no group
+
+
+def add_renames(data: Path) -> None:
+    """T11: a club under two names, a club whose lookup rows disagree, a venue under two names.
+
+    - `הפועל יהוד` met in 8255 (1976-10-02) and, as `יהוד החדשה`, in 8273 (1977-02-01, the later
+      game), both with the striker: his page has one row for the club, called `יהוד החדשה`.
+      `הפועל יהוד` is in the raw fixture's IDs already, so it has the lower ID and is `group_id`;
+      the new name is a new row with a higher one. (8254 and its names are named by the browser
+      specs, so they stay as they are.)
+    - `נאק ברדה` (friendly 23837) has two lookup rows with different `CanonicalName`: no group.
+    - The ground of 8261 is written `בלומפילד`, the others `אצטדיון בלומפילד`: one group.
+    """
+    helpers.edit_file(
+        data,
+        "lookups/f_opponents.json",
+        lambda rows: rows.extend(
+            [
+                {
+                    "OriginalName": NEW_NAME,
+                    "CanonicalName": "הפועל יהוד",
+                    "Country": "ישראל",
+                    "_pageName": NEW_NAME,
+                    "_pageID": 9100001,
+                },
+                {
+                    "OriginalName": DISAGREED,
+                    "CanonicalName": "קבוצה אחרת",
+                    "Country": "ישראל",
+                    "_pageName": f"{DISAGREED} (שנייה)",
+                    "_pageID": 9100002,
+                },
+            ]
+        ),
+    )
+    helpers.edit_game(data, "football", 8273, Opponent=NEW_NAME)
+    helpers.edit_game(data, "football", 8261, Stadium="בלומפילד")
+
+
 def build_sample(target: Path) -> Path:
     """Build the sample in ``target/data`` (a new folder) and return that data folder."""
     data = helpers.copy_fixture(target)
@@ -279,6 +320,7 @@ def build_sample(target: Path) -> Path:
             season,
         )
 
+    add_renames(data)
     sample_songs.add_songs(data)
     build.build(data)
     return data

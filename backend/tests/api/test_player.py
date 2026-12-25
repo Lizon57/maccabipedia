@@ -22,6 +22,7 @@ from tests.sample import (
     FOREIGNER,
     FRIENDLY_SCORER,
     KEEPER,
+    NEW_NAME,
     STAND_IN,
     STRIKER,
 )
@@ -165,6 +166,39 @@ def test_a_basketball_player_who_skips_a_known_season_has_two_periods(
     ]
     assert [s.titles for p in page.periods for s in p.seasons] == [3, 1]
     assert page.opponent_count == 6 and len(page.opponents) == 6  # six different opponents
+
+
+def test_a_club_met_under_two_names_is_one_row_under_its_latest_name(
+    sample_store: StaticStore,
+) -> None:
+    page = page_of(sample_store, Sport.FOOTBALL, "1976-77", STRIKER)
+    # He plays 8254 against `מכבי חיפה` (4:2), 8255 against `הפועל יהוד` (1:1, one goal), 8273
+    # against `יהוד החדשה` (2:0 cup, two goals; the later game) and 23936: four games, three
+    # clubs. The two names of the club are one row with the sum: 2 games, 1 win, 1 draw, 3 goals,
+    # under the name of the latest game.
+    assert page.opponent_count == 3 and len(page.opponents) == 3
+    row = next(o for o in page.opponents if o.opponent.name == NEW_NAME)
+    assert all(o.opponent.name != "הפועל יהוד" for o in page.opponents)
+    total = row.total
+    assert (total.games, total.wins, total.draws, total.losses, total.scored) == (2, 1, 1, 0, 3)
+    assert sum(o.total.games for o in page.opponents) == 4
+
+
+def test_game_pages_keep_the_name_of_their_time_and_link_to_the_club(
+    sample_store: StaticStore,
+) -> None:
+    football = sample_store._data[Sport.FOOTBALL]
+    details = {
+        game.wiki_page_id: sample_store.game(Sport.FOOTBALL, game.id)
+        for game in football.games
+        if game.wiki_page_id in (8255, 8273)
+    }
+    old, new = details[8255], details[8273]
+    assert old is not None and new is not None
+    assert (old.opponent.name, new.opponent.name) == ("הפועל יהוד", NEW_NAME)
+    assert old.opponent.id == new.opponent.id  # one club: the group's ID
+    page = page_of(sample_store, Sport.FOOTBALL, "1976-77", STRIKER)
+    assert new.opponent.id in {o.opponent.id for o in page.opponents}
 
 
 def test_basketball_stats_nobody_recorded_are_null_and_partial(sample_store: StaticStore) -> None:

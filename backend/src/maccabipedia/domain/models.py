@@ -43,6 +43,8 @@ class Season(Row):
 class Venue(Row):
     id: int
     name: str
+    # The lowest ID among the rows of the same ground under several names (T11).
+    group_id: int
 
 
 class Team(Row):
@@ -50,6 +52,10 @@ class Team(Row):
     name: str
     country: str | None
     wiki_group: str | None
+    # The lowest ID among the club's rows over its renames (T11); its own ID when alone.
+    group_id: int
+    # The name shown for the whole group: the opponent name of Maccabi's latest game against it.
+    group_name: str
 
 
 class Competition(Row):
@@ -62,6 +68,8 @@ class Competition(Row):
     is_official: bool
     # Place on the season shelf (D83, ``shelf.SHELF_ORDER``); null when on no shelf.
     shelf_rank: int | None
+    # The lowest ID among the rows of the same competition under several names (T11).
+    group_id: int
 
 
 class Achievement(Row):

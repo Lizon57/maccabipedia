@@ -3,420 +3,560 @@
     "id": 502,
     "name": "אולימפיאקוס",
     "country": "יוון",
-    "wiki_group": "אולימפיאקוס"
+    "wiki_group": "אולימפיאקוס",
+    "group_id": 502,
+    "group_name": "אולימפיאקוס"
   },
   {
     "id": 503,
     "name": "אליצור נתניה",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 503,
+    "group_name": "אליצור נתניה"
   },
   {
     "id": 504,
     "name": "אליצור עירוני נתניה",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 504,
+    "group_name": "אליצור עירוני נתניה"
   },
   {
     "id": 505,
     "name": "אליצור קרית אתא",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 505,
+    "group_name": "אליצור קרית אתא"
   },
   {
     "id": 506,
     "name": "אליצור תל אביב",
     "country": "ישראל",
-    "wiki_group": "אליצור תל אביב"
+    "wiki_group": "אליצור תל אביב",
+    "group_id": 506,
+    "group_name": "אליצור תל אביב"
   },
   {
     "id": 507,
     "name": "אנאדולו אפס",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 507,
+    "group_name": "אנאדולו אפס"
   },
   {
     "id": 508,
     "name": "ארמאני מילאנו",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 508,
+    "group_name": "ארמאני מילאנו"
   },
   {
     "id": 509,
     "name": "באיירן מינכן",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 509,
+    "group_name": "באיירן מינכן"
   },
   {
     "id": 510,
     "name": "בודוצ'נוסט",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 510,
+    "group_name": "בודוצ'נוסט"
   },
   {
     "id": 511,
     "name": "בני הרצליה",
     "country": "ישראל",
-    "wiki_group": "בני הרצליה"
+    "wiki_group": "בני הרצליה",
+    "group_id": 511,
+    "group_name": "בני הרצליה"
   },
   {
     "id": 512,
     "name": "בסקוניה",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 512,
+    "group_name": "בסקוניה"
   },
   {
     "id": 513,
     "name": "ברצלונה",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 513,
+    "group_name": "ברצלונה"
   },
   {
     "id": 514,
     "name": "ברק נתניה",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 514,
+    "group_name": "ברק נתניה"
   },
   {
     "id": 515,
     "name": "גלבוע גליל",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 515,
+    "group_name": "גלבוע גליל"
   },
   {
     "id": 516,
     "name": "דובאי",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 516,
+    "group_name": "דובאי"
   },
   {
     "id": 517,
     "name": "דומזאלה",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 517,
+    "group_name": "דומזאלה"
   },
   {
     "id": 518,
     "name": "דינמו בוקרשט",
     "country": "רומניה",
-    "wiki_group": "דינמו בוקרשט"
+    "wiki_group": "דינמו בוקרשט",
+    "group_id": 518,
+    "group_name": "דינמו בוקרשט"
   },
   {
     "id": 519,
     "name": "הכוכב האדום בלגרד",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 519,
+    "group_name": "הכוכב האדום בלגרד"
   },
   {
     "id": 520,
     "name": "המופארם",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 520,
+    "group_name": "המופארם"
   },
   {
     "id": 521,
     "name": "הפועל איתן/גבת",
     "country": "ישראל",
-    "wiki_group": "הפועל יגור (מרכז)"
+    "wiki_group": "הפועל יגור (מרכז)",
+    "group_id": 521,
+    "group_name": "הפועל גבת/יגור"
   },
   {
     "id": 522,
     "name": "הפועל באר שבע",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 522,
+    "group_name": "הפועל באר שבע"
   },
   {
     "id": 523,
     "name": "הפועל גבעת ברנר",
     "country": "ישראל",
-    "wiki_group": "הפועל גבעת ברנר"
+    "wiki_group": "הפועל גבעת ברנר",
+    "group_id": 523,
+    "group_name": "הפועל גבעת ברנר"
   },
   {
     "id": 524,
     "name": "הפועל גבת/יגור",
     "country": "ישראל",
-    "wiki_group": "הפועל יגור (מרכז)"
+    "wiki_group": "הפועל יגור (מרכז)",
+    "group_id": 521,
+    "group_name": "הפועל גבת/יגור"
   },
   {
     "id": 525,
     "name": "הפועל גליל עליון",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 525,
+    "group_name": "הפועל גליל עליון"
   },
   {
     "id": 526,
     "name": "הפועל העמק",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 526,
+    "group_name": "הפועל העמק"
   },
   {
     "id": 527,
     "name": "הפועל חולון",
     "country": "ישראל",
-    "wiki_group": "הפועל חולון"
+    "wiki_group": "הפועל חולון",
+    "group_id": 527,
+    "group_name": "הפועל חולון"
   },
   {
     "id": 528,
     "name": "הפועל ירושלים",
     "country": "ישראל",
-    "wiki_group": "הפועל ירושלים"
+    "wiki_group": "הפועל ירושלים",
+    "group_id": 528,
+    "group_name": "הפועל ירושלים"
   },
   {
     "id": 529,
     "name": "הפועל מעגן מיכאל",
     "country": "ישראל",
-    "wiki_group": "הפועל מעגן מיכאל"
+    "wiki_group": "הפועל מעגן מיכאל",
+    "group_id": 529,
+    "group_name": "הפועל מעגן מיכאל"
   },
   {
     "id": 530,
     "name": "הפועל עפולה",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 530,
+    "group_name": "הפועל עפולה"
   },
   {
     "id": 531,
     "name": "הפועל עפולה/יזרעאל",
     "country": "ישראל",
-    "wiki_group": "הפועל עפולה/יזרעאל"
+    "wiki_group": "הפועל עפולה/יזרעאל",
+    "group_id": 531,
+    "group_name": "הפועל עפולה/יזרעאל"
   },
   {
     "id": 532,
     "name": "הפועל רמת גן",
     "country": "ישראל",
-    "wiki_group": "הפועל רמת גן"
+    "wiki_group": "הפועל רמת גן",
+    "group_id": 532,
+    "group_name": "הפועל רמת גן"
   },
   {
     "id": 533,
     "name": "הפועל תל אביב",
     "country": "ישראל",
-    "wiki_group": "הפועל תל אביב"
+    "wiki_group": "הפועל תל אביב",
+    "group_id": 533,
+    "group_name": "הפועל תל אביב"
   },
   {
     "id": 534,
     "name": "השרון הרצליה",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 534,
+    "group_name": "השרון הרצליה"
   },
   {
     "id": 535,
     "name": "וירטוס בולוניה",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 535,
+    "group_name": "וירטוס בולוניה"
   },
   {
     "id": 536,
     "name": "ולנסיה",
     "country": "ספרד",
-    "wiki_group": "ולנסיה"
+    "wiki_group": "ולנסיה",
+    "group_id": 536,
+    "group_name": "ולנסיה"
   },
   {
     "id": 537,
     "name": "ז'לגיריס קובנה",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 537,
+    "group_name": "ז'לגיריס קובנה"
   },
   {
     "id": 538,
     "name": "לאשקו",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 538,
+    "group_name": "לאשקו"
   },
   {
     "id": 539,
     "name": "לובליאנה",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 539,
+    "group_name": "לובליאנה"
   },
   {
     "id": 540,
     "name": "ליון-וילרבאן",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 540,
+    "group_name": "ליון-וילרבאן"
   },
   {
     "id": 541,
     "name": "מ.כ הבקעה",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 541,
+    "group_name": "מ.כ הבקעה"
   },
   {
     "id": 542,
     "name": "מובילג'ירג'י וארזה",
     "country": "איטליה",
-    "wiki_group": "מובילג'ירג'י וארזה"
+    "wiki_group": "מובילג'ירג'י וארזה",
+    "group_id": 542,
+    "group_name": "מובילג'ירג'י וארזה"
   },
   {
     "id": 543,
     "name": "מונקו",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 543,
+    "group_name": "מונקו"
   },
   {
     "id": 544,
     "name": "מכבי אשדוד",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 544,
+    "group_name": "מכבי אשדוד"
   },
   {
     "id": 545,
     "name": "מכבי דרום תל אביב",
     "country": "ישראל",
-    "wiki_group": "מכבי דרום תל אביב"
+    "wiki_group": "מכבי דרום תל אביב",
+    "group_id": 545,
+    "group_name": "מכבי דרום תל אביב"
   },
   {
     "id": 546,
     "name": "מכבי חיפה",
     "country": "ישראל",
-    "wiki_group": "מכבי חיפה"
+    "wiki_group": "מכבי חיפה",
+    "group_id": 546,
+    "group_name": "מכבי חיפה"
   },
   {
     "id": 547,
     "name": "מכבי ראשון לציון",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 547,
+    "group_name": "מכבי ראשון לציון"
   },
   {
     "id": 548,
     "name": "מכבי רמת גן",
     "country": "ישראל",
-    "wiki_group": "מכבי רמת גן"
+    "wiki_group": "מכבי רמת גן",
+    "group_id": 548,
+    "group_name": "מכבי רמת גן"
   },
   {
     "id": 549,
     "name": "מכבי רעננה",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 549,
+    "group_name": "מכבי רעננה"
   },
   {
     "id": 550,
     "name": "נובו מסטו",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 550,
+    "group_name": "נובו מסטו"
   },
   {
     "id": 551,
     "name": "סינודינה בולוניה",
     "country": "איטליה",
-    "wiki_group": "סינודינה בולוניה"
+    "wiki_group": "סינודינה בולוניה",
+    "group_id": 551,
+    "group_name": "סינודינה בולוניה"
   },
   {
     "id": 552,
     "name": "ספרטק ברנו",
     "country": "צ'כיה",
-    "wiki_group": "ספרטק ברנו"
+    "wiki_group": "ספרטק ברנו",
+    "group_id": 552,
+    "group_name": "ספרטק ברנו"
   },
   {
     "id": 553,
     "name": "עירוני אשקלון",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 553,
+    "group_name": "עירוני אשקלון"
   },
   {
     "id": 554,
     "name": "עירוני נס ציונה",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 554,
+    "group_name": "עירוני נס ציונה"
   },
   {
     "id": 555,
     "name": "עירוני קרית אתא",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 555,
+    "group_name": "עירוני קרית אתא"
   },
   {
     "id": 556,
     "name": "פנאתינייקוס",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 556,
+    "group_name": "פנאתינייקוס"
   },
   {
     "id": 557,
     "name": "פנרבחצ'ה",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 557,
+    "group_name": "פנרבחצ'ה"
   },
   {
     "id": 558,
     "name": "פרטיזן",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 558,
+    "group_name": "פרטיזן"
   },
   {
     "id": 559,
     "name": "פרטיזן בלגרד",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 559,
+    "group_name": "פרטיזן בלגרד"
   },
   {
     "id": 560,
     "name": "פריז בסקטבול",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 560,
+    "group_name": "פריז בסקטבול"
   },
   {
     "id": 561,
     "name": "צדביטה",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 561,
+    "group_name": "צדביטה"
   },
   {
     "id": 562,
     "name": "ציבונה",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 562,
+    "group_name": "ציבונה"
   },
   {
     "id": 563,
     "name": "צסק\"א מוסקבה",
     "country": "רוסיה",
-    "wiki_group": "צסק\"א מוסקבה"
+    "wiki_group": "צסק\"א מוסקבה",
+    "group_id": 563,
+    "group_name": "צסק\"א מוסקבה"
   },
   {
     "id": 564,
     "name": "ק.ק זאגרב",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 564,
+    "group_name": "ק.ק זאגרב"
   },
   {
     "id": 565,
     "name": "קאנטו",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 565,
+    "group_name": "קאנטו"
   },
   {
     "id": 566,
     "name": "קריית אתא",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 566,
+    "group_name": "קריית אתא"
   },
   {
     "id": 567,
     "name": "ראסינג מכלן",
     "country": "בלגיה",
-    "wiki_group": "ראסינג מכלן"
+    "wiki_group": "ראסינג מכלן",
+    "group_id": 567,
+    "group_name": "ראסינג מכלן"
   },
   {
     "id": 568,
     "name": "רדניצקי",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 568,
+    "group_name": "רדניצקי"
   },
   {
     "id": 569,
     "name": "ריאל מדריד",
     "country": "ספרד",
-    "wiki_group": "ריאל מדריד"
+    "wiki_group": "ריאל מדריד",
+    "group_id": 569,
+    "group_name": "ריאל מדריד"
   },
   {
     "id": 570,
     "name": "שירוקי",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 570,
+    "group_name": "שירוקי"
   },
   {
     "id": 571,
     "name": "שרלרואה",
     "country": null,
-    "wiki_group": null
+    "wiki_group": null,
+    "group_id": 571,
+    "group_name": "שרלרואה"
   }
 ]

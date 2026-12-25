@@ -34,7 +34,9 @@ DEFAULT_AWARDED = {
 
 SEASON = Season(id=5, label="1976/77", start_year=1976)
 OTHER_SEASON = Season(id=6, label="1937", start_year=1937)
-TEAM = Team(id=10, name="הפועל חיפה", country=None, wiki_group=None)
+TEAM = Team(
+    id=10, name="הפועל חיפה", country=None, wiki_group=None, group_id=10, group_name="הפועל חיפה"
+)
 COMPETITION = Competition(
     id=20,
     name="ליגה",
@@ -44,6 +46,7 @@ COMPETITION = Competition(
     is_international=False,
     is_official=True,
     shelf_rank=None,
+    group_id=20,
 )
 UNOFFICIAL = Competition(
     id=21,
@@ -54,6 +57,7 @@ UNOFFICIAL = Competition(
     is_international=False,
     is_official=False,
     shelf_rank=None,
+    group_id=21,
 )
 CUP = Competition(
     id=22,
@@ -64,8 +68,9 @@ CUP = Competition(
     is_international=False,
     is_official=True,
     shelf_rank=None,
+    group_id=22,
 )
-VENUE = Venue(id=30, name="בלומפילד")
+VENUE = Venue(id=30, name="בלומפילד", group_id=30)
 REFS = Refs(
     seasons={5: SEASON, 6: OTHER_SEASON},
     teams={10: TEAM},

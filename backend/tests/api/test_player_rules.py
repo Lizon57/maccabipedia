@@ -29,6 +29,7 @@ LEAGUE = Competition(
     is_international=False,
     is_official=True,
     shelf_rank=1,
+    group_id=1,
 )
 SEASONS = {
     1: Season(id=1, label="2020/21", start_year=2020),
@@ -37,9 +38,11 @@ SEASONS = {
 }
 REFS = Refs(
     seasons=SEASONS,
-    teams={1: Team(id=1, name="יריבה", country=None, wiki_group=None)},
+    teams={
+        1: Team(id=1, name="יריבה", country=None, wiki_group=None, group_id=1, group_name="יריבה")
+    },
     competitions={1: LEAGUE},
-    venues={1: Venue(id=1, name="אצטדיון")},
+    venues={1: Venue(id=1, name="אצטדיון", group_id=1)},
 )
 PERSON = Person(id=PLAYER, name="שחקן", is_stub=False, stub_sport=None)
 

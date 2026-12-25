@@ -77,6 +77,7 @@ def competition(
         "is_international": international,
         "is_official": True,
         "shelf_rank": rank,
+        "group_id": 1,
     }
     return Competition.model_validate(values)
 

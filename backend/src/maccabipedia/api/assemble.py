@@ -76,6 +76,12 @@ def person_ref(person: Person, pages: Container[int]) -> PersonRef:
     )
 
 
+def team_ref(team: Team) -> TeamRef:
+    """A club as a link: ``id`` is the club's ``group_id`` (all its names lead to one club, T11),
+    ``name`` the name of the time."""
+    return TeamRef(id=team.group_id, name=team.name)
+
+
 def competition_ref(competition: Competition) -> CompetitionRef:
     return CompetitionRef(
         id=competition.id,
@@ -114,7 +120,7 @@ def game_summary(game: Game, sport: Sport, refs: Refs) -> GameSummary:
         kickoff=game.kickoff,
         competition=competition_ref(competition),
         fixture=game.fixture,
-        opponent=TeamRef(id=opponent.id, name=opponent.name),
+        opponent=team_ref(opponent),
         home_away=None if game.home_away is None else HOME_AWAY_NAMES[game.home_away],
         venue=None if venue is None else VenueRef(id=venue.id, name=venue.name),
         score=_score(rules.shown_score(game, sport)),
@@ -131,7 +137,7 @@ def game_link(game: Game, refs: Refs) -> GameLink:
         id=game.id,
         played_on=game.played_on,
         season=season_ref(refs.seasons[game.season_id]),
-        opponent=TeamRef(id=opponent.id, name=opponent.name),
+        opponent=team_ref(opponent),
     )
 
 

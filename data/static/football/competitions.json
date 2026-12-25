@@ -7,7 +7,8 @@
     "is_cup": false,
     "is_international": false,
     "is_official": true,
-    "shelf_rank": 9
+    "shelf_rank": 9,
+    "group_id": 10
   },
   {
     "id": 11,
@@ -17,7 +18,8 @@
     "is_cup": false,
     "is_international": true,
     "is_official": true,
-    "shelf_rank": 16
+    "shelf_rank": 16,
+    "group_id": 11
   },
   {
     "id": 12,
@@ -27,7 +29,8 @@
     "is_cup": false,
     "is_international": false,
     "is_official": true,
-    "shelf_rank": 8
+    "shelf_rank": 8,
+    "group_id": 12
   },
   {
     "id": 13,
@@ -37,7 +40,8 @@
     "is_cup": true,
     "is_international": false,
     "is_official": true,
-    "shelf_rank": 5
+    "shelf_rank": 5,
+    "group_id": 13
   },
   {
     "id": 14,
@@ -47,7 +51,8 @@
     "is_cup": false,
     "is_international": false,
     "is_official": false,
-    "shelf_rank": null
+    "shelf_rank": null,
+    "group_id": 14
   },
   {
     "id": 15,
@@ -57,7 +62,8 @@
     "is_cup": false,
     "is_international": true,
     "is_official": true,
-    "shelf_rank": 15
+    "shelf_rank": 15,
+    "group_id": 15
   },
   {
     "id": 16,
@@ -67,7 +73,8 @@
     "is_cup": false,
     "is_international": false,
     "is_official": false,
-    "shelf_rank": null
+    "shelf_rank": null,
+    "group_id": 16
   },
   {
     "id": 17,
@@ -77,7 +84,8 @@
     "is_cup": false,
     "is_international": false,
     "is_official": true,
-    "shelf_rank": 2
+    "shelf_rank": 2,
+    "group_id": 17
   },
   {
     "id": 18,
@@ -87,6 +95,7 @@
     "is_cup": false,
     "is_international": false,
     "is_official": true,
-    "shelf_rank": 1
+    "shelf_rank": 1,
+    "group_id": 17
   }
 ]

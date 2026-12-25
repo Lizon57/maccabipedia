@@ -163,6 +163,7 @@ class _Drafts:
         default_factory=lambda: {sport: {} for sport in SPORT_ORDER}
     )
     refused_pages: set[int] = field(default_factory=set)  # games left out here
+    warnings: list[str] = field(default_factory=list)  # a name with no group (T11)
 
 
 def _collect_drafts(
@@ -200,7 +201,12 @@ def _collect_drafts(
             )
             if accepted:  # drafts are added only for a kept game
                 accepted = teams.collect(
-                    found.teams[sport], opponent_lookup, game.opponent_name, game.page_id, problems
+                    found.teams[sport],
+                    opponent_lookup,
+                    game.opponent_name,
+                    game.page_id,
+                    problems,
+                    found.warnings,
                 )
             if not accepted:
                 found.refused_pages.add(game.page_id)
@@ -243,6 +249,60 @@ def _collect_drafts(
         # A season with titles and no games is kept (D100).
         found.season_labels.update(entry.season_label for entry in still)
     return found
+
+
+def _ids_and_models(
+    data_dir: Path,
+    drafts: _Drafts,
+    decoded: dict[Sport, list[DecodedGame]],
+    entries: dict[Sport, list[achievements.AchievementDraft]],
+    title_parts: title_games.TitleGames,
+    parts: boxscores.Parts,
+    squad_parts: squads.SquadParts,
+    song_parts: songs.SongParts,
+) -> tuple[IdRegistry, dict[str, Sequence[BaseModel]]]:
+    """Phases 2 and 3: give every kept entity its ID (one space), then make the rows of every
+    output file, in a fixed order."""
+    season_labels, venue_names = drafts.season_labels, drafts.venue_names
+    team_drafts, competition_drafts = drafts.teams, drafts.competitions
+
+    # Phase 2: IDs, one space for everything.
+    registry = IdRegistry.load(data_dir / "ids.json")
+    keys = [season_key(label) for label in season_labels]
+    keys += [venue_key(k) for k in venue_names]
+    for sport in SPORT_ORDER:
+        keys += [team_key(sport, k) for k in team_drafts[sport]]
+        keys += [competition_key(sport, k) for k in competition_drafts[sport]]
+        keys += [game_key(g.page_id) for g in decoded[sport]]
+    keys += boxscores.keys(parts)
+    keys += songs.keys(song_parts)
+    registry.assign(keys)
+
+    # Phase 3: models, written in a fixed order.
+    outputs: dict[str, Sequence[BaseModel]] = {}
+    outputs["seasons.json"] = seasons.rows(season_labels, registry)
+    outputs["venues.json"] = venues.rows(venue_names, registry)
+    for sport in SPORT_ORDER:
+        outputs[f"{sport.value}/teams.json"] = teams.rows(
+            sport, team_drafts[sport], registry, decoded[sport]
+        )
+        outputs[f"{sport.value}/competitions.json"] = competitions.rows(
+            sport, competition_drafts[sport], registry
+        )
+        outputs[f"{sport.value}/achievements.json"] = achievements.rows(
+            sport, entries[sport], registry
+        )
+        for label, season_games in games.rows_by_season(
+            sport, decoded[sport], registry, title_parts.page_ids[sport]
+        ).items():
+            outputs[f"{sport.value}/games/{season_slug(label)}.json"] = sorted(
+                season_games, key=lambda g: (g.played_on, g.id)
+            )
+
+    outputs.update(boxscores.rows(parts, decoded, registry))
+    outputs.update(squads.rows(squad_parts, registry))
+    outputs.update(songs.rows(song_parts, registry))
+    return registry, outputs
 
 
 def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> BuildReport:
@@ -337,12 +397,15 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
     stage("songs", songs.SONGS_TABLE)
     report.warnings = [
         *recovered,
+        *drafts.warnings,
         *result.warnings,
         *parts.warnings,
         *squad_parts.warnings,
         *title_parts.warnings,
         *song_parts.warnings,
     ]
+    for warning in drafts.warnings:
+        refusals.add("warning", "drafts", "", warning)
     for warning in result.warnings:
         refusals.add("warning", "games", "", warning)
     for warning in parts.warnings:
@@ -356,43 +419,9 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
     refused = [r.value for r in report.refusals if r.kind == "refusal"]
     if refused and not dry_run:
         raise BuildError(refused)
-    season_labels, venue_names = drafts.season_labels, drafts.venue_names
-    team_drafts, competition_drafts = drafts.teams, drafts.competitions
-
-    # Phase 2: IDs, one space for everything.
-    registry = IdRegistry.load(data_dir / "ids.json")
-    keys = [season_key(label) for label in season_labels]
-    keys += [venue_key(k) for k in venue_names]
-    for sport in SPORT_ORDER:
-        keys += [team_key(sport, k) for k in team_drafts[sport]]
-        keys += [competition_key(sport, k) for k in competition_drafts[sport]]
-        keys += [game_key(g.page_id) for g in decoded[sport]]
-    keys += boxscores.keys(parts)
-    keys += songs.keys(song_parts)
-    registry.assign(keys)
-
-    # Phase 3: models, written in a fixed order.
-    outputs: dict[str, Sequence[BaseModel]] = {}
-    outputs["seasons.json"] = seasons.rows(season_labels, registry)
-    outputs["venues.json"] = venues.rows(venue_names, registry)
-    for sport in SPORT_ORDER:
-        outputs[f"{sport.value}/teams.json"] = teams.rows(sport, team_drafts[sport], registry)
-        outputs[f"{sport.value}/competitions.json"] = competitions.rows(
-            sport, competition_drafts[sport], registry
-        )
-        outputs[f"{sport.value}/achievements.json"] = achievements.rows(
-            sport, entries[sport], registry
-        )
-        for label, season_games in games.rows_by_season(
-            sport, decoded[sport], registry, title_parts.page_ids[sport]
-        ).items():
-            outputs[f"{sport.value}/games/{season_slug(label)}.json"] = sorted(
-                season_games, key=lambda g: (g.played_on, g.id)
-            )
-
-    outputs.update(boxscores.rows(parts, decoded, registry))
-    outputs.update(squads.rows(squad_parts, registry))
-    outputs.update(songs.rows(song_parts, registry))
+    registry, outputs = _ids_and_models(
+        data_dir, drafts, decoded, entries, title_parts, parts, squad_parts, song_parts
+    )
 
     # Phase 4: write to `static.new`, check it, swap, save the registry last.
     static, new = data_dir / output.STATIC, data_dir / output.NEW

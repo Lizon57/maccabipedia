@@ -4,6 +4,7 @@ from collections.abc import Collection
 from dataclasses import dataclass
 
 from maccabipedia.dataset.ids import IdRegistry, competition_key
+from maccabipedia.dataset.tables import groups
 from maccabipedia.dataset.tables.common import Lookup, Row, flag, text
 from maccabipedia.domain import shelf
 from maccabipedia.domain.enums import Sport
@@ -102,10 +103,14 @@ def collect(
 def rows(
     sport: Sport, drafts: dict[str, CompetitionDraft], registry: IdRegistry
 ) -> list[Competition]:
+    ids = {k: registry.id_of(competition_key(sport, k)) for k in drafts}
+    group_of = groups.group_ids(
+        {ids[k]: groups.competition_label(d.current_name, d.name) for k, d in drafts.items()}
+    )
     return sorted(
         (
             Competition(
-                id=registry.id_of(competition_key(sport, k)),
+                id=ids[k],
                 name=d.name,
                 current_name=d.current_name,
                 is_league=d.flags[0],
@@ -113,6 +118,7 @@ def rows(
                 is_international=d.flags[2],
                 is_official=d.flags[3],
                 shelf_rank=shelf.shelf_rank(sport, d.name) if d.looked_up else None,
+                group_id=group_of[ids[k]],
             )
             for k, d in drafts.items()
         ),

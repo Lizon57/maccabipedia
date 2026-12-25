@@ -69,7 +69,7 @@
   },
   "file_sha256": {
     "basketball/achievements.json": "f8d73a8299c4c096999dcb307fcf49f0a8a09629e3ed7c30543460015c72820f",
-    "basketball/competitions.json": "49b898c8f8d4dd85c96c47379e4cdf8f496597bcf56bdf58a21a0fcd49b195d6",
+    "basketball/competitions.json": "6ef323696079ee84877cf20e26c33db13363a3e6ad601d48c974ec190b10a2e5",
     "basketball/games/1976-77.json": "414661503dcf457e13d2e4e18356538d2b4b329f26693434c2db93c768f1acee",
     "basketball/games/2011-12.json": "2942268b1b245ae0211ada288c23368f8a9936725b53b687f38d3c5075886256",
     "basketball/games/2025-26.json": "111efc0b95201e0a9c8b982a73213aeed59e86322d3526865d5c6a01fc6b83db",
@@ -89,9 +89,9 @@
     "basketball/season_captains.json": "9f01725a8302e9ee59cf1019f65753e307baf4424d751040f83fac52119bfd5f",
     "basketball/season_staff.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
     "basketball/songs.json": "31de3155779b4e13c57b325fb2a49f7df0564a0c666eb5777f7ffa954807136d",
-    "basketball/teams.json": "913a96894cdb4e7d3ce1d5a2841e6c4d897738d17cd04846371c7dc22a925582",
+    "basketball/teams.json": "3524885c022cee9550d459b6bfb527afe30fecb37ef342f11fa6a12ad788efb6",
     "football/achievements.json": "b4d00dbbd3e688b032332808cd7e33d81d6ce241fed33ae7a9b39003735d1402",
-    "football/competitions.json": "82ea6e406c7dee3ed1b9d0afd1d0a65a7d598fc3d6b10b8338a0317ed4befe3b",
+    "football/competitions.json": "42371c1b0bc239bf07a427a8b80b7223a9299d722a725334b57492c239d93f2c",
     "football/events/1976-77.json": "2ac21d97068949328b0ca902e060fa8de5090e9dac8243676cbddbce058e8333",
     "football/events/1993-94.json": "cec03c5ad8f5d0b0d5df205a0394ce57b6f879b60473e1c8d0a71901e803bc01",
     "football/events/2021-22.json": "d05a6234396b7f4c7ac7abe145ece989911792681363a73d0de9959e8d1de303",
@@ -106,12 +106,12 @@
     "football/officials/2021-22.json": "86e318709f3c1cf1cff965030d294b5e73597c92c161d2cb7deee1c71a2ff1a5",
     "football/profiles.json": "db0ed1ade5d9e09c6d1cf271291e9137b9cff14cb677d568119e179468bf530d",
     "football/songs.json": "344e239cef8936c355c586b3c2df777a85cdbafd552e00af1394dbf3a1c09e4f",
-    "football/teams.json": "2e054b0bd9487c35d8765dd4adfac7ae3088645e90e4a542be0a780af12272a2",
+    "football/teams.json": "6619cb7f4a61ebb58dc18b23bf3b3748519c95e63066bbcf1c3f6389c02cbba5",
     "people.json": "9094f381c8be5c4f0d26fded7749456f6266b01c68500bcf8f05a761f85fbe52",
     "seasons.json": "74a1952c9841d86482471aecf5af919a0ee2695efbef748c7ff0bcc24ce4da6a",
-    "venues.json": "06eefe494dfe57c0bc1fcf43940db4133ea6d7049b0e648ba289445f0eadf8c7",
+    "venues.json": "720aad308843363d4c3704052ca559b2808257c3e1281142fe873600436a54ca",
     "volleyball/achievements.json": "ab0ffc3f1d82337ffe6cb0afecc717358a608356e8ee9215adf609070293d090",
-    "volleyball/competitions.json": "fc26cf2213f0824c6ea288add983f133434674bffb38ba48e916d4af0c287c15",
+    "volleyball/competitions.json": "a62c10f76d9eeccf6d6a48429453f7d8d811539e86f438f77d9e428c15fe67a2",
     "volleyball/games/1976-77.json": "edeb299f93425380584a6ba4adf3d6f0dba19678eec5aeb72eb87576da1b5899",
     "volleyball/games/1997-98.json": "9eeec3b8595e6f633302b7c3221823143ab4035a490a63c9747dc23b82cc925e",
     "volleyball/games/2022-23.json": "de7016d349a0ab41aeabd07323c0973b3e8154f647a93ec2edb99c3c1161025c",
@@ -131,6 +131,6 @@
     "volleyball/season_captains.json": "7171e19b11f6d97378809f12a9581ee6a7385af324bc7f229ce0ae2c008bfe5a",
     "volleyball/season_staff.json": "2f41f187c9df7078c935b346ac14434569e77174b124b5655a53d0f9903f6544",
     "volleyball/songs.json": "cc9f89adc13280bba2b0eb9d13215052a9395c90d11cafa376b66bf1d6759e49",
-    "volleyball/teams.json": "953d99e16b16846ffef7558eaca9ec33f2cf8b6237f51fbf8d4649c6de3953a9"
+    "volleyball/teams.json": "eb4cbe4558ab32c59e6c211b9efe6f4252096b49e912385ed6b289d27d00ffbf"
   }
 }

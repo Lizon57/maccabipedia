@@ -46,7 +46,7 @@ def test_builds_per_sport_folders_with_identical_fields(built: Built) -> None:
             assert list(game) == GAME_FIELDS
             assert "sport" not in game
         team = read(static / sport.value / "teams.json")[0]
-        assert list(team) == ["id", "name", "country", "wiki_group"]
+        assert list(team) == ["id", "name", "country", "wiki_group", "group_id", "group_name"]
     assert (static / "seasons.json").exists()
     assert (static / "venues.json").exists()
     assert sum(1 for name in built.report.row_counts if "/games/" in name) == 9

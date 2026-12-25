@@ -44,12 +44,13 @@ Postgres migration must follow this, not the draft.
 
 | Draft | Now |
 |---|---|
-| `game_lineups` keyed `(game_id, person_id)`, `is_starter` not null, `played` default true | `lineups` keyed by `line` (unique per game; two people can share a name on a side), `starter` null when the wiki does not flag starters, `goalkeeper` added, `played` null in football; `person_id` points at the shared `people` (opponent players and coaches are stubs, D37), per sport until T11 |
+| `game_lineups` keyed `(game_id, person_id)`, `is_starter` not null, `played` default true | `lineups` keyed by `line` (unique per game; two people can share a name on a side), `starter` null when the wiki does not flag starters, `goalkeeper` added, `played` null in football; `person_id` points at the shared `people` (opponent players and coaches are stubs, D37), per sport |
 | `football_events` with `person_id`, `side`, `added_time`, `part`, `related_id`, penalty event types | `events` with `line` (the player's side comes from it), no added time (minute 93 = 90+3), no part, no link between events; a penalty goal is a goal with `how` penalty |
 | `basketball_player_lines`: `fg_made` (2 + 3), `reb_off` / `reb_def`, `tech_fouls` | The wiki's columns: `two_made` / `two_att` (2-pointers only), `rebounds` (total), no technical fouls; an all-zero stat for the game is unknown, not 0 |
 | `volleyball_player_lines.points` | Same, null for a side with no recorded points |
 | `game_periods`: `period_kind`, `period_no` | `periods` per sport, columns `kind` and `number` (counts within its kind); written only when they add up |
 | `game_officials` | Head coaches only, as `officials` (`role` head_coach, the opponent's a stub) |
+| `name_aliases` for a club's names | Every name keeps its own `teams` row; `group_id` (lowest ID of the group) and `group_name` join them; competitions and venues have `group_id` too | D140 |
 | `season_summary` view | Must count official games only and add clean sheets (D82); the shelf is `WHERE c.is_official ORDER BY c.shelf_rank` |
 
 ## Changes for the season squad (T30, D102)

@@ -3,252 +3,336 @@
     "id": 572,
     "name": "אולבורג בולדספילקלאב",
     "country": "דנמרק",
-    "wiki_group": "אולבורג בולדספילקלאב"
+    "wiki_group": "אולבורג בולדספילקלאב",
+    "group_id": 572,
+    "group_name": "אולבורג בולדספילקלאב"
   },
   {
     "id": 573,
     "name": "אלשקרט",
     "country": "ארמניה",
-    "wiki_group": "אלשקרט"
+    "wiki_group": "אלשקרט",
+    "group_id": 573,
+    "group_name": "אלשקרט"
   },
   {
     "id": 574,
     "name": "בית\"ר ירושלים",
     "country": "ישראל",
-    "wiki_group": "בית\"ר ירושלים"
+    "wiki_group": "בית\"ר ירושלים",
+    "group_id": 574,
+    "group_name": "בית\"ר ירושלים"
   },
   {
     "id": 575,
     "name": "בית\"ר נתניה",
     "country": "ישראל",
-    "wiki_group": "בית\"ר נתניה"
+    "wiki_group": "בית\"ר נתניה",
+    "group_id": 575,
+    "group_name": "בית\"ר נתניה"
   },
   {
     "id": 576,
     "name": "בית\"ר תל אביב",
     "country": "ישראל",
-    "wiki_group": "בית\"ר תל אביב רמלה (מרכז)"
+    "wiki_group": "בית\"ר תל אביב רמלה (מרכז)",
+    "group_id": 576,
+    "group_name": "בית\"ר תל אביב"
   },
   {
     "id": 577,
     "name": "בני יהודה",
     "country": "ישראל",
-    "wiki_group": "בני יהודה"
+    "wiki_group": "בני יהודה",
+    "group_id": 577,
+    "group_name": "בני יהודה"
   },
   {
     "id": 578,
     "name": "בני סכנין",
     "country": "ישראל",
-    "wiki_group": "בני סכנין"
+    "wiki_group": "בני סכנין",
+    "group_id": 578,
+    "group_name": "בני סכנין"
   },
   {
     "id": 579,
     "name": "ה.י.ק. הלסינקי",
     "country": "פילנד",
-    "wiki_group": "ה.י.ק. הלסינקי"
+    "wiki_group": "ה.י.ק. הלסינקי",
+    "group_id": 579,
+    "group_name": "ה.י.ק. הלסינקי"
   },
   {
     "id": 580,
     "name": "האקן",
     "country": "שוודיה",
-    "wiki_group": "האקן"
+    "wiki_group": "האקן",
+    "group_id": 580,
+    "group_name": "האקן"
   },
   {
     "id": 581,
     "name": "הירנביין",
     "country": "הולנד",
-    "wiki_group": "הירנביין"
+    "wiki_group": "הירנביין",
+    "group_id": 581,
+    "group_name": "הירנביין"
   },
   {
     "id": 582,
     "name": "הכח רמת גן",
     "country": "ישראל",
-    "wiki_group": "הכח רמת גן (משוכלל)"
+    "wiki_group": "הכח רמת גן (משוכלל)",
+    "group_id": 582,
+    "group_name": "הכח רמת גן"
   },
   {
     "id": 583,
     "name": "הפועל באר שבע",
     "country": "ישראל",
-    "wiki_group": "הפועל באר שבע"
+    "wiki_group": "הפועל באר שבע",
+    "group_id": 583,
+    "group_name": "הפועל באר שבע"
   },
   {
     "id": 584,
     "name": "הפועל חדרה",
     "country": "ישראל",
-    "wiki_group": "הפועל חדרה (משוכלל)"
+    "wiki_group": "הפועל חדרה (משוכלל)",
+    "group_id": 584,
+    "group_name": "הפועל חדרה"
   },
   {
     "id": 585,
     "name": "הפועל חיפה",
     "country": "ישראל",
-    "wiki_group": "הפועל חיפה"
+    "wiki_group": "הפועל חיפה",
+    "group_id": 585,
+    "group_name": "הפועל חיפה"
   },
   {
     "id": 586,
     "name": "הפועל יהוד",
     "country": "ישראל",
-    "wiki_group": "הפועל יהוד"
+    "wiki_group": "הפועל יהוד",
+    "group_id": 586,
+    "group_name": "הפועל יהוד"
   },
   {
     "id": 587,
     "name": "הפועל ירושלים",
     "country": "ישראל",
-    "wiki_group": "הפועל ירושלים"
+    "wiki_group": "הפועל ירושלים",
+    "group_id": 587,
+    "group_name": "הפועל ירושלים"
   },
   {
     "id": 588,
     "name": "הפועל כפר סבא",
     "country": "ישראל",
-    "wiki_group": "הפועל כפר סבא"
+    "wiki_group": "הפועל כפר סבא",
+    "group_id": 588,
+    "group_name": "הפועל כפר סבא"
   },
   {
     "id": 589,
     "name": "הפועל מרמורק",
     "country": "ישראל",
-    "wiki_group": "הפועל מרמורק"
+    "wiki_group": "הפועל מרמורק",
+    "group_id": 589,
+    "group_name": "הפועל מרמורק"
   },
   {
     "id": 590,
     "name": "הפועל נוף הגליל",
     "country": "ישראל",
-    "wiki_group": "הפועל נוף הגליל (משוכלל)"
+    "wiki_group": "הפועל נוף הגליל (משוכלל)",
+    "group_id": 590,
+    "group_name": "הפועל נוף הגליל"
   },
   {
     "id": 591,
     "name": "הפועל עכו",
     "country": "ישראל",
-    "wiki_group": "הפועל עכו"
+    "wiki_group": "הפועל עכו",
+    "group_id": 591,
+    "group_name": "הפועל עכו"
   },
   {
     "id": 592,
     "name": "הפועל פתח תקווה",
     "country": "ישראל",
-    "wiki_group": "הפועל פתח תקווה"
+    "wiki_group": "הפועל פתח תקווה",
+    "group_id": 592,
+    "group_name": "הפועל פתח תקווה"
   },
   {
     "id": 593,
     "name": "הפועל צפרירים חולון",
     "country": "ישראל",
-    "wiki_group": "הפועל חולון (משוכלל)"
+    "wiki_group": "הפועל חולון (משוכלל)",
+    "group_id": 593,
+    "group_name": "הפועל צפרירים חולון"
   },
   {
     "id": 594,
     "name": "הפועל קרית שמונה",
     "country": "ישראל",
-    "wiki_group": "עירוני קריית שמונה (מרכז)"
+    "wiki_group": "עירוני קריית שמונה (מרכז)",
+    "group_id": 594,
+    "group_name": "עירוני קריית שמונה"
   },
   {
     "id": 595,
     "name": "הפועל תל אביב",
     "country": "ישראל",
-    "wiki_group": "הפועל תל אביב"
+    "wiki_group": "הפועל תל אביב",
+    "group_id": 595,
+    "group_name": "הפועל תל אביב"
   },
   {
     "id": 596,
     "name": "לאסק",
     "country": "אוסטריה",
-    "wiki_group": "לאסק"
+    "wiki_group": "לאסק",
+    "group_id": 596,
+    "group_name": "לאסק"
   },
   {
     "id": 597,
     "name": "לוקומוטיב לייפציג",
     "country": "גרמניה",
-    "wiki_group": "לוקומוטיב לייפציג"
+    "wiki_group": "לוקומוטיב לייפציג",
+    "group_id": 597,
+    "group_name": "לוקומוטיב לייפציג"
   },
   {
     "id": 598,
     "name": "מ.ס. אשדוד",
     "country": "ישראל",
-    "wiki_group": "מ.ס. אשדוד (משוכלל)"
+    "wiki_group": "מ.ס. אשדוד (משוכלל)",
+    "group_id": 598,
+    "group_name": "מ.ס. אשדוד"
   },
   {
     "id": 599,
     "name": "מכבי הרצליה",
     "country": "ישראל",
-    "wiki_group": "מכבי הרצליה"
+    "wiki_group": "מכבי הרצליה",
+    "group_id": 599,
+    "group_name": "מכבי הרצליה"
   },
   {
     "id": 600,
     "name": "מכבי חיפה",
     "country": "ישראל",
-    "wiki_group": "מכבי חיפה"
+    "wiki_group": "מכבי חיפה",
+    "group_id": 600,
+    "group_name": "מכבי חיפה"
   },
   {
     "id": 601,
     "name": "מכבי יפו",
     "country": "ישראל",
-    "wiki_group": "מכבי יפו"
+    "wiki_group": "מכבי יפו",
+    "group_id": 601,
+    "group_name": "מכבי יפו"
   },
   {
     "id": 602,
     "name": "מכבי נתניה",
     "country": "ישראל",
-    "wiki_group": "מכבי נתניה"
+    "wiki_group": "מכבי נתניה",
+    "group_id": 602,
+    "group_name": "מכבי נתניה"
   },
   {
     "id": 603,
     "name": "מכבי עירוני אשדוד",
     "country": "ישראל",
-    "wiki_group": "מ.ס. אשדוד (משוכלל)"
+    "wiki_group": "מ.ס. אשדוד (משוכלל)",
+    "group_id": 598,
+    "group_name": "מ.ס. אשדוד"
   },
   {
     "id": 604,
     "name": "מכבי פתח תקווה",
     "country": "ישראל",
-    "wiki_group": "מכבי פתח תקווה"
+    "wiki_group": "מכבי פתח תקווה",
+    "group_id": 604,
+    "group_name": "מכבי פתח תקווה"
   },
   {
     "id": 605,
     "name": "נאק ברדה",
     "country": "הולנד",
-    "wiki_group": "נאק ברדה"
+    "wiki_group": "נאק ברדה",
+    "group_id": 605,
+    "group_name": "נאק ברדה"
   },
   {
     "id": 606,
     "name": "נבחרת קמרון",
     "country": "קמרון",
-    "wiki_group": "נבחרת קמרון"
+    "wiki_group": "נבחרת קמרון",
+    "group_id": 606,
+    "group_name": "נבחרת קמרון"
   },
   {
     "id": 607,
     "name": "סוטייסקה",
     "country": "מונטנגרו",
-    "wiki_group": "סוטייסקה"
+    "wiki_group": "סוטייסקה",
+    "group_id": 607,
+    "group_name": "סוטייסקה"
   },
   {
     "id": 608,
     "name": "סלביה פראג",
     "country": "צ'כיה",
-    "wiki_group": "סלביה פראג"
+    "wiki_group": "סלביה פראג",
+    "group_id": 608,
+    "group_name": "סלביה פראג"
   },
   {
     "id": 609,
     "name": "ספרטק טרנבה",
     "country": "סלובקיה",
-    "wiki_group": "ספרטק טרנבה"
+    "wiki_group": "ספרטק טרנבה",
+    "group_id": 609,
+    "group_name": "ספרטק טרנבה"
   },
   {
     "id": 610,
     "name": "עירוני קריית שמונה",
     "country": "ישראל",
-    "wiki_group": "עירוני קריית שמונה (מרכז)"
+    "wiki_group": "עירוני קריית שמונה (מרכז)",
+    "group_id": 594,
+    "group_name": "עירוני קריית שמונה"
   },
   {
     "id": 611,
     "name": "פ.ס.וו איינדהובן",
     "country": "הולנד",
-    "wiki_group": "פ.ס.וו איינדהובן"
+    "wiki_group": "פ.ס.וו איינדהובן",
+    "group_id": 611,
+    "group_name": "פ.ס.וו איינדהובן"
   },
   {
     "id": 612,
     "name": "שחטאר קראגאנדי",
     "country": "קזחסטן",
-    "wiki_group": "שחטאר קראגאנדי"
+    "wiki_group": "שחטאר קראגאנדי",
+    "group_id": 612,
+    "group_name": "שחטאר קראגאנדי"
   },
   {
     "id": 613,
     "name": "שמשון תל אביב",
     "country": "ישראל",
-    "wiki_group": "שמשון תל אביב"
+    "wiki_group": "שמשון תל אביב",
+    "group_id": 613,
+    "group_name": "שמשון תל אביב"
   }
 ]

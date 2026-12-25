@@ -11,7 +11,7 @@ from typing import Any, get_args
 
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
-from maccabipedia.dataset import validate_squad
+from maccabipedia.dataset import validate_groups, validate_squad
 from maccabipedia.domain import shelf
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import (
@@ -165,6 +165,7 @@ def check(data_dir: Path, static: Path | None = None) -> dict[str, int]:
     record("people.json", people)
     season_by_id = {season.id: season for season in seasons}
     venue_ids = {venue.id for venue in venues}
+    validate_groups.check("venues.json", venues, problems)
     for season in seasons:
         if _years(season.label) is None:
             problems.append(f"season {season.id}: label {season.label!r} has an unknown shape")
@@ -177,6 +178,8 @@ def check(data_dir: Path, static: Path | None = None) -> dict[str, int]:
         competitions = _load(folder / "competitions.json", Competition, static, problems)
         record(f"{sport.value}/teams.json", teams)
         record(f"{sport.value}/competitions.json", competitions)
+        validate_groups.check(f"{sport.value}/teams.json", teams, problems)
+        validate_groups.check(f"{sport.value}/competitions.json", competitions, problems)
         team_ids = {team.id for team in teams}
         competition_ids = {competition.id for competition in competitions}
         games_dir = folder / "games"
