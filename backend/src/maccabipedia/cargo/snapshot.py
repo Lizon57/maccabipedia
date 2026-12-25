@@ -17,6 +17,7 @@ from typing import Any
 
 from maccabipedia.cargo import config
 from maccabipedia.cargo.client import CargoClient, CargoError
+from maccabipedia.domain.season_slug import season_slug
 
 MANIFEST_VERSION = 1
 SCOPES = ("slice", "all")
@@ -68,10 +69,6 @@ def discover(client: CargoClient) -> dict[str, SportSeasons]:
     return found
 
 
-def _slug(season: str) -> str:
-    return season.replace("/", "-")
-
-
 def jobs(plan: Mapping[str, SportSeasons] | None = None) -> list[Job]:
     """The files to fetch: the configured slice, or (with a ``plan``) every season listed.
 
@@ -87,19 +84,19 @@ def jobs(plan: Mapping[str, SportSeasons] | None = None) -> list[Job]:
             games = dict(sorted(plan[sport.sport].games.items()))
             titles = dict(sorted(plan[sport.sport].titles.items()))
         for season, rows in games.items():
-            path = f"{sport.games_dir}/{_slug(season)}.json"
+            path = f"{sport.games_dir}/{season_slug(season)}.json"
             result.append(
                 Job(sport.games_table, sport.sport, season, path, f"Season='{season}'", None, rows)
             )
         for season, rows in titles.items():
-            path = f"{sport.achievements_dir}/{_slug(season)}.json"
+            path = f"{sport.achievements_dir}/{season_slug(season)}.json"
             where = f"Season='{season}'"
             result.append(
                 Job(sport.achievements_table, sport.sport, season, path, where, None, rows)
             )
         for season in games:
-            games_path = f"{sport.games_dir}/{_slug(season)}.json"
-            path = f"{sport.players_dir}/{_slug(season)}.json"
+            games_path = f"{sport.games_dir}/{season_slug(season)}.json"
+            path = f"{sport.players_dir}/{season_slug(season)}.json"
             result.append(Job(sport.players_table, sport.sport, season, path, None, games_path))
         for table, path in zip(sport.lookup_tables, sport.lookup_files, strict=True):
             result.append(Job(table, sport.sport, None, path, None))

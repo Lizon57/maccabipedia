@@ -1,6 +1,7 @@
 """Small enums shared by every sport (D58, D60). ``None`` always means "none"."""
 
-from enum import IntEnum, StrEnum
+from enum import Enum, IntEnum, StrEnum
+from typing import cast
 
 
 class Sport(StrEnum):
@@ -83,3 +84,9 @@ class SongKind(IntEnum):
     PLAYER = 2
     STUDIO = 3
     CHAMPIONSHIP = 4
+
+
+def names[E: Enum, N: str](members: type[E]) -> dict[E, N]:
+    """What the API calls each member: its lowercase name. The caller's annotation names the
+    `Literal` the answers use, and a test checks the two agree (`test_assemble.py`)."""
+    return cast(dict[E, N], {member: member.name.lower() for member in members})

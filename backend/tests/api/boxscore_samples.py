@@ -1,13 +1,12 @@
 """One small boxscore per sport, to prove the contract's shape (T15, D60)."""
 
-from maccabipedia.api.schemas import (
+from maccabipedia.api.schemas.common import PersonRef, Score
+from maccabipedia.api.schemas.game import (
     BasketballLine,
     Boxscore,
     FootballEvent,
     Period,
-    PersonRef,
     PlayerLine,
-    Score,
     Side,
 )
 

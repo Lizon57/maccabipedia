@@ -66,6 +66,6 @@ Conventions (enums, paths, versioning): `conventions.md`, API.
 
 ## Structure
 
-- `routes.py` (thin, one `Store` call each) -> `store/base.py` (`Store` protocol, sync methods) -> `store/static.py` (`StaticStore`, in memory). `assemble.py` builds the response models from dataset rows and rules, for any store. The rows' models and every rule live in `maccabipedia/domain/`, which imports nothing from `dataset/` or `api/`. `schemas.py` is the contract. `season_record` in `assemble.py` is the one official-only count.
-- A `PostgresStore` later implements `Store`; `tests/api/test_store_contract.py` runs on the test sample (D111), and a new store joins as one more `store` parameter.
+- `routes.py` (thin, one `Store` call each) -> `store/base.py` (`Store` protocol; `RecordStore` writes each endpoint once: a row method, then one builder) -> page files (`site`, `season`, `game`, `player`, `song`: a page's rules and its answer from rows) -> `squad`, `boxscore` -> `assemble.py` (parts several pages share) -> `schemas/` (the contract, one module per page, no re-exports: import the page's module). `store/static.py` (`StaticStore`, in memory) only reads files and returns rows; a Postgres store implements the same row methods (D134). Page files never import a store, `dataset/` or each other; `store/static` never imports `schemas`. The rows' models and every rule live in `maccabipedia/domain/`, which imports nothing from `dataset/` or `api/`. `season_record` in `assemble.py` is the one official-only count.
+- A `PostgresStore` later extends `RecordStore`; `tests/api/test_store_contract.py` runs on the test sample (D111), and a new store joins as one more `store` parameter.
 - Sync routes (D33). No CORS: Next forwards `/api/*` (D32).

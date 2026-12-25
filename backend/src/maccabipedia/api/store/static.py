@@ -3,8 +3,9 @@
 `load` runs `validate.check_files` first (manifest, format version and hashes; a `CheckError`
 stops start-up), then parses each file with its dataset model, a file that does not fit its model
 being a `CheckError` too, and builds the indexes. The row rules are `mp-data check`'s, run by the
-build and CI, not at start (D112). After that it is read-only, so it is safe to share
-across FastAPI's thread pool. Response models are built per request by `assemble.py`.
+build and CI, not at start (D112). After that it is read-only, so it is safe to share across
+FastAPI's thread pool. It answers with rows only: the page files (`api/site.py`, `season.py`,
+`game.py`, `player.py`, `song.py`) turn them into answers, and `RecordStore` calls them.
 """
 
 import hashlib
@@ -16,31 +17,20 @@ from typing import Self
 
 from pydantic import BaseModel, ValidationError
 
-from maccabipedia.api import assemble, boxscore, player, squad
+from maccabipedia.api import player, site, song
 from maccabipedia.api.assemble import Refs
-from maccabipedia.api.schemas import (
-    Achievement,
-    GameDetail,
-    Menu,
-    MenuSport,
-    PageList,
-    PlayerPage,
-    Record,
-    SeasonGames,
-    SeasonSummary,
-    SongPage,
-    SportPages,
-    SportSummary,
-)
+from maccabipedia.api.game import GameRows
+from maccabipedia.api.player import PlayerRows
+from maccabipedia.api.season import SeasonRows
+from maccabipedia.api.site import SportRows
 from maccabipedia.api.song import SongIndex
+from maccabipedia.api.store.base import RecordStore
 from maccabipedia.dataset import validate
 from maccabipedia.dataset.validate_squad import HAS_SEASON_TEXT
-from maccabipedia.domain import appearances, career, shelf
-from maccabipedia.domain import squad as squad_rules
 from maccabipedia.domain.appearances import BoxscoreRows
 from maccabipedia.domain.enums import Sport
-from maccabipedia.domain.models import Achievement as AchievementRow
 from maccabipedia.domain.models import (
+    Achievement,
     BasketballLine,
     Competition,
     FootballEvent,
@@ -58,8 +48,7 @@ from maccabipedia.domain.models import (
     Venue,
     VolleyballLine,
 )
-from maccabipedia.domain.season_slug import season_slug, season_years
-from maccabipedia.text.names import is_placeholder_name, match_key
+from maccabipedia.domain.season_slug import season_slug
 
 
 def _name(path: Path) -> str:
@@ -142,95 +131,39 @@ def _read_boxes(
     }
 
 
-def _players(
-    sport: Sport,
-    games: list[Game],
-    boxes: Mapping[int, BoxscoreRows],
-    refs: Refs,
-    seasons: Mapping[int, Season],
-    people: Mapping[int, Person],
-) -> tuple[frozenset[int], dict[int, list[Game]], set[career.SeasonKey]]:
-    """Who has a player page, the official games of every Maccabi person (date order), and the
-    sport's known seasons (T29): those with an official game whose Maccabi lineup is full."""
-    took_part: set[int] = set()
-    player_games: dict[int, list[Game]] = defaultdict(list)
-    partial: dict[career.SeasonKey, list[bool]] = defaultdict(list)
-    for game in games:
-        if not refs.competitions[game.competition_id].is_official:
-            continue
-        rows = boxes.get(game.id)
-        lines = [] if rows is None else [line for line in rows.lineups if line.side == "maccabi"]
-        partial[season_years(seasons[game.season_id].label)].append(
-            squad_rules.lineup_is_partial(sport, len(lines))
-        )
-        if rows is None:
-            continue
-        for person_id in {line.person_id for line in lines}:
-            player_games[person_id].append(game)
-        took_part |= appearances.participants(sport, rows)
-    pages = frozenset(
-        person_id for person_id in took_part if not is_placeholder_name(people[person_id].name)
-    )
-    return pages, dict(player_games), career.known_seasons_of(partial)
-
-
-def _song_index(
-    static: Path, data: Mapping[Sport, _SportData], people: Mapping[int, Person]
-) -> SongIndex:
-    """The song rows of every sport with what links to: seasons that have a page, games, and
-    the people who have a player page (a name two of them share is no link)."""
-    songs = {sport: _read(static / sport.value / "songs.json", Song) for sport in Sport}
-    seasons = {
-        sport: {season.label: season_slug(season.label) for season in sport_data.seasons}
-        for sport, sport_data in data.items()
-    }
-    games = [(sport, game) for sport, sport_data in data.items() for game in sport_data.games]
-    players: dict[Sport, dict[str, int]] = {}
-    for sport, sport_data in data.items():
-        by_name: dict[str, int | None] = {}
-        for person_id in sorted(sport_data.pages):
-            key = match_key(people[person_id].name)
-            by_name[key] = None if key in by_name else person_id
-        players[sport] = {key: found for key, found in by_name.items() if found is not None}
-    return SongIndex(songs, seasons, games, players)
-
-
 @dataclass(frozen=True)
 class _SportData:
     refs: Refs
     games: list[Game]  # sorted by (played_on, id), the whole sport
     position: dict[int, int]  # game id -> index in `games`
-    by_season: dict[str, list[Game]]  # season slug -> games (same order)
-    records: dict[str, Record]  # season slug -> record (official games only)
-    shelves: dict[str, list[Achievement]]  # season slug -> shelf (official, by rank)
-    seasons: list[Season]  # seasons with games or a shown title, by first then last year
-    by_slug: dict[str, Season]  # season slug -> season (every season, not only the listed)
+    by_season: dict[int, list[Game]]  # season id -> games (same order)
+    seasons: list[Season]  # the listed seasons, oldest first
+    achievements: dict[int, list[Achievement]]  # season id -> the season page's title rows
     boxes: dict[int, BoxscoreRows]  # game id -> its boxscore rows (games with player rows)
     officials: dict[int, list[Official]]  # game id -> head coaches (games with no lineup too)
     profiles: dict[int, Profile]  # person id -> profile
-    captains: dict[str, set[int]]  # season slug -> the season page's captains (person ids)
-    staff: dict[str, list[SeasonStaff]]  # season slug -> the season page's staff
-    pages: frozenset[int]  # people with a player page: took part in an official game (T29)
-    player_games: dict[int, list[Game]]  # person id -> official games with a Maccabi line of his
+    captains: dict[int, set[int]]  # season id -> the season page's captains (person ids)
+    staff: dict[int, list[SeasonStaff]]  # season id -> the season page's staff
+    careers: player.Careers  # who has a page, and the games of each
     view: player.SportView  # what a player page reads
+    rows: SportRows  # what the site-wide answers read
 
 
-class StaticStore:
+class StaticStore(RecordStore):
     def __init__(
         self,
         seasons: dict[int, Season],
         people: dict[int, Person],
         data: dict[Sport, _SportData],
         data_version: str,
-        player_sport: dict[int, Sport],
         songs: SongIndex,
     ) -> None:
         self._songs = songs
         self._seasons = seasons
+        self._by_slug = {season_slug(season.label): season for season in seasons.values()}
         self._people = people
         self._data = data
         self._data_version = data_version
-        self._player_sport = player_sport  # person id -> his sport, for everyone with a page
 
     @classmethod
     def load(cls, data_dir: Path) -> Self:
@@ -257,201 +190,119 @@ class StaticStore:
             for path in sorted((folder / "games").glob("*.json")):
                 games.extend(_read(path, Game))
             games.sort(key=lambda game: (game.played_on, game.id))
-            by_season: dict[str, list[Game]] = {}
+            by_season: dict[int, list[Game]] = defaultdict(list)
             for game in games:
-                slug = season_slug(season_by_id[game.season_id].label)
-                by_season.setdefault(slug, []).append(game)
-            shelf_rows: dict[str, list[AchievementRow]] = {}
-            for row in _read(folder / "achievements.json", AchievementRow):
-                slug = season_slug(season_by_id[row.season_id].label)
-                shelf_rows.setdefault(slug, []).append(row)
-            slug_season = {season_slug(season.label): season for season in seasons}
-            shelf_ordered = {
-                slug: shelf.season_shelf(rows, refs.competitions)
-                for slug, rows in shelf_rows.items()
-            }
-            shelves = {
-                slug: shown
-                for slug, rows in shelf_ordered.items()
-                if (shown := [assemble.achievement(row, refs) for row in rows])
-            }
-            # a season with no games but a shown title is kept (D100): zero record, no games
-            listed = set(by_season) | set(shelves)
+                by_season[game.season_id].append(game)
+            rows = _read(folder / "achievements.json", Achievement)
+            achievements: dict[int, list[Achievement]] = defaultdict(list)
+            for row in rows:
+                achievements[row.season_id].append(row)
+            listed = site.listed_seasons(seasons, games, rows, refs.competitions)
             officials = _read_officials(folder)
-            captains: dict[str, set[int]] = defaultdict(set)
+            captains: dict[int, set[int]] = defaultdict(set)
             for captain in _read_season_text(folder / "season_captains.json", SeasonCaptain, sport):
-                captains[season_slug(season_by_id[captain.season_id].label)].add(captain.person_id)
-            staff: dict[str, list[SeasonStaff]] = defaultdict(list)
+                captains[captain.season_id].add(captain.person_id)
+            staff: dict[int, list[SeasonStaff]] = defaultdict(list)
             for member in _read_season_text(folder / "season_staff.json", SeasonStaff, sport):
-                staff[season_slug(season_by_id[member.season_id].label)].append(member)
+                staff[member.season_id].append(member)
             boxes = _read_boxes(folder, sport, officials)
             profiles = {
                 profile.person_id: profile for profile in _read(folder / "profiles.json", Profile)
             }
-            pages, player_games, known_seasons = _players(
-                sport, games, boxes, refs, season_by_id, people
-            )
-            captains_by_slug = dict(captains)
+            careers = player.sport_careers(sport, games, boxes, refs, people)
             data[sport] = _SportData(
                 refs=refs,
                 games=games,
                 position={game.id: index for index, game in enumerate(games)},
-                by_season=by_season,
-                records={
-                    slug: assemble.season_record(by_season.get(slug, []), sport, refs)
-                    for slug in listed
-                },
-                shelves=shelves,
-                seasons=sorted(
-                    (slug_season[slug] for slug in listed),
-                    key=lambda s: season_years(s.label),
-                ),
-                by_slug=slug_season,
+                by_season=dict(by_season),
+                seasons=listed,
+                achievements=dict(achievements),
                 boxes=boxes,
                 officials=officials,
                 profiles=profiles,
-                captains=captains_by_slug,
+                captains=dict(captains),
                 staff=dict(staff),
-                pages=pages,
-                player_games=player_games,
+                careers=careers,
                 view=player.SportView(
                     refs=refs,
                     boxes=boxes,
                     profiles=profiles,
-                    known_seasons=known_seasons,
-                    shelves={rows[0].season_id: rows for rows in shelf_ordered.values() if rows},
-                    captains=captains_by_slug,
-                    pages=pages,
+                    known_seasons=careers.known_seasons,
+                    shelves=dict(achievements),
+                    captains={
+                        season_slug(season_by_id[season_id].label): ids
+                        for season_id, ids in captains.items()
+                    },
+                    pages=careers.pages,
+                ),
+                rows=SportRows(
+                    sport=sport, refs=refs, seasons=listed, games=games, pages=careers.pages
                 ),
             )
-        player_sport = {
-            person: sport for sport, sport_data in data.items() for person in sport_data.pages
-        }
-        songs = _song_index(static, data, people)
-        return cls(season_by_id, people, data, data_version, player_sport, songs)
+        index = song.build_index(
+            {sport: _read(static / sport.value / "songs.json", Song) for sport in Sport},
+            {sport: sport_data.seasons for sport, sport_data in data.items()},
+            {sport: sport_data.games for sport, sport_data in data.items()},
+            {
+                sport: [people[person_id] for person_id in sport_data.careers.pages]
+                for sport, sport_data in data.items()
+            },
+        )
+        return cls(season_by_id, people, data, data_version, index)
 
     def data_version(self) -> str:
         return self._data_version
 
-    def sports(self) -> list[SportSummary]:
-        return [
-            SportSummary(
-                sport=sport,
-                season_count=len(self._data[sport].seasons),
-                game_count=len(self._data[sport].games),
-            )
-            for sport in Sport
-        ]
+    def sport_rows(self, sport: Sport) -> SportRows:
+        return self._data[sport].rows
 
-    def menu(self) -> Menu:
-        return Menu(
-            sports=[
-                MenuSport(
-                    sport=sport,
-                    seasons=[
-                        assemble.season_ref(s) for s in reversed(self._data[sport].seasons[-4:])
-                    ],
-                )
-                for sport in Sport
-            ]
-        )
-
-    def pages(self) -> PageList:
-        return PageList(
-            sports=[
-                SportPages(
-                    sport=sport,
-                    seasons=[season_slug(season.label) for season in self._data[sport].seasons],
-                    games=[game.id for game in self._data[sport].games],
-                )
-                for sport in Sport
-            ],
-            players=sorted(self._player_sport),
-            songs=self._songs.ids(),
-        )
-
-    def seasons(self, sport: Sport) -> list[SeasonSummary]:
-        data = self._data[sport]
-        return [
-            SeasonSummary(
-                season=assemble.season_ref(season),
-                record=data.records[season_slug(season.label)],
-            )
-            for season in data.seasons
-        ]
-
-    def season_games(self, sport: Sport, season_slug: str) -> SeasonGames | None:
-        data = self._data[sport]
-        season = data.by_slug.get(season_slug)
-        if season is None or season_slug not in data.records:
+    def season_rows(self, sport: Sport, season_slug: str) -> SeasonRows | None:
+        season = self._by_slug.get(season_slug)
+        if season is None:
             return None
-        rows = data.by_season.get(season_slug, [])
-        index = data.seasons.index(season)
-        return SeasonGames(
+        data = self._data[sport]
+        return SeasonRows(
             sport=sport,
-            season=assemble.season_ref(season),
-            record=data.records[season_slug],
-            achievements=data.shelves.get(season_slug, []),
-            games=[assemble.game_summary(game, sport, data.refs) for game in rows],
-            squad=squad.build_squad(
-                sport,
-                [game for game in rows if data.refs.competitions[game.competition_id].is_official],
-                data.boxes,
-                data.officials,
-                data.profiles,
-                data.captains.get(season_slug, set()),
-                data.staff.get(season_slug, []),
-                self._people,
-                data.pages,
-            ),
-            previous=assemble.season_ref(data.seasons[index - 1]) if index > 0 else None,
-            next=(
-                assemble.season_ref(data.seasons[index + 1])
-                if index + 1 < len(data.seasons)
-                else None
-            ),
+            refs=data.refs,
+            season=season,
+            listed=data.seasons,
+            games=data.by_season.get(season.id, []),
+            achievements=data.achievements.get(season.id, []),
+            boxes=data.boxes,
+            officials=data.officials,
+            profiles=data.profiles,
+            captains=data.captains.get(season.id, set()),
+            staff=data.staff.get(season.id, []),
+            people=self._people,
+            pages=data.careers.pages,
         )
 
-    def game(self, sport: Sport, game_id: int) -> GameDetail | None:
+    def game_rows(self, sport: Sport, game_id: int) -> GameRows | None:
         data = self._data[sport]
         index = data.position.get(game_id)
         if index is None:
             return None
-        previous = data.games[index - 1] if index > 0 else None
-        following = data.games[index + 1] if index + 1 < len(data.games) else None
-        game = data.games[index]
-        rows = data.boxes.get(game.id)
-        played = (
-            None
-            if game.score_maccabi is None or game.score_opponent is None
-            else (game.score_maccabi, game.score_opponent)
+        return GameRows(
+            sport=sport,
+            refs=data.refs,
+            game=data.games[index],
+            previous=data.games[index - 1] if index > 0 else None,
+            following=data.games[index + 1] if index + 1 < len(data.games) else None,
+            box=data.boxes.get(game_id),
+            people=self._people,
+            pages=data.careers.pages,
         )
-        box = (
-            None
-            if rows is None
-            else boxscore.boxscore(
-                sport,
-                rows,
-                data.refs.teams[game.opponent_id].name,
-                played,
-                self._people,
-                data.pages,
-            )
-        )
-        return assemble.game_detail(game, sport, data.refs, previous, following, box)
 
-    def player(self, player_id: int) -> PlayerPage | None:
-        sport = self._player_sport.get(player_id)
-        if sport is None:
-            return None
+    def player_rows(self, sport: Sport, player_id: int) -> PlayerRows | None:
         data = self._data[sport]
-        games = data.player_games[player_id]
-        return player.build_player(
-            sport,
-            self._people[player_id],
-            player.player_appearances(sport, player_id, games, data.boxes),
-            data.view,
+        if player_id not in data.careers.pages:
+            return None
+        return PlayerRows(
+            sport=sport,
+            person=self._people[player_id],
+            games=data.careers.games[player_id],
+            view=data.view,
         )
 
-    def song(self, song_id: int) -> SongPage | None:
-        return self._songs.page(song_id)
+    def song_index(self) -> SongIndex:
+        return self._songs

@@ -1,7 +1,8 @@
 """Dataset rows + rules -> response models. Store-agnostic and pure (D65).
 
 Every store (static today, Postgres later) fills a `Refs` and calls these functions, so the
-derived facts (result, shown score, record) and the enum names are built in one place.
+derived facts (result, shown score, record) and the enum names are built in one place: every
+table from an enum member to the name the API gives it is here, each from `enums.names`.
 A reference missing from `Refs` raises `KeyError`: the build and CI (`mp-data check`)
 guarantee it cannot happen, the start does not, so it is a bug, not a 404.
 """
@@ -9,18 +10,14 @@ guarantee it cannot happen, the start does not, so it is a bug, not a 404.
 from collections.abc import Container, Iterable, Mapping
 from dataclasses import dataclass
 
-from maccabipedia.api.schemas import (
-    Achievement,
+from maccabipedia.api.schemas.common import (
     AwardedName,
-    Boxscore,
     CompetitionRef,
-    GameDetail,
-    GameLink,
     GameSummary,
     HomeAwayName,
     PenaltiesName,
     PersonRef,
-    Record,
+    PositionName,
     ResultName,
     Score,
     SeasonRef,
@@ -28,29 +25,34 @@ from maccabipedia.api.schemas import (
     TitleName,
     VenueRef,
 )
+from maccabipedia.api.schemas.game import Boxscore, GameDetail, GameLink
+from maccabipedia.api.schemas.player import FootName
+from maccabipedia.api.schemas.season import Achievement, Record
+from maccabipedia.api.schemas.song import SongKindName
 from maccabipedia.domain import rules, shelf
-from maccabipedia.domain.enums import Awarded, HomeAway, Penalties, Result, Sport
+from maccabipedia.domain.enums import (
+    Awarded,
+    Foot,
+    HomeAway,
+    Penalties,
+    Position,
+    Result,
+    SongKind,
+    Sport,
+    names,
+)
 from maccabipedia.domain.models import Achievement as AchievementRow
 from maccabipedia.domain.models import Competition, Game, Person, Season, Team, Venue
 from maccabipedia.domain.season_slug import season_slug
 from maccabipedia.text.names import is_placeholder_name
 
-HOME_AWAY_NAMES: dict[HomeAway, HomeAwayName] = {
-    HomeAway.HOME: "home",
-    HomeAway.AWAY: "away",
-    HomeAway.NEUTRAL: "neutral",
-    HomeAway.RADIUS: "radius",
-}
-RESULT_NAMES: dict[Result, ResultName] = {
-    Result.WIN: "win",
-    Result.DRAW: "draw",
-    Result.LOSS: "loss",
-}
-AWARDED_NAMES: dict[Awarded, AwardedName] = {Awarded.WIN: "win", Awarded.LOSS: "loss"}
-PENALTIES_NAMES: dict[Penalties, PenaltiesName] = {
-    Penalties.WON: "won",
-    Penalties.LOST: "lost",
-}
+HOME_AWAY_NAMES: dict[HomeAway, HomeAwayName] = names(HomeAway)
+RESULT_NAMES: dict[Result, ResultName] = names(Result)
+AWARDED_NAMES: dict[Awarded, AwardedName] = names(Awarded)
+PENALTIES_NAMES: dict[Penalties, PenaltiesName] = names(Penalties)
+POSITION_NAMES: dict[Position, PositionName] = names(Position)
+FOOT_NAMES: dict[Foot, FootName] = names(Foot)
+SONG_KIND_NAMES: dict[SongKind, SongKindName] = names(SongKind)
 
 
 @dataclass(frozen=True)
@@ -96,40 +98,31 @@ def _score(pair: tuple[int, int] | None) -> Score | None:
     return None if pair is None else Score(maccabi=pair[0], opponent=pair[1])
 
 
-def _result_fields(game: Game, sport: Sport) -> dict[str, object]:
-    """The shown score and the derived result of a summary, derived only through `rules`."""
-    result = rules.derive_result(game)
-    return {
-        "score": _score(rules.shown_score(game, sport)),
-        "result": None if result is None else RESULT_NAMES[result],
-        "awarded": None if game.awarded is None else AWARDED_NAMES[game.awarded],
-        "penalties": None if game.penalties is None else PENALTIES_NAMES[game.penalties],
-    }
-
-
-def _summary_fields(game: Game, sport: Sport, refs: Refs) -> dict[str, object]:
+def game_summary(game: Game, sport: Sport, refs: Refs) -> GameSummary:
+    """A game as a row of a list. The shown score and the derived result come only through
+    `rules`."""
     competition = refs.competitions[game.competition_id]
     opponent = refs.teams[game.opponent_id]
     venue = None if game.venue_id is None else refs.venues[game.venue_id]
     title: TitleName | None = (
         shelf.won_kind(competition.is_league).value if game.won_title else None
     )
-    return {
-        "id": game.id,
-        "played_on": game.played_on,
-        "kickoff": game.kickoff,
-        "competition": competition_ref(competition),
-        "fixture": game.fixture,
-        "opponent": TeamRef(id=opponent.id, name=opponent.name),
-        "home_away": None if game.home_away is None else HOME_AWAY_NAMES[game.home_away],
-        "venue": None if venue is None else VenueRef(id=venue.id, name=venue.name),
-        "title": title,
-        **_result_fields(game, sport),
-    }
-
-
-def game_summary(game: Game, sport: Sport, refs: Refs) -> GameSummary:
-    return GameSummary.model_validate(_summary_fields(game, sport, refs))
+    result = rules.derive_result(game)
+    return GameSummary(
+        id=game.id,
+        played_on=game.played_on,
+        kickoff=game.kickoff,
+        competition=competition_ref(competition),
+        fixture=game.fixture,
+        opponent=TeamRef(id=opponent.id, name=opponent.name),
+        home_away=None if game.home_away is None else HOME_AWAY_NAMES[game.home_away],
+        venue=None if venue is None else VenueRef(id=venue.id, name=venue.name),
+        score=_score(rules.shown_score(game, sport)),
+        result=None if result is None else RESULT_NAMES[result],
+        awarded=None if game.awarded is None else AWARDED_NAMES[game.awarded],
+        penalties=None if game.penalties is None else PENALTIES_NAMES[game.penalties],
+        title=title,
+    )
 
 
 def game_link(game: Game, refs: Refs) -> GameLink:
@@ -155,19 +148,17 @@ def game_detail(
         if game.score_maccabi is None or game.score_opponent is None
         else Score(maccabi=game.score_maccabi, opponent=game.score_opponent)
     )
-    return GameDetail.model_validate(
-        {
-            **_summary_fields(game, sport, refs),
-            "sport": sport,
-            "season": season_ref(refs.seasons[game.season_id]),
-            "crowd": game.crowd,
-            "played_score": played,
-            "wiki_page_id": game.wiki_page_id,
-            "wiki_page_name": game.wiki_page_name,
-            "previous": None if previous is None else game_link(previous, refs),
-            "next": None if next_game is None else game_link(next_game, refs),
-            "boxscore": boxscore,
-        }
+    return GameDetail(
+        **dict(game_summary(game, sport, refs)),
+        sport=sport,
+        season=season_ref(refs.seasons[game.season_id]),
+        crowd=game.crowd,
+        played_score=played,
+        wiki_page_id=game.wiki_page_id,
+        wiki_page_name=game.wiki_page_name,
+        previous=None if previous is None else game_link(previous, refs),
+        next=None if next_game is None else game_link(next_game, refs),
+        boxscore=boxscore,
     )
 
 

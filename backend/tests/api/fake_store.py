@@ -2,32 +2,31 @@
 
 from datetime import date
 
-from maccabipedia.api.schemas import (
-    Achievement,
+from maccabipedia.api.schemas.common import (
     CompetitionRef,
-    GameDetail,
-    GameLink,
     GameSummary,
+    Score,
+    SeasonRef,
+    TeamRef,
+    VenueRef,
+)
+from maccabipedia.api.schemas.game import GameDetail, GameLink
+from maccabipedia.api.schemas.player import PlayerPage
+from maccabipedia.api.schemas.season import (
+    Achievement,
+    Record,
+    SeasonGames,
+    SeasonSummary,
+    Squad,
+)
+from maccabipedia.api.schemas.site import Menu, MenuSport, PageList, SportPages, SportSummary
+from maccabipedia.api.schemas.song import (
     LyricLine,
     LyricRun,
-    Menu,
-    MenuSport,
-    PageList,
-    PlayerPage,
-    Record,
-    Score,
-    SeasonGames,
-    SeasonRef,
-    SeasonSummary,
     SongLineNote,
     SongPage,
     SongVideo,
-    SportPages,
-    SportSummary,
-    Squad,
-    TeamRef,
     TextRun,
-    VenueRef,
 )
 from maccabipedia.domain.enums import Sport
 from tests.api.boxscore_samples import basketball_boxscore, football_boxscore

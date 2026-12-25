@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from maccabipedia.api.schemas import SEASON_SLUG_PATTERN
+from maccabipedia.api.schemas.common import SEASON_SLUG_PATTERN
 from maccabipedia.dataset import build, validate
 from maccabipedia.dataset.ids import IdRegistry, competition_key, season_key
 from maccabipedia.dataset.tables import achievements, competitions, seasons, venues

@@ -7,7 +7,7 @@ from collections import Counter
 from collections.abc import Sequence
 from functools import cache
 from pathlib import Path
-from typing import Any
+from typing import Any, get_args
 
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
@@ -23,6 +23,7 @@ from maccabipedia.domain.models import (
     Lineup,
     Official,
     Period,
+    PeriodKind,
     Person,
     Season,
     Song,
@@ -32,7 +33,12 @@ from maccabipedia.domain.models import (
     VolleyballLine,
 )
 from maccabipedia.domain.rules import awarded_winner_agrees
-from maccabipedia.domain.season_slug import date_allowed, is_multi_year, season_years
+from maccabipedia.domain.season_slug import (
+    date_allowed,
+    is_multi_year,
+    season_slug,
+    season_years,
+)
 from maccabipedia.text.names import fixture_text
 
 FORMAT_VERSION = 3
@@ -398,7 +404,7 @@ def _check_periods(
     sorted_by: Any,
     problems: list[str],
 ) -> None:
-    order = ("half", "quarter", "overtime", "set", "golden_set")
+    order = get_args(PeriodKind)
     for path, rows in found:
         sorted_by(path, rows, lambda r: (r.game_id, order.index(r.kind), r.number))
         numbers: dict[tuple[int, str], list[int]] = {}
@@ -478,7 +484,7 @@ def _check_game(
     if season is None:
         problems.append(f"{where}: season_id {game.season_id} does not exist")
     else:
-        if path.stem != season.label.replace("/", "-"):
+        if path.stem != season_slug(season.label):
             problems.append(f"{where}: season {season.label!r} is in file {path.name}")
         if _years(season.label) is not None and not date_allowed(season.label, game.played_on):
             problems.append(f"{where}: played_on {game.played_on} is outside {season.label}")

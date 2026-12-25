@@ -56,6 +56,7 @@ from maccabipedia.dataset.tables.common import (
 from maccabipedia.dataset.tables.game_rows import DecodedGame
 from maccabipedia.dataset.validate import FORMAT_VERSION, CheckError
 from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.season_slug import season_slug
 from maccabipedia.text.names import match_key
 
 # Lookup tables per sport: (opponents, venues, competitions).
@@ -385,7 +386,7 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
         for label, season_games in games.rows_by_season(
             sport, decoded[sport], registry, title_parts.page_ids[sport]
         ).items():
-            outputs[f"{sport.value}/games/{games.season_filename(label)}.json"] = sorted(
+            outputs[f"{sport.value}/games/{season_slug(label)}.json"] = sorted(
                 season_games, key=lambda g: (g.played_on, g.id)
             )
 

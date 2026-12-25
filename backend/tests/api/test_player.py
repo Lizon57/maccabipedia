@@ -12,7 +12,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from maccabipedia.api.app import default_app
-from maccabipedia.api.schemas import PlayerPage
+from maccabipedia.api.schemas.player import PlayerPage
 from maccabipedia.api.store.static import StaticStore
 from maccabipedia.domain.enums import Sport
 from maccabipedia.paths import DATA_DIR_VARIABLE

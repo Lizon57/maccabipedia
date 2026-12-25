@@ -7,7 +7,7 @@ Every number is worked out by hand from the raw fixture rows and the sample's ad
 from datetime import date
 from typing import Any
 
-from maccabipedia.api.schemas import SeasonGames, SquadPlayer
+from maccabipedia.api.schemas.season import SeasonGames, SquadPlayer
 from maccabipedia.api.store.static import StaticStore
 from maccabipedia.domain.enums import Sport
 from tests.sample import SECOND_COACH

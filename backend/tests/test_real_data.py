@@ -12,15 +12,11 @@ from pathlib import Path
 
 import pytest
 
-from maccabipedia.api.schemas import (
-    SEASON_SLUG_PATTERN,
-    CareerTotals,
-    GameDetail,
-    GameSummary,
-    PlayerPage,
-    SeasonGames,
-    SongPage,
-)
+from maccabipedia.api.schemas.common import SEASON_SLUG_PATTERN, GameSummary
+from maccabipedia.api.schemas.game import GameDetail
+from maccabipedia.api.schemas.player import CareerTotals, PlayerPage
+from maccabipedia.api.schemas.season import SeasonGames
+from maccabipedia.api.schemas.song import SongPage
 from maccabipedia.api.store.static import StaticStore
 from maccabipedia.domain.enums import Sport
 from maccabipedia.paths import repo_data_dir

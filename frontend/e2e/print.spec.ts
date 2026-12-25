@@ -73,6 +73,27 @@ test.describe("on paper", () => {
     }
   });
 
+  test("a closed season of the career prints with its competitions", async ({ browser }) => {
+    const { page, close } = await onScreen(browser, 1280);
+    try {
+      await open(page, await playerPath("football", 8254, "חלוץ"));
+      const closed = page.locator('tbody[data-open="false"]');
+      await expect(closed.first()).toBeAttached();
+      const rows = closed.first().locator("tr:not(:first-child)");
+      expect(await rows.count()).toBeGreaterThan(0);
+      // On screen the closed season shows its own row only.
+      await expect(rows.first()).toBeHidden();
+      const opener = closed.first().getByRole("button", { name: /^פירוט לפי מסגרת/ });
+      await expect(opener).toBeVisible();
+      await page.emulateMedia({ media: "print" });
+      await expect(rows.first()).toBeVisible();
+      // The plus / minus button is no use on paper.
+      await expect(opener).toBeHidden();
+    } finally {
+      await close();
+    }
+  });
+
   test("the fold signs and the contents' filler are gone", async ({ browser }) => {
     const { page, close } = await onScreen(browser, 1280);
     try {

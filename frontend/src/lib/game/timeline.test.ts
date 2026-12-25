@@ -199,7 +199,7 @@ describe("derby 3:2", () => {
 
   it("says every event in words for screen readers", () => {
     expect(model.labels[0]?.spoken).toBe(
-      "דקה 3, שער למכבי תל אביב: סטיפה פריצה, בישול: דן ביטון, 1:0",
+      "פריצה 3′ 1:0 דן ביטון, דקה 3, שער למכבי תל אביב: סטיפה פריצה, בישול: דן ביטון",
     );
     expect(model.marks.find((m) => m.card.minuteText === "56′")?.spoken).toBe(
       "דקה 56, מכבי תל אביב: ג׳ורג׳ה יובאנוביץ׳ נכנס, אילון אלמוג יצא",

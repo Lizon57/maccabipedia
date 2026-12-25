@@ -7,7 +7,7 @@ when the game has no quarter at all (1976/77 and a few 2011/12 games).
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import cast
+from typing import cast, get_args
 
 from maccabipedia.dataset.tables.common import Row
 from maccabipedia.domain.models import Period, PeriodKind
@@ -15,7 +15,7 @@ from maccabipedia.domain.rules import volleyball_total_points
 
 BASKETBALL_ORDINALS = ("First", "Second", "Third", "Fourth")
 VOLLEYBALL_ORDINALS = ("First", "Second", "Third", "Fourth", "Fifth")
-KIND_ORDER = {"half": 0, "quarter": 1, "overtime": 2, "set": 3, "golden_set": 4}
+KIND_ORDER = {kind: place for place, kind in enumerate(get_args(PeriodKind))}
 
 
 @dataclass(frozen=True)

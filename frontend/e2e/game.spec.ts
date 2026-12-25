@@ -4,13 +4,14 @@ import { onScreen, open } from "./sound";
 
 // The football timeline of game 8254: six goals. Each event is a button; its card is drawn
 // only while open (press) or hovered, and is moved so that it is whole inside the strip.
-const BUTTONS = /^דקה/;
+// A goal's button is named by what it shows, then the sentence; so an event's button is found by its card.
+const BUTTONS = "xpath=//button[following-sibling::*[@data-event-card]]";
 
 /** Where an event's card is, as boxes; `null` when it has no box (closed). */
 async function cardBox(page: import("@playwright/test").Page, index: number) {
   return page.evaluate((i) => {
-    const button = [...document.querySelectorAll("button")].filter((b) =>
-      (b.getAttribute("aria-label") ?? "").startsWith("דקה"),
+    const button = [...document.querySelectorAll("button")].filter(
+      (b) => b.parentElement?.querySelector(":scope > [data-event-card]") != null,
     )[i];
     const card = button?.parentElement?.querySelector<HTMLElement>("[data-event-card]");
     const strip = button?.closest("section");
@@ -44,7 +45,7 @@ for (const [width, touch] of [
       const { page, close } = await onScreen(browser, width);
       try {
         await open(page, await gamePath("football", 8254));
-        const buttons = page.getByRole("button", { name: BUTTONS });
+        const buttons = page.locator(BUTTONS);
         const count = await buttons.count();
         expect(count).toBe(6);
         for (let i = 0; i < count; i++) {
@@ -94,7 +95,7 @@ for (const [width, touch] of [
       const { page, close } = await onScreen(browser, width);
       try {
         await open(page, await gamePath("football", 8254));
-        const buttons = page.getByRole("button", { name: BUTTONS });
+        const buttons = page.locator(BUTTONS);
         const first = buttons.first();
         await first.scrollIntoViewIfNeeded();
         if (touch) await first.tap();
@@ -118,7 +119,7 @@ test("a press elsewhere closes an open card", async ({ browser }) => {
   const { page, close } = await onScreen(browser, 900);
   try {
     await open(page, await gamePath("football", 8254));
-    const button = page.getByRole("button", { name: BUTTONS }).first();
+    const button = page.locator(BUTTONS).first();
     await button.scrollIntoViewIfNeeded();
     await button.click();
     await expect(button.locator("xpath=..")).toHaveAttribute("data-open", "");
@@ -128,3 +129,47 @@ test("a press elsewhere closes an open card", async ({ browser }) => {
     await close();
   }
 });
+
+// The sample's friendly 23837 crowds the timeline: two opponent goals, an opponent substitution at
+// 30 (a two-row card with little room above it) and a Maccabi yellow card at the bar's start.
+for (const width of [390, 900]) {
+  test(`the crowded timeline's cards keep to the strip at ${width}`, async ({ browser }) => {
+    const { page, close } = await onScreen(browser, width);
+    try {
+      await open(page, await gamePath("football", 23837));
+      const opened = async (name: RegExp) => {
+        const button = page.getByRole("button", { name });
+        await button.scrollIntoViewIfNeeded();
+        await button.dispatchEvent("click");
+        await expect(button.locator("xpath=..")).toHaveAttribute("data-open", "");
+        return button.evaluate((element) => {
+          const spot = element.parentElement as HTMLElement;
+          const card = spot.querySelector<HTMLElement>("[data-event-card]") as HTMLElement;
+          const section = element.closest("section") as HTMLElement;
+          const strip = section.getBoundingClientRect();
+          const box = card.getBoundingClientRect();
+          const event = element.getBoundingClientRect();
+          return {
+            below: box.top >= event.bottom - 1,
+            shift: card.style.getPropertyValue("--shift-x"),
+            whole:
+              box.left >= Math.max(strip.left, 0) - 1 &&
+              box.right <= Math.min(strip.right, document.documentElement.clientWidth) + 1 &&
+              box.top >= strip.top - 1 &&
+              // Its own horizontal scrollbar is not room for a card (as `cardBox` above).
+              box.bottom <= strip.top + section.clientHeight + 1,
+          };
+        });
+      };
+      const swap = await opened(/^דקה 30, /);
+      expect(swap.below, "the opponent's substitution opens below its mark").toBe(true);
+      expect(swap.whole, "the substitution's card is whole").toBe(true);
+      await page.keyboard.press("Escape");
+      const yellow = await opened(/^דקה 2, /);
+      expect(yellow.shift, "the card at minute 2 is moved sideways").not.toBe("0px");
+      expect(yellow.whole, "the yellow card's card is whole").toBe(true);
+    } finally {
+      await close();
+    }
+  });
+}

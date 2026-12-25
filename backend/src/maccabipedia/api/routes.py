@@ -4,19 +4,12 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Request
 
-from maccabipedia.api.schemas import (
-    SEASON_SLUG_PATTERN,
-    ErrorResponse,
-    GameDetail,
-    Health,
-    Menu,
-    PageList,
-    PlayerPage,
-    SeasonGames,
-    SeasonSummary,
-    SongPage,
-    SportSummary,
-)
+from maccabipedia.api.schemas.common import SEASON_SLUG_PATTERN
+from maccabipedia.api.schemas.game import GameDetail
+from maccabipedia.api.schemas.player import PlayerPage
+from maccabipedia.api.schemas.season import SeasonGames, SeasonSummary
+from maccabipedia.api.schemas.site import ErrorResponse, Health, Menu, PageList, SportSummary
+from maccabipedia.api.schemas.song import SongPage
 from maccabipedia.api.store.base import Store
 from maccabipedia.domain.enums import Sport
 

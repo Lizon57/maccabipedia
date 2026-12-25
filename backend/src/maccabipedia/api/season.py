@@ -1,0 +1,78 @@
+"""A season's page (T41): the rows of one season -> the `SeasonGames` answer.
+
+Pure (D65): a store passes a `SeasonRows`. The shelf of official titles, the record, the squad
+and the neighbours in the list of seasons are decided here and in the files this one calls.
+"""
+
+from collections.abc import Collection, Container, Mapping, Sequence
+from dataclasses import dataclass
+
+from maccabipedia.api import assemble, squad
+from maccabipedia.api.assemble import Refs
+from maccabipedia.api.schemas.season import SeasonGames
+from maccabipedia.domain import shelf
+from maccabipedia.domain.appearances import BoxscoreRows
+from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.models import (
+    Achievement,
+    Game,
+    Official,
+    Person,
+    Profile,
+    Season,
+    SeasonStaff,
+)
+
+
+@dataclass(frozen=True)
+class SeasonRows:
+    """What one season's page reads."""
+
+    sport: Sport
+    refs: Refs
+    season: Season
+    listed: Sequence[Season]  # the sport's listed seasons, oldest first (`site.listed_seasons`)
+    games: Sequence[Game]  # the season's, in date order
+    achievements: Sequence[Achievement]  # the season's rows of the wiki's `הישגים`, all of them
+    boxes: Mapping[int, BoxscoreRows]  # game id -> player rows (at least this season's games)
+    officials: Mapping[int, Sequence[Official]]  # game id -> head coaches
+    profiles: Mapping[int, Profile]  # person id -> profile
+    captains: Collection[int]  # the season page's captains (person ids)
+    staff: Sequence[SeasonStaff]  # the season page's staff
+    people: Mapping[int, Person]
+    pages: Container[int]  # the people who have a player page
+
+
+def build_season(rows: SeasonRows) -> SeasonGames | None:
+    """The page of one season; ``None`` when the season is not listed (it has no page)."""
+    ids = [season.id for season in rows.listed]
+    if rows.season.id not in ids:
+        return None
+    index = ids.index(rows.season.id)
+    refs = rows.refs
+    official = [game for game in rows.games if refs.competitions[game.competition_id].is_official]
+    return SeasonGames(
+        sport=rows.sport,
+        season=assemble.season_ref(rows.season),
+        record=assemble.season_record(rows.games, rows.sport, refs),
+        achievements=[
+            assemble.achievement(row, refs)
+            for row in shelf.season_shelf(rows.achievements, refs.competitions)
+        ],
+        games=[assemble.game_summary(game, rows.sport, refs) for game in rows.games],
+        squad=squad.build_squad(
+            rows.sport,
+            official,
+            rows.boxes,
+            rows.officials,
+            rows.profiles,
+            rows.captains,
+            rows.staff,
+            rows.people,
+            rows.pages,
+        ),
+        previous=assemble.season_ref(rows.listed[index - 1]) if index > 0 else None,
+        next=(
+            assemble.season_ref(rows.listed[index + 1]) if index + 1 < len(rows.listed) else None
+        ),
+    )

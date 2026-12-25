@@ -10,7 +10,8 @@ import re
 from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 
-from maccabipedia.api.schemas import (
+from maccabipedia.api.assemble import SONG_KIND_NAMES
+from maccabipedia.api.schemas.song import (
     LyricLine,
     LyricRun,
     PageLink,
@@ -29,16 +30,11 @@ from maccabipedia.api.schemas import (
     TextRun,
 )
 from maccabipedia.domain.enums import SongKind, Sport
-from maccabipedia.domain.models import Game, Song, SongRun
+from maccabipedia.domain.models import Game, Person, Season, Song, SongRun
 from maccabipedia.domain.models import SongVideo as VideoRow
+from maccabipedia.domain.season_slug import season_slug
 from maccabipedia.text.names import match_key
 
-KIND_NAMES: dict[SongKind, str] = {
-    SongKind.STANDS: "stands",
-    SongKind.PLAYER: "player",
-    SongKind.STUDIO: "studio",
-    SongKind.CHAMPIONSHIP: "championship",
-}
 SPORT_PREFIX: dict[str, Sport] = {"כדורסל": Sport.BASKETBALL, "כדורעף": Sport.VOLLEYBALL}
 _PREFIX = re.compile(r"(כדורסל|כדורעף)\s*:\s*(.*)", re.DOTALL)
 _SEASON_TITLE = re.compile(r"עונת\s+(\d{4}(?:/\d{2})?)")
@@ -209,7 +205,7 @@ class SongIndex:
             name=song.name,
             other_name=_other_name(song),
             sport=sport,
-            kind=KIND_NAMES[song.kind],  # type: ignore[arg-type]
+            kind=SONG_KIND_NAMES[song.kind],
             wiki_page_id=song.wiki_page_id,
             wiki_page_name=song.wiki_page_name,
             season=self._season(song.season, sport),
@@ -266,3 +262,28 @@ def _other_name(song: Song) -> str | None:
     if match_key(song.title) in {match_key(song.name), match_key(plain)}:
         return None
     return song.title
+
+
+def build_index(
+    songs: Mapping[Sport, Sequence[Song]],
+    seasons: Mapping[Sport, Sequence[Season]],
+    games: Mapping[Sport, Sequence[Game]],
+    players: Mapping[Sport, Iterable[Person]],
+) -> SongIndex:
+    """The index over every sport's rows. ``seasons`` are those that have a page, ``players`` the
+    people who have a player page; a name two of them share is no link (it could lead to the
+    wrong person)."""
+    by_label = {
+        sport: {season.label: season_slug(season.label) for season in rows}
+        for sport, rows in seasons.items()
+    }
+    by_name: dict[Sport, dict[str, int]] = {}
+    for sport, people in players.items():
+        unique: dict[str, int | None] = {}
+        for person in sorted(people, key=lambda person: person.id):
+            key = match_key(person.name)
+            unique[key] = None if key in unique else person.id
+        by_name[sport] = {key: found for key, found in unique.items() if found is not None}
+    return SongIndex(
+        songs, by_label, [(sport, game) for sport, rows in games.items() for game in rows], by_name
+    )

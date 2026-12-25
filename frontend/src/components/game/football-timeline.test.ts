@@ -11,6 +11,18 @@ function html(box: ReturnType<typeof derby>): string {
   return renderToStaticMarkup(createElement(FootballTimeline, { model }));
 }
 
+/** The event buttons of the markup (the ones with a card beside them): name and shown content. */
+function eventButtons(out: string): { name: string; inner: string }[] {
+  return out
+    .split("<button")
+    .slice(1)
+    .filter((chunk) => chunk.includes("data-event-card"))
+    .map((chunk) => ({
+      name: /aria-label="([^"]+)"/.exec(chunk)?.[1] ?? "",
+      inner: chunk.slice(chunk.indexOf(">") + 1, chunk.indexOf("</button>")),
+    }));
+}
+
 describe("FootballTimeline", () => {
   it("always has the yellow-card and swap legend entries", () => {
     const out = html(derby());
@@ -30,13 +42,38 @@ describe("FootballTimeline", () => {
     const events = (model?.labels.length ?? 0) + (model?.marks.length ?? 0);
     expect(out.match(/data-event-card/g)).toHaveLength(events);
     // A button each, closed, with the event in words, in the order of the game.
-    const names = [...out.matchAll(/<button[^>]*aria-label="(דקה[^"]+)"/g)];
+    const names = eventButtons(out).map((b) => b.name);
     expect(names).toHaveLength(events);
-    const minutes = names.map((m) => Number(/^דקה (\d+)/.exec(m[1] ?? "")?.[1]));
+    const minutes = names.map((name) => Number(/דקה (\d+)/.exec(name)?.[1]));
     expect(minutes).toEqual([...minutes].sort((a, b) => a - b));
     // The chip has the surname, the card the whole name.
     expect(out).toContain("<strong>סטיפה פריצה</strong>");
     expect(out).not.toContain("title=");
+  });
+
+  it("names every goal button by the text it shows, then the sentence (WCAG 2.5.3)", () => {
+    const box = mkBoxscore({
+      maccabi: [{ name: "ישראל ישראלי" }, { name: "דן כהן" }],
+      opponent: [{ name: "אורח" }],
+      events: [
+        { side: "maccabi", who: "ישראל ישראלי", event: "goal", minute: 12, how: "penalty" },
+        { side: "maccabi", who: "דן כהן", event: "goal", minute: null },
+        { side: "opponent", who: "אורח", event: "goal", minute: 70 },
+      ],
+    });
+    for (const out of [html(box), html(derby())]) {
+      const goals = eventButtons(out).filter((b) => b.inner.includes("_name_"));
+      expect(goals.length).toBeGreaterThan(2);
+      for (const { name, inner } of goals) {
+        // The text on the button as a reader gets it; the `*` of an unknown minute is a sign.
+        const shown = inner
+          .replace(/<[^>]*>/g, "")
+          .replace(/\*/g, "")
+          .replace(/\s+/g, " ")
+          .trim();
+        expect(name.startsWith(`${shown}, `), `${name} / ${shown}`).toBe(true);
+      }
+    }
   });
 
   it("writes every minute in dir=ltr", () => {
@@ -53,7 +90,7 @@ describe("FootballTimeline", () => {
         { side: "maccabi", who: "דן כהן", event: "goal", minute: null },
       ],
     });
-    expect(html(box).match(/aria-label="דקה לא ידועה, שער[^"]*דן כהן"/g)).toHaveLength(2);
+    expect(html(box).match(/aria-label="[^"]*, דקה לא ידועה, שער[^"]*דן כהן"/g)).toHaveLength(2);
   });
 });
 
@@ -70,9 +107,7 @@ describe("timeline cards", () => {
       ],
     });
     const out = html(box);
-    const minutes = [...out.matchAll(/<button[^>]*aria-label="דקה (\d+)/g)].map((m) =>
-      Number(m[1]),
-    );
+    const minutes = eventButtons(out).map((b) => Number(/דקה (\d+)/.exec(b.name)?.[1]));
     expect(minutes).toEqual([...minutes].sort((a, b) => a - b));
     expect(minutes.length).toBeGreaterThan(2);
   });

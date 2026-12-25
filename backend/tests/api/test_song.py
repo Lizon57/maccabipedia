@@ -7,7 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from maccabipedia.api.app import create_app
-from maccabipedia.api.schemas import SongPage
+from maccabipedia.api.schemas.song import SongPage
 from maccabipedia.api.store.static import StaticStore
 from tests.sample_songs import TAB_LINES
 

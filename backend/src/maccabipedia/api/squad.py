@@ -10,9 +10,8 @@ from collections.abc import Collection, Container, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 
-from maccabipedia.api.assemble import person_ref
-from maccabipedia.api.schemas import (
-    PositionName,
+from maccabipedia.api.assemble import POSITION_NAMES, person_ref
+from maccabipedia.api.schemas.season import (
     Squad,
     SquadCoach,
     SquadPlayer,
@@ -20,24 +19,9 @@ from maccabipedia.api.schemas import (
 )
 from maccabipedia.domain import appearances, squad
 from maccabipedia.domain.appearances import BoxscoreRows
-from maccabipedia.domain.enums import Position, Sport
+from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import Game, Official, Person, Profile, SeasonStaff
 from maccabipedia.text.names import canonical_text, is_placeholder_name
-
-POSITION_NAMES: dict[Position, PositionName] = {
-    Position.GOALKEEPER: "goalkeeper",
-    Position.DEFENDER: "defender",
-    Position.MIDFIELDER: "midfielder",
-    Position.ATTACKER: "attacker",
-    Position.GUARD: "guard",
-    Position.FORWARD: "forward",
-    Position.CENTER: "center",
-    Position.LIBERO: "libero",
-    Position.OUTSIDE_HITTER: "outside_hitter",
-    Position.SETTER: "setter",
-    Position.MIDDLE_BLOCKER: "middle_blocker",
-    Position.OPPOSITE: "opposite",
-}
 
 
 @dataclass

@@ -108,6 +108,7 @@ SideName = Literal["maccabi", "opponent"]
 PeriodKind = Literal["half", "quarter", "overtime", "set", "golden_set"]
 EventName = Literal["goal", "assist", "yellow", "second_yellow", "red", "sub_in", "sub_out"]
 EventHow = Literal["penalty", "own_goal", "header", "free_kick"]
+VideoSite = Literal["youtube", "facebook", "soundcloud"]
 
 
 class Person(Row):
@@ -253,7 +254,7 @@ class SongNote(Row):
 
 
 class SongVideo(Row):
-    site: Literal["youtube", "facebook", "soundcloud"]
+    site: VideoSite
     youtube_id: str | None
     url: str
 

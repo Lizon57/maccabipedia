@@ -86,6 +86,27 @@ test.describe("Back and Forward", () => {
   });
 });
 
+test("a player's chosen view is still chosen after a menu link and Back", async ({ page }) => {
+  const player = await playerPath("football", 8254, "חלוץ");
+  await open(page, player);
+  const byCompetition = page.getByRole("tab", { name: "לפי מסגרת" });
+  await byCompetition.click();
+  await expect(byCompetition).toHaveAttribute("aria-selected", "true");
+  // Away by a link of the menu (a new visit), then Back.
+  const season = paths.season("football", "2021-22");
+  await page.locator("header summary", { hasText: "עונות" }).first().click();
+  await page.getByRole("navigation", { name: "תפריט ראשי" }).locator(`a[href="${season}"]`).click();
+  await expect(page).toHaveURL(new RegExp(`${season}$`));
+  await page.goBack();
+  await ready(page);
+  await expect(page).toHaveURL(new RegExp(`${player}$`));
+  await expect(page.getByRole("tab", { name: "לפי מסגרת" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(page.getByRole("tabpanel", { name: "לפי מסגרת" })).toBeVisible();
+});
+
 test.describe("a new visit and a reload start open", () => {
   /** Close the squad section and choose the cup: what a reader leaves behind. */
   async function leaveTraces(page: Page): Promise<void> {

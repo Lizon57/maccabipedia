@@ -16,7 +16,8 @@ from typing import Any
 import pytest
 
 from maccabipedia.api import assemble
-from maccabipedia.api.schemas import SEASON_SLUG_PATTERN, Boxscore, GameDetail, Score
+from maccabipedia.api.schemas.common import SEASON_SLUG_PATTERN, Score
+from maccabipedia.api.schemas.game import Boxscore, GameDetail
 from maccabipedia.api.store.base import Store
 from maccabipedia.api.store.static import StaticStore
 from maccabipedia.dataset import validate

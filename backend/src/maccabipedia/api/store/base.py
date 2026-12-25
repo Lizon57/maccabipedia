@@ -1,19 +1,26 @@
-"""The storage seam (D65): routes depend only on this protocol."""
+"""The storage seam (D65): routes depend only on the `Store` protocol.
+
+`RecordStore` is the one implementation of the protocol: a store (static files today, Postgres
+later) only answers with rows, and each endpoint is written here once as a row method and one
+builder from the page's file. So a new store repeats no page rule.
+"""
 
 from __future__ import annotations
 
+from abc import ABC, abstractmethod
 from typing import Protocol
 
-from maccabipedia.api.schemas import (
-    GameDetail,
-    Menu,
-    PageList,
-    PlayerPage,
-    SeasonGames,
-    SeasonSummary,
-    SongPage,
-    SportSummary,
-)
+from maccabipedia.api import game, player, season, site
+from maccabipedia.api.game import GameRows
+from maccabipedia.api.player import PlayerRows
+from maccabipedia.api.schemas.game import GameDetail
+from maccabipedia.api.schemas.player import PlayerPage
+from maccabipedia.api.schemas.season import SeasonGames, SeasonSummary
+from maccabipedia.api.schemas.site import Menu, PageList, SportSummary
+from maccabipedia.api.schemas.song import SongPage
+from maccabipedia.api.season import SeasonRows
+from maccabipedia.api.site import SportRows
+from maccabipedia.api.song import SongIndex
 from maccabipedia.domain.enums import Sport
 
 
@@ -39,3 +46,64 @@ class Store(Protocol):
     def player(self, player_id: int) -> PlayerPage | None: ...
 
     def song(self, song_id: int) -> SongPage | None: ...
+
+
+class RecordStore(ABC):
+    """A `Store` built from row methods. A subclass returns rows and nothing else: it never
+    imports a response model."""
+
+    @abstractmethod
+    def data_version(self) -> str:
+        """An opaque marker of the loaded data: compare for equality only."""
+
+    @abstractmethod
+    def sport_rows(self, sport: Sport) -> SportRows: ...
+
+    @abstractmethod
+    def season_rows(self, sport: Sport, season_slug: str) -> SeasonRows | None:
+        """``None`` when the sport has no season of that slug. A season that exists but is not
+        listed still has rows: the builder answers `None` for it."""
+
+    @abstractmethod
+    def game_rows(self, sport: Sport, game_id: int) -> GameRows | None: ...
+
+    @abstractmethod
+    def player_rows(self, sport: Sport, player_id: int) -> PlayerRows | None:
+        """``None`` when he has no player page in this sport."""
+
+    @abstractmethod
+    def song_index(self) -> SongIndex: ...
+
+    def _all_sports(self) -> list[SportRows]:
+        return [self.sport_rows(sport) for sport in Sport]
+
+    def sports(self) -> list[SportSummary]:
+        return site.build_sports(self._all_sports())
+
+    def menu(self) -> Menu:
+        return site.build_menu(self._all_sports())
+
+    def pages(self) -> PageList:
+        return site.build_pages(self._all_sports(), self.song_index().ids())
+
+    def seasons(self, sport: Sport) -> list[SeasonSummary]:
+        return site.build_seasons(self.sport_rows(sport))
+
+    def season_games(self, sport: Sport, season_slug: str) -> SeasonGames | None:
+        rows = self.season_rows(sport, season_slug)
+        return None if rows is None else season.build_season(rows)
+
+    def game(self, sport: Sport, game_id: int) -> GameDetail | None:
+        rows = self.game_rows(sport, game_id)
+        return None if rows is None else game.build_game(rows)
+
+    def player(self, player_id: int) -> PlayerPage | None:
+        """A person with a page in two sports is shown in the last of them in `Sport` order."""
+        for sport in reversed(Sport):
+            rows = self.player_rows(sport, player_id)
+            if rows is not None:
+                return player.build_page(rows)
+        return None
+
+    def song(self, song_id: int) -> SongPage | None:
+        return self.song_index().page(song_id)

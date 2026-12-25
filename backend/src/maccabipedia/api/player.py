@@ -2,7 +2,8 @@
 
 Store-agnostic and pure (D65): a store passes the player's official games (those in which he has
 a Maccabi line) with their boxscore rows, and the lookups. What he did in a game is
-`domain/appearances.py`; periods, titles and the order of rows are `domain/career.py`.
+`domain/appearances.py`; periods, titles and the order of rows are `domain/career.py`. Who has
+a page, and which seasons count as known, is `sport_careers`, asked once per sport at load.
 """
 
 from collections import defaultdict
@@ -11,31 +12,27 @@ from dataclasses import dataclass
 from datetime import date
 
 from maccabipedia.api import assemble
-from maccabipedia.api.assemble import Refs
-from maccabipedia.api.schemas import (
+from maccabipedia.api.assemble import FOOT_NAMES, POSITION_NAMES, Refs
+from maccabipedia.api.schemas.common import PositionName, TeamRef
+from maccabipedia.api.schemas.player import (
     BasketballTotals,
     CareerTotals,
     CompetitionTotals,
     FootballTotals,
-    FootName,
     KindTotals,
     OpponentTotals,
     PlayerPage,
     PlayerPeriod,
     PlayerSeason,
-    PositionName,
-    TeamRef,
     TitleGroup,
     VolleyballTotals,
 )
-from maccabipedia.api.squad import POSITION_NAMES
 from maccabipedia.domain import appearances, career, rules, shelf, squad
 from maccabipedia.domain.appearances import Appearance, BoxscoreRows, Totals
-from maccabipedia.domain.enums import CompetitionKind, Foot, Sport
+from maccabipedia.domain.enums import CompetitionKind, Sport
 from maccabipedia.domain.models import Achievement, Competition, Game, Person, Profile
 from maccabipedia.domain.season_slug import season_slug, season_years
-
-FOOT_NAMES: dict[Foot, FootName] = {Foot.RIGHT: "right", Foot.LEFT: "left", Foot.BOTH: "both"}
+from maccabipedia.text.names import is_placeholder_name
 
 
 @dataclass(frozen=True)
@@ -46,9 +43,65 @@ class SportView:
     boxes: Mapping[int, BoxscoreRows]
     profiles: Mapping[int, Profile]
     known_seasons: Collection[career.SeasonKey]  # seasons with a full Maccabi lineup somewhere
-    shelves: Mapping[int, Sequence[Achievement]]  # season id -> its official entries
+    shelves: Mapping[int, Sequence[Achievement]]  # season id -> its achievement rows
     captains: Mapping[str, Collection[int]]  # season slug -> the season page's captains
     pages: Container[int]  # the people who have a player page
+
+
+@dataclass(frozen=True)
+class Careers:
+    """What the whole sport says about its players, worked out once at load."""
+
+    pages: frozenset[int]  # people with a player page: took part in an official game (T29)
+    games: Mapping[int, Sequence[Game]]  # person id -> official games with a Maccabi line of his
+    known_seasons: frozenset[career.SeasonKey]  # official game, full Maccabi lineup (T29)
+
+
+def sport_careers(
+    sport: Sport,
+    games: Sequence[Game],
+    boxes: Mapping[int, BoxscoreRows],
+    refs: Refs,
+    people: Mapping[int, Person],
+) -> Careers:
+    """Who has a player page, the official games of every Maccabi person (date order), and the
+    sport's known seasons: those with an official game whose Maccabi lineup is full."""
+    took_part: set[int] = set()
+    player_games: dict[int, list[Game]] = defaultdict(list)
+    partial: dict[career.SeasonKey, list[bool]] = defaultdict(list)
+    for game in games:
+        if not refs.competitions[game.competition_id].is_official:
+            continue
+        rows = boxes.get(game.id)
+        lines = [] if rows is None else [line for line in rows.lineups if line.side == "maccabi"]
+        partial[season_years(refs.seasons[game.season_id].label)].append(
+            squad.lineup_is_partial(sport, len(lines))
+        )
+        if rows is None:
+            continue
+        for person_id in {line.person_id for line in lines}:
+            player_games[person_id].append(game)
+        took_part |= appearances.participants(sport, rows)
+    pages = frozenset(
+        person_id for person_id in took_part if not is_placeholder_name(people[person_id].name)
+    )
+    return Careers(pages, dict(player_games), frozenset(career.known_seasons_of(partial)))
+
+
+@dataclass(frozen=True)
+class PlayerRows:
+    """What one player's page reads: his official games and his sport's data."""
+
+    sport: Sport
+    person: Person
+    games: Sequence[Game]  # official games with a Maccabi line of his, in date order
+    view: SportView
+
+
+def build_page(rows: PlayerRows) -> PlayerPage | None:
+    """The player's page; ``None`` when he took part in no game (he has no page)."""
+    appeared = player_appearances(rows.sport, rows.person.id, rows.games, rows.view.boxes)
+    return build_player(rows.sport, rows.person, appeared, rows.view)
 
 
 def career_totals(sport: Sport, totals: Totals) -> CareerTotals:
@@ -151,7 +204,7 @@ def build_player(
     won: list[tuple[str, Competition]] = []
     titles_of: dict[str, int] = defaultdict(int)
     for label, season_id in season_ids.items():
-        for entry in view.shelves.get(season_id, ()):
+        for entry in shelf.season_shelf(view.shelves.get(season_id, ()), refs.competitions):
             if shelf.is_won(entry.result):
                 won.append((label, refs.competitions[entry.competition_id]))
                 titles_of[label] += 1

@@ -99,25 +99,34 @@ test.describe("a table taller than the window", () => {
   });
 });
 
+// Game 53932 (the sample's 2011/12 game with two full lines, one with a long name) is wider than a
+// phone with no help: it scrolls inside its box and shows its hint.
+test("the basketball table of 53932 overflows at 390 and shows its hint", async ({ browser }) => {
+  const { page, close } = await onScreen(browser, 390);
+  try {
+    await open(page, await gamePath("basketball", 53932));
+    const region = page.getByRole("region", { name: /^סטטיסטיקה מכבי/ });
+    expect(await region.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    await expect(region.locator("xpath=preceding-sibling::p")).toBeVisible();
+  } finally {
+    await close();
+  }
+});
+
 test.describe("the basketball table", () => {
-  for (const [width, widen] of [
-    [768, false],
-    [390, true],
+  for (const [width, game] of [
+    [768, 55558],
+    [390, 53932],
   ] as const) {
     test(`keeps the name column where the number column ends, scrolled, at ${width}`, async ({
       browser,
     }) => {
       const { page, close } = await onScreen(browser, width);
       try {
-        await open(page, await gamePath("basketball", 55558));
+        // 53932 has every stat column, as the real table does: wide on a phone with no help, and
+        // the number and the name keep the room they need.
+        await open(page, await gamePath("basketball", game));
         const region = page.getByRole("region", { name: /^סטטיסטיקה מכבי/ });
-        // The sample's basketball table fits a phone: one stat column is made wide, as the real
-        // table's many columns are, and the number and the name keep the room they need.
-        if (widen) {
-          await page.addStyleTag({
-            content: "tr > :nth-child(3) { min-inline-size: 500px !important; }",
-          });
-        }
         await region.evaluate((el) => {
           el.scrollLeft = -(el.scrollWidth - el.clientWidth);
         });

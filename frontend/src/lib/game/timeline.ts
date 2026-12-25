@@ -133,6 +133,21 @@ function minuteString(minute: number | null): string {
   return minute === null ? "*" : `${minute}′`;
 }
 
+/** The text a goal's button shows, in its order (name, suffix, minute, score, assist). The button's
+ * name starts with it, so a voice command that says what is on the screen works (WCAG 2.5.3); a
+ * `*` minute is a sign, not text. The score is said here, so the sentence after it leaves it out. */
+function visibleText(p: {
+  name: string;
+  suffix: string | null;
+  minuteText: string;
+  chip: string | null;
+  assist: string | null;
+}): string {
+  return [p.name, p.suffix, p.minuteText === "*" ? null : p.minuteText, p.chip, p.assist]
+    .filter((part) => part !== null)
+    .join(" ");
+}
+
 const CARD_TITLE: Record<string, string> = {
   yellow: "כרטיס צהוב",
   second_yellow: "כרטיס צהוב שני",
@@ -293,14 +308,13 @@ export function buildTimeline(
   const spokenOf = new Map(
     goals.map((x) => {
       const how = x.e.how === "own_goal" ? " (עצמי)" : x.e.how === "penalty" ? " (פנדל)" : "";
-      const score = lead && x.e.score_after ? `, ${scoreText(x.e.score_after)}` : "";
       const team = names[sideOfGoal(x)];
       const given = assistOf(x);
       const assist = given ? `, בישול: ${fullNameOf(given.e.side, given.e.line)}` : "";
       const scorer = fullNameOf(x.e.side, x.e.line);
       return [
         `goal-${x.index}`,
-        `${minuteWords(x.e.minute)}, שער ל${team}: ${scorer}${how}${assist}${score}`,
+        `${minuteWords(x.e.minute)}, שער ל${team}: ${scorer}${how}${assist}`,
       ];
     }),
   );
@@ -333,7 +347,7 @@ export function buildTimeline(
         zone: q.p.zone,
         hang: q.hang,
         inset: q.inset,
-        spoken: spokenOf.get(q.p.key) ?? "",
+        spoken: `${visibleText(q.p)}, ${spokenOf.get(q.p.key) ?? ""}`,
         row: q.row,
         stemX: q.p.stemX,
         at: pct(q.p.stemX),

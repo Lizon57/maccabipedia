@@ -1,11 +1,24 @@
 import re
 from datetime import date
+from enum import Enum
+from typing import get_args
 
 import pytest
 
 from maccabipedia.api import assemble
 from maccabipedia.api.assemble import Refs
-from maccabipedia.api.schemas import SEASON_SLUG_PATTERN, Record, Score
+from maccabipedia.api.schemas.common import (
+    SEASON_SLUG_PATTERN,
+    AwardedName,
+    HomeAwayName,
+    PenaltiesName,
+    PositionName,
+    ResultName,
+    Score,
+)
+from maccabipedia.api.schemas.player import FootName
+from maccabipedia.api.schemas.season import Record
+from maccabipedia.api.schemas.song import SongKindName
 from maccabipedia.domain import shelf
 from maccabipedia.domain.enums import Awarded, HomeAway, Penalties, Sport
 from maccabipedia.domain.models import Achievement, Competition, Game, Season, Team, Venue
@@ -330,3 +343,25 @@ def test_season_ref() -> None:
 def test_a_blank_home_away_is_null(sport: Sport) -> None:
     game = make_game(home_away=None)
     assert assemble.game_summary(game, sport, REFS).home_away is None
+
+
+@pytest.mark.parametrize(
+    ("table", "literal"),
+    [
+        (assemble.HOME_AWAY_NAMES, HomeAwayName),
+        (assemble.RESULT_NAMES, ResultName),
+        (assemble.AWARDED_NAMES, AwardedName),
+        (assemble.PENALTIES_NAMES, PenaltiesName),
+        (assemble.POSITION_NAMES, PositionName),
+        (assemble.FOOT_NAMES, FootName),
+        (assemble.SONG_KIND_NAMES, SongKindName),
+    ],
+    ids=["home_away", "result", "awarded", "penalties", "position", "foot", "song_kind"],
+)
+def test_an_enum_name_table_is_the_literal_the_schema_declares(
+    table: dict[Enum, str], literal: object
+) -> None:
+    """A table is built from the enum, a schema declares its `Literal` by hand: they must agree,
+    so a member added to one cannot be missing from the other."""
+    assert set(table.values()) == set(get_args(literal))
+    assert len(set(table.values())) == len(table) == len(type(next(iter(table))))

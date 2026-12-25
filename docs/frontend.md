@@ -79,17 +79,17 @@ A header only (footer: T16); what it shows: `pages.md`. One DOM serves both layo
 - **Hydration:** `<html>` gets `data-hydrated`; a click or key waits for it.
 - **No picture comparisons:** fonts differ per OS (158 on Ubuntu, 159 on Windows); tests assert rules. RTL overflow goes left: compare `left` / `right`.
 - **`large-text.spec.ts`:** the real browser font setting (CDP `Page.setFontSizes`; `html { font-size }` does not move `@media`) at 200%, 390 and 1280: no sideways scroll, nothing cut off in header, menu and hero.
-- **`outage.spec.ts`** (needs a production build, else skipped): a second `next start` of the same build behind a stand-in API (up, stopped, hung, other contract, new data); it waits out the gate's 1 s and 5 s memories.
-- Prove a new test by breaking its behaviour once on purpose.
+- **A new `[param]` route** needs a rule in `lib/page-exists.ts`; `page-exists.test.ts` fails without one.
+- **`outage.spec.ts`** (needs a production build, else skipped): a second `next start` behind a stand-in API (up, stopped, hung, other contract, new data); it waits out the gate's 1 s and 5 s memories.
+- Prove a new test by breaking it once.
 
 **Not guarded** (by hand, or no page yet):
 
 - Committed-data pages (Zahavi, Sharp, Sokolov, the 14 badges, 1937/38, the 1930s): `page-check` at T32.
 - Ctrl+C on the dev loop, a real phone, a screen reader, non-Chrome.
 - Text geometry: a name split mid-word, the trophy alone on a line, text past a card's edge, the corner badge, the 96rem pill, the progress line, phone previous / next cards at 44px.
-- Timeline: a card opening to the other side; hover opening on a laptop.
+- Timeline: hover opening on a laptop.
 - Contents on a phone with the games section closed; a games link in a new tab; click and hold of the mark.
-- Print of closed seasons.
 - Axe with every section closed on three seasons only; basketball's sticky column at 390 on real data.
 - The boxscore parts `pages.md` lists as not proved; the player table's inside scroll and a jump to גביע on real phones.
 

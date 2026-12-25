@@ -20,12 +20,6 @@ type Target = {
   smoke?: boolean;
 };
 
-// The football timeline's event buttons say more in their name than they show (axe
-// label-content-name-mismatch, WCAG 2.5.3): a site finding, reported by T17, not fixed in it.
-const TIMELINE_MISMATCH: KnownFinding[] = [
-  { rule: "label-content-name-mismatch", htmlIncludes: 'aria-label="דקה' },
-];
-
 // `closed`: a season page whose axe check also runs with every section closed (one per sport).
 const season = (sport: string, slug: string, closed = false): Target => ({
   name: `${sport} season ${slug}`,
@@ -37,7 +31,6 @@ const TARGETS: Target[] = [
   {
     name: "football game 8254",
     path: () => gamePath("football", 8254),
-    axeSkip: TIMELINE_MISMATCH,
     smoke: true,
   },
   { name: "football game 23940", path: () => gamePath("football", 23940) },
@@ -234,4 +227,35 @@ test.describe("what the pages carry, on the sample", () => {
     await expect(page.getByRole("navigation", { name: "תוכן עניינים" })).toBeAttached();
     await expect(page.locator("#games-international")).toBeAttached();
   });
+});
+
+test("a song with a long name wraps its title across the header's disc, so the disc check has a text to catch", async ({
+  browser,
+}) => {
+  const { page, close } = await onScreen(browser, 1280);
+  try {
+    await open(page, await songPath(900004));
+    const found = await page.evaluate(() => {
+      const disc = [...document.querySelectorAll("header a")].find(
+        (link) =>
+          link.checkVisibility({ visibilityProperty: true }) &&
+          link.getAttribute("aria-label")?.startsWith("מכביפדיה"),
+      );
+      const title = document.querySelector("#main-content h1");
+      if (!disc || !title) return null;
+      const hole = disc.getBoundingClientRect();
+      const box = title.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(title);
+      return {
+        lines: new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size,
+        spans: box.left <= hole.left && box.right >= hole.right,
+      };
+    });
+    expect(found).not.toBeNull();
+    expect(found?.spans, "the title's box spans the disc's width").toBe(true);
+    expect(found?.lines, "the long title wraps").toBeGreaterThan(1);
+  } finally {
+    await close();
+  }
 });

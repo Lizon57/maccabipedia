@@ -7,6 +7,10 @@ expect is worked out by hand from the rows below and the raw fixture rows, in a 
 Page IDs are the raw fixture's: football 1976/77 8254 (4:2) 8255 (1:1) 8273 (2:0 cup); 1993/94
 8958 8963; 2021/22 23838 (friendly) 23936 23940; basketball 1976/77 52229 58323 52232 64595
 64219 (played, official) 64608 (awarded); 2025/26 55558; volleyball 1976/77 40218; 2022/23 36517.
+
+Rows for the browser tests (T41): football 23837 (2021/22 friendly) has events that crowd the
+timeline (see `_timeline_game`), basketball 53932 (2011/12, official) a table wide enough to scroll
+on a phone (see `_wide_basketball_game`).
 """
 
 import shutil
@@ -21,8 +25,9 @@ from tests.dataset.fixtures import boxscores as fx
 KEEPER = "שוער"
 STRIKER = "חלוץ"
 STAND_IN = "לא ידוע"
-FOREIGNER = "זר"  # the opponent's player in football 8254 and 8255, and in basketball 55558
+FOREIGNER = "זר"  # the opponent's player in football 8254, 8255 and 23837, and in basketball 55558
 FRIENDLY_SCORER = "ידידותי"
+OPPONENT_SUB = "זר שני"  # the opponent's substitute in the friendly 23837
 SECOND_COACH = "מאמן שני"
 BASKETBALL_ZERO = "אפס"  # number 0, no profile
 BENCH = "ספסל"  # listed on the bench of football 8935 (1993/94) and never on the pitch
@@ -61,6 +66,65 @@ def _football_1976() -> list[dict[str, object]]:
     ]
 
 
+def _timeline_game() -> list[dict[str, object]]:
+    """Football 23837, a 2021/22 friendly (so it counts nowhere: D82), built to crowd the timeline.
+
+    `ResultOpponent` is 2 (set in `build_sample`); the opponent scores at 60 and 61 (two rows of
+    labels on one side), its substitution at 30 makes a two-row card (a sub in and a sub out) that
+    has to open downwards, and Maccabi's yellow card at 2 sits at the bar's start, so its card is
+    pushed sideways (`--shift-x` is not 0). Only `FRIENDLY_SCORER` and opponents appear.
+    """
+    f = fx.football_row
+    return [
+        f(23837, FRIENDLY_SCORER, 1, 1),
+        f(23837, FOREIGNER, 0, 1, number=7),
+        f(23837, OPPONENT_SUB, 0, 2),
+        f(23837, FOREIGNER, 0, 6, minute=30),
+        f(23837, OPPONENT_SUB, 0, 5, minute=30),
+        f(23837, FRIENDLY_SCORER, 1, 7, 71, minute=2),
+        f(23837, FOREIGNER, 0, 3, 31, minute=60),
+        f(23837, OPPONENT_SUB, 0, 3, 31, minute=61),
+    ]
+
+
+def _wide_basketball_game() -> list[dict[str, object]]:
+    """Basketball 53932, a 2011/12 official game, with two Maccabi lines that fill every column.
+
+    Every stat is above 0 (a stat that is 0 on every line is dropped from the table), the numbers
+    are set, and one name is long: the table is wider than a phone, so it scrolls and shows its
+    hint. 2011/12 is already a known season (`ישן 1..5` play 53934) and these two are not in any
+    other season, so no player's periods or squad move.
+    """
+    return [
+        _full_stats(
+            fx.basketball_row(53932, name, 1, points=points, minutes=minutes, starter=1, number=n)
+        )
+        for name, points, minutes, n in (
+            ("אלכסנדר קונסטנטינופולוס־פפאדופולוס", 12, 30, 7),
+            ("דן לוי", 9, 25, 11),
+        )
+    ]
+
+
+def _full_stats(line: dict[str, object]) -> dict[str, object]:
+    """A basketball line with every stat of the table above 0."""
+    stats = {
+        "ThreePointsAttempts": 5,
+        "ThreePointsScored": 2,
+        "FieldGoalsAttempts": 8,
+        "FieldGoalsScored": 3,
+        "FreeThrowsAttempts": 4,
+        "FreeThrowsScored": 3,
+        "TotalRebounds": 6,
+        "Assists": 4,
+        "Blocks": 1,
+        "Steals": 2,
+        "Turnovers": 3,
+        "TotalPersonalFouls": 2,
+    }
+    return {**line, **stats}
+
+
 def _season_page(text: str) -> str:
     return "{{x\n" + text + "\n}}"
 
@@ -83,8 +147,10 @@ def build_sample(target: Path) -> Path:
             f(23838, FRIENDLY_SCORER, 1, 1),
             f(23838, FRIENDLY_SCORER, 1, 3, 31, minute=5),
             f(23936, STRIKER, 1, 1, number=9),
+            *_timeline_game(),
         ],
     )
+    helpers.edit_game(data, "football", 23837, ResultOpponent=2)  # lost 0:2, two goals to show
     # 1993/94 has a lineup of one line only (a bench player): a season with lines that are not a
     # full lineup, so it is not a known season (T29) and a player skipping it keeps one period.
     helpers.add_players(data, "football", "1993/94", [f(8935, BENCH, 1, 2)])
@@ -123,7 +189,10 @@ def build_sample(target: Path) -> Path:
         data,
         "basketball",
         "2011/12",
-        [b(53934, f"ישן {n}", 1, points=2 * n) for n in range(1, 6)],
+        [
+            *[b(53934, f"ישן {n}", 1, points=2 * n) for n in range(1, 6)],
+            *_wide_basketball_game(),
+        ],
     )
     helpers.add_raw_file(
         data,

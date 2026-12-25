@@ -1,3 +1,5 @@
+import { readdirSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import type { PageList } from "./api/types";
 import { pageExists, pageSetOf } from "./page-exists";
@@ -93,4 +95,60 @@ describe("pageExists", () => {
       expect(exists(path), path).toBe(true);
     }
   });
+});
+
+// The guard of the gate: a page route with a `[param]` must have its rule in `pageExists`, or its
+// unknown IDs would render the page instead of the gate's 404 (T18). A new `[param]` fails here.
+describe("every dynamic route has a rule in pageExists", () => {
+  // Per param: a value the list holds, one it does not, and a malformed one. `unknown` of the
+  // sport is a sport whose pages the games or seasons beside it do not belong to.
+  const VALUES: Record<string, { held: string; unknown: string; malformed: string }> = {
+    sport: { held: "football", unknown: "volleyball", malformed: "tennis" },
+    gameId: { held: "12", unknown: "13", malformed: "abc" },
+    season: { held: "1976-77", unknown: "1999-00", malformed: "x" },
+    playerId: { held: "500", unknown: "501", malformed: "abc" },
+    songId: { held: "9", unknown: "10", malformed: "abc" },
+  };
+
+  const root = path.join(import.meta.dirname, "..", "app");
+  const routes = (readdirSync(root, { recursive: true, encoding: "utf8" }) as string[])
+    .map((file) => file.split(path.sep))
+    .filter((parts) => parts.at(-1) === "page.tsx" && parts.some((part) => part.startsWith("[")))
+    .map((parts) => parts.slice(0, -1));
+
+  it("finds the dynamic routes", () => {
+    expect(routes.length).toBeGreaterThanOrEqual(4);
+  });
+
+  for (const route of routes) {
+    it(`/${route.join("/")}`, () => {
+      const params = route.filter((part) => part.startsWith("[")).map((part) => part.slice(1, -1));
+      for (const param of params) {
+        expect(
+          VALUES[param],
+          `route param [${param}] has no values: add its held, unknown and malformed value here, and its rule to pageExists`,
+        ).toBeDefined();
+      }
+      const address = (pick: (param: string) => string, only?: string) =>
+        "/" +
+        route
+          .map((part) => {
+            if (!part.startsWith("[")) return part;
+            const param = part.slice(1, -1);
+            return param === only || only === undefined ? pick(param) : VALUES[param]?.held;
+          })
+          .join("/");
+      const value = (kind: "held" | "unknown" | "malformed") => (param: string) =>
+        VALUES[param]?.[kind] ?? "";
+      expect(exists(address(value("held"))), "all held").toBe(true);
+      for (const param of params) {
+        for (const kind of ["unknown", "malformed"] as const) {
+          expect(
+            exists(address(value(kind), param)),
+            `${param} ${kind}: ${address(value(kind), param)}`,
+          ).toBe(false);
+        }
+      }
+    });
+  }
 });

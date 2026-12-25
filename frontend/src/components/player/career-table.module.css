@@ -127,12 +127,12 @@
   --trophy-disc-cup: 13px;
 }
 
-/* A closed season hides its competitions; with no script every season shows them. */
+/* A closed season hides its competitions; with no script, and on paper, every season shows them. */
 .group[data-open="false"] .sub {
   display: none;
 }
 
-@media (scripting: none) {
+@media (scripting: none), print {
   .group[data-open="false"] .sub {
     display: table-row;
   }

@@ -60,19 +60,27 @@ function GoalLabel({ label }: { label: TimelineLabel }) {
         {label.name}
         {label.suffix ? <span className={styles.suffix}> {label.suffix}</span> : null}
       </strong>
+      {/* The label is a grid, so these spaces draw nothing; they keep the parts apart in the text a
+          checker reads, which must be what the button's name starts with (WCAG 2.5.3). */}{" "}
       <span className={styles.minute} dir="ltr">
         {label.minuteText}
       </span>
       {label.chip ? (
-        <span className={styles.chip} dir="ltr">
-          {label.chip}
-        </span>
+        <>
+          {" "}
+          <span className={styles.chip} dir="ltr">
+            {label.chip}
+          </span>
+        </>
       ) : null}
       {label.assist !== null ? (
-        <span className={styles.assist}>
-          <EventIcon kind="assist" />
-          {label.assist}
-        </span>
+        <>
+          {" "}
+          <span className={styles.assist}>
+            <EventIcon kind="assist" />
+            {label.assist}
+          </span>
+        </>
       ) : null}
     </TimelineEvent>
   );

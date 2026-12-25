@@ -8,7 +8,8 @@ test may pin any of them. What each page is for:
   1976/77 and the player `חלוץ`, three videos, chords and a tab, a source link, two extras.
 - 900002 / 900003  football, player songs `חלוץ` and `חלוץ 2`: the same tune and the same
   organisation as 900001; 900002 has a Facebook video.
-- 900004  basketball, stands: words only, one very long line.
+- 900004  basketball, stands: words only, one very long line, and a page name of 79
+  characters, so the hero's title wraps and the disc check (T41) has a long text to catch.
 - 900005  football, title song `... (1976/77)`: SoundCloud, a winning season, a source link, and
   the same organisation (a title song counts for the organisation too).
 - 900006  football, stands: a link of every kind to a page the sample does not hold.
@@ -136,6 +137,8 @@ def _song(
     return "\n".join(lines) + "\n" + extra
 
 
+# Invented, 79 characters.
+LONG_NAME = "שיר ארוך מאוד שנכתב כדי לבדוק שכותרת ארוכה נשברת לשורות ואינה נכנסת מתחת לעיגול"
 LONG_LINE = " ".join(["אלף בית גימל"] * 40)
 UNHELD_ABOUT = (
     "על [[משחק:01-01-1990 קבוצה נגד קבוצה אחרת - ליגה]], [[עונת 1950/51]], "
@@ -193,7 +196,7 @@ PAGES: dict[str, list[tuple[int, str, str]]] = {
         ),
     ],
     "basketball": [
-        (900004, "שיר:שיר ארוך", _song("יציע", f"{LONG_LINE}\n", sport="כדורסל", video="")),
+        (900004, f"שיר:{LONG_NAME}", _song("יציע", f"{LONG_LINE}\n", sport="כדורסל", video="")),
     ],
     "volleyball": [],
 }

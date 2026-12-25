@@ -10,6 +10,7 @@ from pydantic import BaseModel
 
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import Person, Profile, Season, SeasonCaptain, SeasonStaff
+from maccabipedia.domain.season_slug import season_slug
 from maccabipedia.domain.squad import POSITION_OF_CODE
 
 
@@ -93,7 +94,7 @@ def check(
     if sport not in HAS_SEASON_TEXT:
         return counts
 
-    stems = {season.id: season.label.replace("/", "-") for season in season_by_id.values()}
+    stems = {season.id: season_slug(season.label) for season in season_by_id.values()}
     captains: list[SeasonCaptain] = load(folder / "season_captains.json", SeasonCaptain)
     counts[f"{sport.value}/season_captains.json"] = len(captains)
     keys = [(c.season_id, c.person_id) for c in captains]

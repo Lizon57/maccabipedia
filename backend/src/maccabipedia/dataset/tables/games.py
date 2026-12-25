@@ -34,10 +34,6 @@ GAMES_TABLES: dict[Sport, str] = {
 RESULT_OPT_DIFFERS: frozenset[tuple[Sport, int]] = frozenset({(Sport.VOLLEYBALL, 37467)})
 
 
-def season_filename(label: str) -> str:
-    return label.replace("/", "-")
-
-
 @dataclass
 class GamesResult:
     """The games that passed every row check, and what was left out."""

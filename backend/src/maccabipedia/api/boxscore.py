@@ -8,21 +8,20 @@ the volleyball points total) come only from `domain/rules.py`.
 from collections.abc import Container, Mapping, Sequence
 
 from maccabipedia.api.assemble import person_ref
-from maccabipedia.api.schemas import (
+from maccabipedia.api.schemas.common import Score
+from maccabipedia.api.schemas.game import (
     BasketballLine,
     Boxscore,
     FootballEvent,
     Period,
     PlayerLine,
-    Score,
     Side,
-    SideName,
 )
 from maccabipedia.domain import rules
 from maccabipedia.domain.appearances import BASKETBALL_STATS, BoxscoreRows
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import BasketballLine as BasketballLineRow
-from maccabipedia.domain.models import Lineup, Person
+from maccabipedia.domain.models import Lineup, Person, SideName
 
 MACCABI_NAME = "מכבי תל אביב"
 SIDES: tuple[SideName, SideName] = ("maccabi", "opponent")

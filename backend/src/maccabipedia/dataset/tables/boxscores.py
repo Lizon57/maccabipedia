@@ -15,7 +15,7 @@ from maccabipedia.dataset.ids import IdRegistry, game_key
 from maccabipedia.dataset.tables import events, lineups, officials, periods, player_lines
 from maccabipedia.dataset.tables.common import RawFile, Row, page_id_of
 from maccabipedia.dataset.tables.game_rows import DecodedGame
-from maccabipedia.dataset.tables.games import GAMES_TABLES, season_filename
+from maccabipedia.dataset.tables.games import GAMES_TABLES
 from maccabipedia.dataset.tables.people import People, key_of
 from maccabipedia.dataset.tables.player_rows import (
     PLAYERS_TABLES,
@@ -26,6 +26,7 @@ from maccabipedia.dataset.tables.player_rows import (
 )
 from maccabipedia.domain import rules
 from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.season_slug import season_slug
 
 DECODERS = {
     Sport.FOOTBALL: decode_football,
@@ -191,7 +192,7 @@ def rows(
             folder: str, files: Mapping[str, Sequence[BaseModel]], sport: Sport = sport
         ) -> None:
             for label, found in files.items():
-                outputs[f"{sport.value}/{folder}/{season_filename(label)}.json"] = found
+                outputs[f"{sport.value}/{folder}/{season_slug(label)}.json"] = found
 
         players = _by_season(mine.decoded.players, lambda d: d.page_id, season_of)
         put("lineups", {k: lineups.rows(v, game_id, person_id) for k, v in players.items()})

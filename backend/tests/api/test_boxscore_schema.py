@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from maccabipedia.api.schemas import Boxscore, GameDetail
+from maccabipedia.api.schemas.game import Boxscore, GameDetail
 from tests.api.boxscore_samples import basketball_boxscore, football_boxscore, volleyball_boxscore
 
 
