@@ -21,8 +21,14 @@ const hero = (page: Page) => page.locator("section[aria-labelledby='opponent-tit
  * blue as the text's background. */
 async function axeAtTop(page: Page): Promise<string[]> {
   await page.evaluate(() => window.scrollTo(0, 0));
-  // The header changes with the scroll in a 0.2s transition: axe reads the page once it is still.
-  await page.waitForFunction(() => window.scrollY === 0 && document.getAnimations().length === 0);
+  // The header answers the scroll event, then changes in a 0.2s transition: axe reads the page once
+  // the header has answered (no `data-slim`) and is still, or it meets the menu row half changed.
+  await page.waitForFunction(
+    () =>
+      window.scrollY === 0 &&
+      document.querySelector("header[data-slim]") === null &&
+      document.getAnimations().length === 0,
+  );
   return axeViolations(page);
 }
 
