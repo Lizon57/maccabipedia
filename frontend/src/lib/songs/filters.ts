@@ -133,3 +133,7 @@ export const KIND_CHIP_LABEL: Readonly<Record<SongKindName, string>> = {
   studio: "אולפן",
   championship: "אליפות",
 };
+
+/** The parameter that only asks for more results of the same list: a press of "עוד שירים" keeps the
+ * cards on screen instead of showing the list loader (T61). */
+export const SHOW_PARAM = "show";

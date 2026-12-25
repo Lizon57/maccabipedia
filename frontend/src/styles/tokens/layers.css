@@ -1,9 +1,10 @@
 /* Stacking, bottom to top. A component writes `z-index: auto` or one of these, never a bare number.
-   Page: content < toc < header < skip link < legends (the browser's top layer).
+   Page: content < toc < page loader < header < skip link < legends (the browser's top layer).
    Inside the header: scrim < panel < symbol disc < the phone drawer.
    Inside content: behind < raised < raised group < open event < hovered event. */
 :root {
   --z-toc: 10;
+  --z-page-wait: 20; /* the loader covers the page and the contents bar, not the header */
   --z-header: 40;
   --z-skip-link: 100;
 

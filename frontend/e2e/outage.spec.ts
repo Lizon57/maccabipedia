@@ -17,7 +17,7 @@ const FRONTEND = path.join(import.meta.dirname, "..");
 const BUILD = path.join(FRONTEND, ".next");
 const HAS_BUILD = existsSync(path.join(BUILD, "BUILD_ID"));
 const WEB = (process.env.WEB_URL ?? "http://127.0.0.1:3000").replace(/\/$/, "");
-const UNAVAILABLE = "העמוד לא זמין כרגע";
+const UNAVAILABLE = "העמוד לא נטען";
 const NOT_FOUND = "הדף לא נמצא";
 // The memories of the gate are in time, so a test waits them out: that is the rule, not a delay.
 const MEMORY_MS = FRESH_MS + 200;
@@ -243,6 +243,28 @@ test.describe("the API stopped, hung, on another contract, or with new data", ()
     await setMode("up", HUNG_MEMORY_MS);
     // Same data as before the outage: what is kept is of another version, so the page is asked again.
     await expectPage(seen.season, seen.label);
+  });
+
+  test("with the API up and one page failing, a click shows the card of the site and a full load is a 500", async ({
+    browser,
+  }) => {
+    await setMode("up", MEMORY_MS);
+    const unseen = paths.season("football", "1993-94");
+    const context = await browser.newContext();
+    try {
+      const page = await context.newPage();
+      await page.goto(`${web}/`);
+      await ready(page);
+      await standIn.setMode("failing");
+      // The link is shut away in the menu: the click is sent to the link itself.
+      await page.locator(`a[href="${unseen}"]`).first().dispatchEvent("click");
+      await expect(page.getByRole("heading", { level: 1, name: UNAVAILABLE })).toBeVisible();
+      await expect(page.getByRole("link", { name: "נסו שוב" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "לעמוד הראשי", exact: true })).toBeVisible();
+    } finally {
+      await context.close();
+    }
+    expect((await get(unseen)).status).toBe(500);
   });
 });
 

@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${apiUrl}/api/:path*` }];
   },
+  // A lost connection keeps the move and repeats it when the connection is back, instead of the
+  // browser's own error page, and `useOffline()` tells the loaders to show the card (T61).
+  experimental: { useOffline: true },
 };
 
 export default nextConfig;

@@ -1,0 +1,92 @@
+/* The grey shapes of a coming page (T61, design "f"). One generic page, so a new page needs
+   nothing: a hero band, a white box over its lower edge, and a grid of cards. A light passes over
+   every shape; reduced motion takes the light away (the global rule) and the shapes stay. */
+.shape {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-bg-skeleton);
+  border-radius: var(--radius-md);
+}
+
+.shape::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--color-skeleton-shine), transparent);
+  animation: shine 1.6s linear infinite;
+}
+
+@keyframes shine {
+  from {
+    transform: translateX(100%);
+  }
+
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+.hero {
+  display: grid;
+  place-items: center;
+  /* px-ok: the height of a hero band, as the real pages draw it */
+  min-block-size: clamp(17.5rem, 34vw, 25rem);
+  border-radius: 0;
+}
+
+/* Over the hero: the loader's logo and words sit in front of the moving light. */
+.hero-body {
+  position: relative;
+  z-index: var(--z-raised);
+}
+
+.box {
+  position: relative;
+  z-index: var(--z-raised);
+  inline-size: calc(100% - 2 * var(--page-gutter));
+  max-inline-size: calc(var(--content-max-width) - 2 * var(--page-gutter));
+  block-size: 110px; /* px-ok: a drawn shape, the size of the filter box */
+  margin: calc(var(--space-6) * -1) auto var(--space-5);
+  border: 1px solid var(--color-border-soft);
+  background: var(--color-bg-surface);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2-5);
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page-cards {
+  inline-size: calc(100% - 2 * var(--page-gutter));
+  max-inline-size: calc(var(--content-max-width) - 2 * var(--page-gutter));
+  margin: 0 auto var(--space-6);
+}
+
+.card-picture {
+  display: block;
+  aspect-ratio: 16 / 9;
+}
+
+.line {
+  display: block;
+  inline-size: 70%;
+  block-size: 14px; /* px-ok: a drawn line of text */
+  margin-block-start: var(--space-2);
+  border-radius: var(--radius-xs);
+}
+
+.line + .line {
+  inline-size: 40%;
+  block-size: 11px; /* px-ok: a drawn line of text */
+}
+
+@media (min-width: 48rem) {
+  .cards {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}

@@ -6,10 +6,11 @@
 //   hung      takes calls and never answers
 //   contract  answers health with another contract
 //   newdata   answers health with another data version, and every season with a new label
+//   failing   health is good and every other call answers 500: the API is up and a page still fails
 import http from "node:http";
 import type { AddressInfo, Socket } from "node:net";
 
-export type Mode = "up" | "stopped" | "hung" | "contract" | "newdata";
+export type Mode = "up" | "stopped" | "hung" | "contract" | "newdata" | "failing";
 
 export const NEW_LABEL = "9999/00";
 
@@ -70,6 +71,10 @@ export class StandIn {
     const path = request.url ?? "/";
     this.calls.set(path, (this.calls.get(path) ?? 0) + 1);
     if (this.mode === "hung") return; // the socket is destroyed by `close`
+    if (this.mode === "failing" && path !== "/api/health") {
+      response.writeHead(500).end();
+      return;
+    }
     try {
       const answer = await fetch(`${this.upstream}${path}`, {
         headers: { Accept: "application/json" },

@@ -37,20 +37,13 @@ The owner's request, 2026-12-24: nothing is built before the owner agrees every 
 
 - 14 CSS files have hovers (recount at the start), each with its own choice (underline, brightness, a 1.2 growth, nothing) and times from 0.14 to 0.6 s. List every clickable thing with its hover, press, focus and open / close; show the options live in a mock-up; then a few tokens (time, curve) and a rule in `conventions.md`. Reduced motion stays off, touch has no hover.
 - **Focus outlines:** three files write out what `--focus-outline` holds (`video-card`, `words`, `tile-row`); six blue ones (`--color-focus-ring`) have no token.
-
-## T61 Loading and error states
-
-- The error pages have no retry and there is no `loading.tsx`. It streams: check that a missing page still answers 404 (T18) and shows with scripts off.
-- The mockups include a filtered list and a full page.
-
-## T62 Logger
-
-- Only D25's JSON logs (the rest: T63). No personal data in a log.
+- **T61's loader:** recount with its files (`fail-card` has a hover). Its times (logo 2.4 s, grey shapes 1.6 s) are the owner's choice; only the 0.15 s fade-in may take a token.
 
 ## T54 Richer tiles
 
 - Today's tile (`ui/song-card`: picture, badges, name, one line) fits songs, not the other portals. `ui/tile-row` already takes any tile; `opponent/collect-tiles.module.css` repeats its scroll row: share it. First list what each portal must show on a tile; no opponent symbols (D78).
 - **The tile takes plain data**, each page maps its own: today `ui/song-card.tsx` reads `lib/songs/` and through it `lib/song/`, two pages' folders.
+- The loader's grey cards (`ui/skeleton`, T61) follow the tile's shape.
 
 ## T44 Players list
 
@@ -58,6 +51,11 @@ The owner's request, 2026-12-24: nothing is built before the owner agrees every 
 - Measured on the whole wiki: 803 football, 416 basketball and 268 volleyball players; the whole football list is 162 KB of JSON, so a page shows about 50. Counting every player takes about 4 s for the three sports: once at the API's start, never per request.
 - **Filters as in T50** (D135, D137): the API answers a sport's whole list, the web server filters it from the address (`?q=…&position=…&decade=…&sort=…&show=100`). The box logic of `songs/filter-box.tsx` (typing delay, quick presses, Back) moves to a hook both boxes share. Search covers foreign names too (742 players have one).
 - **For the mockups:** "ללא עמדה" is 107 football, 60 basketball, 76 volleyball players; goalkeepers have clean sheets and need a place when sorted by goals; volleyball points are often partial (`*`); old football goals follow T32's answer; a decade means he played in it; the default order must not open with the 162 players of one game.
+- **While filtering (T61):** wrap the results in `ui/list-wait` with the list's own words and its "show more" parameter in `keep`; its own `error.tsx`, in a route group (as `songs/(portal)/`) if pages sit below it.
+
+## T33 Home page
+
+Shows Maccabi's games on this date in all three sports; every item links to a page that exists; `/` is only a heading today. No sync yet (D51), so "last games" go stale: show their dates and lead with "on this day". That changes at midnight Israel time by itself, as pages are drawn per view (D132). The endpoint takes the day from the caller (`israelToday()`, D116) in its **path**: an answer to a query is not kept. With the API down just after midnight nothing is kept for the new day: plan for it, or home is the 503. The latest seasons: `/api/menu` has 4 per sport. Days with few games need a designed state (24 have under 5, none zero). One mockup includes a way to every season; if picked, T09 is absorbed.
 
 ## T51 Songs on the player and season pages
 
@@ -66,22 +64,26 @@ The owner's request, 2026-12-24: nothing is built before the owner agrees every 
 - Page files never import each other (D134), so `season.py` and `player.py` cannot import `song.py`: the songs arrive in `SeasonRows` and `PlayerRows`, and the shared row builder goes in `assemble.py` or its own file, like `squad.py`.
 - **Product manager, at the start:** a season's songs as a row of cards (`ui/tile-row`) or a compact list? Also its title songs (the win season, `עונת זכיה`)? Where on the season page, and with an entry in the contents list?
 
-## T33 Home page
+## T62 Logger
 
-Shows Maccabi's games on this date in all three sports; every item links to a page that exists; `/` is only a heading today. No sync yet (D51), so "last games" go stale: show their dates and lead with "on this day". That changes at midnight Israel time by itself, as pages are drawn per view (D132). The endpoint takes the day from the caller (`israelToday()`, D116) in its **path**: an answer to a query is not kept. With the API down just after midnight nothing is kept for the new day: plan for it, or home is the 503. The latest seasons: `/api/menu` has 4 per sport. Days with few games need a designed state (24 have under 5, none zero). One mockup includes a way to every season; if picked, T09 is absorbed.
+- Only D25's JSON logs (the rest: T63). No personal data in a log.
+- The server's logs never see a reader's lost connection (T61): that is T63's.
 
 ## T58 Opponents list
 
 - Rows are the clubs that have a page (`club_index`, `api/opponent.py`): not friendlies-only, not `לא ידוע`. 286 football clubs on the whole wiki. One new endpoint with every name and `official_record`, counted once at the API's start; filtered as T44; turns on the breadcrumb's "יריבות". `/<sport>/opponents` needs a sport check in `page-exists.ts` (T18).
+- `ui/list-wait` and an `error.tsx` of its own, as T44.
+
+## T57 Collectible items tiles
+
+- T19 built the four tiles muted, with a place for the number; the owner first agrees how the items open.
+- **Cargo:** `Football_Game_Posters`, `Basketball_Game_Posters`, `Basketball_Game_Tickets`, `Basketball_Game_Scarfs`, `Volleyball_Game_Posters` have `fileName, gamePage`; `Scarves` has a `Game` field. No table was seen for football tickets or programmes: T40's note covers matching those by date. Measure first how many items each sport has and how many find their game.
+- **The export** covers every kind T40 needs (its note below), so the wiki is fetched once.
+- An item counts for the game's opponent group (D140), official games only. A kind with no source in a sport stays muted; 0 is shown only where the export is known to cover it. A file with no certain game is not counted, with a build warning.
+- **At the start:** where the pictures come from (T53's storage) and the rights to show them (T34, D27); the numbers alone need neither.
 
 ## Parked
 
-- **T57:**
-  - T19 built the four tiles muted, with a place for the number; the owner first agrees how the items open.
-  - **Cargo:** `Football_Game_Posters`, `Basketball_Game_Posters`, `Basketball_Game_Tickets`, `Basketball_Game_Scarfs`, `Volleyball_Game_Posters` have `fileName, gamePage`; `Scarves` has a `Game` field. No table was seen for football tickets or programmes: T40's note covers matching those by date. Measure first how many items each sport has and how many find their game.
-  - **The export** covers every kind T40 needs (its note below), so the wiki is fetched once.
-  - An item counts for the game's opponent group (D140), official games only. A kind with no source in a sport stays muted; 0 is shown only where the export is known to cover it. A file with no certain game is not counted, with a build warning.
-  - **At the start:** where the pictures come from (T53's storage) and the rights to show them (T34, D27); the numbers alone need neither.
 - **T63:** the owner asked for "events report and dashboard" (2026-12-25); that it means visitors' use and errors is our assumption: ask first. Takes Sentry's free tier and the uptime alert to Telegram (D25) and picks the tool; consent comes first.
 - **T20:**
   - Merges the icon files, the song page's icons and the fold's plus / minus (T39). The owner picks: an icon library, or one registry of our own SVGs.
@@ -103,4 +105,4 @@ Shows Maccabi's games on this date in all three sports; every item links to a pa
 
 ## Dropped by health reviews, to revisit
 
-build problems as records (at sync); `data/` growing with every re-export (8 MB packed, T12); relaxing the no-`Date` rule; search-engine basics (launch phase); back-end naming polish, one breadcrumb type, per-page labels and `nav.ts` using `params.ts` (when next touched); subfolders in `components/game/` at a second user; one shared state for the contents list, folds and tabs; the 503 page's words in `labels.ts`; font-weight tokens; splitting `labels.ts` (still readable), or `validate.py` (when T57 adds a table); one label for the kind tabs of leaders and games (a few lines); one coaches and staff card (different content); Back onto a `#` entry: one typed by hand shows the wrong page, and from another page it lands at the target, not at the reader's place (T59).
+build problems as records (at sync); `data/` growing with every re-export (8 MB packed, T12); relaxing the no-`Date` rule; search-engine basics (launch phase); back-end naming polish, one breadcrumb type, per-page labels and `nav.ts` using `params.ts` (when next touched); subfolders in `components/game/` at a second user; one shared state for the contents list, folds and tabs; the 503 page's words in `labels.ts`; font-weight tokens; splitting `labels.ts` (still readable), or `validate.py` (when T57 adds a table); one label for the kind tabs of leaders and games (a few lines); one coaches and staff card (different content); Back onto a `#` entry: one typed by hand shows the wrong page, and from another page it lands at the target, not at the reader's place (T59); a 42px strip under the page loader on a phone with reduced motion, after a scripted jump (T61); a refresh while offline (needs a service worker, T61).

@@ -49,6 +49,16 @@
   --color-banner-clear: color-mix(in srgb, var(--color-bg-inverse) 0%, transparent);
   --color-banner-chip: color-mix(in srgb, var(--color-bg-inverse) 80%, transparent);
 
+  /* The logo of the loaders and the failure cards (T61): full, and washed out. */
+  --color-logo-full-body: var(--blue-500);
+  --color-logo-full-lines: var(--yellow-500);
+  --color-logo-pale-body: var(--blue-100);
+  --color-logo-pale-lines: var(--white);
+
+  /* The grey shapes of a coming page and the light that passes over them (T61). */
+  --color-bg-skeleton: var(--gray-100);
+  --color-skeleton-shine: color-mix(in srgb, var(--white) 60%, transparent);
+
   --color-card-stroke: var(--yellow-800);
   --color-icon-in: var(--blue-500);
   --color-icon-out: var(--gray-500);

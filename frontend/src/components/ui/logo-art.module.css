@@ -1,0 +1,25 @@
+/* The logo's two tones (T61): full is the site's blue and yellow, pale the same drawing washed out. */
+.logo {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+}
+
+.full {
+  --logo-body: var(--color-logo-full-body);
+  --logo-lines: var(--color-logo-full-lines);
+}
+
+.pale {
+  --logo-body: var(--color-logo-pale-body);
+  --logo-lines: var(--color-logo-pale-lines);
+}
+
+.body {
+  fill: var(--logo-body);
+}
+
+.lines {
+  fill: var(--logo-lines);
+}

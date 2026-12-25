@@ -1,0 +1,29 @@
+/* The loading logo (T61, design "f"): the pale logo, and over it the full one that fills from the
+   right to the left, holds, and goes pale again from the right. With the animation off (reduced
+   motion, whose global rule takes every animation away) the full logo is simply shown, still. */
+.loader {
+  position: relative;
+  inline-size: 100%;
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  animation: paint 2.4s cubic-bezier(0.6, 0.1, 0.3, 1) infinite;
+}
+
+/* rtl-ok: the fill runs right to left in every language: the clip's sides are the drawn ones */
+@keyframes paint {
+  0% {
+    clip-path: inset(-5% 0 -5% 100%);
+  }
+
+  48%,
+  62% {
+    clip-path: inset(-5% 0 -5% 0);
+  }
+
+  100% {
+    clip-path: inset(-5% 100% -5% 0);
+  }
+}

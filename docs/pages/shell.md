@@ -17,3 +17,8 @@ A shared block (`components/ui/page-toc/`) that knows nothing about seasons; the
 - **A click never writes the address**, so Back keeps the reader's place by itself. An entry of a closed section clicks that section's button first. A games entry clicks its tab, then scrolls to the games heading. A games link pasted into the already open page does nothing until a reload.
 - **The last part is at least a screen tall**, so a jump to a short last part puts its heading at the top, at the cost of empty background under a short tab.
 - **Known limits:** on a phone the bar is drawn only once stuck, so a page that cannot scroll (every long section closed) has none. Back to a season opened by a `#` link lands on that section, not on the card (the browser does it).
+
+## Waiting and failing (T61)
+
+- **Page loader:** after 250 ms of a click, grey shapes of a page, the logo filling right to left and "טוענים את העמוד…", under the header. No yellow line. Reduced motion: a still logo.
+- **One failure card** for the 503, 404 and 500 pages and for a lost connection: pale logo, "העמוד לא נטען", "נסו שוב", "לעמוד הראשי".

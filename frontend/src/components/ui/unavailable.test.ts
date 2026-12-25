@@ -6,10 +6,11 @@ import { Unavailable } from "./unavailable";
 describe("Unavailable", () => {
   const out = renderToStaticMarkup(createElement(Unavailable, {}));
 
-  it("has the Hebrew heading, the sentence and a script-free retry link to the same address", () => {
-    expect(out).toContain("העמוד לא זמין כרגע</h1>");
-    expect(out).toContain("יש תקלה זמנית באתר. נסו שוב בעוד כמה דקות.");
-    expect(out).toMatch(/<a [^>]*href=""[^>]*>לנסות שוב<\/a>/);
+  it("has the Hebrew heading, the sentence, a script-free retry link to the same address and a way home", () => {
+    expect(out).toContain("העמוד לא נטען</h1>");
+    expect(out).toContain("משהו השתבש בדרך. אפשר לנסות שוב עכשיו או בעוד כמה דקות.");
+    expect(out).toMatch(/<a [^>]*href=""[^>]*>נסו שוב<\/a>/);
+    expect(out).toMatch(/<a [^>]*href="\/"[^>]*>לעמוד הראשי<\/a>/);
     expect(out).not.toContain("<script");
   });
 

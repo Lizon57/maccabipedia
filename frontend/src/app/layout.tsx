@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import { HashEntries } from "@/components/shell/hash-entries";
+import { PageWait } from "@/components/shell/page-wait";
 import { SiteHeader } from "@/components/shell/site-header";
 import { ApiError, getMenu } from "@/lib/api/client";
 import { NOT_FOUND_HEADER, STATE_HEADER, UNAVAILABLE_HEADER } from "@/lib/api/gate";
@@ -51,6 +52,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           דילוג לתוכן
         </a>
         <HashEntries />
+        <PageWait />
         <SiteHeader menu={menu} />
         <main id="main-content" tabIndex={-1} className={styles.main}>
           {children}

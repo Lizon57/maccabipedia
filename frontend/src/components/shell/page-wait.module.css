@@ -1,0 +1,52 @@
+/* The page loader (T61): a layer over the page and under the header. It fades in, so a wait that
+   is only just over the delay does not flash. */
+.layer {
+  position: fixed;
+  inset-block-end: 0;
+  inset-inline: 0;
+  z-index: var(--z-page-wait);
+  overflow: hidden;
+  background: var(--color-bg-page);
+  animation: fade-in 0.15s ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.words {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-4);
+  text-align: center;
+}
+
+.logo {
+  inline-size: clamp(13rem, 24vw, 18rem);
+}
+
+.text {
+  margin: 0;
+  color: var(--color-fg-secondary);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+/* The card can be taller than a phone held sideways: the layer then scrolls, and its scroll stays
+   in it. */
+.scrolls {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.layer:focus {
+  outline: none;
+}
+
+/* The failure card, in the column, clear of the header's disc. */
+.fail {
+  padding: calc(var(--shell-overhang) + var(--space-5)) var(--page-gutter) var(--space-7);
+}
