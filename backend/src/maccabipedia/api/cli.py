@@ -13,6 +13,11 @@ from maccabipedia.console import use_utf8_output
 from maccabipedia.dataset.validate import CheckError
 from maccabipedia.paths import default_data_dir
 
+# uvicorn closes a connection left idle for 5 s by default; the web server's `/api` rewrite keeps
+# idle connections with no limit of its own and can send a request on one just being closed:
+# `socket hang up` / `ECONNRESET`, a 500 (T56). An hour means the API never closes first.
+KEEP_ALIVE_S = 3600
+
 
 def default_openapi_path() -> Path:
     """``backend/openapi.json``, found from this file's own path."""
@@ -65,7 +70,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "serve":
             data_dir: Path = args.data_dir if args.data_dir is not None else default_data_dir()
             store = StaticStore.load(data_dir)
-            uvicorn.run(create_app(lambda: store), host=args.host, port=args.port)
+            uvicorn.run(
+                create_app(lambda: store),
+                host=args.host,
+                port=args.port,
+                timeout_keep_alive=KEEP_ALIVE_S,
+            )
         else:
             path: Path = args.path if args.path is not None else default_openapi_path()
             return _openapi(args.check, path)

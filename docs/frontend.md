@@ -4,7 +4,7 @@ Status: current. A standalone pnpm project beside `backend/` (D67); commands run
 
 ## Stack
 
-Next (App Router, Turbopack), React, strict TypeScript, Biome, Vitest, Playwright with axe (D124), pnpm, Node 24. Versions and the 3-day `minimumReleaseAge`: `package.json`, `pnpm-workspace.yaml` (D67, `stack.md`).
+Next (App Router, Turbopack), React, strict TypeScript, Biome, Vitest, Playwright with axe (D124), pnpm, Node 24. Versions: `package.json` (D67, `stack.md`).
 
 ## Commands
 
@@ -50,7 +50,7 @@ A header only (footer: T16); what it shows: `pages/shell.md`. One DOM serves bot
 
 ## The gate and the error pages (D108, D132)
 
-- **Gate:** `src/proxy.ts` runs before every page, home included: `siteHealth()` asks `/api/health` (2 s; a good check or a refusal is remembered 1 s, a timed-out one 5 s; views at once share one) and passes the state and `data_version` in request headers. Incoming copies are deleted first. In order:
+- **Gate:** `src/proxy.ts` runs before every page, home included: `siteHealth()` asks `/api/health` (2 s; a good check or a refusal is remembered 1 s, a timed-out one 5 s; views at once share one) and passes the state and `data_version` in request headers. A "down" logs its cause, once. Incoming copies are deleted first. In order:
   1. An address no page has (malformed, or not in `/api/pages`, loaded per `data_version`, ages out at 10 min) is rewritten to an address with no route: status 404, full Hebrew HTML. No list loaded: only malformed ones.
   2. API good: the page.
   3. API down, hung or on another contract (`contract`: health `ok` with another `openapi_sha256`): the page with 200 when this server can draw it, which the gate finds by asking itself (`127.0.0.1:$PORT`, marker header, 5 s; under 500, and not 404 while no list is loaded). Else a rewrite to `/unavailable`: 503, `Retry-After: 60`, header `x-site-unavailable: down | contract`.
@@ -71,10 +71,11 @@ A header only (footer: T16); what it shows: `pages/shell.md`. One DOM serves bot
 
 ## Browser tests (T17, D124, D125)
 
-`pnpm dev --sample --then e2e` (repo root) is the one command, locally and in CI. It runs on the sample, not `data/`, so T32 moves no test (D111). Playwright drives the installed Chrome. Windows runs only `@smoke` (`e2e:smoke`): its point is the dev loop's processes (D86).
+`pnpm dev --sample --then e2e` (repo root) is the one command, locally and in CI. It runs on the sample, not `data/` (D111). Windows runs only `@smoke` (`e2e:smoke`): its point is the dev loop's processes (D86).
 
-- **One spec** against running servers: `pnpm dev --sample --low-memory`, then `pnpm e2e <spec>` from `frontend/` (`WEB_URL` is `127.0.0.1:3000`; for `next dev` use `localhost`). `global-setup.mjs` stops the run unless the API behind the web is the sample, on this checkout's contract (D85).
+- **One spec** against running servers: `pnpm dev --sample --low-memory`, then `pnpm e2e <spec>` from `frontend/` (`WEB_URL`: `127.0.0.1:3000`, `localhost` for `next dev`). `global-setup.mjs` stops the run unless the API behind the web is the sample, on this checkout's contract (D85).
 - **Each page task adds its spec file** (`conventions.md`). `@smoke` only for what the dev loop must prove.
+- **`E2E_SHARD=1/2`** runs one half (CI: two jobs, D126); unset runs all, malformed throws.
 - **No picture comparisons:** fonts differ per OS (158 on Ubuntu, 159 on Windows); tests assert rules. RTL overflow goes left: compare `left` / `right`.
 - **`large-text.spec.ts`:** the real browser font setting (CDP `Page.setFontSizes`; `html { font-size }` does not move `@media`) at 200%, 390 and 1280: no sideways scroll, nothing cut off in header, menu and hero.
 - **A new `[param]` route** needs a rule in `lib/page-exists.ts`; `page-exists.test.ts` fails without one.

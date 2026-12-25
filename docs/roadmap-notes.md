@@ -2,11 +2,10 @@
 
 Per task of `roadmap.md`: measured numbers, the owner's answers, dependencies; what its row says is not repeated. Whole-wiki sizes and times: `data-pipeline.md`.
 
-## T56 Browser tests in CI
+## Left from T56
 
-- **Time:** the Ubuntu job took 3 min 1 s and 3 min 13 s on the last two pushes of 2026-12-25, before T50's `songs.spec.ts`, the longest spec. D126: `--shard`, two jobs, no test dropped.
-- **Windows failure** (run 51746855166): Next's `/api` rewrite got "socket hang up" (`ECONNRESET`) from the API, so `e2e/sample.ts` saw a 500. Likely, not proved: uvicorn closes an idle connection (default 5 s; `api/cli.py` sets nothing) just as Next uses it again. If so, `/api` calls in production can fail too: reproduce it first, then set the keep-alive, not a retry in the test.
-- **A second case, cause not proved:** on `next dev`, 1 of 10 requests to `/songs?kind=stands` got the gate's 503 while a full browser run loaded the machine; 40 of 40 were fine on a quiet one. Either the gate's 2 s limit ran out or a connection dropped: `checkHealth` (`lib/api/health.ts`) calls both "down" and never retries. Log which it was, then fix what the log shows.
+- **On its first push:** write both e2e jobs' times and the wait before the first page in T56's Log and D126 (expected: about 2 min 30 s). If the wait is not under 5 s, remove the "Warm up Chrome" step from `e2e.yml`. Then delete this line.
+- **The 503 under load, cause not proved:** on `next dev`, 1 of 10 requests to `/songs?kind=stands` failed. If it returns, read the gate's log line first; a task only if seen on a production build.
 
 ## T32 The whole wiki
 

@@ -1,8 +1,11 @@
 """mp-api argument parsing and `openapi` / `openapi --check` (on temp files only)."""
 
 from pathlib import Path
+from typing import Any
 
-from maccabipedia.api.cli import main, make_parser, openapi_text
+import pytest
+
+from maccabipedia.api.cli import KEEP_ALIVE_S, main, make_parser, openapi_text
 
 
 def test_serve_defaults() -> None:
@@ -26,3 +29,17 @@ def test_check_fails_when_file_differs_and_writes_nothing(tmp_path: Path) -> Non
 
 def test_check_fails_when_file_missing(tmp_path: Path) -> None:
     assert main(["openapi", "--check", "--path", str(tmp_path / "missing.json")]) == 1
+
+
+def test_serve_keeps_idle_connections_for_an_hour(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    calls: list[dict[str, Any]] = []
+    monkeypatch.setattr("maccabipedia.api.cli.StaticStore.load", lambda _data_dir: object())
+    monkeypatch.setattr("maccabipedia.api.cli.create_app", lambda _store: "app")
+    monkeypatch.setattr("uvicorn.run", lambda app, **kwargs: calls.append({"app": app, **kwargs}))
+    assert main(["serve", "--data-dir", str(tmp_path), "--port", "8123"]) == 0
+    assert calls == [
+        {"app": "app", "host": "127.0.0.1", "port": 8123, "timeout_keep_alive": KEEP_ALIVE_S}
+    ]
+    assert KEEP_ALIVE_S == 3600

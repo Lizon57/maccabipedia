@@ -1,8 +1,23 @@
 import { defineConfig } from "@playwright/test";
 
+// `E2E_SHARD=1/2` runs the first of two halves (T56); unset or empty runs every test. The dev loop
+// hands its environment on, so `pnpm dev --sample --then e2e` needs nothing else.
+function shardFromEnv(): { current: number; total: number } | undefined {
+  const text = process.env.E2E_SHARD?.trim();
+  if (!text) return undefined;
+  const match = /^([1-9]\d*)\/([1-9]\d*)$/.exec(text);
+  const current = Number(match?.[1]);
+  const total = Number(match?.[2]);
+  if (!match || current > total) {
+    throw new Error(`E2E_SHARD must look like 1/2 (shard/total), not "${text}"`);
+  }
+  return { current, total };
+}
+
 // Browser tests (T17, D125): the installed Chrome, never a downloaded browser, against the sample
 // that `pnpm dev --sample --then e2e` serves. `WEB_URL` names the web server (the dev loop sets it).
 export default defineConfig({
+  shard: shardFromEnv(),
   testDir: "e2e",
   globalSetup: "./e2e/global-setup.mjs",
   fullyParallel: true,

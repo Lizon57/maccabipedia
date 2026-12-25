@@ -47,10 +47,21 @@ env:
 
 jobs:
   e2e:
+    # Two halves of the tests, each with its own servers (T56, D126); one failing does not cancel the other.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Chrome's first start from a cold disk took 9 s before the first page (T56): start it now,
+      # in the background while the packages install. Never fails the job; removed if the wait
+      # before the first page does not fall below 5 s.
+      - name: Warm up Chrome
+        run: |
+          (timeout 60 google-chrome --headless --no-sandbox --disable-gpu about:blank >/dev/null 2>&1 &) || true
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.11.21"
@@ -71,13 +82,15 @@ jobs:
         working-directory: frontend
         run: pnpm install --frozen-lockfile
       # The installed Chrome of the runner image (158 on ubuntu-24.04), no browser download.
-      - name: pnpm dev --sample --then e2e
+      - name: pnpm dev --sample --then e2e (half ${{ matrix.shard }} of 2)
+        env:
+          E2E_SHARD: ${{ matrix.shard }}/2
         run: pnpm dev --sample --then e2e
       - name: Upload the browser tests' report
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: frontend/playwright-report/
           retention-days: 7
           if-no-files-found: ignore
