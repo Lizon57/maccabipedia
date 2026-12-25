@@ -62,6 +62,7 @@ export function seasonWith(sport: Sport, squad: Partial<Squad>): SeasonGames {
     achievements: [],
     games: [],
     squad: { ...emptySquad(), ...squad },
+    leaders: null,
     previous: null,
     next: null,
   };

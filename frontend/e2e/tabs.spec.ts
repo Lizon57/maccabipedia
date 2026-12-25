@@ -1,24 +1,26 @@
-import { expect, type Locator, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { gamePath, paths, playerPath } from "./sample";
 import { onScreen, open } from "./sound";
 
 const SEASON = paths.season("football", "1976-77");
+// The season also has the leaders, whose tabs carry the same words: these tests are the games'.
+const games = (page: Page) => page.locator('section[aria-labelledby="games-heading"]');
 const GAME = () => gamePath("football", 8254);
 
 test.describe("tabs", () => {
   test("a click switches the panel @smoke", async ({ page }) => {
     await open(page, SEASON);
-    const league = page.getByRole("tab", { name: "ליגה" });
-    const cup = page.getByRole("tab", { name: "גביע" });
+    const league = games(page).getByRole("tab", { name: "ליגה" });
+    const cup = games(page).getByRole("tab", { name: "גביע" });
     await expect(league).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByRole("tabpanel", { name: "ליגה" })).toBeVisible();
-    await expect(page.getByRole("tabpanel", { name: "גביע" })).toBeHidden();
+    await expect(games(page).getByRole("tabpanel", { name: "ליגה" })).toBeVisible();
+    await expect(games(page).getByRole("tabpanel", { name: "גביע" })).toBeHidden();
 
     await cup.click();
     await expect(cup).toHaveAttribute("aria-selected", "true");
     await expect(league).toHaveAttribute("aria-selected", "false");
-    await expect(page.getByRole("tabpanel", { name: "גביע" })).toBeVisible();
-    await expect(page.getByRole("tabpanel", { name: "ליגה" })).toBeHidden();
+    await expect(games(page).getByRole("tabpanel", { name: "גביע" })).toBeVisible();
+    await expect(games(page).getByRole("tabpanel", { name: "ליגה" })).toBeHidden();
   });
 
   test("a click switches a team on a phone", async ({ browser }) => {
@@ -48,9 +50,10 @@ test.describe("tabs", () => {
     try {
       const page = await context.newPage();
       await page.goto(SEASON);
-      await expect(page.getByRole("tablist", { name: "בחירת מסגרת" })).toBeHidden();
-      await expect(page.locator('[role="tabpanel"]')).toHaveCount(2);
-      for (const panel of await page.locator('[role="tabpanel"]').all()) {
+      const panels = games(page).locator('[role="tabpanel"]');
+      await expect(games(page).getByRole("tablist")).toBeHidden();
+      await expect(panels).toHaveCount(2);
+      for (const panel of await panels.all()) {
         await expect(panel).toBeVisible();
       }
     } finally {
@@ -65,7 +68,7 @@ test.describe("tabs", () => {
         await open(page, await GAME());
         const teams = await page.getByRole("tablist", { name: "בחירת קבוצה" }).isVisible();
         await page.goto(SEASON);
-        const kinds = await page.getByRole("tablist", { name: "בחירת מסגרת" }).isVisible();
+        const kinds = await games(page).getByRole("tablist").isVisible();
         return { teams, kinds };
       } finally {
         await close();
@@ -108,7 +111,7 @@ test.describe("tabs", () => {
     const phone = await onScreen(browser, 390);
     try {
       await open(phone.page, SEASON);
-      expect(await layout(phone.page.getByRole("tab", { name: "ליגה" }))).toEqual({
+      expect(await layout(games(phone.page).getByRole("tab", { name: "ליגה" }))).toEqual({
         above: true,
         sideBySide: false,
       });
@@ -118,7 +121,7 @@ test.describe("tabs", () => {
     const laptop = await onScreen(browser, 1024);
     try {
       await open(laptop.page, SEASON);
-      expect(await layout(laptop.page.getByRole("tab", { name: "ליגה" }))).toEqual({
+      expect(await layout(games(laptop.page).getByRole("tab", { name: "ליגה" }))).toEqual({
         above: false,
         sideBySide: true,
       });

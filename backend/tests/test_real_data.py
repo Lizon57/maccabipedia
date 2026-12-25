@@ -187,6 +187,38 @@ def test_every_squad_follows_its_rules(walk: Walk) -> None:
             assert credited == 0, f"{where}: clean sheets outside football"
 
 
+def test_every_seasons_leaders_in_all_agree_with_its_squad(walk: Walk) -> None:
+    """T42: the "all" appearances and goals / points are the squad cards' own numbers; a leader
+    list with rows is ordered best first, a tie by name, and names every person once."""
+    for sport, page in walk.pages:
+        where = _where(sport, page)
+        found = page.leaders
+        if found is None:
+            continue
+        names = {p.id: p.name for p in found.people}
+        assert len(names) == len(found.people), f"{where}: a person twice"
+        assert found.kinds[0].kind == "all", where
+        assert found.kinds[0].games == page.record.games, where
+        for kind in found.kinds:
+            for item in kind.lists:
+                assert (item.recorded == 0) <= (item.rows == []), f"{where}: rows of no record"
+                assert item.recorded <= kind.games, where
+                keys = [(-row.value, names[row.person_id]) for row in item.rows]
+                assert keys == sorted(keys), f"{where} {kind.kind} {item.stat}: not in order"
+                assert all(row.value > 0 for row in item.rows), where
+        squad = {p.person.id: p for p in page.squad.players}
+        scored_stat = "goals" if sport is Sport.FOOTBALL else "points"
+        for item in found.kinds[0].lists:
+            if item.recorded == 0 or item.stat not in ("appearances", scored_stat):
+                continue
+            expected = {
+                pid: value
+                for pid, p in squad.items()
+                if (value := p.games if item.stat == "appearances" else p.scored)
+            }
+            assert {r.person_id: r.value for r in item.rows} == expected, f"{where}: {item.stat}"
+
+
 def test_every_squad_has_its_coaches_in_order_within_the_record(walk: Walk) -> None:
     for sport, page in walk.pages:
         where = _where(sport, page)

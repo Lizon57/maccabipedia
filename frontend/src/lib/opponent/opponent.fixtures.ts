@@ -1,7 +1,7 @@
 // A club with two names for the opponent page's tests: the sample's `הפועל יהוד` (tests/sample.py),
 // five games under the old name and two under the new. The numbers are the hand count in
 // `backend/tests/api/test_opponent.py`.
-import type { OpponentGame, OpponentPage, OpponentView, SeasonRecord } from "../api/types";
+import type { Leaders, OpponentGame, OpponentPage, OpponentView, SeasonRecord } from "../api/types";
 
 const LEAGUE = { id: 1, name: "ליגה לאומית", official: true, kind: "league" } as const;
 const CUP = { id: 2, name: "גביע המדינה", official: true, kind: "cup" } as const;
@@ -87,6 +87,32 @@ const places = (home: SeasonRecord, away: SeasonRecord) => [
   { place: "away" as const, record: away },
 ];
 
+/** A block of leaders with one list (appearances) in "all": `people` as [name, appearances]. */
+export function leadersOf(games: number, people: [string, number][]): Leaders {
+  return {
+    people: people.map(([name], index) => ({
+      id: 100 + index,
+      name,
+      placeholder: false,
+      has_page: index > 0,
+    })),
+    kinds: [
+      {
+        kind: "all",
+        games,
+        lists: [
+          {
+            stat: "appearances",
+            recorded: games,
+            count: people.length,
+            rows: people.map(([, value], index) => ({ person_id: 100 + index, value })),
+          },
+        ],
+      },
+    ],
+  };
+}
+
 export const ALL_VIEW: OpponentView = {
   name: null,
   record: record({ games: 7, wins: 4, draws: 2, losses: 1, scored: 10, conceded: 5 }),
@@ -103,6 +129,11 @@ export const ALL_VIEW: OpponentView = {
     record({ games: 3, wins: 3, scored: 5 }),
   ),
   memory: { biggest_win: 5, biggest_loss: 7, first: 1, last: 7 },
+  leaders: leadersOf(7, [
+    ["אבי", 7],
+    ["בני", 5],
+    ["גדי", 5],
+  ]),
 };
 
 const NEW_VIEW: OpponentView = {
@@ -117,6 +148,7 @@ const NEW_VIEW: OpponentView = {
     record({ games: 1, wins: 1, scored: 2 }),
   ),
   memory: null,
+  leaders: leadersOf(2, [["דן", 2]]),
 };
 
 const OLD_VIEW: OpponentView = {
@@ -134,6 +166,7 @@ const OLD_VIEW: OpponentView = {
     record({ games: 2, wins: 2, scored: 3 }),
   ),
   memory: null,
+  leaders: null,
 };
 
 /** The club with both names: five games under the old one, two under the new. */
@@ -181,6 +214,7 @@ export function oneName(): OpponentPage {
           1,
         ),
         memory: null,
+        leaders: null,
       },
     ],
     games: [second, first],

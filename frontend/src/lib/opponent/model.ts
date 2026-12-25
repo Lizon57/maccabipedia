@@ -20,8 +20,12 @@ import {
   TOTAL_ROW_LABEL,
   WIN_PERCENT_LABEL,
 } from "../labels";
+import { type LeadersModel, leadersModel } from "../leaders";
 import { links } from "../routes";
 import { competitionKey, placeKey, type RowKey } from "./choice";
+
+/** Starts the ids of the leaders' panels (`leaders-v0-all`). */
+export const LEADERS_PREFIX = "leaders";
 
 export type BalanceCells = {
   games: string;
@@ -59,6 +63,9 @@ export type ViewModel = {
   noResult: string | null;
   /** null with 5 games or fewer, and a card is left out when the view has no such game. */
   memory: MemoryCard[] | null;
+  /** Who played and scored most in this view's games; null when no list is recorded. Its ids
+   * start with the view's own prefix, so a kept tab or opened rows never reach another name. */
+  leaders: LeadersModel | null;
 };
 
 export type GameRowModel = {
@@ -158,6 +165,7 @@ function gameRow(game: OpponentGame, sport: Sport): GameRowModel {
 
 function viewModel(
   view: OpponentView,
+  index: number,
   page: OpponentPage,
   scoredLabel: string,
   hasDraw: boolean,
@@ -187,6 +195,7 @@ function viewModel(
     })),
     total: { key: "total", label: TOTAL_ROW_LABEL, cells: cells(view.record) },
     noResult: view.record.no_result > 0 ? noResultText(view.record.no_result) : null,
+    leaders: leadersModel(view.leaders, page.sport, `${LEADERS_PREFIX}-v${index}`),
     memory:
       memory === null
         ? null
@@ -217,7 +226,7 @@ export function opponentModel(page: OpponentPage): OpponentModel {
     hasNames: page.views.length > 1,
     hasDraw,
     scoredLabel,
-    views: page.views.map((view) => viewModel(view, page, scoredLabel, hasDraw)),
+    views: page.views.map((view, index) => viewModel(view, index, page, scoredLabel, hasDraw)),
     games: page.games.map((game) => gameRow(game, page.sport)),
   };
 }

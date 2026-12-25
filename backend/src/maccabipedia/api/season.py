@@ -7,7 +7,7 @@ and the neighbours in the list of seasons are decided here and in the files this
 from collections.abc import Collection, Container, Mapping, Sequence
 from dataclasses import dataclass
 
-from maccabipedia.api import assemble, squad
+from maccabipedia.api import assemble, leaders, squad
 from maccabipedia.api.assemble import Refs
 from maccabipedia.api.schemas.season import SeasonGames
 from maccabipedia.domain import shelf
@@ -70,6 +70,9 @@ def build_season(rows: SeasonRows) -> SeasonGames | None:
             rows.staff,
             rows.people,
             rows.pages,
+        ),
+        leaders=leaders.build_leaders(
+            rows.sport, official, refs.competitions, rows.boxes, rows.people, rows.pages
         ),
         previous=assemble.season_ref(rows.listed[index - 1]) if index > 0 else None,
         next=(

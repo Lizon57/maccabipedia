@@ -3,6 +3,7 @@ import type {
   CompetitionRef,
   FootName,
   HomeAwayName,
+  LeaderStatName,
   PenaltiesName,
   PositionName,
   ResultName,
@@ -471,3 +472,49 @@ export const OPPONENT_GAMES_COLUMNS = {
 } as const;
 export const SIDE_SCROLL_HINT = "אפשר לגלול את הטבלה הצידה";
 export const TO_THE_GAME = "לעמוד המשחק";
+
+// ---- Season leaders (T42) ----
+
+export const LEADERS_TITLE = "שיאנים";
+export const TOC_LEADERS_SHORT = "שיאנים";
+export const LEADERS_TABS_LABEL = "מסגרות השיאנים";
+/** The "all" tab: every official game (the ring tab is "יתר המסגרות"). */
+export const LEADERS_ALL_LABEL = "כל הרשמיים";
+export const LEADERS_LESS = "פחות";
+/** The title of each list. */
+export const LEADER_TITLE: Record<LeaderStatName, string> = {
+  appearances: "הופעות",
+  goals: "שערים",
+  assists: "בישולים",
+  yellow: "צהובים",
+  points: "נקודות",
+  rebounds: "ריבאונדים",
+  blocks: "חסימות",
+  steals: "חטיפות",
+  turnovers: "איבודים",
+  fouls: "עבירות",
+};
+/** Basketball calls an assist "אסיסט". */
+export const LEADER_BASKETBALL_ASSISTS = "אסיסטים";
+
+/** "עוד 10 שחקנים", "עוד שחקן אחד": the button that opens up to 10 more rows. */
+export function leadersMoreText(left: number): string {
+  return `עוד ${playersCountText(left)}`;
+}
+
+/** The foot of a list recorded in only some of the games: "לפי 3 משחקים מתוך 12". */
+export function leadersPartialText(recorded: number, games: number): string {
+  return `לפי ${gamesText(recorded)} מתוך ${games}`;
+}
+
+/** The foot of a list that sends only its first rows (the opponent page's 30): "30 הראשונים מתוך 492". */
+export function leadersCappedText(shown: number, count: number): string {
+  return `${shown} הראשונים מתוך ${count}`;
+}
+
+/** Under the cards of a kind: the lists nobody recorded. */
+export function leadersMissingText(titles: readonly string[]): string {
+  return `במסגרת הזו אין נתונים על ${titles.join(", ")}.`;
+}
+/** The accessible name of the leaders' cards, which swipe sideways on a phone. */
+export const LEADERS_CARDS_LABEL = "קלפי השיאנים, אפשר לגלול הצידה";

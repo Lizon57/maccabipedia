@@ -79,3 +79,6 @@ export type PageList = components["schemas"]["PageList"];
 // The songs portal (T50): one light row per song, filtered by the web server.
 export type SongRow = components["schemas"]["SongRow"];
 export type SongList = components["schemas"]["SongList"];
+export type Leaders = components["schemas"]["Leaders"];
+export type LeaderKindName = components["schemas"]["LeaderKind"]["kind"];
+export type LeaderStatName = components["schemas"]["LeaderList"]["stat"];

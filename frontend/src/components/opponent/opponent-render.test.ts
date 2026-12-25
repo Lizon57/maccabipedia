@@ -96,3 +96,22 @@ describe("the games table", () => {
     expect(out).toMatch(/לעמוד המשחק \d\d\.\d\d\.\d{4}<\/span>/);
   });
 });
+
+describe("the leaders block", () => {
+  it("stands right under the collectible tiles and above the balance table", () => {
+    const out = render();
+    const tiles = out.indexOf("כרזת משחק");
+    const leaders = out.indexOf('id="opponent-leaders-heading"');
+    const balance = out.indexOf("מאזן");
+    expect(tiles).toBeGreaterThan(-1);
+    expect(leaders).toBeGreaterThan(tiles);
+    expect(balance).toBeGreaterThan(leaders);
+    expect(out).toContain("שיאנים");
+    expect(out).toContain("3 שחקנים"); // the card's head: the true count
+  });
+
+  it("is left out of a club with no list recorded", () => {
+    const page = oneName();
+    expect(render(page)).not.toContain("opponent-leaders-heading");
+  });
+});

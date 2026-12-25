@@ -26,3 +26,12 @@ From `SeasonGames.squad`, official games only; the title bar folds like the game
 - **Icons** (captain, home player, naturalized, foreign) come from the profile, so no profile, no icons; the legend lists only what the season shows. Never the only sign: screen readers get the icon names.
 - **Staff card:** a row per head coach in date order with his record (no draws in basketball and volleyball), other roles as a label and names. Silhouettes until the photo task.
 - **Missing data:** no lineups, the staff card only; no coach or staff, no staff card; neither, no section. Lineups missing or short (`lineups_partial`): a muted line "לפי ההרכבים הידועים".
+
+## Leaders, "שיאנים" (T42, D143)
+
+From `SeasonGames.leaders`, after the squad: a card per stat, tabs by kind (כל הרשמיים first), official games only; the block is shared (`components/ui/leaders/`) so the opponent page can take it.
+
+- **Unknown is not zero:** a list with no recorded game is left out and a note names it; a partly recorded one says "לפי X משחקים מתוך Y". No list in "all": no section, no contents entry.
+- **Ties share a place;** every row in place 1 is yellow. "עוד" / "פחות" move focus to the button that stays; only the visible rows are rendered.
+- **Not the player page's rule:** a leader can show a number his own page shows as "–" (no half-of-games rule, D115) until T32.
+- **Phone:** cards swipe inside the block; two columns from 40rem (container query), four from 60rem.

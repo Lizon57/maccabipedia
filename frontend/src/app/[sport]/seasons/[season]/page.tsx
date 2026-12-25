@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { AdjacentSeasons } from "@/components/season/adjacent-seasons";
+import { LeadersSection } from "@/components/season/leaders-section";
 import { SeasonGames } from "@/components/season/season-games";
 import { SeasonHero } from "@/components/season/season-hero";
 import { SquadSection } from "@/components/season/squad-section";
@@ -9,9 +10,11 @@ import { PageColumn } from "@/components/ui/page-column";
 import { PageToc } from "@/components/ui/page-toc/page-toc";
 import { getSeasonGames } from "@/lib/api/client";
 import type { SeasonGames as SeasonGamesData, Sport } from "@/lib/api/types";
+import { leadersModel } from "@/lib/leaders";
 import { parseSeasonSlug, parseSport } from "@/lib/params";
 import { seasonGamesModel } from "@/lib/season/games";
 import { seasonHeroModel } from "@/lib/season/hero";
+import { LEADERS_PREFIX } from "@/lib/season/section-ids";
 import { squadModel } from "@/lib/season/squad";
 import { seasonToc } from "@/lib/season/toc";
 
@@ -47,10 +50,12 @@ export default async function SeasonPage(props: PageProps<"/[sport]/seasons/[sea
   const hasAdjacent = previous !== null || next !== null;
   const squad = squadModel(data);
   const kinds = seasonGamesModel(data);
-  const toc = seasonToc(squad, kinds);
+  const leaders = leadersModel(data.leaders, sport, LEADERS_PREFIX);
+  const toc = seasonToc(squad, kinds, leaders);
   const sections = (
     <>
       {squad !== null && <SquadSection model={squad} />}
+      {leaders !== null && <LeadersSection model={leaders} />}
       <SeasonGames kinds={kinds} noGames={data.games.length === 0} />
     </>
   );

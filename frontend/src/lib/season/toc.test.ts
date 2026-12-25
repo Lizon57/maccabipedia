@@ -103,3 +103,25 @@ describe("seasonToc", () => {
     expect(seasonToc(football({ players: [player({}), player({})] }), [LEAGUE])).toBeNull();
   });
 });
+
+describe("seasonToc with the leaders", () => {
+  const leaders = { title: "שיאנים", kinds: [], tabs: false, narrow: false };
+
+  it("puts the leaders between the squad and the games, one place without entries", () => {
+    const players = [player({}), player({ position: "attacker" })];
+    const parts = seasonToc(football({ players }), [LEAGUE], leaders);
+    expect(parts?.map((part) => part.id)).toEqual([
+      "squad-heading",
+      "leaders-heading",
+      "games-heading",
+    ]);
+    expect(parts?.[1]?.entries).toEqual([]);
+    expect(parts?.[1]?.short).toBe("שיאנים");
+  });
+
+  it("lets a season with one squad place and one kind reach the minimum", () => {
+    const squad = football({ players: [player({})] });
+    expect(seasonToc(squad, [LEAGUE])).toBeNull(); // 1 squad place + games: under 3
+    expect(placesOf(seasonToc(squad, [LEAGUE], leaders) ?? [])).toHaveLength(3);
+  });
+});

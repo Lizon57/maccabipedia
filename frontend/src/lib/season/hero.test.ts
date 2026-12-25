@@ -58,6 +58,7 @@ function season(
     achievements,
     games,
     squad: { coaches: [], staff: [], players: [], lineups_partial: false },
+    leaders: null,
     previous: null,
     next: null,
   };

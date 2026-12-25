@@ -21,8 +21,9 @@ from maccabipedia.api.assemble import Refs
 from maccabipedia.api.opponent import OpponentRows
 from maccabipedia.api.schemas.opponent import OpponentPage
 from maccabipedia.api.store.static import StaticStore
+from maccabipedia.domain.appearances import BoxscoreRows
 from maccabipedia.domain.enums import Awarded, HomeAway, Penalties, Sport
-from maccabipedia.domain.models import Competition, Game, Season, Team, Venue
+from maccabipedia.domain.models import Competition, Game, Lineup, Person, Season, Team, Venue
 from tests.sample import NEW_NAME, NEW_NAME_GAMES, OLD_NAME, OLD_NAME_GAMES
 
 # --- The counting, on made-up rows -------------------------------------------------------------
@@ -98,8 +99,15 @@ def _game(
     )
 
 
-def _page(games: list[Game], sport: Sport = Sport.FOOTBALL) -> OpponentPage:
-    rows = OpponentRows(sport, REFS, 1, list(REFS.teams.values()), games)
+def _page(
+    games: list[Game],
+    sport: Sport = Sport.FOOTBALL,
+    boxes: dict[int, BoxscoreRows] | None = None,
+    people: dict[int, Person] | None = None,
+) -> OpponentPage:
+    rows = OpponentRows(
+        sport, REFS, 1, list(REFS.teams.values()), games, boxes or {}, people or {}, frozenset()
+    )
     page = opponent.build_opponent(rows)
     assert page is not None
     return page
@@ -119,20 +127,66 @@ def test_each_name_has_a_view_latest_game_first_and_the_country_follows_the_late
 
 
 def test_no_game_or_an_unknown_name_has_no_page() -> None:
-    assert opponent.build_opponent(OpponentRows(Sport.FOOTBALL, REFS, 1, [], [])) is None
+    assert (
+        opponent.build_opponent(OpponentRows(Sport.FOOTBALL, REFS, 1, [], [], {}, {}, frozenset()))
+        is None
+    )
     unknown = Team(
         id=3, name="x", country=None, wiki_group=None, group_id=3, group_name=opponent.UNKNOWN_CLUB
     )
     refs = Refs(REFS.seasons, {3: unknown}, REFS.competitions, REFS.venues)
-    assert opponent.club_index(Sport.FOOTBALL, refs, [_game(1, 1, (1, 0), team=3)]) == {}
+    games = [_game(1, 1, (1, 0), team=3)]
+    assert opponent.club_index(Sport.FOOTBALL, refs, games, {}, {}, frozenset()) == {}
 
 
 def test_the_index_has_official_games_only_and_no_page_for_friendlies_only() -> None:
     games = [_game(1, 1, (1, 0), competition=22), _game(2, 2, (1, 0), team=2)]
-    index = opponent.club_index(Sport.FOOTBALL, REFS, games)
+    index = opponent.club_index(Sport.FOOTBALL, REFS, games, {}, {}, frozenset())
     assert list(index) == [1]  # both teams are group 1 here
     assert [game.id for game in index[1].games] == [2]
-    assert opponent.club_index(Sport.FOOTBALL, REFS, games[:1]) == {}
+    assert opponent.club_index(Sport.FOOTBALL, REFS, games[:1], {}, {}, frozenset()) == {}
+
+
+def _box(game_id: int, *people: int) -> BoxscoreRows:
+    return BoxscoreRows(
+        lineups=[
+            Lineup.model_validate(
+                {
+                    "game_id": game_id,
+                    "line": line,
+                    "side": "maccabi",
+                    "person_id": person,
+                    "number": None,
+                    "starter": True,
+                    "captain": False,
+                    "goalkeeper": None,
+                    "played": None,
+                }
+            )
+            for line, person in enumerate(people, start=1)
+        ]
+    )
+
+
+def test_each_name_has_the_leaders_of_its_own_games_and_a_view_with_none_has_null() -> None:
+    # Game 1 (name `ישן`): players 1 and 2; game 2 (name `חדש`): player 1 only; game 3 (`ישן`) has
+    # no rows.
+    games = [_game(1, 1, (1, 0)), _game(2, 2, (1, 0), team=2), _game(3, 3, (1, 0))]
+    people = {n: Person(id=n, name=f"שחקן {n}", is_stub=False, stub_sport=None) for n in (1, 2)}
+    page = _page(games, boxes={1: _box(1, 1, 2), 2: _box(2, 1)}, people=people)
+
+    def appearances(view: int) -> list[tuple[int, int]]:
+        found = page.views[view].leaders
+        assert found is not None
+        item = next(i for i in found.kinds[0].lists if i.stat == "appearances")
+        return [(row.person_id, row.value) for row in item.rows]
+
+    assert appearances(0) == [(1, 2), (2, 1)]  # every name: 1 played twice, 2 once
+    assert [view.name for view in page.views] == [None, "ישן", "חדש"]
+    assert appearances(1) == [(1, 1), (2, 1)]  # `ישן`: games 1 and 3; a tie by name
+    assert page.views[1].leaders is not None and page.views[2].leaders is not None
+    assert [p.id for p in page.views[2].leaders.people] == [1]  # `חדש`: only the people shown
+    assert _page([_game(1, 1, (1, 0))]).views[0].leaders is None  # no boxscore rows: null
 
 
 def test_a_renamed_competition_is_one_row_with_its_latest_name_and_most_games_first() -> None:

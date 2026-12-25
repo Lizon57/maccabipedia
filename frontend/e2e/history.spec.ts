@@ -3,6 +3,8 @@ import { paths, playerPath } from "./sample";
 import { open, ready, settled, wheel } from "./sound";
 
 const SEASON = paths.season("football", "1976-77");
+// The season also has the leaders, whose tabs carry the same words.
+const games = (page: Page) => page.locator('section[aria-labelledby="games-heading"]');
 
 /** A place on the page to compare after coming back: the window's scroll and a link's top. */
 async function placeOf(link: Locator) {
@@ -25,8 +27,8 @@ test.describe("Back and Forward", () => {
   ] as const) {
     test(`from ${kind} keep the season's tab and the card's place @smoke`, async ({ page }) => {
       await open(page, SEASON);
-      await page.getByRole("tab", { name: tab }).click();
-      const link = page
+      await games(page).getByRole("tab", { name: tab }).click();
+      const link = games(page)
         .getByRole("tabpanel", { name: tab })
         .locator('a[href^="/football/games/"]')
         .nth(card);
@@ -40,7 +42,10 @@ test.describe("Back and Forward", () => {
       await page.goBack();
       await ready(page);
       await expect(page).toHaveURL(new RegExp(`${SEASON}$`));
-      await expect(page.getByRole("tab", { name: tab })).toHaveAttribute("aria-selected", "true");
+      await expect(games(page).getByRole("tab", { name: tab })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
       await settled(page);
       expect(await placeOf(link)).toEqual(before);
 
@@ -49,7 +54,10 @@ test.describe("Back and Forward", () => {
       await expect(page).not.toHaveURL(new RegExp(`${SEASON}$`));
       await page.goBack();
       await settled(page);
-      await expect(page.getByRole("tab", { name: tab })).toHaveAttribute("aria-selected", "true");
+      await expect(games(page).getByRole("tab", { name: tab })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
       expect(await placeOf(link)).toEqual(before);
     });
   }
@@ -112,13 +120,19 @@ test.describe("a new visit and a reload start open", () => {
   async function leaveTraces(page: Page): Promise<void> {
     await page.locator('section[aria-labelledby="squad-heading"] [data-fold]').click();
     await expect(page.locator("section[data-closed]")).toHaveCount(1);
-    await page.getByRole("tab", { name: "גביע" }).click();
-    await expect(page.getByRole("tab", { name: "גביע" })).toHaveAttribute("aria-selected", "true");
+    await games(page).getByRole("tab", { name: "גביע" }).click();
+    await expect(games(page).getByRole("tab", { name: "גביע" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
   }
 
   async function expectStartsOpen(page: Page): Promise<void> {
     await expect(page.locator("section[data-closed]")).toHaveCount(0);
-    await expect(page.getByRole("tab", { name: "ליגה" })).toHaveAttribute("aria-selected", "true");
+    await expect(games(page).getByRole("tab", { name: "ליגה" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
   }
 
   test("a reload", async ({ page }) => {

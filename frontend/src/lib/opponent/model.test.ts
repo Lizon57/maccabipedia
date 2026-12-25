@@ -191,3 +191,19 @@ describe("opponentModel: the games", () => {
     expect(shootout).toMatchObject({ decided: "בפנ׳", words: "הפסד בפנדלים" });
   });
 });
+
+describe("opponentModel: the leaders", () => {
+  it("gives each name its own block, with ids of its own, and null where none is recorded", () => {
+    const [all, news, old] = opponentModel(twoNames()).views;
+    expect(all?.leaders?.kinds[0]?.cards[0]?.rows).toEqual([
+      [0, 7],
+      [1, 5],
+      [2, 5],
+    ]);
+    expect(news?.leaders?.kinds[0]?.cards[0]?.rows).toEqual([[0, 2]]);
+    expect(old?.leaders).toBeNull();
+    // a tab kept for one name's block can never be one of another's
+    expect(all?.leaders?.kinds[0]?.panelId).toBe("leaders-v0-all");
+    expect(news?.leaders?.kinds[0]?.panelId).toBe("leaders-v1-all");
+  });
+});

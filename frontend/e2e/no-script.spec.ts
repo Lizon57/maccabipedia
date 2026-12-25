@@ -1,5 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { gamePath, opponentPath, paths, playerPath, songPath } from "./sample";
+
+const games = (page: Page) => page.locator('section[aria-labelledby="games-heading"]');
 
 // A reader with scripts off (`@media (scripting: none)`): nothing may need a script to be read.
 test.use({ javaScriptEnabled: false });
@@ -56,8 +58,8 @@ test.describe("with scripts off", () => {
     );
     await expect(page.locator("section[data-closed]")).toHaveCount(0);
     await expect(page.locator("#squad-staff-heading")).toBeAttached();
-    await expect(page.getByRole("tabpanel", { name: "ליגה" })).toBeVisible();
-    await expect(page.getByRole("tabpanel", { name: "גביע" })).toBeVisible();
+    await expect(games(page).getByRole("tabpanel", { name: "ליגה" })).toBeVisible();
+    await expect(games(page).getByRole("tabpanel", { name: "גביע" })).toBeVisible();
 
     // The same page with scripts on has the sign: the check above is not vacuous.
     const context = await browser.newContext({ javaScriptEnabled: true });

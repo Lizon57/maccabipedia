@@ -1,0 +1,193 @@
+"""`api/leaders.py` over small hand-made seasons (T42): kinds, ties, the unknown and the order."""
+
+from datetime import date, timedelta
+from typing import Any
+
+from maccabipedia.api.leaders import build_leaders
+from maccabipedia.api.schemas.leaders import LeaderKind, Leaders
+from maccabipedia.domain.appearances import BoxscoreRows
+from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.models import BasketballLine, Competition, FootballEvent, Lineup, Person
+from tests.dataset.helpers import make_game
+
+LEAGUE, CUP, INTERNATIONAL, SUPER_CUP, FRIENDLY = 1, 2, 3, 4, 5
+NAMES = {1: "אבי", 2: "בני", 3: "גדי", 4: "דני", 5: "לא ידוע"}
+PEOPLE = {pid: Person(id=pid, name=n, is_stub=False, stub_sport=None) for pid, n in NAMES.items()}
+
+
+def competition(
+    cid: int, *, league: bool = False, cup: bool = False, intl: bool = False, official: bool = True
+) -> Competition:
+    return Competition(
+        id=cid,
+        name=f"c{cid}",
+        current_name=None,
+        is_league=league,
+        is_cup=cup,
+        is_international=intl,
+        is_official=official,
+        shelf_rank=None,
+        group_id=cid,
+    )
+
+
+COMPETITIONS = {
+    LEAGUE: competition(LEAGUE, league=True),
+    CUP: competition(CUP, cup=True),
+    INTERNATIONAL: competition(INTERNATIONAL, intl=True),
+    SUPER_CUP: competition(SUPER_CUP),  # an official kind with no tab
+    FRIENDLY: competition(FRIENDLY, league=True, official=False),
+}
+
+
+def game(game_id: int, competition_id: int) -> Any:
+    played = date(2021, 8, 1) + timedelta(days=game_id)
+    return make_game(
+        id=game_id,
+        played_on=played.isoformat(),
+        competition_id=competition_id,
+        score_maccabi=1,
+        score_opponent=0,
+    )
+
+
+def lineup(game_id: int, line: int, person: int, **fields: Any) -> Lineup:
+    values: dict[str, Any] = {
+        "game_id": game_id,
+        "line": line,
+        "side": "maccabi",
+        "person_id": person,
+        "number": None,
+        "starter": True,
+        "captain": False,
+        "goalkeeper": None,
+        "played": True,
+    }
+    return Lineup.model_validate({**values, **fields})
+
+
+def goal(game_id: int, line: int, how: str | None = None) -> FootballEvent:
+    return FootballEvent.model_validate(
+        {"game_id": game_id, "line": line, "event": "goal", "how": how, "minute": 5}
+    )
+
+
+def kind(found: Leaders, name: str) -> LeaderKind:
+    return next(k for k in found.kinds if k.kind == name)
+
+
+def rows_of(found: Leaders, kind_name: str, stat: str) -> list[tuple[int, int]]:
+    lst = next(item for item in kind(found, kind_name).lists if item.stat == stat)
+    return [(row.person_id, row.value) for row in lst.rows]
+
+
+def football() -> Leaders:
+    games = [game(1, LEAGUE), game(2, LEAGUE), game(3, CUP), game(4, SUPER_CUP), game(5, FRIENDLY)]
+    boxes = {
+        # 1: 1 and 2 start; 1 scores twice (one an own goal, nobody's) -> 1 goal
+        1: BoxscoreRows(
+            lineups=[lineup(1, 1, 1), lineup(1, 2, 2), lineup(1, 3, 5)],
+            events=[goal(1, 1), goal(1, 1, "own_goal")],
+        ),
+        # 2: 1 and 2 start; 2 scores
+        2: BoxscoreRows(lineups=[lineup(2, 1, 1), lineup(2, 2, 2)], events=[goal(2, 2)]),
+        # 3 (cup): 3 starts and scores
+        3: BoxscoreRows(lineups=[lineup(3, 1, 3)], events=[goal(3, 1)]),
+        # 4 (super cup): 4 starts and scores: only in "all"
+        4: BoxscoreRows(lineups=[lineup(4, 1, 4)], events=[goal(4, 1)]),
+        # 5 (friendly): 4 scores, counted nowhere
+        5: BoxscoreRows(lineups=[lineup(5, 1, 4)], events=[goal(5, 1), goal(5, 1)]),
+    }
+    found = build_leaders(Sport.FOOTBALL, games, COMPETITIONS, boxes, PEOPLE, {1, 2, 3, 4})
+    assert found is not None
+    return found
+
+
+def test_kinds_are_all_then_those_with_games_and_the_friendly_is_nowhere() -> None:
+    found = football()
+    assert [(k.kind, k.games) for k in found.kinds] == [("all", 4), ("league", 2), ("cup", 1)]
+    # the super cup's game is in "all" only (4 games), the friendly in no kind
+    assert rows_of(found, "all", "goals")[-1] == (4, 1)
+
+
+def test_ties_share_a_value_and_come_in_name_order_and_zero_rows_are_left_out() -> None:
+    found = football()
+    # goals: 1 has 1, 2 has 1 (game 2), 3 has 1, 4 has 1; every one ties, ordered by name
+    assert rows_of(found, "all", "goals") == [(1, 1), (2, 1), (3, 1), (4, 1)]
+    assert rows_of(found, "league", "goals") == [(1, 1), (2, 1)]
+    assert rows_of(found, "cup", "goals") == [(3, 1)]
+    # appearances: 1 and 2 in two games, 3 and 4 in one
+    assert rows_of(found, "all", "appearances") == [(1, 2), (2, 2), (3, 1), (4, 1)]
+    assert rows_of(found, "all", "assists") == []  # recorded in 4 games, nobody above 0
+    assert next(i for i in kind(found, "all").lists if i.stat == "assists").recorded == 4
+
+
+def test_a_placeholder_is_left_out_and_people_are_named_once() -> None:
+    found = football()
+    leaders = {r.person_id for item in kind(found, "all").lists for r in item.rows}
+    assert 5 not in leaders
+    assert [p.id for p in found.people] == [1, 2, 3, 4]
+    assert all(p.has_page for p in found.people)
+
+
+def test_no_recorded_list_is_none() -> None:
+    games = [game(1, LEAGUE)]
+    assert build_leaders(Sport.FOOTBALL, games, COMPETITIONS, {}, PEOPLE, set()) is None
+    only_friendly = build_leaders(
+        Sport.FOOTBALL,
+        [game(5, FRIENDLY)],
+        COMPETITIONS,
+        {5: BoxscoreRows(lineups=[lineup(5, 1, 1)])},
+        PEOPLE,
+        set(),
+    )
+    assert only_friendly is None
+
+
+def test_a_list_nobody_recorded_is_empty_and_says_so() -> None:
+    # basketball: points on two lines in game 1 (recorded), rebounds on one line only (a stray)
+    games = [game(1, LEAGUE), game(2, CUP)]
+    lines = [lineup(1, 1, 1), lineup(1, 2, 2)]
+
+    def stats(line: int, **fields: int) -> BasketballLine:
+        values: dict[str, Any] = {name: 0 for name in BasketballLine.model_fields}
+        values.update(game_id=1, line=line)
+        return BasketballLine.model_validate({**values, **fields})
+
+    boxes = {
+        1: BoxscoreRows(
+            lineups=lines,
+            basketball={1: stats(1, points=10, rebounds=4), 2: stats(2, points=6)},
+        ),
+        2: BoxscoreRows(lineups=[lineup(2, 1, 3)], basketball={1: stats(1)}),
+    }
+    found = build_leaders(Sport.BASKETBALL, games, COMPETITIONS, boxes, PEOPLE, set())
+    assert found is not None
+    assert rows_of(found, "all", "points") == [(1, 10), (2, 6)]
+    rebounds = next(i for i in kind(found, "all").lists if i.stat == "rebounds")
+    assert rebounds.recorded == 0 and rebounds.rows == []  # the stray 4 is no record
+    # the cup tab: its one game recorded nothing but a played line
+    cup = kind(found, "cup")
+    assert cup.games == 1 and next(i for i in cup.lists if i.stat == "points").recorded == 0
+
+
+def test_a_cap_sends_the_best_rows_and_the_true_count_and_only_their_people() -> None:
+    # Four players start in game 1 (1 and 2 also in game 2): appearances 2, 2, 1, 1 -> with a cap
+    # of 3 the rows are 1, 2 and the first of the two with 1 by name (3), the count stays 4.
+    games = [game(1, LEAGUE), game(2, LEAGUE)]
+    boxes = {
+        1: BoxscoreRows(lineups=[lineup(1, n, person) for n, person in enumerate((1, 2, 3, 4), 1)]),
+        2: BoxscoreRows(lineups=[lineup(2, 1, 1), lineup(2, 2, 2)]),
+    }
+    capped = build_leaders(Sport.FOOTBALL, games, COMPETITIONS, boxes, PEOPLE, {1, 2, 3, 4}, top=3)
+    assert capped is not None
+    assert rows_of(capped, "all", "appearances") == [(1, 2), (2, 2), (3, 1)]
+    appearances = next(i for i in kind(capped, "all").lists if i.stat == "appearances")
+    assert appearances.count == 4
+    assert [p.id for p in capped.people] == [1, 2, 3]  # 4 is in no row sent
+    uncapped = build_leaders(Sport.FOOTBALL, games, COMPETITIONS, boxes, PEOPLE, {1, 2, 3, 4})
+    assert uncapped is not None
+    assert len(rows_of(uncapped, "all", "appearances")) == 4  # the season page has no cap
+    # a list recorded in 2 games where nobody scored has a count of 0 and no rows
+    goals = next(i for i in kind(capped, "all").lists if i.stat == "goals")
+    assert (goals.recorded, goals.count) == (2, 0)

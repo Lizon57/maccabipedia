@@ -9,6 +9,7 @@ from maccabipedia.domain.appearances import (
     Totals,
     appearances,
     participants,
+    points_recorded,
 )
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import (
@@ -307,3 +308,34 @@ def test_merged_totals_equal_totals_added_in_one_go() -> None:
     first.merge(second)
     assert first == whole
     assert (whole.best, whole.ten_plus, whole.red, whole.yellow) == (25, 2, 1, 2)
+
+
+def test_blocks_turnovers_and_fouls_are_summed_and_recorded_but_not_a_page_stat() -> None:
+    game, rows = basketball_game(
+        # blocks on two lines (recorded), turnovers on one (a stray value), fouls on two
+        stats(1, points=2, blocks=1, turnovers=4, fouls=2),
+        stats(2, points=3, blocks=2, fouls=1),
+    )
+    got = appearances(Sport.BASKETBALL, game, rows)[PLAYER]
+    assert (got.stats["blocks"], got.stats["turnovers"], got.stats["fouls"]) == (1, 4, 2)
+    assert got.recorded == {"blocks", "fouls"}
+    # the player page's totals do not move: its stats and its "partial" star are PAGE_STATS only
+    totals = Totals(Sport.BASKETBALL)
+    totals.add(game, got)
+    assert set(totals.sums) == set(PAGE_STATS) and "blocks" not in totals.known
+    assert totals.partial  # steals, as before, were never recorded; blocks play no part in it
+
+
+def test_points_are_recorded_in_a_game_when_two_played_maccabi_lines_have_some() -> None:
+    _, rows = basketball_game(stats(1, points=7), stats(2, points=0), stats(3))
+    assert not points_recorded(Sport.BASKETBALL, rows)  # one stray value
+    _, rows = basketball_game(stats(1, points=7), stats(2, points=2))
+    assert points_recorded(Sport.BASKETBALL, rows)
+    volley = BoxscoreRows(
+        lineups=[lineup(1, PLAYER, played=True), lineup(2, OTHER, played=True)],
+        volleyball={
+            1: VolleyballLine(game_id=1, line=1, points=5),
+            2: VolleyballLine(game_id=1, line=2, points=1),
+        },
+    )
+    assert points_recorded(Sport.VOLLEYBALL, volley)

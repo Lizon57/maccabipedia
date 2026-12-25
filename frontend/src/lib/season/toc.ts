@@ -4,14 +4,17 @@ import {
   GAMES_TITLE,
   gamesText,
   TOC_GAMES_SHORT,
+  TOC_LEADERS_SHORT,
   TOC_SQUAD_SHORT,
   TOC_STAFF_LABEL,
 } from "../labels";
+import type { LeadersModel } from "../leaders";
 import { MIN_TOC_PLACES, placesOf, type TocEntry, type TocPart } from "../page-toc";
 import type { KindTab } from "./games";
 import {
   GAMES_HEADING,
   kindPanelId,
+  LEADERS_HEADING,
   positionHeadingId,
   SQUAD_HEADING,
   STAFF_HEADING,
@@ -35,6 +38,11 @@ function squadPart(squad: SquadModel): TocPart | null {
   return { id: SQUAD_HEADING, label: squad.title, short: TOC_SQUAD_SHORT, entries };
 }
 
+/** The leaders stand alone: one place, at its own heading (its tabs are not entries). */
+function leadersPart(leaders: LeadersModel): TocPart {
+  return { id: LEADERS_HEADING, label: leaders.title, short: TOC_LEADERS_SHORT, entries: [] };
+}
+
 function gamesPart(kinds: KindTab[]): TocPart | null {
   if (kinds.length === 0) return null;
   // One kind has no tab: the part stands alone, at its own heading.
@@ -54,10 +62,16 @@ function gamesPart(kinds: KindTab[]): TocPart | null {
 }
 
 /** The list, or null unless the page has both parts and at least `MIN_TOC_PLACES` places. */
-export function seasonToc(squad: SquadModel | null, kinds: KindTab[]): TocPart[] | null {
-  const parts = [squad === null ? null : squadPart(squad), gamesPart(kinds)].filter(
-    (part): part is TocPart => part !== null,
-  );
+export function seasonToc(
+  squad: SquadModel | null,
+  kinds: KindTab[],
+  leaders: LeadersModel | null = null,
+): TocPart[] | null {
+  const parts = [
+    squad === null ? null : squadPart(squad),
+    leaders === null ? null : leadersPart(leaders),
+    gamesPart(kinds),
+  ].filter((part): part is TocPart => part !== null);
   if (parts.length < 2) return null;
   return placesOf(parts).length >= MIN_TOC_PLACES ? parts : null;
 }

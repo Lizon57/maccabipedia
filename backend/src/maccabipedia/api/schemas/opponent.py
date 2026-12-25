@@ -5,6 +5,7 @@ from typing import Literal
 from pydantic import Field
 
 from maccabipedia.api.schemas.common import GameSummary, Model, Record, SeasonRef
+from maccabipedia.api.schemas.leaders import Leaders
 from maccabipedia.domain.enums import Sport
 
 PlaceName = Literal["home", "away", "neutral"]
@@ -51,6 +52,10 @@ class OpponentView(Model):
         "is in `record` only."
     )
     memory: MemoryGames | None = Field(description="Null with 5 games or fewer in the view.")
+    leaders: Leaders | None = Field(
+        description="Who played and scored most in the view's official games (T60), at most 30 "
+        "rows a list (`LeaderList.count` is the true number); null when no list is recorded."
+    )
 
 
 class OpponentGame(GameSummary):

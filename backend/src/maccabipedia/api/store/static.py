@@ -212,7 +212,7 @@ class StaticStore(RecordStore):
                 profile.person_id: profile for profile in _read(folder / "profiles.json", Profile)
             }
             careers = player.sport_careers(sport, games, boxes, refs, people)
-            opponents = opponent.club_index(sport, refs, games)
+            opponents = opponent.club_index(sport, refs, games, boxes, people, careers.pages)
             data[sport] = _SportData(
                 refs=refs,
                 games=games,

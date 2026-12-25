@@ -145,6 +145,7 @@ class FakeStore:
                 ],
                 games=[previous, current],
                 squad=EMPTY_SQUAD,
+                leaders=None,
                 previous=SEASON_SINGLE_YEAR,
                 next=None,
             ),
@@ -155,6 +156,7 @@ class FakeStore:
                 achievements=[],
                 games=[old],
                 squad=EMPTY_SQUAD,
+                leaders=None,
                 previous=None,
                 next=SEASON_TWO_YEARS,
             ),
@@ -255,6 +257,7 @@ class FakeStore:
                     competitions=[],
                     places=[],
                     memory=None,
+                    leaders=None,
                 )
             ],
             games=[],

@@ -11,6 +11,7 @@
   --color-bg-level: var(--gray-300);
   --color-bg-goal-label: var(--yellow-50);
   --color-bg-won-set: var(--yellow-50);
+  --color-bg-leader-row: var(--yellow-100); /* a place-1 row of the season leaders (T42) */
 
   --color-fg: var(--gray-950);
   --color-fg-secondary: var(--gray-800);

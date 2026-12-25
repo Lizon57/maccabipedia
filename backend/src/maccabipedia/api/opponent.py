@@ -5,10 +5,10 @@ numbers are counted here, once per view, in Python: the club under all its names
 """
 
 from collections import defaultdict
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Container, Mapping, Sequence
 from dataclasses import dataclass
 
-from maccabipedia.api import assemble
+from maccabipedia.api import assemble, leaders
 from maccabipedia.api.assemble import Refs
 from maccabipedia.api.schemas.opponent import (
     CompetitionRecord,
@@ -20,11 +20,13 @@ from maccabipedia.api.schemas.opponent import (
     PlaceRecord,
 )
 from maccabipedia.domain import rules
+from maccabipedia.domain.appearances import BoxscoreRows
 from maccabipedia.domain.enums import HomeAway, Sport
-from maccabipedia.domain.models import Game, Team
+from maccabipedia.domain.models import Game, Person, Team
 
 UNKNOWN_CLUB = "לא ידוע"
 MEMORY_AFTER = 5  # a view with this many games or fewer has no memory games
+LEADER_ROWS = 30  # rows a leaders list sends: a club's lists run to hundreds of players (T60)
 
 PLACES: dict[HomeAway, PlaceName] = {
     HomeAway.HOME: "home",
@@ -44,9 +46,19 @@ class OpponentRows:
     group_id: int
     teams: Sequence[Team]  # the club's rows (its names), any order
     games: Sequence[Game]  # its official games only, by (played_on, id)
+    boxes: Mapping[int, BoxscoreRows]  # game id -> player rows (at least this club's games)
+    people: Mapping[int, Person]
+    pages: Container[int]  # the people who have a player page
 
 
-def club_index(sport: Sport, refs: Refs, games: Sequence[Game]) -> dict[int, OpponentRows]:
+def club_index(
+    sport: Sport,
+    refs: Refs,
+    games: Sequence[Game],
+    boxes: Mapping[int, BoxscoreRows],
+    people: Mapping[int, Person],
+    pages: Container[int],
+) -> dict[int, OpponentRows]:
     """The clubs that have a page, by group ID: a group with an official game whose name is not
     `לא ידוע`. ``games`` is the sport's, in date order. A member ID that is not its group's own
     is not a key: it has no page."""
@@ -58,7 +70,7 @@ def club_index(sport: Sport, refs: Refs, games: Sequence[Game]) -> dict[int, Opp
         if refs.competitions[game.competition_id].is_official:
             official[refs.teams[game.opponent_id].group_id].append(game)
     return {
-        group_id: OpponentRows(sport, refs, group_id, teams[group_id], rows)
+        group_id: OpponentRows(sport, refs, group_id, teams[group_id], rows, boxes, people, pages)
         for group_id, rows in official.items()
         if teams[group_id][0].group_name != UNKNOWN_CLUB
     }
@@ -117,6 +129,9 @@ def _view(name: str | None, games: Sequence[Game], rows: OpponentRows) -> Oppone
             if place in by_place
         ],
         memory=memory,
+        leaders=leaders.build_leaders(
+            sport, games, refs.competitions, rows.boxes, rows.people, rows.pages, top=LEADER_ROWS
+        ),
     )
 
 

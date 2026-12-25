@@ -16,6 +16,7 @@ recorded in at least half of the games (`MIN_SHARE_RECORDED`).
 from collections import defaultdict
 from collections.abc import Collection, Container, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
+from typing import Any
 
 from maccabipedia.domain import rules
 from maccabipedia.domain.enums import Result, Sport
@@ -46,6 +47,9 @@ PAGE_STATS = (
     "assists",
     "steals",
 )
+# What an appearance sums: `PAGE_STATS` and the three the season leaders list (T42). `Totals`
+# stays on `PAGE_STATS`: blocks, turnovers and fouls are not on the player page.
+LINE_STATS = (*PAGE_STATS, "blocks", "turnovers", "fouls")
 MIN_RECORDED_LINES = 2  # a stat is recorded in a game when this many played Maccabi lines have it
 MIN_SHARE_RECORDED = 0.5  # a sum shows when its stat is recorded in this share of the games (T42)
 TEN_POINTS = 10  # volleyball: a game with this many points or more counts in `ten_plus`
@@ -95,8 +99,8 @@ class Appearance:
     red: int  # a red or a second yellow
     points: int | None  # as stored: football goals, else his lines' points; null: none stored
     known_points: int | None  # `points`, null when the game's points are unknown (see above)
-    stats: Mapping[str, int]  # basketball: PAGE_STATS summed over his lines (null as 0)
-    recorded: frozenset[str]  # basketball: the PAGE_STATS recorded in the game (he played in)
+    stats: Mapping[str, int]  # basketball: LINE_STATS summed over his lines (null as 0)
+    recorded: frozenset[str]  # basketball: the LINE_STATS recorded in the game (he played in)
 
 
 def _points_known(rows: BoxscoreRows) -> bool:
@@ -110,17 +114,36 @@ def _points_known(rows: BoxscoreRows) -> bool:
     return "points" not in rules.unknown_stats(stats)
 
 
-def _recorded_basketball(rows: BoxscoreRows) -> frozenset[str]:
-    """The `PAGE_STATS` recorded in this game: at least `MIN_RECORDED_LINES` played Maccabi lines
-    have a non-zero value, so one stray value is not a record. A shot count is judged by its
-    attempts column."""
-    counts = dict.fromkeys(PAGE_STATS, 0)
-    for line in rows.lineups:
-        stat_row = rows.basketball.get(line.line)
-        if line.side == "maccabi" and line.played and stat_row is not None:
-            for name in PAGE_STATS:
-                counts[name] += bool(getattr(stat_row, name))
-    recorded = {name for name, count in counts.items() if count >= MIN_RECORDED_LINES}
+def _recorded_names(stat_rows: Iterable[Any], names: Iterable[str]) -> set[str]:
+    """The ``names`` that at least `MIN_RECORDED_LINES` of the rows have a non-zero value in: the
+    one rule of "recorded", so one stray value is not a record."""
+    counts = dict.fromkeys(names, 0)
+    for stat_row in stat_rows:
+        for name in counts:
+            counts[name] += bool(getattr(stat_row, name))
+    return {name for name, count in counts.items() if count >= MIN_RECORDED_LINES}
+
+
+def _played_stat_rows(sport: Sport, rows: BoxscoreRows) -> list[Any]:
+    """The stat rows of the played Maccabi lines of the game (basketball or volleyball)."""
+    by_line = rows.basketball if sport is Sport.BASKETBALL else rows.volleyball
+    return [
+        by_line[line.line]
+        for line in rows.lineups
+        if line.side == "maccabi" and line.played and line.line in by_line
+    ]
+
+
+def points_recorded(sport: Sport, rows: BoxscoreRows) -> bool:
+    """Basketball and volleyball: the game's points are recorded (T42): at least
+    `MIN_RECORDED_LINES` played Maccabi lines have some."""
+    return bool(_recorded_names(_played_stat_rows(sport, rows), ("points",)))
+
+
+def recorded_stats(rows: BoxscoreRows) -> frozenset[str]:
+    """The `LINE_STATS` recorded in this game (`_recorded_names` over the played Maccabi lines).
+    A shot count is judged by its attempts column."""
+    recorded = _recorded_names(_played_stat_rows(Sport.BASKETBALL, rows), LINE_STATS)
     for made, attempts in SHOT_ATTEMPTS.items():
         recorded.discard(made)
         if attempts in recorded:
@@ -139,7 +162,7 @@ def appearances(
     clean = rules.is_clean_sheet(game, sport)
     basketball = sport is Sport.BASKETBALL
     points_known = basketball and _points_known(rows)
-    recorded_stats = _recorded_basketball(rows) if basketball else frozenset[str]()
+    recorded_lines = recorded_stats(rows) if basketball else frozenset[str]()
     by_person: dict[int, list[Lineup]] = defaultdict(list)
     for line in rows.lineups:
         if line.side == "maccabi" and (only is None or line.person_id in only):
@@ -152,7 +175,7 @@ def appearances(
         goals = [e for e in mine if e.event == "goal" and e.how != "own_goal"]
         points: list[int | None] = []
         known_points: list[int | None] = []
-        stats = dict.fromkeys(PAGE_STATS, 0)
+        stats = dict.fromkeys(LINE_STATS, 0)
         for line in lines:
             if sport is Sport.FOOTBALL:
                 count = sum(
@@ -166,7 +189,7 @@ def appearances(
                 recorded = stat_row is not None and points_known and line.played
                 known_points.append(stat_row.points if recorded and stat_row else None)
                 if line.line in played and stat_row is not None:
-                    for name in PAGE_STATS:  # every stored value, recorded game or not
+                    for name in LINE_STATS:  # every stored value, recorded game or not
                         stats[name] += getattr(stat_row, name) or 0
             else:
                 volley = rows.volleyball.get(line.line)
@@ -186,7 +209,7 @@ def appearances(
             points=_sum_known(points),
             known_points=_sum_known(known_points),
             stats=stats,
-            recorded=recorded_stats if played else frozenset(),
+            recorded=recorded_lines if played else frozenset(),
         )
     return found
 
@@ -253,10 +276,9 @@ class Totals:
         self.yellow += appearance.yellow
         self.red += appearance.red
         self.clean_sheets += appearance.clean_sheet
-        for name, value in appearance.stats.items():
-            self.sums[name] += value
-        for name in appearance.recorded:
-            self.known[name] += 1
+        for name in PAGE_STATS:
+            self.sums[name] += appearance.stats[name]
+            self.known[name] += name in appearance.recorded
 
     def merge(self, other: Totals) -> None:
         for name in (

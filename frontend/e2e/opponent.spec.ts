@@ -401,3 +401,87 @@ test.describe("who links here", () => {
     }
   });
 });
+
+// The leaders block (T60): the sample's club of two names has appearances and goals in every view
+// (all names: Striker 3 goals; the old name 1; the new name 2).
+const leaders = (page: Page) => page.locator("section[aria-labelledby='opponent-leaders-heading']");
+const goalsTop = (page: Page) =>
+  leaders(page)
+    .locator("h3:visible", { hasText: "שערים" })
+    .first()
+    .locator("xpath=../..")
+    .locator("ol > li")
+    .first()
+    .locator("span")
+    .last();
+const nameButton = (page: Page, name: string) =>
+  toggle(page).getByRole("button", { name: new RegExp(`^${name}`) });
+
+for (const width of [390, 768, 1280]) {
+  test.describe(`the leaders on the opponent page at ${width}`, () => {
+    test.use({ viewport: { width, height: 900 } });
+
+    test("stands under the collectible tiles and above the balance, and the page does not scroll sideways @smoke", async ({
+      page,
+    }) => {
+      const errors = watchErrors(page);
+      await open(page, await TWO_NAMES());
+      const top = (locator: ReturnType<Page["locator"]>) =>
+        locator.evaluate((element) => element.getBoundingClientRect().top + window.scrollY);
+      const tiles = await top(page.locator("section[aria-labelledby='opponent-collect']"));
+      const block = await top(leaders(page));
+      const record = await top(balance(page));
+      expect(tiles).toBeLessThan(block);
+      expect(block).toBeLessThan(record);
+      expect(await problems(page, errors)).toEqual([]);
+    });
+  });
+}
+
+test.describe("the leaders follow the name, not the balance rows", () => {
+  test("a name changes the lists and starts again at 'all', a balance row does not", async ({
+    page,
+  }) => {
+    await open(page, await TWO_NAMES());
+    await expect(goalsTop(page)).toHaveText("3");
+    // the cup tab, then another name: the new block starts at "כל הרשמיים"
+    await leaders(page).getByRole("tab", { name: "גביע" }).click();
+    await expect(leaders(page).getByRole("tab", { name: "גביע" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await nameButton(page, NEW).click();
+    await expect(leaders(page).getByRole("tab", { name: "כל הרשמיים" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(goalsTop(page)).toHaveText("2");
+    await nameButton(page, OLD).click();
+    await expect(goalsTop(page)).toHaveText("1");
+    // Back to all names: that view keeps the cup tab it was left on (2 goals in the cup)
+    await nameButton(page, "כל השמות").click();
+    await expect(leaders(page).getByRole("tab", { name: "גביע" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(goalsTop(page)).toHaveText("2");
+    await leaders(page).getByRole("tab", { name: "כל הרשמיים" }).click();
+    await expect(goalsTop(page)).toHaveText("3");
+    // a balance row narrows the games and leaves the leaders as they are
+    await row(page, CUP).click();
+    await expect(page.locator(GAMES)).toHaveCount(1);
+    await expect(goalsTop(page)).toHaveText("3");
+  });
+
+  test("Back brings back the name and the block", async ({ page }) => {
+    await open(page, await TWO_NAMES());
+    await nameButton(page, OLD).click();
+    await expect(goalsTop(page)).toHaveText("1");
+    await leaders(page).locator("ol a").first().click();
+    await expect(page).toHaveURL(/\/players\//);
+    await page.goBack();
+    await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+    await expect(nameButton(page, OLD)).toHaveAttribute("aria-pressed", "true");
+    await expect(goalsTop(page)).toHaveText("1");
+  });
+});

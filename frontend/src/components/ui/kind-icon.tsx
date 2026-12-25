@@ -3,7 +3,9 @@ import type { CompetitionKind } from "@/lib/labels";
 
 // The icons of the games tabs (T31), one per kind of competition. Decoration only: the tab's word
 // names the kind, and the colour is the tab's own.
-const GLYPHS: Record<CompetitionKind, ReactNode> = {
+const GLYPHS: Record<CompetitionKind | "all", ReactNode> = {
+  // Layers: every kind at once (T42; the ring is "the other kinds").
+  all: <path d="M12 3l9 5-9 5-9-5 9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5" />,
   // A house.
   league: <path d="M3 11l9-8 9 8M6 9.5V21h12V9.5M10 21v-6h4v6" />,
   // A cup with its handles.
@@ -21,7 +23,7 @@ const GLYPHS: Record<CompetitionKind, ReactNode> = {
   other: <circle cx="12" cy="12" r="9" />,
 };
 
-export function KindIcon({ kind }: { kind: CompetitionKind }) {
+export function KindIcon({ kind }: { kind: CompetitionKind | "all" }) {
   return (
     <svg
       viewBox="0 0 24 24"

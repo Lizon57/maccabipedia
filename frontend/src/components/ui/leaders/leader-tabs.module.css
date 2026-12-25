@@ -1,0 +1,83 @@
+/* The cards swipe sideways on a phone (the next one cut so it is seen) and stand in columns from
+   40rem of the block's own width (a 768px window gives it 44rem): two, and four from 60rem. The block is the container, because
+   the page's column is narrower than the window. */
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  container: leaders / inline-size;
+  min-inline-size: 0;
+}
+
+/* The region reaches the window's edges, so the cut card is not cut at the column. */
+.scroll {
+  margin-inline: calc(-1 * var(--page-gutter));
+  padding: var(--space-1) var(--page-gutter) var(--space-2);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--page-gutter);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.track {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  flex: 0 0 82%;
+  min-inline-size: 0;
+  scroll-snap-align: start;
+}
+
+/* The kind's name: seen only with scripts off, where the tab list is hidden and every panel shows. */
+.kind-name {
+  display: none;
+  margin: 0;
+  padding-block-end: var(--space-1);
+  border-block-end: 3px solid var(--color-bg-brand);
+  color: var(--color-fg-brand);
+  font-size: var(--text-base);
+  font-weight: 800;
+}
+
+@media (scripting: none) {
+  .kind-name {
+    display: block;
+  }
+}
+
+.note {
+  margin: 0;
+  color: var(--color-fg-muted);
+  font-size: var(--text-sm);
+}
+
+@container leaders (min-width: 40rem) {
+  .scroll {
+    margin-inline: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .track {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .item {
+    flex: none;
+  }
+}
+
+@container leaders (min-width: 60rem) {
+  .block:not([data-narrow]) .track {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

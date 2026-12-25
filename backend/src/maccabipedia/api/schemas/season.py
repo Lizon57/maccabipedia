@@ -14,6 +14,7 @@ from maccabipedia.api.schemas.common import (
     SeasonRef,
     TitleName,
 )
+from maccabipedia.api.schemas.leaders import Leaders
 from maccabipedia.domain.enums import Sport
 
 
@@ -95,6 +96,10 @@ class SeasonGames(Model):
     )
     games: list[GameSummary] = Field(description="All games, official or not.")
     squad: Squad
+    leaders: Leaders | None = Field(
+        description="Who led the season, per kind of competition (T42); null when no list of "
+        "any game is recorded."
+    )
     previous: SeasonRef | None = Field(
         description="The sport's season before this one in the list of seasons; null at the start."
     )

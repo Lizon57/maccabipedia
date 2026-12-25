@@ -4,7 +4,10 @@ import type { CompetitionKind } from "../labels";
 
 export const SQUAD_HEADING = "squad-heading";
 export const STAFF_HEADING = "squad-staff-heading";
+export const LEADERS_HEADING = "leaders-heading";
 export const GAMES_HEADING = "games-heading";
+/** Starts the ids of the leaders' panels (`leaders-league`). */
+export const LEADERS_PREFIX = "leaders";
 
 export const positionHeadingId = (key: string): string => `squad-position-${key}`;
 export const competitionHeadingId = (competitionId: number): string =>

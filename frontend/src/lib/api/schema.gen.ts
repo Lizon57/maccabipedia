@@ -564,6 +564,74 @@ export interface components {
              */
             competitions: components["schemas"]["CompetitionTotals"][];
         };
+        /** LeaderKind */
+        LeaderKind: {
+            /**
+             * Kind
+             * @description `all`: every official game (a kind of competition the tabs do not name counts here only).
+             * @enum {string}
+             */
+            kind: "all" | "league" | "cup" | "international";
+            /**
+             * Games
+             * @description Official games of the kind, awarded ones included.
+             */
+            games: number;
+            /**
+             * Lists
+             * @description Every list of the sport, in the page's order.
+             */
+            lists: components["schemas"]["LeaderList"][];
+        };
+        /** LeaderList */
+        LeaderList: {
+            /**
+             * Stat
+             * @enum {string}
+             */
+            stat: "appearances" | "goals" | "assists" | "yellow" | "points" | "rebounds" | "blocks" | "steals" | "turnovers" | "fouls";
+            /**
+             * Recorded
+             * @description In how many of the kind's games the stat was recorded; 0: unknown, `rows` is empty.
+             */
+            recorded: number;
+            /**
+             * Count
+             * @description Everyone above 0 in the list; 0 when it is unrecorded.
+             */
+            count: number;
+            /**
+             * Rows
+             * @description Everyone above 0, best first, a tie by name; placeholders are left out. The list may be cut (the opponent page sends the first 30); `count` is still everyone.
+             */
+            rows: components["schemas"]["LeaderRow"][];
+        };
+        /** LeaderRow */
+        LeaderRow: {
+            /**
+             * Person Id
+             * @description A person of `Leaders.people`.
+             */
+            person_id: number;
+            /**
+             * Value
+             * @description Above 0.
+             */
+            value: number;
+        };
+        /** Leaders */
+        Leaders: {
+            /**
+             * People
+             * @description Each person of the rows, once.
+             */
+            people: components["schemas"]["PersonRef"][];
+            /**
+             * Kinds
+             * @description `all` first, then league, cup, international: those with official games.
+             */
+            kinds: components["schemas"]["LeaderKind"][];
+        };
         /** LyricLine */
         LyricLine: {
             /** Runs */
@@ -718,6 +786,8 @@ export interface components {
             places: components["schemas"]["PlaceRecord"][];
             /** @description Null with 5 games or fewer in the view. */
             memory: components["schemas"]["MemoryGames"] | null;
+            /** @description Who played and scored most in the view's official games (T60), at most 30 rows a list (`LeaderList.count` is the true number); null when no list is recorded. */
+            leaders: components["schemas"]["Leaders"] | null;
         };
         /**
          * PageLink
@@ -1013,6 +1083,8 @@ export interface components {
              */
             games: components["schemas"]["GameSummary"][];
             squad: components["schemas"]["Squad"];
+            /** @description Who led the season, per kind of competition (T42); null when no list of any game is recorded. */
+            leaders: components["schemas"]["Leaders"] | null;
             /** @description The sport's season before this one in the list of seasons; null at the start. */
             previous: components["schemas"]["SeasonRef"] | null;
             /** @description The sport's season after this one in the list of seasons; null at the end. */
@@ -1774,4 +1846,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "4975bd99a3da1a59e821a8a69f58118fe9f88b80e416f29bba2eeac989b9dbb7";
+export const OPENAPI_SHA256 = "f69e3a1a2c2684962de1e0112401d9413b3ecff10a007efc26ec816a2b660cc4";
