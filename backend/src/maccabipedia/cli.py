@@ -10,8 +10,8 @@ from maccabipedia.cargo.client import CargoError
 from maccabipedia.console import use_utf8_output
 from maccabipedia.dataset import build, validate
 from maccabipedia.dataset.build import BuildError
-from maccabipedia.dataset.validate import CheckError
 from maccabipedia.paths import default_data_dir, repo_data_dir
+from maccabipedia.static_files import CheckError
 
 
 def refuse_inside_repo(data_dir: Path, what: str) -> None:

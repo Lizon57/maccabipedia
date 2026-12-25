@@ -7,7 +7,7 @@ Status: current. Code in `backend/src/maccabipedia/api/`; the contract is the co
 - `mp-api serve` loads the data folder (`--data-dir`, else `$MP_DATA_DIR`, else the checkout) after `check_files` (manifest, format version, hashes; not the row rules, D112). A changed or missing file, a file that does not fit its model, a single-file table missing from both disk and manifest, or a missing `static/` stops start-up, one line per problem naming the file. Serves on `127.0.0.1:8000`.
 - `mp-api openapi [--check]` writes `backend/openapi.json` (deterministic); a test fails on drift (D12).
 - **After a schema change** (a model or route edit): `uv run mp-api openapi` in `backend/`, then `pnpm api:types` in `frontend/`. Until then the site's gate shows the 503 page (`frontend.md`).
-- Importing `maccabipedia.api.cli` loads neither `maccabipedia.cli`, `cargo` nor `dataset.build` (a test checks it).
+- Importing `maccabipedia.api.cli` loads neither `maccabipedia.cli`, `cargo` nor anything of `dataset` (a test checks it; the shared file checks are in `static_files.py`).
 
 ## Endpoints (all GET, JSON, under `/api`)
 

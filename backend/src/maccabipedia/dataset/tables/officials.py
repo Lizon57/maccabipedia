@@ -9,10 +9,9 @@ from dataclasses import dataclass
 
 from maccabipedia.dataset.tables.common import Row
 from maccabipedia.domain.models import Official
-from maccabipedia.text.names import canonical_text
+from maccabipedia.text.names import UNKNOWN, canonical_text
 
 COACH_COLUMNS = (("maccabi", "CoachMaccabi"), ("opponent", "CoachOpponent"))
-UNKNOWN_NAMES = {"לא ידוע"}
 
 
 @dataclass(frozen=True)
@@ -28,7 +27,7 @@ def coaches(page_id: int, raw_game: Row) -> list[CoachDraft]:
     for side, column in COACH_COLUMNS:
         value = raw_game.get(column)
         name = canonical_text(value) if isinstance(value, str) else ""
-        if name and name not in UNKNOWN_NAMES:
+        if name and name != UNKNOWN:
             found.append(CoachDraft(page_id, side, name))
     return found
 

@@ -11,6 +11,7 @@ from maccabipedia.dataset.tables.common import RawFile
 from maccabipedia.domain import shelf
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import Achievement, Competition
+from maccabipedia.static_files import FORMAT_VERSION, CheckError
 from tests.conftest import Built
 from tests.dataset.helpers import edit_file, edit_raw, entry_row, games, read, replace_rows
 
@@ -194,7 +195,7 @@ def test_check_catches_a_football_game_pointing_to_a_basketball_team(built_copy:
     rows = read(path)
     rows[0]["opponent_id"] = basketball_team
     path.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    with pytest.raises(validate.CheckError, match="not a football team"):
+    with pytest.raises(CheckError, match="not a football team"):
         validate.check(built_copy)
 
 
@@ -203,14 +204,14 @@ def test_check_catches_a_field_outside_the_model(built_copy: Path) -> None:
     rows = read(path)
     rows[0]["weekday"] = 1
     path.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    with pytest.raises(validate.CheckError, match="invalid"):
+    with pytest.raises(CheckError, match="invalid"):
         validate.check(built_copy)
 
 
 def test_check_catches_a_changed_row_count(built_copy: Path) -> None:
     path = built_copy / "static" / "football" / "games" / "1976-77.json"
     path.write_text(json.dumps(read(path)[:-1], ensure_ascii=False, indent=2) + "\n", "utf-8")
-    with pytest.raises(validate.CheckError, match="row counts"):
+    with pytest.raises(CheckError, match="row counts"):
         validate.check(built_copy)
 
 
@@ -221,7 +222,7 @@ def test_check_catches_a_bad_awarded_override(built_copy: Path) -> None:
         if row["wiki_page_id"] == 64608:
             row["awarded_maccabi"], row["awarded_opponent"] = 1, 2
     path.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    with pytest.raises(validate.CheckError, match="contradicts"):
+    with pytest.raises(CheckError, match="contradicts"):
         validate.check(built_copy)
 
 
@@ -232,7 +233,7 @@ def test_check_catches_a_season_file_mismatch_and_bad_fixture(built_copy: Path) 
     rows[1]["played_on"] = "1990-01-01"
     rows[2]["fixture"] = "גמר משחק 2"
     path.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    with pytest.raises(validate.CheckError) as caught:
+    with pytest.raises(CheckError) as caught:
         validate.check(built_copy)
     text = str(caught.value)
     assert "fixture has stray spaces" in text
@@ -247,7 +248,7 @@ def test_check_lists_a_field_missing_from_a_file(built_copy: Path) -> None:
     for row in rows:
         del row["won_title"]
     path.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    with pytest.raises(validate.CheckError) as caught:
+    with pytest.raises(CheckError) as caught:
         validate.check(built_copy)
     assert any(
         p.startswith("football/games/1976-77.json: ") and "invalid value" in p and "won_title" in p
@@ -264,7 +265,7 @@ def test_check_lists_a_cut_off_file_and_still_checks_the_others(built_copy: Path
     rows = read(other)
     rows[0]["opponent_id"] = football_team
     other.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    with pytest.raises(validate.CheckError) as caught:
+    with pytest.raises(CheckError) as caught:
         validate.check(built_copy)
     problems = caught.value.problems
     [cut_problem] = [
@@ -279,7 +280,7 @@ def test_check_catches_rows_not_sorted_by_id(built_copy: Path) -> None:
     rows = read(path)
     rows.reverse()
     path.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    with pytest.raises(validate.CheckError, match=r"teams\.json: rows are not sorted by id"):
+    with pytest.raises(CheckError, match=r"teams\.json: rows are not sorted by id"):
         validate.check(built_copy)
 
 
@@ -288,14 +289,14 @@ def test_check_catches_achievements_not_sorted_by_their_key(built_copy: Path) ->
     rows = read(path)
     rows.reverse()
     path.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    with pytest.raises(validate.CheckError, match="not sorted by season, competition and edition"):
+    with pytest.raises(CheckError, match="not sorted by season, competition and edition"):
         validate.check(built_copy)
 
 
 def test_manifest_lists_every_static_file_with_its_sha256(built: Built) -> None:
     static = built.path / "static"
     manifest = read(static / "manifest.json")
-    assert manifest["format_version"] == validate.FORMAT_VERSION
+    assert manifest["format_version"] == FORMAT_VERSION
     listed = manifest["file_sha256"]
     on_disk = {
         p.relative_to(static).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
@@ -309,7 +310,7 @@ def test_manifest_lists_every_static_file_with_its_sha256(built: Built) -> None:
 def test_check_catches_a_changed_byte_that_still_parses(built_copy: Path) -> None:
     path = built_copy / "static" / "venues.json"
     path.write_bytes(path.read_bytes() + b"\n")  # still valid JSON, one byte more
-    with pytest.raises(validate.CheckError, match=r"venues\.json: sha256 differs"):
+    with pytest.raises(CheckError, match=r"venues\.json: sha256 differs"):
         validate.check(built_copy)
 
 
@@ -317,7 +318,7 @@ def test_check_catches_a_missing_and_an_extra_file(built_copy: Path) -> None:
     static = built_copy / "static"
     (static / "football" / "games" / "1976-77.json").unlink()
     (static / "football" / "games" / "extra.json").write_text("[]\n", encoding="utf-8")
-    with pytest.raises(validate.CheckError) as caught:
+    with pytest.raises(CheckError) as caught:
         validate.check(built_copy)
     text = str(caught.value)
     assert "football/games/1976-77.json: file is missing" in text
@@ -325,7 +326,7 @@ def test_check_catches_a_missing_and_an_extra_file(built_copy: Path) -> None:
 
 
 def test_check_without_a_build_says_so(tmp_path: Path) -> None:
-    with pytest.raises(validate.CheckError, match="missing"):
+    with pytest.raises(CheckError, match="missing"):
         validate.check(tmp_path)
 
 
@@ -602,7 +603,7 @@ def test_check_catches_an_unsorted_or_unranked_achievement(built_copy: Path) -> 
         if row["name"] == "גביע האינטרטוטו":
             row["shelf_rank"] = None
     path.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    with pytest.raises(validate.CheckError, match="no shelf_rank"):
+    with pytest.raises(CheckError, match="no shelf_rank"):
         validate.check(built_copy)
 
 
@@ -612,7 +613,7 @@ def test_check_catches_a_duplicate_and_a_dirty_result(built_copy: Path) -> None:
     rows.append(dict(rows[-1]))
     rows[0]["result"] = "זכייה"
     path.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    with pytest.raises(validate.CheckError) as caught:
+    with pytest.raises(CheckError) as caught:
         validate.check(built_copy)
     text = str(caught.value)
     assert "appears twice" in text
@@ -626,5 +627,25 @@ def test_check_catches_an_achievement_of_another_sports_competition(built_copy: 
         "id"
     ]
     path.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    with pytest.raises(validate.CheckError, match="not a football competition"):
+    with pytest.raises(CheckError, match="not a football competition"):
         validate.check(built_copy)
+
+
+def test_a_sport_with_a_lookup_table_missing_from_the_manifest_stops_the_build(
+    data_dir: Path,
+) -> None:
+    manifest_path = data_dir / "raw" / "cargo" / "manifest.json"
+    manifest = read(manifest_path)
+    manifest["files"] = [f for f in manifest["files"] if f["path"] != "lookups/b_competitions.json"]
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+    text = build_problems(data_dir)
+    assert (
+        "basketball: lookup tables missing from the manifest: ['Basketball_Competitions']" in text
+    )
+
+
+def test_a_game_page_twice_in_the_raw_rows_stops_the_build(data_dir: Path) -> None:
+    games_file = "games/f_games/1976-77.json"
+    edit_file(data_dir, games_file, lambda rows: rows.append(dict(rows[0])))
+    first = read(data_dir / "raw" / "cargo" / games_file)[0]["_pageID"]
+    assert f"{first}: _pageID appears twice" in build_problems(data_dir)

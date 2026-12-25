@@ -17,7 +17,7 @@ in ``refusals.txt`` (``refusals.py``).
 
 import hashlib
 import json
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -47,6 +47,7 @@ from maccabipedia.dataset.tables import (
 )
 from maccabipedia.dataset.tables.common import (
     SPORT_ORDER,
+    TABLES,
     Lookup,
     RawFile,
     Row,
@@ -54,17 +55,10 @@ from maccabipedia.dataset.tables.common import (
     unescape_row,
 )
 from maccabipedia.dataset.tables.game_rows import DecodedGame
-from maccabipedia.dataset.validate import FORMAT_VERSION, CheckError
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.season_slug import season_slug
+from maccabipedia.static_files import FORMAT_VERSION, CheckError
 from maccabipedia.text.names import match_key
-
-# Lookup tables per sport: (opponents, venues, competitions).
-LOOKUP_TABLES: dict[Sport, tuple[str, str, str]] = {
-    Sport.FOOTBALL: ("Opponents", "Stadiums", "Competitions"),
-    Sport.BASKETBALL: ("Basketball_Opponents", "Basketball_Stadiums", "Basketball_Competitions"),
-    Sport.VOLLEYBALL: ("Volleyball_Opponents", "Volleyball_Stadiums", "Volleyball_Competitions"),
-}
 
 
 class BuildError(Exception):
@@ -305,6 +299,106 @@ def _ids_and_models(
     return registry, outputs
 
 
+def _read_lookups(
+    raw_files: Sequence[RawFile], problems: list[str]
+) -> dict[Sport, tuple[Lookup, Lookup, Lookup]]:
+    """Each sport's opponents, venues and competitions; a sport with a table missing is left out."""
+    lookups: dict[Sport, tuple[Lookup, Lookup, Lookup]] = {}
+    for sport, config in TABLES.items():
+        opp_table, std_table, comp_table = config.lookup_tables
+        by_table = {f.table: f for f in raw_files if f.sport == sport and f.season is None}
+        missing = [t for t in (opp_table, std_table, comp_table) if t not in by_table]
+        if missing:
+            problems.append(f"{sport.value}: lookup tables missing from the manifest: {missing}")
+            continue
+        lookups[sport] = (
+            Lookup(by_table[opp_table].rows),
+            venues.lookup(sport, by_table[std_table].rows),
+            Lookup(by_table[comp_table].rows),
+        )
+    return lookups
+
+
+def _decode_games(
+    raw_files: Sequence[RawFile],
+    lookups: Mapping[Sport, object],
+    problems: list[str],
+    stage: Callable[[str], None],
+    refused_pages: set[int],
+) -> tuple[games.GamesResult, dict[Sport, list[achievements.AchievementDraft]]]:
+    """The games and the title entries of every sport, one game page once, none for a sport
+    with no lookup tables. The two "games" and the "achievements" stages end here, in order."""
+    result = games.by_sport(raw_files, problems)
+    decoded = result.decoded
+    refused_pages |= result.refused_pages
+    stage("games")
+    entries = achievements.by_sport(raw_files, problems)
+    stage("achievements")
+    seen_pages: dict[int, Sport] = {}
+    for sport, sport_games in decoded.items():
+        if len(sport_games) + result.refused_rows[sport] != games.count_rows(raw_files, sport):
+            problems.append(f"{sport.value}: decoded game count differs from the raw rows")
+        unique: list[DecodedGame] = []
+        for game in sport_games:
+            if game.page_id in seen_pages:  # the later one is left out
+                problems.append(f"{game.page_id}: _pageID appears twice")
+                continue
+            seen_pages[game.page_id] = sport
+            unique.append(game)
+        decoded[sport] = unique
+    for sport in SPORT_ORDER:
+        if sport not in lookups:  # no lookup tables: nothing to build on
+            refused_pages.update(game.page_id for game in decoded[sport])
+            decoded[sport], entries[sport] = [], []
+    stage("games")
+    return result, entries
+
+
+def _game_seasons(raw_files: Sequence[RawFile]) -> dict[Sport, set[str]]:
+    """The season labels that have game rows, per sport."""
+    return {
+        sport: {
+            f.season
+            for f in raw_files
+            if f.rows
+            and f.sport == sport
+            and f.season is not None
+            and f.table == TABLES[sport].games_table
+        }
+        for sport in SPORT_ORDER
+    }
+
+
+def _write_checked(
+    data_dir: Path,
+    outputs: Mapping[str, Sequence[BaseModel]],
+    registry: IdRegistry,
+    raw_manifest_sha: str,
+    report: BuildReport,
+    dry_run: bool,
+    accept_fall: bool,
+) -> None:
+    """Phase 4: write to `static.new`, check it, swap, save the registry last."""
+    static, new = data_dir / output.STATIC, data_dir / output.NEW
+    try:
+        report.row_counts = output.write_new(data_dir, outputs, raw_manifest_sha, FORMAT_VERSION)
+        try:
+            report.check_summary = validate.summary(validate.check(data_dir, new))
+        except CheckError as error:
+            if not dry_run:
+                raise
+            for problem in error.problems:
+                report.refusals.append(Refusal("refusal", "check", "static", None, "", problem))
+        _check_season_pages(static, new, report, dry_run, accept_fall)
+        output.write_registry(data_dir, registry.dumps())
+        output.swap(data_dir)
+        output.publish_registry(data_dir)
+    except Exception:
+        output.discard_new(data_dir, strict=False)
+        raise
+    output.remove_old(data_dir, report.warnings)
+
+
 def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> BuildReport:
     """Build ``data/static/`` and ``data/ids.json`` from ``data/raw/cargo/``.
 
@@ -335,56 +429,12 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
         """End of a stage: its problems become refusals (and the next stage goes on)."""
         refusals.take(problems, name, table, players=players)
 
-    lookups: dict[Sport, tuple[Lookup, Lookup, Lookup]] = {}
-    for sport, (opp_table, std_table, comp_table) in LOOKUP_TABLES.items():
-        by_table = {f.table: f for f in raw_files if f.sport == sport and f.season is None}
-        missing = [t for t in (opp_table, std_table, comp_table) if t not in by_table]
-        if missing:
-            problems.append(f"{sport.value}: lookup tables missing from the manifest: {missing}")
-            continue
-        lookups[sport] = (
-            Lookup(by_table[opp_table].rows),
-            venues.lookup(sport, by_table[std_table].rows),
-            Lookup(by_table[comp_table].rows),
-        )
+    lookups = _read_lookups(raw_files, problems)
     stage("lookups")
-
-    result = games.by_sport(raw_files, problems)
-    decoded, report.result_checks_skipped = result.decoded, result.result_checks_skipped
-    refused_pages |= result.refused_pages
-    stage("games")
-    entries = achievements.by_sport(raw_files, problems)
-    stage("achievements")
-    seen_pages: dict[int, Sport] = {}
-    for sport, sport_games in decoded.items():
-        if len(sport_games) + result.refused_rows[sport] != games.count_rows(raw_files, sport):
-            problems.append(f"{sport.value}: decoded game count differs from the raw rows")
-        unique: list[DecodedGame] = []
-        for game in sport_games:
-            if game.page_id in seen_pages:  # the later one is left out
-                problems.append(f"{game.page_id}: _pageID appears twice")
-                continue
-            seen_pages[game.page_id] = sport
-            unique.append(game)
-        decoded[sport] = unique
-    for sport in SPORT_ORDER:
-        if sport not in lookups:  # no lookup tables: nothing to build on
-            refused_pages.update(game.page_id for game in decoded[sport])
-            decoded[sport], entries[sport] = [], []
-    stage("games")
-
-    game_seasons = {
-        sport: {
-            f.season
-            for f in raw_files
-            if f.rows
-            and f.sport == sport
-            and f.season is not None
-            and f.table == games.GAMES_TABLES[sport]
-        }
-        for sport in SPORT_ORDER
-    }
-    drafts = _collect_drafts(decoded, entries, lookups, game_seasons, problems)
+    result, entries = _decode_games(raw_files, lookups, problems, stage, refused_pages)
+    decoded = result.decoded
+    report.result_checks_skipped = result.result_checks_skipped
+    drafts = _collect_drafts(decoded, entries, lookups, _game_seasons(raw_files), problems)
     refused_pages |= drafts.refused_pages
     stage("drafts")
     title_parts = title_games.collect(raw_files, decoded, entries, problems)
@@ -395,53 +445,26 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
     stage("squad")
     song_parts = songs.collect(raw_files, data_dir / "chords", problems)
     stage("songs", songs.SONGS_TABLE)
-    report.warnings = [
-        *recovered,
-        *drafts.warnings,
-        *result.warnings,
-        *parts.warnings,
-        *squad_parts.warnings,
-        *title_parts.warnings,
-        *song_parts.warnings,
+    # (stage, table, warnings), in the order the report lists them.
+    warned = [
+        ("drafts", "", drafts.warnings),
+        ("games", "", result.warnings),
+        ("boxscores", "", parts.warnings),
+        ("squad", "", squad_parts.warnings),
+        ("title_games", title_games.TITLE_GAMES_TABLE, title_parts.warnings),
+        ("songs", songs.SONGS_TABLE, song_parts.warnings),
     ]
-    for warning in drafts.warnings:
-        refusals.add("warning", "drafts", "", warning)
-    for warning in result.warnings:
-        refusals.add("warning", "games", "", warning)
-    for warning in parts.warnings:
-        refusals.add("warning", "boxscores", "", warning)
-    for warning in squad_parts.warnings:
-        refusals.add("warning", "squad", "", warning)
-    for warning in title_parts.warnings:
-        refusals.add("warning", "title_games", title_games.TITLE_GAMES_TABLE, warning)
-    for warning in song_parts.warnings:
-        refusals.add("warning", "songs", songs.SONGS_TABLE, warning)
+    report.warnings = [*recovered, *(text for _, _, texts in warned for text in texts)]
+    for name, table, texts in warned:
+        for text in texts:
+            refusals.add("warning", name, table, text)
     refused = [r.value for r in report.refusals if r.kind == "refusal"]
     if refused and not dry_run:
         raise BuildError(refused)
     registry, outputs = _ids_and_models(
         data_dir, drafts, decoded, entries, title_parts, parts, squad_parts, song_parts
     )
-
-    # Phase 4: write to `static.new`, check it, swap, save the registry last.
-    static, new = data_dir / output.STATIC, data_dir / output.NEW
-    try:
-        report.row_counts = output.write_new(data_dir, outputs, raw_manifest_sha, FORMAT_VERSION)
-        try:
-            report.check_summary = validate.summary(validate.check(data_dir, new))
-        except CheckError as error:
-            if not dry_run:
-                raise
-            for problem in error.problems:
-                report.refusals.append(Refusal("refusal", "check", "static", None, "", problem))
-        _check_season_pages(static, new, report, dry_run, accept_fall)
-        output.write_registry(data_dir, registry.dumps())
-        output.swap(data_dir)
-        output.publish_registry(data_dir)
-    except Exception:
-        output.discard_new(data_dir, strict=False)
-        raise
-    output.remove_old(data_dir, report.warnings)
+    _write_checked(data_dir, outputs, registry, raw_manifest_sha, report, dry_run, accept_fall)
     return report
 
 

@@ -7,7 +7,7 @@ cannot slip in. Load files with ``model_validate_json`` / ``TypeAdapter.validate
 
 No field has a default: a file written before a field existed must fail to parse, because
 the API start checks only hashes and shape (T43). A change that keeps the shape but changes
-what a field means raises ``validate.FORMAT_VERSION``.
+what a field means raises ``static_files.FORMAT_VERSION``.
 """
 
 from datetime import date

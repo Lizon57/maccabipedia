@@ -12,6 +12,10 @@ class Sport(StrEnum):
     VOLLEYBALL = "volleyball"
 
 
+# The sports whose season page has a captain and staff text (football's is prose only).
+HAS_SEASON_TEXT = (Sport.BASKETBALL, Sport.VOLLEYBALL)
+
+
 class HomeAway(IntEnum):
     HOME = 1
     AWAY = 2

@@ -6,5 +6,5 @@ import sys
 
 import maccabipedia.api.cli  # noqa: F401
 
-FORBIDDEN = ("maccabipedia.cli", "maccabipedia.cargo", "maccabipedia.dataset.build")
+FORBIDDEN = ("maccabipedia.cli", "maccabipedia.cargo", "maccabipedia.dataset")
 print(json.dumps([name for name in sorted(sys.modules) if name.startswith(FORBIDDEN)]))

@@ -14,6 +14,7 @@ from maccabipedia.dataset import build, validate, validate_groups
 from maccabipedia.dataset.tables import groups, teams
 from maccabipedia.dataset.tables.common import Lookup
 from maccabipedia.domain.models import Competition, Team, Venue
+from maccabipedia.static_files import CheckError
 from maccabipedia.text.names import match_key
 from tests.dataset.helpers import read_static
 from tests.sample import DISAGREED, NEW_NAME, add_renames
@@ -191,6 +192,6 @@ def test_the_full_check_reads_the_groups_of_every_table(built_copy: Path) -> Non
     rows: list[dict[str, Any]] = json.loads(path.read_text(encoding="utf-8"))
     rows[0]["group_id"] = 999_999
     path.write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    with pytest.raises(validate.CheckError) as raised:
+    with pytest.raises(CheckError) as raised:
         validate.check(built_copy)
     assert any("football/teams.json" in p and "is no row" in p for p in raised.value.problems)

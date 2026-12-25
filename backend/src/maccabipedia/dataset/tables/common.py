@@ -5,11 +5,14 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from maccabipedia.cargo.config import SPORTS, SportConfig
 from maccabipedia.domain.enums import Sport
 from maccabipedia.text.names import canonical_text, decode_entities, match_key
 
 Row = Mapping[str, Any]
 SPORT_ORDER = list(Sport)
+# The wiki tables and files of each sport: `cargo/config.py` is the one list.
+TABLES: dict[Sport, SportConfig] = {Sport(config.sport): config for config in SPORTS}
 
 
 def unescape_value(value: Any) -> Any:

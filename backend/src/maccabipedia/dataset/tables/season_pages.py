@@ -14,13 +14,12 @@ from maccabipedia.dataset.ids import IdRegistry, person_key
 from maccabipedia.dataset.tables.common import RawFile, page_id_of
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import SeasonCaptain, SeasonStaff
+from maccabipedia.domain.season_slug import season_page_label
 from maccabipedia.text.names import canonical_text, is_placeholder_name, match_key
 
 SEASON_PAGES_TABLE = "season_pages"
 CAPTAIN_PARAMETERS = ("קפטן", "קפטנים")
 STAFF_PARAMETER = "צוות מקצועי"
-# The season page's title, with the sport's namespace (`כדורסל:עונת 2011/12`).
-_TITLE = re.compile(r"(?:[^:]+:)?עונת (\d{4}(?:/\d{2})?)")
 
 
 @dataclass(frozen=True)
@@ -130,14 +129,13 @@ def collect(
         seen: set[str] = set()
         for row in sorted(rows, key=lambda r: page_id_of(r) or 0):
             title = canonical_text(str(row.get("_pageName", "")))
-            found = _TITLE.fullmatch(title)
+            label = season_page_label(title)
             text = row.get("wikitext")
-            if found is None or not isinstance(text, str):
+            if label is None or not isinstance(text, str):
                 problems.append(
                     f"{sport.value} season page {row.get('_pageID')} {title!r}: not a season page"
                 )
                 continue
-            label = found.group(1)
             if label in seen:
                 problems.append(f"{sport.value} season {label} has two season pages")
                 continue

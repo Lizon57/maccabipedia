@@ -3,7 +3,23 @@
 import re
 from datetime import date
 
+# A season label as text: one year (`1937`) or two (`1976/77`, `1966/68`).
+LABEL_PATTERN = r"\d{4}(?:/\d{2})?"
 _LABEL = re.compile(r"(\d{4})(?:/(\d{2}))?")
+_LABEL_ONLY = re.compile(LABEL_PATTERN)
+# A season page's title, with the sport's namespace (`כדורסל:עונת 2011/12`).
+_PAGE_TITLE = re.compile(rf"(?:[^:]+:)?עונת ({LABEL_PATTERN})")
+
+
+def is_season_label(text: str) -> bool:
+    """The whole text is a season label (`1976/77`, `1937`)."""
+    return _LABEL_ONLY.fullmatch(text) is not None
+
+
+def season_page_label(title: str) -> str | None:
+    """The label in a season page's title, `[namespace:]עונת <label>`; None for any other."""
+    found = _PAGE_TITLE.fullmatch(title)
+    return None if found is None else found.group(1)
 
 
 def season_slug(label: str) -> str:

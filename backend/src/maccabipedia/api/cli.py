@@ -10,8 +10,8 @@ import uvicorn
 from maccabipedia.api.app import create_app, spec_text
 from maccabipedia.api.store.static import StaticStore
 from maccabipedia.console import use_utf8_output
-from maccabipedia.dataset.validate import CheckError
 from maccabipedia.paths import default_data_dir
+from maccabipedia.static_files import CheckError
 
 # uvicorn closes a connection left idle for 5 s by default; the web server's `/api` rewrite keeps
 # idle connections with no limit of its own and can send a request on one just being closed:

@@ -61,7 +61,12 @@ def build_leaders(
             tally.add(rows, countable, took_part)
     if not any(count for count in tallies[ALL].recorded.values()):
         return None
-    names = {person.id: person.name for person in people.values()}
+    names = {
+        person: people[person].name
+        for tally in tallies.values()
+        for totals in tally.totals.values()
+        for person in totals
+    }
     order: list[LeaderKindName] = [ALL, *_KINDS.values()]
     kinds: list[LeaderKind] = []
     shown: set[int] = set()

@@ -5,13 +5,13 @@ names another year (a cup played twice on the page of ``1966/68``: ``1966/67``, 
 that column is its ``edition`` (D100).
 """
 
-import re
 from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 
 from maccabipedia.dataset.ids import IdRegistry, competition_key, season_key
 from maccabipedia.dataset.tables.common import (
     SPORT_ORDER,
+    TABLES,
     Lookup,
     RawFile,
     Row,
@@ -20,19 +20,11 @@ from maccabipedia.dataset.tables.common import (
     text,
 )
 from maccabipedia.dataset.tables.competitions import CompetitionDraft, lookup_draft
-from maccabipedia.dataset.tables.games import GAMES_TABLES
-from maccabipedia.dataset.tables.player_rows import PLAYERS_TABLES
 from maccabipedia.domain import shelf
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import Achievement
-from maccabipedia.domain.season_slug import is_multi_year
+from maccabipedia.domain.season_slug import is_multi_year, season_page_label
 from maccabipedia.text.names import match_key
-
-ACHIEVEMENTS_TABLES: dict[Sport, str] = {
-    Sport.FOOTBALL: "Achievements",
-    Sport.BASKETBALL: "Basketball_Achievements",
-    Sport.VOLLEYBALL: "Volleyball_Achievements",
-}
 
 
 @dataclass(frozen=True)
@@ -45,10 +37,6 @@ class AchievementDraft:
     page_id: int
     page_name: str
     edition: str | None = None  # the entry's own year label, when it is not its page's
-
-
-# The season page's title, with the namespace of basketball and volleyball (`כדורסל:עונת 2011/12`).
-_SEASON_PAGE = re.compile(r"(?:[^:]+:)?עונת (\d{4}(?:/\d{2})?)")
 
 
 def where(sport: Sport, entry: AchievementDraft) -> str:
@@ -66,9 +54,9 @@ def by_sport(
         if raw_file.season is None:
             continue
         sport = raw_file.sport
-        if raw_file.table in (GAMES_TABLES[sport], PLAYERS_TABLES[sport.value]):
+        if raw_file.table in (TABLES[sport].games_table, TABLES[sport].players_table):
             continue
-        if raw_file.table != ACHIEVEMENTS_TABLES[sport]:
+        if raw_file.table != TABLES[sport].achievements_table:
             problems.append(f"{raw_file.table}: a seasonal table the build does not know")
             continue
         for row in raw_file.rows:
@@ -87,7 +75,7 @@ def decode(row: Row, raw_file: RawFile, problems: list[str]) -> AchievementDraft
     elif column != raw_file.season:
         found.append(f"Season {column!r} is in the {raw_file.season!r} file")
     page_name = text(row.get("_pageName"))
-    page_season = _SEASON_PAGE.fullmatch(page_name) if page_name is not None else None
+    page_season = season_page_label(page_name) if page_name is not None else None
     if page_season is None:
         found.append(f"_pageName is not a season page: {row.get('_pageName')!r}")
     competition = text(row.get("Competition"))
@@ -106,7 +94,7 @@ def decode(row: Row, raw_file: RawFile, problems: list[str]) -> AchievementDraft
         return None
     assert competition is not None and isinstance(page_id, int) and page_name is not None
     assert column is not None and page_season is not None
-    label = page_season.group(1)
+    label = page_season
     edition = column if column != label else None
     return AchievementDraft(label, competition, result, page_id, page_name, edition)
 

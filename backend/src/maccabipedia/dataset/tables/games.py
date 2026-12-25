@@ -12,21 +12,13 @@ from maccabipedia.dataset.ids import (
     team_key,
     venue_key,
 )
-from maccabipedia.dataset.tables.common import SPORT_ORDER, RawFile
+from maccabipedia.dataset.tables.common import SPORT_ORDER, TABLES, RawFile
 from maccabipedia.dataset.tables.game_rows import DecodedGame, decode_games
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import Game
 from maccabipedia.domain.rules import derive_result
 from maccabipedia.domain.season_slug import date_allowed, date_in_label
 from maccabipedia.text.names import match_key
-
-# The seasonal games table per sport.
-GAMES_TABLES: dict[Sport, str] = {
-    Sport.FOOTBALL: "Football_Games",
-    Sport.BASKETBALL: "Basketball_Games",
-    Sport.VOLLEYBALL: "Volleyball_Games",
-}
-
 
 # Games where the wiki's ``ResultOpt`` differs from the result the played score gives, known and
 # kept (T12, Q3): volleyball 37467 lost the sets 1:3 and won the golden set; the golden set is
@@ -54,7 +46,7 @@ def by_sport(raw_files: Sequence[RawFile], problems: list[str]) -> GamesResult:
     """
     result = GamesResult({sport: [] for sport in SPORT_ORDER})
     for raw_file in raw_files:
-        if raw_file.season is None or raw_file.table != GAMES_TABLES[raw_file.sport]:
+        if raw_file.season is None or raw_file.table != TABLES[raw_file.sport].games_table:
             continue
         games, found, refused_ids = decode_games(raw_file.rows, raw_file.sport)
         problems.extend(found)
@@ -110,7 +102,7 @@ def count_rows(raw_files: Sequence[RawFile], sport: Sport) -> int:
     return sum(
         len(f.rows)
         for f in raw_files
-        if f.sport == sport and f.season is not None and f.table == GAMES_TABLES[sport]
+        if f.sport == sport and f.season is not None and f.table == TABLES[sport].games_table
     )
 
 

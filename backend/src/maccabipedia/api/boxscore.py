@@ -22,8 +22,8 @@ from maccabipedia.domain.appearances import BASKETBALL_STATS, BoxscoreRows
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import BasketballLine as BasketballLineRow
 from maccabipedia.domain.models import Lineup, Person, SideName
+from maccabipedia.text.names import MACCABI_NAME
 
-MACCABI_NAME = "מכבי תל אביב"
 SIDES: tuple[SideName, SideName] = ("maccabi", "opponent")
 
 

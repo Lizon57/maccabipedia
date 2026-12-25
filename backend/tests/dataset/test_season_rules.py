@@ -22,9 +22,12 @@ from maccabipedia.domain.season_slug import (
     date_allowed,
     date_in_label,
     is_multi_year,
+    is_season_label,
+    season_page_label,
     season_slug,
     season_years,
 )
+from maccabipedia.static_files import CheckError
 from maccabipedia.text.names import match_key
 from tests.dataset.helpers import (
     add_raw_file,
@@ -51,6 +54,21 @@ from tests.dataset.helpers import (
 def test_season_years_and_multi_year(label: str, years: tuple[int, int], multi: bool) -> None:
     assert season_years(label) == years
     assert is_multi_year(label) is multi
+
+
+def test_a_season_label_and_a_season_page_title() -> None:
+    assert [is_season_label(t) for t in ("1937", "1976/77", "1976-77", "1976/7", " 1937")] == [
+        True,
+        True,
+        False,
+        False,
+        False,
+    ]
+    assert season_page_label("עונת 1976/77") == "1976/77"
+    assert season_page_label("כדורסל:עונת 2011/12") == "2011/12"
+    assert season_page_label("עונת 1937") == "1937"
+    for other in ("עונת  1976/77", "עונת 76/77", "משחק 1976/77", "כדורסל:כדורסל:עונת 1976/77"):
+        assert season_page_label(other) is None
 
 
 @pytest.mark.parametrize("label", ["1976-77", "76/77", "1976/1977", "", "אחר"])
@@ -85,7 +103,7 @@ def test_check_wants_seasons_in_year_order_and_a_known_shape(built_copy: Path) -
     rows = json.loads(path.read_text(encoding="utf-8"))
     rows.reverse()
     path.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    with pytest.raises(validate.CheckError, match="not sorted by first, then last year"):
+    with pytest.raises(CheckError, match="not sorted by first, then last year"):
         validate.check(built_copy)
 
 
@@ -95,7 +113,7 @@ def test_check_refuses_a_season_label_of_an_unknown_shape(built_copy: Path) -> N
     rows = json.loads(path.read_text(encoding="utf-8"))
     rows.append({"id": 10_000_000, "label": "1976/1977", "start_year": 1976})
     path.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    with pytest.raises(validate.CheckError, match=r"1976/1977.*has an unknown shape"):
+    with pytest.raises(CheckError, match=r"1976/1977.*has an unknown shape"):
         validate.check(built_copy)
 
 
@@ -218,7 +236,7 @@ def test_check_allows_a_game_one_year_around_the_season(
     if fits:
         validate.check(built_copy)
     else:
-        with pytest.raises(validate.CheckError, match="is outside 1976/77"):
+        with pytest.raises(CheckError, match="is outside 1976/77"):
             validate.check(built_copy)
 
 
@@ -384,7 +402,7 @@ def test_check_allows_repeats_only_with_an_edition_or_on_a_multi_year_season(
     rows = json.loads(path.read_text(encoding="utf-8"))
     rows.append(dict(rows[-1], edition="1975/76"))
     path.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    with pytest.raises(validate.CheckError, match=r"an edition, but season .* is one season"):
+    with pytest.raises(CheckError, match=r"an edition, but season .* is one season"):
         validate.check(built_copy)
 
 

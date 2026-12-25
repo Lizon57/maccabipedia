@@ -7,6 +7,7 @@ from typing import Any
 import pytest
 
 from maccabipedia.dataset import build, validate
+from maccabipedia.static_files import CheckError
 from tests.conftest import Built, assert_unchanged, digest_files
 from tests.dataset.fixtures import boxscores as fx
 from tests.dataset.helpers import (
@@ -330,7 +331,7 @@ def test_validate_catches_an_event_on_a_missing_line(data_dir: Path) -> None:
     path.write_text(text, encoding="utf-8", newline="\n")
     manifest = data_dir / "static" / "manifest.json"
     # the hash no longer matches either: both problems are listed
-    with pytest.raises(validate.CheckError, match="has no line 99"):
+    with pytest.raises(CheckError, match="has no line 99"):
         validate.check(data_dir)
     assert manifest.exists()
 

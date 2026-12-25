@@ -10,9 +10,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from maccabipedia.dataset.tables import games
-from maccabipedia.dataset.tables.common import RawFile, page_id_of
-from maccabipedia.dataset.tables.player_rows import PLAYERS_TABLES
+from maccabipedia.dataset.tables.common import TABLES, RawFile, page_id_of
 from maccabipedia.domain.enums import Sport
 
 REFUSALS_FILE = "refusals.txt"
@@ -43,8 +41,7 @@ class Refusals:
         self.sports: dict[int, Sport] = {}
         for raw_file in raw_files:
             is_games = (
-                raw_file.season is not None
-                and raw_file.table == (games.GAMES_TABLES[raw_file.sport])
+                raw_file.season is not None and raw_file.table == TABLES[raw_file.sport].games_table
             )
             for row in raw_file.rows:
                 page_id, name = page_id_of(row), row.get("_pageName")
@@ -66,8 +63,8 @@ class Refusals:
             sport = stranger.group(1) if stranger else None
             if sport is None and page_id in self.sports:
                 sport = self.sports[page_id].value
-            if players and sport in PLAYERS_TABLES:
-                table = PLAYERS_TABLES[sport]
+            if players and sport in {s.value for s in TABLES}:
+                table = TABLES[Sport(sport)].players_table
         elif match := _TABLE_AND_ID.match(text):
             table, page_id = match.group(1), int(match.group(2))
         value = " ".join(text.split())

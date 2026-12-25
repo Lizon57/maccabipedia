@@ -1,0 +1,71 @@
+"""The static files as the API start reads them: the manifest, the format version, the hashes and
+the one parser of a row file. No build or check code: the API imports only this (T65)."""
+
+import hashlib
+import json
+from collections.abc import Sequence
+from functools import cache
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel, TypeAdapter
+
+FORMAT_VERSION = 3
+
+
+class CheckError(Exception):
+    """The static files have problems; ``problems`` lists them all."""
+
+    def __init__(self, problems: Sequence[str]) -> None:
+        self.problems = list(problems)
+        shown = "\n".join(f"  {problem}" for problem in self.problems[:100])
+        more = len(self.problems) - 100
+        suffix = f"\n  ... and {more} more" if more > 0 else ""
+        super().__init__(f"check failed with {len(self.problems)} problem(s):\n{shown}{suffix}")
+
+
+@cache
+def _adapter[M: BaseModel](model: type[M]) -> TypeAdapter[list[M]]:
+    """One list adapter per model: building one per file would cost 0.4 s on the whole wiki."""
+    return TypeAdapter(list[model])  # type: ignore[valid-type]
+
+
+def read_rows[M: BaseModel](path: Path, model: type[M]) -> list[M]:
+    """The one parser of a static file (raises ``ValidationError``); field order is the hash's."""
+    return _adapter(model).validate_json(path.read_bytes())
+
+
+def _check_file_hashes(static: Path, expected: dict[str, str], problems: list[str]) -> None:
+    """Every file under ``static/`` except the manifest is listed, and its bytes match."""
+    on_disk = {
+        path.relative_to(static).as_posix(): path
+        for path in static.rglob("*")
+        if path.is_file() and path != static / "manifest.json"
+    }
+    problems += [
+        f"{name}: file is not in manifest.json" for name in sorted(on_disk.keys() - expected.keys())
+    ]
+    problems += [f"{name}: file is missing" for name in sorted(expected.keys() - on_disk.keys())]
+    for name in sorted(on_disk.keys() & expected.keys()):
+        if hashlib.sha256(on_disk[name].read_bytes()).hexdigest() != expected[name]:
+            problems.append(f"{name}: sha256 differs from manifest.json")
+
+
+def check_manifest(static: Path, problems: list[str]) -> dict[str, Any]:
+    """The manifest, its format version and every file's hash; raises when there is no manifest."""
+    manifest_path = static / "manifest.json"
+    if not manifest_path.exists():
+        raise CheckError([f"{manifest_path}: missing (run `mp-data build`)"])
+    manifest: dict[str, Any] = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if manifest.get("format_version") != FORMAT_VERSION:
+        problems.append(f"manifest.json: format_version is not {FORMAT_VERSION}")
+    _check_file_hashes(static, manifest.get("file_sha256", {}), problems)
+    return manifest
+
+
+def check_files(data_dir: Path) -> None:
+    """The cheap part of ``check``, run at API start: no row is read; raises ``CheckError``."""
+    problems: list[str] = []
+    check_manifest(data_dir / "static", problems)
+    if problems:
+        raise CheckError(problems)

@@ -8,7 +8,7 @@ from typing import Protocol
 
 from pydantic import BaseModel
 
-from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.enums import HAS_SEASON_TEXT, Sport
 from maccabipedia.domain.models import Person, Profile, Season, SeasonCaptain, SeasonStaff
 from maccabipedia.domain.season_slug import season_slug
 from maccabipedia.domain.squad import POSITION_OF_CODE
@@ -18,9 +18,6 @@ class Loader(Protocol):
     """Reads one file with its model, reporting problems (``validate._load`` for the static dir)."""
 
     def __call__[M: BaseModel](self, path: Path, model: type[M]) -> list[M]: ...
-
-
-HAS_SEASON_TEXT = (Sport.BASKETBALL, Sport.VOLLEYBALL)
 
 
 def _is_partial_date(value: str) -> bool:

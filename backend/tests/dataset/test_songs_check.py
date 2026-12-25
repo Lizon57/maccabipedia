@@ -9,6 +9,7 @@ from typing import Any
 import pytest
 
 from maccabipedia.dataset import validate
+from maccabipedia.static_files import CheckError
 
 
 @pytest.fixture
@@ -39,13 +40,13 @@ def test_the_sample_songs_pass_the_check(copy: Path) -> None:
 
 def test_notes_must_be_numbered_from_one(copy: Path) -> None:
     edit(copy, lambda rows: first_song(rows)["line_notes"][0].update(number=5))
-    with pytest.raises(validate.CheckError, match="line notes are not numbered"):
+    with pytest.raises(CheckError, match="line notes are not numbered"):
         validate.check(copy)
 
 
 def test_a_line_may_not_point_to_a_note_that_does_not_exist(copy: Path) -> None:
     edit(copy, lambda rows: first_song(rows)["stanzas"][0][0].update(notes=[1, 99]))
-    with pytest.raises(validate.CheckError, match="points to a note twice or to one"):
+    with pytest.raises(CheckError, match="points to a note twice or to one"):
         validate.check(copy)
 
 
@@ -55,23 +56,23 @@ def test_a_footnote_must_point_to_a_source_and_have_no_text(copy: Path) -> None:
         run.update(source=7)
 
     edit(copy, change)
-    with pytest.raises(validate.CheckError, match="a footnote points to source 7"):
+    with pytest.raises(CheckError, match="a footnote points to source 7"):
         validate.check(copy)
 
 
 def test_a_youtube_video_needs_an_eleven_character_id(copy: Path) -> None:
     edit(copy, lambda rows: first_song(rows)["videos"][0].update(youtube_id="short"))
-    with pytest.raises(validate.CheckError, match="wrong YouTube ID"):
+    with pytest.raises(CheckError, match="wrong YouTube ID"):
         validate.check(copy)
 
 
 def test_a_chord_shape_needs_six_frets(copy: Path) -> None:
     edit(copy, lambda rows: first_song(rows)["chords"]["shapes"][0].update(frets="x0221"))
-    with pytest.raises(validate.CheckError, match="six frets"):
+    with pytest.raises(CheckError, match="six frets"):
         validate.check(copy)
 
 
 def test_a_song_page_may_appear_once(copy: Path) -> None:
     edit(copy, lambda rows: rows[1].update(wiki_page_id=900001))
-    with pytest.raises(validate.CheckError, match="song wiki_page_id 900001 used 2 times"):
+    with pytest.raises(CheckError, match="song wiki_page_id 900001 used 2 times"):
         validate.check(copy)

@@ -7,7 +7,6 @@ Two scopes: ``slice`` (the seasons in ``config.py``, today's committed data) and
 import hashlib
 import json
 import os
-import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -17,12 +16,10 @@ from typing import Any
 
 from maccabipedia.cargo import config
 from maccabipedia.cargo.client import CargoClient, CargoError
-from maccabipedia.domain.season_slug import season_slug
+from maccabipedia.domain.season_slug import is_season_label, season_slug
 
 MANIFEST_VERSION = 1
 SCOPES = ("slice", "all")
-# `YYYY` or `YYYY/YY`: the only label shapes the build knows (any other stops the export).
-SEASON_LABEL = re.compile(r"\d{4}(/\d{2})?")
 # A fetched file is compared with the wiki's COUNT(*); the wiki is edited meanwhile, so a
 # different count means fetching again, this many times in all.
 FETCH_ATTEMPTS = 3
@@ -63,7 +60,7 @@ def discover(client: CargoClient) -> dict[str, SportSeasons]:
             client.season_counts(sport.achievements_table),
         )
         labels = {*found[sport.sport].games, *found[sport.sport].titles}
-        bad = sorted(label for label in labels if not SEASON_LABEL.fullmatch(label))
+        bad = sorted(label for label in labels if not is_season_label(label))
         if bad:
             raise CargoError(f"{sport.sport}: season labels of an unknown shape: {bad}")
     return found

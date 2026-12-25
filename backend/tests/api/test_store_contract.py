@@ -21,11 +21,11 @@ from maccabipedia.api.schemas.game import Boxscore, GameDetail
 from maccabipedia.api.store.base import Store
 from maccabipedia.api.store.static import StaticStore
 from maccabipedia.dataset import validate
-from maccabipedia.dataset.validate import CheckError
 from maccabipedia.domain import shelf
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import Achievement, Competition, Game
 from maccabipedia.domain.season_slug import season_slug
+from maccabipedia.static_files import FORMAT_VERSION, CheckError
 from tests.sample import SECOND_COACH
 
 
@@ -269,9 +269,7 @@ def test_start_up_refuses_another_format_version(data_copy: Path) -> None:
     manifest = json.loads(path.read_text("utf-8"))
     manifest["format_version"] = 1
     path.write_text(json.dumps(manifest), "utf-8")
-    assert _start_problems(data_copy) == [
-        f"manifest.json: format_version is not {validate.FORMAT_VERSION}"
-    ]
+    assert _start_problems(data_copy) == [f"manifest.json: format_version is not {FORMAT_VERSION}"]
 
 
 def _games(data_copy: Path) -> list[dict[str, Any]]:
@@ -313,21 +311,15 @@ def test_start_up_names_a_file_that_is_cut_off(data_copy: Path) -> None:
     assert problem.startswith(f"{GAMES_FILE}: 1 invalid value(s), the first")
 
 
-def test_start_up_does_not_run_the_row_rules(
-    data_copy: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Rows that break a rule with the hashes right start (only `mp-data check` tells, D112),
-    and the start never calls `validate.check`."""
+def test_start_up_does_not_run_the_row_rules(data_copy: Path) -> None:
+    """Rows that break a rule with the hashes right start (only `mp-data check` tells, D112);
+    that the start cannot run the check is `test_paths.py`: it imports no `dataset` module."""
     rows = _games(data_copy)
     rows.reverse()  # games no longer sorted by date and id
     _rewrite(data_copy, GAMES_FILE, rows)
     with pytest.raises(CheckError, match="not sorted by date and id"):
         validate.check(data_copy)
 
-    def refuse(*_: object, **__: object) -> None:
-        raise AssertionError("the start must not run validate.check")
-
-    monkeypatch.setattr(validate, "check", refuse)
     store = StaticStore.load(data_copy)
     assert store.sports()
 

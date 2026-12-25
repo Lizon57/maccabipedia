@@ -23,8 +23,8 @@ from maccabipedia.domain import rules
 from maccabipedia.domain.appearances import BoxscoreRows
 from maccabipedia.domain.enums import HomeAway, Sport
 from maccabipedia.domain.models import Game, Person, Team
+from maccabipedia.text.names import UNKNOWN
 
-UNKNOWN_CLUB = "לא ידוע"
 MEMORY_AFTER = 5  # a view with this many games or fewer has no memory games
 LEADER_ROWS = 30  # rows a leaders list sends: a club's lists run to hundreds of players (T60)
 
@@ -72,8 +72,13 @@ def club_index(
     return {
         group_id: OpponentRows(sport, refs, group_id, teams[group_id], rows, boxes, people, pages)
         for group_id, rows in official.items()
-        if teams[group_id][0].group_name != UNKNOWN_CLUB
+        if not _is_unknown(teams[group_id][0].group_name)
     }
+
+
+def _is_unknown(club_name: str) -> bool:
+    """A club the wiki names `לא ידוע` has no page."""
+    return club_name == UNKNOWN
 
 
 def _latest(games: Sequence[Game]) -> Game:
@@ -150,7 +155,7 @@ def build_opponent(rows: OpponentRows) -> OpponentPage | None:
         return None
     refs, sport = rows.refs, rows.sport
     name = refs.teams[_latest(rows.games).opponent_id].group_name
-    if name == UNKNOWN_CLUB:
+    if _is_unknown(name):
         return None
     by_name: dict[str, list[Game]] = defaultdict(list)
     for game in rows.games:

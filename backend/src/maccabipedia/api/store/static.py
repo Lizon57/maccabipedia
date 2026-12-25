@@ -1,6 +1,6 @@
 """StaticStore: `data/static/` loaded once into memory (D65).
 
-`load` runs `validate.check_files` first (manifest, format version and hashes; a `CheckError`
+`load` runs `check_files` first (manifest, format version and hashes; a `CheckError`
 stops start-up), then parses each file with its dataset model, a file that does not fit its model
 being a `CheckError` too, and builds the indexes. The row rules are `mp-data check`'s, run by the
 build and CI, not at start (D112). After that it is read-only, so it is safe to share across
@@ -26,10 +26,8 @@ from maccabipedia.api.season import SeasonRows
 from maccabipedia.api.site import SportRows
 from maccabipedia.api.song import SongIndex
 from maccabipedia.api.store.base import RecordStore
-from maccabipedia.dataset import validate
-from maccabipedia.dataset.validate_squad import HAS_SEASON_TEXT
 from maccabipedia.domain.appearances import BoxscoreRows
-from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.enums import HAS_SEASON_TEXT, Sport
 from maccabipedia.domain.models import (
     Achievement,
     BasketballLine,
@@ -50,6 +48,7 @@ from maccabipedia.domain.models import (
     VolleyballLine,
 )
 from maccabipedia.domain.season_slug import season_slug
+from maccabipedia.static_files import CheckError, check_files, read_rows
 
 
 def _name(path: Path) -> str:
@@ -61,15 +60,15 @@ def _name(path: Path) -> str:
 def _read[M: BaseModel](path: Path, model: type[M]) -> list[M]:
     """One file's rows; a missing file or one that does not fit its model stops start-up."""
     if not path.exists():
-        raise validate.CheckError([f"{_name(path)}: file is missing (run `mp-data build`)"])
+        raise CheckError([f"{_name(path)}: file is missing (run `mp-data build`)"])
     try:
-        return validate.read_rows(path, model)
+        return read_rows(path, model)
     except ValidationError as error:
         first = error.errors()[0]
         where = ", ".join(
             f"{'row' if index == 0 else 'field'} {part}" for index, part in enumerate(first["loc"])
         )
-        raise validate.CheckError(
+        raise CheckError(
             [
                 f"{_name(path)}: {error.error_count()} invalid value(s), the first"
                 f"{' at ' + where if where else ''}: {first['msg']} (run `mp-data build`)"
@@ -178,7 +177,7 @@ class StaticStore(RecordStore):
 
     @classmethod
     def load(cls, data_dir: Path) -> Self:
-        validate.check_files(data_dir)  # raises CheckError with every problem
+        check_files(data_dir)  # raises CheckError with every problem
         static = data_dir / "static"
         data_version = hashlib.sha256((static / "manifest.json").read_bytes()).hexdigest()
         seasons = _read(static / "seasons.json", Season)

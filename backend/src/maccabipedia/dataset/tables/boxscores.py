@@ -13,12 +13,10 @@ from pydantic import BaseModel
 
 from maccabipedia.dataset.ids import IdRegistry, game_key
 from maccabipedia.dataset.tables import events, lineups, officials, periods, player_lines
-from maccabipedia.dataset.tables.common import RawFile, Row, page_id_of
+from maccabipedia.dataset.tables.common import TABLES, RawFile, Row, page_id_of
 from maccabipedia.dataset.tables.game_rows import DecodedGame
-from maccabipedia.dataset.tables.games import GAMES_TABLES
 from maccabipedia.dataset.tables.people import People, key_of
 from maccabipedia.dataset.tables.player_rows import (
-    PLAYERS_TABLES,
     Decoded,
     decode_basketball,
     decode_football,
@@ -98,7 +96,7 @@ def collect(
             for raw_file in raw_files
             if raw_file.sport == sport
             and raw_file.season is not None
-            and raw_file.table == PLAYERS_TABLES[sport.value]
+            and raw_file.table == TABLES[sport].players_table
             for row in raw_file.rows
         ]
         mine.decoded = _decode_pages(sport, player_rows, page_ids, refused_pages, problems)
@@ -108,7 +106,7 @@ def collect(
             for raw_file in raw_files
             if raw_file.sport == sport
             and raw_file.season is not None
-            and raw_file.table == GAMES_TABLES[sport]
+            and raw_file.table == TABLES[sport].games_table
             for row in raw_file.rows
             if (page_id := page_id_of(row)) in page_ids
         }

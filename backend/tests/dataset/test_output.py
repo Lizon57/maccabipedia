@@ -14,7 +14,7 @@ import pytest
 
 from maccabipedia.api.store.static import StaticStore
 from maccabipedia.dataset import build, output, validate
-from maccabipedia.dataset.validate import CheckError
+from maccabipedia.static_files import CheckError
 from tests.dataset.helpers import FIXTURE_DATA, replace_rows
 
 GAMES = "games/f_games/2021-22.json"

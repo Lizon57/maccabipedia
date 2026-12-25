@@ -338,11 +338,3 @@ def decode_volleyball(rows: Sequence[Row], problems: list[str]) -> Decoded:
     decoded.players.sort(key=lambda p: (p.page_id, p.line))
     decoded.stats.sort(key=lambda s: (s.page_id, s.line))
     return decoded
-
-
-# The seasonal raw files of the player tables, per sport (read by `build`, skipped elsewhere).
-PLAYERS_TABLES = {
-    "football": "Games_Events",
-    "basketball": "Basketball_Player_Game_Events_Summary",
-    "volleyball": "Volleyball_Players_Game_Events",
-}

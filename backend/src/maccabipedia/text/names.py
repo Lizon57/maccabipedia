@@ -10,6 +10,10 @@ import html
 import re
 import unicodedata
 
+# The words the wiki and the site share, written once.
+UNKNOWN = "לא ידוע"
+MACCABI_NAME = "מכבי תל אביב"
+
 _MAX_DECODE_PASSES = 3
 
 # Every quote variant folds to an ASCII apostrophe (geresh-like) or double quote (gershayim-like).

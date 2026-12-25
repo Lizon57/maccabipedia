@@ -24,6 +24,7 @@ from maccabipedia.api.store.static import StaticStore
 from maccabipedia.domain.appearances import BoxscoreRows
 from maccabipedia.domain.enums import Awarded, HomeAway, Penalties, Sport
 from maccabipedia.domain.models import Competition, Game, Lineup, Person, Season, Team, Venue
+from maccabipedia.text.names import UNKNOWN
 from tests.sample import NEW_NAME, NEW_NAME_GAMES, OLD_NAME, OLD_NAME_GAMES
 
 # --- The counting, on made-up rows -------------------------------------------------------------
@@ -131,9 +132,7 @@ def test_no_game_or_an_unknown_name_has_no_page() -> None:
         opponent.build_opponent(OpponentRows(Sport.FOOTBALL, REFS, 1, [], [], {}, {}, frozenset()))
         is None
     )
-    unknown = Team(
-        id=3, name="x", country=None, wiki_group=None, group_id=3, group_name=opponent.UNKNOWN_CLUB
-    )
+    unknown = Team(id=3, name="x", country=None, wiki_group=None, group_id=3, group_name=UNKNOWN)
     refs = Refs(REFS.seasons, {3: unknown}, REFS.competitions, REFS.venues)
     games = [_game(1, 1, (1, 0), team=3)]
     assert opponent.club_index(Sport.FOOTBALL, refs, games, {}, {}, frozenset()) == {}

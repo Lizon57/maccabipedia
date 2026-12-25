@@ -28,13 +28,13 @@ from maccabipedia.domain.models import (
     SongRun,
     SongVideo,
 )
+from maccabipedia.domain.season_slug import is_season_label
 from maccabipedia.text import wikitext
-from maccabipedia.text.names import canonical_text, match_key
+from maccabipedia.text.names import MACCABI_NAME, canonical_text, match_key
 
 SONGS_TABLE = "songs"
 PAGE_PREFIX = "שיר:"
 TEMPLATE = "שיר"
-MACCABI = "מכבי תל אביב"
 
 KINDS = {
     "יציע": SongKind.STANDS,
@@ -71,7 +71,6 @@ PARAMETERS = frozenset(
 )
 SPELLINGS = {"שנת זכיה": "עונת זכיה", "קישור שיר מקור": "קישור לשיר מקור", "שם ארגון": "ארגון"}
 IGNORED = frozenset({"שם השחקן"})  # repeats the page's name
-_SEASON = re.compile(r"\d{4}(/\d{2})?")
 _GAME = re.compile(r"משחק:\s*(\d{2})-(\d{2})-(\d{4})\s+(.+?)\s+נגד\s+(.+?)\s+-\s+(.+)", re.DOTALL)
 # The quote ends at the first `"` that does not stand between two letters (gershayim in a word).
 _NOTE = re.compile(r'#\s*[“"]((?:[^"“”]|(?<=\w)"(?=\w))*)[”"](.*)', re.DOTALL)
@@ -167,9 +166,9 @@ def _game(value: str, warn: wikitext.Warn) -> SongGame | None:
         return None
     day, month, year, first, second, competition = found.groups()
     sides = (canonical_text(first), canonical_text(second))
-    if match_key(sides[0]) == match_key(MACCABI):
+    if match_key(sides[0]) == match_key(MACCABI_NAME):
         opponent = sides[1]
-    elif match_key(sides[1]) == match_key(MACCABI):
+    elif match_key(sides[1]) == match_key(MACCABI_NAME):
         opponent = sides[0]
     else:
         warn("a premiere game that is not Maccabi's, left out")
@@ -404,7 +403,7 @@ def _season(value: str, what: str, warn: wikitext.Warn) -> str | None:
     label = value.strip()
     if not label:
         return None
-    if _SEASON.fullmatch(label) is None:
+    if not is_season_label(label):
         warn(f"the {what} {label!r} is not a season label, left out")
         return None
     return label

@@ -8,7 +8,7 @@ from pydantic import BaseModel
 
 from maccabipedia.dataset import build, validate, validate_squad
 from maccabipedia.dataset.tables import profiles, season_pages
-from maccabipedia.dataset.tables.common import RawFile
+from maccabipedia.dataset.tables.common import TABLES, RawFile
 from maccabipedia.domain.enums import Foot, Position, Sport
 from maccabipedia.domain.models import Person, Profile, Season, SeasonCaptain, SeasonStaff
 from tests.dataset.fixtures import boxscores as fx
@@ -26,7 +26,7 @@ KEEPER, STRIKER, SUB = "דני כהן", "יוסי לוי", "אבי דהן"
 
 
 def profile_file(sport: Sport, rows: list[dict[str, Any]]) -> RawFile:
-    return RawFile(profiles.PROFILES_TABLES[sport], sport, None, [*rows])
+    return RawFile(TABLES[sport].profiles_table, sport, None, [*rows])
 
 
 def known(*names: str, sport: Sport = Sport.FOOTBALL) -> dict[Sport, set[str]]:

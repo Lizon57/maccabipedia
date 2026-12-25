@@ -34,12 +34,14 @@ from maccabipedia.api.schemas.song import (
 from maccabipedia.domain.enums import SongKind, Sport
 from maccabipedia.domain.models import Game, Person, Season, Song, SongRun
 from maccabipedia.domain.models import SongVideo as VideoRow
-from maccabipedia.domain.season_slug import season_slug, season_years
+from maccabipedia.domain.season_slug import LABEL_PATTERN, season_slug, season_years
 from maccabipedia.text.names import match_key
 
 SPORT_PREFIX: dict[str, Sport] = {"כדורסל": Sport.BASKETBALL, "כדורעף": Sport.VOLLEYBALL}
 _PREFIX = re.compile(r"(כדורסל|כדורעף)\s*:\s*(.*)", re.DOTALL)
-_SEASON_TITLE = re.compile(r"עונת\s+(\d{4}(?:/\d{2})?)")
+# Its own pattern, not `season_page_label`'s: the prefix is cut off already and the wiki allows
+# several spaces after `עונת`; only the label is shared.
+_SEASON_TITLE = re.compile(rf"עונת\s+({LABEL_PATTERN})")
 _TRAILING_BRACKETS = re.compile(r"\s*\([^()]*\)\s*$")
 SONG_PAGE_PREFIX = "שיר:"
 _NAMESPACE_SPACE = re.compile(r"^([^:]{1,12}):\s+")

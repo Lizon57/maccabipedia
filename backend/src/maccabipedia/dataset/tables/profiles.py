@@ -16,17 +16,12 @@ from datetime import date
 from typing import Any
 
 from maccabipedia.dataset.ids import IdRegistry, person_key
-from maccabipedia.dataset.tables.common import RawFile, Row, numeric_text, page_id_of
+from maccabipedia.dataset.tables.common import TABLES, RawFile, Row, numeric_text, page_id_of
 from maccabipedia.domain import squad
 from maccabipedia.domain.enums import Foot, Position, Sport
 from maccabipedia.domain.models import Profile
 from maccabipedia.text.names import canonical_text, match_key
 
-PROFILES_TABLES: dict[Sport, str] = {
-    Sport.FOOTBALL: "Profiles",
-    Sport.BASKETBALL: "Basketball_Players",
-    Sport.VOLLEYBALL: "Volleyball_Players",
-}
 # The wiki's namespace of a sport's profile pages (football's are in the main namespace).
 PAGE_PREFIX: dict[Sport, str] = {Sport.BASKETBALL: "כדורסל:", Sport.VOLLEYBALL: "כדורעף:"}
 # The wiki's column of each flag.
@@ -172,7 +167,7 @@ def collect(
             for raw_file in raw_files
             if raw_file.sport == sport
             and raw_file.season is None
-            and raw_file.table == PROFILES_TABLES[sport]
+            and raw_file.table == TABLES[sport].profiles_table
             for row in raw_file.rows
         ]
         by_page: dict[int, list[Row]] = defaultdict(list)

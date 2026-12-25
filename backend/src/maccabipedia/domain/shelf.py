@@ -14,10 +14,9 @@ from enum import StrEnum
 
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import Achievement, Competition
-from maccabipedia.text.names import canonical_text, match_key
+from maccabipedia.text.names import UNKNOWN, canonical_text, match_key
 
 WON_RESULT = "זכיה"  # the only won word on the wiki (measured on all three sports)
-UNKNOWN_RESULT = "לא ידוע"
 
 # A result that contains one of these, or is "מקום 1", is a title written some other way
 # than WON_RESULT: the build stops rather than guess.
@@ -142,7 +141,7 @@ def clean_result(raw: object) -> str | None:
     if not isinstance(raw, str):
         raise ValueError(f"result is not text: {raw!r}")
     text = canonical_text(raw)
-    if text in ("", UNKNOWN_RESULT):
+    if text in ("", UNKNOWN):
         return None
     if text != WON_RESULT and (
         text in _TITLE_LIKE_EXACT or any(part in text for part in _TITLE_LIKE_PARTS)

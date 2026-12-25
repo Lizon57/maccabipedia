@@ -28,7 +28,7 @@ A convention that changes the plan gets both a bullet and a decision row (D89).
   `׳ ״ ’ ”` and `''`, HTML entities, `_` as space, NFC (D45).
 - Cargo sends digits-only text as a number (`1937`, `2000`): read text columns through
   `numeric_text` (`tables/common.py`), never `str(...)` or an `isinstance(str)` check (D100).
-- Row models have no defaults, so an older file cannot parse; raise `FORMAT_VERSION` (`dataset/validate.py`) when a field changes meaning and when a table (file or folder) is added, because the API start checks only hashes and shape (D112).
+- Row models have no defaults, so an older file cannot parse; raise `FORMAT_VERSION` (`static_files.py`) when a field changes meaning and when a table (file or folder) is added, because the API start checks only hashes and shape (D112).
 - Derived facts (result, weekday) are never stored (D58).
 - Wiki keys (`_pageName`, `_pageID`) and the read-only rule: `CLAUDE.md`, Ground rules (D51).
 
