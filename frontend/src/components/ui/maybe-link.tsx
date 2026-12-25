@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { cx } from "@/lib/cx";
 import styles from "./maybe-link.module.css";
 
 type Props = { href: string | null; children: ReactNode; className?: string };
@@ -12,7 +13,7 @@ type Props = { href: string | null; children: ReactNode; className?: string };
 export function MaybeLink({ href, children, className }: Props) {
   if (href === null) {
     return (
-      <span className={[styles.muted, className].filter(Boolean).join(" ")}>
+      <span className={cx(styles.muted, className)}>
         {children}
         <span className="sr-only"> (בקרוב)</span>
       </span>

@@ -66,7 +66,9 @@ A convention that changes the plan gets both a bullet and a decision row (D89).
   it, `rtl-ok` marks an exception (D4).
 - Colours by role tokens only (`--color-bg/fg/border-*`); never a hex, a colour word or a
   palette name in a component (D87; `tokens.test.ts`).
-- Spacing, type and radius by tokens, not literals, so later pages build on the same pieces (D75).
+- Spacing, type and radius by tokens, not literals, so later pages build on the same pieces (D75). In component CSS the three families `gap` / `padding` / `margin`, `border-radius` and text (`font-size`, `line-height`) take a token; an optical value used once says `/* px-ok: reason */` on its line. Borders, outlines, offsets and drawn sizes stay px; `tokens.test.ts` guards the rule (D133).
+- `z-index` is `auto` or one `--z-*` from `tokens/layers.css`, which tells the order; never a bare number (D133).
+- A page sizes a shared block only through the block's custom properties, never by overriding its property with `className`: the order of CSS modules is not fixed (D133).
 - `--text-*` tokens are in rem (13px = `0.8125rem`), so a reader's larger browser font enlarges the text; `tokens.test.ts` checks it.
 - One global `box-sizing: border-box` (`globals.css`), so a width means the box. `content-box` only on a drawn element whose exact size matters (swatches, the volleyball set card, the chip's check box: three today), each with a comment saying what it draws.
 - Shared blocks live in `components/ui/`, page-only ones in `components/<page>/`: no per-page
@@ -86,6 +88,7 @@ A convention that changes the plan gets both a bullet and a decision row (D89).
 
 ## TypeScript and React
 
+- Class names are joined with `cx()` (`lib/cx.ts`), not `[...].filter(Boolean).join(" ")` (D133).
 - `lib/api/client.ts` starts with `import "server-only"`: `next build` and `next dev` then fail on any `"use client"` file that reaches it, even indirectly (D108).
 - Validate path params (`parseSport`, `parseGameId`, `parseSeasonSlug`) before building a
   URL, then `encodeURIComponent`; no hand-written response shapes (types come from

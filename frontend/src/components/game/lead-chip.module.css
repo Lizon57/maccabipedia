@@ -4,7 +4,7 @@
 }
 
 .chip {
-  padding-inline: 3px;
+  padding-inline: 3px; /* px-ok: no token has this value, tuned by eye */
   border-radius: var(--radius-xs);
   font-weight: 800;
 }
@@ -41,6 +41,6 @@
 
 @media (min-width: 48rem) {
   .chip {
-    padding-inline: 6px;
+    padding-inline: var(--space-1-5);
   }
 }

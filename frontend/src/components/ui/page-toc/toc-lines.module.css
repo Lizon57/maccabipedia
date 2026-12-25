@@ -159,7 +159,7 @@
      lines stay put. */
   .line[aria-current="location"] .name {
     /* 24px: the marked line, 42px, less 18px */
-    margin-inline-end: calc(-2 * var(--space-3) - 24px);
+    margin-inline-end: calc(-2 * var(--space-3) - var(--space-5));
   }
 
   .line-part[aria-current="location"]::before {

@@ -15,6 +15,7 @@ const ORDER = [
   "shape.css",
   "viewports.css",
   "shell.css",
+  "layers.css",
 ];
 
 const stripComments = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -172,6 +173,80 @@ describe("components use roles", () => {
         "currentColor",
         "var(--white)",
       ]),
+    ).toEqual([]);
+  });
+});
+
+// Two rules (T27): a z-index is "auto" or a --z-* layer, and the three families (spacing, radius,
+// text) take a token, not a px; an optical value says so with "px-ok: reason" on its line.
+const FAMILY =
+  /^(?!scroll-|margin-trim)[\w-]*(gap|pad|padding|margin|radius|font-size|line-height)/;
+// More than 2px, so hairlines pass; "* 1px" is a unit conversion, not a literal. A minus sign counts.
+const PX = /(?<![\w.])(?<!\*\s*)-?(\d*\.?\d+)px\b/g;
+
+function lineOf(text: string, index: number): number {
+  return text.slice(0, index).split("\n").length;
+}
+
+/** The text with every comment blanked, line breaks kept, so a comment hides and shifts nothing. */
+const blank = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " "));
+
+/** "line: declaration" for each z-index that is neither auto nor a --z-* layer. */
+function bareZIndexes(css: string): string[] {
+  const code = blank(css);
+  return [...code.matchAll(/(?<![\w-])z-index\s*:\s*([^;}]+)/g)]
+    .filter((m) => !/^(auto|var\(--z-[\w-]+\))$/.test((m[1] as string).trim()))
+    .map((m) => `${lineOf(code, m.index)}: ${m[0].trim()}`);
+}
+
+/** "line: declaration" for each px length over 2px in a family that is not marked
+ * `px-ok: reason` on its own line (read from the raw text, where the comment is). */
+function unmarkedPx(css: string): string[] {
+  const code = blank(css);
+  const hits: string[] = [];
+  for (const m of code.matchAll(/(?<![\w])(--[\w-]+|[\w-]+)\s*:\s*([^;{}]*)/g)) {
+    if (!FAMILY.test(m[1] as string)) continue;
+    if (![...(m[2] as string).matchAll(PX)].some((p) => Number(p[1]) > 2)) continue;
+    const end = css.indexOf("\n", m.index + m[0].length);
+    const spot = css.slice(css.lastIndexOf("\n", m.index) + 1, end === -1 ? undefined : end);
+    if (!/px-ok:\s*[^\s*/]/.test(spot)) hits.push(`${lineOf(code, m.index)}: ${m[0].trim()}`);
+  }
+  return hits;
+}
+
+const componentCss = cssFiles.filter((f) => !rel(f).startsWith("styles/tokens/"));
+
+describe("layers and px", () => {
+  it("every z-index is auto or a --z-* layer", () => {
+    const bad = componentCss.flatMap((f) => bareZIndexes(read(f)).map((h) => `${rel(f)}:${h}`));
+    expect(bad).toEqual([]);
+  });
+
+  it("every gap, padding, margin, radius and text size uses a token, or says px-ok", () => {
+    const bad = componentCss.flatMap((f) => unmarkedPx(read(f)).map((h) => `${rel(f)}:${h}`));
+    expect(bad).toEqual([]);
+  });
+
+  it("the two matchers find a planted violation and leave the allowed forms alone", () => {
+    expect(bareZIndexes(".a {\n  z-index: 7;\n}")).toEqual(["2: z-index: 7"]);
+    expect(bareZIndexes(".a { z-index: auto; } .b { z-index: var(--z-toc); }")).toEqual([]);
+    expect(bareZIndexes("/* z-index: 5 */ .a { z-index: var(--z-toc); }")).toEqual([]);
+    expect(unmarkedPx(".a {\n  gap: 6px;\n  padding: 4px 1px;\n}")).toEqual([
+      "2: gap: 6px",
+      "3: padding: 4px 1px",
+    ]);
+    // A minus sign, a custom property named for padding, and a comment with a colon before it.
+    expect(unmarkedPx(".a { margin-inline-end: -24px; }")).toHaveLength(1);
+    expect(unmarkedPx(".a { --cell-pad: 7px; }")).toHaveLength(1);
+    expect(unmarkedPx("/* Phones: smaller */ .a { gap: 6px; }")).toHaveLength(1);
+    // A reason is needed; a comment that only names a declaration is nothing.
+    expect(unmarkedPx(".a { gap: 6px; /* px-ok: */ }")).toHaveLength(1);
+    expect(unmarkedPx("/* was gap: 6px */ .a { gap: var(--space-1); }")).toEqual([]);
+    expect(unmarkedPx(".a {\n  font-size: 8.5px; /* px-ok: a letter */\n}")).toEqual([]);
+    expect(
+      unmarkedPx(
+        ".a { gap: var(--space-2) 1px; margin: calc(2 * 1px); width: 40px; scroll-padding: 9px; }",
+      ),
     ).toEqual([]);
   });
 });

@@ -10,11 +10,10 @@ Next (App Router, Turbopack), React, strict TypeScript, Biome, Vitest, Playwrigh
 
 | Command | Does |
 |---|---|
-| `pnpm dev` / `build` / `start` | Next on port 3000; `build` needs no API; at the repo root `pnpm dev` is the dev loop (below) |
+| `pnpm dev` / `build` / `start` | Next on port 3000; at the repo root `pnpm dev` is the dev loop (below) |
 | `pnpm check` | The gate: `lint` (Biome and `check-rtl.mjs`: left / right CSS fails, `rtl-ok` marks an exception), `api:types:check`, `typecheck`, `test` |
-| `pnpm test` | Vitest; `vitest.setup.ts` mocks `next/navigation` (`useRouter` throws outside Next), a trap for render tests |
+| `pnpm test` | Vitest; `vitest.setup.ts` mocks `next/navigation` (`useRouter` throws outside Next) |
 | `pnpm api:types` / `api:types:check` | Regenerate / verify `schema.gen.ts` (types and `OPENAPI_SHA256`) from `backend/openapi.json`. After an API schema change: `uv run mp-api openapi`, then `pnpm api:types`; until both, the gate answers 503 |
-| `pnpm e2e` / `e2e:smoke` | Browser tests / the `@smoke` subset ("Browser tests") |
 | `node scripts/page-check.mjs <page>...` | Look at pages of a running site ("Page check") |
 
 ## Structure
@@ -25,11 +24,7 @@ Next (App Router, Turbopack), React, strict TypeScript, Biome, Vitest, Playwrigh
 | `src/lib/api/` | `schema.gen.ts` is generated, never edited; `client.ts` is the one server-side `no-store` client (D68) |
 | `src/lib/` | Flat shared helpers: `routes.ts` (the URL table, D74: flip `BUILT.<kind>` when a page lands), `labels.ts`, `nav.ts` (the one menu definition) |
 | `src/lib/<page>/` | A page's view-models, as data, with their tests (D91) |
-| `src/styles/` | `tokens/` (design tokens) and the repo-wide rule tests: no red, tokens, contrast, class names |
 | `src/components/shell/`, `ui/`, `<page>/` | The header and nav; shared blocks (server components, CSS modules); page-only blocks |
-| `e2e/` | Browser tests, one spec per area, and their helpers |
-| `scripts/` | Dev loop, page check, RTL lint, API type generator |
-| `AGENTS.md` | Written by `next dev`; never edited |
 
 - `client.ts`: every call has a 5 s budget, body included; any failure, a timeout too, is an `ApiError`; a 404 gives `null`.
 
@@ -39,6 +34,8 @@ Next (App Router, Turbopack), React, strict TypeScript, Biome, Vitest, Playwrigh
 - **To add a colour:** a new meaning gets a new role in `colors.css` and a pair in `contrast.test.ts` (4.5:1 text; 3:1 disabled text, borders, focus).
 - **Why the palette stays hex:** `no-red.test.ts` cannot parse `oklch()`. The one red is the red card (D98): the test fails on a second literal, role or reader.
 - **Viewports:** custom properties do not work in `@media`: write the rem value, a test checks it equals a `--viewport-*` token. The two margin widths are for blocks in the page's free margin only (D107).
+- **Layers:** `tokens/layers.css` tells the stacking order; `z-index` is `auto` or a `--z-*` (D133).
+- **Text is rem:** `@media` follows the browser's font too, so at 200% a 1280px window gets the phone layout; the fixed header's site name and phone chips are capped with `min(..., vw)`.
 
 ## Site shell (D71, D73)
 
@@ -48,7 +45,7 @@ A header only (footer: T16); what it shows: `pages.md`. One DOM serves both layo
 - **Seasons in the menu:** `/api/menu`, one small kept answer. A failed load leaves only "כל העונות"; the layout reads `headers()` first, outside any try, so every page is per request and `next build` bakes nothing (needs no API).
 - **Sticky header (D120):** it keeps its full room in the page, so nothing moves; `--header-stuck` (on the root) is how much stays, and `scroll-padding` reads it so jumps and focus clear the header. Without scripts it is 0.
 - **Menus** are native `<details name="site-nav">`, no JavaScript needed; on a phone `@media (scripting: none)` shows the nav inline.
-- **Breakpoint 75rem** (phone layout below, tablets included) is in two CSS files and `DESKTOP_QUERY`, kept equal by a test. Re-measure it if the font or the menu labels change.
+- **Breakpoint 75rem** (phone layout below, tablets included) is in two CSS files and `DESKTOP_QUERY`, kept equal by a test.
 - `pnpm build` needs the network (Google Fonts, D73).
 - **Symbol:** a plain `<img alt="">` (D21); its box is larger than the blue part needs, so the star's yellow edge melts into the disc.
 
@@ -59,7 +56,7 @@ A header only (footer: T16); what it shows: `pages.md`. One DOM serves both layo
   2. API good: the page.
   3. API down, hung or on another contract (`contract`: health `ok` with another `openapi_sha256`): the page with 200 when this server can draw it, which the gate finds by asking itself (`127.0.0.1:$PORT`, marker header, 5 s; under 500, and not 404 while no list is loaded). Else a rewrite to `/unavailable`: 503, `Retry-After: 60`, header `x-site-unavailable: down | contract`.
 - **Why a proxy:** a page cannot answer 503 (`error.tsx`: 500, blank until scripts run) or 404 (`notFound()` gives Next's blank shell; 16.5.3, `connection()` changes nothing). A rewrite gives real HTML with scripts off too.
-- **Kept answers** (`lib/api/kept.ts`, D132): `getJson` keeps each good answer in memory (not on disk; gone when the web server restarts), by path with its `data_version`; at most 64 MB, least recently used out first. Used while the version is the gate's and under 10 min (that covers a rule fixed in the API's code, same data); when the API fails or is not good, any kept answer. Never kept: errors, 404s, an address with a query. A season's second view on the committed data: 58-83 ms to 36-51 ms (median of 30).
+- **Kept answers** (`lib/api/kept.ts`, D132): `getJson` keeps each good answer in memory (not on disk; gone when the web server restarts), by path with its `data_version`; at most 64 MB, least recently used out first. Used while the version is the gate's and under 10 min (that covers a rule fixed in the API's code, same data); when the API fails or is not good, any kept answer. Never kept: errors, 404s, an address with a query.
 - **`next dev`** keeps nothing and never asks itself: an edited rule shows, a stopped API is the 503 with its developer note.
 - **Matcher:** all but `/api/`, `/_next/` and files with an extension `public/` or Next's metadata serve; any other dot is a page address.
 - **`/unavailable`** is a 404 without the header; `layout.tsx` skips the menu when it is there, so a hung API adds no second timeout. With the API not good, the menu is a kept answer or the page cannot be drawn (503).
@@ -81,6 +78,7 @@ A header only (footer: T16); what it shows: `pages.md`. One DOM serves both layo
 - **Each page task adds its spec file** (`conventions.md`). Games are found by wiki page, players through a lineup link, never by ID. `@smoke` only for what the dev loop must prove.
 - **Hydration:** `<html>` gets `data-hydrated`; a click or key waits for it.
 - **No picture comparisons:** fonts differ per OS (158 on Ubuntu, 159 on Windows); tests assert rules. RTL overflow goes left: compare `left` / `right`.
+- **`large-text.spec.ts`:** the real browser font setting (CDP `Page.setFontSizes`; `html { font-size }` does not move `@media`) at 200%, 390 and 1280: no sideways scroll, nothing cut off in header, menu and hero.
 - **`outage.spec.ts`** (needs a production build, else skipped): a second `next start` of the same build behind a stand-in API (up, stopped, hung, other contract, new data); it waits out the gate's 1 s and 5 s memories.
 - Prove a new test by breaking its behaviour once on purpose.
 
@@ -109,10 +107,11 @@ A header only (footer: T16); what it shows: `pages.md`. One DOM serves both layo
 
 ## Rules
 
-- Server components call FastAPI at `API_INTERNAL_URL` (`127.0.0.1:8000`, not `localhost`, on Windows); `/api/*` on the Next server is rewritten there. The build bakes it into that rewrite while pages read it at run time: set the same value for both.
+- Server components call FastAPI at `API_INTERNAL_URL` (`127.0.0.1:8000`, not `localhost`, on Windows); `/api/*` is rewritten there. The build bakes it into that rewrite while pages read it at run time: set the same value for both.
 - Under `pnpm dev`, open `localhost`, not `127.0.0.1`: hydration fails there.
 
 ## Known limits
 
+- Not handled at a very large font: the timeline's labels, a 320px phone at 200%.
 - Accepted (D132): a page's own `notFound()` (no list of pages loaded) is Next's blank shell; the API dying within the 1 s check memory, for a page never seen, a blank 500; `/unavailable` typed directly a blank 404.
 - Page limits (folding state on `bfcacheId`, Back to a `#` link, slow first render in dev): `pages.md`.

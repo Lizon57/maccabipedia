@@ -11,10 +11,7 @@
   --symbol-size-header-desktop: 124px;
   --symbol-size-header-phone: 74px;
   --shell-overhang: 32px;
+  --header-symbol-gap: 210px; /* the middle gap of the desktop header and of its menu row: the symbol disc sits in it */
 
   --toc-bar-height: 48px;
-
-  --z-toc: 10;
-  --z-header: 40;
-  --z-drawer: 50;
 }

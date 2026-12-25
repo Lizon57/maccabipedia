@@ -12,7 +12,7 @@
 .hint {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1-5);
   margin: 0;
   color: var(--color-fg-brand);
   font-size: var(--text-2xs);
@@ -49,7 +49,7 @@
 .sticky {
   position: sticky;
   inset-inline-start: 0;
-  z-index: 1;
+  z-index: var(--z-raised);
   background: var(--color-bg-surface);
 }
 
@@ -74,7 +74,7 @@
 
 .table th,
 .table td {
-  padding: 9px var(--cell-pad, var(--space-3));
+  padding: 9px var(--cell-pad, var(--space-3)); /* px-ok: a table row, tuned by eye */
   border-block-end: 1px solid var(--color-border-soft);
   vertical-align: middle;
 }
@@ -139,7 +139,7 @@
    corner cell is a sticky cell inside a sticky group, so it stays above the group's other cells. */
 .tall {
   /* Less padding at the sides, at every width: the wide career tables then fit their box. */
-  --cell-pad: 9px;
+  --cell-pad: 9px; /* px-ok: less padding at the sides, so the wide career tables fit their box */
   max-block-size: 440px;
   scrollbar-width: thin;
   scrollbar-color: var(--color-border-strong) transparent;
@@ -148,14 +148,14 @@
 .tall thead {
   position: sticky;
   inset-block-start: 0;
-  z-index: 2;
+  z-index: var(--z-raised-group);
   background: var(--color-bg-inverse);
 }
 
 .tall tfoot {
   position: sticky;
   inset-block-end: 0;
-  z-index: 2;
+  z-index: var(--z-raised-group);
   background: var(--color-bg-page);
 }
 

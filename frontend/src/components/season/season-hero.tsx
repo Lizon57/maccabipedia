@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { CountBox } from "@/components/ui/count-box";
 import { FactsList } from "@/components/ui/facts-list";
 import { HeroBand } from "@/components/ui/hero-band";
 import type { Sport } from "@/lib/api/types";
@@ -43,10 +44,7 @@ export function SeasonHero({ model, sport, topEnd }: Props) {
           {model.gamesCount !== null && <p className={styles.count}>{model.gamesCount}</p>}
         </div>
         {model.titles && (
-          <p className={styles.titles}>
-            <span className={styles.number}>{model.titles.count}</span>{" "}
-            <span className={styles.word}>{model.titles.word}</span>
-          </p>
+          <CountBox className={styles.titles} count={model.titles.count} word={model.titles.word} />
         )}
       </div>
       {model.shelf.length > 0 && (

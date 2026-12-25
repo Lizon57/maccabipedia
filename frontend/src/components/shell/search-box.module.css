@@ -1,11 +1,11 @@
 .form {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   inline-size: min(100%, 380px);
-  padding-inline: 18px 6px;
+  padding-inline: 18px var(--space-1-5); /* px-ok: no token has this value, tuned by eye */
   block-size: 48px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-bg-surface);
   opacity: 0.7;
 }
@@ -21,9 +21,9 @@
 
 .submit {
   block-size: 36px;
-  padding-inline: 16px;
+  padding-inline: var(--space-4);
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-bg-brand);
   color: var(--color-fg-inverse);
   font-weight: 500;
@@ -36,7 +36,7 @@
   inline-size: var(--touch-target);
   block-size: var(--touch-target);
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-fg-inverse-secondary);
   opacity: 0.7;

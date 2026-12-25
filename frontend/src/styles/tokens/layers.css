@@ -1,0 +1,20 @@
+/* Stacking, bottom to top. A component writes `z-index: auto` or one of these, never a bare number.
+   Page: content < toc < header < skip link < legends (the browser's top layer).
+   Inside the header: scrim < panel < symbol disc < the phone drawer.
+   Inside content: behind < raised < raised group < open event < hovered event. */
+:root {
+  --z-toc: 10;
+  --z-header: 40;
+  --z-skip-link: 100;
+
+  --z-header-scrim: 0;
+  --z-header-panel: 1;
+  --z-header-disc: 2;
+  --z-drawer: 50; /* counts inside the header only: it never competes with the page's layers */
+
+  --z-behind: -1;
+  --z-raised: 1; /* a sticky column, a legend title, the contents list */
+  --z-raised-group: 2; /* a sticky table head and total */
+  --z-event-open: 3;
+  --z-event-hover: 4;
+}

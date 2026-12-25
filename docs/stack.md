@@ -16,7 +16,7 @@ The data is small; the problem is render cost, caching and editing, not scale.
 |---|---|
 | Front end | **Next.js** (App Router, React Server Components) + **TypeScript**, built with Next's own compiler (Turbopack/SWC), **pnpm** |
 | Styling | **Plain CSS + CSS Modules + design tokens** (CSS custom properties), RTL by logical properties |
-| Components | Our own; a `/styleguide` page shows every component (no Storybook) |
+| Components | Our own (no Storybook, no style-guide page: D133) |
 | Libraries we allow | **Tiptap** (block editor only — content is stored in our own block format), **Apache ECharts** (charts, tree-shaken) — everything else small is ours |
 | Back end | **Python** + **FastAPI**, **Pydantic**, **SQLAlchemy** + **Alembic**, **uv** |
 | Background jobs | A **`worker`** container: Postgres job queue (`SKIP LOCKED` + `NOTIFY`) for page refresh, Cloudflare purge, thumbnails, sitemaps |

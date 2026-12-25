@@ -37,7 +37,7 @@
 .armband-letter {
   fill: var(--color-fg-strong);
   font-family: var(--font-family-site);
-  font-size: 8.5px;
+  font-size: 8.5px; /* px-ok: a letter inside an SVG drawing, not page text */
   font-weight: 800;
 }
 

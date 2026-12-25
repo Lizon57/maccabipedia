@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { cx } from "@/lib/cx";
 import type { Menu, MenuItem } from "@/lib/nav";
 import { sectionForPath } from "@/lib/nav";
 import { ChevronIcon, CloseIcon, MenuIcon } from "./icons";
@@ -26,10 +27,7 @@ function Entry({
   if (item.kind === "plain") {
     return (
       <li>
-        <MenuLink
-          href={item.href}
-          className={[styles.plain, current ? styles.current : ""].filter(Boolean).join(" ")}
-        >
+        <MenuLink href={item.href} className={cx(styles.plain, current ? styles.current : "")}>
           <bdi>{item.label}</bdi>
         </MenuLink>
       </li>
@@ -40,7 +38,7 @@ function Entry({
       {/* Native disclosure: click and keyboard, one open at a time (shared name), no JS needed. */}
       <details name={NAV_ID} className={styles.item} data-section={item.id} onToggle={onToggle}>
         <summary
-          className={[styles.summary, current ? styles.current : ""].filter(Boolean).join(" ")}
+          className={cx(styles.summary, current ? styles.current : "")}
           aria-current={current ? "true" : undefined}
         >
           <span>{item.label}</span>
@@ -253,7 +251,7 @@ export function SiteNav({
       <button
         ref={buttonRef}
         type="button"
-        className={[styles["menu-button"], buttonClassName].filter(Boolean).join(" ")}
+        className={cx(styles["menu-button"], buttonClassName)}
         aria-expanded={drawerOpen}
         aria-controls={NAV_ID}
         aria-label={drawerOpen ? "סגירת התפריט" : "פתיחת התפריט"}
@@ -265,7 +263,7 @@ export function SiteNav({
         ref={navRef}
         id={NAV_ID}
         aria-label="תפריט ראשי"
-        className={[styles.nav, navClassName].filter(Boolean).join(" ")}
+        className={cx(styles.nav, navClassName)}
         data-open={drawerOpen}
       >
         <ul className={`${styles.side} ${styles.before}`}>{renderItems(menu.beforeSymbol)}</ul>

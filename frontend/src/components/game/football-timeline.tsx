@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { type LegendEntry, type LegendGroup, LegendSwatch } from "@/components/ui/legend";
 import { SectionCard } from "@/components/ui/section-card";
+import { cx } from "@/lib/cx";
 import type { Tick, TimelineLabel, TimelineMark, TimelineModel } from "@/lib/game/timeline";
 import { inGameOrder } from "@/lib/game/timeline-place";
 import { EventIcon } from "./event-icons";
@@ -28,7 +29,7 @@ const TICK_ALIGN = {
 
 function tickClass(tick: Tick): string {
   const phone = tick.kind === "phone" ? styles["tick-phone"] : "";
-  return [styles.tick, TICK_ALIGN[tick.align], phone].filter(Boolean).join(" ");
+  return cx(styles.tick, TICK_ALIGN[tick.align], phone);
 }
 
 function GoalLabel({ label }: { label: TimelineLabel }) {

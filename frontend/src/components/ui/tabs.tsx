@@ -8,6 +8,7 @@ import {
   useRef,
   useSyncExternalStore,
 } from "react";
+import { cx } from "@/lib/cx";
 import { hashId } from "@/lib/hash";
 import styles from "./tabs.module.css";
 import { useVisitState } from "./use-visit-state";
@@ -125,7 +126,7 @@ export function Tabs({ label, tabs, wide = "tabs", look = "pills" }: Props) {
   }
 
   return (
-    <div className={[styles.tabs, LOOK[look], WIDE_LAYOUT[wide]].filter(Boolean).join(" ")}>
+    <div className={cx(styles.tabs, LOOK[look], WIDE_LAYOUT[wide])}>
       <div className={styles.list} role="tablist" aria-label={label}>
         {tabs.map((tab, i) => (
           <button

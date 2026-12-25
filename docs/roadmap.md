@@ -18,7 +18,6 @@ Always 10 open tasks. The user picks one; its owner runs it (`CLAUDE.md`). A tas
 | 3 | T45 | **What the header info bar shows (פס הנתונים).** Decide with the owner which facts the dark bar shows on each of the nine pages (season, game, player, per sport) and in what order, then build it; the song page's bar stays as chosen in T49. | product | should | S | open |
 | 4 | T48 | **Fixes from the browser tests.** The football timeline's event buttons say their visible text first (WCAG 2.5.3) and a printed player page shows its closed seasons; new tests cover the checks T17 could not run, and that every `[param]` route has a rule in the gate's 404 check (notes). | tech | should | S | open |
 | 5 | T51 | **Songs on the player and season pages (שירים).** The player page lists the player's songs and the season page the songs first sung that season, each a link; no songs, no block. No export; best after T32, as few songs show before it. | product | should | S | open |
-| 6 | T27 | **Design-system pass.** With a larger browser font the menu and page titles grow too (today 22 font sizes are fixed); at the normal size nothing changes. Px sizes, bare `z-index` numbers and blocks drawn more than once move to tokens and shared pieces, with a test that stops new literals (notes). | tech | should | M | open |
 | 7 | T44 | **Players list (כל השחקנים)** at `/<sport>/players`: every player of the sport, found by name, sorted, filtered by position or decade, linking to his page; mockups first. Needs T32 and one new API endpoint. | product | should | M | open |
 | 8 | T33 | **Home page (דף הבית)** at `/`: three mockups on real data for the owner to pick from, with "היום לפני…", the latest seasons and the last games per sport. Needs T32 and one new API endpoint. | product | should | M | open |
 | 9 | T11 | **Clubs, competitions and venues across renames.** Identity by the wiki's page ID with a name-aliases file, so "games against a club" spans all its names; the registry can point two keys at one ID (D36). Needed before T19, T28 and any address with a club or competition ID. | tech | should | M | open |
@@ -48,7 +47,6 @@ Owner, need, effort.
 
 | ID | Task | Done on |
 |---|---|---|
-| T36 | Hardening | 2026-12-23 |
 | T39 | Collapsible sections | 2026-12-23 |
 | T37 | Test data apart from the data | 2026-12-24 |
 | T43 | Fast data check | 2026-12-24 |
@@ -58,5 +56,6 @@ Owner, need, effort.
 | T49 | Song page | 2026-12-25 |
 | T46 | Legends behind the section's title | 2026-12-25 |
 | T18 | Kept API answers and full-HTML 404s | 2026-12-25 |
+| T27 | Design-system pass | 2026-12-25 |
 
 Earlier tasks: git history; each decision row names its task.

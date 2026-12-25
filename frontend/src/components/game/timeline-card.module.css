@@ -42,7 +42,7 @@
 }
 
 .score {
-  padding-inline: 6px;
+  padding-inline: var(--space-1-5);
   border-radius: var(--radius-xs);
   background: var(--color-bg-inverse);
   color: var(--color-fg-inverse);
@@ -53,7 +53,7 @@
   display: grid;
   grid-template-columns: 26px minmax(0, 1fr);
   align-items: start;
-  gap: 6px;
+  gap: var(--space-1-5);
 }
 
 .icon {

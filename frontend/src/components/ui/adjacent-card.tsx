@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { cx } from "@/lib/cx";
 import styles from "./adjacent-card.module.css";
 
 /** What one previous / next link shows, in both forms. The direction word is not here: the
@@ -41,9 +42,7 @@ export function AdjacentCard({ variant, direction, word, item }: Props) {
         {arrow}
       </>
     );
-  const classes = [styles.card, styles[variant], direction === "next" ? styles.next : ""]
-    .filter(Boolean)
-    .join(" ");
+  const classes = cx(styles.card, styles[variant], direction === "next" ? styles.next : "");
   const body =
     variant === "hero" ? (
       <>

@@ -12,4 +12,16 @@
   --text-xl: 1.375rem;
   --text-2xl: 1.75rem;
   --text-display: 2.375rem;
+  --text-menu: 1.0625rem; /* the phone menu's rows */
+
+  /* Hero titles and big numbers: a scale, not a name per use. A new hero picks one of these. */
+  --text-hero-1: 1.875rem;
+  --text-hero-2: 2rem;
+  --text-hero-3: 2.125rem;
+  --text-hero-4: 2.5rem;
+  --text-hero-5: 3.25rem;
+  --text-hero-6: 3.5rem;
+  --text-hero-7: 4rem;
+  --text-hero-8: 4.375rem;
+  --text-hero-9: 5.5rem;
 }

@@ -1,4 +1,4 @@
-import { TrophyIcon } from "@/components/ui/trophy-icon";
+import { TrophyDisc } from "@/components/ui/trophy-disc";
 import { titlesCountText } from "@/lib/labels";
 import styles from "./career-table.module.css";
 
@@ -9,9 +9,7 @@ export function TrophyMarks({ count, id }: { count: number; id: string }) {
     <span className={styles.trophies}>
       {Array.from({ length: count }, (_, n) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: identical decorative discs, never reordered
-        <span key={`${id}-${n}`} className={styles.trophy} aria-hidden="true">
-          <TrophyIcon />
-        </span>
+        <TrophyDisc key={`${id}-${n}`} className={styles.trophy} />
       ))}
       <span className="sr-only">{titlesCountText(count)}</span>
     </span>

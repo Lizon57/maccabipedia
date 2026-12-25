@@ -1,3 +1,4 @@
+import { cx } from "@/lib/cx";
 import type { Words } from "@/lib/season/squad";
 import styles from "./words.module.css";
 
@@ -11,7 +12,7 @@ export function WordsText({ words }: { words: Words }) {
       <span className={styles.short} aria-hidden="true">
         {words.short}
       </span>
-      <span className={styles["short-sr"]}>{words.full}</span>
+      <span className={cx("sr-only", styles["short-sr"])}>{words.full}</span>
     </>
   );
 }

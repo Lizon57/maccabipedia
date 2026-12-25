@@ -15,7 +15,7 @@
 }
 
 .number {
-  padding-inline-end: 6px;
+  padding-inline-end: var(--space-1-5);
   color: var(--color-fg-secondary);
   font-weight: 800;
   white-space: nowrap;
@@ -25,14 +25,14 @@
 .name-cell {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 5px; /* px-ok: no token has this value, tuned by eye */
 }
 
 .event {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  margin-inline-end: 10px;
+  gap: 3px; /* px-ok: no token has this value, tuned by eye */
+  margin-inline-end: var(--space-2-5);
   color: var(--color-fg-secondary);
   font-size: var(--text-xs);
   font-weight: 700;

@@ -15,30 +15,10 @@
   padding-block: var(--space-3) var(--space-4);
 }
 
-/* The yellow box: the number large, the word under it. */
+/* The appearances box is `ui/count-box`: this page sets its size by custom properties. */
 .box {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-inline-size: 92px;
-  margin: 0;
-  padding: var(--space-2);
-  border-radius: var(--radius-md);
-  background: var(--result-winner-bg);
-  color: var(--result-winner-fg);
-  line-height: 1;
-}
-
-.number {
-  font-size: 40px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-
-.word {
-  margin-block-start: var(--space-1);
-  font-size: var(--text-sm);
-  font-weight: 800;
+  --count-box-min-inline-size: 92px;
+  --count-box-padding: var(--space-2);
 }
 
 .id {
@@ -55,7 +35,7 @@
 .title {
   margin: 0;
   color: var(--color-fg-inverse-accent);
-  font-size: 30px;
+  font-size: var(--text-hero-1);
   font-weight: 800;
   line-height: 1.05;
   overflow-wrap: anywhere;
@@ -90,20 +70,12 @@
   }
 
   .box {
-    min-inline-size: 136px;
-    padding: var(--space-3) var(--space-5);
-  }
-
-  .number {
-    font-size: 64px;
-  }
-
-  .word {
-    font-size: var(--text-md);
+    --count-box-min-inline-size: 136px;
+    --count-box-padding: var(--space-3) var(--space-5);
   }
 
   .title {
-    font-size: 56px;
+    font-size: var(--text-hero-6);
   }
 
   .icons {

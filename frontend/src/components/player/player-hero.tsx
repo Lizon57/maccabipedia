@@ -1,3 +1,4 @@
+import { CountBox } from "@/components/ui/count-box";
 import { FactsList } from "@/components/ui/facts-list";
 import { HeroBand } from "@/components/ui/hero-band";
 import { PlayerIcon } from "@/components/ui/player-icons";
@@ -29,10 +30,7 @@ export function PlayerHero({ model }: { model: PlayerModel }) {
     >
       <div className={styles.hero}>
         <div className={styles.row}>
-          <p className={styles.box}>
-            <span className={styles.number}>{hero.count}</span>{" "}
-            <span className={styles.word}>{hero.word}</span>
-          </p>
+          <CountBox className={styles.box} count={hero.count} word={hero.word} />
           <div className={styles.id}>
             <div className={styles.name}>
               <h1 id={PLAYER_TITLE_ID} className={styles.title}>

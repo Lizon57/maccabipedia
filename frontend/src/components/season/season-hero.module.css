@@ -16,7 +16,7 @@
 .title {
   margin: 0;
   color: var(--color-fg-inverse-accent);
-  font-size: 32px;
+  font-size: var(--text-hero-2);
   font-weight: 800;
   line-height: 1.1;
 }
@@ -27,30 +27,9 @@
   font-size: var(--text-md);
 }
 
-/* The yellow box of titles won: the number large, the word under it. */
+/* The box of titles won is `ui/count-box`: this page sets its padding by a custom property. */
 .titles {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex: none;
-  margin: 0;
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--result-winner-bg);
-  color: var(--result-winner-fg);
-  line-height: 1;
-}
-
-.number {
-  font-size: 40px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-
-.word {
-  margin-block-start: var(--space-1);
-  font-size: var(--text-sm);
-  font-weight: 800;
+  --count-box-padding: var(--space-2) var(--space-4);
 }
 
 .shelf {
@@ -64,7 +43,7 @@
   }
 
   .title {
-    font-size: 56px;
+    font-size: var(--text-hero-6);
   }
 
   .count {
@@ -72,15 +51,6 @@
   }
 
   .titles {
-    padding: var(--space-3) var(--space-5);
-    border-radius: var(--radius-md);
-  }
-
-  .number {
-    font-size: 64px;
-  }
-
-  .word {
-    font-size: var(--text-md);
+    --count-box-padding: var(--space-3) var(--space-5);
   }
 }

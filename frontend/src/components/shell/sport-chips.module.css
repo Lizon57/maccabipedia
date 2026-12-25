@@ -4,7 +4,7 @@
 .group {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   min-inline-size: 0;
 }
 
@@ -13,7 +13,7 @@
   color: var(--color-fg-inverse);
   font-weight: 500;
   white-space: nowrap;
-  margin-inline-end: 4px;
+  margin-inline-end: var(--space-1);
 }
 
 .chip {
@@ -21,14 +21,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--chip-gap, 4px);
+  gap: var(--chip-gap, var(--space-1));
   min-block-size: var(--chip-block-size, 28px);
-  padding-inline: var(--chip-padding-inline, 10px);
-  border-radius: var(--chip-radius, 999px);
+  padding-inline: var(--chip-padding-inline, var(--space-2-5));
+  border-radius: var(--chip-radius, var(--radius-pill));
   border: 1.5px solid var(--chip-on-bg, var(--color-bg-accent));
   background: var(--chip-on-bg, var(--color-bg-accent));
   color: var(--color-fg-strong);
-  font-size: var(--chip-font-size, 13px);
+  /* A large browser font stops at 5vw, so the phone header's chips keep their row. */
+  font-size: var(--chip-font-size, min(var(--text-2xs), 5vw));
   font-weight: 700;
   white-space: nowrap;
   user-select: none;
@@ -50,7 +51,7 @@
   box-sizing: content-box; /* 18px plus the border (borders snap at 125%) */
   inline-size: 18px;
   block-size: 18px;
-  border-radius: 5px;
+  border-radius: 5px; /* px-ok: no token has this value, tuned by eye */
   border: 1.5px solid var(--color-bg-brand);
   background: var(--color-bg-brand);
   color: var(--color-fg-inverse);
@@ -63,6 +64,6 @@
   }
 
   .chip {
-    padding-inline: 8px;
+    padding-inline: var(--space-2);
   }
 }

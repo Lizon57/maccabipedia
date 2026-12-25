@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { cx } from "@/lib/cx";
 import styles from "./facts-list.module.css";
 
 export type FactItem = { label: string; value: ReactNode | null };
@@ -27,15 +28,13 @@ export function FactsList({ items, tone, columns, spread, tight }: Props) {
   } as CSSProperties;
   return (
     <dl
-      className={[
+      className={cx(
         styles.list,
         tone === "navy" ? styles.navy : styles.light,
         spread === "phone" ? styles["spread-phone"] : "",
         spread === "wide" ? styles["spread-wide"] : "",
         tight ? styles.tight : "",
-      ]
-        .filter(Boolean)
-        .join(" ")}
+      )}
       style={style}
     >
       {known.map((item) => (

@@ -1,4 +1,4 @@
-import { TrophyIcon } from "@/components/ui/trophy-icon";
+import { TrophyDisc } from "@/components/ui/trophy-disc";
 import type { PlayerModel } from "@/lib/player/model";
 import styles from "./titles-card.module.css";
 
@@ -23,9 +23,7 @@ export function TitlesCard({
       <ul className={styles.list}>
         {titles.rows.map((row) => (
           <li key={row.key} className={styles.item}>
-            <span className={styles.trophy} aria-hidden="true">
-              <TrophyIcon />
-            </span>
+            <TrophyDisc className={styles.trophy} />
             <div>
               <b className={styles.name}>
                 {row.count === null ? null : `${row.count} · `}

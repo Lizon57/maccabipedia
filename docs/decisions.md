@@ -14,7 +14,7 @@ again when that part is rebuilt here, unless a newer row says otherwise.
 | D2 | **Next.js** (App Router) + TypeScript, pnpm | Far more JS than today: shared state, persistent layouts | Astro |
 | D3 | Keep Next thin: no DB access, no auth logic; major version and caching mode recorded | Big, fast-moving dependency (R5) | — |
 | D4 | **Plain CSS** + CSS Modules + design tokens, RTL by logical properties (rule also listed in `conventions.md`) | Native CSS covers Sass; no runtime | Sass, styled-components, Tailwind |
-| D5 | `/styleguide` page + Playwright screenshots | Storybook breaks the dependency policy (R10) | Storybook |
+| D5 | Superseded by D133 (`/styleguide` dropped); Storybook stays rejected: it breaks the dependency policy (R10) | | |
 | D6 | **Python + FastAPI** back end | The bots, `maccabistats` and data rules are Python | Node |
 | D7 | **PostgreSQL 18**, self-hosted in Compose | Relational data, FTS and pgvector in one place (R19) | MongoDB; managed Postgres |
 | D8 | Normalised source tables, precomputed read side (materialized views) | Facts once; pages stay instant | Fewer, wider tables |
@@ -142,6 +142,7 @@ again when that part is rebuilt here, unless a newer row says otherwise.
 | D130 | **One CD-cover picture in `frontend/public/songs/`** (T49), the wiki's 480px version, until T34 settles picture storage | One song's page has it; no storage yet | Hot-linking the wiki's file |
 | D131 | **A legend opens from its section's title** (T46, owner chose mockup B, 2026-12-25, without the "?" icon): the title gets a dotted underline; a sheet on phones, a window under the title from 48rem. The browser's `popover` plus CSS anchor positioning, no script of ours. On a folding bar the title opens the legend and the rest folds. Quarters' and sets' team colours stay in view at the end of the title's row. Rejected: a "?" icon, a row in the page, one legend per page, our own script. |
 | D132 | **Kept API answers, full-HTML 404s** (T18; replaces D68's 404 limit, D108's cost): the web server keeps good API answers in memory (64 MB; used for 10 min and one `data_version`, and when the API fails); the gate remembers health 1 s and 404s addresses not in `/api/pages`. `frontend.md` | Pages stay up in an API restart; a season's second view 58-83 to 36-51 ms; real 404s | Next's page cache (freezes, bakes home and 404 pages); `ETag`; dropping `connection()` (no 404 gain) |
+| D133 | **Design-system pass** (T27): text sizes in rem, so a larger browser font grows menu and titles; `--z-*` layers in `tokens/layers.css`; px only by token or `px-ok`, both guarded; one count box and trophy disc in `ui/`; `cx()`; `/styleguide` dropped. `conventions.md`, `frontend.md` | Pixel and layer numbers were copied page to page; every block already shows on a page the browser tests open | A `/styleguide` page; one 56px hero title (sizes differ per page); px for borders and icons |
 
 ## Open
 

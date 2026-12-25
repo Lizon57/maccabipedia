@@ -1,4 +1,5 @@
 import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from "react";
+import { cx } from "@/lib/cx";
 import styles from "./data-table.module.css";
 import { ScrollRegion } from "./scroll-region";
 import { SideScroll } from "./side-scroll";
@@ -83,8 +84,7 @@ export function Tr({
   className,
   ...rest
 }: { tint?: boolean } & ComponentPropsWithoutRef<"tr">) {
-  const names = [tint ? styles.tint : "", className ?? ""].filter(Boolean);
-  return <tr className={names.length ? names.join(" ") : undefined} {...rest} />;
+  return <tr className={cx(tint ? styles.tint : "", className) || undefined} {...rest} />;
 }
 
 type CellExtras = { sticky?: boolean; numeric?: boolean };

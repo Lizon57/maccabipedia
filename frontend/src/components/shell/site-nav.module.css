@@ -19,7 +19,7 @@
   block-size: var(--touch-target);
   padding: 0;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-fg-inverse); /* always on the blue header row */
   cursor: pointer;
@@ -56,11 +56,11 @@
 .plain {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   min-block-size: 52px;
-  padding-inline: 20px;
+  padding-inline: 20px; /* px-ok: no token has this value, tuned by eye */
   border-block-end: 1px solid var(--color-border-soft);
-  font-size: 17px;
+  font-size: var(--text-menu);
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
@@ -102,7 +102,7 @@ a.plain.current {
 }
 
 .panel {
-  padding: 4px 20px 16px;
+  padding: var(--space-1) 20px var(--space-4); /* px-ok: no token has this value, tuned by eye */
   background: var(--color-bg-surface);
   /* Muted entries on a light background. */
   --muted-text: var(--color-fg-disabled);
@@ -111,13 +111,13 @@ a.plain.current {
 .panel-inner {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .group-title {
-  margin: 12px 0 0;
+  margin: var(--space-3) 0 0;
   color: var(--color-fg-brand);
-  font-size: 16px;
+  font-size: var(--text-base);
   font-weight: 700;
 }
 
@@ -182,8 +182,8 @@ a.link:hover {
   .nav.nav,
   .nav[data-open="true"] {
     display: grid;
-    /* The 210px middle gap holds the symbol disc (same as the header grid). */
-    grid-template-columns: 1fr 210px 1fr;
+    /* The middle gap holds the symbol disc (same as the header grid). */
+    grid-template-columns: 1fr var(--header-symbol-gap) 1fr;
     position: relative;
     inset: auto;
     z-index: auto;
@@ -216,11 +216,11 @@ a.link:hover {
     inline-size: auto;
     block-size: var(--header-row-2-desktop);
     min-block-size: 0;
-    padding-inline: 18px;
-    gap: 5px;
+    padding-inline: 18px; /* px-ok: no token has this value, tuned by eye */
+    gap: 5px; /* px-ok: no token has this value, tuned by eye */
     border-block-end: 0;
     border-inline-start: 0;
-    font-size: 16px;
+    font-size: var(--text-base);
     font-weight: 500;
     white-space: nowrap;
   }
@@ -255,7 +255,8 @@ a.link:hover {
       calc(var(--header-row-1-desktop) + var(--header-row-2-desktop) + var(--header-line))
     );
     inset-block-end: 0;
-    z-index: 0; /* below the panel and the symbol disc (z-index 2), inside the header's stacking context */
+    /* Below the panel and the symbol disc, inside the header's stacking context. */
+    z-index: var(--z-header-scrim);
     background: var(--color-scrim);
     backdrop-filter: blur(6px);
   }
@@ -265,7 +266,7 @@ a.link:hover {
     position: absolute;
     inset-inline: 0;
     inset-block-start: calc(100% + var(--header-line));
-    z-index: 1;
+    z-index: var(--z-header-panel);
     /* A low window: the panel scrolls, the page cannot. */
     max-block-size: calc(
       100dvh -
@@ -281,10 +282,10 @@ a.link:hover {
 
   .panel-inner {
     flex-direction: row;
-    gap: 40px;
+    gap: 40px; /* px-ok: optical, used once */
     max-inline-size: 1240px;
     margin-inline: auto;
-    padding: 28px 32px;
+    padding: 28px var(--space-6); /* px-ok: no token has this value, tuned by eye */
   }
 
   .group {
@@ -292,10 +293,10 @@ a.link:hover {
   }
 
   .group-title {
-    margin: 0 0 6px;
+    margin: 0 0 var(--space-1-5);
   }
 
   .link {
-    padding-block: 10px;
+    padding-block: var(--space-2-5);
   }
 }

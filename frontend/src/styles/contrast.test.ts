@@ -66,7 +66,7 @@ const text: [string, string[]][] = [
 ];
 
 const faint: [string, string[]][] = [
-  ["color-fg-disabled", ["color-bg-surface"]],
+  ["color-fg-disabled", LIGHT],
   ["color-fg-inverse-disabled", NAVY],
   // Unbuilt menu entries on the slim header's blue.
   ["color-fg-inverse-muted", ["color-bg-brand"]],
@@ -74,7 +74,7 @@ const faint: [string, string[]][] = [
   ["color-border-hover", LIGHT],
   ["color-border-inverse-strong", ["color-bg-brand"]],
   ["color-focus-ring", LIGHT],
-  ["color-focus", ["color-focus-ring"]],
+  ["color-focus", ["color-focus-ring", "color-bg-brand", ...NAVY]],
   // Graphics with an accessible name (WCAG 1.4.11): the event icons and the card strokes.
   ["color-card-red", LIGHT],
   ["color-card-stroke", LIGHT],

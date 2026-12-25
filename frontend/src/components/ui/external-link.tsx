@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { cx } from "@/lib/cx";
 import styles from "./external-link.module.css";
 
 type Props = {
@@ -15,12 +16,7 @@ type Props = {
 export function ExternalLink({ href, children, className, icon = true }: Props) {
   if (!/^https?:\/\//i.test(href)) return <span className={className}>{children}</span>;
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={[styles.link, className].filter(Boolean).join(" ")}
-    >
+    <a href={href} target="_blank" rel="noopener noreferrer" className={cx(styles.link, className)}>
       {children}
       {icon && (
         <svg

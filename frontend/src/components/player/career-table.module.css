@@ -64,7 +64,7 @@
 .season {
   display: inline-grid;
   grid-template-columns: 32px auto auto 1fr;
-  gap: 1px 4px;
+  gap: 1px var(--space-1);
   align-items: center;
   inline-size: 118px;
 }
@@ -118,22 +118,13 @@
 
 .trophies {
   display: inline-flex;
-  gap: 3px;
+  gap: 3px; /* px-ok: no token has this value, tuned by eye */
 }
 
+/* The disc is `ui/trophy-disc`; this table sets its size. */
 .trophy {
-  display: inline-grid;
-  place-items: center;
-  inline-size: 17px;
-  block-size: 17px;
-  border-radius: var(--radius-pill);
-  background: var(--color-bg-accent);
-  color: var(--color-fg-on-accent);
-}
-
-.trophy > svg {
-  inline-size: 13px;
-  block-size: 13px;
+  --trophy-disc-size: 17px;
+  --trophy-disc-cup: 13px;
 }
 
 /* A closed season hides its competitions; with no script every season shows them. */
@@ -218,18 +209,13 @@ tr.period-row > * {
   }
 
   .trophy {
-    inline-size: 18px;
-    block-size: 18px;
-  }
-
-  .trophy > svg {
-    inline-size: 14px;
-    block-size: 14px;
+    --trophy-disc-size: 18px;
+    --trophy-disc-cup: 14px;
   }
 
   .sub-label {
     max-inline-size: none;
-    padding-inline-start: 34px;
+    padding-inline-start: 34px; /* px-ok: the 26px plus/minus button and its 8px gap */
   }
 
   .opponent-name {

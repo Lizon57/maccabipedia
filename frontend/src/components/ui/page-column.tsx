@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { cx } from "@/lib/cx";
 import styles from "./page-column.module.css";
 
 type Props = {
@@ -11,8 +12,6 @@ type Props = {
 /** The 1200px content column. Pages are full-bleed (layout's main has no column), so every
  * page, or every part of one, wraps its content in this. */
 export function PageColumn({ clearDisc = false, children, className }: Props) {
-  const classes = [styles.column, clearDisc ? styles["clear-disc"] : "", className]
-    .filter(Boolean)
-    .join(" ");
+  const classes = cx(styles.column, clearDisc ? styles["clear-disc"] : "", className);
   return <div className={classes}>{children}</div>;
 }

@@ -63,7 +63,7 @@ td.points-column {
    rest scrolls under them. The name is whole until the table scrolls, then at most 100px. */
 @media (width < 48rem) {
   .team {
-    --cell-pad: 7px;
+    --cell-pad: 7px; /* px-ok: phone cell padding, so the number, name and points stay in view */
     --table-min: auto;
     --number-room: 0px;
     --name-room: 112px; /* 100px of name and the cell's padding */
@@ -76,13 +76,13 @@ td.points-column {
   .team .number {
     inline-size: var(--number-room);
     min-inline-size: var(--number-room);
-    padding-inline: 4px;
+    padding-inline: var(--space-1);
   }
 
   .team .name-first,
   .team .name-second {
     min-inline-size: var(--name-room);
-    padding-inline: 6px;
+    padding-inline: var(--space-1-5);
   }
 
   .team .name-second {

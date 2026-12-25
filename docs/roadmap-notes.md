@@ -55,15 +55,6 @@ From T17's run (health review, 2026-12-24). Each case it adds leaves `frontend.m
 - The API already matches songs to players and seasons at its start (`SongIndex`, `api/song.py`): a lookup by season, one field in each of the two answers, one shared list block of T50's song row. A name two people of one sport share gets no link, as on the song page.
 - **Product manager, at the start:** does a season also show its title songs (the win season, `עונת זכיה`)? Where does the block sit on the season page, and does it get an entry in the contents list?
 
-## T27 Design-system pass
-
-- **Font sizes:** 22 are in px (the heroes, the menu, the header, one event icon), so a larger browser font leaves them small; they become rem tokens. **Check (product manager):** header, menu and heroes at a 200% browser font, at 390 and 1280: nothing cut off, no sideways scroll.
-- **At the normal font size nothing moves**: `page-check` pictures before and after, and the browser tests' geometry.
-- **Drawn more than once:** the yellow count box (`player-hero`, `season-hero`), the 56px hero title (season, player, song), the screen-reader-only style (`globals.css`, `staff-card`, `words`, `toc-lines`), the yellow trophy disc (`career-table`, `titles-card`, `ui/legend`, `game-card`), previous / next, hero art, squad words.
-- **Px:** 399 lines in component styles (2026-12-25); the test that stops new ones has a `px-ok` marker. **`z-index`:** 12 bare numbers, their order told in comments (`site-nav.module.css:258`): extend the `--z-*` tokens, no second family.
-- Keep the three `box-sizing: content-box` elements and check the tall table's hairline gaps. The fold's colours fit only the blue bar, so a folding white card needs its own. Also a `cx()` helper and the two `contrast.test.ts` asserts left from T23.
-- **Ask the owner when it is picked:** drop `/styleguide`? D5 paired it with Playwright screenshots, which D125 left out; `stack.md` still promises it.
-
 ## T44 Players list
 
 - Each row shows his seasons, games and goals / points; the page turns on the menu's "שחקנים" and the player page's breadcrumb; no export. An unknown sport is a 404 only with a sport check for `/<sport>/players` in `page-exists.ts` (T18); nothing in `/api/pages`.
@@ -87,6 +78,7 @@ Shows Maccabi's games on this date in all three sports; every item links to a pa
 - **Game pages count a basketball stat as known from one stray value** (rebounds in 1980/81: 28 games with one player each). Use the rule of `appearances.py` there too: recorded when 2 or more Maccabi lines have a non-zero value (D115).
 - **"Known" is one server rule:** the wiki stores an unrecorded basketball number as 0 (D96), so a list needs a minimum share of games with numbers (T32's answer). At 80%: basketball points 54 of 75 seasons, rebounds and assists 34; volleyball points 12 of 52, and not 2022/23 (71%).
 - Football assists and cards cannot be proved complete: a note or a first season; assists are thin before the 1950s, Maccabi has no yellow cards before the 1970s. The mockups show what the lists add to the squad cards, else only the first five, and settle yellow and red cards together or apart.
+- **A folding white card needs its own fold colours:** the fold's colours fit only the blue bar (T27).
 - Partial lineups carry "לפי ההרכבים הידועים". Its own contents entry (a third part in `seasonToc`, one more line in a 600px-high window); it folds like T39's sections.
 
 ## Parked

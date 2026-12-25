@@ -14,7 +14,7 @@
 
 @media (min-width: 48rem) {
   .boxscore {
-    gap: 28px;
+    gap: 28px; /* px-ok: no token has this value, tuned by eye */
     padding-block: var(--space-6) var(--space-7);
   }
 }

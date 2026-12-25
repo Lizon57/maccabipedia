@@ -1,5 +1,5 @@
 import { MaybeLink } from "@/components/ui/maybe-link";
-import { TrophyIcon } from "@/components/ui/trophy-icon";
+import { TrophyDisc } from "@/components/ui/trophy-disc";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
 import type { GameCardEdge, GameCardModel, GameCardRow } from "@/lib/season/game-card";
 import styles from "./game-card.module.css";
@@ -13,11 +13,7 @@ const EDGE: Record<GameCardEdge, string | undefined> = {
 function TeamRow({ row }: { row: GameCardRow }) {
   return (
     <span className={row.winner ? `${styles.team} ${styles.winner}` : styles.team}>
-      {row.trophy && (
-        <span className={styles.trophy}>
-          <TrophyIcon className={styles["trophy-icon"]} />
-        </span>
-      )}
+      {row.trophy && <TrophyDisc className={styles.trophy} />}
       <span className={styles.name}>
         <ValueOrUnknown value={row.unknown ? null : <bdi>{row.name}</bdi>} />
       </span>

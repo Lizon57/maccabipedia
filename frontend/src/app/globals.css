@@ -40,9 +40,9 @@ button {
   position: absolute;
   inset-inline-start: 8px;
   inset-block-start: -100px;
-  z-index: 100;
-  padding: 10px 16px;
-  border-radius: 8px;
+  z-index: var(--z-skip-link);
+  padding: var(--space-2-5) var(--space-4);
+  border-radius: 8px; /* px-ok: optical, used once */
   background: var(--color-bg-accent);
   color: var(--color-fg-on-accent);
   font-weight: 700;

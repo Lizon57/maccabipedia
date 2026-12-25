@@ -47,7 +47,7 @@
   grid-template-columns: 100px 1fr auto auto;
   grid-template-rows: var(--row-1) var(--row-2);
   align-items: center;
-  column-gap: 4px;
+  column-gap: var(--space-1);
   /* Row 1 blue, row 2 (the chips) navy, as in mockup E phone. */
   background:
     var(--row-1-line) 0 calc(var(--row-1) - var(--header-line)) / 100% var(--header-line) no-repeat,
@@ -97,7 +97,7 @@
   position: absolute;
   inset-inline-start: 4px;
   inset-block-start: calc((var(--row-1) + var(--row-2) - var(--disc-size)) / 2);
-  z-index: 2;
+  z-index: var(--z-header-disc);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -117,7 +117,8 @@
   grid-row: 1;
   grid-column: 2;
   color: var(--color-fg-inverse);
-  font-size: 20px;
+  /* A long name at a large browser font stops at 8.5vw, so the header row holds. */
+  font-size: min(var(--text-lg), 8.5vw);
   font-weight: 800;
   line-height: 1.1;
   visibility: var(--full-visibility);
@@ -137,16 +138,16 @@
 .menu-button {
   grid-row: 1;
   grid-column: 4;
-  margin-inline-end: 8px;
+  margin-inline-end: var(--space-2);
 }
 
 .chips {
   grid-row: 2;
   grid-column: 2 / -1;
   margin: 0 0 0 0;
-  margin-inline-end: 8px;
+  margin-inline-end: var(--space-2);
   padding: 0;
-  padding-block-end: 4px;
+  padding-block-end: var(--space-1);
   visibility: var(--full-visibility);
   opacity: var(--full-opacity);
   transition: var(--slim-transition);
@@ -172,19 +173,19 @@
     --chip-flex: none;
     --chip-box-display: inline-flex;
     --chip-on-bg: var(--color-bg-surface);
-    --chip-radius: 10px;
-    --chip-padding-inline: 10px 14px;
+    --chip-radius: var(--radius-sm);
+    --chip-padding-inline: var(--space-2-5) 14px; /* px-ok: optical, used once */
     --chip-block-size: var(--touch-target);
-    --chip-font-size: 15px;
+    --chip-font-size: var(--text-sm);
     --chip-icon-size: 17px;
-    --chip-gap: 6px;
+    --chip-gap: var(--space-1-5);
 
     /* Scrolled, the first row leaves with the page and the menu row stays. */
     inset-block-start: calc(-1 * var(--row-1));
     clip-path: none;
     transition: inset-block-start 0.2s ease-out;
     background: var(--color-bg-brand);
-    grid-template-columns: 1fr 210px 1fr;
+    grid-template-columns: 1fr var(--header-symbol-gap) 1fr;
     column-gap: 0;
   }
 
@@ -233,7 +234,7 @@
     grid-column: 1;
     margin-inline-end: 0;
     padding-block-end: 0;
-    padding-inline: 32px 16px;
+    padding-inline: var(--space-6) var(--space-4);
   }
 
   .search-form {
@@ -241,7 +242,7 @@
     grid-row: 1;
     grid-column: 3;
     justify-self: end;
-    margin-inline-end: 32px;
+    margin-inline-end: var(--space-6);
   }
 }
 

@@ -1,3 +1,4 @@
+import { cx } from "@/lib/cx";
 import { SearchIcon } from "./icons";
 import styles from "./search-box.module.css";
 
@@ -36,7 +37,7 @@ export function SearchButton({ className }: { className?: string }) {
       type="button"
       disabled
       aria-label={`חיפוש. ${SOON}`}
-      className={[styles["icon-button"], className].filter(Boolean).join(" ")}
+      className={cx(styles["icon-button"], className)}
     >
       <SearchIcon />
     </button>

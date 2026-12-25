@@ -3,7 +3,7 @@ import { LEGEND_CLOSE, LEGEND_TITLE } from "@/lib/labels";
 import type { LegendItem } from "@/lib/legend";
 import styles from "./legend.module.css";
 import { PlayerIcon } from "./player-icons";
-import { TrophyIcon } from "./trophy-icon";
+import { TrophyDisc } from "./trophy-disc";
 
 /** One line of a legend: a drawn sign and its words. */
 export type LegendEntry = { key: string; sign: ReactNode; label: string };
@@ -26,11 +26,7 @@ function signOf(item: LegendItem): ReactNode {
     return <PlayerIcon kind={item.icon} named={false} />;
   }
   if (item.kind === "trophy") {
-    return (
-      <span className={styles.trophy}>
-        <TrophyIcon />
-      </span>
-    );
+    return <TrophyDisc className={styles.trophy} />;
   }
   return <LegendSwatch kind="top-scorer" />;
 }

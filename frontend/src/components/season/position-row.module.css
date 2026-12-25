@@ -49,7 +49,7 @@
 }
 
 .item {
-  white-space: nowrap;
+  display: inline-block; /* stays whole on a line, and breaks only when it is longer than one (large browser font) */
 }
 
 .item-number {

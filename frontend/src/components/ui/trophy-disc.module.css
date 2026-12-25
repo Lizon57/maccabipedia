@@ -1,0 +1,21 @@
+/* The yellow disc with the navy cup (the career table, the titles card, the game card, the legend).
+   A page sets the size, the cup's size and two margins through custom properties, never by
+   overriding a property of this class (module order is not fixed). */
+.disc {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--trophy-disc-size, 18px);
+  block-size: var(--trophy-disc-size, 18px);
+  margin: 0;
+  margin-block-start: var(--trophy-disc-margin-block-start, 0);
+  margin-inline-end: var(--trophy-disc-margin-inline-end, 0);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-accent);
+  color: var(--color-fg-on-accent);
+}
+
+.disc > svg {
+  inline-size: var(--trophy-disc-cup, 14px);
+  block-size: var(--trophy-disc-cup, 14px);
+}

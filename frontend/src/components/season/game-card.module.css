@@ -79,21 +79,7 @@
 
 /* The title badge's trophy: a small yellow disc before Maccabi's name. */
 .trophy {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: 18px;
-  block-size: 18px;
-  margin-inline-end: calc(var(--space-1) - var(--space-2));
-  border-radius: var(--radius-pill);
-  background: var(--color-bg-accent);
-  color: var(--color-fg-on-accent);
-}
-
-.trophy-icon {
-  inline-size: 14px;
-  block-size: 14px;
+  --trophy-disc-margin-inline-end: calc(var(--space-1) - var(--space-2));
 }
 
 .score {
