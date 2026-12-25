@@ -1,7 +1,7 @@
 import { MaybeLink } from "@/components/ui/maybe-link";
 import { TrophyDisc } from "@/components/ui/trophy-disc";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
-import type { GameCardEdge, GameCardModel, GameCardRow } from "@/lib/season/game-card";
+import type { GameCardEdge, GameCardModel, GameCardRow } from "@/lib/game-card";
 import styles from "./game-card.module.css";
 
 const EDGE: Record<GameCardEdge, string | undefined> = {

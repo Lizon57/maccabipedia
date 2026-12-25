@@ -218,6 +218,53 @@
         }
       }
     },
+    "/api/sports/{sport}/opponents/{opponent_id}": {
+      "get": {
+        "summary": "Get Opponent",
+        "operationId": "get_opponent",
+        "parameters": [
+          {
+            "name": "sport",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Sport"
+            }
+          },
+          {
+            "name": "opponent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Opponent Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpponentPage"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/players/{player_id}": {
       "get": {
         "summary": "Get Player",
@@ -796,6 +843,31 @@
         "title": "CareerTotals",
         "description": "What a row of the career table says. The sport's own part is set, the other two are null."
       },
+      "CompetitionRecord": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "The competition's `group_id`: a league renamed over the years is one row."
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Its name in the view's latest game."
+          },
+          "record": {
+            "$ref": "#/components/schemas/Record"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "record"
+        ],
+        "title": "CompetitionRecord"
+      },
       "CompetitionRef": {
         "properties": {
           "id": {
@@ -1182,6 +1254,11 @@
             "type": "string",
             "title": "Wiki Page Name"
           },
+          "opponent_has_page": {
+            "type": "boolean",
+            "title": "Opponent Has Page",
+            "description": "`GET /api/sports/{sport}/opponents/{id}` answers for the opponent's `id` (T19): false for a club met only in friendlies."
+          },
           "previous": {
             "anyOf": [
               {
@@ -1236,6 +1313,7 @@
           "played_score",
           "wiki_page_id",
           "wiki_page_name",
+          "opponent_has_page",
           "previous",
           "next",
           "boxscore"
@@ -1556,6 +1634,52 @@
         ],
         "title": "LyricRun"
       },
+      "MemoryGames": {
+        "properties": {
+          "biggest_win": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Biggest Win",
+            "description": "By margin, then Maccabi's score, then the latest. No awarded game, no unknown score; a win on penalties has no margin. Null with no such win."
+          },
+          "biggest_loss": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Biggest Loss",
+            "description": "By margin, then the opponent's score, then the latest; same exclusions."
+          },
+          "first": {
+            "type": "integer",
+            "title": "First"
+          },
+          "last": {
+            "type": "integer",
+            "title": "Last"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "biggest_win",
+          "biggest_loss",
+          "first",
+          "last"
+        ],
+        "title": "MemoryGames",
+        "description": "The games worth remembering, as game IDs; each is null when the view has none."
+      },
       "Menu": {
         "properties": {
           "sports": {
@@ -1597,6 +1721,229 @@
         ],
         "title": "MenuSport"
       },
+      "OpponentGame": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "played_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Played On"
+          },
+          "kickoff": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kickoff"
+          },
+          "competition": {
+            "$ref": "#/components/schemas/CompetitionRef"
+          },
+          "fixture": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fixture"
+          },
+          "opponent": {
+            "$ref": "#/components/schemas/TeamRef"
+          },
+          "home_away": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "home",
+                  "away",
+                  "neutral",
+                  "radius"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Home Away",
+            "description": "Null when the wiki leaves it blank."
+          },
+          "venue": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VenueRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "score": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Score"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "win",
+                  "draw",
+                  "loss"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "awarded": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "win",
+                  "loss"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Awarded"
+          },
+          "penalties": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "won",
+                  "lost"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Penalties"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "championship",
+                  "trophy"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title",
+            "description": "The title this game won, as the wiki marks it (also when drawn or lost); null for any other game."
+          },
+          "season": {
+            "$ref": "#/components/schemas/SeasonRef"
+          },
+          "competition_group_id": {
+            "type": "integer",
+            "title": "Competition Group Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "played_on",
+          "kickoff",
+          "competition",
+          "fixture",
+          "opponent",
+          "home_away",
+          "venue",
+          "score",
+          "result",
+          "awarded",
+          "penalties",
+          "title",
+          "season",
+          "competition_group_id"
+        ],
+        "title": "OpponentGame"
+      },
+      "OpponentPage": {
+        "properties": {
+          "sport": {
+            "$ref": "#/components/schemas/Sport"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "The club's group ID."
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "The group's name: the name of Maccabi's latest game."
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country",
+            "description": "From the row that has the latest name, else any row of the group."
+          },
+          "views": {
+            "items": {
+              "$ref": "#/components/schemas/OpponentView"
+            },
+            "type": "array",
+            "title": "Views"
+          },
+          "games": {
+            "items": {
+              "$ref": "#/components/schemas/OpponentGame"
+            },
+            "type": "array",
+            "title": "Games",
+            "description": "Official games, newest first."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sport",
+          "id",
+          "name",
+          "country",
+          "views",
+          "games"
+        ],
+        "title": "OpponentPage"
+      },
       "OpponentTotals": {
         "properties": {
           "opponent": {
@@ -1613,6 +1960,63 @@
           "total"
         ],
         "title": "OpponentTotals"
+      },
+      "OpponentView": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "Null = every name, always first; then one view per name, latest game first. A club with one name has only the null view."
+          },
+          "record": {
+            "$ref": "#/components/schemas/Record"
+          },
+          "competitions": {
+            "items": {
+              "$ref": "#/components/schemas/CompetitionRecord"
+            },
+            "type": "array",
+            "title": "Competitions",
+            "description": "Most games first."
+          },
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceRecord"
+            },
+            "type": "array",
+            "title": "Places",
+            "description": "Home, away, neutral: only those with games. A game with no known place is in `record` only."
+          },
+          "memory": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MemoryGames"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null with 5 games or fewer in the view."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "record",
+          "competitions",
+          "places",
+          "memory"
+        ],
+        "title": "OpponentView",
+        "description": "The numbers of the club under all its names (`name` null), or under one of them."
       },
       "PageLink": {
         "properties": {
@@ -1773,6 +2177,30 @@
           "has_page"
         ],
         "title": "PersonRef"
+      },
+      "PlaceRecord": {
+        "properties": {
+          "place": {
+            "type": "string",
+            "enum": [
+              "home",
+              "away",
+              "neutral"
+            ],
+            "title": "Place",
+            "description": "A radius game is counted as `neutral`."
+          },
+          "record": {
+            "$ref": "#/components/schemas/Record"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "place",
+          "record"
+        ],
+        "title": "PlaceRecord"
       },
       "PlayerLine": {
         "properties": {
@@ -2217,7 +2645,7 @@
           "clean_sheets"
         ],
         "title": "Record",
-        "description": "A season's record over its **official** games only, as the wiki counts it (D82)."
+        "description": "A record over **official** games only, as the wiki counts it (D82): a season's, or Maccabi's\nagainst one club."
       },
       "Score": {
         "properties": {
@@ -3102,6 +3530,14 @@
             "type": "array",
             "title": "Games",
             "description": "IDs of the sport's games, in date order."
+          },
+          "opponents": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Opponents",
+            "description": "IDs (group IDs) of the clubs that have an opponent page, in order."
           }
         },
         "additionalProperties": false,
@@ -3109,7 +3545,8 @@
         "required": [
           "sport",
           "seasons",
-          "games"
+          "games",
+          "opponents"
         ],
         "title": "SportPages"
       },

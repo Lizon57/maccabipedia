@@ -98,7 +98,7 @@ def test_a_renamed_club_has_a_row_per_name_in_one_group(sample: Path) -> None:
     # Both rows stay (the games point at the name of their time); the group is the lowest ID.
     assert new["id"] != old["id"]
     assert new["group_id"] == old["group_id"] == min(new["id"], old["id"])
-    # Maccabi's latest game against the club is 8273 (1977-02-01), under `יהוד החדשה`.
+    # Maccabi's latest game against the club is 8953 (1993-12-25), under `יהוד החדשה`.
     assert new["group_name"] == old["group_name"] == NEW_NAME
 
 

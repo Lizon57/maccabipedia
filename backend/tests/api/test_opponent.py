@@ -1,0 +1,346 @@
+"""The opponent page (T19): the counting on made-up rows, the pages on the sample.
+
+The sample's numbers are worked out by hand from its rows (`tests/sample.py`): the club of
+`הפועל יהוד` has seven official football games, all in league `ליגה לאומית` but 8273 (State Cup):
+
+    8255  1976-10-02  home  1:1  draw   (old name)      8935  1993-09-11  away  1:0  win  (old)
+    8256  1976-10-09  away  2:0  win    (old)           8953  1993-12-25  home  2:3  loss (new)
+    8261  1976-11-13  home  1:1  draw   (old)
+    8267  1976-12-25  home  1:0  win    (old)
+    8273  1977-02-01  away  2:0  win    (new name `יהוד החדשה`, the cup)
+"""
+
+import json
+from datetime import date
+from pathlib import Path
+
+import pytest
+
+from maccabipedia.api import opponent
+from maccabipedia.api.assemble import Refs
+from maccabipedia.api.opponent import OpponentRows
+from maccabipedia.api.schemas.opponent import OpponentPage
+from maccabipedia.api.store.static import StaticStore
+from maccabipedia.domain.enums import Awarded, HomeAway, Penalties, Sport
+from maccabipedia.domain.models import Competition, Game, Season, Team, Venue
+from tests.sample import NEW_NAME, NEW_NAME_GAMES, OLD_NAME, OLD_NAME_GAMES
+
+# --- The counting, on made-up rows -------------------------------------------------------------
+
+SEASON = Season(id=5, label="1976/77", start_year=1976)
+
+
+def _team(id: int, name: str, group_id: int = 1, country: str | None = None) -> Team:
+    return Team(
+        id=id, name=name, country=country, wiki_group=None, group_id=group_id, group_name="חדש"
+    )
+
+
+def _competition(id: int, name: str, group_id: int, *, official: bool = True) -> Competition:
+    return Competition(
+        id=id,
+        name=name,
+        current_name=None,
+        is_league=True,
+        is_cup=False,
+        is_international=False,
+        is_official=official,
+        shelf_rank=None,
+        group_id=group_id,
+    )
+
+
+REFS = Refs(
+    seasons={5: SEASON},
+    teams={1: _team(1, "ישן", country="ישראל"), 2: _team(2, "חדש", country=None)},
+    # 20 and 21 are one league under two names (group 20); 22 is a friendly
+    competitions={
+        20: _competition(20, "ליגה ישנה", 20),
+        21: _competition(21, "ליגה חדשה", 20),
+        22: _competition(22, "ידידות", 22, official=False),
+        23: _competition(23, "גביע", 23),
+    },
+    venues={30: Venue(id=30, name="בלומפילד", group_id=30)},
+)
+
+
+def _game(
+    id: int,
+    day: int,
+    score: tuple[int, int] | None,
+    *,
+    team: int = 1,
+    competition: int = 20,
+    place: HomeAway | None = HomeAway.HOME,
+    penalties: Penalties | None = None,
+    awarded: Awarded | None = None,
+) -> Game:
+    return Game(
+        id=id,
+        season_id=5,
+        played_on=date(1976, 9, day),
+        kickoff=None,
+        competition_id=competition,
+        fixture=None,
+        opponent_id=team,
+        home_away=place,
+        venue_id=None,
+        crowd=None,
+        score_maccabi=None if score is None else score[0],
+        score_opponent=None if score is None else score[1],
+        penalties=penalties,
+        awarded=awarded,
+        awarded_maccabi=None,
+        awarded_opponent=None,
+        won_title=False,
+        wiki_page_id=9000 + id,
+        wiki_page_name=f"משחק:{id}",
+    )
+
+
+def _page(games: list[Game], sport: Sport = Sport.FOOTBALL) -> OpponentPage:
+    rows = OpponentRows(sport, REFS, 1, list(REFS.teams.values()), games)
+    page = opponent.build_opponent(rows)
+    assert page is not None
+    return page
+
+
+def test_a_club_with_one_name_has_only_the_view_of_all_names() -> None:
+    page = _page([_game(1, 1, (1, 0))])
+    assert [view.name for view in page.views] == [None]
+    assert page.country == "ישראל" and page.name == "חדש"
+
+
+def test_each_name_has_a_view_latest_game_first_and_the_country_follows_the_latest_name() -> None:
+    page = _page([_game(1, 1, (1, 0)), _game(2, 2, (0, 0), team=2)])
+    assert [view.name for view in page.views] == [None, "חדש", "ישן"]
+    assert [view.record.games for view in page.views] == [2, 1, 1]
+    assert page.country == "ישראל"  # the row with the latest name has none: any row's
+
+
+def test_no_game_or_an_unknown_name_has_no_page() -> None:
+    assert opponent.build_opponent(OpponentRows(Sport.FOOTBALL, REFS, 1, [], [])) is None
+    unknown = Team(
+        id=3, name="x", country=None, wiki_group=None, group_id=3, group_name=opponent.UNKNOWN_CLUB
+    )
+    refs = Refs(REFS.seasons, {3: unknown}, REFS.competitions, REFS.venues)
+    assert opponent.club_index(Sport.FOOTBALL, refs, [_game(1, 1, (1, 0), team=3)]) == {}
+
+
+def test_the_index_has_official_games_only_and_no_page_for_friendlies_only() -> None:
+    games = [_game(1, 1, (1, 0), competition=22), _game(2, 2, (1, 0), team=2)]
+    index = opponent.club_index(Sport.FOOTBALL, REFS, games)
+    assert list(index) == [1]  # both teams are group 1 here
+    assert [game.id for game in index[1].games] == [2]
+    assert opponent.club_index(Sport.FOOTBALL, REFS, games[:1]) == {}
+
+
+def test_a_renamed_competition_is_one_row_with_its_latest_name_and_most_games_first() -> None:
+    games = [
+        _game(1, 1, (1, 0), competition=23),
+        _game(2, 2, (0, 1), competition=20),
+        _game(3, 3, (2, 2), competition=20),
+        _game(4, 4, (2, 2), competition=21),  # the same league under its new name, the latest
+    ]
+    competitions = _page(games).views[0].competitions
+    assert [(c.id, c.name, c.record.games) for c in competitions] == [
+        (20, "ליגה חדשה", 3),
+        (23, "גביע", 1),
+    ]
+
+
+def test_radius_joins_neutral_and_an_unknown_place_is_only_in_the_total() -> None:
+    games = [
+        _game(1, 1, (1, 0), place=HomeAway.RADIUS),
+        _game(2, 2, (1, 0), place=HomeAway.NEUTRAL),
+        _game(3, 3, (1, 0), place=None),
+        _game(4, 4, (1, 0), place=HomeAway.HOME),
+    ]
+    view = _page(games).views[0]
+    assert [(p.place, p.record.games) for p in view.places] == [("home", 1), ("neutral", 2)]
+    assert view.record.games == 4
+
+
+def test_a_game_with_no_result_counts_in_games_only() -> None:
+    view = _page([_game(1, 1, None), _game(2, 2, (1, 0))]).views[0]
+    assert (view.record.games, view.record.no_result, view.record.wins) == (2, 1, 1)
+
+
+def test_five_games_have_no_memory_and_six_have() -> None:
+    games = [_game(n, n, (1, 0)) for n in range(1, 7)]
+    assert _page(games[:5]).views[0].memory is None
+    assert _page(games).views[0].memory is not None
+
+
+def test_a_name_with_few_games_has_no_memory_while_the_club_has() -> None:
+    games = [_game(n, n, (1, 0)) for n in range(1, 7)] + [_game(7, 7, (1, 0), team=2)]
+    old, new = _page(games).views[1], _page(games).views[2]
+    assert (old.name, new.name) == ("חדש", "ישן")
+    assert old.memory is None and new.memory is not None  # 1 game, 6 games
+
+
+def test_the_biggest_win_goes_by_margin_then_our_score_then_the_latest() -> None:
+    games = [
+        _game(1, 1, (3, 1)),  # margin 2, we scored 3
+        _game(2, 2, (2, 0)),  # margin 2, we scored 2
+        _game(3, 3, (3, 1)),  # margin 2, we scored 3, later: the biggest
+        _game(4, 4, (1, 0)),
+        _game(5, 5, (0, 4)),  # margin 4, they scored 4
+        _game(6, 6, (1, 3)),  # margin 2
+    ]
+    memory = _page(games).views[0].memory
+    assert memory is not None
+    assert (memory.biggest_win, memory.biggest_loss) == (3, 5)
+    assert (memory.first, memory.last) == (1, 6)
+
+
+def test_a_loss_ties_on_the_opponents_score_then_the_latest() -> None:
+    games = [_game(1, 1, (0, 2)), _game(2, 2, (1, 3)), _game(3, 3, (0, 2))] + [
+        _game(n, n, (1, 0)) for n in range(4, 7)
+    ]
+    memory = _page(games).views[0].memory
+    assert memory is not None and memory.biggest_loss == 2  # margin 2 each, they scored 3 in 2
+
+
+def test_technical_results_unknown_scores_and_penalty_wins_are_no_biggest_games() -> None:
+    games = [
+        _game(1, 1, (1, 0)),
+        _game(2, 2, None),
+        _game(3, 3, (0, 0), awarded=Awarded.WIN),  # the technical 3:0 would be the biggest win
+        _game(4, 4, (0, 0), awarded=Awarded.LOSS),
+        _game(5, 5, (1, 1), penalties=Penalties.WON),
+        _game(6, 6, (1, 1), penalties=Penalties.LOST),
+    ]
+    memory = _page(games).views[0].memory
+    assert memory is not None
+    assert (memory.biggest_win, memory.biggest_loss) == (1, None)  # no loss: no card
+
+
+def test_the_games_are_newest_first_with_the_season_and_the_competition_group() -> None:
+    page = _page([_game(1, 1, (1, 0)), _game(2, 2, (1, 0), competition=21)])
+    assert [game.id for game in page.games] == [2, 1]
+    assert page.games[0].season.slug == "1976-77"
+    assert page.games[0].competition_group_id == 20 and page.games[0].competition.id == 21
+
+
+# --- The pages, on the sample ------------------------------------------------------------------
+
+
+def _group_of(store: StaticStore, wiki_page: int) -> int:
+    rows = store.sport_rows(Sport.FOOTBALL)
+    game = next(g for g in rows.games if g.wiki_page_id == wiki_page)
+    return rows.refs.teams[game.opponent_id].group_id
+
+
+def _club(store: StaticStore) -> OpponentPage:
+    page = store.opponent(Sport.FOOTBALL, _group_of(store, 8255))
+    assert page is not None
+    return page
+
+
+def _numbers(view: object) -> tuple[int, int, int, int, int, int]:
+    from maccabipedia.api.schemas.opponent import OpponentView
+
+    assert isinstance(view, OpponentView)
+    r = view.record
+    return r.games, r.wins, r.draws, r.losses, r.scored, r.conceded
+
+
+def test_the_club_of_two_names_has_its_seven_games(sample_store: StaticStore) -> None:
+    page = _club(sample_store)
+    assert page.name == NEW_NAME and page.country == "ישראל"
+    assert [view.name for view in page.views] == [None, NEW_NAME, OLD_NAME]
+    # All: 4 wins (8256 8267 8273 8935), 2 draws (8255 8261), 1 loss (8953); goals
+    # 1+2+1+1+2+1+2 = 10, conceded 1+0+1+0+0+0+3 = 5. The old name: 5 games, 3 wins, 2 draws,
+    # goals 1+2+1+1+1 = 6, conceded 1+0+1+0+0 = 2. The new name: 8273 won 2:0, 8953 lost 2:3.
+    assert _numbers(page.views[0]) == (7, 4, 2, 1, 10, 5)
+    assert _numbers(page.views[2]) == (5, 3, 2, 0, 6, 2)
+    assert _numbers(page.views[1]) == (2, 1, 0, 1, 4, 3)
+    assert len(OLD_NAME_GAMES) + len(NEW_NAME_GAMES) == len(page.games) == 7
+
+
+def test_the_competitions_and_places_of_the_club(sample_store: StaticStore) -> None:
+    view = _club(sample_store).views[0]
+    # League 6 games (3 wins, 2 draws, 1 loss), the State Cup 1 (a win).
+    assert [(c.name, c.record.games, c.record.wins) for c in view.competitions] == [
+        ("ליגה לאומית", 6, 3),
+        ("גביע המדינה", 1, 1),
+    ]
+    # Home: 8255 8261 8267 8953 (1 win, 2 draws, 1 loss); away: 8256 8273 8935 (3 wins).
+    assert [(p.place, p.record.games, p.record.wins) for p in view.places] == [
+        ("home", 4, 1),
+        ("away", 3, 3),
+    ]
+
+
+def test_the_memory_games_of_the_club(sample_store: StaticStore) -> None:
+    page = _club(sample_store)
+    by_page = {g.id: g for g in page.games}
+    memory = page.views[0].memory
+    assert memory is not None
+
+    def wiki(game_id: int | None) -> int:
+        assert game_id is not None
+        game = sample_store.game(Sport.FOOTBALL, game_id)
+        assert game is not None
+        return game.wiki_page_id
+
+    # 8256 and 8273 are both 2:0: the latest is the biggest win. One loss: 8953.
+    assert wiki(memory.biggest_win) == 8273 and wiki(memory.biggest_loss) == 8953
+    assert (wiki(memory.first), wiki(memory.last)) == (8255, 8953)
+    assert set(by_page) >= {memory.first, memory.last}
+    assert page.views[2].memory is None  # the old name has 5 games
+
+
+def test_the_games_are_all_official_and_newest_first(sample_store: StaticStore) -> None:
+    page = _club(sample_store)
+    assert [game.played_on for game in page.games] == sorted(
+        (game.played_on for game in page.games), reverse=True
+    )
+    assert all(game.competition.official for game in page.games)
+
+
+def test_a_radius_game_is_a_neutral_place(sample_store: StaticStore) -> None:
+    page = sample_store.opponent(Sport.FOOTBALL, _group_of(sample_store, 8963))
+    assert page is not None and page.views[0].record.games == 1
+    assert [(p.place, p.record.games) for p in page.views[0].places] == [("neutral", 1)]
+
+
+def test_a_member_id_is_no_page_and_nor_are_friendlies_unknown_or_other_sports(
+    sample_store: StaticStore, sample: Path
+) -> None:
+    store = sample_store
+    teams = json.loads((sample / "static" / "football" / "teams.json").read_text("utf-8"))
+    member = next(t for t in teams if t["name"] == NEW_NAME)
+    assert member["id"] != member["group_id"]
+    assert store.opponent(Sport.FOOTBALL, member["id"]) is None
+    assert store.opponent(Sport.FOOTBALL, member["group_id"]) is not None
+    assert store.opponent(Sport.FOOTBALL, _group_of(store, 23837)) is None  # a friendly only
+    assert store.opponent(Sport.FOOTBALL, -5) is None
+    assert store.opponent(Sport.BASKETBALL, member["group_id"]) is None
+    assert store.opponent(Sport.VOLLEYBALL, 10**9) is None
+
+
+def test_the_page_list_and_the_game_say_who_has_a_page(sample_store: StaticStore) -> None:
+    club = _group_of(sample_store, 8255)
+    football = next(s for s in sample_store.pages().sports if s.sport is Sport.FOOTBALL)
+    assert club in football.opponents
+    assert _group_of(sample_store, 23837) not in football.opponents
+    assert football.opponents == sorted(football.opponents)
+    rows = sample_store.sport_rows(Sport.FOOTBALL)
+    flags = {g.wiki_page_id: sample_store.game(Sport.FOOTBALL, g.id) for g in rows.games}
+    assert flags[8273] is not None and flags[8273].opponent_has_page
+    assert flags[23837] is not None and not flags[23837].opponent_has_page
+
+
+@pytest.mark.parametrize("sport", [Sport.BASKETBALL, Sport.VOLLEYBALL])
+def test_the_other_sports_answer_for_their_listed_clubs(
+    sample_store: StaticStore, sport: Sport
+) -> None:
+    listed = next(s for s in sample_store.pages().sports if s.sport is sport).opponents
+    assert listed
+    for club in listed:
+        page = sample_store.opponent(sport, club)
+        assert page is not None and page.sport is sport and page.id == club
+        view = page.views[0]
+        assert sum(c.record.games for c in view.competitions) == view.record.games

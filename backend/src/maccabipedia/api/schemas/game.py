@@ -109,6 +109,10 @@ class GameDetail(GameSummary):
     played_score: Score | None
     wiki_page_id: int
     wiki_page_name: str
+    opponent_has_page: bool = Field(
+        description="`GET /api/sports/{sport}/opponents/{id}` answers for the opponent's `id` "
+        "(T19): false for a club met only in friendlies."
+    )
     previous: GameLink | None
     next: GameLink | None
     boxscore: Boxscore | None = Field(

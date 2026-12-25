@@ -1,0 +1,129 @@
+/* The games table (T19): the date column stays in view, the result is a box that links to the
+   game (yellow for a win, outlined otherwise), the words beside it. */
+.focus {
+  outline: none;
+}
+
+.count {
+  color: var(--color-fg-inverse-secondary);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.result-box {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+.score {
+  position: relative;
+  display: inline-block;
+  min-inline-size: 4rem;
+  padding: var(--space-1) var(--space-2);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+  color: var(--color-fg);
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* The box is 32px high: its press area grows to the 44px target. */
+.score::after {
+  content: "";
+  position: absolute;
+  inset: -6px; /* px-ok: grows the 32px box to the 44px target */
+}
+
+.score:hover,
+.score:focus-visible {
+  border-color: var(--color-fg-brand);
+}
+
+.win {
+  border-color: var(--result-winner-bg);
+  background: var(--result-winner-bg);
+  color: var(--result-winner-fg);
+}
+
+.decided {
+  color: var(--color-fg-muted);
+  font-size: var(--text-2xs);
+}
+
+.words {
+  color: var(--color-fg-muted);
+}
+
+.words-win {
+  color: var(--color-fg);
+  font-weight: 700;
+}
+
+.empty {
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  color: var(--color-fg-muted);
+}
+
+/* The yellow button in the title bar that clears the choice: 44px to press, a chip drawn in it. */
+.clear {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--touch-target);
+  margin-block: calc((var(--bar-height) - var(--touch-target)) / 2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--result-winner-fg);
+  cursor: pointer;
+  font: inherit;
+  min-inline-size: 0;
+}
+
+.clear:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: -4px;
+  border-radius: var(--radius-pill);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--result-winner-bg);
+  font-size: var(--text-xs);
+  font-weight: 800;
+}
+
+/* A long choice is cut on a phone. */
+.chip-text {
+  max-inline-size: 11rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (min-width: 48rem) {
+  .chip-text {
+    max-inline-size: none;
+    overflow: visible;
+    white-space: normal;
+  }
+}
+
+/* No scripts: nothing was chosen, and the button has nothing to clear. */
+@media (scripting: none) {
+  .clear {
+    display: none;
+  }
+}

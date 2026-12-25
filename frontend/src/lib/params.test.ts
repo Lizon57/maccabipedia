@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   parseGameId,
+  parseOpponentId,
   parsePlayerId,
   parseSeasonSlug,
   parseSongId,
@@ -105,5 +106,13 @@ describe("parsePlayerId", () => {
     expect(parsePlayerId("12974")).toBe(12974);
     for (const value of ["", "0", "01", "-1", "abc", "1.5"])
       expect(parsePlayerId(value)).toBeNull();
+  });
+});
+
+describe("parseOpponentId", () => {
+  it("takes the same shape as a game ID", () => {
+    expect(parseOpponentId("186")).toBe(186);
+    for (const value of ["", "0", "01", "-1", "abc", "1.5"])
+      expect(parseOpponentId(value)).toBeNull();
   });
 });

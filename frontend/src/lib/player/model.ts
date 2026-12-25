@@ -36,7 +36,7 @@ import {
   titlesCountText,
 } from "../labels";
 import { ICON_ORDER, type IconKind, type LegendItem } from "../legend";
-import { links } from "../routes";
+import { links, opponentHref } from "../routes";
 import { ageOn } from "../today";
 import {
   type Cell,
@@ -111,7 +111,7 @@ export type PlayerModel = {
   total: Cell[];
   seasonItems: (PeriodRow | SeasonGroup)[];
   kinds: KindRow[];
-  opponents: { key: string; label: string; cells: Cell[] }[];
+  opponents: { key: string; label: string; href: string | null; cells: Cell[] }[];
   opponentsNote: string | null;
   legend: LegendItem[];
   /** The footnotes under the table, only those that apply. */
@@ -365,6 +365,7 @@ export function playerModel(page: PlayerPage, today: string): PlayerModel {
   const opponents = page.opponents.map((o) => ({
     key: `opponent-${o.opponent.id}`,
     label: o.opponent.name,
+    href: opponentHref(page.sport, o.opponent),
     cells: cellsOf(columns, o.total),
   }));
   const total = cellsOf(columns, page.total);

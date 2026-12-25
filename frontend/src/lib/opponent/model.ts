@@ -1,0 +1,223 @@
+// What the opponent page shows (T19), as data: one view per name of the club, the games as slim
+// rows of strings. The browser gets this, never the raw answer. Pure, so the page and the tests
+// share it. Strings only, no `Date`.
+import type { OpponentGame, OpponentPage, OpponentView, SeasonRecord, Sport } from "../api/types";
+import type { CrumbItem } from "../crumbs";
+import { percent, scoreText, shortDate } from "../format";
+import { type GameCardModel, gameCardModel } from "../game-card";
+import {
+  ALL_NAMES_LABEL,
+  decidedBy,
+  gamesWord,
+  homeAwayLabel,
+  MEMORY_LABEL,
+  noResultText,
+  OPPONENTS_CRUMB,
+  PLACE_LABEL,
+  resultText,
+  SCORED_LABEL,
+  SPORT_LABEL,
+  TOTAL_ROW_LABEL,
+  WIN_PERCENT_LABEL,
+} from "../labels";
+import { links } from "../routes";
+import { competitionKey, placeKey, type RowKey } from "./choice";
+
+export type BalanceCells = {
+  games: string;
+  wins: string;
+  draws: string;
+  losses: string;
+  scored: string;
+  percent: string;
+};
+
+export type BalanceRow = {
+  key: RowKey;
+  label: string;
+  cells: BalanceCells;
+};
+
+export type Fact = { label: string; value: string };
+export type MemoryCard = { key: string; title: string; card: GameCardModel };
+
+/** One name of the club, or all of them. */
+export type ViewModel = {
+  /** "all", or the name. */
+  key: string;
+  /** null: every name. */
+  name: string | null;
+  label: string;
+  count: number;
+  /** The word under the number in the yellow box. */
+  word: string;
+  facts: Fact[];
+  competitions: BalanceRow[];
+  places: BalanceRow[];
+  total: BalanceRow;
+  /** "3 משחקים בלי תוצאה ידועה", or null when every game has a result. */
+  noResult: string | null;
+  /** null with 5 games or fewer, and a card is left out when the view has no such game. */
+  memory: MemoryCard[] | null;
+};
+
+export type GameRowModel = {
+  id: number;
+  href: string | null;
+  /** The opponent's name at the time (the key of a name's view). */
+  name: string;
+  competition: RowKey;
+  place: RowKey | null;
+  date: string;
+  /** "3:2", or "–" with no score. */
+  score: string;
+  win: boolean;
+  decided: string | null;
+  words: string;
+  competitionName: string;
+  stage: string;
+  /** null: unknown home / away. */
+  placeLabel: string | null;
+  /** null: unknown ground. */
+  venue: string | null;
+  season: string;
+};
+
+export type OpponentModel = {
+  sport: Sport;
+  h1: string;
+  pageTitle: string;
+  breadcrumb: CrumbItem[];
+  /** null: no country known, no line. */
+  country: string | null;
+  /** Several names: the toggle and the "name" column show. */
+  hasNames: boolean;
+  /** The "תיקו" column and fact: always in football, else only for a club with a draw. */
+  hasDraw: boolean;
+  scoredLabel: string;
+  views: ViewModel[];
+  games: GameRowModel[];
+};
+
+function cells(record: SeasonRecord): BalanceCells {
+  return {
+    games: String(record.games),
+    wins: String(record.wins),
+    draws: String(record.draws),
+    losses: String(record.losses),
+    scored: `${record.scored}:${record.conceded}`,
+    percent: `${percent(record.wins, record.games)}%`,
+  };
+}
+
+function facts(record: SeasonRecord, scoredLabel: string, hasDraw: boolean): Fact[] {
+  return [
+    { label: "ניצחונות", value: String(record.wins) },
+    ...(hasDraw ? [{ label: "תיקו", value: String(record.draws) }] : []),
+    { label: "הפסדים", value: String(record.losses) },
+    { label: scoredLabel, value: `${record.scored}:${record.conceded}` },
+    { label: WIN_PERCENT_LABEL, value: `${percent(record.wins, record.games)}%` },
+  ];
+}
+
+/** The place of a game as a row key: radius joins neutral; unknown has none. */
+function placeOf(game: OpponentGame): RowKey | null {
+  switch (game.home_away) {
+    case "home":
+      return placeKey("home");
+    case "away":
+      return placeKey("away");
+    case "neutral":
+    case "radius":
+      return placeKey("neutral");
+    default:
+      return null;
+  }
+}
+
+function gameRow(game: OpponentGame, sport: Sport): GameRowModel {
+  const decided = decidedBy(game);
+  return {
+    id: game.id,
+    href: links.game(sport, game.id),
+    name: game.opponent.name,
+    competition: competitionKey(game.competition_group_id),
+    place: placeOf(game),
+    date: shortDate(game.played_on),
+    score: game.score === null ? "–" : scoreText(game.score),
+    win: game.result === "win",
+    decided,
+    words: resultText(game),
+    competitionName: game.competition.name,
+    stage: game.fixture ?? "",
+    placeLabel: homeAwayLabel(game.home_away),
+    venue: game.venue?.name ?? null,
+    season: game.season.label,
+  };
+}
+
+function viewModel(
+  view: OpponentView,
+  page: OpponentPage,
+  scoredLabel: string,
+  hasDraw: boolean,
+): ViewModel {
+  const byId = new Map(page.games.map((game) => [game.id, game]));
+  const card = (key: string, title: string, id: number | null | undefined): MemoryCard[] => {
+    const game = id === null || id === undefined ? undefined : byId.get(id);
+    return game === undefined ? [] : [{ key, title, card: gameCardModel(game, page.sport, true) }];
+  };
+  const memory = view.memory;
+  return {
+    key: view.name ?? "all",
+    name: view.name,
+    label: view.name ?? ALL_NAMES_LABEL,
+    count: view.record.games,
+    word: gamesWord(view.record.games),
+    facts: facts(view.record, scoredLabel, hasDraw),
+    competitions: view.competitions.map((row) => ({
+      key: competitionKey(row.id),
+      label: row.name,
+      cells: cells(row.record),
+    })),
+    places: view.places.map((row) => ({
+      key: placeKey(row.place),
+      label: PLACE_LABEL[row.place],
+      cells: cells(row.record),
+    })),
+    total: { key: "total", label: TOTAL_ROW_LABEL, cells: cells(view.record) },
+    noResult: view.record.no_result > 0 ? noResultText(view.record.no_result) : null,
+    memory:
+      memory === null
+        ? null
+        : [
+            ...card("win", MEMORY_LABEL.biggestWin, memory.biggest_win),
+            ...card("loss", MEMORY_LABEL.biggestLoss, memory.biggest_loss),
+            ...card("first", MEMORY_LABEL.first, memory.first),
+            ...card("last", MEMORY_LABEL.last, memory.last),
+          ],
+  };
+}
+
+export function opponentModel(page: OpponentPage): OpponentModel {
+  const sport = SPORT_LABEL[page.sport];
+  const [all] = page.views;
+  const hasDraw = page.sport === "football" || (all?.record.draws ?? 0) > 0;
+  const scoredLabel = SCORED_LABEL[page.sport];
+  return {
+    sport: page.sport,
+    h1: page.name,
+    pageTitle: `${page.name} · ${sport}`,
+    breadcrumb: [
+      { key: "sport", label: sport, href: links.sport(page.sport) },
+      { key: "opponents", label: OPPONENTS_CRUMB, href: null },
+      { key: "name", label: page.name, href: null, plain: true, phoneHidden: false },
+    ],
+    country: page.country,
+    hasNames: page.views.length > 1,
+    hasDraw,
+    scoredLabel,
+    views: page.views.map((view) => viewModel(view, page, scoredLabel, hasDraw)),
+    games: page.games.map((game) => gameRow(game, page.sport)),
+  };
+}

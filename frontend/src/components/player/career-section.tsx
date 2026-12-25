@@ -3,6 +3,7 @@ import { DataTable, Td, Th, Tr } from "@/components/ui/data-table";
 import { KindIcon } from "@/components/ui/kind-icon";
 import { iconLegend } from "@/components/ui/legend";
 import { MaybeLink } from "@/components/ui/maybe-link";
+import { NameLink } from "@/components/ui/name-link";
 import { PlayerIcon } from "@/components/ui/player-icons";
 import { SectionCard } from "@/components/ui/section-card";
 import { Tabs } from "@/components/ui/tabs";
@@ -201,7 +202,9 @@ export function CareerSection({ model }: { model: PlayerModel }) {
           {model.opponents.map((row) => (
             <tr key={row.key}>
               <Th scope="row" sticky>
-                <span className={styles["opponent-name"]}>{row.label}</span>
+                <span className={styles["opponent-name"]}>
+                  <NameLink href={row.href}>{row.label}</NameLink>
+                </span>
               </Th>
               <Cells columns={columns} cells={row.cells} />
             </tr>

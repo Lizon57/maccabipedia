@@ -1,0 +1,27 @@
+import { PageColumn } from "@/components/ui/page-column";
+import type { OpponentModel } from "@/lib/opponent/model";
+import { CollectTiles } from "./collect-tiles";
+import { GamesTable } from "./games-table";
+import { MemoryGames } from "./memory-games";
+import { OpponentHero } from "./opponent-hero";
+import { OpponentScope } from "./opponent-scope";
+import styles from "./opponent-view.module.css";
+import { RecordTable } from "./record-table";
+
+/** The opponent page: the hero, the collectible tiles, the balance table beside the games to
+ * remember, and every game. The parts that follow the chosen name and rows share one scope. */
+export function OpponentView({ model }: { model: OpponentModel }) {
+  return (
+    <OpponentScope model={model}>
+      <OpponentHero model={model} />
+      <PageColumn className={styles.stack}>
+        <CollectTiles />
+        <div className={styles.pair}>
+          <RecordTable />
+          <MemoryGames />
+        </div>
+        <GamesTable />
+      </PageColumn>
+    </OpponentScope>
+  );
+}

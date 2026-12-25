@@ -26,6 +26,7 @@ function game(over: Partial<GameDetail> = {}): GameDetail {
     played_score: { maccabi: 2, opponent: 1 },
     wiki_page_id: 1,
     wiki_page_name: "x",
+    opponent_has_page: true,
     previous: null,
     next: null,
     boxscore: null,

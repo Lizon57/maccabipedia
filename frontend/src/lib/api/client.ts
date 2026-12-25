@@ -4,7 +4,16 @@
 import "server-only";
 import { API_BASE_URL } from "./base-url";
 import { anyAnswer, currentAnswer, isKeepable, type Keeping, keeping, kept } from "./kept";
-import type { GameDetail, Menu, PlayerPage, SeasonGames, SongList, SongPage, Sport } from "./types";
+import type {
+  GameDetail,
+  Menu,
+  OpponentPage,
+  PlayerPage,
+  SeasonGames,
+  SongList,
+  SongPage,
+  Sport,
+} from "./types";
 
 /** One call's whole budget, the body included: a hung API fails a page instead of hanging it. */
 export const API_TIMEOUT_MS = 5000;
@@ -122,6 +131,14 @@ export function getGame(sport: Sport, id: number): Promise<GameDetail | null> {
 export function getSeasonGames(sport: Sport, slug: string): Promise<SeasonGames | null> {
   return getJson<SeasonGames>(
     `/api/sports/${encodeURIComponent(sport)}/seasons/${encodeURIComponent(slug)}/games`,
+  );
+}
+
+/** The sport must be validated by the caller (`parseSport`) and the ID too (`parseOpponentId`).
+ * 404 gives null: no such club, one of another sport, or one with no page (T19). */
+export function getOpponent(sport: Sport, id: number): Promise<OpponentPage | null> {
+  return getJson<OpponentPage>(
+    `/api/sports/${encodeURIComponent(sport)}/opponents/${encodeURIComponent(String(id))}`,
   );
 }
 

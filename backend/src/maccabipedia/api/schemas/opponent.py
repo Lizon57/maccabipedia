@@ -1,0 +1,69 @@
+"""Response models of the opponent page (T19): one club, its record and its official games."""
+
+from typing import Literal
+
+from pydantic import Field
+
+from maccabipedia.api.schemas.common import GameSummary, Model, Record, SeasonRef
+from maccabipedia.domain.enums import Sport
+
+PlaceName = Literal["home", "away", "neutral"]
+
+
+class CompetitionRecord(Model):
+    id: int = Field(
+        description="The competition's `group_id`: a league renamed over the years is one row."
+    )
+    name: str = Field(description="Its name in the view's latest game.")
+    record: Record
+
+
+class PlaceRecord(Model):
+    place: PlaceName = Field(description="A radius game is counted as `neutral`.")
+    record: Record
+
+
+class MemoryGames(Model):
+    """The games worth remembering, as game IDs; each is null when the view has none."""
+
+    biggest_win: int | None = Field(
+        description="By margin, then Maccabi's score, then the latest. No awarded game, no "
+        "unknown score; a win on penalties has no margin. Null with no such win."
+    )
+    biggest_loss: int | None = Field(
+        description="By margin, then the opponent's score, then the latest; same exclusions."
+    )
+    first: int
+    last: int
+
+
+class OpponentView(Model):
+    """The numbers of the club under all its names (`name` null), or under one of them."""
+
+    name: str | None = Field(
+        description="Null = every name, always first; then one view per name, latest game "
+        "first. A club with one name has only the null view."
+    )
+    record: Record
+    competitions: list[CompetitionRecord] = Field(description="Most games first.")
+    places: list[PlaceRecord] = Field(
+        description="Home, away, neutral: only those with games. A game with no known place "
+        "is in `record` only."
+    )
+    memory: MemoryGames | None = Field(description="Null with 5 games or fewer in the view.")
+
+
+class OpponentGame(GameSummary):
+    season: SeasonRef
+    competition_group_id: int
+
+
+class OpponentPage(Model):
+    sport: Sport
+    id: int = Field(description="The club's group ID.")
+    name: str = Field(description="The group's name: the name of Maccabi's latest game.")
+    country: str | None = Field(
+        description="From the row that has the latest name, else any row of the group."
+    )
+    views: list[OpponentView]
+    games: list[OpponentGame] = Field(description="Official games, newest first.")

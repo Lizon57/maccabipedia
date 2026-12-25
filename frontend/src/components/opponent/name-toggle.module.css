@@ -1,0 +1,71 @@
+/* The name toggle (T19): pills in a row under the hero's title; on phones the row scrolls sideways
+   and runs to the edge of the screen. Chosen is yellow, the others outlined. */
+.group {
+  display: flex;
+  gap: var(--space-2);
+  margin-inline: calc(var(--page-gutter) * -1);
+  padding: var(--space-1) var(--page-gutter) var(--space-4);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--touch-target);
+  padding: 0 var(--space-4);
+  border: 2px solid var(--color-border-inverse);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-fg-inverse);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.pill:hover {
+  border-color: var(--color-border-inverse-strong);
+}
+
+.pill:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+}
+
+.pressed {
+  border-color: var(--result-winner-bg);
+  background: var(--result-winner-bg);
+  color: var(--result-winner-fg);
+}
+
+.label {
+  white-space: nowrap;
+}
+
+.count {
+  font-size: var(--text-2xs);
+  font-weight: 400;
+}
+
+@media (min-width: 48rem) {
+  .group {
+    flex-wrap: wrap;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+
+  .pill {
+    font-size: var(--text-base);
+  }
+}
+
+/* No scripts: a toggle that does nothing is not shown. */
+@media (scripting: none) {
+  .group {
+    display: none;
+  }
+}

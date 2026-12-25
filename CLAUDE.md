@@ -116,7 +116,7 @@ Never edit that repository from here.
 | `.claude/agents/` | The team (see Workflow) |
 | `docs/` | Roadmap and its notes, task files, decisions, architecture, stack, data pipeline, API, front end, pages (what each page shows), games, features, target schema (partly tracked: see `.gitignore`) |
 | `docs/conventions.md` | The standing rules, imported above |
-| `frontend/` | The Next.js app (pnpm): site shell, game, season, player and song pages, shared UI blocks, generated API types, RTL and no-red checks, browser tests in `e2e/` (`docs/frontend.md`; what each page shows: `docs/pages/`, a file per page) |
+| `frontend/` | The Next.js app (pnpm): site shell, game, season, player, opponent and song pages, shared UI blocks, generated API types, RTL and no-red checks, browser tests in `e2e/` (`docs/frontend.md`; what each page shows: `docs/pages/`, a file per page) |
 | `backend/` | The Python project (uv): `mp-data` pipeline and the read API `mp-api` (`docs/data-pipeline.md`, `docs/api.md`) |
 | `.github/workflows/` | CI, one file per job by path: `backend.yml`, `frontend.yml`, `e2e.yml`, `e2e-windows.yml` (also weekly); a docs-only push starts nothing (D86, D123) |
 | `.github/dependabot.yml` | Dependabot: weekly dependency PRs for `frontend`, `backend` and the workflows (D92) |

@@ -87,6 +87,25 @@ def derive_result(game: _Scored) -> Result | None:
     return Result.DRAW
 
 
+def win_rank(game: _Scored, sport: Sport) -> tuple[int, int] | None:
+    """How big a win is, for the biggest win of a club: (margin, Maccabi's score), higher is
+    bigger; ties are the caller's (the latest game). ``None`` for a game that is no win on the
+    played score: awarded (a technical result), unknown score, a draw or a loss, and a win only
+    on penalties."""
+    shown = None if game.awarded is not None else shown_score(game, sport)
+    if shown is None or shown[0] <= shown[1] or derive_result(game) is not Result.WIN:
+        return None
+    return shown[0] - shown[1], shown[0]
+
+
+def loss_rank(game: _Scored, sport: Sport) -> tuple[int, int] | None:
+    """The same for a loss: (margin, the opponent's score); ``None`` unless a played-score loss."""
+    shown = None if game.awarded is not None else shown_score(game, sport)
+    if shown is None or shown[1] <= shown[0] or derive_result(game) is not Result.LOSS:
+        return None
+    return shown[1] - shown[0], shown[1]
+
+
 class _Flagged(Protocol):
     @property
     def is_league(self) -> bool: ...

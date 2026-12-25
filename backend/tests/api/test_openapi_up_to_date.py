@@ -29,6 +29,7 @@ def test_operation_ids_are_route_names() -> None:
         "list_seasons",
         "get_season_games",
         "get_game",
+        "get_opponent",
         "get_player",
         "get_song",
         "list_songs",

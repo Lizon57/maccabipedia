@@ -2,6 +2,7 @@
 // null for a page not built yet (callers render muted "(בקרוב)" text, never a dead link).
 // `paths` always gives the path (tests, later redirects). When a page lands, flip its BUILT flag.
 import type { Sport } from "./api/types";
+import { UNKNOWN } from "./labels";
 import { type SongsAddress, songsQuery } from "./songs/filters";
 
 export type PageKind =
@@ -22,7 +23,7 @@ export const BUILT: Readonly<Record<PageKind, boolean>> = {
   game: true, // T08
   season: true, // T07
   gamesSearch: false, // T13
-  opponent: false, // T19
+  opponent: true, // T19
   sportsSeasons: false, // T09
   sport: false, // reserved, no page planned
   competition: false, // reserved, no page planned
@@ -79,4 +80,16 @@ export const links = {
  */
 export function playerHref(person: { id: number; has_page: boolean }): string | null {
   return person.has_page ? links.player(person.id) : null;
+}
+
+/**
+ * An opponent's page address, or null when it has none: a friendly-only club (`has_page` false),
+ * or the unknown club `לא ידוע`. Callers render the name bare on null, never muted text.
+ */
+export function opponentHref(
+  sport: Sport,
+  team: { id: number; name: string },
+  hasPage = true,
+): string | null {
+  return hasPage && team.name !== UNKNOWN ? links.opponent(sport, team.id) : null;
 }

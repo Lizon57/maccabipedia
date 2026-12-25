@@ -18,6 +18,7 @@ from maccabipedia.api.schemas.common import (
     PenaltiesName,
     PersonRef,
     PositionName,
+    Record,
     ResultName,
     Score,
     SeasonRef,
@@ -27,7 +28,7 @@ from maccabipedia.api.schemas.common import (
 )
 from maccabipedia.api.schemas.game import Boxscore, GameDetail, GameLink
 from maccabipedia.api.schemas.player import FootName
-from maccabipedia.api.schemas.season import Achievement, Record
+from maccabipedia.api.schemas.season import Achievement
 from maccabipedia.api.schemas.song import SongKindName
 from maccabipedia.domain import rules, shelf
 from maccabipedia.domain.enums import (
@@ -148,6 +149,7 @@ def game_detail(
     previous: Game | None,
     next_game: Game | None,
     boxscore: Boxscore | None = None,
+    opponent_has_page: bool = False,
 ) -> GameDetail:
     played = (
         None
@@ -162,6 +164,7 @@ def game_detail(
         played_score=played,
         wiki_page_id=game.wiki_page_id,
         wiki_page_name=game.wiki_page_name,
+        opponent_has_page=opponent_has_page,
         previous=None if previous is None else game_link(previous, refs),
         next=None if next_game is None else game_link(next_game, refs),
         boxscore=boxscore,
@@ -180,9 +183,10 @@ def achievement(row: AchievementRow, refs: Refs) -> Achievement:
     )
 
 
-def season_record(games: Iterable[Game], sport: Sport, refs: Refs) -> Record:
-    """A season's record over its official games only (D82). A game with no shown score counts
-    in `games` and `no_result` only; clean sheets follow `rules.is_clean_sheet`."""
+def official_record(games: Iterable[Game], sport: Sport, refs: Refs) -> Record:
+    """A record over official games only (D82): a season's, or Maccabi's against one club. A game
+    with no shown score counts in `games` and `no_result` only; clean sheets follow
+    `rules.is_clean_sheet`."""
     total = wins = draws = losses = no_result = scored = conceded = clean_sheets = 0
     for game in games:
         if not refs.competitions[game.competition_id].is_official:

@@ -10,25 +10,11 @@ from maccabipedia.api.schemas.common import (
     Model,
     PersonRef,
     PositionName,
+    Record,
     SeasonRef,
     TitleName,
 )
 from maccabipedia.domain.enums import Sport
-
-
-class Record(Model):
-    """A season's record over its **official** games only, as the wiki counts it (D82)."""
-
-    games: int = Field(description="Official games.")
-    wins: int
-    draws: int
-    losses: int
-    no_result: int = Field(description="Official games with no shown score.")
-    scored: int = Field(description="Goals / points / sets scored, official games.")
-    conceded: int = Field(description="Goals / points / sets conceded, official games.")
-    clean_sheets: int = Field(
-        description="Official games whose shown score has 0 for the opponent (awarded wins count)."
-    )
 
 
 class SeasonSummary(Model):

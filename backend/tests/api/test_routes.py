@@ -114,12 +114,21 @@ def test_get_game_with_previous_and_hebrew_unescaped(client: TestClient) -> None
         f"/api/sports/football/games/{BASKETBALL_GAME_ID}",
         "/api/songs/999999",
         "/api/songs/abc",
+        "/api/sports/football/opponents/1",
+        "/api/sports/basketball/opponents/593",  # another sport's club
+        "/api/sports/football/opponents/abc",
     ],
 )
 def test_bad_or_unknown_path_is_404(client: TestClient, path: str) -> None:
     response = client.get(path)
     assert response.status_code == 404
     assert response.json() == {"detail": "Not Found"}
+
+
+def test_an_opponent_answers_for_its_sport_only(client: TestClient) -> None:
+    response = client.get("/api/sports/football/opponents/593")
+    assert response.status_code == 200
+    assert response.json()["views"][0]["name"] is None
 
 
 def test_a_song_answers_with_its_lists_never_null(client: TestClient) -> None:
@@ -158,3 +167,4 @@ def test_menu_and_pages_have_one_entry_per_sport(client: TestClient) -> None:
     assert [entry["sport"] for entry in pages["sports"]] == ["football", "basketball", "volleyball"]
     assert pages["sports"][0]["games"] == [FOOTBALL_GAME_ID]
     assert pages["songs"] == [SONG_ID]
+    assert [entry["opponents"] for entry in pages["sports"]] == [[593], [], []]

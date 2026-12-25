@@ -24,6 +24,7 @@ from maccabipedia.text.names import is_placeholder_name
 
 MAX_SEASON_ANSWER = 60_000  # characters: a season page stays a small answer, with room to grow
 MAX_PLAYER_ANSWER = 60_000  # a player page too (the largest on the whole wiki is 34,000)
+MAX_OPPONENT_ANSWER = 250_000  # an opponent page with every game of the biggest club (T32: ~250)
 MAX_SONG_ANSWER = 60_000  # a song page too (the largest today is 5 KB)
 # The files that may read the committed data (`repo_data_dir`): this one and the checks that
 # are about the committed files themselves.
@@ -126,6 +127,31 @@ def test_every_record_adds_up_and_equals_its_official_games(walk: Walk) -> None:
         assert _record_of(official)[:7] == expected, _where(sport, page)
         assert _record_of(official)[7] == r.clean_sheets, _where(sport, page)
         assert r.clean_sheets <= r.games, _where(sport, page)
+
+
+# --- Opponents -------------------------------------------------------------------------------
+
+
+def test_every_listed_opponent_answers_and_its_views_add_up(walk: Walk) -> None:
+    for entry in walk.store.pages().sports:
+        for club in entry.opponents:
+            page = walk.store.opponent(entry.sport, club)
+            where = f"{entry.sport.value} opponent {club}"
+            assert page is not None and page.id == club, where
+            assert len(page.model_dump_json()) < MAX_OPPONENT_ANSWER, where
+            whole, *names = page.views
+            assert whole.name is None and len(page.games) == whole.record.games > 0, where
+            assert len(names) != 1, where  # one name has no view of its own
+            for view in page.views:
+                r = view.record
+                assert r.wins + r.draws + r.losses + r.no_result == r.games, where
+                assert sum(c.record.games for c in view.competitions) == r.games, where
+                assert sum(p.record.games for p in view.places) <= r.games, where
+                assert (view.memory is None) == (r.games <= 5), where
+            assert sum(v.record.games for v in names) in (0, whole.record.games), where
+            assert [g.played_on for g in page.games] == sorted(
+                (g.played_on for g in page.games), reverse=True
+            ), where
 
 
 # --- Squads ----------------------------------------------------------------------------------

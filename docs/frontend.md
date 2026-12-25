@@ -27,7 +27,7 @@ Next (App Router, Turbopack), React, strict TypeScript, Biome, Vitest, Playwrigh
 | `src/lib/<page>/` | A page's view-models, as data, with their tests (D91) |
 | `src/components/shell/`, `ui/`, `<page>/` | The header and nav; shared blocks (server components, CSS modules); page-only blocks |
 
-- `client.ts`: a 5 s budget per call, body included; any failure is an `ApiError`; a 404 gives `null`.
+- `client.ts`: a 5 s budget per call, body included; a failure is an `ApiError`; a 404 gives `null`.
 
 ## Design tokens (D87)
 
@@ -54,7 +54,7 @@ A header only (footer: T16); what it shows: `pages/shell.md`. One DOM serves bot
   1. An address no page has (malformed, or not in `/api/pages`, loaded per `data_version`, ages out at 10 min) is rewritten to an address with no route: status 404, full Hebrew HTML. No list loaded: only malformed ones.
   2. API good: the page.
   3. API down, hung or on another contract (`contract`: health `ok` with another `openapi_sha256`): the page with 200 when this server can draw it, which the gate finds by asking itself (`127.0.0.1:$PORT`, marker header, 5 s; under 500, and not 404 while no list is loaded). Else a rewrite to `/unavailable`: 503, `Retry-After: 60`, header `x-site-unavailable: down | contract`.
-- **Why a proxy:** a page cannot answer 503 (`error.tsx`: 500, blank until scripts run) or 404 (`notFound()` gives Next's blank shell; 16.5.3, `connection()` changes nothing). A rewrite gives real HTML with scripts off too.
+- **Why a proxy:** a page cannot answer 503 (`error.tsx`: 500, blank until scripts run) or 404 (`notFound()` gives Next's blank shell). A rewrite gives real HTML with scripts off too.
 - **Kept answers** (`lib/api/kept.ts`, D132): `getJson` keeps each good answer in memory (not on disk; gone when the web server restarts), by path with its `data_version`; at most 64 MB, least recently used out first. Used while the version is the gate's and under 10 min (that covers a rule fixed in the API's code, same data); when the API fails or is not good, any kept answer. Never kept: errors, 404s, an address with a query.
 - **`next dev`** keeps nothing and never asks itself: an edited rule shows, a stopped API is the 503 with its developer note.
 - **Matcher:** all but `/api/`, `/_next/` and files with an extension `public/` or Next's metadata serve; any other dot is a page address.
@@ -66,16 +66,16 @@ A header only (footer: T16); what it shows: `pages/shell.md`. One DOM serves bot
 `pnpm dev` from the repo root (a root `package.json` with only the script and no `packageManager`, or pnpm writes a root lockfile and Turbopack picks the root) runs `uv run mp-api serve` and `next dev`, one `ready` line with both URLs and the hashes; Ctrl+C stops both process trees.
 
 - Flags: `--api-port`, `--web-port`, `--low-memory` (`next build` with no API, then `next start`), `--sample` (serve `backend/.sample/`, rebuilt at each start, never `data/`, D111), `--then <script>` (low-memory, run it with `WEB_URL`, stop both, exit with its code).
-- A held port stops the start and names its holder; the loop never kills a server it did not start.
-- Its own fresh API reporting another identity only warns (`openapi.json` out of date). A hard kill can leave servers; the next run names them.
+- A held port stops the start and names its holder; the loop never kills another's server.
+- Its own fresh API reporting another identity only warns (`openapi.json` out of date).
 
 ## Browser tests (T17, D124, D125)
 
 `pnpm dev --sample --then e2e` (repo root) is the one command, locally and in CI. It runs on the sample, not `data/` (D111). Windows runs only `@smoke` (`e2e:smoke`): its point is the dev loop's processes (D86).
 
 - **One spec** against running servers: `pnpm dev --sample --low-memory`, then `pnpm e2e <spec>` from `frontend/` (`WEB_URL`: `127.0.0.1:3000`, `localhost` for `next dev`). `global-setup.mjs` stops the run unless the API behind the web is the sample, on this checkout's contract (D85).
-- **Each page task adds its spec file** (`conventions.md`). `@smoke` only for what the dev loop must prove.
-- **`E2E_SHARD=1/2`** runs one half (CI: two jobs, D126); unset runs all, malformed throws.
+- **Each page task adds its spec file** (`conventions.md`); `@smoke` only for what the dev loop must prove.
+- **`E2E_SHARD=1/2`** runs one half (CI: two jobs, D126).
 - **No picture comparisons:** fonts differ per OS (158 on Ubuntu, 159 on Windows); tests assert rules. RTL overflow goes left: compare `left` / `right`.
 - **`large-text.spec.ts`:** the real browser font setting (CDP `Page.setFontSizes`; `html { font-size }` does not move `@media`) at 200%, 390 and 1280: no sideways scroll, nothing cut off in header, menu and hero.
 - **A new `[param]` route** needs a rule in `lib/page-exists.ts`; `page-exists.test.ts` fails without one.
@@ -88,26 +88,29 @@ A header only (footer: T16); what it shows: `pages/shell.md`. One DOM serves bot
 
 ## Song page blocks (T49)
 
-- **Video:** our own picture in an `<a>`, so nothing is asked of YouTube; with scripts a press swaps in a `youtube-nocookie.com` iframe and moves focus.
-- **Switch:** `role="switch"`; the server sends chords hidden by CSS, and `@media (scripting: none)` shows them and hides the switch.
+- **Video:** our own picture in an `<a>`, so nothing is asked of YouTube until a press.
+- **Switch:** the server sends chords hidden by CSS; `@media (scripting: none)` shows them and hides the switch.
 
 ## Songs portal blocks (T50)
 
 - **Filtering runs in the web server** from the address (`lib/songs/filters.ts` is the only file that knows the parameter names); `GET /api/songs` answers all songs, kept (D132), so a filtered list works with the API down (D135). The typed text is keyed by `lib/search-key.ts`, the twin of `match_key`; `backend/tests/text/match_key_cases.json` is read by a test on each side.
-- **Client code: `banner`, `filter-box`, `ui/tile-row`.** The box takes props and only changes the address, so it can be replaced alone. `TileRow` fits any row of `<li>`.
-- **`pictureUrl(path)` (`lib/pictures.ts`) is the one source of picture addresses** (stills, banner, CD cover); T53 changes that file only. Pictures live in `public/songs/` (D136).
+- **`pictureUrl(path)` (`lib/pictures.ts`) is the one source of picture addresses**; T53 changes that file only. Pictures live in `public/songs/` (D136).
+
+## Opponent page blocks (T19)
+
+- **`ui/jump.ts` `jumpTo(id)`:** an in-page link that scrolls to a heading and focuses it with no `#` entry, because a `#` entry made Back stop on the same page. `ScrollRegion`'s `resetKey` scrolls a table to the top when it changes, never on the first draw.
+- **`opponent-scope`** (client) holds the name and rows in a context, so the hero art stays on the server; `lib/opponent/model.ts` gives the browser display strings only, never the raw answer.
 
 ## Page check (D118, D125)
 
 `node scripts/page-check.mjs --out=C:/tmp/shots home players/12` looks at **any** running site, the owner's committed data included, where the browser tests cannot go.
 
 - Per page and width: status (`--status=N`), errors, sideways scroll, one `h1`, repeated ids, axe. `--max-kb=N` fails a page whose gzipped HTML is over N KB; `--widths=390,1280` is the default; `WEB_URL` names the site (`localhost` for `next dev`); `home` is `/`.
-- A one-off script imports `chromium` from `@playwright/test`; no other harness.
 
 ## Rules
 
 - Server components call FastAPI at `API_INTERNAL_URL` (`127.0.0.1:8000`, not `localhost`, on Windows); `/api/*` is rewritten there. The build bakes it into that rewrite while pages read it at run time: set the same value for both.
-- Under `pnpm dev`, open `localhost`, not `127.0.0.1`: hydration fails there.
+- Under `pnpm dev`, open `localhost`: hydration fails on `127.0.0.1`.
 
 ## Known limits
 

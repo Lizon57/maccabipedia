@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BUILT, links, type PageKind, paths, playerHref } from "./routes";
+import { BUILT, links, opponentHref, type PageKind, paths, playerHref } from "./routes";
 
 describe("paths", () => {
   it("gives every page type its path shape", () => {
@@ -56,8 +56,9 @@ describe("links", () => {
     expect(links.game("football", 5)).toBe(paths.game("football", 5));
   });
 
-  it("links the season page, and has the search, opponent and reserved pages unbuilt", () => {
+  it("links the season and opponent pages, and has the search and reserved pages unbuilt", () => {
     expect(links.season("football", "1976-77")).toBe("/football/seasons/1976-77");
+    expect(links.opponent("football", 7)).toBe("/football/opponents/7");
     expect(links.sport("football")).toBeNull();
     expect(links.competition("football", 1)).toBeNull();
   });
@@ -70,5 +71,13 @@ describe("playerHref", () => {
   it("follows the switch for a person with a page", () => {
     expect(playerHref({ id: 9, has_page: true })).toBe(links.player(9));
     expect(playerHref({ id: 9, has_page: true }) === null).toBe(!BUILT.player);
+  });
+});
+
+describe("opponentHref", () => {
+  it("is the club's page, or null for a club with none and for the unknown club", () => {
+    expect(opponentHref("football", { id: 7, name: "הפועל חיפה" })).toBe("/football/opponents/7");
+    expect(opponentHref("football", { id: 7, name: "הפועל חיפה" }, false)).toBeNull();
+    expect(opponentHref("football", { id: 8, name: "לא ידוע" })).toBeNull();
   });
 });

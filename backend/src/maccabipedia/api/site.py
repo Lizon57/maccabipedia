@@ -29,6 +29,7 @@ class SportRows:
     seasons: Sequence[Season]  # the listed seasons (`listed_seasons`), oldest first
     games: Sequence[Game]  # the whole sport, by (played_on, id)
     pages: Collection[int]  # the people who have a player page
+    opponents: Collection[int]  # the clubs that have a page (`opponent.club_index`), group IDs
 
 
 def listed_seasons(
@@ -75,6 +76,7 @@ def build_pages(rows: Sequence[SportRows], songs: Iterable[int]) -> PageList:
                 sport=sport.sport,
                 seasons=[season_slug(season.label) for season in sport.seasons],
                 games=[game.id for game in sport.games],
+                opponents=sorted(sport.opponents),
             )
             for sport in rows
         ],
@@ -91,7 +93,7 @@ def build_seasons(rows: SportRows) -> list[SeasonSummary]:
     return [
         SeasonSummary(
             season=assemble.season_ref(season),
-            record=assemble.season_record(games.get(season.id, []), rows.sport, rows.refs),
+            record=assemble.official_record(games.get(season.id, []), rows.sport, rows.refs),
         )
         for season in rows.seasons
     ]

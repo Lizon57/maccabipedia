@@ -1,0 +1,99 @@
+/* The balance table (T19): every row is a button stretched over the row; chosen rows are yellow.
+   The goals column is left out on phones. */
+.pick {
+  position: relative; /* the row's button stretches over it */
+  block-size: var(--touch-target); /* the row is the 44px target: the button's ::after covers it */
+}
+
+.button {
+  display: block;
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: start;
+}
+
+/* The press target is the whole row: from the first cell to the last. */
+.button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.pick:has(.button:focus-visible) {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: -3px;
+}
+
+.button:focus-visible {
+  outline: none;
+}
+
+@media (hover: hover) and (scripting: enabled) {
+  .pick:hover > * {
+    background: var(--color-bg-tint);
+  }
+}
+
+/* Chosen: yellow, and the name bold, so colour is not the only sign. Two classes win over the
+   table's own tints (the places, the total row). */
+.pick.chosen > * {
+  background: var(--result-winner-bg);
+  color: var(--result-winner-fg);
+  font-weight: 800;
+}
+
+.pick.chosen .button {
+  font-weight: 800;
+}
+
+/* The hint under the table and the link to the games. */
+.tip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  color: var(--color-fg-muted);
+  font-size: var(--text-xs);
+}
+
+.tip b {
+  color: var(--color-fg);
+}
+
+.tip a {
+  color: var(--color-fg-brand);
+  font-weight: 700;
+}
+
+.note {
+  margin: 0;
+  color: var(--color-fg-muted);
+  font-size: var(--text-xs);
+}
+
+.goals {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .goals {
+    display: table-cell;
+  }
+}
+
+/* No scripts: a row that does nothing is plain text (no hover tint above), and the hint has
+   nothing to say. */
+@media (scripting: none) {
+  .tip {
+    display: none;
+  }
+
+  .button {
+    cursor: auto;
+  }
+}

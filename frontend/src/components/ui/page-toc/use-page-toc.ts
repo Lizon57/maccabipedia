@@ -14,6 +14,7 @@ import {
   type TocEntry,
   type TocPart,
 } from "@/lib/page-toc";
+import { isModified, reducedMotion, scrollToHeading } from "../jump";
 import { useVisitState } from "../use-visit-state";
 
 type Hold = { id: string; lastScrollAt: number };
@@ -21,11 +22,6 @@ type Hold = { id: string; lastScrollAt: number };
 const NONE: TocCurrent = { part: null, entry: null };
 
 const byId = (id: string) => document.getElementById(id);
-
-/** A click that the browser should handle itself: a new tab, a download, a middle click. */
-function isModified(event: MouseEvent<HTMLAnchorElement>): boolean {
-  return event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
-}
 
 /** A part's `<section>`, which carries `data-closed` while it is folded (T39). */
 const sectionOf = (part: TocPart) => byId(part.id)?.closest("section") ?? null;
@@ -35,17 +31,6 @@ function closedParts(parts: readonly TocPart[]): Set<string> {
   return new Set(
     parts.filter((part) => sectionOf(part)?.hasAttribute("data-closed")).map((p) => p.id),
   );
-}
-
-const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/** Scrolls to a heading, then moves focus to it so Tab continues from there. */
-function scrollToHeading(id: string) {
-  const heading = byId(id);
-  if (heading === null) return;
-  heading.scrollIntoView({ behavior: reducedMotion() ? "instant" : "smooth", block: "start" });
-  if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
-  heading.focus({ preventScroll: true });
 }
 
 /** Where the reader is, and what a click does (T38). One passive scroll listener and a resize one;

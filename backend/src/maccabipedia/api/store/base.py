@@ -10,10 +10,12 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import Protocol
 
-from maccabipedia.api import game, player, season, site
+from maccabipedia.api import game, opponent, player, season, site
 from maccabipedia.api.game import GameRows
+from maccabipedia.api.opponent import OpponentRows
 from maccabipedia.api.player import PlayerRows
 from maccabipedia.api.schemas.game import GameDetail
+from maccabipedia.api.schemas.opponent import OpponentPage
 from maccabipedia.api.schemas.player import PlayerPage
 from maccabipedia.api.schemas.season import SeasonGames, SeasonSummary
 from maccabipedia.api.schemas.site import Menu, PageList, SportSummary
@@ -43,6 +45,8 @@ class Store(Protocol):
 
     def game(self, sport: Sport, game_id: int) -> GameDetail | None: ...
 
+    def opponent(self, sport: Sport, opponent_id: int) -> OpponentPage | None: ...
+
     def player(self, player_id: int) -> PlayerPage | None: ...
 
     def song(self, song_id: int) -> SongPage | None: ...
@@ -68,6 +72,10 @@ class RecordStore(ABC):
 
     @abstractmethod
     def game_rows(self, sport: Sport, game_id: int) -> GameRows | None: ...
+
+    @abstractmethod
+    def opponent_rows(self, sport: Sport, opponent_id: int) -> OpponentRows | None:
+        """``None`` when no club of this sport has that group ID with a page."""
 
     @abstractmethod
     def player_rows(self, sport: Sport, player_id: int) -> PlayerRows | None:
@@ -98,6 +106,10 @@ class RecordStore(ABC):
     def game(self, sport: Sport, game_id: int) -> GameDetail | None:
         rows = self.game_rows(sport, game_id)
         return None if rows is None else game.build_game(rows)
+
+    def opponent(self, sport: Sport, opponent_id: int) -> OpponentPage | None:
+        rows = self.opponent_rows(sport, opponent_id)
+        return None if rows is None else opponent.build_opponent(rows)
 
     def player(self, player_id: int) -> PlayerPage | None:
         """A person with a page in two sports is shown in the last of them in `Sport` order."""

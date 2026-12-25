@@ -1,12 +1,22 @@
 // Which addresses are pages (T18), for the gate: an address the data has no page for is a 404
 // the gate answers itself, with the whole site around it, before any page runs.
 import type { PageList, Sport } from "./api/types";
-import { parseGameId, parsePlayerId, parseSeasonSlug, parseSongId, parseSport } from "./params";
+import {
+  parseGameId,
+  parseOpponentId,
+  parsePlayerId,
+  parseSeasonSlug,
+  parseSongId,
+  parseSport,
+} from "./params";
 
 /** The pages of one data version, as sets to look in. */
 export type PageSet = {
   version: string;
-  sports: ReadonlyMap<Sport, { seasons: ReadonlySet<string>; games: ReadonlySet<number> }>;
+  sports: ReadonlyMap<
+    Sport,
+    { seasons: ReadonlySet<string>; games: ReadonlySet<number>; opponents: ReadonlySet<number> }
+  >;
   players: ReadonlySet<number>;
   songs: ReadonlySet<number>;
 };
@@ -17,7 +27,11 @@ export function pageSetOf(list: PageList, version: string): PageSet {
     sports: new Map(
       list.sports.map((entry) => [
         entry.sport,
-        { seasons: new Set(entry.seasons), games: new Set(entry.games) },
+        {
+          seasons: new Set(entry.seasons),
+          games: new Set(entry.games),
+          opponents: new Set(entry.opponents),
+        },
       ]),
     ),
     players: new Set(list.players),
@@ -42,7 +56,10 @@ export function pageExists(pathname: string, pages: PageSet | null): boolean {
   if (parts.at(-1) === "") parts.pop();
   const segments = parts.map(decoded);
   const [first, second, third] = segments;
-  if (segments.length === 3 && (second === "games" || second === "seasons")) {
+  if (
+    segments.length === 3 &&
+    (second === "games" || second === "seasons" || second === "opponents")
+  ) {
     const sport = parseSport(first ?? "");
     if (sport === null) return false;
     const found = pages?.sports.get(sport);
@@ -50,6 +67,10 @@ export function pageExists(pathname: string, pages: PageSet | null): boolean {
     if (second === "games") {
       const id = parseGameId(third ?? "");
       return id !== null && (found === undefined || found.games.has(id));
+    }
+    if (second === "opponents") {
+      const id = parseOpponentId(third ?? "");
+      return id !== null && (found === undefined || found.opponents.has(id));
     }
     const slug = parseSeasonSlug(third ?? "");
     return slug !== null && (found === undefined || found.seasons.has(slug));

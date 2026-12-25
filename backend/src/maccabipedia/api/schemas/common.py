@@ -99,3 +99,19 @@ class GameSummary(Model):
         description="The title this game won, as the wiki marks it (also when drawn or lost); "
         "null for any other game."
     )
+
+
+class Record(Model):
+    """A record over **official** games only, as the wiki counts it (D82): a season's, or Maccabi's
+    against one club."""
+
+    games: int = Field(description="Official games.")
+    wins: int
+    draws: int
+    losses: int
+    no_result: int = Field(description="Official games with no shown score.")
+    scored: int = Field(description="Goals / points / sets scored, official games.")
+    conceded: int = Field(description="Goals / points / sets conceded, official games.")
+    clean_sheets: int = Field(
+        description="Official games whose shown score has 0 for the opponent (awarded wins count)."
+    )

@@ -27,13 +27,24 @@ type TableProps = {
   /** Keeps the scroll place on Back and forward under this key (the table must be `tall` or
    * have a `hint`, so it is a scroll region). */
   scrollKey?: string;
+  /** With `scrollKey`: the table goes back to the top when this changes (a new filter makes a new
+   * list), never at the first draw. */
+  resetKey?: string;
   children: ReactNode;
 };
 
 /** The shared boxscore table: a scroll region around a `<table>` (navy head, hairline rows). Put
  * `<thead>`, `<tbody>` (and `<tfoot>`) inside; use `Tr`, `Th` and `Td` for tints, a sticky first
  * column and numeric cells. */
-export function DataTable({ caption, hint, minWidth, tall, scrollKey, children }: TableProps) {
+export function DataTable({
+  caption,
+  hint,
+  minWidth,
+  tall,
+  scrollKey,
+  resetKey,
+  children,
+}: TableProps) {
   const scrolls = Boolean(hint || minWidth || tall);
   const scrollClass = tall ? `${styles.scroll} ${styles.tall}` : styles.scroll;
   const table = (
@@ -63,7 +74,12 @@ export function DataTable({ caption, hint, minWidth, tall, scrollKey, children }
       ) : null}
       {scrolls ? (
         scrollKey !== undefined ? (
-          <ScrollRegion scrollKey={scrollKey} className={scrollClass} label={caption}>
+          <ScrollRegion
+            scrollKey={scrollKey}
+            className={scrollClass}
+            label={caption}
+            resetKey={resetKey}
+          >
             {table}
           </ScrollRegion>
         ) : (

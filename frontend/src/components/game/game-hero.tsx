@@ -1,10 +1,12 @@
 import { Fragment, type ReactNode } from "react";
 import { FactsList } from "@/components/ui/facts-list";
 import { HeroBand } from "@/components/ui/hero-band";
+import { NameLink } from "@/components/ui/name-link";
 import { TrophyIcon } from "@/components/ui/trophy-icon";
 import type { Sport } from "@/lib/api/types";
 import type { CrumbItem } from "@/lib/crumbs";
-import { type BreadcrumbItem, type GameHeroModel, type HeroSide, nameParts } from "@/lib/game/hero";
+import type { BreadcrumbItem, GameHeroModel, HeroSide } from "@/lib/game/hero";
+import { nameParts } from "@/lib/name-parts";
 import styles from "./game-hero.module.css";
 
 type Props = {
@@ -39,13 +41,15 @@ function Team({ side, area }: { side: HeroSide; area: string }) {
   return (
     <div className={`${styles.team} ${side.title !== null ? styles.titled : ""} ${area}`}>
       <p className={styles.name}>
-        {nameParts(side.name).map((part, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: parts are a fixed split of one name
-          <Fragment key={i}>
-            {i > 0 && <wbr />}
-            {part}
-          </Fragment>
-        ))}
+        <NameLink href={side.href}>
+          {nameParts(side.name).map((part, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: parts are a fixed split of one name
+            <Fragment key={i}>
+              {i > 0 && <wbr />}
+              {part}
+            </Fragment>
+          ))}
+        </NameLink>
       </p>
       {side.title !== null && (
         <p className={styles.pill}>

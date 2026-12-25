@@ -1,0 +1,132 @@
+/* The collectible tiles (T19): a drawing on blue, the name, and the number of items or "(בקרוב)".
+   Phones: one row that scrolls sideways; from 48rem four equal tiles. */
+.scroll {
+  padding-block-end: var(--space-2-5); /* room for the thin scrollbar on phones */
+  overflow-x: auto;
+  scrollbar-color: var(--color-bg-level) transparent;
+  scrollbar-width: thin;
+}
+
+.scroll:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+.list {
+  display: grid;
+  grid-auto-columns: 13rem; /* wide enough that a phone always cuts a tile, so the row is seen to scroll */
+  grid-auto-flow: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  min-inline-size: 0;
+}
+
+.tile {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: start; /* the drawing stays flush to the top when a tile is stretched */
+  align-items: center;
+  gap: 0 var(--space-2);
+  block-size: 100%;
+  overflow: hidden;
+  padding: 0 var(--space-3) var(--space-2-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  color: var(--color-fg);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.art {
+  display: block;
+  grid-column: 1 / -1;
+  margin: 0 calc(var(--space-3) * -1) var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-bg-brand);
+}
+
+.art svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 4.5rem;
+}
+
+.name {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+a.tile:hover .name,
+a.tile:focus-visible .name {
+  text-decoration: underline;
+}
+
+/* The number of items, or "(בקרוב)" until the collection is there. */
+.count,
+.soon {
+  color: var(--color-fg-muted);
+  font-size: var(--text-2xs);
+}
+
+.count {
+  font-weight: 700;
+}
+
+/* The drawings take their colours from roles, not from the picture. */
+.yellow {
+  fill: var(--color-bg-accent);
+}
+
+.blue {
+  fill: var(--color-bg-brand);
+}
+
+.white {
+  fill: var(--color-bg-surface);
+}
+
+.pale {
+  fill: var(--color-fg-inverse-muted);
+}
+
+.line {
+  fill: none;
+  stroke: var(--color-bg-inverse);
+  stroke-width: 3;
+}
+
+.dash {
+  fill: none;
+  stroke: var(--color-bg-brand);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.stripe {
+  fill: none;
+  stroke: var(--color-bg-brand);
+  stroke-width: 5;
+}
+
+.fringe {
+  fill: none;
+  stroke: var(--color-bg-accent);
+  stroke-width: 3;
+}
+
+@media (min-width: 48rem) {
+  .list {
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  .art svg {
+    block-size: 7.5rem;
+  }
+}

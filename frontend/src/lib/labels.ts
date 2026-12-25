@@ -395,3 +395,79 @@ export const STRIP_LABEL = {
   wins: "ניצחונות",
   titles: "תארים",
 } as const;
+
+// ---- Opponent page (T19) ----
+
+export const OPPONENTS_CRUMB = "יריבות";
+export const ALL_NAMES_LABEL = "כל השמות";
+export const NAMES_GROUP_LABEL = "סטטיסטיקה לפי שם הקבוצה";
+
+/** The word under the games box: "משחקים", "משחק" for one. */
+export function gamesWord(count: number): string {
+  return count === 1 ? "משחק" : "משחקים";
+}
+
+export const COLLECT_TITLE = "פריטי אספנות";
+export const COLLECT_TILES = ["כרזת משחק", "כרטיס משחק", "תוכניית משחק", "צעיף משחק"] as const;
+export const SOON = "(בקרוב)";
+
+/** The number of collectible items of a kind: "12 פריטים", "פריט אחד", "0 פריטים". */
+export function itemsText(count: number): string {
+  return count === 1 ? "פריט אחד" : `${count} פריטים`;
+}
+
+export const BALANCE_TITLE = "מאזן";
+export const BALANCE_COLUMNS = {
+  competition: "מסגרת",
+  games: ["מש׳", "משחקים"],
+  wins: ["נצ׳", "ניצחונות"],
+  draws: ["תיקו", "תיקו"],
+  losses: ["הפ׳", "הפסדים"],
+  percent: ["% נצ׳", "אחוז ניצחונות"],
+} as const;
+
+/** The sport's word for the goals column and the facts strip. */
+export const SCORED_LABEL: Record<Sport, string> = {
+  football: "שערים",
+  basketball: "נקודות",
+  volleyball: "מערכות",
+};
+
+export const PLACE_LABEL = { home: "בית", away: "חוץ", neutral: "נייטרלי" } as const;
+export const WIN_PERCENT_LABEL = "אחוז ניצחונות";
+
+export const PICK_HINT = "אפשר לבחור שורה אחת או יותר כדי לסנן את המשחקים";
+
+/** "ל־12 המשחקים ברשימה", "למשחק ברשימה": the link from the chosen rows to the games. */
+export function toGamesText(count: number): string {
+  return count === 1 ? "למשחק ברשימה" : `ל־${count} המשחקים ברשימה`;
+}
+
+/** "3 משחקים בלי תוצאה ידועה": under the balance table. */
+export function noResultText(count: number): string {
+  return count === 1 ? "משחק אחד בלי תוצאה ידועה" : `${count} משחקים בלי תוצאה ידועה`;
+}
+
+export const MEMORY_TITLE = "משחקים לזכור";
+export const MEMORY_LABEL = {
+  biggestWin: "הניצחון הגדול",
+  biggestLoss: "ההפסד הגדול",
+  first: "המפגש הראשון",
+  last: "המפגש האחרון",
+} as const;
+
+export const ALL_GAMES_TITLE = "כל המשחקים";
+export const NO_MATCHING_GAMES = "אין משחקים שמתאימים לבחירה";
+export const REMOVE_FILTER = "הסרת הסינון";
+export const OPPONENT_GAMES_COLUMNS = {
+  date: "תאריך",
+  result: "תוצאה",
+  competition: "מסגרת",
+  stage: "שלב",
+  place: "בית / חוץ",
+  venue: "מגרש",
+  name: "שם היריבה",
+  season: "עונה",
+} as const;
+export const SIDE_SCROLL_HINT = "אפשר לגלול את הטבלה הצידה";
+export const TO_THE_GAME = "לעמוד המשחק";

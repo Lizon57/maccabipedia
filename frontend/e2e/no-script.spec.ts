@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { gamePath, paths, playerPath, songPath } from "./sample";
+import { gamePath, opponentPath, paths, playerPath, songPath } from "./sample";
 
 // A reader with scripts off (`@media (scripting: none)`): nothing may need a script to be read.
 test.use({ javaScriptEnabled: false });
@@ -17,6 +17,22 @@ test.describe("with scripts off", () => {
     const count = await rows.count();
     expect(count).toBeGreaterThanOrEqual(10);
     for (const row of await rows.all()) await expect(row).toBeVisible();
+  });
+
+  test("an opponent's page shows the whole club's numbers and every game, with no toggle or hint", async ({
+    page,
+  }) => {
+    await page.goto(await opponentPath("football", 8255));
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    // the toggle, the hint under the balance table and the games' scroll hint do nothing: hidden
+    await expect(page.getByRole("group", { name: "סטטיסטיקה לפי שם הקבוצה" })).toBeHidden();
+    await expect(page.getByText("אפשר לבחור שורה אחת או יותר")).toBeHidden();
+    // the whole club: 7 games in the table, the total row as it is, the names readable
+    const rows = page.locator("section[aria-label='כל המשחקים'] tbody tr");
+    await expect(rows).toHaveCount(7);
+    for (const row of await rows.all()) await expect(row).toBeVisible();
+    await expect(page.getByRole("region", { name: "מאזן" }).getByText("ליגה לאומית")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "משחקים לזכור" })).toBeVisible();
   });
 
   test("a boxscore shows both teams' lineups, at any width @smoke", async ({ page }) => {
@@ -68,6 +84,8 @@ test.describe("with scripts off", () => {
       "/cricket/games/1",
       "/football/seasons/1975-76",
       "/basketball/seasons/abc",
+      "/football/opponents/999999999",
+      "/football/opponents/abc",
       "/players/999999999",
       "/songs/999999999",
       "/songs/abc",

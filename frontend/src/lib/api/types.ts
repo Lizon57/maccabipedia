@@ -20,6 +20,15 @@ export type CompetitionRef = components["schemas"]["CompetitionRef"];
 export type Achievement = components["schemas"]["Achievement"];
 export type TitleName = NonNullable<Achievement["title"]>;
 
+// The opponent page (T19): one club, its record by view, competition and place, its games.
+export type OpponentPage = components["schemas"]["OpponentPage"];
+export type OpponentView = components["schemas"]["OpponentView"];
+export type OpponentGame = components["schemas"]["OpponentGame"];
+export type OpponentMemory = components["schemas"]["MemoryGames"];
+export type CompetitionRecord = components["schemas"]["CompetitionRecord"];
+export type PlaceRecord = components["schemas"]["PlaceRecord"];
+export type PlaceName = PlaceRecord["place"];
+
 // The game boxscore (T15): lineups, football events, period scores.
 export type Boxscore = components["schemas"]["Boxscore"];
 export type BoxscoreSide = components["schemas"]["Side"];

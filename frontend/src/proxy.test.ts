@@ -17,7 +17,7 @@ const json = (body: unknown) =>
 const health = (hash: string, version = "v1") =>
   json({ status: "ok", data_version: version, openapi_sha256: hash });
 const LIST = {
-  sports: [{ sport: "football", seasons: ["1976-77"], games: [12] }],
+  sports: [{ sport: "football", seasons: ["1976-77"], games: [12], opponents: [] }],
   players: [],
   songs: [],
 };

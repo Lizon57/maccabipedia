@@ -13,11 +13,11 @@ from maccabipedia.api.schemas.common import (
     HomeAwayName,
     PenaltiesName,
     PositionName,
+    Record,
     ResultName,
     Score,
 )
 from maccabipedia.api.schemas.player import FootName
-from maccabipedia.api.schemas.season import Record
 from maccabipedia.api.schemas.song import SongKindName
 from maccabipedia.domain import shelf
 from maccabipedia.domain.enums import Awarded, HomeAway, Penalties, Sport
@@ -219,7 +219,7 @@ def test_record_sums(sport: Sport) -> None:
         make_game(id=6, awarded=Awarded.LOSS, awarded_score=(0, 2)),  # awarded loss, override
         make_game(id=7, score=(5, 5), penalties=Penalties.WON),  # penalties win
     ]
-    assert assemble.season_record(games, sport, REFS) == Record(
+    assert assemble.official_record(games, sport, REFS) == Record(
         games=7,
         wins=3,
         draws=1,
@@ -232,7 +232,7 @@ def test_record_sums(sport: Sport) -> None:
 
 
 def test_record_of_nothing_is_zero() -> None:
-    assert assemble.season_record([], Sport.FOOTBALL, REFS) == Record(
+    assert assemble.official_record([], Sport.FOOTBALL, REFS) == Record(
         games=0, wins=0, draws=0, losses=0, no_result=0, scored=0, conceded=0, clean_sheets=0
     )
 
@@ -244,7 +244,7 @@ def test_record_counts_official_games_only(sport: Sport) -> None:
         make_game(id=2, score=(9, 0), competition_id=21),  # unofficial: not counted at all
         make_game(id=3, competition_id=21),
     ]
-    assert assemble.season_record(games, sport, REFS) == Record(
+    assert assemble.official_record(games, sport, REFS) == Record(
         games=1, wins=1, draws=0, losses=0, no_result=0, scored=2, conceded=0, clean_sheets=1
     )
 
@@ -252,7 +252,7 @@ def test_record_counts_official_games_only(sport: Sport) -> None:
 @pytest.mark.parametrize("sport", SPORTS)
 def test_clean_sheets(sport: Sport) -> None:
     def sheets(*games: Game) -> int:
-        return assemble.season_record(games, sport, REFS).clean_sheets
+        return assemble.official_record(games, sport, REFS).clean_sheets
 
     assert sheets(make_game(score=(1, 0))) == 1
     assert sheets(make_game(awarded=Awarded.WIN)) == 1
@@ -264,7 +264,7 @@ def test_clean_sheets(sport: Sport) -> None:
 @pytest.mark.parametrize("sport", SPORTS)
 def test_record_adds_up(sport: Sport) -> None:
     games = [make_game(id=1, score=(1, 0)), make_game(id=2), make_game(id=3, awarded=Awarded.LOSS)]
-    r = assemble.season_record(games, sport, REFS)
+    r = assemble.official_record(games, sport, REFS)
     assert r.wins + r.draws + r.losses + r.no_result == r.games
 
 

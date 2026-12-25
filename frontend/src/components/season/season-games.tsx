@@ -1,3 +1,4 @@
+import { GameCard } from "@/components/ui/game-card";
 import { KindIcon } from "@/components/ui/kind-icon";
 import { PageColumn } from "@/components/ui/page-column";
 import { SectionCard } from "@/components/ui/section-card";
@@ -5,7 +6,6 @@ import { Tabs } from "@/components/ui/tabs";
 import { GAMES_TITLE, gamesText, KIND_TABS_LABEL, NO_GAMES_TEXT } from "@/lib/labels";
 import { type CompetitionGroup, gamesCount, type KindTab } from "@/lib/season/games";
 import { competitionHeadingId, GAMES_HEADING, kindPanelId } from "@/lib/season/section-ids";
-import { GameCard } from "./game-card";
 import styles from "./season-games.module.css";
 
 /** A sub-heading per competition, then its games as cards. */

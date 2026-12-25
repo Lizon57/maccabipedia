@@ -269,6 +269,10 @@ describe("playerModel career table", () => {
     expect(model.kinds.map((k) => k.label)).toEqual(["ליגה", "גביע", "בינלאומי"]);
     expect(model.kinds[0]?.rows.map((r) => r.label)).toEqual(["ליגת העל"]);
     expect(model.opponents.map((o) => o.label)).toEqual(["הפועל תל אביב", "בית״ר ירושלים"]);
+    expect(model.opponents.map((o) => o.href)).toEqual([
+      "/football/opponents/20",
+      "/football/opponents/21",
+    ]);
     expect(model.opponentsNote).toBe("2 היריבות עם הכי הרבה משחקים, מתוך 41");
     expect(playerModel(goalkeeper(), TODAY).opponentsNote).toBeNull();
   });

@@ -52,6 +52,35 @@ export async function gamePath(sport: Sport, wikiPageId: number): Promise<string
   return paths.game(sport, (await gameDetail(sport, wikiPageId)).id);
 }
 
+/** The address of the opponent page of a game's opponent: the club's group ID, as the game says. */
+export async function opponentPath(sport: Sport, wikiPageId: number): Promise<string> {
+  return paths.opponent(sport, (await gameDetail(sport, wikiPageId)).opponent.id);
+}
+
+/** The address a member row of a renamed club would have: the ID of the club's second name, which
+ * is not the group's own ID, so it has no page. `name` is the second name. */
+export async function memberOpponentPath(name: string): Promise<string> {
+  const file = path.join(
+    import.meta.dirname,
+    "..",
+    "..",
+    "backend",
+    ".sample",
+    "data",
+    "static",
+    "football",
+    "teams.json",
+  );
+  const teams = JSON.parse(await readFile(file, "utf8")) as {
+    id: number;
+    name: string;
+    group_id: number;
+  }[];
+  const member = teams.find((team) => team.name === name && team.id !== team.group_id);
+  if (member === undefined) throw new Error(`no member row named "${name}" in the sample`);
+  return paths.opponent("football", member.id);
+}
+
 /** The address of a player who played in a game, found by his name in its lineups. */
 export async function playerPath(sport: Sport, wikiPageId: number, name: string): Promise<string> {
   const detail = await gameDetail(sport, wikiPageId);

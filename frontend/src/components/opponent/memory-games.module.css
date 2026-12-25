@@ -1,0 +1,26 @@
+/* Four game cards, two to a row (T19). */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /* A card with no page to link to stays as readable as the others. */
+  --unknown-color: var(--color-fg-muted);
+  --muted-text: var(--color-fg);
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-fg-strong);
+  font-size: var(--text-base);
+  font-weight: 800;
+}

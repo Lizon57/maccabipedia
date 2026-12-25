@@ -1,0 +1,60 @@
+/* The opponent hero's own rows (T19): the games box, the name and the country. The band, the
+   breadcrumb and the facts strip are `ui/hero-band`; the toggle is `name-toggle`. */
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-3) var(--space-4);
+}
+
+.box {
+  --count-box-min-inline-size: 92px;
+  --count-box-padding: var(--space-2);
+}
+
+.id {
+  min-inline-size: 0;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-fg-inverse-accent);
+  font-size: var(--text-hero-1);
+  font-weight: 800;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.where {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  margin: var(--space-2) 0 0;
+  color: var(--color-fg-inverse-secondary);
+  font-size: var(--text-md);
+}
+
+.pin {
+  flex: none;
+}
+
+@media (min-width: 48rem) {
+  .row {
+    gap: var(--space-5);
+    padding-block: var(--space-4) var(--space-5);
+  }
+
+  .box {
+    --count-box-min-inline-size: 136px;
+    --count-box-padding: var(--space-3) var(--space-5);
+  }
+
+  .title {
+    font-size: var(--text-hero-6);
+  }
+
+  .where {
+    font-size: var(--text-lg);
+  }
+}

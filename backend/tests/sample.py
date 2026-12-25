@@ -129,15 +129,20 @@ def _season_page(text: str) -> str:
     return "{{x\n" + text + "\n}}"
 
 
+OLD_NAME = "הפועל יהוד"
 NEW_NAME = "יהוד החדשה"  # the club of `הפועל יהוד` under its later name
+# The club's games under each name (T19), all official football games.
+OLD_NAME_GAMES = (8255, 8256, 8261, 8267, 8935)
+NEW_NAME_GAMES = (8273, 8953)
 DISAGREED = "נאק ברדה"  # two lookup rows with different `CanonicalName`: no group
 
 
 def add_renames(data: Path) -> None:
     """T11: a club under two names, a club whose lookup rows disagree, a venue under two names.
 
-    - `הפועל יהוד` met in 8255 (1976-10-02) and, as `יהוד החדשה`, in 8273 (1977-02-01, the later
-      game), both with the striker: his page has one row for the club, called `יהוד החדשה`.
+    - `הפועל יהוד` met in 8255 (1976-10-02) and, as `יהוד החדשה`, in 8273 (1977-02-01), both
+      with the striker: his page has one row for the club, called `יהוד החדשה`. T19 gives the
+      club five more official games (the lists below), the latest, 8953 (1993), under the new name.
       `הפועל יהוד` is in the raw fixture's IDs already, so it has the lower ID and is `group_id`;
       the new name is a new row with a higher one. (8254 and its names are named by the browser
       specs, so they stay as they are.)
@@ -167,6 +172,11 @@ def add_renames(data: Path) -> None:
         ),
     )
     helpers.edit_game(data, "football", 8273, Opponent=NEW_NAME)
+    # T19: the club has seven official games (see `OLD_NAME_GAMES`, `NEW_NAME_GAMES`): the games
+    # of other clubs that no spec names, given to it, so no game is added.
+    for page in OLD_NAME_GAMES[1:]:
+        helpers.edit_game(data, "football", page, Opponent=OLD_NAME)
+    helpers.edit_game(data, "football", 8953, Opponent=NEW_NAME)
     helpers.edit_game(data, "football", 8261, Stadium="בלומפילד")
 
 

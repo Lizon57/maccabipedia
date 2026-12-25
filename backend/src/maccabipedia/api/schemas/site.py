@@ -39,6 +39,9 @@ class SportPages(Model):
     sport: Sport
     seasons: list[str] = Field(description="Slugs of the seasons that have a page, oldest first.")
     games: list[int] = Field(description="IDs of the sport's games, in date order.")
+    opponents: list[int] = Field(
+        description="IDs (group IDs) of the clubs that have an opponent page, in order."
+    )
 
 
 class PageList(Model):

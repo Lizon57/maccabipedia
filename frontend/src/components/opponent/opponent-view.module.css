@@ -1,0 +1,24 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding-block: var(--space-6) var(--space-7);
+  /* A card with no page to link to stays as readable as the others; a table cell too. */
+  --unknown-color: var(--color-fg-muted);
+  --muted-text: var(--color-fg);
+}
+
+/* The balance table beside the games to remember (from 48rem), under it on phones. A name with
+   no memory games leaves the table the whole row. */
+.pair {
+  display: grid;
+  gap: var(--space-5);
+  min-inline-size: 0;
+}
+
+@media (min-width: 48rem) {
+  .pair:has(> :nth-child(2)) {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}

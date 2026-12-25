@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { type ReactNode, useLayoutEffect, useRef } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
 import { keepVisit, readVisit } from "./use-visit-state";
 
 type Place = { top: number; left: number };
@@ -12,12 +12,15 @@ type Props = {
   className: string | undefined;
   /** The region's accessible name. */
   label: string;
+  /** When it changes the region goes back to the top (a new choice makes a new list), never at the
+   * first draw: the restored place of Back stays. */
+  resetKey?: string;
   children: ReactNode;
 };
 
 /** The scroll region of a `DataTable` that keeps its place on Back and forward: a link or a
  * reload starts at the top. Only the open view is restored (a hidden one has no size). */
-export function ScrollRegion({ scrollKey, className, label, children }: Props) {
+export function ScrollRegion({ scrollKey, className, label, resetKey, children }: Props) {
   const { bfcacheId } = useRouter();
   const element = useRef<HTMLElement>(null);
   const frame = useRef(0);
@@ -31,6 +34,17 @@ export function ScrollRegion({ scrollKey, className, label, children }: Props) {
     }
     return () => cancelAnimationFrame(frame.current);
   }, []);
+
+  const lastReset = useRef(resetKey);
+  useEffect(() => {
+    if (lastReset.current === resetKey) return;
+    lastReset.current = resetKey;
+    const el = element.current;
+    if (el === null) return;
+    el.scrollTop = 0;
+    // A region already at the top fires no scroll event: keep the top for Back here.
+    keepVisit(bfcacheId, scrollKey, { top: 0, left: el.scrollLeft });
+  }, [resetKey, bfcacheId, scrollKey]);
 
   function onScroll() {
     cancelAnimationFrame(frame.current);

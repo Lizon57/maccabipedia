@@ -120,7 +120,7 @@ def test_radius_game(store: Store) -> None:
 
 
 def _refs(root: Path, sport: Sport) -> assemble.Refs:
-    """Only `competitions` is read by `season_record`."""
+    """Only `competitions` is read by `official_record`."""
     path = root / sport.value / "competitions.json"
     comps = [Competition.model_validate(raw) for raw in json.loads(path.read_text("utf-8"))]
     return assemble.Refs(seasons={}, teams={}, competitions={c.id: c for c in comps}, venues={})
@@ -137,7 +137,7 @@ def test_every_record_adds_up_and_equals_record_of_games(store: Store, root: Pat
                 Game.model_validate_json(json.dumps(raw))
                 for raw in (json.loads(path.read_text("utf-8")) if path.exists() else [])
             ]
-            assert assemble.season_record(rows, sport, _refs(root, sport)) == r
+            assert assemble.official_record(rows, sport, _refs(root, sport)) == r
             page = store.season_games(sport, summary.season.slug)
             assert page is not None
             assert page.record == r

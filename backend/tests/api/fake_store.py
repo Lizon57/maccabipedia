@@ -5,16 +5,17 @@ from datetime import date
 from maccabipedia.api.schemas.common import (
     CompetitionRef,
     GameSummary,
+    Record,
     Score,
     SeasonRef,
     TeamRef,
     VenueRef,
 )
 from maccabipedia.api.schemas.game import GameDetail, GameLink
+from maccabipedia.api.schemas.opponent import OpponentPage, OpponentView
 from maccabipedia.api.schemas.player import PlayerPage
 from maccabipedia.api.schemas.season import (
     Achievement,
-    Record,
     SeasonGames,
     SeasonSummary,
     Squad,
@@ -167,6 +168,7 @@ class FakeStore:
                 played_score=score,
                 wiki_page_id=8979,
                 wiki_page_name="משחק:17-05-1994 מכבי תל אביב נגד הפועל צפרירים חולון",
+                opponent_has_page=True,
                 previous=GameLink(
                     id=FOOTBALL_PREVIOUS_ID,
                     played_on=previous.played_on,
@@ -184,6 +186,7 @@ class FakeStore:
                 played_score=basketball.score,
                 wiki_page_id=64609,
                 wiki_page_name="משחק:02-01-1977",
+                opponent_has_page=False,
                 previous=None,
                 next=None,
                 boxscore=basketball_boxscore(),
@@ -215,6 +218,7 @@ class FakeStore:
                     sport=sport,
                     seasons=[s.season.slug for s in self.seasons(sport)],
                     games=[game for (game_sport, game) in self._games if game_sport == sport],
+                    opponents=[OPPONENT.id] if sport is Sport.FOOTBALL else [],
                 )
                 for sport in Sport
             ],
@@ -235,6 +239,26 @@ class FakeStore:
 
     def game(self, sport: Sport, game_id: int) -> GameDetail | None:
         return self._games.get((sport, game_id))
+
+    def opponent(self, sport: Sport, opponent_id: int) -> OpponentPage | None:
+        if (sport, opponent_id) != (Sport.FOOTBALL, OPPONENT.id):
+            return None
+        return OpponentPage(
+            sport=sport,
+            id=OPPONENT.id,
+            name=OPPONENT.name,
+            country=None,
+            views=[
+                OpponentView(
+                    name=None,
+                    record=_record(1, 1, 3, 3),
+                    competitions=[],
+                    places=[],
+                    memory=None,
+                )
+            ],
+            games=[],
+        )
 
     def player(self, player_id: int) -> PlayerPage | None:
         return None

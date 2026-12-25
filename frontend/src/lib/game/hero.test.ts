@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { GameDetail } from "../api/types";
-import { gameHeroModel, nameParts } from "./hero";
+import { gameHeroModel } from "./hero";
 
 function game(over: Partial<GameDetail> = {}): GameDetail {
   return {
@@ -23,6 +23,7 @@ function game(over: Partial<GameDetail> = {}): GameDetail {
     played_score: { maccabi: 1, opponent: 0 },
     wiki_page_id: 1,
     wiki_page_name: "x",
+    opponent_has_page: true,
     previous: null,
     next: null,
     boxscore: null,
@@ -33,8 +34,20 @@ function game(over: Partial<GameDetail> = {}): GameDetail {
 describe("gameHeroModel: sides", () => {
   it("neutral win: Maccabi on the start side, the winner", () => {
     const m = gameHeroModel(game());
-    expect(m.home).toEqual({ name: "מכבי תל אביב", score: 1, winner: true, title: null });
-    expect(m.away).toEqual({ name: 'בית"ר תל אביב', score: 0, winner: false, title: null });
+    expect(m.home).toEqual({
+      name: "מכבי תל אביב",
+      score: 1,
+      winner: true,
+      title: null,
+      href: null,
+    });
+    expect(m.away).toEqual({
+      name: 'בית"ר תל אביב',
+      score: 0,
+      winner: false,
+      title: null,
+      href: "/football/opponents/7",
+    });
     expect(m.resultText).toBe("ניצחון");
     expect(m.note).toBeNull();
     expect(m.longScore).toBe(false);
@@ -62,8 +75,27 @@ describe("gameHeroModel: sides", () => {
     const m = gameHeroModel(
       game({ home_away: "away", score: { maccabi: 2, opponent: 1 }, result: "win" }),
     );
-    expect(m.home).toEqual({ name: 'בית"ר תל אביב', score: 1, winner: false, title: null });
-    expect(m.away).toEqual({ name: "מכבי תל אביב", score: 2, winner: true, title: null });
+    expect(m.home).toEqual({
+      name: 'בית"ר תל אביב',
+      score: 1,
+      winner: false,
+      title: null,
+      href: "/football/opponents/7",
+    });
+    expect(m.away).toEqual({
+      name: "מכבי תל אביב",
+      score: 2,
+      winner: true,
+      title: null,
+      href: null,
+    });
+  });
+
+  it("links the opponent only when it has a page, never Maccabi, never the unknown club", () => {
+    expect(gameHeroModel(game()).away.href).toBe("/football/opponents/7");
+    expect(gameHeroModel(game({ opponent_has_page: false })).away.href).toBeNull();
+    expect(gameHeroModel(game({ opponent: { id: 8, name: "לא ידוע" } })).away.href).toBeNull();
+    expect(gameHeroModel(game()).home.href).toBeNull();
   });
 
   it("unknown home / away: Maccabi on the start side, the fact is unknown, the title stays", () => {
@@ -254,14 +286,5 @@ describe("gameHeroModel: score size, lines, facts", () => {
     expect(m.breadcrumb.map((b) => b.label)).toEqual(["כדורגל", "עונת 1976/77", "גביע המדינה"]);
     expect(m.breadcrumb.map((b) => b.kind)).toEqual(["sport", "season", "competition"]);
     expect(m.breadcrumb.map((b) => b.href)).toEqual([null, "/football/seasons/1976-77", null]);
-  });
-});
-
-describe("nameParts", () => {
-  it("splits after each slash and joins back to the name", () => {
-    expect(nameParts("הפועל המעפיל/מנשה/עמק חפר")).toEqual(["הפועל המעפיל/", "מנשה/", "עמק חפר"]);
-    expect(nameParts("מכבי תל אביב")).toEqual(["מכבי תל אביב"]);
-    expect(nameParts("הפועל העמקים/זבולון").join("")).toBe("הפועל העמקים/זבולון");
-    expect(nameParts("")).toEqual([""]);
   });
 });

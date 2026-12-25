@@ -17,9 +17,10 @@ from typing import Self
 
 from pydantic import BaseModel, ValidationError
 
-from maccabipedia.api import player, site, song
+from maccabipedia.api import opponent, player, site, song
 from maccabipedia.api.assemble import Refs
 from maccabipedia.api.game import GameRows
+from maccabipedia.api.opponent import OpponentRows
 from maccabipedia.api.player import PlayerRows
 from maccabipedia.api.season import SeasonRows
 from maccabipedia.api.site import SportRows
@@ -144,6 +145,7 @@ class _SportData:
     profiles: dict[int, Profile]  # person id -> profile
     captains: dict[int, set[int]]  # season id -> the season page's captains (person ids)
     staff: dict[int, list[SeasonStaff]]  # season id -> the season page's staff
+    opponents: dict[int, OpponentRows]  # group ID -> the club's page rows (clubs with a page)
     careers: player.Careers  # who has a page, and the games of each
     view: player.SportView  # what a player page reads
     rows: SportRows  # what the site-wide answers read
@@ -210,6 +212,7 @@ class StaticStore(RecordStore):
                 profile.person_id: profile for profile in _read(folder / "profiles.json", Profile)
             }
             careers = player.sport_careers(sport, games, boxes, refs, people)
+            opponents = opponent.club_index(sport, refs, games)
             data[sport] = _SportData(
                 refs=refs,
                 games=games,
@@ -222,6 +225,7 @@ class StaticStore(RecordStore):
                 profiles=profiles,
                 captains=dict(captains),
                 staff=dict(staff),
+                opponents=opponents,
                 careers=careers,
                 view=player.SportView(
                     refs=refs,
@@ -236,7 +240,12 @@ class StaticStore(RecordStore):
                     pages=careers.pages,
                 ),
                 rows=SportRows(
-                    sport=sport, refs=refs, seasons=listed, games=games, pages=careers.pages
+                    sport=sport,
+                    refs=refs,
+                    seasons=listed,
+                    games=games,
+                    pages=careers.pages,
+                    opponents=opponents.keys(),
                 ),
             )
         index = song.build_index(
@@ -291,7 +300,11 @@ class StaticStore(RecordStore):
             box=data.boxes.get(game_id),
             people=self._people,
             pages=data.careers.pages,
+            opponents=data.opponents.keys(),
         )
+
+    def opponent_rows(self, sport: Sport, opponent_id: int) -> OpponentRows | None:
+        return self._data[sport].opponents.get(opponent_id)
 
     def player_rows(self, sport: Sport, player_id: int) -> PlayerRows | None:
         data = self._data[sport]

@@ -121,6 +121,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sports/{sport}/opponents/{opponent_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Opponent */
+        get: operations["get_opponent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/players/{player_id}": {
         parameters: {
             query?: never;
@@ -315,6 +332,20 @@ export interface components {
             basketball: components["schemas"]["BasketballTotals"] | null;
             volleyball: components["schemas"]["VolleyballTotals"] | null;
         };
+        /** CompetitionRecord */
+        CompetitionRecord: {
+            /**
+             * Id
+             * @description The competition's `group_id`: a league renamed over the years is one row.
+             */
+            id: number;
+            /**
+             * Name
+             * @description Its name in the view's latest game.
+             */
+            name: string;
+            record: components["schemas"]["Record"];
+        };
         /** CompetitionRef */
         CompetitionRef: {
             /** Id */
@@ -451,6 +482,11 @@ export interface components {
             wiki_page_id: number;
             /** Wiki Page Name */
             wiki_page_name: string;
+            /**
+             * Opponent Has Page
+             * @description `GET /api/sports/{sport}/opponents/{id}` answers for the opponent's `id` (T19): false for a club met only in friendlies.
+             */
+            opponent_has_page: boolean;
             previous: components["schemas"]["GameLink"] | null;
             next: components["schemas"]["GameLink"] | null;
             /** @description Lineups, events and period scores; null when the game has no player rows. */
@@ -552,6 +588,26 @@ export interface components {
             chord: string | null;
         };
         /**
+         * MemoryGames
+         * @description The games worth remembering, as game IDs; each is null when the view has none.
+         */
+        MemoryGames: {
+            /**
+             * Biggest Win
+             * @description By margin, then Maccabi's score, then the latest. No awarded game, no unknown score; a win on penalties has no margin. Null with no such win.
+             */
+            biggest_win: number | null;
+            /**
+             * Biggest Loss
+             * @description By margin, then the opponent's score, then the latest; same exclusions.
+             */
+            biggest_loss: number | null;
+            /** First */
+            first: number;
+            /** Last */
+            last: number;
+        };
+        /**
          * Menu
          * @description What the site's menu needs: one small answer instead of the three season lists.
          */
@@ -571,10 +627,97 @@ export interface components {
              */
             seasons: components["schemas"]["SeasonRef"][];
         };
+        /** OpponentGame */
+        OpponentGame: {
+            /** Id */
+            id: number;
+            /**
+             * Played On
+             * Format: date
+             */
+            played_on: string;
+            /** Kickoff */
+            kickoff: string | null;
+            competition: components["schemas"]["CompetitionRef"];
+            /** Fixture */
+            fixture: string | null;
+            opponent: components["schemas"]["TeamRef"];
+            /**
+             * Home Away
+             * @description Null when the wiki leaves it blank.
+             */
+            home_away: ("home" | "away" | "neutral" | "radius") | null;
+            venue: components["schemas"]["VenueRef"] | null;
+            score: components["schemas"]["Score"] | null;
+            /** Result */
+            result: ("win" | "draw" | "loss") | null;
+            /** Awarded */
+            awarded: ("win" | "loss") | null;
+            /** Penalties */
+            penalties: ("won" | "lost") | null;
+            /**
+             * Title
+             * @description The title this game won, as the wiki marks it (also when drawn or lost); null for any other game.
+             */
+            title: ("championship" | "trophy") | null;
+            season: components["schemas"]["SeasonRef"];
+            /** Competition Group Id */
+            competition_group_id: number;
+        };
+        /** OpponentPage */
+        OpponentPage: {
+            sport: components["schemas"]["Sport"];
+            /**
+             * Id
+             * @description The club's group ID.
+             */
+            id: number;
+            /**
+             * Name
+             * @description The group's name: the name of Maccabi's latest game.
+             */
+            name: string;
+            /**
+             * Country
+             * @description From the row that has the latest name, else any row of the group.
+             */
+            country: string | null;
+            /** Views */
+            views: components["schemas"]["OpponentView"][];
+            /**
+             * Games
+             * @description Official games, newest first.
+             */
+            games: components["schemas"]["OpponentGame"][];
+        };
         /** OpponentTotals */
         OpponentTotals: {
             opponent: components["schemas"]["TeamRef"];
             total: components["schemas"]["CareerTotals"];
+        };
+        /**
+         * OpponentView
+         * @description The numbers of the club under all its names (`name` null), or under one of them.
+         */
+        OpponentView: {
+            /**
+             * Name
+             * @description Null = every name, always first; then one view per name, latest game first. A club with one name has only the null view.
+             */
+            name: string | null;
+            record: components["schemas"]["Record"];
+            /**
+             * Competitions
+             * @description Most games first.
+             */
+            competitions: components["schemas"]["CompetitionRecord"][];
+            /**
+             * Places
+             * @description Home, away, neutral: only those with games. A game with no known place is in `record` only.
+             */
+            places: components["schemas"]["PlaceRecord"][];
+            /** @description Null with 5 games or fewer in the view. */
+            memory: components["schemas"]["MemoryGames"] | null;
         };
         /**
          * PageLink
@@ -644,6 +787,16 @@ export interface components {
              * @description A Maccabi player who took part in at least one official game: `GET /api/players/{id}` answers for him (T29). False for everyone else.
              */
             has_page: boolean;
+        };
+        /** PlaceRecord */
+        PlaceRecord: {
+            /**
+             * Place
+             * @description A radius game is counted as `neutral`.
+             * @enum {string}
+             */
+            place: "home" | "away" | "neutral";
+            record: components["schemas"]["Record"];
         };
         /** PlayerLine */
         PlayerLine: {
@@ -801,7 +954,8 @@ export interface components {
         };
         /**
          * Record
-         * @description A season's record over its **official** games only, as the wiki counts it (D82).
+         * @description A record over **official** games only, as the wiki counts it (D82): a season's, or Maccabi's
+         *     against one club.
          */
         Record: {
             /**
@@ -1138,6 +1292,11 @@ export interface components {
              * @description IDs of the sport's games, in date order.
              */
             games: number[];
+            /**
+             * Opponents
+             * @description IDs (group IDs) of the clubs that have an opponent page, in order.
+             */
+            opponents: number[];
         };
         /** SportSummary */
         SportSummary: {
@@ -1498,6 +1657,38 @@ export interface operations {
             };
         };
     };
+    get_opponent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sport: components["schemas"]["Sport"];
+                opponent_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpponentPage"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     get_player: {
         parameters: {
             query?: never;
@@ -1583,4 +1774,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "544590ccd201ac803b4450aec28d8c58a1756fa9bf302fefdbae79e07a140e68";
+export const OPENAPI_SHA256 = "4975bd99a3da1a59e821a8a69f58118fe9f88b80e416f29bba2eeac989b9dbb7";

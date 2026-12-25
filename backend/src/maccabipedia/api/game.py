@@ -27,6 +27,7 @@ class GameRows:
     box: BoxscoreRows | None  # its player rows; none when it has no lineup rows
     people: Mapping[int, Person]
     pages: Container[int]  # the people who have a player page
+    opponents: Container[int]  # the clubs that have a page (group IDs)
 
 
 def build_game(rows: GameRows) -> GameDetail:
@@ -48,4 +49,12 @@ def build_game(rows: GameRows) -> GameDetail:
             rows.pages,
         )
     )
-    return assemble.game_detail(game, rows.sport, rows.refs, rows.previous, rows.following, box)
+    return assemble.game_detail(
+        game,
+        rows.sport,
+        rows.refs,
+        rows.previous,
+        rows.following,
+        box,
+        opponent_has_page=rows.refs.teams[game.opponent_id].group_id in rows.opponents,
+    )

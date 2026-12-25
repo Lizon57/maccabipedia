@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { gameDetail, gamePath, playerPath, songPath } from "./sample";
+import { gameDetail, gamePath, opponentPath, playerPath, songPath } from "./sample";
 import {
   axeViolations,
   type KnownFinding,
@@ -47,6 +47,8 @@ const TARGETS: Target[] = [
     smoke: true,
   },
   { name: "basketball player", path: () => playerPath("basketball", 52229, "שחקן 2") },
+  { name: "football opponent of two names", path: () => opponentPath("football", 8255) },
+  { name: "football opponent of one name", path: () => opponentPath("football", 8254) },
   { name: "football song 900001", path: () => songPath(900001) },
   { name: "basketball song 900004", path: () => songPath(900004) },
 ];

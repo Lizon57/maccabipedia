@@ -3,8 +3,8 @@
 // in shelf order), then the other official competitions by their first game. Pure, so the page
 // and the tests share it.
 import type { GameSummary, SeasonGames } from "../api/types";
+import { type GameCardModel, gameCardModel } from "../game-card";
 import { type CompetitionKind, KIND_LABEL, KIND_ORDER } from "../labels";
-import { type GameCardModel, gameCardModel } from "./game-card";
 
 export type CompetitionGroup = {
   competitionId: number;

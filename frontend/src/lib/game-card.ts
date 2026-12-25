@@ -1,9 +1,9 @@
 // One game as a card (T31), as data. It takes the game and the sport only, no season, so the
 // other lists of games can reuse it. Pure, so the component and the tests share it.
-import type { GameSummary, Sport } from "../api/types";
-import { hebrewDate, scoreText } from "../format";
-import { decidedBy, GAME_TITLE_LABEL, MACCABI_NAME, resultText, UNKNOWN } from "../labels";
-import { links } from "../routes";
+import type { GameSummary, Sport } from "./api/types";
+import { hebrewDate, scoreText } from "./format";
+import { decidedBy, GAME_TITLE_LABEL, MACCABI_NAME, resultText, UNKNOWN } from "./labels";
+import { links } from "./routes";
 
 export type GameCardRow = {
   name: string;
@@ -44,7 +44,19 @@ function spoken(game: GameSummary): string {
   return game.score === null ? result : `${scoreText(game.score)} ${result}`;
 }
 
-export function gameCardModel(game: GameSummary, sport: Sport): GameCardModel {
+/** The card's line under the date: the stage; with `withCompetition` (a list that mixes
+ * competitions) "competition, stage", or the competition alone with no stage. */
+function stageLine(game: GameSummary, withCompetition: boolean): string | null {
+  const stage = game.fixture || null;
+  if (!withCompetition) return stage;
+  return [game.competition.name, stage].filter(Boolean).join(", ") || null;
+}
+
+export function gameCardModel(
+  game: GameSummary,
+  sport: Sport,
+  withCompetition = false,
+): GameCardModel {
   // By truthiness: an API that does not send `title` yet shows no badge, not an empty one.
   const title = game.title ? GAME_TITLE_LABEL[game.title] : null;
   const maccabi: GameCardRow = {
@@ -67,7 +79,7 @@ export function gameCardModel(game: GameSummary, sport: Sport): GameCardModel {
     id: game.id,
     href: links.game(sport, game.id),
     date: hebrewDate(game.played_on),
-    stage: game.fixture || null,
+    stage: stageLine(game, withCompetition),
     rows: game.home_away === "away" ? [opponent, maccabi] : [maccabi, opponent],
     title,
     edge: game.result === "win" || game.result === "loss" ? game.result : "plain",

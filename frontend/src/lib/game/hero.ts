@@ -3,7 +3,7 @@
 import type { GameDetail } from "../api/types";
 import { formatCrowd, hebrewDate, hebrewFullDate } from "../format";
 import { GAME_TITLE_LABEL, homeAwayLabel, MACCABI_NAME, resultText, SPORT_LABEL } from "../labels";
-import { links } from "../routes";
+import { links, opponentHref } from "../routes";
 
 export type HeroSide = {
   name: string;
@@ -11,6 +11,8 @@ export type HeroSide = {
   winner: boolean;
   /** The title badge's words, on Maccabi's side only; null for the opponent and for no title. */
   title: string | null;
+  /** The opponent's page, when it has one (T19); null for Maccabi and for a club with no page. */
+  href: string | null;
 };
 
 export type BreadcrumbKind = "sport" | "season" | "competition";
@@ -36,14 +38,6 @@ export type GameHeroModel = {
 
 const PENALTIES_NOTE = "הוכרע בדו-קרב פנדלים";
 
-/**
- * A team name in pieces to join with `<wbr />`: split after each "/", the only break a long
- * name such as "הפועל המעפיל/מנשה/עמק" has besides its spaces. `parts.join("")` is the name.
- */
-export function nameParts(name: string): string[] {
-  return name.split(/(?<=\/)/);
-}
-
 export function gameHeroModel(game: GameDetail): GameHeroModel {
   // An unknown home / away (null) puts Maccabi on the home side, as for a neutral ground.
   const maccabiHome = game.home_away !== "away";
@@ -55,12 +49,14 @@ export function gameHeroModel(game: GameDetail): GameHeroModel {
     score: game.score?.maccabi ?? null,
     winner: game.result === "win",
     title,
+    href: null,
   };
   const opponent: HeroSide = {
     name: game.opponent.name,
     score: game.score?.opponent ?? null,
     winner: game.result === "loss",
     title: null,
+    href: opponentHref(game.sport, game.opponent, game.opponent_has_page),
   };
   const home = maccabiHome ? maccabi : opponent;
   const away = maccabiHome ? opponent : maccabi;

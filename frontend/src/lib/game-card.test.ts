@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import type { GameSummary } from "../api/types";
-import { MACCABI_NAME } from "../labels";
-import { links } from "../routes";
+import type { GameSummary } from "./api/types";
 import { gameCardModel } from "./game-card";
+import { MACCABI_NAME } from "./labels";
+import { links } from "./routes";
 
 function game(over: Partial<GameSummary> = {}): GameSummary {
   return {
@@ -119,6 +119,14 @@ describe("gameCardModel", () => {
   it("keeps a long English name whole", () => {
     const name = "Maccabi-Rival Volleyball Club Friedrichshafen/Bodensee";
     expect(card({ opponent: { id: 9, name } }).rows[1].name).toBe(name);
+  });
+
+  it("names the competition before the stage for a list that mixes competitions", () => {
+    const line = (over: Partial<GameSummary>) => gameCardModel(game(over), "football", true).stage;
+    expect(line({})).toBe("ליגת העל, מחזור 1");
+    expect(line({ fixture: "גמר" })).toBe("ליגת העל, גמר");
+    expect(line({ fixture: null })).toBe("ליגת העל");
+    expect(card().stage).toBe("מחזור 1"); // season cards: the stage alone
   });
 
   it("has a null stage when the wiki has none", () => {

@@ -6,9 +6,9 @@ import { pageExists, pageSetOf } from "./page-exists";
 
 const LIST: PageList = {
   sports: [
-    { sport: "football", seasons: ["1976-77", "1937"], games: [12, 40] },
-    { sport: "basketball", seasons: ["1976-77"], games: [7] },
-    { sport: "volleyball", seasons: [], games: [] },
+    { sport: "football", seasons: ["1976-77", "1937"], games: [12, 40], opponents: [31] },
+    { sport: "basketball", seasons: ["1976-77"], games: [7], opponents: [] },
+    { sport: "volleyball", seasons: [], games: [], opponents: [] },
   ],
   players: [500],
   songs: [9],
@@ -25,6 +25,8 @@ describe("pageExists", () => {
       "/football/seasons/1976-77",
       "/football/seasons/1937",
       "/basketball/seasons/1976-77",
+      "/football/opponents/31",
+      "/football/opponents/31/",
       "/players/500",
       "/songs/9",
     ]) {
@@ -38,6 +40,9 @@ describe("pageExists", () => {
       "/football/games/7", // another sport's game
       "/basketball/games/12",
       "/football/seasons/1999-00",
+      "/football/opponents/32", // no such club
+      "/basketball/opponents/31", // another sport's club
+      "/volleyball/opponents/31",
       "/volleyball/seasons/1976-77",
       "/players/501",
       "/players/9", // a song's ID
@@ -55,6 +60,10 @@ describe("pageExists", () => {
       "/football/games/99999999999999999999",
       "/cricket/games/1",
       "/cricket/seasons/1976-77",
+      "/cricket/opponents/31",
+      "/football/opponents/abc",
+      "/football/opponents/031",
+      "/football/opponents/-1",
       "/football/seasons/1976-7",
       "/football/seasons/%E0%A4%A",
       "/players/x",
@@ -74,6 +83,7 @@ describe("pageExists", () => {
     for (const path of [
       "/football/games/13",
       "/football/seasons/1999-00",
+      "/football/opponents/999",
       "/players/501",
       "/songs/1",
       "/",
@@ -106,6 +116,7 @@ describe("every dynamic route has a rule in pageExists", () => {
     sport: { held: "football", unknown: "volleyball", malformed: "tennis" },
     gameId: { held: "12", unknown: "13", malformed: "abc" },
     season: { held: "1976-77", unknown: "1999-00", malformed: "x" },
+    opponentId: { held: "31", unknown: "32", malformed: "abc" },
     playerId: { held: "500", unknown: "501", malformed: "abc" },
     songId: { held: "9", unknown: "10", malformed: "abc" },
   };

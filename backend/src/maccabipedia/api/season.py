@@ -54,7 +54,7 @@ def build_season(rows: SeasonRows) -> SeasonGames | None:
     return SeasonGames(
         sport=rows.sport,
         season=assemble.season_ref(rows.season),
-        record=assemble.season_record(rows.games, rows.sport, refs),
+        record=assemble.official_record(rows.games, rows.sport, refs),
         achievements=[
             assemble.achievement(row, refs)
             for row in shelf.season_shelf(rows.achievements, refs.competitions)
