@@ -32,7 +32,7 @@ Thumbs.db
 docs/*
 !docs/roadmap.md
 !docs/roadmap-notes.md
-!docs/pages.md
+!docs/pages/
 !docs/stack.md
 !docs/games.md
 !docs/data-pipeline.md

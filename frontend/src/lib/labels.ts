@@ -37,6 +37,14 @@ export const RESULT_LABEL: Record<ResultName, string> = {
 
 export const UNKNOWN = "לא ידוע";
 
+/** The wiki's disclaimer for the songs, shown on the song page and on the portal (T49, T50). */
+export const DISCLAIMER = {
+  title: "הבהרה:",
+  before: " מכביפדיה מביאה את השירים מהיציע כלשונם, ללא התערבות, למען המיזם התיעודי. ",
+  strong: "אין התיעוד בפלטפורמה זאת מביע תמיכה בגילויי אלימות/גזענות/פגיעה במגזר או במגדר מסוים",
+  after: ". השימוש במידע זה על דעת הגולש בלבד.",
+};
+
 export const MACCABI_NAME = "מכבי תל אביב";
 
 /** Suffix after the result word: " טכני" for an awarded game, " בפנדלים" for penalties. */

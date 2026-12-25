@@ -19,12 +19,14 @@ from maccabipedia.api.schemas.song import (
     SongChordShape,
     SongExtra,
     SongLineNote,
+    SongList,
     SongOrganisation,
     SongOriginal,
     SongPage,
     SongPlayer,
     SongPremiereGame,
     SongRef,
+    SongRow,
     SongSeason,
     SongVideo,
     TextRun,
@@ -32,7 +34,7 @@ from maccabipedia.api.schemas.song import (
 from maccabipedia.domain.enums import SongKind, Sport
 from maccabipedia.domain.models import Game, Person, Season, Song, SongRun
 from maccabipedia.domain.models import SongVideo as VideoRow
-from maccabipedia.domain.season_slug import season_slug
+from maccabipedia.domain.season_slug import season_slug, season_years
 from maccabipedia.text.names import match_key
 
 SPORT_PREFIX: dict[str, Sport] = {"כדורסל": Sport.BASKETBALL, "כדורעף": Sport.VOLLEYBALL}
@@ -158,6 +160,35 @@ class SongIndex:
     @staticmethod
     def _video(video: VideoRow) -> SongVideo:
         return SongVideo(site=video.site, youtube_id=video.youtube_id, url=video.url)
+
+    def rows(self) -> SongList:
+        """Every song as a list row, newest season first (then the wiki page ID, falling);
+        a song with no season is last."""
+        ordered = sorted(
+            self._songs.values(),
+            key=lambda found: (
+                found[1].season is None,
+                tuple(-year for year in season_years(found[1].season)) if found[1].season else (),
+                -found[1].wiki_page_id,
+            ),
+        )
+        return SongList(songs=[self._row(sport, song) for sport, song in ordered])
+
+    def _row(self, sport: Sport, song: Song) -> SongRow:
+        first = song.videos[0] if song.videos else None
+        # The names, the original tune and its performer: what the box searches (no words).
+        words = [song.name, song.title, song.original_name, song.original_performer]
+        return SongRow(
+            id=song.id,
+            name=song.name,
+            sport=sport,
+            kind=SONG_KIND_NAMES[song.kind],
+            season=self._season(song.season, sport),
+            organisation=song.organisation,
+            youtube_id=None if first is None else first.youtube_id,
+            has_premiere_game=song.premiere_game is not None,
+            search=" ".join(dict.fromkeys(match_key(word) for word in words if word)),
+        )
 
     def page(self, song_id: int) -> SongPage | None:
         found = self._songs.get(song_id)

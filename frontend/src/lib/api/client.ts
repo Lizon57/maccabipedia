@@ -4,7 +4,7 @@
 import "server-only";
 import { API_BASE_URL } from "./base-url";
 import { anyAnswer, currentAnswer, isKeepable, type Keeping, keeping, kept } from "./kept";
-import type { GameDetail, Menu, PlayerPage, SeasonGames, SongPage, Sport } from "./types";
+import type { GameDetail, Menu, PlayerPage, SeasonGames, SongList, SongPage, Sport } from "./types";
 
 /** One call's whole budget, the body included: a hung API fails a page instead of hanging it. */
 export const API_TIMEOUT_MS = 5000;
@@ -142,4 +142,13 @@ export function getPlayer(id: number): Promise<PlayerPage | null> {
 /** The ID must be validated by the caller (`parseSongId`). 404 gives null. */
 export function getSong(id: number): Promise<SongPage | null> {
   return getJson<SongPage>(`/api/songs/${encodeURIComponent(String(id))}`);
+}
+
+/** Every song as a light row (T50), newest first: the whole answer, kept like the menu, so a
+ * filtered list still works with the API stopped. The API always has it, so a 404 is a failure. */
+export async function getSongs(): Promise<SongList> {
+  const body = await getJson<SongList>("/api/songs");
+  if (body === null)
+    throw new ApiError("API returned 404 for the songs", 404, `${API_BASE_URL}/api/songs`, "");
+  return body;
 }

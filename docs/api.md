@@ -21,6 +21,7 @@ Status: current. Code in `backend/src/maccabipedia/api/`; the contract is the co
 | `/api/sports/{sport}/seasons/{season}/games` | The season, its record, its title `achievements`, all its games and its `squad` |
 | `/api/sports/{sport}/games/{game_id}` | One game, with `previous` / `next` across the whole sport by date, and its `boxscore` |
 | `/api/players/{player_id}` | A Maccabi player's whole page |
+| `/api/songs` | Every song as a small row for the portal (T50): `id`, `name`, `sport`, `kind`, `season`, `organisation`, `youtube_id` (first video), `has_premiere_game`, `search` (`match_key` of names, tune and performer; never the words). Newest first, unknown season last; no parameters, the web server filters (D135) |
 | `/api/songs/{song_id}` | One song's whole page (any sport) |
 
 - `{sport}`: `football | basketball | volleyball`. `{game_id}`: the registry ID (D57, global: another sport's game or a team ID is a 404).

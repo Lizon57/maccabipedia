@@ -33,8 +33,8 @@ def first_song(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
 def test_the_sample_songs_pass_the_check(copy: Path) -> None:
     counts = validate.check(copy)
-    assert (counts["football/songs.json"], counts["basketball/songs.json"]) == (5, 1)
-    assert counts["volleyball/songs.json"] == 0
+    assert (counts["football/songs.json"], counts["basketball/songs.json"]) == (23, 2)
+    assert counts["volleyball/songs.json"] == 1
 
 
 def test_notes_must_be_numbered_from_one(copy: Path) -> None:

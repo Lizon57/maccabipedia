@@ -138,6 +138,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/songs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Songs */
+        get: operations["list_songs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/songs/{song_id}": {
         parameters: {
             query?: never;
@@ -925,6 +942,14 @@ export interface components {
             /** Runs */
             runs: components["schemas"]["TextRun"][];
         };
+        /** SongList */
+        SongList: {
+            /**
+             * Songs
+             * @description Every song, newest season first, then the wiki page ID falling; unknown season last.
+             */
+            songs: components["schemas"]["SongRow"][];
+        };
         /** SongOrganisation */
         SongOrganisation: {
             /** Name */
@@ -1034,6 +1059,40 @@ export interface components {
             id: number;
             /** Name */
             name: string;
+        };
+        /**
+         * SongRow
+         * @description One song of the portal list (T50): what a card shows and what the filters need. No words.
+         */
+        SongRow: {
+            /** Id */
+            id: number;
+            /**
+             * Name
+             * @description The wiki page's name without `שיר:`.
+             */
+            name: string;
+            sport: components["schemas"]["Sport"];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "stands" | "player" | "studio" | "championship";
+            season: components["schemas"]["SongSeason"] | null;
+            /** Organisation */
+            organisation: string | null;
+            /**
+             * Youtube Id
+             * @description The first video's ID, when it is a YouTube one.
+             */
+            youtube_id: string | null;
+            /** Has Premiere Game */
+            has_premiere_game: boolean;
+            /**
+             * Search
+             * @description `match_key` of the names, the original tune and its performer, joined.
+             */
+            search: string;
         };
         /** SongSeason */
         SongSeason: {
@@ -1470,6 +1529,26 @@ export interface operations {
             };
         };
     };
+    list_songs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SongList"];
+                };
+            };
+        };
+    };
     get_song: {
         parameters: {
             query?: never;
@@ -1504,4 +1583,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "c6c6a6c83cd696d75848c402448fcfcf3aee56ffa0b86af441208cd8b1e62786";
+export const OPENAPI_SHA256 = "544590ccd201ac803b4450aec28d8c58a1756fa9bf302fefdbae79e07a140e68";

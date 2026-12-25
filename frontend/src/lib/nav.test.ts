@@ -102,9 +102,10 @@ describe("sectionForPath", () => {
       expect(sectionForPath(p), p).toBeNull();
     }
   });
-  it("marks a song page as the fans section", () => {
+  it("marks the songs portal and a song page as the fans section", () => {
     expect(sectionForPath("/songs/482")).toBe("fans");
-    for (const p of ["/songs", "/songs/abc", "/songs/01", "/songs/1/x"]) {
+    expect(sectionForPath("/songs")).toBe("fans");
+    for (const p of ["/songs/abc", "/songs/01", "/songs/1/x"]) {
       expect(sectionForPath(p), p).toBeNull();
     }
   });

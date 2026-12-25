@@ -30,13 +30,6 @@ const KIND_PLURAL: Record<SongKindName, string> = {
   championship: "שירי אליפות",
 };
 
-export const DISCLAIMER = {
-  title: "הבהרה:",
-  before: " מכביפדיה מביאה את השירים מהיציע כלשונם, ללא התערבות, למען המיזם התיעודי. ",
-  strong: "אין התיעוד בפלטפורמה זאת מביע תמיכה בגילויי אלימות/גזענות/פגיעה במגזר או במגדר מסוים",
-  after: ". השימוש במידע זה על דעת הגולש בלבד.",
-};
-
 /** The address of a page of ours a run links to, or null when we do not hold it (plain text). */
 export function linkHref(link: PageLink | null | undefined): string | null {
   if (!link) return null;
@@ -58,7 +51,6 @@ export type Piece =
   | { kind: "link"; text: string; href: string | null }
   | { kind: "external"; text: string; href: string }
   | { kind: "runs"; runs: TextRun[] }
-  | { kind: "soon"; text: string }
   | { kind: "songs"; label: string; items: Piece[] };
 
 export type Fact = { label: string; main: Piece; below: Piece[] };
@@ -110,11 +102,10 @@ function organisationFact(page: SongPage): Fact | null {
   if (org === null) return null;
   const below: Piece[] = [];
   if (org.other_songs > 0) {
-    below.push({
-      kind: "soon",
-      text:
-        org.other_songs === 1 ? "עוד שיר אחד של הארגון" : `עוד ${org.other_songs} שירים של הארגון`,
-    });
+    // The portal's list of the organisation's songs, the song itself among them.
+    const words =
+      org.other_songs === 1 ? "עוד שיר אחד של הארגון" : `עוד ${org.other_songs} שירים של הארגון`;
+    below.push(link(words, links.songs({ org: org.name })));
   }
   return { label: "ארגון", main: text(org.name), below };
 }
@@ -174,9 +165,13 @@ export function splitName(name: string): { main: string; sub: string | null } {
 
 export function songCrumbs(page: SongPage): CrumbItem[] {
   return [
-    { key: "songs", label: "שירים", href: null },
-    { key: "kind", label: KIND_PLURAL[page.kind], href: null },
-    { key: "sport", label: SPORT_LABEL[page.sport], href: null },
+    { key: "songs", label: "שירים", href: links.songs() },
+    { key: "kind", label: KIND_PLURAL[page.kind], href: links.songs({ kind: page.kind }) },
+    {
+      key: "sport",
+      label: SPORT_LABEL[page.sport],
+      href: links.songs({ kind: page.kind, sport: page.sport }),
+    },
   ];
 }
 

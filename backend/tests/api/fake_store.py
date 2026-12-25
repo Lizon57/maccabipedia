@@ -24,7 +24,9 @@ from maccabipedia.api.schemas.song import (
     LyricLine,
     LyricRun,
     SongLineNote,
+    SongList,
     SongPage,
+    SongRow,
     SongVideo,
     TextRun,
 )
@@ -239,3 +241,20 @@ class FakeStore:
 
     def song(self, song_id: int) -> SongPage | None:
         return _song() if song_id == SONG_ID else None
+
+    def songs(self) -> SongList:
+        return SongList(
+            songs=[
+                SongRow(
+                    id=SONG_ID,
+                    name="שיר לדוגמה",
+                    sport=Sport.FOOTBALL,
+                    kind="stands",
+                    season=None,
+                    organisation=None,
+                    youtube_id="aaaaaaaaaaa",
+                    has_premiere_game=False,
+                    search="שיר לדוגמה",
+                )
+            ]
+        )

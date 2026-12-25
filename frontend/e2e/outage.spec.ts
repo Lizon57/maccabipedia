@@ -147,6 +147,7 @@ test.describe("the API stopped, hung, on another contract, or with new data", ()
     await expectPage("/", "מכביפדיה");
     await expectPage(seen.season, seen.label);
     await expectPage(seen.game, seen.opponent);
+    await expectPage("/songs", "אוסף השירים");
     for (const address of [
       "/football/games/abc",
       "/cricket/games/1",
@@ -167,6 +168,10 @@ test.describe("the API stopped, hung, on another contract, or with new data", ()
     await expectPage("/", "מכביפדיה");
     await expectPage(seen.season, seen.label);
     await expectPage(seen.game, seen.opponent);
+    // The songs are one kept answer: a filtered list works with the API stopped (T50).
+    await expectPage("/songs", "אוסף השירים");
+    await expectPage("/songs?kind=player", "4 שירים");
+    await expectPage(`/songs?q=${encodeURIComponent("רשימה א")}`, "שיר אחד");
     await expect503(paths.season("football", "1993-94"));
     // An address with no route has the full 404, not a 503.
     const nope = await get("/nope");

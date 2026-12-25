@@ -51,9 +51,15 @@ describe("songFacts", () => {
     expect(game?.below).toEqual([{ kind: "text", text: "1 ביוני 1977 · ליגה" }]);
   });
 
-  it("shows the organisation's other songs as muted 'soon', and not when there are none", () => {
+  it("links the organisation's other songs to the portal's list, and not when there are none", () => {
     const org = (page = fullSong()) => songFacts(page).find((fact) => fact.label === "ארגון");
-    expect(org()?.below).toEqual([{ kind: "soon", text: "עוד 2 שירים של הארגון" }]);
+    expect(org()?.below).toEqual([
+      {
+        kind: "link",
+        text: "עוד 2 שירים של הארגון",
+        href: `/songs?org=${encodeURIComponent("ארגון לדוגמה").replaceAll("%20", "+")}#results`,
+      },
+    ]);
     const none = fullSong();
     if (none.organisation) none.organisation.other_songs = 0;
     expect(org(none)?.below).toEqual([]);

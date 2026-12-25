@@ -17,7 +17,7 @@ from maccabipedia.api.schemas.game import GameDetail
 from maccabipedia.api.schemas.player import PlayerPage
 from maccabipedia.api.schemas.season import SeasonGames, SeasonSummary
 from maccabipedia.api.schemas.site import Menu, PageList, SportSummary
-from maccabipedia.api.schemas.song import SongPage
+from maccabipedia.api.schemas.song import SongList, SongPage
 from maccabipedia.api.season import SeasonRows
 from maccabipedia.api.site import SportRows
 from maccabipedia.api.song import SongIndex
@@ -46,6 +46,8 @@ class Store(Protocol):
     def player(self, player_id: int) -> PlayerPage | None: ...
 
     def song(self, song_id: int) -> SongPage | None: ...
+
+    def songs(self) -> SongList: ...
 
 
 class RecordStore(ABC):
@@ -107,3 +109,6 @@ class RecordStore(ABC):
 
     def song(self, song_id: int) -> SongPage | None:
         return self.song_index().page(song_id)
+
+    def songs(self) -> SongList:
+        return self.song_index().rows()

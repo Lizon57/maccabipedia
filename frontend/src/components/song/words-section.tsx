@@ -1,10 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ClefArt } from "@/components/ui/clef-art";
 import { SectionCard } from "@/components/ui/section-card";
 import type { SongPage } from "@/lib/api/types";
 import { type WordLine, type WordPart, wordLines } from "@/lib/song/model";
 import { ChordShape } from "./chord-shape";
-import { ClefArt } from "./music-art";
 import styles from "./words.module.css";
 import { ChordsSwitch, WordsFrame } from "./words-frame";
 

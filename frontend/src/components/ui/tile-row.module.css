@@ -1,0 +1,136 @@
+/* A row of tiles with arrows in its section's title bar (T50). The row is a container: the tiles'
+   width and the number in view follow its own box. The page may set --tile-row-bleed, how far the
+   row runs into the gutter. */
+.row {
+  --tiles: 1.6;
+  --tile-gap: var(--space-3);
+  container-type: inline-size;
+  margin-inline-end: calc(
+    var(--tile-row-bleed, 0px) *
+    -1
+  ); /* px-ok: a length with a unit, default none */
+}
+
+.scroll {
+  padding-block-end: var(--space-2-5); /* room for the thin scrollbar under 48rem */
+  scroll-behavior: smooth; /* the global reduced-motion rule turns it off */
+  scroll-snap-type: x mandatory;
+  scrollbar-color: var(--color-bg-level) transparent;
+  scrollbar-width: thin;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.scroll:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+.list {
+  display: grid;
+  grid-auto-columns: calc((100cqi - var(--tile-gap) * (var(--tiles) - 1)) / var(--tiles));
+  grid-auto-flow: column;
+  gap: var(--tile-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list > li {
+  scroll-snap-align: start;
+}
+
+@container (min-width: 30rem) {
+  .list {
+    --tiles: 2.6;
+  }
+}
+
+@container (min-width: 44rem) {
+  .list {
+    --tiles: 3.4;
+  }
+}
+
+@container (min-width: 60rem) {
+  .list {
+    --tiles: 5;
+  }
+}
+
+/* The arrows are in the title bar: none under 48rem. From 48rem, with scripts, they take the
+   scrollbar's place, which is hidden from the first paint. */
+.arrows {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .scroll {
+    padding-block-end: 0;
+  }
+
+  .arrows {
+    display: flex;
+    /* The room of both targets is kept before the arrows are drawn: nothing in the bar moves. */
+    min-inline-size: calc(var(--touch-target) * 2);
+  }
+}
+
+@media (min-width: 48rem) and (scripting: enabled) {
+  .scroll {
+    scrollbar-width: none;
+  }
+
+  .scroll::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (scripting: none), print {
+  .arrows {
+    display: none;
+  }
+}
+
+/* A plain yellow arrow, no disc (owner, 2026-12-25). The press target is 44px and overlaps the bar
+   by a few pixels, so the bar is no taller. */
+.arrow {
+  display: grid;
+  place-items: center;
+  inline-size: var(--touch-target);
+  block-size: var(--touch-target);
+  margin-block: calc((var(--bar-height, var(--touch-target)) - var(--touch-target)) / 2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-fg-inverse-accent);
+  cursor: pointer;
+}
+
+.arrow svg {
+  transition:
+    opacity 0.2s,
+    transform 0.16s ease-out;
+}
+
+.arrow:hover svg {
+  transform: scale(1.2);
+}
+
+.arrow:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: -6px; /* yellow, inside the blue bar */
+  box-shadow: none; /* the global ring would spill out of the bar */
+  border-radius: var(--radius-sm);
+}
+
+/* At an end the arrow stays, dimmed, so the keyboard never loses its place. */
+.arrow[aria-disabled="true"] {
+  cursor: default;
+}
+
+.arrow[aria-disabled="true"] svg {
+  opacity: 0.4; /* px-ok: a fade, not a length */
+  transform: none;
+}

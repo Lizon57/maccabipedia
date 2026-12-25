@@ -123,40 +123,6 @@
   display: none;
 }
 
-.crumbs {
-  --muted-text: var(--color-fg-inverse-disabled);
-  color: var(--color-fg-inverse-secondary);
-  font-size: var(--text-xs);
-}
-
-.crumbs ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.crumbs li + li::before {
-  content: "·" / "";
-  margin-inline-end: var(--space-2);
-}
-
-/* An item the accent line already says: phones show the others only. */
-.phone-hidden {
-  display: none;
-}
-
-.crumb-link {
-  display: inline-block;
-  padding-block: var(--space-1);
-}
-
-a.crumb-link {
-  text-decoration: underline;
-}
-
 .accent {
   margin: var(--space-1) 0 0;
   color: var(--color-fg-inverse-accent);
@@ -189,18 +155,6 @@ a.crumb-link {
     display: block;
     min-inline-size: 0;
     margin-inline-start: auto;
-  }
-
-  .crumbs {
-    font-size: var(--text-sm);
-  }
-
-  .crumbs li + li::before {
-    content: "›" / "";
-  }
-
-  .phone-hidden {
-    display: list-item;
   }
 
   .accent {

@@ -30,7 +30,7 @@ on a version worth building. Technical-only tasks are the tech lead's; leave the
 
 ## What to read
 
-- `docs/roadmap.md`, and `docs/roadmap-notes.md` for the task you pick, `docs/pages.md` (what each page shows), `docs/data-pipeline.md`, `docs/features.md` (every wiki feature and
+- `docs/roadmap.md`, and `docs/roadmap-notes.md` for the task you pick, `docs/pages/` (what each page shows, a file per page), `docs/data-pipeline.md`, `docs/features.md` (every wiki feature and
   page type, keep / replace / drop), `docs/launch-phases.md`, `docs/decisions.md`.
 - The live wiki, www.maccabipedia.co.il, for how pages look and work today.
 - Reader traffic notes: `C:\dev\maccabipedia github\maccabipedia\.claude\google_analytics.md`.

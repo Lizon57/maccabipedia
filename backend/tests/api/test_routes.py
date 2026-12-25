@@ -132,6 +132,24 @@ def test_a_song_answers_with_its_lists_never_null(client: TestClient) -> None:
         assert body[name] == []
 
 
+def test_the_song_list_answers_with_rows_and_no_words(client: TestClient) -> None:
+    response = client.get("/api/songs")
+    assert response.status_code == 200
+    (row,) = response.json()["songs"]
+    assert row["id"] == SONG_ID and row["youtube_id"] == "aaaaaaaaaaa"
+    assert set(row) == {
+        "id",
+        "name",
+        "sport",
+        "kind",
+        "season",
+        "organisation",
+        "youtube_id",
+        "has_premiere_game",
+        "search",
+    }
+
+
 def test_menu_and_pages_have_one_entry_per_sport(client: TestClient) -> None:
     menu = client.get("/api/menu").json()
     assert [entry["sport"] for entry in menu["sports"]] == ["football", "basketball", "volleyball"]

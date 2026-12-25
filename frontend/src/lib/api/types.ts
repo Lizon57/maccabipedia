@@ -66,3 +66,7 @@ export type PageLink = components["schemas"]["PageLink"];
 // The menu and the list of pages (T18).
 export type Menu = components["schemas"]["Menu"];
 export type PageList = components["schemas"]["PageList"];
+
+// The songs portal (T50): one light row per song, filtered by the web server.
+export type SongRow = components["schemas"]["SongRow"];
+export type SongList = components["schemas"]["SongList"];

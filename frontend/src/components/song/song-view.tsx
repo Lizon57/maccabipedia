@@ -1,6 +1,6 @@
+import { Disclaimer } from "@/components/ui/disclaimer";
 import { PageColumn } from "@/components/ui/page-column";
 import type { SongPage } from "@/lib/api/types";
-import { DISCLAIMER } from "@/lib/song/model";
 import { AboutSection, hasAbout } from "./about-section";
 import { ExtraSection, extraShows } from "./extras-section";
 import { SongHero } from "./song-hero";
@@ -18,12 +18,7 @@ export function SongView({ page }: { page: SongPage }) {
     <>
       <SongHero page={page} />
       <PageColumn className={styles.body}>
-        <p className={styles.disclaimer}>
-          <b className={styles["disclaimer-title"]}>{DISCLAIMER.title}</b>
-          {DISCLAIMER.before}
-          <strong>{DISCLAIMER.strong}</strong>
-          {DISCLAIMER.after}
-        </p>
+        <Disclaimer />
         <div className={hasWords && hasSide ? styles.duo : styles.solo}>
           {hasWords && <WordsSection page={page} />}
           {hasSide && (

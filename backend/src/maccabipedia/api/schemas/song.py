@@ -130,3 +130,26 @@ class SongPage(Model):
     sources: list[list[TextRun]]
     source_link: list[TextRun]
     extras: list[SongExtra]
+
+
+class SongRow(Model):
+    """One song of the portal list (T50): what a card shows and what the filters need. No words."""
+
+    id: int
+    name: str = Field(description="The wiki page's name without `שיר:`.")
+    sport: Sport
+    kind: SongKindName
+    season: SongSeason | None
+    organisation: str | None
+    youtube_id: str | None = Field(description="The first video's ID, when it is a YouTube one.")
+    has_premiere_game: bool
+    search: str = Field(
+        description="`match_key` of the names, the original tune and its performer, joined."
+    )
+
+
+class SongList(Model):
+    songs: list[SongRow] = Field(
+        description="Every song, newest season first, then the wiki page ID falling; "
+        "unknown season last."
+    )

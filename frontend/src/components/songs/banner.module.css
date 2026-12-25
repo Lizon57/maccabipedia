@@ -1,0 +1,229 @@
+/* The songs banner (T50). Phone layout by default: the photo on top fading into navy, the words
+   on the navy below, the controls under them in the middle. From 48rem the words stand on the
+   start side over a gradient and the controls under them. All slides share one grid cell, so the
+   height is the tallest slide's (a larger browser font makes them all taller, never a jump). */
+.banner {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-bg-inverse);
+  color: var(--color-fg-inverse);
+}
+
+.stage {
+  position: relative;
+  display: grid;
+}
+
+.slide {
+  position: relative;
+  display: grid;
+  grid-area: 1 / 1;
+  min-block-size: 520px; /* px-ok: a drawn size: photo room above the words */
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.active {
+  opacity: 1;
+}
+
+/* Phones: the photo ends above the words (220px from the bottom, as drawn) and the shade covers its
+   edge; from 48rem it fills the slide. */
+.photo {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  inline-size: 100%;
+  block-size: calc(100% - 220px); /* px-ok: the room the words take, as drawn */
+  object-fit: cover;
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--color-banner-clear) 22%,
+    var(--color-bg-inverse) 55%
+  );
+}
+
+.column {
+  position: relative;
+  display: grid;
+  align-content: end;
+  padding-block: var(--space-7) calc(var(--touch-target) + var(--space-6));
+}
+
+.say {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-fg-inverse-accent);
+  font-size: var(--text-hero-3);
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.text {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--touch-target);
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-accent);
+  color: var(--color-fg-on-accent);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+/* The photographer's credit, which the crop would hide at the photo's bottom edge. */
+.credit {
+  position: absolute;
+  inset-block-end: calc(var(--touch-target) + var(--space-3));
+  inset-inline-end: var(--page-gutter);
+  margin: 0;
+  color: var(--color-fg-inverse-secondary);
+  font-size: var(--text-2xs);
+}
+
+/* The breadcrumb stays put while the slides change: a chip on the photo. */
+.crumbs {
+  position: absolute;
+  inset-block-start: var(--space-2-5);
+  inset-inline: 0;
+  pointer-events: none;
+}
+
+.crumbs nav {
+  display: inline-block;
+  padding: 2px var(--space-2-5); /* px-ok: a small chip */
+  border-radius: var(--radius-xs);
+  background: var(--color-banner-chip);
+  pointer-events: auto;
+}
+
+.controls-column {
+  position: absolute;
+  inset-block-end: var(--space-2);
+  inset-inline: 0;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px; /* px-ok: buttons of 44px, almost touching */
+}
+
+.control {
+  display: grid;
+  place-items: center;
+  inline-size: var(--touch-target);
+  block-size: var(--touch-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-fg-inverse);
+  cursor: pointer;
+}
+
+.dot {
+  display: block;
+  inline-size: 12px; /* px-ok: drawn dot */
+  block-size: 12px; /* px-ok: drawn dot */
+  border: 2px solid var(--color-fg-inverse);
+  border-radius: var(--radius-pill);
+}
+
+.control[aria-current="true"] .dot {
+  inline-size: 30px; /* px-ok: the current dot is a bar */
+  border-color: var(--color-border-accent);
+  background: var(--color-bg-accent);
+}
+
+/* Without scripts the first slide stays and there is nothing to press. */
+@media (scripting: none) {
+  .controls-column {
+    display: none;
+  }
+}
+
+@media (min-width: 48rem) {
+  .photo {
+    block-size: 100%;
+  }
+
+  .slide {
+    min-block-size: 470px; /* px-ok: a drawn size */
+  }
+
+  .shade {
+    /* Physical: the page is right to left, the words are at its right edge. */
+    background: linear-gradient(
+      to left /* rtl-ok: the gradient follows the page's one direction */,
+      var(--color-banner-shade) 0,
+      var(--color-banner-shade-soft) 34%,
+      var(--color-banner-clear) 62%
+    );
+  }
+
+  .column {
+    align-content: center;
+    padding-block: var(--space-7) calc(var(--space-7) * 2);
+  }
+
+  .say {
+    max-inline-size: 500px; /* px-ok: the words' column, as drawn */
+  }
+
+  .title {
+    font-size: var(--text-hero-5);
+  }
+
+  .text {
+    font-size: var(--text-md);
+  }
+
+  .crumbs {
+    inset-block-start: var(--space-4);
+  }
+
+  .crumbs nav {
+    padding: 0;
+    background: none;
+  }
+
+  .controls-column {
+    inset-block-end: var(--space-7);
+  }
+
+  .controls {
+    justify-content: flex-start;
+    margin-inline-start: calc(var(--space-2-5) * -1);
+  }
+
+  .credit {
+    inset-block-end: calc(var(--space-6) + var(--space-3));
+    padding: 2px var(--space-2-5); /* px-ok: a small chip, as the breadcrumb's */
+    border-radius: var(--radius-xs);
+    background: var(--color-banner-chip);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide {
+    transition: none;
+  }
+}

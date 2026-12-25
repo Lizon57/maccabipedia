@@ -42,6 +42,12 @@
   --color-shadow: var(--blue-950);
   --color-scrim: color-mix(in srgb, var(--blue-950) 35%, transparent);
 
+  /* The songs banner (T50): the navy that lets the words stand out over a photo. */
+  --color-banner-shade: color-mix(in srgb, var(--color-bg-inverse) 95%, transparent);
+  --color-banner-shade-soft: color-mix(in srgb, var(--color-bg-inverse) 85%, transparent);
+  --color-banner-clear: color-mix(in srgb, var(--color-bg-inverse) 0%, transparent);
+  --color-banner-chip: color-mix(in srgb, var(--color-bg-inverse) 80%, transparent);
+
   --color-card-stroke: var(--yellow-800);
   --color-icon-in: var(--blue-500);
   --color-icon-out: var(--gray-500);

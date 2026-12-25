@@ -1,0 +1,23 @@
+# Game page: `/<sport>/games/<id>`
+
+The reader sees a navy hero (breadcrumb, competition line, the two teams with their score boxes, the result in words, a strip of known facts), previous / next links, and under it the boxscore.
+
+- **Who is home:** Maccabi, unless `home_away` is away. With it null, Maccabi takes the home side and the facts strip leaves the game type out. There is no host / guest label, because home / away is in the facts strip (owner, 2026-12-20, D79).
+- **Who won:** from the API's `result` only, no rule re-derived in TS. A 3:3 won on penalties fills Maccabi's box.
+- **Previous / next is drawn twice**, one copy `display: none` per width, so the nav is announced once (D81). With no next game the lone previous link sits on the end side (owner, 2026-12-21).
+- **Title badge (D106):** a game with `title` set shows a yellow pill under Maccabi's name, on whichever side Maccabi is, and the words join the `<h1>`. Never read from the result: a lost title game has it.
+
+## Boxscore (D94-D99)
+
+`components/game/boxscore.tsx`, from `GameDetail.boxscore`. Football: a timeline, then lineups. Basketball: a strip of quarters, then a stat table per team. Volleyball: a strip of sets, then a points table. Legends (incl. "* דקה לא ידועה", volleyball "מערכה שמכבי ניצחה") open from the section's title (D131). Awarded games show nothing; a game with no boxscore shows one muted line.
+
+- **Timeline layout is computed once, on the server, at 820px with conservative label widths (D97).** The bar never renders narrower. No browser measuring, no label overlap. Minute order beats even spacing: marks are never spread past a neighbour. Placement prefers the later goal on top (owner, 2026-12-24).
+- **An assist is shown only when one goal and one assist of that team share the minute**, because the wiki does not tie them. 11 of 10,044 goals are ambiguous and show none; never on an own goal (D122).
+- **Unknown minutes:** events sit in a `*` end zone after the last mark, in the wiki's order, with no fill (the wiki lists events by player, not time). A goal without a minute makes the whole bar gray with no lead colours and no chips; no goal or card with a minute, no timeline.
+- **Every event is a button opening a small card** (minute, score, a row per player with a word), not a `title` tooltip: touch has no hover (D122). Extra time is a minute above 100 (no flag, D96).
+- **Red card:** the one red in the site (D98). A second yellow is a yellow and a red icon side by side.
+- **Sort orders are the owner's designs (D99):** football goalkeeper, then number, substitutes by minute on; basketball starters, then minutes, points, number; volleyball points, then number. The wiki's order breaks ties. A team with no known number has no number column.
+- A placeholder player name (`לא-ידוע-…`) shows "לא ידוע" (owner, 2026-12-24).
+- **Team tabs:** the server renders the phone state (Maccabi selected, the other panel `hidden`); from 48rem or with scripts off every panel shows, so nothing jumps at hydration and no-JS readers get both teams (D99).
+- **Basketball:** a stat nobody recorded in the whole game is dropped (the wiki stores it as 0, D96). On phones the number, name and points stay in view while the table scrolls sideways (D122).
+- **Volleyball:** the golden set never changes the sets count; its cell says who won (D96). "מטעויות היריבה" is `total_points` minus the players' points, hidden below 0 or with points missing.

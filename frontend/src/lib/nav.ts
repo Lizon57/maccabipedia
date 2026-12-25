@@ -68,7 +68,7 @@ export function buildMenu(latest: LatestSeasons): Menu {
       {
         title: null,
         links: [
-          soon("שירים"),
+          { label: "שירים", href: links.songs() },
           soon("כרטיסים ומנויים"),
           soon("כרזות"),
           soon("קלפים ומדבקות"),
@@ -92,8 +92,8 @@ const SECTION_PATHS: readonly (readonly [RegExp, SectionId])[] = [
   [new RegExp(`^/(${SPORTS.join("|")})/seasons/\\d{4}(-\\d{2})?$`), "seasons"],
   // A player page: /players/<id>.
   [/^\/players\/[1-9]\d*$/, "people"],
-  // A song page: /songs/<id>.
-  [/^\/songs\/[1-9]\d*$/, "fans"],
+  // The songs portal and a song page: /songs, /songs/<id>.
+  [/^\/songs(\/[1-9]\d*)?$/, "fans"],
 ];
 
 /** The menu section of a page (marked current in the menu), or null. */

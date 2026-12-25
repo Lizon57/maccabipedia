@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { ExternalLink } from "@/components/ui/external-link";
-import { MaybeLink } from "@/components/ui/maybe-link";
 import type { Piece } from "@/lib/song/model";
 import styles from "./pieces.module.css";
 import { Runs } from "./runs";
 
 /** One piece of a fact on the hero (or of the same-tune line). A link we do not hold is plain
- * text, never "(בקרוב)"; only the organisation's other songs, which are planned, are muted. */
+ * text, never "(בקרוב)". */
 export function PieceView({ piece }: { piece: Piece }) {
   switch (piece.kind) {
     case "text":
@@ -27,8 +26,6 @@ export function PieceView({ piece }: { piece: Piece }) {
       );
     case "runs":
       return <Runs runs={piece.runs} linkClass={styles.link} />;
-    case "soon":
-      return <MaybeLink href={null}>{piece.text}</MaybeLink>;
     case "songs":
       return (
         <>

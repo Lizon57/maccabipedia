@@ -1,0 +1,23 @@
+/* The songs portal under the banner (T50): the column starts over the banner's lower edge, so the
+   box sits half on the photo. */
+.under {
+  position: relative;
+  z-index: var(--z-raised);
+  margin-block-start: calc(var(--space-2-5) * -1);
+}
+
+.disclaimer {
+  padding-block: var(--space-4);
+}
+
+.shelves {
+  display: grid;
+  gap: var(--space-6);
+  padding-block: var(--space-2) var(--space-7);
+}
+
+@media (min-width: 48rem) {
+  .under {
+    margin-block-start: calc(var(--space-6) * -1);
+  }
+}

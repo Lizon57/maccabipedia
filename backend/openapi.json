@@ -257,6 +257,24 @@
         }
       }
     },
+    "/api/songs": {
+      "get": {
+        "summary": "List Songs",
+        "operationId": "list_songs",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SongList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/songs/{song_id}": {
       "get": {
         "summary": "Get Song",
@@ -2503,6 +2521,24 @@
         ],
         "title": "SongLineNote"
       },
+      "SongList": {
+        "properties": {
+          "songs": {
+            "items": {
+              "$ref": "#/components/schemas/SongRow"
+            },
+            "type": "array",
+            "title": "Songs",
+            "description": "Every song, newest season first, then the wiki page ID falling; unknown season last."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "songs"
+        ],
+        "title": "SongList"
+      },
       "SongOrganisation": {
         "properties": {
           "name": {
@@ -2888,6 +2924,89 @@
           "name"
         ],
         "title": "SongRef"
+      },
+      "SongRow": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "The wiki page's name without `שיר:`."
+          },
+          "sport": {
+            "$ref": "#/components/schemas/Sport"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "stands",
+              "player",
+              "studio",
+              "championship"
+            ],
+            "title": "Kind"
+          },
+          "season": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SongSeason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "organisation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organisation"
+          },
+          "youtube_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Youtube Id",
+            "description": "The first video's ID, when it is a YouTube one."
+          },
+          "has_premiere_game": {
+            "type": "boolean",
+            "title": "Has Premiere Game"
+          },
+          "search": {
+            "type": "string",
+            "title": "Search",
+            "description": "`match_key` of the names, the original tune and its performer, joined."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "sport",
+          "kind",
+          "season",
+          "organisation",
+          "youtube_id",
+          "has_premiere_game",
+          "search"
+        ],
+        "title": "SongRow",
+        "description": "One song of the portal list (T50): what a card shows and what the filters need. No words."
       },
       "SongSeason": {
         "properties": {

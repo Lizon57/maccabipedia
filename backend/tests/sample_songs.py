@@ -1,4 +1,7 @@
-"""The sample's songs (T49): six invented song pages, wiki page IDs 900001-900006.
+"""The sample's songs (T49): six invented song pages, wiki page IDs 900001-900006 (and T50's).
+
+T50 adds twenty small songs (900101-900120, below) for the portal's lists, so the list has
+more than one page of results, seasons that differ and songs with no season or no organisation.
 
 The words, names, chords and links are invented here; no real song is copied (copyright), so a
 test may pin any of them. What each page is for:
@@ -17,6 +20,16 @@ test may pin any of them. What each page is for:
 Derived facts (worked out by hand from the pages below): 900001 has 2 songs on the same tune
 (900002, 900003). Four songs carry the organisation (900001, 900002, 900003, 900005, of every kind),
 so each has 3 others. `חלוץ` has two songs (900002, 900003), so each lists the other.
+
+The portal's list (T50), 26 songs, worked out by hand (the twenty small ones carry no
+organisation and no original tune; their names all hold `רשימה`):
+- sport: 23 football (5 + 18), 2 basketball (900004, 900119), 1 volleyball (900120).
+- kind: 17 stands (900001, 900004, 900006 + 14), 4 player (900002, 900003, 900116, 900117),
+  2 studio (900113, 900114), 3 championship (900005, 900115, 900118).
+- season: 1976/77 has 11 (900001-900005, 900108-900112, 900115), 1990/91 has 4 (900101-900103,
+  900118), 1984/85 has 4 (900113, 900114, 900116, 900117), 1950/51 has 1 (900006), and 6 have none
+  (900104-900107, 900119, 900120). So the newest season with at least 5 songs is 1976/77.
+- two songs name a premiere game (900001, 900006).
 """
 
 from pathlib import Path
@@ -145,6 +158,33 @@ UNHELD_ABOUT = (
     "[[שיר:שיר שאין לנו]] ו[[שחקן שאין לנו]]."
 )
 
+
+def _small(
+    page: int, kind: str, season: str, *, sport: str = "", title: str = ""
+) -> tuple[int, str, str]:
+    """One of T50's small songs: a page named after its number, one line of words."""
+    name = f"שיר רשימה {page - 900100}"
+    return (
+        page,
+        f"שיר:{name}",
+        _song(kind, "שורה אחת של דוגמה\n", title=title, sport=sport, season=season),
+    )
+
+
+# T50: twenty small songs. 900101-900103 stands, 900104-900107 stands with no season, 900108-900112
+# stands, 900113-900114 studio, 900115 championship, 900116-900117 player, 900118 championship,
+# 900119 basketball stands and 900120 volleyball stands (both with no season).
+SMALL = [
+    *[_small(page, "יציע", "1990/91") for page in (900101, 900102, 900103)],
+    *[_small(page, "יציע", "") for page in (900104, 900105, 900106, 900107)],
+    *[_small(page, "יציע", "1976/77") for page in range(900108, 900113)],
+    *[_small(page, "אולפן", "1984/85") for page in (900113, 900114)],
+    _small(900115, "אליפות", "1976/77"),
+    _small(900116, "שחקן", "1984/85", title="שחקן רשימה א"),
+    _small(900117, "שחקן", "1984/85", title="שחקן רשימה ב"),
+    _small(900118, "אליפות", "1990/91"),
+]
+
 PAGES: dict[str, list[tuple[int, str, str]]] = {
     "football": [
         (900001, "שיר:דוגמה ראשונה", SONG_1),
@@ -194,16 +234,18 @@ PAGES: dict[str, list[tuple[int, str, str]]] = {
                 about=UNHELD_ABOUT,
             ),
         ),
+        *SMALL,
     ],
     "basketball": [
         (900004, f"שיר:{LONG_NAME}", _song("יציע", f"{LONG_LINE}\n", sport="כדורסל", video="")),
+        _small(900119, "יציע", "", sport="כדורסל"),
     ],
-    "volleyball": [],
+    "volleyball": [_small(900120, "יציע", "", sport="כדורעף")],
 }
 
 
 def add_songs(data: Path) -> None:
-    """Add the six songs (raw files and the chord file) to a data folder."""
+    """Add the songs (raw files and the chord file) to a data folder."""
     for sport, pages in PAGES.items():
         prefix = sport[0]
         rows = [{"_pageID": pid, "_pageName": name, "wikitext": text} for pid, name, text in pages]

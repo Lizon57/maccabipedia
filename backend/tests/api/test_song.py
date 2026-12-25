@@ -1,13 +1,14 @@
 """The song page over the sample's six invented songs (T49, `tests/sample_songs.py`)."""
 
 import json
+from collections import Counter
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
 from maccabipedia.api.app import create_app
-from maccabipedia.api.schemas.song import SongPage
+from maccabipedia.api.schemas.song import SongPage, SongRow, SongSeason
 from maccabipedia.api.store.static import StaticStore
 from tests.sample_songs import TAB_LINES
 
@@ -187,3 +188,92 @@ def test_the_route_serves_a_song_and_a_missing_one_is_404(
         body = client.get(f"/api/songs/{ids[900001]}").json()
         assert body["name"] == "דוגמה ראשונה" and body["kind"] == "stands"
         assert client.get("/api/songs/999999").status_code == 404
+
+
+# --- The portal's list (T50): the sample's 26 songs, counted by hand in `sample_songs.py` ---
+
+
+@pytest.fixture(scope="module")
+def listed(sample_store: StaticStore, sample: Path) -> tuple[list[SongRow], dict[int, SongRow]]:
+    """The list, and its rows by wiki page ID."""
+    registry = json.loads((sample / "ids.json").read_text(encoding="utf-8"))
+    by_id = {row.id: row for row in sample_store.songs().songs}
+    pages = {
+        int(key.rsplit(":", 1)[1]): by_id[value]
+        for key, value in registry.items()
+        if key.startswith("song:wiki:")
+    }
+    return sample_store.songs().songs, pages
+
+
+def test_the_list_has_every_song_newest_season_first_and_no_season_last(
+    listed: tuple[list[SongRow], dict[int, SongRow]],
+) -> None:
+    rows, by_page = listed
+    page_of = {row.id: page for page, row in by_page.items()}
+    assert [page_of[row.id] for row in rows] == [
+        *(900118, 900103, 900102, 900101),  # 1990/91, the wiki page falling
+        *(900117, 900116, 900114, 900113),  # 1984/85
+        *(900115, *range(900112, 900107, -1), 900005, 900004, 900003, 900002, 900001),  # 1976/77
+        900006,  # 1950/51
+        *(900120, 900119, 900107, 900106, 900105, 900104),  # no season
+    ]
+
+
+def test_the_counts_by_sport_kind_and_season_are_the_samples(
+    listed: tuple[list[SongRow], dict[int, SongRow]],
+) -> None:
+    rows, _ = listed
+    count = Counter
+    assert count(row.sport.value for row in rows) == {
+        "football": 23,
+        "basketball": 2,
+        "volleyball": 1,
+    }
+    assert count(row.kind for row in rows) == {
+        "stands": 17,
+        "player": 4,
+        "studio": 2,
+        "championship": 3,
+    }
+    assert count(None if row.season is None else row.season.label for row in rows) == {
+        "1976/77": 11,
+        "1990/91": 4,
+        "1984/85": 4,
+        "1950/51": 1,
+        None: 6,
+    }
+    assert sum(row.has_premiere_game for row in rows) == 2  # 900001 and 900006
+    assert sum(row.organisation is not None for row in rows) == 4  # the four of ORGANISATION
+
+
+def test_a_row_has_the_first_videos_youtube_id_or_none(
+    listed: tuple[list[SongRow], dict[int, SongRow]],
+) -> None:
+    _, by_page = listed
+    assert by_page[900001].youtube_id == "aaaaaaaaaaa"  # the main one of three
+    assert by_page[900002].youtube_id is None  # Facebook
+    assert by_page[900004].youtube_id is None  # no video
+    assert by_page[900005].youtube_id is None  # SoundCloud
+    assert by_page[900101].youtube_id == "ddddddddddd"
+
+
+def test_a_season_with_a_page_has_its_slug_and_one_without_has_none(
+    listed: tuple[list[SongRow], dict[int, SongRow]],
+) -> None:
+    _, by_page = listed
+    assert by_page[900001].season == SongSeason(label="1976/77", slug="1976-77")
+    assert by_page[900006].season == SongSeason(label="1950/51", slug=None)
+    assert by_page[900104].season is None
+
+
+def test_search_holds_the_names_the_tune_and_its_performer_and_no_words(
+    listed: tuple[list[SongRow], dict[int, SongRow]],
+) -> None:
+    _, by_page = listed
+    # the page's name, the template's own name, the original song and its performer
+    assert by_page[900001].search == "דוגמה ראשונה שם אחר לדוגמה שיר דוגמה זמר דוגמה"
+    assert by_page[900101].search == "שיר רשימה 1"
+    # no word of any song's words is in any row
+    assert not any("שורה" in row.search for row in listed[0])
+    assert not any("ראשונה של" in row.model_dump_json() for row in listed[0])

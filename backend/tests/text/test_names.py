@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import pytest
 
 from maccabipedia.text.names import (
@@ -108,3 +111,13 @@ def test_placeholder_names_are_recognised() -> None:
 def test_fixture_text_puts_a_dash_before_the_game_number(wiki: str, ours: str) -> None:
     assert fixture_text(wiki) == ours
     assert fixture_text(ours) == ours
+
+
+def test_match_key_gives_the_cases_the_web_server_shares() -> None:
+    """The same file is read by `frontend/src/lib/search-key.test.ts`: the typed text and the
+    stored `search` of a song row must give one key (T50)."""
+    path = Path(__file__).parent / "match_key_cases.json"
+    cases = json.loads(path.read_text(encoding="utf-8"))
+    assert len(cases) > 5
+    for case in cases:
+        assert match_key(case["raw"]) == case["key"], case["raw"]

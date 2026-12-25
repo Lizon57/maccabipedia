@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import type { Sport } from "@/lib/api/types";
 import type { CrumbItem } from "@/lib/crumbs";
+import { Breadcrumb } from "./breadcrumb";
 import styles from "./hero-band.module.css";
 import { SPORT_ART } from "./hero-sport-art";
-import { MaybeLink } from "./maybe-link";
 import { PageColumn } from "./page-column";
 
 type Props = {
@@ -60,20 +60,7 @@ export function HeroBand({
         <PageColumn className={styles.main}>
           <div className={styles.top}>
             <div className={styles["top-start"]}>
-              <nav aria-label="נתיב ניווט" className={styles.crumbs}>
-                <ol>
-                  {crumbs.map((item) => (
-                    <li
-                      key={item.key}
-                      className={item.phoneHidden ? styles["phone-hidden"] : undefined}
-                    >
-                      <MaybeLink href={item.href} className={styles["crumb-link"]}>
-                        {item.label}
-                      </MaybeLink>
-                    </li>
-                  ))}
-                </ol>
-              </nav>
+              <Breadcrumb items={crumbs} />
               {accent ? (
                 <p
                   className={`${styles.accent} ${accentTone === "white" ? styles["accent-white"] : ""}`}

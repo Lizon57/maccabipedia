@@ -13,6 +13,17 @@ describe("paths", () => {
     expect(paths.competition("football", 3)).toBe("/football/competitions/3");
     expect(paths.player(9)).toBe("/players/9");
     expect(paths.song(9)).toBe("/songs/9");
+    expect(paths.songs()).toBe("/songs");
+  });
+
+  it("opens the songs portal at its results when something is chosen", () => {
+    expect(paths.songs({ kind: "stands", sport: "basketball" })).toBe(
+      "/songs?kind=stands&sport=basketball#results",
+    );
+    expect(paths.songs({ q: "זוהר ארגוב" })).toBe(
+      `/songs?q=${encodeURIComponent("זוהר ארגוב").replace(/%20/g, "+")}#results`,
+    );
+    expect(paths.songs({ kind: null, q: "  " })).toBe("/songs");
   });
 
   it("encodes each segment", () => {
@@ -33,6 +44,7 @@ describe("links", () => {
       competition: links.competition("football", 1),
       player: links.player(1),
       song: links.song(1),
+      songs: links.songs(),
     };
     for (const kind of Object.keys(BUILT) as PageKind[]) {
       expect(calls[kind] === null, kind).toBe(!BUILT[kind]);

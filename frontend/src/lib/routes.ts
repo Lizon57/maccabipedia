@@ -2,6 +2,7 @@
 // null for a page not built yet (callers render muted "(בקרוב)" text, never a dead link).
 // `paths` always gives the path (tests, later redirects). When a page lands, flip its BUILT flag.
 import type { Sport } from "./api/types";
+import { type SongsAddress, songsQuery } from "./songs/filters";
 
 export type PageKind =
   | "home"
@@ -13,7 +14,8 @@ export type PageKind =
   | "sport"
   | "competition"
   | "player"
-  | "song";
+  | "song"
+  | "songs";
 
 export const BUILT: Readonly<Record<PageKind, boolean>> = {
   home: true,
@@ -26,6 +28,7 @@ export const BUILT: Readonly<Record<PageKind, boolean>> = {
   competition: false, // reserved, no page planned
   player: true, // T29
   song: true, // T49
+  songs: true, // T50
 };
 
 const seg = encodeURIComponent;
@@ -42,6 +45,12 @@ export const paths = {
     `/${seg(sport)}/competitions/${seg(String(id))}`,
   player: (id: number): string => `/players/${seg(String(id))}`,
   song: (id: number): string => `/songs/${seg(String(id))}`,
+  /** The songs portal; with something chosen, its address ends in `#results` so the page opens with
+   * the results in view, not the top of the banner. */
+  songs: (address: SongsAddress = {}): string => {
+    const query = songsQuery(address);
+    return query === "" ? "/songs" : `/songs?${query}#results`;
+  },
 } as const satisfies Record<PageKind, (...args: never[]) => string>;
 
 function gated<A extends unknown[]>(kind: PageKind, path: (...args: A) => string) {
@@ -60,6 +69,7 @@ export const links = {
   competition: gated("competition", paths.competition),
   player: gated("player", paths.player),
   song: gated("song", paths.song),
+  songs: gated("songs", paths.songs),
 } as const;
 
 /**

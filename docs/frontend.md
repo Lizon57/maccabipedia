@@ -1,6 +1,6 @@
 # Front end (`frontend/`)
 
-Status: current. A standalone pnpm project beside `backend/` (D67); commands run from `frontend/`. Pages: `pages.md`. Rules: `conventions.md`.
+Status: current. A standalone pnpm project beside `backend/` (D67); commands run from `frontend/`. Pages: `pages/`. Rules: `conventions.md`.
 
 ## Stack
 
@@ -15,6 +15,7 @@ Next (App Router, Turbopack), React, strict TypeScript, Biome, Vitest, Playwrigh
 | `pnpm test` | Vitest; `vitest.setup.ts` mocks `next/navigation` (`useRouter` throws outside Next) |
 | `pnpm api:types` / `api:types:check` | Regenerate / verify `schema.gen.ts` (types and `OPENAPI_SHA256`) from `backend/openapi.json`. After an API schema change: `uv run mp-api openapi`, then `pnpm api:types`; until both, the gate answers 503 |
 | `node scripts/page-check.mjs <page>...` | Look at pages of a running site ("Page check") |
+| `node scripts/song-stills.mjs` | By hand after an export, never CI or a build: fetches each song's first-video still (320x180) into `public/songs/stills/`, deletes unused, rewrites `stills.json`; add the repeats it lists to `same-stills.json` |
 
 ## Structure
 
@@ -26,7 +27,7 @@ Next (App Router, Turbopack), React, strict TypeScript, Biome, Vitest, Playwrigh
 | `src/lib/<page>/` | A page's view-models, as data, with their tests (D91) |
 | `src/components/shell/`, `ui/`, `<page>/` | The header and nav; shared blocks (server components, CSS modules); page-only blocks |
 
-- `client.ts`: every call has a 5 s budget, body included; any failure, a timeout too, is an `ApiError`; a 404 gives `null`.
+- `client.ts`: a 5 s budget per call, body included; any failure is an `ApiError`; a 404 gives `null`.
 
 ## Design tokens (D87)
 
@@ -39,15 +40,13 @@ Next (App Router, Turbopack), React, strict TypeScript, Biome, Vitest, Playwrigh
 
 ## Site shell (D71, D73)
 
-A header only (footer: T16); what it shows: `pages.md`. One DOM serves both layouts.
+A header only (footer: T16); what it shows: `pages/shell.md`. One DOM serves both layouts.
 
 - **Menu:** defined only in `lib/nav.ts`. An entry with `href: null` is a page not built: grey text with a screen-reader "(בקרוב)", never an `<a>`. To mark a page built, set its `href` from `routes.links`.
 - **Seasons in the menu:** `/api/menu`, one small kept answer. A failed load leaves only "כל העונות"; the layout reads `headers()` first, outside any try, so every page is per request and `next build` bakes nothing (needs no API).
 - **Sticky header (D120):** it keeps its full room in the page, so nothing moves; `--header-stuck` (on the root) is how much stays, and `scroll-padding` reads it so jumps and focus clear the header. Without scripts it is 0.
 - **Menus** are native `<details name="site-nav">`, no JavaScript needed; on a phone `@media (scripting: none)` shows the nav inline.
 - **Breakpoint 75rem** (phone layout below, tablets included) is in two CSS files and `DESKTOP_QUERY`, kept equal by a test.
-- `pnpm build` needs the network (Google Fonts, D73).
-- **Symbol:** a plain `<img alt="">` (D21); its box is larger than the blue part needs, so the star's yellow edge melts into the disc.
 
 ## The gate and the error pages (D108, D132)
 
@@ -75,28 +74,27 @@ A header only (footer: T16); what it shows: `pages.md`. One DOM serves both layo
 `pnpm dev --sample --then e2e` (repo root) is the one command, locally and in CI. It runs on the sample, not `data/`, so T32 moves no test (D111). Playwright drives the installed Chrome. Windows runs only `@smoke` (`e2e:smoke`): its point is the dev loop's processes (D86).
 
 - **One spec** against running servers: `pnpm dev --sample --low-memory`, then `pnpm e2e <spec>` from `frontend/` (`WEB_URL` is `127.0.0.1:3000`; for `next dev` use `localhost`). `global-setup.mjs` stops the run unless the API behind the web is the sample, on this checkout's contract (D85).
-- **Each page task adds its spec file** (`conventions.md`). Games are found by wiki page, players through a lineup link, never by ID. `@smoke` only for what the dev loop must prove.
-- **Hydration:** `<html>` gets `data-hydrated`; a click or key waits for it.
+- **Each page task adds its spec file** (`conventions.md`). `@smoke` only for what the dev loop must prove.
 - **No picture comparisons:** fonts differ per OS (158 on Ubuntu, 159 on Windows); tests assert rules. RTL overflow goes left: compare `left` / `right`.
 - **`large-text.spec.ts`:** the real browser font setting (CDP `Page.setFontSizes`; `html { font-size }` does not move `@media`) at 200%, 390 and 1280: no sideways scroll, nothing cut off in header, menu and hero.
 - **A new `[param]` route** needs a rule in `lib/page-exists.ts`; `page-exists.test.ts` fails without one.
 - **`outage.spec.ts`** (needs a production build, else skipped): a second `next start` behind a stand-in API (up, stopped, hung, other contract, new data); it waits out the gate's 1 s and 5 s memories.
-- Prove a new test by breaking it once.
 
 **Not guarded** (by hand, or no page yet):
 
-- Committed-data pages (Zahavi, Sharp, Sokolov, the 14 badges, 1937/38, the 1930s): `page-check` at T32.
-- Ctrl+C on the dev loop, a real phone, a screen reader, non-Chrome.
-- Text geometry: a name split mid-word, the trophy alone on a line, text past a card's edge, the corner badge, the 96rem pill, the progress line, phone previous / next cards at 44px.
-- Timeline: hover opening on a laptop.
-- Contents on a phone with the games section closed; a games link in a new tab; click and hold of the mark.
-- Axe with every section closed on three seasons only; basketball's sticky column at 390 on real data.
-- The boxscore parts `pages.md` lists as not proved; the player table's inside scroll and a jump to גביע on real phones.
+- A real phone, a screen reader, non-Chrome.
+- Text geometry (a name split mid-word, text past a card, the corner badge, the progress line).
 
 ## Song page blocks (T49)
 
 - **Video:** our own picture in an `<a>`, so nothing is asked of YouTube; with scripts a press swaps in a `youtube-nocookie.com` iframe and moves focus.
 - **Switch:** `role="switch"`; the server sends chords hidden by CSS, and `@media (scripting: none)` shows them and hides the switch.
+
+## Songs portal blocks (T50)
+
+- **Filtering runs in the web server** from the address (`lib/songs/filters.ts` is the only file that knows the parameter names); `GET /api/songs` answers all songs, kept (D132), so a filtered list works with the API down (D135). The typed text is keyed by `lib/search-key.ts`, the twin of `match_key`; `backend/tests/text/match_key_cases.json` is read by a test on each side.
+- **Client code: `banner`, `filter-box`, `ui/tile-row`.** The box takes props and only changes the address, so it can be replaced alone. `TileRow` fits any row of `<li>`.
+- **`pictureUrl(path)` (`lib/pictures.ts`) is the one source of picture addresses** (stills, banner, CD cover); T53 changes that file only. Pictures live in `public/songs/` (D136).
 
 ## Page check (D118, D125)
 
@@ -114,4 +112,4 @@ A header only (footer: T16); what it shows: `pages.md`. One DOM serves both layo
 
 - Not handled at a very large font: the timeline's labels, a 320px phone at 200%.
 - Accepted (D132): a page's own `notFound()` (no list of pages loaded) is Next's blank shell; the API dying within the 1 s check memory, for a page never seen, a blank 500; `/unavailable` typed directly a blank 404.
-- Page limits (folding state on `bfcacheId`, Back to a `#` link, slow first render in dev): `pages.md`.
+- Page limits (folding state on `bfcacheId`, Back to a `#` link, slow first render in dev): `pages/`.

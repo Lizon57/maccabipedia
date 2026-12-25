@@ -1,0 +1,477 @@
+import { expect, type Page, test } from "@playwright/test";
+import { onScreen, open, ready } from "./sound";
+
+// The songs portal on the sample's 26 songs (`backend/tests/sample_songs.py`, counted by hand
+// there): kinds 17 / 4 / 2 / 3, sports 23 / 2 / 1, season 1990/91 4 songs, 6 with none, the
+// organisation of the first songs 4.
+const ORG = "ארגון הדוגמה";
+const cards = (page: Page) => page.locator("#results ul a");
+const found = (page: Page) => page.locator("#results-title");
+
+test.describe("the portal", () => {
+  test("shows the shelves when nothing is chosen, each card one link to a song", async ({
+    page,
+  }) => {
+    await open(page, "/songs");
+    await expect(page.getByRole("heading", { level: 1, name: "פורטל השירים" })).toBeAttached();
+    for (const title of ["חדשים ביציע", "שירי יציע", "שירי שחקן", "שירי אליפות", "שירי אולפן"]) {
+      await expect(page.getByRole("heading", { level: 2, name: title })).toBeVisible();
+    }
+    await expect(page.getByRole("link", { name: "כל השירים (17)" })).toBeVisible();
+    // the newest season with at least five songs is 1976/77 (11 songs); 1990/91 has four
+    await expect(page.getByRole("link", { name: "כל השירים (11)" })).toHaveAttribute(
+      "href",
+      /season=1976-77/,
+    );
+    const card = page.locator("main a[href^='/songs/']").first();
+    await card.click();
+    await expect(page).toHaveURL(/\/songs\/\d+$/);
+    await expect(page.locator("#site-nav [aria-current]")).toContainText("אוהדים ותרבות");
+  });
+
+  test("a kind chip filters, counts follow the other filters, a second press clears", async ({
+    page,
+  }) => {
+    await open(page, "/songs");
+    // inside the box: a card with no season also starts with its sport
+    const box = page.getByRole("search", { name: "חיפוש וסינון" });
+    const stands = box.getByRole("link", { name: /^יציע/ });
+    await expect(stands).toContainText("17");
+    await stands.click();
+    await expect(page).toHaveURL(/kind=stands/);
+    await expect(found(page)).toHaveText("17 שירים");
+    await expect(stands).toHaveAttribute("aria-current", "true");
+    // the sport chips follow the kind: 14 football, 2 basketball, 1 volleyball of the 17
+    await expect(box.getByRole("link", { name: /^כדורסל/ })).toContainText("2");
+    await expect(box.getByRole("link", { name: /^כדורעף/ })).toContainText("1");
+    await box.getByRole("link", { name: /^כדורעף/ }).click();
+    await expect(found(page)).toHaveText("שיר אחד");
+    await box.getByRole("link", { name: /^כדורעף/ }).click();
+    await expect(found(page)).toHaveText("17 שירים");
+    await stands.click();
+    await expect(page.locator("#results")).toHaveCount(0);
+  });
+
+  test("the lists, the search and the address work together, and Back undoes a choice", async ({
+    page,
+  }) => {
+    await open(page, "/songs");
+    await page.getByLabel("עונה").selectOption("1990-91");
+    await expect(found(page)).toHaveText("4 שירים");
+    await page.getByRole("link", { name: /^אליפות/ }).click();
+    await expect(found(page)).toHaveText("שיר אחד");
+    await page.goBack();
+    await expect(found(page)).toHaveText("4 שירים");
+    await expect(page.getByLabel("עונה")).toHaveValue("1990-91");
+    // typing replaces the address of this step and gives none of its own
+    const box = page.getByRole("searchbox", { name: "חיפוש שיר" });
+    await box.fill("רשימה 2");
+    await expect(page).toHaveURL(/q=%D7%A8/);
+    await expect(found(page)).toHaveText("שיר אחד");
+    await page.goBack();
+    await expect(page).toHaveURL(/\/songs$/);
+    await expect(page.locator("#results")).toHaveCount(0);
+    await expect(box).toHaveValue("");
+    await page.getByLabel("ארגון").selectOption(ORG);
+    await expect(found(page)).toHaveText("4 שירים");
+  });
+
+  test("choices made before the last answer arrives all count", async ({ page }) => {
+    await open(page, "/songs");
+    const box = page.getByRole("searchbox", { name: "חיפוש שיר" });
+    // every answer of the page comes after a second
+    await page.route(/_rsc=/, async (route) => {
+      await new Promise((done) => setTimeout(done, 1000));
+      await route.continue();
+    });
+    // typed text, then a list at once: both reach the address and the field keeps the text
+    await box.fill("זמר דוגמה");
+    await page.getByLabel("עונה").selectOption("1990-91");
+    await expect(page).toHaveURL(/q=.*season=1990-91|season=1990-91.*q=/);
+    await expect(box).toHaveValue("זמר דוגמה");
+    // typed text sent, then erased while the answer is on its way: the list is the whole list
+    await page.goto("/songs");
+    await ready(page);
+    const answered = page.waitForResponse(/q=/);
+    await box.fill("זמר דוגמה");
+    await page.waitForRequest(/q=/);
+    await box.fill("");
+    await answered;
+    await expect(page).toHaveURL(/\/songs$/);
+    await expect(page.getByRole("heading", { level: 2, name: "שירי יציע" })).toBeVisible();
+    await expect(page.locator("#results")).toHaveCount(0);
+    await expect(box).toHaveValue("");
+    // a list, then a chip while the answer is on its way: neither is dropped
+    await page.getByLabel("עונה").selectOption("1990-91");
+    await page.getByRole("link", { name: /^אליפות/ }).click();
+    await expect(page).toHaveURL(/kind=championship/);
+    await expect(page).toHaveURL(/season=1990-91/);
+    await expect(page.getByLabel("עונה")).toHaveValue("1990-91");
+    await expect(found(page)).toHaveText("שיר אחד");
+  });
+
+  test("the box follows the address again after a request that led back to it", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await open(page, "/songs");
+    await page.route(/_rsc=/, async (route) => {
+      await new Promise((done) => setTimeout(done, 1000));
+      await route.continue();
+    });
+    const stands = page.getByRole("link", { name: /^יציע/ });
+    const season = page.getByLabel("עונה");
+    // the chip twice, then the banner's link to the same list: the chip clears it at one press
+    await stands.click();
+    await stands.click();
+    await page.getByRole("link", { name: "לשירי היציע" }).click();
+    await expect(page).toHaveURL(/kind=stands/);
+    await expect(stands).toHaveAttribute("aria-current", "true");
+    await stands.click();
+    await expect(page).toHaveURL(/\/songs$/);
+    await expect(page.locator("#results")).toHaveCount(0);
+    // the same, then a list: the kind stays in the address
+    await stands.click();
+    await stands.click();
+    await page.getByRole("link", { name: "לשירי היציע" }).click();
+    await expect(page).toHaveURL(/kind=stands/);
+    await season.selectOption("1990-91");
+    await expect(page).toHaveURL(/season=1990-91/);
+    await expect(page).toHaveURL(/kind=stands/);
+    // a list, then the menu's link while it loads: the shelves, the list empty, and it works again
+    await season.selectOption("1976-77");
+    // the link sits in a dropdown: a click event is the press
+    await page.locator("#site-nav a[href='/songs']").dispatchEvent("click");
+    await expect(page).toHaveURL(/\/songs$/);
+    await expect(page.locator("#results")).toHaveCount(0);
+    await expect(season).toHaveValue("");
+    await season.selectOption("1976-77");
+    await expect(page).toHaveURL(/season=1976-77/);
+    // Back while a list is still loading: the address and the box agree, and the list shows it
+    await page.goto("/songs?kind=stands");
+    await ready(page);
+    await stands.click();
+    await expect(page).toHaveURL(/\/songs$/);
+    await season.selectOption("1990-91");
+    await page.goBack();
+    await expect(page).toHaveURL(/kind=stands/);
+    await expect(stands).toHaveAttribute("aria-current", "true");
+    await expect(season).toHaveValue("");
+    await expect(found(page)).toHaveText("17 שירים");
+  });
+
+  test("Enter brings the results into view, also once the typing has already shown them", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 700 });
+    await open(page, "/songs");
+    const box = page.getByRole("searchbox", { name: "חיפוש שיר" });
+    await box.fill("זמר דוגמה");
+    await expect(found(page)).toHaveText("3 שירים");
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(page.locator("#results")).not.toBeInViewport();
+    await box.press("Enter");
+    await expect(page.locator("#results")).toBeInViewport();
+  });
+
+  test("a copied address gives the same list, and the search ignores quotes", async ({ page }) => {
+    await open(page, `/songs?org=${encodeURIComponent(ORG)}&kind=player#results`);
+    await expect(found(page)).toHaveText("2 שירים");
+    await expect(page.getByRole("searchbox", { name: "חיפוש שיר" })).toHaveValue("");
+    await open(page, `/songs?q=${encodeURIComponent("זמר ״דוגמה״")}`);
+    await expect(found(page)).toHaveText("3 שירים");
+    await expect(cards(page)).toHaveCount(3);
+  });
+
+  test("shows twenty, then more at a press, and the focus goes to the first new card", async ({
+    page,
+  }) => {
+    await open(page, "/songs?sport=football");
+    await expect(found(page)).toHaveText("23 שירים");
+    await expect(cards(page)).toHaveCount(20);
+    await page.getByRole("link", { name: "עוד שירים (3)" }).click();
+    await expect(cards(page)).toHaveCount(23);
+    await expect(page.getByRole("link", { name: /עוד שירים/ })).toHaveCount(0);
+    await expect(cards(page).nth(20)).toBeFocused();
+  });
+
+  test("an empty result says so, and clears; a bad value is empty, not a 404", async ({ page }) => {
+    await open(page, `/songs?q=${encodeURIComponent("אין שיר כזה")}`);
+    await expect(page.getByRole("heading", { name: "לא מצאנו שיר כזה" })).toBeVisible();
+    await page.getByRole("link", { name: "לכל השירים" }).click();
+    await expect(page).toHaveURL(/\/songs$/);
+    for (const bad of ["kind=nope", "kind=stands&kind=player", "sport=handball"]) {
+      expect(await open(page, `/songs?${bad}`), bad).toBe(200);
+      await expect(found(page), bad).toHaveText("0 שירים");
+    }
+  });
+
+  test("a banner button opens its list with the results in view", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await open(page, "/songs");
+    await page.getByRole("link", { name: "לשירי היציע" }).click();
+    await expect(page).toHaveURL(/kind=stands#results$/);
+    await expect(page.locator("#results")).toBeInViewport();
+  });
+
+  test("the menu and the song page lead to the lists", async ({ page }) => {
+    await open(page, "/songs");
+    await expect(page.locator("#site-nav a[href='/songs']")).toHaveCount(1);
+    const first = page.locator("main a[href^='/songs/']").first();
+    await first.click();
+    await ready(page);
+    const crumbs = page.getByRole("navigation", { name: "נתיב ניווט" });
+    await expect(crumbs.getByRole("link", { name: "שירים" })).toHaveAttribute("href", "/songs");
+    await crumbs.getByRole("link").nth(1).click();
+    await expect(page).toHaveURL(/kind=/);
+    await expect(page.locator("#results")).toBeInViewport();
+  });
+});
+
+test.describe("the banner", () => {
+  const slide = (page: Page) => page.locator("section[aria-label='באנר השירים'] [role=group]");
+
+  test("moves by its controls from the keyboard and stops for good once one is used", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await open(page, "/songs");
+    const current = page.locator("section[aria-label='באנר השירים'] [role=group]:not([inert])");
+    await expect(current.getByRole("heading")).toHaveText("אוסף השירים");
+    const next = page.getByRole("button", { name: "הבאנר הבא" });
+    await next.focus();
+    await page.keyboard.press("Enter");
+    await expect(current.getByRole("heading")).toHaveText("התקף געגועים?");
+    await expect(current).toContainText("צילום");
+    await page.keyboard.press("Enter");
+    await expect(current.getByRole("heading")).toHaveText("אגדות נרקמות בלילות");
+    await page.getByRole("button", { name: "הבאנר הקודם" }).click();
+    await expect(current.getByRole("heading")).toHaveText("התקף געגועים?");
+    // stopped: the pause button now offers to start
+    await expect(page.getByRole("button", { name: "החלפה אוטומטית" })).toBeVisible();
+    expect(await slide(page).count()).toBe(3);
+    for (const control of await page.locator("section[aria-label='באנר השירים'] button").all()) {
+      expect(((await control.boundingBox())?.height ?? 0) >= 44).toBe(true);
+      expect(await control.getAttribute("aria-label")).toBeTruthy();
+    }
+  });
+
+  test("moves by itself, waits under the mouse and with reduced motion starts stopped", async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await open(page, "/songs");
+    const current = page.locator("section[aria-label='באנר השירים'] [role=group]:not([inert])");
+    await expect(page.getByRole("button", { name: "עצירת ההחלפה" })).toBeVisible();
+    await page.clock.runFor(6100);
+    await expect(current.getByRole("heading")).toHaveText("התקף געגועים?");
+    await page.getByRole("button", { name: "הבאנר הבא" }).hover();
+    await page.clock.runFor(20000);
+    await expect(current.getByRole("heading")).toHaveText("התקף געגועים?");
+    await page.getByRole("button", { name: "עצירת ההחלפה" }).click();
+    await page.mouse.move(0, 0);
+    await page.clock.runFor(20000);
+    await expect(current.getByRole("heading")).toHaveText("התקף געגועים?");
+  });
+
+  test("keeps waiting while a control has the focus, even after the mouse has passed", async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await open(page, "/songs");
+    const current = page.locator("section[aria-label='באנר השירים'] [role=group]:not([inert])");
+    const first = await current.getByRole("heading").textContent();
+    const pause = page.getByRole("button", { name: "עצירת ההחלפה" });
+    await pause.focus();
+    await page.getByRole("button", { name: "הבאנר הבא" }).hover();
+    await page.mouse.move(0, 0);
+    await page.clock.runFor(20000);
+    await expect(current.getByRole("heading")).toHaveText(first ?? "");
+    await expect(pause).toBeFocused();
+  });
+
+  test("reduced motion starts it stopped", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await open(page, "/songs");
+    await expect(page.getByRole("button", { name: "החלפה אוטומטית" })).toBeVisible();
+  });
+});
+
+// The sample's longest shelf: "חדשים ביציע", 10 songs (11 of 1976/77, one picture-less one cut).
+const LONG = "חדשים ביציע";
+const SHORT = "שירים עם משחק בכורה";
+const rowOf = (page: Page, title: string) =>
+  page.locator(`section[tabindex="0"][aria-label="${title}"]`);
+const arrow = (page: Page, way: "הבאים" | "הקודמים", title = LONG) =>
+  page.getByRole("button", { name: `${way}: ${title}` });
+/** The tiles of a row whole inside its box, and the first one at its start edge. */
+const inView = (row: ReturnType<typeof rowOf>) =>
+  row.evaluate((region) => {
+    const box = region.getBoundingClientRect();
+    const tiles = [...region.querySelectorAll("li")].map((li) => li.getBoundingClientRect());
+    const whole = tiles.flatMap((tile, at) =>
+      tile.left >= box.left - 1 && tile.right <= box.right + 1 ? [at] : [],
+    );
+    return { whole, count: tiles.length };
+  });
+
+test.describe("the tile row", () => {
+  test("shows five whole tiles at 1280, and the arrows move five at a time", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await open(page, "/songs");
+    const row = rowOf(page, LONG);
+    expect(await inView(row)).toEqual({ whole: [0, 1, 2, 3, 4], count: 10 });
+    const next = arrow(page, "הבאים");
+    const previous = arrow(page, "הקודמים");
+    await expect(previous).toHaveAttribute("aria-disabled", "true");
+    await expect(previous.locator("svg")).toHaveCSS("opacity", "0.4");
+    await next.click();
+    await expect(next).toHaveAttribute("aria-disabled", "true");
+    expect((await inView(row)).whole).toEqual([5, 6, 7, 8, 9]);
+    // at the end the arrow stays and keeps the focus
+    await expect(next).toBeFocused();
+    await expect(previous).toHaveAttribute("aria-disabled", "false");
+    await previous.click();
+    await expect(previous).toHaveAttribute("aria-disabled", "true");
+    expect((await inView(row)).whole).toEqual([0, 1, 2, 3, 4]);
+    // tab order: the arrows, then the row
+    await previous.focus();
+    await page.keyboard.press("Tab");
+    await expect(next).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(row).toBeFocused();
+  });
+
+  test("the arrows sit in the title bar: none lies over a card or the link, the card's edge opens", async ({
+    page,
+  }) => {
+    for (const width of [768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, "/songs");
+      await expect(arrow(page, "הבאים")).toBeVisible();
+      const boxes = await page.evaluate((title) => {
+        const bar = document
+          .querySelector(`section[aria-label="${title}"]`)
+          ?.parentElement?.closest("section");
+        const rect = (element: Element) => element.getBoundingClientRect();
+        const arrows = [...(bar?.querySelectorAll("button") ?? [])].map(rect);
+        const link = [...(bar?.querySelectorAll("a") ?? [])].find((a) =>
+          a.textContent?.includes("כל השירים"),
+        );
+        const cards = [...(bar?.querySelectorAll("li a") ?? [])].map(rect);
+        return { arrows, others: [...(link ? [rect(link)] : []), ...cards] };
+      }, LONG);
+      expect(boxes.arrows).toHaveLength(2);
+      const meet = (a: DOMRect, b: DOMRect) =>
+        a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      const [one, two] = boxes.arrows;
+      if (one === undefined || two === undefined) throw new Error("two arrows");
+      expect(meet(one, two), `the arrows ${width}`).toBe(false);
+      for (const other of boxes.others)
+        expect(meet(one, other) || meet(two, other), `${width}`).toBe(false);
+    }
+    // the first card's start edge, at mid height, is the card
+    const first = rowOf(page, LONG).locator("li a").first();
+    const box = await first.boundingBox();
+    if (box === null) throw new Error("the first card has a box");
+    await first.click({ position: { x: box.width - 3, y: box.height / 2 } });
+    await expect(page).toHaveURL(/\/songs\/\d+$/);
+  });
+
+  test("a short row has no arrows, and there are none under 48rem even with a mouse", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 768, height: 900 });
+    await open(page, "/songs");
+    await expect(arrow(page, "הבאים", SHORT)).toHaveCount(0);
+    await expect(arrow(page, "הקודמים", SHORT)).toHaveCount(0);
+    await page.setViewportSize({ width: 600, height: 900 });
+    await expect(arrow(page, "הבאים")).toHaveCount(0);
+    expect(await rowOf(page, LONG).evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  });
+
+  test("on a phone's touch screen there are no arrows and part of the next tile shows", async ({
+    browser,
+  }) => {
+    const { page, close } = await onScreen(browser, 390);
+    try {
+      await open(page, "/songs");
+      await expect(arrow(page, "הבאים")).toBeHidden();
+      const second = await rowOf(page, LONG).evaluate((region) => {
+        const box = region.getBoundingClientRect();
+        const tile = region.querySelectorAll("li")[1]?.getBoundingClientRect();
+        return { cut: (tile?.left ?? 0) < box.left, seen: (tile?.right ?? 0) > box.left };
+      });
+      expect(second).toEqual({ cut: true, seen: true });
+    } finally {
+      await close();
+    }
+  });
+
+  test("with reduced motion an arrow moves at once", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await open(page, "/songs");
+    await arrow(page, "הבאים").click();
+    const at = await rowOf(page, LONG).evaluate((region) => Math.abs(region.scrollLeft));
+    expect(at).toBeGreaterThan(0);
+  });
+});
+
+test.describe("what the page asks for", () => {
+  test("asks nothing of YouTube or the wiki, and has no sideways scroll", async ({ page }) => {
+    const outside: string[] = [];
+    page.on("request", (request) => {
+      const url = new URL(request.url());
+      if (!["localhost", "127.0.0.1"].includes(url.hostname)) outside.push(request.url());
+    });
+    for (const width of [320, 390, 768, 1024, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const address of ["/songs", "/songs?kind=player", "/songs?q=zzz"]) {
+        await open(page, address);
+        const root = page.locator("html");
+        expect(
+          await root.evaluate((el) => el.scrollWidth <= el.clientWidth),
+          `${address} ${width}`,
+        ).toBe(true);
+      }
+    }
+    expect(outside).toEqual([]);
+  });
+
+  test("a card without a picture shows the clef, never a broken picture", async ({ page }) => {
+    await open(page, "/songs");
+    expect(await page.locator("main img[src*='stills']").count()).toBe(0);
+    // A song with no picture draws the clef (an svg) on its card, not an empty image.
+    await expect(page.locator("main ul li svg").first()).toBeVisible();
+    expect(await page.locator("main ul li img").count()).toBe(0);
+  });
+});
+
+test.describe("with scripts off", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the first photo, the shelves, the chips and the search button work", async ({ page }) => {
+    await page.goto("/songs");
+    await expect(page.getByRole("heading", { level: 2, name: "אוסף השירים" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "הבאנר הבא" })).toBeHidden();
+    await expect(page.getByRole("heading", { level: 2, name: "שירי יציע" })).toBeVisible();
+    await page.getByRole("link", { name: /^שחקן/ }).click();
+    await expect(page.locator("#results-title")).toHaveText("4 שירים");
+    await page.getByRole("searchbox", { name: "חיפוש שיר" }).fill("רשימה א");
+    await page
+      .getByRole("search", { name: "חיפוש וסינון" })
+      .getByRole("button", { name: "חיפוש" })
+      .click();
+    await expect(page).toHaveURL(/q=/);
+    await expect(page).toHaveURL(/kind=player/);
+    await expect(page.locator("#results-title")).toHaveText("שיר אחד");
+  });
+
+  test("a shelf has no arrows and scrolls on its own", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/songs");
+    await expect(arrow(page, "הבאים")).toHaveCount(0);
+    expect(await rowOf(page, LONG).evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  });
+});
