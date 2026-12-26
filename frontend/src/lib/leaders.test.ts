@@ -165,7 +165,33 @@ describe("leadersModel: nothing ranked", () => {
     const model = leadersModel(football([all]), "football", "leaders");
     expect(model?.kinds[0]?.cards).toEqual([]);
     expect(model?.kinds[0]?.notEnough).not.toBeNull();
+    // no tabs, no notes: one sentence (T73)
+    expect(model?.none).toBe("אין מספיק נתונים כדי לדרג שיאנים בעונה זו.");
+    expect(model?.tabs).toBe(false);
     const none = { kind: "all" as const, games: 10, lists: [list("goals", 0, [])] };
     expect(leadersModel(football([none]), "football", "leaders")).toBeNull();
+  });
+});
+
+describe("leadersModel: the tab that opens (T73)", () => {
+  const thin = { ...list("goals", 4, []), ranked: false };
+  const empty = { kind: "all" as const, games: 10, lists: [thin] };
+  const league = { kind: "league" as const, games: 6, lists: [thin] };
+  const cup = { kind: "cup" as const, games: 4, lists: [list("goals", 4, TIES)] };
+
+  it("opens on the first tab that has a list, and on the first when it has one", () => {
+    const model = leadersModel(football([empty, league, cup]), "football", "leaders");
+    expect(model?.tabs).toBe(true);
+    expect(model?.first).toBe(2);
+    expect(model?.none).toBeNull();
+    const full = { kind: "all" as const, games: 10, lists: [list("goals", 10, TIES)] };
+    expect(leadersModel(football([full, league, cup]), "football", "leaders")?.first).toBe(0);
+  });
+
+  it("has the one sentence and no tabs when no tab has a list, also with several kinds", () => {
+    const model = leadersModel(football([empty, league]), "football", "leaders");
+    expect(model?.none).toBe("אין מספיק נתונים כדי לדרג שיאנים בעונה זו.");
+    expect(model?.tabs).toBe(false);
+    expect(model?.first).toBe(0);
   });
 });

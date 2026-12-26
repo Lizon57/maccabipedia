@@ -70,9 +70,9 @@ class SquadPlayer(Model):
         description="Official games he took part in (0 = in a lineup, never played)."
     )
     scored: int | None = Field(
-        description="Goals (football), points (basketball, volleyball); null when unknown "
-        "for every line of his, and, in football, when his goals are known in under half of "
-        "his games."
+        description="Goals (football), points (basketball, volleyball) of the games he played "
+        "whose goals or points are known; null when none is, and, in football, when his goals "
+        "are known in under half of his games. The player page's own number."
     )
     clean_sheets: int = Field(description="Football goalkeepers who started; else 0.")
     captain: bool
@@ -80,8 +80,8 @@ class SquadPlayer(Model):
     naturalized: bool
     foreign: bool
     scored_partial: bool = Field(
-        description="Football: some game he played has goals not known, so `scored` is a floor "
-        "(shown with `*`)."
+        description="Some game he played has its goals or points not known, so `scored` covers "
+        "fewer games (shown with `*`)."
     )
     top_scorer: bool = Field(description="Most goals / points of the season (above 0; ties all).")
 

@@ -23,7 +23,10 @@ FootName = Literal["right", "left", "both"]
 
 # Seasons, periods and title years come oldest first; the page turns them round.
 class FootballTotals(Model):
-    starts: int = Field(description="Official games he started.")
+    starts: int | None = Field(
+        description="Official games he started; null when no game of his says who started "
+        "(then 0 would be a guess)."
+    )
     penalties: int | None = Field(
         description="Goals from a penalty (own goals never count); null when `scored` is."
     )
@@ -41,7 +44,9 @@ class FootballTotals(Model):
         "sum is a floor, shown with `*`)."
     )
     card_games: int = Field(description="The same for cards.")
-    clean_sheets: int = Field(description="Games he started as the goalkeeper with a clean sheet.")
+    clean_sheets: int | None = Field(
+        description="Games he started as the goalkeeper with a clean sheet; null as `starts`."
+    )
 
 
 class BasketballTotals(Model):

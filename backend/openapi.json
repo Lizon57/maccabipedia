@@ -598,7 +598,7 @@
           "fouls"
         ],
         "title": "BasketballLine",
-        "description": "A player's stat line, as the wiki stores it (2-pointers apart from 3-pointers). A stat\nis null when the game did not record it (`appearances.recorded_stats`)."
+        "description": "A player's stat line, as the wiki stores it (2-pointers apart from 3-pointers). A stat\nis null when the game did not record it (`known.recorded_stats`)."
       },
       "BasketballTotals": {
         "properties": {
@@ -1053,9 +1053,16 @@
       "FootballTotals": {
         "properties": {
           "starts": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Starts",
-            "description": "Official games he started."
+            "description": "Official games he started; null when no game of his says who started (then 0 would be a guess)."
           },
           "penalties": {
             "anyOf": [
@@ -1116,9 +1123,16 @@
             "description": "The same for cards."
           },
           "clean_sheets": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Clean Sheets",
-            "description": "Games he started as the goalkeeper with a clean sheet."
+            "description": "Games he started as the goalkeeper with a clean sheet; null as `starts`."
           }
         },
         "additionalProperties": false,
@@ -4283,7 +4297,7 @@
               }
             ],
             "title": "Scored",
-            "description": "Goals (football), points (basketball, volleyball); null when unknown for every line of his, and, in football, when his goals are known in under half of his games."
+            "description": "Goals (football), points (basketball, volleyball) of the games he played whose goals or points are known; null when none is, and, in football, when his goals are known in under half of his games. The player page's own number."
           },
           "clean_sheets": {
             "type": "integer",
@@ -4309,7 +4323,7 @@
           "scored_partial": {
             "type": "boolean",
             "title": "Scored Partial",
-            "description": "Football: some game he played has goals not known, so `scored` is a floor (shown with `*`)."
+            "description": "Some game he played has its goals or points not known, so `scored` covers fewer games (shown with `*`)."
           },
           "top_scorer": {
             "type": "boolean",

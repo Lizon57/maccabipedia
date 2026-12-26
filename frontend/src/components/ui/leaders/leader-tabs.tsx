@@ -31,10 +31,18 @@ function Panel({ kind, narrow }: { kind: LeaderKindModel; narrow: boolean }) {
  * show there is no tab list. The shared block of the season and the opponent page. */
 export function LeaderTabs({ model }: { model: LeadersModel }) {
   const [only] = model.kinds;
+  if (model.none !== null) {
+    return (
+      <div className={styles.block}>
+        <p className={styles.note}>{model.none}</p>
+      </div>
+    );
+  }
   if (!model.tabs && only !== undefined) return <Panel kind={only} narrow={model.narrow} />;
   return (
     <KindTabs
       label={LEADERS_TABS_LABEL}
+      first={model.first > 0 ? model.first : undefined}
       tabs={model.kinds.map((kind) => ({
         kind: kind.kind,
         id: kind.panelId,

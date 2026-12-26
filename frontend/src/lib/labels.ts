@@ -391,12 +391,14 @@ export function opponentsNoteText(shown: number, all: number): string {
 }
 
 export const POINTS_STAR_NOTE =
-  "* בחלק מהמשחקים הניקוד לא ידוע, והסכום הוא של המשחקים הידועים בלבד.";
+  "* בחלק מהמשחקים לא נרשמו כל הנקודות: הסכום הוא של מה שנרשם, והממוצע הוא רק של המשחקים שנרשמו.";
 export const SQUAD_STAR_NOTE =
   "* בחלק מהמשחקים של השחקן לא נרשמו כל השערים, והמספר הוא של מה שנרשם.";
+export const SQUAD_POINTS_STAR_NOTE =
+  "* בחלק מהמשחקים של השחקן לא נרשמו כל הנקודות, והמספר הוא של מה שנרשם.";
 export const FOOTBALL_STAR_NOTE =
   "* בחלק מהמשחקים לא נרשמו כל השערים, הבישולים או הכרטיסים, והמספר הוא של מה שנרשם.";
-export const FOOTBALL_DASH_NOTE = "קו (–) מסמן נתון שלא ידוע.";
+export const DASH_NOTE = "קו (–) מסמן נתון שלא ידוע.";
 export const BASKETBALL_PARTIAL_NOTE =
   "קליעות, ריבאונדים, אסיסטים וחטיפות לא נרשמו בכל המשחקים, והסכום הוא של מה שנרשם. קו (–) מסמן נתון שנרשם בפחות ממחצית המשחקים.";
 
@@ -550,6 +552,9 @@ export function leadersCappedText(shown: number, count: number): string {
 export function leadersMissingText(titles: readonly string[]): string {
   return `במסגרת הזו אין נתונים על ${titles.join(", ")}.`;
 }
+
+/** Instead of the tabs, when no kind of competition has a list to show (T73). */
+export const LEADERS_NONE_TEXT = "אין מספיק נתונים כדי לדרג שיאנים בעונה זו.";
 
 /** A list recorded in too few of the season's games to name anyone (the season page only). */
 export function leadersNotEnoughText(titles: readonly string[]): string {

@@ -3,25 +3,25 @@
 Pure. A **number** is one stat over the games of a tab: how many games record it, its total and
 its average per game, and (a pair) the opponent's side. The rules, once:
 
-- A total adds **every stored value**, as "שיאנים" and the player page do, so a team's total is
-  never below its players'; the **average** uses the recorded games only.
-- A stat is shown when it is recorded in half of the games or more (`appearances.is_enough`),
+- A total adds **every stored value** of the team's games (a player's points count only the
+  games where they are recorded); the **average** uses the recorded games only.
+- A stat is shown when it is recorded in half of the games or more (`known.is_enough`),
   else its total is null. The result numbers (`score`, `clean_sheets`) come from the shown
   score, not from a boxscore, so they show whenever one game has a score; the page says how many
   do not.
 - A name recorded in no game of the season (`unrecorded`), or in half of the games of no tab
   (`sparse`), is left out of every tab.
-- Cards (football) are known from `appearances.CARDS_FROM`, in a game with a Maccabi line.
-  Basketball stats are known by `appearances.recorded_stats`. Volleyball points are known in a
+- Cards (football) are known from `known.CARDS_FROM`, in a game with a Maccabi line.
+  Basketball stats are known by `known.recorded_stats`. Volleyball points are known in a
   game that has stored sets (the build writes all of a game's sets or none).
 """
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
-from maccabipedia.domain import appearances, rules
-from maccabipedia.domain.appearances import BoxscoreRows
+from maccabipedia.domain import known, rules
 from maccabipedia.domain.enums import Result, Sport
+from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import FootballEvent, Game, Period
 
 SCORE = "score"  # goals, points or sets: the pair of the sport's score
@@ -85,14 +85,14 @@ def game_facts(
     if sport is Sport.FOOTBALL:
         facts[CLEAN_SHEETS] = Fact(shown is not None, int(rules.is_clean_sheet(game, sport)))
         mine: list[FootballEvent] = []
-        cards = rows is not None and _has_maccabi_line(rows) and appearances.cards_known(rows)
+        cards = rows is not None and _has_maccabi_line(rows) and known.cards_known(rows)
         if rows is not None and cards:
             maccabi = {line.line for line in rows.lineups if line.side == "maccabi"}
             mine = [event for event in rows.events if event.line in maccabi]
         facts["yellow"] = Fact(cards, sum(e.event == "yellow" for e in mine))
         facts["red"] = Fact(cards, sum(e.event in ("red", "second_yellow") for e in mine))
     elif sport is Sport.BASKETBALL and rows is not None:
-        recorded = appearances.recorded_stats(rows)
+        recorded = known.recorded_stats(rows)
         for name in BASKETBALL_NAMES:
             facts[name] = Fact(name in recorded, _basketball_sum(rows, name))
     elif sport is Sport.VOLLEYBALL and periods:
@@ -103,20 +103,20 @@ def game_facts(
 
 def _number(name: str, games: int, facts: Sequence[Mapping[str, Fact]]) -> Number:
     mine = [fact for found in facts if (fact := found.get(name)) is not None]
-    known = [fact for fact in mine if fact.recorded]
-    recorded = len(known)
+    recorded_facts = [fact for fact in mine if fact.recorded]
+    recorded = len(recorded_facts)
     pair = name in PAIRS
     if name in RESULT_NAMES:
         shown = recorded > 0
     else:
-        shown = appearances.is_enough(recorded, games) and recorded > 0
+        shown = known.is_enough(recorded, games) and recorded > 0
     if not shown:
         return Number(name, recorded, None, None, None, None)
     total = sum(fact.value for fact in mine)
     against = sum(fact.against for fact in mine) if pair else None
     # Only a pair and a stat taken from boxscores have an average; clean sheets are a share.
-    average = None if name == CLEAN_SHEETS else sum(f.value for f in known) / recorded
-    against_average = sum(f.against for f in known) / recorded if pair else None
+    average = None if name == CLEAN_SHEETS else sum(f.value for f in recorded_facts) / recorded
+    against_average = sum(f.against for f in recorded_facts) / recorded if pair else None
     return Number(name, recorded, total, average, against, against_average)
 
 

@@ -18,8 +18,8 @@ from maccabipedia.api.schemas.game import (
     Side,
 )
 from maccabipedia.domain import rules
-from maccabipedia.domain.appearances import BASKETBALL_STATS, BoxscoreRows, recorded_stats
 from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.known import BASKETBALL_STATS, BoxscoreRows, recorded_stats
 from maccabipedia.domain.models import Person, SideName
 from maccabipedia.text.names import MACCABI_NAME
 
@@ -27,7 +27,7 @@ SIDES: tuple[SideName, SideName] = ("maccabi", "opponent")
 
 
 def _basketball_lines(rows: BoxscoreRows) -> dict[int, BasketballLine]:
-    """Each line's stats; a stat the game did not record (`appearances.recorded_stats`, the one
+    """Each line's stats; a stat the game did not record (`known.recorded_stats`, the one
     rule of "known") is null. Minutes are known when any played line has them."""
     lineups, stats = rows.lineups, rows.basketball
     known = recorded_stats(rows)

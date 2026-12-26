@@ -219,13 +219,14 @@ test.describe("the header on a laptop", () => {
     await page.mouse.up();
     await settled(page);
 
-    // The heading lands under the header as it stands once the jump is over.
+    // The heading lands under the header as it stands once the jump is over, or lower when the page
+    // ends first: nothing keeps a screen of blank page under the last part (T73).
     const { heading, bottom } = await page.evaluate(() => ({
       heading: document.getElementById("games-heading")?.getBoundingClientRect().top ?? -1,
       bottom: document.querySelector("header")?.getBoundingClientRect().bottom ?? 0,
     }));
     expect(heading).toBeGreaterThanOrEqual(bottom - 1);
-    expect(heading).toBeLessThan(bottom + 120);
+    expect(heading).toBeLessThan(await page.evaluate(() => window.innerHeight));
   });
 });
 

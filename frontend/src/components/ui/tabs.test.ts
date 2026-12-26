@@ -31,6 +31,13 @@ describe("Tabs server markup", () => {
     expect(out.match(/aria-selected="false"/g)).toHaveLength(1);
   });
 
+  it("opens on the tab `first` names, with the other panels hidden (T73)", () => {
+    const opened = render({ first: 1 });
+    const second = opened.match(/<div[^>]*class="[^"]*_panel_[^"]*"[^>]*>/g) ?? [];
+    expect(second[0]).toContain("hidden");
+    expect(second[1]).not.toContain("hidden");
+  });
+
   it("shows each tab's label on its button and names its panel", () => {
     expect(out).toContain("<span>יריבה</span></button>");
     expect(panels[1]).toContain('role="tabpanel"');

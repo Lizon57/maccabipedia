@@ -91,4 +91,35 @@ describe("LeaderTabs", () => {
     expect(out).toContain("כל הרשמיים");
     expect(out).toContain('id="leaders-league"');
   });
+
+  it("opens on the tab `first` names, with its panel shown (T73)", () => {
+    const thin = { stat: "goals" as const, recorded: 1, ranked: false, count: 0, rows: [] };
+    const leaders = data(3);
+    const [all, league] = leaders.kinds;
+    if (all === undefined || league === undefined) throw new Error("two kinds");
+    const out = render({ ...leaders, kinds: [{ ...all, lists: [thin] }, league] });
+    const tabs = out.match(/<button[^>]*role="tab"[^>]*>/g) ?? [];
+    expect(tabs[0]).toContain('aria-selected="false"');
+    expect(tabs[1]).toContain('aria-selected="true"');
+    const panels = out.match(/<div[^>]*role="tabpanel"[^>]*>/g) ?? [];
+    expect(panels[0]).toContain("hidden");
+    expect(panels[1]).not.toContain("hidden");
+  });
+
+  it("is one sentence, no tabs and no notes, when no tab has a list (T73)", () => {
+    const thin = { stat: "goals" as const, recorded: 1, ranked: false, count: 0, rows: [] };
+    const leaders = data(3);
+    const [all, league] = leaders.kinds;
+    if (all === undefined || league === undefined) throw new Error("two kinds");
+    const out = render({
+      ...leaders,
+      kinds: [
+        { ...all, lists: [thin] },
+        { ...league, lists: [thin] },
+      ],
+    });
+    expect(out).toContain("אין מספיק נתונים כדי לדרג שיאנים בעונה זו.");
+    expect(out).not.toContain('role="tablist"');
+    expect(out).not.toContain("אין מספיק נתונים לדירוג");
+  });
 });

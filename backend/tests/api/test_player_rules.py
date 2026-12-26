@@ -4,8 +4,8 @@ from datetime import date, timedelta
 
 from maccabipedia.api.assemble import Refs
 from maccabipedia.api.player import SportView, build_player, player_appearances
-from maccabipedia.domain.appearances import BoxscoreRows
 from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import (
     Achievement,
     Competition,

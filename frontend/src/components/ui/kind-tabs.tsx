@@ -16,11 +16,21 @@ export type KindTabItem = {
 /** A tab per kind of competition, an icon and a word each, as flat bars sharing the row: the one
  * tab list of the season's games, "שיאנים" and the season numbers. With scripts off the tab list
  * is hidden and every panel shows, so each opens with its kind's name. */
-export function KindTabs({ label, tabs }: { label: string; tabs: KindTabItem[] }) {
+export function KindTabs({
+  label,
+  tabs,
+  first,
+}: {
+  label: string;
+  tabs: KindTabItem[];
+  /** The tab that opens on a first visit; the first when left out. */
+  first?: number;
+}) {
   return (
     <Tabs
       label={label}
       look="bar"
+      first={first}
       tabs={tabs.map(({ kind, id, label: word, content }) => ({
         key: kind,
         id,

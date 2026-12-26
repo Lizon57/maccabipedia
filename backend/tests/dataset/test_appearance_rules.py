@@ -4,21 +4,23 @@ from typing import Any
 
 import pytest
 
-from maccabipedia.domain import appearances as appearance_rules
+from maccabipedia.domain import known as known_rules
 from maccabipedia.domain.appearances import (
-    ASSISTS_FROM,
-    CARDS_FROM,
-    PAGE_STATS,
     Appearance,
-    BoxscoreRows,
     Totals,
     appearances,
     participants,
+)
+from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.known import (
+    ASSISTS_FROM,
+    CARDS_FROM,
+    PAGE_STATS,
+    BoxscoreRows,
     points_recorded,
     recorded_stats,
     shown_goals,
 )
-from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import (
     BasketballLine,
     FootballEvent,
@@ -80,7 +82,7 @@ def test_football_counts_goals_penalties_assists_and_cards_and_never_an_own_goal
     assert (got.goals, got.penalties, got.assists, got.yellow, got.red) == (3, 1, 1, 1, 2)
     # the own goal is not in `goals`, and the second yellow is a red and not a yellow
     assert got.took_part and got.started and got.numbers == (9,)
-    assert (got.points, got.known_points) == (3, 3)  # the goals reach the score: known
+    assert got.points == 3  # the goals reach the score: known
 
 
 def rows_of(season_start: int | None, events: list[FootballEvent]) -> BoxscoreRows:
@@ -105,14 +107,14 @@ def test_goals_are_known_when_the_events_that_count_for_maccabi_reach_the_score(
     # an own goal of a Maccabi player counts for the opponent, so it is no Maccabi goal
     assert not football_game(1950, 1, [event(1, "goal", "own_goal")]).goals_known
     no_score = make_game(played_on="1950-01-01")
-    assert not appearance_rules.goals_known(no_score, rows_of(1950, []))
+    assert not known_rules.goals_known(no_score, rows_of(1950, []))
 
 
 def test_an_awarded_game_with_a_maccabi_lineup_has_its_goals_known() -> None:
     rows = rows_of(1950, [])  # the award is 3:0, no goal events
-    assert appearance_rules.goals_known(make_game(awarded=1), rows)
-    assert not appearance_rules.goals_known(make_game(awarded=1), BoxscoreRows(lineups=[]))
-    assert not appearance_rules.goals_known(make_game(), rows)  # not awarded, no score
+    assert known_rules.goals_known(make_game(awarded=1), rows)
+    assert not known_rules.goals_known(make_game(awarded=1), BoxscoreRows(lineups=[]))
+    assert not known_rules.goals_known(make_game(), rows)  # not awarded, no score
 
 
 def test_an_opponents_own_goal_counts_for_maccabi() -> None:
@@ -121,7 +123,7 @@ def test_an_opponents_own_goal_counts_for_maccabi() -> None:
         lineups=[lineup(1, PLAYER), lineup(2, OTHER, side="opponent")],
         events=[event(2, "goal", "own_goal")],
     )
-    assert appearance_rules.goals_known(game, rows)
+    assert known_rules.goals_known(game, rows)
 
 
 def test_assists_and_cards_follow_the_seasons_start_year_not_the_date() -> None:
@@ -255,7 +257,7 @@ def test_a_basketball_stat_is_recorded_when_two_players_have_it() -> None:
         stats(3, points=6, two_made=2, two_att=3),
     )
     got = appearances(Sport.BASKETBALL, game, rows)[PLAYER]
-    assert got.known_points == 12 == got.points
+    assert got.points == 12
     assert got.recorded == {"two_made", "two_att", "rebounds", "assists"}
     # every stored value is in the sum, a stray assist too
     assert got.stats["two_made"] == 5 and got.stats["rebounds"] == 4 and got.stats["assists"] == 3
@@ -301,11 +303,10 @@ def test_a_shot_count_is_recorded_by_its_attempts_even_at_0_made() -> None:
     assert "two_made" not in odd_got.recorded and odd_got.stats["two_made"] == 1
 
 
-def test_basketball_points_nobody_recorded_are_unknown_but_stored_as_0() -> None:
+def test_basketball_points_nobody_recorded_are_unknown() -> None:
     game, rows = basketball_game(stats(1), stats(2))  # every stat 0 on every line
     got = appearances(Sport.BASKETBALL, game, rows)[PLAYER]
-    assert got.points == 0  # as stored: the season squad adds 0
-    assert got.known_points is None  # the player page counts no known game
+    assert got.points is None  # a game where nobody has points is not a known game (T73)
     assert got.recorded == frozenset()
 
 
@@ -316,7 +317,7 @@ def test_a_basketball_line_with_no_stat_row_is_unknown_and_a_bench_line_is_not_a
         basketball={2: stats(2)},
     )
     got = appearances(Sport.BASKETBALL, game, rows)
-    assert got[PLAYER].took_part and got[PLAYER].points is None and got[PLAYER].known_points is None
+    assert got[PLAYER].took_part and got[PLAYER].points is None
     assert not got[OTHER].took_part
 
 
@@ -330,7 +331,7 @@ def test_volleyball_points_are_known_per_line() -> None:
         },
     )
     got = appearances(Sport.VOLLEYBALL, game, rows)
-    assert (got[PLAYER].known_points, got[OTHER].known_points) == (0, None)
+    assert (got[PLAYER].points, got[OTHER].points) == (0, None)
 
 
 def appearance(**fields: Any) -> Appearance:
@@ -346,7 +347,6 @@ def appearance(**fields: Any) -> Appearance:
         "yellow": 0,
         "red": 0,
         "points": None,
-        "known_points": None,
         "stats": dict.fromkeys(PAGE_STATS, 0),
         "recorded": frozenset(),
     }
@@ -358,9 +358,9 @@ def test_totals_count_results_by_the_sites_rule_and_sum_known_points_only() -> N
     shootout = make_game(score_maccabi=1, score_opponent=1, penalties=2)  # lost on penalties
     unscored = make_game()  # no score: only a game
     totals = Totals(Sport.VOLLEYBALL)
-    totals.add(won, appearance(known_points=12))
-    totals.add(shootout, appearance(known_points=0))
-    totals.add(unscored, appearance(known_points=None))
+    totals.add(won, appearance(points=12))
+    totals.add(shootout, appearance(points=0))
+    totals.add(unscored, appearance(points=None))
     assert (totals.games, totals.wins, totals.draws, totals.losses) == (3, 1, 0, 1)
     assert (totals.scored, totals.scored_games) == (12, 2)  # the third game is unknown
     assert (totals.best, totals.ten_plus) == (12, 1)
@@ -408,9 +408,9 @@ def test_merged_totals_keep_the_recorded_counts() -> None:
 
 def test_merged_totals_equal_totals_added_in_one_go() -> None:
     games = [
-        (make_game(score_maccabi=2, score_opponent=0), appearance(known_points=10, red=1)),
-        (make_game(score_maccabi=0, score_opponent=1), appearance(known_points=25, yellow=2)),
-        (make_game(score_maccabi=1, score_opponent=1), appearance(known_points=None)),
+        (make_game(score_maccabi=2, score_opponent=0), appearance(points=10, red=1)),
+        (make_game(score_maccabi=0, score_opponent=1), appearance(points=25, yellow=2)),
+        (make_game(score_maccabi=1, score_opponent=1), appearance(points=None)),
     ]
     whole = Totals(Sport.VOLLEYBALL)
     first, second = Totals(Sport.VOLLEYBALL), Totals(Sport.VOLLEYBALL)
@@ -476,13 +476,86 @@ def test_the_recorded_stats_of_a_game_are_worked_out_once(monkeypatch: pytest.Mo
     # T76: the API asks several times per game (each line, the total, the leaders).
     _, rows = basketball_game(stats(1, points=7), stats(2, points=2))
     worked_out = []
-    real = appearance_rules._recorded_stats
+    real = known_rules._recorded_stats
 
     def counting(game_rows: BoxscoreRows) -> frozenset[str]:
         worked_out.append(game_rows)
         return real(game_rows)
 
-    monkeypatch.setattr(appearance_rules, "_recorded_stats", counting)
+    monkeypatch.setattr(known_rules, "_recorded_stats", counting)
     first = recorded_stats(rows)
     assert recorded_stats(rows) is first and points_recorded(Sport.BASKETBALL, rows)
     assert first == real(rows) and len(worked_out) == 1
+
+
+def test_points_are_those_of_the_lines_he_played_in_a_game_whose_points_are_known() -> None:
+    # T73, player 841 in 1960: a line that says he did not play carries 5 points; they are nobody's
+    game = make_game(score_maccabi=80, score_opponent=70)
+    rows = BoxscoreRows(
+        lineups=[
+            lineup(1, PLAYER, played=True),
+            lineup(2, 12, played=True),
+            lineup(3, 13, played=True),
+            lineup(4, PLAYER, played=False),
+        ],
+        basketball={
+            1: stats(1, points=7),
+            2: stats(2, points=9),
+            3: stats(3, points=4),
+            4: stats(4, points=5),
+        },
+    )
+    assert appearances(Sport.BASKETBALL, game, rows)[PLAYER].points == 7
+
+
+def test_football_points_are_its_goals_when_they_are_known() -> None:
+    lines = [lineup(1, PLAYER, starter=True)]
+    game = make_game(score_maccabi=2, score_opponent=0)
+    known = BoxscoreRows(
+        lineups=lines, events=[event(1, "goal"), event(1, "goal")], season_start=2000
+    )
+    assert appearances(Sport.FOOTBALL, game, known)[PLAYER].points == 2
+    unknown = BoxscoreRows(lineups=lines, events=[event(1, "goal")], season_start=2000)
+    assert appearances(Sport.FOOTBALL, game, unknown)[PLAYER].points is None
+
+
+def test_starters_are_known_when_some_maccabi_line_started() -> None:
+    # T73: a game with nobody marked as a starter says nothing about who started
+    nobody = football_of(PLAYER, [lineup(1, PLAYER), lineup(2, OTHER)], [])
+    assert nobody.starters_known is False and not nobody.started
+    # the opponent's starter is not Maccabi's
+    rival = football_of(
+        PLAYER, [lineup(1, PLAYER), lineup(2, OTHER, starter=True, side="opponent")], []
+    )
+    assert rival.starters_known is False
+    sub = football_of(
+        PLAYER, [lineup(1, PLAYER), lineup(2, OTHER, starter=True)], [event(1, "sub_in")]
+    )
+    assert sub.starters_known is True and not sub.started
+
+
+def test_starts_and_clean_sheets_are_null_until_some_game_says_who_started() -> None:
+    game = make_game(score_maccabi=1, score_opponent=0)
+    totals = Totals(Sport.FOOTBALL)
+    totals.add(game, appearance(starters_known=False))
+    assert (totals.starts, totals.starts_or_none, totals.clean_sheets_or_none) == (0, None, None)
+    totals.add(game, appearance(started=True, clean_sheet=True, starters_known=True))
+    other = Totals(Sport.FOOTBALL)
+    other.add(game, appearance(starters_known=True))  # a real 0
+    assert (totals.starts_or_none, totals.clean_sheets_or_none) == (1, 1)
+    assert (other.starts_or_none, other.clean_sheets_or_none) == (0, 0)
+    other.merge(totals)
+    assert other.starter_games == 2
+
+
+def test_volleyball_points_are_those_of_the_lines_he_played() -> None:
+    game = make_game(score_maccabi=3, score_opponent=1)
+    rows = BoxscoreRows(
+        lineups=[lineup(1, PLAYER, played=True), lineup(2, OTHER, played=False)],
+        volleyball={
+            1: VolleyballLine(game_id=1, line=1, points=7),
+            2: VolleyballLine(game_id=1, line=2, points=3),  # a line that says he did not play
+        },
+    )
+    got = appearances(Sport.VOLLEYBALL, game, rows)
+    assert got[PLAYER].points == 7 and got[OTHER].points is None

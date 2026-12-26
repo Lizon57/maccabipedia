@@ -17,9 +17,10 @@ from maccabipedia.api.schemas.season import (
     SquadPlayer,
     SquadStaff,
 )
-from maccabipedia.domain import appearances, leaders, squad
-from maccabipedia.domain.appearances import Appearance, BoxscoreRows
+from maccabipedia.domain import appearances, known, leaders, squad
+from maccabipedia.domain.appearances import Appearance, Totals
 from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import Game, Official, Person, Profile, SeasonStaff
 from maccabipedia.text.names import canonical_text, is_placeholder_name
 
@@ -28,9 +29,7 @@ from maccabipedia.text.names import canonical_text, is_placeholder_name
 class _Tally:
     """What one person did in the season's official games."""
 
-    games: int = 0
-    scored: int | None = None  # null while every line of his is null
-    goal_games: int = 0  # football: games he played in which the goals are known
+    totals: Totals
     clean_sheets: int = 0
     captain_games: int = 0
     worn: list[tuple[date, int, int | None]] = field(default_factory=list)
@@ -42,7 +41,7 @@ def _tallies(
     boxes: Mapping[int, BoxscoreRows],
     found: Mapping[int, Mapping[int, Appearance]] | None,
 ) -> dict[int, _Tally]:
-    tallies: dict[int, _Tally] = defaultdict(_Tally)
+    tallies: dict[int, _Tally] = defaultdict(lambda: _Tally(Totals(sport)))
     for game in games:
         rows = boxes.get(game.id)
         if rows is None:
@@ -50,13 +49,11 @@ def _tallies(
         of_game = appearances.appearances(sport, game, rows) if found is None else found[game.id]
         for person_id, appearance in of_game.items():
             tally = tallies[person_id]
-            tally.games += appearance.took_part
             tally.clean_sheets += appearance.clean_sheet
             tally.captain_games += appearance.captain
             tally.worn.extend((game.played_on, game.id, number) for number in appearance.numbers)
-            tally.goal_games += appearance.took_part and appearance.goals_known
-            if appearance.points is not None:
-                tally.scored = (tally.scored or 0) + appearance.points
+            if appearance.took_part:  # the player page's totals: one rule for both
+                tally.totals.add(game, appearance)
     return tallies
 
 
@@ -69,9 +66,9 @@ def _recorded_games(sport: Sport, games: Sequence[Game], boxes: Mapping[int, Box
         if rows is None:
             continue
         if sport is Sport.FOOTBALL:
-            count += appearances.goals_known(game, rows)
+            count += known.goals_known(game, rows)
         else:
-            count += appearances.points_recorded(sport, rows)
+            count += known.points_recorded(sport, rows)
     return count
 
 
@@ -129,19 +126,13 @@ def build_squad(
     `appearances` by game ID when the caller has them already (the season page asks both this and
     the leaders), else worked out here."""
     tallies = _tallies(sport, games, boxes, found)
+    # Goals (football: known in at least half of his games, D115) or the points of the games he
+    # played whose points are recorded: the player page's own rule (T73).
     scored = {
-        person: tally.scored
+        person: tally.totals.scored_or_none
         for person, tally in tallies.items()
         if not is_placeholder_name(people[person].name)
     }
-    football = sport is Sport.FOOTBALL
-    if football:  # a card shows goals known in at least half of his games (D115)
-        scored = {
-            person: None
-            if (tally := tallies[person]).scored is None
-            else appearances.shown_goals(tally.scored, tally.goal_games, tally.games)
-            for person in scored
-        }
     ranked = leaders.is_named(_recorded_games(sport, games, boxes), len(games))
     top = squad.top_scorers(scored, named=ranked)
     captains = squad.season_captains(
@@ -156,9 +147,9 @@ def build_squad(
             person=person_ref(people[person_id], pages),
             number=squad.main_number(sport, tally.worn),
             position=None if position is None else POSITION_NAMES[position],
-            games=tally.games,
+            games=tally.totals.games,
             scored=scored[person_id],
-            scored_partial=football and tally.goal_games < tally.games,
+            scored_partial=tally.totals.scored_games < tally.totals.games,
             clean_sheets=tally.clean_sheets,
             captain=person_id in captains,
             home_player=profile is not None and profile.home_player,
@@ -166,7 +157,9 @@ def build_squad(
             foreign=profile is not None and profile.foreign,
             top_scorer=person_id in top,
         )
-        key = squad.player_sort_key(position, tally.games, scored[person_id], player.person.name)
+        key = squad.player_sort_key(
+            position, tally.totals.games, scored[person_id], player.person.name
+        )
         players.append((key, player))
     partial = any(
         squad.needs_lineup(game)

@@ -20,8 +20,8 @@ from maccabipedia.api.schemas.opponent import (
     PlaceRecord,
 )
 from maccabipedia.domain import rules
-from maccabipedia.domain.appearances import BoxscoreRows
 from maccabipedia.domain.enums import HomeAway, Sport
+from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import Game, Person, Team
 from maccabipedia.text.names import UNKNOWN
 

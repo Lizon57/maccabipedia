@@ -28,8 +28,9 @@ from maccabipedia.api.schemas.player import (
     VolleyballTotals,
 )
 from maccabipedia.domain import appearances, career, rules, shelf, squad
-from maccabipedia.domain.appearances import Appearance, BoxscoreRows, Totals
+from maccabipedia.domain.appearances import Appearance, Totals
 from maccabipedia.domain.enums import CompetitionKind, Sport
+from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import Achievement, Competition, Game, Person, Profile
 from maccabipedia.domain.season_slug import season_slug, season_years
 from maccabipedia.text.names import is_placeholder_name
@@ -108,14 +109,14 @@ def career_totals(sport: Sport, totals: Totals) -> CareerTotals:
     football = basketball = volleyball = None
     if sport is Sport.FOOTBALL:
         football = FootballTotals(
-            starts=totals.starts,
+            starts=totals.starts_or_none,
             penalties=totals.penalties_or_none,
             assists=totals.assists_or_none,
             yellow=totals.yellow_or_none,
             red=totals.red_or_none,
             assist_games=totals.assist_games,
             card_games=totals.card_games,
-            clean_sheets=totals.clean_sheets,
+            clean_sheets=totals.clean_sheets_or_none,
         )
     elif sport is Sport.BASKETBALL:
         basketball = BasketballTotals(

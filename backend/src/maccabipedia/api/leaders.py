@@ -16,8 +16,9 @@ from maccabipedia.api.schemas.leaders import (
     Leaders,
 )
 from maccabipedia.domain import appearances, leaders
-from maccabipedia.domain.appearances import Appearance, BoxscoreRows
+from maccabipedia.domain.appearances import Appearance
 from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import Competition, Game, Person
 from maccabipedia.text.names import is_placeholder_name
 

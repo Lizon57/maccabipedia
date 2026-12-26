@@ -2,11 +2,12 @@
 
 A list is **recorded** in a game when the game has the data for it (unknown is not zero): football's
 appearances when a Maccabi line took part, its goals when the game's goals are known
-(`appearances.goals_known`), its assists and yellows when the game is after `ASSISTS_FROM` and
-`CARDS_FROM` and has a Maccabi line; basketball's stats and points by `appearances.recorded_stats`,
-volleyball's points when `MIN_RECORDED_LINES` played Maccabi lines have some. A sum adds every
-stored value, recorded game or not, as the squad does, so a leader's number agrees with his
-card; the list says in how many games it was recorded.
+(`known.goals_known`), its assists and yellows when the game is after `ASSISTS_FROM` and
+`CARDS_FROM` and has a Maccabi line; basketball's stats and points by `known.recorded_stats`,
+volleyball's points when `MIN_RECORDED_LINES` played Maccabi lines have some. A points sum adds
+the points of the lines he played in the games whose points are known (`Appearance.points`), as
+the squad card does, so a leader's number agrees with his card; the list says in how many games it
+was recorded.
 
 A season page names a leader only when the list is recorded in `MIN_SHARE_NAMED` of the kind's
 games (`is_named`); the opponent page keeps its lists with the count of games.
@@ -15,9 +16,10 @@ games (`is_named`); the opponent page keeps its lists with the count of games.
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass, field
 
-from maccabipedia.domain import appearances
-from maccabipedia.domain.appearances import Appearance, BoxscoreRows
+from maccabipedia.domain import known
+from maccabipedia.domain.appearances import Appearance
 from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import Game
 
 # The lists of each sport, in the order the page shows them.
@@ -64,17 +66,17 @@ def recorded_lists(sport: Sport, game: Game, rows: BoxscoreRows, took_part: bool
     recorded = {"appearances"} if took_part else set[str]()
     if sport is Sport.FOOTBALL:
         if any(line.side == "maccabi" for line in rows.lineups):
-            if appearances.goals_known(game, rows):
+            if known.goals_known(game, rows):
                 recorded.add("goals")
-            if appearances.assists_known(rows):
+            if known.assists_known(rows):
                 recorded.add("assists")
-            if appearances.cards_known(rows):
+            if known.cards_known(rows):
                 recorded.add("yellow")
         return frozenset(recorded)
-    if appearances.points_recorded(sport, rows):
+    if known.points_recorded(sport, rows):
         recorded.add("points")
     if sport is Sport.BASKETBALL:
-        recorded.update(appearances.recorded_stats(rows) & _BASKETBALL_LINE_LISTS)
+        recorded.update(known.recorded_stats(rows) & _BASKETBALL_LINE_LISTS)
     return frozenset(recorded)
 
 

@@ -26,8 +26,8 @@ from maccabipedia.api.season import SeasonRows
 from maccabipedia.api.site import SportRows
 from maccabipedia.api.song import SongIndex
 from maccabipedia.api.store.base import RecordStore
-from maccabipedia.domain.appearances import BoxscoreRows
 from maccabipedia.domain.enums import HAS_SEASON_TEXT, Sport
+from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import (
     Achievement,
     BasketballLine,

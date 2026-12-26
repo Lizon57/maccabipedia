@@ -6,6 +6,7 @@ import { kindLabel, repeatsAll } from "./kinds";
 import {
   LEADER_BASKETBALL_ASSISTS,
   LEADER_TITLE,
+  LEADERS_NONE_TEXT,
   LEADERS_TITLE,
   leadersCappedText,
   leadersMissingText,
@@ -71,6 +72,10 @@ export type LeadersModel = {
   kinds: LeaderKindModel[];
   /** False: one kind to show, so no tab list (it would repeat "all"). */
   tabs: boolean;
+  /** The tab that opens: the first with a list, in the tabs' order (0 is "all", the usual). */
+  first: number;
+  /** No kind has a list to show: this one sentence is all the section holds (no tabs, no notes). */
+  none: string | null;
   /** Volleyball has two cards only: two columns at every width. */
   narrow: boolean;
 };
@@ -103,8 +108,9 @@ function titleOf(sport: Sport, stat: LeaderStatName): string {
     : LEADER_TITLE[stat];
 }
 
-/** The leaders to show, or null when "all" has no list with rows and none withheld (no section then). ``prefix``
- * starts the ids of the panels, so two blocks on a page never share one. */
+/** The leaders to show, or null when "all" has no list with rows and none withheld (no section then).
+ * It opens on the first tab with a list; with none in any, the section says so in one sentence.
+ * ``prefix`` starts the ids of the panels, so two blocks on a page never share one. */
 export function leadersModel(
   data: Leaders | null,
   sport: Sport,
@@ -159,10 +165,14 @@ export function leadersModel(
   if (all === undefined || (all.cards.length === 0 && all.notEnough === null)) return null;
   // One real kind that has every game says the same as "all": no tabs.
   const repeats = repeatsAll(data.kinds);
+  const shown = repeats ? [all] : kinds;
+  const first = shown.findIndex((kind) => kind.cards.length > 0);
   return {
     title: LEADERS_TITLE,
-    kinds: repeats ? [all] : kinds,
-    tabs: !repeats,
+    kinds: shown,
+    tabs: !repeats && first !== -1,
+    first: Math.max(first, 0),
+    none: first === -1 ? LEADERS_NONE_TEXT : null,
     narrow: sport === "volleyball",
   };
 }

@@ -21,8 +21,8 @@ from maccabipedia.api.assemble import Refs
 from maccabipedia.api.opponent import OpponentRows
 from maccabipedia.api.schemas.opponent import OpponentPage
 from maccabipedia.api.store.static import StaticStore
-from maccabipedia.domain.appearances import BoxscoreRows
 from maccabipedia.domain.enums import Awarded, HomeAway, Penalties, Sport
+from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import Competition, Game, Lineup, Person, Season, Team, Venue
 from maccabipedia.text.names import UNKNOWN
 from tests.sample import NEW_NAME, NEW_NAME_GAMES, OLD_NAME, OLD_NAME_GAMES

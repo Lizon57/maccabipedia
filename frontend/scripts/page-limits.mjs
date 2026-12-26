@@ -3,7 +3,7 @@
 // the wiki); the IDs are written by hand. `kb` and `requests` are limits of the FIRST visit (KB
 // over the wire, requests of the page itself, prefetches apart): the measured number plus 10%, a null is not checked.
 // `budgetKb` is the HTML budget (gzipped, T18/T32), printed only. A season page may reach 40 KB
-// (owner, T79); of all 234 the biggest is basketball 2011/12, at 39.8.
+// (owner, T79); of all 234 the biggest is basketball 2011/12, at 39.55 (T73).
 // A changed export can move the heaviest page: pick again then, and set the limits from the new
 // numbers plus 10%.
 

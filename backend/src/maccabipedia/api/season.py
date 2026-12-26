@@ -12,8 +12,8 @@ from maccabipedia.api.assemble import Refs
 from maccabipedia.api.schemas.season import SeasonGames, TableGroup, TableRow
 from maccabipedia.api.schemas.season import SeasonTable as SeasonTableAnswer
 from maccabipedia.domain import appearances, league_table, shelf
-from maccabipedia.domain.appearances import BoxscoreRows
 from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import (
     Achievement,
     Game,

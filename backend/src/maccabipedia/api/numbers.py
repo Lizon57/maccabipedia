@@ -13,8 +13,8 @@ from maccabipedia.api.assemble import Refs
 from maccabipedia.api.kinds import ALL, ORDER, kind_of
 from maccabipedia.api.schemas.numbers import NumberName, NumbersKind, SeasonNumber, SeasonNumbers
 from maccabipedia.domain import rules, season_numbers
-from maccabipedia.domain.appearances import BoxscoreRows
 from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import Game, Period
 
 

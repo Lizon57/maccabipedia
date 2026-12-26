@@ -97,9 +97,11 @@ def test_basketball_2025_26_squad(sample_store: StaticStore) -> None:
     page = season(sample_store, Sport.BASKETBALL, "2025-26")
     # 55558 (three overtimes): one Maccabi line, number 0 (real in basketball), 20 points, no
     # profile; the opponent's line is not in the squad. 56169: `שחקן 1`, number 11, 7 points.
+    # One Maccabi line a game is no record of points, so a card shows none (T73: the player page's
+    # rule, "–" there too).
     assert [facts(p) for p in page.squad.players] == [
-        ("אפס", 0, None, 1, 20),
-        ("שחקן 1", 11, None, 1, 7),
+        ("אפס", 0, None, 1, None),
+        ("שחקן 1", 11, None, 1, None),
     ]
     # one Maccabi line a game is no record of points (T32): nobody is named
     assert not page.squad.scorers_ranked and not any(p.top_scorer for p in page.squad.players)

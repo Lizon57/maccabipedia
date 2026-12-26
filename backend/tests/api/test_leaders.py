@@ -5,8 +5,8 @@ from typing import Any
 
 from maccabipedia.api.leaders import build_leaders as build_season_leaders
 from maccabipedia.api.schemas.leaders import LeaderKind, Leaders
-from maccabipedia.domain.appearances import BoxscoreRows
 from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import BasketballLine, Competition, FootballEvent, Lineup, Person
 from tests.dataset.helpers import make_game
 

@@ -10,8 +10,8 @@ from dataclasses import dataclass
 from maccabipedia.api import assemble, boxscore
 from maccabipedia.api.assemble import Refs
 from maccabipedia.api.schemas.game import GameDetail
-from maccabipedia.domain.appearances import BoxscoreRows
 from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import Game, Person
 
 

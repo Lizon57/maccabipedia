@@ -17,9 +17,9 @@ import {
   appearancesWord,
   BASKETBALL_PARTIAL_NOTE,
   CAREER_FIRST_COLUMN,
+  DASH_NOTE,
   DETAIL_LABEL,
   FOOT_LABEL,
-  FOOTBALL_DASH_NOTE,
   FOOTBALL_STAR_NOTE,
   ICON_LABEL,
   KIND_LABEL,
@@ -395,9 +395,11 @@ export function playerModel(page: PlayerPage, today: string): PlayerModel {
   const notes: string[] = [];
   if (hasStar(everyCell))
     notes.push(page.sport === "football" ? FOOTBALL_STAR_NOTE : POINTS_STAR_NOTE);
-  // Football's "–" is a number not known: said once, when the table has one.
-  if (page.sport === "football" && hasDash(everyCell)) notes.push(FOOTBALL_DASH_NOTE);
-  if (page.total.basketball?.partial === true) notes.push(BASKETBALL_PARTIAL_NOTE);
+  // A "–" is a number not known: said once, when the table has one. Basketball's own note says
+  // it too, when it shows.
+  const basketballNote = page.total.basketball?.partial === true;
+  if (!basketballNote && hasDash(everyCell)) notes.push(DASH_NOTE);
+  if (basketballNote) notes.push(BASKETBALL_PARTIAL_NOTE);
   const seasonCount = page.periods.reduce((sum, p) => sum + p.seasons.length, 0);
   const sportLabel = SPORT_LABEL[page.sport];
   return {

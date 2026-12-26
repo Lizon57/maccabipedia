@@ -7,8 +7,8 @@ from typing import Any
 from maccabipedia.api.assemble import Refs
 from maccabipedia.api.numbers import build_numbers
 from maccabipedia.api.schemas.numbers import NumbersKind, SeasonNumber, SeasonNumbers
-from maccabipedia.domain.appearances import BoxscoreRows, is_enough
 from maccabipedia.domain.enums import Awarded, Sport
+from maccabipedia.domain.known import BoxscoreRows, is_enough
 from maccabipedia.domain.models import BasketballLine, Competition, FootballEvent, Lineup, Period
 from tests.dataset.helpers import make_game
 

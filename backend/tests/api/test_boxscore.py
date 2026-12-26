@@ -4,8 +4,8 @@ import pytest
 
 from maccabipedia.api.boxscore import boxscore
 from maccabipedia.api.schemas.game import Boxscore
-from maccabipedia.domain.appearances import BoxscoreRows
 from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import (
     BasketballLine,
     FootballEvent,

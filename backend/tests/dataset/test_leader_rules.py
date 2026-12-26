@@ -2,8 +2,9 @@
 
 from typing import Any
 
-from maccabipedia.domain.appearances import ASSISTS_FROM, CARDS_FROM, BoxscoreRows, appearances
+from maccabipedia.domain.appearances import appearances
 from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.known import ASSISTS_FROM, CARDS_FROM, BoxscoreRows
 from maccabipedia.domain.leaders import (
     LISTS,
     MIN_SHARE_NAMED,

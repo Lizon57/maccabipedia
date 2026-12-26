@@ -35,6 +35,9 @@ type Props = {
   wide?: "tabs" | "columns" | "stacked";
   /** "pills": a rounded track with the selected tab filled. "bar": flat tabs sharing the row. */
   look?: "pills" | "bar";
+  /** The tab that is open on a first visit (default the first); an address or a tab kept from this
+   * visit wins over it. The server renders it open, so nothing jumps. */
+  first?: number;
 };
 
 const LOOK = { pills: styles["look-pills"], bar: styles["look-bar"] };
@@ -87,15 +90,15 @@ export function nextTab(key: string, index: number, count: number, rtl: boolean)
 }
 
 /** An ARIA tab list that shows one panel at a time (arrow keys, Home and End move and select).
- * The server renders that state already (the first tab selected, the other panels `hidden`), so
+ * The server renders that state already (the `first` tab selected, the first by default, the other panels `hidden`), so
  * nothing jumps at hydration. When scripting is off (`@media (scripting: none)`), and from 48rem
  * unless `wide` is "tabs", CSS hides the tab list and shows every panel. */
-export function Tabs({ label, tabs, wide = "tabs", look = "pills" }: Props) {
+export function Tabs({ label, tabs, wide = "tabs", look = "pills", first = 0 }: Props) {
   const base = useId();
   const isWide = useWide();
   // Tabs with ids keep the open one on Back and forward; the games tab of a season stays as left.
   const [kept, setSelected] = useVisitState<number | null>(tabsVisitKey(tabs), null);
-  const selected = kept ?? 0;
+  const selected = kept ?? first;
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const idOf = (kind: string, tab: Tab) =>
     kind === "panel" && tab.id !== undefined ? tab.id : `${base}-${kind}-${tab.key}`;

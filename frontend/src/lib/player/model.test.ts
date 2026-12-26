@@ -57,6 +57,21 @@ describe("playerModel hero", () => {
     expect(labels).toEqual(["רשתות נקיות", "בהרכב", "בישולים", "ניצחונות", "תארים"]);
     expect(strip(goalkeeper())("רשתות נקיות")).toEqual({ text: "9" });
   });
+  it("leaves clean sheets and starts out of the strip, and dashes the table, when no lineup says who started (T73)", () => {
+    const page = goalkeeper();
+    const football = { ...page.total.football, starts: null, clean_sheets: null };
+    const unknown = playerModel(
+      { ...page, total: { ...page.total, football } } as PlayerPage,
+      TODAY,
+    );
+    // a fact with no value is not drawn
+    const shown = unknown.hero.strip.filter((fact) => fact.value !== null).map((s) => s.label);
+    expect(shown).toEqual(["בישולים", "ניצחונות", "תארים"]);
+    const heads = unknown.columns.map((c) => c.head);
+    expect(unknown.total[heads.indexOf("בהרכב")]?.text).toBe("–");
+    expect(unknown.total[heads.indexOf("רשתות נקיות")]?.text).toBe("–");
+    expect(unknown.notes).toContain("קו (–) מסמן נתון שלא ידוע.");
+  });
   it("gives basketball and volleyball their own strips", () => {
     expect(playerModel(guard(), TODAY).hero.strip.map((s) => s.label)).toEqual([
       "נקודות",
@@ -277,11 +292,13 @@ describe("playerModel career table", () => {
     expect(playerModel(goalkeeper(), TODAY).opponentsNote).toBeNull();
   });
   it("adds the volleyball star note once, and the basketball note for partly recorded stats", () => {
+    // the volleyball table has a "–" too, so the dash line follows the star (T73)
     expect(playerModel(hitter(), TODAY).notes).toEqual([
-      "* בחלק מהמשחקים הניקוד לא ידוע, והסכום הוא של המשחקים הידועים בלבד.",
+      "* בחלק מהמשחקים לא נרשמו כל הנקודות: הסכום הוא של מה שנרשם, והממוצע הוא רק של המשחקים שנרשמו.",
+      "קו (–) מסמן נתון שלא ידוע.",
     ]);
     expect(playerModel(guard(), TODAY).notes).toEqual([
-      "* בחלק מהמשחקים הניקוד לא ידוע, והסכום הוא של המשחקים הידועים בלבד.",
+      "* בחלק מהמשחקים לא נרשמו כל הנקודות: הסכום הוא של מה שנרשם, והממוצע הוא רק של המשחקים שנרשמו.",
       "קליעות, ריבאונדים, אסיסטים וחטיפות לא נרשמו בכל המשחקים, והסכום הוא של מה שנרשם. קו (–) מסמן נתון שנרשם בפחות ממחצית המשחקים.",
     ]);
     expect(model.notes).toEqual([]);

@@ -6,8 +6,8 @@ from datetime import date, timedelta
 from typing import Any
 
 from maccabipedia.api.squad import build_squad
-from maccabipedia.domain.appearances import BoxscoreRows
 from maccabipedia.domain.enums import Position, Sport
+from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import (
     EventHow,
     FootballEvent,

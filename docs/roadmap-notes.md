@@ -15,20 +15,12 @@ Only the owner edits the wiki; each fix arrives with the next export.
 - **Season 1941/42** holds seven games of 1943 (March to October): do they belong to season `1943`?
 - **`אריה ב'זרנו`:** a misplaced geresh?
 - **Titles and their games:** won titles with no marked title game, and the reverse: `mp-data build` lists them.
-
-## T73 Old seasons tidy-up
-
-- **"שיאנים":** in 48 seasons no list under "כל הרשמיים" reaches 80%. Open on the first tab that has a list; with none at all, one sentence and no tabs.
-- **Blank screen under short pages:** `ui/page-toc` keeps the page at least a screen high (`100lvh`) on purpose: first find what it protects (T38).
-- **Unknown numbers:** `*` on volleyball squad cards, a "–" note on volleyball player pages, "–" and not "בהרכב 0" when no lineup of his says who started.
-- **Points:** basketball player 841 has 392 on the season card of 1960 and 387 on his page. The page adds only games with recorded points; both should add every stored point, with `*`. Trap: points per game must not divide all points by the recorded games only (T32, football).
-- **Size:** measure basketball 2011/12: 0.2 KB of room.
-- **Code, first:** move the known-number rules, changed here, out of `domain/appearances.py` (12 source files; `BoxscoreRows` holds one).
+- **Game page 51755** (25-03-1960, `הפועל תל אביב`): player 841's line says he did not play but holds 5 points; the score adds up without them.
 
 ## T57 Collectible numbers
 
 - **Code, first:** `Job` in `cargo/snapshot.py` gets an explicit kind (today: which of five fields is set), its fall guards a file of their own, and `output.fall_check` uses `falls.compare` at 50%: one rule of a fall. A new raw file is guarded at 90%: decide if item counts need "any loss".
-- **Size:** measure basketball 2011/12 (0.2 KB of room).
+- **Size:** measure basketball 2011/12 (0.45 KB of room, or more after T84).
 - Pass counts to `CollectTiles` (`items`), no address: no links until T69. Test the closed fold's total (the "fold" case checks only open).
 - **Measure first** items per sport and how many find their game; show the owner which tiles stay "(בקרוב)" (the total needs all four).
 - **Cargo:** `Football_Game_Posters`, `Basketball_Game_Posters`, `Basketball_Game_Tickets`, `Basketball_Game_Scarfs`, `Volleyball_Game_Posters` have `fileName, gamePage`; `Scarves` has a `Game` field. No table was seen for football tickets and programmes (T40's note: match by date), basketball programmes, or volleyball beyond posters.
@@ -37,8 +29,8 @@ Only the owner edits the wiki; each fix arrives with the next export.
 
 ## T84 Room on season pages
 
-- **The limit is 40 KB** gzipped (D162): basketball 2011/12 39.8, 2024/25 39.4, football 2025/26 38.0. An export alone can pass it, and today nothing fails on it.
-- **Why:** 22.5 of the 39.8 KB is Next's second copy of the markup: games 5.6, "שיאנים" 5.5 (small data already), tables 3.0, squad 2.8, numbers 2.1. Games as small data: about 36.2 KB in an offline estimate, before the script.
+- **The limit is 40 KB** gzipped (D162): basketball 2011/12 is 39.55 since T73 (game cards send no row keys). Before T73, 2024/25 was 39.4 and football 2025/26 38.0: measure both again. An export alone can pass it, and today nothing fails on it.
+- **Why:** before T73, 22.5 of 39.88 KB was Next's second copy of the markup: games 5.6 (now about 0.3 less), "שיאנים" 5.5 (small data already), tables 3.0, squad 2.8, numbers 2.1. Games as small data: about 36.2 KB in an offline estimate made before T73, without the script. Estimate again first.
 - **T77 tried only the numbers** (D164): 1.4 KB less HTML, 2.3 KB more script. `GameCard` is already in the opponent page's script. Judge games and numbers together, on first-visit KB: they share the tab code.
 - Every tab stays in the server's HTML (scripts off, print, no jump on load).
 - **If it fails:** ask the owner for a higher limit before T81.
@@ -62,7 +54,7 @@ Only the owner edits the wiki; each fix arrives with the next export.
 - Each row shows his seasons, games and goals / points; also turns on the player page's breadcrumb; no export. `/players` needs no rule in `page-exists.ts` (T18) and nothing in `/api/pages`; an unknown `?sport=` is handled as on `/songs`.
 - 803 football, 416 basketball, 268 volleyball players; football's list is 162 KB of JSON, so a page shows about 50. Count once at the API's start (about 5 s more, limit 30 s), never per request.
 - **Filters as in T50** (D135, D137): the API answers the whole list, the web server filters it from the address (`?sport=…&q=…&position=…&decade=…&sort=…&show=100`). The box logic of `songs/filter-box.tsx` (typing delay, quick presses, Back) moves to a hook both boxes share. Search covers foreign names too (742 players have one).
-- **For the mockups:** "ללא עמדה" is 107 football, 60 basketball, 76 volleyball players; goalkeepers have clean sheets and need a place when sorted by goals; volleyball points are often partial (`*`); old football goals are "–" or carry `*` (D152); a decade means he played in it; the list must not open with the 162 players of one game.
+- **For the mockups:** "ללא עמדה" is 107 football, 60 basketball, 76 volleyball players; goalkeepers have clean sheets and need a place when sorted by goals; a goalkeeper's clean sheets can be unknown (D165), so that sort needs a place for them; volleyball points are often partial (`*`); old football goals are "–" or carry `*` (D152); a decade means he played in it; the list must not open with the 162 players of one game.
 - **While filtering (T61):** `ui/list-wait` always draws ten picture cards: add grey rows, for this list and T58's. Wrap the results in it with the list's own words and its "show more" parameter in `keep`; its own `error.tsx`, in a route group (as `songs/(portal)/`), as `/players/<id>` sits below it.
 
 ## T33 Home page
@@ -79,6 +71,7 @@ Only the owner edits the wiki; each fix arrives with the next export.
 
 - Nothing is built before the owner agrees every bar (2026-12-24). Per bar, today's facts, what else the data gives and for which years.
 - **Shown today:** `lib/season/hero.ts` (per sport, official games), `lib/game/hero.ts` (the same in all three), `lib/player/model.ts` (per sport; a goalkeeper has his own), `lib/opponent/model.ts` (follows the chosen name; basketball and volleyball show draws only when there is one).
+- A goalkeeper's bar leaves out "בהרכב" and "רשתות נקיות" when no lineup says who started (D165).
 
 ## T70 Tab icon
 
@@ -111,7 +104,7 @@ The full logo is unreadable at tab size: show the owner its star (needs a third 
 - **T63:** the owner asked for "events report and dashboard"; visitors' use and errors is our reading: ask first. Takes Sentry's free tier and the Telegram uptime alert (D25), picks the tool; consent first. The logs (D148) give server errors with their request ID; request lines are not page views (prefetches count); searches, clicks and a reader's lost connection (T61) are never in them.
 - **T20:** the branch icons already share one map (`shell/icons.tsx`, T74). In the facts strip screen readers still hear the words.
   - Merges the icon files, the song page's icons and the fold's plus / minus. The owner picks: an icon library, or one registry of our own SVGs.
-- **T67:** decides where logs are kept, how long, and their rotation; collect stderr too (Next's own errors, crashes; D148). Sends HSTS where TLS ends (Caddy or Cloudflare), short `max-age` first; starts the API without `--docs` (T52). Pages hold nothing personal: measure a short cache in front, and Brotli (Next's server gives gzip only; basketball 2011/12 is 39.8 KB in gzip, 33.8 in Brotli level 4, 30.5 in level 5).
+- **T67:** decides where logs are kept, how long, and their rotation; collect stderr too (Next's own errors, crashes; D148). Sends HSTS where TLS ends (Caddy or Cloudflare), short `max-age` first; starts the API without `--docs` (T52). Pages hold nothing personal: measure a short cache in front, and Brotli (Next's server gives gzip only; basketball 2011/12 is 39.8 KB in gzip, 33.8 in Brotli level 4, 30.5 in level 5; measured before T73).
 - **T13:** uses the shared card (`ui/game-card`); as its third user, `GAME_TITLE_LABEL` and `TITLE_LABEL` get one label helper. Filters in the URL; a cursor-paged endpoint; home / away has בית / חוץ / נייטרלי / רדיוס; technical results are a filter too. One page for all branches or `/<sport>/games`: follows T44's answer (the second needs a sport check in `page-exists.ts`, T18).
 - **T54:** today's tile (`ui/song-card`: picture, badges, name, one line) fits songs only; `ui/tile-row` already takes any tile. First list what each portal must show. The tile takes plain data, each page maps its own (today it reads `lib/songs/` and `lib/song/`). The loader's grey cards (`ui/skeleton`, T61) follow its shape.
 - **T71:** the counts are official games only (T13's filter); a player's wins need a player filter and clean sheets their own, both built here. The season and opponent pages already hold all their games: first check whether a count can filter that list in place.

@@ -9,17 +9,9 @@
   position: relative;
 }
 
-/* The last part fills a screen: a jump must be able to bring its heading, and the ones before it,
-   to the top, but the page would end first when what follows a heading is shorter than the
-   window. The box starts 32px above its heading, so a little over one full screen is enough. */
-.wrap > :last-child {
-  min-block-size: calc(100lvh + var(--space-2));
-}
-
-/* A closed last part is only its bar: no extra screen of blank page below it (T39). */
-.wrap > :last-child:has([data-closed]) {
-  min-block-size: auto;
-}
+/* No filler under the last part (T73): the footer follows it, and a jump to a last part shorter
+   than the window stops where the page ends, its heading in the window, focused and marked
+   (`markedEntry`, `atPageEnd`). A blank screen after a few games was worse than that. */
 
 .nav {
   position: sticky;
@@ -67,9 +59,5 @@
 @media print {
   .nav {
     display: none;
-  }
-
-  .wrap > :last-child {
-    min-block-size: auto;
   }
 }

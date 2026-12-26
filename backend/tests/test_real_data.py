@@ -602,3 +602,29 @@ def test_every_seasons_numbers_in_all_equal_its_record_and_follow_the_half_rule(
         score = next(item for item in everything.numbers if item.name == "score")
         if score.total is not None:
             assert (score.total, score.against) == (record.scored, record.conceded), where
+
+
+def test_every_squad_card_equals_the_players_own_season_row(walk: Walk) -> None:
+    # T73: one number for points, on the season card and on the player page: the points of the
+    # games he played whose points are known, `*` when some game he played has none.
+    pages = {(p.sport, p.person.id): p for p in walk.players}
+    checked = 0
+    for sport, page in walk.pages:
+        for card in page.squad.players:
+            player = pages.get((sport, card.person.id))
+            if player is None or not card.games:  # in a lineup, never played: no season row
+                continue
+            rows = [
+                season.total
+                for period in player.periods
+                for season in period.seasons
+                if season.season.slug == page.season.slug
+            ]
+            where = f"{_where(sport, page)}: {card.person.name}"
+            assert len(rows) == 1, where
+            row = rows[0]
+            assert card.games == row.games, where
+            assert card.scored == row.scored, f"{where}: card {card.scored}, page {row.scored}"
+            assert card.scored_partial == (row.scored_games < row.games), where
+            checked += 1
+    assert checked > 1000, "the walk found too few cards"

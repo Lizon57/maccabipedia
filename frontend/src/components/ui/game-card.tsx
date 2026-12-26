@@ -35,9 +35,8 @@ export function GameCard({ card }: { card: GameCardModel }) {
     <MaybeLink href={card.href} className={`${styles.card} ${EDGE[card.edge]}`}>
       <span className={styles.date}>{card.date}</span>
       <span className={styles.stage}>{card.stage}</span>
-      {card.rows.map((row) => (
-        <TeamRow key={row.name} row={row} />
-      ))}
+      <TeamRow row={card.rows[0]} />
+      <TeamRow row={card.rows[1]} />
       {card.title !== null && <span className="sr-only">{card.title}</span>}
       <span className="sr-only">{card.spoken}</span>
     </MaybeLink>

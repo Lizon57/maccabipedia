@@ -183,9 +183,10 @@ test.describe("the contents", () => {
     });
   }
 
-  test("a jump to the short last part puts its heading at the top, not lower", async ({
+  test("a jump to the last part stops where the page ends: heading in the window, focused, marked", async ({
     browser,
   }) => {
+    // T73: no blank screen is kept under the last part, so a short one cannot reach the top.
     for (const [width, touch] of [
       [1280, false],
       [390, true],
@@ -196,10 +197,36 @@ test.describe("the contents", () => {
         const last = (await entries(page)).at(-1) ?? "";
         await jump(page, last, touch);
         await settled(page);
-        const { top, covered, hit } = await landing(page, last.slice(1));
-        // The last part fills a screen: the page can scroll far enough to put it on top.
+        const { top, height, covered, hit } = await landing(page, last.slice(1));
         expect(covered, `${last} at ${width}, under ${hit}`).toBe(false);
-        expect(top, `${last} at ${width}`).toBeLessThanOrEqual(300);
+        expect(top, `${last} at ${width}: in the window`).toBeLessThan(height);
+        expect(
+          // The last entry of the sample season is a games tab: the jump focuses the games heading.
+          await page.evaluate(() => document.activeElement?.id),
+          `${last} at ${width}: focused`,
+        ).toBe("games-heading");
+        await expect(
+          toc(page).locator(`a[href="${last}"][aria-current="location"]`),
+        ).not.toHaveCount(0);
+      } finally {
+        await close();
+      }
+    }
+  });
+
+  test("the page ends right under the last part: no blank screen after it", async ({ browser }) => {
+    for (const width of [1280, 390]) {
+      const { page, close } = await onScreen(browser, width);
+      try {
+        await open(page, SEASON);
+        const gap = await page.evaluate(() => {
+          const wrap = document.querySelector("nav[aria-label='תוכן עניינים']")?.parentElement;
+          const last = wrap?.lastElementChild?.getBoundingClientRect();
+          if (last === undefined) return null;
+          return document.documentElement.scrollHeight - (last.bottom + window.scrollY);
+        });
+        expect(gap, `${width}: the contents' wrapper has a last part`).not.toBeNull();
+        expect(gap ?? 9999, `${width}: the page's end under the last part`).toBeLessThan(160);
       } finally {
         await close();
       }

@@ -61,7 +61,7 @@ score, the weekday, Cargo's `MatchDay`.
 
 ## Squad rules (`domain/squad.py`, T30, D103)
 
-Pure, over **official** games only (D82); the season page and the player page (T29) both use them. What one player did in one game (`took_part`, goals, assists, cards, points, clean sheet) is `domain/appearances.py`, the one place; `squad.py` keeps numbers, captains, top scorers and coaches.
+Pure, over **official** games only (D82); the season page and the player page (T29) both use them. What one player did in one game (`took_part`, goals, assists, cards, points, clean sheet) is `domain/appearances.py`, the one place (what counts as known: `domain/known.py`); `squad.py` keeps numbers, captains, top scorers and coaches.
 
 | Rule | Is |
 |---|---|
@@ -79,7 +79,7 @@ Pure, over **official** games only (D82); the season page and the player page (T
 | Rule | Is |
 |---|---|
 | Goals, cards | A goal event counts unless an own goal; penalties are goals with `how` penalty; a red is `red` or `second_yellow`; an assist is the event |
-| Points | Football: goals. Basketball, volleyball: the line's points; unknown in a game when the game has none recorded. A sum with unknown games is flagged and per game counts known games only |
+| Points | Football: goals. Basketball, volleyball: the points of the lines he played; unknown in a game when the game has none recorded, and a line marked "did not play" adds none (D165). A sum with unknown games is flagged and per game counts known games only |
 | Other basketball stats | Recorded in a game when 2 or more non-zero Maccabi lines have it; shown in a row when recorded in at least half of its games (D115) |
 | Known season | A season with an official game with a full Maccabi lineup; only a missed known season splits a period (D114) |
 | Titles | Won official entries of the seasons he took part in (D113) |

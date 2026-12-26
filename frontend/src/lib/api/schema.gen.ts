@@ -218,7 +218,7 @@ export interface components {
         /**
          * BasketballLine
          * @description A player's stat line, as the wiki stores it (2-pointers apart from 3-pointers). A stat
-         *     is null when the game did not record it (`appearances.recorded_stats`).
+         *     is null when the game did not record it (`known.recorded_stats`).
          */
         BasketballLine: {
             /** Minutes */
@@ -419,9 +419,9 @@ export interface components {
         FootballTotals: {
             /**
              * Starts
-             * @description Official games he started.
+             * @description Official games he started; null when no game of his says who started (then 0 would be a guess).
              */
-            starts: number;
+            starts: number | null;
             /**
              * Penalties
              * @description Goals from a penalty (own goals never count); null when `scored` is.
@@ -454,9 +454,9 @@ export interface components {
             card_games: number;
             /**
              * Clean Sheets
-             * @description Games he started as the goalkeeper with a clean sheet.
+             * @description Games he started as the goalkeeper with a clean sheet; null as `starts`.
              */
-            clean_sheets: number;
+            clean_sheets: number | null;
         };
         /** GameDetail */
         GameDetail: {
@@ -1620,7 +1620,7 @@ export interface components {
             games: number;
             /**
              * Scored
-             * @description Goals (football), points (basketball, volleyball); null when unknown for every line of his, and, in football, when his goals are known in under half of his games.
+             * @description Goals (football), points (basketball, volleyball) of the games he played whose goals or points are known; null when none is, and, in football, when his goals are known in under half of his games. The player page's own number.
              */
             scored: number | null;
             /**
@@ -1638,7 +1638,7 @@ export interface components {
             foreign: boolean;
             /**
              * Scored Partial
-             * @description Football: some game he played has goals not known, so `scored` is a floor (shown with `*`).
+             * @description Some game he played has its goals or points not known, so `scored` covers fewer games (shown with `*`).
              */
             scored_partial: boolean;
             /**
@@ -2095,4 +2095,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "553a85e6c8bad9a64c0a93357a493c18a858c3c2146f9a2b01a26515e8a7ce8f";
+export const OPENAPI_SHA256 = "230d7ac7f018388db08adefe8f15a61ee71b1d0971424fcbac46ac1877b85653";

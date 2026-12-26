@@ -130,7 +130,7 @@ describe("seasonToc with the collectible tiles", () => {
 });
 
 describe("seasonToc with the leaders", () => {
-  const leaders = { title: "שיאנים", kinds: [], tabs: false, narrow: false };
+  const leaders = { title: "שיאנים", kinds: [], tabs: false, first: 0, none: null, narrow: false };
 
   it("puts the leaders between the squad and the games, one place without entries", () => {
     const players = [player({}), player({ position: "attacker" })];
@@ -160,7 +160,14 @@ describe("seasonToc with the tables", () => {
   ];
 
   it("puts the tables after the squad and before the leaders, as one place with no entries", () => {
-    const leaders = { title: "שיאנים", kinds: [], tabs: false, narrow: false };
+    const leaders = {
+      title: "שיאנים",
+      kinds: [],
+      tabs: false,
+      first: 0,
+      none: null,
+      narrow: false,
+    };
     const parts = seasonToc(football({ players }), [LEAGUE], leaders, false, tables);
     expect(parts?.map((part) => part.id)).toEqual([
       "squad-heading",

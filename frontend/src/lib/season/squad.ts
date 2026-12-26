@@ -25,6 +25,7 @@ import {
   playerGamesText,
   playersCountText,
   pointsText,
+  SQUAD_POINTS_STAR_NOTE,
   SQUAD_STAR_NOTE,
   SQUAD_TITLE,
   STAFF_TITLE,
@@ -120,7 +121,7 @@ function iconsOf(player: SquadPlayer): IconKind[] {
   return ICON_ORDER.filter((kind) => has[kind]);
 }
 
-/** "17 שערים", with a star when some game of his has goals not known (football). */
+/** "17 שערים", with a star when some game of his has goals or points not known. */
 function scoredText(sport: Sport, value: number | null, partial: boolean): string | null {
   if (value === null || value <= 0) return null;
   const text = sport === "football" ? goalsText(value) : pointsText(value);
@@ -293,7 +294,9 @@ export function squadModel(data: SeasonGames): SquadModel | null {
     legend: legendOf(sport, rows),
     topScorerLabel: TOP_SCORER_LABEL[sport],
     starNote: players.some((p) => p.scored_partial && p.games > 0 && (p.scored ?? 0) > 0)
-      ? SQUAD_STAR_NOTE
+      ? sport === "football"
+        ? SQUAD_STAR_NOTE
+        : SQUAD_POINTS_STAR_NOTE
       : null,
     topScorerNote: squad.scorers_ranked || rows.length === 0 ? null : topScorerNotEnoughText(sport),
   };

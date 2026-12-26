@@ -19,7 +19,7 @@ class GameLink(Model):
 # A part a sport lacks is `[]` or null.
 class BasketballLine(Model):
     """A player's stat line, as the wiki stores it (2-pointers apart from 3-pointers). A stat
-    is null when the game did not record it (`appearances.recorded_stats`)."""
+    is null when the game did not record it (`known.recorded_stats`)."""
 
     minutes: int | None
     points: int | None

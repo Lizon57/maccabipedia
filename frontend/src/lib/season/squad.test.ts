@@ -381,6 +381,22 @@ describe("squadModel: unknown goals of old seasons (T32)", () => {
       null,
     );
   });
+  it("stars points too, and the note says points, not goals (T73)", () => {
+    for (const sport of ["volleyball", "basketball"] as const) {
+      const model = squadModel(
+        seasonWith(sport, {
+          players: [player({ scored: 85, scored_partial: true }), player({ scored: 20 })],
+        }),
+      );
+      expect(rowsOf(model).flatMap((row) => row.cards.map((c) => c.scored))).toEqual([
+        "85 נקודות*",
+        "20 נקודות",
+      ]);
+      expect(model?.starNote).toBe(
+        "* בחלק מהמשחקים של השחקן לא נרשמו כל הנקודות, והמספר הוא של מה שנרשם.",
+      );
+    }
+  });
   it("says there is not enough data when the season names no top scorer", () => {
     const players = [player({ scored: 3 })];
     const not = squadModel(seasonWith("football", { players, scorers_ranked: false }));
