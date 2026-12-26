@@ -74,7 +74,7 @@ export default async function SeasonPage(props: PageProps<"/[sport]/seasons/[sea
       {squad !== null && <SquadSection model={squad} />}
       {tables !== null && <TablesSection model={tables} />}
       {leaders !== null && <LeadersSection model={leaders} />}
-      <SeasonGames kinds={kinds} noGames={data.games.length === 0} />
+      <SeasonGames kinds={kinds} sport={sport} noGames={data.games.length === 0} />
     </>
   );
   return (

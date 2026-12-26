@@ -2,7 +2,8 @@
 // Usage: node scripts/page-check.mjs [--widths=390,1280] [--out=<folder>] [--scale=1] [--status=200]
 //          [--max-kb=N] <path>...
 //        node scripts/page-check.mjs --speed [<path>...]   the speed check (T76, `pnpm speed`): a slow phone,
-//          first and repeat visit, LCP, blocking time, KB, requests; no names = the list of page-limits.mjs
+//          first and repeat visit, LCP, blocking time, KB, requests; no names = the list of page-limits.mjs,
+//          then season-size.mjs (every season page under its KB)
 //   env: WEB_URL (default http://localhost:3000; not 127.0.0.1, where `next dev` blocks its scripts)
 //   e.g. node scripts/page-check.mjs --out=C:/tmp/shots home football/seasons/2021-22 players/12
 //   ("home" is /; no first slash, because Git Bash turns "/x" into a Windows path)
@@ -18,6 +19,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "@playwright/test";
 import { PAGES } from "./page-limits.mjs";
 import { gzipKb, runSpeed } from "./page-speed.mjs";
+import { runSeasonSize } from "./season-size.mjs";
 
 export { gzipKb };
 
@@ -192,7 +194,12 @@ async function main() {
     return 2;
   }
   const web = process.env.WEB_URL ?? "http://localhost:3000";
-  if (options.speed) return await runSpeed({ web, pages: speedPages(options.paths) });
+  if (options.speed) {
+    const speed = await runSpeed({ web, pages: speedPages(options.paths) });
+    // The full run (no page named) ends with the size of every season page (T84).
+    if (options.paths.length > 0) return speed;
+    return (await runSeasonSize(web)) === 0 ? speed : 1;
+  }
   if (options.out) mkdirSync(options.out, { recursive: true });
   const jobs = options.paths.flatMap((pagePath) =>
     options.widths.map((width) => ({ pagePath, width })),

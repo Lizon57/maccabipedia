@@ -59,7 +59,7 @@ function page(data: SeasonData): string {
     Fragment,
     null,
     squad === null ? null : createElement(SquadSection, { model: squad }),
-    createElement(SeasonGames, { kinds }),
+    createElement(SeasonGames, { kinds, sport: "football" }),
   );
   return renderToStaticMarkup(createElement(Toc, { parts: toc }, sections));
 }
@@ -129,7 +129,9 @@ describe("the season page's folding bars", () => {
     expect(contentStart).toBeGreaterThan(0);
   });
   it("gives a season with no games a plain bar over its line", () => {
-    const none = renderToStaticMarkup(createElement(SeasonGames, { kinds: [], noGames: true }));
+    const none = renderToStaticMarkup(
+      createElement(SeasonGames, { kinds: [], sport: "football", noGames: true }),
+    );
     expect(none).not.toContain("<button");
     expect(none).toContain("אין משחקים ידועים לעונה זו");
     expect(none).not.toContain("<svg");

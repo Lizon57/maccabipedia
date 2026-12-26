@@ -36,7 +36,7 @@ Everything else in `data/` is committed. Commands: `CLAUDE.md`, Layout. `--data-
 - **Export:** always every season: each games and titles table is asked for its seasons and counts; a label that is not `YYYY` / `YYYY/YY` stops it. It may write into the repo's `data/`. The manifest is saved after every file, so a killed run resumes; a file whose count differs from `COUNT(*)` is refetched.
 - **Export guards (T72, D163):** a short answer (a table being rebuilt) would drop seasons, then their games. Against the old raw manifest: *first guard*, right after discovery and before any file changes, games and titles per sport and season, any loss, all sports in one error; *second guard*, per file before it is written (also in `--only season-tables`), games, titles and season tables any loss, other raw files under 90% (a smaller loss is a printed line), so the old file stays and what was fetched stays saved. A gain is never a fall; a renamed label is. `export --accept-fall` turns both off for that run and prints what it let through. A killed accepted run needs the flag again (the manifest keeps the old rows of files not reached). First run or an empty `--data-dir`: nothing to compare.
 - **Trial:** `build --dry-run` and a trial export go outside the repo, from a copy of `ids.json`; its IDs are throwaway: never copy them into the repo.
-- **Measured (2026-12-26):** 8,729 games, 0 refusals, 284 warnings; build 25 to 33 s. First trial (D101): 25-30 minutes, peak 770 MB (limit 2 GB), API start 6.7 s.
+- **Measured (2026-12-26):** 8,729 games, 0 refusals, 284 warnings; build 25 to 33 s. First trial (D101): 25-30 min, 770 MB, API start 6.7 s.
 - **Dry run:** strict and dry-run builds run **one path** and list the same problems; each stage leaves out the refused row and what hangs on it. The strict build writes nothing on a problem and stops after the read stage when that finds any; the dry run goes on, writes `static/`, runs the check, writes every refusal and warning to `<dir>/refusals.txt` and exits 1 if any refusal.
 - **Refusal rules (D100):**
   - Digits-only text arrives as a number: read through `numeric_text` (`conventions.md`).
@@ -87,7 +87,7 @@ The row shapes are the Pydantic models in `domain/models.py`. What the code cann
 
 1. `uv run mp-data export` (needs no config: it asks Cargo for every season; fetches only what is missing).
 2. `uv run mp-data build`. It stops, listing by `_pageID`, any unknown enum value, bad hour, contradicting awarded score or `ResultOpt` mismatch; a new value is a decision (`decisions.md`), not a silent null.
-3. Run the quality gate; commit `data/raw/`, `data/static/`, `data/ids.json`. **After a change in `dataset/` run `mp-data build` and commit the result**: the rebuild test runs only in CI (skipped without `CI`), so a stale `data/static/` fails there.
+3. Run the quality gate and `pnpm dev --then season-size` (D167); commit `data/raw/`, `data/static/`, `data/ids.json`. **After a change in `dataset/` run `mp-data build` and commit the result**: the rebuild test runs only in CI (skipped without `CI`), so a stale `data/static/` fails there.
 
 ## Players, events and periods (D94-D96)
 

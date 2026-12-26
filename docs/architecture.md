@@ -54,4 +54,4 @@ One JSON line on stdout in both servers (`LOG_FORMAT`, `LOG_LEVEL`: `frontend.md
 ## Dev loop and CI
 
 - `pnpm dev` at the repo root starts the API and the site together (D84).
-- CI (`.github/workflows/`, D86, D123): `backend` (quality gate, `mp-data check`), `frontend` (`pnpm check`), `e2e` (`pnpm dev --sample --then e2e`, Ubuntu) and `e2e-windows` (its `@smoke` subset, weekly and when scripts, locks or workflows change; D125), each only when its paths change; a docs-only push starts nothing. Dependabot opens weekly dependency PRs (D92).
+- CI (`.github/workflows/`, D86, D123): `backend` (quality gate, `mp-data check`), `frontend` (`pnpm check`), `e2e` (`pnpm dev --sample --then e2e`, Ubuntu) and `e2e-windows` (its `@smoke` subset, weekly and when scripts, locks or workflows change; D125), `season-size` (season pages under 40 KB, on data pushes; D167), each only when its paths change; a docs-only push starts nothing. Dependabot opens weekly dependency PRs (D92).

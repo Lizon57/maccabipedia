@@ -4,7 +4,7 @@ Always 10 open tasks. The user picks one; its owner runs it (`CLAUDE.md`). Its n
 
 - **Priority:** 1 = next, agreed by the tech lead and product manager. **Owner:** product or tech. **Need:** must / should / nice. **Effort:** S (a day or less) / M (a few days) / L (a week+).
 - **Parked:** candidates outside the 10, in order; the first come back at next refill.
-- **Health review** every 3 finished tasks. Last: T77, 2026-12-26; 2 finished since.
+- **Health review** every 3 finished tasks. Last: T84, 2026-12-26; 0 finished since.
   - Dropped, to revisit: `roadmap-notes.md`, end.
   - Open owner decisions: O3, is the API public (if not, block the `/api/*` rewrite in production).
 
@@ -13,12 +13,12 @@ Always 10 open tasks. The user picks one; its owner runs it (`CLAUDE.md`). Its n
 | Priority | ID | Task | Owner | Need | Effort | Status |
 |---|---|---|---|---|---|---|
 | 1 | T57 | **Collectible numbers (מספרי פריטי האספנות).** Export the items per game, so the opponent and season tiles show real counts; no pictures or links (T69). | product | should | M | open |
-| 2 | T84 | **Room on season pages.** Season pages send their games once, as small data, so the heaviest falls from 39.55 to about 37 KB (estimate) and T80 to T82 fit; a check fails over 40 KB. The data change stays only if a first visit gets no heavier; the check stays either way. | tech | should | S | open |
-| 3 | T81 | **The season's story (סיכום העונה).** The opening of the wiki's own season summary on the season page, for the 58 seasons that have one; no story, no section. Where the rest is read is settled with the owner in mockups; no photos (T53, D27). After T84. | product | should | M | open |
+| 2 | T82 | **Player height and table links (גובה וקישורים בטבלאות).** Height on squad cards (basketball, volleyball), and the missing opponent links in basketball season tables. No export. | product | should | S | open |
+| 3 | T51 | **Songs on the player page (שירים בעמוד השחקן).** The player's songs on their page, on today's song tile; no songs, no section. No export. | product | should | S | open |
 | 4 | T75 | **Titles (כל התארים)** at `/titles`: every official title, by branch and competition, with a count, each year linking to its season; mockups first. One new API endpoint; turns on the menu's "תארים". | product | should | S | open |
-| 5 | T44 | **Players list (כל השחקנים)** at `/players`: every player, found by name, sorted, filtered by branch, position or decade; mockups first. One new API endpoint; turns on the menu's "שחקנים". | product | should | M | open |
-| 6 | T33 | **Home page (דף הבית)** at `/`: the owner picks from three mockups on real data, with "היום לפני…", the latest seasons and last games per sport. One new API endpoint. | product | should | M | open |
-| 7 | T51 | **Songs on the player page (שירים בעמוד השחקן).** The player's songs on their page, on today's song tile; no songs, no section. No export. | product | should | S | open |
+| 5 | T81 | **The season's story (סיכום העונה).** The opening of the wiki's own season summary on the season page, for the 58 seasons that have one; no story, no section. Where the rest is read is settled with the owner in mockups; no photos (T53, D27). | product | should | M | open |
+| 6 | T44 | **Players list (כל השחקנים)** at `/players`: every player, found by name, sorted, filtered by branch, position or decade; mockups first. One new API endpoint; turns on the menu's "שחקנים". | product | should | M | open |
+| 7 | T33 | **Home page (דף הבית)** at `/`: the owner picks from three mockups on real data, with "היום לפני…", the latest seasons and last games per sport. One new API endpoint. | product | should | M | open |
 | 8 | T70 | **Tab icon and link preview (סמל הלשונית).** Our icon in browser tabs and on a phone's home screen (today `/favicon.ico` is a 404); title, line and picture when a page is shared; the owner picks the icon. Before T67. | product | should | S | open |
 | 9 | T45 | **What the header info bar shows (פס הנתונים).** Agree with the owner which facts the dark bar shows per page and sport, in what order, then build; not the song page. | product | should | S | open |
 | 10 | T55 | **Hovers and transitions (ריחוף ומעברים).** One set for every hover and press, chosen with the owner. | product | should | S | open |
@@ -29,36 +29,34 @@ Owner, need, effort.
 
 1. **T09 All seasons (כל העונות)** (product, should, S): `/seasons`, each sport's seasons with records and titles, and the menu's "עונות". Waits for the owner's yes.
 2. **T80 External articles (כתבות חיצוניות)** (product, should, S): links to articles, about 80 seasons, mostly basketball. A wikitext export, best right after T81.
-3. **T82 Player height and table links (גובה וקישורים בטבלאות)** (product, should, S): height on squad cards, the missing opponent links in basketball tables. Heights need T84's room; the links could go alone.
-4. **T58 Opponents list (כל היריבות)** (product, should, M): `/<sport>/opponents`, every club with an official game, by name, games or country, with its record; mockups first. After T44 (its filter box).
-5. **T13 Game search (חיפוש משחקים)** (product, should, M): T31's cards, filtered by branch, season, competition, opponent, home / away, result, official, with count and record; the menu's "חיפוש משחק". A paged endpoint.
-6. **T54 Richer tiles (כרטיסים עשירים)** (product, should, M): richer variants of the song tile for the other portals; mockups first. After T55.
-7. **T67 Test site on a server (staging)** (tech, should, M): the site on its server (D18, D24), behind a login, hidden from search, updated from `main`.
-8. **T83 Found a mistake? (מצאתם טעות?)** (product, should, S): a link at every page's foot to the wiki's contact form, naming the page. After T67.
-9. **T85 What is missing (מה חסר לנו)** (product, nice, M): a page per branch listing the seasons and games with no lineup, scorers or points, each linking to its game, for editors.
-10. **T71 Numbers that open their list (מספר שפותח רשימה)** (product, should, M): a count (wins, draws, clean sheets) opens exactly those games. After T13.
-11. **T63 Site usage and errors report (דוח שימוש ותקלות)** (product, should, M): a private dashboard of pages, searches, clicks, errors; the owner first picks which. After T67.
-12. **T20 Icons (סמלים)** (product, should, S): one set, the owner's choice; first in the game page's facts strip, in place of words. After T45.
-13. **T40 Media icons on the match cards (אייקוני מדיה)** (product, should, M): an icon per kind of media the wiki has; version 1 has no links. Uses T57's export.
-14. **Competition and venue pages (מפעלים ומגרשים)** (product, should, M): Maccabi's games, record and seasons there (a competition: titles too), linked from games.
-15. **Coach page (עמוד מאמן)** (product, should, M): a head coach's games, record, seasons, titles; the owner decides one page or two for a player-coach.
-16. **T53 Picture storage** (tech, should, M): outside storage for pictures (R2, D21), songs first.
-17. **T87 All player photos (תמונות שחקנים)** (product, should, M): the other 659 player photos in the T86 card; after T53 (`roadmap-notes.md`).
-18. **T69 Collectible item pages (עמודי הפריטים)** (product, should, M): what a tile opens, for 100+ items; mockups first. After T57, T54, T53 and the rights answer (T34, D27).
-19. **T34 Coach and team photos** (product, should, M): on the season page; needs T53, and first settles the rights (D27).
-20. **T28 People: names, renames and the cross-sport merge** (tech, should, S): several names join by wiki page, a person in two sports gets one ID (D36).
-21. **Postgres store** (tech, should, L): along `docs/schema/`, passing the store contract tests (D65, D134); waits until something needs it (D101).
-22. **T14 Old wiki URL resolver (`/api/resolve`)** (tech, should, S): a wiki page title to the new URL, for one 301 per old page (D16); near launch.
-23. **T16 Site footer (פוטר)** (product, nice, S): the footer approved in T06 (`tasks/T06-site-shell.md`).
-24. **Sports filter** (product, nice, M): header chips as toggles that shape the menus. Owner: drop it? The menu's balls do this (D157).
-25. **Site search** (product, should, L): turns on the header search.
-26. **Shell emphasis font** (product, nice, S): for the header and menu, the owner's choice (D73).
+3. **T58 Opponents list (כל היריבות)** (product, should, M): `/<sport>/opponents`, every club with an official game, by name, games or country, with its record; mockups first. After T44 (its filter box).
+4. **T13 Game search (חיפוש משחקים)** (product, should, M): T31's cards, filtered by branch, season, competition, opponent, home / away, result, official, with count and record; the menu's "חיפוש משחק". A paged endpoint.
+5. **T54 Richer tiles (כרטיסים עשירים)** (product, should, M): richer variants of the song tile for the other portals; mockups first. After T55.
+6. **T67 Test site on a server (staging)** (tech, should, M): the site on its server (D18, D24), behind a login, hidden from search, updated from `main`.
+7. **T83 Found a mistake? (מצאתם טעות?)** (product, should, S): a link at every page's foot to the wiki's contact form, naming the page. After T67.
+8. **T85 What is missing (מה חסר לנו)** (product, nice, M): a page per branch listing the seasons and games with no lineup, scorers or points, each linking to its game, for editors.
+9. **T71 Numbers that open their list (מספר שפותח רשימה)** (product, should, M): a count (wins, draws, clean sheets) opens exactly those games. After T13.
+10. **T63 Site usage and errors report (דוח שימוש ותקלות)** (product, should, M): a private dashboard of pages, searches, clicks, errors; the owner first picks which. After T67.
+11. **T20 Icons (סמלים)** (product, should, S): one set, the owner's choice; first in the game page's facts strip, in place of words. After T45.
+12. **T40 Media icons on the match cards (אייקוני מדיה)** (product, should, M): an icon per kind of media the wiki has; version 1 has no links. Uses T57's export.
+13. **Competition and venue pages (מפעלים ומגרשים)** (product, should, M): Maccabi's games, record and seasons there (a competition: titles too), linked from games.
+14. **Coach page (עמוד מאמן)** (product, should, M): a head coach's games, record, seasons, titles; the owner decides one page or two for a player-coach.
+15. **T53 Picture storage** (tech, should, M): outside storage for pictures (R2, D21), songs first.
+16. **T87 All player photos (תמונות שחקנים)** (product, should, M): the other 659 player photos in the T86 card; after T53 (`roadmap-notes.md`).
+17. **T69 Collectible item pages (עמודי הפריטים)** (product, should, M): what a tile opens, for 100+ items; mockups first. After T57, T54, T53 and the rights answer (T34, D27).
+18. **T34 Coach and team photos** (product, should, M): on the season page; needs T53, and first settles the rights (D27).
+19. **T28 People: names, renames and the cross-sport merge** (tech, should, S): several names join by wiki page, a person in two sports gets one ID (D36).
+20. **Postgres store** (tech, should, L): along `docs/schema/`, passing the store contract tests (D65, D134); waits until something needs it (D101).
+21. **T14 Old wiki URL resolver (`/api/resolve`)** (tech, should, S): a wiki page title to the new URL, for one 301 per old page (D16); near launch.
+22. **T16 Site footer (פוטר)** (product, nice, S): the footer approved in T06 (`tasks/T06-site-shell.md`).
+23. **Sports filter** (product, nice, M): header chips as toggles that shape the menus. Owner: drop it? The menu's balls do this (D157).
+24. **Site search** (product, should, L): turns on the header search.
+25. **Shell emphasis font** (product, nice, S): for the header and menu, the owner's choice (D73).
 
 ## Done
 
 | ID | Task | Done on |
 |---|---|---|
-| T68 | Collectibles on the season page | 2026-12-26 |
 | T32 | The whole wiki | 2026-12-26 |
 | T74 | The wiki's menu, a ball per branch | 2026-12-26 |
 | T76 | Faster site | 2026-12-26 |
@@ -68,5 +66,6 @@ Owner, need, effort.
 | T77 | Opponent pages sooner | 2026-12-26 |
 | T73 | Old seasons tidy-up | 2026-12-26 |
 | T86 | A profile photo in the player hero | 2026-12-26 |
+| T84 | Room on season pages | 2026-12-26 |
 
 Earlier tasks: git history; each decision row names its task.

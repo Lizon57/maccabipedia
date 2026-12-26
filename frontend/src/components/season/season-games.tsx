@@ -1,43 +1,27 @@
-import { GameCard } from "@/components/ui/game-card";
-import { KindTabs } from "@/components/ui/kind-tabs";
 import { PageColumn } from "@/components/ui/page-column";
 import { SectionCard } from "@/components/ui/section-card";
-import { GAMES_TITLE, gamesText, KIND_TABS_LABEL, NO_GAMES_TEXT } from "@/lib/labels";
-import { type CompetitionGroup, gamesCount, type KindTab } from "@/lib/season/games";
-import { competitionHeadingId, GAMES_HEADING, kindPanelId } from "@/lib/season/section-ids";
+import type { Sport } from "@/lib/api/types";
+import { GAMES_TITLE, gamesText, NO_GAMES_TEXT } from "@/lib/labels";
+import { gamesCount, type KindTab } from "@/lib/season/games";
+import { packGames } from "@/lib/season/games-data";
+import { GAMES_HEADING } from "@/lib/season/section-ids";
+import { GamesPanels } from "./games-panels";
 import styles from "./season-games.module.css";
-
-/** A sub-heading per competition, then its games as cards. */
-function Groups({ groups }: { groups: CompetitionGroup[] }) {
-  return (
-    <div className={styles.groups}>
-      {groups.map((group) => {
-        const headingId = competitionHeadingId(group.competitionId);
-        return (
-          <div key={group.competitionId}>
-            <h3 id={headingId} className={styles.heading}>
-              <bdi>{group.name}</bdi> · {gamesText(group.count)}
-            </h3>
-            <ul className={styles.grid} aria-labelledby={headingId}>
-              {group.cards.map((card) => (
-                <li key={card.id} className={styles.item}>
-                  <GameCard card={card} />
-                </li>
-              ))}
-            </ul>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
 
 /** "משחקים": the season's official games under a title bar, in a tab per kind of competition. A
  * season with one kind has no tab list; with scripting off every kind shows, one after another.
  * The bar folds and shows the count of all its games while closed. `noGames`: the season has no
  * game at all (not even an unofficial one), and says so under a plain bar (nothing to fold). A season
  * with only unofficial games shows nothing, as before. */
-export function SeasonGames({ kinds, noGames = false }: { kinds: KindTab[]; noGames?: boolean }) {
+export function SeasonGames({
+  kinds,
+  sport,
+  noGames = false,
+}: {
+  kinds: KindTab[];
+  sport: Sport;
+  noGames?: boolean;
+}) {
   const [first] = kinds;
   if (first === undefined) {
     if (!noGames) return null;
@@ -57,19 +41,7 @@ export function SeasonGames({ kinds, noGames = false }: { kinds: KindTab[]; noGa
         bar
         fold={{ count: gamesText(gamesCount(kinds)) }}
       >
-        {kinds.length === 1 ? (
-          <Groups groups={first.groups} />
-        ) : (
-          <KindTabs
-            label={KIND_TABS_LABEL}
-            tabs={kinds.map(({ kind, label, groups }) => ({
-              kind,
-              id: kindPanelId(kind),
-              label,
-              content: <Groups groups={groups} />,
-            }))}
-          />
-        )}
+        <GamesPanels kinds={packGames(kinds, gamesText)} sport={sport} />
       </SectionCard>
     </PageColumn>
   );

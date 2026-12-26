@@ -14,7 +14,7 @@ Status: current. A standalone pnpm project beside `backend/` (D67); commands run
 
 | Path | What |
 |---|---|
-| `src/app/` | Routes. `layout.tsx` owns the skip link, header and one full-width `<main>`: pages add no `<main>`, content goes in `PageColumn`. The error pages: "The gate" |
+| `src/app/` | Routes. `layout.tsx` owns the skip link, header and one full-width `<main>`: pages add no `<main>`, content goes in `PageColumn`. Error pages: "The gate" |
 | `src/lib/api/` | `schema.gen.ts` is generated, never edited; `client.ts`: the one server-side `no-store` client (D68) |
 | `src/lib/` | Flat shared helpers; `routes.ts` is the URL table (D74) |
 | `src/lib/<page>/`, `src/components/<page>/` | A page's view-models and blocks (D91); shared blocks in `ui/` (the by-kind tabs `KindTabs`: leaders, games, numbers), the header in `shell/` |
@@ -28,11 +28,11 @@ Status: current. A standalone pnpm project beside `backend/` (D67); commands run
 
 ## Site shell (D71, D73)
 
-A header only (footer: T16); what it shows: `pages/shell.md`. One DOM serves both layouts.
+A header only (footer: T16): `pages/shell.md`. One DOM serves both layouts.
 
 - **Menu:** defined only in `lib/nav.ts`. A name or ball with `href: null` is a page not built: grey, never an `<a>`; a grey name tells screen readers "(בקרוב)", a grey ball is hidden from them. Built pages set `href` from `routes.links`.
-- **Seasons in the menu:** the "עונות" balls open each sport's newest season from `/api/menu` (a kept answer; T09 replaces it). A failed load greys them; the layout reads `headers()` first, so pages are per request and `next build` needs no API.
-- **Sticky header (D120):** keeps its full room, so nothing moves; `--header-stuck` (what stays) feeds `scroll-padding`; 0 without scripts.
+- **Seasons in the menu:** the "עונות" balls open each sport's newest season from `/api/menu` (a kept answer; T09 replaces it). A failed load greys them; the layout reads `headers()`, so pages are per request and the build needs no API.
+- **Sticky header (D120):** keeps its full room; `--header-stuck` feeds `scroll-padding`; 0 without scripts.
 
 ## The gate and the error pages (D108, D132)
 
@@ -51,75 +51,78 @@ No `loading.tsx`: it answers 200 before the page is drawn, so the gate's 503 and
 - **Start:** `onRouterTransitionStart` into `lib/navigation-wait.ts`, a store outside React (a `useState` set in a navigation waits for it to land). Shown after 250 ms; the same place (path and query, `#` ignored, compared with the screen, not `location`) starts nothing. `PageWait` covers the old page (hiding it loses Back's place).
 - **End:** the page's path or query changes, or Next's history write (guard against a stuck loader), in a microtask (Next writes inside `useInsertionEffect`).
 - **A list that filters through the server** wraps its results in `ListWait` with its own words; `filters.ts` says when only `show` changed (no loader).
-- **Lost connection:** `experimental.useOffline`; the wait shows the card, a button retries. A reload offline stays the browser's.
+- **Lost connection:** `experimental.useOffline`; the wait shows the card, a button retries.
 - axe on a loader hangs: use reduced motion.
 
 ## Dev loop (D84)
 
-`pnpm dev` from the repo root (its `package.json` has no `packageManager`, or pnpm writes a root lockfile and Turbopack picks the root) runs `mp-api serve --docs` and `next dev`; Ctrl+C stops both. Flags: `CLAUDE.md`.
+`pnpm dev` from the repo root (its `package.json` has no `packageManager`, or Turbopack picks the root) runs `mp-api serve --docs` and `next dev`; Ctrl+C stops both. Flags: `CLAUDE.md`.
 
 ## Browser tests (T17, D124, D125)
 
 `pnpm dev --sample --then e2e` (repo root) is the one command, locally and in CI. It runs on the sample, not `data/` (D111). Windows runs only `@smoke` (`e2e:smoke`): its point is the dev loop's processes (D86).
 
 - **One spec** against running servers: `pnpm dev --sample --low-memory`, then `pnpm e2e <spec>` from `frontend/` (`WEB_URL`: `127.0.0.1:3000`, `localhost` for `next dev`). `global-setup.mjs` stops the run unless the API behind the web is the sample, on this checkout's contract (D85).
-- **`outage.spec.ts`** (production build, else skipped): a second `next start` behind a stand-in API (up, stopped, hung, other contract, new data); waits out the gate's 1 s and 5 s memories.
-- **`large-text.spec.ts`:** the font set by CDP `Page.setFontSizes`: `html { font-size }` does not move `@media`.
+- **`outage.spec.ts`** (production build, else skipped): a second `next start` behind a stand-in API; waits out the gate's 1 s and 5 s memories.
+- **`large-text.spec.ts`:** font set by CDP `Page.setFontSizes`; `html { font-size }` does not move `@media`.
 
-**Not guarded:** a real phone, a screen reader, non-Chrome, text geometry.
+**Not guarded:** a real phone, screen reader, non-Chrome, text geometry.
 
 ## Logs (T62, D148)
 
 One shape for both servers: `architecture.md`. `lib/log.ts` is the only `console` user.
 
-- `LOG_FORMAT=json|text`, `LOG_LEVEL`: JSON by default; text under `next dev` and the dev loop. The web request line is `debug` under `next dev` (Next prints its own).
-- Request lines are not page views: prefetches and in-site moves count (for T63). Status comes from `instrumentation.ts` (`diagnostics_channel`); a reader who leaves early gives no line.
+- `LOG_FORMAT=json|text`, `LOG_LEVEL`: JSON by default; text under `next dev` and the dev loop (request line `debug` there: Next prints its own).
+- Request lines are not page views: prefetches and in-site moves count (T63); a reader who leaves early gives no line.
 - **The ID header is deleted at the start of the request**, not only in the proxy: addresses the proxy's matcher skips (`/nope.png`) would carry a reader's own ID to the line. Only the API rewrite (the API checks it) and the gate's own try keep it.
 
 ## Security headers (T52, D149)
 
 Set in `next.config.ts` for pages, 404, 503 and files; `poweredByHeader` is off.
 
-- **Not `/api/*`:** the API sends `nosniff` itself (`api.md`).
 - **The referrer policy must keep a referrer** (`strict-origin-when-cross-origin`): YouTube embeds fail without one.
 - **`Permissions-Policy` never names** what the video frame is given (autoplay, encrypted-media, picture-in-picture, fullscreen), nor `browsing-topics` (a console error in some browsers).
-- No CSP until launch; no HSTS until TLS ends (T67). Read at build: rebuild before looking.
+- No CSP until launch; no HSTS until TLS ends (T67). Read at build.
 
 ## Songs portal blocks (T50)
 
 - **Filtering runs in the web server** from the address (`lib/songs/filters.ts` alone knows the parameter names); `GET /api/songs` answers all songs, kept (D132), so a filtered list works with the API down (D135). The typed text is keyed by `lib/search-key.ts`, the twin of `match_key`.
-- **`pictureUrl(path)` (`lib/pictures.ts`) is the one source of picture addresses**; T53 changes that file only. Pictures live in subfolders of `public/songs/` (D136); banner and cover are WebP (D160).
+- **`pictureUrl(path)` (`lib/pictures.ts`) is the one source of picture addresses**; T53 changes that file only. Pictures live in subfolders of `public/songs/` (D136), WebP (D160).
 - **Player photos (T86, D166):** `public/players/photos/<person id>.webp`, listed by hand in `lib/player/photos.json` (`position` only when a face is cut; default `50% 0%`); read on the server only (`lib/player/photos.ts`), so the list never reaches the browser. To add one: WebP, at most 40 KB (a test checks), add the line; a changed photo gets a new name.
 
 ## Opponent page blocks (T19)
 
-- **`shell/hash-entries.tsx`:** Next ignores `popstate` on an entry with no state, which a plain `#` link makes; one layout listener gives the entry the page's state, so `#` links stay plain (the skip link works with scripts off).
+- **`shell/hash-entries.tsx`:** Next ignores `popstate` on an entry with no state, which a plain `#` link makes; one layout listener gives it the page's state, so `#` links stay plain (the skip link works without scripts).
 
 ## Page check (D118, D125)
 
 `node scripts/page-check.mjs --out=C:/tmp/shots home players/12` looks at **any** running site, the committed data included.
 
-- Per page and width: status, errors, scroll, one `h1`, axe; `--max-kb=N` fails a gzipped HTML over N KB (budgets, T32: player 28, season 40, opponent 32; D162).
+- Per page and width: status, errors, scroll, one `h1`, axe; `--max-kb=N` fails a gzipped HTML over N KB.
 
 ## Speed check and weight (T76, D158, D159)
 
-- **`pnpm dev --then speed`** (repo root): production build, about 14 pages of the committed data on a simulated slow phone (CPU 4x, 1.6 Mbps, 150 ms), first and repeat visit; 2 minutes. **Run it alone**: load spoils the times. Limits (`scripts/page-limits.mjs`) are KB and requests only.
-- **`e2e/weight.spec.ts`** (CI): script and style KB per page type, and the picture header.
+- **`pnpm dev --then speed`** (repo root): production build, about 14 pages of the committed data on a simulated slow phone (CPU 4x, 1.6 Mbps, 150 ms), first and repeat visit; 2 minutes, **run alone**. Limits (`page-limits.mjs`): KB and requests only.
+- **`e2e/weight.spec.ts`** (CI): script and style KB, picture header.
 - **Picture cache:** 30 days plus `stale-while-revalidate`, only root files and `songs|players/<folder>/<file>`. **Trap:** a rule by ending alone also kept a missing `/songs/x.webp` (404) 30 days.
+
+## Season page size (T84, D167)
+
+- **`pnpm dev --then season-size`** (repo root, 6 to 9 s): every season page of the committed data, over 40 KB gzipped fails. Run after `mp-data build`, at the end of the full speed check, and by `season-size.yml` on data pushes.
+- **Games are sent once, as small data** to a client block: Next sends each server block twice (HTML and flight data); every tab stays in the HTML. Kept only while the first visit gets no heavier: the numbers the same way were **reverted** (HTML 1.3 KB less, first visit 0.6 KB more). A client file imports types only from the model.
 
 ## Tall tables (T77, D164)
 
 - **`DataTable deferred`** (with `tall`, many rows): a long table is laid out only when near the screen, the opponent page's cost. `content-visibility: auto` sits on a **wrapper round the scroll region, never on the scroller**: a skipped scroller forgets its place. The wrapper stays when the row count crosses the limit (`deferred={false}`), so React keeps the region and its place.
-- **`fitsFrom16rem`** hides the hint from the first paint in a box of 16rem or more; only for a table that never needs more (the season's tables, measured on all seasons). Else the table moves up when scripts run.
-- Trap: a full-page capture never scrolls: a deferred table looks empty in it.
+- **`fitsFrom16rem`** hides the hint from the first paint in a box of 16rem or more; only for a table that never needs more (the season's tables, measured). Else the table moves when scripts run.
+- Trap: a full-page capture shows a deferred table empty.
 
 ## Rules
 
-- Server components call FastAPI at `API_INTERNAL_URL` (`127.0.0.1:8000`, not `localhost`, on Windows); `/api/*` is rewritten there. `next build` bakes it into that rewrite, pages read it at run time: set the same value for both.
-- Under `pnpm dev`, open `localhost` (hydration fails on `127.0.0.1`). A held port stops the dev loop.
+- Server components call FastAPI at `API_INTERNAL_URL` (`127.0.0.1:8000`; not `localhost` on Windows); `/api/*` is rewritten there. `next build` bakes it into that rewrite, pages read it at run time: set the same value for both.
+- Under `pnpm dev`, open `localhost` (hydration fails on `127.0.0.1`).
 
 ## Known limits
 
 - Not handled: the timeline's labels at a very large font (320px phone at 200%).
-- Accepted (D132): `notFound()` with no page list is Next's blank shell; the API dying within the 1 s memory gives a page never seen a blank 500; `/unavailable` typed directly a blank 404.
-- Page limits: `pages/`.
+- Accepted (D132): `notFound()` with no page list is Next's blank shell; the API dying within the 1 s memory gives an unseen page a blank 500; `/unavailable` typed directly a blank 404.

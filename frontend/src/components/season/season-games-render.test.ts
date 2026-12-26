@@ -56,7 +56,7 @@ function render(games: GameSummary[], noGames = false): string {
     next: null,
   };
   return renderToStaticMarkup(
-    createElement(SeasonGames, { kinds: seasonGamesModel(data), noGames }),
+    createElement(SeasonGames, { kinds: seasonGamesModel(data), sport: "football", noGames }),
   );
 }
 

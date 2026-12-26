@@ -105,7 +105,7 @@ A convention that changes the plan gets both a bullet and a decision row (D89).
   each score beside its team, no colon (their spoken result stays Maccabi first; D105).
 - A game result is written with a colon, `3:2` (no spaces, never `3–2` or `3-2`), in every
   sport, running scores in a boxscore included: one form the reader learns once, and the
-  one `scoreText` / `ScoreText` already give, so always use them.
+  one `scoreText` already gives, so always use it.
 
 ## Tests
 
