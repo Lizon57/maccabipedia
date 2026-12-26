@@ -337,6 +337,7 @@ async function main(argv) {
         "run",
         "mp-api",
         "serve",
+        "--docs",
         "--port",
         String(apiPort),
         ...(dataDir === undefined ? [] : ["--data-dir", dataDir]),

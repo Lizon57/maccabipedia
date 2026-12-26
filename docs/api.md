@@ -4,7 +4,7 @@ Status: current. Code in `backend/src/maccabipedia/api/`; the contract is the co
 
 ## Run
 
-- `mp-api serve` loads the data folder (`--data-dir`, else `$MP_DATA_DIR`, else the checkout) after `check_files` (manifest, format version, hashes; not the row rules, D112). A changed or missing file, a file that does not fit its model, a single-file table missing from both disk and manifest, or a missing `static/` stops start-up, one line per problem naming the file. Serves on `127.0.0.1:8000`.
+- `mp-api serve` loads the data folder (`--data-dir`, else `$MP_DATA_DIR`, else the checkout) after `check_files` (manifest, format version, hashes; not the row rules, D112). A changed or missing file, a file that does not fit its model, a single-file table missing from both disk and manifest, or a missing `static/` stops start-up, one line per problem naming the file. Serves on `127.0.0.1:8000`. `/docs`, `/redoc` and `/openapi.json` are 404 unless `--docs` (a flag, so no setting leaks in; the dev loop passes it; the contract hash is the same both ways). The API sends `nosniff` and no `server` header itself (D149).
 - `mp-api openapi [--check]` writes `backend/openapi.json` (deterministic); a test fails on drift (D12).
 - **After a schema change** (a model or route edit): `uv run mp-api openapi` in `backend/`, then `pnpm api:types` in `frontend/`. Until then the site's gate shows the 503 page (`frontend.md`).
 - Importing `maccabipedia.api.cli` loads neither `maccabipedia.cli`, `cargo` nor anything of `dataset` (a test checks it; the shared file checks are in `static_files.py`).
@@ -18,7 +18,7 @@ Status: current. Code in `backend/src/maccabipedia/api/`; the contract is the co
 | `/api/sports/{sport}/seasons` | Seasons with their record (official games only), those with titles and no games too. The site no longer calls it (the menu and the season's neighbours have their own answers); tests and later pages do |
 | `/api/menu` | Per sport its 4 newest seasons, newest first: the menu's one small answer instead of three full lists (T18) |
 | `/api/pages` | Every address that has a page: per sport the season slugs and game IDs, then opponent group IDs (those with a page), player IDs (those with a page) and song IDs. The gate answers 404 for any other (T18, `frontend.md`). **A new kind of page is added here and in `lib/page-exists.ts`**, or its addresses pass the gate unchecked |
-| `/api/sports/{sport}/seasons/{season}/games` | The season, its record, its title `achievements`, all its games and its `squad` |
+| `/api/sports/{sport}/seasons/{season}` | The season, its record, its title `achievements`, all its games and its `squad` |
 | `/api/sports/{sport}/games/{game_id}` | One game, with `previous` / `next` across the whole sport by date, and its `boxscore` |
 | `/api/sports/{sport}/opponents/{opponent_id}` | One opponent club's whole page (T19) |
 | `/api/players/{player_id}` | A Maccabi player's whole page |

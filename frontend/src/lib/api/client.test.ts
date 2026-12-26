@@ -81,7 +81,7 @@ describe("getSeasonGames", () => {
     const fetchMock = stubFetch(json(body));
     await expect(getSeasonGames("football", "1976-77")).resolves.toEqual(body);
     expect(fetchMock).toHaveBeenCalledWith(
-      `${API_BASE_URL}/api/sports/football/seasons/1976-77/games`,
+      `${API_BASE_URL}/api/sports/football/seasons/1976-77`,
       expect.objectContaining({ cache: "no-store" }),
     );
   });

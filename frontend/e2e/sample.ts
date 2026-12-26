@@ -26,7 +26,7 @@ const games = new Map<Sport, Promise<Map<number, GameDetail>>>();
 async function loadGames(sport: Sport): Promise<Map<number, GameDetail>> {
   const found = new Map<number, GameDetail>();
   for (const { season } of await api<SeasonSummary[]>(`/sports/${sport}/seasons`)) {
-    const list = await api<SeasonGames>(`/sports/${sport}/seasons/${season.slug}/games`);
+    const list = await api<SeasonGames>(`/sports/${sport}/seasons/${season.slug}`);
     const details = await Promise.all(
       list.games.map((game: GameSummary) => api<GameDetail>(`/sports/${sport}/games/${game.id}`)),
     );

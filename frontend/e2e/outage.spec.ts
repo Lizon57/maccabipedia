@@ -76,9 +76,9 @@ test.describe("the API stopped, hung, on another contract, or with new data", ()
   let firstView = new Map<string, number>();
 
   /** One plain request, as a reader with scripts off. */
-  async function get(address: string): Promise<{ status: number; html: string }> {
+  async function get(address: string): Promise<{ status: number; html: string; headers: Headers }> {
     const response = await fetch(`${web}${address}`);
-    return { status: response.status, html: await response.text() };
+    return { status: response.status, html: await response.text(), headers: response.headers };
   }
 
   async function expectPage(address: string, text: string) {
@@ -89,8 +89,9 @@ test.describe("the API stopped, hung, on another contract, or with new data", ()
   }
 
   async function expect503(address: string) {
-    const { status, html } = await get(address);
+    const { status, html, headers } = await get(address);
     expect(status, address).toBe(503);
+    expect(headers.get("x-content-type-options"), address).toBe("nosniff");
     expect(html, address).toContain(UNAVAILABLE);
   }
 
@@ -135,8 +136,8 @@ test.describe("the API stopped, hung, on another contract, or with new data", ()
     expect(firstView.get("/api/menu")).toBe(1);
     standIn.resetCalls();
     await expectPage(unseenSeason, "2021/22");
-    expect(standIn.otherCalls).toEqual(["/api/sports/football/seasons/2021-22/games"]);
-    expect(standIn.calls.get("/api/sports/football/seasons/2021-22/games")).toBe(1);
+    expect(standIn.otherCalls).toEqual(["/api/sports/football/seasons/2021-22"]);
+    expect(standIn.calls.get("/api/sports/football/seasons/2021-22")).toBe(1);
     await sleep(MEMORY_MS);
     standIn.resetCalls();
     await expectPage(unseenSeason, "2021/22");

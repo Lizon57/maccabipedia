@@ -87,7 +87,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/sports/{sport}/seasons/{season}/games": {
+    "/api/sports/{sport}/seasons/{season}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1846,4 +1846,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "389decc52ead302b1c01e01c38682c3da023ccb6d68343091a63b66efa733ea7";
+export const OPENAPI_SHA256 = "5189adf98b0e772d0f2cda375dcd5efb179632424f21125f9e7303b5032044f7";

@@ -61,7 +61,7 @@ def spec_text(app: FastAPI) -> str:
     return json.dumps(app.openapi(), ensure_ascii=False, indent=2) + "\n"
 
 
-def create_app(load_store: Callable[[], Store]) -> FastAPI:
+def create_app(load_store: Callable[[], Store], *, docs: bool = False) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.store = load_store()
@@ -72,6 +72,8 @@ def create_app(load_store: Callable[[], Store]) -> FastAPI:
         title="MaccabiPedia API",
         version=version("maccabipedia"),
         lifespan=lifespan,
+        # /docs, /redoc and /openapi.json only on `mp-api serve --docs` (T52).
+        openapi_url="/openapi.json" if docs else None,
         generate_unique_id_function=lambda route: route.name,
     )
     app.add_middleware(RequestLog)

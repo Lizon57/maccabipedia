@@ -58,7 +58,7 @@ def test_list_seasons_empty_for_sport_without_games(client: TestClient) -> None:
 
 @pytest.mark.parametrize(("slug", "games"), [("1993-94", 2), ("1937", 1)])
 def test_season_games(client: TestClient, slug: str, games: int) -> None:
-    response = client.get(f"/api/sports/football/seasons/{slug}/games")
+    response = client.get(f"/api/sports/football/seasons/{slug}")
     assert response.status_code == 200
     body = response.json()
     assert body["sport"] == "football"
@@ -74,7 +74,7 @@ def test_season_games(client: TestClient, slug: str, games: int) -> None:
 
 
 def test_achievements_shape(client: TestClient) -> None:
-    body = client.get("/api/sports/football/seasons/1993-94/games").json()
+    body = client.get("/api/sports/football/seasons/1993-94").json()
     assert body["achievements"][0] == {
         "competition": {"id": 11, "name": "ליגה לאומית", "official": True, "kind": "league"},
         "stage": "מקום 2",
@@ -100,15 +100,16 @@ def test_get_game_with_previous_and_hebrew_unescaped(client: TestClient) -> None
     "path",
     [
         "/api/sports/handball/seasons",
-        "/api/sports/handball/seasons/1993-94/games",
+        "/api/sports/handball/seasons/1993-94",
         "/api/sports/handball/games/1042",
-        "/api/sports/football/seasons/1976-1977/games",
-        "/api/sports/football/seasons/76-77/games",
-        "/api/sports/football/seasons/1976-7/games",
-        "/api/sports/football/seasons/1976_77/games",
-        "/api/sports/football/seasons/1976/games",
-        "/api/sports/football/seasons/2030-31/games",
-        "/api/sports/basketball/seasons/1993-94/games",
+        "/api/sports/football/seasons/1976-1977",
+        "/api/sports/football/seasons/76-77",
+        "/api/sports/football/seasons/1976-7",
+        "/api/sports/football/seasons/1976_77",
+        "/api/sports/football/seasons/1976",
+        "/api/sports/football/seasons/2030-31",
+        "/api/sports/basketball/seasons/1993-94",
+        "/api/sports/football/seasons/1993-94/games",  # the old address (T52)
         "/api/sports/football/games/abc",
         "/api/sports/football/games/999999",
         f"/api/sports/football/games/{BASKETBALL_GAME_ID}",
@@ -168,3 +169,21 @@ def test_menu_and_pages_have_one_entry_per_sport(client: TestClient) -> None:
     assert pages["sports"][0]["games"] == [FOOTBALL_GAME_ID]
     assert pages["songs"] == [SONG_ID]
     assert [entry["opponents"] for entry in pages["sports"]] == [[593], [], []]
+
+
+DOCS_PAGES = ["/docs", "/redoc", "/openapi.json"]
+
+
+@pytest.mark.parametrize("path", DOCS_PAGES)
+def test_docs_pages_are_off_unless_asked_for(client: TestClient, path: str) -> None:
+    assert client.get(path).status_code == 404
+
+
+@pytest.mark.parametrize("path", DOCS_PAGES)
+def test_docs_pages_are_on_with_the_flag(path: str) -> None:
+    with TestClient(create_app(FakeStore, docs=True)) as docs_client:
+        assert docs_client.get(path).status_code == 200
+
+
+def test_docs_flag_does_not_change_the_spec() -> None:
+    assert spec_text(create_app(FakeStore, docs=True)) == spec_text(create_app(FakeStore))

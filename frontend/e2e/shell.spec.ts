@@ -57,6 +57,33 @@ test.describe("the frame of every page", () => {
   });
 });
 
+test("a page, a 404 and a file carry the four security headers, and no sign of the servers @smoke", async ({
+  request,
+}) => {
+  // The API sends its own `nosniff`; Next adds none of the others to a proxied answer.
+  const api = (await request.get("/api/health")).headers();
+  expect(api["x-content-type-options"]).toBe("nosniff");
+  for (const name of [
+    "referrer-policy",
+    "x-frame-options",
+    "permissions-policy",
+    "x-powered-by",
+    "server",
+  ]) {
+    expect(api[name], name).toBeUndefined();
+  }
+  for (const path of ["/", "/nope", "/maccabi-symbol.svg"]) {
+    const response = await request.get(path);
+    const headers = response.headers();
+    expect(headers["x-content-type-options"], path).toBe("nosniff");
+    expect(headers["referrer-policy"], path).toBe("strict-origin-when-cross-origin");
+    expect(headers["x-frame-options"], path).toBe("DENY");
+    expect(headers["permissions-policy"], path).toBe("camera=(), microphone=(), geolocation=()");
+    expect(headers["x-powered-by"], path).toBeUndefined();
+    expect(headers.server, path).toBeUndefined();
+  }
+});
+
 test.describe("the header on a laptop", () => {
   test.use({ viewport: LAPTOP });
 

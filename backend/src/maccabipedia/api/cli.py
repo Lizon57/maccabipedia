@@ -42,6 +42,9 @@ def make_parser() -> argparse.ArgumentParser:
     )
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8000)
+    serve.add_argument(
+        "--docs", action="store_true", help="also serve /docs, /redoc and /openapi.json"
+    )
     openapi = commands.add_parser("openapi", help="write backend/openapi.json")
     openapi.add_argument(
         "--check", action="store_true", help="write nothing; exit 1 if the file differs"
@@ -73,10 +76,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             configure_logging()
             store = StaticStore.load(data_dir)
             uvicorn.run(
-                create_app(lambda: store),
+                create_app(lambda: store, docs=args.docs),
                 host=args.host,
                 port=args.port,
                 timeout_keep_alive=KEEP_ALIVE_S,
+                server_header=False,
+                headers=[("X-Content-Type-Options", "nosniff")],
                 access_log=False,
                 log_config=None,
             )

@@ -28,7 +28,7 @@ def client(sample: Path) -> Iterator[TestClient]:
 
 
 def _season(client: TestClient, sport: str, slug: str) -> dict[str, Any]:
-    response = client.get(f"/api/sports/{sport}/seasons/{slug}/games")
+    response = client.get(f"/api/sports/{sport}/seasons/{slug}")
     assert response.status_code == 200
     page: dict[str, Any] = response.json()
     return page
@@ -73,7 +73,7 @@ def test_each_sport_season_and_game(client: TestClient, sport: str) -> None:
             == (record["games"])
         )
     slug = next(s["season"]["slug"] for s in seasons.json() if s["record"]["games"] > 0)
-    page = client.get(f"/api/sports/{sport}/seasons/{slug}/games")
+    page = client.get(f"/api/sports/{sport}/seasons/{slug}")
     assert page.status_code == 200
     first = page.json()["games"][0]
     game = client.get(f"/api/sports/{sport}/games/{first['id']}")
@@ -186,12 +186,12 @@ def test_competition_kinds(
 def test_a_season_with_only_a_title_is_served_empty(client: TestClient) -> None:
     page = _season(client, "football", "1937-38")
     assert page["games"] == [] and page["record"]["games"] == 0
-    assert client.get("/api/sports/football/seasons/1942-43/games").status_code == 404
+    assert client.get("/api/sports/football/seasons/1942-43").status_code == 404
 
 
 def test_404s(client: TestClient) -> None:
     assert client.get("/api/sports/handball/seasons").status_code == 404
-    assert client.get("/api/sports/football/seasons/1976/games").status_code == 404
+    assert client.get("/api/sports/football/seasons/1976").status_code == 404
     assert client.get("/api/sports/football/games/999999999").status_code == 404
 
 
@@ -214,7 +214,7 @@ def test_every_listed_page_answers_and_no_other_kind_is_listed(client: TestClien
         listed = [s["season"]["slug"] for s in client.get(f"/api/sports/{sport}/seasons").json()]
         assert entry["seasons"] == listed
         for slug in entry["seasons"]:
-            assert client.get(f"/api/sports/{sport}/seasons/{slug}/games").status_code == 200
+            assert client.get(f"/api/sports/{sport}/seasons/{slug}").status_code == 200
         for game_id in entry["games"]:
             assert client.get(f"/api/sports/{sport}/games/{game_id}").status_code == 200
     for player_id in pages["players"]:

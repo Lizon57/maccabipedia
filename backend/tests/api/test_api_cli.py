@@ -36,7 +36,7 @@ def test_serve_keeps_idle_connections_for_an_hour(
 ) -> None:
     calls: list[dict[str, Any]] = []
     monkeypatch.setattr("maccabipedia.api.cli.StaticStore.load", lambda _data_dir: object())
-    monkeypatch.setattr("maccabipedia.api.cli.create_app", lambda _store: "app")
+    monkeypatch.setattr("maccabipedia.api.cli.create_app", lambda _store, *, docs: "app")
     configured: list[bool] = []
     monkeypatch.setattr("maccabipedia.api.cli.configure_logging", lambda: configured.append(True))
     monkeypatch.setattr("uvicorn.run", lambda app, **kwargs: calls.append({"app": app, **kwargs}))
@@ -48,9 +48,27 @@ def test_serve_keeps_idle_connections_for_an_hour(
             "host": "127.0.0.1",
             "port": 8123,
             "timeout_keep_alive": KEEP_ALIVE_S,
+            "server_header": False,
+            "headers": [("X-Content-Type-Options", "nosniff")],
             # Our own lines only (T62): uvicorn adds neither its access line nor its log config.
             "access_log": False,
             "log_config": None,
         }
     ]
     assert KEEP_ALIVE_S == 3600
+
+
+def test_serve_docs_flag_reaches_the_app(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    made: list[bool] = []
+    monkeypatch.setattr("maccabipedia.api.cli.StaticStore.load", lambda _data_dir: object())
+
+    def fake_create_app(_store: object, *, docs: bool) -> str:
+        made.append(docs)
+        return "app"
+
+    monkeypatch.setattr("maccabipedia.api.cli.create_app", fake_create_app)
+    monkeypatch.setattr("maccabipedia.api.cli.configure_logging", lambda: None)
+    monkeypatch.setattr("uvicorn.run", lambda app, **kwargs: None)
+    assert main(["serve", "--data-dir", str(tmp_path)]) == 0
+    assert main(["serve", "--data-dir", str(tmp_path), "--docs"]) == 0
+    assert made == [False, True]

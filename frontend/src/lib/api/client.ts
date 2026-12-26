@@ -144,7 +144,7 @@ export function getGame(sport: Sport, id: number): Promise<GameDetail | null> {
 /** The sport and the slug must be validated by the caller (`parseSport`, `parseSeasonSlug`). 404 gives null. */
 export function getSeasonGames(sport: Sport, slug: string): Promise<SeasonGames | null> {
   return getJson<SeasonGames>(
-    `/api/sports/${encodeURIComponent(sport)}/seasons/${encodeURIComponent(slug)}/games`,
+    `/api/sports/${encodeURIComponent(sport)}/seasons/${encodeURIComponent(slug)}`,
   );
 }
 

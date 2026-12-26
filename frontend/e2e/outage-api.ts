@@ -99,7 +99,7 @@ function newData(path: string, body: string): string {
   if (path === "/api/health") {
     return JSON.stringify({ ...JSON.parse(body), data_version: "new-data" });
   }
-  if (/^\/api\/sports\/[a-z]+\/seasons\/[^/]+\/games$/.test(path)) {
+  if (/^\/api\/sports\/[a-z]+\/seasons\/\d{4}(-\d{2})?$/.test(path)) {
     const season = JSON.parse(body) as { season: { label: string } };
     season.season.label = NEW_LABEL;
     return JSON.stringify(season);

@@ -133,7 +133,7 @@ Commands, from `backend/` (the data folder of every `mp-data` and `mp-api` comma
 | `uv run mp-data build [--accept-fall]` | Raw snapshot to `data/static/` and `data/ids.json`, checked before it replaces the old data; `--accept-fall` lets a real fall in season-page captains or staff through |
 | `uv run mp-data --data-dir <dir> build --dry-run` | Build listing every refusal in `<dir>/refusals.txt`, only outside the repo |
 | `uv run mp-data check` | Validate `data/static/` |
-| `uv run mp-api serve [--data-dir PATH] [--host H] [--port N]` | Serve the read API from the data folder's `static/` (default `127.0.0.1:8000`) |
+| `uv run mp-api serve [--data-dir PATH] [--host H] [--port N] [--docs]` | Serve the read API from the data folder's `static/` (default `127.0.0.1:8000`; `--docs` also serves `/docs`, `/redoc`, `/openapi.json`) |
 | `uv run mp-api openapi [--check]` | Write `backend/openapi.json`; with `--check`, fail if it is out of date |
 | `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest -n 6 --dist worksteal` | Quality gate (about 30 s; a single test file is faster without `-n`) |
 

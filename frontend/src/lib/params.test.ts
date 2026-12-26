@@ -81,7 +81,7 @@ describe("parseSeasonSlug", () => {
     }
   });
   it("matches the pattern the API publishes", () => {
-    const pattern = spec.paths["/api/sports/{sport}/seasons/{season}/games"].get.parameters.find(
+    const pattern = spec.paths["/api/sports/{sport}/seasons/{season}"].get.parameters.find(
       (p: { name: string }) => p.name === "season",
     ).schema.pattern;
     expect(pattern).toBe("^\\d{4}(-\\d{2})?$");

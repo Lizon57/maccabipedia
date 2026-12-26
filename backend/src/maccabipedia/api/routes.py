@@ -57,7 +57,7 @@ def list_seasons(sport: Sport, store: StoreDep) -> list[SeasonSummary]:
 
 
 @router.get(
-    "/sports/{sport}/seasons/{season}/games",
+    "/sports/{sport}/seasons/{season}",
     response_model=SeasonGames,
     responses=NOT_FOUND,
 )
