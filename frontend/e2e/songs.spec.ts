@@ -52,6 +52,17 @@ test.describe("the portal", () => {
     await expect(page.locator("#results")).toHaveCount(0);
   });
 
+  test("a season's songs, as linked from its page, have no season badge; other lists keep it", async ({
+    page,
+  }) => {
+    const badges = cards(page).locator("bdi");
+    await open(page, "/songs?sport=football&season=1976-77");
+    await expect(cards(page).first()).toBeVisible();
+    await expect(badges).toHaveCount(0);
+    await open(page, "/songs?kind=stands");
+    await expect(badges.first()).toBeVisible();
+  });
+
   test("the lists, the search and the address work together, and Back undoes a choice", async ({
     page,
   }) => {

@@ -50,11 +50,16 @@
 /* Jumps, links and Tab focus stop clear of the header and the bar (and a little air), or of the
    lines' top edge. Set here, on the root, only while a list is on the page. */
 :global(:root):has(.nav) {
-  scroll-padding-block-start: calc(var(--header-stuck) + var(--toc-bar-height) + var(--space-3));
+  /* What stands over the scrolled page: a legend's window is cut under it (legend.module.css). */
+  --page-stuck: calc(var(--header-stuck) + var(--toc-bar-height));
+
+  scroll-padding-block-start: calc(var(--page-stuck) + var(--space-3));
 }
 
 @media (min-width: 80rem) and (hover: hover) and (pointer: fine) {
   :global(:root):has(.nav) {
+    --page-stuck: var(--header-stuck);
+
     scroll-padding-block-start: calc(var(--header-stuck) + var(--space-5));
   }
 }

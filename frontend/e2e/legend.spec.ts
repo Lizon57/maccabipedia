@@ -8,6 +8,8 @@ const SQUAD = paths.season("football", "2021-22");
 
 const titleOf = (page: Page, id: string) => page.locator(`#${id}-heading button[popovertarget]`);
 const legendOf = (page: Page, id: string) => page.locator(`#${id}-heading-legend`);
+/** The drawn box: the popover round it is only a frame. */
+const windowOf = (page: Page, id: string) => legendOf(page, id).locator("> div");
 
 test("on a phone: a tap on the title opens the sheet, a tap above it closes it and does nothing else @smoke", async ({
   browser,
@@ -62,7 +64,7 @@ for (const width of [768, 1280]) {
       await title.click();
       await expect(legend).toBeVisible();
       const from = await title.boundingBox();
-      const box = await legend.boundingBox();
+      const box = await windowOf(page, "squad").boundingBox();
       if (from === null || box === null) throw new Error("no box");
       expect(box.y).toBeGreaterThanOrEqual(from.y + from.height);
       expect(box.y - (from.y + from.height)).toBeLessThan(20);
@@ -89,6 +91,49 @@ for (const width of [768, 1280]) {
   });
 }
 
+for (const width of [768, 1280]) {
+  test(`at ${width}: an open window scrolls with its title and passes under the header`, async ({
+    browser,
+  }) => {
+    const { page, close } = await onScreen(browser, width);
+    try {
+      await open(page, SQUAD);
+      const title = titleOf(page, "squad");
+      await title.evaluate((element) => element.scrollIntoView({ block: "center" }));
+      await title.click();
+      await expect(legendOf(page, "squad")).toBeVisible();
+      const box = await windowOf(page, "squad").boundingBox();
+      if (box === null) throw new Error("no box");
+      // Half of the window goes above the lower edge of what stays over the page.
+      const edge = await page.evaluate(() => {
+        const bar = document.querySelector("nav[data-stuck='true'] details > summary");
+        const over = bar?.checkVisibility() ? bar : document.querySelector("header");
+        return over?.getBoundingClientRect().bottom ?? Number.NaN;
+      });
+      await page.evaluate((by) => window.scrollBy(0, by), box.y + box.height / 2 - edge);
+      await expect
+        .poll(async () => {
+          const now = await windowOf(page, "squad").boundingBox();
+          return now === null ? Number.NaN : Math.abs(now.y + now.height / 2 - edge);
+        })
+        .toBeLessThanOrEqual(2);
+      // What is seen at a point of the window: the header (or the contents bar) above the edge.
+      const seen = (y: number) =>
+        page.evaluate(
+          ([x, at]) => {
+            const element = document.elementFromPoint(x as number, at as number);
+            return element?.closest("[popover]") ? "legend" : "page";
+          },
+          [box.x + box.width / 2, y],
+        );
+      expect(await seen(edge - 6)).toBe("page");
+      expect(await seen(edge + 6)).toBe("legend");
+    } finally {
+      await close();
+    }
+  });
+}
+
 test("a title at the foot of the window opens its legend above it", async ({ browser }) => {
   const { page, close } = await onScreen(browser, 1280);
   try {
@@ -103,7 +148,7 @@ test("a title at the foot of the window opens its legend above it", async ({ bro
     });
     await title.click();
     const from = await title.boundingBox();
-    const box = await legendOf(page, "squad").boundingBox();
+    const box = await windowOf(page, "squad").boundingBox();
     if (from === null || box === null) throw new Error("no box");
     expect(box.y).toBeGreaterThanOrEqual(0);
     expect(box.y + box.height).toBeLessThanOrEqual(from.y);

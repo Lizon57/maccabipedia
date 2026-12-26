@@ -207,16 +207,6 @@ html:has(.panel:popover-open) {
     box-shadow: var(--shadow-panel);
   }
 
-  @supports (position-area: block-end span-inline-end) {
-    .panel {
-      inset: auto;
-      margin-block: var(--space-2);
-      margin-inline: 0;
-      position-area: block-end span-inline-end;
-      position-try-fallbacks: flip-block;
-    }
-  }
-
   html:has(.panel:popover-open) {
     overflow: visible;
   }
@@ -232,6 +222,43 @@ html:has(.panel:popover-open) {
     border-radius: 0;
     background: transparent;
     box-shadow: none;
+  }
+
+  /* The popover is above everything, the header too, and no z-index changes that. So it is only a
+     see-through frame over what the header (and the contents bar) leave of the page, presses go
+     through it, and the window in it moves with its title and is cut at the frame's edge. The window
+     is fixed, not absolute: inside the frame it could not find its title, which is outside it. */
+  @supports (position-area: block-end span-inline-end) {
+    .panel {
+      inset: var(--page-stuck, var(--header-stuck)) 0 0;
+      inline-size: auto;
+      block-size: auto;
+      max-inline-size: none;
+      max-block-size: none;
+      margin: 0;
+      clip-path: inset(0);
+      border: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      pointer-events: none;
+    }
+
+    .sheet {
+      position: fixed;
+      position-anchor: inherit;
+      position-area: block-end span-inline-end;
+      position-try-fallbacks: flip-block;
+      inline-size: max-content;
+      max-inline-size: min(35rem, calc(100vw - 2 * var(--space-4)));
+      max-block-size: calc(100dvh - 2 * var(--space-4));
+      margin-block: var(--space-2);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      background: var(--color-bg-surface);
+      box-shadow: var(--shadow-panel);
+      pointer-events: auto;
+    }
   }
 
   .groups {
@@ -269,6 +296,7 @@ html:has(.panel:popover-open) {
     inline-size: auto;
     max-inline-size: none;
     overflow: visible;
+    clip-path: none;
     margin: 0;
     border: 0;
     background: none;
@@ -282,7 +310,12 @@ html:has(.panel:popover-open) {
   }
 
   .sheet {
+    position: static;
+    inline-size: auto;
+    max-inline-size: none;
+    max-block-size: none;
     overflow: visible;
+    margin: 0;
     padding: 0;
     border: 0;
     border-radius: 0;

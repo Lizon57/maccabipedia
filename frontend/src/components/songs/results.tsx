@@ -55,7 +55,12 @@ export function Results({ matches, filters, pictureOf }: Props) {
         <ul className={styles.grid}>
           {shown.map((song) => (
             <li key={song.id}>
-              <SongCard song={song} picture={pictureOf(song)} id={cardId(song)} />
+              <SongCard
+                song={song}
+                picture={pictureOf(song)}
+                id={cardId(song)}
+                showSeason={filters.season === null}
+              />
             </li>
           ))}
         </ul>

@@ -1,5 +1,6 @@
 /* Stacking, bottom to top. A component writes `z-index: auto` or one of these, never a bare number.
-   Page: content < toc < page loader < header < skip link < legends (the browser's top layer).
+   Page: content < toc < page loader < header < skip link < legends (the browser's top layer;
+   from 48rem a legend's window is cut under the header, so it seems to pass below it).
    Inside the header: scrim < panel < symbol disc < the phone drawer.
    Inside content: behind < raised < raised group < open event < hovered event. */
 :root {
