@@ -1,7 +1,10 @@
-"""The committed ``data/static/`` and ``data/ids.json`` must be what the build gives today."""
+"""The committed ``data/static/`` and ``data/ids.json`` must be what the build gives (CI only)."""
 
+import os
 import shutil
 from pathlib import Path
+
+import pytest
 
 from maccabipedia.dataset import build
 from maccabipedia.paths import repo_data_dir
@@ -11,6 +14,9 @@ def _files(root: Path) -> dict[str, bytes]:
     return {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob("*") if p.is_file()}
 
 
+# The build of the whole wiki takes about a minute: the local gate stays under it (T32), so this
+# runs in CI only (GitHub sets `CI`).
+@pytest.mark.skipif(not os.environ.get("CI"), reason="a whole-wiki build: CI only")
 def test_committed_static_matches_a_fresh_build(tmp_path: Path) -> None:
     real = repo_data_dir()
 

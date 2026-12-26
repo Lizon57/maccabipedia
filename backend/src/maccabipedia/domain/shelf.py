@@ -3,7 +3,7 @@
 - ``SHELF_ORDER``: the agreed importance order of the competitions that have title entries
   on the wiki (structure knowledge §8b), per sport. A competition's position is its rank.
 - ``clean_result`` / ``is_won`` / ``title_kind`` / ``won_kind``: the wiki's result text, and
-  what it means.
+  what it means (a title is a championship, a promotion or a trophy).
 - ``season_shelf``: the one filter (official only) and order (by rank) of a season's shelf.
   Every store calls it, so a later PostgresStore must give the same result
   (``WHERE c.is_official ORDER BY c.shelf_rank``).
@@ -25,13 +25,14 @@ _TITLE_LIKE_EXACT = ("מקום 1",)
 
 
 class TitleKind(StrEnum):
-    CHAMPIONSHIP = "championship"  # a league won (shown `אליפות`)
+    CHAMPIONSHIP = "championship"  # a top-tier league won (shown `אליפות`)
+    PROMOTION = "promotion"  # a second-tier league won (shown `עליית ליגה`, T32)
     TROPHY = "trophy"  # any other competition won (shown `זכייה`)
 
 
 # Names as the wiki writes them, matched with ``match_key``. Official competitions only:
 # the unofficial ones (football גביע לייבו, מגן שמשון, גביע יד לעשרה, גביע העשור, גביע הכה,
-# הליגה המחוזית; volleyball טורניר הסתיו) are never on a shelf and need no rank.
+# הליגה המחוזית; volleyball טורניר הסתיו, מגן ההתאחדות) are never on a shelf and need no rank.
 SHELF_ORDER: dict[Sport, tuple[str, ...]] = {
     Sport.FOOTBALL: (
         # league
@@ -87,8 +88,8 @@ SHELF_ORDER: dict[Sport, tuple[str, ...]] = {
         "הליגה האדריאטית",
     ),
     Sport.VOLLEYBALL: (
-        # league (ליגה ארצית, ליגה א, ליגה ב have no lookup row yet: their entries are refused
-        # and left out until the owner adds the rows, T12 Q1)
+        # league (ליגה ארצית, ליגה א, ליגה ב have no wiki row: ``OWN_ROWS`` gives them, as second
+        # tier leagues, T32)
         "ליגת העל",
         "הליגה הלאומית",
         "ליגה ארצית",
@@ -98,8 +99,6 @@ SHELF_ORDER: dict[Sport, tuple[str, ...]] = {
         "גביע המדינה",
         # league cup
         "גביע אטקין",
-        # other domestic (no lookup row yet, as above)
-        "מגן ההתאחדות",
         # Europe, by tier
         "ליגת האלופות",
         "גביע המחזיקות",
@@ -154,16 +153,19 @@ def is_won(result: str | None) -> bool:
     return result == WON_RESULT
 
 
-def title_kind(result: str | None, is_league: bool) -> TitleKind | None:
-    """Null when not won; ``CHAMPIONSHIP`` for a league, ``TROPHY`` for any other competition."""
+def title_kind(result: str | None, competition: Competition) -> TitleKind | None:
+    """Null when not won, else ``won_kind`` of the competition."""
     if not is_won(result):
         return None
-    return won_kind(is_league)
+    return won_kind(competition)
 
 
-def won_kind(is_league: bool) -> TitleKind:
-    """The one league / other rule: a league title is a championship, any other a trophy."""
-    return TitleKind.CHAMPIONSHIP if is_league else TitleKind.TROPHY
+def won_kind(competition: Competition) -> TitleKind:
+    """The one rule: a top-tier league is a championship, a second-tier league a promotion,
+    any other competition a trophy."""
+    if not competition.is_league:
+        return TitleKind.TROPHY
+    return TitleKind.PROMOTION if competition.is_second_tier else TitleKind.CHAMPIONSHIP
 
 
 def shelf_rank(sport: Sport, competition_name: str) -> int | None:

@@ -12,7 +12,7 @@ export function TitleShelf({ cards }: { cards: readonly ShelfCard[] }) {
     <ul className={styles.shelf} aria-label="הישגי העונה">
       {cards.map((card) => (
         <li
-          key={card.name}
+          key={card.key}
           className={`${styles.card} ${card.won ? `${styles.won} ${cornerCard}` : styles.plain}`}
         >
           {card.won && (

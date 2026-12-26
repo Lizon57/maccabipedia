@@ -47,6 +47,7 @@ def _competition(id: int, name: str, group_id: int, *, official: bool = True) ->
         is_cup=False,
         is_international=False,
         is_official=official,
+        is_second_tier=False,
         shelf_rank=None,
         group_id=group_id,
     )
@@ -148,6 +149,7 @@ def test_the_index_has_official_games_only_and_no_page_for_friendlies_only() -> 
 
 def _box(game_id: int, *people: int) -> BoxscoreRows:
     return BoxscoreRows(
+        season_start=2000,
         lineups=[
             Lineup.model_validate(
                 {
@@ -163,7 +165,7 @@ def _box(game_id: int, *people: int) -> BoxscoreRows:
                 }
             )
             for line, person in enumerate(people, start=1)
-        ]
+        ],
     )
 
 

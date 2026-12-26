@@ -8,7 +8,13 @@ from maccabipedia.text.names import match_key
 
 
 def competition(
-    id_: int, name: str, *, official: bool = True, league: bool = False, rank: int | None = None
+    id_: int,
+    name: str,
+    *,
+    official: bool = True,
+    league: bool = False,
+    second_tier: bool = False,
+    rank: int | None = None,
 ) -> Competition:
     return Competition(
         id=id_,
@@ -18,6 +24,7 @@ def competition(
         is_cup=not league,
         is_international=False,
         is_official=official,
+        is_second_tier=second_tier,
         shelf_rank=rank,
         group_id=id_,
     )
@@ -96,11 +103,16 @@ def test_other_stages_pass(value: str) -> None:
     assert shelf.clean_result(value) is not None
 
 
-def test_title_kind_for_a_league_and_a_cup() -> None:
-    assert shelf.title_kind("זכיה", True) is TitleKind.CHAMPIONSHIP
-    assert shelf.title_kind("זכיה", False) is TitleKind.TROPHY
-    assert shelf.title_kind("גמר", True) is None
-    assert shelf.title_kind(None, False) is None
+def test_title_kind_for_a_league_a_second_tier_league_and_a_cup() -> None:
+    top = competition(1, "ליגת העל", league=True)
+    second = competition(2, "ליגה ב", league=True, second_tier=True)
+    cup = competition(3, "גביע המדינה")
+    assert shelf.title_kind("זכיה", top) is TitleKind.CHAMPIONSHIP
+    assert shelf.title_kind("זכיה", second) is TitleKind.PROMOTION
+    assert shelf.title_kind("זכיה", cup) is TitleKind.TROPHY
+    assert shelf.title_kind("גמר", top) is None
+    assert shelf.title_kind(None, cup) is None
+    assert shelf.won_kind(second) is TitleKind.PROMOTION
 
 
 def test_season_shelf_drops_an_unofficial_won_entry_and_keeps_an_official_one() -> None:

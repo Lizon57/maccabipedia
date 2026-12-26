@@ -75,9 +75,11 @@ export function decidedBy({ awarded, penalties }: Omit<ResultFields, "result">):
   return penalties !== null ? "בפנ׳" : null;
 }
 
-/** The word on a won shelf card: "אליפות" for a league, "זכייה" for any other competition. */
+/** The word on a won shelf card: "אליפות" for a top league, "עליית ליגה" for a second-tier one,
+ * "זכייה" for any other competition. */
 export const TITLE_LABEL: Record<TitleName, string> = {
   championship: "אליפות",
+  promotion: "עליית ליגה",
   trophy: "זכייה",
 };
 
@@ -85,6 +87,7 @@ export const TITLE_LABEL: Record<TitleName, string> = {
  * competition. The competition is not named: it is on the page already. */
 export const GAME_TITLE_LABEL: Record<TitleName, string> = {
   championship: "זכייה באליפות",
+  promotion: "עליית ליגה",
   trophy: "זכייה בתואר",
 };
 
@@ -387,6 +390,11 @@ export function opponentsNoteText(shown: number, all: number): string {
 
 export const POINTS_STAR_NOTE =
   "* בחלק מהמשחקים הניקוד לא ידוע, והסכום הוא של המשחקים הידועים בלבד.";
+export const SQUAD_STAR_NOTE =
+  "* בחלק מהמשחקים של השחקן לא נרשמו כל השערים, והמספר הוא של מה שנרשם.";
+export const FOOTBALL_STAR_NOTE =
+  "* בחלק מהמשחקים לא נרשמו כל השערים, הבישולים או הכרטיסים, והמספר הוא של מה שנרשם.";
+export const FOOTBALL_DASH_NOTE = "קו (–) מסמן נתון שלא ידוע.";
 export const BASKETBALL_PARTIAL_NOTE =
   "קליעות, ריבאונדים, אסיסטים וחטיפות לא נרשמו בכל המשחקים, והסכום הוא של מה שנרשם. קו (–) מסמן נתון שנרשם בפחות ממחצית המשחקים.";
 
@@ -539,6 +547,16 @@ export function leadersCappedText(shown: number, count: number): string {
 /** Under the cards of a kind: the lists nobody recorded. */
 export function leadersMissingText(titles: readonly string[]): string {
   return `במסגרת הזו אין נתונים על ${titles.join(", ")}.`;
+}
+
+/** A list recorded in too few of the season's games to name anyone (the season page only). */
+export function leadersNotEnoughText(titles: readonly string[]): string {
+  return `במסגרת הזו אין מספיק נתונים לדירוג לפי ${titles.join(", ")}.`;
+}
+
+/** Under the squad when the season's goals or points are recorded in too few games to name a top scorer. */
+export function topScorerNotEnoughText(sport: Sport): string {
+  return `אין מספיק נתונים כדי לקבוע את ${TOP_SCORER_LABEL[sport]}.`;
 }
 /** The accessible name of the leaders' cards, which swipe sideways on a phone. */
 export const LEADERS_CARDS_LABEL = "קלפי השיאנים, אפשר לגלול הצידה";

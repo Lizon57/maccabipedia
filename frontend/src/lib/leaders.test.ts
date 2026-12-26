@@ -13,6 +13,7 @@ function list(
   return {
     stat,
     recorded,
+    ranked: true,
     count,
     rows: rows.map(([person_id, value]) => ({ person_id, value })),
   };
@@ -139,5 +140,32 @@ describe("leadersModel", () => {
     );
     expect(assists?.kinds[0]?.cards[0]?.title).toBe("אסיסטים");
     expect(leadersModel(football([all]), "volleyball", "x")?.narrow).toBe(true);
+  });
+});
+
+describe("leadersModel: a list recorded in too few games to rank (T32)", () => {
+  it("says there is not enough data, not that there is none", () => {
+    const unranked = { ...list("goals", 4, []), ranked: false };
+    const all = {
+      kind: "all" as const,
+      games: 10,
+      lists: [list("appearances", 10, TIES), unranked, list("assists", 0, [])],
+    };
+    const kind = leadersModel(football([all]), "football", "leaders")?.kinds[0];
+    expect(kind?.cards.map((c) => c.stat)).toEqual(["appearances"]);
+    expect(kind?.notEnough).toBe("במסגרת הזו אין מספיק נתונים לדירוג לפי שערים.");
+    expect(kind?.missing).toBe("במסגרת הזו אין נתונים על בישולים.");
+  });
+});
+
+describe("leadersModel: nothing ranked", () => {
+  it("keeps the section for the note when every recorded list is too thin to rank", () => {
+    const thin = { ...list("goals", 4, []), ranked: false };
+    const all = { kind: "all" as const, games: 10, lists: [thin] };
+    const model = leadersModel(football([all]), "football", "leaders");
+    expect(model?.kinds[0]?.cards).toEqual([]);
+    expect(model?.kinds[0]?.notEnough).not.toBeNull();
+    const none = { kind: "all" as const, games: 10, lists: [list("goals", 0, [])] };
+    expect(leadersModel(football([none]), "football", "leaders")).toBeNull();
   });
 });

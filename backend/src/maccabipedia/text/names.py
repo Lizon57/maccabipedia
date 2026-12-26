@@ -26,6 +26,11 @@ _QUOTE_TABLE = str.maketrans(
 # Hebrew points and cantillation marks (U+0591-U+05BD, U+05BF, U+05C1-U+05C2, U+05C4-U+05C7).
 _NIQQUD = re.compile("[\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4-\u05c7]")
 _SPACES = re.compile(r"\s+")
+# Invisible marks that split one name in two (T32: `ישראל בן ציון` with a left-to-right mark): the
+# bidi controls (U+200E, U+200F, U+202A-U+202E, U+2066-U+2069, U+061C), the zero width space
+# (U+200B), the word joiner (U+2060) and the byte order mark (U+FEFF). Measured on the whole wiki:
+# 200E, 200F, 200B and FEFF occur. U+200C and U+200D are real letters' joiners and stay.
+_INVISIBLE = re.compile("[\u200e\u200f\u202a-\u202e\u2066-\u2069\u061c\u200b\u2060\ufeff]")
 
 
 def decode_entities(text: str) -> str:
@@ -49,9 +54,10 @@ def collapse_whitespace(text: str) -> str:
 
 
 def canonical_text(text: str) -> str:
-    """The stored and shown form: entities decoded, quotes folded, NFC, ``_`` as a space,
-    whitespace trimmed and collapsed."""
+    """The stored and shown form: entities decoded, quotes folded, invisible marks removed, NFC,
+    ``_`` as a space, whitespace trimmed and collapsed."""
     text = decode_entities(text).translate(_QUOTE_TABLE).replace("''", '"')
+    text = _INVISIBLE.sub("", text)
     text = text.replace("_", " ")
     return collapse_whitespace(unicodedata.normalize("NFC", text))
 

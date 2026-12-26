@@ -36,7 +36,7 @@ function game(over: Partial<GameSummary> = {}): GameSummary {
 }
 
 function entry(competition: CompetitionRef): Achievement {
-  return { competition, stage: null, title: null };
+  return { competition, edition: null, stage: null, title: null };
 }
 
 function season(games: GameSummary[], shelf: Achievement[] = []): SeasonGames {
@@ -55,7 +55,7 @@ function season(games: GameSummary[], shelf: Achievement[] = []): SeasonGames {
     },
     achievements: shelf,
     games,
-    squad: { coaches: [], staff: [], players: [], lineups_partial: false },
+    squad: { coaches: [], staff: [], players: [], scorers_ranked: true, lineups_partial: false },
     leaders: null,
     song_count: 0,
     previous: null,

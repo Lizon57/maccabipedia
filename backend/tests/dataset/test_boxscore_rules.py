@@ -3,7 +3,6 @@ from maccabipedia.domain.rules import (
     has_extra_time,
     other_side,
     running_scores,
-    unknown_stats,
     volleyball_total_points,
 )
 
@@ -44,15 +43,6 @@ def test_extra_time_is_a_minute_above_100() -> None:
     assert has_extra_time([10, None, 119])
     assert not has_extra_time([10, None, 100])
     assert not has_extra_time([])
-
-
-def test_a_stat_that_is_zero_or_null_on_every_played_line_is_unknown() -> None:
-    played = [
-        {"points": 10, "assists": 0, "steals": None},
-        {"points": 0, "assists": None, "steals": 0},
-    ]
-    assert unknown_stats(played) == {"assists", "steals"}
-    assert unknown_stats([]) == frozenset()
 
 
 def test_volleyball_points_are_the_sum_of_the_sets() -> None:

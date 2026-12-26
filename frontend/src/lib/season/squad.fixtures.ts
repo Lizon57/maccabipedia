@@ -17,6 +17,7 @@ export function player(over: Partial<SquadPlayer> & { name?: string }): SquadPla
     home_player: false,
     naturalized: false,
     foreign: false,
+    scored_partial: false,
     top_scorer: false,
     ...rest,
   };
@@ -41,6 +42,7 @@ export const emptySquad = (): Squad => ({
   coaches: [],
   staff: [],
   players: [],
+  scorers_ranked: true,
   lineups_partial: false,
 });
 

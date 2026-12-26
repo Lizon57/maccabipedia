@@ -120,7 +120,7 @@ Never edit that repository from here.
 | `backend/` | The Python project (uv): `mp-data` pipeline and the read API `mp-api` (`docs/data-pipeline.md`, `docs/api.md`) |
 | `.github/workflows/` | CI, one file per job by path: `backend.yml`, `frontend.yml`, `e2e.yml`, `e2e-windows.yml` (also weekly); a docs-only push starts nothing (D86, D123) |
 | `.github/dependabot.yml` | Dependabot: weekly dependency PRs for `frontend`, `backend` and the workflows (D92) |
-| `data/` | Committed raw Cargo snapshot, ID registry (`ids.json`) and static JSON |
+| `data/` | Committed raw Cargo snapshot, ID registry (`ids.json`) and static JSON: the whole wiki, 8,729 games. After a change in `backend/.../dataset/` run `mp-data build` and commit the result (`docs/data-pipeline.md`) |
 
 Environment, both servers: `LOG_FORMAT=json|text` (JSON; text under `pnpm dev`), `LOG_LEVEL` (`info`); logs on stdout (`docs/architecture.md`).
 
@@ -128,14 +128,13 @@ Commands, from `backend/` (the data folder of every `mp-data` and `mp-api` comma
 
 | Command | Does |
 |---|---|
-| `uv run mp-data export [--refresh]` | Fetch the raw Cargo snapshot |
-| `uv run mp-data --data-dir <dir> export --seasons all` | Whole-wiki snapshot, only outside the repo (`docs/data-pipeline.md`) |
+| `uv run mp-data export [--refresh]` | Fetch the raw Cargo snapshot, every season of the wiki (about 30 minutes; a rerun fetches only what is missing); may write into the repo's `data/` |
 | `uv run mp-data build [--accept-fall]` | Raw snapshot to `data/static/` and `data/ids.json`, checked before it replaces the old data; `--accept-fall` lets a real fall in season-page captains or staff through |
 | `uv run mp-data --data-dir <dir> build --dry-run` | Build listing every refusal in `<dir>/refusals.txt`, only outside the repo |
 | `uv run mp-data check` | Validate `data/static/` |
 | `uv run mp-api serve [--data-dir PATH] [--host H] [--port N] [--docs]` | Serve the read API from the data folder's `static/` (default `127.0.0.1:8000`; `--docs` also serves `/docs`, `/redoc`, `/openapi.json`) |
 | `uv run mp-api openapi [--check]` | Write `backend/openapi.json`; with `--check`, fail if it is out of date |
-| `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest -n 6 --dist worksteal` | Quality gate (about 30 s; a single test file is faster without `-n`) |
+| `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest -n 6 --dist worksteal` | Quality gate (about 75 s; a single test file is faster without `-n`) |
 
 From `frontend/` (pnpm; `docs/frontend.md`):
 

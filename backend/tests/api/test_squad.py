@@ -83,6 +83,7 @@ def football_season() -> tuple[list[Game], dict[int, BoxscoreRows]]:
         game(2, 7, score_maccabi=0, score_opponent=1),
     ]
     first = BoxscoreRows(
+        season_start=2000,
         lineups=[
             lineup(1, 1, KEEPER, number=1, starter=True, goalkeeper=True),
             lineup(1, 2, STRIKER, number=9, starter=True, goalkeeper=False),
@@ -92,6 +93,7 @@ def football_season() -> tuple[list[Game], dict[int, BoxscoreRows]]:
         events=[goal(1, 2), goal(1, 2, "own_goal"), goal(1, 2, "penalty"), event(1, 3, "yellow")],
     )
     second = BoxscoreRows(
+        season_start=2000,
         lineups=[
             lineup(2, 1, KEEPER, number=1, starter=False, goalkeeper=True),
             lineup(2, 2, DEFENDER, number=4, starter=True, goalkeeper=False),
@@ -183,5 +185,6 @@ def test_an_empty_season_has_an_empty_squad() -> None:
         "coaches": [],
         "staff": [],
         "players": [],
+        "scorers_ranked": False,  # no games: nothing is recorded
         "lineups_partial": False,
     }

@@ -31,15 +31,10 @@ def make_parser() -> argparse.ArgumentParser:
         help="data folder (default: $MP_DATA_DIR, else <repo>/data)",
     )
     commands = parser.add_subparsers(dest="command", required=True)
-    export = commands.add_parser("export", help="fetch the raw Cargo snapshot")
-    export.add_argument("--refresh", action="store_true", help="fetch every file again")
-    export.add_argument(
-        "--seasons",
-        choices=snapshot.SCOPES,
-        default="slice",
-        help="slice: the seasons in config.py (default); all: every season on the wiki "
-        "(needs --data-dir outside the repo)",
+    export = commands.add_parser(
+        "export", help="fetch the raw Cargo snapshot: every season on the wiki"
     )
+    export.add_argument("--refresh", action="store_true", help="fetch every file again")
     build_command = commands.add_parser("build", help="raw snapshot -> static JSON, then check")
     build_command.add_argument(
         "--dry-run",
@@ -63,9 +58,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     data_dir: Path = args.data_dir if args.data_dir is not None else default_data_dir()
     try:
         if args.command == "export":
-            if args.seasons == "all":
-                refuse_inside_repo(data_dir, "export --seasons all")
-            snapshot.run(data_dir, args.refresh, seasons=args.seasons)
+            snapshot.run(data_dir, args.refresh)
         elif args.command == "build":
             if args.dry_run:
                 refuse_inside_repo(data_dir, "build --dry-run")

@@ -20,6 +20,8 @@ export function SquadSection({ model }: { model: SquadModel }) {
         legend={iconLegend(model.legend)}
       >
         {model.partialNote !== null && <p className={styles.note}>{model.partialNote}</p>}
+        {model.topScorerNote !== null && <p className={styles.note}>{model.topScorerNote}</p>}
+        {model.starNote !== null && <p className={styles.note}>{model.starNote}</p>}
         {model.staff !== null && <StaffCard model={model.staff} />}
         <div className={styles.rows}>
           {model.rows.map((row) => (

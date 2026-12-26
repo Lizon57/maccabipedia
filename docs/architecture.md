@@ -21,7 +21,7 @@ Next.js site (127.0.0.1:3000)   proxy.ts (gate) -> pages, rendered per request, 
 
 - `export` reads the wiki (Cargo, `api.php`) into committed raw JSON. Nothing writes to the wiki (D51).
 - `build` turns raw into table-shaped static JSON and the ID registry; `check` validates it.
-- Today the committed data is a slice: 9 sport-seasons, 469 games (D50, D101).
+- The committed data is the whole wiki: 8,729 games (D101, T32).
 
 ## Data folder and its safe swap (D109)
 

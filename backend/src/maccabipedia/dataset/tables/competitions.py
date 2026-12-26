@@ -11,21 +11,50 @@ from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import Competition
 from maccabipedia.text.names import match_key
 
-# Game competitions that have no lookup row on the wiki and are unofficial by decision (D100):
-# friendlies and the first-games cup (football). Any other game competition with no unique
-# lookup row refuses its games, volleyball's `ליגה ארצית` too: the owner counts it as an
-# official league until its row is added on the wiki (T12 Q1).
-NO_LOOKUP_UNOFFICIAL: dict[Sport, frozenset[str]] = {
-    Sport.FOOTBALL: frozenset(match_key(name) for name in ("ידידות", "משחקי הבכורה")),
-}
-
 
 @dataclass(frozen=True)
 class CompetitionDraft:
     name: str
     current_name: str | None
     flags: tuple[bool, bool, bool, bool]  # league, cup, international, official
-    looked_up: bool = True  # False: no unique lookup row, the flags are a default, not known
+    is_second_tier: bool = False
+
+
+@dataclass(frozen=True)
+class OwnRow:
+    """A competition the wiki has no lookup row for: what we say about it (T32)."""
+
+    name: str
+    flags: tuple[bool, bool, bool, bool]  # league, cup, international, official
+    is_second_tier: bool = False
+
+
+_UNOFFICIAL = (False, False, False, False)
+_LEAGUE = (True, False, False, True)
+
+# Our own lookup rows (owner, 2026-12-26): competitions that games or title entries name and the
+# wiki's lookup has no row for. A unique wiki row always wins; two or more wiki rows are still a
+# refusal. Any other name with no unique row refuses its games and its title entry.
+# - Football: friendlies and the first-games cup are unofficial (D100). The Emergency League
+#   (`ליגת החירום`, 1948) has a wiki row now (official, no other flag), so it needs none of ours.
+# - Volleyball: `ליגה א`, `ליגה ב`, `ליגה ארצית` are official second-tier leagues (winning one is a
+#   promotion); `מגן ההתאחדות` is an unofficial cup. `הליגה הארצית` is not here: it is another
+#   league, an old name of the top one.
+OWN_ROWS: dict[Sport, tuple[OwnRow, ...]] = {
+    Sport.FOOTBALL: (
+        OwnRow("ידידות", _UNOFFICIAL),
+        OwnRow("משחקי הבכורה", _UNOFFICIAL),
+    ),
+    Sport.VOLLEYBALL: (
+        OwnRow("ליגה א", _LEAGUE, is_second_tier=True),
+        OwnRow("ליגה ב", _LEAGUE, is_second_tier=True),
+        OwnRow("ליגה ארצית", _LEAGUE, is_second_tier=True),
+        OwnRow("מגן ההתאחדות", (False, True, False, False)),
+    ),
+}
+_OWN_BY_KEY: dict[Sport, dict[str, OwnRow]] = {
+    sport: {match_key(row.name): row for row in own} for sport, own in OWN_ROWS.items()
+}
 
 
 FLAG_COLUMNS = ("League", "Trophy", "International", "Official")
@@ -59,6 +88,22 @@ def lookup_draft(row: Row, fallback_name: str) -> CompetitionDraft:
     )
 
 
+def resolve(
+    sport: Sport, competition_lookup: Lookup, key: str, fallback_name: str
+) -> CompetitionDraft | None:
+    """The competition of a ``match_key``: its unique wiki row, else our own row, else None.
+
+    A name with two or more wiki rows is None too: it is never given our own row.
+    """
+    row = competition_lookup.unique(key)
+    if row is not None:
+        return lookup_draft(row, fallback_name)
+    own = _OWN_BY_KEY.get(sport, {}).get(key)
+    if own is None or competition_lookup.index.get(key):
+        return None
+    return CompetitionDraft(own.name, None, own.flags, own.is_second_tier)
+
+
 def collect(
     sport: Sport,
     drafts: dict[str, CompetitionDraft],
@@ -73,8 +118,7 @@ def collect(
     A game is refused (``False``) for an empty name, a name whose lookup row has a bad flag
     (``refused``, from ``check_flags``: listed there already, nothing added here) and a name
     with no unique lookup row, which is listed in ``problems``. The one exception: a name in
-    the sport's ``NO_LOOKUP_UNOFFICIAL`` with no row at all. Two or more rows are always a
-    refusal, listed or not.
+    the sport's ``OWN_ROWS`` with no row at all. Two or more rows are always a refusal.
     """
     key = match_key(competition_name)
     if not key:
@@ -84,19 +128,16 @@ def collect(
         return False
     if key in drafts:
         return True
-    row = competition_lookup.unique(key)
-    found = len(competition_lookup.index.get(key, []))
-    if row is not None:
-        drafts[key] = lookup_draft(row, competition_name)
-    elif found == 0 and key in NO_LOOKUP_UNOFFICIAL.get(sport, frozenset()):
-        drafts[key] = CompetitionDraft(competition_name, None, (False, False, False, False), False)
-    else:
+    draft = resolve(sport, competition_lookup, key, competition_name)
+    if draft is None:
+        found = len(competition_lookup.index.get(key, []))
         why = "no row" if found == 0 else f"{found} rows"
         problems.append(
             f"{page_id}: competition {competition_name!r} has {why} in the competitions "
-            "lookup (add the row on the wiki, or list it in NO_LOOKUP_UNOFFICIAL)"
+            "lookup (add the row on the wiki, or list it in OWN_ROWS)"
         )
         return False
+    drafts[key] = draft
     return True
 
 
@@ -117,7 +158,8 @@ def rows(
                 is_cup=d.flags[1],
                 is_international=d.flags[2],
                 is_official=d.flags[3],
-                shelf_rank=shelf.shelf_rank(sport, d.name) if d.looked_up else None,
+                is_second_tier=d.is_second_tier,
+                shelf_rank=shelf.shelf_rank(sport, d.name),
                 group_id=group_of[ids[k]],
             )
             for k, d in drafts.items()

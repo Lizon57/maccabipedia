@@ -11,5 +11,6 @@
   { "raw": "The Gate", "key": "the gate" },
   { "raw": "e\u0301", "key": "\u00e9" },
   { "raw": "שיר 2", "key": "שיר 2" },
+  { "raw": "\u200e\ufeffזוהר\u200f ארגוב\u200b", "key": "זוהר ארגוב" },
   { "raw": "", "key": "" }
 ]

@@ -129,7 +129,14 @@ def test_season_list_records_are_official_only(client: TestClient) -> None:
         s["season"]["slug"]: s["record"]["games"]
         for s in client.get("/api/sports/football/seasons").json()
     }
-    assert by_slug == {"1937-38": 0, "1976-77": 9, "1993-94": 4, "2021-22": 2}  # 4 games in 2021/22
+    assert by_slug == {  # 4 games in 2021/22
+        "1937-38": 0,
+        "1947-48": 4,
+        "1966-68": 0,
+        "1976-77": 9,
+        "1993-94": 4,
+        "2021-22": 2,
+    }
 
 
 def test_football_1993_94_shelf_has_three_cards_and_no_title(client: TestClient) -> None:
@@ -189,6 +196,24 @@ def test_a_season_with_only_a_title_is_served_empty(client: TestClient) -> None:
     assert client.get("/api/sports/football/seasons/1942-43").status_code == 404
 
 
+def test_a_promotion_a_repeated_cup_and_unknown_goals_on_the_pages(client: TestClient) -> None:
+    # Volleyball 1972/73: `ליגה ב` (second tier) won is a promotion; the shield is no card
+    volleyball = _season(client, "volleyball", "1972-73")
+    promotion = [a for a in volleyball["achievements"] if a["title"] == "promotion"]
+    assert [a["competition"]["name"] for a in promotion] == ["ליגה ב"]
+    assert [a["competition"]["name"] for a in volleyball["achievements"]] == ["ליגה ב"]
+    # Football 1966/68: the State Cup twice, told apart by its edition
+    cups = _season(client, "football", "1966-68")["achievements"]
+    assert [(a["edition"], a["title"], a["stage"]) for a in cups] == [
+        ("1966/67", "trophy", None),
+        ("1967/68", None, "גמר"),
+    ]
+    # Football 1947/48: goals known in 2 of 4 games, so the season names no top scorer
+    squad = _season(client, "football", "1947-48")["squad"]
+    assert squad["scorers_ranked"] is False
+    assert not any(p["top_scorer"] for p in squad["players"])
+
+
 def test_404s(client: TestClient) -> None:
     assert client.get("/api/sports/handball/seasons").status_code == 404
     assert client.get("/api/sports/football/seasons/1976").status_code == 404
@@ -201,9 +226,9 @@ def test_the_menu_is_each_sports_four_newest_seasons_newest_first(client: TestCl
     for entry in menu["sports"]:
         listed = [s["season"] for s in client.get(f"/api/sports/{entry['sport']}/seasons").json()]
         assert entry["seasons"] == listed[-4:][::-1]
-    # Football has exactly four seasons in the sample, so all of them show.
+    # Football has six seasons in the sample, the four newest show.
     football = next(entry for entry in menu["sports"] if entry["sport"] == "football")
-    assert [s["slug"] for s in football["seasons"]] == ["2021-22", "1993-94", "1976-77", "1937-38"]
+    assert [s["slug"] for s in football["seasons"]] == ["2021-22", "1993-94", "1976-77", "1966-68"]
 
 
 def test_every_listed_page_answers_and_no_other_kind_is_listed(client: TestClient) -> None:

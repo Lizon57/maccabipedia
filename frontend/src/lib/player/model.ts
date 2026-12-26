@@ -19,6 +19,8 @@ import {
   CAREER_FIRST_COLUMN,
   DETAIL_LABEL,
   FOOT_LABEL,
+  FOOTBALL_DASH_NOTE,
+  FOOTBALL_STAR_NOTE,
   ICON_LABEL,
   KIND_LABEL,
   KIND_ORDER,
@@ -46,6 +48,7 @@ import {
   perGameCell,
   playerColumns,
   scoredCell,
+  UNKNOWN_CELL,
 } from "./columns";
 
 /** A fact of the strip or the details; one with a null value is not known, and does not show. */
@@ -206,7 +209,13 @@ function stripOf(page: PlayerPage, titles: number): Stat[] {
   const titlesStat: Stat = { label: STRIP_LABEL.titles, value: { text: String(titles) } };
   if (sport === "football") {
     const football = total.football;
-    const assists: Stat = { label: STRIP_LABEL.assists, value: plain(football?.assists) };
+    const assists: Stat = {
+      label: STRIP_LABEL.assists,
+      value:
+        football?.assists === null || football?.assists === undefined
+          ? null
+          : { text: formatNumber(football.assists), star: football.assist_games < total.games },
+    };
     if (isGoalkeeper(page)) {
       return [
         { label: STRIP_LABEL.cleanSheets, value: plain(football?.clean_sheets) },
@@ -217,7 +226,7 @@ function stripOf(page: PlayerPage, titles: number): Stat[] {
       ];
     }
     return [
-      { label: STRIP_LABEL.goals, value: total.scored === null ? null : scoredCell(sport, total) },
+      { label: STRIP_LABEL.goals, value: total.scored === null ? null : scoredCell(total) },
       {
         label: STRIP_LABEL.goalsPerGame,
         value: total.scored === null ? null : perGameCell(sport, total),
@@ -229,7 +238,7 @@ function stripOf(page: PlayerPage, titles: number): Stat[] {
   }
   const points: Stat = {
     label: STRIP_LABEL.points,
-    value: total.scored === null ? null : scoredCell(sport, total),
+    value: total.scored === null ? null : scoredCell(total),
   };
   const perGame: Stat = {
     label: STRIP_LABEL.pointsPerGame,
@@ -340,6 +349,10 @@ function legendOf(page: PlayerPage, titles: number): LegendItem[] {
   return items;
 }
 
+function hasDash(cells: Cell[][]): boolean {
+  return cells.some((row) => row.some((cell) => cell.text === UNKNOWN_CELL.text));
+}
+
 function hasStar(cells: Cell[][]): boolean {
   return cells.some((row) => row.some((cell) => cell.star === true));
 }
@@ -380,7 +393,10 @@ export function playerModel(page: PlayerPage, today: string): PlayerModel {
     ...opponents.map((o) => o.cells),
   ];
   const notes: string[] = [];
-  if (hasStar(everyCell)) notes.push(POINTS_STAR_NOTE);
+  if (hasStar(everyCell))
+    notes.push(page.sport === "football" ? FOOTBALL_STAR_NOTE : POINTS_STAR_NOTE);
+  // Football's "–" is a number not known: said once, when the table has one.
+  if (page.sport === "football" && hasDash(everyCell)) notes.push(FOOTBALL_DASH_NOTE);
   if (page.total.basketball?.partial === true) notes.push(BASKETBALL_PARTIAL_NOTE);
   const seasonCount = page.periods.reduce((sum, p) => sum + p.seasons.length, 0);
   const sportLabel = SPORT_LABEL[page.sport];

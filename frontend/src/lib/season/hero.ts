@@ -8,7 +8,7 @@ import { officialGamesText, SPORT_LABEL, TITLE_LABEL, titlesWord } from "../labe
 import { links } from "../routes";
 
 /** `text` null: the stage is unknown, shown as "לא ידוע" in the muted colour. */
-export type ShelfCard = { name: string; text: string | null; won: boolean };
+export type ShelfCard = { key: string; name: string; text: string | null; won: boolean };
 export type SeasonFact = { label: string; value: string };
 
 export type SeasonHeroModel = {
@@ -78,10 +78,16 @@ const SEASON_FACTS: Record<Sport, (r: SeasonRecord) => SeasonFact[]> = {
   ],
 };
 
-function shelfCard(entry: Achievement): ShelfCard {
+/** `place` is in the key: one competition can be on the shelf twice (a cup of two editions). */
+function shelfCard(entry: Achievement, place: number): ShelfCard {
   const won = entry.title !== null;
   return {
-    name: entry.competition.name,
+    key: `${place}|${entry.competition.id}`,
+    // A cup played twice in a season is told apart by its year: "גביע המדינה 1966/67".
+    name:
+      entry.edition === null
+        ? entry.competition.name
+        : `${entry.competition.name} ${entry.edition}`,
     text: entry.title !== null ? TITLE_LABEL[entry.title] : entry.stage,
     won,
   };
@@ -118,7 +124,7 @@ export function seasonHeroModel(
     span: seasonSpan(data),
     gamesCount: data.games.length === 0 ? null : officialGamesText(data.record.games),
     titles: won > 0 ? { count: won, word: titlesWord(won) } : null,
-    shelf: data.achievements.map(shelfCard),
+    shelf: data.achievements.map((entry, place) => shelfCard(entry, place)),
     facts: data.record.games > 0 ? SEASON_FACTS[data.sport](data.record) : null,
     previous: adjacent.previous,
     next: adjacent.next,

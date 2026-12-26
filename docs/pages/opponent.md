@@ -1,6 +1,6 @@
 # Opponent page: `/<sport>/opponents/<id>`
 
-The reader sees "us against them": a hero, the collectibles, the record by competition and place, the games worth remembering and every game. Official games only, the yellow box included; one request (`api.md`). Until T32 a page counts only the nine seasons we hold. Design A of four, chosen by the owner 2026-12-25 (D141, D142).
+The reader sees "us against them": a hero, the collectibles, the record by competition and place, the games worth remembering and every game. Official games only, the yellow box included; one request (`api.md`). Design A of four, chosen by the owner 2026-12-25 (D141, D142).
 
 - **One page per group of names** (D140): the address ID is the group's. A member ID that is not the group's is a 404, so a club never has two pages. The wiki's groups join different clubs (`הכח רמת גן` with `מכבי רמת עמידר`), so the **name toggle** ("כל השמות" first, then each name with its games) tells them apart; only a club with several names has one.
 - **The toggle changes** the box, facts, record table, memory games and games table; not the `<h1>` (the latest name), the country or the collectibles. The country is the only place line: the mockup's city was invented.
@@ -13,7 +13,7 @@ The reader sees "us against them": a hero, the collectibles, the record by compe
 - **Back keeps** the chosen name and rows (`useVisitState`, not the address, so a new link starts clean) and the table's place. An empty choice scrolls the games table back to the top (`ScrollRegion`'s `resetKey`; never on the first draw).
 - **The link "ל־N המשחקים ברשימה" is not an `#` link**: `ui/jump.ts` scrolls and focuses the title and leaves the address alone, because a `#` entry made Back stop on the page. `use-page-toc` uses it too.
 - **Phones:** the facts are three columns, the goals column is left out, the toggle scrolls sideways (the second name is cut at the edge on purpose, it shows there is more), the games table also scrolls sideways with its date column fixed.
-- **Scale:** the biggest club will have about 250 games after T32: one page, no paging.
+- **Scale:** the biggest club has 247 games: one page, no paging.
 
 ## Leaders, "שיאנים" (T60, D144)
 

@@ -73,7 +73,13 @@ def build_season(rows: SeasonRows) -> SeasonGames | None:
             rows.pages,
         ),
         leaders=leaders.build_leaders(
-            rows.sport, official, refs.competitions, rows.boxes, rows.people, rows.pages
+            rows.sport,
+            official,
+            refs.competitions,
+            rows.boxes,
+            rows.people,
+            rows.pages,
+            named_only=True,
         ),
         song_count=rows.song_count,
         previous=assemble.season_ref(rows.listed[index - 1]) if index > 0 else None,

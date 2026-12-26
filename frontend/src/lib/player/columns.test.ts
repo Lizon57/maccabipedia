@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { cellsOf, isGoalkeeper, playerColumns } from "./columns";
-import { guard, hitter, totals } from "./player.fixtures";
+import { cellsOf, isGoalkeeper, perGameCell, playerColumns } from "./columns";
+import { guard, hitter, striker, totals } from "./player.fixtures";
 
 const basketballOf = (page: ReturnType<typeof guard>) => {
   if (page.total.basketball === null) throw new Error("not a basketball player");
@@ -114,5 +114,64 @@ describe("isGoalkeeper", () => {
     expect(isGoalkeeper({ sport: "football", position: "goalkeeper" })).toBe(true);
     expect(isGoalkeeper({ sport: "football", position: "attacker" })).toBe(false);
     expect(isGoalkeeper({ sport: "basketball", position: "goalkeeper" })).toBe(false);
+  });
+});
+
+describe("football columns: old seasons (T32)", () => {
+  const find = (key: string) => {
+    const column = playerColumns("football", false).find((c) => c.key === key);
+    if (column === undefined) throw new Error(key);
+    return column;
+  };
+  it("stars goals and penalties with a game missing, and shows – for what is not known", () => {
+    const base = striker().total;
+    const old = {
+      ...base,
+      games: 4,
+      scored: 3,
+      scored_games: 2,
+      football: {
+        ...(base.football as NonNullable<typeof base.football>),
+        penalties: 1,
+        assists: null,
+        yellow: null,
+        red: null,
+        assist_games: 0,
+        card_games: 0,
+      },
+    };
+    expect(find("goals").cell(old)).toEqual({ text: "3", star: true });
+    expect(find("penalties").cell(old)).toEqual({ text: "1", star: true });
+    expect(find("assists").cell(old)).toEqual({ text: "–" });
+    expect(find("yellow").cell(old)).toEqual({ text: "–" });
+    expect(find("goals").cell({ ...old, scored: null })).toEqual({ text: "–" });
+  });
+  it("stars assists when only the later games are counted", () => {
+    const base = striker().total;
+    const mixed = {
+      ...base,
+      games: 10,
+      football: {
+        ...(base.football as NonNullable<typeof base.football>),
+        assists: 4,
+        assist_games: 6,
+      },
+    };
+    expect(find("assists").cell(mixed)).toEqual({ text: "4", star: true });
+  });
+});
+
+describe("football goals a game (T32)", () => {
+  it("divides the shown goals by all his games and stars it when some are not known", () => {
+    const base = striker().total;
+    // 3 goals, known in 2 of 4 games: 3 / 4 = 0.75, a floor
+    const partial = { ...base, games: 4, scored: 3, scored_games: 2 };
+    expect(perGameCell("football", partial)).toEqual({ text: "0.75", star: true });
+    expect(perGameCell("football", { ...partial, scored_games: 4 })).toEqual({ text: "0.75" });
+    expect(perGameCell("football", { ...partial, scored: null })).toEqual({ text: "–" });
+    // points keep dividing by the games they are known in
+    expect(perGameCell("volleyball", { ...partial, scored: 30, scored_games: 3 })).toEqual({
+      text: "10.0",
+    });
   });
 });

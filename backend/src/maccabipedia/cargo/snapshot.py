@@ -1,7 +1,7 @@
 """Config -> raw Cargo files (as Cargo returned them) + ``manifest.json``.
 
-Two scopes: ``slice`` (the seasons in ``config.py``, today's committed data) and ``all``
-(every season the wiki's games and titles tables list, counted and checked; docs: T12).
+Every season the wiki's games and titles tables list, each file counted against the wiki
+(docs: T12, T32).
 """
 
 import hashlib
@@ -19,7 +19,6 @@ from maccabipedia.cargo.client import CargoClient, CargoError
 from maccabipedia.domain.season_slug import is_season_label, season_slug
 
 MANIFEST_VERSION = 1
-SCOPES = ("slice", "all")
 # A fetched file is compared with the wiki's COUNT(*); the wiki is edited meanwhile, so a
 # different count means fetching again, this many times in all.
 FETCH_ATTEMPTS = 3
@@ -37,7 +36,7 @@ class Job:
     path: str  # relative to data/raw/cargo, forward slashes
     where: str | None
     ids_from: str | None = None  # players: the games file (same root) whose `_pageID`s to ask for
-    expected_rows: int | None = None  # the wiki's count found by discovery (scope `all`)
+    expected_rows: int | None = None  # the wiki's count found by discovery
     titles: tuple[str, ...] = ()  # season pages: the page titles whose wikitext to fetch
     category: str | None = None  # title games: the category whose members to list
     songs_branch: int | None = None  # song pages: the Cargo `Songs.BranchId` to list, then fetch
@@ -66,20 +65,16 @@ def discover(client: CargoClient) -> dict[str, SportSeasons]:
     return found
 
 
-def jobs(plan: Mapping[str, SportSeasons] | None = None) -> list[Job]:
-    """The files to fetch: the configured slice, or (with a ``plan``) every season listed.
+def jobs(plan: Mapping[str, SportSeasons]) -> list[Job]:
+    """The files to fetch: every season the plan lists.
 
-    With a plan a season gets a games and a players file only when it has games, and a
-    titles file only when it has titles.
+    A season gets a games and a players file only when it has games, and a titles file only
+    when it has titles.
     """
     result: list[Job] = []
     for sport in config.SPORTS:
-        if plan is None:
-            games = dict.fromkeys(sport.seasons)
-            titles = dict.fromkeys(sport.seasons)
-        else:
-            games = dict(sorted(plan[sport.sport].games.items()))
-            titles = dict(sorted(plan[sport.sport].titles.items()))
+        games = dict(sorted(plan[sport.sport].games.items()))
+        titles = dict(sorted(plan[sport.sport].titles.items()))
         for season, rows in games.items():
             path = f"{sport.games_dir}/{season_slug(season)}.json"
             result.append(
@@ -193,26 +188,24 @@ def _verified(
 
 
 def _export_players(
-    client: CargoClient, job: Job, fields: list[str], root: Path, verify: bool = False
+    client: CargoClient, job: Job, fields: list[str], root: Path
 ) -> list[dict[str, Any]]:
-    """The player rows of every game in the job's games file, in chunks, in `_pageID` order."""
+    """The player rows of every game in the job's games file, in chunks, in `_pageID` order; each
+    chunk is compared with the wiki's count."""
     games = json.loads((root / str(job.ids_from)).read_text(encoding="utf-8"))
     page_ids = sorted({int(game["_pageID"]) for game in games})
     rows: list[dict[str, Any]] = []
     for start in range(0, len(page_ids), config.PLAYERS_CHUNK):
         chunk = page_ids[start : start + config.PLAYERS_CHUNK]
         where = f"_pageID IN ({','.join(str(page_id) for page_id in chunk)})"
-        if verify:
-            rows.extend(
-                _verified(
-                    f"{job.path} (pages {chunk[0]}-{chunk[-1]})",
-                    partial(client.export, job.table, fields, where),
-                    partial(client.count, job.table, where),
-                    None,
-                )
+        rows.extend(
+            _verified(
+                f"{job.path} (pages {chunk[0]}-{chunk[-1]})",
+                partial(client.export, job.table, fields, where),
+                partial(client.count, job.table, where),
+                None,
             )
-        else:
-            rows.extend(client.export(job.table, fields, where))
+        )
     return rows
 
 
@@ -257,9 +250,7 @@ def _export_songs(client: CargoClient, job: Job) -> list[dict[str, Any]]:
     return sorted(rows, key=lambda row: row["_pageID"])
 
 
-def _fetch(
-    client: CargoClient, job: Job, fields: list[str], root: Path, verify: bool
-) -> list[dict[str, Any]]:
+def _fetch(client: CargoClient, job: Job, fields: list[str], root: Path) -> list[dict[str, Any]]:
     if job.songs_branch is not None:
         return _export_songs(client, job)
     if job.category:
@@ -267,9 +258,7 @@ def _fetch(
     if job.titles:
         return _export_season_pages(client, job)
     if job.ids_from:
-        return _export_players(client, job, fields, root, verify)
-    if not verify:
-        return client.export(job.table, fields, job.where)
+        return _export_players(client, job, fields, root)
     return _verified(
         job.path,
         lambda: client.export(job.table, fields, job.where),
@@ -295,25 +284,18 @@ def _is_reusable(root: Path, job: Job, entry: dict[str, Any] | None) -> bool:
     return bool(hashlib.sha256(target.read_bytes()).hexdigest() == entry["sha256"])
 
 
-def run(
-    data_dir: Path,
-    refresh: bool,
-    client: CargoClient | None = None,
-    seasons: str = "slice",
-) -> None:
+def run(data_dir: Path, refresh: bool, client: CargoClient | None = None) -> None:
     """Fetch missing raw files (all of them with ``refresh``) and write the manifest.
 
     A file is reused only when it exists, the old manifest lists it and the hash still
-    matches, so a second run makes no request (and a killed ``seasons="all"`` run, restarted,
-    fetches only what it had not finished). The manifest is saved after every fetched file
-    (written, then renamed); it keeps the old entries of files not reached yet.
+    matches, so a second run fetches no file, it only asks the wiki which seasons it has and how
+    many rows (and a killed run, restarted, fetches only what it had not finished). The manifest
+    is saved after every fetched file (written, then renamed); it keeps the old entries of files
+    not reached yet.
 
-    ``seasons="all"`` takes every season the wiki lists and compares each file's rows with
-    the wiki's ``COUNT(*)``; the caller keeps it away from the repo's ``data/``.
+    Takes every season the wiki lists and compares each file's rows with the wiki's
+    ``COUNT(*)``. It may write into the repo's ``data/``.
     """
-    if seasons not in SCOPES:
-        raise ValueError(f"seasons must be one of {SCOPES}, got {seasons!r}")
-    verify = seasons == "all"
     client = client or CargoClient()
     root = data_dir / "raw" / "cargo"
     manifest_path = root / "manifest.json"
@@ -322,15 +304,7 @@ def run(
         old = json.loads(manifest_path.read_text(encoding="utf-8"))
         old_files = {entry["path"]: entry for entry in old["files"]}
 
-    all_jobs = jobs(discover(client) if verify else None)
-    outside = sorted(old_files.keys() - {job.path for job in all_jobs})
-    if not verify and outside:
-        raise CargoError(
-            f"{manifest_path} lists {len(outside)} file(s) outside the slice, e.g. {outside[0]}: "
-            "this looks like a full export, and a slice export would drop them from the "
-            "manifest; run it with --seasons all, or in another folder. (If a season was "
-            "removed from config.py instead: remove its entries from the manifest, and its files)"
-        )
+    all_jobs = jobs(discover(client))
     known: dict[str, dict[str, Any]] = dict(old_files)  # path -> entry, updated as files finish
 
     def save() -> None:
@@ -363,7 +337,7 @@ def run(
                 else [*client.fields(job.table), *config.SYSTEM_FIELDS]
             )
         fields = fields_cache[job.table]
-        rows = _fetch(client, job, fields, root, verify)
+        rows = _fetch(client, job, fields, root)
         content = _dump(rows)
         _write_atomic(root / job.path, content)
         fetched += 1
@@ -380,8 +354,7 @@ def run(
         if job.path in players_of:  # its players file is out of date: unlist it before saving
             known.pop(players_of[job.path], None)
         save()
-        if verify:
-            print(f"[{number}/{len(all_jobs)}] {job.path}: {len(rows)} rows", flush=True)
+        print(f"[{number}/{len(all_jobs)}] {job.path}: {len(rows)} rows", flush=True)
 
     # Every fetch already saved; a run that fetched nothing leaves an existing manifest alone.
     if not fetched and not manifest_path.exists():

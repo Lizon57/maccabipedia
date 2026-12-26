@@ -366,3 +366,35 @@ describe("squadModel: links to player pages", () => {
     expect(row?.few?.items.map((item) => item.href)).toEqual([playerHref(few.person), null]);
   });
 });
+
+describe("squadModel: unknown goals of old seasons (T32)", () => {
+  it("stars a count with a game missing and notes it once", () => {
+    const model = squadModel(
+      seasonWith("football", {
+        players: [player({ scored: 3, scored_partial: true }), player({ scored: 5 })],
+      }),
+    );
+    const cards = rowsOf(model).flatMap((row) => row.cards);
+    expect(cards.map((c) => c.scored)).toEqual(["3 שערים*", "5 שערים"]);
+    expect(model?.starNote).not.toBeNull();
+    expect(squadModel(seasonWith("football", { players: [player({ scored: 5 })] }))?.starNote).toBe(
+      null,
+    );
+  });
+  it("says there is not enough data when the season names no top scorer", () => {
+    const players = [player({ scored: 3 })];
+    const not = squadModel(seasonWith("football", { players, scorers_ranked: false }));
+    expect(not?.topScorerNote).toBe("אין מספיק נתונים כדי לקבוע את מלך השערים.");
+    expect(squadModel(seasonWith("football", { players }))?.topScorerNote).toBeNull();
+  });
+});
+
+describe("squadModel: the star note needs a star on the page (T32)", () => {
+  it("says nothing for a partial player whose shown count is 0 or unknown", () => {
+    const players = [
+      player({ scored: 0, scored_partial: true }),
+      player({ scored: null, scored_partial: true }),
+    ];
+    expect(squadModel(seasonWith("football", { players }))?.starNote).toBeNull();
+  });
+});

@@ -2,9 +2,17 @@
 
 from typing import Any
 
-from maccabipedia.domain.appearances import BoxscoreRows, appearances
+from maccabipedia.domain.appearances import ASSISTS_FROM, CARDS_FROM, BoxscoreRows, appearances
 from maccabipedia.domain.enums import Sport
-from maccabipedia.domain.leaders import LISTS, Tally, ordered, recorded_lists, value_of
+from maccabipedia.domain.leaders import (
+    LISTS,
+    MIN_SHARE_NAMED,
+    Tally,
+    is_named,
+    ordered,
+    recorded_lists,
+    value_of,
+)
 from maccabipedia.domain.models import BasketballLine, FootballEvent, Lineup
 from tests.dataset.helpers import make_game
 
@@ -38,15 +46,42 @@ def test_the_lists_of_each_sport() -> None:
     assert len(LISTS[Sport.BASKETBALL]) == 8
 
 
-def test_football_event_lists_are_recorded_by_any_maccabi_line_and_appearances_by_a_player() -> (
-    None
-):
-    bench = BoxscoreRows(lineups=[lineup(1, A, starter=False)])
-    assert recorded_lists(Sport.FOOTBALL, bench, took_part=False) == {"goals", "assists", "yellow"}
-    played = BoxscoreRows(lineups=[lineup(1, A)])
-    assert "appearances" in recorded_lists(Sport.FOOTBALL, played, took_part=True)
-    opponent_only = BoxscoreRows(lineups=[lineup(1, A, side="opponent")])
-    assert recorded_lists(Sport.FOOTBALL, opponent_only, took_part=False) == frozenset()
+def test_football_lists_are_recorded_when_known_and_appearances_by_a_player() -> None:
+    game = make_game(score_maccabi=0, score_opponent=1)
+    recent = max(ASSISTS_FROM, CARDS_FROM)
+    bench = BoxscoreRows(lineups=[lineup(1, A, starter=False)], season_start=recent)
+    # a score of 0 needs no goal event: the goals are known
+    got = recorded_lists(Sport.FOOTBALL, game, bench, took_part=False)
+    assert got == {"goals", "assists", "yellow"}
+    played = BoxscoreRows(lineups=[lineup(1, A)], season_start=recent)
+    assert "appearances" in recorded_lists(Sport.FOOTBALL, game, played, took_part=True)
+    opponent_only = BoxscoreRows(lineups=[lineup(1, A, side="opponent")], season_start=recent)
+    assert recorded_lists(Sport.FOOTBALL, game, opponent_only, took_part=False) == frozenset()
+
+
+def test_old_football_games_leave_out_the_lists_they_do_not_know() -> None:
+    lineups = [lineup(1, A)]
+    scored = make_game(score_maccabi=2, score_opponent=0)
+    rows = BoxscoreRows(lineups=lineups, season_start=1950)
+    assert recorded_lists(Sport.FOOTBALL, scored, rows, took_part=True) == {"appearances"}
+    old = min(ASSISTS_FROM, CARDS_FROM) - 1
+    before_both = make_game(score_maccabi=0, score_opponent=0)
+    rows = BoxscoreRows(lineups=lineups, season_start=old)
+    assert recorded_lists(Sport.FOOTBALL, before_both, rows, took_part=True) == {
+        "appearances",
+        "goals",
+    }
+    event = FootballEvent(game_id=1, line=1, event="yellow", how=None, minute=3)
+    stored = BoxscoreRows(lineups=lineups, events=[event], season_start=old)
+    played = appearances(Sport.FOOTBALL, before_both, stored)
+    assert value_of(Sport.FOOTBALL, "yellow", played[A]) == 0  # stored, but not known then
+
+
+def test_a_season_names_leaders_only_when_the_list_is_recorded_in_enough_games() -> None:
+    assert MIN_SHARE_NAMED == 0.8
+    assert is_named(8, 10) and is_named(10, 10)
+    assert not is_named(7, 10)
+    assert not is_named(0, 0)
 
 
 def test_one_stray_basketball_value_is_no_record() -> None:
@@ -58,13 +93,14 @@ def test_one_stray_basketball_value_is_no_record() -> None:
             3: stats(3),
         },
     )
-    got = recorded_lists(Sport.BASKETBALL, rows, took_part=True)
+    got = recorded_lists(Sport.BASKETBALL, make_game(), rows, took_part=True)
     assert got == {"appearances", "points", "steals"}
 
 
 def test_values_own_goals_and_unknown_points() -> None:
     game = make_game(score_maccabi=2, score_opponent=0)
     rows = BoxscoreRows(
+        season_start=2000,
         lineups=[lineup(1, A)],
         events=[
             FootballEvent(game_id=1, line=1, event="goal", how=None, minute=5),
@@ -80,8 +116,8 @@ def test_a_tally_sums_every_stored_value_and_counts_the_games_it_is_recorded_in(
     tally = Tally(Sport.VOLLEYBALL)
     game = make_game()
     lines = BoxscoreRows(lineups=[lineup(1, A), lineup(2, B)])
-    tally.add(lines, appearances(Sport.VOLLEYBALL, game, lines), took_part=True)
-    tally.add(None, {}, took_part=False)  # a game with no boxscore: counted, nothing recorded
+    tally.add(game, lines, appearances(Sport.VOLLEYBALL, game, lines), took_part=True)
+    tally.add(game, None, {}, took_part=False)  # a game with no boxscore: counted, nothing recorded
     assert tally.games == 2
     assert tally.recorded == {"appearances": 1, "points": 0}
     assert tally.totals["appearances"] == {A: 1, B: 1}

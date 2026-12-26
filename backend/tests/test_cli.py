@@ -51,13 +51,11 @@ def test_success_returns_0(monkeypatch: pytest.MonkeyPatch) -> None:
     assert main(["check"]) == 0
 
 
-def test_scope_and_dry_run_are_passed_on(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+def test_export_and_dry_run_are_passed_on(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     calls: list[tuple[object, ...]] = []
     monkeypatch.setattr(
         "maccabipedia.cargo.snapshot.run",
-        lambda data_dir, refresh, client=None, seasons="slice": calls.append(
-            ("export", data_dir, refresh, seasons)
-        ),
+        lambda data_dir, refresh, client=None: calls.append(("export", data_dir, refresh)),
     )
     monkeypatch.setattr(
         "maccabipedia.dataset.build.run",
@@ -67,13 +65,13 @@ def test_scope_and_dry_run_are_passed_on(monkeypatch: pytest.MonkeyPatch, tmp_pa
     )
     out = str(tmp_path)
     assert main(["--data-dir", out, "export"]) == 0
-    assert main(["--data-dir", out, "export", "--seasons", "all", "--refresh"]) == 0
+    assert main(["--data-dir", out, "export", "--refresh"]) == 0
     assert main(["--data-dir", out, "build"]) == 0
     assert main(["--data-dir", out, "build", "--dry-run"]) == 0
     assert main(["--data-dir", out, "build", "--accept-fall"]) == 0
     assert calls == [
-        ("export", tmp_path, False, "slice"),
-        ("export", tmp_path, True, "all"),
+        ("export", tmp_path, False),
+        ("export", tmp_path, True),
         ("build", tmp_path, False, False),
         ("build", tmp_path, True, False),
         ("build", tmp_path, False, True),
@@ -94,31 +92,28 @@ def test_dry_run_with_refusals_exits_1(
 @pytest.mark.parametrize(
     "argv",
     [
-        ["export", "--seasons", "all"],
         ["build", "--dry-run"],
-        ["--data-dir", "{repo}", "export", "--seasons", "all"],
         ["--data-dir", "{repo}/static", "build", "--dry-run"],
         ["--data-dir", "{repo}/../data", "build", "--dry-run"],
-        ["--data-dir", "{repo}/..", "export", "--seasons", "all"],  # the repo itself
         ["--data-dir", "{repo}/../backend/scratch", "build", "--dry-run"],  # any folder in it
-        ["--data-dir", "{repo}/../docs", "export", "--seasons", "all"],
+        ["--data-dir", "{repo}/../docs", "build", "--dry-run"],
     ],
 )
-def test_all_and_dry_run_refuse_the_whole_repo(
+def test_dry_run_refuses_the_whole_repo(
     argv: list[str], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.delenv(DATA_DIR_VARIABLE, raising=False)  # the no-argument cases use the default
     check_refused(argv, monkeypatch, capsys)
 
 
-def test_all_and_dry_run_work_outside_the_repo(
+def test_export_and_dry_run_work_outside_the_repo(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     calls: list[str] = []
     monkeypatch.setattr("maccabipedia.cargo.snapshot.run", lambda *_, **__: calls.append("export"))
     monkeypatch.setattr("maccabipedia.dataset.build.run", lambda *_, **__: calls.append("build"))
     out = str(tmp_path)
-    assert main(["--data-dir", out, "export", "--seasons", "all"]) == 0
+    assert main(["--data-dir", out, "export"]) == 0
     assert main(["--data-dir", out, "build", "--dry-run"]) == 0
     assert calls == ["export", "build"]
 
@@ -138,7 +133,7 @@ def check_refused(
     assert "Traceback" not in err
 
 
-def test_slice_export_and_plain_build_still_run_on_the_repo_data(
+def test_export_and_plain_build_run_on_the_repo_data(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.delenv(DATA_DIR_VARIABLE, raising=False)  # no --data-dir: the repo's data/

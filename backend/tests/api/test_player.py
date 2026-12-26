@@ -99,7 +99,9 @@ def test_the_striker_has_one_period_because_no_football_season_is_known(
     total = page.total
     # He plays 8254, 8255, 8273 and 23936 (2021/22). Goals: 8254 three (the opponent's own goal
     # is nobody's), 8255 one, 8273 two, one of them a penalty: 6 in 4 games.
-    assert (total.games, total.scored, total.scored_games) == (4, 6, 4)
+    assert (total.games, total.scored) == (4, 6)
+    # one of the four games has goals that do not add up to its score: known in 3 (`*` on the page)
+    assert total.scored_games == 3
     assert total.football is not None and total.football.penalties == 1
     # a first yellow and a red in 8273 (the second yellow counts as the red)
     assert (total.football.yellow, total.football.red) == (1, 1)
@@ -123,10 +125,11 @@ def test_a_basketball_player_who_skips_a_known_season_has_two_periods(
 ) -> None:
     page = page_of(sample_store, Sport.BASKETBALL, "1976-77", "שחקן 1")
     # Five official games of 1976/77, 10 points each and all won, then 56169 of 2025/26: a loss
-    # with 7 points. 2011/12 (one game with a full lineup, nobody of his) is a known season he
+    # with 7 points, but that game has one Maccabi line, so its points are not known (T32: 2 lines
+    # make a record). 2011/12 (one game with a full lineup, nobody of his) is a known season he
     # missed, so the 2025/26 game is a second period.
     assert (page.total.games, page.total.wins, page.total.losses) == (6, 5, 1)
-    assert (page.total.scored, page.total.scored_games) == (57, 6)
+    assert (page.total.scored, page.total.scored_games) == (50, 5)
     first, second = page.periods
     assert (first.first_game, first.last_game, first.current) == (
         date(1976, 11, 1),
@@ -209,7 +212,7 @@ def test_basketball_stats_nobody_recorded_are_null_and_partial(sample_store: Sta
     # The sample's lines record points and nothing else: every other sum is unknown, not 0.
     assert (basketball.two_made, basketball.rebounds, basketball.assists) == (None, None, None)
     assert basketball.partial
-    assert page.total.scored == 20
+    assert page.total.scored is None  # its one Maccabi line is not a record of points (T32)
 
 
 def test_volleyball_points_known_in_one_game_of_two(sample_store: StaticStore) -> None:
@@ -273,3 +276,27 @@ def test_the_route_answers_and_404s(client: TestClient, sample_store: StaticStor
     for path in ("/api/players/999999", "/api/players/abc", "/api/players/-1", "/api/players/0"):
         missing = client.get(path)
         assert (missing.status_code, missing.json()) == (404, {"detail": "Not Found"}), path
+
+
+def test_old_football_goals_are_a_floor_unknown_and_assists_and_cards_are_not_known(
+    sample_store: StaticStore,
+) -> None:
+    first = page_of(sample_store, Sport.FOOTBALL, "1947-48", "ותיק א").total
+    # 3 goals (2 in the 2:0, 1 of the 3:1), known in 2 of 4 games: shown, with `*` on the page
+    assert (first.games, first.scored, first.scored_games) == (4, 3, 2)
+    assert first.football is not None
+    # before the seasons assists and cards were written down: null, not 0
+    assert (first.football.assists, first.football.yellow, first.football.red) == (None,) * 3
+    assert (first.football.assist_games, first.football.card_games) == (0, 0)
+    second = page_of(sample_store, Sport.FOOTBALL, "1947-48", "ותיק ב").total
+    assert (second.games, second.scored, second.scored_games) == (2, None, 0)
+    assert second.football is not None and second.football.penalties is None
+
+
+def test_a_second_tier_title_is_one_promotion_row_after_the_others(
+    sample_store: StaticStore,
+) -> None:
+    page = page_of(sample_store, Sport.VOLLEYBALL, "1972-73", "עולה")
+    assert [(t.title, t.name, t.seasons) for t in page.titles] == [
+        ("promotion", "עליית ליגה", ["1972/73"])
+    ]

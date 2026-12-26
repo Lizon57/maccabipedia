@@ -106,6 +106,25 @@ def _wide_basketball_game() -> list[dict[str, object]]:
     ]
 
 
+STRAY_BLOCK_GAME = 52229  # one block on one line, no rebounds anywhere: the block is not known
+KNOWN_BLOCK_GAME = 64595  # one block on one line, rebounds on two lines: the block is known
+
+
+def _stray_stats(line: dict[str, object], page: int, n: int) -> dict[str, object]:
+    """T32, the basketball rule `recorded_stats`: a stat on one Maccabi line is known only when
+    the game's rebounds are known (2 or more Maccabi lines have them).
+
+    - 52229: `שחקן 1` has 1 block, nobody has rebounds: blocks are not known (a stray stat).
+    - 64595: `שחקן 1` has 1 block, `שחקן 2` and `שחקן 3` have 4 and 5 rebounds: rebounds are
+      known (2 lines), so the block is known too, and the game's rebounds are 9.
+    """
+    if n == 1 and page in (STRAY_BLOCK_GAME, KNOWN_BLOCK_GAME):
+        return {**line, "Blocks": 1}
+    if page == KNOWN_BLOCK_GAME and n in (2, 3):
+        return {**line, "TotalRebounds": n + 2}
+    return line
+
+
 def _full_stats(line: dict[str, object]) -> dict[str, object]:
     """A basketball line with every stat of the table above 0."""
     stats = {
@@ -123,6 +142,184 @@ def _full_stats(line: dict[str, object]) -> dict[str, object]:
         "TotalPersonalFouls": 2,
     }
     return {**line, **stats}
+
+
+OLD_SEASON_OPPONENT = "הפועל חדרה"  # football 1947/48: a club no other sample game meets
+VETERAN = "ותיק א"  # football 1947/48, in all four games
+VETERAN_2 = "ותיק ב"  # football 1947/48, in two games
+PROMOTED = "עולה"  # volleyball 1972/73
+FOOTBALL_1947_GAMES = (9301001, 9301002, 9301003, 9301004)
+VOLLEYBALL_PROMOTION_GAME = 9302001
+
+
+def _old_football_season(data: Path) -> None:
+    """Football 1947/48 (T32): four official league games, an old season whose scorers are not all
+    known; the first season before 1971, so no assists and no cards are known.
+
+    Score and goal events of each game (all `ליגה לאומית`):
+    - 9301001, 2:0: `ותיק א` scores at 10 and 20: the goals add up to the score, known.
+    - 9301002, 3:1: `ותיק א` scores one goal: 1 of 3, not known.
+    - 9301003, 0:0: no goal, none needed: known (the one 0:0 game).
+    - 9301004, 1:0: no goal event: not known.
+    `ותיק ב` is in 9301002 and 9301004 only.
+    - `ותיק א`: goals known in 2 of 4 games (half is enough): every stored goal counts, 3 goals
+      (2 in the 2:0 game, 1 stored in the 3:1 game), with `*` because two games are not known.
+    - `ותיק ב`: known in 0 of 2 games, under half: no number (the page shows `–`).
+    """
+    f = fx.football_row
+    template = helpers.read(data / "raw/cargo/games/f_games/1976-77.json")[1]  # 8255
+    plan = (
+        (9301001, "1947-10-04", 2, 0),
+        (9301002, "1947-10-18", 3, 1),
+        (9301003, "1947-11-01", 0, 0),
+        (9301004, "1947-11-15", 1, 0),
+    )
+    games = [
+        {
+            **template,
+            "Date": date,
+            "Season": "1947/48",
+            "ResultMaccabi": ours,
+            "ResultOpponent": theirs,
+            "ResultOpt": 1 if ours > theirs else 2,
+            "Opponent": OLD_SEASON_OPPONENT,
+            "Hour": None,
+            "Crowd": None,
+            "_pageName": f"משחק:{date} מכבי תל אביב נגד {OLD_SEASON_OPPONENT} - ליגה לאומית",
+            "_pageID": page,
+        }
+        for page, date, ours, theirs in plan
+    ]
+    helpers.edit_file(
+        data,
+        "lookups/f_opponents.json",
+        lambda rows: rows.append(
+            {
+                "OriginalName": OLD_SEASON_OPPONENT,
+                "CanonicalName": OLD_SEASON_OPPONENT,
+                "Country": "ישראל",
+                "_pageName": OLD_SEASON_OPPONENT,
+                "_pageID": 9100003,
+            }
+        ),
+    )
+    helpers.add_raw_file(
+        data, "games/f_games/1947-48.json", "Football_Games", "football", games, "1947/48"
+    )
+    helpers.add_players(
+        data,
+        "football",
+        "1947/48",
+        [
+            *[f(page, VETERAN, 1, 1) for page in FOOTBALL_1947_GAMES],
+            f(9301001, VETERAN, 1, 3, 31, minute=10),
+            f(9301001, VETERAN, 1, 3, 31, minute=20),
+            f(9301002, VETERAN, 1, 3, 31, minute=30),
+            f(9301002, VETERAN_2, 1, 1),
+            f(9301004, VETERAN_2, 1, 1),
+        ],
+    )
+
+
+LEADER_PLAYERS = (  # basketball 2011/12: the seven people of its lists, and the points each earns
+    ("ישן 1", 1),  # in each of the seven full games below
+    ("ישן 2", 2),
+    ("ישן 3", 3),
+    ("ישן 4", 4),
+    ("ישן 5", 5),
+    ("דן לוי", 5),
+    ("אלכסנדר קונסטנטינופולוס־פפאדופולוס", 6),
+)
+FULL_LEAGUE_GAMES = (53944, 9303001, 9303002, 9303003, 9303004, 9303005, 9303006)
+
+
+def _ranked_basketball_season(data: Path) -> list[dict[str, object]]:
+    """Basketball 2011/12 (T32): a season whose lists are ranked (the 80% rule of a season page).
+
+    Its 10 official games: 53934 (international, points only: the one kind with two cards),
+    53942 (no lineup), 53932 (league, two full lines) and 8 more league games with full lines:
+    53944 (moved from the Adriatic league to `ליגת העל`) and 6 new ones (9303001 to 9303006, each
+    a copy of 53932's row on another date). Every stat is then recorded in 8 of 10 games, exactly
+    80%: ranked, with the line "לפי 8 משחקים מתוך 10". International: 1 game, appearances and points
+    only.
+
+    Each of the seven full games of `FULL_LEAGUE_GAMES` has a line for all seven people of
+    `LEADER_PLAYERS`, with the points above. So, by hand:
+    - appearances: each of the 7 has 1 (53934 or 53932) + 7 = 8, all tied in place 1;
+    - points: `ישן n` 2n (53934) + 7n = 9n: 9, 18, 27, 36, 45; `דן לוי` 9 (53932) + 7*5 = 44;
+      `אלכסנדר` 12 (53932) + 7*6 = 54. In order: 54, 45, 44, 36, 27, 18, 9.
+    """
+    helpers.edit_game(data, "basketball", 53944, Competition="ליגת העל")
+    path = "games/b_games/2011-12.json"
+    rows = helpers.read(data / "raw/cargo" / path)
+    template = next(row for row in rows if row["_pageID"] == 53932)
+    rows.extend(
+        {
+            **template,
+            "Date": f"2012-02-{day:02d}",
+            "_pageName": f"משחק:{day}-02-2012 מכבי תל אביב נגד גלבוע גליל - ליגת העל",
+            "_pageID": page,
+        }
+        for day, page in enumerate(FULL_LEAGUE_GAMES[1:], start=1)
+    )
+    helpers.replace_rows(data, path, rows)
+    return [
+        _full_stats(
+            fx.basketball_row(page, name, 1, points=points, minutes=20, starter=1, number=n)
+        )
+        for page in FULL_LEAGUE_GAMES
+        for n, (name, points) in enumerate(LEADER_PLAYERS, start=21)
+    ]
+
+
+def _second_tier_and_repeated_cup(data: Path) -> None:
+    """Titles of T32 (D83 shelf rules).
+
+    - Volleyball 1972/73: `ליגה ב` (our own row: official, second tier) won, and the unofficial
+      `מגן ההתאחדות` won. The shelf has the one promotion and no shield. One game of 9302001,
+      with `עולה` in it, so his titles list has one `עליית ליגה` row.
+    - Football `1966/68` (one page, two years): the State Cup won in 1966/67 and reached the final
+      in 1967/68: two entries of one competition, each with its edition.
+    """
+    page = "כדורעף:עונת 1972/73"
+    helpers.add_raw_file(
+        data,
+        "achievements/v_achievements/1972-73.json",
+        "Volleyball_Achievements",
+        "volleyball",
+        [
+            helpers.entry_row("1972/73", "ליגה ב", "זכיה", page, 3101),
+            helpers.entry_row("1972/73", "מגן ההתאחדות", "זכיה", page, 3101),
+        ],
+        "1972/73",
+    )
+    template = helpers.read(data / "raw/cargo/games/v_games/1976-77.json")[0]  # 40218
+    game = {
+        **template,
+        "Date": "1972-11-10",
+        "Season": "1972/73",
+        "Competition": "ליגה ב",
+        "_pageName": "כדורעף:10-11-1972 מכבי תל אביב נגד אליצור בארות יצחק - ליגה ב",
+        "_pageID": VOLLEYBALL_PROMOTION_GAME,
+    }
+    helpers.add_raw_file(
+        data, "games/v_games/1972-73.json", "Volleyball_Games", "volleyball", [game], "1972/73"
+    )
+    helpers.add_players(
+        data,
+        "volleyball",
+        "1972/73",
+        [fx.volleyball_row(VOLLEYBALL_PROMOTION_GAME, PROMOTED, 1, 5)],
+    )
+    for season, result in (("1966/67", "זכיה"), ("1967/68", "גמר")):
+        helpers.add_raw_file(
+            data,
+            f"achievements/f_achievements/{season.replace('/', '-')}.json",
+            "Achievements",
+            "football",
+            [helpers.entry_row(season, "גביע המדינה", result, "עונת 1966/68", 14909)],
+            season,
+        )
 
 
 def _season_page(text: str) -> str:
@@ -217,7 +414,7 @@ def build_sample(target: Path) -> Path:
         "basketball",
         "1976/77",
         [
-            b(page, f"שחקן {n}", 1, points=10 * n)
+            _stray_stats(b(page, f"שחקן {n}", 1, points=10 * n), page, n)
             for page in BASKETBALL_1976_GAMES
             for n in range(1, 6)
         ],
@@ -243,6 +440,7 @@ def build_sample(target: Path) -> Path:
         [
             *[b(53934, f"ישן {n}", 1, points=2 * n) for n in range(1, 6)],
             *_wide_basketball_game(),
+            *_ranked_basketball_season(data),
         ],
     )
     helpers.add_raw_file(
@@ -330,6 +528,8 @@ def build_sample(target: Path) -> Path:
             season,
         )
 
+    _old_football_season(data)
+    _second_tier_and_repeated_cup(data)
     add_renames(data)
     sample_songs.add_songs(data)
     build.build(data)

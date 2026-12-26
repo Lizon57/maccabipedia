@@ -10,6 +10,7 @@ import {
   LEADERS_TITLE,
   leadersCappedText,
   leadersMissingText,
+  leadersNotEnoughText,
   leadersPartialText,
   playersCountText,
 } from "./labels";
@@ -62,6 +63,8 @@ export type LeaderKindModel = {
   cards: LeaderCardModel[];
   /** "במסגרת הזו אין נתונים על …": the lists nobody recorded in this kind; null: none. */
   missing: string | null;
+  /** "… אין מספיק נתונים כדי לדרג …": recorded, but in under 80% of the games (season page). */
+  notEnough: string | null;
 };
 
 export type LeadersModel = {
@@ -105,7 +108,7 @@ function kindLabel(kind: LeaderKindName): string {
   return kind === "all" ? LEADERS_ALL_LABEL : KIND_LABEL[kind];
 }
 
-/** The leaders to show, or null when "all" has no list with rows (no section then). ``prefix``
+/** The leaders to show, or null when "all" has no list with rows and none withheld (no section then). ``prefix``
  * starts the ids of the panels, so two blocks on a page never share one. */
 export function leadersModel(
   data: Leaders | null,
@@ -121,10 +124,15 @@ export function leadersModel(
   const kinds = data.kinds.map((kind): LeaderKindModel => {
     const cards: LeaderCardModel[] = [];
     const missing: string[] = [];
+    const notEnough: string[] = [];
     for (const list of kind.lists) {
       const title = titleOf(sport, list.stat);
       if (list.recorded === 0) {
         missing.push(title);
+        continue;
+      }
+      if (!list.ranked) {
+        notEnough.push(title);
         continue;
       }
       if (list.rows.length === 0) continue; // recorded, and nobody above 0: nothing to rank
@@ -148,10 +156,12 @@ export function leadersModel(
       panelId: `${prefix}-${kind.kind}`,
       cards,
       missing: missing.length > 0 ? leadersMissingText(missing) : null,
+      notEnough: notEnough.length > 0 ? leadersNotEnoughText(notEnough) : null,
     };
   });
   const [all] = kinds;
-  if (all === undefined || all.cards.length === 0) return null;
+  // A season that records too little to rank still shows the section, with the note.
+  if (all === undefined || (all.cards.length === 0 && all.notEnough === null)) return null;
   // One real kind that has every game says the same as "all": no tabs.
   const real = data.kinds.filter((kind) => kind.kind !== "all");
   const allGames = data.kinds[0]?.games ?? 0;

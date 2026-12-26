@@ -369,6 +369,18 @@
           "competition": {
             "$ref": "#/components/schemas/CompetitionRef"
           },
+          "edition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edition",
+            "description": "The year of a competition played twice in a season (`1966/67`); else null."
+          },
           "stage": {
             "anyOf": [
               {
@@ -387,6 +399,7 @@
                 "type": "string",
                 "enum": [
                   "championship",
+                  "promotion",
                   "trophy"
                 ]
               },
@@ -402,6 +415,7 @@
         "type": "object",
         "required": [
           "competition",
+          "edition",
           "stage",
           "title"
         ],
@@ -584,7 +598,7 @@
           "fouls"
         ],
         "title": "BasketballLine",
-        "description": "A player's stat line, as the wiki stores it (2-pointers apart from 3-pointers). A stat\nis null when it is unknown: 0 or null for every played line of both sides."
+        "description": "A player's stat line, as the wiki stores it (2-pointers apart from 3-pointers). A stat\nis null when the game did not record it (`appearances.recorded_stats`)."
       },
       "BasketballTotals": {
         "properties": {
@@ -789,7 +803,7 @@
               }
             ],
             "title": "Scored",
-            "description": "Goals (football) or points (basketball, volleyball) over the games where it is known; null when no game has it."
+            "description": "Goals (football) or points (basketball, volleyball) over the games where it is known; null when no game has it (football: when under half of his games do)."
           },
           "scored_games": {
             "type": "integer",
@@ -1044,23 +1058,62 @@
             "description": "Official games he started."
           },
           "penalties": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Penalties",
-            "description": "Goals from a penalty (own goals never count)."
+            "description": "Goals from a penalty (own goals never count); null when `scored` is."
           },
           "assists": {
-            "type": "integer",
-            "title": "Assists"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assists",
+            "description": "Of the games from the season assists were written down; null when none of his games is."
           },
           "yellow": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Yellow",
-            "description": "Yellow cards (a second yellow is not counted here)."
+            "description": "Yellow cards (a second yellow is not counted here); null as `assists`, by the season cards were written down."
           },
           "red": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Red",
-            "description": "Red cards, a second yellow included."
+            "description": "Red cards, a second yellow included; null as `yellow`."
+          },
+          "assist_games": {
+            "type": "integer",
+            "title": "Assist Games",
+            "description": "His games in which assists are known (below `CareerTotals.games`: the sum is a floor, shown with `*`)."
+          },
+          "card_games": {
+            "type": "integer",
+            "title": "Card Games",
+            "description": "The same for cards."
           },
           "clean_sheets": {
             "type": "integer",
@@ -1076,6 +1129,8 @@
           "assists",
           "yellow",
           "red",
+          "assist_games",
+          "card_games",
           "clean_sheets"
         ],
         "title": "FootballTotals"
@@ -1209,6 +1264,7 @@
                 "type": "string",
                 "enum": [
                   "championship",
+                  "promotion",
                   "trophy"
                 ]
               },
@@ -1477,6 +1533,7 @@
                 "type": "string",
                 "enum": [
                   "championship",
+                  "promotion",
                   "trophy"
                 ]
               },
@@ -1624,6 +1681,11 @@
             "title": "Recorded",
             "description": "In how many of the kind's games the stat was recorded; 0: unknown, `rows` is empty."
           },
+          "ranked": {
+            "type": "boolean",
+            "title": "Ranked",
+            "description": "False on a season page when the stat is recorded in under 80% of the kind's games: no one is named, `rows` is empty and `count` 0 (not enough data, not none). Always true on the opponent page and when `recorded` is 0."
+          },
           "count": {
             "type": "integer",
             "title": "Count",
@@ -1643,6 +1705,7 @@
         "required": [
           "stat",
           "recorded",
+          "ranked",
           "count",
           "rows"
         ],
@@ -1981,6 +2044,7 @@
                 "type": "string",
                 "enum": [
                   "championship",
+                  "promotion",
                   "trophy"
                 ]
               },
@@ -2606,7 +2670,7 @@
             },
             "type": "array",
             "title": "Titles",
-            "description": "Leagues as one `אליפות` row, then league, cup, international, other."
+            "description": "Leagues as one `אליפות` row, then cup, international, other, then the `עליית ליגה` row."
           },
           "kinds": {
             "items": {
@@ -3760,6 +3824,11 @@
             "title": "Players",
             "description": "In the owner's order: by position, then games, goals / points, name."
           },
+          "scorers_ranked": {
+            "type": "boolean",
+            "title": "Scorers Ranked",
+            "description": "Goals (football) or points are recorded in enough of the season's official games (80%) to mark a top scorer; false: not enough data, nobody is marked."
+          },
           "lineups_partial": {
             "type": "boolean",
             "title": "Lineups Partial",
@@ -3772,6 +3841,7 @@
           "coaches",
           "staff",
           "players",
+          "scorers_ranked",
           "lineups_partial"
         ],
         "title": "Squad"
@@ -3882,7 +3952,7 @@
               }
             ],
             "title": "Scored",
-            "description": "Goals (football), points (basketball, volleyball); null when unknown for every line of his."
+            "description": "Goals (football), points (basketball, volleyball); null when unknown for every line of his, and, in football, when his goals are known in under half of his games."
           },
           "clean_sheets": {
             "type": "integer",
@@ -3905,6 +3975,11 @@
             "type": "boolean",
             "title": "Foreign"
           },
+          "scored_partial": {
+            "type": "boolean",
+            "title": "Scored Partial",
+            "description": "Football: some game he played has goals not known, so `scored` is a floor (shown with `*`)."
+          },
           "top_scorer": {
             "type": "boolean",
             "title": "Top Scorer",
@@ -3924,6 +3999,7 @@
           "home_player",
           "naturalized",
           "foreign",
+          "scored_partial",
           "top_scorer"
         ],
         "title": "SquadPlayer"
@@ -4036,6 +4112,7 @@
             "type": "string",
             "enum": [
               "championship",
+              "promotion",
               "trophy"
             ],
             "title": "Title"
@@ -4043,7 +4120,7 @@
           "name": {
             "type": "string",
             "title": "Name",
-            "description": "`אליפות` for every league, else the competition's name."
+            "description": "`אליפות` for every top-tier league, `עליית ליגה` for every second-tier one, else the competition's name."
           },
           "seasons": {
             "items": {

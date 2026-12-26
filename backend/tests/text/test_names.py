@@ -121,3 +121,14 @@ def test_match_key_gives_the_cases_the_web_server_shares() -> None:
     assert len(cases) > 5
     for case in cases:
         assert match_key(case["raw"]) == case["key"], case["raw"]
+
+
+@pytest.mark.parametrize(
+    "mark",
+    ["\u200e", "\u200f", "\u202a", "\u202e", "\u2066", "\u2069", "\u061c", "\u200b", "\ufeff"],
+)
+def test_invisible_marks_never_split_a_name(mark: str) -> None:
+    plain = "ישראל בן ציון"
+    assert canonical_text(f"ישראל{mark} בן ציון{mark}") == plain
+    assert canonical_text(f"{mark}{plain}") == plain
+    assert match_key(f"ישראל בן{mark} ציון") == match_key(plain)

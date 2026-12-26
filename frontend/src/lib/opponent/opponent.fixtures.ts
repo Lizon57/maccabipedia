@@ -104,6 +104,7 @@ export function leadersOf(games: number, people: [string, number][]): Leaders {
           {
             stat: "appearances",
             recorded: games,
+            ranked: true,
             count: people.length,
             rows: people.map(([, value], index) => ({ person_id: 100 + index, value })),
           },

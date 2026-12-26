@@ -3,7 +3,7 @@
 from datetime import date, timedelta
 from typing import Any
 
-from maccabipedia.api.leaders import build_leaders
+from maccabipedia.api.leaders import build_leaders as build_season_leaders
 from maccabipedia.api.schemas.leaders import LeaderKind, Leaders
 from maccabipedia.domain.appearances import BoxscoreRows
 from maccabipedia.domain.enums import Sport
@@ -26,6 +26,7 @@ def competition(
         is_cup=cup,
         is_international=intl,
         is_official=official,
+        is_second_tier=False,
         shelf_rank=None,
         group_id=cid,
     )
@@ -38,6 +39,11 @@ COMPETITIONS = {
     SUPER_CUP: competition(SUPER_CUP),  # an official kind with no tab
     FRIENDLY: competition(FRIENDLY, league=True, official=False),
 }
+
+
+def build_leaders(*args: Any, **kwargs: Any) -> Leaders | None:
+    """The opponent page's way (every list ranked); a test of the season page says `named_only`."""
+    return build_season_leaders(*args, **{"named_only": False, **kwargs})
 
 
 def game(game_id: int, competition_id: int) -> Any:
@@ -86,17 +92,22 @@ def football() -> Leaders:
     boxes = {
         # 1: 1 and 2 start; 1 scores twice (one an own goal, nobody's) -> 1 goal
         1: BoxscoreRows(
+            season_start=2000,
             lineups=[lineup(1, 1, 1), lineup(1, 2, 2), lineup(1, 3, 5)],
             events=[goal(1, 1), goal(1, 1, "own_goal")],
         ),
         # 2: 1 and 2 start; 2 scores
-        2: BoxscoreRows(lineups=[lineup(2, 1, 1), lineup(2, 2, 2)], events=[goal(2, 2)]),
+        2: BoxscoreRows(
+            season_start=2000, lineups=[lineup(2, 1, 1), lineup(2, 2, 2)], events=[goal(2, 2)]
+        ),
         # 3 (cup): 3 starts and scores
-        3: BoxscoreRows(lineups=[lineup(3, 1, 3)], events=[goal(3, 1)]),
+        3: BoxscoreRows(season_start=2000, lineups=[lineup(3, 1, 3)], events=[goal(3, 1)]),
         # 4 (super cup): 4 starts and scores: only in "all"
-        4: BoxscoreRows(lineups=[lineup(4, 1, 4)], events=[goal(4, 1)]),
+        4: BoxscoreRows(season_start=2000, lineups=[lineup(4, 1, 4)], events=[goal(4, 1)]),
         # 5 (friendly): 4 scores, counted nowhere
-        5: BoxscoreRows(lineups=[lineup(5, 1, 4)], events=[goal(5, 1), goal(5, 1)]),
+        5: BoxscoreRows(
+            season_start=2000, lineups=[lineup(5, 1, 4)], events=[goal(5, 1), goal(5, 1)]
+        ),
     }
     found = build_leaders(Sport.FOOTBALL, games, COMPETITIONS, boxes, PEOPLE, {1, 2, 3, 4})
     assert found is not None
@@ -137,7 +148,7 @@ def test_no_recorded_list_is_none() -> None:
         Sport.FOOTBALL,
         [game(5, FRIENDLY)],
         COMPETITIONS,
-        {5: BoxscoreRows(lineups=[lineup(5, 1, 1)])},
+        {5: BoxscoreRows(season_start=2000, lineups=[lineup(5, 1, 1)])},
         PEOPLE,
         set(),
     )
@@ -156,10 +167,11 @@ def test_a_list_nobody_recorded_is_empty_and_says_so() -> None:
 
     boxes = {
         1: BoxscoreRows(
+            season_start=2000,
             lineups=lines,
             basketball={1: stats(1, points=10, rebounds=4), 2: stats(2, points=6)},
         ),
-        2: BoxscoreRows(lineups=[lineup(2, 1, 3)], basketball={1: stats(1)}),
+        2: BoxscoreRows(season_start=2000, lineups=[lineup(2, 1, 3)], basketball={1: stats(1)}),
     }
     found = build_leaders(Sport.BASKETBALL, games, COMPETITIONS, boxes, PEOPLE, set())
     assert found is not None
@@ -176,8 +188,11 @@ def test_a_cap_sends_the_best_rows_and_the_true_count_and_only_their_people() ->
     # of 3 the rows are 1, 2 and the first of the two with 1 by name (3), the count stays 4.
     games = [game(1, LEAGUE), game(2, LEAGUE)]
     boxes = {
-        1: BoxscoreRows(lineups=[lineup(1, n, person) for n, person in enumerate((1, 2, 3, 4), 1)]),
-        2: BoxscoreRows(lineups=[lineup(2, 1, 1), lineup(2, 2, 2)]),
+        1: BoxscoreRows(
+            season_start=2000,
+            lineups=[lineup(1, n, person) for n, person in enumerate((1, 2, 3, 4), 1)],
+        ),
+        2: BoxscoreRows(season_start=2000, lineups=[lineup(2, 1, 1), lineup(2, 2, 2)]),
     }
     capped = build_leaders(Sport.FOOTBALL, games, COMPETITIONS, boxes, PEOPLE, {1, 2, 3, 4}, top=3)
     assert capped is not None
@@ -188,6 +203,31 @@ def test_a_cap_sends_the_best_rows_and_the_true_count_and_only_their_people() ->
     uncapped = build_leaders(Sport.FOOTBALL, games, COMPETITIONS, boxes, PEOPLE, {1, 2, 3, 4})
     assert uncapped is not None
     assert len(rows_of(uncapped, "all", "appearances")) == 4  # the season page has no cap
-    # a list recorded in 2 games where nobody scored has a count of 0 and no rows
+    # the games' 1:0 has no goal event, so goals are not known; assists and yellows are
     goals = next(i for i in kind(capped, "all").lists if i.stat == "goals")
-    assert (goals.recorded, goals.count) == (2, 0)
+    assert (goals.recorded, goals.count) == (0, 0)
+    yellow = next(i for i in kind(capped, "all").lists if i.stat == "yellow")
+    assert (yellow.recorded, yellow.count) == (2, 0)  # recorded in both games, nobody booked
+
+
+def test_a_season_names_nobody_in_a_list_recorded_in_under_80_percent_of_the_games() -> None:
+    # 5 games, appearances recorded in 4 of them (80%: named), a fifth game with no boxscore
+    games = [game(n, LEAGUE) for n in range(1, 6)]
+    boxes = {n: BoxscoreRows(season_start=2000, lineups=[lineup(n, 1, 1)]) for n in range(1, 5)}
+    found = build_season_leaders(
+        Sport.FOOTBALL, games, COMPETITIONS, boxes, PEOPLE, {1}, named_only=True
+    )
+    assert found is not None
+    named = next(i for i in kind(found, "all").lists if i.stat == "appearances")
+    assert (named.ranked, named.recorded, named.count) == (True, 4, 1)
+    few = build_season_leaders(
+        Sport.FOOTBALL, games, COMPETITIONS, {1: boxes[1], 2: boxes[2], 3: boxes[3]}, PEOPLE, {1},
+        named_only=True,
+    )  # fmt: skip
+    assert few is not None
+    unranked = next(i for i in kind(few, "all").lists if i.stat == "appearances")
+    assert (unranked.ranked, unranked.recorded, unranked.count, unranked.rows) == (False, 3, 0, [])
+    # the opponent page keeps its list
+    kept = build_leaders(Sport.FOOTBALL, games, COMPETITIONS, {1: boxes[1]}, PEOPLE, {1})
+    assert kept is not None
+    assert next(i for i in kind(kept, "all").lists if i.stat == "appearances").ranked

@@ -5,12 +5,17 @@ read the same facts here, so a season's count and the career's can never disagre
 the starting goalkeeper's clean sheet, goals (own goals are nobody's), penalties, assists, cards
 (a red is `red` or `second_yellow`) and the points of a line.
 
-Unknown numbers (T29): football counts are always known. A volleyball line without points is
-unknown. Basketball points are unknown in a game nobody recorded them in (`rules.unknown_stats`).
-The other basketball stats (`PAGE_STATS`) are *recorded* in a game when at least two played Maccabi
-lines have a value in it (a shot count is judged by its attempts column): one stray value is not a
-record. A sum adds every stored value, recorded game or not, and is shown only when the stat is
-recorded in at least half of the games (`MIN_SHARE_RECORDED`).
+Unknown numbers (T29): a volleyball line without points is unknown (football's are below). A
+basketball stat, points included, is *recorded* in a game by `recorded_stats`: one stray value is
+not a record. A sum adds every stored value, recorded game or not, and is shown only
+when the stat is recorded in at least half of the games (`MIN_SHARE_RECORDED`).
+
+Old football (T32): a game's goals are *known* when the goal events that count for Maccabi reach
+its score (`goals_known`); assists and cards are known in the seasons whose start year is
+`ASSISTS_FROM` or later and `CARDS_FROM` or later (`BoxscoreRows.season_start`, never the date: a
+September game of 1971/72 is not in 1972/73). A goals total is null when known in under half of the
+row's games, else the sum; assists and cards are null when no game of the row is in such a season,
+else the sum of those games. A row is *partial* (the page's `*`) when it has a game not known.
 """
 
 from collections import defaultdict
@@ -51,6 +56,10 @@ PAGE_STATS = (
 # stays on `PAGE_STATS`: blocks, turnovers and fouls are not on the player page.
 LINE_STATS = (*PAGE_STATS, "blocks", "turnovers", "fouls")
 MIN_RECORDED_LINES = 2  # a stat is recorded in a game when this many played Maccabi lines have it
+# The start year of the first season (1972 is 1972/73) from which football assists, and yellow and
+# red cards, were written down on the wiki (confirmed by the owner). Change them here only.
+ASSISTS_FROM = 1972
+CARDS_FROM = 1971
 MIN_SHARE_RECORDED = 0.5  # a sum shows when its stat is recorded in this share of the games (T42)
 TEN_POINTS = 10  # volleyball: a game with this many points or more counts in `ten_plus`
 
@@ -65,6 +74,10 @@ class BoxscoreRows:
     volleyball: Mapping[int, VolleyballLineRow] = field(default_factory=dict)  # by line
     periods: Sequence[PeriodRow] = ()
     officials: Sequence[Official] = ()
+    # The start year of the game's season (1972 for 1972/73), filled by the store. Football needs
+    # it to tell whether assists and cards are known; a missing year fails there, never reads as
+    # known.
+    season_start: int | None = None
 
 
 def took_part(sport: Sport, line: Lineup, events: Collection[str]) -> bool:
@@ -101,17 +114,10 @@ class Appearance:
     known_points: int | None  # `points`, null when the game's points are unknown (see above)
     stats: Mapping[str, int]  # basketball: LINE_STATS summed over his lines (null as 0)
     recorded: frozenset[str]  # basketball: the LINE_STATS recorded in the game (he played in)
-
-
-def _points_known(rows: BoxscoreRows) -> bool:
-    """Basketball: the game's points are recorded (not 0 or null on every played line of both
-    sides, `rules.unknown_stats`). (``vars`` is the row's own fields: much faster than a dump.)"""
-    stats = [
-        vars(rows.basketball[line.line])
-        for line in rows.lineups
-        if line.played and line.line in rows.basketball
-    ]
-    return "points" not in rules.unknown_stats(stats)
+    # Football (T32): the numbers above are all known in this game (else they are what is stored).
+    goals_known: bool = True
+    assists_known: bool = True
+    cards_known: bool = True
 
 
 def _recorded_names(stat_rows: Iterable[Any], names: Iterable[str]) -> set[str]:
@@ -135,20 +141,85 @@ def _played_stat_rows(sport: Sport, rows: BoxscoreRows) -> list[Any]:
 
 
 def points_recorded(sport: Sport, rows: BoxscoreRows) -> bool:
-    """Basketball and volleyball: the game's points are recorded (T42): at least
-    `MIN_RECORDED_LINES` played Maccabi lines have some."""
+    """Basketball and volleyball: the game's points are recorded (T42, T32): basketball by the
+    one rule of `recorded_stats`, volleyball by `MIN_RECORDED_LINES` played Maccabi lines."""
+    if sport is Sport.BASKETBALL:
+        return "points" in recorded_stats(rows)
     return bool(_recorded_names(_played_stat_rows(sport, rows), ("points",)))
 
 
 def recorded_stats(rows: BoxscoreRows) -> frozenset[str]:
-    """The `LINE_STATS` recorded in this game (`_recorded_names` over the played Maccabi lines).
-    A shot count is judged by its attempts column."""
-    recorded = _recorded_names(_played_stat_rows(Sport.BASKETBALL, rows), LINE_STATS)
+    """Basketball: the stats (points and `LINE_STATS`) that are known in this game. The one rule,
+    here only: a stat is known when `MIN_RECORDED_LINES` played Maccabi lines have it, or when
+    the game's rebounds are known (by that same count) and any played line of either side has it
+    (a game whose box was kept at all has real values on one line). A shot count is judged by
+    its attempts column."""
+    names = ("points", *LINE_STATS)
+    recorded = _recorded_names(_played_stat_rows(Sport.BASKETBALL, rows), names)
+    if "rebounds" in recorded:
+        every_line = [
+            rows.basketball[line.line]
+            for line in rows.lineups
+            if line.played and line.line in rows.basketball
+        ]
+        recorded |= _any_has(every_line, names)
     for made, attempts in SHOT_ATTEMPTS.items():
         recorded.discard(made)
         if attempts in recorded:
             recorded.add(made)
     return frozenset(recorded)
+
+
+def _any_has(stat_rows: Iterable[Any], names: Iterable[str]) -> set[str]:
+    """The ``names`` that at least one of the rows has a non-zero value in."""
+    return {name for name in names if any(getattr(stat_row, name) for stat_row in stat_rows)}
+
+
+def _season_from(rows: BoxscoreRows, first_year: int) -> bool:
+    if rows.season_start is None:
+        raise ValueError("a football boxscore needs the start year of its season")
+    return rows.season_start >= first_year
+
+
+def assists_known(rows: BoxscoreRows) -> bool:
+    """Football: assists were written down in the season of this game (from `ASSISTS_FROM`)."""
+    return _season_from(rows, ASSISTS_FROM)
+
+
+def cards_known(rows: BoxscoreRows) -> bool:
+    """Football: cards were written down in the season of this game (from `CARDS_FROM`)."""
+    return _season_from(rows, CARDS_FROM)
+
+
+def goals_known(game: Game, rows: BoxscoreRows) -> bool:
+    """Football: the game has Maccabi lines and the goal events that count for Maccabi (its own
+    goals and the opponent's own goals) reach Maccabi's score; a score of 0 needs no event.
+
+    An awarded game with a Maccabi lineup is known: its score is the award (3:0), not goals
+    scored, so the events never match it; what the wiki lists is what was scored."""
+    side_of = {line.line: line.side for line in rows.lineups}
+    if "maccabi" not in side_of.values():
+        return False
+    if game.awarded is not None:
+        return True
+    shown = rules.shown_score(game, Sport.FOOTBALL)
+    if shown is None:
+        return False
+    counted = sum(
+        1
+        for event in rows.events
+        if event.event == "goal"
+        and event.line in side_of
+        and rules.goal_counts_for(side_of[event.line], event.how) == "maccabi"
+    )
+    return counted >= shown[0]
+
+
+def shown_goals(goals: int, known_games: int, games: int) -> int | None:
+    """Football goals of a row (a season, a career, a card): null when known in under
+    `MIN_SHARE_RECORDED` of its ``games``, else the sum. The one rule of the season squad and the
+    player page; ``known_games < games`` is the partial mark."""
+    return goals if known_games >= games * MIN_SHARE_RECORDED else None
 
 
 def appearances(
@@ -161,8 +232,14 @@ def appearances(
         events[event.line].append(event)
     clean = rules.is_clean_sheet(game, sport)
     basketball = sport is Sport.BASKETBALL
-    points_known = basketball and _points_known(rows)
-    recorded_lines = recorded_stats(rows) if basketball else frozenset[str]()
+    known_stats = recorded_stats(rows) if basketball else frozenset[str]()
+    recorded_lines = known_stats - {
+        "points"
+    }  # `recorded`: the page stats; points are `known_points`
+    football = sport is Sport.FOOTBALL
+    known_goals = football and goals_known(game, rows)
+    known_assists = not football or assists_known(rows)
+    known_cards = not football or cards_known(rows)
     by_person: dict[int, list[Lineup]] = defaultdict(list)
     for line in rows.lineups:
         if line.side == "maccabi" and (only is None or line.person_id in only):
@@ -182,11 +259,11 @@ def appearances(
                     1 for e in events[line.line] if e.event == "goal" and e.how != "own_goal"
                 )
                 points.append(count)
-                known_points.append(count)
+                known_points.append(count if known_goals else None)
             elif sport is Sport.BASKETBALL:
                 stat_row = rows.basketball.get(line.line)
                 points.append(None if stat_row is None else stat_row.points)
-                recorded = stat_row is not None and points_known and line.played
+                recorded = stat_row is not None and "points" in known_stats and line.played
                 known_points.append(stat_row.points if recorded and stat_row else None)
                 if line.line in played and stat_row is not None:
                     for name in LINE_STATS:  # every stored value, recorded game or not
@@ -210,6 +287,9 @@ def appearances(
             known_points=_sum_known(known_points),
             stats=stats,
             recorded=recorded_lines if played else frozenset(),
+            goals_known=known_goals or not football,
+            assists_known=known_assists,
+            cards_known=known_cards,
         )
     return found
 
@@ -248,9 +328,11 @@ class Totals:
     scored_games: int = 0
     starts: int = 0
     penalties: int = 0
-    assists: int = 0
-    yellow: int = 0
+    assists: int = 0  # football: the assists of the games after `ASSISTS_FROM`
+    yellow: int = 0  # football: of the games after `CARDS_FROM`
     red: int = 0
+    assist_games: int = 0  # football: his games in which assists are known
+    card_games: int = 0
     clean_sheets: int = 0
     sums: dict[str, int] = field(default_factory=lambda: dict.fromkeys(PAGE_STATS, 0))
     known: dict[str, int] = field(default_factory=lambda: dict.fromkeys(PAGE_STATS, 0))
@@ -264,17 +346,25 @@ class Totals:
         self.wins += result is Result.WIN
         self.draws += result is Result.DRAW
         self.losses += result is Result.LOSS
-        if appearance.known_points is not None:
+        if self.sport is Sport.FOOTBALL:
+            # Every stored goal counts; the games it is known in say how far to trust the sum.
+            self.scored += appearance.goals
+            self.scored_games += appearance.goals_known
+            self.penalties += appearance.penalties
+        elif appearance.known_points is not None:
             self.scored += appearance.known_points
             self.scored_games += 1
             if appearance.known_points >= TEN_POINTS:
                 self.ten_plus += 1
             self.best = max(self.best or 0, appearance.known_points)
         self.starts += appearance.started
-        self.penalties += appearance.penalties
-        self.assists += appearance.assists
-        self.yellow += appearance.yellow
-        self.red += appearance.red
+        if appearance.assists_known:
+            self.assists += appearance.assists
+            self.assist_games += 1
+        if appearance.cards_known:
+            self.yellow += appearance.yellow
+            self.red += appearance.red
+            self.card_games += 1
         self.clean_sheets += appearance.clean_sheet
         for name in PAGE_STATS:
             self.sums[name] += appearance.stats[name]
@@ -293,6 +383,8 @@ class Totals:
             "assists",
             "yellow",
             "red",
+            "assist_games",
+            "card_games",
             "clean_sheets",
             "ten_plus",
         ):
@@ -310,7 +402,28 @@ class Totals:
 
     @property
     def scored_or_none(self) -> int | None:
+        """Points (volleyball: null when no game is known) or football goals (null when known in
+        under `MIN_SHARE_RECORDED` of his games)."""
+        if self.sport is Sport.FOOTBALL:
+            return shown_goals(self.scored, self.scored_games, self.games)
         return self.scored if self.scored_games else None
+
+    @property
+    def penalties_or_none(self) -> int | None:
+        """Penalties are goals: shown when the goals are."""
+        return self.penalties if self.scored_or_none is not None else None
+
+    @property
+    def assists_or_none(self) -> int | None:
+        return self.assists if self.assist_games else None
+
+    @property
+    def yellow_or_none(self) -> int | None:
+        return self.yellow if self.card_games else None
+
+    @property
+    def red_or_none(self) -> int | None:
+        return self.red if self.card_games else None
 
     @property
     def partial(self) -> bool:

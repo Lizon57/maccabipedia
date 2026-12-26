@@ -111,9 +111,7 @@ def game_summary(game: Game, sport: Sport, refs: Refs) -> GameSummary:
     competition = refs.competitions[game.competition_id]
     opponent = refs.teams[game.opponent_id]
     venue = None if game.venue_id is None else refs.venues[game.venue_id]
-    title: TitleName | None = (
-        shelf.won_kind(competition.is_league).value if game.won_title else None
-    )
+    title: TitleName | None = shelf.won_kind(competition).value if game.won_title else None
     result = rules.derive_result(game)
     return GameSummary(
         id=game.id,
@@ -174,10 +172,11 @@ def game_detail(
 def achievement(row: AchievementRow, refs: Refs) -> Achievement:
     """A shelf entry. A won entry has a title and no stage (the title says it)."""
     competition = refs.competitions[row.competition_id]
-    kind = shelf.title_kind(row.result, competition.is_league)
+    kind = shelf.title_kind(row.result, competition)
     title: TitleName | None = None if kind is None else kind.value
     return Achievement(
         competition=competition_ref(competition),
+        edition=row.edition,
         stage=None if kind is not None else row.result,
         title=title,
     )

@@ -77,6 +77,7 @@ def test_achievements_shape(client: TestClient) -> None:
     body = client.get("/api/sports/football/seasons/1993-94").json()
     assert body["achievements"][0] == {
         "competition": {"id": 11, "name": "ליגה לאומית", "official": True, "kind": "league"},
+        "edition": None,
         "stage": "מקום 2",
         "title": None,
     }

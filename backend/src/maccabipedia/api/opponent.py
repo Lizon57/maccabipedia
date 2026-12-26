@@ -135,7 +135,14 @@ def _view(name: str | None, games: Sequence[Game], rows: OpponentRows) -> Oppone
         ],
         memory=memory,
         leaders=leaders.build_leaders(
-            sport, games, refs.competitions, rows.boxes, rows.people, rows.pages, top=LEADER_ROWS
+            sport,
+            games,
+            refs.competitions,
+            rows.boxes,
+            rows.people,
+            rows.pages,
+            named_only=False,
+            top=LEADER_ROWS,
         ),
     )
 

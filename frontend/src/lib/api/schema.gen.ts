@@ -200,6 +200,11 @@ export interface components {
         Achievement: {
             competition: components["schemas"]["CompetitionRef"];
             /**
+             * Edition
+             * @description The year of a competition played twice in a season (`1966/67`); else null.
+             */
+            edition: string | null;
+            /**
              * Stage
              * @description The stage reached, as the wiki writes it; null when a title was won or the stage is unknown.
              */
@@ -208,12 +213,12 @@ export interface components {
              * Title
              * @description Null when the competition was not won.
              */
-            title: ("championship" | "trophy") | null;
+            title: ("championship" | "promotion" | "trophy") | null;
         };
         /**
          * BasketballLine
          * @description A player's stat line, as the wiki stores it (2-pointers apart from 3-pointers). A stat
-         *     is null when it is unknown: 0 or null for every played line of both sides.
+         *     is null when the game did not record it (`appearances.recorded_stats`).
          */
         BasketballLine: {
             /** Minutes */
@@ -320,7 +325,7 @@ export interface components {
             losses: number;
             /**
              * Scored
-             * @description Goals (football) or points (basketball, volleyball) over the games where it is known; null when no game has it.
+             * @description Goals (football) or points (basketball, volleyball) over the games where it is known; null when no game has it (football: when under half of his games do).
              */
             scored: number | null;
             /**
@@ -419,21 +424,34 @@ export interface components {
             starts: number;
             /**
              * Penalties
-             * @description Goals from a penalty (own goals never count).
+             * @description Goals from a penalty (own goals never count); null when `scored` is.
              */
-            penalties: number;
-            /** Assists */
-            assists: number;
+            penalties: number | null;
+            /**
+             * Assists
+             * @description Of the games from the season assists were written down; null when none of his games is.
+             */
+            assists: number | null;
             /**
              * Yellow
-             * @description Yellow cards (a second yellow is not counted here).
+             * @description Yellow cards (a second yellow is not counted here); null as `assists`, by the season cards were written down.
              */
-            yellow: number;
+            yellow: number | null;
             /**
              * Red
-             * @description Red cards, a second yellow included.
+             * @description Red cards, a second yellow included; null as `yellow`.
              */
-            red: number;
+            red: number | null;
+            /**
+             * Assist Games
+             * @description His games in which assists are known (below `CareerTotals.games`: the sum is a floor, shown with `*`).
+             */
+            assist_games: number;
+            /**
+             * Card Games
+             * @description The same for cards.
+             */
+            card_games: number;
             /**
              * Clean Sheets
              * @description Games he started as the goalkeeper with a clean sheet.
@@ -472,7 +490,7 @@ export interface components {
              * Title
              * @description The title this game won, as the wiki marks it (also when drawn or lost); null for any other game.
              */
-            title: ("championship" | "trophy") | null;
+            title: ("championship" | "promotion" | "trophy") | null;
             sport: components["schemas"]["Sport"];
             season: components["schemas"]["SeasonRef"];
             /** Crowd */
@@ -536,7 +554,7 @@ export interface components {
              * Title
              * @description The title this game won, as the wiki marks it (also when drawn or lost); null for any other game.
              */
-            title: ("championship" | "trophy") | null;
+            title: ("championship" | "promotion" | "trophy") | null;
         };
         /** Health */
         Health: {
@@ -595,6 +613,11 @@ export interface components {
              * @description In how many of the kind's games the stat was recorded; 0: unknown, `rows` is empty.
              */
             recorded: number;
+            /**
+             * Ranked
+             * @description False on a season page when the stat is recorded in under 80% of the kind's games: no one is named, `rows` is empty and `count` 0 (not enough data, not none). Always true on the opponent page and when `recorded` is 0.
+             */
+            ranked: boolean;
             /**
              * Count
              * @description Everyone above 0 in the list; 0 when it is unrecorded.
@@ -727,7 +750,7 @@ export interface components {
              * Title
              * @description The title this game won, as the wiki marks it (also when drawn or lost); null for any other game.
              */
-            title: ("championship" | "trophy") | null;
+            title: ("championship" | "promotion" | "trophy") | null;
             season: components["schemas"]["SeasonRef"];
             /** Competition Group Id */
             competition_group_id: number;
@@ -959,7 +982,7 @@ export interface components {
             periods: components["schemas"]["PlayerPeriod"][];
             /**
              * Titles
-             * @description Leagues as one `אליפות` row, then league, cup, international, other.
+             * @description Leagues as one `אליפות` row, then cup, international, other, then the `עליית ליגה` row.
              */
             titles: components["schemas"]["TitleGroup"][];
             /**
@@ -1401,6 +1424,11 @@ export interface components {
              */
             players: components["schemas"]["SquadPlayer"][];
             /**
+             * Scorers Ranked
+             * @description Goals (football) or points are recorded in enough of the season's official games (80%) to mark a top scorer; false: not enough data, nobody is marked.
+             */
+            scorers_ranked: boolean;
+            /**
              * Lineups Partial
              * @description Some official game with a result has no lineup or a short one.
              */
@@ -1455,7 +1483,7 @@ export interface components {
             games: number;
             /**
              * Scored
-             * @description Goals (football), points (basketball, volleyball); null when unknown for every line of his.
+             * @description Goals (football), points (basketball, volleyball); null when unknown for every line of his, and, in football, when his goals are known in under half of his games.
              */
             scored: number | null;
             /**
@@ -1471,6 +1499,11 @@ export interface components {
             naturalized: boolean;
             /** Foreign */
             foreign: boolean;
+            /**
+             * Scored Partial
+             * @description Football: some game he played has goals not known, so `scored` is a floor (shown with `*`).
+             */
+            scored_partial: boolean;
             /**
              * Top Scorer
              * @description Most goals / points of the season (above 0; ties all).
@@ -1518,10 +1551,10 @@ export interface components {
              * Title
              * @enum {string}
              */
-            title: "championship" | "trophy";
+            title: "championship" | "promotion" | "trophy";
             /**
              * Name
-             * @description `אליפות` for every league, else the competition's name.
+             * @description `אליפות` for every top-tier league, `עליית ליגה` for every second-tier one, else the competition's name.
              */
             name: string;
             /**
@@ -1851,4 +1884,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "edc139443a239f732007dd62890a3cc4f0617988159dc1630419b084ef04601e";
+export const OPENAPI_SHA256 = "df692dc00b451ebc9834a33155f939b2d2c3e0d9895e28ca295a0f4a7284599c";

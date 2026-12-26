@@ -17,7 +17,7 @@ HomeAwayName = Literal["home", "away", "neutral", "radius"]
 ResultName = Literal["win", "draw", "loss"]
 AwardedName = Literal["win", "loss"]
 PenaltiesName = Literal["won", "lost"]
-TitleName = Literal["championship", "trophy"]
+TitleName = Literal["championship", "promotion", "trophy"]
 CompetitionKindName = Literal["league", "cup", "international", "other"]
 PositionName = Literal[
     "goalkeeper",

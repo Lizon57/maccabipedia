@@ -214,6 +214,23 @@ test.describe("what the pages carry, on the sample", () => {
     await expect(page.locator('[id^="games-competition-"]')).toHaveCount(2);
   });
 
+  test("a season's shelf: a repeated cup shows its year, a second-tier win reads עליית ליגה, old goals show a star", async ({
+    page,
+  }) => {
+    await open(page, "/football/seasons/1966-68");
+    const shelf = page.getByRole("list", { name: "הישגי העונה" });
+    await expect(shelf.getByText("גביע המדינה 1966/67")).toBeVisible();
+    await expect(shelf.getByText("גביע המדינה 1967/68")).toBeVisible();
+    await open(page, "/volleyball/seasons/1972-73");
+    await expect(
+      page.getByRole("list", { name: "הישגי העונה" }).getByText("עליית ליגה"),
+    ).toBeVisible();
+    // 1947/48: goals known in 2 of 4 games: a star on a count, and no top scorer
+    await open(page, "/football/seasons/1947-48");
+    await expect(page.getByText("אין מספיק נתונים כדי לקבוע את מלך השערים.")).toBeVisible();
+    await expect(page.getByText("3 שערים*")).toBeVisible();
+  });
+
   test("an unofficial entry of a season stays off its page", async ({ page }) => {
     // 1993/94 won the Leibowitz cup, which is not official: no card, no games, no title.
     await open(page, "/football/seasons/1993-94");

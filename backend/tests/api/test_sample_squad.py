@@ -38,16 +38,33 @@ def test_football_1976_77_squad(sample_store: StaticStore) -> None:
     assert (keeper.clean_sheets, striker.clean_sheets) == (1, 0)
     assert (keeper.home_player, keeper.naturalized, keeper.foreign) == (True, False, False)
     assert (striker.home_player, striker.naturalized, striker.foreign) == (False, True, False)
-    assert (keeper.top_scorer, striker.top_scorer) == (False, True)
+    # No top scorer: goals are known in under 80% of the season's games (T32), so the page says
+    # there is not enough data. The striker's 6 are a floor: a game of his does not add up.
+    assert (keeper.top_scorer, striker.top_scorer) == (False, False)
+    assert not page.squad.scorers_ranked
     assert not any(p.captain for p in page.squad.players)
     assert page.squad.staff == []
+
+
+def test_football_1947_48_goals_are_a_floor_or_unknown(sample_store: StaticStore) -> None:
+    page = season(sample_store, Sport.FOOTBALL, "1947-48")
+    # Goals known in 2 of the 4 games (9301001 2:0 added up, 9301003 0:0): `ותיק א` plays 4
+    # games, known in 2 (half is enough) so the sum shows with `*`: every stored goal counts, the
+    # 2 of the known games and the 1 stored in 9301002 (3:1, one scorer): 3, a floor.
+    # `ותיק ב` played 9301002 and
+    # 9301004, both unknown: under half, no number.
+    by_name = {p.person.name: p for p in page.squad.players}
+    assert (by_name["ותיק א"].scored, by_name["ותיק א"].scored_partial) == (3, True)
+    assert by_name["ותיק ב"].scored is None
+    assert not page.squad.scorers_ranked and not any(p.top_scorer for p in page.squad.players)
 
 
 def test_football_2021_22_leaves_out_the_friendly(sample_store: StaticStore) -> None:
     page = season(sample_store, Sport.FOOTBALL, "2021-22")
     # `ידידותי` scored in the friendly 23838 (unofficial); only 23936's lineup is counted.
-    assert [facts(p) for p in page.squad.players] == [("חלוץ", 9, "attacker", 1, 0)]
-    assert not page.squad.players[0].top_scorer  # the best has 0 goals
+    # 23936 has no goal event for its score: his goals are not known, not 0
+    assert [facts(p) for p in page.squad.players] == [("חלוץ", 9, "attacker", 1, None)]
+    assert not page.squad.players[0].top_scorer
     assert page.squad.coaches[0].games == 2  # 23936 and 23940, not the two friendlies
 
 
@@ -84,7 +101,8 @@ def test_basketball_2025_26_squad(sample_store: StaticStore) -> None:
         ("אפס", 0, None, 1, 20),
         ("שחקן 1", 11, None, 1, 7),
     ]
-    assert page.squad.players[0].top_scorer and not page.squad.players[1].top_scorer
+    # one Maccabi line a game is no record of points (T32): nobody is named
+    assert not page.squad.scorers_ranked and not any(p.top_scorer for p in page.squad.players)
     assert not any(p.captain for p in page.squad.players)
 
 
@@ -106,7 +124,7 @@ def test_volleyball_2022_23_squad_and_staff(sample_store: StaticStore) -> None:
     # 36517: `א א` number 3 with 20 points; `ג ג` is the opponent's.
     assert [facts(p) for p in page.squad.players] == [("א א", 3, None, 1, 20)]
     assert [p.person.name for p in page.squad.players if p.captain] == ["א א"]
-    assert page.squad.players[0].top_scorer
+    assert not page.squad.players[0].top_scorer and not page.squad.scorers_ranked  # 1 line
     # The page names `ב` (chair) and `ג` (head coach): the head coach comes from the games.
     assert [(s.name, s.role) for s in page.squad.staff] == [("ב", "יושב ראש")]
 

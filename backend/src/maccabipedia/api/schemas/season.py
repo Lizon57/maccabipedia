@@ -27,6 +27,9 @@ class Achievement(Model):
     """One entry of the season's shelf (the wiki's `הישגים`), official competitions only."""
 
     competition: CompetitionRef
+    edition: str | None = Field(
+        description="The year of a competition played twice in a season (`1966/67`); else null."
+    )
     stage: str | None = Field(
         description="The stage reached, as the wiki writes it; null when a title was won "
         "or the stage is unknown."
@@ -66,13 +69,18 @@ class SquadPlayer(Model):
     )
     scored: int | None = Field(
         description="Goals (football), points (basketball, volleyball); null when unknown "
-        "for every line of his."
+        "for every line of his, and, in football, when his goals are known in under half of "
+        "his games."
     )
     clean_sheets: int = Field(description="Football goalkeepers who started; else 0.")
     captain: bool
     home_player: bool
     naturalized: bool
     foreign: bool
+    scored_partial: bool = Field(
+        description="Football: some game he played has goals not known, so `scored` is a floor "
+        "(shown with `*`)."
+    )
     top_scorer: bool = Field(description="Most goals / points of the season (above 0; ties all).")
 
 
@@ -81,6 +89,10 @@ class Squad(Model):
     staff: list[SquadStaff] = Field(description="Other roles; empty in football and basketball.")
     players: list[SquadPlayer] = Field(
         description="In the owner's order: by position, then games, goals / points, name."
+    )
+    scorers_ranked: bool = Field(
+        description="Goals (football) or points are recorded in enough of the season's official "
+        "games (80%) to mark a top scorer; false: not enough data, nobody is marked."
     )
     lineups_partial: bool = Field(
         description="Some official game with a result has no lineup or a short one."

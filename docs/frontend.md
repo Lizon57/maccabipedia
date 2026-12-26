@@ -20,8 +20,6 @@ Status: current. A standalone pnpm project beside `backend/` (D67); commands run
 | `src/lib/` | Flat shared helpers; `routes.ts` is the URL table (D74: flip `BUILT.<kind>` when a page lands) |
 | `src/lib/<page>/`, `src/components/<page>/` | A page's view-models and blocks (D91); shared blocks in `ui/`, the header in `shell/` |
 
-- `client.ts`: a 5 s budget per call, body included; a 404 gives `null`.
-
 ## Design tokens (D87)
 
 - `palette.css` holds the hex ramps; `colors.css` the **roles**, and only it reads the palette, so a dark theme would redefine it alone.
@@ -114,7 +112,7 @@ Set in `next.config.ts` for pages, 404, 503 and files; `poweredByHeader` is off.
 
 `node scripts/page-check.mjs --out=C:/tmp/shots home players/12` looks at **any** running site, the owner's committed data included, where the browser tests cannot go.
 
-- Per page and width: status (`--status=N`), errors, scroll, one `h1`, axe; `--max-kb=N` fails a gzipped HTML over N KB.
+- Per page and width: status (`--status=N`), errors, scroll, one `h1`, axe; `--max-kb=N` fails a gzipped HTML over N KB (budgets, T32: player 28, season 30, opponent 32).
 
 ## Rules
 

@@ -11,6 +11,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
 from maccabipedia.dataset.tables.common import Row
+from maccabipedia.domain.squad import MAX_SHIRT_NUMBER
 from maccabipedia.text.names import canonical_text, match_key
 
 SIDE_ORDER = {"maccabi": 0, "opponent": 1}
@@ -127,11 +128,26 @@ def _name(row: Row, where: str, problems: list[str]) -> str | None:
     return name or None
 
 
-def _number(row: Row, where: str, problems: list[str], *, zero_is_unknown: bool) -> int | None:
+def _number(
+    row: Row,
+    where: str,
+    problems: list[str],
+    warnings: list[str],
+    sport: str,
+    *,
+    zero_is_unknown: bool,
+) -> int | None:
     """The shirt number. A negative number is unknown in every sport (volleyball page 38287 has
-    -1); 0 is unknown only in football (in basketball 0 is a real shirt)."""
+    -1); 0 is unknown only in football (in basketball 0 is a real shirt). A number above
+    ``MAX_SHIRT_NUMBER`` is a typo: unknown, with one warning per game and number."""
     number = _int(row, "PlayerNumber", where, problems)
     if number is None or number < 0 or (number == 0 and zero_is_unknown):
+        return None
+    if number > MAX_SHIRT_NUMBER:
+        game = where.split(" ", 1)[0]  # `where` starts with the game's page ID
+        warning = f"{sport} {game}: shirt number {number} is above {MAX_SHIRT_NUMBER}, dropped"
+        if warning not in warnings:
+            warnings.append(warning)
         return None
     return number
 
@@ -204,7 +220,9 @@ def decode_football(rows: Sequence[Row], problems: list[str]) -> Decoded:
                 problems.append(f"{where}: Minute is negative: {minute}")
                 continue
             who = people.setdefault((side, match_key(name)), _Footballer(side, index, name))
-            number = _number(row, where, problems, zero_is_unknown=True)
+            number = _number(
+                row, where, problems, decoded.warnings, "football", zero_is_unknown=True
+            )
             if kind in (1, 2):
                 who.starter = True if kind == 1 else who.starter or False
                 who.goalkeeper = who.goalkeeper or sub in (111, 211)
@@ -277,7 +295,9 @@ def decode_basketball(rows: Sequence[Row], problems: list[str]) -> Decoded:
                     line=line,
                     side=side,
                     name=name,
-                    number=_number(row, where, problems, zero_is_unknown=False),
+                    number=_number(
+                        row, where, problems, decoded.warnings, "basketball", zero_is_unknown=False
+                    ),
                     starter=starters[index] if side in flagged else None,
                     captain=_flag(row, "IsCaptain", where, problems),
                     goalkeeper=None,
@@ -327,7 +347,9 @@ def decode_volleyball(rows: Sequence[Row], problems: list[str]) -> Decoded:
                     line=lines[index],
                     side=side,
                     name=name,
-                    number=_number(row, where, problems, zero_is_unknown=False),
+                    number=_number(
+                        row, where, problems, decoded.warnings, "volleyball", zero_is_unknown=False
+                    ),
                     starter=None,
                     captain=False,
                     goalkeeper=None,

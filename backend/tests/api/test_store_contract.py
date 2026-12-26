@@ -76,13 +76,15 @@ def test_sports_in_enum_order(store: Store) -> None:
 
 
 def test_the_sports_have_the_seasons_and_games_of_the_sample(store: Store) -> None:
-    # Football: 1937/38 (a title, no games), 1976/77 (9), 1993/94 (4), 2021/22 (4) = 17 games.
-    # Basketball: 1976/77 (8), 2011/12 (4), 2025/26 (4) = 16. Volleyball: 7 + 4 + 4 = 15.
+    # Football: 1937/38 (a title, no games), 1947/48 (4), 1966/68 (titles, no games), 1976/77 (9),
+    # 1993/94 (4), 2021/22 (4) = 21 games. Basketball: 1976/77 (8), 2011/12 (10: T32 ranked
+    # season), 2025/26 (4) = 22.
+    # Volleyball: 1972/73 (1), 1976/77 (7), 2011/12 (4), 2022/23 (4) = 16.
     counts = {s.sport: (s.season_count, s.game_count) for s in store.sports()}
     assert counts == {
-        Sport.FOOTBALL: (4, 17),
-        Sport.BASKETBALL: (3, 16),
-        Sport.VOLLEYBALL: (3, 15),
+        Sport.FOOTBALL: (6, 21),
+        Sport.BASKETBALL: (3, 22),
+        Sport.VOLLEYBALL: (4, 16),
     }
 
 
@@ -180,6 +182,8 @@ def test_seasons_ascending_with_valid_slugs(store: Store) -> None:
             assert store.season_games(sport, summary.season.slug) is not None
     assert [s.season.slug for s in store.seasons(Sport.FOOTBALL)] == [
         "1937-38",
+        "1947-48",
+        "1966-68",
         "1976-77",
         "1993-94",
         "2021-22",
@@ -194,7 +198,7 @@ def test_unknown_or_malformed_season_is_none(store: Store) -> None:
     absent = {s.season.slug for s in store.seasons(Sport.FOOTBALL)} - {
         s.season.slug for s in store.seasons(Sport.BASKETBALL)
     }
-    assert absent == {"1937-38", "1993-94", "2021-22"}
+    assert absent == {"1937-38", "1947-48", "1966-68", "1993-94", "2021-22"}
     for slug in absent:
         assert store.season_games(Sport.BASKETBALL, slug) is None
 
@@ -424,13 +428,9 @@ def test_a_basketball_boxscore_has_periods_and_stat_lines(store: Store) -> None:
     ]
     players = [p for s in box.sides for p in s.players]
     assert all(p.basketball is not None for p in players)
-    # Maccabi's one line is 20 points (number 0), the opponent's 5.
-    assert [
-        sum(p.basketball.points or 0 for p in s.players if p.basketball) for s in box.sides
-    ] == [
-        20,
-        5,
-    ]
+    # Maccabi's one line has 20 points and the opponent's 5, but one Maccabi line is no record:
+    # the game's points are unknown (T32), so every stat is null.
+    assert all(p.basketball.points is None for p in players if p.basketball)
     assert [p.number for p in box.sides[0].players] == [0]
 
 
@@ -487,3 +487,18 @@ def test_a_player_has_a_page_and_anyone_else_has_none(store: Store) -> None:
         assert page.sport is Sport.FOOTBALL
     assert all(not coach.person.has_page for coach in squad.squad.coaches)
     assert store.player(999_999) is None
+
+
+def _blocks(store: Store, page_id: int) -> list[int | None]:
+    box = _box(store, Sport.BASKETBALL, page_id)
+    assert box is not None
+    return [p.basketball.blocks for s in box.sides for p in s.players if p.basketball]
+
+
+def test_a_stat_one_line_has_is_known_only_when_the_games_rebounds_are(store: Store) -> None:
+    # 52229: one block on one line and no rebounds anywhere: a stray value, null on every line.
+    assert set(_blocks(store, 52229)) == {None}
+    # 64595: the same block, but two Maccabi lines have rebounds: the block is known (the others
+    # are 0, not null).
+    known = _blocks(store, 64595)
+    assert 1 in known and None not in known

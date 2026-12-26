@@ -19,7 +19,7 @@ from maccabipedia.dataset.tables.common import (
     page_id_of,
     text,
 )
-from maccabipedia.dataset.tables.competitions import CompetitionDraft, lookup_draft
+from maccabipedia.dataset.tables.competitions import CompetitionDraft, resolve
 from maccabipedia.domain import shelf
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import Achievement
@@ -114,9 +114,9 @@ def check(
     listed by ``competitions.check_flags``), with no line of its own.
 
     The competition's official flag decides whether an entry may be shown, so an entry with no
-    unique lookup row (flag unknown) is refused; it is never guessed as unofficial. A season
-    with titles and no games is fine (the season is kept). A competition twice in a season
-    needs an ``edition`` each, except on the page of a season over two years (``1966/68``).
+    unique lookup row and no ``OWN_ROWS`` row (flag unknown) is refused; it is never guessed.
+    A season with titles and no games is fine (the season is kept). A competition twice in a
+    season needs an ``edition`` each, except on the page of a season over two years (``1966/68``).
     """
     seen: set[tuple[str, str, str | None]] = set()
     kept: list[AchievementDraft] = []
@@ -136,15 +136,11 @@ def check(
         if key in refused:  # its lookup row is refused and listed already
             problems.extend(found)
             continue
-        draft = drafts.get(key)
+        draft = drafts.get(key) or resolve(sport, competition_lookup, key, entry.competition_name)
         if draft is None:
-            row = competition_lookup.unique(key)
-            if row is not None:
-                draft = lookup_draft(row, entry.competition_name)
-        if draft is None or not draft.looked_up:
             found.append(
                 f"{place}: no unique lookup row, so its official flag is unknown "
-                "(add a lookup row on the wiki, or an alias)"
+                "(add a lookup row on the wiki, an alias, or an OWN_ROWS row)"
             )
         elif draft.flags[3] and shelf.shelf_rank(sport, draft.name) is None:
             found.append(f"{place}: official, but not in SHELF_ORDER (rank it in shelf.py)")
@@ -156,7 +152,7 @@ def check(
         kept.append(entry)
     for draft in drafts.values():
         ranked = shelf.shelf_rank(sport, draft.name) is not None
-        if draft.looked_up and not draft.flags[3] and ranked:
+        if not draft.flags[3] and ranked:
             problems.append(f"{sport.value} {draft.name!r}: in SHELF_ORDER, but not official")
     return kept
 

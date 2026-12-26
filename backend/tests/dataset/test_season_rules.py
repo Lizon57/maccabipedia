@@ -371,6 +371,7 @@ def test_the_shelf_keeps_two_editions_of_a_cup_together_in_edition_order() -> No
         is_cup=True,
         is_international=False,
         is_official=True,
+        is_second_tier=False,
         shelf_rank=5,
         group_id=2,
     )
@@ -470,7 +471,9 @@ def test_a_volleyball_title_with_no_lookup_row_stops_the_build_and_a_dry_run_lea
         )
     )
     before = len(rows)
-    rows.append(entry_row("1976/77", "ליגה ב", "זכיה", page="כדורעף:עונת 1976/77", page_id=14909))
+    rows.append(
+        entry_row("1976/77", "מפעל שלא קיים", "זכיה", page="כדורעף:עונת 1976/77", page_id=14909)
+    )
     add_raw_file(
         data_dir,
         "achievements/v_achievements/1976-77.json",
@@ -484,10 +487,10 @@ def test_a_volleyball_title_with_no_lookup_row_stops_the_build_and_a_dry_run_lea
     with pytest.raises(build.BuildError):
         build.run(data_dir, dry_run=True)
     listed = (data_dir / "refusals.txt").read_text(encoding="utf-8")
-    assert "volleyball 1976/77 'ליגה ב'" in listed
+    assert "volleyball 1976/77 'מפעל שלא קיים'" in listed
     built = read_static(data_dir, "volleyball/achievements.json")
     names = {c["id"]: c["name"] for c in read_static(data_dir, "volleyball/competitions.json")}
-    assert "ליגה ב" not in {names.get(e["competition_id"]) for e in built}
+    assert "מפעל שלא קיים" not in {names.get(e["competition_id"]) for e in built}
     assert sum(1 for e in built if e["wiki_page_id"] == 14909) == 0
     assert len(built) >= before - 1
 

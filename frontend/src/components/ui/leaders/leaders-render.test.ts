@@ -28,14 +28,22 @@ const data = (rows: number, kinds = 2, count = rows): Leaders => ({
     {
       kind: "all",
       games: 4,
-      lists: [{ stat: "appearances", recorded: 4, count, rows: lines(rows) }],
+      lists: [{ stat: "appearances", recorded: 4, ranked: true, count, rows: lines(rows) }],
     },
     ...(kinds > 1
       ? [
           {
             kind: "league" as const,
             games: 3,
-            lists: [{ stat: "appearances" as const, recorded: 3, count: rows, rows: lines(rows) }],
+            lists: [
+              {
+                stat: "appearances" as const,
+                recorded: 3,
+                ranked: true,
+                count: rows,
+                rows: lines(rows),
+              },
+            ],
           },
         ]
       : []),

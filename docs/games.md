@@ -1,7 +1,6 @@
 # Games
 
-Status: current, after T01, T15, T29, T30 and T35 (D56–D63, D94–D96, D103, D106, D113–D115). Slice: 9 sport-seasons, 469 games (football 151,
-basketball 207, volleyball 111). Pipeline and file layout: `data-pipeline.md`.
+Status: current, after T01, T15, T29, T30 and T35 (D56–D63, D94–D96, D103, D106, D113–D115). Whole wiki: 8,729 games. Pipeline and file layout: `data-pipeline.md`.
 
 One game table per sport (`static/<sport>/games/<season>.json`), **identical columns in
 every sport** (D60, D62). The sport is the folder, never a field. A fact a sport lacks is
@@ -27,7 +26,7 @@ What happened in a game (lineups, events, player lines, periods, coaches) is in 
 | `penalties` | enum or null | 1 won, 2 lost the penalty shoot-out; null none. Football only; no score or per-kick data until game events exist |
 | `awarded` | enum or null | 1 technical win, 2 technical loss, null none (the default) |
 | `awarded_maccabi`, `awarded_opponent` | int or null | Override of the technical score; both set or both null |
-| `won_title` | bool | The wiki lists the game in its title-game category (T35, D106): a stored fact, true also for a draw or a loss; 14 in the slice |
+| `won_title` | bool | The wiki lists the game in its title-game category (T35, D106): a stored fact, true also for a draw or a loss |
 | `wiki_page_id`, `wiki_page_name` | int, text | The wiki's `_pageID` and exact title (not quote-normalised) |
 
 `radius` (4): our home game moved elsewhere as a punishment; the opponent's punishments
@@ -93,12 +92,12 @@ Pure, over **official** games only (D82); the season page and the player page (T
 - Cargo's score columns of an awarded game hold the **awarded** score, not the played one. The build moves it to the override only when it differs from the default.
 - `MatchDay`: football 0 everywhere, volleyball holds the weekday; ignored.
 - `Opponent` and `Stadium` on games are quote-stripped. Display names come from the sport's lookup (`OriginalName`) when exactly one row matches, else the game's value. Basketball lookups miss 47 of 70 opponents and 65 of 68 venues, so the fallback is common.
-- Lookup name columns differ (`Volleyball_Stadiums.OriginalName` is always null, the name is in `CurrentName`); matching on `OriginalName` with the fallback gives the same output for the slice. Revisit when venue details are added.
+- Lookup name columns differ (`Volleyball_Stadiums.OriginalName` is always null, the name is in `CurrentName`); matching on `OriginalName` with the fallback gives the same output. Revisit when venue details are added.
 - One football game has no `Leg` (fixture null). Friendlies (`ידידות`) have no `Competitions` row, so all their flags are false.
 - Boxscore traps (T15): football shirt number 0 is unknown but basketball 0 is a real number; minutes are plain integers (93 = 90+3), some goals and cards have none (1976/77, 1993/94), and the wiki lists events by player, not by time; own goals are stored under the scorer's team; a penalty goal has a goal row and a companion row; the wiki stores a basketball stat nobody recorded as 0; placeholder names `לא-ידוע-…` stand for unknown players; one name can be on both teams, or twice on a side with two numbers; halves-only basketball games exist (1976/77); awarded games have no player rows.
 - Spelling variants in `fixture` (`שלב הבתים` / `שלב בתים`) are left to the later stages work.
-- Squad traps (T30): a shirt number above 99 is a typo (113 for מילאן מצ'באן in basketball 2011/12), dropped since T29; 1976/77 football has no number in 97% of the lineup rows; volleyball 1976/77 and 1997/98 have no points; 10 old volleyball seasons have hand-written squad lists (`סגל=`) nobody reads yet; football seasons before 1948 often lack scorers (13 seasons; T32 sets a rule).
-- Player traps (T29): old football players show 0 goals, assists and cards where the wiki may only lack them (12871, 1929 to 1933); T32 needs a rule for them (the links are on since 2026-12-24). A basketball stat is stored as 0 when unrecorded and sometimes holds one stray value (rebounds in 28 games of 1980/81, one player each). 17 birth dates and 4 death dates are exact to the year only; 104 profiles have a death date.
+- Squad traps (T30): a shirt number above 99 is a typo (113 for מילאן מצ'באן in basketball 2011/12), dropped since T29; 1976/77 football has no number in 97% of the lineup rows; volleyball 1976/77 and 1997/98 have no points; 10 old volleyball seasons have hand-written squad lists (`סגל=`) nobody reads yet; football seasons before 1948 often lack scorers (13 seasons; goals "–" rule: D152).
+- Player traps (T29): old football players show 0 goals, assists and cards where the wiki may only lack them (12871, 1929 to 1933); T32 gave them a rule (D152). A basketball stat is stored as 0 when unrecorded and sometimes holds one stray value (rebounds in 28 games of 1980/81, one player each). 17 birth dates and 4 death dates are exact to the year only; 104 profiles have a death date.
 - Cargo can answer an error as an HTML page with status 200; the client checks for JSON.
 
 ## Competitions note

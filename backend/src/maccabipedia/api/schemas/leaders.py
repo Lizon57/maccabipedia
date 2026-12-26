@@ -33,6 +33,11 @@ class LeaderList(Model):
         description="In how many of the kind's games the stat was recorded; 0: unknown, `rows` "
         "is empty."
     )
+    ranked: bool = Field(
+        description="False on a season page when the stat is recorded in under 80% of the kind's "
+        "games: no one is named, `rows` is empty and `count` 0 (not enough data, not none). "
+        "Always true on the opponent page and when `recorded` is 0."
+    )
     count: int = Field(description="Everyone above 0 in the list; 0 when it is unrecorded.")
     rows: list[LeaderRow] = Field(
         description="Everyone above 0, best first, a tie by name; placeholders are left out. The "

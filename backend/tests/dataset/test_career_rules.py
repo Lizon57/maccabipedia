@@ -67,6 +67,7 @@ def competition(
     international: bool = False,
     rank: int | None = 1,
     current: str | None = None,
+    second_tier: bool = False,
 ) -> Competition:
     values: dict[str, Any] = {
         "id": 1,
@@ -76,6 +77,7 @@ def competition(
         "is_cup": cup,
         "is_international": international,
         "is_official": True,
+        "is_second_tier": second_tier,
         "shelf_rank": rank,
         "group_id": 1,
     }
@@ -98,6 +100,20 @@ def test_every_league_is_one_championship_row_and_the_rest_group_by_current_name
     assert [(r.title, r.name, r.seasons) for r in rows] == [
         (TitleKind.CHAMPIONSHIP, "אליפות", ("1990/91", "2018/19")),
         (TitleKind.TROPHY, "גביע המדינה", ("1950/51", "2013/14")),
+    ]
+
+
+def test_every_second_tier_league_is_one_promotion_row_after_the_other_titles() -> None:
+    cup = competition("גביע המדינה", cup=True, rank=5)
+    b = competition("ליגה ב", league=True, rank=4, second_tier=True)
+    a = competition("ליגה ארצית", league=True, rank=3, second_tier=True)
+    top = competition("ליגת העל", league=True, rank=1)
+    won = [("1973/74", a), ("1972/73", b), ("1980/81", cup), ("1990/91", top)]
+    rows = career.title_rows(won, {label: season_years(label) for label, _ in won})
+    assert [(r.title, r.name, r.seasons) for r in rows] == [
+        (TitleKind.CHAMPIONSHIP, "אליפות", ("1990/91",)),
+        (TitleKind.TROPHY, "גביע המדינה", ("1980/81",)),
+        (TitleKind.PROMOTION, "עליית ליגה", ("1972/73", "1973/74")),
     ]
 
 

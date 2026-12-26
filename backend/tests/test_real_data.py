@@ -192,7 +192,8 @@ def test_every_squad_follows_its_rules(walk: Walk) -> None:
         known = [p.scored for p in squad.players if p.scored is not None]
         best = max(known, default=0)
         top = {p.person.id for p in squad.players if p.top_scorer}
-        expected = {p.person.id for p in squad.players if best > 0 and p.scored == best}
+        ranked = squad.scorers_ranked  # the 80% rule (T32): no mark when the list is not ranked
+        expected = {p.person.id for p in squad.players if ranked and best > 0 and p.scored == best}
         assert top == expected, f"{where}: the top scorers are not those with the most"
         credited = sum(p.clean_sheets for p in squad.players)
         assert credited <= page.record.clean_sheets, where
@@ -222,7 +223,11 @@ def test_every_seasons_leaders_in_all_agree_with_its_squad(walk: Walk) -> None:
         squad = {p.person.id: p for p in page.squad.players}
         scored_stat = "goals" if sport is Sport.FOOTBALL else "points"
         for item in found.kinds[0].lists:
-            if item.recorded == 0 or item.stat not in ("appearances", scored_stat):
+            if (
+                item.recorded == 0
+                or not item.ranked
+                or item.stat not in ("appearances", scored_stat)
+            ):
                 continue
             expected = {
                 pid: value
@@ -253,13 +258,42 @@ def _flat(totals: CareerTotals) -> dict[str, int]:
     """Every sum of a row as a number (an unknown sum is 0 here, both sides alike); `best` is a
     maximum, so it is left out."""
     out = {name: getattr(totals, name) for name in _SUMMED}
-    out["scored"] = totals.scored or 0
     for part in (totals.football, totals.volleyball):
         if part is not None:
             for name, value in part.model_dump().items():
-                if name != "best":
+                if name != "best" and name not in _NULLABLE:
                     out[name] = value or 0
     return out
+
+
+# Sums that are null when known in under half of the row's own games (D115, T32): a row can be null
+# while the total, or another row, is not, so they are checked like the basketball stats.
+_NULLABLE = ("penalties", "assists", "yellow", "red")
+
+
+def _nullable_adds_up(total: CareerTotals, rows: list[CareerTotals], where: str) -> None:
+    """Goals / points and the football sums: the rows equal the total when none is null, at most
+    the total when one is, and nothing is said when the total is null."""
+    pairs: list[tuple[str, int | None, list[int | None]]] = [
+        ("scored", total.scored, [row.scored for row in rows])
+    ]
+    if total.football is not None:
+        for name in _NULLABLE:
+            parts = [getattr(row.football, name) for row in rows if row.football is not None]
+            pairs.append((name, getattr(total.football, name), parts))
+    for name, whole, parts in pairs:
+        if whole is None:
+            continue
+        added = sum(part or 0 for part in parts)
+        if None in parts:
+            assert added <= whole, f"{where}: {name} rows {added} above the total {whole}"
+        else:
+            assert added == whole, f"{where}: {name} rows {added} are not the total {whole}"
+
+
+def _sums_add_up(total: CareerTotals, rows: list[CareerTotals], where: str) -> None:
+    _nullable_adds_up(total, rows, where)
+    _basketball_adds_up(total, rows, where)
 
 
 def _basketball_adds_up(total: CareerTotals, rows: list[CareerTotals], where: str) -> None:
@@ -311,11 +345,11 @@ def test_every_player_page_adds_up_in_every_view(walk: Walk) -> None:
             [k.total for k in page.kinds],
             [c.total for k in page.kinds for c in k.competitions],
         ):
-            _basketball_adds_up(page.total, rows, where)
+            _sums_add_up(page.total, rows, where)
         for period in page.periods:
-            _basketball_adds_up(period.total, [s.total for s in period.seasons], where)
+            _sums_add_up(period.total, [s.total for s in period.seasons], where)
         for season in seasons:
-            _basketball_adds_up(season.total, [c.total for c in season.competitions], where)
+            _sums_add_up(season.total, [c.total for c in season.competitions], where)
         assert _added(p.total for p in page.periods) == total, f"{where}: periods"
         assert _added(s.total for s in seasons) == total, f"{where}: seasons"
         assert _added(c.total for s in seasons for c in s.competitions) == total, where
@@ -327,10 +361,10 @@ def test_every_player_page_adds_up_in_every_view(walk: Walk) -> None:
             assert _added(c.total for c in season.competitions) == _flat(season.total), where
         for kind in page.kinds:
             assert _added(c.total for c in kind.competitions) == _flat(kind.total), where
-            _basketball_adds_up(kind.total, [c.total for c in kind.competitions], where)
+            _sums_add_up(kind.total, [c.total for c in kind.competitions], where)
         if page.opponent_count <= len(page.opponents):
             assert _added(o.total for o in page.opponents) == total, f"{where}: opponents"
-            _basketball_adds_up(page.total, [o.total for o in page.opponents], where)
+            _sums_add_up(page.total, [o.total for o in page.opponents], where)
         assert sum(s.titles for s in seasons) == sum(len(t.seasons) for t in page.titles), where
         wins_draws_losses = page.total.wins + page.total.draws + page.total.losses
         assert wins_draws_losses <= page.total.games, where
@@ -471,3 +505,18 @@ def test_only_the_committed_data_checks_read_the_committed_data() -> None:
         if "repo_data_dir" in path.read_text(encoding="utf-8")
     }
     assert readers == READS_COMMITTED_DATA, "a test file reads data/: use the sample instead"
+
+
+FIRST_FULL_GOALS_YEAR = 1950  # from here on the scorers of every game are written down (T32)
+
+
+def test_no_football_player_who_started_after_1949_has_a_partial_goals_total(walk: Walk) -> None:
+    modern = [
+        page
+        for page in walk.players
+        if page.sport is Sport.FOOTBALL and page.periods[0].first_game.year >= FIRST_FULL_GOALS_YEAR
+    ]
+    assert modern, "no such player"
+    for page in modern:
+        where = f"{page.person.name} (first game {page.periods[0].first_game})"
+        assert page.total.scored_games == page.total.games, f"{where}: a partial goals total"

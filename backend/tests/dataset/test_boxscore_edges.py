@@ -1,7 +1,11 @@
 """Edge rules of the boxscore tables (T15), each pinned by a test that fails when it breaks."""
 
 from maccabipedia.dataset.tables import officials, periods
-from maccabipedia.dataset.tables.player_rows import decode_football, decode_volleyball
+from maccabipedia.dataset.tables.player_rows import (
+    decode_basketball,
+    decode_football,
+    decode_volleyball,
+)
 from maccabipedia.domain.rules import has_extra_time
 from tests.dataset.fixtures import boxscores as fx
 
@@ -160,3 +164,25 @@ def test_a_bad_volleyball_player_score_is_one_problem() -> None:
     assert [p for p in problems if "PlayerScore" in p] == [
         f"{PAGE} row 1: PlayerScore is not an integer: 'שבע'"
     ]
+
+
+def test_a_shirt_number_above_99_is_dropped_with_one_warning_per_game_and_number() -> None:
+    rows = [
+        fx.football_row(PAGE, "דני כהן", 1, 1, number=100),
+        fx.football_row(PAGE, "דני כהן", 1, 3, 31, minute=10, number=100),  # same game, same number
+        fx.football_row(PAGE, "לוי", 1, 1, number=99),  # the highest number that is no warning
+    ]
+    problems: list[str] = []
+    decoded = decode_football(rows, problems)
+    assert problems == []
+    assert [p.number for p in decoded.players] == [None, 99]
+    assert decoded.warnings == [f"football {PAGE}: shirt number 100 is above 99, dropped"]
+
+
+def test_a_basketball_and_a_volleyball_number_above_99_is_dropped_too() -> None:
+    basketball = decode_basketball([fx.basketball_row(PAGE, "דני", 1, number=113)], [])
+    assert [p.number for p in basketball.players] == [None]
+    assert basketball.warnings == [f"basketball {PAGE}: shirt number 113 is above 99, dropped"]
+    volleyball = decode_volleyball([fx.volleyball_row(PAGE, "דני", 1, 3, number=100)], [])
+    assert [p.number for p in volleyball.players] == [None]
+    assert volleyball.warnings == [f"volleyball {PAGE}: shirt number 100 is above 99, dropped"]

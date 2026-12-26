@@ -110,8 +110,10 @@ def _read_boxes(
     sport: Sport,
     officials: Mapping[int, list[Official]],
     periods: Mapping[int, list[Period]],
+    season_start: Mapping[int, int],
 ) -> dict[int, BoxscoreRows]:
-    """One `BoxscoreRows` per game that has player rows (rows keep the files' order)."""
+    """One `BoxscoreRows` per game that has player rows (rows keep the files' order).
+    ``season_start``: game ID -> the start year of its season."""
     lineups: dict[int, list[Lineup]] = defaultdict(list)
     for lineup in _read_all(folder / "lineups", Lineup):
         lineups[lineup.game_id].append(lineup)
@@ -134,6 +136,7 @@ def _read_boxes(
             volleyball=volleyball.get(game_id, {}),
             periods=periods.get(game_id, []),
             officials=officials.get(game_id, []),
+            season_start=season_start.get(game_id),
         )
         for game_id, rows in lineups.items()
     }
@@ -216,7 +219,10 @@ class StaticStore(RecordStore):
             for member in _read_season_text(folder / "season_staff.json", SeasonStaff, sport):
                 staff[member.season_id].append(member)
             periods = _read_periods(folder)
-            boxes = _read_boxes(folder, sport, officials, periods)
+            start_of = {season.id: season.start_year for season in seasons}
+            boxes = _read_boxes(
+                folder, sport, officials, periods, {g.id: start_of[g.season_id] for g in games}
+            )
             profiles = {
                 profile.person_id: profile for profile in _read(folder / "profiles.json", Profile)
             }

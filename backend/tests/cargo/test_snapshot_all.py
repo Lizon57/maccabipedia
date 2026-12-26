@@ -1,5 +1,6 @@
-"""``export --seasons all``: discovery, row-count checks, resume (fake wiki, no network)."""
+"""``export``: discovery, row-count checks, resume (fake wiki, no network)."""
 
+import hashlib
 import json
 import re
 import urllib.parse
@@ -169,7 +170,7 @@ def manifest_of(data_dir: Path) -> dict[str, Any]:
 
 def test_all_takes_every_season_the_wiki_lists(tmp_path: Path) -> None:
     wiki = FakeWiki()
-    snapshot.run(tmp_path, False, client_for(wiki), seasons="all")
+    snapshot.run(tmp_path, False, client_for(wiki))
     root = tmp_path / "raw" / "cargo"
     paths = {f["path"] for f in manifest_of(tmp_path)["files"]}
     # games and players: 3 seasons (1937 read as text); titles: 3 (one has no games); 3 lookups,
@@ -194,9 +195,55 @@ def test_all_takes_every_season_the_wiki_lists(tmp_path: Path) -> None:
     assert entry["query"].endswith("where=Season='1937'")
 
 
+def test_the_manifest_entry_of_a_games_file_says_what_was_asked_and_what_came_back(
+    tmp_path: Path,
+) -> None:
+    snapshot.run(tmp_path, False, client_for(FakeWiki()))
+    path = "games/f_games/1976-77.json"
+    entry = next(f for f in manifest_of(tmp_path)["files"] if f["path"] == path)
+    assert (entry["table"], entry["sport"], entry["season"], entry["rows"]) == (
+        "Football_Games",
+        "football",
+        "1976/77",
+        3,
+    )
+    assert entry["fields"] == ["Season", "Opponent", "_pageName", "_pageID"]
+    assert (
+        entry["sha256"] == hashlib.sha256((tmp_path / "raw/cargo" / path).read_bytes()).hexdigest()
+    )
+    assert entry["query"].startswith("tables=Football_Games; fields=Season,Opponent,")
+    assert snapshot_manifest_version(tmp_path) == snapshot.MANIFEST_VERSION
+
+
+def snapshot_manifest_version(data_dir: Path) -> int:
+    return int(manifest_of(data_dir)["manifest_version"])
+
+
+def test_raw_values_stay_exactly_as_the_wiki_sent_them(tmp_path: Path) -> None:
+    wiki = FakeWiki()
+    wiki.tables["Opponents"][0]["Name"] = "בית&quot;ר"  # Cargo escapes; the build decodes, once
+    snapshot.run(tmp_path, False, client_for(wiki))
+    text = (tmp_path / "raw/cargo/lookups/f_opponents.json").read_text(encoding="utf-8")
+    assert "בית&quot;ר" in text
+    assert 'בית"ר' not in text
+
+
+def test_refresh_fetches_every_file_again(tmp_path: Path) -> None:
+    first = FakeWiki()
+    snapshot.run(tmp_path, False, client_for(first))
+    plain = FakeWiki()
+    snapshot.run(tmp_path, False, client_for(plain))
+    assert not plain.exports()  # nothing is out of date
+    forced = FakeWiki()
+    snapshot.run(tmp_path, True, client_for(forced))
+    again = {(r["table"], r["where"]) for r in forced.exports()}
+    assert again == {(r["table"], r["where"]) for r in first.exports()}
+    assert len(manifest_of(tmp_path)["files"]) == 3 * 15 + 2
+
+
 def test_every_file_is_compared_with_the_wikis_count(tmp_path: Path) -> None:
     wiki = FakeWiki()
-    snapshot.run(tmp_path, False, client_for(wiki), seasons="all")
+    snapshot.run(tmp_path, False, client_for(wiki))
     counted = {(r["table"], r["where"]) for r in wiki.log if r["kind"] == "count"}
     assert ("Opponents", "") in counted  # a lookup is counted whole
     assert not any(t == "Football_Games" for t, _ in counted)  # discovery counted these
@@ -207,7 +254,7 @@ def test_every_file_is_compared_with_the_wikis_count(tmp_path: Path) -> None:
 def test_a_file_that_differs_from_the_count_is_fetched_again(tmp_path: Path) -> None:
     wiki = FakeWiki()
     wiki.short_first = {"Football_Games", "Opponents", "Games_Events"}  # edited while we read
-    snapshot.run(tmp_path, False, client_for(wiki), seasons="all")
+    snapshot.run(tmp_path, False, client_for(wiki))
     rows = {f["path"]: f["rows"] for f in manifest_of(tmp_path)["files"]}
     assert rows["games/f_games/1937.json"] == 2
     assert rows["lookups/f_opponents.json"] == 2
@@ -219,7 +266,7 @@ def test_a_file_that_never_matches_stops_the_export(tmp_path: Path) -> None:
     wiki = FakeWiki()
     wiki.always_short = {"Basketball_Games"}
     with pytest.raises(CargoError, match=r"b_games/1937\.json.*1 rows fetched, the wiki counts 2"):
-        snapshot.run(tmp_path, False, client_for(wiki), seasons="all")
+        snapshot.run(tmp_path, False, client_for(wiki))
     paths = {f["path"] for f in manifest_of(tmp_path)["files"]}
     assert "games/f_games/1937.json" in paths  # finished files stay listed
     assert "games/b_games/1937.json" not in paths
@@ -230,7 +277,7 @@ def test_an_odd_season_label_stops_the_export_before_any_file(tmp_path: Path, la
     wiki = FakeWiki()
     wiki.tables["Volleyball_Achievements"].append({"Season": label, "Opponent": "x"})
     with pytest.raises(CargoError, match="season labels of an unknown shape"):
-        snapshot.run(tmp_path, False, client_for(wiki), seasons="all")
+        snapshot.run(tmp_path, False, client_for(wiki))
     assert not wiki.exports()
     assert not (tmp_path / "raw").exists()
 
@@ -241,7 +288,7 @@ def test_the_manifest_is_saved_after_every_file_and_a_restart_does_not_refetch(
     killed = FakeWiki()
     killed.kill_on_table = "Basketball_Games"  # football and its lookups are done by then
     with pytest.raises(Killed):
-        snapshot.run(tmp_path, False, client_for(killed), seasons="all")
+        snapshot.run(tmp_path, False, client_for(killed))
     finished = {f["path"] for f in manifest_of(tmp_path)["files"]}
     assert (
         len(finished) == 15
@@ -252,7 +299,7 @@ def test_the_manifest_is_saved_after_every_file_and_a_restart_does_not_refetch(
         assert (tmp_path / "raw" / "cargo" / path).exists()
 
     resumed = FakeWiki()
-    snapshot.run(tmp_path, False, client_for(resumed), seasons="all")
+    snapshot.run(tmp_path, False, client_for(resumed))
     fetched_tables = {r["table"] for r in resumed.exports()}
     assert not fetched_tables & {"Football_Games", "Achievements", "Games_Events", "Opponents"}
     assert "Basketball_Games" in fetched_tables
@@ -261,16 +308,16 @@ def test_the_manifest_is_saved_after_every_file_and_a_restart_does_not_refetch(
     assert finished < full
 
     again = FakeWiki()  # a third run: only discovery, nothing fetched
-    snapshot.run(tmp_path, False, client_for(again), seasons="all")
+    snapshot.run(tmp_path, False, client_for(again))
     assert not again.exports()
 
 
 def test_a_listed_file_with_another_hash_is_fetched_again(tmp_path: Path) -> None:
-    snapshot.run(tmp_path, False, client_for(FakeWiki()), seasons="all")
+    snapshot.run(tmp_path, False, client_for(FakeWiki()))
     damaged = tmp_path / "raw" / "cargo" / "lookups" / "f_opponents.json"
     damaged.write_text("[]", encoding="utf-8")
     wiki = FakeWiki()
-    snapshot.run(tmp_path, False, client_for(wiki), seasons="all")
+    snapshot.run(tmp_path, False, client_for(wiki))
     assert [r["table"] for r in wiki.exports()] == ["Opponents"]
     assert len(json.loads(damaged.read_text(encoding="utf-8"))) == 2
 
@@ -279,23 +326,11 @@ def test_requests_keep_the_page_size_the_pause_and_a_generic_agent(tmp_path: Pat
     assert config.PAGE_SIZE == 500
     wiki = FakeWiki()
     sleeps: list[float] = []
-    snapshot.run(tmp_path, False, client_for(wiki, sleeps), seasons="all")
+    snapshot.run(tmp_path, False, client_for(wiki, sleeps))
     assert set(sleeps) == {1.0}  # the pause between requests
     assert len(sleeps) == len(wiki.log) - 1
     assert wiki.agents == {config.USER_AGENT}
     assert re.fullmatch(r"maccabipedia-new-site-exporter/[\d.]+", config.USER_AGENT)
-
-
-def test_the_slice_scope_asks_nothing_more(tmp_path: Path) -> None:
-    wiki = FakeWiki()
-    snapshot.run(tmp_path, False, client_for(wiki))
-    assert {r["kind"] for r in wiki.log} == {"fields", "rows", "pages", "category", "count"}
-    assert len(manifest_of(tmp_path)["files"]) == 3 * 15 + 2  # the slice: 3 seasons a sport
-
-
-def test_unknown_scope_is_refused(tmp_path: Path) -> None:
-    with pytest.raises(ValueError, match="seasons must be"):
-        snapshot.run(tmp_path, False, client_for(FakeWiki()), seasons="some")
 
 
 def test_client_count_and_season_counts() -> None:
@@ -321,13 +356,13 @@ def player_where(wiki: FakeWiki) -> list[str]:
 def test_a_file_the_wiki_has_changed_since_is_fetched_again_with_its_players(
     tmp_path: Path,
 ) -> None:
-    snapshot.run(tmp_path, False, client_for(FakeWiki()), seasons="all")
+    snapshot.run(tmp_path, False, client_for(FakeWiki()))
     changed = FakeWiki()  # the wiki gained a 1937 game (and its players) between the runs
     changed.tables["Football_Games"].insert(
         2, {"Season": 1937, "Opponent": "x", "_pageID": "9999", "_pageName": "new"}
     )
     changed.tables["Games_Events"].append({"_pageID": "9999", "PlayerName": "new"})
-    snapshot.run(tmp_path, False, client_for(changed), seasons="all")
+    snapshot.run(tmp_path, False, client_for(changed))
     assert [r["where"] for r in changed.exports("Football_Games")] == ["Season='1937'"]
     assert player_where(changed) == ["_pageID IN (101,102,9999)"]
     rows = {f["path"]: f["rows"] for f in manifest_of(tmp_path)["files"]}
@@ -337,31 +372,19 @@ def test_a_file_the_wiki_has_changed_since_is_fetched_again_with_its_players(
 
 
 def test_a_games_file_deleted_by_hand_takes_its_players_file_with_it(tmp_path: Path) -> None:
-    snapshot.run(tmp_path, False, client_for(FakeWiki()), seasons="all")
+    snapshot.run(tmp_path, False, client_for(FakeWiki()))
     (tmp_path / "raw" / "cargo" / "games" / "f_games" / "1937.json").unlink()
     wiki = FakeWiki()
-    snapshot.run(tmp_path, False, client_for(wiki), seasons="all")
+    snapshot.run(tmp_path, False, client_for(wiki))
     assert [r["where"] for r in wiki.exports("Football_Games")] == ["Season='1937'"]
     assert player_where(wiki) == ["_pageID IN (101,102)"]  # listed, hash fine, still refetched
     assert {r["table"] for r in wiki.exports()} == {"Football_Games", "Games_Events"}
 
 
-def test_a_slice_export_in_a_full_folder_is_refused_and_leaves_the_manifest(
-    tmp_path: Path,
-) -> None:
-    snapshot.run(tmp_path, False, client_for(FakeWiki()), seasons="all")
-    manifest = (tmp_path / "raw" / "cargo" / "manifest.json").read_bytes()
-    wiki = FakeWiki()
-    with pytest.raises(CargoError, match=r"outside the slice.*--seasons all"):
-        snapshot.run(tmp_path, False, client_for(wiki))
-    assert not wiki.log
-    assert (tmp_path / "raw" / "cargo" / "manifest.json").read_bytes() == manifest
-
-
 def test_a_run_killed_between_a_games_file_and_its_players_leaves_the_players_unlisted(
     tmp_path: Path,
 ) -> None:
-    snapshot.run(tmp_path, False, client_for(FakeWiki()), seasons="all")
+    snapshot.run(tmp_path, False, client_for(FakeWiki()))
     changed = FakeWiki()  # the wiki gained a 1937 game and its player row
     changed.tables["Football_Games"].insert(
         2, {"Season": 1937, "Opponent": "x", "_pageID": "9999", "_pageName": "new"}
@@ -369,7 +392,7 @@ def test_a_run_killed_between_a_games_file_and_its_players_leaves_the_players_un
     changed.tables["Games_Events"].append({"_pageID": "9999", "PlayerName": "new"})
     changed.kill_on_table = "Games_Events"  # dies after the games file, before its players
     with pytest.raises(Killed):
-        snapshot.run(tmp_path, False, client_for(changed), seasons="all")
+        snapshot.run(tmp_path, False, client_for(changed))
     listed = {f["path"] for f in manifest_of(tmp_path)["files"]}
     assert "games/f_games/1937.json" in listed
     assert "players/f_players/1937.json" not in listed  # the stale file is no longer listed
@@ -377,7 +400,7 @@ def test_a_run_killed_between_a_games_file_and_its_players_leaves_the_players_un
     changed.kill_on_table = None
     third = FakeWiki()
     third.tables = changed.tables
-    snapshot.run(tmp_path, False, client_for(third), seasons="all")
+    snapshot.run(tmp_path, False, client_for(third))
     assert [(r["table"], r["where"]) for r in third.exports()] == [
         ("Games_Events", "_pageID IN (101,102,9999)")
     ]
@@ -388,7 +411,7 @@ def test_a_run_killed_between_a_games_file_and_its_players_leaves_the_players_un
 def test_season_pages_are_fetched_for_basketball_and_volleyball_only(tmp_path: Path) -> None:
     wiki = FakeWiki()
     wiki.missing_pages = {"כדורסל:עונת 1966/68"}
-    snapshot.run(tmp_path, False, client_for(wiki), seasons="all")
+    snapshot.run(tmp_path, False, client_for(wiki))
     asked = [r["where"] for r in wiki.log if r["kind"] == "pages" and r["table"] == "season_pages"]
     assert asked == [
         "כדורסל:עונת 1937|כדורסל:עונת 1966/68|כדורסל:עונת 1976/77",
@@ -409,7 +432,7 @@ def test_title_games_are_one_file_a_sport_and_fetched_again_when_the_category_ch
     tmp_path: Path,
 ) -> None:
     wiki = FakeWiki()
-    snapshot.run(tmp_path, False, client_for(wiki), seasons="all")
+    snapshot.run(tmp_path, False, client_for(wiki))
     files = {f["path"]: f for f in manifest_of(tmp_path)["files"]}
     entry = files["lookups/b_title_games.json"]
     assert (entry["table"], entry["sport"], entry["season"]) == ("title_games", "basketball", None)
@@ -420,7 +443,7 @@ def test_title_games_are_one_file_a_sport_and_fetched_again_when_the_category_ch
         f"קטגוריה:משחקי זכייה בתואר ({name})" for name in ("כדורגל", "כדורסל", "כדורעף")
     ]
     again = FakeWiki()
-    snapshot.run(tmp_path, False, client_for(again), seasons="all")
+    snapshot.run(tmp_path, False, client_for(again))
     assert not [r for r in again.log if r["kind"] == "category"]
     path = tmp_path / "raw" / "cargo" / "manifest.json"
     manifest = json.loads(path.read_text(encoding="utf-8"))
@@ -429,14 +452,14 @@ def test_title_games_are_one_file_a_sport_and_fetched_again_when_the_category_ch
             item["query"] = "another category"
     path.write_text(json.dumps(manifest), encoding="utf-8")
     renamed = FakeWiki()
-    snapshot.run(tmp_path, False, client_for(renamed), seasons="all")
+    snapshot.run(tmp_path, False, client_for(renamed))
     assert [r["table"] for r in renamed.log if r["kind"] == "category"] == ["title_games"]
 
 
 def test_season_pages_are_fetched_again_only_when_the_seasons_change(tmp_path: Path) -> None:
-    snapshot.run(tmp_path, False, client_for(FakeWiki()), seasons="all")
+    snapshot.run(tmp_path, False, client_for(FakeWiki()))
     same = FakeWiki()
-    snapshot.run(tmp_path, False, client_for(same), seasons="all")
+    snapshot.run(tmp_path, False, client_for(same))
     assert not [r for r in same.log if r["kind"] == "pages"]
     grown = FakeWiki()  # the wiki gained a season with games in basketball
     grown.tables["Basketball_Games"].append(
@@ -445,7 +468,7 @@ def test_season_pages_are_fetched_again_only_when_the_seasons_change(tmp_path: P
     grown.tables["Basketball_Player_Game_Events_Summary"].append(
         {"_pageID": "9999", "PlayerName": "new"}
     )
-    snapshot.run(tmp_path, False, client_for(grown), seasons="all")
+    snapshot.run(tmp_path, False, client_for(grown))
     pages = [r["where"] for r in grown.log if r["kind"] == "pages"]
     assert len(pages) == 1 and "כדורסל:עונת 2000/01" in pages[0]
 
@@ -464,7 +487,7 @@ def test_a_season_page_that_comes_back_under_another_title_stops_the_export(
 
     client = CargoClient(redirecting, sleep=lambda _: None)
     with pytest.raises(CargoError, match="not asked for"):
-        snapshot.run(tmp_path, False, client, seasons="all")
+        snapshot.run(tmp_path, False, client)
 
 
 def test_the_client_refuses_too_many_titles_and_a_strange_answer() -> None:

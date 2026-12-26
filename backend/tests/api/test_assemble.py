@@ -45,6 +45,7 @@ COMPETITION = Competition(
     is_cup=False,
     is_international=False,
     is_official=True,
+    is_second_tier=False,
     shelf_rank=None,
     group_id=20,
 )
@@ -56,6 +57,7 @@ UNOFFICIAL = Competition(
     is_cup=True,
     is_international=False,
     is_official=False,
+    is_second_tier=False,
     shelf_rank=None,
     group_id=21,
 )
@@ -67,6 +69,7 @@ CUP = Competition(
     is_cup=True,
     is_international=False,
     is_official=True,
+    is_second_tier=False,
     shelf_rank=None,
     group_id=22,
 )
@@ -307,8 +310,11 @@ def test_a_game_without_the_mark_has_no_title() -> None:
 
 
 def test_won_kind_is_the_one_rule() -> None:
-    assert shelf.won_kind(True) is TitleKind.CHAMPIONSHIP
-    assert shelf.won_kind(False) is TitleKind.TROPHY
+    assert shelf.won_kind(COMPETITION) is TitleKind.CHAMPIONSHIP
+    assert shelf.won_kind(COMPETITION.model_copy(update={"is_second_tier": True})) is (
+        TitleKind.PROMOTION
+    )
+    assert shelf.won_kind(CUP) is TitleKind.TROPHY
 
 
 def test_achievement_stage_and_unknown() -> None:

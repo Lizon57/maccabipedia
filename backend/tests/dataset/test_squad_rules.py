@@ -107,12 +107,13 @@ def test_a_captain_is_stored_or_has_the_armband_in_more_than_five_games() -> Non
 
 
 def test_the_top_scorer_has_the_most_above_zero_and_a_tie_marks_all() -> None:
-    assert squad.top_scorers({1: 17, 2: 17, 3: 9}) == {1, 2}
-    assert squad.top_scorers({1: 3}) == {1}
-    assert squad.top_scorers({1: 0, 2: 0}) == set()  # nobody scored
-    assert squad.top_scorers({1: None, 2: None}) == set()  # nothing known
-    assert squad.top_scorers({1: None, 2: 4}) == {2}
-    assert squad.top_scorers({}) == set()
+    assert squad.top_scorers({1: 17, 2: 17, 3: 9}, named=True) == {1, 2}
+    assert squad.top_scorers({1: 3}, named=True) == {1}
+    assert squad.top_scorers({1: 0, 2: 0}, named=True) == set()  # nobody scored
+    assert squad.top_scorers({1: None, 2: None}, named=True) == set()  # nothing known
+    assert squad.top_scorers({1: None, 2: 4}, named=True) == {2}
+    assert squad.top_scorers({}, named=True) == set()
+    assert squad.top_scorers({1: 17, 2: 9}, named=False) == set()  # too few games recorded
 
 
 def test_a_lineup_is_missing_only_in_a_played_game_with_a_score() -> None:
@@ -186,17 +187,15 @@ def test_a_coach_back_after_another_keeps_his_first_and_last_game() -> None:
     assert (tally.first_game, tally.last_game) == (date(2021, 8, 1), date(2021, 8, 22))
 
 
-def test_worn_numbers_come_most_worn_first_and_a_typo_is_no_number() -> None:
+def test_worn_numbers_come_most_worn_first() -> None:
+    # A number above 99 is dropped by the build (`test_boxscore_edges`), so none arrives here.
     worn = [
         (D1, 1, 7),
         (D1, 2, 7),
         (D2, 3, 9),
-        (D1, 4, 113),  # a typo (a basketball card of 2011/12): no number
-        (D1, 5, 113),
-        (D1, 6, 100),
         (D1, 7, 99),  # the largest real number
     ]
     assert squad.worn_numbers(Sport.BASKETBALL, worn) == [7, 99, 9]  # 99 and 9 tie: earliest
     assert squad.main_number(Sport.BASKETBALL, worn) == 7
-    assert squad.main_number(Sport.VOLLEYBALL, [(D1, 1, 113)]) is None  # only a typo: none
+    assert squad.main_number(Sport.VOLLEYBALL, []) is None
     assert squad.worn_numbers(Sport.FOOTBALL, [(D1, 1, 0), (D1, 2, 0), (D2, 3, 4)]) == [4]

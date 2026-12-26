@@ -127,6 +127,7 @@ def test_competition_kind(
         is_cup=cup,
         is_international=international,
         is_official=True,
+        is_second_tier=False,
         shelf_rank=None,
         group_id=1,
     )

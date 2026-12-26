@@ -1,4 +1,4 @@
-"""What the export fetches: the data slice (docs/data-pipeline.md) and the tables it reads."""
+"""What the export fetches: the tables it reads, per sport (docs/data-pipeline.md)."""
 
 from dataclasses import dataclass
 
@@ -13,7 +13,6 @@ class SportConfig:
     sport: str
     prefix: str  # one letter, used in raw file names (f_games, b_opponents, ...)
     games_table: str
-    seasons: tuple[str, ...]  # Cargo labels, e.g. "1976/77"
     opponents_table: str
     venues_table: str
     competitions_table: str
@@ -80,7 +79,6 @@ SPORTS: tuple[SportConfig, ...] = (
         sport="football",
         prefix="f",
         games_table="Football_Games",
-        seasons=("1976/77", "1993/94", "2021/22"),
         opponents_table="Opponents",
         venues_table="Stadiums",
         competitions_table="Competitions",
@@ -95,7 +93,6 @@ SPORTS: tuple[SportConfig, ...] = (
         sport="basketball",
         prefix="b",
         games_table="Basketball_Games",
-        seasons=("1976/77", "2011/12", "2025/26"),
         opponents_table="Basketball_Opponents",
         venues_table="Basketball_Stadiums",
         competitions_table="Basketball_Competitions",
@@ -110,7 +107,6 @@ SPORTS: tuple[SportConfig, ...] = (
         sport="volleyball",
         prefix="v",
         games_table="Volleyball_Games",
-        seasons=("1976/77", "1997/98", "2022/23"),
         opponents_table="Volleyball_Opponents",
         venues_table="Volleyball_Stadiums",
         competitions_table="Volleyball_Competitions",

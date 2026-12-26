@@ -109,10 +109,12 @@ def career_totals(sport: Sport, totals: Totals) -> CareerTotals:
     if sport is Sport.FOOTBALL:
         football = FootballTotals(
             starts=totals.starts,
-            penalties=totals.penalties,
-            assists=totals.assists,
-            yellow=totals.yellow,
-            red=totals.red,
+            penalties=totals.penalties_or_none,
+            assists=totals.assists_or_none,
+            yellow=totals.yellow_or_none,
+            red=totals.red_or_none,
+            assist_games=totals.assist_games,
+            card_games=totals.card_games,
             clean_sheets=totals.clean_sheets,
         )
     elif sport is Sport.BASKETBALL:

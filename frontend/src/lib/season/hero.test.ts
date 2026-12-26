@@ -39,6 +39,7 @@ function game(played_on: string, official = true): GameSummary {
 function entry(name: string, stage: string | null, title: Achievement["title"] = null) {
   return {
     competition: { id: 1, name, official: true, kind: "league" },
+    edition: null,
     stage,
     title,
   } satisfies Achievement;
@@ -57,7 +58,7 @@ function season(
     record: rec,
     achievements,
     games,
-    squad: { coaches: [], staff: [], players: [], lineups_partial: false },
+    squad: { coaches: [], staff: [], players: [], scorers_ranked: true, lineups_partial: false },
     leaders: null,
     song_count: 0,
     previous: null,
@@ -94,7 +95,7 @@ describe("football 1976/77: two titles", () => {
     expect(m.titles).toEqual({ count: 2, word: "תארים" });
   });
   it("shows אליפות for the league and זכייה for the cup", () => {
-    expect(m.shelf).toEqual([
+    expect(m.shelf.map(({ key: _key, ...card }) => card)).toEqual([
       { name: "ליגה לאומית", text: "אליפות", won: true },
       { name: "גביע המדינה", text: "זכייה", won: true },
     ]);
@@ -139,7 +140,7 @@ describe("football 2021/22: no title", () => {
   it("has no titles box and outlined cards", () => {
     expect(m.titles).toBeNull();
     expect(m.gamesCount).toBe("57 משחקים רשמיים");
-    expect(m.shelf).toEqual([
+    expect(m.shelf.map(({ key: _key, ...card }) => card)).toEqual([
       { name: "ליגת העל", text: "מקום 3", won: false },
       { name: "גביע המדינה", text: "שמינית גמר", won: false },
     ]);
@@ -273,7 +274,9 @@ describe("edge cases", () => {
       season("football", "2026/27", record({ games: 1 }), [entry("גביע המדינה", null)]),
       NONE,
     );
-    expect(m.shelf).toEqual([{ name: "גביע המדינה", text: null, won: false }]);
+    expect(m.shelf.map(({ key: _key, ...card }) => card)).toEqual([
+      { name: "גביע המדינה", text: null, won: false },
+    ]);
   });
   it("has no facts and the span of all games when no game is official", () => {
     const m = seasonHeroModel(
@@ -322,5 +325,29 @@ describe("edge cases", () => {
     );
     expect(one.span).toBe("מאי 1937");
     expect(one.gamesCount).toBe("משחק רשמי אחד");
+  });
+});
+
+describe("T32: promotion and a cup of two editions", () => {
+  it("says עליית ליגה on a second-tier win and names the edition of a repeated cup", () => {
+    const cup = (edition: string, stage: string | null, title: Achievement["title"]) => ({
+      ...entry("גביע המדינה", stage, title),
+      edition,
+    });
+    const m = seasonHeroModel(
+      season("football", "1966/68", record({ games: 0 }), [
+        entry("ליגה ב", null, "promotion"),
+        cup("1966/67", null, "trophy"),
+        cup("1967/68", "גמר", null),
+      ]),
+      { previous: null, next: null },
+    );
+    expect(m.shelf.map((c) => [c.name, c.text])).toEqual([
+      ["ליגה ב", "עליית ליגה"],
+      ["גביע המדינה 1966/67", "זכייה"],
+      ["גביע המדינה 1967/68", "גמר"],
+    ]);
+    // the two cups are the same competition: the keys differ by place
+    expect(new Set(m.shelf.map((c) => c.key)).size).toBe(3);
   });
 });

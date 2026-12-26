@@ -287,3 +287,34 @@ describe("playerModel career table", () => {
     expect(model.notes).toEqual([]);
   });
 });
+
+describe("football notes under the table (T32)", () => {
+  const withTotal = (over: Parameters<typeof totals>[0]) => {
+    const page = striker();
+    return playerModel({ ...page, total: totals(over) }, TODAY).notes;
+  };
+  const known = { starts: 8, penalties: 1, assists: 2, yellow: 1, red: 0, clean_sheets: 0 };
+  it("says nothing when every number is known", () => {
+    expect(withTotal({ games: 10 })).toEqual([]);
+  });
+  it("explains the star alone when only a star is in the table", () => {
+    const notes = withTotal({ games: 10, scored: 4, scored_games: 6 });
+    expect(notes).toEqual([
+      "* בחלק מהמשחקים לא נרשמו כל השערים, הבישולים או הכרטיסים, והמספר הוא של מה שנרשם.",
+    ]);
+  });
+  it("explains the dash alone when only a dash is in the table", () => {
+    const notes = withTotal({
+      games: 10,
+      football: {
+        ...known,
+        assists: null,
+        yellow: null,
+        red: null,
+        assist_games: 0,
+        card_games: 0,
+      },
+    });
+    expect(notes).toEqual(["קו (–) מסמן נתון שלא ידוע."]);
+  });
+});

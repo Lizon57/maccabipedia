@@ -25,9 +25,11 @@ import {
   playerGamesText,
   playersCountText,
   pointsText,
+  SQUAD_STAR_NOTE,
   SQUAD_TITLE,
   STAFF_TITLE,
   TOP_SCORER_LABEL,
+  topScorerNotEnoughText,
   winsText,
 } from "../labels";
 import { ICON_ORDER, type IconKind, type LegendItem } from "../legend";
@@ -102,6 +104,10 @@ export type SquadModel = {
   countText: string | null;
   legend: LegendItem[];
   topScorerLabel: string;
+  /** "אין מספיק נתונים כדי לקבוע את מלך השערים": the season records too few games to mark one. */
+  topScorerNote: string | null;
+  /** The meaning of a "*" after a goal count; null when no card has one. */
+  starNote: string | null;
 };
 
 function iconsOf(player: SquadPlayer): IconKind[] {
@@ -114,9 +120,11 @@ function iconsOf(player: SquadPlayer): IconKind[] {
   return ICON_ORDER.filter((kind) => has[kind]);
 }
 
-function scoredText(sport: Sport, value: number | null): string | null {
+/** "17 שערים", with a star when some game of his has goals not known (football). */
+function scoredText(sport: Sport, value: number | null, partial: boolean): string | null {
   if (value === null || value <= 0) return null;
-  return sport === "football" ? goalsText(value) : pointsText(value);
+  const text = sport === "football" ? goalsText(value) : pointsText(value);
+  return partial ? `${text}*` : text;
 }
 
 function cardOf(sport: Sport, player: SquadPlayer): PlayerCard {
@@ -128,7 +136,7 @@ function cardOf(sport: Sport, player: SquadPlayer): PlayerCard {
     number: player.number,
     games: { full: playerGamesText(player.games), short: playerGamesShort(player.games) },
     // A player who never played shows only "לא שיחק".
-    scored: played ? scoredText(sport, player.scored) : null,
+    scored: played ? scoredText(sport, player.scored, player.scored_partial) : null,
     clean:
       played && player.clean_sheets > 0
         ? {
@@ -159,7 +167,7 @@ function fewLine(sport: Sport, few: SquadPlayer[]): FewGamesLine {
       name: p.person.name,
       href: playerHref(p.person),
       // A goal or point count in brackets; "לא שיחק" for one who never played.
-      note: p.games > 0 ? scoredText(sport, p.scored) : NEVER_PLAYED,
+      note: p.games > 0 ? scoredText(sport, p.scored, p.scored_partial) : NEVER_PLAYED,
     })),
   };
 }
@@ -284,5 +292,9 @@ export function squadModel(data: SeasonGames): SquadModel | null {
     countText: rows.length > 0 ? playersCountText(players.length) : null,
     legend: legendOf(sport, rows),
     topScorerLabel: TOP_SCORER_LABEL[sport],
+    starNote: players.some((p) => p.scored_partial && p.games > 0 && (p.scored ?? 0) > 0)
+      ? SQUAD_STAR_NOTE
+      : null,
+    topScorerNote: squad.scorers_ranked || rows.length === 0 ? null : topScorerNotEnoughText(sport),
   };
 }

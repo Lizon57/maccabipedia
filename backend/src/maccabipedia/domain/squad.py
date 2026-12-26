@@ -36,7 +36,7 @@ MIN_LINEUP_LINES: dict[Sport, int] = {Sport.FOOTBALL: 11, Sport.BASKETBALL: 5, S
 CAPTAIN_AFTER_GAMES = 5
 # A season page's staff row with one of these roles is the head coach, who comes from the games.
 HEAD_COACH_ROLES = frozenset({"מאמן", "מאמן ראשי"})
-# A shirt number above this is a typo on the wiki (a card of 2011/12 says 113): it is no number.
+# A shirt number above this is a typo on the wiki (a card of 2011/12 says 113): the build drops it.
 MAX_SHIRT_NUMBER = 99
 
 
@@ -57,12 +57,13 @@ def worn_numbers(sport: Sport, worn: Iterable[tuple[date, int, int | None]]) -> 
     """The shirt numbers worn, most games first; a tie goes to the one worn earliest.
 
     ``worn`` is (played on, game id, number) for each of his lines. 0 is a real number in
-    basketball; in football it means unknown (D95). A number above 99 is a typo and is dropped.
+    basketball; in football it means unknown (D95). A number above ``MAX_SHIRT_NUMBER`` never
+    gets here: the build drops it (T32).
     """
     games: dict[int, set[int]] = defaultdict(set)
     first: dict[int, tuple[date, int]] = {}
     for played_on, game_id, number in worn:
-        if number is None or number > MAX_SHIRT_NUMBER or (sport is Sport.FOOTBALL and number == 0):
+        if number is None or (sport is Sport.FOOTBALL and number == 0):
             continue
         games[number].add(game_id)
         first[number] = min(first.get(number, (played_on, game_id)), (played_on, game_id))
@@ -82,9 +83,12 @@ def season_captains(stored: Collection[int], captain_games: Mapping[int, int]) -
     }
 
 
-def top_scorers(scored: Mapping[int, int | None]) -> set[int]:
+def top_scorers(scored: Mapping[int, int | None], named: bool) -> set[int]:
     """Everyone with the most goals / points of the season, when it is above 0 (a tie marks
-    all). Unknown (null) counts for nothing."""
+    all). Unknown (null) counts for nothing. ``named``: the season's goals / points are recorded
+    in enough games (`leaders.is_named`); when not, nobody is marked."""
+    if not named:
+        return set()
     known = [value for value in scored.values() if value is not None]
     best = max(known, default=0)
     if best <= 0:

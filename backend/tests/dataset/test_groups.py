@@ -20,14 +20,14 @@ from tests.dataset.helpers import read_static
 from tests.sample import DISAGREED, NEW_NAME, add_renames
 
 
-def team(row_id: int, group_id: int, group_name: str = "א") -> Team:
+def team(row_id: int, group_id: int, group_name: str | None = None) -> Team:
     return Team(
         id=row_id,
         name=f"n{row_id}",
         country=None,
         wiki_group=None,
         group_id=group_id,
-        group_name=group_name,
+        group_name=group_name or f"n{group_id}",  # the name of the group's first row
     )
 
 
@@ -163,6 +163,13 @@ def test_the_check_refuses_a_group_id_that_points_at_another_group() -> None:
     assert any("another group" in p for p in problems)
 
 
+def test_the_check_refuses_a_group_name_that_is_no_name_in_the_group() -> None:
+    problems = run([team(1, 1), team(2, 1, "n7")])  # the others say `n1`, so two names, and...
+    assert any("2 group_names" in p for p in problems)
+    problems = run([team(1, 1, "n7"), team(2, 1, "n7")])  # one name, but no row of the group has it
+    assert any("is no name in it" in p for p in problems)
+
+
 def test_the_check_refuses_two_group_names_in_one_group() -> None:
     problems = run([team(1, 1, "א"), team(2, 1, "ב")])
     assert any("2 group_names" in p for p in problems)
@@ -180,6 +187,7 @@ def test_the_check_runs_on_competitions_and_venues_too() -> None:
         is_cup=False,
         is_international=False,
         is_official=True,
+        is_second_tier=False,
         shelf_rank=None,
         group_id=7,
     )

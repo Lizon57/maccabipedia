@@ -139,7 +139,7 @@ def basketball_rows(points: tuple[int | None, int | None]) -> BoxscoreRows:
     return BoxscoreRows(
         lineups=[
             lineup(1, "maccabi", 1, played=True),
-            lineup(2, "opponent", 3, played=True),
+            lineup(2, "maccabi", 3, played=True),  # a second Maccabi line: 2 lines make a record
             lineup(3, "opponent", 2, played=False),
         ],
         basketball={1: stats(1, points[0], 0), 2: stats(2, points[1], 0), 3: stats(3, 0, 7)},
@@ -148,7 +148,7 @@ def basketball_rows(points: tuple[int | None, int | None]) -> BoxscoreRows:
     )
 
 
-def test_a_basketball_stat_zero_on_every_played_line_is_null_everywhere() -> None:
+def test_a_basketball_stat_the_game_did_not_record_is_null_everywhere() -> None:
     box = boxscore(Sport.BASKETBALL, basketball_rows((10, 8)), "x", (10, 8), PEOPLE, frozenset())
     assert box is not None
     stats = [p.basketball for s in box.sides for p in s.players]

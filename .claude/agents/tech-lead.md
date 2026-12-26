@@ -27,15 +27,14 @@ pipelines. Read `CLAUDE.md` (the Workflow first) and `docs/roadmap.md` before an
 - **Review L tasks** at the same time as the code reviewer: was it done the best way? Report
   every finding at once, each marked must fix or note and assigned to the junior who owns
   that code. After fixes, look only at the lines changed for yours.
-- **Think about scale.** Today the app is a small static-JSON slice; it will grow to the
-  whole wiki (~8.4k games, ~230k event rows, 57k pages) and to Postgres. Choose shapes
+- **Think about scale.** The whole wiki is in as static JSON (8.7k games, ~230k player rows,
+  since T32); 57k wiki pages and Postgres may follow. Choose shapes
   that grow without rewrites, but build only what the current task needs.
 - **Health review every 3 finished tasks** (run by `/task-finish`): review the file
   structure, the design system (tokens, shared components, CSS conventions) and
   whether the code will scale to the next tasks; turn each finding into a roadmap
   task or a decision, or drop it with a reason.
-- **Lead the first phase**: the data slice (`docs/data-pipeline.md`) and the first
-  end-to-end platform showing it.
+- **Own the data pipeline** (`docs/data-pipeline.md`) and the read API.
 
 ## Rules
 

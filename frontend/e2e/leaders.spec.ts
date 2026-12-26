@@ -1,5 +1,6 @@
 // The season leaders (T42) on the sample. Basketball 2011/12 has the lists the rules need: one
-// kind with a short list, seven people in "all" (the first 5 show), stats recorded in one game.
+// kind with a short list, seven people in "all" (the first 5 show), every stat recorded in 8 of
+// its 10 official games (the 80% a season page needs to rank a list, T32).
 import { expect, type Page, test } from "@playwright/test";
 import { paths } from "./sample";
 import { onScreen, open } from "./sound";
@@ -34,7 +35,7 @@ test.describe("the season leaders", () => {
     await open(page, SEASON);
     const places = (title: string) =>
       card(page, title).locator("ol > li > span:first-child").allTextContents();
-    // Sample 2011/12: seven players with 1 appearance each (all in place 1); points 12, 10, 9, 8, 6.
+    // Sample 2011/12: seven players with 8 appearances each (all in place 1); points 54, 45, 44, 36, 27.
     expect(await places("הופעות")).toEqual(["1", "1", "1", "1", "1"]);
     expect(await places("נקודות")).toEqual(["1", "2", "3", "4", "5"]);
     const background = (row: number, title: string) =>
@@ -46,8 +47,8 @@ test.describe("the season leaders", () => {
     expect(yellow).not.toBe("rgba(0, 0, 0, 0)");
     expect(await background(4, "הופעות")).toBe(yellow);
     expect(await background(1, "נקודות")).not.toBe(yellow);
-    // A list recorded in one game of four says so.
-    await expect(card(page, "אסיסטים")).toContainText("לפי משחק אחד מתוך 4");
+    // A list recorded in 8 of the 10 games (the least a season ranks) says so.
+    await expect(card(page, "אסיסטים")).toContainText("לפי 8 משחקים מתוך 10");
   });
 
   test("עוד opens the rest and פחות goes back, the focus staying on the button left", async ({
@@ -132,6 +133,12 @@ test.describe("the season leaders", () => {
     expect(await columns(1280)).toBe(4);
     expect(await columns(900)).toBe(2);
     expect(await columns(768)).toBe(2); // a portrait tablet: the block is 44rem wide
+  });
+
+  test("a list recorded in too few games is not ranked, and says so", async ({ page }) => {
+    // Sample football 1947/48: goals are known in 2 of 4 games, under 80%.
+    await open(page, paths.season("football", "1947-48"));
+    await expect(page.getByText("אין מספיק נתונים לדירוג")).toBeVisible();
   });
 
   test("with scripts off every panel shows, each under its kind's name", async ({ browser }) => {

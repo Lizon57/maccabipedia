@@ -36,7 +36,7 @@ from tests.api.boxscore_samples import basketball_boxscore, football_boxscore
 
 SEASON_TWO_YEARS = SeasonRef(id=496, label="1993/94", slug="1993-94", start_year=1993)
 SEASON_SINGLE_YEAR = SeasonRef(id=12, label="1937", slug="1937", start_year=1937)
-EMPTY_SQUAD = Squad(coaches=[], staff=[], players=[], lineups_partial=False)
+EMPTY_SQUAD = Squad(coaches=[], staff=[], players=[], scorers_ranked=True, lineups_partial=False)
 
 OPPONENT = TeamRef(id=593, name="הפועל צפרירים חולון")
 COMPETITION = CompetitionRef(id=13, name="גביע המדינה", official=True, kind="cup")
@@ -139,9 +139,9 @@ class FakeStore:
                 season=SEASON_TWO_YEARS,
                 record=_record(2, 1, 3, 3),
                 achievements=[
-                    Achievement(competition=LEAGUE, stage="מקום 2", title=None),
-                    Achievement(competition=COMPETITION, stage=None, title="trophy"),
-                    Achievement(competition=NO_GAMES, stage="חצי גמר", title=None),
+                    Achievement(competition=LEAGUE, edition=None, stage="מקום 2", title=None),
+                    Achievement(competition=COMPETITION, edition=None, stage=None, title="trophy"),
+                    Achievement(competition=NO_GAMES, edition=None, stage="חצי גמר", title=None),
                 ],
                 games=[previous, current],
                 squad=EMPTY_SQUAD,

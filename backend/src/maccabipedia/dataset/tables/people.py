@@ -16,8 +16,14 @@ def key_of(sport: Sport, side: str, name: str) -> str:
     return person_key(sport, key) if side == "maccabi" else stub_key(sport, key)
 
 
+def _quotes(name: str) -> int:
+    return name.count("'") + name.count('"')
+
+
 class People:
-    """Every name met, keyed like the ID registry; the first spelling met is kept."""
+    """Every name met, keyed like the ID registry; the first spelling met is kept, except that a
+    spelling with more quotes or geresh wins (T32): the key ignores them, so one person is written
+    `מוסקוביץ'` in one game and `מוסקוביץ` in another, and the fuller one is the right one."""
 
     def __init__(self) -> None:
         self._names: dict[str, tuple[str, bool, Sport | None]] = {}
@@ -27,6 +33,10 @@ class People:
         if key not in self._names:
             is_stub = side != "maccabi"
             self._names[key] = (name, is_stub, sport if is_stub else None)
+        else:
+            kept, is_stub, stub_sport = self._names[key]
+            if _quotes(name) > _quotes(kept):
+                self._names[key] = (name, is_stub, stub_sport)
         return key
 
     def keys(self) -> list[str]:

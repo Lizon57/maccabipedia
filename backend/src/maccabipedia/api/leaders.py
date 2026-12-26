@@ -35,11 +35,13 @@ def build_leaders(
     boxes: Mapping[int, BoxscoreRows],
     people: Mapping[int, Person],
     pages: Container[int],
+    named_only: bool,
     top: int | None = None,
 ) -> Leaders | None:
     """The leaders of the official ``games``; ``None`` when no list of any is recorded (so there
-    is nothing to show). ``top``: send at most this many rows a list (`count` stays the true
-    number, `people` holds only the rows sent)."""
+    is nothing to show). ``named_only`` (the season page): a list recorded in under
+    `MIN_SHARE_NAMED` of the kind's games names nobody (`ranked` false). ``top``: send at most
+    this many rows a list (`count` stays the true number, `people` holds only the rows sent)."""
     tallies: dict[LeaderKindName, leaders.Tally] = {ALL: leaders.Tally(sport)}
     for game in games:
         competition = competitions[game.competition_id]
@@ -58,7 +60,7 @@ def build_leaders(
         if kind is not None:
             targets.append(tallies.setdefault(kind, leaders.Tally(sport)))
         for tally in targets:
-            tally.add(rows, countable, took_part)
+            tally.add(game, rows, countable, took_part)
     if not any(count for count in tallies[ALL].recorded.values()):
         return None
     names = {
@@ -76,15 +78,16 @@ def build_leaders(
             continue
         lists: list[LeaderList] = []
         for stat in leaders.LISTS[sport]:
-            everyone = (
-                leaders.ordered(of_kind.totals[stat], names) if of_kind.recorded[stat] else []
-            )
+            recorded = of_kind.recorded[stat]
+            ranked = not (named_only and recorded and not leaders.is_named(recorded, of_kind.games))
+            everyone = leaders.ordered(of_kind.totals[stat], names) if recorded and ranked else []
             rows_of = everyone if top is None else everyone[:top]
             shown.update(person for person, _ in rows_of)
             lists.append(
                 LeaderList(
                     stat=stat,  # type: ignore[arg-type]
-                    recorded=of_kind.recorded[stat],
+                    recorded=recorded,
+                    ranked=ranked,
                     count=len(everyone),
                     rows=[LeaderRow(person_id=person, value=value) for person, value in rows_of],
                 )

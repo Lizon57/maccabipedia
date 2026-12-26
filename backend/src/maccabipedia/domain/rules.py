@@ -3,7 +3,7 @@
 Everything here is the same for every sport; the only per-sport input is ``AWARDED_DEFAULT``.
 """
 
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Iterable, Sequence
 from typing import Protocol
 
 from maccabipedia.domain.enums import Awarded, CompetitionKind, Penalties, Result, Sport
@@ -173,18 +173,6 @@ EXTRA_TIME_AFTER = 100
 def has_extra_time(minutes: Iterable[int | None]) -> bool:
     """Football: extra time happened iff a minute is above 100 (the wiki has no flag)."""
     return any(minute is not None and minute > EXTRA_TIME_AFTER for minute in minutes)
-
-
-def unknown_stats(played_lines: Iterable[Mapping[str, int | None]]) -> frozenset[str]:
-    """Basketball: a stat that is 0 or null on every played line of both sides is unknown.
-
-    The wiki stores a stat nobody recorded as 0, so an all-zero column carries no fact. Lines
-    of players who did not play are not passed in: they are 0 by definition.
-    """
-    lines = list(played_lines)
-    if not lines:
-        return frozenset()
-    return frozenset(stat for stat in lines[0] if all(not line[stat] for line in lines))
 
 
 def volleyball_total_points(periods: Iterable[tuple[int, int]]) -> tuple[int, int]:

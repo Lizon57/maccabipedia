@@ -22,12 +22,13 @@ const EMPTY: SeasonGames = {
   achievements: [
     {
       competition: { id: 1, name: "ליגה", official: true, kind: "league" },
+      edition: null,
       stage: null,
       title: "championship",
     },
   ],
   games: [],
-  squad: { coaches: [], staff: [], players: [], lineups_partial: false },
+  squad: { coaches: [], staff: [], players: [], scorers_ranked: true, lineups_partial: false },
   leaders: null,
   song_count: 0,
   previous: null,

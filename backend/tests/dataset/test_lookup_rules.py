@@ -24,20 +24,36 @@ from tests.dataset.helpers import (
 
 
 @pytest.mark.parametrize(
-    ("sport", "name"),
+    ("sport", "name", "flags", "second_tier"),
     [
-        (Sport.FOOTBALL, "ידידות"),
-        (Sport.FOOTBALL, "משחקי הבכורה"),
+        (Sport.FOOTBALL, "ידידות", (False, False, False, False), False),
+        (Sport.FOOTBALL, "משחקי הבכורה", (False, False, False, False), False),
+        (Sport.VOLLEYBALL, "ליגה א", (True, False, False, True), True),
+        (Sport.VOLLEYBALL, "ליגה ב", (True, False, False, True), True),
+        (Sport.VOLLEYBALL, "ליגה ארצית", (True, False, False, True), True),
+        (Sport.VOLLEYBALL, "מגן ההתאחדות", (False, True, False, False), False),  # unofficial cup
     ],
 )
-def test_a_listed_competition_with_no_lookup_row_is_unofficial(sport: Sport, name: str) -> None:
+def test_a_competition_with_an_own_row_and_no_wiki_row_is_read_from_the_own_row(
+    sport: Sport, name: str, flags: tuple[bool, bool, bool, bool], second_tier: bool
+) -> None:
     drafts: dict[str, competitions.CompetitionDraft] = {}
     problems: list[str] = []
     competitions.collect(sport, drafts, competition_lookup(), name, 8000, problems)
     assert problems == []
     draft = drafts[match_key(name)]
-    assert draft.flags == (False, False, False, False)
-    assert draft.looked_up is False
+    assert draft.flags == flags
+    assert draft.is_second_tier is second_tier
+    assert draft.current_name is None
+
+
+def test_a_unique_wiki_row_wins_over_the_own_row() -> None:
+    drafts: dict[str, competitions.CompetitionDraft] = {}
+    lookup = competition_lookup("ליגה ב", official=0)  # the wiki says: a league, not official
+    competitions.collect(Sport.VOLLEYBALL, drafts, lookup, "ליגה ב", 8000, [])
+    draft = drafts[match_key("ליגה ב")]
+    assert draft.flags == (True, False, False, False)
+    assert draft.is_second_tier is False  # a wiki row is never second tier
 
 
 @pytest.mark.parametrize(
@@ -45,7 +61,7 @@ def test_a_listed_competition_with_no_lookup_row_is_unofficial(sport: Sport, nam
     [
         (Sport.BASKETBALL, "ידידות"),  # the list is per sport
         (Sport.FOOTBALL, "ליגה ארצית"),
-        (Sport.VOLLEYBALL, "ליגה ארצית"),  # the owner's Q1: official, so no row is a refusal
+        (Sport.VOLLEYBALL, "הליגה הארצית"),  # another league: no own row, so no row is a refusal
         (Sport.FOOTBALL, "מפעל שלא קיים"),
     ],
 )
@@ -62,7 +78,7 @@ def test_any_other_competition_with_no_lookup_row_refuses_the_game(sport: Sport,
 def test_an_ambiguous_competition_row_refuses_the_game_even_when_listed() -> None:
     drafts: dict[str, competitions.CompetitionDraft] = {}
     problems: list[str] = []
-    lookup = competition_lookup("ידידות", "ידידות")  # `ידידות` is in NO_LOOKUP_UNOFFICIAL
+    lookup = competition_lookup("ידידות", "ידידות")  # `ידידות` has an own row
     competitions.collect(Sport.FOOTBALL, drafts, lookup, "ידידות", 8001, problems)
     assert drafts == {}
     assert problems[0].startswith("8001: ")
@@ -95,7 +111,7 @@ def test_a_volleyball_national_league_game_with_no_row_is_refused_and_listed(
     path = data_dir / "raw/cargo/games/v_games/1976-77.json"
     rows = json.loads(path.read_text(encoding="utf-8"))
     page_id = rows[0]["_pageID"]
-    rows[0]["Competition"] = "ליגה ארצית"
+    rows[0]["Competition"] = "הליגה הארצית"
     add_raw_file(
         data_dir,
         "games/v_games/1976-77.json",

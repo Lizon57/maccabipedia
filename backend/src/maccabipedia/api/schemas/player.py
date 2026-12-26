@@ -24,10 +24,23 @@ FootName = Literal["right", "left", "both"]
 # Seasons, periods and title years come oldest first; the page turns them round.
 class FootballTotals(Model):
     starts: int = Field(description="Official games he started.")
-    penalties: int = Field(description="Goals from a penalty (own goals never count).")
-    assists: int
-    yellow: int = Field(description="Yellow cards (a second yellow is not counted here).")
-    red: int = Field(description="Red cards, a second yellow included.")
+    penalties: int | None = Field(
+        description="Goals from a penalty (own goals never count); null when `scored` is."
+    )
+    assists: int | None = Field(
+        description="Of the games from the season assists were written down; null when none of "
+        "his games is."
+    )
+    yellow: int | None = Field(
+        description="Yellow cards (a second yellow is not counted here); null as `assists`, by "
+        "the season cards were written down."
+    )
+    red: int | None = Field(description="Red cards, a second yellow included; null as `yellow`.")
+    assist_games: int = Field(
+        description="His games in which assists are known (below `CareerTotals.games`: the "
+        "sum is a floor, shown with `*`)."
+    )
+    card_games: int = Field(description="The same for cards.")
     clean_sheets: int = Field(description="Games he started as the goalkeeper with a clean sheet.")
 
 
@@ -67,7 +80,7 @@ class CareerTotals(Model):
     losses: int
     scored: int | None = Field(
         description="Goals (football) or points (basketball, volleyball) over the games where "
-        "it is known; null when no game has it."
+        "it is known; null when no game has it (football: when under half of his games do)."
     )
     scored_games: int = Field(
         description="Games where `scored` is known (below `games`: some are missing)."
@@ -108,7 +121,10 @@ class KindTotals(Model):
 
 class TitleGroup(Model):
     title: TitleName
-    name: str = Field(description="`אליפות` for every league, else the competition's name.")
+    name: str = Field(
+        description="`אליפות` for every top-tier league, `עליית ליגה` for every second-tier "
+        "one, else the competition's name."
+    )
     seasons: list[str] = Field(description="Season labels, oldest first.")
 
 
@@ -140,7 +156,8 @@ class PlayerPage(Model):
         description="Oldest first; one unless he left and came back."
     )
     titles: list[TitleGroup] = Field(
-        description="Leagues as one `אליפות` row, then league, cup, international, other."
+        description="Leagues as one `אליפות` row, then cup, international, other, then the "
+        "`עליית ליגה` row."
     )
     kinds: list[KindTotals] = Field(description="Only the kinds he played in.")
     opponents: list[OpponentTotals] = Field(

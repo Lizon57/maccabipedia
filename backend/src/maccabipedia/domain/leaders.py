@@ -1,10 +1,15 @@
 """Season leaders (T42): who led a season in each stat. Pure, over the appearances of games.
 
 A list is **recorded** in a game when the game has the data for it (unknown is not zero): football's
-appearances when a Maccabi line took part, its goals, assists and yellows when the game has any
-Maccabi line; basketball's stats and both sports' points when `MIN_RECORDED_LINES` played Maccabi
-lines have some (`appearances`). A sum adds every stored value, recorded game or not, as the squad
-does, so a leader's number agrees with his card; the list says in how many games it was recorded.
+appearances when a Maccabi line took part, its goals when the game's goals are known
+(`appearances.goals_known`), its assists and yellows when the game is after `ASSISTS_FROM` and
+`CARDS_FROM` and has a Maccabi line; basketball's stats and points by `appearances.recorded_stats`,
+volleyball's points when `MIN_RECORDED_LINES` played Maccabi lines have some. A sum adds every
+stored value, recorded game or not, as the squad does, so a leader's number agrees with his
+card; the list says in how many games it was recorded.
+
+A season page names a leader only when the list is recorded in `MIN_SHARE_NAMED` of the kind's
+games (`is_named`); the opponent page keeps its lists with the count of games.
 """
 
 from collections.abc import Collection, Mapping
@@ -13,6 +18,7 @@ from dataclasses import dataclass, field
 from maccabipedia.domain import appearances
 from maccabipedia.domain.appearances import Appearance, BoxscoreRows
 from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.models import Game
 
 # The lists of each sport, in the order the page shows them.
 LISTS: Mapping[Sport, tuple[str, ...]] = {
@@ -32,7 +38,13 @@ LISTS: Mapping[Sport, tuple[str, ...]] = {
 _BASKETBALL_LINE_LISTS = frozenset(
     {"assists", "rebounds", "blocks", "steals", "turnovers", "fouls"}
 )
-_FOOTBALL_EVENT_LISTS = ("goals", "assists", "yellow")
+MIN_SHARE_NAMED = 0.8  # a season names a list's leaders when it is recorded in this share of games
+
+
+def is_named(recorded: int, games: int) -> bool:
+    """Season page: the list is recorded in enough of the kind's games to name its leaders. Below
+    this the page says there is not enough data (not that there is none)."""
+    return games > 0 and recorded >= games * MIN_SHARE_NAMED
 
 
 def value_of(sport: Sport, stat: str, appearance: Appearance) -> int:
@@ -41,17 +53,23 @@ def value_of(sport: Sport, stat: str, appearance: Appearance) -> int:
         return int(appearance.took_part)
     if stat == "points":
         return appearance.points or 0
-    if sport is Sport.FOOTBALL:
-        return int(getattr(appearance, stat))  # goals, assists, yellow
+    if sport is Sport.FOOTBALL:  # goals, assists, yellow: of the games the stat is known in
+        known = {"assists": appearance.assists_known, "yellow": appearance.cards_known}
+        return int(getattr(appearance, stat)) if known.get(stat, True) else 0
     return appearance.stats[stat]
 
 
-def recorded_lists(sport: Sport, rows: BoxscoreRows, took_part: bool) -> frozenset[str]:
+def recorded_lists(sport: Sport, game: Game, rows: BoxscoreRows, took_part: bool) -> frozenset[str]:
     """The lists the game has data for. ``took_part``: some Maccabi line played."""
     recorded = {"appearances"} if took_part else set[str]()
     if sport is Sport.FOOTBALL:
         if any(line.side == "maccabi" for line in rows.lineups):
-            recorded.update(_FOOTBALL_EVENT_LISTS)
+            if appearances.goals_known(game, rows):
+                recorded.add("goals")
+            if appearances.assists_known(rows):
+                recorded.add("assists")
+            if appearances.cards_known(rows):
+                recorded.add("yellow")
         return frozenset(recorded)
     if appearances.points_recorded(sport, rows):
         recorded.add("points")
@@ -75,14 +93,18 @@ class Tally:
             self.totals[stat] = {}
 
     def add(
-        self, rows: BoxscoreRows | None, found: Mapping[int, Appearance], took_part: bool
+        self,
+        game: Game,
+        rows: BoxscoreRows | None,
+        found: Mapping[int, Appearance],
+        took_part: bool,
     ) -> None:
         """Add one official game. ``rows``: its boxscore rows, none when it has none; ``found``:
         its Maccabi people's appearances (the ones to count)."""
         self.games += 1
         if rows is None:
             return
-        for stat in recorded_lists(self.sport, rows, took_part):
+        for stat in recorded_lists(self.sport, game, rows, took_part):
             self.recorded[stat] += 1
         for person, appearance in found.items():
             for stat, totals in self.totals.items():

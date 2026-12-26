@@ -17,6 +17,7 @@ on:
       - "!frontend/**/*.test.ts"
       - "!frontend/scripts/*.test.mjs"
       - "backend/tests/sample.py"
+      - "backend/tests/sample_songs.py"
       - "backend/tests/dataset/helpers.py"
       - "backend/tests/dataset/fixtures/**"
   pull_request:
@@ -31,6 +32,7 @@ on:
       - "!frontend/**/*.test.ts"
       - "!frontend/scripts/*.test.mjs"
       - "backend/tests/sample.py"
+      - "backend/tests/sample_songs.py"
       - "backend/tests/dataset/helpers.py"
       - "backend/tests/dataset/fixtures/**"
   workflow_dispatch:

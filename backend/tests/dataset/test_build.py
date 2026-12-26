@@ -507,10 +507,12 @@ def test_a_quote_stripped_football_name_resolves_to_the_quoted_one(data_dir: Pat
 
 def test_a_title_entry_with_no_lookup_row_stops_the_build(data_dir: Path) -> None:
     edit_file(
-        data_dir, FOOTBALL_1993, lambda rows: rows.append(entry_row("1993/94", "ידידות", "זכיה"))
+        data_dir,
+        FOOTBALL_1993,
+        lambda rows: rows.append(entry_row("1993/94", "מפעל שלא קיים", "זכיה")),
     )
     text = build_problems(data_dir)
-    assert "ידידות" in text
+    assert "מפעל שלא קיים" in text
     assert "no unique lookup row" in text
 
 

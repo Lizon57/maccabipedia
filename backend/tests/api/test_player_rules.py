@@ -28,6 +28,7 @@ LEAGUE = Competition(
     is_cup=False,
     is_international=False,
     is_official=True,
+    is_second_tier=False,
     shelf_rank=1,
     group_id=1,
 )
@@ -66,6 +67,7 @@ def career(captain_games: dict[int, int]) -> tuple[list[Game], dict[int, Boxscor
                 )
             )
             boxes[game_id] = BoxscoreRows(
+                season_start=2000,
                 lineups=[
                     Lineup(
                         game_id=game_id,
@@ -78,7 +80,7 @@ def career(captain_games: dict[int, int]) -> tuple[list[Game], dict[int, Boxscor
                         goalkeeper=False,
                         played=None,
                     )
-                ]
+                ],
             )
     return games, boxes
 

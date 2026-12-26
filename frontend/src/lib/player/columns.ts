@@ -25,26 +25,32 @@ const num = (value: number | null | undefined): Cell =>
 
 const text = (value: string | null): Cell => (value === null ? UNKNOWN_CELL : { text: value });
 
-/** A sum of points over only some of his games: shown with a star. Football never has one. */
-export function isPartial(sport: Sport, totals: CareerTotals): boolean {
-  return sport !== "football" && totals.scored !== null && totals.scored_games < totals.games;
+/** A sum of goals or points over only some of his games: shown with a star. */
+export function isPartial(totals: CareerTotals): boolean {
+  return totals.scored !== null && totals.scored_games < totals.games;
 }
+
+/** A number, with a star when some of his games are missing from it (null: "–"). */
+const starred = (value: number | null | undefined, partial: boolean): Cell =>
+  partial && value !== null && value !== undefined ? { ...num(value), star: true } : num(value);
 
 /** The main number of a row (goals, points) with its star. */
-export function scoredCell(sport: Sport, totals: CareerTotals): Cell {
+export function scoredCell(totals: CareerTotals): Cell {
   if (totals.scored === null) return UNKNOWN_CELL;
   const cell = num(totals.scored);
-  return isPartial(sport, totals) ? { ...cell, star: true } : cell;
+  return isPartial(totals) ? { ...cell, star: true } : cell;
 }
 
-/** Goals or points over the games where they are known; "–" when no game has them. */
+/** Football: the goals shown over all his games, with a star when some game's goals are not
+ * known (the sum is a floor, so the average is too). Points: over the games where they are known.
+ * "–" when the number is not shown. */
 export function perGameCell(sport: Sport, totals: CareerTotals): Cell {
   if (totals.scored === null) return UNKNOWN_CELL;
-  return text(
-    sport === "football"
-      ? fixed2(totals.scored, totals.scored_games)
-      : fixed1(totals.scored, totals.scored_games),
-  );
+  if (sport === "football") {
+    const cell = text(fixed2(totals.scored, totals.games));
+    return isPartial(totals) && cell !== UNKNOWN_CELL ? { ...cell, star: true } : cell;
+  }
+  return text(fixed1(totals.scored, totals.scored_games));
 }
 
 function shots(made: number | null, tried: number | null): Cell {
@@ -75,21 +81,29 @@ export function playerColumns(sport: Sport, goalkeeper: boolean): ColumnDef[] {
     const goals = goalkeeper
       ? [column("clean", PLAYER_STAT.cleanSheets, (t) => num(t.football?.clean_sheets), true)]
       : [
-          column("goals", PLAYER_STAT.goals, (t) => scoredCell(sport, t), true),
-          column("penalties", PLAYER_STAT.penalties, (t) => num(t.football?.penalties)),
+          column("goals", PLAYER_STAT.goals, (t) => scoredCell(t), true),
+          column("penalties", PLAYER_STAT.penalties, (t) =>
+            starred(t.football?.penalties, isPartial(t)),
+          ),
           column("per-game", PLAYER_STAT.perGame, (t) => perGameCell(sport, t)),
         ];
     return [
       games,
       column("starts", PLAYER_STAT.starts, (t) => num(t.football?.starts)),
       ...goals,
-      column("assists", PLAYER_STAT.assists, (t) => num(t.football?.assists)),
-      column("yellow", PLAYER_STAT.yellow, (t) => num(t.football?.yellow)),
-      column("red", PLAYER_STAT.red, (t) => num(t.football?.red)),
+      column("assists", PLAYER_STAT.assists, (t) =>
+        starred(t.football?.assists, (t.football?.assist_games ?? 0) < t.games),
+      ),
+      column("yellow", PLAYER_STAT.yellow, (t) =>
+        starred(t.football?.yellow, (t.football?.card_games ?? 0) < t.games),
+      ),
+      column("red", PLAYER_STAT.red, (t) =>
+        starred(t.football?.red, (t.football?.card_games ?? 0) < t.games),
+      ),
       ...record(true),
     ];
   }
-  const points = column("points", PLAYER_STAT.points, (t) => scoredCell(sport, t), true);
+  const points = column("points", PLAYER_STAT.points, (t) => scoredCell(t), true);
   const perGame = column("per-game", PLAYER_STAT.perGame, (t) => perGameCell(sport, t));
   if (sport === "basketball") {
     return [

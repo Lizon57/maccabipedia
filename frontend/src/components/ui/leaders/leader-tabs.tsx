@@ -33,6 +33,7 @@ function Panel({
         </SideScroll>
       )}
       {kind.missing !== null && <p className={styles.note}>{kind.missing}</p>}
+      {kind.notEnough !== null && <p className={styles.note}>{kind.notEnough}</p>}
     </div>
   );
 }

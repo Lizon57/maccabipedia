@@ -5,7 +5,7 @@ A store collects one game's rows into `BoxscoreRows` and calls `boxscore`. The d
 the volleyball points total) come only from `domain/rules.py`.
 """
 
-from collections.abc import Container, Mapping, Sequence
+from collections.abc import Container, Mapping
 
 from maccabipedia.api.assemble import person_ref
 from maccabipedia.api.schemas.common import Score
@@ -18,25 +18,22 @@ from maccabipedia.api.schemas.game import (
     Side,
 )
 from maccabipedia.domain import rules
-from maccabipedia.domain.appearances import BASKETBALL_STATS, BoxscoreRows
+from maccabipedia.domain.appearances import BASKETBALL_STATS, BoxscoreRows, recorded_stats
 from maccabipedia.domain.enums import Sport
-from maccabipedia.domain.models import BasketballLine as BasketballLineRow
-from maccabipedia.domain.models import Lineup, Person, SideName
+from maccabipedia.domain.models import Person, SideName
 from maccabipedia.text.names import MACCABI_NAME
 
 SIDES: tuple[SideName, SideName] = ("maccabi", "opponent")
 
 
-def _basketball_lines(
-    lineups: Sequence[Lineup], stats: Mapping[int, BasketballLineRow]
-) -> dict[int, BasketballLine]:
-    """Each line's stats; a stat nobody recorded (0 or null on every played line) is null."""
-    played = [
-        stats[line.line].model_dump(include=set(BASKETBALL_STATS))
-        for line in lineups
-        if line.played and line.line in stats
-    ]
-    unknown = rules.unknown_stats(played)
+def _basketball_lines(rows: BoxscoreRows) -> dict[int, BasketballLine]:
+    """Each line's stats; a stat the game did not record (`appearances.recorded_stats`, the one
+    rule of "known") is null. Minutes are known when any played line has them."""
+    lineups, stats = rows.lineups, rows.basketball
+    known = recorded_stats(rows)
+    if any(stats[line.line].minutes for line in lineups if line.played and line.line in stats):
+        known |= {"minutes"}
+    unknown = set(BASKETBALL_STATS) - known
     return {
         line.line: BasketballLine.model_validate(
             {
@@ -99,9 +96,7 @@ def boxscore(
     if not rows.lineups and (awarded or not (rows.periods or rows.officials)):
         return None
     side_of: dict[int, SideName] = {line.line: line.side for line in rows.lineups}
-    basketball = (
-        _basketball_lines(rows.lineups, rows.basketball) if sport is Sport.BASKETBALL else {}
-    )
+    basketball = _basketball_lines(rows) if sport is Sport.BASKETBALL else {}
     coaches = {official.side: official for official in rows.officials}
     periods = [
         Period(kind=p.kind, number=p.number, maccabi=p.maccabi, opponent=p.opponent)
