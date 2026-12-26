@@ -1,8 +1,8 @@
+import { EventIcon } from "@/components/ui/event-icons";
 import { type LegendGroup, LegendSwatch } from "@/components/ui/legend";
 import { SectionCard } from "@/components/ui/section-card";
 import { Tabs } from "@/components/ui/tabs";
 import type { LineupSide } from "@/lib/game/lineups";
-import { EventIcon } from "./event-icons";
 import { LineupNotes, LineupTable } from "./lineup-table";
 import styles from "./lineups-section.module.css";
 import { TeamHeading } from "./team-heading";

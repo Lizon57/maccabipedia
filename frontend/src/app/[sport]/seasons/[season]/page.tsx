@@ -4,6 +4,7 @@ import { cache } from "react";
 import { AdjacentSeasons } from "@/components/season/adjacent-seasons";
 import { CollectSection } from "@/components/season/collect-section";
 import { LeadersSection } from "@/components/season/leaders-section";
+import { NumbersSection } from "@/components/season/numbers-section";
 import { SeasonGames } from "@/components/season/season-games";
 import { SeasonHero } from "@/components/season/season-hero";
 import { SquadSection } from "@/components/season/squad-section";
@@ -17,7 +18,8 @@ import { parseSeasonSlug, parseSport } from "@/lib/params";
 import { links } from "@/lib/routes";
 import { seasonGamesModel } from "@/lib/season/games";
 import { seasonHeroModel } from "@/lib/season/hero";
-import { LEADERS_PREFIX } from "@/lib/season/section-ids";
+import { numbersModel } from "@/lib/season/numbers";
+import { LEADERS_PREFIX, NUMBERS_PREFIX } from "@/lib/season/section-ids";
 import { squadModel } from "@/lib/season/squad";
 import { tablesModel } from "@/lib/season/tables";
 import { seasonToc } from "@/lib/season/toc";
@@ -57,16 +59,18 @@ export default async function SeasonPage(props: PageProps<"/[sport]/seasons/[sea
   const tables = tablesModel(data);
   const kinds = seasonGamesModel(data);
   const leaders = leadersModel(data.leaders, sport, LEADERS_PREFIX);
+  const numbers = numbersModel(data.numbers, sport, NUMBERS_PREFIX);
   // Items belong to games: a season with none has no tiles.
   const collect = data.games.length > 0;
   // The songs tile opens the songs page filtered to this sport and season, with the same number.
   const songsHref =
     data.song_count > 0 ? links.songs({ sport, season: seasonValue(data.season.label) }) : null;
   const songs = songsHref === null ? undefined : { count: data.song_count, href: songsHref };
-  const toc = seasonToc(squad, kinds, leaders, collect, tables);
+  const toc = seasonToc(squad, kinds, leaders, collect, tables, numbers);
   const sections = (
     <>
       {collect && <CollectSection songs={songs} />}
+      {numbers !== null && <NumbersSection model={numbers} />}
       {squad !== null && <SquadSection model={squad} />}
       {tables !== null && <TablesSection model={tables} />}
       {leaders !== null && <LeadersSection model={leaders} />}

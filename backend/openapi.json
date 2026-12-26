@@ -1915,6 +1915,71 @@
         ],
         "title": "MenuSport"
       },
+      "NumbersKind": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "all",
+              "league",
+              "cup",
+              "international"
+            ],
+            "title": "Kind",
+            "description": "`all`: every official game (a kind of competition the tabs do not name counts here only)."
+          },
+          "games": {
+            "type": "integer",
+            "title": "Games",
+            "description": "Official games of the kind, awarded ones included."
+          },
+          "wins": {
+            "type": "integer",
+            "title": "Wins"
+          },
+          "draws": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Draws",
+            "description": "Null when the sport shows none: volleyball never, basketball unless the season has a draw in some kind."
+          },
+          "losses": {
+            "type": "integer",
+            "title": "Losses"
+          },
+          "no_result": {
+            "type": "integer",
+            "title": "No Result",
+            "description": "Games with no shown score: in `games`, in no result."
+          },
+          "numbers": {
+            "items": {
+              "$ref": "#/components/schemas/SeasonNumber"
+            },
+            "type": "array",
+            "title": "Numbers",
+            "description": "`score` first, then the sport's other numbers that the season records."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "games",
+          "wins",
+          "draws",
+          "losses",
+          "no_result",
+          "numbers"
+        ],
+        "title": "NumbersKind"
+      },
       "OpponentGame": {
         "properties": {
           "id": {
@@ -2922,6 +2987,17 @@
             ],
             "description": "Who led the season, per kind of competition (T42); null when no list of any game is recorded."
           },
+          "numbers": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SeasonNumbers"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What kind of season it was, per kind of competition (T79); null when the season has no official game."
+          },
           "song_count": {
             "type": "integer",
             "title": "Song Count",
@@ -2961,11 +3037,160 @@
           "squad",
           "tables",
           "leaders",
+          "numbers",
           "song_count",
           "previous",
           "next"
         ],
         "title": "SeasonGames"
+      },
+      "SeasonNumber": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "score",
+              "clean_sheets",
+              "yellow",
+              "red",
+              "assists",
+              "rebounds",
+              "blocks",
+              "steals",
+              "turnovers",
+              "fouls",
+              "points"
+            ],
+            "title": "Name",
+            "description": "`score`: goals (football), points (basketball), sets (volleyball); `points`: volleyball's small points; the rest are named as they read."
+          },
+          "recorded": {
+            "type": "integer",
+            "title": "Recorded",
+            "description": "In how many of the kind's games it is recorded; the result numbers (`score`, `clean_sheets`) count the games with a shown score."
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total",
+            "description": "Every stored value added up; null when recorded in under half of the kind's games (not enough data)."
+          },
+          "average": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average",
+            "description": "Per recorded game; null when `total` is, and for `clean_sheets`, which is shown as a share of the games."
+          },
+          "against": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Against",
+            "description": "The opponent's total: pairs only (`score`, `points`)."
+          },
+          "against_average": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Against Average",
+            "description": "Per recorded game; pairs only."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "recorded",
+          "total",
+          "average",
+          "against",
+          "against_average"
+        ],
+        "title": "SeasonNumber"
+      },
+      "SeasonNumbers": {
+        "properties": {
+          "kinds": {
+            "items": {
+              "$ref": "#/components/schemas/NumbersKind"
+            },
+            "type": "array",
+            "title": "Kinds",
+            "description": "`all` first, then league, cup, international: those with official games."
+          },
+          "unrecorded": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "score",
+                "clean_sheets",
+                "yellow",
+                "red",
+                "assists",
+                "rebounds",
+                "blocks",
+                "steals",
+                "turnovers",
+                "fouls",
+                "points"
+              ]
+            },
+            "type": "array",
+            "title": "Unrecorded",
+            "description": "Recorded in no official game of the season: left out of every kind."
+          },
+          "sparse": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "score",
+                "clean_sheets",
+                "yellow",
+                "red",
+                "assists",
+                "rebounds",
+                "blocks",
+                "steals",
+                "turnovers",
+                "fouls",
+                "points"
+              ]
+            },
+            "type": "array",
+            "title": "Sparse",
+            "description": "Recorded in some games but in half of the games of no kind: left out of every kind."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kinds",
+          "unrecorded",
+          "sparse"
+        ],
+        "title": "SeasonNumbers"
       },
       "SeasonRef": {
         "properties": {

@@ -119,7 +119,7 @@ function sourceFiles(dir: string): string[] {
 /** The one allowed red: the `--card-red` declaration in the palette. */
 const CARD_RED_FILE = "styles/tokens/palette.css";
 const CARD_RED_DECL = /(--card-red\s*:\s*)(#[0-9a-fA-F]{6})\s*;/;
-const CARD_RED_ROLE_USER = "components/game/event-icons.module.css";
+const CARD_RED_ROLE_USER = "components/ui/event-icons.module.css";
 
 /** The custom properties whose value is the palette red: there must be exactly one (the role). */
 function cardRedRoles(files: Record<string, string>): string[] {

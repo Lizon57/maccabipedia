@@ -1,0 +1,43 @@
+import type { ReactNode } from "react";
+import { KindIcon } from "@/components/ui/kind-icon";
+import { Tabs } from "@/components/ui/tabs";
+import type { TabKind } from "@/lib/kinds";
+import styles from "./kind-tabs.module.css";
+
+export type KindTabItem = {
+  kind: TabKind;
+  /** The panel's id, and so its `#` address. */
+  id: string;
+  /** The kind's word: the tab's and the panel's name. */
+  label: string;
+  content: ReactNode;
+};
+
+/** A tab per kind of competition, an icon and a word each, as flat bars sharing the row: the one
+ * tab list of the season's games, "שיאנים" and the season numbers. With scripts off the tab list
+ * is hidden and every panel shows, so each opens with its kind's name. */
+export function KindTabs({ label, tabs }: { label: string; tabs: KindTabItem[] }) {
+  return (
+    <Tabs
+      label={label}
+      look="bar"
+      tabs={tabs.map(({ kind, id, label: word, content }) => ({
+        key: kind,
+        id,
+        label: (
+          <>
+            <KindIcon kind={kind} />
+            <span>{word}</span>
+          </>
+        ),
+        name: word,
+        content: (
+          <>
+            <p className={styles["kind-name"]}>{word}</p>
+            {content}
+          </>
+        ),
+      }))}
+    />
+  );
+}

@@ -18,7 +18,7 @@ Status: current. A standalone pnpm project beside `backend/` (D67); commands run
 | `src/app/` | Routes. `layout.tsx` owns the skip link, header and one full-width `<main>`: pages add no `<main>`, content goes in `PageColumn`. The error pages: "The gate" |
 | `src/lib/api/` | `schema.gen.ts` is generated, never edited; `client.ts`: the one server-side `no-store` client (D68) |
 | `src/lib/` | Flat shared helpers; `routes.ts` is the URL table (D74) |
-| `src/lib/<page>/`, `src/components/<page>/` | A page's view-models and blocks (D91); shared blocks in `ui/`, the header in `shell/` |
+| `src/lib/<page>/`, `src/components/<page>/` | A page's view-models and blocks (D91); shared blocks in `ui/` (the by-kind tabs `KindTabs`: leaders, games, numbers), the header in `shell/` |
 
 ## Design tokens (D87)
 
@@ -98,25 +98,25 @@ Set in `next.config.ts` for pages, 404, 503 and files; `poweredByHeader` is off.
 
 ## Songs portal blocks (T50)
 
-- **Filtering runs in the web server** from the address (`lib/songs/filters.ts` is the only file that knows the parameter names); `GET /api/songs` answers all songs, kept (D132), so a filtered list works with the API down (D135). The typed text is keyed by `lib/search-key.ts`, the twin of `match_key`; `backend/tests/text/match_key_cases.json` is read by a test on each side.
+- **Filtering runs in the web server** from the address (`lib/songs/filters.ts` alone knows the parameter names); `GET /api/songs` answers all songs, kept (D132), so a filtered list works with the API down (D135). The typed text is keyed by `lib/search-key.ts`, the twin of `match_key`; `backend/tests/text/match_key_cases.json` is read by a test on each side.
 - **`pictureUrl(path)` (`lib/pictures.ts`) is the one source of picture addresses**; T53 changes that file only. Pictures live in subfolders of `public/songs/` (D136); banner and cover are WebP (D160).
 
 ## Opponent page blocks (T19)
 
-- **`ui/jump.ts` `jumpTo(id)`:** scrolls to a heading with no `#` entry, so one Back leaves the page.
-- **`shell/hash-entries.tsx`:** Next ignores `popstate` on an entry with no state, which a plain `#` link makes; one layout listener gives the entry the page's state, so `#` links stay plain (the skip link works with scripts off). Limit: a `#` typed in the address bar.
+- **`ui/jump.ts` `jumpTo(id)`:** scrolls to a heading with no `#` entry: one Back leaves the page.
+- **`shell/hash-entries.tsx`:** Next ignores `popstate` on an entry with no state, which a plain `#` link makes; one layout listener gives the entry the page's state, so `#` links stay plain (the skip link works with scripts off). Limit: a typed `#`.
 
 ## Page check (D118, D125)
 
-`node scripts/page-check.mjs --out=C:/tmp/shots home players/12` looks at **any** running site, the owner's committed data included, where the browser tests cannot go.
+`node scripts/page-check.mjs --out=C:/tmp/shots home players/12` looks at **any** running site, the committed data included.
 
-- Per page and width: status, errors, scroll, one `h1`, axe; `--max-kb=N` fails a gzipped HTML over N KB (budgets, T32: player 28, season 30, opponent 32).
+- Per page and width: status, errors, scroll, one `h1`, axe; `--max-kb=N` fails a gzipped HTML over N KB (budgets, T32: player 28, season 40, opponent 32; D162).
 
 ## Speed check and weight (T76, D158, D159)
 
-- **`pnpm dev --then speed`** (repo root): production build, about 14 pages of the committed data on a simulated slow phone (CPU 4x, 1.6 Mbps, 150 ms), first and repeat visit; about 2 minutes. **Run it alone**: load spoils the times. Limits (`scripts/page-limits.mjs`) are KB and requests only; times and HTML KB are printed.
-- **`e2e/weight.spec.ts`** (CI): script and style KB per page type, and the picture header; fails on a non-production build.
-- **Picture cache:** 30 days plus `stale-while-revalidate`, only root files and `songs/<folder>/<file>`. **Trap:** a rule by ending alone also kept a missing picture under a page route (`/songs/x.webp`, a 404) for 30 days.
+- **`pnpm dev --then speed`** (repo root): production build, about 14 pages of the committed data on a simulated slow phone (CPU 4x, 1.6 Mbps, 150 ms), first and repeat visit; 2 minutes. **Run it alone**: load spoils the times. Limits (`scripts/page-limits.mjs`) are KB and requests only.
+- **`e2e/weight.spec.ts`** (CI): script and style KB per page type, and the picture header.
+- **Picture cache:** 30 days plus `stale-while-revalidate`, only root files and `songs/<folder>/<file>`. **Trap:** a rule by ending alone also kept a missing `/songs/x.webp` (404) 30 days.
 
 ## Rules
 

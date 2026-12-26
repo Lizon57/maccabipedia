@@ -615,3 +615,64 @@ const TABLE_SCORED: Record<Sport, TableColumnWords> = {
 export function tableColumnWords(column: TableColumnName, sport: Sport): TableColumnWords {
   return column === "scored" ? TABLE_SCORED[sport] : TABLE_COLUMN[column];
 }
+
+// ---- Season numbers (T79) ----
+
+export const NUMBERS_TITLE = "מספרים עונתיים";
+export const TOC_NUMBERS_SHORT = "מספרים";
+export const NUMBERS_TABS_LABEL = "מסגרות המספרים";
+export const NUMBERS_BALANCE = "מאזן";
+export const NUMBERS_WINS = "ניצחונות";
+export const NUMBERS_DRAWS = "תיקו";
+export const NUMBERS_LOSSES = "הפסדים";
+export const NUMBERS_PER_GAME = "למשחק";
+/** The title of the card of two bars, by the sport and what it counts (sets are volleyball's). */
+export const NUMBERS_RATIO = {
+  goals: { title: "יחס שערים", for: "שערים", against: "ספיגות" },
+  points: { title: "יחס נקודות", for: "נקודות זכות", against: "נקודות חובה" },
+  sets: { title: "יחס מערכות", for: "מערכות זכות", against: "מערכות חובה" },
+} as const;
+/** The cells of the box with the rest. */
+export const NUMBERS_CELL: Record<string, string> = {
+  clean_sheets: "שער נקי",
+  yellow: "צהובים",
+  red: "אדומים",
+  assists: LEADER_BASKETBALL_ASSISTS,
+  rebounds: LEADER_TITLE.rebounds,
+  blocks: LEADER_TITLE.blocks,
+  steals: LEADER_TITLE.steals,
+  turnovers: LEADER_TITLE.turnovers,
+  fouls: LEADER_TITLE.fouls,
+};
+/** What the notes call a number: the two cards are "כרטיסים", volleyball's small points "נקודות". */
+export const NUMBERS_NOTE_NAME: Record<string, string> = {
+  ...NUMBERS_CELL,
+  yellow: "כרטיסים",
+  red: "כרטיסים",
+  points: "נקודות",
+};
+
+/** "* אסיסטים, ריבאונדים: נרשמו ב-47 מתוך 51 משחקים": a total over only some of the games. */
+export function numbersPartialNote(names: readonly string[], recorded: number, games: number) {
+  return `* ${names.join(", ")}: נרשמו ב-${formatNumber(recorded)} מתוך ${formatNumber(games)} משחקים`;
+}
+
+/** "– אין מספיק נתונים: …"; the dash is left out when the whole box is (nothing shows "–"). */
+export function numbersFewNote(names: readonly string[], dash: boolean): string {
+  return `${dash ? "– " : ""}אין מספיק נתונים: ${names.join(", ")}`;
+}
+
+/** "חסימות לא נרשמו העונה": in no game of the season. */
+export function numbersNeverNote(names: readonly string[]): string {
+  return `${names.join(", ")} לא נרשמו העונה`;
+}
+
+/** "ריבאונדים נרשמו בפחות ממחצית המשחקים": left out, though a few games have them. */
+export function numbersSparseNote(names: readonly string[]): string {
+  return `${names.join(", ")} נרשמו בפחות ממחצית המשחקים`;
+}
+
+/** "תוצאה לא ידועה: 2 משחקים". */
+export function numbersUnknownResultNote(games: number): string {
+  return `תוצאה לא ידועה: ${gamesText(games)}`;
+}

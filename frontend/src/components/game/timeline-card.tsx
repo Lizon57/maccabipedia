@@ -1,6 +1,6 @@
+import { EventIcon } from "@/components/ui/event-icons";
 import type { TeamSide } from "@/lib/api/types";
 import type { EventCard } from "@/lib/game/timeline-layout";
-import { EventIcon } from "./event-icons";
 import styles from "./timeline-card.module.css";
 
 /** What happened in an event of the timeline, in a small card (`timeline-event` opens it):

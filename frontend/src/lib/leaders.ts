@@ -2,11 +2,10 @@
 // of competition. Knows nothing of a page, only of the sport and an id prefix, so the season and the
 // opponent page take it as it is. Pure.
 import type { LeaderKindName, LeaderStatName, Leaders, Sport } from "./api/types";
+import { kindLabel, repeatsAll } from "./kinds";
 import {
-  KIND_LABEL,
   LEADER_BASKETBALL_ASSISTS,
   LEADER_TITLE,
-  LEADERS_ALL_LABEL,
   LEADERS_TITLE,
   leadersCappedText,
   leadersMissingText,
@@ -104,10 +103,6 @@ function titleOf(sport: Sport, stat: LeaderStatName): string {
     : LEADER_TITLE[stat];
 }
 
-function kindLabel(kind: LeaderKindName): string {
-  return kind === "all" ? LEADERS_ALL_LABEL : KIND_LABEL[kind];
-}
-
 /** The leaders to show, or null when "all" has no list with rows and none withheld (no section then). ``prefix``
  * starts the ids of the panels, so two blocks on a page never share one. */
 export function leadersModel(
@@ -163,9 +158,7 @@ export function leadersModel(
   // A season that records too little to rank still shows the section, with the note.
   if (all === undefined || (all.cards.length === 0 && all.notEnough === null)) return null;
   // One real kind that has every game says the same as "all": no tabs.
-  const real = data.kinds.filter((kind) => kind.kind !== "all");
-  const allGames = data.kinds[0]?.games ?? 0;
-  const repeats = real.length === 0 || (real.length === 1 && real[0]?.games === allGames);
+  const repeats = repeatsAll(data.kinds);
   return {
     title: LEADERS_TITLE,
     kinds: repeats ? [all] : kinds,

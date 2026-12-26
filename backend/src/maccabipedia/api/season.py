@@ -7,7 +7,7 @@ and the neighbours in the list of seasons are decided here and in the files this
 from collections.abc import Collection, Container, Mapping, Sequence
 from dataclasses import dataclass
 
-from maccabipedia.api import assemble, leaders, squad
+from maccabipedia.api import assemble, leaders, numbers, squad
 from maccabipedia.api.assemble import Refs
 from maccabipedia.api.schemas.season import SeasonGames, TableGroup, TableRow
 from maccabipedia.api.schemas.season import SeasonTable as SeasonTableAnswer
@@ -18,6 +18,7 @@ from maccabipedia.domain.models import (
     Achievement,
     Game,
     Official,
+    Period,
     Person,
     Profile,
     Season,
@@ -38,6 +39,7 @@ class SeasonRows:
     achievements: Sequence[Achievement]  # the season's rows of the wiki's `הישגים`, all of them
     boxes: Mapping[int, BoxscoreRows]  # game id -> player rows (at least this season's games)
     officials: Mapping[int, Sequence[Official]]  # game id -> head coaches
+    periods: Mapping[int, Sequence[Period]]  # game id -> stored quarters or sets (no lineup needed)
     profiles: Mapping[int, Profile]  # person id -> profile
     captains: Collection[int]  # the season page's captains (person ids)
     staff: Sequence[SeasonStaff]  # the season page's staff
@@ -137,6 +139,7 @@ def build_season(rows: SeasonRows) -> SeasonGames | None:
             rows.pages,
             named_only=True,
         ),
+        numbers=numbers.build_numbers(rows.sport, rows.games, refs, rows.boxes, rows.periods),
         song_count=rows.song_count,
         previous=assemble.season_ref(rows.listed[index - 1]) if index > 0 else None,
         next=(

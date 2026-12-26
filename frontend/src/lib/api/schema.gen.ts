@@ -718,6 +718,39 @@ export interface components {
              */
             seasons: components["schemas"]["SeasonRef"][];
         };
+        /** NumbersKind */
+        NumbersKind: {
+            /**
+             * Kind
+             * @description `all`: every official game (a kind of competition the tabs do not name counts here only).
+             * @enum {string}
+             */
+            kind: "all" | "league" | "cup" | "international";
+            /**
+             * Games
+             * @description Official games of the kind, awarded ones included.
+             */
+            games: number;
+            /** Wins */
+            wins: number;
+            /**
+             * Draws
+             * @description Null when the sport shows none: volleyball never, basketball unless the season has a draw in some kind.
+             */
+            draws: number | null;
+            /** Losses */
+            losses: number;
+            /**
+             * No Result
+             * @description Games with no shown score: in `games`, in no result.
+             */
+            no_result: number;
+            /**
+             * Numbers
+             * @description `score` first, then the sport's other numbers that the season records.
+             */
+            numbers: components["schemas"]["SeasonNumber"][];
+        };
         /** OpponentGame */
         OpponentGame: {
             /** Id */
@@ -1113,6 +1146,8 @@ export interface components {
             tables: components["schemas"]["SeasonTable"][];
             /** @description Who led the season, per kind of competition (T42); null when no list of any game is recorded. */
             leaders: components["schemas"]["Leaders"] | null;
+            /** @description What kind of season it was, per kind of competition (T79); null when the season has no official game. */
+            numbers: components["schemas"]["SeasonNumbers"] | null;
             /**
              * Song Count
              * @description Songs of this sport and season label: what the songs page lists for this season (T68).
@@ -1122,6 +1157,58 @@ export interface components {
             previous: components["schemas"]["SeasonRef"] | null;
             /** @description The sport's season after this one in the list of seasons; null at the end. */
             next: components["schemas"]["SeasonRef"] | null;
+        };
+        /** SeasonNumber */
+        SeasonNumber: {
+            /**
+             * Name
+             * @description `score`: goals (football), points (basketball), sets (volleyball); `points`: volleyball's small points; the rest are named as they read.
+             * @enum {string}
+             */
+            name: "score" | "clean_sheets" | "yellow" | "red" | "assists" | "rebounds" | "blocks" | "steals" | "turnovers" | "fouls" | "points";
+            /**
+             * Recorded
+             * @description In how many of the kind's games it is recorded; the result numbers (`score`, `clean_sheets`) count the games with a shown score.
+             */
+            recorded: number;
+            /**
+             * Total
+             * @description Every stored value added up; null when recorded in under half of the kind's games (not enough data).
+             */
+            total: number | null;
+            /**
+             * Average
+             * @description Per recorded game; null when `total` is, and for `clean_sheets`, which is shown as a share of the games.
+             */
+            average: number | null;
+            /**
+             * Against
+             * @description The opponent's total: pairs only (`score`, `points`).
+             */
+            against: number | null;
+            /**
+             * Against Average
+             * @description Per recorded game; pairs only.
+             */
+            against_average: number | null;
+        };
+        /** SeasonNumbers */
+        SeasonNumbers: {
+            /**
+             * Kinds
+             * @description `all` first, then league, cup, international: those with official games.
+             */
+            kinds: components["schemas"]["NumbersKind"][];
+            /**
+             * Unrecorded
+             * @description Recorded in no official game of the season: left out of every kind.
+             */
+            unrecorded: ("score" | "clean_sheets" | "yellow" | "red" | "assists" | "rebounds" | "blocks" | "steals" | "turnovers" | "fouls" | "points")[];
+            /**
+             * Sparse
+             * @description Recorded in some games but in half of the games of no kind: left out of every kind.
+             */
+            sparse: ("score" | "clean_sheets" | "yellow" | "red" | "assists" | "rebounds" | "blocks" | "steals" | "turnovers" | "fouls" | "points")[];
         };
         /** SeasonRef */
         SeasonRef: {
@@ -2008,4 +2095,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "29b64cc5b7904d1dc7d6ddf519e0dcb8cddc00a4e0115c65b56fc83fa0180ac3";
+export const OPENAPI_SHA256 = "553a85e6c8bad9a64c0a93357a493c18a858c3c2146f9a2b01a26515e8a7ce8f";

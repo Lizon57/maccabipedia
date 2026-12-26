@@ -1,8 +1,8 @@
 import { DataTable, Td, Th, Tr } from "@/components/ui/data-table";
+import { EventIcon } from "@/components/ui/event-icons";
 import { NameLink } from "@/components/ui/name-link";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
 import type { LineupRow, LineupSide } from "@/lib/game/lineups";
-import { EventIcon } from "./event-icons";
 import styles from "./lineup-table.module.css";
 
 function Badges({ row }: { row: LineupRow }) {

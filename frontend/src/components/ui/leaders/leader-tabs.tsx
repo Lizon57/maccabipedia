@@ -1,6 +1,5 @@
-import { KindIcon } from "@/components/ui/kind-icon";
+import { KindTabs } from "@/components/ui/kind-tabs";
 import { SideScroll } from "@/components/ui/side-scroll";
-import { Tabs } from "@/components/ui/tabs";
 import { LEADERS_CARDS_LABEL, LEADERS_TABS_LABEL } from "@/lib/labels";
 import type { LeaderKindModel, LeadersModel } from "@/lib/leaders";
 import { LeaderCard } from "./leader-card";
@@ -8,19 +7,9 @@ import styles from "./leader-tabs.module.css";
 
 /** One kind's cards (a swipe row on a phone, columns from 48rem) and, under them, the note naming
  * the lists nobody recorded in it. */
-function Panel({
-  kind,
-  narrow,
-  named,
-}: {
-  kind: LeaderKindModel;
-  narrow: boolean;
-  /** Show the kind's name when scripts are off (a tab list has hidden it). */
-  named: boolean;
-}) {
+function Panel({ kind, narrow }: { kind: LeaderKindModel; narrow: boolean }) {
   return (
     <div className={styles.block} data-narrow={narrow ? "" : undefined}>
-      {named && <p className={styles["kind-name"]}>{kind.label}</p>}
       {kind.cards.length > 0 && (
         <SideScroll className={styles.scroll} label={LEADERS_CARDS_LABEL}>
           <ul className={styles.track}>
@@ -42,23 +31,15 @@ function Panel({
  * show there is no tab list. The shared block of the season and the opponent page. */
 export function LeaderTabs({ model }: { model: LeadersModel }) {
   const [only] = model.kinds;
-  if (!model.tabs && only !== undefined)
-    return <Panel kind={only} narrow={model.narrow} named={false} />;
+  if (!model.tabs && only !== undefined) return <Panel kind={only} narrow={model.narrow} />;
   return (
-    <Tabs
+    <KindTabs
       label={LEADERS_TABS_LABEL}
-      look="bar"
       tabs={model.kinds.map((kind) => ({
-        key: kind.kind,
+        kind: kind.kind,
         id: kind.panelId,
-        label: (
-          <>
-            <KindIcon kind={kind.kind} />
-            <span>{kind.label}</span>
-          </>
-        ),
-        name: kind.label,
-        content: <Panel kind={kind} narrow={model.narrow} named />,
+        label: kind.label,
+        content: <Panel kind={kind} narrow={model.narrow} />,
       }))}
     />
   );

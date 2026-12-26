@@ -1,10 +1,10 @@
 import type { CSSProperties, ReactNode } from "react";
+import { EventIcon } from "@/components/ui/event-icons";
 import { type LegendEntry, type LegendGroup, LegendSwatch } from "@/components/ui/legend";
 import { SectionCard } from "@/components/ui/section-card";
 import { cx } from "@/lib/cx";
 import type { Tick, TimelineLabel, TimelineMark, TimelineModel } from "@/lib/game/timeline";
 import { inGameOrder } from "@/lib/game/timeline-place";
-import { EventIcon } from "./event-icons";
 import styles from "./football-timeline.module.css";
 import { TimelineEvent } from "./timeline-event";
 

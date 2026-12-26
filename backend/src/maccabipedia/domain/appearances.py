@@ -228,11 +228,17 @@ def goals_known(game: Game, rows: BoxscoreRows) -> bool:
     return counted >= shown[0]
 
 
+def is_enough(known: int, games: int) -> bool:
+    """A stat known in ``known`` of ``games`` games is shown: the half rule, once (T79). A sum
+    adds every stored value; this says whether it may be shown at all."""
+    return known >= games * MIN_SHARE_RECORDED
+
+
 def shown_goals(goals: int, known_games: int, games: int) -> int | None:
     """Football goals of a row (a season, a career, a card): null when known in under
     `MIN_SHARE_RECORDED` of its ``games``, else the sum. The one rule of the season squad and the
     player page; ``known_games < games`` is the partial mark."""
-    return goals if known_games >= games * MIN_SHARE_RECORDED else None
+    return goals if is_enough(known_games, games) else None
 
 
 def appearances(
@@ -411,7 +417,7 @@ class Totals:
     def sum_of(self, stat: str) -> int | None:
         """A basketball stat's stored sum; null when it is recorded in under `MIN_SHARE_RECORDED`
         of the games (a few stray values are not a stat)."""
-        return self.sums[stat] if self.known[stat] >= self.games * MIN_SHARE_RECORDED else None
+        return self.sums[stat] if is_enough(self.known[stat], self.games) else None
 
     @property
     def scored_or_none(self) -> int | None:

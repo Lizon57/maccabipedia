@@ -49,6 +49,7 @@ function render(games: GameSummary[], noGames = false): string {
     games,
     squad: { coaches: [], staff: [], players: [], scorers_ranked: true, lineups_partial: false },
     leaders: null,
+    numbers: null,
     tables: [],
     song_count: 0,
     previous: null,

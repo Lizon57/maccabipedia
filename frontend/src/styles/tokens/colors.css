@@ -11,6 +11,7 @@
   --color-bg-tint: var(--blue-50);
   --color-bg-track: var(--gray-100);
   --color-bg-level: var(--gray-300);
+  --color-bg-draw: var(--gray-400); /* the draws of a season's balance bar (T79) */
   --color-bg-goal-label: var(--yellow-50);
   --color-bg-won-set: var(--yellow-50);
   --color-bg-leader-row: var(--yellow-100); /* a place-1 row of the season leaders (T42) */

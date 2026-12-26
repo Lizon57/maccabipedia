@@ -1,0 +1,17 @@
+/* The kind's name: seen only with scripts off, where the tab list is hidden and every panel shows. */
+.kind-name {
+  display: none;
+  margin: 0;
+  margin-block-end: var(--space-3);
+  padding-block-end: var(--space-1);
+  border-block-end: 3px solid var(--color-bg-brand);
+  color: var(--color-fg-brand);
+  font-size: var(--text-base);
+  font-weight: 800;
+}
+
+@media (scripting: none) {
+  .kind-name {
+    display: block;
+  }
+}

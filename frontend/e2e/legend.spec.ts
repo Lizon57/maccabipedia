@@ -96,7 +96,10 @@ test("a title at the foot of the window opens its legend above it", async ({ bro
     const title = titleOf(page, "squad");
     await title.evaluate((element) => {
       const { bottom } = element.getBoundingClientRect();
-      document.body.style.paddingBlockStart = `${Math.max(0, window.innerHeight - 20 - bottom)}px`;
+      const room = window.innerHeight - 20 - bottom;
+      // Pushed down to the foot when it is above it, scrolled up to it when it is below.
+      if (room > 0) document.body.style.paddingBlockStart = `${room}px`;
+      else window.scrollBy(0, -room);
     });
     await title.click();
     const from = await title.boundingBox();
@@ -116,7 +119,9 @@ test("the rest of a folding bar still folds, and its button is named by the titl
   try {
     await open(page, SQUAD);
     const fold = page.getByRole("button", { name: /^סגל וצוות מקצועי/, expanded: true });
-    const from = await titleOf(page, "squad").boundingBox();
+    const title = titleOf(page, "squad");
+    await title.evaluate((element) => element.scrollIntoView({ block: "center" }));
+    const from = await title.boundingBox();
     if (from === null) throw new Error("no box");
     // Just past the end of the title, where only the bar is.
     await page.mouse.click(from.x - 30, from.y + from.height / 2);

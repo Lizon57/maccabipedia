@@ -7,6 +7,7 @@ import {
   TOC_COLLECT_SHORT,
   TOC_GAMES_SHORT,
   TOC_LEADERS_SHORT,
+  TOC_NUMBERS_SHORT,
   TOC_SQUAD_SHORT,
   TOC_STAFF_LABEL,
   TOC_TABLES_SHORT,
@@ -14,11 +15,13 @@ import {
 import type { LeadersModel } from "../leaders";
 import { MIN_TOC_PLACES, placesOf, type TocEntry, type TocPart } from "../page-toc";
 import type { KindTab } from "./games";
+import type { NumbersModel } from "./numbers";
 import {
   COLLECT_HEADING,
   GAMES_HEADING,
   kindPanelId,
   LEADERS_HEADING,
+  NUMBERS_HEADING,
   positionHeadingId,
   SQUAD_HEADING,
   STAFF_HEADING,
@@ -47,6 +50,11 @@ function squadPart(squad: SquadModel): TocPart | null {
 /** The leaders stand alone: one place, at its own heading (its tabs are not entries). */
 function leadersPart(leaders: LeadersModel): TocPart {
   return { id: LEADERS_HEADING, label: leaders.title, short: TOC_LEADERS_SHORT, entries: [] };
+}
+
+/** The numbers stand alone: one place at their heading; their tabs are not entries. */
+function numbersPart(numbers: NumbersModel): TocPart {
+  return { id: NUMBERS_HEADING, label: numbers.title, short: TOC_NUMBERS_SHORT, entries: [] };
 }
 
 /** The tables stand alone: one place at their heading; their tabs are not entries. */
@@ -78,16 +86,18 @@ function gamesPart(kinds: KindTab[]): TocPart | null {
 }
 
 /** The list, or null unless the page has two parts and at least `MIN_TOC_PLACES` places. The
- * collectible tiles (`collect`) come first, the tables follow the squad. */
+ * collectible tiles (`collect`) come first, then the numbers; the tables follow the squad. */
 export function seasonToc(
   squad: SquadModel | null,
   kinds: KindTab[],
   leaders: LeadersModel | null = null,
   collect = false,
   tables: TablesModel | null = null,
+  numbers: NumbersModel | null = null,
 ): TocPart[] | null {
   const parts = [
     collect ? collectPart() : null,
+    numbers === null ? null : numbersPart(numbers),
     squad === null ? null : squadPart(squad),
     tables === null ? null : tablesPart(tables),
     leaders === null ? null : leadersPart(leaders),

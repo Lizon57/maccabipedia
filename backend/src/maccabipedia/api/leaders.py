@@ -7,6 +7,7 @@ official ones are counted, by kind of competition. The rules are in `domain/lead
 from collections.abc import Container, Mapping, Sequence
 
 from maccabipedia.api.assemble import person_ref
+from maccabipedia.api.kinds import ALL, ORDER, kind_of
 from maccabipedia.api.schemas.leaders import (
     LeaderKind,
     LeaderKindName,
@@ -14,18 +15,11 @@ from maccabipedia.api.schemas.leaders import (
     LeaderRow,
     Leaders,
 )
-from maccabipedia.domain import appearances, leaders, rules
+from maccabipedia.domain import appearances, leaders
 from maccabipedia.domain.appearances import BoxscoreRows
-from maccabipedia.domain.enums import CompetitionKind, Sport
+from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import Competition, Game, Person
 from maccabipedia.text.names import is_placeholder_name
-
-ALL: LeaderKindName = "all"
-_KINDS: Mapping[CompetitionKind, LeaderKindName] = {
-    CompetitionKind.LEAGUE: "league",
-    CompetitionKind.CUP: "cup",
-    CompetitionKind.INTERNATIONAL: "international",
-}
 
 
 def build_leaders(
@@ -56,7 +50,7 @@ def build_leaders(
             if not is_placeholder_name(people[person].name)
         }
         targets = [tallies[ALL]]
-        kind = _KINDS.get(rules.competition_kind(competition))
+        kind = kind_of(competition)
         if kind is not None:
             targets.append(tallies.setdefault(kind, leaders.Tally(sport)))
         for tally in targets:
@@ -69,10 +63,9 @@ def build_leaders(
         for totals in tally.totals.values()
         for person in totals
     }
-    order: list[LeaderKindName] = [ALL, *_KINDS.values()]
     kinds: list[LeaderKind] = []
     shown: set[int] = set()
-    for kind_name in order:
+    for kind_name in ORDER:
         of_kind = tallies.get(kind_name)
         if of_kind is None:
             continue

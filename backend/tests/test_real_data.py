@@ -557,3 +557,43 @@ def test_no_football_player_who_started_after_1949_has_a_partial_goals_total(wal
     for page in modern:
         where = f"{page.person.name} (first game {page.periods[0].first_game})"
         assert page.total.scored_games == page.total.games, f"{where}: a partial goals total"
+
+
+def test_every_seasons_numbers_in_all_equal_its_record_and_follow_the_half_rule(
+    walk: Walk,
+) -> None:
+    """T79: the "all" kind is the hero's record; the results of every kind add up; a total that
+    is shown stands on half of the games, and a name left out is in no kind."""
+    for sport, page in walk.pages:
+        where = _where(sport, page)
+        found = page.numbers
+        if page.record.games == 0:
+            assert found is None, where
+            continue
+        assert found is not None, where
+        record = page.record
+        everything = found.kinds[0]
+        assert everything.kind == "all", where
+        assert (everything.games, everything.wins, everything.losses, everything.no_result) == (
+            record.games,
+            record.wins,
+            record.losses,
+            record.no_result,
+        ), where
+        # A sport that hides its draws has none to hide (basketball: only a season with one shows).
+        assert everything.draws in (None, record.draws), where
+        assert everything.draws is not None or record.draws == 0, where
+        left_out = {*found.unrecorded, *found.sparse}
+        for kind in found.kinds:
+            results = kind.wins + (kind.draws or 0) + kind.losses + kind.no_result
+            assert results == kind.games, f"{where} {kind.kind}: results do not add up"
+            for item in kind.numbers:
+                assert item.name not in left_out, f"{where}: {item.name} is left out and shown"
+                assert item.recorded <= kind.games, where
+                if item.total is None:
+                    assert item.average is None, where
+                elif item.name not in ("score", "clean_sheets"):
+                    assert item.recorded * 2 >= kind.games, f"{where} {kind.kind} {item.name}"
+        score = next(item for item in everything.numbers if item.name == "score")
+        if score.total is not None:
+            assert (score.total, score.against) == (record.scored, record.conceded), where

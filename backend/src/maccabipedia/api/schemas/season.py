@@ -16,6 +16,7 @@ from maccabipedia.api.schemas.common import (
     TitleName,
 )
 from maccabipedia.api.schemas.leaders import Leaders
+from maccabipedia.api.schemas.numbers import SeasonNumbers
 from maccabipedia.domain.enums import Sport
 
 
@@ -185,6 +186,10 @@ class SeasonGames(Model):
     leaders: Leaders | None = Field(
         description="Who led the season, per kind of competition (T42); null when no list of "
         "any game is recorded."
+    )
+    numbers: SeasonNumbers | None = Field(
+        description="What kind of season it was, per kind of competition (T79); null when the "
+        "season has no official game."
     )
     song_count: int = Field(
         description="Songs of this sport and season label: what the songs page lists for this "

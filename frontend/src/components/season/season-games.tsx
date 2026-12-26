@@ -1,8 +1,7 @@
 import { GameCard } from "@/components/ui/game-card";
-import { KindIcon } from "@/components/ui/kind-icon";
+import { KindTabs } from "@/components/ui/kind-tabs";
 import { PageColumn } from "@/components/ui/page-column";
 import { SectionCard } from "@/components/ui/section-card";
-import { Tabs } from "@/components/ui/tabs";
 import { GAMES_TITLE, gamesText, KIND_TABS_LABEL, NO_GAMES_TEXT } from "@/lib/labels";
 import { type CompetitionGroup, gamesCount, type KindTab } from "@/lib/season/games";
 import { competitionHeadingId, GAMES_HEADING, kindPanelId } from "@/lib/season/section-ids";
@@ -61,19 +60,12 @@ export function SeasonGames({ kinds, noGames = false }: { kinds: KindTab[]; noGa
         {kinds.length === 1 ? (
           <Groups groups={first.groups} />
         ) : (
-          <Tabs
+          <KindTabs
             label={KIND_TABS_LABEL}
-            look="bar"
             tabs={kinds.map(({ kind, label, groups }) => ({
-              key: kind,
+              kind,
               id: kindPanelId(kind),
-              label: (
-                <>
-                  <KindIcon kind={kind} />
-                  <span>{label}</span>
-                </>
-              ),
-              name: label,
+              label,
               content: <Groups groups={groups} />,
             }))}
           />

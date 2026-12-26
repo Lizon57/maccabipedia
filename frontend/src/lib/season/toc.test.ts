@@ -181,3 +181,27 @@ describe("seasonToc with the tables", () => {
     ]);
   });
 });
+
+describe("seasonToc with the numbers", () => {
+  const numbers = { title: "מספרים עונתיים", kinds: [], tabs: true };
+  const players = [player({}), player({ position: "attacker" })];
+
+  it("puts the numbers after the tiles and before the squad, one place without entries", () => {
+    const parts = seasonToc(football({ players }), [LEAGUE], null, true, null, numbers);
+    expect(parts?.map((part) => part.id)).toEqual([
+      "collect-heading",
+      "numbers-heading",
+      "squad-heading",
+      "games-heading",
+    ]);
+    const part = parts?.find((p) => p.id === "numbers-heading");
+    expect(part?.entries).toEqual([]);
+    expect(part?.short).toBe("מספרים");
+  });
+
+  it("counts as a place: numbers, squad row and one kind reach the minimum", () => {
+    const squad = football({ players: [player({})] });
+    expect(seasonToc(squad, [LEAGUE])).toBeNull();
+    expect(placesOf(seasonToc(squad, [LEAGUE], null, false, null, numbers) ?? [])).toHaveLength(3);
+  });
+});

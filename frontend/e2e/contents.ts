@@ -99,6 +99,12 @@ export async function entries(page: Page): Promise<string[]> {
 export async function jump(page: Page, href: string, touch = false): Promise<void> {
   const lines = toc(page).locator(`a[href="${href}"]:visible`);
   if ((await lines.count()) > 0) {
+    // The lines start where the page's margin does, below the first screen: with many parts the
+    // last one is under the window's edge until the reader scrolls a little (T79).
+    await lines.first().evaluate((line) => {
+      const room = line.getBoundingClientRect().bottom - window.innerHeight;
+      if (room > 0) window.scrollBy(0, room + 40);
+    });
     await press(page, lines.first(), touch);
     return;
   }

@@ -301,6 +301,7 @@ class StaticStore(RecordStore):
             achievements=data.achievements.get(season.id, []),
             boxes=data.boxes,
             officials=data.officials,
+            periods=data.periods,
             profiles=data.profiles,
             captains=data.captains.get(season.id, set()),
             staff=data.staff.get(season.id, []),

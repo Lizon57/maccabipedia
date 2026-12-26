@@ -266,3 +266,88 @@ def test_a_season_names_its_neighbours_as_the_list_orders_them(client: TestClien
             page = _season(client, sport, season["slug"])
             assert page["previous"] == (listed[index - 1] if index > 0 else None)
             assert page["next"] == (listed[index + 1] if index + 1 < len(listed) else None)
+
+
+def _numbers(client: TestClient, sport: str, slug: str) -> dict[str, Any]:
+    """The season's numbers as {kind: {name: (recorded, total, average, against)}}."""
+    found = _season(client, sport, slug)["numbers"]
+    return {
+        kind["kind"]: {
+            n["name"]: (n["recorded"], n["total"], n["average"], n["against"])
+            for n in kind["numbers"]
+        }
+        for kind in found["kinds"]
+    }
+
+
+def test_season_numbers_of_football(client: TestClient) -> None:
+    # 1976/77: 9 official games (the record test above): 16:8, clean sheets 4. Cards are known in
+    # the 3 games that have a boxscore (8254, 8255, 8273), under half of 9: no total. The cup
+    # game 8273 (2:0, a clean sheet) has the first yellow and a second yellow: 1 yellow, 1 red;
+    # the league's 8 games: 14:8, clean sheets 3, cards known in 2 of 8.
+    found = _numbers(client, "football", "1976-77")
+    assert list(found) == ["all", "league", "cup"]
+    assert found["all"]["score"] == (9, 16, 16 / 9, 8)
+    assert found["all"]["clean_sheets"][:2] == (9, 4)
+    assert found["all"]["yellow"][:2] == (3, None) and found["all"]["red"][:2] == (3, None)
+    assert found["league"]["score"] == (8, 14, 14 / 8, 8)
+    assert found["league"]["clean_sheets"][:2] == (8, 3)
+    assert found["league"]["yellow"][:2] == (2, None)
+    assert found["cup"]["score"] == (1, 2, 2.0, 0)
+    assert found["cup"]["yellow"] == (1, 1, 1.0, None) and found["cup"]["red"][:2] == (1, 1)
+    page = _season(client, "football", "1976-77")["numbers"]
+    assert [(k["kind"], k["games"], k["wins"], k["draws"], k["losses"]) for k in page["kinds"]] == [
+        ("all", 9, 6, 2, 1),
+        ("league", 8, 5, 2, 1),
+        ("cup", 1, 1, 0, 0),
+    ]
+    assert page["unrecorded"] == [] and page["sparse"] == []
+    # 1947/48: 2:0, 3:1, 0:0, 1:0: 3 wins and a draw, 6:1, clean sheets 3; before 1971/72 no
+    # card is known, so they are left out of the season.
+    old = _season(client, "football", "1947-48")["numbers"]
+    assert (old["kinds"][0]["wins"], old["kinds"][0]["draws"]) == (3, 1)
+    assert old["unrecorded"] == ["yellow", "red"]
+    assert _numbers(client, "football", "1947-48")["all"] == {
+        "score": (4, 6, 1.5, 1),
+        "clean_sheets": (4, 3, None, None),
+    }
+
+
+def test_season_numbers_of_basketball(client: TestClient) -> None:
+    # 2011/12: 10 official games; 8 have full lines (7 games of 7 people and 53932 with 2: 51
+    # lines), so every stat is recorded in 8 of 10 (half or more: shown): rebounds
+    # 6*51 = 306, assists 4*51 = 204, blocks 51, steals 2*51 = 102, turnovers 3*51 = 153,
+    # fouls 2*51 = 102; per game over the 8 games. The international game has points only.
+    found = _numbers(client, "basketball", "2011-12")
+    assert list(found) == ["all", "league", "international"]
+    assert found["all"]["rebounds"] == (8, 306, 306 / 8, None)
+    assert found["all"]["assists"][:2] == (8, 204) and found["all"]["fouls"][:2] == (8, 102)
+    assert found["all"]["blocks"][:2] == (8, 51) and found["all"]["steals"][:2] == (8, 102)
+    assert found["all"]["turnovers"][:2] == (8, 153)
+    assert found["league"]["rebounds"][:2] == (8, 306)  # 8 of 9 league games
+    assert found["international"]["rebounds"] == (0, None, None, None)
+    # 1976/77: no game records assists, steals, turnovers or fouls; the one box with rebounds
+    # and blocks (64595) is in 1 of 3 international games: under half in every kind. Nothing to
+    # show but the score, in four kinds.
+    old = _season(client, "basketball", "1976-77")["numbers"]
+    assert old["unrecorded"] == ["assists", "steals", "turnovers", "fouls"]
+    assert old["sparse"] == ["rebounds", "blocks"]
+    assert [k["kind"] for k in old["kinds"]] == ["all", "league", "cup", "international"]
+    assert all([n["name"] for n in k["numbers"]] == ["score"] for k in old["kinds"])
+    assert all(k["draws"] is None for k in old["kinds"])
+
+
+def test_season_numbers_of_volleyball(client: TestClient) -> None:
+    # 2022/23: sets 3+2+0+3 = 8 for and 1+3+3+0 = 7 against. Points from the stored sets
+    # (golden set included): game 36517 111:101, 36521 101:110, 36526 57:75, 36545 75:63: 344:349.
+    # The league game 36545 alone: 75:63.
+    found = _numbers(client, "volleyball", "2022-23")
+    assert found["all"]["score"] == (4, 8, 2.0, 7)
+    assert found["all"]["points"] == (4, 344, 86.0, 349)
+    assert found["league"]["points"] == (1, 75, 75.0, 63)
+    assert found["international"]["points"][:2] == (3, 269)  # 111+101+57
+    assert _season(client, "volleyball", "2022-23")["numbers"]["kinds"][0]["draws"] is None
+
+
+def test_a_season_with_no_game_has_no_numbers(client: TestClient) -> None:
+    assert _season(client, "football", "1937-38")["numbers"] is None
