@@ -64,11 +64,6 @@ Shows Maccabi's games on this date in all three sports; every item links to a pa
 - Page files never import each other (D134), so `season.py` and `player.py` cannot import `song.py`: the songs arrive in `SeasonRows` and `PlayerRows`, and the shared row builder goes in `assemble.py` or its own file, like `squad.py`.
 - **Product manager, at the start:** a season's songs as a row of cards (`ui/tile-row`) or a compact list? Also its title songs (the win season, `עונת זכיה`)? Where on the season page, and with an entry in the contents list?
 
-## T62 Logger
-
-- Only D25's JSON logs (the rest: T63). No personal data in a log.
-- The server's logs never see a reader's lost connection (T61): that is T63's.
-
 ## T58 Opponents list
 
 - Rows are the clubs that have a page (`club_index`, `api/opponent.py`): not friendlies-only, not `לא ידוע`. 286 football clubs on the whole wiki. One new endpoint with every name and `official_record`, counted once at the API's start; filtered as T44; turns on the breadcrumb's "יריבות". `/<sport>/opponents` needs a sport check in `page-exists.ts` (T18).
@@ -85,11 +80,12 @@ Shows Maccabi's games on this date in all three sports; every item links to a pa
 
 ## Parked
 
-- **T63:** the owner asked for "events report and dashboard" (2026-12-25); that it means visitors' use and errors is our assumption: ask first. Takes Sentry's free tier and the uptime alert to Telegram (D25) and picks the tool; consent comes first.
+- **T63:** the owner asked for "events report and dashboard" (2026-12-25); that it means visitors' use and errors is our assumption: ask first. Takes Sentry's free tier and the uptime alert to Telegram (D25) and picks the tool; consent comes first. The logs (D148) give server errors with their request ID; request lines are not page views (prefetches count), and searches, clicks and a reader's lost connection (T61) are never in them.
 - **T20:**
   - Merges the icon files, the song page's icons and the fold's plus / minus (T39). The owner picks: an icon library, or one registry of our own SVGs.
   - 22 component files draw their own `<svg>`; the same two chevrons are in `songs/banner.tsx` and `ui/tile-row.tsx`.
-- **T52:** before launch or a second API client. The front end calls the address in one place (`lib/api/client.ts`). A strict Content-Security-Policy waits for the launch phase.
+- **T67:** decides where the log lines are kept, how long, and their rotation; collect stderr too (Next's own errors, crashes; D148).
+- **T52:** takes the next free place; before launch or a second API client. The front end calls the address in one place (`lib/api/client.ts`). A strict Content-Security-Policy waits for the launch phase.
 - **T13:** uses the shared card (`ui/game-card`); as its third user, `GAME_TITLE_LABEL` and `TITLE_LABEL` get one label helper. Filters in the URL; a cursor-paged endpoint; home / away has בית / חוץ / נייטרלי / רדיוס; technical results are a filter too. **404s (T18):** a sport check for `/<sport>/games`.
 - **T40:** agreed 2026-12-23; the rights question stays out (T34); the card stays one link. The owner confirms at the start that no links is enough for version 1; each icon has a Hebrew name for screen readers.
   - First measure what exists in basketball and volleyball and where video is recorded; the task lists each sport's icons. A type that cannot be matched to its game reliably waits.
