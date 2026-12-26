@@ -1,0 +1,79 @@
+[
+  {
+    "game_id": 4319,
+    "line": 2,
+    "event": "sub_out",
+    "how": null,
+    "minute": 13
+  },
+  {
+    "game_id": 4319,
+    "line": 10,
+    "event": "assist",
+    "how": null,
+    "minute": 85
+  },
+  {
+    "game_id": 4319,
+    "line": 8,
+    "event": "goal",
+    "how": null,
+    "minute": 85
+  },
+  {
+    "game_id": 4319,
+    "line": 20,
+    "event": "assist",
+    "how": null,
+    "minute": 30
+  },
+  {
+    "game_id": 4319,
+    "line": 19,
+    "event": "goal",
+    "how": null,
+    "minute": 30
+  },
+  {
+    "game_id": 4319,
+    "line": 19,
+    "event": "goal",
+    "how": null,
+    "minute": 80
+  },
+  {
+    "game_id": 4319,
+    "line": 18,
+    "event": "goal",
+    "how": null,
+    "minute": 88
+  },
+  {
+    "game_id": 4534,
+    "line": 7,
+    "event": "goal",
+    "how": null,
+    "minute": 89
+  },
+  {
+    "game_id": 9432,
+    "line": 1,
+    "event": "goal",
+    "how": null,
+    "minute": null
+  },
+  {
+    "game_id": 9432,
+    "line": 2,
+    "event": "goal",
+    "how": null,
+    "minute": 75
+  },
+  {
+    "game_id": 9433,
+    "line": 1,
+    "event": "goal",
+    "how": null,
+    "minute": null
+  }
+]

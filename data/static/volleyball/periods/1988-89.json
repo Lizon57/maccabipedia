@@ -1,0 +1,737 @@
+[
+  {
+    "game_id": 5532,
+    "kind": "set",
+    "number": 1,
+    "maccabi": 15,
+    "opponent": 12
+  },
+  {
+    "game_id": 5532,
+    "kind": "set",
+    "number": 2,
+    "maccabi": 15,
+    "opponent": 13
+  },
+  {
+    "game_id": 5532,
+    "kind": "set",
+    "number": 3,
+    "maccabi": 15,
+    "opponent": 11
+  },
+  {
+    "game_id": 5537,
+    "kind": "set",
+    "number": 1,
+    "maccabi": 15,
+    "opponent": 13
+  },
+  {
+    "game_id": 5537,
+    "kind": "set",
+    "number": 2,
+    "maccabi": 15,
+    "opponent": 2
+  },
+  {
+    "game_id": 5537,
+    "kind": "set",
+    "number": 3,
+    "maccabi": 15,
+    "opponent": 11
+  },
+  {
+    "game_id": 5538,
+    "kind": "set",
+    "number": 1,
+    "maccabi": 11,
+    "opponent": 15
+  },
+  {
+    "game_id": 5538,
+    "kind": "set",
+    "number": 2,
+    "maccabi": 12,
+    "opponent": 15
+  },
+  {
+    "game_id": 5538,
+    "kind": "set",
+    "number": 3,
+    "maccabi": 15,
+    "opponent": 12
+  },
+  {
+    "game_id": 5538,
+    "kind": "set",
+    "number": 4,
+    "maccabi": 11,
+    "opponent": 15
+  },
+  {
+    "game_id": 5540,
+    "kind": "set",
+    "number": 1,
+    "maccabi": 16,
+    "opponent": 14
+  },
+  {
+    "game_id": 5540,
+    "kind": "set",
+    "number": 2,
+    "maccabi": 15,
+    "opponent": 9
+  },
+  {
+    "game_id": 5540,
+    "kind": "set",
+    "number": 3,
+    "maccabi": 15,
+    "opponent": 9
+  },
+  {
+    "game_id": 5587,
+    "kind": "set",
+    "number": 1,
+    "maccabi": 15,
+    "opponent": 6
+  },
+  {
+    "game_id": 5587,
+    "kind": "set",
+    "number": 2,
+    "maccabi": 15,
+    "opponent": 11
+  },
+  {
+    "game_id": 5587,
+    "kind": "set",
+    "number": 3,
+    "maccabi": 15,
+    "opponent": 13
+  },
+  {
+    "game_id": 5837,
+    "kind": "set",
+    "number": 1,
+    "maccabi": 12,
+    "opponent": 15
+  },
+  {
+    "game_id": 5837,
+    "kind": "set",
+    "number": 2,
+    "maccabi": 15,
+    "opponent": 12
+  },
+  {
+    "game_id": 5837,
+    "kind": "set",
+    "number": 3,
+    "maccabi": 15,
+    "opponent": 6
+  },
+  {
+    "game_id": 5837,
+    "kind": "set",
+    "number": 4,
+    "maccabi": 15,
+    "opponent": 10
+  },
+  {
+    "game_id": 5838,
+    "kind": "set",
+    "number": 1,
+    "maccabi": 17,
+    "opponent": 15
+  },
+  {
+    "game_id": 5838,
+    "kind": "set",
+    "number": 2,
+    "maccabi": 15,
+    "opponent": 8
+  },
+  {
+    "game_id": 5838,
+    "kind": "set",
+    "number": 3,
+    "maccabi": 15,
+    "opponent": 17
+  },
+  {
+    "game_id": 5838,
+    "kind": "set",
+    "number": 4,
+    "maccabi": 15,
+    "opponent": 8
+  },
+  {
+    "game_id": 5839,
+    "kind": "set",
+    "number": 1,
+    "maccabi": 15,
+    "opponent": 4
+  },
+  {
+    "game_id": 5839,
+    "kind": "set",
+    "number": 2,
+    "maccabi": 16,
+    "opponent": 14
+  },
+  {
+    "game_id": 5839,
+    "kind": "set",
+    "number": 3,
+    "maccabi": 15,
+    "opponent": 8
+  },
+  {
+    "game_id": 5840,
+    "kind": "set",
+    "number": 1,
+    "maccabi": 7,
+    "opponent": 15
+  },
+  {
+    "game_id": 5840,
+    "kind": "set",
+    "number": 2,
+    "maccabi": 15,
+    "opponent": 11
+  },
+  {
+    "game_id": 5840,
+    "kind": "set",
+    "number": 3,
+    "maccabi": 15,
+    "opponent": 7
+  },
+  {
+    "game_id": 5840,
+    "kind": "set",
+    "number": 4,
+    "maccabi": 15,
+    "opponent": 10
+  },
+  {
+    "game_id": 5841,
+    "kind": "set",
+    "number": 1,
+    "maccabi": 15,
+    "opponent": 5
+  },
+  {
+    "game_id": 5841,
+    "kind": "set",
+    "number": 2,
+    "maccabi": 7,
+    "opponent": 15
+  },
+  {
+    "game_id": 5841,
+    "kind": "set",
+    "number": 3,
+    "maccabi": 16,
+    "opponent": 14
+  },
+  {
+    "game_id": 5841,
+    "kind": "set",
+    "number": 4,
+    "maccabi": 15,
+    "opponent": 9
+  },
+  {
+    "game_id": 5842,
+    "kind": "set",
+    "number": 1,
+    "maccabi": 15,
+    "opponent": 5
+  },
+  {
+    "game_id": 5842,
+    "kind": "set",
+    "number": 2,
+    "maccabi": 15,
+    "opponent": 6
+  },
+  {
+    "game_id": 5842,
+    "kind": "set",
+    "number": 3,
+    "maccabi": 15,
+    "opponent": 9
+  },
+  {
+    "game_id": 5843,
+    "kind": "set",
+    "number": 1,
+    "maccabi": 7,
+    "opponent": 15
+  },
+  {
+    "game_id": 5843,
+    "kind": "set",
+    "number": 2,
+    "maccabi": 15,
+    "opponent": 4
+  },
+  {
+    "game_id": 5843,
+    "kind": "set",
+    "number": 3,
+    "maccabi": 15,
+    "opponent": 8
+  },
+  {
+    "game_id": 5843,
+    "kind": "set",
+    "number": 4,
+    "maccabi": 15,
+    "opponent": 12
+  },
+  {
+    "game_id": 5844,
+    "kind": "set",
+    "number": 1,
+    "maccabi": 15,
+    "opponent": 9
+  },
+  {
+    "game_id": 5844,
+    "kind": "set",
+    "number": 2,
+    "maccabi": 15,
+    "opponent": 0
+  },
+  {
+    "game_id": 5844,
+    "kind": "set",
+    "number": 3,
+    "maccabi": 15,
+    "opponent": 6
+  },
+  {
+    "game_id": 5845,
+    "kind": "set",
+    "number": 1,
+    "maccabi": 15,
+    "opponent": 2
+  },
+  {
+    "game_id": 5845,
+    "kind": "set",
+    "number": 2,
+    "maccabi": 13,
+    "opponent": 15
+  },
+  {
+    "game_id": 5845,
+    "kind": "set",
+    "number": 3,
+    "maccabi": 15,
+    "opponent": 11
+  },
+  {
+    "game_id": 5845,
+    "kind": "set",
+    "number": 4,
+    "maccabi": 15,
+    "opponent": 11
+  },
+  {
+    "game_id": 5846,
+    "kind": "set",
+    "number": 1,
+    "maccabi": 10,
+    "opponent": 15
+  },
+  {
+    "game_id": 5846,
+    "kind": "set",
+    "number": 2,
+    "maccabi": 10,
+    "opponent": 15
+  },
+  {
+    "game_id": 5846,
+    "kind": "set",
+    "number": 3,
+    "maccabi": 10,
+    "opponent": 15
+  },
+  {
+    "game_id": 5847,
+    "kind": "set",
+    "number": 1,
+    "maccabi": 15,
+    "opponent": 6
+  },
+  {
+    "game_id": 5847,
+    "kind": "set",
+    "number": 2,
+    "maccabi": 15,
+    "opponent": 3
+  },
+  {
+    "game_id": 5847,
+    "kind": "set",
+    "number": 3,
+    "maccabi": 14,
+    "opponent": 16
+  },
+  {
+    "game_id": 5847,
+    "kind": "set",
+    "number": 4,
+    "maccabi": 15,
+    "opponent": 8
+  },
+  {
+    "game_id": 5848,
+    "kind": "set",
+    "number": 1,
+    "maccabi": 17,
+    "opponent": 15
+  },
+  {
+    "game_id": 5848,
+    "kind": "set",
+    "number": 2,
+    "maccabi": 15,
+    "opponent": 12
+  },
+  {
+    "game_id": 5848,
+    "kind": "set",
+    "number": 3,
+    "maccabi": 15,
+    "opponent": 13
+  },
+  {
+    "game_id": 5849,
+    "kind": "set",
+    "number": 1,
+    "maccabi": 15,
+    "opponent": 7
+  },
+  {
+    "game_id": 5849,
+    "kind": "set",
+    "number": 2,
+    "maccabi": 15,
+    "opponent": 11
+  },
+  {
+    "game_id": 5849,
+    "kind": "set",
+    "number": 3,
+    "maccabi": 15,
+    "opponent": 12
+  },
+  {
+    "game_id": 5850,
+    "kind": "set",
+    "number": 1,
+    "maccabi": 15,
+    "opponent": 1
+  },
+  {
+    "game_id": 5850,
+    "kind": "set",
+    "number": 2,
+    "maccabi": 15,
+    "opponent": 11
+  },
+  {
+    "game_id": 5850,
+    "kind": "set",
+    "number": 3,
+    "maccabi": 16,
+    "opponent": 14
+  },
+  {
+    "game_id": 5851,
+    "kind": "set",
+    "number": 1,
+    "maccabi": 15,
+    "opponent": 8
+  },
+  {
+    "game_id": 5851,
+    "kind": "set",
+    "number": 2,
+    "maccabi": 15,
+    "opponent": 13
+  },
+  {
+    "game_id": 5851,
+    "kind": "set",
+    "number": 3,
+    "maccabi": 15,
+    "opponent": 6
+  },
+  {
+    "game_id": 5852,
+    "kind": "set",
+    "number": 1,
+    "maccabi": 15,
+    "opponent": 10
+  },
+  {
+    "game_id": 5852,
+    "kind": "set",
+    "number": 2,
+    "maccabi": 12,
+    "opponent": 15
+  },
+  {
+    "game_id": 5852,
+    "kind": "set",
+    "number": 3,
+    "maccabi": 14,
+    "opponent": 16
+  },
+  {
+    "game_id": 5852,
+    "kind": "set",
+    "number": 4,
+    "maccabi": 15,
+    "opponent": 12
+  },
+  {
+    "game_id": 5852,
+    "kind": "set",
+    "number": 5,
+    "maccabi": 15,
+    "opponent": 8
+  },
+  {
+    "game_id": 5853,
+    "kind": "set",
+    "number": 1,
+    "maccabi": 15,
+    "opponent": 10
+  },
+  {
+    "game_id": 5853,
+    "kind": "set",
+    "number": 2,
+    "maccabi": 15,
+    "opponent": 4
+  },
+  {
+    "game_id": 5853,
+    "kind": "set",
+    "number": 3,
+    "maccabi": 11,
+    "opponent": 15
+  },
+  {
+    "game_id": 5853,
+    "kind": "set",
+    "number": 4,
+    "maccabi": 14,
+    "opponent": 16
+  },
+  {
+    "game_id": 5853,
+    "kind": "set",
+    "number": 5,
+    "maccabi": 10,
+    "opponent": 15
+  },
+  {
+    "game_id": 5854,
+    "kind": "set",
+    "number": 1,
+    "maccabi": 15,
+    "opponent": 10
+  },
+  {
+    "game_id": 5854,
+    "kind": "set",
+    "number": 2,
+    "maccabi": 11,
+    "opponent": 15
+  },
+  {
+    "game_id": 5854,
+    "kind": "set",
+    "number": 3,
+    "maccabi": 15,
+    "opponent": 7
+  },
+  {
+    "game_id": 5854,
+    "kind": "set",
+    "number": 4,
+    "maccabi": 15,
+    "opponent": 4
+  },
+  {
+    "game_id": 5855,
+    "kind": "set",
+    "number": 1,
+    "maccabi": 8,
+    "opponent": 15
+  },
+  {
+    "game_id": 5855,
+    "kind": "set",
+    "number": 2,
+    "maccabi": 8,
+    "opponent": 15
+  },
+  {
+    "game_id": 5855,
+    "kind": "set",
+    "number": 3,
+    "maccabi": 5,
+    "opponent": 15
+  },
+  {
+    "game_id": 5856,
+    "kind": "set",
+    "number": 1,
+    "maccabi": 12,
+    "opponent": 15
+  },
+  {
+    "game_id": 5856,
+    "kind": "set",
+    "number": 2,
+    "maccabi": 11,
+    "opponent": 15
+  },
+  {
+    "game_id": 5856,
+    "kind": "set",
+    "number": 3,
+    "maccabi": 7,
+    "opponent": 15
+  },
+  {
+    "game_id": 6208,
+    "kind": "set",
+    "number": 1,
+    "maccabi": 15,
+    "opponent": 4
+  },
+  {
+    "game_id": 6208,
+    "kind": "set",
+    "number": 2,
+    "maccabi": 15,
+    "opponent": 11
+  },
+  {
+    "game_id": 6208,
+    "kind": "set",
+    "number": 3,
+    "maccabi": 13,
+    "opponent": 15
+  },
+  {
+    "game_id": 6208,
+    "kind": "set",
+    "number": 4,
+    "maccabi": 15,
+    "opponent": 9
+  },
+  {
+    "game_id": 6248,
+    "kind": "set",
+    "number": 1,
+    "maccabi": 15,
+    "opponent": 5
+  },
+  {
+    "game_id": 6248,
+    "kind": "set",
+    "number": 2,
+    "maccabi": 15,
+    "opponent": 5
+  },
+  {
+    "game_id": 6248,
+    "kind": "set",
+    "number": 3,
+    "maccabi": 15,
+    "opponent": 11
+  },
+  {
+    "game_id": 8930,
+    "kind": "set",
+    "number": 1,
+    "maccabi": 16,
+    "opponent": 18
+  },
+  {
+    "game_id": 8930,
+    "kind": "set",
+    "number": 2,
+    "maccabi": 15,
+    "opponent": 11
+  },
+  {
+    "game_id": 8930,
+    "kind": "set",
+    "number": 3,
+    "maccabi": 5,
+    "opponent": 15
+  },
+  {
+    "game_id": 8930,
+    "kind": "set",
+    "number": 4,
+    "maccabi": 15,
+    "opponent": 10
+  },
+  {
+    "game_id": 8930,
+    "kind": "set",
+    "number": 5,
+    "maccabi": 9,
+    "opponent": 15
+  },
+  {
+    "game_id": 8943,
+    "kind": "set",
+    "number": 1,
+    "maccabi": 15,
+    "opponent": 7
+  },
+  {
+    "game_id": 8943,
+    "kind": "set",
+    "number": 2,
+    "maccabi": 4,
+    "opponent": 15
+  },
+  {
+    "game_id": 8943,
+    "kind": "set",
+    "number": 3,
+    "maccabi": 15,
+    "opponent": 8
+  },
+  {
+    "game_id": 8943,
+    "kind": "set",
+    "number": 4,
+    "maccabi": 13,
+    "opponent": 15
+  },
+  {
+    "game_id": 8943,
+    "kind": "set",
+    "number": 5,
+    "maccabi": 15,
+    "opponent": 11
+  }
+]

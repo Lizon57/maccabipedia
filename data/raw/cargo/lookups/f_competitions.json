@@ -90,6 +90,16 @@
   "_pageID": 46642
  },
  {
+  "OriginalName": "ליגת החירום",
+  "CurrentName": "ליגת החירום",
+  "League": 0,
+  "International": 0,
+  "Trophy": 0,
+  "Official": 1,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
   "OriginalName": "גביע אסיה לאלופות",
   "CurrentName": "גביע אסיה לאלופות",
   "League": 0,
@@ -212,6 +222,16 @@
  {
   "OriginalName": "מגן שמשון",
   "CurrentName": "מגן שמשון",
+  "League": 0,
+  "International": 0,
+  "Trophy": 0,
+  "Official": 0,
+  "_pageName": "הזנת מפעלי כדורגל",
+  "_pageID": 46642
+ },
+ {
+  "OriginalName": "משחקי הבכורה",
+  "CurrentName": "משחקי הבכורה",
   "League": 0,
   "International": 0,
   "Trophy": 0,

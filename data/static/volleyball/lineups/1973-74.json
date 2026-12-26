@@ -1,0 +1,90 @@
+[
+  {
+    "game_id": 5611,
+    "line": 1,
+    "side": "maccabi",
+    "person_id": 13710,
+    "number": null,
+    "starter": null,
+    "captain": false,
+    "goalkeeper": null,
+    "played": true
+  },
+  {
+    "game_id": 5611,
+    "line": 2,
+    "side": "maccabi",
+    "person_id": 975,
+    "number": null,
+    "starter": null,
+    "captain": false,
+    "goalkeeper": null,
+    "played": true
+  },
+  {
+    "game_id": 5611,
+    "line": 3,
+    "side": "maccabi",
+    "person_id": 13635,
+    "number": null,
+    "starter": null,
+    "captain": false,
+    "goalkeeper": null,
+    "played": true
+  },
+  {
+    "game_id": 5611,
+    "line": 4,
+    "side": "maccabi",
+    "person_id": 13819,
+    "number": null,
+    "starter": null,
+    "captain": false,
+    "goalkeeper": null,
+    "played": true
+  },
+  {
+    "game_id": 5611,
+    "line": 5,
+    "side": "opponent",
+    "person_id": 32484,
+    "number": null,
+    "starter": null,
+    "captain": false,
+    "goalkeeper": null,
+    "played": true
+  },
+  {
+    "game_id": 5662,
+    "line": 1,
+    "side": "maccabi",
+    "person_id": 13710,
+    "number": null,
+    "starter": null,
+    "captain": false,
+    "goalkeeper": null,
+    "played": true
+  },
+  {
+    "game_id": 5662,
+    "line": 2,
+    "side": "maccabi",
+    "person_id": 975,
+    "number": null,
+    "starter": null,
+    "captain": false,
+    "goalkeeper": null,
+    "played": true
+  },
+  {
+    "game_id": 5662,
+    "line": 3,
+    "side": "maccabi",
+    "person_id": 973,
+    "number": null,
+    "starter": null,
+    "captain": false,
+    "goalkeeper": null,
+    "played": true
+  }
+]

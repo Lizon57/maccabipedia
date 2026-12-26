@@ -1,0 +1,37 @@
+[
+  {
+    "game_id": 5568,
+    "kind": "set",
+    "number": 1,
+    "maccabi": 15,
+    "opponent": 10
+  },
+  {
+    "game_id": 5568,
+    "kind": "set",
+    "number": 2,
+    "maccabi": 15,
+    "opponent": 8
+  },
+  {
+    "game_id": 5568,
+    "kind": "set",
+    "number": 3,
+    "maccabi": 12,
+    "opponent": 15
+  },
+  {
+    "game_id": 5568,
+    "kind": "set",
+    "number": 4,
+    "maccabi": 11,
+    "opponent": 15
+  },
+  {
+    "game_id": 5568,
+    "kind": "set",
+    "number": 5,
+    "maccabi": 10,
+    "opponent": 15
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "id": 5568,
+    "season_id": 13925,
+    "played_on": "1974-10-01",
+    "kickoff": null,
+    "competition_id": 4091,
+    "fixture": "חצי גמר",
+    "opponent_id": 618,
+    "home_away": 3,
+    "venue_id": 747,
+    "crowd": 300,
+    "score_maccabi": 2,
+    "score_opponent": 3,
+    "penalties": null,
+    "awarded": null,
+    "awarded_maccabi": null,
+    "awarded_opponent": null,
+    "won_title": false,
+    "wiki_page_id": 39824,
+    "wiki_page_name": "כדורעף:01-10-1974 מכבי תל אביב נגד אליצור תל אביב - טורניר הסתיו"
+  }
+]

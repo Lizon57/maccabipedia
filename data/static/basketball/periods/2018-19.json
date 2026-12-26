@@ -1,0 +1,1983 @@
+[
+  {
+    "game_id": 8419,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 18,
+    "opponent": 28
+  },
+  {
+    "game_id": 8419,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 23,
+    "opponent": 14
+  },
+  {
+    "game_id": 8419,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 22,
+    "opponent": 20
+  },
+  {
+    "game_id": 8419,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 14,
+    "opponent": 24
+  },
+  {
+    "game_id": 8420,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 12,
+    "opponent": 18
+  },
+  {
+    "game_id": 8420,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 21,
+    "opponent": 16
+  },
+  {
+    "game_id": 8420,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 7,
+    "opponent": 25
+  },
+  {
+    "game_id": 8420,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 18,
+    "opponent": 15
+  },
+  {
+    "game_id": 8421,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 17,
+    "opponent": 38
+  },
+  {
+    "game_id": 8421,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 26,
+    "opponent": 14
+  },
+  {
+    "game_id": 8421,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 25,
+    "opponent": 19
+  },
+  {
+    "game_id": 8421,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 19,
+    "opponent": 11
+  },
+  {
+    "game_id": 8422,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 19,
+    "opponent": 21
+  },
+  {
+    "game_id": 8422,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 25,
+    "opponent": 23
+  },
+  {
+    "game_id": 8422,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 18,
+    "opponent": 25
+  },
+  {
+    "game_id": 8422,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 17,
+    "opponent": 22
+  },
+  {
+    "game_id": 8423,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 27,
+    "opponent": 16
+  },
+  {
+    "game_id": 8423,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 16,
+    "opponent": 35
+  },
+  {
+    "game_id": 8423,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 24,
+    "opponent": 22
+  },
+  {
+    "game_id": 8423,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 28,
+    "opponent": 27
+  },
+  {
+    "game_id": 8424,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 17,
+    "opponent": 14
+  },
+  {
+    "game_id": 8424,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 25,
+    "opponent": 26
+  },
+  {
+    "game_id": 8424,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 20,
+    "opponent": 22
+  },
+  {
+    "game_id": 8424,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 15,
+    "opponent": 15
+  },
+  {
+    "game_id": 8424,
+    "kind": "overtime",
+    "number": 1,
+    "maccabi": 9,
+    "opponent": 9
+  },
+  {
+    "game_id": 8424,
+    "kind": "overtime",
+    "number": 2,
+    "maccabi": 8,
+    "opponent": 6
+  },
+  {
+    "game_id": 8425,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 20,
+    "opponent": 20
+  },
+  {
+    "game_id": 8425,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 21,
+    "opponent": 21
+  },
+  {
+    "game_id": 8425,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 18,
+    "opponent": 10
+  },
+  {
+    "game_id": 8425,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 16,
+    "opponent": 27
+  },
+  {
+    "game_id": 8426,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 24,
+    "opponent": 29
+  },
+  {
+    "game_id": 8426,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 35,
+    "opponent": 23
+  },
+  {
+    "game_id": 8426,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 14,
+    "opponent": 21
+  },
+  {
+    "game_id": 8426,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 24,
+    "opponent": 14
+  },
+  {
+    "game_id": 8427,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 33,
+    "opponent": 35
+  },
+  {
+    "game_id": 8427,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 12,
+    "opponent": 19
+  },
+  {
+    "game_id": 8427,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 26,
+    "opponent": 23
+  },
+  {
+    "game_id": 8427,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 23,
+    "opponent": 21
+  },
+  {
+    "game_id": 8428,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 26,
+    "opponent": 24
+  },
+  {
+    "game_id": 8428,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 27,
+    "opponent": 23
+  },
+  {
+    "game_id": 8428,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 17,
+    "opponent": 20
+  },
+  {
+    "game_id": 8428,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 31,
+    "opponent": 24
+  },
+  {
+    "game_id": 8429,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 17,
+    "opponent": 17
+  },
+  {
+    "game_id": 8429,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 19,
+    "opponent": 25
+  },
+  {
+    "game_id": 8429,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 15,
+    "opponent": 20
+  },
+  {
+    "game_id": 8429,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 22,
+    "opponent": 9
+  },
+  {
+    "game_id": 8430,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 14,
+    "opponent": 16
+  },
+  {
+    "game_id": 8430,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 12,
+    "opponent": 13
+  },
+  {
+    "game_id": 8430,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 19,
+    "opponent": 13
+  },
+  {
+    "game_id": 8430,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 20,
+    "opponent": 22
+  },
+  {
+    "game_id": 8431,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 18,
+    "opponent": 17
+  },
+  {
+    "game_id": 8431,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 15,
+    "opponent": 14
+  },
+  {
+    "game_id": 8431,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 25,
+    "opponent": 16
+  },
+  {
+    "game_id": 8431,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 19,
+    "opponent": 23
+  },
+  {
+    "game_id": 8432,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 25,
+    "opponent": 24
+  },
+  {
+    "game_id": 8432,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 21,
+    "opponent": 10
+  },
+  {
+    "game_id": 8432,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 34,
+    "opponent": 22
+  },
+  {
+    "game_id": 8432,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 23,
+    "opponent": 3
+  },
+  {
+    "game_id": 8433,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 27,
+    "opponent": 18
+  },
+  {
+    "game_id": 8433,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 16,
+    "opponent": 24
+  },
+  {
+    "game_id": 8433,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 18,
+    "opponent": 19
+  },
+  {
+    "game_id": 8433,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 19,
+    "opponent": 19
+  },
+  {
+    "game_id": 8433,
+    "kind": "overtime",
+    "number": 1,
+    "maccabi": 12,
+    "opponent": 18
+  },
+  {
+    "game_id": 8434,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 15,
+    "opponent": 18
+  },
+  {
+    "game_id": 8434,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 8,
+    "opponent": 23
+  },
+  {
+    "game_id": 8434,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 21,
+    "opponent": 25
+  },
+  {
+    "game_id": 8434,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 22,
+    "opponent": 21
+  },
+  {
+    "game_id": 8435,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 12,
+    "opponent": 18
+  },
+  {
+    "game_id": 8435,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 22,
+    "opponent": 19
+  },
+  {
+    "game_id": 8435,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 25,
+    "opponent": 23
+  },
+  {
+    "game_id": 8435,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 22,
+    "opponent": 16
+  },
+  {
+    "game_id": 8436,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 18,
+    "opponent": 17
+  },
+  {
+    "game_id": 8436,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 23,
+    "opponent": 20
+  },
+  {
+    "game_id": 8436,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 20,
+    "opponent": 27
+  },
+  {
+    "game_id": 8436,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 20,
+    "opponent": 19
+  },
+  {
+    "game_id": 8437,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 29,
+    "opponent": 14
+  },
+  {
+    "game_id": 8437,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 25,
+    "opponent": 18
+  },
+  {
+    "game_id": 8437,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 11,
+    "opponent": 25
+  },
+  {
+    "game_id": 8437,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 24,
+    "opponent": 21
+  },
+  {
+    "game_id": 8438,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 22,
+    "opponent": 20
+  },
+  {
+    "game_id": 8438,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 20,
+    "opponent": 17
+  },
+  {
+    "game_id": 8438,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 18,
+    "opponent": 19
+  },
+  {
+    "game_id": 8438,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 25,
+    "opponent": 27
+  },
+  {
+    "game_id": 8439,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 26,
+    "opponent": 17
+  },
+  {
+    "game_id": 8439,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 25,
+    "opponent": 13
+  },
+  {
+    "game_id": 8439,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 25,
+    "opponent": 14
+  },
+  {
+    "game_id": 8439,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 23,
+    "opponent": 22
+  },
+  {
+    "game_id": 8440,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 22,
+    "opponent": 24
+  },
+  {
+    "game_id": 8440,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 24,
+    "opponent": 17
+  },
+  {
+    "game_id": 8440,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 18,
+    "opponent": 21
+  },
+  {
+    "game_id": 8440,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 29,
+    "opponent": 14
+  },
+  {
+    "game_id": 8441,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 27,
+    "opponent": 23
+  },
+  {
+    "game_id": 8441,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 33,
+    "opponent": 25
+  },
+  {
+    "game_id": 8441,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 16,
+    "opponent": 19
+  },
+  {
+    "game_id": 8441,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 23,
+    "opponent": 25
+  },
+  {
+    "game_id": 8442,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 24,
+    "opponent": 26
+  },
+  {
+    "game_id": 8442,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 21,
+    "opponent": 20
+  },
+  {
+    "game_id": 8442,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 22,
+    "opponent": 24
+  },
+  {
+    "game_id": 8442,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 17,
+    "opponent": 19
+  },
+  {
+    "game_id": 8443,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 21,
+    "opponent": 18
+  },
+  {
+    "game_id": 8443,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 29,
+    "opponent": 23
+  },
+  {
+    "game_id": 8443,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 20,
+    "opponent": 18
+  },
+  {
+    "game_id": 8443,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 17,
+    "opponent": 18
+  },
+  {
+    "game_id": 8444,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 23,
+    "opponent": 17
+  },
+  {
+    "game_id": 8444,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 18,
+    "opponent": 23
+  },
+  {
+    "game_id": 8444,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 25,
+    "opponent": 17
+  },
+  {
+    "game_id": 8444,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 21,
+    "opponent": 20
+  },
+  {
+    "game_id": 8445,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 23,
+    "opponent": 14
+  },
+  {
+    "game_id": 8445,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 19,
+    "opponent": 20
+  },
+  {
+    "game_id": 8445,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 11,
+    "opponent": 14
+  },
+  {
+    "game_id": 8445,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 18,
+    "opponent": 23
+  },
+  {
+    "game_id": 8445,
+    "kind": "overtime",
+    "number": 1,
+    "maccabi": 14,
+    "opponent": 5
+  },
+  {
+    "game_id": 8446,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 20,
+    "opponent": 13
+  },
+  {
+    "game_id": 8446,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 24,
+    "opponent": 29
+  },
+  {
+    "game_id": 8446,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 20,
+    "opponent": 15
+  },
+  {
+    "game_id": 8446,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 25,
+    "opponent": 18
+  },
+  {
+    "game_id": 8447,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 21,
+    "opponent": 17
+  },
+  {
+    "game_id": 8447,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 18,
+    "opponent": 22
+  },
+  {
+    "game_id": 8447,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 22,
+    "opponent": 13
+  },
+  {
+    "game_id": 8447,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 22,
+    "opponent": 18
+  },
+  {
+    "game_id": 8448,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 17,
+    "opponent": 22
+  },
+  {
+    "game_id": 8448,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 24,
+    "opponent": 14
+  },
+  {
+    "game_id": 8448,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 20,
+    "opponent": 18
+  },
+  {
+    "game_id": 8448,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 18,
+    "opponent": 27
+  },
+  {
+    "game_id": 8449,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 25,
+    "opponent": 14
+  },
+  {
+    "game_id": 8449,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 20,
+    "opponent": 19
+  },
+  {
+    "game_id": 8449,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 28,
+    "opponent": 17
+  },
+  {
+    "game_id": 8449,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 26,
+    "opponent": 26
+  },
+  {
+    "game_id": 8450,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 18,
+    "opponent": 13
+  },
+  {
+    "game_id": 8450,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 23,
+    "opponent": 26
+  },
+  {
+    "game_id": 8450,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 17,
+    "opponent": 19
+  },
+  {
+    "game_id": 8450,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 13,
+    "opponent": 21
+  },
+  {
+    "game_id": 8451,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 27,
+    "opponent": 9
+  },
+  {
+    "game_id": 8451,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 29,
+    "opponent": 24
+  },
+  {
+    "game_id": 8451,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 19,
+    "opponent": 15
+  },
+  {
+    "game_id": 8451,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 21,
+    "opponent": 16
+  },
+  {
+    "game_id": 8452,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 20,
+    "opponent": 20
+  },
+  {
+    "game_id": 8452,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 32,
+    "opponent": 17
+  },
+  {
+    "game_id": 8452,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 16,
+    "opponent": 15
+  },
+  {
+    "game_id": 8452,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 25,
+    "opponent": 18
+  },
+  {
+    "game_id": 8453,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 26,
+    "opponent": 18
+  },
+  {
+    "game_id": 8453,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 24,
+    "opponent": 21
+  },
+  {
+    "game_id": 8453,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 20,
+    "opponent": 24
+  },
+  {
+    "game_id": 8453,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 21,
+    "opponent": 15
+  },
+  {
+    "game_id": 8454,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 22,
+    "opponent": 24
+  },
+  {
+    "game_id": 8454,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 24,
+    "opponent": 26
+  },
+  {
+    "game_id": 8454,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 22,
+    "opponent": 17
+  },
+  {
+    "game_id": 8454,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 18,
+    "opponent": 22
+  },
+  {
+    "game_id": 8455,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 15,
+    "opponent": 23
+  },
+  {
+    "game_id": 8455,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 23,
+    "opponent": 20
+  },
+  {
+    "game_id": 8455,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 19,
+    "opponent": 22
+  },
+  {
+    "game_id": 8455,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 21,
+    "opponent": 19
+  },
+  {
+    "game_id": 8456,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 23,
+    "opponent": 20
+  },
+  {
+    "game_id": 8456,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 34,
+    "opponent": 15
+  },
+  {
+    "game_id": 8456,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 28,
+    "opponent": 17
+  },
+  {
+    "game_id": 8456,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 14,
+    "opponent": 31
+  },
+  {
+    "game_id": 8457,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 18,
+    "opponent": 9
+  },
+  {
+    "game_id": 8457,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 26,
+    "opponent": 26
+  },
+  {
+    "game_id": 8457,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 26,
+    "opponent": 12
+  },
+  {
+    "game_id": 8457,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 18,
+    "opponent": 23
+  },
+  {
+    "game_id": 8458,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 20,
+    "opponent": 19
+  },
+  {
+    "game_id": 8458,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 19,
+    "opponent": 10
+  },
+  {
+    "game_id": 8458,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 13,
+    "opponent": 18
+  },
+  {
+    "game_id": 8458,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 26,
+    "opponent": 14
+  },
+  {
+    "game_id": 8459,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 14,
+    "opponent": 16
+  },
+  {
+    "game_id": 8459,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 20,
+    "opponent": 25
+  },
+  {
+    "game_id": 8459,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 24,
+    "opponent": 21
+  },
+  {
+    "game_id": 8459,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 20,
+    "opponent": 6
+  },
+  {
+    "game_id": 8460,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 16,
+    "opponent": 18
+  },
+  {
+    "game_id": 8460,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 19,
+    "opponent": 13
+  },
+  {
+    "game_id": 8460,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 26,
+    "opponent": 11
+  },
+  {
+    "game_id": 8460,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 18,
+    "opponent": 21
+  },
+  {
+    "game_id": 8461,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 13,
+    "opponent": 21
+  },
+  {
+    "game_id": 8461,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 23,
+    "opponent": 23
+  },
+  {
+    "game_id": 8461,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 16,
+    "opponent": 17
+  },
+  {
+    "game_id": 8461,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 36,
+    "opponent": 27
+  },
+  {
+    "game_id": 8461,
+    "kind": "overtime",
+    "number": 1,
+    "maccabi": 6,
+    "opponent": 16
+  },
+  {
+    "game_id": 8462,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 23,
+    "opponent": 19
+  },
+  {
+    "game_id": 8462,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 22,
+    "opponent": 17
+  },
+  {
+    "game_id": 8462,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 14,
+    "opponent": 21
+  },
+  {
+    "game_id": 8462,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 24,
+    "opponent": 28
+  },
+  {
+    "game_id": 8463,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 25,
+    "opponent": 21
+  },
+  {
+    "game_id": 8463,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 16,
+    "opponent": 16
+  },
+  {
+    "game_id": 8463,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 22,
+    "opponent": 11
+  },
+  {
+    "game_id": 8463,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 14,
+    "opponent": 23
+  },
+  {
+    "game_id": 8464,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 14,
+    "opponent": 16
+  },
+  {
+    "game_id": 8464,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 17,
+    "opponent": 22
+  },
+  {
+    "game_id": 8464,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 22,
+    "opponent": 24
+  },
+  {
+    "game_id": 8464,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 24,
+    "opponent": 28
+  },
+  {
+    "game_id": 8465,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 22,
+    "opponent": 20
+  },
+  {
+    "game_id": 8465,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 25,
+    "opponent": 27
+  },
+  {
+    "game_id": 8465,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 15,
+    "opponent": 17
+  },
+  {
+    "game_id": 8465,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 21,
+    "opponent": 23
+  },
+  {
+    "game_id": 8466,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 19,
+    "opponent": 16
+  },
+  {
+    "game_id": 8466,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 24,
+    "opponent": 15
+  },
+  {
+    "game_id": 8466,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 23,
+    "opponent": 25
+  },
+  {
+    "game_id": 8466,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 22,
+    "opponent": 14
+  },
+  {
+    "game_id": 8467,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 16,
+    "opponent": 16
+  },
+  {
+    "game_id": 8467,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 17,
+    "opponent": 23
+  },
+  {
+    "game_id": 8467,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 20,
+    "opponent": 20
+  },
+  {
+    "game_id": 8467,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 20,
+    "opponent": 21
+  },
+  {
+    "game_id": 8468,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 15,
+    "opponent": 24
+  },
+  {
+    "game_id": 8468,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 25,
+    "opponent": 15
+  },
+  {
+    "game_id": 8468,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 19,
+    "opponent": 16
+  },
+  {
+    "game_id": 8468,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 17,
+    "opponent": 16
+  },
+  {
+    "game_id": 8469,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 15,
+    "opponent": 19
+  },
+  {
+    "game_id": 8469,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 17,
+    "opponent": 20
+  },
+  {
+    "game_id": 8469,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 25,
+    "opponent": 7
+  },
+  {
+    "game_id": 8469,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 9,
+    "opponent": 18
+  },
+  {
+    "game_id": 8470,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 16,
+    "opponent": 13
+  },
+  {
+    "game_id": 8470,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 25,
+    "opponent": 23
+  },
+  {
+    "game_id": 8470,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 12,
+    "opponent": 19
+  },
+  {
+    "game_id": 8470,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 17,
+    "opponent": 19
+  },
+  {
+    "game_id": 8471,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 23,
+    "opponent": 11
+  },
+  {
+    "game_id": 8471,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 23,
+    "opponent": 23
+  },
+  {
+    "game_id": 8471,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 19,
+    "opponent": 21
+  },
+  {
+    "game_id": 8471,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 24,
+    "opponent": 12
+  },
+  {
+    "game_id": 8472,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 16,
+    "opponent": 17
+  },
+  {
+    "game_id": 8472,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 24,
+    "opponent": 18
+  },
+  {
+    "game_id": 8472,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 22,
+    "opponent": 19
+  },
+  {
+    "game_id": 8472,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 22,
+    "opponent": 21
+  },
+  {
+    "game_id": 8473,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 23,
+    "opponent": 26
+  },
+  {
+    "game_id": 8473,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 25,
+    "opponent": 22
+  },
+  {
+    "game_id": 8473,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 15,
+    "opponent": 12
+  },
+  {
+    "game_id": 8473,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 23,
+    "opponent": 14
+  },
+  {
+    "game_id": 8474,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 21,
+    "opponent": 18
+  },
+  {
+    "game_id": 8474,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 16,
+    "opponent": 27
+  },
+  {
+    "game_id": 8474,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 20,
+    "opponent": 23
+  },
+  {
+    "game_id": 8474,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 23,
+    "opponent": 20
+  },
+  {
+    "game_id": 8475,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 22,
+    "opponent": 12
+  },
+  {
+    "game_id": 8475,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 22,
+    "opponent": 20
+  },
+  {
+    "game_id": 8475,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 32,
+    "opponent": 18
+  },
+  {
+    "game_id": 8475,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 22,
+    "opponent": 14
+  },
+  {
+    "game_id": 8476,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 24,
+    "opponent": 25
+  },
+  {
+    "game_id": 8476,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 23,
+    "opponent": 20
+  },
+  {
+    "game_id": 8476,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 28,
+    "opponent": 16
+  },
+  {
+    "game_id": 8476,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 30,
+    "opponent": 16
+  },
+  {
+    "game_id": 8477,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 30,
+    "opponent": 14
+  },
+  {
+    "game_id": 8477,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 26,
+    "opponent": 20
+  },
+  {
+    "game_id": 8477,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 33,
+    "opponent": 7
+  },
+  {
+    "game_id": 8477,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 13,
+    "opponent": 17
+  },
+  {
+    "game_id": 8478,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 19,
+    "opponent": 22
+  },
+  {
+    "game_id": 8478,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 19,
+    "opponent": 15
+  },
+  {
+    "game_id": 8478,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 19,
+    "opponent": 20
+  },
+  {
+    "game_id": 8478,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 28,
+    "opponent": 15
+  },
+  {
+    "game_id": 8479,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 21,
+    "opponent": 24
+  },
+  {
+    "game_id": 8479,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 25,
+    "opponent": 24
+  },
+  {
+    "game_id": 8479,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 29,
+    "opponent": 27
+  },
+  {
+    "game_id": 8479,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 19,
+    "opponent": 17
+  },
+  {
+    "game_id": 8480,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 21,
+    "opponent": 29
+  },
+  {
+    "game_id": 8480,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 22,
+    "opponent": 13
+  },
+  {
+    "game_id": 8480,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 20,
+    "opponent": 19
+  },
+  {
+    "game_id": 8480,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 20,
+    "opponent": 22
+  },
+  {
+    "game_id": 8480,
+    "kind": "overtime",
+    "number": 1,
+    "maccabi": 7,
+    "opponent": 7
+  },
+  {
+    "game_id": 8480,
+    "kind": "overtime",
+    "number": 2,
+    "maccabi": 14,
+    "opponent": 10
+  },
+  {
+    "game_id": 8481,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 18,
+    "opponent": 10
+  },
+  {
+    "game_id": 8481,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 20,
+    "opponent": 13
+  },
+  {
+    "game_id": 8481,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 19,
+    "opponent": 18
+  },
+  {
+    "game_id": 8481,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 20,
+    "opponent": 17
+  },
+  {
+    "game_id": 8482,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 21,
+    "opponent": 9
+  },
+  {
+    "game_id": 8482,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 27,
+    "opponent": 21
+  },
+  {
+    "game_id": 8482,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 16,
+    "opponent": 15
+  },
+  {
+    "game_id": 8482,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 26,
+    "opponent": 10
+  },
+  {
+    "game_id": 8483,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 28,
+    "opponent": 14
+  },
+  {
+    "game_id": 8483,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 18,
+    "opponent": 15
+  },
+  {
+    "game_id": 8483,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 27,
+    "opponent": 14
+  },
+  {
+    "game_id": 8483,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 16,
+    "opponent": 14
+  },
+  {
+    "game_id": 8484,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 27,
+    "opponent": 17
+  },
+  {
+    "game_id": 8484,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 20,
+    "opponent": 12
+  },
+  {
+    "game_id": 8484,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 20,
+    "opponent": 26
+  },
+  {
+    "game_id": 8484,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 28,
+    "opponent": 16
+  },
+  {
+    "game_id": 8485,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 27,
+    "opponent": 15
+  },
+  {
+    "game_id": 8485,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 24,
+    "opponent": 10
+  },
+  {
+    "game_id": 8485,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 13,
+    "opponent": 23
+  },
+  {
+    "game_id": 8485,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 23,
+    "opponent": 15
+  },
+  {
+    "game_id": 8486,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 18,
+    "opponent": 26
+  },
+  {
+    "game_id": 8486,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 23,
+    "opponent": 28
+  },
+  {
+    "game_id": 8486,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 16,
+    "opponent": 27
+  },
+  {
+    "game_id": 8486,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 16,
+    "opponent": 16
+  },
+  {
+    "game_id": 8487,
+    "kind": "quarter",
+    "number": 1,
+    "maccabi": 30,
+    "opponent": 15
+  },
+  {
+    "game_id": 8487,
+    "kind": "quarter",
+    "number": 2,
+    "maccabi": 18,
+    "opponent": 32
+  },
+  {
+    "game_id": 8487,
+    "kind": "quarter",
+    "number": 3,
+    "maccabi": 16,
+    "opponent": 21
+  },
+  {
+    "game_id": 8487,
+    "kind": "quarter",
+    "number": 4,
+    "maccabi": 22,
+    "opponent": 26
+  }
+]

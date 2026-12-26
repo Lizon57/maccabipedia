@@ -1,0 +1,26 @@
+[
+  {
+    "game_id": 4286,
+    "person_id": 13604,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 4297,
+    "person_id": 13604,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 4321,
+    "person_id": 13604,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 4321,
+    "person_id": 30712,
+    "role": "head_coach",
+    "side": "opponent"
+  }
+]

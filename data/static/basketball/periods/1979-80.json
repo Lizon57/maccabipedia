@@ -1,0 +1,548 @@
+[
+  {
+    "game_id": 6834,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 50,
+    "opponent": 30
+  },
+  {
+    "game_id": 6834,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 67,
+    "opponent": 49
+  },
+  {
+    "game_id": 6835,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 47,
+    "opponent": 48
+  },
+  {
+    "game_id": 6835,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 41,
+    "opponent": 43
+  },
+  {
+    "game_id": 6836,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 59,
+    "opponent": 42
+  },
+  {
+    "game_id": 6836,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 62,
+    "opponent": 42
+  },
+  {
+    "game_id": 6837,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 47,
+    "opponent": 40
+  },
+  {
+    "game_id": 6837,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 43,
+    "opponent": 47
+  },
+  {
+    "game_id": 6838,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 54,
+    "opponent": 39
+  },
+  {
+    "game_id": 6838,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 49,
+    "opponent": 41
+  },
+  {
+    "game_id": 6839,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 49,
+    "opponent": 36
+  },
+  {
+    "game_id": 6839,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 45,
+    "opponent": 35
+  },
+  {
+    "game_id": 6840,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 48,
+    "opponent": 42
+  },
+  {
+    "game_id": 6840,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 49,
+    "opponent": 31
+  },
+  {
+    "game_id": 6841,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 50,
+    "opponent": 36
+  },
+  {
+    "game_id": 6841,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 53,
+    "opponent": 37
+  },
+  {
+    "game_id": 6842,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 48,
+    "opponent": 40
+  },
+  {
+    "game_id": 6842,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 39,
+    "opponent": 43
+  },
+  {
+    "game_id": 6843,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 60,
+    "opponent": 41
+  },
+  {
+    "game_id": 6843,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 75,
+    "opponent": 47
+  },
+  {
+    "game_id": 6844,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 55,
+    "opponent": 43
+  },
+  {
+    "game_id": 6844,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 46,
+    "opponent": 42
+  },
+  {
+    "game_id": 6845,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 46,
+    "opponent": 40
+  },
+  {
+    "game_id": 6845,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 45,
+    "opponent": 42
+  },
+  {
+    "game_id": 6846,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 43,
+    "opponent": 39
+  },
+  {
+    "game_id": 6846,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 61,
+    "opponent": 47
+  },
+  {
+    "game_id": 6847,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 43,
+    "opponent": 27
+  },
+  {
+    "game_id": 6847,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 52,
+    "opponent": 46
+  },
+  {
+    "game_id": 6848,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 56,
+    "opponent": 39
+  },
+  {
+    "game_id": 6848,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 45,
+    "opponent": 41
+  },
+  {
+    "game_id": 6849,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 56,
+    "opponent": 31
+  },
+  {
+    "game_id": 6849,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 49,
+    "opponent": 43
+  },
+  {
+    "game_id": 6850,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 37,
+    "opponent": 26
+  },
+  {
+    "game_id": 6850,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 49,
+    "opponent": 26
+  },
+  {
+    "game_id": 6851,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 50,
+    "opponent": 45
+  },
+  {
+    "game_id": 6851,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 60,
+    "opponent": 28
+  },
+  {
+    "game_id": 6852,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 49,
+    "opponent": 39
+  },
+  {
+    "game_id": 6852,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 42,
+    "opponent": 31
+  },
+  {
+    "game_id": 6853,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 52,
+    "opponent": 41
+  },
+  {
+    "game_id": 6853,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 52,
+    "opponent": 35
+  },
+  {
+    "game_id": 9039,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 65,
+    "opponent": 63
+  },
+  {
+    "game_id": 9039,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 45,
+    "opponent": 37
+  },
+  {
+    "game_id": 9040,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 43,
+    "opponent": 26
+  },
+  {
+    "game_id": 9040,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 53,
+    "opponent": 30
+  },
+  {
+    "game_id": 9041,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 53,
+    "opponent": 38
+  },
+  {
+    "game_id": 9041,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 47,
+    "opponent": 35
+  },
+  {
+    "game_id": 9042,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 39,
+    "opponent": 19
+  },
+  {
+    "game_id": 9042,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 61,
+    "opponent": 34
+  },
+  {
+    "game_id": 9043,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 49,
+    "opponent": 46
+  },
+  {
+    "game_id": 9043,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 46,
+    "opponent": 45
+  },
+  {
+    "game_id": 9044,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 34,
+    "opponent": 37
+  },
+  {
+    "game_id": 9044,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 53,
+    "opponent": 49
+  },
+  {
+    "game_id": 9045,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 40,
+    "opponent": 31
+  },
+  {
+    "game_id": 9045,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 44,
+    "opponent": 38
+  },
+  {
+    "game_id": 9046,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 48,
+    "opponent": 43
+  },
+  {
+    "game_id": 9046,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 48,
+    "opponent": 54
+  },
+  {
+    "game_id": 9047,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 45,
+    "opponent": 31
+  },
+  {
+    "game_id": 9047,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 52,
+    "opponent": 38
+  },
+  {
+    "game_id": 9048,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 36,
+    "opponent": 30
+  },
+  {
+    "game_id": 9048,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 43,
+    "opponent": 54
+  },
+  {
+    "game_id": 9049,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 46,
+    "opponent": 44
+  },
+  {
+    "game_id": 9049,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 31,
+    "opponent": 45
+  },
+  {
+    "game_id": 9050,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 48,
+    "opponent": 31
+  },
+  {
+    "game_id": 9050,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 33,
+    "opponent": 38
+  },
+  {
+    "game_id": 9051,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 45,
+    "opponent": 32
+  },
+  {
+    "game_id": 9051,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 42,
+    "opponent": 39
+  },
+  {
+    "game_id": 9052,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 40,
+    "opponent": 48
+  },
+  {
+    "game_id": 9052,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 45,
+    "opponent": 41
+  },
+  {
+    "game_id": 9053,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 62,
+    "opponent": 39
+  },
+  {
+    "game_id": 9053,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 49,
+    "opponent": 39
+  },
+  {
+    "game_id": 9054,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 30,
+    "opponent": 28
+  },
+  {
+    "game_id": 9054,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 33,
+    "opponent": 26
+  },
+  {
+    "game_id": 9621,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 57,
+    "opponent": 33
+  },
+  {
+    "game_id": 9621,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 49,
+    "opponent": 37
+  },
+  {
+    "game_id": 9622,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 47,
+    "opponent": 29
+  },
+  {
+    "game_id": 9622,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 50,
+    "opponent": 50
+  },
+  {
+    "game_id": 9780,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 35,
+    "opponent": 39
+  },
+  {
+    "game_id": 9780,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 33,
+    "opponent": 27
+  }
+]

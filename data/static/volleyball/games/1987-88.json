@@ -1,0 +1,23 @@
+[
+  {
+    "id": 8944,
+    "season_id": 13937,
+    "played_on": "1988-04-27",
+    "kickoff": null,
+    "competition_id": 4094,
+    "fixture": null,
+    "opponent_id": 33593,
+    "home_away": 1,
+    "venue_id": null,
+    "crowd": null,
+    "score_maccabi": 3,
+    "score_opponent": 0,
+    "penalties": null,
+    "awarded": null,
+    "awarded_maccabi": null,
+    "awarded_opponent": null,
+    "won_title": false,
+    "wiki_page_id": 57939,
+    "wiki_page_name": "כדורעף:27-04-1988 מכבי תל אביב נגד הפועל כפר סבא ב - ליגה ארצית"
+  }
+]

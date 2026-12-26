@@ -1,0 +1,44 @@
+[
+  {
+    "game_id": 9860,
+    "line": 1,
+    "event": "goal",
+    "how": null,
+    "minute": null
+  },
+  {
+    "game_id": 9860,
+    "line": 2,
+    "event": "goal",
+    "how": null,
+    "minute": null
+  },
+  {
+    "game_id": 9860,
+    "line": 2,
+    "event": "goal",
+    "how": null,
+    "minute": 1
+  },
+  {
+    "game_id": 9860,
+    "line": 1,
+    "event": "goal",
+    "how": null,
+    "minute": 1
+  },
+  {
+    "game_id": 9860,
+    "line": 5,
+    "event": "goal",
+    "how": null,
+    "minute": null
+  },
+  {
+    "game_id": 9861,
+    "line": 2,
+    "event": "goal",
+    "how": "free_kick",
+    "minute": null
+  }
+]

@@ -24,6 +24,54 @@
     "wiki_page_name": "כדורסל:עונת 1976/77"
   },
   {
+    "season_id": 496,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50095,
+    "wiki_page_name": "כדורסל:עונת 1993/94"
+  },
+  {
+    "season_id": 496,
+    "competition_id": 4059,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 50095,
+    "wiki_page_name": "כדורסל:עונת 1993/94"
+  },
+  {
+    "season_id": 496,
+    "competition_id": 4064,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50095,
+    "wiki_page_name": "כדורסל:עונת 1993/94"
+  },
+  {
+    "season_id": 497,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50099,
+    "wiki_page_name": "כדורסל:עונת 1997/98"
+  },
+  {
+    "season_id": 497,
+    "competition_id": 4064,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50099,
+    "wiki_page_name": "כדורסל:עונת 1997/98"
+  },
+  {
+    "season_id": 497,
+    "competition_id": 4066,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 50099,
+    "wiki_page_name": "כדורסל:עונת 1997/98"
+  },
+  {
     "season_id": 498,
     "competition_id": 2,
     "edition": null,
@@ -64,6 +112,70 @@
     "wiki_page_name": "כדורסל:עונת 2011/12"
   },
   {
+    "season_id": 499,
+    "competition_id": 2,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 50123,
+    "wiki_page_name": "כדורסל:עונת 2021/22"
+  },
+  {
+    "season_id": 499,
+    "competition_id": 3,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50123,
+    "wiki_page_name": "כדורסל:עונת 2021/22"
+  },
+  {
+    "season_id": 499,
+    "competition_id": 8,
+    "edition": null,
+    "result": "פלייאוף",
+    "wiki_page_id": 50123,
+    "wiki_page_name": "כדורסל:עונת 2021/22"
+  },
+  {
+    "season_id": 499,
+    "competition_id": 9,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 50123,
+    "wiki_page_name": "כדורסל:עונת 2021/22"
+  },
+  {
+    "season_id": 500,
+    "competition_id": 2,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 50124,
+    "wiki_page_name": "כדורסל:עונת 2022/23"
+  },
+  {
+    "season_id": 500,
+    "competition_id": 3,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50124,
+    "wiki_page_name": "כדורסל:עונת 2022/23"
+  },
+  {
+    "season_id": 500,
+    "competition_id": 8,
+    "edition": null,
+    "result": "פלייאוף",
+    "wiki_page_id": 50124,
+    "wiki_page_name": "כדורסל:עונת 2022/23"
+  },
+  {
+    "season_id": 500,
+    "competition_id": 9,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50124,
+    "wiki_page_name": "כדורסל:עונת 2022/23"
+  },
+  {
     "season_id": 501,
     "competition_id": 2,
     "edition": null,
@@ -102,5 +214,1685 @@
     "result": "זכיה",
     "wiki_page_id": 50139,
     "wiki_page_name": "כדורסל:עונת 2025/26"
+  },
+  {
+    "season_id": 13899,
+    "competition_id": 4062,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50056,
+    "wiki_page_name": "כדורסל:עונת 1953/54"
+  },
+  {
+    "season_id": 13900,
+    "competition_id": 4062,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50057,
+    "wiki_page_name": "כדורסל:עונת 1955"
+  },
+  {
+    "season_id": 13901,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50129,
+    "wiki_page_name": "כדורסל:עונת 1955/56"
+  },
+  {
+    "season_id": 13903,
+    "competition_id": 4062,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50130,
+    "wiki_page_name": "כדורסל:עונת 1957"
+  },
+  {
+    "season_id": 13904,
+    "competition_id": 1,
+    "edition": null,
+    "result": "מוקדמות - סיבוב 3",
+    "wiki_page_id": 50059,
+    "wiki_page_name": "כדורסל:עונת 1957/58"
+  },
+  {
+    "season_id": 13904,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50059,
+    "wiki_page_name": "כדורסל:עונת 1957/58"
+  },
+  {
+    "season_id": 13904,
+    "competition_id": 4062,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50059,
+    "wiki_page_name": "כדורסל:עונת 1957/58"
+  },
+  {
+    "season_id": 13906,
+    "competition_id": 1,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 50794,
+    "wiki_page_name": "כדורסל:עונת 1958/60"
+  },
+  {
+    "season_id": 13906,
+    "competition_id": 1,
+    "edition": null,
+    "result": "סיבוב 1",
+    "wiki_page_id": 50794,
+    "wiki_page_name": "כדורסל:עונת 1958/60"
+  },
+  {
+    "season_id": 13906,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50794,
+    "wiki_page_name": "כדורסל:עונת 1958/60"
+  },
+  {
+    "season_id": 13906,
+    "competition_id": 6,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50794,
+    "wiki_page_name": "כדורסל:עונת 1958/60"
+  },
+  {
+    "season_id": 13908,
+    "competition_id": 6,
+    "edition": null,
+    "result": "מקום 2",
+    "wiki_page_id": 50061,
+    "wiki_page_name": "כדורסל:עונת 1960"
+  },
+  {
+    "season_id": 13909,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50062,
+    "wiki_page_name": "כדורסל:עונת 1960/61"
+  },
+  {
+    "season_id": 13909,
+    "competition_id": 6,
+    "edition": null,
+    "result": "מקום 2",
+    "wiki_page_id": 50062,
+    "wiki_page_name": "כדורסל:עונת 1960/61"
+  },
+  {
+    "season_id": 13910,
+    "competition_id": 2,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 50063,
+    "wiki_page_name": "כדורסל:עונת 1961/62"
+  },
+  {
+    "season_id": 13910,
+    "competition_id": 6,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50063,
+    "wiki_page_name": "כדורסל:עונת 1961/62"
+  },
+  {
+    "season_id": 13911,
+    "competition_id": 1,
+    "edition": null,
+    "result": "מוקדמות",
+    "wiki_page_id": 50064,
+    "wiki_page_name": "כדורסל:עונת 1962/63"
+  },
+  {
+    "season_id": 13911,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50064,
+    "wiki_page_name": "כדורסל:עונת 1962/63"
+  },
+  {
+    "season_id": 13911,
+    "competition_id": 6,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50064,
+    "wiki_page_name": "כדורסל:עונת 1962/63"
+  },
+  {
+    "season_id": 13912,
+    "competition_id": 1,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 50065,
+    "wiki_page_name": "כדורסל:עונת 1963/64"
+  },
+  {
+    "season_id": 13912,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50065,
+    "wiki_page_name": "כדורסל:עונת 1963/64"
+  },
+  {
+    "season_id": 13912,
+    "competition_id": 6,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50065,
+    "wiki_page_name": "כדורסל:עונת 1963/64"
+  },
+  {
+    "season_id": 13913,
+    "competition_id": 1,
+    "edition": null,
+    "result": "מוקדמות",
+    "wiki_page_id": 50066,
+    "wiki_page_name": "כדורסל:עונת 1964/65"
+  },
+  {
+    "season_id": 13913,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50066,
+    "wiki_page_name": "כדורסל:עונת 1964/65"
+  },
+  {
+    "season_id": 13913,
+    "competition_id": 6,
+    "edition": null,
+    "result": "מקום 3",
+    "wiki_page_id": 50066,
+    "wiki_page_name": "כדורסל:עונת 1964/65"
+  },
+  {
+    "season_id": 13914,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50067,
+    "wiki_page_name": "כדורסל:עונת 1965/66"
+  },
+  {
+    "season_id": 13914,
+    "competition_id": 6,
+    "edition": null,
+    "result": "מקום 2",
+    "wiki_page_id": 50067,
+    "wiki_page_name": "כדורסל:עונת 1965/66"
+  },
+  {
+    "season_id": 13915,
+    "competition_id": 6,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50068,
+    "wiki_page_name": "כדורסל:עונת 1966/67"
+  },
+  {
+    "season_id": 13915,
+    "competition_id": 4057,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 50068,
+    "wiki_page_name": "כדורסל:עונת 1966/67"
+  },
+  {
+    "season_id": 13917,
+    "competition_id": 1,
+    "edition": null,
+    "result": "שלב הבתים",
+    "wiki_page_id": 50069,
+    "wiki_page_name": "כדורסל:עונת 1967/68"
+  },
+  {
+    "season_id": 13917,
+    "competition_id": 6,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50069,
+    "wiki_page_name": "כדורסל:עונת 1967/68"
+  },
+  {
+    "season_id": 13918,
+    "competition_id": 1,
+    "edition": null,
+    "result": "שלב הבתים",
+    "wiki_page_id": 50070,
+    "wiki_page_name": "כדורסל:עונת 1968/69"
+  },
+  {
+    "season_id": 13918,
+    "competition_id": 2,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 50070,
+    "wiki_page_name": "כדורסל:עונת 1968/69"
+  },
+  {
+    "season_id": 13918,
+    "competition_id": 6,
+    "edition": null,
+    "result": "מקום 2",
+    "wiki_page_id": 50070,
+    "wiki_page_name": "כדורסל:עונת 1968/69"
+  },
+  {
+    "season_id": 13919,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50071,
+    "wiki_page_name": "כדורסל:עונת 1969/70"
+  },
+  {
+    "season_id": 13919,
+    "competition_id": 6,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50071,
+    "wiki_page_name": "כדורסל:עונת 1969/70"
+  },
+  {
+    "season_id": 13919,
+    "competition_id": 4057,
+    "edition": null,
+    "result": "סיבוב ראשון",
+    "wiki_page_id": 50071,
+    "wiki_page_name": "כדורסל:עונת 1969/70"
+  },
+  {
+    "season_id": 13920,
+    "competition_id": 1,
+    "edition": null,
+    "result": "מוקדמות",
+    "wiki_page_id": 50072,
+    "wiki_page_name": "כדורסל:עונת 1970/71"
+  },
+  {
+    "season_id": 13920,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50072,
+    "wiki_page_name": "כדורסל:עונת 1970/71"
+  },
+  {
+    "season_id": 13920,
+    "competition_id": 6,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50072,
+    "wiki_page_name": "כדורסל:עונת 1970/71"
+  },
+  {
+    "season_id": 13921,
+    "competition_id": 1,
+    "edition": null,
+    "result": "מוקדמות",
+    "wiki_page_id": 50073,
+    "wiki_page_name": "כדורסל:עונת 1971/72"
+  },
+  {
+    "season_id": 13921,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50073,
+    "wiki_page_name": "כדורסל:עונת 1971/72"
+  },
+  {
+    "season_id": 13921,
+    "competition_id": 6,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50073,
+    "wiki_page_name": "כדורסל:עונת 1971/72"
+  },
+  {
+    "season_id": 13922,
+    "competition_id": 1,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 50074,
+    "wiki_page_name": "כדורסל:עונת 1972/73"
+  },
+  {
+    "season_id": 13922,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50074,
+    "wiki_page_name": "כדורסל:עונת 1972/73"
+  },
+  {
+    "season_id": 13922,
+    "competition_id": 6,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50074,
+    "wiki_page_name": "כדורסל:עונת 1972/73"
+  },
+  {
+    "season_id": 13923,
+    "competition_id": 1,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 50075,
+    "wiki_page_name": "כדורסל:עונת 1973/74"
+  },
+  {
+    "season_id": 13924,
+    "competition_id": 6,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50796,
+    "wiki_page_name": "כדורסל:עונת 1974"
+  },
+  {
+    "season_id": 13925,
+    "competition_id": 1,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 50076,
+    "wiki_page_name": "כדורסל:עונת 1974/75"
+  },
+  {
+    "season_id": 13925,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50076,
+    "wiki_page_name": "כדורסל:עונת 1974/75"
+  },
+  {
+    "season_id": 13925,
+    "competition_id": 6,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50076,
+    "wiki_page_name": "כדורסל:עונת 1974/75"
+  },
+  {
+    "season_id": 13926,
+    "competition_id": 1,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 50077,
+    "wiki_page_name": "כדורסל:עונת 1975/76"
+  },
+  {
+    "season_id": 13926,
+    "competition_id": 2,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 50077,
+    "wiki_page_name": "כדורסל:עונת 1975/76"
+  },
+  {
+    "season_id": 13926,
+    "competition_id": 6,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50077,
+    "wiki_page_name": "כדורסל:עונת 1975/76"
+  },
+  {
+    "season_id": 13927,
+    "competition_id": 1,
+    "edition": null,
+    "result": "מקום 3",
+    "wiki_page_id": 50079,
+    "wiki_page_name": "כדורסל:עונת 1977/78"
+  },
+  {
+    "season_id": 13927,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50079,
+    "wiki_page_name": "כדורסל:עונת 1977/78"
+  },
+  {
+    "season_id": 13927,
+    "competition_id": 6,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50079,
+    "wiki_page_name": "כדורסל:עונת 1977/78"
+  },
+  {
+    "season_id": 13927,
+    "competition_id": 4060,
+    "edition": null,
+    "result": "מקום 3",
+    "wiki_page_id": 50079,
+    "wiki_page_name": "כדורסל:עונת 1977/78"
+  },
+  {
+    "season_id": 13928,
+    "competition_id": 1,
+    "edition": null,
+    "result": "מקום 3",
+    "wiki_page_id": 50080,
+    "wiki_page_name": "כדורסל:עונת 1978/79"
+  },
+  {
+    "season_id": 13928,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50080,
+    "wiki_page_name": "כדורסל:עונת 1978/79"
+  },
+  {
+    "season_id": 13928,
+    "competition_id": 6,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50080,
+    "wiki_page_name": "כדורסל:עונת 1978/79"
+  },
+  {
+    "season_id": 13929,
+    "competition_id": 1,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 50081,
+    "wiki_page_name": "כדורסל:עונת 1979/80"
+  },
+  {
+    "season_id": 13929,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50081,
+    "wiki_page_name": "כדורסל:עונת 1979/80"
+  },
+  {
+    "season_id": 13929,
+    "competition_id": 6,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50081,
+    "wiki_page_name": "כדורסל:עונת 1979/80"
+  },
+  {
+    "season_id": 13930,
+    "competition_id": 1,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50082,
+    "wiki_page_name": "כדורסל:עונת 1980/81"
+  },
+  {
+    "season_id": 13930,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50082,
+    "wiki_page_name": "כדורסל:עונת 1980/81"
+  },
+  {
+    "season_id": 13930,
+    "competition_id": 6,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50082,
+    "wiki_page_name": "כדורסל:עונת 1980/81"
+  },
+  {
+    "season_id": 13930,
+    "competition_id": 4060,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50082,
+    "wiki_page_name": "כדורסל:עונת 1980/81"
+  },
+  {
+    "season_id": 13931,
+    "competition_id": 1,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 50083,
+    "wiki_page_name": "כדורסל:עונת 1981/82"
+  },
+  {
+    "season_id": 13931,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50083,
+    "wiki_page_name": "כדורסל:עונת 1981/82"
+  },
+  {
+    "season_id": 13931,
+    "competition_id": 6,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50083,
+    "wiki_page_name": "כדורסל:עונת 1981/82"
+  },
+  {
+    "season_id": 13931,
+    "competition_id": 4060,
+    "edition": null,
+    "result": "שלב הבתים",
+    "wiki_page_id": 50083,
+    "wiki_page_name": "כדורסל:עונת 1981/82"
+  },
+  {
+    "season_id": 13932,
+    "competition_id": 1,
+    "edition": null,
+    "result": "בית הגמר",
+    "wiki_page_id": 50084,
+    "wiki_page_name": "כדורסל:עונת 1982/83"
+  },
+  {
+    "season_id": 13932,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50084,
+    "wiki_page_name": "כדורסל:עונת 1982/83"
+  },
+  {
+    "season_id": 13932,
+    "competition_id": 6,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50084,
+    "wiki_page_name": "כדורסל:עונת 1982/83"
+  },
+  {
+    "season_id": 13932,
+    "competition_id": 4060,
+    "edition": null,
+    "result": "מקום 3",
+    "wiki_page_id": 50084,
+    "wiki_page_name": "כדורסל:עונת 1982/83"
+  },
+  {
+    "season_id": 13933,
+    "competition_id": 1,
+    "edition": null,
+    "result": "בית הגמר",
+    "wiki_page_id": 50085,
+    "wiki_page_name": "כדורסל:עונת 1983/84"
+  },
+  {
+    "season_id": 13933,
+    "competition_id": 2,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 50085,
+    "wiki_page_name": "כדורסל:עונת 1983/84"
+  },
+  {
+    "season_id": 13933,
+    "competition_id": 6,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50085,
+    "wiki_page_name": "כדורסל:עונת 1983/84"
+  },
+  {
+    "season_id": 13934,
+    "competition_id": 1,
+    "edition": null,
+    "result": "בית הגמר",
+    "wiki_page_id": 50086,
+    "wiki_page_name": "כדורסל:עונת 1984/85"
+  },
+  {
+    "season_id": 13934,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50086,
+    "wiki_page_name": "כדורסל:עונת 1984/85"
+  },
+  {
+    "season_id": 13934,
+    "competition_id": 6,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50086,
+    "wiki_page_name": "כדורסל:עונת 1984/85"
+  },
+  {
+    "season_id": 13935,
+    "competition_id": 1,
+    "edition": null,
+    "result": "בית הגמר",
+    "wiki_page_id": 50087,
+    "wiki_page_name": "כדורסל:עונת 1985/86"
+  },
+  {
+    "season_id": 13935,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50087,
+    "wiki_page_name": "כדורסל:עונת 1985/86"
+  },
+  {
+    "season_id": 13935,
+    "competition_id": 6,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50087,
+    "wiki_page_name": "כדורסל:עונת 1985/86"
+  },
+  {
+    "season_id": 13936,
+    "competition_id": 1,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 50088,
+    "wiki_page_name": "כדורסל:עונת 1986/87"
+  },
+  {
+    "season_id": 13936,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50088,
+    "wiki_page_name": "כדורסל:עונת 1986/87"
+  },
+  {
+    "season_id": 13936,
+    "competition_id": 6,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50088,
+    "wiki_page_name": "כדורסל:עונת 1986/87"
+  },
+  {
+    "season_id": 13937,
+    "competition_id": 1,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 50089,
+    "wiki_page_name": "כדורסל:עונת 1987/88"
+  },
+  {
+    "season_id": 13937,
+    "competition_id": 2,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 50089,
+    "wiki_page_name": "כדורסל:עונת 1987/88"
+  },
+  {
+    "season_id": 13937,
+    "competition_id": 6,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50089,
+    "wiki_page_name": "כדורסל:עונת 1987/88"
+  },
+  {
+    "season_id": 13937,
+    "competition_id": 4060,
+    "edition": null,
+    "result": "מקום 4",
+    "wiki_page_id": 50089,
+    "wiki_page_name": "כדורסל:עונת 1987/88"
+  },
+  {
+    "season_id": 13938,
+    "competition_id": 1,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 50090,
+    "wiki_page_name": "כדורסל:עונת 1988/89"
+  },
+  {
+    "season_id": 13938,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50090,
+    "wiki_page_name": "כדורסל:עונת 1988/89"
+  },
+  {
+    "season_id": 13938,
+    "competition_id": 6,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50090,
+    "wiki_page_name": "כדורסל:עונת 1988/89"
+  },
+  {
+    "season_id": 13939,
+    "competition_id": 1,
+    "edition": null,
+    "result": "בית הגמר",
+    "wiki_page_id": 50091,
+    "wiki_page_name": "כדורסל:עונת 1989/90"
+  },
+  {
+    "season_id": 13939,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50091,
+    "wiki_page_name": "כדורסל:עונת 1989/90"
+  },
+  {
+    "season_id": 13939,
+    "competition_id": 6,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50091,
+    "wiki_page_name": "כדורסל:עונת 1989/90"
+  },
+  {
+    "season_id": 13940,
+    "competition_id": 1,
+    "edition": null,
+    "result": "מקום 3",
+    "wiki_page_id": 50092,
+    "wiki_page_name": "כדורסל:עונת 1990/91"
+  },
+  {
+    "season_id": 13940,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50092,
+    "wiki_page_name": "כדורסל:עונת 1990/91"
+  },
+  {
+    "season_id": 13940,
+    "competition_id": 6,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50092,
+    "wiki_page_name": "כדורסל:עונת 1990/91"
+  },
+  {
+    "season_id": 13941,
+    "competition_id": 2,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 50093,
+    "wiki_page_name": "כדורסל:עונת 1991/92"
+  },
+  {
+    "season_id": 13941,
+    "competition_id": 6,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50093,
+    "wiki_page_name": "כדורסל:עונת 1991/92"
+  },
+  {
+    "season_id": 13941,
+    "competition_id": 4061,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 50093,
+    "wiki_page_name": "כדורסל:עונת 1991/92"
+  },
+  {
+    "season_id": 13942,
+    "competition_id": 2,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 50094,
+    "wiki_page_name": "כדורסל:עונת 1992/93"
+  },
+  {
+    "season_id": 13942,
+    "competition_id": 6,
+    "edition": null,
+    "result": "מקום 3",
+    "wiki_page_id": 50094,
+    "wiki_page_name": "כדורסל:עונת 1992/93"
+  },
+  {
+    "season_id": 13942,
+    "competition_id": 4061,
+    "edition": null,
+    "result": "שלב הבתים",
+    "wiki_page_id": 50094,
+    "wiki_page_name": "כדורסל:עונת 1992/93"
+  },
+  {
+    "season_id": 13943,
+    "competition_id": 2,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 50096,
+    "wiki_page_name": "כדורסל:עונת 1994/95"
+  },
+  {
+    "season_id": 13943,
+    "competition_id": 4061,
+    "edition": null,
+    "result": "שלב הבתים",
+    "wiki_page_id": 50096,
+    "wiki_page_name": "כדורסל:עונת 1994/95"
+  },
+  {
+    "season_id": 13943,
+    "competition_id": 4064,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50096,
+    "wiki_page_name": "כדורסל:עונת 1994/95"
+  },
+  {
+    "season_id": 13944,
+    "competition_id": 2,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 50097,
+    "wiki_page_name": "כדורסל:עונת 1995/96"
+  },
+  {
+    "season_id": 13944,
+    "competition_id": 4061,
+    "edition": null,
+    "result": "שלב הבתים",
+    "wiki_page_id": 50097,
+    "wiki_page_name": "כדורסל:עונת 1995/96"
+  },
+  {
+    "season_id": 13944,
+    "competition_id": 4064,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50097,
+    "wiki_page_name": "כדורסל:עונת 1995/96"
+  },
+  {
+    "season_id": 13945,
+    "competition_id": 2,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 50098,
+    "wiki_page_name": "כדורסל:עונת 1996/97"
+  },
+  {
+    "season_id": 13945,
+    "competition_id": 4064,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50098,
+    "wiki_page_name": "כדורסל:עונת 1996/97"
+  },
+  {
+    "season_id": 13945,
+    "competition_id": 4066,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 50098,
+    "wiki_page_name": "כדורסל:עונת 1996/97"
+  },
+  {
+    "season_id": 13946,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50100,
+    "wiki_page_name": "כדורסל:עונת 1998/99"
+  },
+  {
+    "season_id": 13946,
+    "competition_id": 4064,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50100,
+    "wiki_page_name": "כדורסל:עונת 1998/99"
+  },
+  {
+    "season_id": 13946,
+    "competition_id": 4066,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 50100,
+    "wiki_page_name": "כדורסל:עונת 1998/99"
+  },
+  {
+    "season_id": 13947,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50101,
+    "wiki_page_name": "כדורסל:עונת 1999/00"
+  },
+  {
+    "season_id": 13947,
+    "competition_id": 4064,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50101,
+    "wiki_page_name": "כדורסל:עונת 1999/00"
+  },
+  {
+    "season_id": 13947,
+    "competition_id": 4066,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 50101,
+    "wiki_page_name": "כדורסל:עונת 1999/00"
+  },
+  {
+    "season_id": 13948,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50102,
+    "wiki_page_name": "כדורסל:עונת 2000/01"
+  },
+  {
+    "season_id": 13948,
+    "competition_id": 9,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50102,
+    "wiki_page_name": "כדורסל:עונת 2000/01"
+  },
+  {
+    "season_id": 13948,
+    "competition_id": 4065,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50102,
+    "wiki_page_name": "כדורסל:עונת 2000/01"
+  },
+  {
+    "season_id": 13949,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50103,
+    "wiki_page_name": "כדורסל:עונת 2001/02"
+  },
+  {
+    "season_id": 13949,
+    "competition_id": 8,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 50103,
+    "wiki_page_name": "כדורסל:עונת 2001/02"
+  },
+  {
+    "season_id": 13949,
+    "competition_id": 9,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50103,
+    "wiki_page_name": "כדורסל:עונת 2001/02"
+  },
+  {
+    "season_id": 13950,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50104,
+    "wiki_page_name": "כדורסל:עונת 2002/03"
+  },
+  {
+    "season_id": 13950,
+    "competition_id": 5,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 50104,
+    "wiki_page_name": "כדורסל:עונת 2002/03"
+  },
+  {
+    "season_id": 13950,
+    "competition_id": 8,
+    "edition": null,
+    "result": "טופ 16",
+    "wiki_page_id": 50104,
+    "wiki_page_name": "כדורסל:עונת 2002/03"
+  },
+  {
+    "season_id": 13950,
+    "competition_id": 9,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50104,
+    "wiki_page_name": "כדורסל:עונת 2002/03"
+  },
+  {
+    "season_id": 13951,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50105,
+    "wiki_page_name": "כדורסל:עונת 2003/04"
+  },
+  {
+    "season_id": 13951,
+    "competition_id": 8,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50105,
+    "wiki_page_name": "כדורסל:עונת 2003/04"
+  },
+  {
+    "season_id": 13951,
+    "competition_id": 9,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50105,
+    "wiki_page_name": "כדורסל:עונת 2003/04"
+  },
+  {
+    "season_id": 13952,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50106,
+    "wiki_page_name": "כדורסל:עונת 2004/05"
+  },
+  {
+    "season_id": 13952,
+    "competition_id": 8,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50106,
+    "wiki_page_name": "כדורסל:עונת 2004/05"
+  },
+  {
+    "season_id": 13952,
+    "competition_id": 9,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50106,
+    "wiki_page_name": "כדורסל:עונת 2004/05"
+  },
+  {
+    "season_id": 13953,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50107,
+    "wiki_page_name": "כדורסל:עונת 2005/06"
+  },
+  {
+    "season_id": 13953,
+    "competition_id": 8,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 50107,
+    "wiki_page_name": "כדורסל:עונת 2005/06"
+  },
+  {
+    "season_id": 13953,
+    "competition_id": 9,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50107,
+    "wiki_page_name": "כדורסל:עונת 2005/06"
+  },
+  {
+    "season_id": 13954,
+    "competition_id": 2,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 50108,
+    "wiki_page_name": "כדורסל:עונת 2006/07"
+  },
+  {
+    "season_id": 13954,
+    "competition_id": 8,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 50108,
+    "wiki_page_name": "כדורסל:עונת 2006/07"
+  },
+  {
+    "season_id": 13954,
+    "competition_id": 9,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50108,
+    "wiki_page_name": "כדורסל:עונת 2006/07"
+  },
+  {
+    "season_id": 13955,
+    "competition_id": 2,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 50109,
+    "wiki_page_name": "כדורסל:עונת 2007/08"
+  },
+  {
+    "season_id": 13955,
+    "competition_id": 3,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50109,
+    "wiki_page_name": "כדורסל:עונת 2007/08"
+  },
+  {
+    "season_id": 13955,
+    "competition_id": 8,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 50109,
+    "wiki_page_name": "כדורסל:עונת 2007/08"
+  },
+  {
+    "season_id": 13955,
+    "competition_id": 9,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 50109,
+    "wiki_page_name": "כדורסל:עונת 2007/08"
+  },
+  {
+    "season_id": 13956,
+    "competition_id": 2,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 50110,
+    "wiki_page_name": "כדורסל:עונת 2008/09"
+  },
+  {
+    "season_id": 13956,
+    "competition_id": 3,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 50110,
+    "wiki_page_name": "כדורסל:עונת 2008/09"
+  },
+  {
+    "season_id": 13956,
+    "competition_id": 8,
+    "edition": null,
+    "result": "טופ 16",
+    "wiki_page_id": 50110,
+    "wiki_page_name": "כדורסל:עונת 2008/09"
+  },
+  {
+    "season_id": 13956,
+    "competition_id": 9,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50110,
+    "wiki_page_name": "כדורסל:עונת 2008/09"
+  },
+  {
+    "season_id": 13957,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50111,
+    "wiki_page_name": "כדורסל:עונת 2009/10"
+  },
+  {
+    "season_id": 13957,
+    "competition_id": 3,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 50111,
+    "wiki_page_name": "כדורסל:עונת 2009/10"
+  },
+  {
+    "season_id": 13957,
+    "competition_id": 8,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 50111,
+    "wiki_page_name": "כדורסל:עונת 2009/10"
+  },
+  {
+    "season_id": 13957,
+    "competition_id": 9,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 50111,
+    "wiki_page_name": "כדורסל:עונת 2009/10"
+  },
+  {
+    "season_id": 13958,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50112,
+    "wiki_page_name": "כדורסל:עונת 2010/11"
+  },
+  {
+    "season_id": 13958,
+    "competition_id": 8,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 50112,
+    "wiki_page_name": "כדורסל:עונת 2010/11"
+  },
+  {
+    "season_id": 13958,
+    "competition_id": 9,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50112,
+    "wiki_page_name": "כדורסל:עונת 2010/11"
+  },
+  {
+    "season_id": 13958,
+    "competition_id": 4058,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50112,
+    "wiki_page_name": "כדורסל:עונת 2010/11"
+  },
+  {
+    "season_id": 13959,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50114,
+    "wiki_page_name": "כדורסל:עונת 2012/13"
+  },
+  {
+    "season_id": 13959,
+    "competition_id": 3,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50114,
+    "wiki_page_name": "כדורסל:עונת 2012/13"
+  },
+  {
+    "season_id": 13959,
+    "competition_id": 8,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 50114,
+    "wiki_page_name": "כדורסל:עונת 2012/13"
+  },
+  {
+    "season_id": 13959,
+    "competition_id": 9,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 50114,
+    "wiki_page_name": "כדורסל:עונת 2012/13"
+  },
+  {
+    "season_id": 13960,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50115,
+    "wiki_page_name": "כדורסל:עונת 2013/14"
+  },
+  {
+    "season_id": 13960,
+    "competition_id": 3,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50115,
+    "wiki_page_name": "כדורסל:עונת 2013/14"
+  },
+  {
+    "season_id": 13960,
+    "competition_id": 8,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50115,
+    "wiki_page_name": "כדורסל:עונת 2013/14"
+  },
+  {
+    "season_id": 13960,
+    "competition_id": 9,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50115,
+    "wiki_page_name": "כדורסל:עונת 2013/14"
+  },
+  {
+    "season_id": 13961,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50116,
+    "wiki_page_name": "כדורסל:עונת 2014/15"
+  },
+  {
+    "season_id": 13961,
+    "competition_id": 3,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 50116,
+    "wiki_page_name": "כדורסל:עונת 2014/15"
+  },
+  {
+    "season_id": 13961,
+    "competition_id": 8,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 50116,
+    "wiki_page_name": "כדורסל:עונת 2014/15"
+  },
+  {
+    "season_id": 13961,
+    "competition_id": 9,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 50116,
+    "wiki_page_name": "כדורסל:עונת 2014/15"
+  },
+  {
+    "season_id": 13962,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50117,
+    "wiki_page_name": "כדורסל:עונת 2015/16"
+  },
+  {
+    "season_id": 13962,
+    "competition_id": 3,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50117,
+    "wiki_page_name": "כדורסל:עונת 2015/16"
+  },
+  {
+    "season_id": 13962,
+    "competition_id": 8,
+    "edition": null,
+    "result": "שלב הבתים",
+    "wiki_page_id": 50117,
+    "wiki_page_name": "כדורסל:עונת 2015/16"
+  },
+  {
+    "season_id": 13962,
+    "competition_id": 9,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 50117,
+    "wiki_page_name": "כדורסל:עונת 2015/16"
+  },
+  {
+    "season_id": 13962,
+    "competition_id": 4063,
+    "edition": null,
+    "result": "שלב הבתים השני",
+    "wiki_page_id": 50117,
+    "wiki_page_name": "כדורסל:עונת 2015/16"
+  },
+  {
+    "season_id": 13963,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50118,
+    "wiki_page_name": "כדורסל:עונת 2016/17"
+  },
+  {
+    "season_id": 13963,
+    "competition_id": 3,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 50118,
+    "wiki_page_name": "כדורסל:עונת 2016/17"
+  },
+  {
+    "season_id": 13963,
+    "competition_id": 8,
+    "edition": null,
+    "result": "מקום 14",
+    "wiki_page_id": 50118,
+    "wiki_page_name": "כדורסל:עונת 2016/17"
+  },
+  {
+    "season_id": 13963,
+    "competition_id": 9,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 50118,
+    "wiki_page_name": "כדורסל:עונת 2016/17"
+  },
+  {
+    "season_id": 13964,
+    "competition_id": 2,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 50119,
+    "wiki_page_name": "כדורסל:עונת 2017/18"
+  },
+  {
+    "season_id": 13964,
+    "competition_id": 3,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50119,
+    "wiki_page_name": "כדורסל:עונת 2017/18"
+  },
+  {
+    "season_id": 13964,
+    "competition_id": 8,
+    "edition": null,
+    "result": "מקום 10",
+    "wiki_page_id": 50119,
+    "wiki_page_name": "כדורסל:עונת 2017/18"
+  },
+  {
+    "season_id": 13964,
+    "competition_id": 9,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50119,
+    "wiki_page_name": "כדורסל:עונת 2017/18"
+  },
+  {
+    "season_id": 13965,
+    "competition_id": 2,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 50120,
+    "wiki_page_name": "כדורסל:עונת 2018/19"
+  },
+  {
+    "season_id": 13965,
+    "competition_id": 3,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 50120,
+    "wiki_page_name": "כדורסל:עונת 2018/19"
+  },
+  {
+    "season_id": 13965,
+    "competition_id": 8,
+    "edition": null,
+    "result": "מקום 10",
+    "wiki_page_id": 50120,
+    "wiki_page_name": "כדורסל:עונת 2018/19"
+  },
+  {
+    "season_id": 13965,
+    "competition_id": 9,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50120,
+    "wiki_page_name": "כדורסל:עונת 2018/19"
+  },
+  {
+    "season_id": 13966,
+    "competition_id": 2,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 50121,
+    "wiki_page_name": "כדורסל:עונת 2019/20"
+  },
+  {
+    "season_id": 13966,
+    "competition_id": 3,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 50121,
+    "wiki_page_name": "כדורסל:עונת 2019/20"
+  },
+  {
+    "season_id": 13966,
+    "competition_id": 8,
+    "edition": null,
+    "result": "מקום 5*",
+    "wiki_page_id": 50121,
+    "wiki_page_name": "כדורסל:עונת 2019/20"
+  },
+  {
+    "season_id": 13966,
+    "competition_id": 9,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50121,
+    "wiki_page_name": "כדורסל:עונת 2019/20"
+  },
+  {
+    "season_id": 13967,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50122,
+    "wiki_page_name": "כדורסל:עונת 2020/21"
+  },
+  {
+    "season_id": 13967,
+    "competition_id": 3,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50122,
+    "wiki_page_name": "כדורסל:עונת 2020/21"
+  },
+  {
+    "season_id": 13967,
+    "competition_id": 8,
+    "edition": null,
+    "result": "מקום 13",
+    "wiki_page_id": 50122,
+    "wiki_page_name": "כדורסל:עונת 2020/21"
+  },
+  {
+    "season_id": 13967,
+    "competition_id": 9,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50122,
+    "wiki_page_name": "כדורסל:עונת 2020/21"
+  },
+  {
+    "season_id": 13968,
+    "competition_id": 2,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 50125,
+    "wiki_page_name": "כדורסל:עונת 2023/24"
+  },
+  {
+    "season_id": 13968,
+    "competition_id": 3,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 50125,
+    "wiki_page_name": "כדורסל:עונת 2023/24"
+  },
+  {
+    "season_id": 13968,
+    "competition_id": 8,
+    "edition": null,
+    "result": "פלייאוף",
+    "wiki_page_id": 50125,
+    "wiki_page_name": "כדורסל:עונת 2023/24"
+  },
+  {
+    "season_id": 13968,
+    "competition_id": 9,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50125,
+    "wiki_page_name": "כדורסל:עונת 2023/24"
+  },
+  {
+    "season_id": 13969,
+    "competition_id": 2,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50126,
+    "wiki_page_name": "כדורסל:עונת 2024/25"
+  },
+  {
+    "season_id": 13969,
+    "competition_id": 3,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 50126,
+    "wiki_page_name": "כדורסל:עונת 2024/25"
+  },
+  {
+    "season_id": 13969,
+    "competition_id": 8,
+    "edition": null,
+    "result": "מקום 16",
+    "wiki_page_id": 50126,
+    "wiki_page_name": "כדורסל:עונת 2024/25"
+  },
+  {
+    "season_id": 13969,
+    "competition_id": 9,
+    "edition": null,
+    "result": "גמר*",
+    "wiki_page_id": 50126,
+    "wiki_page_name": "כדורסל:עונת 2024/25"
+  },
+  {
+    "season_id": 13970,
+    "competition_id": 2,
+    "edition": null,
+    "result": null,
+    "wiki_page_id": 63767,
+    "wiki_page_name": "כדורסל:עונת 2026/27"
+  },
+  {
+    "season_id": 13970,
+    "competition_id": 3,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 63767,
+    "wiki_page_name": "כדורסל:עונת 2026/27"
+  },
+  {
+    "season_id": 13970,
+    "competition_id": 7,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 63767,
+    "wiki_page_name": "כדורסל:עונת 2026/27"
+  },
+  {
+    "season_id": 13970,
+    "competition_id": 8,
+    "edition": null,
+    "result": null,
+    "wiki_page_id": 63767,
+    "wiki_page_name": "כדורסל:עונת 2026/27"
+  },
+  {
+    "season_id": 13970,
+    "competition_id": 9,
+    "edition": null,
+    "result": null,
+    "wiki_page_id": 63767,
+    "wiki_page_name": "כדורסל:עונת 2026/27"
   }
 ]

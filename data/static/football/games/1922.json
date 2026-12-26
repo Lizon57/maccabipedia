@@ -1,0 +1,23 @@
+[
+  {
+    "id": 4294,
+    "season_id": 13868,
+    "played_on": "1922-11-19",
+    "kickoff": null,
+    "competition_id": 16,
+    "fixture": null,
+    "opponent_id": 33495,
+    "home_away": 2,
+    "venue_id": null,
+    "crowd": null,
+    "score_maccabi": 0,
+    "score_opponent": 0,
+    "penalties": null,
+    "awarded": null,
+    "awarded_maccabi": null,
+    "awarded_opponent": null,
+    "won_title": false,
+    "wiki_page_id": 11255,
+    "wiki_page_name": "משחק:19-11-1922 פ.ג.ה סרפנד נגד מכבי תל אביב - ידידות"
+  }
+]

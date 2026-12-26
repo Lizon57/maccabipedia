@@ -7851,7 +7851,7 @@
   "FullHebName": "דיאן ראדוניץ'",
   "FullForeignName": "Dejan Radonjić",
   "ProfilePicture": "דיאן_ראדוניץ'-פרופיל.jpeg ‏",
-  "DoB": "1990-07-20",
+  "DoB": "1990-07-23",
   "DoD": null,
   "BornPlaceCity": "טטננג",
   "BornPlaceCountry": "גרמניה",
@@ -29047,6 +29047,42 @@
   "_pageName": "נועם לוי",
   "_pageID": 65384,
   "DoB__precision": 1,
+  "DoD__precision": null,
+  "DoJ__precision": null,
+  "DoL__precision": null
+ },
+ {
+  "FullHebName": "אלי פיקסמן",
+  "FullForeignName": null,
+  "ProfilePicture": null,
+  "DoB": null,
+  "DoD": null,
+  "BornPlaceCity": null,
+  "BornPlaceCountry": null,
+  "Height": null,
+  "MainNumber": null,
+  "NumbersWithoutMain": null,
+  "MainPosition": null,
+  "Position": [
+   ""
+  ],
+  "ProfRole": [
+   ""
+  ],
+  "PreferFoot": null,
+  "DoJ": [
+   ""
+  ],
+  "DoL": [
+   ""
+  ],
+  "WholeCareer": null,
+  "HomePlayer": 1,
+  "RootedPlayer": null,
+  "ForeignPlayer": null,
+  "_pageName": "אלי פיקסמן",
+  "_pageID": 72560,
+  "DoB__precision": null,
   "DoD__precision": null,
   "DoJ__precision": null,
   "DoL__precision": null

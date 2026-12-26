@@ -1,0 +1,4115 @@
+[
+ {
+  "PlayerName": "רום עוזיאל",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:25-10-2019 מכבי תל אביב נגד הפועל מטה אשר/עכו - ליגת העל",
+  "_pageID": 37264
+ },
+ {
+  "PlayerName": "קאלב דנמרק",
+  "PlayerNumber": 4,
+  "PlayerScore": 15,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-10-2019 מכבי תל אביב נגד הפועל מטה אשר/עכו - ליגת העל",
+  "_pageID": 37264
+ },
+ {
+  "PlayerName": "ג'וליאנדרו רושה",
+  "PlayerNumber": 6,
+  "PlayerScore": 1,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-10-2019 מכבי תל אביב נגד הפועל מטה אשר/עכו - ליגת העל",
+  "_pageID": 37264
+ },
+ {
+  "PlayerName": "גיא גניס",
+  "PlayerNumber": 7,
+  "PlayerScore": 13,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-10-2019 מכבי תל אביב נגד הפועל מטה אשר/עכו - ליגת העל",
+  "_pageID": 37264
+ },
+ {
+  "PlayerName": "אלון מאירי",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-10-2019 מכבי תל אביב נגד הפועל מטה אשר/עכו - ליגת העל",
+  "_pageID": 37264
+ },
+ {
+  "PlayerName": "דימה זמליאנוכין",
+  "PlayerNumber": 9,
+  "PlayerScore": 17,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-10-2019 מכבי תל אביב נגד הפועל מטה אשר/עכו - ליגת העל",
+  "_pageID": 37264
+ },
+ {
+  "PlayerName": "קינן קופץ'",
+  "PlayerNumber": 10,
+  "PlayerScore": 4,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-10-2019 מכבי תל אביב נגד הפועל מטה אשר/עכו - ליגת העל",
+  "_pageID": 37264
+ },
+ {
+  "PlayerName": "גיא בן גל",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-10-2019 מכבי תל אביב נגד הפועל מטה אשר/עכו - ליגת העל",
+  "_pageID": 37264
+ },
+ {
+  "PlayerName": "דילן מיסרי",
+  "PlayerNumber": 12,
+  "PlayerScore": 5,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-10-2019 מכבי תל אביב נגד הפועל מטה אשר/עכו - ליגת העל",
+  "_pageID": 37264
+ },
+ {
+  "PlayerName": "דן קניגסוולד",
+  "PlayerNumber": 13,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:25-10-2019 מכבי תל אביב נגד הפועל מטה אשר/עכו - ליגת העל",
+  "_pageID": 37264
+ },
+ {
+  "PlayerName": "עידן בכר",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-10-2019 מכבי תל אביב נגד הפועל מטה אשר/עכו - ליגת העל",
+  "_pageID": 37264
+ },
+ {
+  "PlayerName": "איגור גנישר",
+  "PlayerNumber": 17,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:25-10-2019 מכבי תל אביב נגד הפועל מטה אשר/עכו - ליגת העל",
+  "_pageID": 37264
+ },
+ {
+  "PlayerName": "גנדי סוקולוב",
+  "PlayerNumber": 18,
+  "PlayerScore": 6,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-10-2019 מכבי תל אביב נגד הפועל מטה אשר/עכו - ליגת העל",
+  "_pageID": 37264
+ },
+ {
+  "PlayerName": "אלכס אוסוקין",
+  "PlayerNumber": 1,
+  "PlayerScore": 12,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-10-2019 מכבי תל אביב נגד הפועל מטה אשר/עכו - ליגת העל",
+  "_pageID": 37264
+ },
+ {
+  "PlayerName": "דניאל גלילי",
+  "PlayerNumber": 2,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-10-2019 מכבי תל אביב נגד הפועל מטה אשר/עכו - ליגת העל",
+  "_pageID": 37264
+ },
+ {
+  "PlayerName": "קווין פוייר",
+  "PlayerNumber": 5,
+  "PlayerScore": 17,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-10-2019 מכבי תל אביב נגד הפועל מטה אשר/עכו - ליגת העל",
+  "_pageID": 37264
+ },
+ {
+  "PlayerName": "סלבה בצ'קלה",
+  "PlayerNumber": 6,
+  "PlayerScore": 12,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-10-2019 מכבי תל אביב נגד הפועל מטה אשר/עכו - ליגת העל",
+  "_pageID": 37264
+ },
+ {
+  "PlayerName": "נועם אריאל",
+  "PlayerNumber": 7,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-10-2019 מכבי תל אביב נגד הפועל מטה אשר/עכו - ליגת העל",
+  "_pageID": 37264
+ },
+ {
+  "PlayerName": "גיא משעלי",
+  "PlayerNumber": 9,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:25-10-2019 מכבי תל אביב נגד הפועל מטה אשר/עכו - ליגת העל",
+  "_pageID": 37264
+ },
+ {
+  "PlayerName": "מרין לסקוב",
+  "PlayerNumber": 10,
+  "PlayerScore": 2,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-10-2019 מכבי תל אביב נגד הפועל מטה אשר/עכו - ליגת העל",
+  "_pageID": 37264
+ },
+ {
+  "PlayerName": "אומרי רויטמן",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-10-2019 מכבי תל אביב נגד הפועל מטה אשר/עכו - ליגת העל",
+  "_pageID": 37264
+ },
+ {
+  "PlayerName": "סבה דבש",
+  "PlayerNumber": 13,
+  "PlayerScore": 15,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-10-2019 מכבי תל אביב נגד הפועל מטה אשר/עכו - ליגת העל",
+  "_pageID": 37264
+ },
+ {
+  "PlayerName": "אנוש שטיפט",
+  "PlayerNumber": 14,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:25-10-2019 מכבי תל אביב נגד הפועל מטה אשר/עכו - ליגת העל",
+  "_pageID": 37264
+ },
+ {
+  "PlayerName": "עידו דוד",
+  "PlayerNumber": 18,
+  "PlayerScore": 16,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-10-2019 מכבי תל אביב נגד הפועל מטה אשר/עכו - ליגת העל",
+  "_pageID": 37264
+ },
+ {
+  "PlayerName": "רום עוזיאל",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:29-10-2019 הפועל המעפיל/מנשה/עמק חפר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37271
+ },
+ {
+  "PlayerName": "קאלב דנמרק",
+  "PlayerNumber": 4,
+  "PlayerScore": 11,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:29-10-2019 הפועל המעפיל/מנשה/עמק חפר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37271
+ },
+ {
+  "PlayerName": "ג'וליאנדרו רושה",
+  "PlayerNumber": 6,
+  "PlayerScore": 3,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:29-10-2019 הפועל המעפיל/מנשה/עמק חפר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37271
+ },
+ {
+  "PlayerName": "גיא גניס",
+  "PlayerNumber": 7,
+  "PlayerScore": 10,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:29-10-2019 הפועל המעפיל/מנשה/עמק חפר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37271
+ },
+ {
+  "PlayerName": "אלון מאירי",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:29-10-2019 הפועל המעפיל/מנשה/עמק חפר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37271
+ },
+ {
+  "PlayerName": "דימה זמליאנוכין",
+  "PlayerNumber": 9,
+  "PlayerScore": 17,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:29-10-2019 הפועל המעפיל/מנשה/עמק חפר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37271
+ },
+ {
+  "PlayerName": "קינן קופץ'",
+  "PlayerNumber": 10,
+  "PlayerScore": 4,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:29-10-2019 הפועל המעפיל/מנשה/עמק חפר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37271
+ },
+ {
+  "PlayerName": "גיא בן גל",
+  "PlayerNumber": 11,
+  "PlayerScore": 1,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:29-10-2019 הפועל המעפיל/מנשה/עמק חפר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37271
+ },
+ {
+  "PlayerName": "דן קניגסוולד",
+  "PlayerNumber": 13,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:29-10-2019 הפועל המעפיל/מנשה/עמק חפר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37271
+ },
+ {
+  "PlayerName": "עידן בכר",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:29-10-2019 הפועל המעפיל/מנשה/עמק חפר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37271
+ },
+ {
+  "PlayerName": "איגור גנישר",
+  "PlayerNumber": 17,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:29-10-2019 הפועל המעפיל/מנשה/עמק חפר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37271
+ },
+ {
+  "PlayerName": "גנדי סוקולוב",
+  "PlayerNumber": 18,
+  "PlayerScore": 6,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:29-10-2019 הפועל המעפיל/מנשה/עמק חפר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37271
+ },
+ {
+  "PlayerName": "ואלדיר סיקאורה",
+  "PlayerNumber": 1,
+  "PlayerScore": 4,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:29-10-2019 הפועל המעפיל/מנשה/עמק חפר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37271
+ },
+ {
+  "PlayerName": "יואב ססלר",
+  "PlayerNumber": 2,
+  "PlayerScore": 2,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:29-10-2019 הפועל המעפיל/מנשה/עמק חפר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37271
+ },
+ {
+  "PlayerName": "אריאל הילמן",
+  "PlayerNumber": 3,
+  "PlayerScore": 9,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:29-10-2019 הפועל המעפיל/מנשה/עמק חפר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37271
+ },
+ {
+  "PlayerName": "ענבר שחר",
+  "PlayerNumber": 4,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:29-10-2019 הפועל המעפיל/מנשה/עמק חפר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37271
+ },
+ {
+  "PlayerName": "עמרי שוורץ",
+  "PlayerNumber": 5,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:29-10-2019 הפועל המעפיל/מנשה/עמק חפר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37271
+ },
+ {
+  "PlayerName": "גל שוורץ",
+  "PlayerNumber": 6,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:29-10-2019 הפועל המעפיל/מנשה/עמק חפר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37271
+ },
+ {
+  "PlayerName": "בן ולר",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:29-10-2019 הפועל המעפיל/מנשה/עמק חפר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37271
+ },
+ {
+  "PlayerName": "נח וולף",
+  "PlayerNumber": 10,
+  "PlayerScore": 4,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:29-10-2019 הפועל המעפיל/מנשה/עמק חפר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37271
+ },
+ {
+  "PlayerName": "הנרי בל",
+  "PlayerNumber": 12,
+  "PlayerScore": 28,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:29-10-2019 הפועל המעפיל/מנשה/עמק חפר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37271
+ },
+ {
+  "PlayerName": "גיא שמואלי",
+  "PlayerNumber": 13,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:29-10-2019 הפועל המעפיל/מנשה/עמק חפר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37271
+ },
+ {
+  "PlayerName": "ניקו נבון",
+  "PlayerNumber": 14,
+  "PlayerScore": 1,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:29-10-2019 הפועל המעפיל/מנשה/עמק חפר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37271
+ },
+ {
+  "PlayerName": "אופק חזן",
+  "PlayerNumber": 16,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:29-10-2019 הפועל המעפיל/מנשה/עמק חפר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37271
+ },
+ {
+  "PlayerName": "וויליאם זהר",
+  "PlayerNumber": 20,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:29-10-2019 הפועל המעפיל/מנשה/עמק חפר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37271
+ },
+ {
+  "PlayerName": "אמיתי ששון",
+  "PlayerNumber": 21,
+  "PlayerScore": 4,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:29-10-2019 הפועל המעפיל/מנשה/עמק חפר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37271
+ },
+ {
+  "PlayerName": "רום עוזיאל",
+  "PlayerNumber": 1,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:05-11-2019 מכבי תל אביב נגד הפועל כפר סבא - ליגת העל",
+  "_pageID": 37273
+ },
+ {
+  "PlayerName": "סטניסלב נביאדומסקי",
+  "PlayerNumber": 3,
+  "PlayerScore": 1,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:05-11-2019 מכבי תל אביב נגד הפועל כפר סבא - ליגת העל",
+  "_pageID": 37273
+ },
+ {
+  "PlayerName": "קאלב דנמרק",
+  "PlayerNumber": 4,
+  "PlayerScore": 18,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:05-11-2019 מכבי תל אביב נגד הפועל כפר סבא - ליגת העל",
+  "_pageID": 37273
+ },
+ {
+  "PlayerName": "ג'וליאנדרו רושה",
+  "PlayerNumber": 6,
+  "PlayerScore": 2,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:05-11-2019 מכבי תל אביב נגד הפועל כפר סבא - ליגת העל",
+  "_pageID": 37273
+ },
+ {
+  "PlayerName": "גיא גניס",
+  "PlayerNumber": 7,
+  "PlayerScore": 19,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:05-11-2019 מכבי תל אביב נגד הפועל כפר סבא - ליגת העל",
+  "_pageID": 37273
+ },
+ {
+  "PlayerName": "אלון מאירי",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:05-11-2019 מכבי תל אביב נגד הפועל כפר סבא - ליגת העל",
+  "_pageID": 37273
+ },
+ {
+  "PlayerName": "דימה זמליאנוכין",
+  "PlayerNumber": 9,
+  "PlayerScore": 18,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:05-11-2019 מכבי תל אביב נגד הפועל כפר סבא - ליגת העל",
+  "_pageID": 37273
+ },
+ {
+  "PlayerName": "קינן קופץ'",
+  "PlayerNumber": 10,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:05-11-2019 מכבי תל אביב נגד הפועל כפר סבא - ליגת העל",
+  "_pageID": 37273
+ },
+ {
+  "PlayerName": "גיא בן גל",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:05-11-2019 מכבי תל אביב נגד הפועל כפר סבא - ליגת העל",
+  "_pageID": 37273
+ },
+ {
+  "PlayerName": "דילן מיסרי",
+  "PlayerNumber": 12,
+  "PlayerScore": 11,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:05-11-2019 מכבי תל אביב נגד הפועל כפר סבא - ליגת העל",
+  "_pageID": 37273
+ },
+ {
+  "PlayerName": "דן קניגסוולד",
+  "PlayerNumber": 13,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:05-11-2019 מכבי תל אביב נגד הפועל כפר סבא - ליגת העל",
+  "_pageID": 37273
+ },
+ {
+  "PlayerName": "עידן בכר",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:05-11-2019 מכבי תל אביב נגד הפועל כפר סבא - ליגת העל",
+  "_pageID": 37273
+ },
+ {
+  "PlayerName": "איגור גנישר",
+  "PlayerNumber": 17,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:05-11-2019 מכבי תל אביב נגד הפועל כפר סבא - ליגת העל",
+  "_pageID": 37273
+ },
+ {
+  "PlayerName": "גנדי סוקולוב",
+  "PlayerNumber": 18,
+  "PlayerScore": 10,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:05-11-2019 מכבי תל אביב נגד הפועל כפר סבא - ליגת העל",
+  "_pageID": 37273
+ },
+ {
+  "PlayerName": "עידן מועלם",
+  "PlayerNumber": 1,
+  "PlayerScore": 1,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:05-11-2019 מכבי תל אביב נגד הפועל כפר סבא - ליגת העל",
+  "_pageID": 37273
+ },
+ {
+  "PlayerName": "מייקל צ'מוס",
+  "PlayerNumber": 2,
+  "PlayerScore": 26,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:05-11-2019 מכבי תל אביב נגד הפועל כפר סבא - ליגת העל",
+  "_pageID": 37273
+ },
+ {
+  "PlayerName": "מעגן ויס",
+  "PlayerNumber": 3,
+  "PlayerScore": 3,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:05-11-2019 מכבי תל אביב נגד הפועל כפר סבא - ליגת העל",
+  "_pageID": 37273
+ },
+ {
+  "PlayerName": "אלון האס",
+  "PlayerNumber": 5,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:05-11-2019 מכבי תל אביב נגד הפועל כפר סבא - ליגת העל",
+  "_pageID": 37273
+ },
+ {
+  "PlayerName": "אורי וודינסקי",
+  "PlayerNumber": 6,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:05-11-2019 מכבי תל אביב נגד הפועל כפר סבא - ליגת העל",
+  "_pageID": 37273
+ },
+ {
+  "PlayerName": "אבנדרו דה סוזה",
+  "PlayerNumber": 8,
+  "PlayerScore": 19,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:05-11-2019 מכבי תל אביב נגד הפועל כפר סבא - ליגת העל",
+  "_pageID": 37273
+ },
+ {
+  "PlayerName": "אנטוני קויפמן",
+  "PlayerNumber": 9,
+  "PlayerScore": 5,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:05-11-2019 מכבי תל אביב נגד הפועל כפר סבא - ליגת העל",
+  "_pageID": 37273
+ },
+ {
+  "PlayerName": "ליאור ויינשטוק",
+  "PlayerNumber": 10,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:05-11-2019 מכבי תל אביב נגד הפועל כפר סבא - ליגת העל",
+  "_pageID": 37273
+ },
+ {
+  "PlayerName": "וסילי פוילוב",
+  "PlayerNumber": 11,
+  "PlayerScore": 8,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:05-11-2019 מכבי תל אביב נגד הפועל כפר סבא - ליגת העל",
+  "_pageID": 37273
+ },
+ {
+  "PlayerName": "קונרד פורמולה",
+  "PlayerNumber": 12,
+  "PlayerScore": 15,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:05-11-2019 מכבי תל אביב נגד הפועל כפר סבא - ליגת העל",
+  "_pageID": 37273
+ },
+ {
+  "PlayerName": "ניר שטילרמן",
+  "PlayerNumber": 16,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:05-11-2019 מכבי תל אביב נגד הפועל כפר סבא - ליגת העל",
+  "_pageID": 37273
+ },
+ {
+  "PlayerName": "רום עוזיאל",
+  "PlayerNumber": 1,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:19-11-2019 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 37275
+ },
+ {
+  "PlayerName": "אריאל כצנלסון",
+  "PlayerNumber": 2,
+  "PlayerScore": 4,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:19-11-2019 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 37275
+ },
+ {
+  "PlayerName": "סטניסלב נביאדומסקי",
+  "PlayerNumber": 3,
+  "PlayerScore": 15,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:19-11-2019 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 37275
+ },
+ {
+  "PlayerName": "קאלב דנמרק",
+  "PlayerNumber": 4,
+  "PlayerScore": 17,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:19-11-2019 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 37275
+ },
+ {
+  "PlayerName": "גיא גניס",
+  "PlayerNumber": 7,
+  "PlayerScore": 7,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:19-11-2019 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 37275
+ },
+ {
+  "PlayerName": "אלון מאירי",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:19-11-2019 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 37275
+ },
+ {
+  "PlayerName": "דימה זמליאנוכין",
+  "PlayerNumber": 9,
+  "PlayerScore": 12,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:19-11-2019 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 37275
+ },
+ {
+  "PlayerName": "קינן קופץ'",
+  "PlayerNumber": 10,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:19-11-2019 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 37275
+ },
+ {
+  "PlayerName": "גיא בן גל",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:19-11-2019 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 37275
+ },
+ {
+  "PlayerName": "דילן מיסרי",
+  "PlayerNumber": 12,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:19-11-2019 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 37275
+ },
+ {
+  "PlayerName": "דן קניגסוולד",
+  "PlayerNumber": 13,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:19-11-2019 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 37275
+ },
+ {
+  "PlayerName": "עידן בכר",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:19-11-2019 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 37275
+ },
+ {
+  "PlayerName": "איגור גנישר",
+  "PlayerNumber": 17,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:19-11-2019 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 37275
+ },
+ {
+  "PlayerName": "גנדי סוקולוב",
+  "PlayerNumber": 18,
+  "PlayerScore": 4,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:19-11-2019 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 37275
+ },
+ {
+  "PlayerName": "ים לבון",
+  "PlayerNumber": 1,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:19-11-2019 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 37275
+ },
+ {
+  "PlayerName": "דימיטרי שורקין",
+  "PlayerNumber": 2,
+  "PlayerScore": 19,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:19-11-2019 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 37275
+ },
+ {
+  "PlayerName": "אלון שבי",
+  "PlayerNumber": 3,
+  "PlayerScore": 2,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:19-11-2019 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 37275
+ },
+ {
+  "PlayerName": "עודד קבקוב",
+  "PlayerNumber": 5,
+  "PlayerScore": 2,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:19-11-2019 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 37275
+ },
+ {
+  "PlayerName": "עמית דיין",
+  "PlayerNumber": 6,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:19-11-2019 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 37275
+ },
+ {
+  "PlayerName": "וסילי דניסוב",
+  "PlayerNumber": 7,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:19-11-2019 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 37275
+ },
+ {
+  "PlayerName": "ניקיטה ז'ריקוב",
+  "PlayerNumber": 8,
+  "PlayerScore": 10,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:19-11-2019 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 37275
+ },
+ {
+  "PlayerName": "רם וייס",
+  "PlayerNumber": 10,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:19-11-2019 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 37275
+ },
+ {
+  "PlayerName": "אור אהרוני",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:19-11-2019 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 37275
+ },
+ {
+  "PlayerName": "אלכסנדר וסילייב",
+  "PlayerNumber": 12,
+  "PlayerScore": 18,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:19-11-2019 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 37275
+ },
+ {
+  "PlayerName": "Dimitri Obodnikovi",
+  "PlayerNumber": 13,
+  "PlayerScore": 20,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:19-11-2019 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 37275
+ },
+ {
+  "PlayerName": "יואב קרוואני",
+  "PlayerNumber": 14,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:19-11-2019 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 37275
+ },
+ {
+  "PlayerName": "זיו גוטמן",
+  "PlayerNumber": 17,
+  "PlayerScore": 6,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:19-11-2019 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 37275
+ },
+ {
+  "PlayerName": "רום עוזיאל",
+  "PlayerNumber": 1,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-11-2019 מכבי אשדוד נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37276
+ },
+ {
+  "PlayerName": "אריאל כצנלסון",
+  "PlayerNumber": 2,
+  "PlayerScore": 4,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-11-2019 מכבי אשדוד נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37276
+ },
+ {
+  "PlayerName": "סטניסלב נביאדומסקי",
+  "PlayerNumber": 3,
+  "PlayerScore": 12,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-11-2019 מכבי אשדוד נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37276
+ },
+ {
+  "PlayerName": "קאלב דנמרק",
+  "PlayerNumber": 4,
+  "PlayerScore": 11,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-11-2019 מכבי אשדוד נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37276
+ },
+ {
+  "PlayerName": "גיא גניס",
+  "PlayerNumber": 7,
+  "PlayerScore": 4,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-11-2019 מכבי אשדוד נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37276
+ },
+ {
+  "PlayerName": "אלון מאירי",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-11-2019 מכבי אשדוד נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37276
+ },
+ {
+  "PlayerName": "דימה זמליאנוכין",
+  "PlayerNumber": 9,
+  "PlayerScore": 8,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-11-2019 מכבי אשדוד נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37276
+ },
+ {
+  "PlayerName": "קינן קופץ'",
+  "PlayerNumber": 10,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:26-11-2019 מכבי אשדוד נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37276
+ },
+ {
+  "PlayerName": "גיא בן גל",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-11-2019 מכבי אשדוד נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37276
+ },
+ {
+  "PlayerName": "דילן מיסרי",
+  "PlayerNumber": 12,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-11-2019 מכבי אשדוד נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37276
+ },
+ {
+  "PlayerName": "דן קניגסוולד",
+  "PlayerNumber": 13,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:26-11-2019 מכבי אשדוד נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37276
+ },
+ {
+  "PlayerName": "עידן בכר",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:26-11-2019 מכבי אשדוד נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37276
+ },
+ {
+  "PlayerName": "איגור גנישר",
+  "PlayerNumber": 17,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-11-2019 מכבי אשדוד נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37276
+ },
+ {
+  "PlayerName": "גנדי סוקולוב",
+  "PlayerNumber": 18,
+  "PlayerScore": 8,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-11-2019 מכבי אשדוד נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37276
+ },
+ {
+  "PlayerName": "צבי גרגורי פייסין",
+  "PlayerNumber": 1,
+  "PlayerScore": 2,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-11-2019 מכבי אשדוד נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37276
+ },
+ {
+  "PlayerName": "רפאל גונצ’ריוק",
+  "PlayerNumber": 2,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-11-2019 מכבי אשדוד נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37276
+ },
+ {
+  "PlayerName": "רון בוחבוט",
+  "PlayerNumber": 4,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-11-2019 מכבי אשדוד נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37276
+ },
+ {
+  "PlayerName": "מיקולה מורוז",
+  "PlayerNumber": 5,
+  "PlayerScore": 7,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-11-2019 מכבי אשדוד נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37276
+ },
+ {
+  "PlayerName": "דוד מרצ'ולינס",
+  "PlayerNumber": 6,
+  "PlayerScore": 2,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-11-2019 מכבי אשדוד נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37276
+ },
+ {
+  "PlayerName": "שון קסל",
+  "PlayerNumber": 7,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-11-2019 מכבי אשדוד נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37276
+ },
+ {
+  "PlayerName": "ליאור לוק",
+  "PlayerNumber": 11,
+  "PlayerScore": 10,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-11-2019 מכבי אשדוד נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37276
+ },
+ {
+  "PlayerName": "אולג ברקוביץ",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-11-2019 מכבי אשדוד נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37276
+ },
+ {
+  "PlayerName": "אנדריי קבלנקה",
+  "PlayerNumber": 18,
+  "PlayerScore": 5,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-11-2019 מכבי אשדוד נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37276
+ },
+ {
+  "PlayerName": "רום עוזיאל",
+  "PlayerNumber": 1,
+  "PlayerScore": 2,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-11-2019 ק.ק. תל אביב נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37279
+ },
+ {
+  "PlayerName": "אריאל כצנלסון",
+  "PlayerNumber": 2,
+  "PlayerScore": 1,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-11-2019 ק.ק. תל אביב נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37279
+ },
+ {
+  "PlayerName": "סטניסלב נביאדומסקי",
+  "PlayerNumber": 3,
+  "PlayerScore": 13,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-11-2019 ק.ק. תל אביב נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37279
+ },
+ {
+  "PlayerName": "קאלב דנמרק",
+  "PlayerNumber": 4,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-11-2019 ק.ק. תל אביב נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37279
+ },
+ {
+  "PlayerName": "ג'וליאנדרו רושה",
+  "PlayerNumber": 6,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:30-11-2019 ק.ק. תל אביב נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37279
+ },
+ {
+  "PlayerName": "גיא גניס",
+  "PlayerNumber": 7,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-11-2019 ק.ק. תל אביב נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37279
+ },
+ {
+  "PlayerName": "אלון מאירי",
+  "PlayerNumber": 8,
+  "PlayerScore": 2,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-11-2019 ק.ק. תל אביב נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37279
+ },
+ {
+  "PlayerName": "דימה זמליאנוכין",
+  "PlayerNumber": 9,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:30-11-2019 ק.ק. תל אביב נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37279
+ },
+ {
+  "PlayerName": "קינן קופץ'",
+  "PlayerNumber": 10,
+  "PlayerScore": 1,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-11-2019 ק.ק. תל אביב נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37279
+ },
+ {
+  "PlayerName": "גיא בן גל",
+  "PlayerNumber": 11,
+  "PlayerScore": 8,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-11-2019 ק.ק. תל אביב נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37279
+ },
+ {
+  "PlayerName": "דילן מיסרי",
+  "PlayerNumber": 12,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:30-11-2019 ק.ק. תל אביב נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37279
+ },
+ {
+  "PlayerName": "דן קניגסוולד",
+  "PlayerNumber": 13,
+  "PlayerScore": 2,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-11-2019 ק.ק. תל אביב נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37279
+ },
+ {
+  "PlayerName": "עידן בכר",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-11-2019 ק.ק. תל אביב נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37279
+ },
+ {
+  "PlayerName": "איגור גנישר",
+  "PlayerNumber": 17,
+  "PlayerScore": 29,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-11-2019 ק.ק. תל אביב נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37279
+ },
+ {
+  "PlayerName": "גנדי סוקולוב",
+  "PlayerNumber": 18,
+  "PlayerScore": 4,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-11-2019 ק.ק. תל אביב נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37279
+ },
+ {
+  "PlayerName": "ארטיום אצ'ילדייב",
+  "PlayerNumber": 2,
+  "PlayerScore": 26,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-11-2019 ק.ק. תל אביב נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37279
+ },
+ {
+  "PlayerName": "גיא מלכאי",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-11-2019 ק.ק. תל אביב נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37279
+ },
+ {
+  "PlayerName": "עידן שפט",
+  "PlayerNumber": 4,
+  "PlayerScore": 2,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-11-2019 ק.ק. תל אביב נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37279
+ },
+ {
+  "PlayerName": "נועם קובה",
+  "PlayerNumber": 6,
+  "PlayerScore": 4,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-11-2019 ק.ק. תל אביב נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37279
+ },
+ {
+  "PlayerName": "מסימיליאנו די קסטרו",
+  "PlayerNumber": 7,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-11-2019 ק.ק. תל אביב נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37279
+ },
+ {
+  "PlayerName": "חן מאיר",
+  "PlayerNumber": 8,
+  "PlayerScore": 9,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-11-2019 ק.ק. תל אביב נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37279
+ },
+ {
+  "PlayerName": "נדב לוי",
+  "PlayerNumber": 9,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-11-2019 ק.ק. תל אביב נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37279
+ },
+ {
+  "PlayerName": "אסף בר יוסף",
+  "PlayerNumber": 10,
+  "PlayerScore": 1,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-11-2019 ק.ק. תל אביב נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37279
+ },
+ {
+  "PlayerName": "עופרי מסורי",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:30-11-2019 ק.ק. תל אביב נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37279
+ },
+ {
+  "PlayerName": "עמרי מטרסו",
+  "PlayerNumber": 12,
+  "PlayerScore": 1,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-11-2019 ק.ק. תל אביב נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37279
+ },
+ {
+  "PlayerName": "רון תדהר",
+  "PlayerNumber": 13,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-11-2019 ק.ק. תל אביב נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37279
+ },
+ {
+  "PlayerName": "אלון סנדרוביץ'",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:30-11-2019 ק.ק. תל אביב נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37279
+ },
+ {
+  "PlayerName": "עידו יצחקי",
+  "PlayerNumber": 16,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:30-11-2019 ק.ק. תל אביב נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37279
+ },
+ {
+  "PlayerName": "עמית מסורי",
+  "PlayerNumber": 17,
+  "PlayerScore": 5,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-11-2019 ק.ק. תל אביב נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37279
+ },
+ {
+  "PlayerName": "רום עוזיאל",
+  "PlayerNumber": 1,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:10-12-2019 מכבי תל אביב נגד מ.ס. עיילבון - ליגת העל",
+  "_pageID": 37280
+ },
+ {
+  "PlayerName": "אריאל כצנלסון",
+  "PlayerNumber": 2,
+  "PlayerScore": 4,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-12-2019 מכבי תל אביב נגד מ.ס. עיילבון - ליגת העל",
+  "_pageID": 37280
+ },
+ {
+  "PlayerName": "סטניסלב נביאדומסקי",
+  "PlayerNumber": 3,
+  "PlayerScore": 20,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-12-2019 מכבי תל אביב נגד מ.ס. עיילבון - ליגת העל",
+  "_pageID": 37280
+ },
+ {
+  "PlayerName": "קאלב דנמרק",
+  "PlayerNumber": 4,
+  "PlayerScore": 18,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-12-2019 מכבי תל אביב נגד מ.ס. עיילבון - ליגת העל",
+  "_pageID": 37280
+ },
+ {
+  "PlayerName": "גיא גניס",
+  "PlayerNumber": 7,
+  "PlayerScore": 6,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-12-2019 מכבי תל אביב נגד מ.ס. עיילבון - ליגת העל",
+  "_pageID": 37280
+ },
+ {
+  "PlayerName": "אלון מאירי",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:10-12-2019 מכבי תל אביב נגד מ.ס. עיילבון - ליגת העל",
+  "_pageID": 37280
+ },
+ {
+  "PlayerName": "דימה זמליאנוכין",
+  "PlayerNumber": 9,
+  "PlayerScore": 17,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-12-2019 מכבי תל אביב נגד מ.ס. עיילבון - ליגת העל",
+  "_pageID": 37280
+ },
+ {
+  "PlayerName": "קינן קופץ'",
+  "PlayerNumber": 10,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:10-12-2019 מכבי תל אביב נגד מ.ס. עיילבון - ליגת העל",
+  "_pageID": 37280
+ },
+ {
+  "PlayerName": "גיא בן גל",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-12-2019 מכבי תל אביב נגד מ.ס. עיילבון - ליגת העל",
+  "_pageID": 37280
+ },
+ {
+  "PlayerName": "דילן מיסרי",
+  "PlayerNumber": 12,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-12-2019 מכבי תל אביב נגד מ.ס. עיילבון - ליגת העל",
+  "_pageID": 37280
+ },
+ {
+  "PlayerName": "דן קניגסוולד",
+  "PlayerNumber": 13,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:10-12-2019 מכבי תל אביב נגד מ.ס. עיילבון - ליגת העל",
+  "_pageID": 37280
+ },
+ {
+  "PlayerName": "עידן בכר",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:10-12-2019 מכבי תל אביב נגד מ.ס. עיילבון - ליגת העל",
+  "_pageID": 37280
+ },
+ {
+  "PlayerName": "איגור גנישר",
+  "PlayerNumber": 17,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:10-12-2019 מכבי תל אביב נגד מ.ס. עיילבון - ליגת העל",
+  "_pageID": 37280
+ },
+ {
+  "PlayerName": "גנדי סוקולוב",
+  "PlayerNumber": 18,
+  "PlayerScore": 17,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-12-2019 מכבי תל אביב נגד מ.ס. עיילבון - ליגת העל",
+  "_pageID": 37280
+ },
+ {
+  "PlayerName": "מישיל חאיכ",
+  "PlayerNumber": 2,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:10-12-2019 מכבי תל אביב נגד מ.ס. עיילבון - ליגת העל",
+  "_pageID": 37280
+ },
+ {
+  "PlayerName": "עבד אלכרים עוגבה",
+  "PlayerNumber": 4,
+  "PlayerScore": 9,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-12-2019 מכבי תל אביב נגד מ.ס. עיילבון - ליגת העל",
+  "_pageID": 37280
+ },
+ {
+  "PlayerName": "גוסטבו אלברס",
+  "PlayerNumber": 5,
+  "PlayerScore": 9,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-12-2019 מכבי תל אביב נגד מ.ס. עיילבון - ליגת העל",
+  "_pageID": 37280
+ },
+ {
+  "PlayerName": "רמירו נונייז",
+  "PlayerNumber": 6,
+  "PlayerScore": 15,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-12-2019 מכבי תל אביב נגד מ.ס. עיילבון - ליגת העל",
+  "_pageID": 37280
+ },
+ {
+  "PlayerName": "חביב דאהר",
+  "PlayerNumber": 7,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-12-2019 מכבי תל אביב נגד מ.ס. עיילבון - ליגת העל",
+  "_pageID": 37280
+ },
+ {
+  "PlayerName": "מייקל שופאני",
+  "PlayerNumber": 8,
+  "PlayerScore": 17,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-12-2019 מכבי תל אביב נגד מ.ס. עיילבון - ליגת העל",
+  "_pageID": 37280
+ },
+ {
+  "PlayerName": "מרטין ויניאר",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-12-2019 מכבי תל אביב נגד מ.ס. עיילבון - ליגת העל",
+  "_pageID": 37280
+ },
+ {
+  "PlayerName": "נידאל זיינה",
+  "PlayerNumber": 12,
+  "PlayerScore": 3,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-12-2019 מכבי תל אביב נגד מ.ס. עיילבון - ליגת העל",
+  "_pageID": 37280
+ },
+ {
+  "PlayerName": "אדגרדו ליוקה",
+  "PlayerNumber": 16,
+  "PlayerScore": 2,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-12-2019 מכבי תל אביב נגד מ.ס. עיילבון - ליגת העל",
+  "_pageID": 37280
+ },
+ {
+  "PlayerName": "רום עוזיאל",
+  "PlayerNumber": 1,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:17-12-2019 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 37281
+ },
+ {
+  "PlayerName": "אריאל כצנלסון",
+  "PlayerNumber": 2,
+  "PlayerScore": 4,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:17-12-2019 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 37281
+ },
+ {
+  "PlayerName": "סטניסלב נביאדומסקי",
+  "PlayerNumber": 3,
+  "PlayerScore": 9,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:17-12-2019 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 37281
+ },
+ {
+  "PlayerName": "קאלב דנמרק",
+  "PlayerNumber": 4,
+  "PlayerScore": 14,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:17-12-2019 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 37281
+ },
+ {
+  "PlayerName": "גיא גניס",
+  "PlayerNumber": 7,
+  "PlayerScore": 14,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:17-12-2019 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 37281
+ },
+ {
+  "PlayerName": "אלון מאירי",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:17-12-2019 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 37281
+ },
+ {
+  "PlayerName": "דימה זמליאנוכין",
+  "PlayerNumber": 9,
+  "PlayerScore": 16,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:17-12-2019 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 37281
+ },
+ {
+  "PlayerName": "קינן קופץ'",
+  "PlayerNumber": 10,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:17-12-2019 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 37281
+ },
+ {
+  "PlayerName": "גיא בן גל",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:17-12-2019 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 37281
+ },
+ {
+  "PlayerName": "דילן מיסרי",
+  "PlayerNumber": 12,
+  "PlayerScore": 1,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:17-12-2019 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 37281
+ },
+ {
+  "PlayerName": "דן קניגסוולד",
+  "PlayerNumber": 13,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:17-12-2019 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 37281
+ },
+ {
+  "PlayerName": "עידן בכר",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:17-12-2019 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 37281
+ },
+ {
+  "PlayerName": "איגור גנישר",
+  "PlayerNumber": 17,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:17-12-2019 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 37281
+ },
+ {
+  "PlayerName": "גנדי סוקולוב",
+  "PlayerNumber": 18,
+  "PlayerScore": 10,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:17-12-2019 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 37281
+ },
+ {
+  "PlayerName": "רועי הולצמן",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:17-12-2019 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 37281
+ },
+ {
+  "PlayerName": "ישראל רחום",
+  "PlayerNumber": 5,
+  "PlayerScore": 6,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:17-12-2019 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 37281
+ },
+ {
+  "PlayerName": "איליה גולדרין",
+  "PlayerNumber": 6,
+  "PlayerScore": 26,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:17-12-2019 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 37281
+ },
+ {
+  "PlayerName": "טום מלומוד",
+  "PlayerNumber": 7,
+  "PlayerScore": 4,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:17-12-2019 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 37281
+ },
+ {
+  "PlayerName": "ירוסלב פרישמונט",
+  "PlayerNumber": 8,
+  "PlayerScore": 4,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:17-12-2019 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 37281
+ },
+ {
+  "PlayerName": "ולדימיר ורטלקו",
+  "PlayerNumber": 9,
+  "PlayerScore": 11,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:17-12-2019 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 37281
+ },
+ {
+  "PlayerName": "אשרף אבו רוקון",
+  "PlayerNumber": 10,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:17-12-2019 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 37281
+ },
+ {
+  "PlayerName": "גיא הולצמן",
+  "PlayerNumber": 13,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:17-12-2019 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 37281
+ },
+ {
+  "PlayerName": "ג'ורג' נסייר",
+  "PlayerNumber": 14,
+  "PlayerScore": 4,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:17-12-2019 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 37281
+ },
+ {
+  "PlayerName": "בועז עופרים",
+  "PlayerNumber": 17,
+  "PlayerScore": 1,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:17-12-2019 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 37281
+ },
+ {
+  "PlayerName": "אנטולי קלישבסקי",
+  "PlayerNumber": 18,
+  "PlayerScore": 5,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:17-12-2019 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 37281
+ },
+ {
+  "PlayerName": "רום עוזיאל",
+  "PlayerNumber": 1,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:21-12-2019 הפועל מטה אשר/עכו נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37282
+ },
+ {
+  "PlayerName": "אריאל כצנלסון",
+  "PlayerNumber": 2,
+  "PlayerScore": 1,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-12-2019 הפועל מטה אשר/עכו נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37282
+ },
+ {
+  "PlayerName": "סטניסלב נביאדומסקי",
+  "PlayerNumber": 3,
+  "PlayerScore": 17,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-12-2019 הפועל מטה אשר/עכו נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37282
+ },
+ {
+  "PlayerName": "קאלב דנמרק",
+  "PlayerNumber": 4,
+  "PlayerScore": 14,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-12-2019 הפועל מטה אשר/עכו נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37282
+ },
+ {
+  "PlayerName": "גיא גניס",
+  "PlayerNumber": 7,
+  "PlayerScore": 9,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-12-2019 הפועל מטה אשר/עכו נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37282
+ },
+ {
+  "PlayerName": "אלון מאירי",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:21-12-2019 הפועל מטה אשר/עכו נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37282
+ },
+ {
+  "PlayerName": "דימה זמליאנוכין",
+  "PlayerNumber": 9,
+  "PlayerScore": 8,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-12-2019 הפועל מטה אשר/עכו נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37282
+ },
+ {
+  "PlayerName": "קינן קופץ'",
+  "PlayerNumber": 10,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-12-2019 הפועל מטה אשר/עכו נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37282
+ },
+ {
+  "PlayerName": "גיא בן גל",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-12-2019 הפועל מטה אשר/עכו נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37282
+ },
+ {
+  "PlayerName": "דילן מיסרי",
+  "PlayerNumber": 12,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-12-2019 הפועל מטה אשר/עכו נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37282
+ },
+ {
+  "PlayerName": "דן קניגסוולד",
+  "PlayerNumber": 13,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:21-12-2019 הפועל מטה אשר/עכו נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37282
+ },
+ {
+  "PlayerName": "עידן בכר",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-12-2019 הפועל מטה אשר/עכו נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37282
+ },
+ {
+  "PlayerName": "איגור גנישר",
+  "PlayerNumber": 17,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:21-12-2019 הפועל מטה אשר/עכו נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37282
+ },
+ {
+  "PlayerName": "גנדי סוקולוב",
+  "PlayerNumber": 18,
+  "PlayerScore": 8,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-12-2019 הפועל מטה אשר/עכו נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37282
+ },
+ {
+  "PlayerName": "אלכס אוסוקין",
+  "PlayerNumber": 1,
+  "PlayerScore": 7,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-12-2019 הפועל מטה אשר/עכו נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37282
+ },
+ {
+  "PlayerName": "דניאל גלילי",
+  "PlayerNumber": 2,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-12-2019 הפועל מטה אשר/עכו נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37282
+ },
+ {
+  "PlayerName": "קווין פוייר",
+  "PlayerNumber": 5,
+  "PlayerScore": 12,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-12-2019 הפועל מטה אשר/עכו נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37282
+ },
+ {
+  "PlayerName": "סלבה בצ'קלה",
+  "PlayerNumber": 6,
+  "PlayerScore": 13,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-12-2019 הפועל מטה אשר/עכו נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37282
+ },
+ {
+  "PlayerName": "נועם אריאל",
+  "PlayerNumber": 7,
+  "PlayerScore": 2,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-12-2019 הפועל מטה אשר/עכו נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37282
+ },
+ {
+  "PlayerName": "גיא משעלי",
+  "PlayerNumber": 9,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-12-2019 הפועל מטה אשר/עכו נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37282
+ },
+ {
+  "PlayerName": "מרין לסקוב",
+  "PlayerNumber": 10,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-12-2019 הפועל מטה אשר/עכו נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37282
+ },
+ {
+  "PlayerName": "אומרי רויטמן",
+  "PlayerNumber": 11,
+  "PlayerScore": 1,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-12-2019 הפועל מטה אשר/עכו נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37282
+ },
+ {
+  "PlayerName": "רועי הלוי",
+  "PlayerNumber": 12,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:21-12-2019 הפועל מטה אשר/עכו נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37282
+ },
+ {
+  "PlayerName": "סבה דבש",
+  "PlayerNumber": 13,
+  "PlayerScore": 18,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-12-2019 הפועל מטה אשר/עכו נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37282
+ },
+ {
+  "PlayerName": "אנוש שטיפט",
+  "PlayerNumber": 14,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:21-12-2019 הפועל מטה אשר/עכו נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37282
+ },
+ {
+  "PlayerName": "עידו דוד",
+  "PlayerNumber": 18,
+  "PlayerScore": 11,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-12-2019 הפועל מטה אשר/עכו נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37282
+ },
+ {
+  "PlayerName": "רום עוזיאל",
+  "PlayerNumber": 1,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:14-01-2020 הפועל כפר סבא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37283
+ },
+ {
+  "PlayerName": "אריאל כצנלסון",
+  "PlayerNumber": 2,
+  "PlayerScore": 4,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-01-2020 הפועל כפר סבא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37283
+ },
+ {
+  "PlayerName": "סטניסלב נביאדומסקי",
+  "PlayerNumber": 3,
+  "PlayerScore": 22,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-01-2020 הפועל כפר סבא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37283
+ },
+ {
+  "PlayerName": "קאלב דנמרק",
+  "PlayerNumber": 4,
+  "PlayerScore": 11,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-01-2020 הפועל כפר סבא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37283
+ },
+ {
+  "PlayerName": "גיא גניס",
+  "PlayerNumber": 7,
+  "PlayerScore": 11,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-01-2020 הפועל כפר סבא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37283
+ },
+ {
+  "PlayerName": "אלון מאירי",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:14-01-2020 הפועל כפר סבא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37283
+ },
+ {
+  "PlayerName": "דימה זמליאנוכין",
+  "PlayerNumber": 9,
+  "PlayerScore": 15,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-01-2020 הפועל כפר סבא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37283
+ },
+ {
+  "PlayerName": "קינן קופץ'",
+  "PlayerNumber": 10,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-01-2020 הפועל כפר סבא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37283
+ },
+ {
+  "PlayerName": "גיא בן גל",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:14-01-2020 הפועל כפר סבא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37283
+ },
+ {
+  "PlayerName": "דילן מיסרי",
+  "PlayerNumber": 12,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-01-2020 הפועל כפר סבא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37283
+ },
+ {
+  "PlayerName": "דן קניגסוולד",
+  "PlayerNumber": 13,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:14-01-2020 הפועל כפר סבא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37283
+ },
+ {
+  "PlayerName": "עידן בכר",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:14-01-2020 הפועל כפר סבא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37283
+ },
+ {
+  "PlayerName": "איגור גנישר",
+  "PlayerNumber": 17,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:14-01-2020 הפועל כפר סבא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37283
+ },
+ {
+  "PlayerName": "גנדי סוקולוב",
+  "PlayerNumber": 18,
+  "PlayerScore": 14,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-01-2020 הפועל כפר סבא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37283
+ },
+ {
+  "PlayerName": "עידן מועלם",
+  "PlayerNumber": 1,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-01-2020 הפועל כפר סבא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37283
+ },
+ {
+  "PlayerName": "מייקל צ'מוס",
+  "PlayerNumber": 2,
+  "PlayerScore": 20,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-01-2020 הפועל כפר סבא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37283
+ },
+ {
+  "PlayerName": "מעגן ויס",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-01-2020 הפועל כפר סבא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37283
+ },
+ {
+  "PlayerName": "אלון האס",
+  "PlayerNumber": 5,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:14-01-2020 הפועל כפר סבא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37283
+ },
+ {
+  "PlayerName": "אורי וודינסקי",
+  "PlayerNumber": 6,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-01-2020 הפועל כפר סבא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37283
+ },
+ {
+  "PlayerName": "אבנדרו דה סוזה",
+  "PlayerNumber": 8,
+  "PlayerScore": 16,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-01-2020 הפועל כפר סבא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37283
+ },
+ {
+  "PlayerName": "אנטוני קויפמן",
+  "PlayerNumber": 9,
+  "PlayerScore": 5,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-01-2020 הפועל כפר סבא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37283
+ },
+ {
+  "PlayerName": "ליאור ויינשטוק",
+  "PlayerNumber": 10,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-01-2020 הפועל כפר סבא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37283
+ },
+ {
+  "PlayerName": "וסילי פוילוב",
+  "PlayerNumber": 11,
+  "PlayerScore": 12,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-01-2020 הפועל כפר סבא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37283
+ },
+ {
+  "PlayerName": "קונרד פורמולה",
+  "PlayerNumber": 12,
+  "PlayerScore": 17,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-01-2020 הפועל כפר סבא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37283
+ },
+ {
+  "PlayerName": "לוגן מנד",
+  "PlayerNumber": 13,
+  "PlayerScore": 4,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-01-2020 הפועל כפר סבא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37283
+ },
+ {
+  "PlayerName": "ניר שטילרמן",
+  "PlayerNumber": 16,
+  "PlayerScore": 2,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-01-2020 הפועל כפר סבא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37283
+ },
+ {
+  "PlayerName": "רום עוזיאל",
+  "PlayerNumber": 1,
+  "PlayerScore": 5,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-01-2020 מכבי תל אביב נגד ק.ק. תל אביב - ליגת העל",
+  "_pageID": 37284
+ },
+ {
+  "PlayerName": "אריאל כצנלסון",
+  "PlayerNumber": 2,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-01-2020 מכבי תל אביב נגד ק.ק. תל אביב - ליגת העל",
+  "_pageID": 37284
+ },
+ {
+  "PlayerName": "סטניסלב נביאדומסקי",
+  "PlayerNumber": 3,
+  "PlayerScore": 5,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-01-2020 מכבי תל אביב נגד ק.ק. תל אביב - ליגת העל",
+  "_pageID": 37284
+ },
+ {
+  "PlayerName": "קאלב דנמרק",
+  "PlayerNumber": 4,
+  "PlayerScore": 2,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-01-2020 מכבי תל אביב נגד ק.ק. תל אביב - ליגת העל",
+  "_pageID": 37284
+ },
+ {
+  "PlayerName": "גיא גניס",
+  "PlayerNumber": 7,
+  "PlayerScore": 6,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-01-2020 מכבי תל אביב נגד ק.ק. תל אביב - ליגת העל",
+  "_pageID": 37284
+ },
+ {
+  "PlayerName": "אלון מאירי",
+  "PlayerNumber": 8,
+  "PlayerScore": 7,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-01-2020 מכבי תל אביב נגד ק.ק. תל אביב - ליגת העל",
+  "_pageID": 37284
+ },
+ {
+  "PlayerName": "דימה זמליאנוכין",
+  "PlayerNumber": 9,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:21-01-2020 מכבי תל אביב נגד ק.ק. תל אביב - ליגת העל",
+  "_pageID": 37284
+ },
+ {
+  "PlayerName": "קינן קופץ'",
+  "PlayerNumber": 10,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-01-2020 מכבי תל אביב נגד ק.ק. תל אביב - ליגת העל",
+  "_pageID": 37284
+ },
+ {
+  "PlayerName": "גיא בן גל",
+  "PlayerNumber": 11,
+  "PlayerScore": 8,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-01-2020 מכבי תל אביב נגד ק.ק. תל אביב - ליגת העל",
+  "_pageID": 37284
+ },
+ {
+  "PlayerName": "דילן מיסרי",
+  "PlayerNumber": 12,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-01-2020 מכבי תל אביב נגד ק.ק. תל אביב - ליגת העל",
+  "_pageID": 37284
+ },
+ {
+  "PlayerName": "דן קניגסוולד",
+  "PlayerNumber": 13,
+  "PlayerScore": 2,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-01-2020 מכבי תל אביב נגד ק.ק. תל אביב - ליגת העל",
+  "_pageID": 37284
+ },
+ {
+  "PlayerName": "עידן בכר",
+  "PlayerNumber": 15,
+  "PlayerScore": 4,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-01-2020 מכבי תל אביב נגד ק.ק. תל אביב - ליגת העל",
+  "_pageID": 37284
+ },
+ {
+  "PlayerName": "איגור גנישר",
+  "PlayerNumber": 17,
+  "PlayerScore": 10,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-01-2020 מכבי תל אביב נגד ק.ק. תל אביב - ליגת העל",
+  "_pageID": 37284
+ },
+ {
+  "PlayerName": "גנדי סוקולוב",
+  "PlayerNumber": 18,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:21-01-2020 מכבי תל אביב נגד ק.ק. תל אביב - ליגת העל",
+  "_pageID": 37284
+ },
+ {
+  "PlayerName": "ארטיום אצ'ילדייב",
+  "PlayerNumber": 2,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-01-2020 מכבי תל אביב נגד ק.ק. תל אביב - ליגת העל",
+  "_pageID": 37284
+ },
+ {
+  "PlayerName": "גיא מלכאי",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-01-2020 מכבי תל אביב נגד ק.ק. תל אביב - ליגת העל",
+  "_pageID": 37284
+ },
+ {
+  "PlayerName": "נועם קובה",
+  "PlayerNumber": 6,
+  "PlayerScore": 4,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-01-2020 מכבי תל אביב נגד ק.ק. תל אביב - ליגת העל",
+  "_pageID": 37284
+ },
+ {
+  "PlayerName": "נדב לוי",
+  "PlayerNumber": 9,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-01-2020 מכבי תל אביב נגד ק.ק. תל אביב - ליגת העל",
+  "_pageID": 37284
+ },
+ {
+  "PlayerName": "עמרי מטרסו",
+  "PlayerNumber": 12,
+  "PlayerScore": 1,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-01-2020 מכבי תל אביב נגד ק.ק. תל אביב - ליגת העל",
+  "_pageID": 37284
+ },
+ {
+  "PlayerName": "רון תדהר",
+  "PlayerNumber": 13,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-01-2020 מכבי תל אביב נגד ק.ק. תל אביב - ליגת העל",
+  "_pageID": 37284
+ },
+ {
+  "PlayerName": "גיא בלומר",
+  "PlayerNumber": 14,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-01-2020 מכבי תל אביב נגד ק.ק. תל אביב - ליגת העל",
+  "_pageID": 37284
+ },
+ {
+  "PlayerName": "אייל רביץ",
+  "PlayerNumber": 15,
+  "PlayerScore": 5,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-01-2020 מכבי תל אביב נגד ק.ק. תל אביב - ליגת העל",
+  "_pageID": 37284
+ },
+ {
+  "PlayerName": "עידו יצחקי",
+  "PlayerNumber": 16,
+  "PlayerScore": 1,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-01-2020 מכבי תל אביב נגד ק.ק. תל אביב - ליגת העל",
+  "_pageID": 37284
+ },
+ {
+  "PlayerName": "עמית מסורי",
+  "PlayerNumber": 17,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:21-01-2020 מכבי תל אביב נגד ק.ק. תל אביב - ליגת העל",
+  "_pageID": 37284
+ },
+ {
+  "PlayerName": "רום עוזיאל",
+  "PlayerNumber": 1,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:24-01-2020 מכבי תל אביב נגד הפועל המעפיל/מנשה/עמק חפר - ליגת העל",
+  "_pageID": 37285
+ },
+ {
+  "PlayerName": "אריאל כצנלסון",
+  "PlayerNumber": 2,
+  "PlayerScore": 6,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:24-01-2020 מכבי תל אביב נגד הפועל המעפיל/מנשה/עמק חפר - ליגת העל",
+  "_pageID": 37285
+ },
+ {
+  "PlayerName": "סטניסלב נביאדומסקי",
+  "PlayerNumber": 3,
+  "PlayerScore": 20,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:24-01-2020 מכבי תל אביב נגד הפועל המעפיל/מנשה/עמק חפר - ליגת העל",
+  "_pageID": 37285
+ },
+ {
+  "PlayerName": "קאלב דנמרק",
+  "PlayerNumber": 4,
+  "PlayerScore": 21,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:24-01-2020 מכבי תל אביב נגד הפועל המעפיל/מנשה/עמק חפר - ליגת העל",
+  "_pageID": 37285
+ },
+ {
+  "PlayerName": "גיא גניס",
+  "PlayerNumber": 7,
+  "PlayerScore": 9,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:24-01-2020 מכבי תל אביב נגד הפועל המעפיל/מנשה/עמק חפר - ליגת העל",
+  "_pageID": 37285
+ },
+ {
+  "PlayerName": "אלון מאירי",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:24-01-2020 מכבי תל אביב נגד הפועל המעפיל/מנשה/עמק חפר - ליגת העל",
+  "_pageID": 37285
+ },
+ {
+  "PlayerName": "דימה זמליאנוכין",
+  "PlayerNumber": 9,
+  "PlayerScore": 12,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:24-01-2020 מכבי תל אביב נגד הפועל המעפיל/מנשה/עמק חפר - ליגת העל",
+  "_pageID": 37285
+ },
+ {
+  "PlayerName": "קינן קופץ'",
+  "PlayerNumber": 10,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:24-01-2020 מכבי תל אביב נגד הפועל המעפיל/מנשה/עמק חפר - ליגת העל",
+  "_pageID": 37285
+ },
+ {
+  "PlayerName": "גיא בן גל",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:24-01-2020 מכבי תל אביב נגד הפועל המעפיל/מנשה/עמק חפר - ליגת העל",
+  "_pageID": 37285
+ },
+ {
+  "PlayerName": "דילן מיסרי",
+  "PlayerNumber": 12,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:24-01-2020 מכבי תל אביב נגד הפועל המעפיל/מנשה/עמק חפר - ליגת העל",
+  "_pageID": 37285
+ },
+ {
+  "PlayerName": "דן קניגסוולד",
+  "PlayerNumber": 13,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:24-01-2020 מכבי תל אביב נגד הפועל המעפיל/מנשה/עמק חפר - ליגת העל",
+  "_pageID": 37285
+ },
+ {
+  "PlayerName": "עידן בכר",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:24-01-2020 מכבי תל אביב נגד הפועל המעפיל/מנשה/עמק חפר - ליגת העל",
+  "_pageID": 37285
+ },
+ {
+  "PlayerName": "איגור גנישר",
+  "PlayerNumber": 17,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:24-01-2020 מכבי תל אביב נגד הפועל המעפיל/מנשה/עמק חפר - ליגת העל",
+  "_pageID": 37285
+ },
+ {
+  "PlayerName": "גנדי סוקולוב",
+  "PlayerNumber": 18,
+  "PlayerScore": 16,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:24-01-2020 מכבי תל אביב נגד הפועל המעפיל/מנשה/עמק חפר - ליגת העל",
+  "_pageID": 37285
+ },
+ {
+  "PlayerName": "ואלדיר סיקאורה",
+  "PlayerNumber": 1,
+  "PlayerScore": 15,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:24-01-2020 מכבי תל אביב נגד הפועל המעפיל/מנשה/עמק חפר - ליגת העל",
+  "_pageID": 37285
+ },
+ {
+  "PlayerName": "יואב ססלר",
+  "PlayerNumber": 2,
+  "PlayerScore": 1,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:24-01-2020 מכבי תל אביב נגד הפועל המעפיל/מנשה/עמק חפר - ליגת העל",
+  "_pageID": 37285
+ },
+ {
+  "PlayerName": "אריאל הילמן",
+  "PlayerNumber": 3,
+  "PlayerScore": 7,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:24-01-2020 מכבי תל אביב נגד הפועל המעפיל/מנשה/עמק חפר - ליגת העל",
+  "_pageID": 37285
+ },
+ {
+  "PlayerName": "ענבר שחר",
+  "PlayerNumber": 4,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:24-01-2020 מכבי תל אביב נגד הפועל המעפיל/מנשה/עמק חפר - ליגת העל",
+  "_pageID": 37285
+ },
+ {
+  "PlayerName": "עמרי שוורץ",
+  "PlayerNumber": 5,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:24-01-2020 מכבי תל אביב נגד הפועל המעפיל/מנשה/עמק חפר - ליגת העל",
+  "_pageID": 37285
+ },
+ {
+  "PlayerName": "גל שוורץ",
+  "PlayerNumber": 6,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:24-01-2020 מכבי תל אביב נגד הפועל המעפיל/מנשה/עמק חפר - ליגת העל",
+  "_pageID": 37285
+ },
+ {
+  "PlayerName": "בן ולר",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:24-01-2020 מכבי תל אביב נגד הפועל המעפיל/מנשה/עמק חפר - ליגת העל",
+  "_pageID": 37285
+ },
+ {
+  "PlayerName": "נח וולף",
+  "PlayerNumber": 10,
+  "PlayerScore": 3,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:24-01-2020 מכבי תל אביב נגד הפועל המעפיל/מנשה/עמק חפר - ליגת העל",
+  "_pageID": 37285
+ },
+ {
+  "PlayerName": "הנרי בל",
+  "PlayerNumber": 12,
+  "PlayerScore": 47,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:24-01-2020 מכבי תל אביב נגד הפועל המעפיל/מנשה/עמק חפר - ליגת העל",
+  "_pageID": 37285
+ },
+ {
+  "PlayerName": "ניקו נבון",
+  "PlayerNumber": 14,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:24-01-2020 מכבי תל אביב נגד הפועל המעפיל/מנשה/עמק חפר - ליגת העל",
+  "_pageID": 37285
+ },
+ {
+  "PlayerName": "אופק חזן",
+  "PlayerNumber": 16,
+  "PlayerScore": 1,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:24-01-2020 מכבי תל אביב נגד הפועל המעפיל/מנשה/עמק חפר - ליגת העל",
+  "_pageID": 37285
+ },
+ {
+  "PlayerName": "וויליאם זהר",
+  "PlayerNumber": 20,
+  "PlayerScore": 12,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:24-01-2020 מכבי תל אביב נגד הפועל המעפיל/מנשה/עמק חפר - ליגת העל",
+  "_pageID": 37285
+ },
+ {
+  "PlayerName": "רום עוזיאל",
+  "PlayerNumber": 1,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-01-2020 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37286
+ },
+ {
+  "PlayerName": "אריאל כצנלסון",
+  "PlayerNumber": 2,
+  "PlayerScore": 3,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-01-2020 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37286
+ },
+ {
+  "PlayerName": "סטניסלב נביאדומסקי",
+  "PlayerNumber": 3,
+  "PlayerScore": 17,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-01-2020 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37286
+ },
+ {
+  "PlayerName": "קאלב דנמרק",
+  "PlayerNumber": 4,
+  "PlayerScore": 12,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-01-2020 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37286
+ },
+ {
+  "PlayerName": "גיא גניס",
+  "PlayerNumber": 7,
+  "PlayerScore": 10,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-01-2020 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37286
+ },
+ {
+  "PlayerName": "אלון מאירי",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:30-01-2020 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37286
+ },
+ {
+  "PlayerName": "דימה זמליאנוכין",
+  "PlayerNumber": 9,
+  "PlayerScore": 3,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-01-2020 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37286
+ },
+ {
+  "PlayerName": "קינן קופץ'",
+  "PlayerNumber": 10,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:30-01-2020 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37286
+ },
+ {
+  "PlayerName": "גיא בן גל",
+  "PlayerNumber": 11,
+  "PlayerScore": 7,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-01-2020 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37286
+ },
+ {
+  "PlayerName": "דילן מיסרי",
+  "PlayerNumber": 12,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-01-2020 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37286
+ },
+ {
+  "PlayerName": "עידן בכר",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-01-2020 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37286
+ },
+ {
+  "PlayerName": "איגור גנישר",
+  "PlayerNumber": 17,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:30-01-2020 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37286
+ },
+ {
+  "PlayerName": "גנדי סוקולוב",
+  "PlayerNumber": 18,
+  "PlayerScore": 10,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-01-2020 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37286
+ },
+ {
+  "PlayerName": "ים לבון",
+  "PlayerNumber": 1,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:30-01-2020 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37286
+ },
+ {
+  "PlayerName": "דימיטרי שורקין",
+  "PlayerNumber": 2,
+  "PlayerScore": 9,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-01-2020 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37286
+ },
+ {
+  "PlayerName": "אלון שבי",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-01-2020 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37286
+ },
+ {
+  "PlayerName": "עודד קבקוב",
+  "PlayerNumber": 5,
+  "PlayerScore": 1,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-01-2020 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37286
+ },
+ {
+  "PlayerName": "עמית דיין",
+  "PlayerNumber": 6,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-01-2020 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37286
+ },
+ {
+  "PlayerName": "ניקיטה ז'ריקוב",
+  "PlayerNumber": 8,
+  "PlayerScore": 3,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-01-2020 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37286
+ },
+ {
+  "PlayerName": "רם וייס",
+  "PlayerNumber": 10,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-01-2020 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37286
+ },
+ {
+  "PlayerName": "אור אהרוני",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:30-01-2020 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37286
+ },
+ {
+  "PlayerName": "אלכסנדר וסילייב",
+  "PlayerNumber": 12,
+  "PlayerScore": 11,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-01-2020 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37286
+ },
+ {
+  "PlayerName": "Dimitri Obodnikovi",
+  "PlayerNumber": 13,
+  "PlayerScore": 8,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-01-2020 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37286
+ },
+ {
+  "PlayerName": "יואב קרוואני",
+  "PlayerNumber": 14,
+  "PlayerScore": 2,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-01-2020 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37286
+ },
+ {
+  "PlayerName": "זיו גוטמן",
+  "PlayerNumber": 17,
+  "PlayerScore": 5,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-01-2020 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37286
+ },
+ {
+  "PlayerName": "רום עוזיאל",
+  "PlayerNumber": 1,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:04-02-2020 מכבי תל אביב נגד מכבי אשדוד - ליגת העל",
+  "_pageID": 37287
+ },
+ {
+  "PlayerName": "אריאל כצנלסון",
+  "PlayerNumber": 2,
+  "PlayerScore": 3,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:04-02-2020 מכבי תל אביב נגד מכבי אשדוד - ליגת העל",
+  "_pageID": 37287
+ },
+ {
+  "PlayerName": "סטניסלב נביאדומסקי",
+  "PlayerNumber": 3,
+  "PlayerScore": 15,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:04-02-2020 מכבי תל אביב נגד מכבי אשדוד - ליגת העל",
+  "_pageID": 37287
+ },
+ {
+  "PlayerName": "קאלב דנמרק",
+  "PlayerNumber": 4,
+  "PlayerScore": 17,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:04-02-2020 מכבי תל אביב נגד מכבי אשדוד - ליגת העל",
+  "_pageID": 37287
+ },
+ {
+  "PlayerName": "ג'וליאנדרו רושה",
+  "PlayerNumber": 6,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:04-02-2020 מכבי תל אביב נגד מכבי אשדוד - ליגת העל",
+  "_pageID": 37287
+ },
+ {
+  "PlayerName": "גיא גניס",
+  "PlayerNumber": 7,
+  "PlayerScore": 9,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:04-02-2020 מכבי תל אביב נגד מכבי אשדוד - ליגת העל",
+  "_pageID": 37287
+ },
+ {
+  "PlayerName": "אלון מאירי",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:04-02-2020 מכבי תל אביב נגד מכבי אשדוד - ליגת העל",
+  "_pageID": 37287
+ },
+ {
+  "PlayerName": "דימה זמליאנוכין",
+  "PlayerNumber": 9,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:04-02-2020 מכבי תל אביב נגד מכבי אשדוד - ליגת העל",
+  "_pageID": 37287
+ },
+ {
+  "PlayerName": "גיא בן גל",
+  "PlayerNumber": 11,
+  "PlayerScore": 18,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:04-02-2020 מכבי תל אביב נגד מכבי אשדוד - ליגת העל",
+  "_pageID": 37287
+ },
+ {
+  "PlayerName": "דילן מיסרי",
+  "PlayerNumber": 12,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:04-02-2020 מכבי תל אביב נגד מכבי אשדוד - ליגת העל",
+  "_pageID": 37287
+ },
+ {
+  "PlayerName": "עידן בכר",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:04-02-2020 מכבי תל אביב נגד מכבי אשדוד - ליגת העל",
+  "_pageID": 37287
+ },
+ {
+  "PlayerName": "שירן ויסמן",
+  "PlayerNumber": 16,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:04-02-2020 מכבי תל אביב נגד מכבי אשדוד - ליגת העל",
+  "_pageID": 37287
+ },
+ {
+  "PlayerName": "איגור גנישר",
+  "PlayerNumber": 17,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:04-02-2020 מכבי תל אביב נגד מכבי אשדוד - ליגת העל",
+  "_pageID": 37287
+ },
+ {
+  "PlayerName": "גנדי סוקולוב",
+  "PlayerNumber": 18,
+  "PlayerScore": 13,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:04-02-2020 מכבי תל אביב נגד מכבי אשדוד - ליגת העל",
+  "_pageID": 37287
+ },
+ {
+  "PlayerName": "קונרד פוינץ",
+  "PlayerNumber": 1,
+  "PlayerScore": 14,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:04-02-2020 מכבי תל אביב נגד מכבי אשדוד - ליגת העל",
+  "_pageID": 37287
+ },
+ {
+  "PlayerName": "רפאל גונצ’ריוק",
+  "PlayerNumber": 2,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:04-02-2020 מכבי תל אביב נגד מכבי אשדוד - ליגת העל",
+  "_pageID": 37287
+ },
+ {
+  "PlayerName": "סתיו בדלבייב",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:04-02-2020 מכבי תל אביב נגד מכבי אשדוד - ליגת העל",
+  "_pageID": 37287
+ },
+ {
+  "PlayerName": "רון בוחבוט",
+  "PlayerNumber": 4,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:04-02-2020 מכבי תל אביב נגד מכבי אשדוד - ליגת העל",
+  "_pageID": 37287
+ },
+ {
+  "PlayerName": "אולג ברקוביץ",
+  "PlayerNumber": 5,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:04-02-2020 מכבי תל אביב נגד מכבי אשדוד - ליגת העל",
+  "_pageID": 37287
+ },
+ {
+  "PlayerName": "מיקולה מורוז",
+  "PlayerNumber": 5,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:04-02-2020 מכבי תל אביב נגד מכבי אשדוד - ליגת העל",
+  "_pageID": 37287
+ },
+ {
+  "PlayerName": "דוד מרצ'ולינס",
+  "PlayerNumber": 6,
+  "PlayerScore": 9,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:04-02-2020 מכבי תל אביב נגד מכבי אשדוד - ליגת העל",
+  "_pageID": 37287
+ },
+ {
+  "PlayerName": "שון קסל",
+  "PlayerNumber": 7,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:04-02-2020 מכבי תל אביב נגד מכבי אשדוד - ליגת העל",
+  "_pageID": 37287
+ },
+ {
+  "PlayerName": "איגור ונגרובסקי",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:04-02-2020 מכבי תל אביב נגד מכבי אשדוד - ליגת העל",
+  "_pageID": 37287
+ },
+ {
+  "PlayerName": "ויקטור מוריירה",
+  "PlayerNumber": 9,
+  "PlayerScore": 13,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:04-02-2020 מכבי תל אביב נגד מכבי אשדוד - ליגת העל",
+  "_pageID": 37287
+ },
+ {
+  "PlayerName": "פליפה מרטינס",
+  "PlayerNumber": 10,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:04-02-2020 מכבי תל אביב נגד מכבי אשדוד - ליגת העל",
+  "_pageID": 37287
+ },
+ {
+  "PlayerName": "ליאור לוק",
+  "PlayerNumber": 11,
+  "PlayerScore": 13,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:04-02-2020 מכבי תל אביב נגד מכבי אשדוד - ליגת העל",
+  "_pageID": 37287
+ },
+ {
+  "PlayerName": "קווין קוזמיצ'וב",
+  "PlayerNumber": 14,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:04-02-2020 מכבי תל אביב נגד מכבי אשדוד - ליגת העל",
+  "_pageID": 37287
+ },
+ {
+  "PlayerName": "אנדריי קבלנקה",
+  "PlayerNumber": 18,
+  "PlayerScore": 23,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:04-02-2020 מכבי תל אביב נגד מכבי אשדוד - ליגת העל",
+  "_pageID": 37287
+ },
+ {
+  "PlayerName": "רום עוזיאל",
+  "PlayerNumber": 1,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-02-2020 מ.ס. עיילבון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37288
+ },
+ {
+  "PlayerName": "אריאל כצנלסון",
+  "PlayerNumber": 2,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-02-2020 מ.ס. עיילבון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37288
+ },
+ {
+  "PlayerName": "סטניסלב נביאדומסקי",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-02-2020 מ.ס. עיילבון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37288
+ },
+ {
+  "PlayerName": "קאלב דנמרק",
+  "PlayerNumber": 4,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-02-2020 מ.ס. עיילבון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37288
+ },
+ {
+  "PlayerName": "גיא גניס",
+  "PlayerNumber": 7,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-02-2020 מ.ס. עיילבון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37288
+ },
+ {
+  "PlayerName": "אלון מאירי",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-02-2020 מ.ס. עיילבון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37288
+ },
+ {
+  "PlayerName": "דימה זמליאנוכין",
+  "PlayerNumber": 9,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-02-2020 מ.ס. עיילבון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37288
+ },
+ {
+  "PlayerName": "גיא בן גל",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-02-2020 מ.ס. עיילבון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37288
+ },
+ {
+  "PlayerName": "דילן מיסרי",
+  "PlayerNumber": 12,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-02-2020 מ.ס. עיילבון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37288
+ },
+ {
+  "PlayerName": "עידן בכר",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-02-2020 מ.ס. עיילבון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37288
+ },
+ {
+  "PlayerName": "שירן ויסמן",
+  "PlayerNumber": 16,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-02-2020 מ.ס. עיילבון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37288
+ },
+ {
+  "PlayerName": "איגור גנישר",
+  "PlayerNumber": 17,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-02-2020 מ.ס. עיילבון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37288
+ },
+ {
+  "PlayerName": "גנדי סוקולוב",
+  "PlayerNumber": 18,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-02-2020 מ.ס. עיילבון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37288
+ },
+ {
+  "PlayerName": "רום עוזיאל",
+  "PlayerNumber": 1,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:22-02-2020 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37289
+ },
+ {
+  "PlayerName": "אריאל כצנלסון",
+  "PlayerNumber": 2,
+  "PlayerScore": 1,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-02-2020 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37289
+ },
+ {
+  "PlayerName": "סטניסלב נביאדומסקי",
+  "PlayerNumber": 3,
+  "PlayerScore": 12,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-02-2020 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37289
+ },
+ {
+  "PlayerName": "קאלב דנמרק",
+  "PlayerNumber": 4,
+  "PlayerScore": 11,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-02-2020 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37289
+ },
+ {
+  "PlayerName": "ג'וליאנדרו רושה",
+  "PlayerNumber": 6,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:22-02-2020 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37289
+ },
+ {
+  "PlayerName": "גיא גניס",
+  "PlayerNumber": 7,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:22-02-2020 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37289
+ },
+ {
+  "PlayerName": "אלון מאירי",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:22-02-2020 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37289
+ },
+ {
+  "PlayerName": "דימה זמליאנוכין",
+  "PlayerNumber": 9,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:22-02-2020 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37289
+ },
+ {
+  "PlayerName": "גיא בן גל",
+  "PlayerNumber": 11,
+  "PlayerScore": 12,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-02-2020 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37289
+ },
+ {
+  "PlayerName": "דילן מיסרי",
+  "PlayerNumber": 12,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:22-02-2020 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37289
+ },
+ {
+  "PlayerName": "עידן בכר",
+  "PlayerNumber": 15,
+  "PlayerScore": 5,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-02-2020 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37289
+ },
+ {
+  "PlayerName": "שירן ויסמן",
+  "PlayerNumber": 16,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-02-2020 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37289
+ },
+ {
+  "PlayerName": "איגור גנישר",
+  "PlayerNumber": 17,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-02-2020 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37289
+ },
+ {
+  "PlayerName": "גנדי סוקולוב",
+  "PlayerNumber": 18,
+  "PlayerScore": 13,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-02-2020 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37289
+ },
+ {
+  "PlayerName": "אנוש שטיפט",
+  "PlayerNumber": 1,
+  "PlayerScore": 12,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-02-2020 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37289
+ },
+ {
+  "PlayerName": "לירן ענתבי",
+  "PlayerNumber": 2,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:22-02-2020 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37289
+ },
+ {
+  "PlayerName": "רועי הולצמן",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:22-02-2020 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37289
+ },
+ {
+  "PlayerName": "ישראל רחום",
+  "PlayerNumber": 5,
+  "PlayerScore": 2,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-02-2020 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37289
+ },
+ {
+  "PlayerName": "איליה גולדרין",
+  "PlayerNumber": 6,
+  "PlayerScore": 12,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-02-2020 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37289
+ },
+ {
+  "PlayerName": "טום מלומוד",
+  "PlayerNumber": 7,
+  "PlayerScore": 4,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-02-2020 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37289
+ },
+ {
+  "PlayerName": "ירוסלב פרישמונט",
+  "PlayerNumber": 8,
+  "PlayerScore": 3,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-02-2020 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37289
+ },
+ {
+  "PlayerName": "ולדימיר ורטלקו",
+  "PlayerNumber": 9,
+  "PlayerScore": 13,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-02-2020 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37289
+ },
+ {
+  "PlayerName": "אשרף אבו רוקון",
+  "PlayerNumber": 10,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-02-2020 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37289
+ },
+ {
+  "PlayerName": "תום בנגוייב",
+  "PlayerNumber": 12,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:22-02-2020 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37289
+ },
+ {
+  "PlayerName": "גיא הולצמן",
+  "PlayerNumber": 13,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-02-2020 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37289
+ },
+ {
+  "PlayerName": "בועז עופרים",
+  "PlayerNumber": 17,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-02-2020 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37289
+ },
+ {
+  "PlayerName": "אנטולי קלישבסקי",
+  "PlayerNumber": 18,
+  "PlayerScore": 3,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-02-2020 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 37289
+ },
+ {
+  "PlayerName": "רום עוזיאל",
+  "PlayerNumber": 1,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-03-2020 הפועל מטה אשר/עכו נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37290
+ },
+ {
+  "PlayerName": "אריאל כצנלסון",
+  "PlayerNumber": 2,
+  "PlayerScore": 3,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-03-2020 הפועל מטה אשר/עכו נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37290
+ },
+ {
+  "PlayerName": "סטניסלב נביאדומסקי",
+  "PlayerNumber": 3,
+  "PlayerScore": 16,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-03-2020 הפועל מטה אשר/עכו נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37290
+ },
+ {
+  "PlayerName": "קאלב דנמרק",
+  "PlayerNumber": 4,
+  "PlayerScore": 7,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-03-2020 הפועל מטה אשר/עכו נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37290
+ },
+ {
+  "PlayerName": "גיא גניס",
+  "PlayerNumber": 7,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:01-03-2020 הפועל מטה אשר/עכו נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37290
+ },
+ {
+  "PlayerName": "אלון מאירי",
+  "PlayerNumber": 8,
+  "PlayerScore": 2,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-03-2020 הפועל מטה אשר/עכו נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37290
+ },
+ {
+  "PlayerName": "דימה זמליאנוכין",
+  "PlayerNumber": 9,
+  "PlayerScore": 8,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-03-2020 הפועל מטה אשר/עכו נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37290
+ },
+ {
+  "PlayerName": "גיא בן גל",
+  "PlayerNumber": 11,
+  "PlayerScore": 1,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-03-2020 הפועל מטה אשר/עכו נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37290
+ },
+ {
+  "PlayerName": "דילן מיסרי",
+  "PlayerNumber": 12,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-03-2020 הפועל מטה אשר/עכו נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37290
+ },
+ {
+  "PlayerName": "עידן בכר",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-03-2020 הפועל מטה אשר/עכו נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37290
+ },
+ {
+  "PlayerName": "שירן ויסמן",
+  "PlayerNumber": 16,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-03-2020 הפועל מטה אשר/עכו נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37290
+ },
+ {
+  "PlayerName": "איגור גנישר",
+  "PlayerNumber": 17,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:01-03-2020 הפועל מטה אשר/עכו נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37290
+ },
+ {
+  "PlayerName": "גנדי סוקולוב",
+  "PlayerNumber": 18,
+  "PlayerScore": 9,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-03-2020 הפועל מטה אשר/עכו נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37290
+ },
+ {
+  "PlayerName": "אלכס אוסוקין",
+  "PlayerNumber": 1,
+  "PlayerScore": 6,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-03-2020 הפועל מטה אשר/עכו נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37290
+ },
+ {
+  "PlayerName": "דניאל גלילי",
+  "PlayerNumber": 2,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-03-2020 הפועל מטה אשר/עכו נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37290
+ },
+ {
+  "PlayerName": "טיילור האנט",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:01-03-2020 הפועל מטה אשר/עכו נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37290
+ },
+ {
+  "PlayerName": "קווין פוייר",
+  "PlayerNumber": 5,
+  "PlayerScore": 13,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-03-2020 הפועל מטה אשר/עכו נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37290
+ },
+ {
+  "PlayerName": "סלבה בצ'קלה",
+  "PlayerNumber": 6,
+  "PlayerScore": 6,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-03-2020 הפועל מטה אשר/עכו נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37290
+ },
+ {
+  "PlayerName": "נועם אריאל",
+  "PlayerNumber": 7,
+  "PlayerScore": 1,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-03-2020 הפועל מטה אשר/עכו נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37290
+ },
+ {
+  "PlayerName": "גיא משעלי",
+  "PlayerNumber": 9,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:01-03-2020 הפועל מטה אשר/עכו נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37290
+ },
+ {
+  "PlayerName": "מרין לסקוב",
+  "PlayerNumber": 10,
+  "PlayerScore": 2,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-03-2020 הפועל מטה אשר/עכו נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37290
+ },
+ {
+  "PlayerName": "אומרי רויטמן",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-03-2020 הפועל מטה אשר/עכו נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37290
+ },
+ {
+  "PlayerName": "רון בן יוסף",
+  "PlayerNumber": 12,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:01-03-2020 הפועל מטה אשר/עכו נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37290
+ },
+ {
+  "PlayerName": "סבה דבש",
+  "PlayerNumber": 13,
+  "PlayerScore": 16,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-03-2020 הפועל מטה אשר/עכו נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37290
+ },
+ {
+  "PlayerName": "עידו דוד",
+  "PlayerNumber": 18,
+  "PlayerScore": 14,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-03-2020 הפועל מטה אשר/עכו נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37290
+ },
+ {
+  "PlayerName": "רום עוזיאל",
+  "PlayerNumber": 1,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:03-03-2020 מ.ס. עיילבון נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37294
+ },
+ {
+  "PlayerName": "אריאל כצנלסון",
+  "PlayerNumber": 2,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:03-03-2020 מ.ס. עיילבון נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37294
+ },
+ {
+  "PlayerName": "קאלב דנמרק",
+  "PlayerNumber": 4,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:03-03-2020 מ.ס. עיילבון נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37294
+ },
+ {
+  "PlayerName": "אלון מאירי",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:03-03-2020 מ.ס. עיילבון נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37294
+ },
+ {
+  "PlayerName": "דימה זמליאנוכין",
+  "PlayerNumber": 9,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:03-03-2020 מ.ס. עיילבון נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37294
+ },
+ {
+  "PlayerName": "גיא בן גל",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:03-03-2020 מ.ס. עיילבון נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37294
+ },
+ {
+  "PlayerName": "דילן מיסרי",
+  "PlayerNumber": 12,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:03-03-2020 מ.ס. עיילבון נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37294
+ },
+ {
+  "PlayerName": "עידן בכר",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:03-03-2020 מ.ס. עיילבון נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37294
+ },
+ {
+  "PlayerName": "שירן ויסמן",
+  "PlayerNumber": 16,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:03-03-2020 מ.ס. עיילבון נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37294
+ },
+ {
+  "PlayerName": "איגור גנישר",
+  "PlayerNumber": 17,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:03-03-2020 מ.ס. עיילבון נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37294
+ },
+ {
+  "PlayerName": "גנדי סוקולוב",
+  "PlayerNumber": 18,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:03-03-2020 מ.ס. עיילבון נגד מכבי תל אביב - גביע המדינה",
+  "_pageID": 37294
+ },
+ {
+  "PlayerName": "רום עוזיאל",
+  "PlayerNumber": 1,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:10-03-2020 מכבי תל אביב נגד הפועל עירוני קרית אתא - גביע המדינה",
+  "_pageID": 37295
+ },
+ {
+  "PlayerName": "אריאל כצנלסון",
+  "PlayerNumber": 2,
+  "PlayerScore": 4,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-03-2020 מכבי תל אביב נגד הפועל עירוני קרית אתא - גביע המדינה",
+  "_pageID": 37295
+ },
+ {
+  "PlayerName": "סטניסלב נביאדומסקי",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:10-03-2020 מכבי תל אביב נגד הפועל עירוני קרית אתא - גביע המדינה",
+  "_pageID": 37295
+ },
+ {
+  "PlayerName": "קאלב דנמרק",
+  "PlayerNumber": 4,
+  "PlayerScore": 5,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-03-2020 מכבי תל אביב נגד הפועל עירוני קרית אתא - גביע המדינה",
+  "_pageID": 37295
+ },
+ {
+  "PlayerName": "אלון מאירי",
+  "PlayerNumber": 8,
+  "PlayerScore": 10,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-03-2020 מכבי תל אביב נגד הפועל עירוני קרית אתא - גביע המדינה",
+  "_pageID": 37295
+ },
+ {
+  "PlayerName": "דימה זמליאנוכין",
+  "PlayerNumber": 9,
+  "PlayerScore": 11,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-03-2020 מכבי תל אביב נגד הפועל עירוני קרית אתא - גביע המדינה",
+  "_pageID": 37295
+ },
+ {
+  "PlayerName": "גיא בן גל",
+  "PlayerNumber": 11,
+  "PlayerScore": 12,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-03-2020 מכבי תל אביב נגד הפועל עירוני קרית אתא - גביע המדינה",
+  "_pageID": 37295
+ },
+ {
+  "PlayerName": "דילן מיסרי",
+  "PlayerNumber": 12,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:10-03-2020 מכבי תל אביב נגד הפועל עירוני קרית אתא - גביע המדינה",
+  "_pageID": 37295
+ },
+ {
+  "PlayerName": "עידן בכר",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:10-03-2020 מכבי תל אביב נגד הפועל עירוני קרית אתא - גביע המדינה",
+  "_pageID": 37295
+ },
+ {
+  "PlayerName": "שירן ויסמן",
+  "PlayerNumber": 16,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-03-2020 מכבי תל אביב נגד הפועל עירוני קרית אתא - גביע המדינה",
+  "_pageID": 37295
+ },
+ {
+  "PlayerName": "איגור גנישר",
+  "PlayerNumber": 17,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:10-03-2020 מכבי תל אביב נגד הפועל עירוני קרית אתא - גביע המדינה",
+  "_pageID": 37295
+ },
+ {
+  "PlayerName": "גנדי סוקולוב",
+  "PlayerNumber": 18,
+  "PlayerScore": 8,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-03-2020 מכבי תל אביב נגד הפועל עירוני קרית אתא - גביע המדינה",
+  "_pageID": 37295
+ },
+ {
+  "PlayerName": "אנוש שטיפט",
+  "PlayerNumber": 1,
+  "PlayerScore": 2,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-03-2020 מכבי תל אביב נגד הפועל עירוני קרית אתא - גביע המדינה",
+  "_pageID": 37295
+ },
+ {
+  "PlayerName": "רועי הולצמן",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 0,
+  "_pageName": "כדורעף:10-03-2020 מכבי תל אביב נגד הפועל עירוני קרית אתא - גביע המדינה",
+  "_pageID": 37295
+ },
+ {
+  "PlayerName": "ישראל רחום",
+  "PlayerNumber": 5,
+  "PlayerScore": 2,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-03-2020 מכבי תל אביב נגד הפועל עירוני קרית אתא - גביע המדינה",
+  "_pageID": 37295
+ },
+ {
+  "PlayerName": "איליה גולדרין",
+  "PlayerNumber": 6,
+  "PlayerScore": 12,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-03-2020 מכבי תל אביב נגד הפועל עירוני קרית אתא - גביע המדינה",
+  "_pageID": 37295
+ },
+ {
+  "PlayerName": "טום מלומוד",
+  "PlayerNumber": 7,
+  "PlayerScore": 1,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-03-2020 מכבי תל אביב נגד הפועל עירוני קרית אתא - גביע המדינה",
+  "_pageID": 37295
+ },
+ {
+  "PlayerName": "ירוסלב פרישמונט",
+  "PlayerNumber": 8,
+  "PlayerScore": 2,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-03-2020 מכבי תל אביב נגד הפועל עירוני קרית אתא - גביע המדינה",
+  "_pageID": 37295
+ },
+ {
+  "PlayerName": "ולדימיר ורטלקו",
+  "PlayerNumber": 9,
+  "PlayerScore": 12,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-03-2020 מכבי תל אביב נגד הפועל עירוני קרית אתא - גביע המדינה",
+  "_pageID": 37295
+ },
+ {
+  "PlayerName": "אשרף אבו רוקון",
+  "PlayerNumber": 10,
+  "PlayerScore": 2,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-03-2020 מכבי תל אביב נגד הפועל עירוני קרית אתא - גביע המדינה",
+  "_pageID": 37295
+ },
+ {
+  "PlayerName": "גיא הולצמן",
+  "PlayerNumber": 13,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-03-2020 מכבי תל אביב נגד הפועל עירוני קרית אתא - גביע המדינה",
+  "_pageID": 37295
+ },
+ {
+  "PlayerName": "ג'ורג' נסייר",
+  "PlayerNumber": 14,
+  "PlayerScore": 5,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-03-2020 מכבי תל אביב נגד הפועל עירוני קרית אתא - גביע המדינה",
+  "_pageID": 37295
+ },
+ {
+  "PlayerName": "בועז עופרים",
+  "PlayerNumber": 17,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-03-2020 מכבי תל אביב נגד הפועל עירוני קרית אתא - גביע המדינה",
+  "_pageID": 37295
+ },
+ {
+  "PlayerName": "אנטולי קלישבסקי",
+  "PlayerNumber": 18,
+  "PlayerScore": 2,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:10-03-2020 מכבי תל אביב נגד הפועל עירוני קרית אתא - גביע המדינה",
+  "_pageID": 37295
+ }
+]

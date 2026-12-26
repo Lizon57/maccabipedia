@@ -1,0 +1,79 @@
+[
+  {
+    "game_id": 4305,
+    "line": 7,
+    "event": "goal",
+    "how": null,
+    "minute": 4
+  },
+  {
+    "game_id": 4305,
+    "line": 1,
+    "event": "goal",
+    "how": "penalty",
+    "minute": 69
+  },
+  {
+    "game_id": 4305,
+    "line": 12,
+    "event": "goal",
+    "how": null,
+    "minute": 81
+  },
+  {
+    "game_id": 4305,
+    "line": 7,
+    "event": "goal",
+    "how": null,
+    "minute": 83
+  },
+  {
+    "game_id": 4323,
+    "line": 9,
+    "event": "goal",
+    "how": null,
+    "minute": null
+  },
+  {
+    "game_id": 4323,
+    "line": 8,
+    "event": "goal",
+    "how": null,
+    "minute": null
+  },
+  {
+    "game_id": 4323,
+    "line": 9,
+    "event": "goal",
+    "how": null,
+    "minute": 1
+  },
+  {
+    "game_id": 4323,
+    "line": 11,
+    "event": "goal",
+    "how": null,
+    "minute": 2
+  },
+  {
+    "game_id": 4323,
+    "line": 7,
+    "event": "goal",
+    "how": null,
+    "minute": 10
+  },
+  {
+    "game_id": 9814,
+    "line": 1,
+    "event": "goal",
+    "how": null,
+    "minute": null
+  },
+  {
+    "game_id": 9829,
+    "line": 1,
+    "event": "goal",
+    "how": "penalty",
+    "minute": null
+  }
+]

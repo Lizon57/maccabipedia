@@ -1,0 +1,698 @@
+[
+  {
+    "game_id": 7581,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7581,
+    "person_id": 1004,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7582,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7582,
+    "person_id": 1142,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7583,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7583,
+    "person_id": 17217,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7584,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7584,
+    "person_id": 1147,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7585,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7585,
+    "person_id": 14892,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7586,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7586,
+    "person_id": 17313,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7587,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7587,
+    "person_id": 18883,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7588,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7588,
+    "person_id": 19508,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7589,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7589,
+    "person_id": 14808,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7590,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7590,
+    "person_id": 14808,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7591,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7591,
+    "person_id": 1772,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7592,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7592,
+    "person_id": 1136,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7593,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7593,
+    "person_id": 1772,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7594,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7594,
+    "person_id": 1982,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7595,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7595,
+    "person_id": 14892,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7596,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7596,
+    "person_id": 14808,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7597,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7597,
+    "person_id": 14892,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7598,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7598,
+    "person_id": 1004,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7599,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7599,
+    "person_id": 1004,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7600,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7600,
+    "person_id": 1781,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7601,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7601,
+    "person_id": 14808,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7602,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7602,
+    "person_id": 16014,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7603,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7603,
+    "person_id": 16014,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7604,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7604,
+    "person_id": 19508,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7605,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7605,
+    "person_id": 14892,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7606,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7606,
+    "person_id": 18768,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7607,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7607,
+    "person_id": 19508,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7608,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7608,
+    "person_id": 14892,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7609,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7609,
+    "person_id": 18768,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7610,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7610,
+    "person_id": 17225,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7611,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7611,
+    "person_id": 17225,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7612,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7612,
+    "person_id": 1982,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7613,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7613,
+    "person_id": 14893,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7614,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7614,
+    "person_id": 1142,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7615,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7615,
+    "person_id": 19285,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7616,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7616,
+    "person_id": 19285,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7617,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7617,
+    "person_id": 1004,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7618,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7618,
+    "person_id": 1457,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7619,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7619,
+    "person_id": 17313,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7620,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7620,
+    "person_id": 1457,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7621,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7621,
+    "person_id": 1797,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7622,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7622,
+    "person_id": 14892,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7623,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7623,
+    "person_id": 17225,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7624,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7624,
+    "person_id": 1147,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7625,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7626,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7626,
+    "person_id": 16786,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7627,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7627,
+    "person_id": 17225,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7628,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7628,
+    "person_id": 17217,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7629,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7629,
+    "person_id": 19508,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7630,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7630,
+    "person_id": 19508,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7631,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7631,
+    "person_id": 17217,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7632,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7632,
+    "person_id": 1136,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7633,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7633,
+    "person_id": 16014,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7634,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7634,
+    "person_id": 17291,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7635,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7635,
+    "person_id": 14892,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 7636,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 7636,
+    "person_id": 1781,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 9540,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 9540,
+    "person_id": 1982,
+    "role": "head_coach",
+    "side": "opponent"
+  },
+  {
+    "game_id": 9700,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 9701,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  },
+  {
+    "game_id": 9702,
+    "person_id": 12680,
+    "role": "head_coach",
+    "side": "maccabi"
+  }
+]

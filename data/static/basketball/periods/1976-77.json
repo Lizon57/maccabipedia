@@ -28,6 +28,20 @@
     "opponent": 52
   },
   {
+    "game_id": 202,
+    "kind": "half",
+    "number": 1,
+    "maccabi": 56,
+    "opponent": 40
+  },
+  {
+    "game_id": 202,
+    "kind": "half",
+    "number": 2,
+    "maccabi": 63,
+    "opponent": 51
+  },
+  {
     "game_id": 203,
     "kind": "half",
     "number": 1,

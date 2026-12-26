@@ -56,6 +56,62 @@
     "wiki_page_name": "עונת 1993/94"
   },
   {
+    "season_id": 497,
+    "competition_id": 12,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 1499,
+    "wiki_page_name": "עונת 1997/98"
+  },
+  {
+    "season_id": 497,
+    "competition_id": 13,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 1499,
+    "wiki_page_name": "עונת 1997/98"
+  },
+  {
+    "season_id": 497,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 6",
+    "wiki_page_id": 1499,
+    "wiki_page_name": "עונת 1997/98"
+  },
+  {
+    "season_id": 498,
+    "competition_id": 12,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 1553,
+    "wiki_page_name": "עונת 2011/12"
+  },
+  {
+    "season_id": 498,
+    "competition_id": 13,
+    "edition": null,
+    "result": "סיבוב ח'",
+    "wiki_page_id": 1553,
+    "wiki_page_name": "עונת 2011/12"
+  },
+  {
+    "season_id": 498,
+    "competition_id": 18,
+    "edition": null,
+    "result": "מקום 6",
+    "wiki_page_id": 1553,
+    "wiki_page_name": "עונת 2011/12"
+  },
+  {
+    "season_id": 498,
+    "competition_id": 4079,
+    "edition": null,
+    "result": "שלב הבתים - מקום 4",
+    "wiki_page_id": 1553,
+    "wiki_page_name": "עונת 2011/12"
+  },
+  {
     "season_id": 499,
     "competition_id": 10,
     "edition": null,
@@ -94,5 +150,2189 @@
     "result": "מקום 3",
     "wiki_page_id": 23485,
     "wiki_page_name": "עונת 2021/22"
+  },
+  {
+    "season_id": 500,
+    "competition_id": 12,
+    "edition": null,
+    "result": "מקום 7",
+    "wiki_page_id": 29630,
+    "wiki_page_name": "עונת 2022/23"
+  },
+  {
+    "season_id": 500,
+    "competition_id": 13,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 29630,
+    "wiki_page_name": "עונת 2022/23"
+  },
+  {
+    "season_id": 500,
+    "competition_id": 15,
+    "edition": null,
+    "result": "מוקדמות - פלייאוף",
+    "wiki_page_id": 29630,
+    "wiki_page_name": "עונת 2022/23"
+  },
+  {
+    "season_id": 500,
+    "competition_id": 18,
+    "edition": null,
+    "result": "מקום 3",
+    "wiki_page_id": 29630,
+    "wiki_page_name": "עונת 2022/23"
+  },
+  {
+    "season_id": 501,
+    "competition_id": 10,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 49321,
+    "wiki_page_name": "עונת 2025/26"
+  },
+  {
+    "season_id": 501,
+    "competition_id": 12,
+    "edition": null,
+    "result": "מקום 5",
+    "wiki_page_id": 49321,
+    "wiki_page_name": "עונת 2025/26"
+  },
+  {
+    "season_id": 501,
+    "competition_id": 13,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 49321,
+    "wiki_page_name": "עונת 2025/26"
+  },
+  {
+    "season_id": 501,
+    "competition_id": 18,
+    "edition": null,
+    "result": "מקום 3",
+    "wiki_page_id": 49321,
+    "wiki_page_name": "עונת 2025/26"
+  },
+  {
+    "season_id": 501,
+    "competition_id": 4079,
+    "edition": null,
+    "result": "שלב הליגה - מקום 36",
+    "wiki_page_id": 49321,
+    "wiki_page_name": "עונת 2025/26"
+  },
+  {
+    "season_id": 501,
+    "competition_id": 4083,
+    "edition": null,
+    "result": "מוקדמות - סיבוב 2",
+    "wiki_page_id": 49321,
+    "wiki_page_name": "עונת 2025/26"
+  },
+  {
+    "season_id": 13869,
+    "competition_id": 4085,
+    "edition": null,
+    "result": null,
+    "wiki_page_id": 13395,
+    "wiki_page_name": "עונת 1923"
+  },
+  {
+    "season_id": 13871,
+    "competition_id": 4085,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 13397,
+    "wiki_page_name": "עונת 1925"
+  },
+  {
+    "season_id": 13872,
+    "competition_id": 4085,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 13391,
+    "wiki_page_name": "עונת 1926"
+  },
+  {
+    "season_id": 13875,
+    "competition_id": 4078,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1235,
+    "wiki_page_name": "עונת 1928/29"
+  },
+  {
+    "season_id": 13875,
+    "competition_id": 4081,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1235,
+    "wiki_page_name": "עונת 1928/29"
+  },
+  {
+    "season_id": 13876,
+    "competition_id": 4078,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1239,
+    "wiki_page_name": "עונת 1929/30"
+  },
+  {
+    "season_id": 13878,
+    "competition_id": 4078,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 1245,
+    "wiki_page_name": "עונת 1931/32"
+  },
+  {
+    "season_id": 13878,
+    "competition_id": 4080,
+    "edition": null,
+    "result": "מקום 5",
+    "wiki_page_id": 1245,
+    "wiki_page_name": "עונת 1931/32"
+  },
+  {
+    "season_id": 13879,
+    "competition_id": 4078,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1248,
+    "wiki_page_name": "עונת 1932/33"
+  },
+  {
+    "season_id": 13880,
+    "competition_id": 4078,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 1257,
+    "wiki_page_name": "עונת 1933/34"
+  },
+  {
+    "season_id": 13880,
+    "competition_id": 4080,
+    "edition": null,
+    "result": "מקום 5",
+    "wiki_page_id": 1257,
+    "wiki_page_name": "עונת 1933/34"
+  },
+  {
+    "season_id": 13881,
+    "competition_id": 4078,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 1261,
+    "wiki_page_name": "עונת 1934/35"
+  },
+  {
+    "season_id": 13881,
+    "competition_id": 4080,
+    "edition": null,
+    "result": "מקום 5",
+    "wiki_page_id": 1261,
+    "wiki_page_name": "עונת 1934/35"
+  },
+  {
+    "season_id": 13882,
+    "competition_id": 4080,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1265,
+    "wiki_page_name": "עונת 1935/36"
+  },
+  {
+    "season_id": 13883,
+    "competition_id": 4078,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 1269,
+    "wiki_page_name": "עונת 1937"
+  },
+  {
+    "season_id": 13883,
+    "competition_id": 4080,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1269,
+    "wiki_page_name": "עונת 1937"
+  },
+  {
+    "season_id": 13884,
+    "competition_id": 4078,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 1274,
+    "wiki_page_name": "עונת 1937/38"
+  },
+  {
+    "season_id": 13884,
+    "competition_id": 4080,
+    "edition": null,
+    "result": "מקום 2",
+    "wiki_page_id": 1274,
+    "wiki_page_name": "עונת 1937/38"
+  },
+  {
+    "season_id": 13886,
+    "competition_id": 4078,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 1278,
+    "wiki_page_name": "עונת 1939"
+  },
+  {
+    "season_id": 13886,
+    "competition_id": 4080,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1278,
+    "wiki_page_name": "עונת 1939"
+  },
+  {
+    "season_id": 13887,
+    "competition_id": 4080,
+    "edition": null,
+    "result": "מקום 3",
+    "wiki_page_id": 1282,
+    "wiki_page_name": "עונת 1940"
+  },
+  {
+    "season_id": 13888,
+    "competition_id": 4078,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1287,
+    "wiki_page_name": "עונת 1941"
+  },
+  {
+    "season_id": 13889,
+    "competition_id": 4078,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 1290,
+    "wiki_page_name": "עונת 1941/42"
+  },
+  {
+    "season_id": 13889,
+    "competition_id": 4080,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1290,
+    "wiki_page_name": "עונת 1941/42"
+  },
+  {
+    "season_id": 13890,
+    "competition_id": 4071,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 1299,
+    "wiki_page_name": "עונת 1943"
+  },
+  {
+    "season_id": 13891,
+    "competition_id": 4080,
+    "edition": null,
+    "result": "מקום 4",
+    "wiki_page_id": 1303,
+    "wiki_page_name": "עונת 1943/44"
+  },
+  {
+    "season_id": 13892,
+    "competition_id": 4071,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 1307,
+    "wiki_page_name": "עונת 1944/45"
+  },
+  {
+    "season_id": 13892,
+    "competition_id": 4080,
+    "edition": null,
+    "result": "מקום 8",
+    "wiki_page_id": 1307,
+    "wiki_page_name": "עונת 1944/45"
+  },
+  {
+    "season_id": 13893,
+    "competition_id": 4078,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1311,
+    "wiki_page_name": "עונת 1945/46"
+  },
+  {
+    "season_id": 13894,
+    "competition_id": 4078,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1315,
+    "wiki_page_name": "עונת 1946/47"
+  },
+  {
+    "season_id": 13894,
+    "competition_id": 4080,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1315,
+    "wiki_page_name": "עונת 1946/47"
+  },
+  {
+    "season_id": 13896,
+    "competition_id": 13,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 1321,
+    "wiki_page_name": "עונת 1949/50"
+  },
+  {
+    "season_id": 13896,
+    "competition_id": 4073,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1321,
+    "wiki_page_name": "עונת 1949/50"
+  },
+  {
+    "season_id": 13896,
+    "competition_id": 4082,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1321,
+    "wiki_page_name": "עונת 1949/50"
+  },
+  {
+    "season_id": 13897,
+    "competition_id": 4073,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 15328,
+    "wiki_page_name": "עונת 1950/51"
+  },
+  {
+    "season_id": 13898,
+    "competition_id": 13,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 1325,
+    "wiki_page_name": "עונת 1951/52"
+  },
+  {
+    "season_id": 13898,
+    "competition_id": 4082,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1325,
+    "wiki_page_name": "עונת 1951/52"
+  },
+  {
+    "season_id": 13899,
+    "competition_id": 13,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1329,
+    "wiki_page_name": "עונת 1953/54"
+  },
+  {
+    "season_id": 13899,
+    "competition_id": 4082,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1329,
+    "wiki_page_name": "עונת 1953/54"
+  },
+  {
+    "season_id": 13900,
+    "competition_id": 13,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1333,
+    "wiki_page_name": "עונת 1955"
+  },
+  {
+    "season_id": 13900,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 2",
+    "wiki_page_id": 1333,
+    "wiki_page_name": "עונת 1955"
+  },
+  {
+    "season_id": 13901,
+    "competition_id": 17,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1337,
+    "wiki_page_name": "עונת 1955/56"
+  },
+  {
+    "season_id": 13902,
+    "competition_id": 13,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 1341,
+    "wiki_page_name": "עונת 1956/57"
+  },
+  {
+    "season_id": 13902,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 3",
+    "wiki_page_id": 1341,
+    "wiki_page_name": "עונת 1956/57"
+  },
+  {
+    "season_id": 13904,
+    "competition_id": 13,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1346,
+    "wiki_page_name": "עונת 1957/58"
+  },
+  {
+    "season_id": 13904,
+    "competition_id": 17,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1346,
+    "wiki_page_name": "עונת 1957/58"
+  },
+  {
+    "season_id": 13905,
+    "competition_id": 13,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1350,
+    "wiki_page_name": "עונת 1958/59"
+  },
+  {
+    "season_id": 13905,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 3",
+    "wiki_page_id": 1350,
+    "wiki_page_name": "עונת 1958/59"
+  },
+  {
+    "season_id": 13905,
+    "competition_id": 4072,
+    "edition": null,
+    "result": "סיבוב ראשון",
+    "wiki_page_id": 1350,
+    "wiki_page_name": "עונת 1958/59"
+  },
+  {
+    "season_id": 13907,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 2",
+    "wiki_page_id": 1353,
+    "wiki_page_name": "עונת 1959/60"
+  },
+  {
+    "season_id": 13909,
+    "competition_id": 13,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 1356,
+    "wiki_page_name": "עונת 1960/61"
+  },
+  {
+    "season_id": 13909,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 4",
+    "wiki_page_id": 1356,
+    "wiki_page_name": "עונת 1960/61"
+  },
+  {
+    "season_id": 13910,
+    "competition_id": 13,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 1360,
+    "wiki_page_name": "עונת 1961/62"
+  },
+  {
+    "season_id": 13910,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 10",
+    "wiki_page_id": 1360,
+    "wiki_page_name": "עונת 1961/62"
+  },
+  {
+    "season_id": 13911,
+    "competition_id": 13,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 1363,
+    "wiki_page_name": "עונת 1962/63"
+  },
+  {
+    "season_id": 13911,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 7",
+    "wiki_page_id": 1363,
+    "wiki_page_name": "עונת 1962/63"
+  },
+  {
+    "season_id": 13912,
+    "competition_id": 13,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1370,
+    "wiki_page_name": "עונת 1963/64"
+  },
+  {
+    "season_id": 13912,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 5",
+    "wiki_page_id": 1370,
+    "wiki_page_name": "עונת 1963/64"
+  },
+  {
+    "season_id": 13913,
+    "competition_id": 13,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1376,
+    "wiki_page_name": "עונת 1964/65"
+  },
+  {
+    "season_id": 13913,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 4",
+    "wiki_page_id": 1376,
+    "wiki_page_name": "עונת 1964/65"
+  },
+  {
+    "season_id": 13914,
+    "competition_id": 10,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1380,
+    "wiki_page_name": "עונת 1965/66"
+  },
+  {
+    "season_id": 13914,
+    "competition_id": 13,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 1380,
+    "wiki_page_name": "עונת 1965/66"
+  },
+  {
+    "season_id": 13914,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 2",
+    "wiki_page_id": 1380,
+    "wiki_page_name": "עונת 1965/66"
+  },
+  {
+    "season_id": 13916,
+    "competition_id": 13,
+    "edition": "1966/67",
+    "result": "זכיה",
+    "wiki_page_id": 14909,
+    "wiki_page_name": "עונת 1966/68"
+  },
+  {
+    "season_id": 13916,
+    "competition_id": 13,
+    "edition": "1967/68",
+    "result": "שמינית גמר",
+    "wiki_page_id": 14909,
+    "wiki_page_name": "עונת 1966/68"
+  },
+  {
+    "season_id": 13916,
+    "competition_id": 17,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 14909,
+    "wiki_page_name": "עונת 1966/68"
+  },
+  {
+    "season_id": 13918,
+    "competition_id": 10,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1392,
+    "wiki_page_name": "עונת 1968/69"
+  },
+  {
+    "season_id": 13918,
+    "competition_id": 13,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 1392,
+    "wiki_page_name": "עונת 1968/69"
+  },
+  {
+    "season_id": 13918,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 2",
+    "wiki_page_id": 1392,
+    "wiki_page_name": "עונת 1968/69"
+  },
+  {
+    "season_id": 13918,
+    "competition_id": 4069,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1392,
+    "wiki_page_name": "עונת 1968/69"
+  },
+  {
+    "season_id": 13919,
+    "competition_id": 13,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1396,
+    "wiki_page_name": "עונת 1969/70"
+  },
+  {
+    "season_id": 13919,
+    "competition_id": 17,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1396,
+    "wiki_page_name": "עונת 1969/70"
+  },
+  {
+    "season_id": 13920,
+    "competition_id": 10,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 1400,
+    "wiki_page_name": "עונת 1970/71"
+  },
+  {
+    "season_id": 13920,
+    "competition_id": 13,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 1400,
+    "wiki_page_name": "עונת 1970/71"
+  },
+  {
+    "season_id": 13920,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 10",
+    "wiki_page_id": 1400,
+    "wiki_page_name": "עונת 1970/71"
+  },
+  {
+    "season_id": 13920,
+    "competition_id": 4069,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1400,
+    "wiki_page_name": "עונת 1970/71"
+  },
+  {
+    "season_id": 13921,
+    "competition_id": 13,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 1404,
+    "wiki_page_name": "עונת 1971/72"
+  },
+  {
+    "season_id": 13921,
+    "competition_id": 17,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1404,
+    "wiki_page_name": "עונת 1971/72"
+  },
+  {
+    "season_id": 13922,
+    "competition_id": 13,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 1412,
+    "wiki_page_name": "עונת 1972/73"
+  },
+  {
+    "season_id": 13922,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 4",
+    "wiki_page_id": 1412,
+    "wiki_page_name": "עונת 1972/73"
+  },
+  {
+    "season_id": 13922,
+    "competition_id": 4070,
+    "edition": null,
+    "result": "שלב הבתים - מקום 4",
+    "wiki_page_id": 1412,
+    "wiki_page_name": "עונת 1972/73"
+  },
+  {
+    "season_id": 13923,
+    "competition_id": 13,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 1416,
+    "wiki_page_name": "עונת 1973/74"
+  },
+  {
+    "season_id": 13923,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 2",
+    "wiki_page_id": 1416,
+    "wiki_page_name": "עונת 1973/74"
+  },
+  {
+    "season_id": 13925,
+    "competition_id": 13,
+    "edition": null,
+    "result": "סיבוב ד'",
+    "wiki_page_id": 1419,
+    "wiki_page_name": "עונת 1974/75"
+  },
+  {
+    "season_id": 13925,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 4",
+    "wiki_page_id": 1419,
+    "wiki_page_name": "עונת 1974/75"
+  },
+  {
+    "season_id": 13926,
+    "competition_id": 13,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 1423,
+    "wiki_page_name": "עונת 1975/76"
+  },
+  {
+    "season_id": 13926,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 7",
+    "wiki_page_id": 1423,
+    "wiki_page_name": "עונת 1975/76"
+  },
+  {
+    "season_id": 13927,
+    "competition_id": 10,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1431,
+    "wiki_page_name": "עונת 1977/78"
+  },
+  {
+    "season_id": 13927,
+    "competition_id": 11,
+    "edition": null,
+    "result": "שלב הבתים - מקום 3",
+    "wiki_page_id": 1431,
+    "wiki_page_name": "עונת 1977/78"
+  },
+  {
+    "season_id": 13927,
+    "competition_id": 13,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 1431,
+    "wiki_page_name": "עונת 1977/78"
+  },
+  {
+    "season_id": 13927,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 3",
+    "wiki_page_id": 1431,
+    "wiki_page_name": "עונת 1977/78"
+  },
+  {
+    "season_id": 13928,
+    "competition_id": 11,
+    "edition": null,
+    "result": "שלב הבתים - מקום 3",
+    "wiki_page_id": 1435,
+    "wiki_page_name": "עונת 1978/79"
+  },
+  {
+    "season_id": 13928,
+    "competition_id": 13,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 1435,
+    "wiki_page_name": "עונת 1978/79"
+  },
+  {
+    "season_id": 13928,
+    "competition_id": 17,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1435,
+    "wiki_page_name": "עונת 1978/79"
+  },
+  {
+    "season_id": 13929,
+    "competition_id": 10,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1439,
+    "wiki_page_name": "עונת 1979/80"
+  },
+  {
+    "season_id": 13929,
+    "competition_id": 13,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 1439,
+    "wiki_page_name": "עונת 1979/80"
+  },
+  {
+    "season_id": 13929,
+    "competition_id": 14,
+    "edition": null,
+    "result": "מקום 3",
+    "wiki_page_id": 1439,
+    "wiki_page_name": "עונת 1979/80"
+  },
+  {
+    "season_id": 13929,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 5",
+    "wiki_page_id": 1439,
+    "wiki_page_name": "עונת 1979/80"
+  },
+  {
+    "season_id": 13930,
+    "competition_id": 11,
+    "edition": null,
+    "result": "שלב הבתים - מקום 4",
+    "wiki_page_id": 1445,
+    "wiki_page_name": "עונת 1980/81"
+  },
+  {
+    "season_id": 13930,
+    "competition_id": 13,
+    "edition": null,
+    "result": "סיבוב ז'",
+    "wiki_page_id": 1445,
+    "wiki_page_name": "עונת 1980/81"
+  },
+  {
+    "season_id": 13930,
+    "competition_id": 14,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 1445,
+    "wiki_page_name": "עונת 1980/81"
+  },
+  {
+    "season_id": 13930,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 8",
+    "wiki_page_id": 1445,
+    "wiki_page_name": "עונת 1980/81"
+  },
+  {
+    "season_id": 13931,
+    "competition_id": 13,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 1450,
+    "wiki_page_name": "עונת 1981/82"
+  },
+  {
+    "season_id": 13931,
+    "competition_id": 14,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 1450,
+    "wiki_page_name": "עונת 1981/82"
+  },
+  {
+    "season_id": 13931,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 8",
+    "wiki_page_id": 1450,
+    "wiki_page_name": "עונת 1981/82"
+  },
+  {
+    "season_id": 13932,
+    "competition_id": 13,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 1452,
+    "wiki_page_name": "עונת 1982/83"
+  },
+  {
+    "season_id": 13932,
+    "competition_id": 14,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1452,
+    "wiki_page_name": "עונת 1982/83"
+  },
+  {
+    "season_id": 13932,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 5",
+    "wiki_page_id": 1452,
+    "wiki_page_name": "עונת 1982/83"
+  },
+  {
+    "season_id": 13933,
+    "competition_id": 13,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 1455,
+    "wiki_page_name": "עונת 1983/84"
+  },
+  {
+    "season_id": 13933,
+    "competition_id": 14,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 1455,
+    "wiki_page_name": "עונת 1983/84"
+  },
+  {
+    "season_id": 13933,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 5",
+    "wiki_page_id": 1455,
+    "wiki_page_name": "עונת 1983/84"
+  },
+  {
+    "season_id": 13934,
+    "competition_id": 12,
+    "edition": null,
+    "result": "שלב הבתים - מקום 4",
+    "wiki_page_id": 1458,
+    "wiki_page_name": "עונת 1984/85"
+  },
+  {
+    "season_id": 13934,
+    "competition_id": 13,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 1458,
+    "wiki_page_name": "עונת 1984/85"
+  },
+  {
+    "season_id": 13934,
+    "competition_id": 14,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1458,
+    "wiki_page_name": "עונת 1984/85"
+  },
+  {
+    "season_id": 13934,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 7",
+    "wiki_page_id": 1458,
+    "wiki_page_name": "עונת 1984/85"
+  },
+  {
+    "season_id": 13935,
+    "competition_id": 12,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 1461,
+    "wiki_page_name": "עונת 1985/86"
+  },
+  {
+    "season_id": 13935,
+    "competition_id": 13,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 1461,
+    "wiki_page_name": "עונת 1985/86"
+  },
+  {
+    "season_id": 13935,
+    "competition_id": 14,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1461,
+    "wiki_page_name": "עונת 1985/86"
+  },
+  {
+    "season_id": 13935,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 3",
+    "wiki_page_id": 1461,
+    "wiki_page_name": "עונת 1985/86"
+  },
+  {
+    "season_id": 13936,
+    "competition_id": 12,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 1464,
+    "wiki_page_name": "עונת 1986/87"
+  },
+  {
+    "season_id": 13936,
+    "competition_id": 13,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1464,
+    "wiki_page_name": "עונת 1986/87"
+  },
+  {
+    "season_id": 13936,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 3",
+    "wiki_page_id": 1464,
+    "wiki_page_name": "עונת 1986/87"
+  },
+  {
+    "season_id": 13936,
+    "competition_id": 4074,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1464,
+    "wiki_page_name": "עונת 1986/87"
+  },
+  {
+    "season_id": 13937,
+    "competition_id": 12,
+    "edition": null,
+    "result": "שלב הבתים - מקום 4",
+    "wiki_page_id": 1467,
+    "wiki_page_name": "עונת 1987/88"
+  },
+  {
+    "season_id": 13937,
+    "competition_id": 13,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1467,
+    "wiki_page_name": "עונת 1987/88"
+  },
+  {
+    "season_id": 13937,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 12",
+    "wiki_page_id": 1467,
+    "wiki_page_name": "עונת 1987/88"
+  },
+  {
+    "season_id": 13937,
+    "competition_id": 4074,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1467,
+    "wiki_page_name": "עונת 1987/88"
+  },
+  {
+    "season_id": 13938,
+    "competition_id": 10,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1470,
+    "wiki_page_name": "עונת 1988/89"
+  },
+  {
+    "season_id": 13938,
+    "competition_id": 12,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 1470,
+    "wiki_page_name": "עונת 1988/89"
+  },
+  {
+    "season_id": 13938,
+    "competition_id": 13,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 1470,
+    "wiki_page_name": "עונת 1988/89"
+  },
+  {
+    "season_id": 13938,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 8",
+    "wiki_page_id": 1470,
+    "wiki_page_name": "עונת 1988/89"
+  },
+  {
+    "season_id": 13939,
+    "competition_id": 12,
+    "edition": null,
+    "result": "שלב הבתים - מקום 2",
+    "wiki_page_id": 1473,
+    "wiki_page_name": "עונת 1989/90"
+  },
+  {
+    "season_id": 13939,
+    "competition_id": 13,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 1473,
+    "wiki_page_name": "עונת 1989/90"
+  },
+  {
+    "season_id": 13939,
+    "competition_id": 14,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1473,
+    "wiki_page_name": "עונת 1989/90"
+  },
+  {
+    "season_id": 13939,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 4",
+    "wiki_page_id": 1473,
+    "wiki_page_name": "עונת 1989/90"
+  },
+  {
+    "season_id": 13940,
+    "competition_id": 12,
+    "edition": null,
+    "result": "שלב הבתים - מקום 3",
+    "wiki_page_id": 1476,
+    "wiki_page_name": "עונת 1990/91"
+  },
+  {
+    "season_id": 13940,
+    "competition_id": 13,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 1476,
+    "wiki_page_name": "עונת 1990/91"
+  },
+  {
+    "season_id": 13940,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 5",
+    "wiki_page_id": 1476,
+    "wiki_page_name": "עונת 1990/91"
+  },
+  {
+    "season_id": 13941,
+    "competition_id": 12,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 1481,
+    "wiki_page_name": "עונת 1991/92"
+  },
+  {
+    "season_id": 13941,
+    "competition_id": 13,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 1481,
+    "wiki_page_name": "עונת 1991/92"
+  },
+  {
+    "season_id": 13941,
+    "competition_id": 14,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 1481,
+    "wiki_page_name": "עונת 1991/92"
+  },
+  {
+    "season_id": 13941,
+    "competition_id": 17,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1481,
+    "wiki_page_name": "עונת 1991/92"
+  },
+  {
+    "season_id": 13942,
+    "competition_id": 12,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1484,
+    "wiki_page_name": "עונת 1992/93"
+  },
+  {
+    "season_id": 13942,
+    "competition_id": 13,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 1484,
+    "wiki_page_name": "עונת 1992/93"
+  },
+  {
+    "season_id": 13942,
+    "competition_id": 14,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1484,
+    "wiki_page_name": "עונת 1992/93"
+  },
+  {
+    "season_id": 13942,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 2",
+    "wiki_page_id": 1484,
+    "wiki_page_name": "עונת 1992/93"
+  },
+  {
+    "season_id": 13942,
+    "competition_id": 4083,
+    "edition": null,
+    "result": "מוקדמות - סיבוב 1",
+    "wiki_page_id": 1484,
+    "wiki_page_name": "עונת 1992/93"
+  },
+  {
+    "season_id": 13943,
+    "competition_id": 12,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 1490,
+    "wiki_page_name": "עונת 1994/95"
+  },
+  {
+    "season_id": 13943,
+    "competition_id": 13,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 1490,
+    "wiki_page_name": "עונת 1994/95"
+  },
+  {
+    "season_id": 13943,
+    "competition_id": 14,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1490,
+    "wiki_page_name": "עונת 1994/95"
+  },
+  {
+    "season_id": 13943,
+    "competition_id": 17,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1490,
+    "wiki_page_name": "עונת 1994/95"
+  },
+  {
+    "season_id": 13943,
+    "competition_id": 4068,
+    "edition": null,
+    "result": "סיבוב ראשון",
+    "wiki_page_id": 1490,
+    "wiki_page_name": "עונת 1994/95"
+  },
+  {
+    "season_id": 13944,
+    "competition_id": 12,
+    "edition": null,
+    "result": "שלב הבתים - מקום 2",
+    "wiki_page_id": 1493,
+    "wiki_page_name": "עונת 1995/96"
+  },
+  {
+    "season_id": 13944,
+    "competition_id": 13,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1493,
+    "wiki_page_name": "עונת 1995/96"
+  },
+  {
+    "season_id": 13944,
+    "competition_id": 17,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1493,
+    "wiki_page_name": "עונת 1995/96"
+  },
+  {
+    "season_id": 13944,
+    "competition_id": 4083,
+    "edition": null,
+    "result": "מוקדמות - סיבוב 1",
+    "wiki_page_id": 1493,
+    "wiki_page_name": "עונת 1995/96"
+  },
+  {
+    "season_id": 13945,
+    "competition_id": 12,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 1496,
+    "wiki_page_name": "עונת 1996/97"
+  },
+  {
+    "season_id": 13945,
+    "competition_id": 13,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 1496,
+    "wiki_page_name": "עונת 1996/97"
+  },
+  {
+    "season_id": 13945,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 6",
+    "wiki_page_id": 1496,
+    "wiki_page_name": "עונת 1996/97"
+  },
+  {
+    "season_id": 13945,
+    "competition_id": 4067,
+    "edition": null,
+    "result": "סיבוב 1",
+    "wiki_page_id": 1496,
+    "wiki_page_name": "עונת 1996/97"
+  },
+  {
+    "season_id": 13945,
+    "competition_id": 4083,
+    "edition": null,
+    "result": "מוקדמות - סיבוב 1",
+    "wiki_page_id": 1496,
+    "wiki_page_name": "עונת 1996/97"
+  },
+  {
+    "season_id": 13946,
+    "competition_id": 12,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1502,
+    "wiki_page_name": "עונת 1998/99"
+  },
+  {
+    "season_id": 13946,
+    "competition_id": 13,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 1502,
+    "wiki_page_name": "עונת 1998/99"
+  },
+  {
+    "season_id": 13946,
+    "competition_id": 17,
+    "edition": null,
+    "result": "מקום 2",
+    "wiki_page_id": 1502,
+    "wiki_page_name": "עונת 1998/99"
+  },
+  {
+    "season_id": 13947,
+    "competition_id": 12,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 1510,
+    "wiki_page_name": "עונת 1999/00"
+  },
+  {
+    "season_id": 13947,
+    "competition_id": 13,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 1510,
+    "wiki_page_name": "עונת 1999/00"
+  },
+  {
+    "season_id": 13947,
+    "competition_id": 18,
+    "edition": null,
+    "result": "מקום 6",
+    "wiki_page_id": 1510,
+    "wiki_page_name": "עונת 1999/00"
+  },
+  {
+    "season_id": 13947,
+    "competition_id": 4067,
+    "edition": null,
+    "result": "סיבוב 1",
+    "wiki_page_id": 1510,
+    "wiki_page_name": "עונת 1999/00"
+  },
+  {
+    "season_id": 13948,
+    "competition_id": 12,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 1513,
+    "wiki_page_name": "עונת 2000/01"
+  },
+  {
+    "season_id": 13948,
+    "competition_id": 13,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1513,
+    "wiki_page_name": "עונת 2000/01"
+  },
+  {
+    "season_id": 13948,
+    "competition_id": 18,
+    "edition": null,
+    "result": "מקום 4",
+    "wiki_page_id": 1513,
+    "wiki_page_name": "עונת 2000/01"
+  },
+  {
+    "season_id": 13949,
+    "competition_id": 12,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 1516,
+    "wiki_page_name": "עונת 2001/02"
+  },
+  {
+    "season_id": 13949,
+    "competition_id": 13,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1516,
+    "wiki_page_name": "עונת 2001/02"
+  },
+  {
+    "season_id": 13949,
+    "competition_id": 18,
+    "edition": null,
+    "result": "מקום 3",
+    "wiki_page_id": 1516,
+    "wiki_page_name": "עונת 2001/02"
+  },
+  {
+    "season_id": 13949,
+    "competition_id": 4067,
+    "edition": null,
+    "result": "סיבוב 2",
+    "wiki_page_id": 1516,
+    "wiki_page_name": "עונת 2001/02"
+  },
+  {
+    "season_id": 13950,
+    "competition_id": 12,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 1520,
+    "wiki_page_name": "עונת 2002/03"
+  },
+  {
+    "season_id": 13950,
+    "competition_id": 13,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 1520,
+    "wiki_page_name": "עונת 2002/03"
+  },
+  {
+    "season_id": 13950,
+    "competition_id": 18,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1520,
+    "wiki_page_name": "עונת 2002/03"
+  },
+  {
+    "season_id": 13950,
+    "competition_id": 4067,
+    "edition": null,
+    "result": "סיבוב 1",
+    "wiki_page_id": 1520,
+    "wiki_page_name": "עונת 2002/03"
+  },
+  {
+    "season_id": 13951,
+    "competition_id": 12,
+    "edition": null,
+    "result": "שלב הבתים",
+    "wiki_page_id": 1523,
+    "wiki_page_name": "עונת 2003/04"
+  },
+  {
+    "season_id": 13951,
+    "competition_id": 13,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 1523,
+    "wiki_page_name": "עונת 2003/04"
+  },
+  {
+    "season_id": 13951,
+    "competition_id": 18,
+    "edition": null,
+    "result": "מקום 2",
+    "wiki_page_id": 1523,
+    "wiki_page_name": "עונת 2003/04"
+  },
+  {
+    "season_id": 13951,
+    "competition_id": 4083,
+    "edition": null,
+    "result": "מוקדמות - סיבוב 2",
+    "wiki_page_id": 1523,
+    "wiki_page_name": "עונת 2003/04"
+  },
+  {
+    "season_id": 13952,
+    "competition_id": 12,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 1526,
+    "wiki_page_name": "עונת 2004/05"
+  },
+  {
+    "season_id": 13952,
+    "competition_id": 13,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1526,
+    "wiki_page_name": "עונת 2004/05"
+  },
+  {
+    "season_id": 13952,
+    "competition_id": 18,
+    "edition": null,
+    "result": "מקום 8",
+    "wiki_page_id": 1526,
+    "wiki_page_name": "עונת 2004/05"
+  },
+  {
+    "season_id": 13952,
+    "competition_id": 4083,
+    "edition": null,
+    "result": "בתים - מקום 4",
+    "wiki_page_id": 1526,
+    "wiki_page_name": "עונת 2004/05"
+  },
+  {
+    "season_id": 13953,
+    "competition_id": 12,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 1529,
+    "wiki_page_name": "עונת 2005/06"
+  },
+  {
+    "season_id": 13953,
+    "competition_id": 13,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 1529,
+    "wiki_page_name": "עונת 2005/06"
+  },
+  {
+    "season_id": 13953,
+    "competition_id": 18,
+    "edition": null,
+    "result": "מקום 6",
+    "wiki_page_id": 1529,
+    "wiki_page_name": "עונת 2005/06"
+  },
+  {
+    "season_id": 13953,
+    "competition_id": 4067,
+    "edition": null,
+    "result": "מוקדמות - סיבוב 2",
+    "wiki_page_id": 1529,
+    "wiki_page_name": "עונת 2005/06"
+  },
+  {
+    "season_id": 13954,
+    "competition_id": 12,
+    "edition": null,
+    "result": "שלב הבתים - מקום 5",
+    "wiki_page_id": 1531,
+    "wiki_page_name": "עונת 2006/07"
+  },
+  {
+    "season_id": 13954,
+    "competition_id": 13,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 1531,
+    "wiki_page_name": "עונת 2006/07"
+  },
+  {
+    "season_id": 13954,
+    "competition_id": 18,
+    "edition": null,
+    "result": "מקום 3",
+    "wiki_page_id": 1531,
+    "wiki_page_name": "עונת 2006/07"
+  },
+  {
+    "season_id": 13955,
+    "competition_id": 12,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 1534,
+    "wiki_page_name": "עונת 2007/08"
+  },
+  {
+    "season_id": 13955,
+    "competition_id": 13,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 1534,
+    "wiki_page_name": "עונת 2007/08"
+  },
+  {
+    "season_id": 13955,
+    "competition_id": 18,
+    "edition": null,
+    "result": "מקום 6",
+    "wiki_page_id": 1534,
+    "wiki_page_name": "עונת 2007/08"
+  },
+  {
+    "season_id": 13955,
+    "competition_id": 4067,
+    "edition": null,
+    "result": "מוקדמות - סיבוב 2",
+    "wiki_page_id": 1534,
+    "wiki_page_name": "עונת 2007/08"
+  },
+  {
+    "season_id": 13956,
+    "competition_id": 12,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1539,
+    "wiki_page_name": "עונת 2008/09"
+  },
+  {
+    "season_id": 13956,
+    "competition_id": 13,
+    "edition": null,
+    "result": "סיבוב ט'",
+    "wiki_page_id": 1539,
+    "wiki_page_name": "עונת 2008/09"
+  },
+  {
+    "season_id": 13956,
+    "competition_id": 18,
+    "edition": null,
+    "result": "מקום 6",
+    "wiki_page_id": 1539,
+    "wiki_page_name": "עונת 2008/09"
+  },
+  {
+    "season_id": 13957,
+    "competition_id": 12,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 1542,
+    "wiki_page_name": "עונת 2009/10"
+  },
+  {
+    "season_id": 13957,
+    "competition_id": 13,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 1542,
+    "wiki_page_name": "עונת 2009/10"
+  },
+  {
+    "season_id": 13957,
+    "competition_id": 18,
+    "edition": null,
+    "result": "מקום 3",
+    "wiki_page_id": 1542,
+    "wiki_page_name": "עונת 2009/10"
+  },
+  {
+    "season_id": 13958,
+    "competition_id": 12,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 1546,
+    "wiki_page_name": "עונת 2010/11"
+  },
+  {
+    "season_id": 13958,
+    "competition_id": 13,
+    "edition": null,
+    "result": "סיבוב ח'",
+    "wiki_page_id": 1546,
+    "wiki_page_name": "עונת 2010/11"
+  },
+  {
+    "season_id": 13958,
+    "competition_id": 18,
+    "edition": null,
+    "result": "מקום 3",
+    "wiki_page_id": 1546,
+    "wiki_page_name": "עונת 2010/11"
+  },
+  {
+    "season_id": 13958,
+    "competition_id": 4079,
+    "edition": null,
+    "result": "מוקדמות - פלייאוף",
+    "wiki_page_id": 1546,
+    "wiki_page_name": "עונת 2010/11"
+  },
+  {
+    "season_id": 13959,
+    "competition_id": 12,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 1556,
+    "wiki_page_name": "עונת 2012/13"
+  },
+  {
+    "season_id": 13959,
+    "competition_id": 13,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 1556,
+    "wiki_page_name": "עונת 2012/13"
+  },
+  {
+    "season_id": 13959,
+    "competition_id": 18,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1556,
+    "wiki_page_name": "עונת 2012/13"
+  },
+  {
+    "season_id": 13960,
+    "competition_id": 13,
+    "edition": null,
+    "result": "סיבוב ח'",
+    "wiki_page_id": 1559,
+    "wiki_page_name": "עונת 2013/14"
+  },
+  {
+    "season_id": 13960,
+    "competition_id": 18,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1559,
+    "wiki_page_name": "עונת 2013/14"
+  },
+  {
+    "season_id": 13960,
+    "competition_id": 4079,
+    "edition": null,
+    "result": "32 האחרונות",
+    "wiki_page_id": 1559,
+    "wiki_page_name": "עונת 2013/14"
+  },
+  {
+    "season_id": 13960,
+    "competition_id": 4083,
+    "edition": null,
+    "result": "מוקדמות - סיבוב 3",
+    "wiki_page_id": 1559,
+    "wiki_page_name": "עונת 2013/14"
+  },
+  {
+    "season_id": 13961,
+    "competition_id": 12,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1562,
+    "wiki_page_name": "עונת 2014/15"
+  },
+  {
+    "season_id": 13961,
+    "competition_id": 13,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1562,
+    "wiki_page_name": "עונת 2014/15"
+  },
+  {
+    "season_id": 13961,
+    "competition_id": 18,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1562,
+    "wiki_page_name": "עונת 2014/15"
+  },
+  {
+    "season_id": 13961,
+    "competition_id": 4079,
+    "edition": null,
+    "result": "מוקדמות - פלייאוף",
+    "wiki_page_id": 1562,
+    "wiki_page_name": "עונת 2014/15"
+  },
+  {
+    "season_id": 13961,
+    "competition_id": 4083,
+    "edition": null,
+    "result": "מוקדמות - סיבוב 3",
+    "wiki_page_id": 1562,
+    "wiki_page_name": "עונת 2014/15"
+  },
+  {
+    "season_id": 13962,
+    "competition_id": 10,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 1566,
+    "wiki_page_name": "עונת 2015/16"
+  },
+  {
+    "season_id": 13962,
+    "competition_id": 12,
+    "edition": null,
+    "result": "שלב הבתים - מקום 3",
+    "wiki_page_id": 1566,
+    "wiki_page_name": "עונת 2015/16"
+  },
+  {
+    "season_id": 13962,
+    "competition_id": 13,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 1566,
+    "wiki_page_name": "עונת 2015/16"
+  },
+  {
+    "season_id": 13962,
+    "competition_id": 18,
+    "edition": null,
+    "result": "מקום 2",
+    "wiki_page_id": 1566,
+    "wiki_page_name": "עונת 2015/16"
+  },
+  {
+    "season_id": 13962,
+    "competition_id": 4083,
+    "edition": null,
+    "result": "שלב הבתים - מקום 4",
+    "wiki_page_id": 1566,
+    "wiki_page_name": "עונת 2015/16"
+  },
+  {
+    "season_id": 13963,
+    "competition_id": 12,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 1569,
+    "wiki_page_name": "עונת 2016/17"
+  },
+  {
+    "season_id": 13963,
+    "competition_id": 13,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 1569,
+    "wiki_page_name": "עונת 2016/17"
+  },
+  {
+    "season_id": 13963,
+    "competition_id": 18,
+    "edition": null,
+    "result": "מקום 2",
+    "wiki_page_id": 1569,
+    "wiki_page_name": "עונת 2016/17"
+  },
+  {
+    "season_id": 13963,
+    "competition_id": 4079,
+    "edition": null,
+    "result": "שלב הבתים - מקום 3",
+    "wiki_page_id": 1569,
+    "wiki_page_name": "עונת 2016/17"
+  },
+  {
+    "season_id": 13964,
+    "competition_id": 12,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1571,
+    "wiki_page_name": "עונת 2017/18"
+  },
+  {
+    "season_id": 13964,
+    "competition_id": 13,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 1571,
+    "wiki_page_name": "עונת 2017/18"
+  },
+  {
+    "season_id": 13964,
+    "competition_id": 18,
+    "edition": null,
+    "result": "מקום 2",
+    "wiki_page_id": 1571,
+    "wiki_page_name": "עונת 2017/18"
+  },
+  {
+    "season_id": 13964,
+    "competition_id": 4079,
+    "edition": null,
+    "result": "שלב הבתים - מקום 4",
+    "wiki_page_id": 1571,
+    "wiki_page_name": "עונת 2017/18"
+  },
+  {
+    "season_id": 13965,
+    "competition_id": 12,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1575,
+    "wiki_page_name": "עונת 2018/19"
+  },
+  {
+    "season_id": 13965,
+    "competition_id": 13,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 1575,
+    "wiki_page_name": "עונת 2018/19"
+  },
+  {
+    "season_id": 13965,
+    "competition_id": 18,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 1575,
+    "wiki_page_name": "עונת 2018/19"
+  },
+  {
+    "season_id": 13965,
+    "competition_id": 4079,
+    "edition": null,
+    "result": "מוקדמות - פלייאוף",
+    "wiki_page_id": 1575,
+    "wiki_page_name": "עונת 2018/19"
+  },
+  {
+    "season_id": 13966,
+    "competition_id": 10,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 13611,
+    "wiki_page_name": "עונת 2019/20"
+  },
+  {
+    "season_id": 13966,
+    "competition_id": 12,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 13611,
+    "wiki_page_name": "עונת 2019/20"
+  },
+  {
+    "season_id": 13966,
+    "competition_id": 13,
+    "edition": null,
+    "result": "סיבוב ח'",
+    "wiki_page_id": 13611,
+    "wiki_page_name": "עונת 2019/20"
+  },
+  {
+    "season_id": 13966,
+    "competition_id": 18,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 13611,
+    "wiki_page_name": "עונת 2019/20"
+  },
+  {
+    "season_id": 13966,
+    "competition_id": 4079,
+    "edition": null,
+    "result": "מוקדמות - סיבוב 3",
+    "wiki_page_id": 13611,
+    "wiki_page_name": "עונת 2019/20"
+  },
+  {
+    "season_id": 13966,
+    "competition_id": 4083,
+    "edition": null,
+    "result": "מוקדמות - סיבוב 2",
+    "wiki_page_id": 13611,
+    "wiki_page_name": "עונת 2019/20"
+  },
+  {
+    "season_id": 13967,
+    "competition_id": 10,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 16959,
+    "wiki_page_name": "עונת 2020/21"
+  },
+  {
+    "season_id": 13967,
+    "competition_id": 12,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 16959,
+    "wiki_page_name": "עונת 2020/21"
+  },
+  {
+    "season_id": 13967,
+    "competition_id": 13,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 16959,
+    "wiki_page_name": "עונת 2020/21"
+  },
+  {
+    "season_id": 13967,
+    "competition_id": 18,
+    "edition": null,
+    "result": "מקום 2",
+    "wiki_page_id": 16959,
+    "wiki_page_name": "עונת 2020/21"
+  },
+  {
+    "season_id": 13967,
+    "competition_id": 4079,
+    "edition": null,
+    "result": "32 האחרונות",
+    "wiki_page_id": 16959,
+    "wiki_page_name": "עונת 2020/21"
+  },
+  {
+    "season_id": 13967,
+    "competition_id": 4083,
+    "edition": null,
+    "result": "מוקדמות - פלייאוף",
+    "wiki_page_id": 16959,
+    "wiki_page_name": "עונת 2020/21"
+  },
+  {
+    "season_id": 13968,
+    "competition_id": 12,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 35689,
+    "wiki_page_name": "עונת 2023/24"
+  },
+  {
+    "season_id": 13968,
+    "competition_id": 13,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 35689,
+    "wiki_page_name": "עונת 2023/24"
+  },
+  {
+    "season_id": 13968,
+    "competition_id": 15,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 35689,
+    "wiki_page_name": "עונת 2023/24"
+  },
+  {
+    "season_id": 13968,
+    "competition_id": 18,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 35689,
+    "wiki_page_name": "עונת 2023/24"
+  },
+  {
+    "season_id": 13969,
+    "competition_id": 10,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 40821,
+    "wiki_page_name": "עונת 2024/25"
+  },
+  {
+    "season_id": 13969,
+    "competition_id": 12,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 40821,
+    "wiki_page_name": "עונת 2024/25"
+  },
+  {
+    "season_id": 13969,
+    "competition_id": 13,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 40821,
+    "wiki_page_name": "עונת 2024/25"
+  },
+  {
+    "season_id": 13969,
+    "competition_id": 18,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 40821,
+    "wiki_page_name": "עונת 2024/25"
+  },
+  {
+    "season_id": 13969,
+    "competition_id": 4079,
+    "edition": null,
+    "result": "שלב הליגה - מקום 29",
+    "wiki_page_id": 40821,
+    "wiki_page_name": "עונת 2024/25"
+  },
+  {
+    "season_id": 13969,
+    "competition_id": 4083,
+    "edition": null,
+    "result": "מוקדמות - סיבוב 2",
+    "wiki_page_id": 40821,
+    "wiki_page_name": "עונת 2024/25"
+  },
+  {
+    "season_id": 13970,
+    "competition_id": 10,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 63596,
+    "wiki_page_name": "עונת 2026/27"
+  },
+  {
+    "season_id": 13970,
+    "competition_id": 12,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 63596,
+    "wiki_page_name": "עונת 2026/27"
+  },
+  {
+    "season_id": 13970,
+    "competition_id": 15,
+    "edition": null,
+    "result": "מוקדמות - פלייאוף",
+    "wiki_page_id": 63596,
+    "wiki_page_name": "עונת 2026/27"
+  },
+  {
+    "season_id": 13970,
+    "competition_id": 4079,
+    "edition": null,
+    "result": "מוקדמות - סיבוב 3",
+    "wiki_page_id": 63596,
+    "wiki_page_name": "עונת 2026/27"
   }
 ]

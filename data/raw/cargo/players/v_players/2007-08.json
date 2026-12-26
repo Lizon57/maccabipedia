@@ -1,0 +1,2945 @@
+[
+ {
+  "PlayerName": "עמר פלג רובינשטיין",
+  "PlayerNumber": 4,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-03-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36560
+ },
+ {
+  "PlayerName": "עמרי שוורץ",
+  "PlayerNumber": 5,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-03-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36560
+ },
+ {
+  "PlayerName": "זיו בר נצר",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-03-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36560
+ },
+ {
+  "PlayerName": "אריאל הילמן",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-03-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36561
+ },
+ {
+  "PlayerName": "עמר פלג רובינשטיין",
+  "PlayerNumber": 4,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-03-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36561
+ },
+ {
+  "PlayerName": "עמרי שוורץ",
+  "PlayerNumber": 5,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-03-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36561
+ },
+ {
+  "PlayerName": "ניקו אפרון",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-03-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36561
+ },
+ {
+  "PlayerName": "הרנן זוראבסקי",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-03-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36561
+ },
+ {
+  "PlayerName": "שון פייגה",
+  "PlayerNumber": 12,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-03-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36561
+ },
+ {
+  "PlayerName": "מרטין אפרון",
+  "PlayerNumber": 14,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-03-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36561
+ },
+ {
+  "PlayerName": "עומר דננברג",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-03-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36561
+ },
+ {
+  "PlayerName": "זגרנקו",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-03-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36561
+ },
+ {
+  "PlayerName": "ויסוצקי",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-03-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36561
+ },
+ {
+  "PlayerName": "זיו  בר נצר",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-03-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36561
+ },
+ {
+  "PlayerName": "אושנקו",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-03-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36561
+ },
+ {
+  "PlayerName": "קוטקין",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-03-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36561
+ },
+ {
+  "PlayerName": "גולין",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-03-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36561
+ },
+ {
+  "PlayerName": "שחר הרטמן",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:25-03-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36561
+ },
+ {
+  "PlayerName": "אולג מושנקו",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:29-03-2008 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36562
+ },
+ {
+  "PlayerName": "שון פייגה",
+  "PlayerNumber": 7,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:27-11-2007 מכבי תל אביב נגד א.ס. רמת השרון - ליגת העל",
+  "_pageID": 36574
+ },
+ {
+  "PlayerName": "אריאל הילמן",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:06-11-2007 מכבי ארזים רעננה נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36586
+ },
+ {
+  "PlayerName": "עמר פלג רובינשטיין",
+  "PlayerNumber": 4,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:06-11-2007 מכבי ארזים רעננה נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36586
+ },
+ {
+  "PlayerName": "עמרי שוורץ",
+  "PlayerNumber": 5,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:06-11-2007 מכבי ארזים רעננה נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36586
+ },
+ {
+  "PlayerName": "פבלו פרסניאנקו",
+  "PlayerNumber": 6,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:06-11-2007 מכבי ארזים רעננה נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36586
+ },
+ {
+  "PlayerName": "ניקו אפרון",
+  "PlayerNumber": 14,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:06-11-2007 מכבי ארזים רעננה נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36586
+ },
+ {
+  "PlayerName": "שון פייגה",
+  "PlayerNumber": 12,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:06-11-2007 מכבי ארזים רעננה נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36586
+ },
+ {
+  "PlayerName": "מרטין אפרון",
+  "PlayerNumber": 14,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:06-11-2007 מכבי ארזים רעננה נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36586
+ },
+ {
+  "PlayerName": "עומר דננברג",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:06-11-2007 מכבי ארזים רעננה נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36586
+ },
+ {
+  "PlayerName": "דה פאולה",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:06-11-2007 מכבי ארזים רעננה נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36586
+ },
+ {
+  "PlayerName": "הימלפרב",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:06-11-2007 מכבי ארזים רעננה נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36586
+ },
+ {
+  "PlayerName": "אודי צל ציון",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:06-11-2007 מכבי ארזים רעננה נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36586
+ },
+ {
+  "PlayerName": "יקי זילכה",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:06-11-2007 מכבי ארזים רעננה נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36586
+ },
+ {
+  "PlayerName": "ששון",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:06-11-2007 מכבי ארזים רעננה נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36586
+ },
+ {
+  "PlayerName": "גומז",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:06-11-2007 מכבי ארזים רעננה נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36586
+ },
+ {
+  "PlayerName": "בן בסט",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:06-11-2007 מכבי ארזים רעננה נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36586
+ },
+ {
+  "PlayerName": "אריאל הילמן",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-10-2007 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36587
+ },
+ {
+  "PlayerName": "עמר פלג רובינשטיין",
+  "PlayerNumber": 4,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-10-2007 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36587
+ },
+ {
+  "PlayerName": "עמרי שוורץ",
+  "PlayerNumber": 5,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-10-2007 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36587
+ },
+ {
+  "PlayerName": "ניקו אפרון",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-10-2007 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36587
+ },
+ {
+  "PlayerName": "הרנן זוראבסקי",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-10-2007 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36587
+ },
+ {
+  "PlayerName": "מרטין אפרון",
+  "PlayerNumber": 14,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-10-2007 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36587
+ },
+ {
+  "PlayerName": "עומר דננברג",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-10-2007 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36587
+ },
+ {
+  "PlayerName": "ברנצר",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-10-2007 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36587
+ },
+ {
+  "PlayerName": "קירצ'ב",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-10-2007 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36587
+ },
+ {
+  "PlayerName": "גולדרין",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-10-2007 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36587
+ },
+ {
+  "PlayerName": "גפט",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-10-2007 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36587
+ },
+ {
+  "PlayerName": "ויסוצקי",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-10-2007 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36587
+ },
+ {
+  "PlayerName": "גולין",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-10-2007 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36587
+ },
+ {
+  "PlayerName": "הרטמן",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:30-10-2007 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36587
+ },
+ {
+  "PlayerName": "אריאל הילמן",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:23-10-2007 מכבי תל אביב נגד מ.ס. עיילבון - ליגת העל",
+  "_pageID": 36588
+ },
+ {
+  "PlayerName": "אריאל הילמן",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:16-10-2007 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36589
+ },
+ {
+  "PlayerName": "עמר פלג רובינשטיין",
+  "PlayerNumber": 4,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:16-10-2007 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36589
+ },
+ {
+  "PlayerName": "עמרי שוורץ",
+  "PlayerNumber": 5,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:16-10-2007 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36589
+ },
+ {
+  "PlayerName": "ניקו אפרון",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:16-10-2007 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36589
+ },
+ {
+  "PlayerName": "דימה דובניקוב",
+  "PlayerNumber": 10,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:16-10-2007 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36589
+ },
+ {
+  "PlayerName": "הרנן זוראבסקי",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:16-10-2007 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36589
+ },
+ {
+  "PlayerName": "מרטין אפרון",
+  "PlayerNumber": 14,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:16-10-2007 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36589
+ },
+ {
+  "PlayerName": "עומר דננברג",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:16-10-2007 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36589
+ },
+ {
+  "PlayerName": "לאוריאן",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:16-10-2007 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36589
+ },
+ {
+  "PlayerName": "ז'יבולז'ני",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:16-10-2007 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36589
+ },
+ {
+  "PlayerName": "סטויאנוב",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:16-10-2007 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36589
+ },
+ {
+  "PlayerName": "אפרתי",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:16-10-2007 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36589
+ },
+ {
+  "PlayerName": "אלקובי",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:16-10-2007 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36589
+ },
+ {
+  "PlayerName": "דדון",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:16-10-2007 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36589
+ },
+ {
+  "PlayerName": "מעיין",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:16-10-2007 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36589
+ },
+ {
+  "PlayerName": "אלמוג",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:16-10-2007 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36589
+ },
+ {
+  "PlayerName": "אריאל הילמן",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:13-11-2007 מכבי תל אביב נגד הפועל מטה אשר - ליגת העל",
+  "_pageID": 36590
+ },
+ {
+  "PlayerName": "עמר פלג רובינשטיין",
+  "PlayerNumber": 4,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:13-11-2007 מכבי תל אביב נגד הפועל מטה אשר - ליגת העל",
+  "_pageID": 36590
+ },
+ {
+  "PlayerName": "עמרי שוורץ",
+  "PlayerNumber": 5,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:13-11-2007 מכבי תל אביב נגד הפועל מטה אשר - ליגת העל",
+  "_pageID": 36590
+ },
+ {
+  "PlayerName": "ניקו אפרון",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:13-11-2007 מכבי תל אביב נגד הפועל מטה אשר - ליגת העל",
+  "_pageID": 36590
+ },
+ {
+  "PlayerName": "דימה דובניקוב",
+  "PlayerNumber": 10,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:13-11-2007 מכבי תל אביב נגד הפועל מטה אשר - ליגת העל",
+  "_pageID": 36590
+ },
+ {
+  "PlayerName": "הרנן זוראבסקי",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:13-11-2007 מכבי תל אביב נגד הפועל מטה אשר - ליגת העל",
+  "_pageID": 36590
+ },
+ {
+  "PlayerName": "שון פייגה",
+  "PlayerNumber": 12,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:13-11-2007 מכבי תל אביב נגד הפועל מטה אשר - ליגת העל",
+  "_pageID": 36590
+ },
+ {
+  "PlayerName": "מרטין אפרון",
+  "PlayerNumber": 14,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:13-11-2007 מכבי תל אביב נגד הפועל מטה אשר - ליגת העל",
+  "_pageID": 36590
+ },
+ {
+  "PlayerName": "עומר דננברג",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:13-11-2007 מכבי תל אביב נגד הפועל מטה אשר - ליגת העל",
+  "_pageID": 36590
+ },
+ {
+  "PlayerName": "סעדה",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:13-11-2007 מכבי תל אביב נגד הפועל מטה אשר - ליגת העל",
+  "_pageID": 36590
+ },
+ {
+  "PlayerName": "אוסטרובסקי",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:13-11-2007 מכבי תל אביב נגד הפועל מטה אשר - ליגת העל",
+  "_pageID": 36590
+ },
+ {
+  "PlayerName": "קונסיסאו",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:13-11-2007 מכבי תל אביב נגד הפועל מטה אשר - ליגת העל",
+  "_pageID": 36590
+ },
+ {
+  "PlayerName": "עידו כהן",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:13-11-2007 מכבי תל אביב נגד הפועל מטה אשר - ליגת העל",
+  "_pageID": 36590
+ },
+ {
+  "PlayerName": "גונזלס",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:13-11-2007 מכבי תל אביב נגד הפועל מטה אשר - ליגת העל",
+  "_pageID": 36590
+ },
+ {
+  "PlayerName": "דדוש",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:13-11-2007 מכבי תל אביב נגד הפועל מטה אשר - ליגת העל",
+  "_pageID": 36590
+ },
+ {
+  "PlayerName": "שמאי",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:13-11-2007 מכבי תל אביב נגד הפועל מטה אשר - ליגת העל",
+  "_pageID": 36590
+ },
+ {
+  "PlayerName": "דודצקין",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:13-11-2007 מכבי תל אביב נגד הפועל מטה אשר - ליגת העל",
+  "_pageID": 36590
+ },
+ {
+  "PlayerName": "אריאל הילמן",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:09-10-2007 מכבי תל אביב נגד עירוני בת ים - ליגת העל",
+  "_pageID": 36592
+ },
+ {
+  "PlayerName": "עמר פלג רובינשטיין",
+  "PlayerNumber": 4,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:09-10-2007 מכבי תל אביב נגד עירוני בת ים - ליגת העל",
+  "_pageID": 36592
+ },
+ {
+  "PlayerName": "פבלו פרסניאנקו",
+  "PlayerNumber": 6,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:09-10-2007 מכבי תל אביב נגד עירוני בת ים - ליגת העל",
+  "_pageID": 36592
+ },
+ {
+  "PlayerName": "ניקו אפרון",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:09-10-2007 מכבי תל אביב נגד עירוני בת ים - ליגת העל",
+  "_pageID": 36592
+ },
+ {
+  "PlayerName": "עידן הרטמן",
+  "PlayerNumber": 9,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:09-10-2007 מכבי תל אביב נגד עירוני בת ים - ליגת העל",
+  "_pageID": 36592
+ },
+ {
+  "PlayerName": "דימה דובניקוב",
+  "PlayerNumber": 10,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:09-10-2007 מכבי תל אביב נגד עירוני בת ים - ליגת העל",
+  "_pageID": 36592
+ },
+ {
+  "PlayerName": "הרנן זוראבסקי",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:09-10-2007 מכבי תל אביב נגד עירוני בת ים - ליגת העל",
+  "_pageID": 36592
+ },
+ {
+  "PlayerName": "מרטין אפרון",
+  "PlayerNumber": 14,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:09-10-2007 מכבי תל אביב נגד עירוני בת ים - ליגת העל",
+  "_pageID": 36592
+ },
+ {
+  "PlayerName": "עומר דננברג",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:09-10-2007 מכבי תל אביב נגד עירוני בת ים - ליגת העל",
+  "_pageID": 36592
+ },
+ {
+  "PlayerName": "פייבוברנקו",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:09-10-2007 מכבי תל אביב נגד עירוני בת ים - ליגת העל",
+  "_pageID": 36592
+ },
+ {
+  "PlayerName": "קמיאליס",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:09-10-2007 מכבי תל אביב נגד עירוני בת ים - ליגת העל",
+  "_pageID": 36592
+ },
+ {
+  "PlayerName": "קליינשטיין",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:09-10-2007 מכבי תל אביב נגד עירוני בת ים - ליגת העל",
+  "_pageID": 36592
+ },
+ {
+  "PlayerName": "פאיסון",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:09-10-2007 מכבי תל אביב נגד עירוני בת ים - ליגת העל",
+  "_pageID": 36592
+ },
+ {
+  "PlayerName": "לירן שפירא",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:09-10-2007 מכבי תל אביב נגד עירוני בת ים - ליגת העל",
+  "_pageID": 36592
+ },
+ {
+  "PlayerName": "גרינר",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:09-10-2007 מכבי תל אביב נגד עירוני בת ים - ליגת העל",
+  "_pageID": 36592
+ },
+ {
+  "PlayerName": "סרקוב",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:09-10-2007 מכבי תל אביב נגד עירוני בת ים - ליגת העל",
+  "_pageID": 36592
+ },
+ {
+  "PlayerName": "סורין",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:09-10-2007 מכבי תל אביב נגד עירוני בת ים - ליגת העל",
+  "_pageID": 36592
+ },
+ {
+  "PlayerName": "רז אופיר",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:09-10-2007 מכבי תל אביב נגד עירוני בת ים - ליגת העל",
+  "_pageID": 36592
+ },
+ {
+  "PlayerName": "אריאל הילמן",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:11-12-2007 עירוני בת ים נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36594
+ },
+ {
+  "PlayerName": "עמר פלג רובינשטיין",
+  "PlayerNumber": 4,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:11-12-2007 עירוני בת ים נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36594
+ },
+ {
+  "PlayerName": "עמרי שוורץ",
+  "PlayerNumber": 5,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:11-12-2007 עירוני בת ים נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36594
+ },
+ {
+  "PlayerName": "ניקו אפרון",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:11-12-2007 עירוני בת ים נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36594
+ },
+ {
+  "PlayerName": "הרנן זוראבסקי",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:11-12-2007 עירוני בת ים נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36594
+ },
+ {
+  "PlayerName": "שון פייגה",
+  "PlayerNumber": 12,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:11-12-2007 עירוני בת ים נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36594
+ },
+ {
+  "PlayerName": "מרטין אפרון",
+  "PlayerNumber": 14,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:11-12-2007 עירוני בת ים נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36594
+ },
+ {
+  "PlayerName": "עומר דננברג",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:11-12-2007 עירוני בת ים נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36594
+ },
+ {
+  "PlayerName": "פייסין",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:11-12-2007 עירוני בת ים נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36594
+ },
+ {
+  "PlayerName": "קליינשטיין",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:11-12-2007 עירוני בת ים נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36594
+ },
+ {
+  "PlayerName": "מילבסקי",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:11-12-2007 עירוני בת ים נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36594
+ },
+ {
+  "PlayerName": "פיבורנקו",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:11-12-2007 עירוני בת ים נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36594
+ },
+ {
+  "PlayerName": "שפירא",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:11-12-2007 עירוני בת ים נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36594
+ },
+ {
+  "PlayerName": "רמיא",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:11-12-2007 עירוני בת ים נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36594
+ },
+ {
+  "PlayerName": "סיסקוב",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:11-12-2007 עירוני בת ים נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36594
+ },
+ {
+  "PlayerName": "סורין",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:11-12-2007 עירוני בת ים נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36594
+ },
+ {
+  "PlayerName": "אריאל הילמן",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-12-2007 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36595
+ },
+ {
+  "PlayerName": "עמר פלג רובינשטיין",
+  "PlayerNumber": 4,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-12-2007 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36595
+ },
+ {
+  "PlayerName": "עמרי שוורץ",
+  "PlayerNumber": 5,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-12-2007 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36595
+ },
+ {
+  "PlayerName": "ניקו אפרון",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-12-2007 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36595
+ },
+ {
+  "PlayerName": "דימה דובניקוב",
+  "PlayerNumber": 10,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-12-2007 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36595
+ },
+ {
+  "PlayerName": "הרנן זוראבסקי",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-12-2007 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36595
+ },
+ {
+  "PlayerName": "שון פייגה",
+  "PlayerNumber": 12,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-12-2007 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36595
+ },
+ {
+  "PlayerName": "מרטין אפרון",
+  "PlayerNumber": 14,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-12-2007 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36595
+ },
+ {
+  "PlayerName": "עומר דננברג",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-12-2007 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36595
+ },
+ {
+  "PlayerName": "סטואנוב",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-12-2007 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36595
+ },
+ {
+  "PlayerName": "לאוריאן",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-12-2007 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36595
+ },
+ {
+  "PlayerName": "אפרתי",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-12-2007 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36595
+ },
+ {
+  "PlayerName": "נוטרביץ'",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-12-2007 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36595
+ },
+ {
+  "PlayerName": "דדון",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-12-2007 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36595
+ },
+ {
+  "PlayerName": "ז'יבולז'ני",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-12-2007 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36595
+ },
+ {
+  "PlayerName": "מעיין",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:18-12-2007 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36595
+ },
+ {
+  "PlayerName": "אריאל הילמן",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:08-01-2008 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36597
+ },
+ {
+  "PlayerName": "עמר פלג רובינשטיין",
+  "PlayerNumber": 4,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:08-01-2008 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36597
+ },
+ {
+  "PlayerName": "עמרי שוורץ",
+  "PlayerNumber": 5,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:08-01-2008 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36597
+ },
+ {
+  "PlayerName": "ניקו אפרון",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:08-01-2008 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36597
+ },
+ {
+  "PlayerName": "הרנן זוראבסקי",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:08-01-2008 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36597
+ },
+ {
+  "PlayerName": "מרטין אפרון",
+  "PlayerNumber": 14,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:08-01-2008 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36597
+ },
+ {
+  "PlayerName": "עומר דננברג",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:08-01-2008 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36597
+ },
+ {
+  "PlayerName": "בר נצר",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:08-01-2008 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36597
+ },
+ {
+  "PlayerName": "מושנקו",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:08-01-2008 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36597
+ },
+ {
+  "PlayerName": "גולין",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:08-01-2008 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36597
+ },
+ {
+  "PlayerName": "זגרנקו",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:08-01-2008 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36597
+ },
+ {
+  "PlayerName": "גפט",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:08-01-2008 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36597
+ },
+ {
+  "PlayerName": "גוטקין",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:08-01-2008 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36597
+ },
+ {
+  "PlayerName": "הרטמן",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:08-01-2008 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36597
+ },
+ {
+  "PlayerName": "ויסוצקי",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:08-01-2008 הפועל עירוני קרית אתא נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36597
+ },
+ {
+  "PlayerName": "אריאל הילמן",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:15-01-2008 מכבי תל אביב נגד מכבי ארזים רעננה - ליגת העל",
+  "_pageID": 36598
+ },
+ {
+  "PlayerName": "עמר פלג רובינשטיין",
+  "PlayerNumber": 4,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:15-01-2008 מכבי תל אביב נגד מכבי ארזים רעננה - ליגת העל",
+  "_pageID": 36598
+ },
+ {
+  "PlayerName": "עמרי שוורץ",
+  "PlayerNumber": 5,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:15-01-2008 מכבי תל אביב נגד מכבי ארזים רעננה - ליגת העל",
+  "_pageID": 36598
+ },
+ {
+  "PlayerName": "ניקו אפרון",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:15-01-2008 מכבי תל אביב נגד מכבי ארזים רעננה - ליגת העל",
+  "_pageID": 36598
+ },
+ {
+  "PlayerName": "דימה דובניקוב",
+  "PlayerNumber": 10,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:15-01-2008 מכבי תל אביב נגד מכבי ארזים רעננה - ליגת העל",
+  "_pageID": 36598
+ },
+ {
+  "PlayerName": "שון פייגה",
+  "PlayerNumber": 12,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:15-01-2008 מכבי תל אביב נגד מכבי ארזים רעננה - ליגת העל",
+  "_pageID": 36598
+ },
+ {
+  "PlayerName": "מרטין אפרון",
+  "PlayerNumber": 14,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:15-01-2008 מכבי תל אביב נגד מכבי ארזים רעננה - ליגת העל",
+  "_pageID": 36598
+ },
+ {
+  "PlayerName": "עומר דננברג",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:15-01-2008 מכבי תל אביב נגד מכבי ארזים רעננה - ליגת העל",
+  "_pageID": 36598
+ },
+ {
+  "PlayerName": "בירן",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:15-01-2008 מכבי תל אביב נגד מכבי ארזים רעננה - ליגת העל",
+  "_pageID": 36598
+ },
+ {
+  "PlayerName": "הימלפרב",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:15-01-2008 מכבי תל אביב נגד מכבי ארזים רעננה - ליגת העל",
+  "_pageID": 36598
+ },
+ {
+  "PlayerName": "ציגלר",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:15-01-2008 מכבי תל אביב נגד מכבי ארזים רעננה - ליגת העל",
+  "_pageID": 36598
+ },
+ {
+  "PlayerName": "אודי צל ציון",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:15-01-2008 מכבי תל אביב נגד מכבי ארזים רעננה - ליגת העל",
+  "_pageID": 36598
+ },
+ {
+  "PlayerName": "יקי זילכה",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:15-01-2008 מכבי תל אביב נגד מכבי ארזים רעננה - ליגת העל",
+  "_pageID": 36598
+ },
+ {
+  "PlayerName": "גומז",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:15-01-2008 מכבי תל אביב נגד מכבי ארזים רעננה - ליגת העל",
+  "_pageID": 36598
+ },
+ {
+  "PlayerName": "בן בסט",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:15-01-2008 מכבי תל אביב נגד מכבי ארזים רעננה - ליגת העל",
+  "_pageID": 36598
+ },
+ {
+  "PlayerName": "אריאל הילמן",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-01-2008 הפועל מטה אשר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36599
+ },
+ {
+  "PlayerName": "עמר פלג רובינשטיין",
+  "PlayerNumber": 4,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-01-2008 הפועל מטה אשר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36599
+ },
+ {
+  "PlayerName": "עמרי שוורץ",
+  "PlayerNumber": 5,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-01-2008 הפועל מטה אשר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36599
+ },
+ {
+  "PlayerName": "ניקו אפרון",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-01-2008 הפועל מטה אשר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36599
+ },
+ {
+  "PlayerName": "הרנן זוראבסקי",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-01-2008 הפועל מטה אשר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36599
+ },
+ {
+  "PlayerName": "מרטין אפרון",
+  "PlayerNumber": 14,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-01-2008 הפועל מטה אשר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36599
+ },
+ {
+  "PlayerName": "עומר דננברג",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-01-2008 הפועל מטה אשר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36599
+ },
+ {
+  "PlayerName": "דדוש",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-01-2008 הפועל מטה אשר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36599
+ },
+ {
+  "PlayerName": "עידו כהן",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-01-2008 הפועל מטה אשר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36599
+ },
+ {
+  "PlayerName": "קונסיסאו",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-01-2008 הפועל מטה אשר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36599
+ },
+ {
+  "PlayerName": "אוסטרובסקי",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-01-2008 הפועל מטה אשר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36599
+ },
+ {
+  "PlayerName": "סעדה",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-01-2008 הפועל מטה אשר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36599
+ },
+ {
+  "PlayerName": "גונזלס",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-01-2008 הפועל מטה אשר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36599
+ },
+ {
+  "PlayerName": "שמאי",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-01-2008 הפועל מטה אשר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36599
+ },
+ {
+  "PlayerName": "דודיצקין",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-01-2008 הפועל מטה אשר נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36599
+ },
+ {
+  "PlayerName": "הרנן זוראבסקי",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-02-2008 מכבי תל אביב נגד הפועל כפר סבא - ליגת העל",
+  "_pageID": 36600
+ },
+ {
+  "PlayerName": "שון פייגה",
+  "PlayerNumber": 12,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:19-02-2008 מכבי תל אביב נגד הפועל המעפיל עמק חפר מנשה - ליגת העל",
+  "_pageID": 36602
+ },
+ {
+  "PlayerName": "אריאל הילמן",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-04-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36604
+ },
+ {
+  "PlayerName": "עמר פלג רובינשטיין",
+  "PlayerNumber": 4,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-04-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36604
+ },
+ {
+  "PlayerName": "עמרי שוורץ",
+  "PlayerNumber": 5,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-04-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36604
+ },
+ {
+  "PlayerName": "ניקו אפרון",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-04-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36604
+ },
+ {
+  "PlayerName": "הרנן זוראבסקי",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-04-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36604
+ },
+ {
+  "PlayerName": "מרטין אפרון",
+  "PlayerNumber": 14,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-04-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36604
+ },
+ {
+  "PlayerName": "עומר דננברג",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-04-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36604
+ },
+ {
+  "PlayerName": "זיו בר נצר",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-04-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36604
+ },
+ {
+  "PlayerName": "גולין",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-04-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36604
+ },
+ {
+  "PlayerName": "גוטקין",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-04-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36604
+ },
+ {
+  "PlayerName": "אולג מושנקו",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-04-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36604
+ },
+ {
+  "PlayerName": "ויסוצקי",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-04-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36604
+ },
+ {
+  "PlayerName": "הרטמן",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-04-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36604
+ },
+ {
+  "PlayerName": "זגגרנקו",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-04-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36604
+ },
+ {
+  "PlayerName": "פוגל",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-04-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36604
+ },
+ {
+  "PlayerName": "גפט",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:01-04-2008 מכבי תל אביב נגד הפועל עירוני קרית אתא - ליגת העל",
+  "_pageID": 36604
+ },
+ {
+  "PlayerName": "ניקו אפרון",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-01-2008 מכבי תל אביב נגד הפועל מטה אשר - גביע המדינה",
+  "_pageID": 36883
+ },
+ {
+  "PlayerName": "אריאל הילמן",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:12-02-2008 מכבי תל אביב נגד הפועל כפר סבא - גביע המדינה",
+  "_pageID": 36885
+ },
+ {
+  "PlayerName": "עמר פלג רובינשטיין",
+  "PlayerNumber": 4,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:12-02-2008 מכבי תל אביב נגד הפועל כפר סבא - גביע המדינה",
+  "_pageID": 36885
+ },
+ {
+  "PlayerName": "עמרי שוורץ",
+  "PlayerNumber": 5,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:12-02-2008 מכבי תל אביב נגד הפועל כפר סבא - גביע המדינה",
+  "_pageID": 36885
+ },
+ {
+  "PlayerName": "ניקו אפרון",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:12-02-2008 מכבי תל אביב נגד הפועל כפר סבא - גביע המדינה",
+  "_pageID": 36885
+ },
+ {
+  "PlayerName": "הרנן זוראבסקי",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:12-02-2008 מכבי תל אביב נגד הפועל כפר סבא - גביע המדינה",
+  "_pageID": 36885
+ },
+ {
+  "PlayerName": "מרטין אפרון",
+  "PlayerNumber": 14,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:12-02-2008 מכבי תל אביב נגד הפועל כפר סבא - גביע המדינה",
+  "_pageID": 36885
+ },
+ {
+  "PlayerName": "עומר דננברג",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:12-02-2008 מכבי תל אביב נגד הפועל כפר סבא - גביע המדינה",
+  "_pageID": 36885
+ },
+ {
+  "PlayerName": "גורן",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:12-02-2008 מכבי תל אביב נגד הפועל כפר סבא - גביע המדינה",
+  "_pageID": 36885
+ },
+ {
+  "PlayerName": "מנדז",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:12-02-2008 מכבי תל אביב נגד הפועל כפר סבא - גביע המדינה",
+  "_pageID": 36885
+ },
+ {
+  "PlayerName": "קמינצקי",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:12-02-2008 מכבי תל אביב נגד הפועל כפר סבא - גביע המדינה",
+  "_pageID": 36885
+ },
+ {
+  "PlayerName": "שירוקיך",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:12-02-2008 מכבי תל אביב נגד הפועל כפר סבא - גביע המדינה",
+  "_pageID": 36885
+ },
+ {
+  "PlayerName": "יהודה",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:12-02-2008 מכבי תל אביב נגד הפועל כפר סבא - גביע המדינה",
+  "_pageID": 36885
+ },
+ {
+  "PlayerName": "אביגדורוב",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:12-02-2008 מכבי תל אביב נגד הפועל כפר סבא - גביע המדינה",
+  "_pageID": 36885
+ },
+ {
+  "PlayerName": "זמברנו",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:12-02-2008 מכבי תל אביב נגד הפועל כפר סבא - גביע המדינה",
+  "_pageID": 36885
+ },
+ {
+  "PlayerName": "גולדשטיין",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:12-02-2008 מכבי תל אביב נגד הפועל כפר סבא - גביע המדינה",
+  "_pageID": 36885
+ },
+ {
+  "PlayerName": "אריאל הילמן",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-02-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - גביע המדינה",
+  "_pageID": 36886
+ },
+ {
+  "PlayerName": "עמר פלג רובינשטיין",
+  "PlayerNumber": 4,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-02-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - גביע המדינה",
+  "_pageID": 36886
+ },
+ {
+  "PlayerName": "עמרי שוורץ",
+  "PlayerNumber": 5,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-02-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - גביע המדינה",
+  "_pageID": 36886
+ },
+ {
+  "PlayerName": "ניקו אפרון",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-02-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - גביע המדינה",
+  "_pageID": 36886
+ },
+ {
+  "PlayerName": "הרנן זוראבסקי",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-02-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - גביע המדינה",
+  "_pageID": 36886
+ },
+ {
+  "PlayerName": "מרטין אפרון",
+  "PlayerNumber": 14,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-02-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - גביע המדינה",
+  "_pageID": 36886
+ },
+ {
+  "PlayerName": "עומר דננברג",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-02-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - גביע המדינה",
+  "_pageID": 36886
+ },
+ {
+  "PlayerName": "אלי אפרתי",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-02-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - גביע המדינה",
+  "_pageID": 36886
+ },
+ {
+  "PlayerName": "יוחאי דדון",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-02-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - גביע המדינה",
+  "_pageID": 36886
+ },
+ {
+  "PlayerName": "סרגיי ז'יבולז'ני",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-02-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - גביע המדינה",
+  "_pageID": 36886
+ },
+ {
+  "PlayerName": "אסף מעיין",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-02-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - גביע המדינה",
+  "_pageID": 36886
+ },
+ {
+  "PlayerName": "לאוריאן",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-02-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - גביע המדינה",
+  "_pageID": 36886
+ },
+ {
+  "PlayerName": "סטויאנוב",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-02-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - גביע המדינה",
+  "_pageID": 36886
+ },
+ {
+  "PlayerName": "נוטקביץ'",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-02-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - גביע המדינה",
+  "_pageID": 36886
+ },
+ {
+  "PlayerName": "אלמוג",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:14-02-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - גביע המדינה",
+  "_pageID": 36886
+ },
+ {
+  "PlayerName": "עמית רונקין",
+  "PlayerNumber": 1,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:06-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36887
+ },
+ {
+  "PlayerName": "אריאל הילמן",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:06-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36887
+ },
+ {
+  "PlayerName": "עמר פלג רובינשטיין",
+  "PlayerNumber": 4,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:06-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36887
+ },
+ {
+  "PlayerName": "עמרי שוורץ",
+  "PlayerNumber": 5,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:06-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36887
+ },
+ {
+  "PlayerName": "ניקו אפרון",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:06-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36887
+ },
+ {
+  "PlayerName": "הרנן זוראבסקי",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:06-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36887
+ },
+ {
+  "PlayerName": "מרטין אפרון",
+  "PlayerNumber": 14,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:06-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36887
+ },
+ {
+  "PlayerName": "עומר דננברג",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:06-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36887
+ },
+ {
+  "PlayerName": "סטויאנוב",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:06-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36887
+ },
+ {
+  "PlayerName": "לאוריאן",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:06-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36887
+ },
+ {
+  "PlayerName": "אפרתי",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:06-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36887
+ },
+ {
+  "PlayerName": "דדון",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:06-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36887
+ },
+ {
+  "PlayerName": "ז'יבולז'ני",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:06-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36887
+ },
+ {
+  "PlayerName": "מעיין",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:06-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36887
+ },
+ {
+  "PlayerName": "נוטקביץ'",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:06-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36887
+ },
+ {
+  "PlayerName": "אלמוג",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:06-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36887
+ },
+ {
+  "PlayerName": "עמית רונקין",
+  "PlayerNumber": 1,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:08-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36888
+ },
+ {
+  "PlayerName": "אריאל הילמן",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:08-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36888
+ },
+ {
+  "PlayerName": "עמר פלג רובינשטיין",
+  "PlayerNumber": 4,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:08-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36888
+ },
+ {
+  "PlayerName": "עמרי שוורץ",
+  "PlayerNumber": 5,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:08-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36888
+ },
+ {
+  "PlayerName": "ניקו אפרון",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:08-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36888
+ },
+ {
+  "PlayerName": "הרנן זוראבסקי",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:08-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36888
+ },
+ {
+  "PlayerName": "שון פייגה",
+  "PlayerNumber": 12,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:08-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36888
+ },
+ {
+  "PlayerName": "מרטין אפרון",
+  "PlayerNumber": 14,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:08-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36888
+ },
+ {
+  "PlayerName": "עומר דננברג",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:08-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36888
+ },
+ {
+  "PlayerName": "סטויאנוב",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:08-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36888
+ },
+ {
+  "PlayerName": "לאוריאן",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:08-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36888
+ },
+ {
+  "PlayerName": "אפרתי",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:08-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36888
+ },
+ {
+  "PlayerName": "יוחאי דדון",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:08-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36888
+ },
+ {
+  "PlayerName": "ז'יבולז'ני",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:08-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36888
+ },
+ {
+  "PlayerName": "נוטקביץ'",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:08-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36888
+ },
+ {
+  "PlayerName": "אסף מעיין",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:08-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36888
+ },
+ {
+  "PlayerName": "אריאל הילמן",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:15-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36889
+ },
+ {
+  "PlayerName": "עמר פלג רובינשטיין",
+  "PlayerNumber": 4,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:15-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36889
+ },
+ {
+  "PlayerName": "עמרי שוורץ",
+  "PlayerNumber": 5,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:15-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36889
+ },
+ {
+  "PlayerName": "ניקו אפרון",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:15-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36889
+ },
+ {
+  "PlayerName": "הרנן זוראבסקי",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:15-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36889
+ },
+ {
+  "PlayerName": "שון פייגה",
+  "PlayerNumber": 12,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:15-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36889
+ },
+ {
+  "PlayerName": "מרטין אפרון",
+  "PlayerNumber": 14,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:15-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36889
+ },
+ {
+  "PlayerName": "עומר דננברג",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:15-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36889
+ },
+ {
+  "PlayerName": "אסף מעיין",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:15-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36889
+ },
+ {
+  "PlayerName": "ולאדיסלאב סטויאנוב",
+  "PlayerNumber": 4,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:15-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36889
+ },
+ {
+  "PlayerName": "אלכס לאוריאן",
+  "PlayerNumber": 5,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:15-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36889
+ },
+ {
+  "PlayerName": "אלי אפרתי",
+  "PlayerNumber": 9,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:15-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36889
+ },
+ {
+  "PlayerName": "מאור נוטקביץ'",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:15-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36889
+ },
+ {
+  "PlayerName": "יוחאי דדון",
+  "PlayerNumber": 12,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:15-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36889
+ },
+ {
+  "PlayerName": "סרגיי ז'יבולוז'ני",
+  "PlayerNumber": 17,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:15-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36889
+ },
+ {
+  "PlayerName": "דניסוב",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:15-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36889
+ },
+ {
+  "PlayerName": "עמית רונקין",
+  "PlayerNumber": 1,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:23-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36890
+ },
+ {
+  "PlayerName": "אריאל הילמן",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:23-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36890
+ },
+ {
+  "PlayerName": "עמר פלג רובינשטיין",
+  "PlayerNumber": 4,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:23-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36890
+ },
+ {
+  "PlayerName": "עמרי שוורץ",
+  "PlayerNumber": 5,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:23-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36890
+ },
+ {
+  "PlayerName": "ניקו אפרון",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:23-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36890
+ },
+ {
+  "PlayerName": "הרנן זוראבסקי",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:23-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36890
+ },
+ {
+  "PlayerName": "שון פייגה",
+  "PlayerNumber": 12,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:23-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36890
+ },
+ {
+  "PlayerName": "מרטין אפרון",
+  "PlayerNumber": 14,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:23-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36890
+ },
+ {
+  "PlayerName": "עומר דננברג",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:23-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36890
+ },
+ {
+  "PlayerName": "נוטקביץ'",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:23-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36890
+ },
+ {
+  "PlayerName": "סטויאנוב",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:23-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36890
+ },
+ {
+  "PlayerName": "לאוריאן",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:23-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36890
+ },
+ {
+  "PlayerName": "אפרתי",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:23-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36890
+ },
+ {
+  "PlayerName": "ז'יבולז'ני",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:23-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36890
+ },
+ {
+  "PlayerName": "דדון",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:23-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36890
+ },
+ {
+  "PlayerName": "מעיין",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:23-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36890
+ },
+ {
+  "PlayerName": "אלמוג",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:23-04-2008 מכבי מוסינזון הוד השרון נגד מכבי תל אביב - ליגת העל",
+  "_pageID": 36890
+ },
+ {
+  "PlayerName": "עמית רונקין",
+  "PlayerNumber": 1,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:28-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36891
+ },
+ {
+  "PlayerName": "אריאל הילמן",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:28-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36891
+ },
+ {
+  "PlayerName": "עמר פלג רובינשטיין",
+  "PlayerNumber": 4,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:28-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36891
+ },
+ {
+  "PlayerName": "עמרי שוורץ",
+  "PlayerNumber": 5,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:28-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36891
+ },
+ {
+  "PlayerName": "ניקו אפרון",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:28-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36891
+ },
+ {
+  "PlayerName": "הרנן זוראבסקי",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:28-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36891
+ },
+ {
+  "PlayerName": "שון פייגה",
+  "PlayerNumber": 12,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:28-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36891
+ },
+ {
+  "PlayerName": "זיו שמש",
+  "PlayerNumber": 13,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:28-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36891
+ },
+ {
+  "PlayerName": "מרטין אפרון",
+  "PlayerNumber": 14,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:28-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36891
+ },
+ {
+  "PlayerName": "עומר דננברג",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:28-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36891
+ },
+ {
+  "PlayerName": "אלי אפרתי",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:28-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36891
+ },
+ {
+  "PlayerName": "סטויאנוב",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:28-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36891
+ },
+ {
+  "PlayerName": "נוטקביץ",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:28-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36891
+ },
+ {
+  "PlayerName": "דדון",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:28-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36891
+ },
+ {
+  "PlayerName": "ז'יבולז'ני",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:28-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36891
+ },
+ {
+  "PlayerName": "מעיין",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:28-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36891
+ },
+ {
+  "PlayerName": "אלמוג",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:28-04-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36891
+ },
+ {
+  "PlayerName": "ניקו אפרון",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-02-2008 מכבי תל אביב נגד מכבי ארזים רעננה - ליגת העל",
+  "_pageID": 36892
+ },
+ {
+  "PlayerName": "עומר דננברג",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:22-02-2008 מכבי תל אביב נגד מכבי ארזים רעננה - ליגת העל",
+  "_pageID": 36892
+ },
+ {
+  "PlayerName": "אריאל הילמן",
+  "PlayerNumber": 3,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-02-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36893
+ },
+ {
+  "PlayerName": "עמר פלג רובינשטיין",
+  "PlayerNumber": 4,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-02-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36893
+ },
+ {
+  "PlayerName": "עמרי שוורץ",
+  "PlayerNumber": 5,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-02-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36893
+ },
+ {
+  "PlayerName": "ניקו אפרון",
+  "PlayerNumber": 8,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-02-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36893
+ },
+ {
+  "PlayerName": "הרנן זוראבסקי",
+  "PlayerNumber": 11,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-02-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36893
+ },
+ {
+  "PlayerName": "שון פייגה",
+  "PlayerNumber": 12,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-02-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36893
+ },
+ {
+  "PlayerName": "מרטין אפרון",
+  "PlayerNumber": 14,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-02-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36893
+ },
+ {
+  "PlayerName": "עומר דננברג",
+  "PlayerNumber": 15,
+  "PlayerScore": null,
+  "Team": 1,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-02-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36893
+ },
+ {
+  "PlayerName": "מעיין",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-02-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36893
+ },
+ {
+  "PlayerName": "סטויאנוב",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-02-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36893
+ },
+ {
+  "PlayerName": "נוטקביץ'",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-02-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36893
+ },
+ {
+  "PlayerName": "דדון",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-02-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36893
+ },
+ {
+  "PlayerName": "ז'יבולז'ני",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-02-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36893
+ },
+ {
+  "PlayerName": "אפרתי",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-02-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36893
+ },
+ {
+  "PlayerName": "לאוריאן",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-02-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36893
+ },
+ {
+  "PlayerName": "אלמוג",
+  "PlayerNumber": null,
+  "PlayerScore": null,
+  "Team": 2,
+  "IsPlayed": 1,
+  "_pageName": "כדורעף:26-02-2008 מכבי תל אביב נגד מכבי מוסינזון הוד השרון - ליגת העל",
+  "_pageID": 36893
+ }
+]

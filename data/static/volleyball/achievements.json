@@ -24,6 +24,22 @@
     "wiki_page_name": "כדורעף:עונת 1976/77"
   },
   {
+    "season_id": 496,
+    "competition_id": 22,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 39423,
+    "wiki_page_name": "כדורעף:עונת 1993/94"
+  },
+  {
+    "season_id": 496,
+    "competition_id": 23,
+    "edition": null,
+    "result": "מקום 3-4",
+    "wiki_page_id": 39423,
+    "wiki_page_name": "כדורעף:עונת 1993/94"
+  },
+  {
     "season_id": 497,
     "competition_id": 19,
     "edition": null,
@@ -56,6 +72,62 @@
     "wiki_page_name": "כדורעף:עונת 1997/98"
   },
   {
+    "season_id": 498,
+    "competition_id": 19,
+    "edition": null,
+    "result": "1/32 האחרונות",
+    "wiki_page_id": 36949,
+    "wiki_page_name": "כדורעף:עונת 2011/12"
+  },
+  {
+    "season_id": 498,
+    "competition_id": 21,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 36949,
+    "wiki_page_name": "כדורעף:עונת 2011/12"
+  },
+  {
+    "season_id": 498,
+    "competition_id": 22,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 36949,
+    "wiki_page_name": "כדורעף:עונת 2011/12"
+  },
+  {
+    "season_id": 498,
+    "competition_id": 25,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 36949,
+    "wiki_page_name": "כדורעף:עונת 2011/12"
+  },
+  {
+    "season_id": 499,
+    "competition_id": 21,
+    "edition": null,
+    "result": "1/32 האחרונות",
+    "wiki_page_id": 36959,
+    "wiki_page_name": "כדורעף:עונת 2021/22"
+  },
+  {
+    "season_id": 499,
+    "competition_id": 22,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 36959,
+    "wiki_page_name": "כדורעף:עונת 2021/22"
+  },
+  {
+    "season_id": 499,
+    "competition_id": 25,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 36959,
+    "wiki_page_name": "כדורעף:עונת 2021/22"
+  },
+  {
     "season_id": 500,
     "competition_id": 20,
     "edition": null,
@@ -86,5 +158,925 @@
     "result": "זכיה",
     "wiki_page_id": 36960,
     "wiki_page_name": "כדורעף:עונת 2022/23"
+  },
+  {
+    "season_id": 501,
+    "competition_id": 21,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 50318,
+    "wiki_page_name": "כדורעף:עונת 2025/26"
+  },
+  {
+    "season_id": 501,
+    "competition_id": 22,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 50318,
+    "wiki_page_name": "כדורעף:עונת 2025/26"
+  },
+  {
+    "season_id": 501,
+    "competition_id": 25,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 50318,
+    "wiki_page_name": "כדורעף:עונת 2025/26"
+  },
+  {
+    "season_id": 13922,
+    "competition_id": 4095,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 40844,
+    "wiki_page_name": "כדורעף:עונת 1972/73"
+  },
+  {
+    "season_id": 13922,
+    "competition_id": 4096,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 40844,
+    "wiki_page_name": "כדורעף:עונת 1972/73"
+  },
+  {
+    "season_id": 13923,
+    "competition_id": 4093,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 39871,
+    "wiki_page_name": "כדורעף:עונת 1973/74"
+  },
+  {
+    "season_id": 13923,
+    "competition_id": 4096,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 39871,
+    "wiki_page_name": "כדורעף:עונת 1973/74"
+  },
+  {
+    "season_id": 13925,
+    "competition_id": 22,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 39830,
+    "wiki_page_name": "כדורעף:עונת 1974/75"
+  },
+  {
+    "season_id": 13925,
+    "competition_id": 4091,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 39830,
+    "wiki_page_name": "כדורעף:עונת 1974/75"
+  },
+  {
+    "season_id": 13925,
+    "competition_id": 4094,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 39830,
+    "wiki_page_name": "כדורעף:עונת 1974/75"
+  },
+  {
+    "season_id": 13926,
+    "competition_id": 22,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 38365,
+    "wiki_page_name": "כדורעף:עונת 1975/76"
+  },
+  {
+    "season_id": 13926,
+    "competition_id": 23,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 38365,
+    "wiki_page_name": "כדורעף:עונת 1975/76"
+  },
+  {
+    "season_id": 13927,
+    "competition_id": 22,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 38413,
+    "wiki_page_name": "כדורעף:עונת 1977/78"
+  },
+  {
+    "season_id": 13927,
+    "competition_id": 23,
+    "edition": null,
+    "result": "מקום 2",
+    "wiki_page_id": 38413,
+    "wiki_page_name": "כדורעף:עונת 1977/78"
+  },
+  {
+    "season_id": 13928,
+    "competition_id": 22,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 39443,
+    "wiki_page_name": "כדורעף:עונת 1978/79"
+  },
+  {
+    "season_id": 13928,
+    "competition_id": 23,
+    "edition": null,
+    "result": "מקום 6",
+    "wiki_page_id": 39443,
+    "wiki_page_name": "כדורעף:עונת 1978/79"
+  },
+  {
+    "season_id": 13929,
+    "competition_id": 23,
+    "edition": null,
+    "result": "מקום 5",
+    "wiki_page_id": 40849,
+    "wiki_page_name": "כדורעף:עונת 1979/80"
+  },
+  {
+    "season_id": 13930,
+    "competition_id": 23,
+    "edition": null,
+    "result": "מקום 7",
+    "wiki_page_id": 40850,
+    "wiki_page_name": "כדורעף:עונת 1980/81"
+  },
+  {
+    "season_id": 13931,
+    "competition_id": 22,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 39859,
+    "wiki_page_name": "כדורעף:עונת 1981/82"
+  },
+  {
+    "season_id": 13931,
+    "competition_id": 23,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 39859,
+    "wiki_page_name": "כדורעף:עונת 1981/82"
+  },
+  {
+    "season_id": 13932,
+    "competition_id": 23,
+    "edition": null,
+    "result": "מקום 7",
+    "wiki_page_id": 40114,
+    "wiki_page_name": "כדורעף:עונת 1982/83"
+  },
+  {
+    "season_id": 13932,
+    "competition_id": 24,
+    "edition": null,
+    "result": null,
+    "wiki_page_id": 40114,
+    "wiki_page_name": "כדורעף:עונת 1982/83"
+  },
+  {
+    "season_id": 13933,
+    "competition_id": 22,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 40851,
+    "wiki_page_name": "כדורעף:עונת 1983/84"
+  },
+  {
+    "season_id": 13933,
+    "competition_id": 23,
+    "edition": null,
+    "result": "מקום 3",
+    "wiki_page_id": 40851,
+    "wiki_page_name": "כדורעף:עונת 1983/84"
+  },
+  {
+    "season_id": 13934,
+    "competition_id": 22,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 40852,
+    "wiki_page_name": "כדורעף:עונת 1984/85"
+  },
+  {
+    "season_id": 13934,
+    "competition_id": 23,
+    "edition": null,
+    "result": "מקום 11",
+    "wiki_page_id": 40852,
+    "wiki_page_name": "כדורעף:עונת 1984/85"
+  },
+  {
+    "season_id": 13935,
+    "competition_id": 4094,
+    "edition": null,
+    "result": "מקום 1-2",
+    "wiki_page_id": 39863,
+    "wiki_page_name": "כדורעף:עונת 1985/86"
+  },
+  {
+    "season_id": 13936,
+    "competition_id": 23,
+    "edition": null,
+    "result": "מקום 11",
+    "wiki_page_id": 39862,
+    "wiki_page_name": "כדורעף:עונת 1986/87"
+  },
+  {
+    "season_id": 13937,
+    "competition_id": 4094,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 39861,
+    "wiki_page_name": "כדורעף:עונת 1987/88"
+  },
+  {
+    "season_id": 13938,
+    "competition_id": 22,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 38364,
+    "wiki_page_name": "כדורעף:עונת 1988/89"
+  },
+  {
+    "season_id": 13938,
+    "competition_id": 23,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 38364,
+    "wiki_page_name": "כדורעף:עונת 1988/89"
+  },
+  {
+    "season_id": 13939,
+    "competition_id": 22,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 38843,
+    "wiki_page_name": "כדורעף:עונת 1989/90"
+  },
+  {
+    "season_id": 13939,
+    "competition_id": 23,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 38843,
+    "wiki_page_name": "כדורעף:עונת 1989/90"
+  },
+  {
+    "season_id": 13939,
+    "competition_id": 4090,
+    "edition": null,
+    "result": "סיבוב 1",
+    "wiki_page_id": 38843,
+    "wiki_page_name": "כדורעף:עונת 1989/90"
+  },
+  {
+    "season_id": 13940,
+    "competition_id": 22,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 38414,
+    "wiki_page_name": "כדורעף:עונת 1990/91"
+  },
+  {
+    "season_id": 13940,
+    "competition_id": 23,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 38414,
+    "wiki_page_name": "כדורעף:עונת 1990/91"
+  },
+  {
+    "season_id": 13940,
+    "competition_id": 24,
+    "edition": null,
+    "result": "סיבוב 2",
+    "wiki_page_id": 38414,
+    "wiki_page_name": "כדורעף:עונת 1990/91"
+  },
+  {
+    "season_id": 13941,
+    "competition_id": 22,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 39281,
+    "wiki_page_name": "כדורעף:עונת 1991/92"
+  },
+  {
+    "season_id": 13941,
+    "competition_id": 23,
+    "edition": null,
+    "result": "מקום 3",
+    "wiki_page_id": 39281,
+    "wiki_page_name": "כדורעף:עונת 1991/92"
+  },
+  {
+    "season_id": 13941,
+    "competition_id": 24,
+    "edition": null,
+    "result": "סיבוב ראשון",
+    "wiki_page_id": 39281,
+    "wiki_page_name": "כדורעף:עונת 1991/92"
+  },
+  {
+    "season_id": 13942,
+    "competition_id": 19,
+    "edition": null,
+    "result": "סיבוב שני (שמינית גמר)",
+    "wiki_page_id": 39977,
+    "wiki_page_name": "כדורעף:עונת 1992/93"
+  },
+  {
+    "season_id": 13942,
+    "competition_id": 22,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 39977,
+    "wiki_page_name": "כדורעף:עונת 1992/93"
+  },
+  {
+    "season_id": 13942,
+    "competition_id": 23,
+    "edition": null,
+    "result": "מקום 2",
+    "wiki_page_id": 39977,
+    "wiki_page_name": "כדורעף:עונת 1992/93"
+  },
+  {
+    "season_id": 13943,
+    "competition_id": 22,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 39850,
+    "wiki_page_name": "כדורעף:עונת 1994/95"
+  },
+  {
+    "season_id": 13943,
+    "competition_id": 23,
+    "edition": null,
+    "result": "רבע גמר פלייאוף",
+    "wiki_page_id": 39850,
+    "wiki_page_name": "כדורעף:עונת 1994/95"
+  },
+  {
+    "season_id": 13944,
+    "competition_id": 22,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 39849,
+    "wiki_page_name": "כדורעף:עונת 1995/96"
+  },
+  {
+    "season_id": 13944,
+    "competition_id": 23,
+    "edition": null,
+    "result": "מקום 3-4",
+    "wiki_page_id": 39849,
+    "wiki_page_name": "כדורעף:עונת 1995/96"
+  },
+  {
+    "season_id": 13945,
+    "competition_id": 22,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 38412,
+    "wiki_page_name": "כדורעף:עונת 1996/97"
+  },
+  {
+    "season_id": 13945,
+    "competition_id": 23,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 38412,
+    "wiki_page_name": "כדורעף:עונת 1996/97"
+  },
+  {
+    "season_id": 13945,
+    "competition_id": 4090,
+    "edition": null,
+    "result": "שלב הבתים",
+    "wiki_page_id": 38412,
+    "wiki_page_name": "כדורעף:עונת 1996/97"
+  },
+  {
+    "season_id": 13946,
+    "competition_id": 22,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 39832,
+    "wiki_page_name": "כדורעף:עונת 1998/99"
+  },
+  {
+    "season_id": 13946,
+    "competition_id": 23,
+    "edition": null,
+    "result": "מקום 3-4",
+    "wiki_page_id": 39832,
+    "wiki_page_name": "כדורעף:עונת 1998/99"
+  },
+  {
+    "season_id": 13947,
+    "competition_id": 19,
+    "edition": null,
+    "result": "סיבוב שני",
+    "wiki_page_id": 38427,
+    "wiki_page_name": "כדורעף:עונת 1999/00"
+  },
+  {
+    "season_id": 13947,
+    "competition_id": 25,
+    "edition": null,
+    "result": "מקום 3-4",
+    "wiki_page_id": 38427,
+    "wiki_page_name": "כדורעף:עונת 1999/00"
+  },
+  {
+    "season_id": 13948,
+    "competition_id": 22,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 36941,
+    "wiki_page_name": "כדורעף:עונת 2000/01"
+  },
+  {
+    "season_id": 13948,
+    "competition_id": 25,
+    "edition": null,
+    "result": "מקום 3-4",
+    "wiki_page_id": 36941,
+    "wiki_page_name": "כדורעף:עונת 2000/01"
+  },
+  {
+    "season_id": 13949,
+    "competition_id": 19,
+    "edition": null,
+    "result": "סיבוב מוקדמות ראשון",
+    "wiki_page_id": 36942,
+    "wiki_page_name": "כדורעף:עונת 2001/02"
+  },
+  {
+    "season_id": 13949,
+    "competition_id": 22,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 36942,
+    "wiki_page_name": "כדורעף:עונת 2001/02"
+  },
+  {
+    "season_id": 13949,
+    "competition_id": 25,
+    "edition": null,
+    "result": "מקום 5",
+    "wiki_page_id": 36942,
+    "wiki_page_name": "כדורעף:עונת 2001/02"
+  },
+  {
+    "season_id": 13950,
+    "competition_id": 22,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 36943,
+    "wiki_page_name": "כדורעף:עונת 2002/03"
+  },
+  {
+    "season_id": 13950,
+    "competition_id": 25,
+    "edition": null,
+    "result": "מקום 3-4",
+    "wiki_page_id": 36943,
+    "wiki_page_name": "כדורעף:עונת 2002/03"
+  },
+  {
+    "season_id": 13951,
+    "competition_id": 22,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 36944,
+    "wiki_page_name": "כדורעף:עונת 2003/04"
+  },
+  {
+    "season_id": 13951,
+    "competition_id": 25,
+    "edition": null,
+    "result": "מקום 5",
+    "wiki_page_id": 36944,
+    "wiki_page_name": "כדורעף:עונת 2003/04"
+  },
+  {
+    "season_id": 13952,
+    "competition_id": 22,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 36945,
+    "wiki_page_name": "כדורעף:עונת 2004/05"
+  },
+  {
+    "season_id": 13952,
+    "competition_id": 25,
+    "edition": null,
+    "result": "מקום 3",
+    "wiki_page_id": 36945,
+    "wiki_page_name": "כדורעף:עונת 2004/05"
+  },
+  {
+    "season_id": 13953,
+    "competition_id": 22,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 36946,
+    "wiki_page_name": "כדורעף:עונת 2005/06"
+  },
+  {
+    "season_id": 13953,
+    "competition_id": 25,
+    "edition": null,
+    "result": "מקום 2",
+    "wiki_page_id": 36946,
+    "wiki_page_name": "כדורעף:עונת 2005/06"
+  },
+  {
+    "season_id": 13954,
+    "competition_id": 22,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 36940,
+    "wiki_page_name": "כדורעף:עונת 2006/07"
+  },
+  {
+    "season_id": 13954,
+    "competition_id": 25,
+    "edition": null,
+    "result": "מקום 2",
+    "wiki_page_id": 36940,
+    "wiki_page_name": "כדורעף:עונת 2006/07"
+  },
+  {
+    "season_id": 13955,
+    "competition_id": 22,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 36928,
+    "wiki_page_name": "כדורעף:עונת 2007/08"
+  },
+  {
+    "season_id": 13955,
+    "competition_id": 25,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 36928,
+    "wiki_page_name": "כדורעף:עונת 2007/08"
+  },
+  {
+    "season_id": 13956,
+    "competition_id": 21,
+    "edition": null,
+    "result": "1/32 האחרונות",
+    "wiki_page_id": 36939,
+    "wiki_page_name": "כדורעף:עונת 2008/09"
+  },
+  {
+    "season_id": 13956,
+    "competition_id": 22,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 36939,
+    "wiki_page_name": "כדורעף:עונת 2008/09"
+  },
+  {
+    "season_id": 13956,
+    "competition_id": 25,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 36939,
+    "wiki_page_name": "כדורעף:עונת 2008/09"
+  },
+  {
+    "season_id": 13957,
+    "competition_id": 21,
+    "edition": null,
+    "result": "1/32 האחרונות",
+    "wiki_page_id": 36947,
+    "wiki_page_name": "כדורעף:עונת 2009/10"
+  },
+  {
+    "season_id": 13957,
+    "competition_id": 22,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 36947,
+    "wiki_page_name": "כדורעף:עונת 2009/10"
+  },
+  {
+    "season_id": 13957,
+    "competition_id": 25,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 36947,
+    "wiki_page_name": "כדורעף:עונת 2009/10"
+  },
+  {
+    "season_id": 13958,
+    "competition_id": 19,
+    "edition": null,
+    "result": "1/32 האחרונות",
+    "wiki_page_id": 36948,
+    "wiki_page_name": "כדורעף:עונת 2010/11"
+  },
+  {
+    "season_id": 13958,
+    "competition_id": 21,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 36948,
+    "wiki_page_name": "כדורעף:עונת 2010/11"
+  },
+  {
+    "season_id": 13958,
+    "competition_id": 22,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 36948,
+    "wiki_page_name": "כדורעף:עונת 2010/11"
+  },
+  {
+    "season_id": 13958,
+    "competition_id": 25,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 36948,
+    "wiki_page_name": "כדורעף:עונת 2010/11"
+  },
+  {
+    "season_id": 13959,
+    "competition_id": 19,
+    "edition": null,
+    "result": "1/32 האחרונות",
+    "wiki_page_id": 36950,
+    "wiki_page_name": "כדורעף:עונת 2012/13"
+  },
+  {
+    "season_id": 13959,
+    "competition_id": 21,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 36950,
+    "wiki_page_name": "כדורעף:עונת 2012/13"
+  },
+  {
+    "season_id": 13959,
+    "competition_id": 22,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 36950,
+    "wiki_page_name": "כדורעף:עונת 2012/13"
+  },
+  {
+    "season_id": 13959,
+    "competition_id": 25,
+    "edition": null,
+    "result": "מקום 2",
+    "wiki_page_id": 36950,
+    "wiki_page_name": "כדורעף:עונת 2012/13"
+  },
+  {
+    "season_id": 13960,
+    "competition_id": 21,
+    "edition": null,
+    "result": "סיבוב מוקדמות שני",
+    "wiki_page_id": 36951,
+    "wiki_page_name": "כדורעף:עונת 2013/14"
+  },
+  {
+    "season_id": 13960,
+    "competition_id": 22,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 36951,
+    "wiki_page_name": "כדורעף:עונת 2013/14"
+  },
+  {
+    "season_id": 13960,
+    "competition_id": 25,
+    "edition": null,
+    "result": "מקום 2",
+    "wiki_page_id": 36951,
+    "wiki_page_name": "כדורעף:עונת 2013/14"
+  },
+  {
+    "season_id": 13961,
+    "competition_id": 19,
+    "edition": null,
+    "result": "שמינית גמר",
+    "wiki_page_id": 36952,
+    "wiki_page_name": "כדורעף:עונת 2014/15"
+  },
+  {
+    "season_id": 13961,
+    "competition_id": 22,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 36952,
+    "wiki_page_name": "כדורעף:עונת 2014/15"
+  },
+  {
+    "season_id": 13961,
+    "competition_id": 25,
+    "edition": null,
+    "result": "מקום 2",
+    "wiki_page_id": 36952,
+    "wiki_page_name": "כדורעף:עונת 2014/15"
+  },
+  {
+    "season_id": 13962,
+    "competition_id": 22,
+    "edition": null,
+    "result": "חצי גמר",
+    "wiki_page_id": 36953,
+    "wiki_page_name": "כדורעף:עונת 2015/16"
+  },
+  {
+    "season_id": 13962,
+    "competition_id": 25,
+    "edition": null,
+    "result": "מקום 3-4",
+    "wiki_page_id": 36953,
+    "wiki_page_name": "כדורעף:עונת 2015/16"
+  },
+  {
+    "season_id": 13963,
+    "competition_id": 21,
+    "edition": null,
+    "result": "רבע גמר",
+    "wiki_page_id": 36954,
+    "wiki_page_name": "כדורעף:עונת 2016/17"
+  },
+  {
+    "season_id": 13963,
+    "competition_id": 22,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 36954,
+    "wiki_page_name": "כדורעף:עונת 2016/17"
+  },
+  {
+    "season_id": 13963,
+    "competition_id": 25,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 36954,
+    "wiki_page_name": "כדורעף:עונת 2016/17"
+  },
+  {
+    "season_id": 13964,
+    "competition_id": 19,
+    "edition": null,
+    "result": "1/32 האחרונות",
+    "wiki_page_id": 36955,
+    "wiki_page_name": "כדורעף:עונת 2017/18"
+  },
+  {
+    "season_id": 13964,
+    "competition_id": 22,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 36955,
+    "wiki_page_name": "כדורעף:עונת 2017/18"
+  },
+  {
+    "season_id": 13964,
+    "competition_id": 24,
+    "edition": null,
+    "result": "סיבוב מוקדמות שני",
+    "wiki_page_id": 36955,
+    "wiki_page_name": "כדורעף:עונת 2017/18"
+  },
+  {
+    "season_id": 13964,
+    "competition_id": 25,
+    "edition": null,
+    "result": "מקום 2",
+    "wiki_page_id": 36955,
+    "wiki_page_name": "כדורעף:עונת 2017/18"
+  },
+  {
+    "season_id": 13965,
+    "competition_id": 22,
+    "edition": null,
+    "result": "גמר",
+    "wiki_page_id": 36956,
+    "wiki_page_name": "כדורעף:עונת 2018/19"
+  },
+  {
+    "season_id": 13965,
+    "competition_id": 25,
+    "edition": null,
+    "result": "מקום 3-4",
+    "wiki_page_id": 36956,
+    "wiki_page_name": "כדורעף:עונת 2018/19"
+  },
+  {
+    "season_id": 13966,
+    "competition_id": 22,
+    "edition": null,
+    "result": "חצי גמר (לא שוחק)",
+    "wiki_page_id": 36957,
+    "wiki_page_name": "כדורעף:עונת 2019/20"
+  },
+  {
+    "season_id": 13966,
+    "competition_id": 25,
+    "edition": null,
+    "result": "מקום 4 (הליגה הופסקה)",
+    "wiki_page_id": 36957,
+    "wiki_page_name": "כדורעף:עונת 2019/20"
+  },
+  {
+    "season_id": 13967,
+    "competition_id": 22,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 36958,
+    "wiki_page_name": "כדורעף:עונת 2020/21"
+  },
+  {
+    "season_id": 13967,
+    "competition_id": 25,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 36958,
+    "wiki_page_name": "כדורעף:עונת 2020/21"
+  },
+  {
+    "season_id": 13968,
+    "competition_id": 20,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 36961,
+    "wiki_page_name": "כדורעף:עונת 2023/24"
+  },
+  {
+    "season_id": 13968,
+    "competition_id": 22,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 36961,
+    "wiki_page_name": "כדורעף:עונת 2023/24"
+  },
+  {
+    "season_id": 13968,
+    "competition_id": 25,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 36961,
+    "wiki_page_name": "כדורעף:עונת 2023/24"
+  },
+  {
+    "season_id": 13969,
+    "competition_id": 21,
+    "edition": null,
+    "result": "1/32 האחרונות",
+    "wiki_page_id": 44073,
+    "wiki_page_name": "כדורעף:עונת 2024/25"
+  },
+  {
+    "season_id": 13969,
+    "competition_id": 22,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 44073,
+    "wiki_page_name": "כדורעף:עונת 2024/25"
+  },
+  {
+    "season_id": 13969,
+    "competition_id": 25,
+    "edition": null,
+    "result": "זכיה",
+    "wiki_page_id": 44073,
+    "wiki_page_name": "כדורעף:עונת 2024/25"
+  },
+  {
+    "season_id": 13970,
+    "competition_id": 21,
+    "edition": null,
+    "result": null,
+    "wiki_page_id": 63766,
+    "wiki_page_name": "כדורעף:עונת 2026/27"
+  },
+  {
+    "season_id": 13970,
+    "competition_id": 22,
+    "edition": null,
+    "result": null,
+    "wiki_page_id": 63766,
+    "wiki_page_name": "כדורעף:עונת 2026/27"
+  },
+  {
+    "season_id": 13970,
+    "competition_id": 25,
+    "edition": null,
+    "result": null,
+    "wiki_page_id": 63766,
+    "wiki_page_name": "כדורעף:עונת 2026/27"
   }
 ]

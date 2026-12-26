@@ -7,7 +7,8 @@
     "is_cup": false,
     "is_international": true,
     "is_official": true,
-    "shelf_rank": 11,
+    "is_second_tier": false,
+    "shelf_rank": 10,
     "group_id": 19
   },
   {
@@ -18,6 +19,7 @@
     "is_cup": false,
     "is_international": false,
     "is_official": true,
+    "is_second_tier": false,
     "shelf_rank": 7,
     "group_id": 20
   },
@@ -29,7 +31,8 @@
     "is_cup": false,
     "is_international": true,
     "is_official": true,
-    "shelf_rank": 12,
+    "is_second_tier": false,
+    "shelf_rank": 11,
     "group_id": 21
   },
   {
@@ -40,6 +43,7 @@
     "is_cup": true,
     "is_international": false,
     "is_official": true,
+    "is_second_tier": false,
     "shelf_rank": 6,
     "group_id": 22
   },
@@ -51,6 +55,7 @@
     "is_cup": false,
     "is_international": false,
     "is_official": true,
+    "is_second_tier": false,
     "shelf_rank": 2,
     "group_id": 23
   },
@@ -62,7 +67,8 @@
     "is_cup": false,
     "is_international": true,
     "is_official": true,
-    "shelf_rank": 9,
+    "is_second_tier": false,
+    "shelf_rank": 8,
     "group_id": 24
   },
   {
@@ -73,7 +79,92 @@
     "is_cup": false,
     "is_international": false,
     "is_official": true,
+    "is_second_tier": false,
     "shelf_rank": 1,
     "group_id": 23
+  },
+  {
+    "id": 4090,
+    "name": "גביע המחזיקות",
+    "current_name": "גביע המחזיקות",
+    "is_league": false,
+    "is_cup": false,
+    "is_international": true,
+    "is_official": true,
+    "is_second_tier": false,
+    "shelf_rank": 9,
+    "group_id": 4090
+  },
+  {
+    "id": 4091,
+    "name": "טורניר הסתיו",
+    "current_name": "טורניר הסתיו",
+    "is_league": false,
+    "is_cup": false,
+    "is_international": false,
+    "is_official": false,
+    "is_second_tier": false,
+    "shelf_rank": null,
+    "group_id": 4091
+  },
+  {
+    "id": 4092,
+    "name": "ידידות",
+    "current_name": "ידידות",
+    "is_league": false,
+    "is_cup": false,
+    "is_international": false,
+    "is_official": false,
+    "is_second_tier": false,
+    "shelf_rank": null,
+    "group_id": 4092
+  },
+  {
+    "id": 4093,
+    "name": "ליגה א",
+    "current_name": null,
+    "is_league": true,
+    "is_cup": false,
+    "is_international": false,
+    "is_official": true,
+    "is_second_tier": true,
+    "shelf_rank": 4,
+    "group_id": 4093
+  },
+  {
+    "id": 4094,
+    "name": "ליגה ארצית",
+    "current_name": null,
+    "is_league": true,
+    "is_cup": false,
+    "is_international": false,
+    "is_official": true,
+    "is_second_tier": true,
+    "shelf_rank": 3,
+    "group_id": 4094
+  },
+  {
+    "id": 4095,
+    "name": "ליגה ב",
+    "current_name": null,
+    "is_league": true,
+    "is_cup": false,
+    "is_international": false,
+    "is_official": true,
+    "is_second_tier": true,
+    "shelf_rank": 5,
+    "group_id": 4095
+  },
+  {
+    "id": 4096,
+    "name": "מגן ההתאחדות",
+    "current_name": null,
+    "is_league": false,
+    "is_cup": true,
+    "is_international": false,
+    "is_official": false,
+    "is_second_tier": false,
+    "shelf_rank": null,
+    "group_id": 4096
   }
 ]

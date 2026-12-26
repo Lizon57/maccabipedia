@@ -1,0 +1,2712 @@
+[
+  {
+    "game_id": 5103,
+    "line": 1,
+    "points": 16
+  },
+  {
+    "game_id": 5103,
+    "line": 2,
+    "points": 4
+  },
+  {
+    "game_id": 5103,
+    "line": 3,
+    "points": 12
+  },
+  {
+    "game_id": 5103,
+    "line": 4,
+    "points": 0
+  },
+  {
+    "game_id": 5103,
+    "line": 5,
+    "points": 6
+  },
+  {
+    "game_id": 5103,
+    "line": 6,
+    "points": 0
+  },
+  {
+    "game_id": 5103,
+    "line": 7,
+    "points": 3
+  },
+  {
+    "game_id": 5103,
+    "line": 8,
+    "points": 1
+  },
+  {
+    "game_id": 5103,
+    "line": 9,
+    "points": 14
+  },
+  {
+    "game_id": 5103,
+    "line": 10,
+    "points": 1
+  },
+  {
+    "game_id": 5103,
+    "line": 11,
+    "points": 0
+  },
+  {
+    "game_id": 5103,
+    "line": 12,
+    "points": 1
+  },
+  {
+    "game_id": 5103,
+    "line": 13,
+    "points": 0
+  },
+  {
+    "game_id": 5103,
+    "line": 14,
+    "points": 0
+  },
+  {
+    "game_id": 5103,
+    "line": 15,
+    "points": 0
+  },
+  {
+    "game_id": 5103,
+    "line": 16,
+    "points": 10
+  },
+  {
+    "game_id": 5103,
+    "line": 17,
+    "points": 3
+  },
+  {
+    "game_id": 5103,
+    "line": 18,
+    "points": 0
+  },
+  {
+    "game_id": 5103,
+    "line": 19,
+    "points": 17
+  },
+  {
+    "game_id": 5103,
+    "line": 20,
+    "points": 0
+  },
+  {
+    "game_id": 5103,
+    "line": 21,
+    "points": 1
+  },
+  {
+    "game_id": 5136,
+    "line": 1,
+    "points": 17
+  },
+  {
+    "game_id": 5136,
+    "line": 2,
+    "points": 10
+  },
+  {
+    "game_id": 5136,
+    "line": 3,
+    "points": 23
+  },
+  {
+    "game_id": 5136,
+    "line": 4,
+    "points": 0
+  },
+  {
+    "game_id": 5136,
+    "line": 5,
+    "points": 0
+  },
+  {
+    "game_id": 5136,
+    "line": 6,
+    "points": 6
+  },
+  {
+    "game_id": 5136,
+    "line": 7,
+    "points": 0
+  },
+  {
+    "game_id": 5136,
+    "line": 8,
+    "points": 5
+  },
+  {
+    "game_id": 5136,
+    "line": 9,
+    "points": 0
+  },
+  {
+    "game_id": 5136,
+    "line": 10,
+    "points": 0
+  },
+  {
+    "game_id": 5136,
+    "line": 11,
+    "points": 9
+  },
+  {
+    "game_id": 5136,
+    "line": 12,
+    "points": 0
+  },
+  {
+    "game_id": 5136,
+    "line": 13,
+    "points": 5
+  },
+  {
+    "game_id": 5136,
+    "line": 14,
+    "points": 0
+  },
+  {
+    "game_id": 5136,
+    "line": 15,
+    "points": 0
+  },
+  {
+    "game_id": 5136,
+    "line": 16,
+    "points": 1
+  },
+  {
+    "game_id": 5136,
+    "line": 17,
+    "points": 14
+  },
+  {
+    "game_id": 5136,
+    "line": 18,
+    "points": 2
+  },
+  {
+    "game_id": 5136,
+    "line": 19,
+    "points": 24
+  },
+  {
+    "game_id": 5136,
+    "line": 20,
+    "points": 17
+  },
+  {
+    "game_id": 5136,
+    "line": 21,
+    "points": 0
+  },
+  {
+    "game_id": 5136,
+    "line": 22,
+    "points": 0
+  },
+  {
+    "game_id": 5136,
+    "line": 23,
+    "points": 14
+  },
+  {
+    "game_id": 5137,
+    "line": 1,
+    "points": 28
+  },
+  {
+    "game_id": 5137,
+    "line": 2,
+    "points": 7
+  },
+  {
+    "game_id": 5137,
+    "line": 3,
+    "points": 16
+  },
+  {
+    "game_id": 5137,
+    "line": 4,
+    "points": 0
+  },
+  {
+    "game_id": 5137,
+    "line": 5,
+    "points": 0
+  },
+  {
+    "game_id": 5137,
+    "line": 6,
+    "points": 7
+  },
+  {
+    "game_id": 5137,
+    "line": 7,
+    "points": 7
+  },
+  {
+    "game_id": 5137,
+    "line": 8,
+    "points": 0
+  },
+  {
+    "game_id": 5137,
+    "line": 9,
+    "points": 0
+  },
+  {
+    "game_id": 5137,
+    "line": 10,
+    "points": 6
+  },
+  {
+    "game_id": 5137,
+    "line": 11,
+    "points": 0
+  },
+  {
+    "game_id": 5137,
+    "line": 12,
+    "points": 0
+  },
+  {
+    "game_id": 5137,
+    "line": 13,
+    "points": 8
+  },
+  {
+    "game_id": 5137,
+    "line": 14,
+    "points": 1
+  },
+  {
+    "game_id": 5137,
+    "line": 15,
+    "points": 0
+  },
+  {
+    "game_id": 5137,
+    "line": 16,
+    "points": 19
+  },
+  {
+    "game_id": 5137,
+    "line": 17,
+    "points": 0
+  },
+  {
+    "game_id": 5137,
+    "line": 18,
+    "points": 8
+  },
+  {
+    "game_id": 5137,
+    "line": 19,
+    "points": 0
+  },
+  {
+    "game_id": 5137,
+    "line": 20,
+    "points": 2
+  },
+  {
+    "game_id": 5137,
+    "line": 21,
+    "points": 5
+  },
+  {
+    "game_id": 5137,
+    "line": 22,
+    "points": 13
+  },
+  {
+    "game_id": 5139,
+    "line": 1,
+    "points": 22
+  },
+  {
+    "game_id": 5139,
+    "line": 2,
+    "points": 10
+  },
+  {
+    "game_id": 5139,
+    "line": 3,
+    "points": 8
+  },
+  {
+    "game_id": 5139,
+    "line": 4,
+    "points": 0
+  },
+  {
+    "game_id": 5139,
+    "line": 5,
+    "points": 0
+  },
+  {
+    "game_id": 5139,
+    "line": 6,
+    "points": 5
+  },
+  {
+    "game_id": 5139,
+    "line": 7,
+    "points": 1
+  },
+  {
+    "game_id": 5139,
+    "line": 8,
+    "points": 0
+  },
+  {
+    "game_id": 5139,
+    "line": 9,
+    "points": 0
+  },
+  {
+    "game_id": 5139,
+    "line": 10,
+    "points": 14
+  },
+  {
+    "game_id": 5139,
+    "line": 11,
+    "points": 0
+  },
+  {
+    "game_id": 5139,
+    "line": 12,
+    "points": 0
+  },
+  {
+    "game_id": 5139,
+    "line": 13,
+    "points": 1
+  },
+  {
+    "game_id": 5139,
+    "line": 14,
+    "points": 1
+  },
+  {
+    "game_id": 5139,
+    "line": 15,
+    "points": 5
+  },
+  {
+    "game_id": 5139,
+    "line": 16,
+    "points": 10
+  },
+  {
+    "game_id": 5139,
+    "line": 17,
+    "points": 0
+  },
+  {
+    "game_id": 5139,
+    "line": 18,
+    "points": 16
+  },
+  {
+    "game_id": 5139,
+    "line": 19,
+    "points": 3
+  },
+  {
+    "game_id": 5139,
+    "line": 20,
+    "points": 4
+  },
+  {
+    "game_id": 5139,
+    "line": 21,
+    "points": 0
+  },
+  {
+    "game_id": 5139,
+    "line": 22,
+    "points": 0
+  },
+  {
+    "game_id": 5140,
+    "line": 1,
+    "points": 7
+  },
+  {
+    "game_id": 5140,
+    "line": 2,
+    "points": 5
+  },
+  {
+    "game_id": 5140,
+    "line": 3,
+    "points": 19
+  },
+  {
+    "game_id": 5140,
+    "line": 4,
+    "points": 1
+  },
+  {
+    "game_id": 5140,
+    "line": 5,
+    "points": 5
+  },
+  {
+    "game_id": 5140,
+    "line": 6,
+    "points": 0
+  },
+  {
+    "game_id": 5140,
+    "line": 7,
+    "points": 3
+  },
+  {
+    "game_id": 5140,
+    "line": 8,
+    "points": 0
+  },
+  {
+    "game_id": 5140,
+    "line": 9,
+    "points": 7
+  },
+  {
+    "game_id": 5140,
+    "line": 10,
+    "points": 1
+  },
+  {
+    "game_id": 5140,
+    "line": 11,
+    "points": 7
+  },
+  {
+    "game_id": 5140,
+    "line": 12,
+    "points": 0
+  },
+  {
+    "game_id": 5140,
+    "line": 13,
+    "points": 0
+  },
+  {
+    "game_id": 5140,
+    "line": 14,
+    "points": 0
+  },
+  {
+    "game_id": 5140,
+    "line": 15,
+    "points": 0
+  },
+  {
+    "game_id": 5140,
+    "line": 16,
+    "points": 4
+  },
+  {
+    "game_id": 5140,
+    "line": 17,
+    "points": 10
+  },
+  {
+    "game_id": 5140,
+    "line": 18,
+    "points": 8
+  },
+  {
+    "game_id": 5141,
+    "line": 1,
+    "points": 14
+  },
+  {
+    "game_id": 5141,
+    "line": 2,
+    "points": 0
+  },
+  {
+    "game_id": 5141,
+    "line": 3,
+    "points": 0
+  },
+  {
+    "game_id": 5141,
+    "line": 4,
+    "points": 20
+  },
+  {
+    "game_id": 5141,
+    "line": 5,
+    "points": 0
+  },
+  {
+    "game_id": 5141,
+    "line": 6,
+    "points": 7
+  },
+  {
+    "game_id": 5141,
+    "line": 7,
+    "points": 0
+  },
+  {
+    "game_id": 5141,
+    "line": 8,
+    "points": 4
+  },
+  {
+    "game_id": 5141,
+    "line": 9,
+    "points": 0
+  },
+  {
+    "game_id": 5141,
+    "line": 10,
+    "points": 1
+  },
+  {
+    "game_id": 5141,
+    "line": 11,
+    "points": 8
+  },
+  {
+    "game_id": 5141,
+    "line": 12,
+    "points": 0
+  },
+  {
+    "game_id": 5141,
+    "line": 13,
+    "points": 0
+  },
+  {
+    "game_id": 5141,
+    "line": 14,
+    "points": 2
+  },
+  {
+    "game_id": 5141,
+    "line": 15,
+    "points": 1
+  },
+  {
+    "game_id": 5141,
+    "line": 16,
+    "points": 0
+  },
+  {
+    "game_id": 5141,
+    "line": 17,
+    "points": 1
+  },
+  {
+    "game_id": 5141,
+    "line": 18,
+    "points": 1
+  },
+  {
+    "game_id": 5141,
+    "line": 19,
+    "points": 9
+  },
+  {
+    "game_id": 5141,
+    "line": 20,
+    "points": 10
+  },
+  {
+    "game_id": 5141,
+    "line": 21,
+    "points": 2
+  },
+  {
+    "game_id": 5141,
+    "line": 22,
+    "points": 0
+  },
+  {
+    "game_id": 5154,
+    "line": 1,
+    "points": 13
+  },
+  {
+    "game_id": 5154,
+    "line": 2,
+    "points": 8
+  },
+  {
+    "game_id": 5154,
+    "line": 3,
+    "points": 15
+  },
+  {
+    "game_id": 5154,
+    "line": 4,
+    "points": 0
+  },
+  {
+    "game_id": 5154,
+    "line": 5,
+    "points": 4
+  },
+  {
+    "game_id": 5154,
+    "line": 6,
+    "points": 0
+  },
+  {
+    "game_id": 5154,
+    "line": 7,
+    "points": 1
+  },
+  {
+    "game_id": 5154,
+    "line": 8,
+    "points": 0
+  },
+  {
+    "game_id": 5154,
+    "line": 9,
+    "points": 4
+  },
+  {
+    "game_id": 5154,
+    "line": 10,
+    "points": 9
+  },
+  {
+    "game_id": 5154,
+    "line": 11,
+    "points": 0
+  },
+  {
+    "game_id": 5154,
+    "line": 12,
+    "points": 0
+  },
+  {
+    "game_id": 5154,
+    "line": 13,
+    "points": 4
+  },
+  {
+    "game_id": 5154,
+    "line": 14,
+    "points": 0
+  },
+  {
+    "game_id": 5154,
+    "line": 15,
+    "points": 0
+  },
+  {
+    "game_id": 5154,
+    "line": 16,
+    "points": 11
+  },
+  {
+    "game_id": 5154,
+    "line": 17,
+    "points": 4
+  },
+  {
+    "game_id": 5154,
+    "line": 18,
+    "points": 7
+  },
+  {
+    "game_id": 5154,
+    "line": 19,
+    "points": 1
+  },
+  {
+    "game_id": 5154,
+    "line": 20,
+    "points": 0
+  },
+  {
+    "game_id": 5154,
+    "line": 21,
+    "points": 0
+  },
+  {
+    "game_id": 5154,
+    "line": 22,
+    "points": 6
+  },
+  {
+    "game_id": 5155,
+    "line": 1,
+    "points": 18
+  },
+  {
+    "game_id": 5155,
+    "line": 2,
+    "points": 0
+  },
+  {
+    "game_id": 5155,
+    "line": 3,
+    "points": 7
+  },
+  {
+    "game_id": 5155,
+    "line": 4,
+    "points": 19
+  },
+  {
+    "game_id": 5155,
+    "line": 5,
+    "points": 2
+  },
+  {
+    "game_id": 5155,
+    "line": 6,
+    "points": 0
+  },
+  {
+    "game_id": 5155,
+    "line": 7,
+    "points": 2
+  },
+  {
+    "game_id": 5155,
+    "line": 8,
+    "points": 0
+  },
+  {
+    "game_id": 5155,
+    "line": 9,
+    "points": 10
+  },
+  {
+    "game_id": 5155,
+    "line": 10,
+    "points": 0
+  },
+  {
+    "game_id": 5155,
+    "line": 11,
+    "points": 6
+  },
+  {
+    "game_id": 5155,
+    "line": 12,
+    "points": 0
+  },
+  {
+    "game_id": 5155,
+    "line": 13,
+    "points": 1
+  },
+  {
+    "game_id": 5155,
+    "line": 14,
+    "points": 12
+  },
+  {
+    "game_id": 5155,
+    "line": 15,
+    "points": 3
+  },
+  {
+    "game_id": 5155,
+    "line": 16,
+    "points": 0
+  },
+  {
+    "game_id": 5155,
+    "line": 17,
+    "points": 10
+  },
+  {
+    "game_id": 5155,
+    "line": 18,
+    "points": 1
+  },
+  {
+    "game_id": 5155,
+    "line": 19,
+    "points": 0
+  },
+  {
+    "game_id": 5155,
+    "line": 20,
+    "points": 0
+  },
+  {
+    "game_id": 5155,
+    "line": 21,
+    "points": 0
+  },
+  {
+    "game_id": 5155,
+    "line": 22,
+    "points": 7
+  },
+  {
+    "game_id": 5156,
+    "line": 1,
+    "points": 18
+  },
+  {
+    "game_id": 5156,
+    "line": 2,
+    "points": 5
+  },
+  {
+    "game_id": 5156,
+    "line": 3,
+    "points": 12
+  },
+  {
+    "game_id": 5156,
+    "line": 4,
+    "points": 0
+  },
+  {
+    "game_id": 5156,
+    "line": 5,
+    "points": 1
+  },
+  {
+    "game_id": 5156,
+    "line": 6,
+    "points": 0
+  },
+  {
+    "game_id": 5156,
+    "line": 7,
+    "points": 3
+  },
+  {
+    "game_id": 5156,
+    "line": 8,
+    "points": 0
+  },
+  {
+    "game_id": 5156,
+    "line": 9,
+    "points": 0
+  },
+  {
+    "game_id": 5156,
+    "line": 10,
+    "points": 9
+  },
+  {
+    "game_id": 5156,
+    "line": 11,
+    "points": 0
+  },
+  {
+    "game_id": 5156,
+    "line": 12,
+    "points": 0
+  },
+  {
+    "game_id": 5156,
+    "line": 13,
+    "points": 0
+  },
+  {
+    "game_id": 5156,
+    "line": 14,
+    "points": 0
+  },
+  {
+    "game_id": 5156,
+    "line": 15,
+    "points": 0
+  },
+  {
+    "game_id": 5156,
+    "line": 16,
+    "points": 0
+  },
+  {
+    "game_id": 5156,
+    "line": 17,
+    "points": 2
+  },
+  {
+    "game_id": 5156,
+    "line": 18,
+    "points": 2
+  },
+  {
+    "game_id": 5156,
+    "line": 19,
+    "points": 10
+  },
+  {
+    "game_id": 5156,
+    "line": 20,
+    "points": 14
+  },
+  {
+    "game_id": 5156,
+    "line": 21,
+    "points": 9
+  },
+  {
+    "game_id": 5156,
+    "line": 22,
+    "points": 11
+  },
+  {
+    "game_id": 5156,
+    "line": 23,
+    "points": 5
+  },
+  {
+    "game_id": 5157,
+    "line": 1,
+    "points": 18
+  },
+  {
+    "game_id": 5157,
+    "line": 2,
+    "points": 2
+  },
+  {
+    "game_id": 5157,
+    "line": 3,
+    "points": 6
+  },
+  {
+    "game_id": 5157,
+    "line": 4,
+    "points": 19
+  },
+  {
+    "game_id": 5157,
+    "line": 5,
+    "points": 0
+  },
+  {
+    "game_id": 5157,
+    "line": 6,
+    "points": 5
+  },
+  {
+    "game_id": 5157,
+    "line": 7,
+    "points": 0
+  },
+  {
+    "game_id": 5157,
+    "line": 8,
+    "points": 2
+  },
+  {
+    "game_id": 5157,
+    "line": 9,
+    "points": 0
+  },
+  {
+    "game_id": 5157,
+    "line": 10,
+    "points": 0
+  },
+  {
+    "game_id": 5157,
+    "line": 11,
+    "points": 5
+  },
+  {
+    "game_id": 5157,
+    "line": 12,
+    "points": 0
+  },
+  {
+    "game_id": 5157,
+    "line": 13,
+    "points": 3
+  },
+  {
+    "game_id": 5157,
+    "line": 14,
+    "points": 3
+  },
+  {
+    "game_id": 5157,
+    "line": 15,
+    "points": 0
+  },
+  {
+    "game_id": 5157,
+    "line": 16,
+    "points": 4
+  },
+  {
+    "game_id": 5157,
+    "line": 17,
+    "points": 1
+  },
+  {
+    "game_id": 5157,
+    "line": 18,
+    "points": 0
+  },
+  {
+    "game_id": 5157,
+    "line": 19,
+    "points": 6
+  },
+  {
+    "game_id": 5157,
+    "line": 20,
+    "points": 5
+  },
+  {
+    "game_id": 5157,
+    "line": 21,
+    "points": 0
+  },
+  {
+    "game_id": 5157,
+    "line": 22,
+    "points": 0
+  },
+  {
+    "game_id": 5157,
+    "line": 23,
+    "points": 0
+  },
+  {
+    "game_id": 5157,
+    "line": 24,
+    "points": 7
+  },
+  {
+    "game_id": 5158,
+    "line": 1,
+    "points": null
+  },
+  {
+    "game_id": 5158,
+    "line": 2,
+    "points": null
+  },
+  {
+    "game_id": 5158,
+    "line": 3,
+    "points": null
+  },
+  {
+    "game_id": 5158,
+    "line": 4,
+    "points": null
+  },
+  {
+    "game_id": 5158,
+    "line": 5,
+    "points": null
+  },
+  {
+    "game_id": 5158,
+    "line": 6,
+    "points": null
+  },
+  {
+    "game_id": 5158,
+    "line": 7,
+    "points": null
+  },
+  {
+    "game_id": 5158,
+    "line": 8,
+    "points": null
+  },
+  {
+    "game_id": 5158,
+    "line": 9,
+    "points": null
+  },
+  {
+    "game_id": 5158,
+    "line": 10,
+    "points": null
+  },
+  {
+    "game_id": 5158,
+    "line": 11,
+    "points": null
+  },
+  {
+    "game_id": 5158,
+    "line": 12,
+    "points": null
+  },
+  {
+    "game_id": 5159,
+    "line": 1,
+    "points": 29
+  },
+  {
+    "game_id": 5159,
+    "line": 2,
+    "points": 0
+  },
+  {
+    "game_id": 5159,
+    "line": 3,
+    "points": 7
+  },
+  {
+    "game_id": 5159,
+    "line": 4,
+    "points": 10
+  },
+  {
+    "game_id": 5159,
+    "line": 5,
+    "points": 0
+  },
+  {
+    "game_id": 5159,
+    "line": 6,
+    "points": 7
+  },
+  {
+    "game_id": 5159,
+    "line": 7,
+    "points": 0
+  },
+  {
+    "game_id": 5159,
+    "line": 8,
+    "points": 3
+  },
+  {
+    "game_id": 5159,
+    "line": 9,
+    "points": 0
+  },
+  {
+    "game_id": 5159,
+    "line": 10,
+    "points": 17
+  },
+  {
+    "game_id": 5159,
+    "line": 11,
+    "points": 0
+  },
+  {
+    "game_id": 5159,
+    "line": 12,
+    "points": 0
+  },
+  {
+    "game_id": 5159,
+    "line": 13,
+    "points": 0
+  },
+  {
+    "game_id": 5159,
+    "line": 14,
+    "points": 4
+  },
+  {
+    "game_id": 5159,
+    "line": 15,
+    "points": 1
+  },
+  {
+    "game_id": 5159,
+    "line": 16,
+    "points": 0
+  },
+  {
+    "game_id": 5159,
+    "line": 17,
+    "points": 20
+  },
+  {
+    "game_id": 5159,
+    "line": 18,
+    "points": 0
+  },
+  {
+    "game_id": 5159,
+    "line": 19,
+    "points": 10
+  },
+  {
+    "game_id": 5159,
+    "line": 20,
+    "points": 0
+  },
+  {
+    "game_id": 5159,
+    "line": 21,
+    "points": 0
+  },
+  {
+    "game_id": 5159,
+    "line": 22,
+    "points": 10
+  },
+  {
+    "game_id": 5159,
+    "line": 23,
+    "points": 26
+  },
+  {
+    "game_id": 5160,
+    "line": 1,
+    "points": 10
+  },
+  {
+    "game_id": 5160,
+    "line": 2,
+    "points": 0
+  },
+  {
+    "game_id": 5160,
+    "line": 3,
+    "points": 3
+  },
+  {
+    "game_id": 5160,
+    "line": 4,
+    "points": 10
+  },
+  {
+    "game_id": 5160,
+    "line": 5,
+    "points": 0
+  },
+  {
+    "game_id": 5160,
+    "line": 6,
+    "points": 2
+  },
+  {
+    "game_id": 5160,
+    "line": 7,
+    "points": 2
+  },
+  {
+    "game_id": 5160,
+    "line": 8,
+    "points": 0
+  },
+  {
+    "game_id": 5160,
+    "line": 9,
+    "points": 0
+  },
+  {
+    "game_id": 5160,
+    "line": 10,
+    "points": 6
+  },
+  {
+    "game_id": 5160,
+    "line": 11,
+    "points": 0
+  },
+  {
+    "game_id": 5160,
+    "line": 12,
+    "points": 5
+  },
+  {
+    "game_id": 5160,
+    "line": 13,
+    "points": 4
+  },
+  {
+    "game_id": 5160,
+    "line": 14,
+    "points": 0
+  },
+  {
+    "game_id": 5160,
+    "line": 15,
+    "points": 0
+  },
+  {
+    "game_id": 5160,
+    "line": 16,
+    "points": 0
+  },
+  {
+    "game_id": 5160,
+    "line": 17,
+    "points": 8
+  },
+  {
+    "game_id": 5160,
+    "line": 18,
+    "points": 2
+  },
+  {
+    "game_id": 5160,
+    "line": 19,
+    "points": 12
+  },
+  {
+    "game_id": 5160,
+    "line": 20,
+    "points": 0
+  },
+  {
+    "game_id": 5160,
+    "line": 21,
+    "points": 20
+  },
+  {
+    "game_id": 5160,
+    "line": 22,
+    "points": 0
+  },
+  {
+    "game_id": 5160,
+    "line": 23,
+    "points": 0
+  },
+  {
+    "game_id": 5160,
+    "line": 24,
+    "points": 9
+  },
+  {
+    "game_id": 5161,
+    "line": 1,
+    "points": null
+  },
+  {
+    "game_id": 5161,
+    "line": 2,
+    "points": null
+  },
+  {
+    "game_id": 5161,
+    "line": 3,
+    "points": null
+  },
+  {
+    "game_id": 5161,
+    "line": 4,
+    "points": null
+  },
+  {
+    "game_id": 5161,
+    "line": 5,
+    "points": null
+  },
+  {
+    "game_id": 5161,
+    "line": 6,
+    "points": null
+  },
+  {
+    "game_id": 5161,
+    "line": 7,
+    "points": null
+  },
+  {
+    "game_id": 5161,
+    "line": 8,
+    "points": null
+  },
+  {
+    "game_id": 5161,
+    "line": 9,
+    "points": null
+  },
+  {
+    "game_id": 5161,
+    "line": 10,
+    "points": null
+  },
+  {
+    "game_id": 5161,
+    "line": 11,
+    "points": null
+  },
+  {
+    "game_id": 5161,
+    "line": 12,
+    "points": null
+  },
+  {
+    "game_id": 5162,
+    "line": 1,
+    "points": 10
+  },
+  {
+    "game_id": 5162,
+    "line": 2,
+    "points": 1
+  },
+  {
+    "game_id": 5162,
+    "line": 3,
+    "points": 13
+  },
+  {
+    "game_id": 5162,
+    "line": 4,
+    "points": 0
+  },
+  {
+    "game_id": 5162,
+    "line": 5,
+    "points": 3
+  },
+  {
+    "game_id": 5162,
+    "line": 6,
+    "points": 1
+  },
+  {
+    "game_id": 5162,
+    "line": 7,
+    "points": 3
+  },
+  {
+    "game_id": 5162,
+    "line": 8,
+    "points": 0
+  },
+  {
+    "game_id": 5162,
+    "line": 9,
+    "points": 9
+  },
+  {
+    "game_id": 5162,
+    "line": 10,
+    "points": 0
+  },
+  {
+    "game_id": 5162,
+    "line": 11,
+    "points": 0
+  },
+  {
+    "game_id": 5162,
+    "line": 12,
+    "points": 13
+  },
+  {
+    "game_id": 5162,
+    "line": 13,
+    "points": 0
+  },
+  {
+    "game_id": 5162,
+    "line": 14,
+    "points": 0
+  },
+  {
+    "game_id": 5162,
+    "line": 15,
+    "points": 0
+  },
+  {
+    "game_id": 5162,
+    "line": 16,
+    "points": 1
+  },
+  {
+    "game_id": 5162,
+    "line": 17,
+    "points": 10
+  },
+  {
+    "game_id": 5162,
+    "line": 18,
+    "points": 8
+  },
+  {
+    "game_id": 5162,
+    "line": 19,
+    "points": 0
+  },
+  {
+    "game_id": 5162,
+    "line": 20,
+    "points": 0
+  },
+  {
+    "game_id": 5162,
+    "line": 21,
+    "points": 2
+  },
+  {
+    "game_id": 5163,
+    "line": 1,
+    "points": 23
+  },
+  {
+    "game_id": 5163,
+    "line": 2,
+    "points": 0
+  },
+  {
+    "game_id": 5163,
+    "line": 3,
+    "points": 14
+  },
+  {
+    "game_id": 5163,
+    "line": 4,
+    "points": 0
+  },
+  {
+    "game_id": 5163,
+    "line": 5,
+    "points": 6
+  },
+  {
+    "game_id": 5163,
+    "line": 6,
+    "points": 0
+  },
+  {
+    "game_id": 5163,
+    "line": 7,
+    "points": 5
+  },
+  {
+    "game_id": 5163,
+    "line": 8,
+    "points": 0
+  },
+  {
+    "game_id": 5163,
+    "line": 9,
+    "points": 2
+  },
+  {
+    "game_id": 5163,
+    "line": 10,
+    "points": 3
+  },
+  {
+    "game_id": 5163,
+    "line": 11,
+    "points": 0
+  },
+  {
+    "game_id": 5163,
+    "line": 12,
+    "points": 26
+  },
+  {
+    "game_id": 5163,
+    "line": 13,
+    "points": 0
+  },
+  {
+    "game_id": 5163,
+    "line": 14,
+    "points": 0
+  },
+  {
+    "game_id": 5163,
+    "line": 15,
+    "points": 0
+  },
+  {
+    "game_id": 5163,
+    "line": 16,
+    "points": 0
+  },
+  {
+    "game_id": 5163,
+    "line": 17,
+    "points": 0
+  },
+  {
+    "game_id": 5163,
+    "line": 18,
+    "points": 0
+  },
+  {
+    "game_id": 5163,
+    "line": 19,
+    "points": 4
+  },
+  {
+    "game_id": 5163,
+    "line": 20,
+    "points": 12
+  },
+  {
+    "game_id": 5163,
+    "line": 21,
+    "points": 10
+  },
+  {
+    "game_id": 5163,
+    "line": 22,
+    "points": 16
+  },
+  {
+    "game_id": 5163,
+    "line": 23,
+    "points": 23
+  },
+  {
+    "game_id": 5163,
+    "line": 24,
+    "points": 12
+  },
+  {
+    "game_id": 5164,
+    "line": 1,
+    "points": 20
+  },
+  {
+    "game_id": 5164,
+    "line": 2,
+    "points": 0
+  },
+  {
+    "game_id": 5164,
+    "line": 3,
+    "points": 0
+  },
+  {
+    "game_id": 5164,
+    "line": 4,
+    "points": 11
+  },
+  {
+    "game_id": 5164,
+    "line": 5,
+    "points": 0
+  },
+  {
+    "game_id": 5164,
+    "line": 6,
+    "points": 5
+  },
+  {
+    "game_id": 5164,
+    "line": 7,
+    "points": 0
+  },
+  {
+    "game_id": 5164,
+    "line": 8,
+    "points": 5
+  },
+  {
+    "game_id": 5164,
+    "line": 9,
+    "points": 0
+  },
+  {
+    "game_id": 5164,
+    "line": 10,
+    "points": 6
+  },
+  {
+    "game_id": 5164,
+    "line": 11,
+    "points": 0
+  },
+  {
+    "game_id": 5164,
+    "line": 12,
+    "points": 0
+  },
+  {
+    "game_id": 5164,
+    "line": 13,
+    "points": 18
+  },
+  {
+    "game_id": 5164,
+    "line": 14,
+    "points": 7
+  },
+  {
+    "game_id": 5164,
+    "line": 15,
+    "points": 0
+  },
+  {
+    "game_id": 5164,
+    "line": 16,
+    "points": 1
+  },
+  {
+    "game_id": 5164,
+    "line": 17,
+    "points": 19
+  },
+  {
+    "game_id": 5164,
+    "line": 18,
+    "points": 1
+  },
+  {
+    "game_id": 5164,
+    "line": 19,
+    "points": 0
+  },
+  {
+    "game_id": 5164,
+    "line": 20,
+    "points": 19
+  },
+  {
+    "game_id": 5164,
+    "line": 21,
+    "points": 11
+  },
+  {
+    "game_id": 5164,
+    "line": 22,
+    "points": 0
+  },
+  {
+    "game_id": 5164,
+    "line": 23,
+    "points": 0
+  },
+  {
+    "game_id": 5164,
+    "line": 24,
+    "points": 0
+  },
+  {
+    "game_id": 5164,
+    "line": 25,
+    "points": 16
+  },
+  {
+    "game_id": 5165,
+    "line": 1,
+    "points": 25
+  },
+  {
+    "game_id": 5165,
+    "line": 2,
+    "points": 0
+  },
+  {
+    "game_id": 5165,
+    "line": 3,
+    "points": 4
+  },
+  {
+    "game_id": 5165,
+    "line": 4,
+    "points": 17
+  },
+  {
+    "game_id": 5165,
+    "line": 5,
+    "points": 0
+  },
+  {
+    "game_id": 5165,
+    "line": 6,
+    "points": 0
+  },
+  {
+    "game_id": 5165,
+    "line": 7,
+    "points": 5
+  },
+  {
+    "game_id": 5165,
+    "line": 8,
+    "points": 0
+  },
+  {
+    "game_id": 5165,
+    "line": 9,
+    "points": 1
+  },
+  {
+    "game_id": 5165,
+    "line": 10,
+    "points": 17
+  },
+  {
+    "game_id": 5165,
+    "line": 11,
+    "points": 0
+  },
+  {
+    "game_id": 5165,
+    "line": 12,
+    "points": 12
+  },
+  {
+    "game_id": 5165,
+    "line": 13,
+    "points": 0
+  },
+  {
+    "game_id": 5165,
+    "line": 14,
+    "points": 0
+  },
+  {
+    "game_id": 5165,
+    "line": 15,
+    "points": 0
+  },
+  {
+    "game_id": 5165,
+    "line": 16,
+    "points": 0
+  },
+  {
+    "game_id": 5165,
+    "line": 17,
+    "points": 0
+  },
+  {
+    "game_id": 5165,
+    "line": 18,
+    "points": 6
+  },
+  {
+    "game_id": 5165,
+    "line": 19,
+    "points": 1
+  },
+  {
+    "game_id": 5165,
+    "line": 20,
+    "points": 9
+  },
+  {
+    "game_id": 5165,
+    "line": 21,
+    "points": 18
+  },
+  {
+    "game_id": 5165,
+    "line": 22,
+    "points": 14
+  },
+  {
+    "game_id": 5165,
+    "line": 23,
+    "points": 21
+  },
+  {
+    "game_id": 5165,
+    "line": 24,
+    "points": 9
+  },
+  {
+    "game_id": 5166,
+    "line": 1,
+    "points": 16
+  },
+  {
+    "game_id": 5166,
+    "line": 2,
+    "points": 0
+  },
+  {
+    "game_id": 5166,
+    "line": 3,
+    "points": 6
+  },
+  {
+    "game_id": 5166,
+    "line": 4,
+    "points": 13
+  },
+  {
+    "game_id": 5166,
+    "line": 5,
+    "points": 0
+  },
+  {
+    "game_id": 5166,
+    "line": 6,
+    "points": 0
+  },
+  {
+    "game_id": 5166,
+    "line": 7,
+    "points": 4
+  },
+  {
+    "game_id": 5166,
+    "line": 8,
+    "points": 0
+  },
+  {
+    "game_id": 5166,
+    "line": 9,
+    "points": 0
+  },
+  {
+    "game_id": 5166,
+    "line": 10,
+    "points": 8
+  },
+  {
+    "game_id": 5166,
+    "line": 11,
+    "points": 0
+  },
+  {
+    "game_id": 5166,
+    "line": 12,
+    "points": 6
+  },
+  {
+    "game_id": 5166,
+    "line": 13,
+    "points": 0
+  },
+  {
+    "game_id": 5166,
+    "line": 14,
+    "points": 0
+  },
+  {
+    "game_id": 5166,
+    "line": 15,
+    "points": 9
+  },
+  {
+    "game_id": 5166,
+    "line": 16,
+    "points": 3
+  },
+  {
+    "game_id": 5166,
+    "line": 17,
+    "points": 0
+  },
+  {
+    "game_id": 5166,
+    "line": 18,
+    "points": 0
+  },
+  {
+    "game_id": 5166,
+    "line": 19,
+    "points": 0
+  },
+  {
+    "game_id": 5166,
+    "line": 20,
+    "points": 3
+  },
+  {
+    "game_id": 5166,
+    "line": 21,
+    "points": 0
+  },
+  {
+    "game_id": 5166,
+    "line": 22,
+    "points": 10
+  },
+  {
+    "game_id": 5166,
+    "line": 23,
+    "points": 7
+  },
+  {
+    "game_id": 5166,
+    "line": 24,
+    "points": 7
+  },
+  {
+    "game_id": 5167,
+    "line": 1,
+    "points": 25
+  },
+  {
+    "game_id": 5167,
+    "line": 2,
+    "points": 0
+  },
+  {
+    "game_id": 5167,
+    "line": 3,
+    "points": 4
+  },
+  {
+    "game_id": 5167,
+    "line": 4,
+    "points": 13
+  },
+  {
+    "game_id": 5167,
+    "line": 5,
+    "points": 0
+  },
+  {
+    "game_id": 5167,
+    "line": 6,
+    "points": 0
+  },
+  {
+    "game_id": 5167,
+    "line": 7,
+    "points": 0
+  },
+  {
+    "game_id": 5167,
+    "line": 8,
+    "points": 0
+  },
+  {
+    "game_id": 5167,
+    "line": 9,
+    "points": 0
+  },
+  {
+    "game_id": 5167,
+    "line": 10,
+    "points": 4
+  },
+  {
+    "game_id": 5167,
+    "line": 11,
+    "points": 0
+  },
+  {
+    "game_id": 5167,
+    "line": 12,
+    "points": 11
+  },
+  {
+    "game_id": 5167,
+    "line": 13,
+    "points": 0
+  },
+  {
+    "game_id": 5167,
+    "line": 14,
+    "points": 0
+  },
+  {
+    "game_id": 5167,
+    "line": 15,
+    "points": 0
+  },
+  {
+    "game_id": 5167,
+    "line": 16,
+    "points": 0
+  },
+  {
+    "game_id": 5167,
+    "line": 17,
+    "points": 0
+  },
+  {
+    "game_id": 5167,
+    "line": 18,
+    "points": 3
+  },
+  {
+    "game_id": 5167,
+    "line": 19,
+    "points": 11
+  },
+  {
+    "game_id": 5167,
+    "line": 20,
+    "points": 18
+  },
+  {
+    "game_id": 5167,
+    "line": 21,
+    "points": 12
+  },
+  {
+    "game_id": 5167,
+    "line": 22,
+    "points": 17
+  },
+  {
+    "game_id": 5167,
+    "line": 23,
+    "points": 2
+  },
+  {
+    "game_id": 5167,
+    "line": 24,
+    "points": 7
+  },
+  {
+    "game_id": 5168,
+    "line": 1,
+    "points": 18
+  },
+  {
+    "game_id": 5168,
+    "line": 2,
+    "points": 0
+  },
+  {
+    "game_id": 5168,
+    "line": 3,
+    "points": 8
+  },
+  {
+    "game_id": 5168,
+    "line": 4,
+    "points": 27
+  },
+  {
+    "game_id": 5168,
+    "line": 5,
+    "points": 0
+  },
+  {
+    "game_id": 5168,
+    "line": 6,
+    "points": 0
+  },
+  {
+    "game_id": 5168,
+    "line": 7,
+    "points": 2
+  },
+  {
+    "game_id": 5168,
+    "line": 8,
+    "points": 0
+  },
+  {
+    "game_id": 5168,
+    "line": 9,
+    "points": 0
+  },
+  {
+    "game_id": 5168,
+    "line": 10,
+    "points": 7
+  },
+  {
+    "game_id": 5168,
+    "line": 11,
+    "points": 0
+  },
+  {
+    "game_id": 5168,
+    "line": 12,
+    "points": 14
+  },
+  {
+    "game_id": 5168,
+    "line": 13,
+    "points": 11
+  },
+  {
+    "game_id": 5168,
+    "line": 14,
+    "points": 0
+  },
+  {
+    "game_id": 5168,
+    "line": 15,
+    "points": 0
+  },
+  {
+    "game_id": 5168,
+    "line": 16,
+    "points": 0
+  },
+  {
+    "game_id": 5168,
+    "line": 17,
+    "points": 16
+  },
+  {
+    "game_id": 5168,
+    "line": 18,
+    "points": 3
+  },
+  {
+    "game_id": 5168,
+    "line": 19,
+    "points": 11
+  },
+  {
+    "game_id": 5168,
+    "line": 20,
+    "points": 21
+  },
+  {
+    "game_id": 5168,
+    "line": 21,
+    "points": 0
+  },
+  {
+    "game_id": 5168,
+    "line": 22,
+    "points": 14
+  },
+  {
+    "game_id": 5169,
+    "line": 1,
+    "points": 17
+  },
+  {
+    "game_id": 5169,
+    "line": 2,
+    "points": 0
+  },
+  {
+    "game_id": 5169,
+    "line": 3,
+    "points": 1
+  },
+  {
+    "game_id": 5169,
+    "line": 4,
+    "points": 11
+  },
+  {
+    "game_id": 5169,
+    "line": 5,
+    "points": 0
+  },
+  {
+    "game_id": 5169,
+    "line": 6,
+    "points": 0
+  },
+  {
+    "game_id": 5169,
+    "line": 7,
+    "points": 3
+  },
+  {
+    "game_id": 5169,
+    "line": 8,
+    "points": 0
+  },
+  {
+    "game_id": 5169,
+    "line": 9,
+    "points": 13
+  },
+  {
+    "game_id": 5169,
+    "line": 10,
+    "points": 0
+  },
+  {
+    "game_id": 5169,
+    "line": 11,
+    "points": 10
+  },
+  {
+    "game_id": 5169,
+    "line": 12,
+    "points": 1
+  },
+  {
+    "game_id": 5169,
+    "line": 13,
+    "points": 1
+  },
+  {
+    "game_id": 5169,
+    "line": 14,
+    "points": 14
+  },
+  {
+    "game_id": 5169,
+    "line": 15,
+    "points": 3
+  },
+  {
+    "game_id": 5169,
+    "line": 16,
+    "points": 2
+  },
+  {
+    "game_id": 5169,
+    "line": 17,
+    "points": 0
+  },
+  {
+    "game_id": 5169,
+    "line": 18,
+    "points": 6
+  },
+  {
+    "game_id": 5170,
+    "line": 1,
+    "points": 26
+  },
+  {
+    "game_id": 5170,
+    "line": 2,
+    "points": 0
+  },
+  {
+    "game_id": 5170,
+    "line": 3,
+    "points": 3
+  },
+  {
+    "game_id": 5170,
+    "line": 4,
+    "points": 22
+  },
+  {
+    "game_id": 5170,
+    "line": 5,
+    "points": 0
+  },
+  {
+    "game_id": 5170,
+    "line": 6,
+    "points": 0
+  },
+  {
+    "game_id": 5170,
+    "line": 7,
+    "points": 2
+  },
+  {
+    "game_id": 5170,
+    "line": 8,
+    "points": 0
+  },
+  {
+    "game_id": 5170,
+    "line": 9,
+    "points": 0
+  },
+  {
+    "game_id": 5170,
+    "line": 10,
+    "points": 15
+  },
+  {
+    "game_id": 5170,
+    "line": 11,
+    "points": 0
+  },
+  {
+    "game_id": 5170,
+    "line": 12,
+    "points": 20
+  },
+  {
+    "game_id": 5170,
+    "line": 13,
+    "points": 0
+  },
+  {
+    "game_id": 5170,
+    "line": 14,
+    "points": 0
+  },
+  {
+    "game_id": 5170,
+    "line": 15,
+    "points": 0
+  },
+  {
+    "game_id": 5170,
+    "line": 16,
+    "points": 0
+  },
+  {
+    "game_id": 5170,
+    "line": 17,
+    "points": 10
+  },
+  {
+    "game_id": 5170,
+    "line": 18,
+    "points": 1
+  },
+  {
+    "game_id": 5170,
+    "line": 19,
+    "points": 11
+  },
+  {
+    "game_id": 5170,
+    "line": 20,
+    "points": 22
+  },
+  {
+    "game_id": 5170,
+    "line": 21,
+    "points": 9
+  },
+  {
+    "game_id": 5170,
+    "line": 22,
+    "points": 27
+  },
+  {
+    "game_id": 5170,
+    "line": 23,
+    "points": 3
+  },
+  {
+    "game_id": 5171,
+    "line": 1,
+    "points": 15
+  },
+  {
+    "game_id": 5171,
+    "line": 2,
+    "points": 0
+  },
+  {
+    "game_id": 5171,
+    "line": 3,
+    "points": 2
+  },
+  {
+    "game_id": 5171,
+    "line": 4,
+    "points": 22
+  },
+  {
+    "game_id": 5171,
+    "line": 5,
+    "points": 0
+  },
+  {
+    "game_id": 5171,
+    "line": 6,
+    "points": 0
+  },
+  {
+    "game_id": 5171,
+    "line": 7,
+    "points": 1
+  },
+  {
+    "game_id": 5171,
+    "line": 8,
+    "points": 0
+  },
+  {
+    "game_id": 5171,
+    "line": 9,
+    "points": 0
+  },
+  {
+    "game_id": 5171,
+    "line": 10,
+    "points": 9
+  },
+  {
+    "game_id": 5171,
+    "line": 11,
+    "points": 0
+  },
+  {
+    "game_id": 5171,
+    "line": 12,
+    "points": 21
+  },
+  {
+    "game_id": 5171,
+    "line": 13,
+    "points": 0
+  },
+  {
+    "game_id": 5171,
+    "line": 14,
+    "points": 0
+  },
+  {
+    "game_id": 5171,
+    "line": 15,
+    "points": 0
+  },
+  {
+    "game_id": 5171,
+    "line": 16,
+    "points": 0
+  },
+  {
+    "game_id": 5171,
+    "line": 17,
+    "points": 0
+  },
+  {
+    "game_id": 5171,
+    "line": 18,
+    "points": 4
+  },
+  {
+    "game_id": 5171,
+    "line": 19,
+    "points": 8
+  },
+  {
+    "game_id": 5171,
+    "line": 20,
+    "points": 14
+  },
+  {
+    "game_id": 5171,
+    "line": 21,
+    "points": 14
+  },
+  {
+    "game_id": 5171,
+    "line": 22,
+    "points": 21
+  },
+  {
+    "game_id": 5171,
+    "line": 23,
+    "points": 14
+  },
+  {
+    "game_id": 5171,
+    "line": 24,
+    "points": 0
+  },
+  {
+    "game_id": 5172,
+    "line": 1,
+    "points": 16
+  },
+  {
+    "game_id": 5172,
+    "line": 2,
+    "points": 0
+  },
+  {
+    "game_id": 5172,
+    "line": 3,
+    "points": 1
+  },
+  {
+    "game_id": 5172,
+    "line": 4,
+    "points": 17
+  },
+  {
+    "game_id": 5172,
+    "line": 5,
+    "points": 0
+  },
+  {
+    "game_id": 5172,
+    "line": 6,
+    "points": 0
+  },
+  {
+    "game_id": 5172,
+    "line": 7,
+    "points": 4
+  },
+  {
+    "game_id": 5172,
+    "line": 8,
+    "points": 0
+  },
+  {
+    "game_id": 5172,
+    "line": 9,
+    "points": 0
+  },
+  {
+    "game_id": 5172,
+    "line": 10,
+    "points": 7
+  },
+  {
+    "game_id": 5172,
+    "line": 11,
+    "points": 1
+  },
+  {
+    "game_id": 5172,
+    "line": 12,
+    "points": 22
+  },
+  {
+    "game_id": 5172,
+    "line": 13,
+    "points": 1
+  },
+  {
+    "game_id": 5172,
+    "line": 14,
+    "points": 0
+  },
+  {
+    "game_id": 5172,
+    "line": 15,
+    "points": 0
+  },
+  {
+    "game_id": 5172,
+    "line": 16,
+    "points": 0
+  },
+  {
+    "game_id": 5172,
+    "line": 17,
+    "points": 1
+  },
+  {
+    "game_id": 5172,
+    "line": 18,
+    "points": 10
+  },
+  {
+    "game_id": 5172,
+    "line": 19,
+    "points": 17
+  },
+  {
+    "game_id": 5172,
+    "line": 20,
+    "points": 10
+  },
+  {
+    "game_id": 5172,
+    "line": 21,
+    "points": 18
+  },
+  {
+    "game_id": 5172,
+    "line": 22,
+    "points": 18
+  },
+  {
+    "game_id": 5172,
+    "line": 23,
+    "points": 0
+  }
+]
