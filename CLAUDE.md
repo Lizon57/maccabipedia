@@ -128,13 +128,13 @@ Commands, from `backend/` (the data folder of every `mp-data` and `mp-api` comma
 
 | Command | Does |
 |---|---|
-| `uv run mp-data export [--refresh \| --only season-tables]` | Fetch the raw Cargo snapshot, every season of the wiki (about 30 minutes; a rerun fetches only what is missing); `--only season-tables` fetches just the season tables (about 8 requests); may write into the repo's `data/` |
-| `uv run mp-data build [--accept-fall]` | Raw snapshot to `data/static/` and `data/ids.json`, checked before it replaces the old data; `--accept-fall` lets a real fall in season-page captains or staff through |
+| `uv run mp-data export [--refresh \| --only season-tables] [--accept-fall]` | Fetch the raw Cargo snapshot, every season of the wiki (about 30 minutes; a rerun fetches only what is missing); `--only season-tables` fetches just the season tables (about 8 requests); may write into the repo's `data/`; stops on a short answer from the wiki (fewer games or titles, a smaller file) unless `--accept-fall` |
+| `uv run mp-data build [--accept-fall]` | Raw snapshot to `data/static/` and `data/ids.json`, checked before it replaces the old data; `--accept-fall` lets a real fall through: games, lineups, season-page captains, staff, tables |
 | `uv run mp-data --data-dir <dir> build --dry-run` | Build listing every refusal in `<dir>/refusals.txt`, only outside the repo |
 | `uv run mp-data check` | Validate `data/static/` |
 | `uv run mp-api serve [--data-dir PATH] [--host H] [--port N] [--docs]` | Serve the read API from the data folder's `static/` (default `127.0.0.1:8000`; `--docs` also serves `/docs`, `/redoc`, `/openapi.json`) |
 | `uv run mp-api openapi [--check]` | Write `backend/openapi.json`; with `--check`, fail if it is out of date |
-| `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest -n 6 --dist worksteal` | Quality gate (about 75 s; a single test file is faster without `-n`) |
+| `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest -n 6 --dist loadgroup` | Quality gate (about 45 s; a single test file is faster without `-n`) |
 
 From `frontend/` (pnpm; `docs/frontend.md`):
 

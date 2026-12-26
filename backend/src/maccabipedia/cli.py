@@ -41,6 +41,13 @@ def make_parser() -> argparse.ArgumentParser:
         help="fetch only the season tables' file (about 8 requests, no discovery); every other "
         "file and manifest entry stays as it is (needs a manifest from a full export)",
     )
+    export.add_argument(
+        "--accept-fall",
+        action="store_true",
+        help="let a short answer from the wiki through: fewer games or titles than the last "
+        "export, or a file with fewer rows (a table being rebuilt would look the same: check the "
+        "wiki first)",
+    )
     build_command = commands.add_parser("build", help="raw snapshot -> static JSON, then check")
     build_command.add_argument(
         "--dry-run",
@@ -51,8 +58,9 @@ def make_parser() -> argparse.ArgumentParser:
     build_command.add_argument(
         "--accept-fall",
         action="store_true",
-        help="let a fall of more than half in the seasons with captains or staff through "
-        "(a renamed wiki template parameter would look the same: check the wiki first)",
+        help="let a fall through: a game, a season or a season's lineups lost against the last "
+        "build, or more than half of the seasons with captains, staff or tables (a renamed wiki "
+        "template parameter would look the same: check the wiki first)",
     )
     commands.add_parser("check", help="validate data/static/")
     return parser
@@ -67,9 +75,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             if args.only is not None and args.refresh:
                 raise ValueError("--only and --refresh do not go together")
             if args.only == config.ONLY_SEASON_TABLES:
-                snapshot.run_only_season_tables(data_dir)
+                snapshot.run_only_season_tables(data_dir, accept_fall=args.accept_fall)
             else:
-                snapshot.run(data_dir, args.refresh)
+                snapshot.run(data_dir, args.refresh, accept_fall=args.accept_fall)
         elif args.command == "build":
             if args.dry_run:
                 refuse_inside_repo(data_dir, "build --dry-run")

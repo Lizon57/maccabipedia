@@ -9,6 +9,7 @@
 import html
 import re
 import unicodedata
+from functools import lru_cache
 
 # The words the wiki and the site share, written once.
 UNKNOWN = "לא ידוע"
@@ -89,6 +90,7 @@ def fixture_text(text: str) -> str:
 _PLACEHOLDER = re.compile(r"^(?:לא-ידוע\d*(?:-.+)?|לא ידוע|\(לא ידוע\))$")
 
 
+@lru_cache(maxsize=65_536)  # a pure function of the text, asked again for every game and page
 def is_placeholder_name(text: str) -> bool:
     """True for the wiki's stand-in names for an unknown player (shown as `לא ידוע`)."""
     return _PLACEHOLDER.fullmatch(canonical_text(text)) is not None

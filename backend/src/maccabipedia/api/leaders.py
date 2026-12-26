@@ -16,7 +16,7 @@ from maccabipedia.api.schemas.leaders import (
     Leaders,
 )
 from maccabipedia.domain import appearances, leaders
-from maccabipedia.domain.appearances import BoxscoreRows
+from maccabipedia.domain.appearances import Appearance, BoxscoreRows
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import Competition, Game, Person
 from maccabipedia.text.names import is_placeholder_name
@@ -31,18 +31,25 @@ def build_leaders(
     pages: Container[int],
     named_only: bool,
     top: int | None = None,
+    found_in: Mapping[int, Mapping[int, Appearance]] | None = None,
 ) -> Leaders | None:
     """The leaders of the official ``games``; ``None`` when no list of any is recorded (so there
     is nothing to show). ``named_only`` (the season page): a list recorded in under
     `MIN_SHARE_NAMED` of the kind's games names nobody (`ranked` false). ``top``: send at most
-    this many rows a list (`count` stays the true number, `people` holds only the rows sent)."""
+    this many rows a list (`count` stays the true number, `people` holds only the rows sent).
+    ``found_in``: the games' `appearances` by game ID when the caller has them already."""
     tallies: dict[LeaderKindName, leaders.Tally] = {ALL: leaders.Tally(sport)}
     for game in games:
         competition = competitions[game.competition_id]
         if not competition.is_official:
             continue
         rows = boxes.get(game.id)
-        found = {} if rows is None else appearances.appearances(sport, game, rows)
+        if rows is None:
+            found: Mapping[int, Appearance] = {}
+        elif found_in is None:
+            found = appearances.appearances(sport, game, rows)
+        else:
+            found = found_in[game.id]
         took_part = leaders.took_part_in(found.values())
         countable = {
             person: appearance

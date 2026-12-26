@@ -18,7 +18,7 @@ from maccabipedia.api.schemas.season import (
     SquadStaff,
 )
 from maccabipedia.domain import appearances, leaders, squad
-from maccabipedia.domain.appearances import BoxscoreRows
+from maccabipedia.domain.appearances import Appearance, BoxscoreRows
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import Game, Official, Person, Profile, SeasonStaff
 from maccabipedia.text.names import canonical_text, is_placeholder_name
@@ -37,14 +37,18 @@ class _Tally:
 
 
 def _tallies(
-    sport: Sport, games: Sequence[Game], boxes: Mapping[int, BoxscoreRows]
+    sport: Sport,
+    games: Sequence[Game],
+    boxes: Mapping[int, BoxscoreRows],
+    found: Mapping[int, Mapping[int, Appearance]] | None,
 ) -> dict[int, _Tally]:
     tallies: dict[int, _Tally] = defaultdict(_Tally)
     for game in games:
         rows = boxes.get(game.id)
         if rows is None:
             continue
-        for person_id, appearance in appearances.appearances(sport, game, rows).items():
+        of_game = appearances.appearances(sport, game, rows) if found is None else found[game.id]
+        for person_id, appearance in of_game.items():
             tally = tallies[person_id]
             tally.games += appearance.took_part
             tally.clean_sheets += appearance.clean_sheet
@@ -119,9 +123,12 @@ def build_squad(
     staff: Sequence[SeasonStaff],
     people: Mapping[int, Person],
     pages: Container[int],
+    found: Mapping[int, Mapping[int, Appearance]] | None = None,
 ) -> Squad:
-    """The squad of one season. ``games`` are its official games, in date order."""
-    tallies = _tallies(sport, games, boxes)
+    """The squad of one season. ``games`` are its official games, in date order. ``found``: their
+    `appearances` by game ID when the caller has them already (the season page asks both this and
+    the leaders), else worked out here."""
+    tallies = _tallies(sport, games, boxes, found)
     scored = {
         person: tally.scored
         for person, tally in tallies.items()

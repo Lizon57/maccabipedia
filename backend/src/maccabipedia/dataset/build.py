@@ -58,6 +58,7 @@ from maccabipedia.dataset.tables.common import (
 from maccabipedia.dataset.tables.game_rows import DecodedGame
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.season_slug import season_slug
+from maccabipedia.falls import ANY_LOSS, NINETY, compare
 from maccabipedia.static_files import FORMAT_VERSION, CheckError
 from maccabipedia.text.names import match_key
 
@@ -81,6 +82,7 @@ class BuildReport:
     refusals: list[Refusal] = field(default_factory=list)  # every refusal and warning
     season_lines: list[str] = field(default_factory=list)  # seasons with captains / staff
     check_summary: str = ""  # the check's one line, when it passed
+    notes: list[str] = field(default_factory=list)  # lines that are no warning: what was compared
 
 
 def _sha256(data: bytes) -> str:
@@ -441,7 +443,7 @@ def _write_checked(
                 raise
             for problem in error.problems:
                 report.refusals.append(Refusal("refusal", "check", "static", None, "", problem))
-        _check_season_pages(static, new, report, dry_run, accept_fall)
+        _check_falls(static, new, report, dry_run, accept_fall)
         output.write_registry(data_dir, registry.dumps())
         output.swap(data_dir)
         output.publish_registry(data_dir)
@@ -464,8 +466,8 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
     The files go to ``static.new/`` and are checked there; only then ``static/`` is swapped for
     it and ``ids.json`` saved, last (``output.py``). A build that fails before the swap leaves
     ``static/`` and ``ids.json`` as they were. A dry run swaps even when the check found
-    problems (they are refusals); ``accept_fall`` lets a fall in the season pages' captains or
-    staff through (a dry run only warns).
+    problems (they are refusals); ``accept_fall`` lets a fall through: games, lineups, or the season
+    pages' captains, staff and tables (a dry run only warns).
     """
     report = BuildReport()
     recovered: list[str] = []
@@ -531,28 +533,65 @@ def _season_counts(static: Path) -> dict[str, int] | None:
         return None
 
 
-def _check_season_pages(
+def _data_falls(static: Path, report: BuildReport) -> list[str]:
+    """Games and lineups per sport and season against the data being replaced (T72): a game lost
+    in any season, or a season's lineups under 90%; a raw manifest that lists a season's games
+    but not its players would build without a word otherwise."""
+    old, unreadable = output.old_row_counts(static)
+    if unreadable:
+        report.warnings.append(unreadable)
+    if old is None:
+        report.notes.append("no earlier build: nothing to compare the games and lineups with")
+        return []
+    lines: list[str] = []
+    for folder, unit, keep in (("games", "games", ANY_LOSS), ("lineups", "lineups", NINETY)):
+        before, now = (
+            {
+                f"{name.split('/')[0]} {Path(name).stem}": rows
+                for name, rows in counts.items()
+                if name.split("/")[1:2] == [folder] and name.endswith(".json")
+            }
+            for counts in (old, report.row_counts)
+        )
+        falls, notes = compare(before, now, keep, unit)
+        lines.extend(falls)
+        report.notes.extend(f"smaller than the last build: {line}" for line in notes)
+    return lines
+
+
+def _check_falls(
     static: Path, new: Path, report: BuildReport, dry_run: bool, accept_fall: bool
 ) -> None:
-    """Seasons with a captain / staff against the data being replaced: a renamed template
-    parameter on the wiki would empty them without a word (T36)."""
-    report.season_lines, falls = output.fall_check(
+    """Everything that fell against the data being replaced, in one error: seasons with a
+    captain / staff / table at half (a renamed template parameter on the wiki would empty them
+    without a word, T36), games and lineups per season (T72)."""
+    report.season_lines, season_falls = output.fall_check(
         output.season_counts(new), _season_counts(static)
     )
+    data_falls = _data_falls(static, report)
+    falls = [
+        *(f"season pages fell by more than half: {fall}" for fall in season_falls),
+        *(f"fell: {fall}" for fall in data_falls),
+    ]
     if not falls:
         return
     if dry_run:
-        for fall in falls:
+        for fall in season_falls:
             report.warnings.append(f"season pages fell: {fall}")
             report.refusals.append(Refusal("warning", "season_pages", "", None, "", fall))
+        for fall in data_falls:
+            report.warnings.append(f"fell: {fall}")
+            report.refusals.append(Refusal("warning", "falls", "", None, "", fall))
     elif not accept_fall:
         raise BuildError(
             [
-                *(f"season pages fell by more than half: {fall}" for fall in falls),
-                "a renamed template parameter on the wiki would do this; if the fall is real, "
-                "build again with --accept-fall",
+                *falls,
+                "a renamed template parameter on the wiki, or a short answer from it, would do "
+                "this: check the wiki first; if the fall is real, build again with --accept-fall",
             ]
         )
+    else:
+        report.notes.extend(f"--accept-fall lets this through: {fall}" for fall in falls)
 
 
 def run(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> BuildReport:
@@ -566,6 +605,8 @@ def run(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> Bui
     print(f"ResultOpt checks skipped (no ResultOpt or no score): {report.result_checks_skipped}")
     for line in report.season_lines:
         print(f"season pages, {line}")
+    for line in report.notes:
+        print(line)
     for warning in report.warnings:
         print(f"warning: {warning}")
     if report.check_summary:

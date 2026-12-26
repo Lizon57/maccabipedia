@@ -17,6 +17,7 @@ from typing import Any
 from maccabipedia.cargo import config
 from maccabipedia.cargo.client import CargoClient, CargoError
 from maccabipedia.domain.season_slug import is_season_label, season_slug
+from maccabipedia.falls import ANY_LOSS, NINETY, compare
 
 MANIFEST_VERSION = 1
 # A fetched file is compared with the wiki's COUNT(*); the wiki is edited meanwhile, so a
@@ -326,6 +327,84 @@ def _fields_of(client: CargoClient, job: Job) -> list[str]:
     return [*client.fields(job.table), *config.SYSTEM_FIELDS]
 
 
+def _plan_falls(
+    old_files: Mapping[str, dict[str, Any]], plan: Mapping[str, SportSeasons]
+) -> list[str]:
+    """First guard: the seasons the wiki lists now against the last manifest's games and titles
+    files; any loss, every sport at once (a short answer from a table being rebuilt)."""
+    lines: list[str] = []
+    for sport in config.SPORTS:
+        for table, unit, now in (
+            (sport.games_table, "games", plan[sport.sport].games),
+            (sport.achievements_table, "titles", plan[sport.sport].titles),
+        ):
+            before = {
+                f"{sport.sport} {entry['season']}": entry["rows"]
+                for entry in old_files.values()
+                if entry["table"] == table and entry["season"] is not None
+            }
+            new = {f"{sport.sport} {season}": rows for season, rows in now.items()}
+            lines.extend(compare(before, new, ANY_LOSS, unit)[0])
+    return lines
+
+
+def _check_plan(
+    old_files: Mapping[str, dict[str, Any]], plan: Mapping[str, SportSeasons], accept_fall: bool
+) -> None:
+    if not old_files:
+        print("no earlier manifest: nothing to compare the seasons with", flush=True)
+        return
+    lines = _plan_falls(old_files, plan)
+    if not lines:
+        return
+    if accept_fall:
+        print("--accept-fall lets these through:", *lines, sep="\n  ", flush=True)
+        return
+    raise CargoError(
+        "the wiki lists fewer games or titles than the last export:\n  "
+        + "\n  ".join(lines)
+        + "\nA table being rebuilt gives a short answer: check the wiki first, then export again "
+        "with --accept-fall if the loss is real. No file was changed."
+    )
+
+
+def _stored_rows(root: Path, job: Job, entry: dict[str, Any] | None) -> int | None:
+    """The rows the file held before: the manifest's count, else (a players file is unlisted
+    once its games were fetched again) the rows of the file on disk, else None."""
+    if entry is not None:
+        return int(entry["rows"])
+    target = root / job.path
+    if not target.exists():
+        return None
+    return len(json.loads(target.read_text(encoding="utf-8")))
+
+
+def _guard_file(
+    root: Path, job: Job, entry: dict[str, Any] | None, rows: int, accept_fall: bool
+) -> None:
+    """Second guard: a fetched file against the one it replaces, before it is written. Games,
+    titles and season tables may lose nothing; any other file may lose 10%. A smaller loss is a
+    line. Stops the run with the old file in place; what was fetched before it is saved."""
+    before = _stored_rows(root, job, entry)
+    if before is None:
+        return
+    exact = job.expected_rows is not None or job.template_prefix is not None
+    falls, notes = compare(
+        {job.path: before}, {job.path: rows}, ANY_LOSS if exact else NINETY, "rows"
+    )
+    for line in notes:
+        print(f"smaller than before, written: {line}", flush=True)
+    if not falls:
+        return
+    if accept_fall:
+        print(f"--accept-fall lets this through: {falls[0]}", flush=True)
+        return
+    raise CargoError(
+        f"{falls[0]}: the old file stays; check the wiki first (a table being rebuilt gives a "
+        "short answer), then export again with --accept-fall if the loss is real"
+    )
+
+
 def _entry(job: Job, fields: list[str], rows: int, content: bytes) -> dict[str, Any]:
     return {
         "path": job.path,
@@ -340,12 +419,17 @@ def _entry(job: Job, fields: list[str], rows: int, content: bytes) -> dict[str, 
 
 
 def _fetch_season_tables(
-    client: CargoClient, job: Job, root: Path, known: dict[str, dict[str, Any]]
+    client: CargoClient,
+    job: Job,
+    root: Path,
+    known: dict[str, dict[str, Any]],
+    accept_fall: bool = False,
 ) -> bool:
     """Ask for the season tables again and write them only when their hash changed (a table's
     change shows in no row count, so there is nothing cheaper to ask). Returns whether it wrote."""
     fields = list(SEASON_PAGE_FIELDS)
     rows = _export_season_tables(client, job)
+    _guard_file(root, job, known.get(job.path), len(rows), accept_fall)
     content = _dump(rows)
     entry = _entry(job, fields, len(rows), content)
     old, target = known.get(job.path), root / job.path
@@ -356,11 +440,14 @@ def _fetch_season_tables(
     return True
 
 
-def run_only_season_tables(data_dir: Path, client: CargoClient | None = None) -> None:
+def run_only_season_tables(
+    data_dir: Path, client: CargoClient | None = None, accept_fall: bool = False
+) -> None:
     """``mp-data export --only season-tables``: fetch just the season tables' file (about 8
     requests, no discovery) and put its entry in the manifest, last. Every other entry, and the
     manifest's `exported_at`, stay as they are, so the manifest is what a full run would write.
-    Needs a manifest (a full export first)."""
+    Needs a manifest (a full export first). The rows may not be fewer than the file's last ones
+    unless ``accept_fall``."""
     client = client or CargoClient()
     root = data_dir / "raw" / "cargo"
     manifest_path = root / "manifest.json"
@@ -369,7 +456,7 @@ def run_only_season_tables(data_dir: Path, client: CargoClient | None = None) ->
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     job = season_tables_job()
     known = {entry["path"]: entry for entry in manifest["files"]}
-    if not _fetch_season_tables(client, job, root, known):
+    if not _fetch_season_tables(client, job, root, known, accept_fall):
         print(f"{job.path}: unchanged", flush=True)
         return
     manifest["files"] = [e for e in manifest["files"] if e["path"] != job.path] + [known[job.path]]
@@ -377,7 +464,9 @@ def run_only_season_tables(data_dir: Path, client: CargoClient | None = None) ->
     print(f"{job.path}: {known[job.path]['rows']} rows", flush=True)
 
 
-def run(data_dir: Path, refresh: bool, client: CargoClient | None = None) -> None:
+def run(
+    data_dir: Path, refresh: bool, client: CargoClient | None = None, accept_fall: bool = False
+) -> None:
     """Fetch missing raw files (all of them with ``refresh``) and write the manifest.
 
     A file is reused only when it exists, the old manifest lists it and the hash still
@@ -388,6 +477,10 @@ def run(data_dir: Path, refresh: bool, client: CargoClient | None = None) -> Non
 
     Takes every season the wiki lists and compares each file's rows with the wiki's
     ``COUNT(*)``. It may write into the repo's ``data/``.
+
+    Two guards against a short answer from the wiki (T72), both off with ``accept_fall``: the
+    seasons discovery lists against the old manifest's, before any file or the manifest changes
+    (games and titles: any loss); then each file against the one it replaces, before it is written.
     """
     client = client or CargoClient()
     root = data_dir / "raw" / "cargo"
@@ -397,12 +490,21 @@ def run(data_dir: Path, refresh: bool, client: CargoClient | None = None) -> Non
         old = json.loads(manifest_path.read_text(encoding="utf-8"))
         old_files = {entry["path"]: entry for entry in old["files"]}
 
-    all_jobs = jobs(discover(client))
+    plan = discover(client)
+    _check_plan(old_files, plan, accept_fall)
+    all_jobs = jobs(plan)
     known: dict[str, dict[str, Any]] = dict(old_files)  # path -> entry, updated as files finish
 
-    def save() -> None:
-        # The jobs' entries in job order: finished ones, and old ones not reached yet.
+    job_paths = {job.path for job in all_jobs}
+    gone = [path for path in old_files if path not in job_paths]  # seasons the wiki lost
+
+    def save(*, completed: bool = False) -> None:
+        # The jobs' entries in job order: finished ones, and old ones not reached yet. The files
+        # of seasons the wiki lost stay listed until the run completes: a killed run with
+        # `--accept-fall` must still be stopped by the first guard when rerun without it.
         entries = [known[job.path] for job in all_jobs if job.path in known]
+        if not completed:
+            entries.extend(old_files[path] for path in gone)
         _write_atomic(
             manifest_path,
             _dump(
@@ -420,7 +522,7 @@ def run(data_dir: Path, refresh: bool, client: CargoClient | None = None) -> Non
     fetched = 0
     for number, job in enumerate(all_jobs, start=1):
         if job.template_prefix is not None:  # always asked for again, written when it changed
-            if _fetch_season_tables(client, job, root, known):
+            if _fetch_season_tables(client, job, root, known, accept_fall):
                 fetched += 1
                 save()
                 print(
@@ -434,6 +536,7 @@ def run(data_dir: Path, refresh: bool, client: CargoClient | None = None) -> Non
             fields_cache[job.table] = _fields_of(client, job)
         fields = fields_cache[job.table]
         rows = _fetch(client, job, fields, root)
+        _guard_file(root, job, known.get(job.path), len(rows), accept_fall)  # before it is written
         content = _dump(rows)
         _write_atomic(root / job.path, content)
         fetched += 1
@@ -444,5 +547,7 @@ def run(data_dir: Path, refresh: bool, client: CargoClient | None = None) -> Non
         print(f"[{number}/{len(all_jobs)}] {job.path}: {len(rows)} rows", flush=True)
 
     # Every fetch already saved; a run that fetched nothing leaves an existing manifest alone.
-    if not fetched and not manifest_path.exists():
-        save()
+    # The completed run drops the lost seasons (an accepted fall), or the next run would stop on
+    # the same fall again.
+    if gone or (not fetched and not manifest_path.exists()):
+        save(completed=True)

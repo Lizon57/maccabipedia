@@ -7,8 +7,8 @@ Status: current. Python project in `backend/` (uv, package `maccabipedia`); the 
 ```
 backend/src/maccabipedia/
   api/                           the read API (api.md)
-  text/names.py                  decode_entities, canonical_text, match_key (D45), fixture_text (D121)
-  cargo/                         client, config (seasons, tables), snapshot
+  text/names.py                  canonical_text, match_key (D45), fixture_text (D121)
+  cargo/                         client, config, snapshot
   domain/                        what the build and the API share; imports nothing from dataset/ or api/
   dataset/                       the build; tables/ one module per output table, no file access
 data/
@@ -27,18 +27,19 @@ Everything else in `data/` is committed. Commands: `CLAUDE.md`, Layout. `--data-
 ## Safe build (D109)
 
 - **Order:** write `static.new/` and `ids.json.new` (never into the live `ids.json`), check `static.new/`, swap `static` to `static.old` and `static.new` to `static`, replace `ids.json` in one atomic step (a failure undoes the swap), delete `static.old/`. A build that fails before the swap changes nothing; a dry run swaps even after a failed check, since that is its purpose.
-- **Crashes:** the next build runs `recover` first, putting `static.old/` back if `static/` is missing and deleting leftovers. After a crash between the swap and the registry replace the data is new and the registry old; the same raw files give the same IDs, and the static up-to-date test stops that state from being committed.
-- **Windows:** a folder cannot be renamed while a program holds a file in it or a terminal stands in it: retried 2 s, then the old folder is put back and the error names it.
-- **Fall check:** per sport, the seasons with a captain and with staff, new against the `static/` being replaced. Fewer than half stops the build before the swap; `--accept-fall` lets it through.
+- **Crashes:** the next build runs `recover` first (puts `static.old/` back if `static/` is missing, deletes leftovers). After a crash between the swap and the registry replace the data is new and the registry old; the same raw files give the same IDs, and the static up-to-date test stops that state being committed.
+- **Windows:** a folder held by a program or terminal cannot be renamed: retried 2 s, then the old one is put back.
+- **Fall check (T72, D163):** new `row_counts` against the `static/manifest.json` being replaced, one error listing every fall, before the swap: games per sport and season, any loss; lineups per sport and season, under 90% (a raw manifest can list games but no players and build silently); seasons with a captain, with staff, and season tables, under half. `--accept-fall` lets all through; a dry run only warns in `refusals.txt`; an unreadable old manifest is a warning. The comparison is `falls.py`, shared with the export.
 
 ## The whole wiki (D100, D101)
 
 - **Export:** always every season: each games and titles table is asked for its seasons and counts; a label that is not `YYYY` / `YYYY/YY` stops it. It may write into the repo's `data/`. The manifest is saved after every file, so a killed run resumes; a file whose count differs from `COUNT(*)` is refetched.
-- **Trial:** `build --dry-run` (and a trial export) goes in a folder outside the repo, from a copy of `data/ids.json`; its IDs are throwaway, never copy that `ids.json` into the repo.
-- **Measured (2026-12-26, committed):** 8,729 games, 1,058 static files, 0 refusals, 284 warnings; build 25 to 33 s. First trial (D101): 25-30 minutes, peak 770 MB (limit 2 GB), largest file 2.5 MB, API start 6.7 s (30), slowest answer 6 ms (100).
+- **Export guards (T72, D163):** a short answer (a table being rebuilt) would drop seasons, then their games. Against the old raw manifest: *first guard*, right after discovery and before any file changes, games and titles per sport and season, any loss, all sports in one error; *second guard*, per file before it is written (also in `--only season-tables`), games, titles and season tables any loss, other raw files under 90% (a smaller loss is a printed line), so the old file stays and what was fetched stays saved. A gain is never a fall; a renamed label is. `export --accept-fall` turns both off for that run and prints what it let through. A killed accepted run needs the flag again (the manifest keeps the old rows of files not reached). First run or an empty `--data-dir`: nothing to compare.
+- **Trial:** `build --dry-run` and a trial export go outside the repo, from a copy of `ids.json`; its IDs are throwaway: never copy them into the repo.
+- **Measured (2026-12-26):** 8,729 games, 0 refusals, 284 warnings; build 25 to 33 s. First trial (D101): 25-30 minutes, peak 770 MB (limit 2 GB), API start 6.7 s.
 - **Dry run:** strict and dry-run builds run **one path** and list the same problems; each stage leaves out the refused row and what hangs on it. The strict build writes nothing on a problem and stops after the read stage when that finds any; the dry run goes on, writes `static/`, runs the check, writes every refusal and warning to `<dir>/refusals.txt` and exits 1 if any refusal.
 - **Refusal rules (D100):**
-  - Cargo sends digits-only text as a number (`1937`, `2000`); text columns are read through `numeric_text` in `tables/common.py`.
+  - Digits-only text arrives as a number: read through `numeric_text` (`conventions.md`).
   - Blank `HomeAway` is null (22 football games, 1923-1943); any other unknown value is refused.
   - Hour typos (`21"00`, `2000`) are read as meant, with a warning. A game date over a year outside its season's years is refused; within a year, a warning. Seasons sort by first year, then last (`1955` before `1955/56`).
   - A volleyball player row with no name, number or points is dropped with a warning; nameless with a value is refused. Goals of type 13 (disallowed) are not stored, like type 8.
@@ -48,13 +49,12 @@ Everything else in `data/` is committed. Commands: `CLAUDE.md`, Layout. `--data-
   - Names: invisible direction and zero-width marks are stripped in `canonical_text` and in the web's twin `searchKey` (one person was two); of the spellings of one `match_key` the shown name has the most quotes and geresh (a tie: the first met, T28).
   - A shirt number above 99 is dropped with one warning per game and number.
   - `validate_groups` also refuses a `group_name` that is no name in its group.
-- **Left on the wiki (warnings only):** goals or periods that do not add up, empty player lines, odd hours, dates outside the label.
 
 ## Raw snapshot
 
 - Exactly what Cargo returns (still HTML-escaped): one file per games table and season, per achievements table and season, per lookup table and sport, per players table and season. Names are lowercase with a sport prefix (f, b, v).
-- Every column of the table is fetched (`cargofields`) plus `_pageName`, `_pageID`, so adding a field later needs no re-export.
-- Client: sequential, 1 s apart, paged by 500, 4 attempts, generic User-Agent. After failure n it waits 1 s * 3^n or `Retry-After` (at most 120 s), the longer; a cut-off answer is a failure.
+- Every column is fetched (`cargofields`) plus `_pageName`, `_pageID`: a new field needs no re-export.
+- Client: sequential, 1 s apart, paged by 500, 4 attempts, backing off 1 s * 3^n or `Retry-After` (at most 120 s); a cut-off answer is a failure.
 - `raw/cargo/manifest.json`: per file the table, sport, season (null for lookups), fields, query, rows and sha256, plus exporter version and time. `table` and `query` keep the Cargo table names. The build reads only the files the manifest lists, never `cargo/config.py`.
 
 ## Static JSON
@@ -100,16 +100,16 @@ The row shapes are the Pydantic models in `domain/models.py`. What the code cann
 
 ## Squad data (D102, D103)
 
-- **Export (read only, about 10 requests):** each sport's profile table whole to `raw/cargo/lookups/{f,b,v}_profiles.json`; the wikitext of every basketball and volleyball season page (`api.php`, `prop=revisions`, 50 titles a request) to `raw/cargo/season_pages/` (pseudo-table `season_pages`). Football pages are not fetched (no staff or captain).
+- **Export (about 10 requests):** each sport's profile table whole; the wikitext of every basketball and volleyball season page (`api.php`, `prop=revisions`, 50 a request) into `season_pages/`. Football pages are not fetched (no staff or captain).
 - **Matching:** Maccabi people only (coaches too), same sport, the page name without its prefix, by `match_key`. No match is no row and one warning per sport with the count; two pages for one key stop the build.
-- **Positions:** the wiki's `MainPosition` codes map to one enum (`domain/squad.py`): football 1-4 goalkeeper, defender, midfielder, attacker; basketball 1, 3, 5 guard, forward, center; volleyball 1-5 libero, outside hitter, setter, middle blocker, opposite. Empty is null; unknown is null with a warning.
-- **Season page text:** `קפטן` / `קפטנים` and `צוות מקצועי` (`name^role`), items split by comma or line break; a value may run over lines, to the next line starting with `|` or `}}`. Parsed in `tables/season_pages.py`. A captain not in the lineups is a warning, left out. Staff exist only in volleyball pages; the head coach comes from the games, so a staff row with a head-coach role is dropped in the API. Football captains are derived from the lineups (`games.md`).
-- **Personal details:** read from the same profile rows. Empty is null; `foot` (football only) is the wiki's `PreferFoot` code, 1 right, 2 left, 3 both. `birth_date` / `death_date` hold only what is known: `1987-07-25`, or `1909` when `DoB__precision` is 3 (year only); any other precision or shape stops the build. `height_cm` is whole cm, 100 to 250, else the build stops. A page stored twice whose rows differ in a detail gets null there with a warning; a differing position or flag stops the build.
+- **Positions:** the wiki's `MainPosition` codes map to one enum (`domain/squad.py`). Empty is null; unknown is null with a warning.
+- **Season page text:** `קפטן` / `קפטנים` and `צוות מקצועי` (`name^role`), items split by comma or line break; a value may run over lines. A captain not in the lineups is a warning, left out. Staff exist only in volleyball pages; the head coach comes from the games, so a staff row with a head-coach role is dropped in the API. Football captains are derived from the lineups (`games.md`).
+- **Personal details:** read from the same profile rows. Empty is null; `foot` (football only) is the wiki's `PreferFoot` code, 1 right, 2 left, 3 both. `birth_date` / `death_date` hold only what is known: `1987-07-25`, or `1909` when `DoB__precision` is 3 (year only); any other precision or shape stops the build. `height_cm` is whole cm, 100 to 250, else the build stops. A page stored twice with differing details gets null there and a warning; a differing position or flag stops the build.
 - **Not stored:** captains from the lineups, games played, numbers, top scorers: derived (D58, D103).
 
 ## Title games (D106)
 
-- **Export (read only, 3 requests):** each sport's wiki category `משחקי זכייה בתואר (כדורגל / כדורסל / כדורעף)` by `api.php list=categorymembers` (500 a page, follows `continue`) to `raw/cargo/lookups/{f,b,v}_title_games.json`: one file per sport, not per season; manifest table `title_games`, season null.
+- **Export (3 requests):** each sport's wiki category `משחקי זכייה בתואר (כדורגל / כדורסל / כדורעף)` by `list=categorymembers` into `lookups/{f,b,v}_title_games.json`: one file per sport, season null.
 - **An empty category stops the export** (a missing one also answers 200 with no members), as does a member that is not a page (games moved to a subcategory): nothing is written, so a badge never vanishes quietly. The build likewise stops on a sport whose file is missing or empty.
 - **Build:** a game is a title game when its page ID is in its sport's file; `won_title` is written on every game. Members that are not among our games are one warning per sport with the count.
 - **Gaps list (warnings, for the owner):** a won title (`shelf.is_won`, unofficial too) of a season and competition (`match_key`) with no marked game, and a marked game with no such title.
@@ -122,20 +122,19 @@ Every shelf rule is in `domain/shelf.py`, the one filter and order for every sto
 
 ## Songs (T49, D127-D129)
 
-- **Export:** the song pages' wikitext, not Cargo columns, because Cargo lacks "על השיר", the original song's link, the win season, the performer, the source link and the extras. Cargo `Songs` (`BranchId` 1001 / 1002 / 1003) gives only the page IDs; `wikitext` comes by `pageids`, 50 a request, into `lookups/{f,b,v}_songs.json`. It stops when the lists miss `COUNT(*)` or a page.
-- **Parser** (`text/wikitext.py`): a whitelist, no HTML ever. Anything else (unknown template parameter or tag, a note whose quote is not in the words, a malformed video link) is a build warning, never a refusal. A video with an 11-character ID fixed where clear (`?si=` tails), else dropped.
-- **Typos read as meant:** `קישור שיר מקור`, `שם ארגון`; `שנת זכיה` is `עונת זכיה`.
+- **Export:** the song pages' wikitext, not Cargo columns, which lack "על השיר", the original song's link, the win season, the performer, the source link and the extras. Cargo `Songs` (`BranchId` 1001 / 1002 / 1003) gives only the page IDs; wikitext comes by `pageids`, 50 a request. It stops when the lists miss `COUNT(*)` or a page.
+- **Parser** (`text/wikitext.py`): a whitelist, no HTML ever. Anything else (unknown parameter or tag, a note whose quote is not in the words, a malformed video link) is a build warning, never a refusal. A video ID is fixed where clear (`?si=` tails), else dropped.
 - **Static:** `<sport>/songs.json`; IDs `song:wiki:<_pageID>`. Links stay wiki titles (`api.md`).
-- **Lyrics are in `data/` (D127):** copyright text; the repo is private today, the owner decides before it is ever made public.
+- **Lyrics are in `data/` (D127):** copyright text; the repo is private; the owner decides before it goes public.
 - **Chord files (D129):** `data/chords/<wiki page id>.cho`, by hand: the song's whole words, one line each, an empty line between stanzas, with `[Am]` before the word it stands over; `{define: Am x02210}` gives a chord shape (six frets, low E first, `x` = not played); `{start_of_tab}` ... `{end_of_tab}` holds tab lines as they are. With the marks removed the words must equal the wiki's, else the build warns and the song has no chords (never chords over the wrong words); an unknown `{directive}` is the same.
 
 ## Season tables (T78, D161)
 
 - **Export:** the tables are in the wiki's template pages `טבלת ...`, not in Cargo. `client.template_ids` lists them (`allpages`, namespace 10, no redirects; an empty list stops it), the texts come by `pageids`, 50 a request, into `lookups/season_tables.json` (manifest `season_tables`, sport and season null). A full export asks for it every time (no row count shows a change), writes it only when its hash changed. `mp-data export --only season-tables` fetches just it (about 8 requests), keeps every other manifest entry, and stops with no manifest.
-- **Static:** `<sport>/season_tables.json`, a row per table, **whole** (every row and note); only the API cuts it to 7 rows (`api.md`). The difference is derived. 298 tables.
+- **Static:** `<sport>/season_tables.json`, a row per table, **whole** (every row and note); only the API cuts it to 7 rows (`api.md`). The difference is derived.
 - **Parser** (`tables/season_tables.py`): the sport is the renderer's name; a page with no renderer or table is skipped quietly. Rows are not uniform (a last field that is the difference, `0\` typos, `{{#switch}}` on European pages): the field count says the layout. Basketball: a signed last field means points unknown for the **whole** table. Name alone or all blank is a withdrawn team, kept.
 - **Pages with no season, by page ID:** 2683 is 1934/35. 2677, 2681, 2685, 2703 are old copies of tables we have, 2776 a draft: skipped and named. A new one is skipped with a warning. A table of a season we have no page for is skipped and named too.
-- **Refuses:** Maccabi not exactly once; a competition we lack that season; an unknown row shape. **Warns:** sums that do not add up (10: shown as the wiki has them), an unreadable number (null), two tables with one season, competition and stage, team names with no `team_id` (links by `match_key`, else the opponents lookup; basketball spelling misses many: `roadmap-notes.md`, T72).
+- **Refuses:** Maccabi not exactly once; a competition we lack that season; an unknown row shape. **Warns:** sums that do not add up (10: shown as the wiki has them), an unreadable number (null), two tables with one season, competition and stage, team names with no `team_id` (links by `match_key`, else the opponents lookup; basketball spelling misses many: `roadmap-notes.md`, Parked).
 
 ## Quality gate
 

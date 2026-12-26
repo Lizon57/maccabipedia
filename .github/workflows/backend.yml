@@ -50,6 +50,6 @@ jobs:
       - name: mypy
         run: uv run mypy
       - name: pytest
-        run: uv run pytest -n auto --dist worksteal
+        run: uv run pytest -n auto --dist loadgroup
       - name: mp-data check
         run: uv run mp-data check

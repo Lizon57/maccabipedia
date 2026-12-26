@@ -585,7 +585,7 @@ def test_an_entry_for_a_season_with_no_games_is_kept_with_its_season(data_dir: P
     )
     build.build(data_dir)  # 2021/22 has games
     replace_rows(data_dir, "games/f_games/2021-22.json", [])
-    build.run(data_dir)  # no games: the season and its entry stay (T12 Q4)
+    build.run(data_dir, accept_fall=True)  # no games: the season and its entry stay (T12 Q4)
     seasons = {s["id"]: s["label"] for s in read(data_dir / "static" / "seasons.json")}
     assert "2021/22" in seasons.values()
     assert [seasons[e["season_id"]] for e in built_entries(data_dir, "football")].count(

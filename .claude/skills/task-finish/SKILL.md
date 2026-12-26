@@ -30,7 +30,7 @@ the work (a junior through the tech lead, docs through the docs maintainer).
 ## 2. No leftovers
 
 - **Quality gate** green from `backend/` (and the web app's checks once it exists):
-  `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest -n 6 --dist worksteal`,
+  `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest -n 6 --dist loadgroup`,
   plus `uv run mp-data check`.
 - **Speed check** when the task touched `frontend/` or `backend/src/`: `pnpm dev --then speed` (repo
   root, about 2 minutes with the build, run alone, T76). It fails on a page over its KB or request limit

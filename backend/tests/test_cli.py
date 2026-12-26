@@ -55,7 +55,9 @@ def test_export_and_dry_run_are_passed_on(monkeypatch: pytest.MonkeyPatch, tmp_p
     calls: list[tuple[object, ...]] = []
     monkeypatch.setattr(
         "maccabipedia.cargo.snapshot.run",
-        lambda data_dir, refresh, client=None: calls.append(("export", data_dir, refresh)),
+        lambda data_dir, refresh, client=None, accept_fall=False: calls.append(
+            ("export", data_dir, refresh, accept_fall)
+        ),
     )
     monkeypatch.setattr(
         "maccabipedia.dataset.build.run",
@@ -66,12 +68,16 @@ def test_export_and_dry_run_are_passed_on(monkeypatch: pytest.MonkeyPatch, tmp_p
     out = str(tmp_path)
     assert main(["--data-dir", out, "export"]) == 0
     assert main(["--data-dir", out, "export", "--refresh"]) == 0
+    assert main(["--data-dir", out, "export", "--accept-fall"]) == 0
+    assert main(["--data-dir", out, "export", "--refresh", "--accept-fall"]) == 0
     assert main(["--data-dir", out, "build"]) == 0
     assert main(["--data-dir", out, "build", "--dry-run"]) == 0
     assert main(["--data-dir", out, "build", "--accept-fall"]) == 0
     assert calls == [
-        ("export", tmp_path, False),
-        ("export", tmp_path, True),
+        ("export", tmp_path, False, False),
+        ("export", tmp_path, True, False),
+        ("export", tmp_path, False, True),
+        ("export", tmp_path, True, True),
         ("build", tmp_path, False, False),
         ("build", tmp_path, True, False),
         ("build", tmp_path, False, True),
@@ -213,12 +219,15 @@ def test_export_only_season_tables_runs_just_that_file(
     calls: list[tuple[object, ...]] = []
     monkeypatch.setattr(
         "maccabipedia.cargo.snapshot.run_only_season_tables",
-        lambda data_dir, client=None: calls.append(("only", data_dir)),
+        lambda data_dir, client=None, accept_fall=False: calls.append(
+            ("only", data_dir, accept_fall)
+        ),
     )
     monkeypatch.setattr("maccabipedia.cargo.snapshot.run", lambda *_, **__: calls.append(("full",)))
     out = str(tmp_path)
     assert main(["--data-dir", out, "export", "--only", "season-tables"]) == 0
-    assert calls == [("only", tmp_path)]
+    assert main(["--data-dir", out, "export", "--only", "season-tables", "--accept-fall"]) == 0
+    assert calls == [("only", tmp_path, False), ("only", tmp_path, True)]
     assert main(["--data-dir", out, "export", "--only", "season-tables", "--refresh"]) == 1
     assert "do not go together" in capsys.readouterr().err
-    assert calls == [("only", tmp_path)]
+    assert len(calls) == 2

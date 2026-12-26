@@ -11,7 +11,7 @@ from maccabipedia.api import assemble, leaders, numbers, squad
 from maccabipedia.api.assemble import Refs
 from maccabipedia.api.schemas.season import SeasonGames, TableGroup, TableRow
 from maccabipedia.api.schemas.season import SeasonTable as SeasonTableAnswer
-from maccabipedia.domain import league_table, shelf
+from maccabipedia.domain import appearances, league_table, shelf
 from maccabipedia.domain.appearances import BoxscoreRows
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import (
@@ -109,6 +109,12 @@ def build_season(rows: SeasonRows) -> SeasonGames | None:
     index = ids.index(rows.season.id)
     refs = rows.refs
     official = [game for game in rows.games if refs.competitions[game.competition_id].is_official]
+    # The squad and the leaders both read the appearances of the official games: worked out once.
+    found = {
+        game.id: appearances.appearances(rows.sport, game, rows.boxes[game.id])
+        for game in official
+        if game.id in rows.boxes
+    }
     return SeasonGames(
         sport=rows.sport,
         season=assemble.season_ref(rows.season),
@@ -128,6 +134,7 @@ def build_season(rows: SeasonRows) -> SeasonGames | None:
             rows.staff,
             rows.people,
             rows.pages,
+            found,
         ),
         tables=[_table(rows, table) for table in rows.tables],
         leaders=leaders.build_leaders(
@@ -138,6 +145,7 @@ def build_season(rows: SeasonRows) -> SeasonGames | None:
             rows.people,
             rows.pages,
             named_only=True,
+            found_in=found,
         ),
         numbers=numbers.build_numbers(rows.sport, rows.games, refs, rows.boxes, rows.periods),
         song_count=rows.song_count,

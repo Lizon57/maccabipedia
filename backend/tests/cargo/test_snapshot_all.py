@@ -657,3 +657,211 @@ def test_a_season_table_page_that_does_not_come_back_stops_the_export(tmp_path: 
 
     with pytest.raises(CargoError, match=r"1 season table page.*did not come back"):
         snapshot.run_only_season_tables(tmp_path, CargoClient(dropping, sleep=lambda _: None))
+
+
+# --- the guards against a short answer (T72) ----------------------------------------------
+
+
+def raw_tree(data_dir: Path) -> dict[str, bytes]:
+    """Every file under raw/cargo, with its bytes: the proof that a stopped run changed nothing."""
+    root = data_dir / "raw" / "cargo"
+    return {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+
+
+def drop_season(wiki: FakeWiki, table: str, label: str, keep: int = 0) -> None:
+    kept: list[dict[str, Any]] = []
+    for row in wiki.tables[table]:
+        if str(row["Season"]) == label:
+            if keep <= 0:
+                continue
+            keep -= 1
+        kept.append(row)
+    wiki.tables[table] = kept
+
+
+def lose_a_row_during_the_run(wiki: FakeWiki, table: str) -> CargoClient:
+    """A client whose wiki loses the last row of ``table`` after discovery, at the first row
+    export of it: the second try of ``_verified`` then counts the short table and agrees."""
+    original = wiki.__call__
+    state = {"done": False}
+
+    def call(url: str, headers: Mapping[str, str], timeout: float) -> Response:
+        query = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+        is_row_export = query.get("tables") == [table] and "COUNT(*)=n" not in query["fields"][0]
+        if is_row_export and not state["done"]:
+            state["done"] = True
+            wiki.tables[table] = wiki.tables[table][:-1]
+        return original(url, headers, timeout)
+
+    return CargoClient(call, sleep=lambda _: None)
+
+
+def test_a_first_export_says_there_is_nothing_to_compare(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    snapshot.run(tmp_path, False, client_for(FakeWiki()))
+    assert "no earlier manifest" in capsys.readouterr().out
+
+
+def test_a_short_discovery_changes_nothing_and_names_every_sport(tmp_path: Path) -> None:
+    snapshot.run(tmp_path, False, client_for(FakeWiki()))
+    before = raw_tree(tmp_path)
+    wiki = FakeWiki()
+    drop_season(wiki, "Football_Games", "1976/77")  # gone
+    drop_season(wiki, "Basketball_Achievements", "1976/77", keep=1)  # 2 titles, 1 left
+    wiki.tables["Volleyball_Games"].append({"Season": "2000/01", "Opponent": "x"})  # a gain
+    with pytest.raises(CargoError) as caught:
+        snapshot.run(tmp_path, False, client_for(wiki))
+    text = str(caught.value)
+    assert "football 1976/77: gone (was 3 games)" in text
+    assert "basketball 1976/77: 1 titles (was 2)" in text
+    assert "--accept-fall" in text and "check the wiki" in text
+    assert "2000/01" not in text  # a gain is no fall, and it does not hide the others
+    assert not wiki.exports()
+    assert raw_tree(tmp_path) == before
+
+
+def test_a_renamed_season_label_is_a_fall(tmp_path: Path) -> None:
+    snapshot.run(tmp_path, False, client_for(FakeWiki()))
+    wiki = FakeWiki()
+    for row in wiki.tables["Volleyball_Games"]:
+        if row["Season"] == "1966/68":
+            row["Season"] = "1966/67"
+    with pytest.raises(CargoError, match=r"volleyball 1966/68: gone \(was 1 games\)"):
+        snapshot.run(tmp_path, False, client_for(wiki))
+
+
+def test_refresh_is_guarded_the_same(tmp_path: Path) -> None:
+    snapshot.run(tmp_path, False, client_for(FakeWiki()))
+    wiki = FakeWiki()
+    drop_season(wiki, "Football_Games", "1937")
+    with pytest.raises(CargoError, match=r"football 1937: gone \(was 2 games\)"):
+        snapshot.run(tmp_path, True, client_for(wiki))
+    assert not wiki.exports()
+
+
+def test_accept_fall_lets_a_short_discovery_through_and_says_so(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    snapshot.run(tmp_path, False, client_for(FakeWiki()))
+    wiki = FakeWiki()
+    drop_season(wiki, "Football_Games", "1976/77")
+    snapshot.run(tmp_path, False, client_for(wiki), accept_fall=True)
+    assert "football 1976/77: gone (was 3 games)" in capsys.readouterr().out
+    paths = {f["path"] for f in manifest_of(tmp_path)["files"]}
+    assert "games/f_games/1976-77.json" not in paths  # the manifest follows the wiki
+
+
+def test_a_games_file_that_loses_a_row_mid_run_is_never_written(tmp_path: Path) -> None:
+    snapshot.run(tmp_path, False, client_for(FakeWiki()))
+    first = raw_tree(tmp_path)
+    wiki = FakeWiki()
+    # --refresh fetches every file again; football 1966/68 loses its game mid-run
+    with pytest.raises(CargoError) as caught:
+        snapshot.run(tmp_path, True, lose_a_row_during_the_run(wiki, "Football_Games"))
+    assert "games/f_games/1966-68.json: 0 rows (was 1)" in str(caught.value)
+    assert "the old file stays" in str(caught.value) and "--accept-fall" in str(caught.value)
+    now = raw_tree(tmp_path)
+    assert now["games/f_games/1966-68.json"] == first["games/f_games/1966-68.json"]
+    assert now["games/f_games/1937.json"] == first["games/f_games/1937.json"]  # saved, as before
+    assert not [name for name in now if name.endswith(".tmp")]
+
+
+def test_accept_fall_writes_the_short_games_file(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    snapshot.run(tmp_path, False, client_for(FakeWiki()))
+    client = lose_a_row_during_the_run(FakeWiki(), "Football_Games")
+    snapshot.run(tmp_path, True, client, accept_fall=True)
+    assert "--accept-fall lets this through" in capsys.readouterr().out
+    rows = {f["path"]: f["rows"] for f in manifest_of(tmp_path)["files"]}
+    assert rows["games/f_games/1966-68.json"] == 0
+
+
+def test_other_files_may_lose_a_tenth_and_say_so(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    sport = config.SPORTS[0]
+    table, path = sport.lookup_tables[0], sport.lookup_files[0]
+    wiki = FakeWiki()
+    wiki.tables[table] = [{"Name": str(n), "_pageID": str(n)} for n in range(20)]
+    snapshot.run(tmp_path, False, client_for(wiki))
+    wiki.tables[table] = wiki.tables[table][:18]  # 90%: written, with a line
+    snapshot.run(tmp_path, True, client_for(wiki))
+    assert f"smaller than before, written: {path}: 18 rows (was 20)" in capsys.readouterr().out
+    before = raw_tree(tmp_path)
+    wiki.tables[table] = wiki.tables[table][:16]  # 16 of 18 is under 90%
+    with pytest.raises(CargoError, match=rf"{path}: 16 rows \(was 18\): the old file stays"):
+        snapshot.run(tmp_path, True, client_for(wiki))
+    assert raw_tree(tmp_path)[path] == before[path]
+    snapshot.run(tmp_path, True, client_for(wiki), accept_fall=True)
+    assert {f["path"]: f["rows"] for f in manifest_of(tmp_path)["files"]}[path] == 16
+
+
+def test_a_rerun_after_a_stop_is_guarded_by_the_players_file_on_disk(tmp_path: Path) -> None:
+    """A new game with no players refetches the games file and unlists its players file; the
+    short players file is then stopped by the rows of the file on disk, also on the rerun."""
+    snapshot.run(tmp_path, False, client_for(FakeWiki()))
+    wiki = FakeWiki()
+    sport = config.SPORTS[0]
+    last = next(r for r in wiki.tables[sport.games_table] if r["Season"] == "1976/77")  # no players
+    wiki.tables[sport.players_table] = [
+        r for r in wiki.tables[sport.players_table] if r["_pageID"] != last["_pageID"]
+    ]
+    wiki.tables[sport.games_table].append(
+        {"Season": "1976/77", "Opponent": "x", "_pageID": "999", "_pageName": "new"}
+    )  # one more game: 4 games, 4 players rows, was 6
+    for _ in range(2):
+        with pytest.raises(CargoError, match=r"players/f_players/1976-77\.json: 4 rows \(was 6\)"):
+            snapshot.run(tmp_path, False, client_for(wiki))
+    assert "players/f_players/1976-77.json" not in {
+        f["path"] for f in manifest_of(tmp_path)["files"]
+    }  # unlisted, so it is fetched (and checked) again
+    snapshot.run(tmp_path, False, client_for(wiki), accept_fall=True)
+    rows = {f["path"]: f["rows"] for f in manifest_of(tmp_path)["files"]}
+    assert rows["players/f_players/1976-77.json"] == 4
+
+
+def test_season_tables_that_lose_a_page_are_not_written(tmp_path: Path) -> None:
+    snapshot.run(tmp_path, False, client_for(FakeWiki()))
+    manifest_path = tmp_path / "raw/cargo/manifest.json"
+    before = raw_tree(tmp_path)
+    wiki = FakeWiki()
+    wiki.table_ids = [6001, 6002]
+    with pytest.raises(CargoError, match=r"lookups/season_tables\.json: 2 rows \(was 3\)"):
+        snapshot.run_only_season_tables(tmp_path, client_for(wiki))
+    assert raw_tree(tmp_path) == before and manifest_path.exists()
+    with pytest.raises(CargoError, match=r"lookups/season_tables\.json: 2 rows \(was 3\)"):
+        snapshot.run(tmp_path, False, client_for(wiki))  # the full run stops at the same place
+    assert raw_tree(tmp_path) == before
+    snapshot.run_only_season_tables(tmp_path, client_for(wiki), accept_fall=True)
+    assert tables_entry(tmp_path)["rows"] == 2
+
+
+@pytest.mark.parametrize("refresh", [False, True])
+def test_a_killed_accept_fall_run_is_stopped_again_without_the_flag(
+    tmp_path: Path, refresh: bool
+) -> None:
+    """The manifest keeps a lost season until a run completes, so the first guard still sees it."""
+    snapshot.run(tmp_path, False, client_for(FakeWiki()))
+
+    def short_wiki(kill: bool) -> FakeWiki:
+        wiki = FakeWiki()
+        drop_season(wiki, "Football_Games", "1976/77")
+        wiki.tables["Football_Games"].append(  # one more game in 1937: that file is fetched
+            {"Season": "1937", "Opponent": "x", "_pageID": "888", "_pageName": "new"}
+        )
+        if kill:
+            wiki.kill_on_table = config.SPORTS[0].players_table  # after the games file is saved
+        return wiki
+
+    lost = "games/f_games/1976-77.json"
+    with pytest.raises(Killed):
+        snapshot.run(tmp_path, refresh, client_for(short_wiki(True)), accept_fall=True)
+    assert lost in {f["path"] for f in manifest_of(tmp_path)["files"]}  # saved, still listed
+    after_kill = raw_tree(tmp_path)
+    with pytest.raises(CargoError, match=r"football 1976/77: gone \(was 3 games\)"):
+        snapshot.run(tmp_path, refresh, client_for(short_wiki(False)))
+    assert raw_tree(tmp_path) == after_kill
+    snapshot.run(tmp_path, refresh, client_for(short_wiki(False)), accept_fall=True)
+    assert lost not in {f["path"] for f in manifest_of(tmp_path)["files"]}  # completed: dropped

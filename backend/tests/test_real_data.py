@@ -24,6 +24,11 @@ from maccabipedia.paths import repo_data_dir
 from maccabipedia.static_files import read_rows
 from maccabipedia.text.names import MACCABI_NAME, is_placeholder_name
 
+# One walk is built per worker that runs one of these tests (about 20 s alone, far more beside
+# other workers), so under `--dist loadgroup` the whole file goes to one worker (T72); xdist queues
+# the largest group first, so it starts at once and is not the tail of the run.
+pytestmark = pytest.mark.xdist_group("real-data")
+
 MAX_SEASON_ANSWER = 60_000  # characters: a season page stays a small answer, with room to grow
 MAX_PLAYER_ANSWER = 60_000  # a player page too (the largest on the whole wiki is 34,000)
 MAX_OPPONENT_ANSWER = 250_000  # an opponent page with every game of the biggest club (T32: ~250)

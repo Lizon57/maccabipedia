@@ -231,6 +231,18 @@ def season_counts(static: Path) -> dict[str, int]:
     return counts
 
 
+def old_row_counts(static: Path) -> tuple[dict[str, int] | None, str | None]:
+    """``row_counts`` of the data being replaced, and why there are none: no folder (a first
+    build, nothing to compare) or a manifest that cannot be read (a warning)."""
+    if not static.exists():
+        return None, None
+    try:
+        counts = json.loads((static / MANIFEST).read_text(encoding="utf-8"))["row_counts"]
+        return {str(name): int(rows) for name, rows in counts.items()}, None
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        return None, f"{static / MANIFEST} cannot be read ({error}): nothing to compare"
+
+
 def fall_check(
     new: Mapping[str, int], old: Mapping[str, int] | None
 ) -> tuple[list[str], list[str]]:

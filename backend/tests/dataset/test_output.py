@@ -262,6 +262,7 @@ def test_a_first_build_has_nothing_to_replace(data_dir: Path) -> None:
     report = build.build(data_dir)
     assert folders(data_dir) == {"raw", "static", "ids.json"}
     assert not [w for w in report.warnings if "static.old" in w]  # nothing to delete, no warning
+    assert any("no earlier build" in note for note in report.notes)
     assert report.season_lines  # no captains or staff in the fixture's raw data, but the files
     assert all(line.endswith(": 0 seasons") for line in report.season_lines)
     validate.check(data_dir)
@@ -331,3 +332,116 @@ def test_a_dry_run_lists_a_fall_as_a_warning(
     assert tree(data_dir) == reference
     assert [r.kind for r in report.refusals if r.stage == "season_pages"] == ["warning"]
     assert any("season pages fell" in warning for warning in report.warnings)
+
+
+# --- games and lineups against the last build (T72) -----------------------------------------
+
+
+def edit_old_counts(data_dir: Path, change: dict[str, int | None]) -> None:
+    """Make the data being replaced say it held other counts (None: the file did not exist)."""
+    path = data_dir / "static" / "manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    for key, rows in change.items():
+        if rows is None:
+            manifest["row_counts"].pop(key, None)
+        else:
+            manifest["row_counts"][key] = rows
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+
+
+def counts_of(data_dir: Path) -> dict[str, int]:
+    manifest = json.loads((data_dir / "static" / "manifest.json").read_text(encoding="utf-8"))
+    return {name: rows for name, rows in manifest["row_counts"].items()}
+
+
+def biggest(counts: dict[str, int], folder: str) -> tuple[str, int]:
+    return max(
+        ((k, v) for k, v in counts.items() if k.startswith(f"football/{folder}/")),
+        key=lambda item: item[1],
+    )
+
+
+def test_a_game_lost_in_a_season_stops_the_build_before_the_swap(staged: Staged) -> None:
+    data_dir, before, _ = staged
+    key, rows = biggest(counts_of(data_dir), "games")
+    season = Path(key).stem
+    edit_old_counts(data_dir, {key: rows + 1})
+    before = tree(data_dir)
+    with pytest.raises(build.BuildError) as caught:
+        build.build(data_dir)
+    assert f"fell: football {season}: {rows} games (was {rows + 1})" in str(caught.value)
+    assert "--accept-fall" in str(caught.value)
+    assert tree(data_dir) == before
+    assert folders(data_dir) == {"raw", "static", "ids.json"}
+
+
+def test_a_season_gone_from_games_or_lineups_is_named_together(staged: Staged) -> None:
+    data_dir, _, _ = staged  # the fixture has no lineups: the old data held some
+    edit_old_counts(
+        data_dir,
+        {"basketball/games/1999-00.json": 7, "volleyball/lineups/1999-00.json": 5},
+    )
+    with pytest.raises(build.BuildError) as caught:
+        build.build(data_dir)
+    text = str(caught.value)
+    assert "fell: basketball 1999-00: gone (was 7 games)" in text
+    assert "fell: volleyball 1999-00: gone (was 5 lineups)" in text
+
+
+def test_lineups_keep_ninety_percent_and_games_keep_all(tmp_path: Path) -> None:
+    static = tmp_path / "static"
+    static.mkdir()
+    old = {
+        "football/games/2000-01.json": 30,
+        "football/lineups/2000-01.json": 20,
+        "football/lineups/2001-02.json": 20,
+        "football/lineups/2002-03.json": 20,
+        "football/events/2000-01.json": 99,  # not counted here
+    }
+    (static / "manifest.json").write_text(json.dumps({"row_counts": old}), encoding="utf-8")
+    report = build.BuildReport(
+        row_counts={
+            "football/games/2000-01.json": 29,
+            "football/lineups/2000-01.json": 18,  # 90%: kept, a note
+            "football/lineups/2001-02.json": 17,  # under 90%: a fall
+            "football/lineups/2002-03.json": 25,
+        }
+    )
+    assert build._data_falls(static, report) == [
+        "football 2000-01: 29 games (was 30)",
+        "football 2001-02: 17 lineups (was 20)",
+    ]
+    assert report.notes == ["smaller than the last build: football 2000-01: 18 lineups (was 20)"]
+
+
+def test_accept_fall_lets_a_lost_game_through_and_says_so(staged: Staged) -> None:
+    data_dir, _, reference = staged
+    key, rows = biggest(counts_of(data_dir), "games")
+    edit_old_counts(data_dir, {key: rows + 1, "football/games/1999-00.json": 2})
+    report = build.build(data_dir, accept_fall=True)
+    assert tree(data_dir) == reference
+    assert any(
+        note.startswith("--accept-fall lets this through: fell: football 1999-00: gone")
+        for note in report.notes
+    )
+
+
+def test_a_dry_run_lists_a_lost_game_as_a_warning(staged: Staged) -> None:
+    data_dir, _, reference = staged
+    edit_old_counts(data_dir, {"football/games/1999-00.json": 2})
+    report = build.build(data_dir, dry_run=True)
+    assert tree(data_dir) == reference
+    assert [(r.kind, r.stage) for r in report.refusals if r.stage == "falls"] == [
+        ("warning", "falls")
+    ]
+    assert any(w.startswith("fell: football 1999-00: gone (was 2 games)") for w in report.warnings)
+
+
+def test_an_old_manifest_that_cannot_be_read_is_a_warning_and_nothing_to_compare(
+    staged: Staged,
+) -> None:
+    data_dir, _, reference = staged
+    (data_dir / "static" / "manifest.json").write_text("{not json", encoding="utf-8")
+    report = build.build(data_dir)
+    assert any("cannot be read" in w and "nothing to compare" in w for w in report.warnings)
+    assert tree(data_dir) == reference

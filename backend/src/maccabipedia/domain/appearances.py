@@ -86,6 +86,29 @@ class BoxscoreRows:
         and nobody changes the lists and dicts they hold after the store builds them (T76)."""
         return _recorded_stats(self)
 
+    @cached_property
+    def events_by_line(self) -> Mapping[int, Sequence[FootballEventRow]]:
+        """The events grouped by the lineup line they belong to, once (read with ``.get``)."""
+        grouped: dict[int, list[FootballEventRow]] = defaultdict(list)
+        for event in self.events:
+            grouped[event.line].append(event)
+        return dict(grouped)
+
+    @cached_property
+    def maccabi_goals(self) -> tuple[bool, int]:
+        """Football: whether the game has a Maccabi line, and how many goal events count for
+        Maccabi (its own goals and the opponent's own goals), once: what `goals_known` compares
+        with the score."""
+        side_of = {line.line: line.side for line in self.lineups}
+        counted = sum(
+            1
+            for event in self.events
+            if event.event == "goal"
+            and event.line in side_of
+            and rules.goal_counts_for(side_of[event.line], event.how) == "maccabi"
+        )
+        return "maccabi" in side_of.values(), counted
+
 
 def took_part(sport: Sport, line: Lineup, events: Collection[str]) -> bool:
     """Whether the lineup row's player played. ``events`` are the event names of his line.
@@ -210,21 +233,14 @@ def goals_known(game: Game, rows: BoxscoreRows) -> bool:
 
     An awarded game with a Maccabi lineup is known: its score is the award (3:0), not goals
     scored, so the events never match it; what the wiki lists is what was scored."""
-    side_of = {line.line: line.side for line in rows.lineups}
-    if "maccabi" not in side_of.values():
+    has_maccabi, counted = rows.maccabi_goals
+    if not has_maccabi:
         return False
     if game.awarded is not None:
         return True
     shown = rules.shown_score(game, Sport.FOOTBALL)
     if shown is None:
         return False
-    counted = sum(
-        1
-        for event in rows.events
-        if event.event == "goal"
-        and event.line in side_of
-        and rules.goal_counts_for(side_of[event.line], event.how) == "maccabi"
-    )
     return counted >= shown[0]
 
 
@@ -246,9 +262,7 @@ def appearances(
 ) -> dict[int, Appearance]:
     """Every Maccabi person of the game (the opponent's lines are not his), by person ID; with
     ``only``, just those of them."""
-    events: dict[int, list[FootballEventRow]] = defaultdict(list)
-    for event in rows.events:
-        events[event.line].append(event)
+    events = rows.events_by_line
     clean = rules.is_clean_sheet(game, sport)
     basketball = sport is Sport.BASKETBALL
     known_stats = recorded_stats(rows) if basketball else frozenset[str]()
@@ -265,9 +279,9 @@ def appearances(
             by_person[line.person_id].append(line)
     found: dict[int, Appearance] = {}
     for person_id, lines in by_person.items():
-        names = {line.line: {e.event for e in events[line.line]} for line in lines}
+        names = {line.line: {e.event for e in events.get(line.line, ())} for line in lines}
         played = {line.line for line in lines if took_part(sport, line, names[line.line])}
-        mine = [event for line in lines for event in events[line.line]]
+        mine = [event for line in lines for event in events.get(line.line, ())]
         goals = [e for e in mine if e.event == "goal" and e.how != "own_goal"]
         points: list[int | None] = []
         known_points: list[int | None] = []
@@ -275,7 +289,9 @@ def appearances(
         for line in lines:
             if sport is Sport.FOOTBALL:
                 count = sum(
-                    1 for e in events[line.line] if e.event == "goal" and e.how != "own_goal"
+                    1
+                    for e in events.get(line.line, ())
+                    if e.event == "goal" and e.how != "own_goal"
                 )
                 points.append(count)
                 known_points.append(count if known_goals else None)
