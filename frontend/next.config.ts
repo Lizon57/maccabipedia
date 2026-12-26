@@ -16,10 +16,26 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
 
+// The files of `public/` are kept by the browser for 30 days, then the old one is shown once while
+// the new one is fetched (T76). Next sets `max-age=0` on them itself, so every visit asked again.
+// Only a file at the root (`/logo.webp`) or one folder below `songs/` (`/songs/banner/x.webp`): a
+// missing file whose address a page route matches (`/songs/x.webp`, `/players/x.png`) reaches that
+// route's 404 page, which would keep the header. So a picture directly under `public/songs/` is not
+// kept: pictures go in a subfolder. `/_next/` (a year already) and `/api/` never match. A changed
+// picture needs a new file name. Production only: under `next dev` a changed picture would look
+// old. Baked in at build.
+const pictureCache = {
+  source: "/:file((?:songs/[^/]+/)?[^/]+\\.(?:svg|png|jpg|jpeg|webp|avif|gif|ico))",
+  headers: [
+    { key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=31536000" },
+  ],
+};
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    const everything = { source: "/:path*", headers: securityHeaders };
+    return process.env.NODE_ENV === "production" ? [everything, pictureCache] : [everything];
   },
   // Browser calls to /api/* reach FastAPI through the Next server (D32).
   async rewrites() {

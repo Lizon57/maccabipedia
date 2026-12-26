@@ -1,6 +1,8 @@
 // Checks pages of the running site in a real browser, at several widths, and saves a picture of each.
 // Usage: node scripts/page-check.mjs [--widths=390,1280] [--out=<folder>] [--scale=1] [--status=200]
 //          [--max-kb=N] <path>...
+//        node scripts/page-check.mjs --speed [<path>...]   the speed check (T76, `pnpm speed`): a slow phone,
+//          first and repeat visit, LCP, blocking time, KB, requests; no names = the list of page-limits.mjs
 //   env: WEB_URL (default http://localhost:3000; not 127.0.0.1, where `next dev` blocks its scripts)
 //   e.g. node scripts/page-check.mjs --out=C:/tmp/shots home football/seasons/2021-22 players/12
 //   ("home" is /; no first slash, because Git Bash turns "/x" into a Windows path)
@@ -12,9 +14,12 @@
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { gzipSync } from "node:zlib";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "@playwright/test";
+import { PAGES } from "./page-limits.mjs";
+import { gzipKb, runSpeed } from "./page-speed.mjs";
+
+export { gzipKb };
 
 const DEFAULT_WIDTHS = [390, 1280];
 /** Pages open at once: the dev server renders each request, so more is not faster. */
@@ -30,9 +35,14 @@ export function parseArgs(args) {
     scale: 1,
     status: 200,
     maxKb: null,
+    speed: false,
     paths: [],
   };
   for (const arg of args) {
+    if (arg === "--speed") {
+      options.speed = true;
+      continue;
+    }
     const [, name, value] = arg.match(/^--([a-z-]+)=(.+)$/) ?? [];
     if (name === "widths") options.widths = value.split(",").map(Number);
     else if (name === "out") options.out = value;
@@ -45,7 +55,8 @@ export function parseArgs(args) {
       throw new Error(`not a page path or an option: ${arg}${hint}`);
     } else options.paths.push(arg === "home" ? "/" : `/${arg.replace(/^\//, "")}`);
   }
-  if (options.paths.length === 0) throw new Error("name at least one page, e.g. players/12");
+  if (options.paths.length === 0 && !options.speed)
+    throw new Error("name at least one page, e.g. players/12");
   const { widths, scale, status, maxKb } = options;
   if (![...widths, scale, status, ...(maxKb === null ? [] : [maxKb])].every((n) => n > 0)) {
     throw new Error("--widths, --scale, --status and --max-kb take positive numbers");
@@ -57,11 +68,6 @@ export function parseArgs(args) {
 export function shotName(pagePath, width) {
   const name = pagePath.replace(/[^\p{L}\p{N}-]+/gu, "_").replace(/^_+|_+$/g, "");
   return `${name || "home"}-${width}.png`;
-}
-
-/** The size of a page's HTML once gzipped, in KB (1 KB = 1024 bytes), to one decimal. */
-export function gzipKb(html) {
-  return Math.round((gzipSync(Buffer.from(html, "utf8")).length / 1024) * 10) / 10;
 }
 
 /** A violation of axe as one line: its rule, how many places, the first one. */
@@ -169,6 +175,14 @@ async function checkPage(browser, web, options, { pagePath, width }) {
   }
 }
 
+/** The pages of `--speed`: those named (with their limits, when listed), else the whole list. */
+export function speedPages(paths) {
+  if (paths.length === 0) return PAGES;
+  return paths.map(
+    (path) => PAGES.find((page) => page.path === path) ?? { path, kb: null, requests: null },
+  );
+}
+
 async function main() {
   let options;
   try {
@@ -178,6 +192,7 @@ async function main() {
     return 2;
   }
   const web = process.env.WEB_URL ?? "http://localhost:3000";
+  if (options.speed) return await runSpeed({ web, pages: speedPages(options.paths) });
   if (options.out) mkdirSync(options.out, { recursive: true });
   const jobs = options.paths.flatMap((pagePath) =>
     options.widths.map((width) => ({ pagePath, width })),

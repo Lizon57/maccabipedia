@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { bannerSlides } from "./banner";
 import { row } from "./songs.fixtures";
@@ -37,6 +39,20 @@ describe("bannerSlides", () => {
       { season: "2007-08" },
       { q: "זוהר ארגוב" },
     ]);
+  });
+
+  it("points every address of a photo, in `src` and `srcSet`, at a file of public/", () => {
+    for (const slide of slides) {
+      const addresses = [
+        slide.photo.src,
+        ...slide.photo.srcSet.split(", ").map((part) => part.split(" ")[0]),
+      ];
+      expect(addresses.length).toBeGreaterThan(1);
+      for (const address of addresses) {
+        const file = path.join(import.meta.dirname, "..", "..", "..", "public", address ?? "");
+        expect(existsSync(file), address).toBe(true);
+      }
+    }
   });
 
   it("serves each photo through the picture address, and credits the one that needs it", () => {

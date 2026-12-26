@@ -1,0 +1,67 @@
+import { expect, it } from "vitest";
+import { speedPages } from "./page-check.mjs";
+import { PAGES } from "./page-limits.mjs";
+import { blockingTime, isPrefetch, overLimits, reportLines, toKb } from "./page-speed.mjs";
+
+it("counts only the part of a task over 50 ms as blocking", () => {
+  expect(blockingTime([20, 50, 51, 120])).toBe(1 + 70);
+  expect(blockingTime([])).toBe(0);
+});
+
+it("tells Next's prefetch of a linked page from a request of the page", () => {
+  expect(isPrefetch("http://x/football/games/1?_rsc=abc")).toBe(true);
+  expect(isPrefetch("http://x/football/games/1")).toBe(false);
+  expect(isPrefetch("http://x/_next/static/chunks/a.js")).toBe(false);
+});
+
+it("writes bytes as KB with one decimal", () => {
+  expect(toKb(1536)).toBe(1.5);
+  expect(toKb(0)).toBe(0);
+});
+
+it("fails a first visit over its KB or request limit and never on time", () => {
+  const first = { kb: 300, requests: 20, lcp: 99_999, blocking: 99_999 };
+  expect(overLimits(first, { kb: 300, requests: 20 })).toEqual([]);
+  expect(overLimits(first, { kb: 299.9, requests: 19 })).toHaveLength(2);
+  expect(overLimits(first, { kb: null, requests: null })).toEqual([]);
+});
+
+it("reports a page with both visits, its HTML budget and each failure", () => {
+  const visit = {
+    lcp: 900,
+    blocking: 120,
+    kb: 250.1,
+    requests: 18,
+    prefetches: 4,
+    html: 30.4,
+    quiet: true,
+  };
+  const lines = reportLines({ path: "/x", budgetKb: 30 }, { first: visit, repeat: visit }, ["bad"]);
+  expect(lines[0]).toBe("FAIL /x  html 30.4 KB gzipped (budget 30)");
+  expect(lines[1]).toContain("first  LCP 900 ms, block 120 ms, 250.1 KB, 18 req (+4 prefetch)");
+  expect(lines[2]).toContain("repeat");
+  expect(lines.at(-1)).toContain("bad");
+});
+
+it("measures the whole list without names, and the named pages with their limits when listed", () => {
+  expect(speedPages([])).toBe(PAGES);
+  expect(speedPages(["/songs"])).toEqual([PAGES.find((page) => page.path === "/songs")]);
+  expect(speedPages(["/nope"])).toEqual([{ path: "/nope", kb: null, requests: null }]);
+});
+
+it("lists each page once, with a numeric limit or none", () => {
+  const paths = PAGES.map((page) => page.path);
+  expect(new Set(paths).size).toBe(paths.length);
+  for (const page of PAGES) {
+    for (const limit of [page.kb, page.requests]) {
+      expect(limit === null || limit > 0).toBe(true);
+    }
+  }
+});
+
+it("marks a visit that never got quiet", () => {
+  const visit = { lcp: 1, blocking: 0, kb: 1, requests: 1, prefetches: 0, html: 1, quiet: false };
+  expect(reportLines({ path: "/x" }, { first: visit, repeat: visit }, [])[1]).toContain(
+    "NOT QUIET",
+  );
+});

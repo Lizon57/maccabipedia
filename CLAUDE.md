@@ -148,6 +148,7 @@ From `frontend/` (pnpm; `docs/frontend.md`):
 | `pnpm lint` / `pnpm format` / `pnpm typecheck` / `pnpm test` | The parts of the gate |
 | `pnpm api:types` / `pnpm api:types:check` | Regenerate / verify TS types from `backend/openapi.json` |
 | `node scripts/page-check.mjs [--widths=390,1280] [--out=<folder>] [--max-kb=N] <page>...` | Check pages of any running site in Chrome (`WEB_URL`, default `http://localhost:3000`): status, errors, sideways scroll, axe, pictures, gzipped size; the way to look at the committed data (`docs/frontend.md`) |
+| `pnpm dev --then speed` (from the **repo root**) | Speed check: production build, about 14 pages on a simulated slow phone, first and repeat visit; fails over the KB and request limits of `scripts/page-limits.mjs`; about 2 minutes, run alone (`docs/frontend.md`) |
 | `node scripts/song-stills.mjs` | By hand after an export, never CI or a build: fetches each song's first-video still into `frontend/public/songs/stills/` and rewrites the list of those held (`docs/frontend.md`) |
 
 Grows with each task; keep this table current.

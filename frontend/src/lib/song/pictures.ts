@@ -7,7 +7,7 @@ export type SongPicture = { src: string; width: number; height: number; alt: str
 
 export const SONG_PICTURES: Readonly<Record<string, SongPicture>> = {
   "איציק זוהר והמכביסטים צהוב עולה זה מכבי 95-96.jpg": {
-    src: pictureUrl("cd-yellow-rises-1995-96.jpg"),
+    src: pictureUrl("covers/cd-yellow-rises-1995-96.webp"),
     width: 300,
     height: 300,
     alt: "עטיפת הדיסק צהוב עולה זה מכבי, איציק זוהר והמכביסטים",

@@ -17,6 +17,7 @@
     "test": "vitest run",
     "api:types": "node scripts/api-types.mjs",
     "api:types:check": "node scripts/api-types.mjs --check",
+    "speed": "node scripts/page-check.mjs --speed",
     "e2e": "playwright test",
     "e2e:smoke": "playwright test --grep @smoke",
     "check": "pnpm lint && pnpm api:types:check && pnpm typecheck && pnpm test"

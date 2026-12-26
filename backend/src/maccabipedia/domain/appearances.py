@@ -21,6 +21,7 @@ else the sum of those games. A row is *partial* (the page's `*`) when it has a g
 from collections import defaultdict
 from collections.abc import Collection, Container, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
+from functools import cached_property
 from typing import Any
 
 from maccabipedia.domain import rules
@@ -78,6 +79,12 @@ class BoxscoreRows:
     # it to tell whether assists and cards are known; a missing year fails there, never reads as
     # known.
     season_start: int | None = None
+
+    @cached_property
+    def recorded_stats(self) -> frozenset[str]:
+        """`recorded_stats(rows)`, worked out once on first use and kept: the rows are frozen
+        and nobody changes the lists and dicts they hold after the store builds them (T76)."""
+        return _recorded_stats(self)
 
 
 def took_part(sport: Sport, line: Lineup, events: Collection[str]) -> bool:
@@ -149,6 +156,12 @@ def points_recorded(sport: Sport, rows: BoxscoreRows) -> bool:
 
 
 def recorded_stats(rows: BoxscoreRows) -> frozenset[str]:
+    """Basketball: the stats that are known in this game, kept on the rows (`_recorded_stats` works
+    them out once)."""
+    return rows.recorded_stats
+
+
+def _recorded_stats(rows: BoxscoreRows) -> frozenset[str]:
     """Basketball: the stats (points and `LINE_STATS`) that are known in this game. The one rule,
     here only: a stat is known when `MIN_RECORDED_LINES` played Maccabi lines have it, or when
     the game's rebounds are known (by that same count) and any played line of either side has it

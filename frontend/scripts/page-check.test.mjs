@@ -18,8 +18,15 @@ describe("parseArgs", () => {
       scale: 2,
       status: 404,
       maxKb: 25,
+      speed: false,
       paths: ["/", "/nope"],
     });
+  });
+
+  it("reads --speed, which needs no page names", () => {
+    expect(parseArgs(["--speed"])).toMatchObject({ speed: true, paths: [] });
+    expect(parseArgs(["--speed", "songs"]).paths).toEqual(["/songs"]);
+    expect(() => parseArgs(["--widths=390"])).toThrow("name at least one page");
   });
 
   it("has no size budget unless asked", () => {

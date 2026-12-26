@@ -470,3 +470,19 @@ def test_a_stat_one_line_has_is_known_when_the_games_rebounds_are_recorded() -> 
     assert {"two_att", "two_made"} <= recorded_stats(rows) and "three_made" not in recorded_stats(
         rows
     )
+
+
+def test_the_recorded_stats_of_a_game_are_worked_out_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    # T76: the API asks several times per game (each line, the total, the leaders).
+    _, rows = basketball_game(stats(1, points=7), stats(2, points=2))
+    worked_out = []
+    real = appearance_rules._recorded_stats
+
+    def counting(game_rows: BoxscoreRows) -> frozenset[str]:
+        worked_out.append(game_rows)
+        return real(game_rows)
+
+    monkeypatch.setattr(appearance_rules, "_recorded_stats", counting)
+    first = recorded_stats(rows)
+    assert recorded_stats(rows) is first and points_recorded(Sport.BASKETBALL, rows)
+    assert first == real(rows) and len(worked_out) == 1
