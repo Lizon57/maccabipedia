@@ -36,6 +36,8 @@ test.describe("a section folds", () => {
     const { page, close } = await onScreen(browser, 390);
     try {
       await open(page, SEASON);
+      // The tiles now fill the first screen at 390: the squad's bar is below it.
+      await page.locator(SQUAD).scrollIntoViewIfNeeded();
       await press(page, page.locator(SQUAD), true);
       await expect(page.locator(SQUAD)).toHaveAttribute("aria-expanded", "false");
       await press(page, page.locator(SQUAD), true);

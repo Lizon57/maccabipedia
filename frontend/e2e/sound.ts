@@ -106,6 +106,13 @@ async function stillPage(page: Page): Promise<void> {
   );
 }
 
+/** The unbuilt menu entries ("(בקרוב)") are disabled text, held to 3:1 by design (D71); a page
+ * behind them that axe can read the colour of shows it. */
+export const UNBUILT_ENTRIES = ["<bdi>תארים</bdi>", "<bdi>מכבימדיה</bdi>"].map((htmlIncludes) => ({
+  rule: "color-contrast",
+  htmlIncludes,
+}));
+
 /** axe, WCAG 2.1 A and AA, on the page as it is open now, once it is still: a line per violated rule. */
 export async function axeViolations(page: Page, known: KnownFinding[] = []): Promise<string[]> {
   await stillPage(page);

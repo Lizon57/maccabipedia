@@ -41,6 +41,7 @@ class SeasonRows:
     staff: Sequence[SeasonStaff]  # the season page's staff
     people: Mapping[int, Person]
     pages: Container[int]  # the people who have a player page
+    song_count: int  # the songs of this sport and season label (`SongIndex.season_count`)
 
 
 def build_season(rows: SeasonRows) -> SeasonGames | None:
@@ -74,6 +75,7 @@ def build_season(rows: SeasonRows) -> SeasonGames | None:
         leaders=leaders.build_leaders(
             rows.sport, official, refs.competitions, rows.boxes, rows.people, rows.pages
         ),
+        song_count=rows.song_count,
         previous=assemble.season_ref(rows.listed[index - 1]) if index > 0 else None,
         next=(
             assemble.season_ref(rows.listed[index + 1]) if index + 1 < len(rows.listed) else None

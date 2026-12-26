@@ -104,6 +104,31 @@ describe("seasonToc", () => {
   });
 });
 
+describe("seasonToc with the collectible tiles", () => {
+  it("puts the tiles first, one place without entries", () => {
+    const players = [player({}), player({ position: "attacker" })];
+    const parts = seasonToc(football({ players }), [LEAGUE], null, true);
+    expect(parts?.map((part) => part.id)).toEqual([
+      "collect-heading",
+      "squad-heading",
+      "games-heading",
+    ]);
+    expect(parts?.[0]?.entries).toEqual([]);
+    expect(parts?.[0]?.short).toBe("אספנות");
+  });
+
+  it("is a list with no squad and two kinds (tiles + 2 tabs = 3 places)", () => {
+    expect(seasonToc(null, [LEAGUE, CUP], null, true)?.map((part) => part.id)).toEqual([
+      "collect-heading",
+      "games-heading",
+    ]);
+  });
+
+  it("is null with no squad and one kind (2 places)", () => {
+    expect(seasonToc(null, [LEAGUE], null, true)).toBeNull();
+  });
+});
+
 describe("seasonToc with the leaders", () => {
   const leaders = { title: "שיאנים", kinds: [], tabs: false, narrow: false };
 

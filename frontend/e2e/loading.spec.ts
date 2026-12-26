@@ -1,6 +1,6 @@
 import { type Browser, expect, type Locator, type Page, test } from "@playwright/test";
 import { paths } from "./sample";
-import { axeViolations, open, ready, settled } from "./sound";
+import { axeViolations, open, ready, settled, UNBUILT_ENTRIES } from "./sound";
 
 // The loaders and the failure cards of a move (T61). A slow answer is held by `page.route` until
 // the test lets it go, and a lost connection is `context.setOffline`; the 250 ms of the delay are
@@ -50,13 +50,6 @@ async function freeze(page: Page): Promise<void> {
   await page.clock.install({ time: now });
   await page.clock.pauseAt(now + 1000);
 }
-
-/** The unbuilt menu entries ("(בקרוב)") are disabled text, held to 3:1 by design (D71); a page
- * behind them that axe can read the colour of shows it. */
-const UNBUILT_ENTRIES = ["<bdi>תארים</bdi>", "<bdi>מכבימדיה</bdi>"].map((htmlIncludes) => ({
-  rule: "color-contrast",
-  htmlIncludes,
-}));
 
 /** True while the page has no sideways scroll to either side. */
 const noSidewaysScroll = (page: Page) =>

@@ -1085,6 +1085,11 @@ export interface components {
             squad: components["schemas"]["Squad"];
             /** @description Who led the season, per kind of competition (T42); null when no list of any game is recorded. */
             leaders: components["schemas"]["Leaders"] | null;
+            /**
+             * Song Count
+             * @description Songs of this sport and season label: what the songs page lists for this season (T68).
+             */
+            song_count: number;
             /** @description The sport's season before this one in the list of seasons; null at the start. */
             previous: components["schemas"]["SeasonRef"] | null;
             /** @description The sport's season after this one in the list of seasons; null at the end. */
@@ -1846,4 +1851,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "5189adf98b0e772d0f2cda375dcd5efb179632424f21125f9e7303b5032044f7";
+export const OPENAPI_SHA256 = "edc139443a239f732007dd62890a3cc4f0617988159dc1630419b084ef04601e";

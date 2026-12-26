@@ -248,6 +248,38 @@ export const TOC_STAFF_LABEL = "צוות מקצועי";
 export const TOC_SQUAD_SHORT = "סגל";
 export const TOC_GAMES_SHORT = "משחקים";
 
+// ---- Collectibles (T66, T68): the opponent and season pages ----
+
+export const COLLECT_TITLE = "פריטי אספנות";
+export type CollectKind = "poster" | "ticket" | "program" | "scarf";
+/** The tile's kinds: the four groups, and the record of the season page's songs tile (T68). */
+export type TileKind = CollectKind | "record";
+export const SONGS_TILE_NAME = "שירי העונה";
+/** The word beside the songs tile's number: "שיר" for 1. */
+export function songsWord(count: number): string {
+  return count === 1 ? "שיר" : "שירים";
+}
+/** The four collectible groups, in the order of the tiles. */
+export const COLLECT_TILES: ReadonlyArray<{ kind: CollectKind; name: string }> = [
+  { kind: "poster", name: "כרזות משחק" },
+  { kind: "ticket", name: "כרטיסי משחק" },
+  { kind: "program", name: "תוכניות משחק" },
+  { kind: "scarf", name: "צעיפי משחק" },
+];
+export const SOON = "(בקרוב)";
+
+/** The word beside a tile's number: "פריט" for 1, "פריטים" otherwise (0 is a number). */
+export function itemsWord(count: number): string {
+  return count === 1 ? "פריט" : "פריטים";
+}
+
+/** The total in the section's title bar: "12 פריטים", "פריט אחד", "0 פריטים". */
+export function itemsText(count: number): string {
+  return count === 1 ? "פריט אחד" : `${formatNumber(count)} פריטים`;
+}
+/** The part's name in the phone bar. */
+export const TOC_COLLECT_SHORT = "אספנות";
+
 // ---- Player page (T29) ----
 
 /** The one position a player has, as the wiki says it (the squad's rows use the plural). */
@@ -407,27 +439,6 @@ export const NAMES_GROUP_LABEL = "סטטיסטיקה לפי שם הקבוצה";
 /** The word under the games box: "משחקים", "משחק" for one. */
 export function gamesWord(count: number): string {
   return count === 1 ? "משחק" : "משחקים";
-}
-
-export const COLLECT_TITLE = "פריטי אספנות";
-export type CollectKind = "poster" | "ticket" | "program" | "scarf";
-/** The four collectible groups, in the order of the tiles. */
-export const COLLECT_TILES: ReadonlyArray<{ kind: CollectKind; name: string }> = [
-  { kind: "poster", name: "כרזות משחק" },
-  { kind: "ticket", name: "כרטיסי משחק" },
-  { kind: "program", name: "תוכניות משחק" },
-  { kind: "scarf", name: "צעיפי משחק" },
-];
-export const SOON = "(בקרוב)";
-
-/** The word beside a tile's number: "פריט" for 1, "פריטים" otherwise (0 is a number). */
-export function itemsWord(count: number): string {
-  return count === 1 ? "פריט" : "פריטים";
-}
-
-/** The total in the section's title bar: "12 פריטים", "פריט אחד", "0 פריטים". */
-export function itemsText(count: number): string {
-  return count === 1 ? "פריט אחד" : `${formatNumber(count)} פריטים`;
 }
 
 export const BALANCE_TITLE = "מאזן";

@@ -1,6 +1,6 @@
+import { CollectTiles } from "@/components/ui/collect/collect-tiles";
 import { PageColumn } from "@/components/ui/page-column";
 import type { OpponentModel } from "@/lib/opponent/model";
-import { CollectTiles } from "./collect-tiles";
 import { GamesTable } from "./games-table";
 import { LeadersBlock } from "./leaders-block";
 import { MemoryGames } from "./memory-games";
@@ -16,7 +16,7 @@ export function OpponentView({ model }: { model: OpponentModel }) {
     <OpponentScope model={model}>
       <OpponentHero model={model} />
       <PageColumn className={styles.stack}>
-        <CollectTiles />
+        <CollectTiles id="opponent-collect" />
         <LeadersBlock />
         <div className={styles.pair}>
           <RecordTable />

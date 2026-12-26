@@ -7,7 +7,7 @@ change to the data (T32). A page we do not hold is plain text.
 """
 
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 
 from maccabipedia.api.assemble import SONG_KIND_NAMES
@@ -70,6 +70,9 @@ class SongIndex:
             song.id: (sport, song) for sport, rows in songs.items() for song in rows
         }
         self._seasons = seasons
+        self._per_season = Counter(
+            (sport, song.season) for sport, song in self._songs.values() if song.season
+        )
         self._players = players
         self._song_by_title: dict[str, int] = {}
         self._games: dict[str, tuple[Sport, int] | None] = {}
@@ -91,6 +94,10 @@ class SongIndex:
                 self._organisation[match_key(song.organisation)].append(song_id)
             if song.kind is SongKind.PLAYER:
                 self._player_songs[(sport, match_key(song.title))].append(song_id)
+
+    def season_count(self, sport: Sport, label: str) -> int:
+        """The songs of this sport with this season label: what the songs page lists for it."""
+        return self._per_season[(sport, label)]
 
     def ids(self) -> list[int]:
         """Every song's registry ID, in order."""

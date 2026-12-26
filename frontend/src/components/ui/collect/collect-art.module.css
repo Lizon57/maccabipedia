@@ -2,7 +2,8 @@
 .poster,
 .ticket,
 .program,
-.scarf {
+.scarf,
+.record {
   display: block;
   inline-size: 100%;
   block-size: auto;
@@ -111,4 +112,19 @@
   stroke: var(--color-bg-brand);
   stroke-linecap: round;
   stroke-width: 4.5;
+}
+
+/* The record's grooves and the glint on its edge. */
+.groove,
+.shine {
+  fill: none;
+  stroke: var(--color-bg-surface);
+  stroke-opacity: 0.18;
+  stroke-width: 2;
+}
+
+.shine {
+  stroke-linecap: round;
+  stroke-opacity: 0.45;
+  stroke-width: 6;
 }

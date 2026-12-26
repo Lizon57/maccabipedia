@@ -102,6 +102,19 @@ def test_every_slug_is_valid_and_every_answer_is_small(walk: Walk) -> None:
         assert len(page.model_dump_json()) < MAX_SEASON_ANSWER, _where(sport, page)
 
 
+def test_every_seasons_song_count_is_what_the_songs_page_lists(walk: Walk) -> None:
+    """The songs tile says what the songs page shows for that sport and season."""
+    songs = walk.store.songs().songs
+    for sport, page in walk.pages:
+        listed = [
+            s
+            for s in songs
+            if s.sport is sport and s.season and s.season.label == page.season.label
+        ]
+        assert page.song_count == len(listed), _where(sport, page)
+    assert any(page.song_count > 0 for _, page in walk.pages), "no season has songs"
+
+
 def _record_of(cards: Iterable[GameSummary]) -> tuple[int, ...]:
     """(games, wins, draws, losses, no result, scored, conceded, clean sheets) of cards."""
     total = wins = draws = losses = none = scored = conceded = clean = 0

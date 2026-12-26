@@ -1,12 +1,12 @@
 # Season page: `/<sport>/seasons/<slug>`
 
-The reader sees a hero (month span of the official games, the season as `<h1>`, the official-game count, a yellow titles box only when a title was won), the title shelf, the squad, the games list, previous / next seasons, and the table of contents.
+The reader sees a hero (month span of the official games, the season as `<h1>`, the official-game count, a yellow titles box only when a title was won), the title shelf, the collectibles, the squad, the games list, previous / next seasons, and the table of contents.
 
 - **Official games only (D82).** Facts are in `<bdi dir="ltr">`; none when there are no official games. Win percent is over all official games; basketball per-game figures average over scored games (`games - no_result`); a ratio with a 0 denominator shows `–`.
 - **The shelf is the API's `achievements`**, already official and in order; the front end has no rule of its own. The titles box counts cards with a `title`. The round corner badge is only on won cards (owner, 2026-12-24, D119).
 - **Not built yet:** the breadcrumb's sport and "כל העונות" are muted "(בקרוב)"; shelf cards are not links.
 - **Previous / next season** come with the season's own answer (`previous` / `next`), by position in the sport's season list, never by label arithmetic (football jumps 1976/77 to 1993/94).
-- **A season with titles and no games** (none in the committed slice): the shelf, no count, span or facts, and the muted line "אין משחקים ידועים לעונה זו".
+- **A season with titles and no games** (none in the committed slice): the shelf, no count, span or facts, and the muted line "אין משחקים ידועים לעונה זו". No collectible tiles either: items belong to games, so nothing could be counted.
 
 ## Games list (D105)
 
@@ -14,6 +14,10 @@ The reader sees a hero (month span of the official games, the season as `<h1>`, 
 - **Card:** the whole card links to the game. Home team on top with each score beside its team, the second exception to Maccabi-first (`conventions.md`); Maccabi on top when neutral, radius or unknown, and that is not written on the card (D120). The winner's row is bold, a shoot-out winner too; a technical or penalties win has "(ט׳)" / "(בפנ׳)" after the winner. The bottom edge tells the result without red: yellow for a Maccabi win, navy for a loss, gray for a draw or none. A missing score is "–". Screen readers get "3:2 ניצחון" (Maccabi first), and with no score "תוצאה לא ידועה". T13 and T19 reuse this card.
 - **Title game:** the trophy before Maccabi's name, its words only for screen readers (owner, 2026-12-24, D119).
 - **The title bar folds (D110):** a button inside the `<h2>`; the server sends the section open and the button replaces the bar's face at hydration, so nothing jumps. Closed shows the count of games. The closed state and the open tab are kept per visit by `useRouter().bfcacheId`, so only Back and forward bring them back. Without scripts: a plain bar, everything open.
+
+## Collectibles, "פריטי אספנות" (T68, D150)
+
+First section under the shelf, above the squad (above the leaders or games when there is no squad); only when the season has games. The same four group tiles as the opponent page (`pages/opponent.md`), each "(בקרוב)" until T57. A fifth tile, "שירי העונה", comes last: a record drawing, `song_count` as its number, and the whole tile links to the songs page filtered by sport and season, so the number is exactly what that address lists. At 0 songs the tile is left out (four as before); it is not in the title bar's total (that counts collectibles). Five in a row from 48rem; on phones it takes the whole last row. A season with songs but no games shows no section. Unlike the opponent page its bar folds, as every bar here does; the closed state is kept under `collect-heading`, and once T57 knows the total it is the fold's count. First contents entry (phone: "אספנות"), a part with no entries under it. It counts as a part, so a season with no squad and two kinds of games, or with only staff and one kind, now gets a contents list.
 
 ## Squad (D103, D104)
 

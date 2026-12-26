@@ -2,6 +2,7 @@
 // contents links to them, so both read them from here (T38).
 import type { CompetitionKind } from "../labels";
 
+export const COLLECT_HEADING = "collect-heading";
 export const SQUAD_HEADING = "squad-heading";
 export const STAFF_HEADING = "squad-staff-heading";
 export const LEADERS_HEADING = "leaders-heading";

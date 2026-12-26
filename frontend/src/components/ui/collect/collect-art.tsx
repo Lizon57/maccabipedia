@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { cx } from "@/lib/cx";
-import type { CollectKind } from "@/lib/labels";
+import type { TileKind } from "@/lib/labels";
 import styles from "./collect-art.module.css";
 
-// The four drawings of the collectible tiles (T66): flat, coloured by role classes, no gradients
+// The five drawings of the collectible tiles (T66, T68): flat, coloured by role classes, no gradients
 // and no ids. They name no club, date or sport, so they fit every opponent page.
 
 const RAYS =
@@ -119,7 +119,24 @@ function Scarf() {
   );
 }
 
-export const COLLECT_ART: Record<CollectKind, ReactNode> = {
+/** The record (the songs tile): a navy disc with fine grooves, a yellow label and its hole. */
+function Record() {
+  return (
+    <svg viewBox="0 0 300 300" aria-hidden="true" className={styles.record}>
+      <circle cx="150" cy="150" r="148" className={styles.navy} />
+      <circle cx="150" cy="150" r="124" className={styles.groove} />
+      <circle cx="150" cy="150" r="104" className={styles.groove} />
+      <circle cx="150" cy="150" r="84" className={styles.groove} />
+      <path d="M150 22a128 128 0 0 1 110 62" className={styles.shine} />
+      <circle cx="150" cy="150" r="56" className={styles.yellow} />
+      <circle cx="150" cy="150" r="40" className={styles["ring-navy"]} />
+      <circle cx="150" cy="150" r="9" className={styles.blue} />
+    </svg>
+  );
+}
+
+export const COLLECT_ART: Record<TileKind, ReactNode> = {
+  record: <Record />,
   poster: <Poster />,
   ticket: <Ticket />,
   program: <Program />,

@@ -1,6 +1,7 @@
-/* The collectible group tiles (T66): one tile per group, its name on top, one tilted drawing and a
-   very large number at the bottom start corner. Two by two on phones, four in a row from 48rem.
-   The drawings and the number are sized in container units, so every width scales alike. */
+/* The collectible group tiles (T66, T68): one tile per group, its name on top, one tilted drawing and
+   a very large number at the bottom start corner. Two by two on phones, four in a row from 48rem
+   (five with the songs tile; on phones the fifth takes the whole row). The drawings and the number
+   are sized from the tile's height (cqb) and capped by its width (cqi), so neither reaches the name. */
 .list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -11,8 +12,8 @@
 }
 
 .item {
-  container-type: inline-size;
-  block-size: 13rem;
+  container-type: size;
+  block-size: 7rem;
   min-inline-size: 0;
 }
 
@@ -61,25 +62,71 @@
   --tilt: 9deg;
 }
 
+.record {
+  --ground: var(--color-bg-brand);
+  --ink-name: var(--color-fg-inverse);
+  --ink-number: var(--color-fg-inverse-accent);
+  --ink-soon: var(--color-fg-inverse-secondary);
+  --tilt: 0deg;
+}
+
+/* --u is 1% of the tile's height, or less in a tile that is narrow for its height (five tiles on a
+   tablet, large text): the drawing shrinks as a whole. --from is how far down the drawing starts in a
+   full-size tile; it hangs from the bottom edge, so a smaller one moves away from the name. */
 .art {
+  --u: min(1cqb, 0.645cqi);
+  --from: 14;
   position: absolute;
-  inset-block-start: 3.5rem;
-  inset-inline-end: -3cqi;
-  inline-size: 50cqi;
+  inset-block-start: calc(100cqb - (100 - var(--from)) * var(--u));
+  inset-inline-end: -4cqi;
+  inline-size: calc(82 * var(--u)); /* the poster: about 115% of the height */
   transform: rotate(var(--tilt));
   filter: drop-shadow(0 8px 10px color-mix(in srgb, var(--color-shadow) 35%, transparent));
 }
 
 .ticket .art {
-  inset-block-start: 4.5rem;
-  inset-inline-end: -1cqi;
-  inline-size: 74cqi;
+  --from: 44; /* its raised corner stays under the name's line */
+  inset-inline-end: -2cqi;
+  inline-size: 60cqi; /* the ticket: as wide as fits */
 }
 
 .scarf .art {
-  inset-block-start: 3rem;
-  inset-inline-end: 6cqi;
-  inline-size: 40cqi;
+  --from: 8;
+  inset-inline-end: 4cqi;
+  inline-size: calc(63 * var(--u)); /* about 115% of the height */
+}
+
+.program .art {
+  inset-inline-end: calc(-16 * var(--u));
+  inline-size: calc(80 * var(--u)); /* about 110% of the height */
+}
+
+.record .art {
+  --from: 22;
+  inset-inline-end: calc(-26 * var(--u));
+  inline-size: calc(118 * var(--u));
+}
+
+/* A narrow tile (two by two on a phone, five on a tablet): the names take most of its width, so the
+   drawings start lower and lean further out of the side edge. */
+@container (max-width: 13rem) {
+  .art {
+    --from: 26;
+    inset-inline-end: calc(-12 * var(--u));
+  }
+
+  .program .art {
+    --from: 30;
+  }
+
+  .scarf .art {
+    --from: 20;
+    inset-inline-end: calc(-2 * var(--u));
+  }
+
+  .ticket .art {
+    inset-inline-end: calc(-8 * var(--u));
+  }
 }
 
 /* Later than the drawing, so it paints over it: the name and the number are never covered. */
@@ -91,17 +138,24 @@
   line-height: 1.2;
 }
 
+/* The ground's outline keeps the words readable if a drawing reaches them (large text). */
+.name,
+.soon {
+  -webkit-text-stroke: 0.2em var(--ground);
+  paint-order: stroke fill;
+}
+
 .figure {
   position: absolute;
   inset-block-end: 0;
   inset-inline-start: var(--space-3);
   display: flex;
-  flex-direction: column-reverse; /* the number is read first, the word is drawn above it */
+  flex-direction: column-reverse;
 }
 
 .number {
   color: var(--ink-number);
-  font-size: 48cqi;
+  font-size: min(46cqb, 30cqi);
   font-weight: 800;
   font-variant-numeric: lining-nums;
   letter-spacing: -0.05em;
@@ -113,15 +167,8 @@
 }
 
 .big .number {
-  font-size: 32cqi; /* room for the comma: "1,234" */
+  font-size: min(30cqb, 22cqi); /* room for the comma: "1,234" */
   margin-block-end: 0.2em; /* its tail hangs under the digits and must clear the tile's edge */
-}
-
-.word {
-  color: var(--ink-name);
-  font-size: var(--text-base);
-  font-weight: 700;
-  line-height: 1;
 }
 
 .soon {
@@ -133,13 +180,26 @@
   font-weight: 700;
 }
 
+/* Phones: the fifth tile (songs) takes the whole row, at the same height. */
+.five .item:last-child {
+  grid-column: 1 / -1;
+}
+
 @media (min-width: 48rem) {
   .list {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .item {
-    block-size: 17rem;
+    block-size: 8.75rem;
+  }
+
+  .five {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .five .item:last-child {
+    grid-column: auto;
   }
 
   .tile {
@@ -157,10 +217,6 @@
 
   .name {
     font-size: var(--text-md);
-  }
-
-  .art {
-    inset-block-start: 4.5rem;
   }
 }
 

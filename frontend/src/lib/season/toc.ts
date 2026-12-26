@@ -1,8 +1,10 @@
 // The season page's table of contents as data (T38). Built from the finished squad and games
 // models, so its names and counts are the page's own and cannot drift. Pure.
 import {
+  COLLECT_TITLE,
   GAMES_TITLE,
   gamesText,
+  TOC_COLLECT_SHORT,
   TOC_GAMES_SHORT,
   TOC_LEADERS_SHORT,
   TOC_SQUAD_SHORT,
@@ -12,6 +14,7 @@ import type { LeadersModel } from "../leaders";
 import { MIN_TOC_PLACES, placesOf, type TocEntry, type TocPart } from "../page-toc";
 import type { KindTab } from "./games";
 import {
+  COLLECT_HEADING,
   GAMES_HEADING,
   kindPanelId,
   LEADERS_HEADING,
@@ -43,6 +46,11 @@ function leadersPart(leaders: LeadersModel): TocPart {
   return { id: LEADERS_HEADING, label: leaders.title, short: TOC_LEADERS_SHORT, entries: [] };
 }
 
+/** The collectible tiles stand alone, first: one place, at their own heading. */
+function collectPart(): TocPart {
+  return { id: COLLECT_HEADING, label: COLLECT_TITLE, short: TOC_COLLECT_SHORT, entries: [] };
+}
+
 function gamesPart(kinds: KindTab[]): TocPart | null {
   if (kinds.length === 0) return null;
   // One kind has no tab: the part stands alone, at its own heading.
@@ -61,13 +69,16 @@ function gamesPart(kinds: KindTab[]): TocPart | null {
   return { id: GAMES_HEADING, label: GAMES_TITLE, short: TOC_GAMES_SHORT, entries };
 }
 
-/** The list, or null unless the page has both parts and at least `MIN_TOC_PLACES` places. */
+/** The list, or null unless the page has two parts and at least `MIN_TOC_PLACES` places. The
+ * collectible tiles (`collect`) come first. */
 export function seasonToc(
   squad: SquadModel | null,
   kinds: KindTab[],
   leaders: LeadersModel | null = null,
+  collect = false,
 ): TocPart[] | null {
   const parts = [
+    collect ? collectPart() : null,
     squad === null ? null : squadPart(squad),
     leaders === null ? null : leadersPart(leaders),
     gamesPart(kinds),

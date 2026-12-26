@@ -31,7 +31,7 @@ export type TocPart = {
   entries: TocEntry[];
 };
 
-/** A list needs both parts and at least this many places to jump to. */
+/** A list needs two parts and at least this many places to jump to. */
 export const MIN_TOC_PLACES = 3;
 
 /** Every place to jump to, in page order: a part's entries, or the part itself when it has none.

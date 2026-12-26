@@ -57,6 +57,7 @@ function season(games: GameSummary[], shelf: Achievement[] = []): SeasonGames {
     games,
     squad: { coaches: [], staff: [], players: [], lineups_partial: false },
     leaders: null,
+    song_count: 0,
     previous: null,
     next: null,
   };

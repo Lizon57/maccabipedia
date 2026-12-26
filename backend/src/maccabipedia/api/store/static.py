@@ -294,6 +294,7 @@ class StaticStore(RecordStore):
             staff=data.staff.get(season.id, []),
             people=self._people,
             pages=data.careers.pages,
+            song_count=self._songs.season_count(sport, season.label),
         )
 
     def game_rows(self, sport: Sport, game_id: int) -> GameRows | None:

@@ -129,3 +129,11 @@ def test_a_played_game_with_a_score_and_no_lineup_makes_the_lineups_partial(
 ) -> None:
     # 8256 has a score and no lineup; the size rule itself is in `dataset/test_squad_rules.py`.
     assert season(sample_store, Sport.FOOTBALL, "1976-77").squad.lineups_partial is True
+
+
+def test_song_count_is_the_songs_of_that_sport_and_season(sample_store: StaticStore) -> None:
+    # Songs of 1976/77 in the sample (tests/sample_songs.py): 11, only 900004 basketball,
+    # so football has 10 and basketball 1; a season no song names has 0.
+    assert season(sample_store, Sport.FOOTBALL, "1976-77").song_count == 10
+    assert season(sample_store, Sport.BASKETBALL, "1976-77").song_count == 1
+    assert season(sample_store, Sport.FOOTBALL, "2021-22").song_count == 0

@@ -2850,6 +2850,11 @@
             ],
             "description": "Who led the season, per kind of competition (T42); null when no list of any game is recorded."
           },
+          "song_count": {
+            "type": "integer",
+            "title": "Song Count",
+            "description": "Songs of this sport and season label: what the songs page lists for this season (T68)."
+          },
           "previous": {
             "anyOf": [
               {
@@ -2883,6 +2888,7 @@
           "games",
           "squad",
           "leaders",
+          "song_count",
           "previous",
           "next"
         ],

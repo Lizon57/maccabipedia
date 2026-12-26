@@ -100,6 +100,10 @@ class SeasonGames(Model):
         description="Who led the season, per kind of competition (T42); null when no list of "
         "any game is recorded."
     )
+    song_count: int = Field(
+        description="Songs of this sport and season label: what the songs page lists for this "
+        "season (T68)."
+    )
     previous: SeasonRef | None = Field(
         description="The sport's season before this one in the list of seasons; null at the start."
     )

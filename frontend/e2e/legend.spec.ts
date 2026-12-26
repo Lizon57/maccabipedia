@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { gamePath, paths, playerPath } from "./sample";
-import { axeViolations, onScreen, open } from "./sound";
+import { axeViolations, onScreen, open, UNBUILT_ENTRIES } from "./sound";
 
 // A section's title opens the legend of its signs (T46): a sheet on a phone, a window under the
 // title on a desktop. The browser's popover does the opening; these check what we built on it.
@@ -68,7 +68,8 @@ for (const width of [768, 1280]) {
       expect(box.y - (from.y + from.height)).toBeLessThan(20);
       expect(Math.abs(box.x + box.width - (from.x + from.width))).toBeLessThanOrEqual(1);
       expect(box.x).toBeGreaterThanOrEqual(0);
-      expect(await axeViolations(page)).toEqual([]);
+      // The page scrolled to centre the title, so the header is slim and axe reads the unbuilt entries.
+      expect(await axeViolations(page, UNBUILT_ENTRIES)).toEqual([]);
 
       // A second press, a press elsewhere, and Escape (the focus is back on the title) close it.
       await title.click();

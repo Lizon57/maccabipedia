@@ -229,6 +229,38 @@ test.describe("what the pages carry, on the sample", () => {
     await expect(page.getByRole("navigation", { name: "תוכן עניינים" })).toBeAttached();
     await expect(page.locator("#games-international")).toBeAttached();
   });
+
+  test("the songs tile: last, its number is what the songs page it opens lists; no songs, no tile", async ({
+    page,
+  }) => {
+    // Sample: football 1976/77 has 10 songs (basketball's 900004 is not counted), 2021/22 none.
+    await open(page, "/football/seasons/1976-77");
+    const tiles = page.locator("section[aria-labelledby=collect-heading] li");
+    await expect(tiles).toHaveCount(5);
+    const tile = tiles.last().locator("a");
+    await expect(tile).toContainText("10");
+    await expect(tile).toHaveAttribute("href", /\/songs\?.*season=1976-77.*#results/);
+    await tile.click();
+    await expect(page.locator("#results-title")).toHaveText("10 שירים");
+    await open(page, "/football/seasons/2021-22");
+    await expect(page.locator("section[aria-labelledby=collect-heading] li")).toHaveCount(4);
+  });
+
+  test("a season's collectible tiles end above the squad, and are the contents' first place", async ({
+    page,
+  }) => {
+    await open(page, "/football/seasons/2021-22");
+    const collect = page.locator("section[aria-labelledby=collect-heading]");
+    await expect(collect.locator("li")).toHaveCount(4);
+    const squad = page.locator("section[aria-labelledby=squad-heading]");
+    const above = await Promise.all([collect.boundingBox(), squad.boundingBox()]);
+    expect(above[0] && above[1] && above[0].y + above[0].height <= above[1].y).toBe(true);
+    const first = page
+      .getByRole("navigation", { name: "תוכן עניינים" })
+      .locator('a[href^="#"]')
+      .first();
+    await expect(first).toHaveAttribute("href", "#collect-heading");
+  });
 });
 
 test("a page answers with its own request ID, a new one on the next view, never the one the client sent @smoke", async ({
