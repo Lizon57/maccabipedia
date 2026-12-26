@@ -231,6 +231,20 @@ test.describe("what the pages carry, on the sample", () => {
   });
 });
 
+test("a page answers with its own request ID, a new one on the next view, never the one the client sent @smoke", async ({
+  request,
+}) => {
+  const sent = "3f9c2a1b-5d4e-4f60-8a7b-9c0d1e2f3a4b";
+  const first = await request.get("/football/seasons/1976-77", {
+    headers: { "x-request-id": sent },
+  });
+  const second = await request.get("/football/seasons/1976-77");
+  const ids = [first, second].map((response) => response.headers()["x-request-id"]);
+  for (const id of ids) expect(id).toMatch(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/);
+  expect(ids[0]).not.toBe(sent);
+  expect(ids[1]).not.toBe(ids[0]);
+});
+
 test("a song with a long name wraps its title across the header's disc, so the disc check has a text to catch", async ({
   browser,
 }) => {

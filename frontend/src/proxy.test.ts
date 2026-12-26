@@ -8,6 +8,7 @@ import {
   UNAVAILABLE_HEADER,
   VERSION_HEADER,
 } from "@/lib/api/gate";
+import { REQUEST_ID_HEADER } from "@/lib/api/request-id";
 import { OPENAPI_SHA256 } from "@/lib/api/schema.gen";
 import { probeToken, resetSiteState } from "@/lib/api/site-state";
 import { config, proxy } from "./proxy";
@@ -117,7 +118,7 @@ describe("proxy, the API not good", () => {
   });
 
   it("does the same for another contract, and says so in the header", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "log").mockImplementation(() => {});
     world.health = health("f".repeat(64));
     const response = await proxy(request("/nope"));
     expect(response.headers.get("x-middleware-next")).toBe("1");
@@ -275,5 +276,49 @@ describe("the matcher", () => {
     ]) {
       expect(pattern.test(path), path).toBe(false);
     }
+  });
+});
+
+describe("proxy, the request ID (T62)", () => {
+  const GIVEN = "3f9c2a1b-5d4e-4f60-8a7b-9c0d1e2f3a4b";
+  const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+
+  it("makes one for the page and the response, and drops the reader's own", async () => {
+    const response = await proxy(
+      request("/football/seasons/1976-77", { [REQUEST_ID_HEADER]: GIVEN }),
+    );
+    const made = forwarded(response, REQUEST_ID_HEADER);
+    expect(made).toMatch(UUID);
+    expect(made).not.toBe(GIVEN);
+    expect(response.headers.get(REQUEST_ID_HEADER)).toBe(made);
+  });
+
+  it("puts it on the 404 and the 503 as well", async () => {
+    const missing = await proxy(request("/football/games/13"));
+    expect(missing.headers.get(REQUEST_ID_HEADER)).toBe(forwarded(missing, REQUEST_ID_HEADER));
+    expect(missing.headers.get(REQUEST_ID_HEADER)).toMatch(UUID);
+    world.health = new TypeError("fetch failed");
+    world.page = 500;
+    resetSiteState();
+    const refused = await proxy(request("/"));
+    expect(refused.status).toBe(503);
+    expect(refused.headers.get(REQUEST_ID_HEADER)).toBe(forwarded(refused, REQUEST_ID_HEADER));
+    expect(refused.headers.get(REQUEST_ID_HEADER)).toMatch(UUID);
+  });
+
+  it("keeps the ID of the gate's own try, the real token only, and hands the ID to that try", async () => {
+    const own = await proxy(
+      request("/", { [PROBE_HEADER]: probeToken(), [REQUEST_ID_HEADER]: GIVEN }),
+    );
+    expect(forwarded(own, REQUEST_ID_HEADER)).toBe(GIVEN);
+    expect(own.headers.get(REQUEST_ID_HEADER)).toBe(GIVEN);
+    const forged = await proxy(
+      request("/", { [PROBE_HEADER]: "guess", [REQUEST_ID_HEADER]: GIVEN }),
+    );
+    expect(forwarded(forged, REQUEST_ID_HEADER)).not.toBe(GIVEN);
+    world.health = new TypeError("fetch failed");
+    resetSiteState();
+    const view = await proxy(request("/football/seasons/1976-77"));
+    expect(probes[0]?.headers.get(REQUEST_ID_HEADER)).toBe(forwarded(view, REQUEST_ID_HEADER));
   });
 });

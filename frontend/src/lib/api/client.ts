@@ -2,8 +2,10 @@
 // `next build` and `next dev` fail on any "use client" file that reaches it (T36). Every call
 // is uncached at Next (D68); the good answers are kept in memory by `kept.ts` (T18).
 import "server-only";
+import { cleanPath, log } from "../log";
 import { API_BASE_URL } from "./base-url";
 import { anyAnswer, currentAnswer, isKeepable, type Keeping, keeping, kept } from "./kept";
+import { currentRequestId, REQUEST_ID_HEADER } from "./request-id";
 import type {
   GameDetail,
   Menu,
@@ -70,7 +72,14 @@ async function getJson<T>(path: string): Promise<T | null> {
     if (!(error instanceof ApiError) || mode === null) throw error;
     const old = anyAnswer(path);
     if (old === null) throw error;
-    console.error(`API failed, a kept answer is used: ${error.message} ${url}`);
+    log(
+      "warning",
+      "kept_answer_used",
+      `API failed, a kept answer is used: ${error.message} ${cleanPath(url)}`,
+      {
+        request_id: await currentRequestId(),
+      },
+    );
     return parse<T>(old, url);
   }
 }
@@ -78,11 +87,16 @@ async function getJson<T>(path: string): Promise<T | null> {
 async function fetchJson<T>(path: string, url: string, mode: Keeping | null): Promise<T | null> {
   const asked = Date.now();
   const signal = AbortSignal.timeout(API_TIMEOUT_MS);
+  // The page's ID goes to the API (T62); it splits no cache: the calls are no-store.
+  const requestId = await currentRequestId();
   let response: Response;
   try {
     response = await fetch(url, {
       cache: "no-store",
-      headers: { Accept: "application/json" },
+      headers: {
+        Accept: "application/json",
+        ...(requestId === null ? {} : { [REQUEST_ID_HEADER]: requestId }),
+      },
       signal,
     });
   } catch (error) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseCli, pidHint, portMessage, readyLine, treesToStop } from "./dev-loop.mjs";
+import { parseCli, pidHint, portMessage, readyLine, serviceEnv, treesToStop } from "./dev-loop.mjs";
 
 describe("parseCli", () => {
   it("takes ports, low-memory and tolerates a leading --", () => {
@@ -98,5 +98,17 @@ describe("treesToStop", () => {
 
   it("POSIX: keeps every service (the group outlives its leader)", () => {
     expect(treesToStop([live, dead], "linux")).toEqual([live, dead]);
+  });
+});
+
+describe("serviceEnv", () => {
+  it("asks for short text log lines, unless the caller chose", () => {
+    expect(serviceEnv({}).LOG_FORMAT).toBe("text");
+    expect(serviceEnv({ LOG_FORMAT: "json" }).LOG_FORMAT).toBe("json");
+  });
+
+  it("keeps the caller's environment and lets an extra value win", () => {
+    const env = serviceEnv({ PATH: "x", PYTHONUNBUFFERED: "0" }, { WEB_URL: "u" });
+    expect(env).toMatchObject({ PATH: "x", PYTHONUNBUFFERED: "1", WEB_URL: "u" });
   });
 });

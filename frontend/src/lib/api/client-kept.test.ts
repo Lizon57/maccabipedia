@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { STATE_HEADER, VERSION_HEADER } from "./gate";
+import { REQUEST_ID_HEADER } from "./request-id";
 
 // The headers the gate would send with the request; each test sets them.
 let incoming = new Headers();
@@ -40,7 +41,7 @@ const refused = () => new TypeError("fetch failed");
 beforeEach(() => {
   kept.clear();
   vi.useFakeTimers();
-  vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.spyOn(console, "log").mockImplementation(() => {});
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -131,6 +132,42 @@ describe("when the API fails", () => {
     stubFetch(boom);
     await expect(getGame("basketball", 12)).resolves.toEqual(GAME);
     await expect(getGame("basketball", 99)).rejects.toBeInstanceOf(ApiError);
+  });
+});
+
+describe("the request ID (T62)", () => {
+  const ID = "3f9c2a1b-5d4e-4f60-8a7b-9c0d1e2f3a4b";
+
+  it("is sent to the API with the page's own, and none outside a request", async () => {
+    gate("ok", "v1");
+    incoming.set(REQUEST_ID_HEADER, ID);
+    const calls = stubFetch(good()).mock.calls as unknown as [string, RequestInit][];
+    await getGame("basketball", 12);
+    expect(calls[0]?.[1]).toMatchObject({ headers: { [REQUEST_ID_HEADER]: ID } });
+    incoming = new Headers({ [REQUEST_ID_HEADER]: "not-an-id" });
+    await getGame("basketball", 13);
+    expect(calls[1]?.[1]?.headers).not.toHaveProperty(REQUEST_ID_HEADER);
+  });
+
+  it("is on the line that says a kept answer was used", async () => {
+    const lines: string[] = [];
+    vi.spyOn(console, "log").mockImplementation((line: string) => {
+      lines.push(line);
+    });
+    gate("ok", "v1");
+    incoming.set(REQUEST_ID_HEADER, ID);
+    stubFetch(good());
+    await getGame("basketball", 12);
+    gate("ok", "v2");
+    incoming.set(REQUEST_ID_HEADER, ID);
+    stubFetch(boom);
+    await getGame("basketball", 12);
+    expect(lines.at(-1)).not.toContain("?");
+    expect(JSON.parse(lines.at(-1) as string)).toMatchObject({
+      level: "warning",
+      event: "kept_answer_used",
+      request_id: ID,
+    });
   });
 });
 

@@ -2,6 +2,7 @@
 // Used by `proxy.ts` (through `site-state.ts`) before every page. No `server-only` (the proxy
 // bundle is not a server component bundle), but it is as server-side as `client.ts`: it reads
 // process.env.
+import { log } from "../log";
 import { API_BASE_URL } from "./base-url";
 import { OPENAPI_SHA256 } from "./schema.gen";
 
@@ -16,7 +17,7 @@ export const HEALTH_TIMEOUT_MS = 2000;
 
 /** Every "down" goes through here and says why in the web server's log (T56): one line a check. */
 function down(reason: string, timedOut = false): ApiHealth {
-  console.error(`The API at ${API_BASE_URL} counts as down: ${reason}.`);
+  log("error", "api_down", `The API at ${API_BASE_URL} counts as down: ${reason}.`);
   return { state: "down", version: null, timedOut };
 }
 
@@ -63,7 +64,9 @@ export async function checkHealth(): Promise<ApiHealth> {
       ? { state: "ok", version, timedOut: false }
       : down("the body has no data version");
   }
-  console.error(
+  log(
+    "error",
+    "api_contract",
     `The API at ${API_BASE_URL} serves another contract than this site was built with: ` +
       `API ${typeof hash === "string" ? hash : "(none)"}, site ${OPENAPI_SHA256}. ` +
       "Restart the API from this checkout (`pnpm dev` from the repo root), or rebuild the site. " +

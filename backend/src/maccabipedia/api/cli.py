@@ -8,6 +8,7 @@ from pathlib import Path
 import uvicorn
 
 from maccabipedia.api.app import create_app, spec_text
+from maccabipedia.api.logs import configure_logging
 from maccabipedia.api.store.static import StaticStore
 from maccabipedia.console import use_utf8_output
 from maccabipedia.paths import default_data_dir
@@ -69,12 +70,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         if args.command == "serve":
             data_dir: Path = args.data_dir if args.data_dir is not None else default_data_dir()
+            configure_logging()
             store = StaticStore.load(data_dir)
             uvicorn.run(
                 create_app(lambda: store),
                 host=args.host,
                 port=args.port,
                 timeout_keep_alive=KEEP_ALIVE_S,
+                access_log=False,
+                log_config=None,
             )
         else:
             path: Path = args.path if args.path is not None else default_openapi_path()

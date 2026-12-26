@@ -8,6 +8,7 @@ import {
   UNAVAILABLE_PATH,
   VERSION_HEADER,
 } from "@/lib/api/gate";
+import { isRequestId, REQUEST_ID_HEADER } from "@/lib/api/request-id";
 import { knownPages, probeToken, siteHealth } from "@/lib/api/site-state";
 import { pageExists } from "@/lib/page-exists";
 
@@ -32,7 +33,13 @@ export async function proxy(request: NextRequest) {
   // Any request that carries the marker starts no asking of its own (it is, or pretends to be,
   // the gate's own): at worst a reader who forges it gets a page that fails.
   const probing = request.headers.has(PROBE_HEADER);
+  // The ID: a reader's own is dropped; only the gate's own try (the real token) keeps its ID.
+  const incoming = request.headers.get(REQUEST_ID_HEADER);
+  const gatesOwn = request.headers.get(PROBE_HEADER) === probeToken() && isRequestId(incoming);
+  const requestId = gatesOwn ? incoming : crypto.randomUUID();
   const headers = new Headers(request.headers);
+  headers.set(REQUEST_ID_HEADER, requestId);
+  const answer = { [REQUEST_ID_HEADER]: requestId };
   for (const name of [
     UNAVAILABLE_HEADER,
     STATE_HEADER,
@@ -51,21 +58,22 @@ export async function proxy(request: NextRequest) {
     headers.set(NOT_FOUND_HEADER, "1");
     return NextResponse.rewrite(new URL(NOT_FOUND_PATH, request.url), {
       status: 404,
+      headers: answer,
       request: { headers },
     });
   }
-  if (health.state === "ok") return NextResponse.next({ request: { headers } });
+  if (health.state === "ok") return NextResponse.next({ headers: answer, request: { headers } });
   if (
     process.env.NODE_ENV !== "development" &&
-    (probing || (await pageAnswers(request, pages !== null)))
+    (probing || (await pageAnswers(request, pages !== null, requestId)))
   ) {
-    return NextResponse.next({ request: { headers } });
+    return NextResponse.next({ headers: answer, request: { headers } });
   }
   headers.delete(STATE_HEADER);
   headers.set(UNAVAILABLE_HEADER, health.state);
   return NextResponse.rewrite(new URL(UNAVAILABLE_PATH, request.url), {
     status: 503,
-    headers: { "Retry-After": "60" },
+    headers: { ...answer, "Retry-After": "60" },
     request: { headers },
   });
 }
@@ -74,14 +82,22 @@ export async function proxy(request: NextRequest) {
  * secret of the gate (a request that carries the marker starts no second asking). The gate
  * cannot see what a page holds: a page whose answers are not kept fails with a status of 500,
  * and one that is not found with a 404. */
-async function pageAnswers(request: NextRequest, listKnown: boolean): Promise<boolean> {
+async function pageAnswers(
+  request: NextRequest,
+  listKnown: boolean,
+  requestId: string,
+): Promise<boolean> {
   const own = new URL(request.nextUrl.pathname, `http://127.0.0.1:${process.env.PORT ?? 3000}`);
   own.search = ownSearch(request.nextUrl.searchParams);
   const signal = AbortSignal.timeout(PROBE_TIMEOUT_MS);
   try {
     const response = await fetch(own, {
       cache: "no-store",
-      headers: { Accept: "text/html", [PROBE_HEADER]: probeToken() },
+      headers: {
+        Accept: "text/html",
+        [PROBE_HEADER]: probeToken(),
+        [REQUEST_ID_HEADER]: requestId,
+      },
       redirect: "manual",
       signal,
     });

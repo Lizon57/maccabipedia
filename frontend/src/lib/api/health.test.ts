@@ -7,7 +7,7 @@ const json = (body: unknown, status = 200, type = "application/json") =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": type } });
 const healthy = { status: "ok", data_version: "d", openapi_sha256: OPENAPI_SHA256 };
 const state = async () => (await checkHealth()).state;
-const quietLog = () => vi.spyOn(console, "error").mockImplementation(() => {});
+const quietLog = () => vi.spyOn(console, "log").mockImplementation(() => {});
 
 function stubFetch(result: Response | Error) {
   const fn = vi.fn(async () => {
@@ -37,6 +37,10 @@ describe("checkHealth", () => {
     const log = quietLog();
     stubFetch(json({ ...healthy, openapi_sha256: "0".repeat(64) }));
     await expect(state()).resolves.toBe("contract");
+    expect(JSON.parse(log.mock.calls[0]?.[0] as string)).toMatchObject({
+      level: "error",
+      event: "api_contract",
+    });
     expect(log.mock.calls[0]?.[0]).toContain("0".repeat(64));
     expect(log.mock.calls[0]?.[0]).toContain(OPENAPI_SHA256);
     expect(log.mock.calls[0]?.[0]).toContain("uv run mp-api openapi");
@@ -50,6 +54,10 @@ describe("checkHealth", () => {
     stubFetch(new TypeError("fetch failed"));
     await expect(checkHealth()).resolves.toEqual({ state: "down", version: null, timedOut: false });
     expect(log).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(log.mock.calls[0]?.[0] as string)).toMatchObject({
+      level: "error",
+      event: "api_down",
+    });
     expect(log.mock.calls[0]?.[0]).toContain("fetch failed");
     stubFetch(new DOMException("timed out", "TimeoutError"));
     await expect(checkHealth()).resolves.toEqual({ state: "down", version: null, timedOut: true });

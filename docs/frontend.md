@@ -10,12 +10,11 @@ Next (App Router, Turbopack), React, strict TypeScript, Biome, Vitest, Playwrigh
 
 | Command | Does |
 |---|---|
-| `pnpm dev` / `build` / `start` | Next on port 3000; at the repo root `pnpm dev` is the dev loop (below) |
+| `pnpm dev` / `build` / `start` | Next on port 3000; repo root `pnpm dev`: dev loop |
 | `pnpm check` | The gate: `lint` (Biome and `check-rtl.mjs`: left / right CSS fails, `rtl-ok` marks an exception), `api:types:check`, `typecheck`, `test` |
 | `pnpm test` | Vitest |
 | `pnpm api:types` / `api:types:check` | Regenerate / verify `schema.gen.ts` (types and `OPENAPI_SHA256`) from `backend/openapi.json`. After an API schema change: `uv run mp-api openapi`, then this; until both, the gate answers 503 |
 | `node scripts/page-check.mjs <page>...` | Look at pages of a running site ("Page check") |
-| `node scripts/song-stills.mjs` | By hand after an export, never CI or a build: fetches each song's still into `public/songs/stills/`; add the repeats it lists to `same-stills.json` |
 
 ## Structure
 
@@ -32,7 +31,7 @@ Next (App Router, Turbopack), React, strict TypeScript, Biome, Vitest, Playwrigh
 
 - `palette.css` holds the hex ramps; `colors.css` the **roles**, and only it reads the palette, so a dark theme would redefine it alone.
 - **To add a colour:** a new meaning gets a new role in `colors.css` and a pair in `contrast.test.ts` (4.5:1 text; 3:1 disabled text, borders, focus).
-- **Why the palette stays hex:** `no-red.test.ts` cannot parse `oklch()`. The one red is the red card (D98): the test fails on a second literal, role or reader.
+- **Why the palette stays hex:** `no-red.test.ts` cannot parse `oklch()`. The one red is the red card (D98).
 - **Viewports:** custom properties do not work in `@media`: write the rem value, a test checks it equals a `--viewport-*` token. The two margin widths are for blocks in the page's free margin only (D107).
 - **Layers:** `tokens/layers.css` tells the stacking order; `z-index` is `auto` or a `--z-*` (D133).
 - **Text is rem:** `@media` follows the browser's font too, so at 200% a 1280px window gets the phone layout; the fixed header's site name and phone chips are capped with `min(..., vw)`.
@@ -47,7 +46,7 @@ A header only (footer: T16); what it shows: `pages/shell.md`. One DOM serves bot
 
 ## The gate and the error pages (D108, D132)
 
-- **Gate:** `src/proxy.ts` runs before every page, home included: `siteHealth()` asks `/api/health` (2 s; a good check or a refusal is remembered 1 s, a timed-out one 5 s; views at once share one) and passes the state and `data_version` in request headers. A "down" logs its cause, once. Incoming copies are deleted first. In order:
+- **Gate:** `src/proxy.ts` runs before every page, home included: `siteHealth()` asks `/api/health` (2 s; a good check or a refusal is remembered 1 s, a timed-out one 5 s; views at once share one) and passes the state and `data_version` in request headers. A "down" logs its cause, once. Incoming copies of its headers are deleted first (also the ID: below). In order:
   1. An address no page has (malformed, or not in `/api/pages`, loaded per `data_version`, ages out at 10 min) is rewritten to an address with no route: status 404, full Hebrew HTML. No list loaded: only malformed ones.
   2. API good: the page.
   3. API down, hung or on another contract (`contract`: health `ok` with another `openapi_sha256`): the page with 200 when this server can draw it, which the gate finds by asking itself (`127.0.0.1:$PORT`, marker header, 5 s; under 500, and not 404 while no list is loaded). Else a rewrite to `/unavailable`: 503, `Retry-After: 60`, header `x-site-unavailable: down | contract`.
@@ -66,14 +65,13 @@ No `loading.tsx`: it answers 200 before the page is drawn, so the gate's 503 and
 - **End:** the page's path or query changes, or Next's history write (guard against a stuck loader), in a microtask because Next writes inside `useInsertionEffect`.
 - **A list that filters through the server** wraps its results in `ListWait` with its own words; `filters.ts` says when only `show` changed (no loader).
 - **Lost connection:** `experimental.useOffline`; the wait shows the card, a button retries. A reload offline stays the browser's.
-- **Tests:** axe on a loader hangs (it waits for animations): use reduced motion, which shows the still full-colour logo.
+- **Tests:** axe on a loader hangs (it waits for animations): use reduced motion.
 
 ## Dev loop (D84)
 
 `pnpm dev` from the repo root (its `package.json` has no `packageManager`, or pnpm writes a root lockfile and Turbopack picks the root) runs `mp-api serve` and `next dev`; Ctrl+C stops both.
 
 - Flags: `--api-port`, `--web-port`, `--low-memory` (`next build`, then `next start`), `--sample` (`backend/.sample/`, rebuilt at each start, never `data/`, D111), `--then <script>` (low-memory, run it with `WEB_URL`, stop both).
-- A held port stops the start; the loop never kills another's server.
 
 ## Browser tests (T17, D124, D125)
 
@@ -84,14 +82,19 @@ No `loading.tsx`: it answers 200 before the page is drawn, so the gate's 503 and
 - **`large-text.spec.ts`:** the real browser font setting (CDP `Page.setFontSizes`; `html { font-size }` does not move `@media`) at 200%.
 - **`outage.spec.ts`** (needs a production build, else skipped): a second `next start` behind a stand-in API (up, stopped, hung, other contract, new data); it waits out the gate's 1 s and 5 s memories.
 
-**Not guarded** (by hand, or no page yet):
+**Not guarded:** a real phone, a screen reader, non-Chrome, text geometry (a name split mid-word).
 
-- A real phone, a screen reader, non-Chrome.
-- Text geometry (a name split mid-word, text past a card, the corner badge).
+## Logs (T62, D148)
+
+One shape for both servers: `architecture.md`. `lib/log.ts` is the only `console` user.
+
+- `LOG_FORMAT=json|text`, `LOG_LEVEL`: JSON by default; text under `next dev` and the dev loop. The web request line is `debug` under `next dev` (Next prints its own).
+- Next prints a page's error on stderr as well: one JSON line on stdout, one print on stderr.
+- Request lines are not page views: prefetches and in-site moves count (for T63). `instrumentation.ts` listens to Node's `diagnostics_channel` because the proxy never learns the final status; a reader who leaves early gives no line.
+- **The ID header is deleted at the start of the request**, not only in the proxy: addresses the proxy's matcher skips (`/nope.png`) would carry a reader's own ID to the line. Only the API rewrite (the API checks it) and the gate's own try keep it.
 
 ## Song page blocks (T49)
 
-- **Video:** our own picture in an `<a>`, so nothing is asked of YouTube until a press.
 - **Switch:** chords are sent hidden by CSS; `@media (scripting: none)` shows them.
 
 ## Songs portal blocks (T50)
@@ -103,18 +106,17 @@ No `loading.tsx`: it answers 200 before the page is drawn, so the gate's 503 and
 
 - **`ui/jump.ts` `jumpTo(id)`:** an in-page link that scrolls to a heading and focuses it with no `#` entry, so one Back leaves the page.
 - **`shell/hash-entries.tsx`:** Next ignores `popstate` on an entry with no state, which a plain `#` link makes; one layout listener gives the entry the page's state, so `#` links stay plain (the skip link works with scripts off). Limit: a `#` typed in the address bar.
-- **`opponent-scope`** (client) holds the name and rows in a context, so the hero art stays on the server; `lib/opponent/model.ts` gives the browser display strings only, never the raw answer.
 
 ## Page check (D118, D125)
 
 `node scripts/page-check.mjs --out=C:/tmp/shots home players/12` looks at **any** running site, the owner's committed data included, where the browser tests cannot go.
 
-- Per page and width: status (`--status=N`), errors, sideways scroll, one `h1`, repeated ids, axe. `--max-kb=N` fails a gzipped HTML over N KB; `WEB_URL` names the site; `home` is `/`.
+- Per page and width: status (`--status=N`), errors, scroll, one `h1`, axe; `--max-kb=N` fails a gzipped HTML over N KB.
 
 ## Rules
 
 - Server components call FastAPI at `API_INTERNAL_URL` (`127.0.0.1:8000`, not `localhost`, on Windows); `/api/*` is rewritten there. `next build` bakes it into that rewrite, pages read it at run time: set the same value for both.
-- Under `pnpm dev`, open `localhost` (hydration fails on `127.0.0.1`).
+- Under `pnpm dev`, open `localhost` (hydration fails on `127.0.0.1`). A held port stops the dev loop; it never kills another's server.
 
 ## Known limits
 

@@ -47,6 +47,11 @@ export function treesToStop(services, platform = process.platform) {
   return platform === "win32" ? services.filter((service) => service.isRunning()) : services;
 }
 
+/** The environment of a service: short text log lines for a person, unless the caller chose (T62). */
+export function serviceEnv(env, extraEnv = {}) {
+  return { LOG_FORMAT: "text", ...env, PYTHONUNBUFFERED: "1", ...extraEnv };
+}
+
 function parsePort(flag, text) {
   if (!/^\d+$/.test(text) || Number(text) < 1024 || Number(text) > 65535) {
     throw new UsageError(`${flag} must be an integer from 1024 to 65535 (got "${text}")`);
@@ -250,7 +255,7 @@ async function main(argv) {
     if (shuttingDown) throw new Stopping();
     const service = startService(name, command, args, {
       cwd,
-      env: { ...process.env, PYTHONUNBUFFERED: "1", ...extraEnv },
+      env: serviceEnv(process.env, extraEnv),
     });
     services.push(service);
     return service;

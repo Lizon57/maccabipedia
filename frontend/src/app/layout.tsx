@@ -6,6 +6,8 @@ import { PageWait } from "@/components/shell/page-wait";
 import { SiteHeader } from "@/components/shell/site-header";
 import { ApiError, getMenu } from "@/lib/api/client";
 import { NOT_FOUND_HEADER, STATE_HEADER, UNAVAILABLE_HEADER } from "@/lib/api/gate";
+import { currentRequestId } from "@/lib/api/request-id";
+import { cleanPath, log } from "@/lib/log";
 import { buildMenu, type LatestSeasons } from "@/lib/nav";
 import { siteFont } from "./font";
 import "./globals.css";
@@ -28,7 +30,13 @@ async function loadLatestSeasons(strict: boolean): Promise<LatestSeasons> {
     return latest;
   } catch (error) {
     if (strict || !(error instanceof ApiError)) throw error;
-    console.error(`menu failed: ${error.message} ${error.url} ${error.bodyStart}`);
+    // The API path and the start of its body say what went wrong (T62); never the query.
+    log(
+      "warning",
+      "menu_failed",
+      `menu failed: ${error.message} ${cleanPath(error.url)} ${error.bodyStart.slice(0, 200)}`,
+      { request_id: await currentRequestId() },
+    );
     return NO_SEASONS;
   }
 }

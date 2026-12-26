@@ -70,6 +70,12 @@ Conventions (enums, paths, versioning): `conventions.md`, API.
   - `LyricLine.notes` lists the line notes starting in the line (several may share one); `chords` is null when the song has none. `videos[0]` is the main one.
 - `wiki_page_name` is the wiki's exact title, for later redirects.
 
+## Request ID and logs (T62, D148)
+
+- `x-request-id` in: used when it is a well-formed UUID, else a new one is made; out: always on the response. The `/api/*` rewrite passes a browser's header through, so it is checked here.
+- An exception before the answer began: logged once with its stack, answered `500` with `{"detail": "Internal Server Error"}` (the shape of our other errors; not in `openapi.json`).
+- An exception after the answer began: an `error` line, no `request` line. A cancelled request (the reader left): neither.
+
 ## Structure
 
 - `routes.py` (thin, one `Store` call each) -> `store/base.py` (`Store` protocol; `RecordStore` writes each endpoint once: a row method, then one builder) -> page files (`site`, `season`, `game`, `player`, `song`: a page's rules and its answer from rows) -> `squad`, `boxscore` -> `assemble.py` (parts several pages share) -> `schemas/` (the contract, one module per page, no re-exports: import the page's module). `store/static.py` (`StaticStore`, in memory) only reads files and returns rows; a Postgres store implements the same row methods (D134). Page files never import a store, `dataset/` or each other; `store/static` never imports `schemas`. The rows' models and every rule live in `maccabipedia/domain/`, which imports nothing from `dataset/` or `api/`. `official_record` in `assemble.py` is the one official-only count.

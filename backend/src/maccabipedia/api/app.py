@@ -12,6 +12,7 @@ from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 
+from maccabipedia.api.logs import RequestLog
 from maccabipedia.api.routes import get_store, router
 from maccabipedia.api.store.base import Store
 from maccabipedia.api.store.static import StaticStore
@@ -73,6 +74,7 @@ def create_app(load_store: Callable[[], Store]) -> FastAPI:
         lifespan=lifespan,
         generate_unique_id_function=lambda route: route.name,
     )
+    app.add_middleware(RequestLog)
     app.add_exception_handler(RequestValidationError, _path_errors_are_404)
     app.include_router(router)
 

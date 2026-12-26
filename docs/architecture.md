@@ -44,6 +44,13 @@ Next.js site (127.0.0.1:3000)   proxy.ts (gate) -> pages, rendered per request, 
 - One endpoint failing while health is fine shows `error.tsx` (status 500; blank without scripts).
 - Types are generated from `openapi.json`; `schema.gen.ts` also holds the contract hash the gate compares.
 
+## Logs (T62, D148)
+
+One JSON line on stdout in both servers (`LOG_FORMAT`, `LOG_LEVEL`: `frontend.md`). To follow one page view, take its ID (the `x-request-id` response header, in the browser's dev tools) and search both servers' output.
+
+- The proxy makes the ID for each page (a reader's own is dropped); server components read it from a request header; `client.ts` sends it to the API, which answers with it and logs under it.
+- **No ID:** `/api/health` and `/api/pages` calls (one check is shared by many views). A view served from kept answers has no API line.
+
 ## Dev loop and CI
 
 - `pnpm dev` at the repo root starts the API and the site together (D84).

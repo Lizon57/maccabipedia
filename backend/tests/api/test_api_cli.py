@@ -37,9 +37,20 @@ def test_serve_keeps_idle_connections_for_an_hour(
     calls: list[dict[str, Any]] = []
     monkeypatch.setattr("maccabipedia.api.cli.StaticStore.load", lambda _data_dir: object())
     monkeypatch.setattr("maccabipedia.api.cli.create_app", lambda _store: "app")
+    configured: list[bool] = []
+    monkeypatch.setattr("maccabipedia.api.cli.configure_logging", lambda: configured.append(True))
     monkeypatch.setattr("uvicorn.run", lambda app, **kwargs: calls.append({"app": app, **kwargs}))
     assert main(["serve", "--data-dir", str(tmp_path), "--port", "8123"]) == 0
+    assert configured == [True]
     assert calls == [
-        {"app": "app", "host": "127.0.0.1", "port": 8123, "timeout_keep_alive": KEEP_ALIVE_S}
+        {
+            "app": "app",
+            "host": "127.0.0.1",
+            "port": 8123,
+            "timeout_keep_alive": KEEP_ALIVE_S,
+            # Our own lines only (T62): uvicorn adds neither its access line nor its log config.
+            "access_log": False,
+            "log_config": None,
+        }
     ]
     assert KEEP_ALIVE_S == 3600

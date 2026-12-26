@@ -122,6 +122,8 @@ Never edit that repository from here.
 | `.github/dependabot.yml` | Dependabot: weekly dependency PRs for `frontend`, `backend` and the workflows (D92) |
 | `data/` | Committed raw Cargo snapshot, ID registry (`ids.json`) and static JSON |
 
+Environment, both servers: `LOG_FORMAT=json|text` (JSON; text under `pnpm dev`), `LOG_LEVEL` (`info`); logs on stdout (`docs/architecture.md`).
+
 Commands, from `backend/` (the data folder of every `mp-data` and `mp-api` command is `--data-dir`, else `$MP_DATA_DIR`, else the checkout's `data/`):
 
 | Command | Does |
