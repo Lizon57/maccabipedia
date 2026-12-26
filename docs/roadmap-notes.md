@@ -84,8 +84,8 @@ Shows Maccabi's games on this date in all three sports; every item links to a pa
 - **T20:**
   - Merges the icon files, the song page's icons and the fold's plus / minus (T39). The owner picks: an icon library, or one registry of our own SVGs.
   - 22 component files draw their own `<svg>`; the same two chevrons are in `songs/banner.tsx` and `ui/tile-row.tsx`.
-- **T67:** decides where the log lines are kept, how long, and their rotation; collect stderr too (Next's own errors, crashes; D148).
-- **T52:** takes the next free place; before launch or a second API client. The front end calls the address in one place (`lib/api/client.ts`). A strict Content-Security-Policy waits for the launch phase.
+- **T70:** the full logo is unreadable at tab size: show the owner its star (needs a third place in D78) or a yellow "מ" on blue. Then drop the favicon exceptions in `e2e/sound.ts` and `page-check.mjs`.
+- **T67:** decides where the log lines are kept, how long, and their rotation; collect stderr too (Next's own errors, crashes; D148). Sends HSTS where TLS ends (Caddy or Cloudflare), short `max-age` first; starts the API without `--docs` (T52).
 - **T13:** uses the shared card (`ui/game-card`); as its third user, `GAME_TITLE_LABEL` and `TITLE_LABEL` get one label helper. Filters in the URL; a cursor-paged endpoint; home / away has בית / חוץ / נייטרלי / רדיוס; technical results are a filter too. **404s (T18):** a sport check for `/<sport>/games`.
 - **T40:** agreed 2026-12-23; the rights question stays out (T34); the card stays one link. The owner confirms at the start that no links is enough for version 1; each icon has a Hebrew name for screen readers.
   - First measure what exists in basketball and volleyball and where video is recorded; the task lists each sport's icons. A type that cannot be matched to its game reliably waits.

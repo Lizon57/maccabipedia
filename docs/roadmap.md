@@ -4,7 +4,7 @@ Always 10 open tasks. The user picks one; its owner runs it (`CLAUDE.md`). A tas
 
 - **Priority:** 1 = next, agreed by the tech lead and product manager. **Owner:** product or tech. **Need:** must / should / nice. **Effort:** S (a day or less) / M (a few days) / L (a week+).
 - **Parked:** candidates outside the 10, in order; the first come back at the next refill.
-- **Health review** every 3 finished tasks. Last: T66, 2026-12-26; 1 finished since.
+- **Health review** every 3 finished tasks. Last: T66, 2026-12-26; 2 finished since.
   - Dropped, to revisit: `roadmap-notes.md`, end.
   - Dropped: T21, season page by competition (owner, 2026-12-22; T31 replaced it).
   - Open owner decision: O3, is the API public (if not, block the `/api/*` rewrite in production).
@@ -28,8 +28,8 @@ Always 10 open tasks. The user picks one; its owner runs it (`CLAUDE.md`). A tas
 
 Owner, need, effort.
 
-1. **T52 API address and security headers** (tech, should, S): `/api/sports/{sport}/seasons/{season}/games` becomes `/seasons/{season}`, as it returns the whole season page; `X-Powered-By` and, in production, the API's open docs page go off, the basic security headers go on.
-2. **T67 Test site on a server (staging)** (tech, should, M): the site on its planned server (D18, D24) from production builds, behind a login and hidden from search engines, updated from `main`. After T32 and T52; the owner opens and pays for the server.
+1. **T70 Tab icon and link preview (סמל הלשונית)** (product, should, S): our icon in browser tabs and on a phone's home screen (today `/favicon.ico` is a 404), and a title, a line and a picture when a page is shared; the owner picks the icon. Before T67.
+2. **T67 Test site on a server (staging)** (tech, should, M): the site on its planned server (D18, D24) from production builds, behind a login and hidden from search engines, updated from `main`. After T32; the owner opens and pays for the server.
 3. **T63 Site usage and errors report (דוח שימוש ותקלות)** (product, should, M): a private dashboard: pages opened, searches, clicks, errors met. After T67; the owner first picks what is counted, no personal data.
 4. **T20 Icons (סמלים)** (product, should, S): one icon set, chosen by the owner from a picture; first in the game page's facts strip, in place of its words (screen readers still hear them). After T45.
 5. **T40 Media icons on the match cards (אייקוני מדיה)** (product, should, M): an icon per kind of media the wiki has of the game (ticket, newspapers, photos, video, programme); version 1 has no links. After T32; uses T57's export; can take T20's icons.
@@ -52,7 +52,6 @@ Owner, need, effort.
 
 | ID | Task | Done on |
 |---|---|---|
-| T11 | Clubs, competitions and venues across renames | 2026-12-25 |
 | T19 | Opponent page | 2026-12-25 |
 | T42 | Season leaders | 2026-12-25 |
 | T60 | Top players on the opponent page | 2026-12-25 |
@@ -62,5 +61,6 @@ Owner, need, effort.
 | T61 | Loading and error states | 2026-12-25 |
 | T66 | Collectible group tiles | 2026-12-26 |
 | T62 | Logger | 2026-12-26 |
+| T52 | API address, docs pages off, security headers | 2026-12-26 |
 
 Earlier tasks: git history; each decision row names its task.
