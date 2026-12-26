@@ -73,6 +73,7 @@ function Table({ table }: { table: TableModel }) {
       <DataTable
         caption={table.caption}
         hint={SIDE_SCROLL_HINT}
+        fitsFrom16rem
         footer={
           table.notes.length > 0 ? (
             <ul className={styles.notes} aria-label={TABLE_NOTES_LABEL}>

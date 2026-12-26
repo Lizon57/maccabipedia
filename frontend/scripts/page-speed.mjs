@@ -39,12 +39,18 @@ export function blockingTime(durations) {
   return Math.round(durations.reduce((sum, ms) => sum + Math.max(0, ms - LONG_TASK_MS), 0));
 }
 
-/** Runs before the page's own scripts: collects the largest paint and the long tasks. */
+/** Runs before the page's own scripts: collects the largest paint (and its element) and the long tasks. */
 function installObservers() {
-  const found = { lcp: null, tasks: [] };
+  const found = { lcp: null, lcpElement: null, tasks: [] };
   window.__speed = found;
   new PerformanceObserver((list) => {
-    for (const entry of list.getEntries()) found.lcp = entry.startTime;
+    for (const entry of list.getEntries()) {
+      found.lcp = entry.startTime;
+      const element = entry.element;
+      found.lcpElement = element
+        ? `${element.tagName.toLowerCase()}${typeof element.className === "string" && element.className ? `.${element.className.split(" ")[0]}` : ""}`
+        : null;
+    }
   }).observe({ type: "largest-contentful-paint", buffered: true });
   new PerformanceObserver((list) => {
     for (const entry of list.getEntries()) found.tasks.push(entry.duration);
@@ -102,7 +108,11 @@ async function visit(page, cdp, url) {
   const response = await page.goto(url, { waitUntil: "load", timeout: 60_000 });
   const html = gzipKb((await response?.text().catch(() => "")) ?? "");
   const quiet = await untilQuiet(state);
-  const found = await page.evaluate(() => window.__speed);
+  const found = await page.evaluate(() => ({
+    ...window.__speed,
+    byte: Math.round(performance.getEntriesByType("navigation")[0]?.responseStart ?? 0),
+    paint: Math.round(performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? 0),
+  }));
   const requests = [...seen.values()];
   const own = requests.filter((request) => !request.prefetch);
   const prefetched = requests.filter((request) => request.prefetch);
@@ -110,6 +120,9 @@ async function visit(page, cdp, url) {
     status: response?.status() ?? 0,
     quiet,
     lcp: found.lcp === null ? null : Math.round(found.lcp),
+    lcpElement: found.lcpElement,
+    byte: found.byte,
+    paint: found.paint,
     blocking: blockingTime(found.tasks),
     kb: toKb(own.reduce((sum, request) => sum + request.bytes, 0)),
     requests: own.filter((request) => !request.cached).length,
@@ -161,10 +174,12 @@ export function overLimits(first, limits) {
 const cell = (value, unit = "") => (value === null ? "-" : `${value}${unit}`);
 
 function visitText(visitResult) {
-  const { lcp, blocking, kb, requests, prefetches, quiet } = visitResult;
+  const { lcp, blocking, kb, requests, prefetches, quiet, lcpElement, byte, paint } = visitResult;
   const extra = prefetches > 0 ? ` (+${prefetches} prefetch)` : "";
   const busy = quiet ? "" : " NOT QUIET (cut at the limit)";
-  return `LCP ${cell(lcp, " ms")}, block ${blocking} ms, ${kb} KB, ${requests} req${extra}${busy}`;
+  const timing =
+    byte === undefined ? "" : ` [byte ${byte} ms, paint ${paint} ms, largest ${lcpElement ?? "-"}]`;
+  return `LCP ${cell(lcp, " ms")}, block ${blocking} ms, ${kb} KB, ${requests} req${extra}${timing}${busy}`;
 }
 
 /** The report of one page, as lines. */

@@ -186,6 +186,55 @@ test.describe("the season tables", () => {
     await context.close();
   });
 
+  test("the scroll hint is hidden in the server markup of a table that fits, so the table does not move when the page wakes (T77)", async ({
+    browser,
+  }) => {
+    const hint = (page: Page) => page.locator(SECTION).getByText("אפשר לגלול את הטבלה הצידה");
+    const top = (page: Page) =>
+      page
+        .locator(`${SECTION} table`)
+        .evaluate((table) => Math.round(table.getBoundingClientRect().top + scrollY));
+    for (const width of [360, 390, 412]) {
+      const page = await (await browser.newContext({ viewport: { width, height: 844 } })).newPage();
+      // The scripts are held back: the page as the server sent it, then woken.
+      let wake = () => {};
+      const held = new Promise<void>((resolve) => {
+        wake = resolve;
+      });
+      await page.route(/\/_next\/static\/.*\.js/, async (route) => {
+        await held;
+        await route.continue();
+      });
+      await page.goto(FOOTBALL, { waitUntil: "domcontentloaded" });
+      await expect(page.locator("html[data-hydrated]")).toHaveCount(0);
+      await expect(hint(page), `server markup at ${width}`).toBeHidden();
+      const before = await top(page);
+      wake();
+      await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+      await expect(hint(page), `woken at ${width}`).toBeHidden();
+      expect(await top(page), `the table moved at ${width}`).toBe(before);
+      await page.context().close();
+    }
+  });
+
+  test("a larger browser font keeps the hint, which the rem rule hides only from 16rem", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width: 360, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      javaScriptEnabled: false,
+    });
+    const page = await context.newPage();
+    const cdp = await context.newCDPSession(page);
+    await cdp.send("Page.enable");
+    await cdp.send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 26 } });
+    await page.goto(FOOTBALL);
+    await expect(page.locator(SECTION).getByText("אפשר לגלול את הטבלה הצידה")).toBeVisible();
+    await context.close();
+  });
+
   for (const width of [360, 390, 1280]) {
     test(`no sideways scroll, in every tab, at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });

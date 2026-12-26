@@ -152,6 +152,13 @@
   }
 }
 
+/* A table that never needs more than 16rem (`fitsFrom16rem`): no hint once its box is that wide. */
+@container data-table (min-width: 16rem) {
+  .hint-fits {
+    display: none;
+  }
+}
+
 /* A table with nothing to scroll (`SideScroll` marks it `data-fits`) needs no hint at any width. */
 .wrap:has(.scroll[data-fits]) > .hint {
   display: none;
@@ -188,9 +195,22 @@
   border-block-start: 1px solid var(--color-border);
 }
 
+/* Many rows: the browser lays them out only when the table is near the screen. Until then the box has
+   the height of a full tall table (the rows fill it), and it keeps the last real height after. */
+.deferred {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 440px;
+  /* The paint containment would cut the focus ring of the scroll region inside. */
+  overflow-clip-margin: 12px; /* px-ok: the outline, its offset and the ring round the region */
+}
+
 @media (min-width: 48rem) {
   .tall {
     max-block-size: 560px;
+  }
+
+  .deferred {
+    contain-intrinsic-block-size: auto 560px;
   }
 }
 
@@ -204,5 +224,9 @@
   .tall thead,
   .tall tfoot {
     position: static;
+  }
+
+  .deferred {
+    content-visibility: visible;
   }
 }

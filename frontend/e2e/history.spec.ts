@@ -115,6 +115,36 @@ test("a player's chosen view is still chosen after a menu link and Back", async 
   await expect(page.getByRole("tabpanel", { name: "לפי מסגרת" })).toBeVisible();
 });
 
+test("the career's second view keeps the place of its table after Back (T77)", async ({ page }) => {
+  const player = await playerPath("football", 8254, "חלוץ");
+  const shrink = () =>
+    page.addStyleTag({
+      content: "section[aria-label='לפי מסגרת'] { max-block-size: 70px !important; }",
+    });
+  await open(page, player);
+  await shrink();
+  await page.getByRole("tab", { name: "לפי מסגרת" }).click();
+  const region = page.locator("section[aria-label='לפי מסגרת']");
+  await region.evaluate((el) => {
+    el.scrollTop = 20;
+  });
+  const kept = await region.evaluate((el) => el.scrollTop);
+  expect(kept).toBeGreaterThan(0);
+  await settled(page);
+  const season = paths.season("football", "2021-22");
+  await page.locator("header summary", { hasText: "מכבי תל אביב" }).first().click();
+  await page.getByRole("navigation", { name: "תפריט ראשי" }).locator(`a[href="${season}"]`).click();
+  await expect(page).toHaveURL(new RegExp(`${season}$`));
+  await page.goBack();
+  await ready(page);
+  await shrink();
+  await expect(page.getByRole("tab", { name: "לפי מסגרת" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  expect(await region.evaluate((el) => el.scrollTop)).toBe(kept);
+});
+
 test.describe("a new visit and a reload start open", () => {
   /** Close the squad section and choose the cup: what a reader leaves behind. */
   async function leaveTraces(page: Page): Promise<void> {

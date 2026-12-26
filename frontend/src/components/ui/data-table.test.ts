@@ -49,3 +49,42 @@ describe("DataTable hint of a table that fits", () => {
     expect(html({ hint: "גללו" })).not.toContain("data-fits");
   });
 });
+
+describe("DataTable deferred form", () => {
+  const draw = (props: { tall?: boolean; deferred?: boolean }) =>
+    renderToStaticMarkup(
+      createElement(
+        DataTable,
+        { caption: "טבלה", ...props } as Parameters<typeof DataTable>[0],
+        createElement("tbody"),
+      ),
+    );
+  it("is only for a tall table, and only when asked", () => {
+    // On a box round the scroll region, never on the region: a skipped region cannot be scrolled.
+    expect(draw({ tall: true, deferred: true })).toMatch(
+      /<div class="[^"]*_deferred_[^"]*"><section class="[^"]*_tall_/,
+    );
+    expect(draw({ tall: true })).not.toMatch(/_deferred_/);
+    // A caller whose count crosses the threshold passes `false`: the same plain box stays round the
+    // region, so React keeps the region (and its scroll place) when the class comes and goes.
+    const off = draw({ tall: true, deferred: false });
+    expect(off).toMatch(/<div><section class="[^"]*_tall_/);
+    expect(off).not.toMatch(/_deferred_/);
+    expect(draw({ deferred: true })).not.toMatch(/_deferred_/);
+  });
+});
+
+describe("DataTable hint of a table that fits from 16rem", () => {
+  it("marks the hint, so its CSS hides it from the server markup on", () => {
+    const draw = (fitsFrom16rem: boolean) =>
+      renderToStaticMarkup(
+        createElement(
+          DataTable,
+          { caption: "טבלה", hint: "גללו", fitsFrom16rem } as Parameters<typeof DataTable>[0],
+          createElement("tbody"),
+        ),
+      );
+    expect(draw(true)).toMatch(/_hint-fits_/);
+    expect(draw(false)).not.toMatch(/_hint-fits_/);
+  });
+});

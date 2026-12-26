@@ -17,6 +17,11 @@ type TableProps = {
    * `hint` or `minWidth` makes the table a focusable, named scroll region (the keyboard can
    * scroll it); without both it is a plain table that never scrolls. */
   hint?: string;
+  /** A table whose content never needs more than 16rem (the season's tables, measured on every
+   * season): the hint is hidden from the first paint once its box is 16rem wide, so nothing moves up
+   * when the script finds that it fits. In rem, so a larger browser font, which makes the table
+   * need more, keeps the hint longer. Without it the hint shows until the script has measured. */
+  fitsFrom16rem?: boolean;
   /** The width the table keeps before it scrolls sideways (a CSS length, e.g. "820px"). The place
    * it stands in may ask for less on a phone: `--table-min` in its CSS. */
   minWidth?: typeof WIDE_TABLE;
@@ -24,6 +29,12 @@ type TableProps = {
    * inside both ways; the head row, the first column and the `<tfoot>` stay in view. A scroll
    * region, so it takes focus like one with a `hint`. */
   tall?: boolean;
+  /** With `tall`, for a table of many rows: the browser draws it only when it is near the screen
+   * (`content-visibility`), so the rows below the fold cost nothing at the first paint (T77). The
+   * box keeps the height of a full tall table meanwhile, so use it only where the rows fill it. A caller
+   * whose row count crosses the limit passes `false`, not nothing: the plain box round the region then
+   * stays, so React keeps the region and its scroll place when the class comes and goes. */
+  deferred?: boolean;
   /** Keeps the scroll place on Back and forward under this key (the table must be `tall` or
    * have a `hint`, so it is a scroll region). */
   scrollKey?: string;
@@ -42,8 +53,10 @@ type TableProps = {
 export function DataTable({
   caption,
   hint,
+  fitsFrom16rem,
   minWidth,
   tall,
+  deferred,
   scrollKey,
   resetKey,
   footer,
@@ -80,10 +93,24 @@ export function DataTable({
   ) : (
     <div className={cx(styles.clip, framed && styles.bare)}>{table}</div>
   );
+  // The wrapper, not the scroll region, is what the browser skips: an ordinary box keeps its scroll
+  // offset, and `scrollTop` works on a region inside it (T77).
+  const drawn =
+    tall && deferred !== undefined ? (
+      <div className={deferred ? styles.deferred : undefined}>{body}</div>
+    ) : (
+      body
+    );
   return (
     <div className={styles.wrap}>
       {hint ? (
-        <p className={minWidth || tall ? `${styles.hint} ${styles["hint-wide"]}` : styles.hint}>
+        <p
+          className={cx(
+            styles.hint,
+            (minWidth || tall) && styles["hint-wide"],
+            fitsFrom16rem && styles["hint-fits"],
+          )}
+        >
           <svg
             className={styles["hint-arrow"]}
             width="18"
@@ -98,11 +125,11 @@ export function DataTable({
       ) : null}
       {framed ? (
         <div className={styles.frame}>
-          {body}
+          {drawn}
           <div className={styles.footer}>{footer}</div>
         </div>
       ) : (
-        body
+        drawn
       )}
     </div>
   );

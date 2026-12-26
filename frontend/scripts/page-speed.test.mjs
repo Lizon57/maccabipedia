@@ -65,3 +65,21 @@ it("marks a visit that never got quiet", () => {
     "NOT QUIET",
   );
 });
+
+it("tells the first byte, the first paint and the element of the largest paint", () => {
+  const visit = {
+    lcp: 900,
+    blocking: 0,
+    kb: 1,
+    requests: 1,
+    prefetches: 0,
+    html: 1,
+    quiet: true,
+    byte: 120,
+    paint: 480,
+    lcpElement: "table.table",
+  };
+  expect(reportLines({ path: "/x" }, { first: visit, repeat: visit }, [])[1]).toContain(
+    "[byte 120 ms, paint 480 ms, largest table.table]",
+  );
+});

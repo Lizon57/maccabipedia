@@ -28,6 +28,8 @@ import { useOpponent } from "./opponent-scope";
 export const GAMES_HEADING = "opponent-games";
 const FOCUS_ID = "opponent-games-focus";
 const SCROLL_KEY = "opponent-games";
+/** A table of more rows than this fills its tall box and is drawn only when near the screen (T77). */
+const DEFERRED_FROM = 20;
 
 function GameRow({ game, hasNames }: { game: GameRowModel; hasNames: boolean }) {
   return (
@@ -132,6 +134,7 @@ export function GamesTable() {
           hint={SIDE_SCROLL_HINT}
           minWidth={WIDE_TABLE}
           tall
+          deferred={shown.length > DEFERRED_FROM}
           scrollKey={SCROLL_KEY}
           resetKey={`${view.key}|${rows.join(",")}`}
         >

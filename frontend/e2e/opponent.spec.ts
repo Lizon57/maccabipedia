@@ -244,6 +244,93 @@ for (const width of [390, 1280]) {
       ).toBe(0);
     });
 
+    test("a table the browser has not drawn keeps its place and resets like any other (T77)", async ({
+      page,
+    }) => {
+      await open(page, await TWO_NAMES());
+      // The sample's table is short and near the top: made tall in the page and pushed far down,
+      // drawn by the browser only when near the screen, as a club with many games is.
+      // The browser skips the wrapper round the region, as `DataTable deferred` makes it.
+      await page.addStyleTag({
+        content: `div:has(> section[aria-label='כל המשחקים']) {
+          margin-block-start: 3000px; content-visibility: auto;
+          contain-intrinsic-block-size: auto 120px; }
+          section[aria-label='כל המשחקים'] { max-block-size: 120px !important; }
+          section[aria-label='כל המשחקים'] tbody tr { block-size: 80px; }`,
+      });
+      const region = page.locator("section[aria-label='כל המשחקים']");
+      const place = () => region.evaluate((el) => el.scrollTop);
+      const frames = () =>
+        page.evaluate(
+          () =>
+            new Promise<void>((done) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => done())),
+            ),
+        );
+      const see = async () => {
+        await region.scrollIntoViewIfNeeded();
+        await frames();
+      };
+      const up = async () => {
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await frames();
+      };
+
+      // 1. A new list opens at the top, though the table was skipped when the choice was made.
+      await see();
+      await region.evaluate((el) => {
+        el.scrollTop = 200;
+      });
+      await frames();
+      expect(await place()).toBeGreaterThan(0);
+      await up();
+      await row(page, "בית").click();
+      await see();
+      expect(await place()).toBe(0);
+
+      // 2. Back brings the place back, though the table was skipped when it was left and read 0.
+      await row(page, "סך הכול").click();
+      await see();
+      await region.evaluate((el) => {
+        el.scrollTop = 200;
+      });
+      await frames();
+      const kept = await place();
+      expect(kept).toBeGreaterThan(0);
+      await up();
+      await page
+        .locator("section[aria-labelledby='opponent-leaders-heading'] a[href*='/players/']")
+        .first()
+        .evaluate((link) => (link as HTMLElement).click());
+      await expect(page).toHaveURL(/\/players\//);
+      await page.goBack();
+      await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+      await see();
+      expect(await place()).toBe(kept);
+
+      // The trap: after Back and before the table is drawn, a choice starts a new list at the top.
+      await up();
+      await row(page, "בית").click();
+      await see();
+      expect(await place()).toBe(0);
+
+      // A link of the table, focused from the top of the page, ends inside the table's box: the
+      // draw does not pull the table back to a place it had.
+      await up();
+      await region.evaluate((el) => {
+        el.scrollTop = 0;
+      });
+      const last = region.locator("a[href]").last();
+      await last.focus();
+      await frames();
+      const inside = await last.evaluate((link) => {
+        const box = (link.closest("section") as HTMLElement).getBoundingClientRect();
+        const at = link.getBoundingClientRect();
+        return at.top >= box.top - 1 && at.bottom <= box.bottom + 1;
+      });
+      expect(inside).toBe(true);
+    });
+
     test("the keyboard chooses a name and rows and reaches the table", async ({ page }) => {
       await open(page, await TWO_NAMES());
       const name = toggle(page).getByRole("button", { name: new RegExp(`^${OLD}`) });
