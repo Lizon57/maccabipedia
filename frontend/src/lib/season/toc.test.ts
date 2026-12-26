@@ -150,3 +150,34 @@ describe("seasonToc with the leaders", () => {
     expect(placesOf(seasonToc(squad, [LEAGUE], leaders) ?? [])).toHaveLength(3);
   });
 });
+
+describe("seasonToc with the tables", () => {
+  const tables = { title: "טבלאות", tabs: false, tables: [] };
+  const players = [
+    player({ position: "goalkeeper" }),
+    player({ position: "defender" }),
+    player({ position: "defender" }),
+  ];
+
+  it("puts the tables after the squad and before the leaders, as one place with no entries", () => {
+    const leaders = { title: "שיאנים", kinds: [], tabs: false, narrow: false };
+    const parts = seasonToc(football({ players }), [LEAGUE], leaders, false, tables);
+    expect(parts?.map((part) => part.id)).toEqual([
+      "squad-heading",
+      "tables-heading",
+      "leaders-heading",
+      "games-heading",
+    ]);
+    const part = parts?.find((p) => p.id === "tables-heading");
+    expect(part?.entries).toEqual([]);
+    expect(part?.short).toBe("טבלאות");
+  });
+
+  it("counts as a part: with the games it makes the two a list needs", () => {
+    expect(seasonToc(null, [LEAGUE], null, false, tables)).toBeNull(); // 2 places: under 3
+    expect(seasonToc(null, [LEAGUE, CUP], null, false, tables)?.map((p) => p.id)).toEqual([
+      "tables-heading",
+      "games-heading",
+    ]);
+  });
+});

@@ -324,3 +324,48 @@ class Song(Row):
     sources: list[list[SongRun]]
     source_link: list[SongRun]
     extras: list[SongExtra]
+
+
+class SeasonTableRow(Row):
+    """One team of a season table (T78), as the wiki gives it. A number the wiki does not give
+    (blank, `-`, a team that withdrew) is null; `drawn` is football's, the sets are volleyball's;
+    `scored` and `conceded` are goals, baskets or small points. The difference is derived."""
+
+    name: str
+    team_id: int | None  # a club we met (`Team.id`), else null: plain text; null for Maccabi
+    played: int | None
+    won: int | None
+    drawn: int | None
+    lost: int | None
+    scored: int | None
+    conceded: int | None
+    sets_won: int | None
+    sets_lost: int | None
+    points: int | None
+
+
+class SeasonTableGroup(Row):
+    """A heading the wiki puts among the rows: a playoff (`פלייאוף עליון`) or the play-in."""
+
+    first_row: int  # the row it starts at, from 0
+    kind: Literal["playoff", "play_in"]
+    name: str
+
+
+class SeasonTable(Row):
+    """One league table of a season, whole (T78); the API cuts it to seven rows. The rows are in
+    the wiki's order: that is the place, never sorted again (a point penalty or a head-to-head
+    decides it). `order` is the table's place among the season's tables (league first)."""
+
+    season_id: int
+    competition_id: int
+    stage: str | None
+    order: int
+    first_place: int  # the place of the first row (26 in a table of the wiki's last seven rows)
+    rows: list[SeasonTableRow]
+    groups: list[SeasonTableGroup]
+    relegated: int  # the last teams that go down (in a league) or do not go on (elsewhere)
+    test_teams: int  # the teams above them that play the test games
+    notes: list[str]
+    wiki_page_id: int
+    wiki_page_name: str

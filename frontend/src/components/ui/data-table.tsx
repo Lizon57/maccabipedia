@@ -30,6 +30,9 @@ type TableProps = {
   /** With `scrollKey`: the table goes back to the top when this changes (a new filter makes a new
    * list), never at the first draw. */
   resetKey?: string;
+  /** Text under the rows, inside the table's border and outside its sideways scroll (the notes of a
+   * season table). */
+  footer?: ReactNode;
   children: ReactNode;
 };
 
@@ -43,10 +46,13 @@ export function DataTable({
   tall,
   scrollKey,
   resetKey,
+  footer,
   children,
 }: TableProps) {
   const scrolls = Boolean(hint || minWidth || tall);
-  const scrollClass = tall ? `${styles.scroll} ${styles.tall}` : styles.scroll;
+  const framed = footer !== undefined;
+  // With a footer the frame is drawn round both, so the box inside has no border of its own.
+  const scrollClass = cx(styles.scroll, tall && styles.tall, framed && styles.bare);
   const table = (
     <table
       className={styles.table}
@@ -55,6 +61,24 @@ export function DataTable({
       <caption className="sr-only">{caption}</caption>
       {children}
     </table>
+  );
+  const body = scrolls ? (
+    scrollKey !== undefined ? (
+      <ScrollRegion
+        scrollKey={scrollKey}
+        className={scrollClass}
+        label={caption}
+        resetKey={resetKey}
+      >
+        {table}
+      </ScrollRegion>
+    ) : (
+      <SideScroll className={scrollClass} label={caption}>
+        {table}
+      </SideScroll>
+    )
+  ) : (
+    <div className={cx(styles.clip, framed && styles.bare)}>{table}</div>
   );
   return (
     <div className={styles.wrap}>
@@ -72,23 +96,13 @@ export function DataTable({
           {hint}
         </p>
       ) : null}
-      {scrolls ? (
-        scrollKey !== undefined ? (
-          <ScrollRegion
-            scrollKey={scrollKey}
-            className={scrollClass}
-            label={caption}
-            resetKey={resetKey}
-          >
-            {table}
-          </ScrollRegion>
-        ) : (
-          <SideScroll className={scrollClass} label={caption}>
-            {table}
-          </SideScroll>
-        )
+      {framed ? (
+        <div className={styles.frame}>
+          {body}
+          <div className={styles.footer}>{footer}</div>
+        </div>
       ) : (
-        <div className={styles.clip}>{table}</div>
+        body
       )}
     </div>
   );

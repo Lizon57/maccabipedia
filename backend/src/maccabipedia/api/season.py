@@ -9,8 +9,9 @@ from dataclasses import dataclass
 
 from maccabipedia.api import assemble, leaders, squad
 from maccabipedia.api.assemble import Refs
-from maccabipedia.api.schemas.season import SeasonGames
-from maccabipedia.domain import shelf
+from maccabipedia.api.schemas.season import SeasonGames, TableGroup, TableRow
+from maccabipedia.api.schemas.season import SeasonTable as SeasonTableAnswer
+from maccabipedia.domain import league_table, shelf
 from maccabipedia.domain.appearances import BoxscoreRows
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import (
@@ -21,6 +22,7 @@ from maccabipedia.domain.models import (
     Profile,
     Season,
     SeasonStaff,
+    SeasonTable,
 )
 
 
@@ -42,6 +44,59 @@ class SeasonRows:
     people: Mapping[int, Person]
     pages: Container[int]  # the people who have a player page
     song_count: int  # the songs of this sport and season label (`SongIndex.season_count`)
+    tables: Sequence[SeasonTable]  # the season's league tables, in the table `order`
+    clubs: Container[int]  # the clubs that have an opponent page (group IDs)
+
+
+def _table(rows: SeasonRows, table: SeasonTable) -> SeasonTableAnswer:
+    """One table cut to its window (`league_table`): the rows, their headings and the columns."""
+    refs = rows.refs
+    competition = refs.competitions[table.competition_id]
+    kind = assemble.competition_ref(competition).kind
+    finished = league_table.is_finished(
+        rows.season.id, rows.listed[-1].id, competition, rows.achievements, refs.competitions
+    )
+    shown = league_table.cut(table, kind == "league", finished)
+    columns = league_table.columns(table, rows.sport)
+    answers: list[TableRow] = []
+    for index in range(shown.start, shown.stop):
+        row = table.rows[index]
+        club = None if row.team_id is None else refs.teams[row.team_id].group_id
+        answers.append(
+            TableRow(
+                place=table.first_place + index,
+                name=row.name,
+                opponent_id=club if club in rows.clubs else None,
+                maccabi=index == shown.maccabi,
+                played=row.played,
+                won=row.won,
+                drawn=row.drawn,
+                lost=row.lost,
+                scored=row.scored,
+                conceded=row.conceded,
+                sets_won=row.sets_won,
+                sets_lost=row.sets_lost,
+                difference=(
+                    row.scored - row.conceded
+                    if row.scored is not None
+                    and row.conceded is not None
+                    and "difference" in columns
+                    else None
+                ),
+                points=row.points,
+            )
+        )
+    return SeasonTableAnswer(
+        competition=assemble.competition_ref(competition),
+        stage=table.stage,
+        place=table.first_place + shown.maccabi,
+        total=len(table.rows) if table.first_place == 1 else None,
+        finished=finished,
+        columns=columns,
+        rows=answers,
+        groups=[TableGroup(row=h.row, kind=h.kind, name=h.name) for h in shown.headings],
+        notes=list(table.notes),
+    )
 
 
 def build_season(rows: SeasonRows) -> SeasonGames | None:
@@ -72,6 +127,7 @@ def build_season(rows: SeasonRows) -> SeasonGames | None:
             rows.people,
             rows.pages,
         ),
+        tables=[_table(rows, table) for table in rows.tables],
         leaders=leaders.build_leaders(
             rows.sport,
             official,

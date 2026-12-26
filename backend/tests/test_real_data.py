@@ -19,8 +19,10 @@ from maccabipedia.api.schemas.season import SeasonGames
 from maccabipedia.api.schemas.song import SongPage
 from maccabipedia.api.store.static import StaticStore
 from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.models import SeasonTable
 from maccabipedia.paths import repo_data_dir
-from maccabipedia.text.names import is_placeholder_name
+from maccabipedia.static_files import read_rows
+from maccabipedia.text.names import MACCABI_NAME, is_placeholder_name
 
 MAX_SEASON_ANSWER = 60_000  # characters: a season page stays a small answer, with room to grow
 MAX_PLAYER_ANSWER = 60_000  # a player page too (the largest on the whole wiki is 34,000)
@@ -113,6 +115,41 @@ def test_every_seasons_song_count_is_what_the_songs_page_lists(walk: Walk) -> No
         ]
         assert page.song_count == len(listed), _where(sport, page)
     assert any(page.song_count > 0 for _, page in walk.pages), "no season has songs"
+
+
+def test_every_seasons_tables_are_at_most_seven_rows_with_maccabi_in_them(walk: Walk) -> None:
+    """T78, the owner's rule: never more than seven rows, no full table; each cut of a whole table
+    in the files keeps Maccabi, and the headings fall inside the shown rows."""
+    static = repo_data_dir() / "static"
+    whole: dict[Sport, dict[int, list[SeasonTable]]] = {}
+    for sport in Sport:
+        by_season: dict[int, list[SeasonTable]] = {}
+        for table in read_rows(static / sport.value / "season_tables.json", SeasonTable):
+            by_season.setdefault(table.season_id, []).append(table)
+        whole[sport] = by_season
+    shown = 0
+    for sport, page in walk.pages:
+        kept = whole[sport].get(page.season.id, [])
+        assert len(page.tables) == len(kept), _where(sport, page)
+        for cut, full in zip(page.tables, kept, strict=True):
+            where = f"{_where(sport, page)} {cut.competition.name} {cut.stage}"
+            shown += 1
+            assert len(cut.rows) == min(7, len(full.rows)), where
+            maccabi = [row for row in cut.rows if row.maccabi]
+            assert [row.name for row in maccabi] == [MACCABI_NAME], where
+            assert maccabi[0].place == cut.place, where
+            assert [row.place for row in cut.rows] == list(
+                range(cut.rows[0].place, cut.rows[0].place + len(cut.rows))
+            ), where
+            names = [row.name for row in cut.rows]
+            start = cut.rows[0].place - full.first_place
+            assert names == [row.name for row in full.rows[start : start + len(names)]], where
+            assert (cut.total is None) == (full.first_place > 1), where
+            rows = [group.row for group in cut.groups]
+            assert rows == sorted(set(rows)) and all(0 <= r < len(cut.rows) for r in rows), where
+            assert cut.columns and not (sport is Sport.VOLLEYBALL and "difference" in cut.columns)
+            assert page.tables.index(cut) == full.order - 1, where
+    assert shown >= 250, "the tables of the wiki are missing"
 
 
 def _record_of(cards: Iterable[GameSummary]) -> tuple[int, ...]:

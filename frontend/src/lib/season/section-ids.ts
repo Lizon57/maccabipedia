@@ -15,3 +15,7 @@ export const competitionHeadingId = (competitionId: number): string =>
   `games-competition-${competitionId}`;
 /** The panel of a kind's tab, and so its `#` address. */
 export const kindPanelId = (kind: CompetitionKind): string => `games-${kind}`;
+
+export const TABLES_HEADING = "tables-heading";
+/** The panel of a table's tab: `tables-1`, `tables-2`, in the order of the tabs. */
+export const tablePanelId = (index: number): string => `tables-${index + 1}`;

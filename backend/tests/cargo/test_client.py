@@ -241,3 +241,34 @@ def test_retry_after_over_two_minutes_is_cut_to_two_minutes() -> None:
 def test_retry_after_is_read_only_in_its_seconds_form(header: str, seconds: float | None) -> None:
     assert _seconds(header) == seconds
     assert _seconds(None) is None
+
+
+def template_page(page_id: int, title: str | None = None) -> dict[str, object]:
+    return {"pageid": page_id, "ns": 10, "title": title or f"תבנית:טבלת ליגה {page_id}"}
+
+
+def test_template_ids_ask_for_the_prefix_in_the_template_namespace_and_follow_continue() -> None:
+    first = {
+        "continue": {"apcontinue": "טבלת_ב", "continue": "-||"},
+        "query": {"allpages": [template_page(30), template_page(10)]},
+    }
+    second = {"batchcomplete": True, "query": {"allpages": [template_page(20)]}}
+    client, opener = make([ok(first), ok(second)])
+    assert client.template_ids(config.SEASON_TABLES_PREFIX) == [10, 20, 30]
+    one, two = (query(call[0]) for call in opener.calls)
+    assert one["list"] == ["allpages"] and one["apnamespace"] == ["10"]
+    assert one["apprefix"] == [config.SEASON_TABLES_PREFIX]
+    assert one["apfilterredir"] == ["nonredirects"] and one["aplimit"] == ["500"]
+    assert "apcontinue" not in one and two["apcontinue"] == ["טבלת_ב"]
+
+
+def test_template_ids_refuse_an_empty_list_a_strange_answer_and_a_title_off_the_prefix() -> None:
+    answers: list[object] = [
+        {"query": {"allpages": []}},
+        {"error": {"code": "x"}},
+        {"query": {"allpages": [template_page(1, "תבנית:אחר")]}},
+    ]
+    for answer in answers:
+        client, _ = make([ok(answer)])
+        with pytest.raises(CargoError, match="templates"):
+            client.template_ids(config.SEASON_TABLES_PREFIX)

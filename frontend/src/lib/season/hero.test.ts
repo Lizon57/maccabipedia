@@ -60,6 +60,7 @@ function season(
     games,
     squad: { coaches: [], staff: [], players: [], scorers_ranked: true, lineups_partial: false },
     leaders: null,
+    tables: [],
     song_count: 0,
     previous: null,
     next: null,

@@ -26,6 +26,7 @@ from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import Achievement, Competition, Game
 from maccabipedia.domain.season_slug import season_slug
 from maccabipedia.static_files import FORMAT_VERSION, CheckError
+from maccabipedia.text.names import MACCABI_NAME
 from tests.sample import SECOND_COACH
 
 
@@ -502,3 +503,116 @@ def test_a_stat_one_line_has_is_known_only_when_the_games_rebounds_are(store: St
     # are 0, not null).
     known = _blocks(store, 64595)
     assert 1 in known and None not in known
+
+
+# --- The season tables (T78): tests/sample_tables.py works the numbers out by hand ---------------
+
+
+def _table_names(page: Any) -> list[str]:
+    return [row.name for row in page.rows]
+
+
+def test_a_football_league_is_cut_to_the_seven_rows_round_maccabi(store: Store) -> None:
+    page = store.season_games(Sport.FOOTBALL, "1976-77")
+    assert page is not None and len(page.tables) == 1
+    table = page.tables[0]
+    # 14 teams, Maccabi 7th: rows 4 to 10 (three above, three below), never the whole table
+    assert [row.place for row in table.rows] == [4, 5, 6, 7, 8, 9, 10]
+    assert [row.maccabi for row in table.rows] == [False, False, False, True, False, False, False]
+    assert (table.place, table.total, table.stage, table.finished) == (7, 14, None, True)
+    assert table.competition.name == "ליגה לאומית" and table.competition.kind == "league"
+    assert len(table.rows) <= 7
+    assert table.columns == ["played", "won", "drawn", "lost", "scored", "difference", "points"]
+    maccabi = table.rows[3]
+    assert (maccabi.played, maccabi.won, maccabi.drawn, maccabi.lost) == (26, 10, 8, 8)
+    assert (maccabi.scored, maccabi.conceded, maccabi.difference, maccabi.points) == (38, 34, 4, 28)
+
+
+def test_the_running_playoff_heading_is_moved_to_the_first_row(store: Store) -> None:
+    page = store.season_games(Sport.FOOTBALL, "1976-77")
+    assert page is not None
+    # headings of the whole table: `עליון` at 0, `תחתון` at 8, the test game at 11, down at 12
+    groups = [(group.row, group.kind, group.name) for group in page.tables[0].groups]
+    assert groups == [(0, "playoff", "פלייאוף עליון"), (5, "playoff", "פלייאוף תחתון")]
+
+
+def test_a_notes_list_holds_all_of_them_with_links_as_text(store: Store) -> None:
+    page = store.season_games(Sport.FOOTBALL, "1976-77")
+    assert page is not None
+    assert page.tables[0].notes == ["באר שבע קיבלה הפסד טכני.", "מכבי נתניה ירדה נקודה."]
+
+
+def test_a_club_we_met_links_to_its_page_and_any_other_name_is_plain_text(store: Store) -> None:
+    page = store.season_games(Sport.FOOTBALL, "1976-77")
+    assert page is not None
+    by_name = {row.name: row.opponent_id for row in page.tables[0].rows}
+    assert by_name["הפועל חיפה"] is None  # no game against it
+    assert by_name["מכבי חיפה"] is not None and by_name["הפועל יהוד"] is not None
+    assert by_name[MACCABI_NAME] is None
+
+
+def test_a_table_that_holds_the_last_rows_only_says_no_total(store: Store) -> None:
+    page = store.season_games(Sport.FOOTBALL, "2021-22")
+    assert page is not None and len(page.tables) == 1
+    table = page.tables[0]
+    assert (table.place, table.total, table.stage) == (29, None, "שלב הליגה")
+    assert [row.place for row in table.rows] == [26, 27, 28, 29, 30, 31, 32]  # 7 of 7: whole
+
+
+def test_the_newest_season_without_a_result_is_still_running(store: Store) -> None:
+    running = store.season_games(Sport.FOOTBALL, "2021-22")
+    over = store.season_games(Sport.FOOTBALL, "1976-77")
+    assert running is not None and over is not None
+    assert [t.finished for t in running.tables] == [False]
+    assert [(g.row, g.kind) for g in running.tables[0].groups] == [(4, "not_advanced")]
+    assert [t.finished for t in over.tables] == [True]
+
+
+def test_basketball_has_three_tables_in_the_order_league_then_stage(store: Store) -> None:
+    page = store.season_games(Sport.BASKETBALL, "1976-77")
+    assert page is not None
+    assert [(t.competition.name, t.stage) for t in page.tables] == [
+        ("הליגה הלאומית", None),
+        ("גביע אירופה לאלופות", "שלב הבתים"),
+        ("גביע אירופה לאלופות", "בית הגמר"),
+    ]
+    league, group, final = page.tables
+    # Maccabi last of 10: the last seven, the two going down at rows 5 and 6
+    assert [row.place for row in league.rows] == [4, 5, 6, 7, 8, 9, 10]
+    assert (league.place, league.total) == (10, 10)
+    assert [(g.row, g.kind) for g in league.groups] == [(5, "relegated")]
+    assert group.place == 2  # of 4: one went on, three did not
+    assert [(g.row, g.kind) for g in group.groups] == [(0, "advanced"), (1, "not_advanced")]
+    assert (final.place, len(final.rows), final.groups) == (1, 6, [])  # under seven: whole
+
+
+def test_a_points_column_the_wiki_left_blank_is_not_a_column(store: Store) -> None:
+    page = store.season_games(Sport.VOLLEYBALL, "1976-77")
+    assert page is not None
+    (table,) = page.tables
+    assert table.columns == ["played", "won", "lost", "sets", "points"]
+    assert all(row.scored is None and row.difference is None for row in table.rows)
+    assert (table.rows[3].sets_won, table.rows[3].sets_lost) == (16, 20)
+    assert [(g.row, g.kind) for g in table.groups] == [(5, "relegated")]
+    # The last team has its name only: it keeps its row and place, and every number is unknown
+    last = table.rows[-1]
+    assert (last.place, last.name) == (6, "הפועל עין המפרץ/כפר מסריק")
+    assert [last.played, last.won, last.lost, last.sets_won, last.points] == [None] * 5
+
+
+def test_the_euroleague_cut_has_the_play_in_heading_on_top(store: Store) -> None:
+    page = store.season_games(Sport.BASKETBALL, "2025-26")
+    assert page is not None
+    (table,) = page.tables
+    assert table.finished and table.competition.kind == "international"
+    assert [row.place for row in table.rows] == [9, 10, 11, 12, 13, 14, 15]
+    assert [(g.row, g.kind, g.name) for g in table.groups] == [
+        (0, "play_in", "פליי-אין"),
+        (2, "not_advanced", None),
+    ]
+
+
+def test_a_season_with_no_table_has_none(store: Store) -> None:
+    for sport, slug in ((Sport.BASKETBALL, "2011-12"), (Sport.FOOTBALL, "1993-94")):
+        page = store.season_games(sport, slug)
+        assert page is not None and page.tables == []

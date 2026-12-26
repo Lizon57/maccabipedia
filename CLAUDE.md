@@ -128,7 +128,7 @@ Commands, from `backend/` (the data folder of every `mp-data` and `mp-api` comma
 
 | Command | Does |
 |---|---|
-| `uv run mp-data export [--refresh]` | Fetch the raw Cargo snapshot, every season of the wiki (about 30 minutes; a rerun fetches only what is missing); may write into the repo's `data/` |
+| `uv run mp-data export [--refresh \| --only season-tables]` | Fetch the raw Cargo snapshot, every season of the wiki (about 30 minutes; a rerun fetches only what is missing); `--only season-tables` fetches just the season tables (about 8 requests); may write into the repo's `data/` |
 | `uv run mp-data build [--accept-fall]` | Raw snapshot to `data/static/` and `data/ids.json`, checked before it replaces the old data; `--accept-fall` lets a real fall in season-page captains or staff through |
 | `uv run mp-data --data-dir <dir> build --dry-run` | Build listing every refusal in `<dir>/refusals.txt`, only outside the repo |
 | `uv run mp-data check` | Validate `data/static/` |

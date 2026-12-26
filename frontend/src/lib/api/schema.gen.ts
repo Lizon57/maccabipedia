@@ -1106,6 +1106,11 @@ export interface components {
              */
             games: components["schemas"]["GameSummary"][];
             squad: components["schemas"]["Squad"];
+            /**
+             * Tables
+             * @description The season's league tables, the league first (T78); empty when the wiki has none for this season.
+             */
+            tables: components["schemas"]["SeasonTable"][];
             /** @description Who led the season, per kind of competition (T42); null when no list of any game is recorded. */
             leaders: components["schemas"]["Leaders"] | null;
             /**
@@ -1133,6 +1138,51 @@ export interface components {
         SeasonSummary: {
             season: components["schemas"]["SeasonRef"];
             record: components["schemas"]["Record"];
+        };
+        /**
+         * SeasonTable
+         * @description One league table of the season, cut to the rows round Maccabi: seven at most (owner), the
+         *     whole table when it has seven or fewer.
+         */
+        SeasonTable: {
+            competition: components["schemas"]["CompetitionRef"];
+            /**
+             * Stage
+             * @description The title without the competition's name: `טופ 16`, `בית ד'`, `שלב הבתים`; null for the plain table of the competition.
+             */
+            stage: string | null;
+            /**
+             * Place
+             * @description Maccabi's place.
+             */
+            place: number;
+            /**
+             * Total
+             * @description The teams in the table; null when the wiki holds only the last rows of a bigger table (the first place is above 1).
+             */
+            total: number | null;
+            /**
+             * Finished
+             * @description False only in the sport's newest season while our titles hold no result of the competition: the page then says where the line is, nobody went down yet.
+             */
+            finished: boolean;
+            /**
+             * Columns
+             * @description The columns some team of the whole table has a number for, in order.
+             */
+            columns: ("played" | "won" | "drawn" | "lost" | "sets" | "scored" | "difference" | "points")[];
+            /**
+             * Rows
+             * @description At most seven; the running group's heading is on row 0.
+             */
+            rows: components["schemas"]["TableRow"][];
+            /** Groups */
+            groups: components["schemas"]["TableGroup"][];
+            /**
+             * Notes
+             * @description All the table's notes, also about teams not shown.
+             */
+            notes: string[];
         };
         /** Side */
         Side: {
@@ -1520,6 +1570,80 @@ export interface components {
             /** Role */
             role: string | null;
         };
+        /** TableGroup */
+        TableGroup: {
+            /**
+             * Row
+             * @description Index in `rows` of the row it stands above.
+             */
+            row: number;
+            /**
+             * Kind
+             * @description `playoff` and `play_in`: the wiki's own `name`; `relegated` (a league) and `not_advanced` (elsewhere): the last teams; `advanced`: the rest, above them; `test`: the teams that play the test games.
+             * @enum {string}
+             */
+            kind: "playoff" | "play_in" | "advanced" | "not_advanced" | "relegated" | "test";
+            /**
+             * Name
+             * @description Only a playoff or the play-in has one.
+             */
+            name: string | null;
+        };
+        /** TableRow */
+        TableRow: {
+            /**
+             * Place
+             * @description The row's place in the whole table (the wiki's order).
+             */
+            place: number;
+            /**
+             * Name
+             * @description The team's name as the table writes it.
+             */
+            name: string;
+            /**
+             * Opponent Id
+             * @description The club's opponent page, when we have one; null: plain text.
+             */
+            opponent_id: number | null;
+            /** Maccabi */
+            maccabi: boolean;
+            /** Played */
+            played: number | null;
+            /** Won */
+            won: number | null;
+            /**
+             * Drawn
+             * @description Football only.
+             */
+            drawn: number | null;
+            /** Lost */
+            lost: number | null;
+            /**
+             * Scored
+             * @description Goals, baskets or small points scored.
+             */
+            scored: number | null;
+            /** Conceded */
+            conceded: number | null;
+            /**
+             * Sets Won
+             * @description Volleyball only.
+             */
+            sets_won: number | null;
+            /** Sets Lost */
+            sets_lost: number | null;
+            /**
+             * Difference
+             * @description `scored` minus `conceded`, null when either is unknown; never points. Volleyball has none.
+             */
+            difference: number | null;
+            /**
+             * Points
+             * @description The wiki's table points; null when unknown (never worked out).
+             */
+            points: number | null;
+        };
         /** TeamRef */
         TeamRef: {
             /** Id */
@@ -1884,4 +2008,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "df692dc00b451ebc9834a33155f939b2d2c3e0d9895e28ca295a0f4a7284599c";
+export const OPENAPI_SHA256 = "29b64cc5b7904d1dc7d6ddf519e0dcb8cddc00a4e0115c65b56fc83fa0180ac3";

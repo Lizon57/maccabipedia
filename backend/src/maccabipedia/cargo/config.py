@@ -135,3 +135,12 @@ SEASON_PAGES_CHUNK = 50
 SONGS_TABLE = "songs"
 # The wiki's own table that lists the song pages, by sport (`BranchId`).
 SONGS_CARGO_TABLE = "Songs"
+# Pseudo-table of the raw manifest for the season tables (T78): one file for the three sports.
+# The tables are not in Cargo: each is a template page `תבנית:טבלת ...` whose call holds the rows.
+SEASON_TABLES_TABLE = "season_tables"
+SEASON_TABLES_FILE = "lookups/season_tables.json"
+# `list=allpages` in the Template namespace (10), titles that start with this.
+SEASON_TABLES_PREFIX = "טבלת "
+TEMPLATE_NAMESPACE = 10
+# `mp-data export --only <this>` fetches just that file (the three sports, about 8 requests).
+ONLY_SEASON_TABLES = "season-tables"

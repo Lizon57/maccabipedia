@@ -155,6 +155,9 @@ test.describe("the contents", () => {
               await page.locator(bar).click();
             }
           }
+          // Closing a bar can move the page: the jump starts from the top again.
+          await page.evaluate(() => window.scrollTo(0, 0));
+          await settled(page);
           await jump(page, href, touch);
           // The page may still be moving for a moment (the header turning slim).
           await expect

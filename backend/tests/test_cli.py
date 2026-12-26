@@ -205,3 +205,20 @@ def test_a_stream_that_cannot_be_reconfigured_is_left_alone(
     monkeypatch.setattr(sys, "stdout", Plain())
     monkeypatch.setattr(sys, "stderr", Plain())
     use_utf8_output()
+
+
+def test_export_only_season_tables_runs_just_that_file(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    calls: list[tuple[object, ...]] = []
+    monkeypatch.setattr(
+        "maccabipedia.cargo.snapshot.run_only_season_tables",
+        lambda data_dir, client=None: calls.append(("only", data_dir)),
+    )
+    monkeypatch.setattr("maccabipedia.cargo.snapshot.run", lambda *_, **__: calls.append(("full",)))
+    out = str(tmp_path)
+    assert main(["--data-dir", out, "export", "--only", "season-tables"]) == 0
+    assert calls == [("only", tmp_path)]
+    assert main(["--data-dir", out, "export", "--only", "season-tables", "--refresh"]) == 1
+    assert "do not go together" in capsys.readouterr().err
+    assert calls == [("only", tmp_path)]

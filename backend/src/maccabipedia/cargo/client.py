@@ -185,6 +185,53 @@ class CargoClient:
             f"{len(page_ids)} page ID(s)", self._get_json(f"{config.API_ENDPOINT}?{query}")
         )
 
+    def template_ids(self, prefix: str) -> list[int]:
+        """The IDs of the template pages whose title starts with ``prefix`` (``list=allpages``,
+        Template namespace, redirects left out), following ``continue``, sorted.
+
+        An empty list is an error (a wrong prefix also answers with none), and so is a title that
+        does not start with the prefix.
+        """
+        found: list[Row] = []
+        carry: dict[str, str] = {}
+        while True:
+            query = urllib.parse.urlencode(
+                {
+                    "action": "query",
+                    "list": "allpages",
+                    "apnamespace": str(config.TEMPLATE_NAMESPACE),
+                    "apprefix": prefix,
+                    "apfilterredir": "nonredirects",
+                    "aplimit": "500",
+                    "format": "json",
+                    "formatversion": "2",
+                    **carry,
+                }
+            )
+            data = self._get_json(f"{config.API_ENDPOINT}?{query}")
+            pages = data.get("query", {}).get("allpages") if isinstance(data, dict) else None
+            if not isinstance(pages, list):
+                raise CargoError(f"templates {prefix!r}: unexpected answer {str(data)[:500]}")
+            found.extend(pages)
+            more = data.get("continue")
+            if more is None:
+                break
+            if not isinstance(more, dict):
+                raise CargoError(f"templates {prefix!r}: unexpected continue {str(more)[:200]}")
+            carry = {str(key): str(value) for key, value in more.items()}
+        if not found:
+            raise CargoError(f"templates {prefix!r}: none listed (is the prefix right?)")
+        ids: set[int] = set()
+        for page in found:
+            try:
+                page_id, title = int(page["pageid"]), str(page["title"])
+            except KeyError, TypeError, ValueError:
+                raise CargoError(f"templates {prefix!r}: a page without id: {page}") from None
+            if not title.split(":", 1)[-1].replace("_", " ").startswith(prefix):
+                raise CargoError(f"templates {prefix!r}: unexpected title {title!r}")
+            ids.add(page_id)
+        return sorted(ids)
+
     def category_members(self, title: str) -> list[Row]:
         """The pages of a category (``list=categorymembers``), following ``continue``.
 

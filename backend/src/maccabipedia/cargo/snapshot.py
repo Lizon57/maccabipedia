@@ -31,7 +31,7 @@ CATEGORY_FIELDS = ("_pageID", "_pageName")
 @dataclass(frozen=True)
 class Job:
     table: str
-    sport: str
+    sport: str | None  # None only for the season tables: one file for the three sports
     season: str | None  # None for lookups
     path: str  # relative to data/raw/cargo, forward slashes
     where: str | None
@@ -40,6 +40,7 @@ class Job:
     titles: tuple[str, ...] = ()  # season pages: the page titles whose wikitext to fetch
     category: str | None = None  # title games: the category whose members to list
     songs_branch: int | None = None  # song pages: the Cargo `Songs.BranchId` to list, then fetch
+    template_prefix: str | None = None  # season tables: the template titles to list, then fetch
 
 
 @dataclass
@@ -125,7 +126,20 @@ def jobs(plan: Mapping[str, SportSeasons]) -> list[Job]:
                 category=sport.title_games_category,
             )
         )
+    result.append(season_tables_job())
     return result
+
+
+def season_tables_job() -> Job:
+    """The one file of the season tables (T78): last in the job order, for all three sports."""
+    return Job(
+        config.SEASON_TABLES_TABLE,
+        None,
+        None,
+        config.SEASON_TABLES_FILE,
+        None,
+        template_prefix=config.SEASON_TABLES_PREFIX,
+    )
 
 
 def _dump(value: object) -> bytes:
@@ -141,6 +155,12 @@ def _write_atomic(path: Path, content: bytes) -> None:
 
 
 def _query_text(job: Job, fields: list[str]) -> str:
+    if job.template_prefix is not None:
+        return (
+            f"api.php action=query list=allpages apnamespace={config.TEMPLATE_NAMESPACE} "
+            f"apprefix={job.template_prefix} apfilterredir=nonredirects; then prop=revisions "
+            f"rvprop=content pageids, {config.SEASON_PAGES_CHUNK} per request"
+        )
     if job.songs_branch is not None:
         return (
             f"Cargo Songs BranchId={job.songs_branch}: the page IDs; api.php action=query "
@@ -239,15 +259,29 @@ def _export_songs(client: CargoClient, job: Job) -> list[dict[str, Any]]:
     page_ids = sorted({int(row["_pageID"]) for row in listed})
     if len(page_ids) != len(listed):
         raise CargoError(f"{job.path}: a song page is listed twice")
+    return _pages_by_id(client, job, page_ids, "song")
+
+
+def _pages_by_id(
+    client: CargoClient, job: Job, page_ids: list[int], what: str
+) -> list[dict[str, Any]]:
+    """The wikitext of these pages, ``SEASON_PAGES_CHUNK`` a request; every one must come back."""
     rows: list[dict[str, Any]] = []
     for start in range(0, len(page_ids), config.SEASON_PAGES_CHUNK):
         rows.extend(client.pages_by_id(page_ids[start : start + config.SEASON_PAGES_CHUNK]))
     missing = sorted(set(page_ids) - {int(row["_pageID"]) for row in rows})
     if missing:
         raise CargoError(
-            f"{job.path}: {len(missing)} song page(s) did not come back, e.g. {missing[:3]}"
+            f"{job.path}: {len(missing)} {what} page(s) did not come back, e.g. {missing[:3]}"
         )
     return sorted(rows, key=lambda row: row["_pageID"])
+
+
+def _export_season_tables(client: CargoClient, job: Job) -> list[dict[str, Any]]:
+    """The wikitext of every template page that holds a season table (T78), sorted by `_pageID`.
+    The tables are not in Cargo: a page lists them under `תבנית:טבלת ...`."""
+    page_ids = client.template_ids(str(job.template_prefix))
+    return _pages_by_id(client, job, page_ids, "season table")
 
 
 def _fetch(client: CargoClient, job: Job, fields: list[str], root: Path) -> list[dict[str, Any]]:
@@ -282,6 +316,65 @@ def _is_reusable(root: Path, job: Job, entry: dict[str, Any] | None) -> bool:
     if (job.titles or job.category) and entry["query"] != _query_text(job, entry["fields"]):
         return False  # other seasons, or another category, than last time
     return bool(hashlib.sha256(target.read_bytes()).hexdigest() == entry["sha256"])
+
+
+def _fields_of(client: CargoClient, job: Job) -> list[str]:
+    if job.titles or job.songs_branch is not None or job.template_prefix is not None:
+        return list(SEASON_PAGE_FIELDS)
+    if job.category:
+        return list(CATEGORY_FIELDS)
+    return [*client.fields(job.table), *config.SYSTEM_FIELDS]
+
+
+def _entry(job: Job, fields: list[str], rows: int, content: bytes) -> dict[str, Any]:
+    return {
+        "path": job.path,
+        "table": job.table,
+        "sport": job.sport,
+        "season": job.season,
+        "fields": fields,
+        "query": _query_text(job, fields),
+        "rows": rows,
+        "sha256": hashlib.sha256(content).hexdigest(),
+    }
+
+
+def _fetch_season_tables(
+    client: CargoClient, job: Job, root: Path, known: dict[str, dict[str, Any]]
+) -> bool:
+    """Ask for the season tables again and write them only when their hash changed (a table's
+    change shows in no row count, so there is nothing cheaper to ask). Returns whether it wrote."""
+    fields = list(SEASON_PAGE_FIELDS)
+    rows = _export_season_tables(client, job)
+    content = _dump(rows)
+    entry = _entry(job, fields, len(rows), content)
+    old, target = known.get(job.path), root / job.path
+    if old == entry and target.exists() and target.read_bytes() == content:
+        return False
+    _write_atomic(target, content)
+    known[job.path] = entry
+    return True
+
+
+def run_only_season_tables(data_dir: Path, client: CargoClient | None = None) -> None:
+    """``mp-data export --only season-tables``: fetch just the season tables' file (about 8
+    requests, no discovery) and put its entry in the manifest, last. Every other entry, and the
+    manifest's `exported_at`, stay as they are, so the manifest is what a full run would write.
+    Needs a manifest (a full export first)."""
+    client = client or CargoClient()
+    root = data_dir / "raw" / "cargo"
+    manifest_path = root / "manifest.json"
+    if not manifest_path.exists():
+        raise CargoError(f"{manifest_path}: missing; run a full export first")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    job = season_tables_job()
+    known = {entry["path"]: entry for entry in manifest["files"]}
+    if not _fetch_season_tables(client, job, root, known):
+        print(f"{job.path}: unchanged", flush=True)
+        return
+    manifest["files"] = [e for e in manifest["files"] if e["path"] != job.path] + [known[job.path]]
+    _write_atomic(manifest_path, _dump(manifest))
+    print(f"{job.path}: {known[job.path]['rows']} rows", flush=True)
 
 
 def run(data_dir: Path, refresh: bool, client: CargoClient | None = None) -> None:
@@ -326,31 +419,25 @@ def run(data_dir: Path, refresh: bool, client: CargoClient | None = None) -> Non
     players_of = {j.ids_from: j.path for j in all_jobs if j.ids_from}  # games file -> players
     fetched = 0
     for number, job in enumerate(all_jobs, start=1):
+        if job.template_prefix is not None:  # always asked for again, written when it changed
+            if _fetch_season_tables(client, job, root, known):
+                fetched += 1
+                save()
+                print(
+                    f"[{number}/{len(all_jobs)}] {job.path}: {known[job.path]['rows']} rows",
+                    flush=True,
+                )
+            continue
         if not refresh and _is_reusable(root, job, known.get(job.path)):
             continue
         if job.table not in fields_cache:
-            fields_cache[job.table] = (
-                list(SEASON_PAGE_FIELDS)
-                if job.titles or job.songs_branch is not None
-                else list(CATEGORY_FIELDS)
-                if job.category
-                else [*client.fields(job.table), *config.SYSTEM_FIELDS]
-            )
+            fields_cache[job.table] = _fields_of(client, job)
         fields = fields_cache[job.table]
         rows = _fetch(client, job, fields, root)
         content = _dump(rows)
         _write_atomic(root / job.path, content)
         fetched += 1
-        known[job.path] = {
-            "path": job.path,
-            "table": job.table,
-            "sport": job.sport,
-            "season": job.season,
-            "fields": fields,
-            "query": _query_text(job, fields),
-            "rows": len(rows),
-            "sha256": hashlib.sha256(content).hexdigest(),
-        }
+        known[job.path] = _entry(job, fields, len(rows), content)
         if job.path in players_of:  # its players file is out of date: unlist it before saving
             known.pop(players_of[job.path], None)
         save()

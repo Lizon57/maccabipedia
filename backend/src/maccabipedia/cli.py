@@ -5,7 +5,7 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from maccabipedia.cargo import snapshot
+from maccabipedia.cargo import config, snapshot
 from maccabipedia.cargo.client import CargoError
 from maccabipedia.console import use_utf8_output
 from maccabipedia.dataset import build, validate
@@ -35,6 +35,12 @@ def make_parser() -> argparse.ArgumentParser:
         "export", help="fetch the raw Cargo snapshot: every season on the wiki"
     )
     export.add_argument("--refresh", action="store_true", help="fetch every file again")
+    export.add_argument(
+        "--only",
+        choices=[config.ONLY_SEASON_TABLES],
+        help="fetch only the season tables' file (about 8 requests, no discovery); every other "
+        "file and manifest entry stays as it is (needs a manifest from a full export)",
+    )
     build_command = commands.add_parser("build", help="raw snapshot -> static JSON, then check")
     build_command.add_argument(
         "--dry-run",
@@ -58,7 +64,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     data_dir: Path = args.data_dir if args.data_dir is not None else default_data_dir()
     try:
         if args.command == "export":
-            snapshot.run(data_dir, args.refresh)
+            if args.only is not None and args.refresh:
+                raise ValueError("--only and --refresh do not go together")
+            if args.only == config.ONLY_SEASON_TABLES:
+                snapshot.run_only_season_tables(data_dir)
+            else:
+                snapshot.run(data_dir, args.refresh)
         elif args.command == "build":
             if args.dry_run:
                 refuse_inside_repo(data_dir, "build --dry-run")

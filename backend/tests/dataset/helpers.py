@@ -46,7 +46,7 @@ def _write_raw_file(
     data_dir: Path,
     path: str,
     table: str,
-    sport: str,
+    sport: str | None,
     season: str | None,
     rows: list[dict[str, Any]],
 ) -> None:
@@ -83,11 +83,12 @@ def add_raw_file(
     data_dir: Path,
     path: str,
     table: str,
-    sport: str,
+    sport: str | None,
     rows: list[dict[str, Any]],
     season: str | None = None,
 ) -> None:
-    """Add (or replace) any raw file (profiles, season pages) and list it in the manifest."""
+    """Add (or replace) any raw file (profiles, season pages, the season tables with no sport) and
+    list it in the manifest."""
     _write_raw_file(data_dir, path, table, sport, season, rows)
 
 

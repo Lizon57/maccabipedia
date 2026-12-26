@@ -20076,6 +20076,20 @@
    "query": "api.php action=query list=categorymembers cmtitle=קטגוריה:משחקי זכייה בתואר (כדורעף)",
    "rows": 30,
    "sha256": "ea3649c0ba178a8206df898e0675d48ee2ac4fa3d803ee475696c7915ad55256"
+  },
+  {
+   "path": "lookups/season_tables.json",
+   "table": "season_tables",
+   "sport": null,
+   "season": null,
+   "fields": [
+    "_pageID",
+    "_pageName",
+    "wikitext"
+   ],
+   "query": "api.php action=query list=allpages apnamespace=10 apprefix=טבלת  apfilterredir=nonredirects; then prop=revisions rvprop=content pageids, 50 per request",
+   "rows": 314,
+   "sha256": "fff91d2b415f302ef3bc706f3ca5074c9c257630b8ba6e2407e7e24cba7030d5"
   }
  ]
 }

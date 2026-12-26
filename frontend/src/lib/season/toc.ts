@@ -9,6 +9,7 @@ import {
   TOC_LEADERS_SHORT,
   TOC_SQUAD_SHORT,
   TOC_STAFF_LABEL,
+  TOC_TABLES_SHORT,
 } from "../labels";
 import type { LeadersModel } from "../leaders";
 import { MIN_TOC_PLACES, placesOf, type TocEntry, type TocPart } from "../page-toc";
@@ -21,8 +22,10 @@ import {
   positionHeadingId,
   SQUAD_HEADING,
   STAFF_HEADING,
+  TABLES_HEADING,
 } from "./section-ids";
 import type { SquadModel } from "./squad";
+import type { TablesModel } from "./tables";
 
 function squadPart(squad: SquadModel): TocPart | null {
   const entries: TocEntry[] = [];
@@ -44,6 +47,11 @@ function squadPart(squad: SquadModel): TocPart | null {
 /** The leaders stand alone: one place, at its own heading (its tabs are not entries). */
 function leadersPart(leaders: LeadersModel): TocPart {
   return { id: LEADERS_HEADING, label: leaders.title, short: TOC_LEADERS_SHORT, entries: [] };
+}
+
+/** The tables stand alone: one place at their heading; their tabs are not entries. */
+function tablesPart(tables: TablesModel): TocPart {
+  return { id: TABLES_HEADING, label: tables.title, short: TOC_TABLES_SHORT, entries: [] };
 }
 
 /** The collectible tiles stand alone, first: one place, at their own heading. */
@@ -70,16 +78,18 @@ function gamesPart(kinds: KindTab[]): TocPart | null {
 }
 
 /** The list, or null unless the page has two parts and at least `MIN_TOC_PLACES` places. The
- * collectible tiles (`collect`) come first. */
+ * collectible tiles (`collect`) come first, the tables follow the squad. */
 export function seasonToc(
   squad: SquadModel | null,
   kinds: KindTab[],
   leaders: LeadersModel | null = null,
   collect = false,
+  tables: TablesModel | null = null,
 ): TocPart[] | null {
   const parts = [
     collect ? collectPart() : null,
     squad === null ? null : squadPart(squad),
+    tables === null ? null : tablesPart(tables),
     leaders === null ? null : leadersPart(leaders),
     gamesPart(kinds),
   ].filter((part): part is TocPart => part !== null);

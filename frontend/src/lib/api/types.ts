@@ -82,3 +82,10 @@ export type SongList = components["schemas"]["SongList"];
 export type Leaders = components["schemas"]["Leaders"];
 export type LeaderKindName = components["schemas"]["LeaderKind"]["kind"];
 export type LeaderStatName = components["schemas"]["LeaderList"]["stat"];
+
+// The season's tables (T78): at most seven rows round Maccabi, never the whole table.
+export type SeasonTable = components["schemas"]["SeasonTable"];
+export type TableRow = components["schemas"]["TableRow"];
+export type TableGroup = components["schemas"]["TableGroup"];
+export type TableColumnName = SeasonTable["columns"][number];
+export type TableGroupKind = TableGroup["kind"];

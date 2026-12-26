@@ -1,6 +1,7 @@
 """Response models of the season page: its record, shelf, squad and games."""
 
 from datetime import date
+from typing import Literal
 
 from pydantic import Field
 
@@ -99,6 +100,75 @@ class Squad(Model):
     )
 
 
+# The season's league tables (T78): at most seven rows of each, never the whole table.
+TableColumnName = Literal[
+    "played", "won", "drawn", "lost", "sets", "scored", "difference", "points"
+]
+TableGroupKind = Literal["playoff", "play_in", "advanced", "not_advanced", "relegated", "test"]
+
+
+class TableRow(Model):
+    place: int = Field(description="The row's place in the whole table (the wiki's order).")
+    name: str = Field(description="The team's name as the table writes it.")
+    opponent_id: int | None = Field(
+        description="The club's opponent page, when we have one; null: plain text."
+    )
+    maccabi: bool
+    played: int | None
+    won: int | None
+    drawn: int | None = Field(description="Football only.")
+    lost: int | None
+    scored: int | None = Field(description="Goals, baskets or small points scored.")
+    conceded: int | None
+    sets_won: int | None = Field(description="Volleyball only.")
+    sets_lost: int | None
+    difference: int | None = Field(
+        description="`scored` minus `conceded`, null when either is unknown; never points. "
+        "Volleyball has none."
+    )
+    points: int | None = Field(
+        description="The wiki's table points; null when unknown (never worked out)."
+    )
+
+
+class TableGroup(Model):
+    row: int = Field(description="Index in `rows` of the row it stands above.")
+    kind: TableGroupKind = Field(
+        description="`playoff` and `play_in`: the wiki's own `name`; `relegated` (a league) and "
+        "`not_advanced` (elsewhere): the last teams; `advanced`: the rest, above them; `test`: "
+        "the teams that play the test games."
+    )
+    name: str | None = Field(description="Only a playoff or the play-in has one.")
+
+
+class SeasonTable(Model):
+    """One league table of the season, cut to the rows round Maccabi: seven at most (owner), the
+    whole table when it has seven or fewer."""
+
+    competition: CompetitionRef
+    stage: str | None = Field(
+        description="The title without the competition's name: `טופ 16`, `בית ד'`, `שלב הבתים`; "
+        "null for the plain table of the competition."
+    )
+    place: int = Field(description="Maccabi's place.")
+    total: int | None = Field(
+        description="The teams in the table; null when the wiki holds only the last rows of a "
+        "bigger table (the first place is above 1)."
+    )
+    finished: bool = Field(
+        description="False only in the sport's newest season while our titles hold no result of "
+        "the competition: the page then says where the line is, nobody went down yet."
+    )
+    columns: list[TableColumnName] = Field(
+        description="The columns some team of the whole table has a number for, in order."
+    )
+    rows: list[TableRow] = Field(
+        description="At most seven; the running group's heading is on row 0."
+    )
+    groups: list[TableGroup]
+    notes: list[str] = Field(description="All the table's notes, also about teams not shown.")
+
+
 class SeasonGames(Model):
     sport: Sport
     season: SeasonRef
@@ -108,6 +178,10 @@ class SeasonGames(Model):
     )
     games: list[GameSummary] = Field(description="All games, official or not.")
     squad: Squad
+    tables: list[SeasonTable] = Field(
+        description="The season's league tables, the league first (T78); empty when the wiki has "
+        "none for this season."
+    )
     leaders: Leaders | None = Field(
         description="Who led the season, per kind of competition (T42); null when no list of "
         "any game is recorded."

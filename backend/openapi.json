@@ -2903,6 +2903,14 @@
           "squad": {
             "$ref": "#/components/schemas/Squad"
           },
+          "tables": {
+            "items": {
+              "$ref": "#/components/schemas/SeasonTable"
+            },
+            "type": "array",
+            "title": "Tables",
+            "description": "The season's league tables, the league first (T78); empty when the wiki has none for this season."
+          },
           "leaders": {
             "anyOf": [
               {
@@ -2951,6 +2959,7 @@
           "achievements",
           "games",
           "squad",
+          "tables",
           "leaders",
           "song_count",
           "previous",
@@ -3003,6 +3012,103 @@
           "record"
         ],
         "title": "SeasonSummary"
+      },
+      "SeasonTable": {
+        "properties": {
+          "competition": {
+            "$ref": "#/components/schemas/CompetitionRef"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage",
+            "description": "The title without the competition's name: `טופ 16`, `בית ד'`, `שלב הבתים`; null for the plain table of the competition."
+          },
+          "place": {
+            "type": "integer",
+            "title": "Place",
+            "description": "Maccabi's place."
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total",
+            "description": "The teams in the table; null when the wiki holds only the last rows of a bigger table (the first place is above 1)."
+          },
+          "finished": {
+            "type": "boolean",
+            "title": "Finished",
+            "description": "False only in the sport's newest season while our titles hold no result of the competition: the page then says where the line is, nobody went down yet."
+          },
+          "columns": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "played",
+                "won",
+                "drawn",
+                "lost",
+                "sets",
+                "scored",
+                "difference",
+                "points"
+              ]
+            },
+            "type": "array",
+            "title": "Columns",
+            "description": "The columns some team of the whole table has a number for, in order."
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/TableRow"
+            },
+            "type": "array",
+            "title": "Rows",
+            "description": "At most seven; the running group's heading is on row 0."
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/TableGroup"
+            },
+            "type": "array",
+            "title": "Groups"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes",
+            "description": "All the table's notes, also about teams not shown."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "competition",
+          "stage",
+          "place",
+          "total",
+          "finished",
+          "columns",
+          "rows",
+          "groups",
+          "notes"
+        ],
+        "title": "SeasonTable",
+        "description": "One league table of the season, cut to the rows round Maccabi: seven at most (owner), the\nwhole table when it has seven or fewer."
       },
       "Side": {
         "properties": {
@@ -4030,6 +4136,212 @@
         ],
         "title": "SquadStaff",
         "description": "A non-coach staff member, from the season page's text (volleyball only today)."
+      },
+      "TableGroup": {
+        "properties": {
+          "row": {
+            "type": "integer",
+            "title": "Row",
+            "description": "Index in `rows` of the row it stands above."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "playoff",
+              "play_in",
+              "advanced",
+              "not_advanced",
+              "relegated",
+              "test"
+            ],
+            "title": "Kind",
+            "description": "`playoff` and `play_in`: the wiki's own `name`; `relegated` (a league) and `not_advanced` (elsewhere): the last teams; `advanced`: the rest, above them; `test`: the teams that play the test games."
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "Only a playoff or the play-in has one."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "row",
+          "kind",
+          "name"
+        ],
+        "title": "TableGroup"
+      },
+      "TableRow": {
+        "properties": {
+          "place": {
+            "type": "integer",
+            "title": "Place",
+            "description": "The row's place in the whole table (the wiki's order)."
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "The team's name as the table writes it."
+          },
+          "opponent_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opponent Id",
+            "description": "The club's opponent page, when we have one; null: plain text."
+          },
+          "maccabi": {
+            "type": "boolean",
+            "title": "Maccabi"
+          },
+          "played": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Played"
+          },
+          "won": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Won"
+          },
+          "drawn": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drawn",
+            "description": "Football only."
+          },
+          "lost": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lost"
+          },
+          "scored": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scored",
+            "description": "Goals, baskets or small points scored."
+          },
+          "conceded": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conceded"
+          },
+          "sets_won": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sets Won",
+            "description": "Volleyball only."
+          },
+          "sets_lost": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sets Lost"
+          },
+          "difference": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difference",
+            "description": "`scored` minus `conceded`, null when either is unknown; never points. Volleyball has none."
+          },
+          "points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Points",
+            "description": "The wiki's table points; null when unknown (never worked out)."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "place",
+          "name",
+          "opponent_id",
+          "maccabi",
+          "played",
+          "won",
+          "drawn",
+          "lost",
+          "scored",
+          "conceded",
+          "sets_won",
+          "sets_lost",
+          "difference",
+          "points"
+        ],
+        "title": "TableRow"
       },
       "TeamRef": {
         "properties": {

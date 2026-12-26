@@ -42,6 +42,7 @@ from maccabipedia.domain.models import (
     Season,
     SeasonCaptain,
     SeasonStaff,
+    SeasonTable,
     Song,
     Team,
     Venue,
@@ -156,6 +157,7 @@ class _SportData:
     profiles: dict[int, Profile]  # person id -> profile
     captains: dict[int, set[int]]  # season id -> the season page's captains (person ids)
     staff: dict[int, list[SeasonStaff]]  # season id -> the season page's staff
+    tables: dict[int, list[SeasonTable]]  # season id -> its league tables, in `order`
     opponents: dict[int, OpponentRows]  # group ID -> the club's page rows (clubs with a page)
     careers: player.Careers  # who has a page, and the games of each
     view: player.SportView  # what a player page reads
@@ -218,6 +220,9 @@ class StaticStore(RecordStore):
             staff: dict[int, list[SeasonStaff]] = defaultdict(list)
             for member in _read_season_text(folder / "season_staff.json", SeasonStaff, sport):
                 staff[member.season_id].append(member)
+            tables: dict[int, list[SeasonTable]] = defaultdict(list)
+            for table in _read(folder / "season_tables.json", SeasonTable):
+                tables[table.season_id].append(table)
             periods = _read_periods(folder)
             start_of = {season.id: season.start_year for season in seasons}
             boxes = _read_boxes(
@@ -241,6 +246,7 @@ class StaticStore(RecordStore):
                 profiles=profiles,
                 captains=dict(captains),
                 staff=dict(staff),
+                tables=dict(tables),
                 opponents=opponents,
                 careers=careers,
                 view=player.SportView(
@@ -301,6 +307,8 @@ class StaticStore(RecordStore):
             people=self._people,
             pages=data.careers.pages,
             song_count=self._songs.season_count(sport, season.label),
+            tables=data.tables.get(season.id, []),
+            clubs=data.opponents.keys(),
         )
 
     def game_rows(self, sport: Sport, game_id: int) -> GameRows | None:

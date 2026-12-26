@@ -23,6 +23,7 @@ from maccabipedia.domain.models import (
     PeriodKind,
     Person,
     Season,
+    SeasonTable,
     Song,
     SongRun,
     Team,
@@ -37,7 +38,7 @@ from maccabipedia.domain.season_slug import (
     season_years,
 )
 from maccabipedia.static_files import CheckError, check_manifest, read_rows
-from maccabipedia.text.names import fixture_text
+from maccabipedia.text.names import MACCABI_NAME, fixture_text
 
 
 def _load[M: BaseModel](path: Path, model: type[M], static: Path, problems: list[str]) -> list[M]:
@@ -155,6 +156,9 @@ def check(data_dir: Path, static: Path | None = None) -> dict[str, int]:
         all_ids.update(song.id for song in songs)
         song_pages.update(song.wiki_page_id for song in songs)
         _check_songs(sport, songs, problems)
+        tables = _load(folder / "season_tables.json", SeasonTable, static, problems)
+        counts[f"{sport.value}/season_tables.json"] = len(tables)
+        _check_season_tables(sport, tables, season_by_id, competition_ids, team_ids, problems)
         entries = _load(folder / "achievements.json", Achievement, static, problems)
         counts[f"{sport.value}/achievements.json"] = len(entries)
         _check_achievements(sport, entries, competitions, season_by_id, problems)
@@ -172,6 +176,53 @@ def check(data_dir: Path, static: Path | None = None) -> dict[str, int]:
     if problems:
         raise CheckError(problems)
     return counts
+
+
+def _check_season_tables(
+    sport: Sport,
+    tables: Sequence[SeasonTable],
+    season_by_id: dict[int, Season],
+    competition_ids: set[int],
+    team_ids: set[int],
+    problems: list[str],
+) -> None:
+    """The rules every season table obeys (T78): references resolve, Maccabi is in it once, the
+    headings fall inside it, and the tables of a season are numbered 1, 2, 3 in file order."""
+    name = f"{sport.value}/season_tables.json"
+    keys = [(table.season_id, table.order) for table in tables]
+    if keys != sorted(keys):
+        problems.append(f"{name}: tables are not sorted by season and order")
+    if len(set(keys)) != len(keys):
+        problems.append(f"{name}: a season has two tables with one order")
+    pages = Counter(table.wiki_page_id for table in tables)
+    problems += [f"{name}: wiki_page_id {i} used {n} times" for i, n in pages.items() if n > 1]
+    next_order: dict[int, int] = {}
+    for table in tables:
+        where = f"{name} page {table.wiki_page_id}"
+        if table.season_id not in season_by_id:
+            problems.append(f"{where}: season {table.season_id} does not exist")
+        if table.competition_id not in competition_ids:
+            problems.append(f"{where}: competition {table.competition_id} does not exist")
+        next_order[table.season_id] = next_order.get(table.season_id, 0) + 1
+        if table.order != next_order[table.season_id]:
+            problems.append(f"{where}: order {table.order} is not the next one of its season")
+        if table.first_place < 1 or not table.rows:
+            problems.append(f"{where}: no rows, or a first place below 1")
+        maccabi = [row for row in table.rows if row.name == MACCABI_NAME]
+        if len(maccabi) != 1 or maccabi[0].team_id is not None:
+            problems.append(f"{where}: Maccabi is not in the table once, as no club")
+        problems += [
+            f"{where}: team {row.team_id} does not exist"
+            for row in table.rows
+            if row.team_id is not None and row.team_id not in team_ids
+        ]
+        starts = [group.first_row for group in table.groups]
+        if starts != sorted(set(starts)) or any(not 0 <= s < len(table.rows) for s in starts):
+            problems.append(f"{where}: the headings are not in order inside the table")
+        if min(table.relegated, table.test_teams) < 0 or (
+            table.relegated + table.test_teams >= len(table.rows) and table.relegated
+        ):
+            problems.append(f"{where}: more teams going down or to the test games than rows")
 
 
 def _check_songs(sport: Sport, songs: Sequence[Song], problems: list[str]) -> None:

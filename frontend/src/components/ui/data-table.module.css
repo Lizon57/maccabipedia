@@ -42,6 +42,30 @@
   background: var(--color-bg-surface);
 }
 
+/* A table with a footer: the border and the corners are the frame's, the footer sits under the rows. */
+.frame {
+  overflow: clip;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+}
+
+.bare {
+  border: 0;
+  border-radius: 0;
+}
+
+/* The frame clips, so the focus ring of the scroll region is drawn inside it. */
+.bare:focus-visible {
+  outline-offset: -3px;
+  box-shadow: none;
+}
+
+.footer {
+  padding: var(--space-3);
+  border-block-start: 1px solid var(--color-border-soft);
+}
+
 .tint > * {
   background: var(--color-bg-tint);
 }
@@ -129,7 +153,7 @@
 }
 
 /* A table with nothing to scroll (`SideScroll` marks it `data-fits`) needs no hint at any width. */
-.wrap:has(> .scroll[data-fits]) > .hint {
+.wrap:has(.scroll[data-fits]) > .hint {
   display: none;
 }
 

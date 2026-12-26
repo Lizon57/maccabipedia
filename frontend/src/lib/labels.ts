@@ -8,6 +8,8 @@ import type {
   PositionName,
   ResultName,
   Sport,
+  TableColumnName,
+  TableGroupKind,
   TitleName,
 } from "./api/types";
 import { formatNumber } from "./format";
@@ -560,3 +562,56 @@ export function topScorerNotEnoughText(sport: Sport): string {
 }
 /** The accessible name of the leaders' cards, which swipe sideways on a phone. */
 export const LEADERS_CARDS_LABEL = "קלפי השיאנים, אפשר לגלול הצידה";
+
+// ---- Season tables (T78) ----
+
+export const TABLES_TITLE = "טבלאות";
+export const TOC_TABLES_SHORT = "טבלאות";
+export const TABLES_TABS_LABEL = "בחירת טבלה";
+export const TABLE_LEAGUE_STAGE = "טבלת הליגה";
+export const TABLE_REGULAR_SEASON = "העונה הסדירה";
+export const TABLE_NOTES_LABEL = "הערות לטבלה";
+export const TABLE_PLACE_HEAD = "מקום";
+export const TABLE_TEAM_HEAD = "קבוצה";
+export const TABLE_PLAYOFF = "פלייאוף";
+export const TABLE_PLAY_IN = "פליי-אין";
+
+/** The pill on the strip: "מקום 1 מתוך 14"; the table that holds only its last rows has no total. */
+export function tablePlaceText(place: number, total: number | null): string {
+  return total === null
+    ? `מקום ${formatNumber(place)}`
+    : `מקום ${formatNumber(place)} מתוך ${formatNumber(total)}`;
+}
+
+/** The heading above a group of rows; a running season has the two that mark the line only. */
+export const TABLE_GROUP_LABEL: Record<
+  Exclude<TableGroupKind, "playoff" | "play_in">,
+  { done: string; running: string }
+> = {
+  advanced: { done: "העפילו", running: "העפילו" },
+  not_advanced: { done: "לא העפילו", running: "מתחת לקו ההעפלה" },
+  relegated: { done: "ירדו ליגה", running: "מקומות הירידה" },
+  test: { done: "למשחקי מבחן", running: "למשחקי מבחן" },
+};
+
+/** A column's head: the short word (phones, `aria-hidden`) and the full one (read, and seen from 48rem).
+ * The `scored` column's words depend on the sport. */
+export type TableColumnWords = { short: string; full: string };
+const TABLE_COLUMN: Record<Exclude<TableColumnName, "scored">, TableColumnWords> = {
+  played: { short: "מש׳", full: "משחקים" },
+  won: { short: "נצ׳", full: "ניצחונות" },
+  drawn: { short: "ת׳", full: "תיקו" },
+  lost: { short: "הפ׳", full: "הפסדים" },
+  sets: { short: "מער׳", full: "מערכות" },
+  difference: { short: "הפרש", full: "הפרש" },
+  points: { short: "נק׳", full: "נקודות" },
+};
+const TABLE_SCORED: Record<Sport, TableColumnWords> = {
+  football: { short: "שע׳", full: "שערים" },
+  basketball: { short: "סל׳", full: "סלים" },
+  volleyball: { short: "נק״ק", full: "נקודות קטנות" },
+};
+
+export function tableColumnWords(column: TableColumnName, sport: Sport): TableColumnWords {
+  return column === "scored" ? TABLE_SCORED[sport] : TABLE_COLUMN[column];
+}

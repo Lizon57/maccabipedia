@@ -38,6 +38,7 @@ from maccabipedia.dataset.tables import (
     boxscores,
     competitions,
     games,
+    season_tables,
     seasons,
     songs,
     squads,
@@ -86,18 +87,22 @@ def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def read_raw(data_dir: Path, refusals: list[Refusal]) -> tuple[list[RawFile], str, set[int]]:
+def read_raw(
+    data_dir: Path, refusals: list[Refusal]
+) -> tuple[list[RawFile], str, set[int], list[Row]]:
     """Read every file the raw manifest lists: check its hash and row count, decode its strings.
 
     A problem is appended to ``refusals`` (stage ``read``): a file with a wrong hash or count is
     still read, a row whose strings cannot be decoded is left out. Also returns the ``_pageID``
-    of every row left out.
+    of every row left out, and the rows of the one file that has no sport (the season tables, T78:
+    kept apart so that ``RawFile.sport`` is always a sport).
     """
     cargo = data_dir / "raw" / "cargo"
     manifest_bytes = (cargo / "manifest.json").read_bytes()
     manifest = json.loads(manifest_bytes)
     files: list[RawFile] = []
     dropped: set[int] = set()
+    table_rows: list[Row] = []
 
     def refuse(table: str, page_id: int | None, page_name: str, value: str) -> None:
         refusals.append(Refusal("refusal", "read", table, page_id, page_name, value))
@@ -131,8 +136,14 @@ def read_raw(data_dir: Path, refusals: list[Refusal]) -> tuple[list[RawFile], st
                     name if isinstance(name, str) else "",
                     f"{table} {raw_row.get('_pageID')}: {error}",
                 )
+        if entry["sport"] is None:
+            if table == season_tables.SEASON_TABLES_TABLE:
+                table_rows.extend(rows)
+            else:
+                refuse(table, None, "", f"{entry['path']}: no sport, and not the season tables")
+            continue
         files.append(RawFile(table, Sport(entry["sport"]), entry["season"], rows))
-    return files, _sha256(manifest_bytes), dropped
+    return files, _sha256(manifest_bytes), dropped, table_rows
 
 
 @dataclass
@@ -254,6 +265,7 @@ def _ids_and_models(
     parts: boxscores.Parts,
     squad_parts: squads.SquadParts,
     song_parts: songs.SongParts,
+    table_parts: season_tables.TableParts,
 ) -> tuple[IdRegistry, dict[str, Sequence[BaseModel]]]:
     """Phases 2 and 3: give every kept entity its ID (one space), then make the rows of every
     output file, in a fixed order."""
@@ -296,6 +308,7 @@ def _ids_and_models(
     outputs.update(boxscores.rows(parts, decoded, registry))
     outputs.update(squads.rows(squad_parts, registry))
     outputs.update(songs.rows(song_parts, registry))
+    outputs.update(season_tables.rows(table_parts, registry))
     return registry, outputs
 
 
@@ -369,6 +382,45 @@ def _game_seasons(raw_files: Sequence[RawFile]) -> dict[Sport, set[str]]:
     }
 
 
+def _season_tables(
+    table_rows: Sequence[Row],
+    decoded: Mapping[Sport, Sequence[DecodedGame]],
+    entries: Mapping[Sport, Sequence[achievements.AchievementDraft]],
+    drafts: _Drafts,
+    lookups: Mapping[Sport, tuple[Lookup, Lookup, Lookup]],
+    problems: list[str],
+) -> season_tables.TableParts:
+    """T78: the season tables, for the seasons that have a page and the competitions that played in
+    them. A line says how many team names have no club we met (they are shown as plain text)."""
+    seasons: dict[Sport, set[str]] = {}
+    played_in: dict[Sport, dict[str, set[str]]] = {}
+    for sport in SPORT_ORDER:
+        seasons[sport] = set()
+        played_in[sport] = {}
+        for label, name in [
+            *((g.season_label, g.competition_name) for g in decoded[sport]),
+            *((e.season_label, e.competition_name) for e in entries[sport]),
+        ]:
+            seasons[sport].add(label)
+            played_in[sport].setdefault(match_key(name), set()).add(label)
+    parts = season_tables.collect(
+        table_rows,
+        seasons,
+        drafts.competitions,
+        played_in,
+        drafts.teams,
+        {sport: lookups[sport][0] if sport in lookups else Lookup([]) for sport in SPORT_ORDER},
+        problems,
+    )
+    names, rows = season_tables.unmatched_names(parts)
+    if rows:
+        parts.warnings.append(
+            f"season tables: {names} team names ({rows} rows) have no club we met, "
+            "shown as plain text"
+        )
+    return parts
+
+
 def _write_checked(
     data_dir: Path,
     outputs: Mapping[str, Sequence[BaseModel]],
@@ -418,7 +470,7 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
     report = BuildReport()
     recovered: list[str] = []
     output.recover(data_dir, recovered)
-    raw_files, raw_manifest_sha, refused_pages = read_raw(data_dir, report.refusals)
+    raw_files, raw_manifest_sha, refused_pages, table_rows = read_raw(data_dir, report.refusals)
     refusals = Refusals(raw_files, report.refusals)
     if report.refusals and not dry_run:
         # Strict stops here: a damaged file or row would only cause follow-on problems below.
@@ -445,6 +497,8 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
     stage("squad")
     song_parts = songs.collect(raw_files, data_dir / "chords", problems)
     stage("songs", songs.SONGS_TABLE)
+    table_parts = _season_tables(table_rows, decoded, entries, drafts, lookups, problems)
+    stage("season_tables", season_tables.SEASON_TABLES_TABLE)
     # (stage, table, warnings), in the order the report lists them.
     warned = [
         ("drafts", "", drafts.warnings),
@@ -453,6 +507,7 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
         ("squad", "", squad_parts.warnings),
         ("title_games", title_games.TITLE_GAMES_TABLE, title_parts.warnings),
         ("songs", songs.SONGS_TABLE, song_parts.warnings),
+        ("season_tables", season_tables.SEASON_TABLES_TABLE, table_parts.warnings),
     ]
     report.warnings = [*recovered, *(text for _, _, texts in warned for text in texts)]
     for name, table, texts in warned:
@@ -462,7 +517,7 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
     if refused and not dry_run:
         raise BuildError(refused)
     registry, outputs = _ids_and_models(
-        data_dir, drafts, decoded, entries, title_parts, parts, squad_parts, song_parts
+        data_dir, drafts, decoded, entries, title_parts, parts, squad_parts, song_parts, table_parts
     )
     _write_checked(data_dir, outputs, registry, raw_manifest_sha, report, dry_run, accept_fall)
     return report

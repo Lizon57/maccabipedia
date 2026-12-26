@@ -44,6 +44,7 @@ RETRY_PAUSE = 0.1
 SEASON_TABLES: dict[str, str] = {
     "captains": "season_captains.json",
     "staff": "season_staff.json",
+    "tables": "season_tables.json",  # T78: a renamed renderer would empty them without a word
 }
 
 

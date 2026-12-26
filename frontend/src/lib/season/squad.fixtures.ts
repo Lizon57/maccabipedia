@@ -65,6 +65,7 @@ export function seasonWith(sport: Sport, squad: Partial<Squad>): SeasonGames {
     games: [],
     squad: { ...emptySquad(), ...squad },
     leaders: null,
+    tables: [],
     song_count: 0,
     previous: null,
     next: null,
