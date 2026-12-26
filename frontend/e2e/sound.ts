@@ -108,7 +108,7 @@ async function stillPage(page: Page): Promise<void> {
 
 /** The unbuilt menu entries ("(בקרוב)") are disabled text, held to 3:1 by design (D71); a page
  * behind them that axe can read the colour of shows it. */
-export const UNBUILT_ENTRIES = ["<bdi>תארים</bdi>", "<bdi>מכבימדיה</bdi>"].map((htmlIncludes) => ({
+export const UNBUILT_ENTRIES = ["<bdi>מכבימדיה</bdi>"].map((htmlIncludes) => ({
   rule: "color-contrast",
   htmlIncludes,
 }));

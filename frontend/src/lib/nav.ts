@@ -1,95 +1,135 @@
 // The one menu definition: drives the header panels and the phone drawer (D71).
-// A link whose page does not exist yet has href null and renders as grey text, never an <a>.
-// When a page is built, its entry becomes a link here.
+// The items are the live wiki's, in its order and words; the balls say which branches an item
+// covers there. A link whose page does not exist yet has href null and renders as grey text,
+// never an <a>. When a page is built, its entry becomes a link here.
 import type { SeasonRef, Sport } from "./api/types";
 import { SPORT_LABEL } from "./labels";
 import { SPORTS } from "./params";
 import { links } from "./routes";
 
-export type SectionId = "seasons" | "games" | "people" | "titles" | "history" | "fans" | "media";
-export type MenuLink = { label: string; href: string | null }; // null: not built yet
-export type MenuGroup = { title: string | null; links: readonly MenuLink[] };
+/** A branch (ענף) the wiki covers. Handball is not a `Sport` (D40): it has no pages here, so it
+ * exists only in the menu. */
+export type Branch = Sport | "handball";
+export const BRANCHES: readonly Branch[] = [...SPORTS, "handball"];
+export const BRANCH_LABEL: Readonly<Record<Branch, string>> = {
+  ...SPORT_LABEL,
+  handball: "כדוריד",
+};
+
+export type SectionId = "maccabi" | "people" | "fans" | "games" | "media";
+/** One ball of an entry: that branch's page, or null while it is not built. */
+export type MenuBranch = { branch: Branch; href: string | null };
+/** A line of a panel: the name stands for all branches, each ball for one. No balls: the wiki
+ * does not split the item by branch. */
+export type MenuEntry = {
+  label: string;
+  href: string | null;
+  branches: readonly MenuBranch[];
+};
 export type MenuItem =
-  | { kind: "panel"; id: SectionId; label: string; groups: readonly MenuGroup[] }
+  | {
+      kind: "panel";
+      id: SectionId;
+      label: string;
+      entries: readonly MenuEntry[];
+      /** The ball columns of the panel, in the order of BRANCHES: only those some entry has. */
+      columns: readonly Branch[];
+    }
   | { kind: "plain"; id: SectionId; label: string; href: string | null };
 export type Menu = { beforeSymbol: readonly MenuItem[]; afterSymbol: readonly MenuItem[] };
-
-const soon = (label: string): MenuLink => ({ label, href: null });
-
-const SEARCH_GAME = soon("חיפוש משחק");
-const STATS = soon("סטטיסטיקות");
 
 /** The latest seasons of each sport, newest first (from the seasons list; empty if it failed). */
 export type LatestSeasons = Readonly<Record<Sport, readonly SeasonRef[]>>;
 
-// Each sport's column: its latest seasons as links (a number like 1976/77 keeps its order in
-// RTL), then the grey "כל העונות" (the seasons list page, T09).
-function seasonsGroup(sport: Sport, latest: readonly SeasonRef[]): MenuGroup {
-  const seasonLinks = latest.map(
-    (season): MenuLink => ({ label: season.label, href: links.season(sport, season.slug) }),
+const LETTERS: Readonly<Record<string, Branch>> = {
+  f: "football",
+  b: "basketball",
+  v: "volleyball",
+  h: "handball",
+};
+
+/** The branches an item has on the wiki, as letters (f football, b basketball, v volleyball,
+ * h handball). */
+function branchesOf(letters: string): Branch[] {
+  return [...letters].map((letter) => {
+    const branch = LETTERS[letter];
+    if (branch === undefined) throw new Error(`unknown branch letter ${letter}`);
+    return branch;
+  });
+}
+
+type Spec = {
+  label: string;
+  /** The wiki's branches for the item ("" for none). */
+  branches: string;
+  href?: string | null;
+  branchHref?: (branch: Branch) => string | null;
+};
+
+function panel(id: SectionId, label: string, specs: readonly Spec[]): MenuItem {
+  const entries = specs.map(
+    (spec): MenuEntry => ({
+      label: spec.label,
+      href: spec.href ?? null,
+      branches: branchesOf(spec.branches).map((branch) => ({
+        branch,
+        href: spec.branchHref?.(branch) ?? null,
+      })),
+    }),
   );
-  return { title: `עונות ${SPORT_LABEL[sport]}`, links: [...seasonLinks, soon("כל העונות")] };
+  const columns = BRANCHES.filter((branch) =>
+    entries.some((entry) => entry.branches.some((ball) => ball.branch === branch)),
+  );
+  return { kind: "panel", id, label, entries, columns };
 }
 
 export function buildMenu(latest: LatestSeasons): Menu {
-  const seasons: MenuItem = {
-    kind: "panel",
-    id: "seasons",
-    label: "עונות",
-    groups: [
-      ...SPORTS.map((sport) => seasonsGroup(sport, latest[sport])),
-      { title: "חיפוש ונתונים", links: [SEARCH_GAME, STATS, soon("מפעלים")] },
-    ],
+  // Until the seasons portal (T09) a season ball opens the newest season of its branch (empty
+  // list when the menu failed to load: the ball is grey).
+  const newestSeason = (branch: Branch): string | null => {
+    if (branch === "handball") return null;
+    const newest = latest[branch][0];
+    return newest === undefined ? null : links.season(branch, newest.slug);
   };
-  const games: MenuItem = {
-    kind: "panel",
-    id: "games",
-    label: "משחקים",
-    groups: [{ title: null, links: [SEARCH_GAME, STATS] }],
-  };
-  const people: MenuItem = {
-    kind: "panel",
-    id: "people",
-    label: "שחקנים וצוות",
-    groups: [{ title: null, links: [soon("שחקנים"), soon("אנשי צוות")] }],
-  };
-  const titles: MenuItem = { kind: "plain", id: "titles", label: "תארים", href: null };
-  const history: MenuItem = {
-    kind: "panel",
-    id: "history",
-    label: "ההיסטוריה",
-    groups: [{ title: null, links: [soon("ההיסטוריה"), soon("מתקנים"), soon("מדים")] }],
-  };
-  const fans: MenuItem = {
-    kind: "panel",
-    id: "fans",
-    label: "אוהדים ותרבות",
-    groups: [
-      {
-        title: null,
-        links: [
-          { label: "שירים", href: links.songs() },
-          soon("כרטיסים ומנויים"),
-          soon("כרזות"),
-          soon("קלפים ומדבקות"),
-          soon("תפאורות"),
-          soon("ארגונים"),
-          soon("ספריה"),
-          soon("פנזינים"),
-        ],
-      },
-    ],
-  };
+  const songsOf = (branch: Branch): string | null =>
+    branch === "handball" ? null : links.songs({ sport: branch });
+
+  const maccabi = panel("maccabi", "מכבי תל אביב", [
+    { label: "ההיסטוריה", branches: "f" },
+    { label: "עונות", branches: "fbv", branchHref: newestSeason },
+    { label: "מתקנים", branches: "fv" },
+    { label: "מפעלים", branches: "fbv" },
+    { label: "מדים", branches: "fbvh" },
+    { label: "תארים", branches: "fbvh" },
+  ]);
+  const people = panel("people", "שחקנים וצוות", [
+    { label: "שחקנים", branches: "fbv" },
+    { label: "אנשי צוות", branches: "fv" },
+  ]);
+  const fans = panel("fans", "אוהדים ותרבות", [
+    { label: "שירים", branches: "fbv", href: links.songs(), branchHref: songsOf },
+    { label: "כרטיסים ומנויים", branches: "fbv" },
+    { label: "כרזות", branches: "fbvh" },
+    { label: "קלפים ומדבקות", branches: "fb" },
+    { label: "תפאורות", branches: "" },
+    { label: "ארגונים", branches: "" },
+    { label: "ספריה", branches: "fb" },
+    { label: "פנזינים", branches: "" },
+  ]);
+  const games = panel("games", "משחקים", [
+    { label: "חיפוש משחק", branches: "fbv" },
+    { label: "סטטיסטיקות", branches: "f" },
+  ]);
   const media: MenuItem = { kind: "plain", id: "media", label: "מכבימדיה", href: null };
-  return { beforeSymbol: [seasons, games, people], afterSymbol: [titles, history, fans, media] };
+  return { beforeSymbol: [maccabi, people, fans], afterSymbol: [games, media] };
 }
 
 // Each section's pages, by path; a section adds its pattern when its first page is built.
 const SECTION_PATHS: readonly (readonly [RegExp, SectionId])[] = [
   // A game page: /<sport>/games/<id>.
   [new RegExp(`^/(${SPORTS.join("|")})/games/[1-9]\\d*$`), "games"],
-  // A season page: /<sport>/seasons/<slug>.
-  [new RegExp(`^/(${SPORTS.join("|")})/seasons/\\d{4}(-\\d{2})?$`), "seasons"],
+  // A season page: /<sport>/seasons/<slug>, under the Maccabi heading (עונות is its item).
+  [new RegExp(`^/(${SPORTS.join("|")})/seasons/\\d{4}(-\\d{2})?$`), "maccabi"],
   // A player page: /players/<id>.
   [/^\/players\/[1-9]\d*$/, "people"],
   // The songs portal and a song page: /songs, /songs/<id>.

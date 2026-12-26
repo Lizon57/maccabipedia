@@ -1,4 +1,5 @@
 import type { ReactElement, ReactNode } from "react";
+import type { Branch } from "@/lib/nav";
 
 type IconProps = { size?: number };
 
@@ -63,6 +64,23 @@ export function VolleyballIcon({ size = 17 }: IconProps) {
     </Icon>
   );
 }
+
+export function HandballIcon({ size = 17 }: IconProps) {
+  return (
+    <Icon size={size} strokeWidth={1.9}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 8l3.5 2v4L12 16l-3.5-2v-4zM12 8V3M15.5 10l4.3-2.5M15.5 14l4.3 2.5M12 16v5M8.5 14l-4.3 2.5M8.5 10L4.2 7.5" />
+    </Icon>
+  );
+}
+
+/** The ball of each branch: the menu and the sport chips use the same drawings. */
+export const BRANCH_ICON: Readonly<Record<Branch, (props: IconProps) => ReactElement>> = {
+  football: FootballIcon,
+  basketball: BasketballIcon,
+  volleyball: VolleyballIcon,
+  handball: HandballIcon,
+};
 
 export function ChevronIcon({ size = 14 }: IconProps) {
   return (

@@ -1,11 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cx } from "@/lib/cx";
-import type { Menu, MenuItem } from "@/lib/nav";
-import { sectionForPath } from "@/lib/nav";
-import { ChevronIcon, CloseIcon, MenuIcon } from "./icons";
+import type { Branch, Menu, MenuEntry, MenuItem } from "@/lib/nav";
+import { BRANCH_LABEL, sectionForPath } from "@/lib/nav";
+import { BRANCH_ICON, ChevronIcon, CloseIcon, MenuIcon } from "./icons";
 import { MenuLink } from "./menu-link";
 import styles from "./site-nav.module.css";
 
@@ -14,6 +15,33 @@ import styles from "./site-nav.module.css";
 const DESKTOP_QUERY = "(min-width: 75rem)";
 const NAV_ID = "site-nav";
 const SCROLL_KEYS = new Set([" ", "PageUp", "PageDown", "Home", "End", "ArrowUp", "ArrowDown"]);
+
+/** One ball of a row: a link to that branch, or grey and hidden from screen readers while its page
+ * is not built (the grey name says "(בקרוב)" once). The link is named by the item and the branch,
+ * as no branch title stands above the columns. */
+function Ball({ entry, branch }: { entry: MenuEntry; branch: Branch }) {
+  const Icon = BRANCH_ICON[branch];
+  const ball = entry.branches.find((candidate) => candidate.branch === branch);
+  if (ball === undefined) return <span className={styles.ball} aria-hidden="true" />;
+  if (ball.href === null) {
+    return (
+      <span className={styles.ball} aria-hidden="true">
+        <Icon size={24} />
+      </span>
+    );
+  }
+  const name = `${entry.label}, ${BRANCH_LABEL[branch]}`;
+  return (
+    <Link
+      href={ball.href}
+      className={cx(styles.ball, styles["ball-link"])}
+      aria-label={name}
+      title={name}
+    >
+      <Icon size={24} />
+    </Link>
+  );
+}
 
 function Entry({
   item,
@@ -47,22 +75,18 @@ function Entry({
           </span>
         </summary>
         <div className={styles.panel}>
-          <div className={styles["panel-inner"]}>
-            {item.groups.map((group) => (
-              <div key={group.title ?? item.id} className={styles.group}>
-                {group.title !== null && <h3 className={styles["group-title"]}>{group.title}</h3>}
-                <ul className={styles.links}>
-                  {group.links.map((link) => (
-                    <li key={link.label}>
-                      <MenuLink href={link.href} className={styles.link}>
-                        <bdi>{link.label}</bdi>
-                      </MenuLink>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+          <ul className={styles.entries}>
+            {item.entries.map((entry) => (
+              <li key={entry.label} className={styles.entry}>
+                <MenuLink href={entry.href} className={styles.name}>
+                  <bdi>{entry.label}</bdi>
+                </MenuLink>
+                {item.columns.map((branch) => (
+                  <Ball key={branch} entry={entry} branch={branch} />
+                ))}
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </details>
     </li>
@@ -223,7 +247,7 @@ export function SiteNav({
     for (const element of behind) if (element) element.inert = true;
     if (!nav.querySelector("details[open]")) {
       const section = nav.querySelector<HTMLDetailsElement>(
-        `details[data-section="${currentSection ?? "seasons"}"]`,
+        `details[data-section="${currentSection ?? ""}"]`,
       );
       (section ?? nav.querySelector<HTMLDetailsElement>("details"))?.setAttribute("open", "");
     }

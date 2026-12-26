@@ -102,7 +102,7 @@ test("a player's chosen view is still chosen after a menu link and Back", async 
   await expect(byCompetition).toHaveAttribute("aria-selected", "true");
   // Away by a link of the menu (a new visit), then Back.
   const season = paths.season("football", "2021-22");
-  await page.locator("header summary", { hasText: "עונות" }).first().click();
+  await page.locator("header summary", { hasText: "מכבי תל אביב" }).first().click();
   await page.getByRole("navigation", { name: "תפריט ראשי" }).locator(`a[href="${season}"]`).click();
   await expect(page).toHaveURL(new RegExp(`${season}$`));
   await page.goBack();
@@ -174,7 +174,7 @@ test.describe("Back after a link to a place on the page", () => {
   /** Away by a link of the menu (a router link, a new visit), to a page with another h1. */
   async function leaveBySiteLink(page: Page): Promise<void> {
     const other = paths.season("football", "2021-22");
-    await page.locator("header summary", { hasText: "עונות" }).first().click();
+    await page.locator("header summary", { hasText: "מכבי תל אביב" }).first().click();
     await page
       .getByRole("navigation", { name: "תפריט ראשי" })
       .locator(`a[href="${other}"]`)

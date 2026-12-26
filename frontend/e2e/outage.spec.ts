@@ -253,12 +253,20 @@ test.describe("the API stopped, hung, on another contract, or with new data", ()
     const unseen = paths.season("football", "1993-94");
     const context = await browser.newContext();
     try {
+      // The menu has no link to an older season: the way there is the season page's own link to
+      // its neighbour. A prefetch would make the web server see that page before the failure.
+      await context.route("**/*", (route) =>
+        route.request().headers()["next-router-prefetch"] ? route.abort() : route.continue(),
+      );
       const page = await context.newPage();
-      await page.goto(`${web}/`);
+      await page.goto(`${web}${seen.season}`);
       await ready(page);
       await standIn.setMode("failing");
-      // The link is shut away in the menu: the click is sent to the link itself.
-      await page.locator(`a[href="${unseen}"]`).first().dispatchEvent("click");
+      await page
+        .getByRole("navigation", { name: "עונות סמוכות" })
+        .first()
+        .locator(`a[href="${unseen}"]`)
+        .click();
       await expect(page.getByRole("heading", { level: 1, name: UNAVAILABLE })).toBeVisible();
       await expect(page.getByRole("link", { name: "נסו שוב" })).toBeVisible();
       await expect(page.getByRole("link", { name: "לעמוד הראשי", exact: true })).toBeVisible();

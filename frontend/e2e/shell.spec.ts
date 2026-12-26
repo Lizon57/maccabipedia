@@ -26,16 +26,23 @@ test.describe("the frame of every page", () => {
     await expect(page.locator("#main-content")).toBeAttached();
   });
 
-  test("the menu lists the seasons of the sample, as links @smoke", async ({ page }) => {
+  test("the menu opens the newest season of each branch, by a ball named for both @smoke", async ({
+    page,
+  }) => {
     await open(page, "/");
     const nav = page.getByRole("navigation", { name: "תפריט ראשי" });
-    for (const href of [
-      paths.season("football", "2021-22"),
-      paths.season("basketball", "2025-26"),
-      paths.season("volleyball", "2022-23"),
-    ]) {
-      await expect(nav.locator(`a[href="${href}"]`)).toHaveCount(1);
+    for (const [sport, slug, branch] of [
+      ["football", "2021-22", "כדורגל"],
+      ["basketball", "2025-26", "כדורסל"],
+      ["volleyball", "2022-23", "כדורעף"],
+    ] as const) {
+      const ball = nav.locator(`a[href="${paths.season(sport, slug)}"]`);
+      await expect(ball).toHaveCount(1);
+      await expect(ball).toHaveAttribute("aria-label", `עונות, ${branch}`);
+      await expect(ball).toHaveAttribute("title", `עונות, ${branch}`);
     }
+    // An older season has no link in the menu (the seasons portal is T09).
+    await expect(nav.locator(`a[href="${paths.season("football", "1993-94")}"]`)).toHaveCount(0);
     await expect(page.locator('a[href="#"]')).toHaveCount(0);
   });
 
@@ -132,11 +139,56 @@ test.describe("the header on a laptop", () => {
     expect(took, "header links that took focus").toBeGreaterThan(0);
   });
 
+  test("a panel hangs under its heading, away from the disc, with 44px balls in fixed columns", async ({
+    page,
+  }) => {
+    await open(page, paths.season("football", "2021-22"));
+    // A season page marks the Maccabi heading.
+    await expect(page.locator("#site-nav [aria-current]")).toHaveText("מכבי תל אביב");
+    const box = async (selector: string) => {
+      const found = await page.locator(selector).first().boundingBox();
+      if (found === null) throw new Error(`no box for ${selector}`);
+      return found;
+    };
+    const heading = (name: string) => `header summary:has-text("${name}")`;
+    const panelOf = (name: string) => `header details:has(summary:has-text("${name}")) > div`;
+
+    await page.locator(heading("מכבי תל אביב")).click();
+    const first = await box(panelOf("מכבי תל אביב"));
+    const firstHeading = await box(heading("מכבי תל אביב"));
+    // Its start edge under the heading's start edge, so the panel runs away from the right margin.
+    expect(Math.abs(first.x + first.width - (firstHeading.x + firstHeading.width))).toBeLessThan(2);
+    for (const ball of await page.locator(`${panelOf("מכבי תל אביב")} a[aria-label]`).all()) {
+      const size = await ball.boundingBox();
+      expect(size?.width).toBeGreaterThanOrEqual(44);
+      expect(size?.height).toBeGreaterThanOrEqual(44);
+    }
+    // History has football only, seasons three: both rows keep four columns (name, then one cell each).
+    const cells = (name: string) =>
+      page.locator(`${panelOf("מכבי תל אביב")} li:has(bdi:text-is("${name}")) > *`);
+    await expect(cells("ההיסטוריה")).toHaveCount(5);
+    await expect(cells("עונות")).toHaveCount(5);
+
+    // The last heading before the symbol: its panel opens away from the disc (to the page's left).
+    await page.locator(heading("אוהדים ותרבות")).click();
+    const fans = await box(panelOf("אוהדים ותרבות"));
+    const fansHeading = await box(heading("אוהדים ותרבות"));
+    expect(Math.abs(fans.x - fansHeading.x)).toBeLessThan(2);
+    const disc = await box('header a[aria-label^="מכביפדיה"]');
+    expect(fans.x).toBeGreaterThan(disc.x + disc.width);
+
+    // A panel with no handball anywhere has no fourth column.
+    await page.locator(heading("משחקים")).click();
+    await expect(
+      page.locator(`${panelOf("משחקים")} li:has(bdi:text-is("חיפוש משחק")) > *`),
+    ).toHaveCount(4);
+  });
+
   test("an open menu holds the page still", async ({ page }) => {
     await open(page, paths.season("football", "1976-77"));
     await wheel(page, 500);
     const y = await page.evaluate(() => window.scrollY);
-    await page.locator("header summary", { hasText: "עונות" }).first().click();
+    await page.locator("header summary", { hasText: "מכבי תל אביב" }).first().click();
     await expect(page.locator("header details[open]")).toHaveCount(1);
     await page.mouse.move(600, 600);
     await page.mouse.wheel(0, 700);
@@ -188,6 +240,25 @@ test.describe("the header on a phone", () => {
     await page.evaluate(() => window.scrollTo(0, 900));
     await expect(header).toHaveAttribute("data-slim", "");
     await expect(page.getByText("מכביפדיה", { exact: true })).toBeHidden();
+  });
+
+  test("the drawer opens the current section, else the first, with no sideways scroll", async ({
+    page,
+  }) => {
+    for (const [address, section] of [
+      [paths.season("football", "2021-22"), "maccabi"],
+      [await gamePath("football", 8254), "games"],
+      ["/", "maccabi"],
+    ] as const) {
+      await open(page, address);
+      await page.getByRole("button", { name: "פתיחת התפריט" }).click();
+      await expect(page.locator("header details[open]")).toHaveAttribute("data-section", section);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+        address,
+      ).toBe(true);
+      await page.keyboard.press("Escape");
+    }
   });
 
   test("Tab and Shift+Tab stay in the open menu, never reaching the page behind", async ({

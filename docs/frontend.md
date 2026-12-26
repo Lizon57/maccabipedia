@@ -6,8 +6,8 @@ Status: current. A standalone pnpm project beside `backend/` (D67); commands run
 
 | Command | Does |
 |---|---|
-| `pnpm dev` / `build` / `start` | Next on port 3000; repo root `pnpm dev`: dev loop |
-| `pnpm check` | The gate: `lint` (Biome and `check-rtl.mjs`: left / right CSS fails, `rtl-ok` marks an exception), `api:types:check`, `typecheck`, `test` |
+| `pnpm dev` / `build` / `start` | Next on port 3000 |
+| `pnpm check` | The gate: `lint` (Biome and `check-rtl.mjs`: `rtl-ok` marks an exception), `api:types:check`, `typecheck`, `test` |
 | `pnpm api:types` / `api:types:check` | Regenerate / verify `schema.gen.ts` (types and `OPENAPI_SHA256`) from `backend/openapi.json`. After an API schema change: `uv run mp-api openapi`, then this; until both, the gate answers 503 |
 | `node scripts/page-check.mjs <page>...` | Look at pages of a running site ("Page check") |
 
@@ -15,9 +15,9 @@ Status: current. A standalone pnpm project beside `backend/` (D67); commands run
 
 | Path | What |
 |---|---|
-| `src/app/` | Routes. `layout.tsx` owns the skip link, the header and one full-width `<main>`: pages never add their own `<main>` and put content in `PageColumn`. The error pages: "The gate" |
+| `src/app/` | Routes. `layout.tsx` owns the skip link, header and one full-width `<main>`: pages add no `<main>`, content goes in `PageColumn`. The error pages: "The gate" |
 | `src/lib/api/` | `schema.gen.ts` is generated, never edited; `client.ts`: the one server-side `no-store` client (D68) |
-| `src/lib/` | Flat shared helpers; `routes.ts` is the URL table (D74: flip `BUILT.<kind>` when a page lands) |
+| `src/lib/` | Flat shared helpers; `routes.ts` is the URL table (D74) |
 | `src/lib/<page>/`, `src/components/<page>/` | A page's view-models and blocks (D91); shared blocks in `ui/`, the header in `shell/` |
 
 ## Design tokens (D87)
@@ -32,8 +32,8 @@ Status: current. A standalone pnpm project beside `backend/` (D67); commands run
 
 A header only (footer: T16); what it shows: `pages/shell.md`. One DOM serves both layouts.
 
-- **Menu:** defined only in `lib/nav.ts`. An entry with `href: null` is a page not built: grey text with a screen-reader "(בקרוב)", never an `<a>`. To mark a page built, set its `href` from `routes.links`.
-- **Seasons in the menu:** `/api/menu`, one small kept answer. A failed load leaves only "כל העונות"; the layout reads `headers()` first, so every page is per request and `next build` needs no API.
+- **Menu:** defined only in `lib/nav.ts`. A name or ball with `href: null` is a page not built: grey, never an `<a>`; a grey name tells screen readers "(בקרוב)", a grey ball is hidden from them. Built pages set `href` from `routes.links`; a branch outside `Sport` (handball, D40) is menu-only.
+- **Seasons in the menu:** the "עונות" balls open each sport's newest season from `/api/menu` (a kept answer; T09 replaces it). A failed load greys them; the layout reads `headers()` first, so pages are per request and `next build` needs no API.
 - **Sticky header (D120):** it keeps its full room, so nothing moves; `--header-stuck` is how much stays, read by `scroll-padding`; 0 without scripts.
 
 ## The gate and the error pages (D108, D132)

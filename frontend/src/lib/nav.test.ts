@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SeasonRef } from "./api/types";
-import { buildMenu, type LatestSeasons, type Menu, type MenuLink, sectionForPath } from "./nav";
+import { type Branch, buildMenu, type LatestSeasons, type Menu, sectionForPath } from "./nav";
 import { SPORTS } from "./params";
 import { links } from "./routes";
 
@@ -15,64 +15,148 @@ const LATEST: LatestSeasons = {
   volleyball: [],
 };
 
-const buildEmpty = () => buildMenu(EMPTY);
-
-function allLinks(menu: Menu): MenuLink[] {
-  return [...menu.beforeSymbol, ...menu.afterSymbol].flatMap((item) =>
-    item.kind === "panel"
-      ? item.groups.flatMap((g) => [...g.links])
-      : [{ label: item.label, href: item.href }],
-  );
-}
+const items = (menu: Menu) => [...menu.beforeSymbol, ...menu.afterSymbol];
+const panels = (menu: Menu) => items(menu).flatMap((item) => (item.kind === "panel" ? [item] : []));
+const entry = (menu: Menu, label: string) => {
+  const found = panels(menu)
+    .flatMap((panel) => panel.entries)
+    .find((candidate) => candidate.label === label);
+  if (found === undefined) throw new Error(`no entry ${label}`);
+  return found;
+};
+const branchesOf = (menu: Menu, label: string): Branch[] =>
+  entry(menu, label).branches.map((ball) => ball.branch);
 
 describe("buildMenu", () => {
-  it("gives each sport a seasons column with the latest seasons, then a grey כל העונות", () => {
-    const item = buildMenu(LATEST).beforeSymbol[0];
-    if (item?.kind !== "panel") throw new Error("seasons must be a panel");
-    const [football, basketball, volleyball] = item.groups;
-    expect(football?.links.map((l) => l.label)).toEqual([
-      "2021/22",
-      "1993/94",
-      "1976/77",
-      "כל העונות",
-    ]);
-    expect(football?.links[0]?.href).toBe(links.season("football", "2021-22"));
-    expect(basketball?.links.map((l) => l.label)).toEqual(["2025/26", "כל העונות"]);
-    expect(volleyball?.links).toEqual([{ label: "כל העונות", href: null }]);
-    for (const group of [football, basketball, volleyball]) {
-      expect(group?.links.at(-1)).toEqual({ label: "כל העונות", href: null });
-    }
-  });
-
-  it("keeps only a grey כל העונות when the seasons list could not be loaded", () => {
-    const item = buildEmpty().beforeSymbol[0];
-    if (item?.kind !== "panel") throw new Error("seasons must be a panel");
-    const sports = item.groups.slice(0, 3);
-    expect(sports.map((g) => g.title)).toEqual(["עונות כדורגל", "עונות כדורסל", "עונות כדורעף"]);
-    for (const group of sports) {
-      expect(group.links).toEqual([{ label: "כל העונות", href: null }]);
-    }
-  });
-
-  it("splits the items around the symbol", () => {
-    const menu = buildEmpty();
-    expect(menu.beforeSymbol.map((i) => i.label)).toEqual(["עונות", "משחקים", "שחקנים וצוות"]);
-    expect(menu.afterSymbol.map((i) => i.label)).toEqual([
-      "תארים",
-      "ההיסטוריה",
+  it("is the live wiki's menu: five headings, 18 items, its words and order", () => {
+    const menu = buildMenu(EMPTY);
+    expect(menu.beforeSymbol.map((i) => i.label)).toEqual([
+      "מכבי תל אביב",
+      "שחקנים וצוות",
       "אוהדים ותרבות",
-      "מכבימדיה",
+    ]);
+    expect(menu.afterSymbol.map((i) => i.label)).toEqual(["משחקים", "מכבימדיה"]);
+    expect(panels(menu).map((p) => p.entries.map((e) => e.label))).toEqual([
+      ["ההיסטוריה", "עונות", "מתקנים", "מפעלים", "מדים", "תארים"],
+      ["שחקנים", "אנשי צוות"],
+      [
+        "שירים",
+        "כרטיסים ומנויים",
+        "כרזות",
+        "קלפים ומדבקות",
+        "תפאורות",
+        "ארגונים",
+        "ספריה",
+        "פנזינים",
+      ],
+      ["חיפוש משחק", "סטטיסטיקות"],
+    ]);
+    expect(panels(menu).flatMap((p) => p.entries)).toHaveLength(18);
+    const media = menu.afterSymbol[1];
+    expect(media).toEqual({ kind: "plain", id: "media", label: "מכבימדיה", href: null });
+  });
+
+  it("gives each item the branches the wiki has for it, in the order football, basketball, volleyball, handball", () => {
+    const menu = buildMenu(EMPTY);
+    const wiki: Record<string, string> = {
+      ההיסטוריה: "f",
+      עונות: "fbv",
+      מתקנים: "fv",
+      מפעלים: "fbv",
+      מדים: "fbvh",
+      תארים: "fbvh",
+      שחקנים: "fbv",
+      "אנשי צוות": "fv",
+      שירים: "fbv",
+      "כרטיסים ומנויים": "fbv",
+      כרזות: "fbvh",
+      "קלפים ומדבקות": "fb",
+      תפאורות: "",
+      ארגונים: "",
+      ספריה: "fb",
+      פנזינים: "",
+      "חיפוש משחק": "fbv",
+      סטטיסטיקות: "f",
+    };
+    const letter = { football: "f", basketball: "b", volleyball: "v", handball: "h" };
+    for (const [label, letters] of Object.entries(wiki)) {
+      expect(
+        branchesOf(menu, label)
+          .map((b) => letter[b])
+          .join(""),
+        label,
+      ).toBe(letters);
+    }
+  });
+
+  it("gives a panel a ball column only for the branches some entry has", () => {
+    const columns = Object.fromEntries(panels(buildMenu(EMPTY)).map((p) => [p.id, p.columns]));
+    const three = ["football", "basketball", "volleyball"];
+    expect(columns).toEqual({
+      maccabi: [...three, "handball"],
+      people: three,
+      fans: [...three, "handball"],
+      games: three,
+    });
+  });
+
+  it("opens the newest season of a branch from its עונות ball, the name stays grey until T09", () => {
+    const seasons = entry(buildMenu(LATEST), "עונות");
+    expect(seasons.href).toBeNull();
+    expect(seasons.branches).toEqual([
+      { branch: "football", href: links.season("football", "2021-22") },
+      { branch: "basketball", href: links.season("basketball", "2025-26") },
+      { branch: "volleyball", href: null },
     ]);
   });
 
-  it("has unique section ids", () => {
-    const menu = buildEmpty();
-    const ids = [...menu.beforeSymbol, ...menu.afterSymbol].map((i) => i.id);
+  it("greys every season ball when the seasons list could not be loaded", () => {
+    const seasons = entry(buildMenu(EMPTY), "עונות");
+    expect(seasons.branches.map((ball) => ball.href)).toEqual([null, null, null]);
+    // The rest of the menu is whole.
+    expect(entry(buildMenu(EMPTY), "שירים").href).toBe(links.songs());
+  });
+
+  it("opens the songs portal from the name and filtered from a ball", () => {
+    const songs = entry(buildMenu(EMPTY), "שירים");
+    expect(songs.href).toBe(links.songs());
+    expect(songs.branches).toEqual(
+      SPORTS.map((sport) => ({ branch: sport, href: links.songs({ sport }) })),
+    );
+  });
+
+  it("leaves every other entry, name and balls, grey", () => {
+    const menu = buildMenu(LATEST);
+    for (const panel of panels(menu)) {
+      for (const e of panel.entries) {
+        if (e.label === "עונות" || e.label === "שירים") continue;
+        expect(e.href, e.label).toBeNull();
+        expect(
+          e.branches.map((ball) => ball.href),
+          e.label,
+        ).toEqual(e.branches.map(() => null));
+      }
+    }
+  });
+
+  it("has unique section ids, and unique entries in a panel", () => {
+    const menu = buildMenu(EMPTY);
+    const ids = items(menu).map((i) => i.id);
     expect(new Set(ids).size).toBe(ids.length);
+    for (const panel of panels(menu)) {
+      expect(new Set(panel.entries.map((e) => e.label)).size).toBe(panel.entries.length);
+    }
   });
 
   it("every href is null, an internal path or https, never #", () => {
-    for (const { href } of allLinks(buildMenu(LATEST))) {
+    const menu = buildMenu(LATEST);
+    const hrefs = [
+      ...items(menu).flatMap((i) => (i.kind === "plain" ? [i.href] : [])),
+      ...panels(menu).flatMap((p) =>
+        p.entries.flatMap((e) => [e.href, ...e.branches.map((b) => b.href)]),
+      ),
+    ];
+    for (const href of hrefs) {
       if (href === null) continue;
       expect(href).not.toBe("#");
       expect(href.startsWith("/") || href.startsWith("https://")).toBe(true);
@@ -90,11 +174,11 @@ describe("sectionForPath", () => {
       expect(sectionForPath(`/${sport}/games/42`)).toBe("games");
     }
   });
-  it("marks a season page as the seasons section", () => {
+  it("marks a season page as the Maccabi section", () => {
     for (const sport of SPORTS) {
-      expect(sectionForPath(`/${sport}/seasons/1976-77`)).toBe("seasons");
+      expect(sectionForPath(`/${sport}/seasons/1976-77`)).toBe("maccabi");
     }
-    expect(sectionForPath("/football/seasons/1937")).toBe("seasons");
+    expect(sectionForPath("/football/seasons/1937")).toBe("maccabi");
   });
   it("marks a player page as the people section", () => {
     expect(sectionForPath("/players/12974")).toBe("people");

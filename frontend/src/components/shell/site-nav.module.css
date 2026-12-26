@@ -2,9 +2,11 @@
  * The menu. Phone layout is the base; the desktop row is added from the shell breakpoint up.
  * Placement in the header grid comes from the class names the header passes in.
  *
- * Breakpoint: 75rem (1200px). Measured (T06): the wider half of row 2 (תארים, ההיסטוריה,
- * אוהדים ותרבות, מכבימדיה) is 461.9px in Rubik, 461.9px in Heebo, 434.7px in Assistant (widest:
- * Heebo, by a hair). Needed = 2 x 461.9 + 210px symbol gap + 40px margin = 1174px, under 1200px.
+ * Breakpoint: 75rem (1200px). Measured (T74): the wider half of row 2 (מכבי תל אביב, שחקנים וצוות,
+ * אוהדים ותרבות) is 417.2px in Assistant, the site font (the other half, משחקים and מכבימדיה, is
+ * 202.7px). Needed = 2 x 417.2 + 210px symbol gap + 40px margin = 1084px, under 1200px. T06 found
+ * Heebo and Rubik about 6% wider than Assistant: still under 1200px, so no new breakpoint.
+ * A panel hangs under its own heading (not the whole row), so it adds no width to the row.
  * Change the font or the menu labels: measure again. Keep equal to DESKTOP_QUERY in site-nav.tsx
  * and to the media query in site-header.module.css.
  */
@@ -42,7 +44,7 @@
 }
 
 .side,
-.links {
+.entries {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -108,33 +110,51 @@ a.plain.current {
   --muted-text: var(--color-fg-disabled);
 }
 
-.panel-inner {
+/* A line of a panel: the name (all branches), then one fixed column per branch. */
+.entry {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  align-items: center;
+  border-block-end: 1px solid var(--color-border-soft);
 }
 
-.group-title {
-  margin: var(--space-3) 0 0;
-  color: var(--color-fg-brand);
-  font-size: var(--text-base);
-  font-weight: 700;
+.entry:last-child {
+  border-block-end: 0;
 }
 
-.link {
+.name {
   display: flex;
+  flex: 1;
   align-items: center;
   min-block-size: var(--touch-target);
   text-decoration: none;
 }
 
-a.link {
+a.name {
   color: var(--color-fg);
 }
 
-a.link:hover {
+a.name:hover {
   color: var(--color-fg-brand);
   text-decoration: underline;
+}
+
+/* A ball: grey (muted) unless it is a link; an empty one keeps its column. */
+.ball {
+  display: grid;
+  flex: 0 0 var(--touch-target);
+  place-items: center;
+  min-block-size: var(--touch-target);
+  border-radius: var(--radius-sm);
+  color: var(--muted-text, var(--color-fg-disabled));
+}
+
+.ball-link {
+  color: var(--color-fg-brand);
+}
+
+.ball-link:hover {
+  background: var(--color-bg-accent);
+  color: var(--color-fg-on-accent);
 }
 
 /* ---------- No JavaScript on a phone: no button, the menu sits inline under the header ---------- */
@@ -261,11 +281,19 @@ a.link:hover {
     backdrop-filter: blur(6px);
   }
 
-  /* Full-width white panel under the header, anchored to the nav (the row spans the header). */
+  /* A small white panel under its heading, its start edge under the heading's start edge. */
+  .side > li {
+    position: relative;
+  }
+
   .panel {
     position: absolute;
-    inset-inline: 0;
+    inset-inline: 0 auto;
     inset-block-start: calc(100% + var(--header-line));
+    inline-size: max-content;
+    min-inline-size: 17rem;
+    border-end-start-radius: var(--radius-sm);
+    border-end-end-radius: var(--radius-sm);
     z-index: var(--z-header-panel);
     /* A low window: the panel scrolls, the page cannot. */
     max-block-size: calc(
@@ -274,29 +302,15 @@ a.link:hover {
     );
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 0;
+    padding: var(--space-2) var(--space-4);
     background: var(--color-bg-surface);
     box-shadow: var(--shadow-panel);
     color: var(--color-fg);
   }
 
-  .panel-inner {
-    flex-direction: row;
-    gap: 40px; /* px-ok: optical, used once */
-    max-inline-size: 1240px;
-    margin-inline: auto;
-    padding: 28px var(--space-6); /* px-ok: no token has this value, tuned by eye */
-  }
-
-  .group {
-    min-inline-size: 140px;
-  }
-
-  .group-title {
-    margin: 0 0 var(--space-1-5);
-  }
-
-  .link {
-    padding-block: var(--space-2-5);
+  /* The last heading before the symbol: its panel starts under the heading's far edge, running
+     away from the disc. */
+  .before > li:last-child .panel {
+    inset-inline: auto 0;
   }
 }
