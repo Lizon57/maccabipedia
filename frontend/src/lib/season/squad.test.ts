@@ -96,7 +96,7 @@ describe("squadModel: cards", () => {
     expect(first({ games: 5, clean_sheets: 0 })?.clean).toBeNull();
   });
   it("writes points for basketball and volleyball", () => {
-    expect(first({ games: 52, scored: 1022 }, "basketball")?.scored).toBe("1022 נקודות");
+    expect(first({ games: 52, scored: 1022 }, "basketball")?.scored).toBe("1,022 נקודות");
     expect(first({ games: 2, scored: 1 }, "basketball")?.scored).toBe("נקודה אחת");
   });
   it("shows no points when they are unknown all season", () => {

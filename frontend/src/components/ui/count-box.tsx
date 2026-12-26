@@ -1,4 +1,5 @@
 import { cx } from "@/lib/cx";
+import { formatNumber } from "@/lib/format";
 import styles from "./count-box.module.css";
 
 type Props = {
@@ -12,7 +13,10 @@ type Props = {
 export function CountBox({ count, word, className }: Props) {
   return (
     <p className={cx(styles.box, className)}>
-      <span className={styles.number}>{count}</span> <span className={styles.word}>{word}</span>
+      <span className={styles.number}>
+        {typeof count === "number" ? formatNumber(count) : count}
+      </span>{" "}
+      <span className={styles.word}>{word}</span>
     </p>
   );
 }

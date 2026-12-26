@@ -97,6 +97,11 @@ describe("opponentModel: facts and rows", () => {
     });
   });
 
+  it("writes points of 4 digits with a comma, on both sides of the colon", () => {
+    const views = [{ ...ALL_VIEW, record: record({ games: 12, scored: 1012, conceded: 1000 }) }];
+    expect(opponentModel(twoNames({ views })).views[0]?.total.cells.scored).toBe("1,012:1,000");
+  });
+
   it("says a game with no known result counts in the games only", () => {
     const [view] = opponentModel(oneName()).views;
     expect(view?.noResult).toBe("משחק אחד בלי תוצאה ידועה");

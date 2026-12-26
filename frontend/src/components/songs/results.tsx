@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SongCard } from "@/components/ui/song-card";
 import type { SongRow } from "@/lib/api/types";
+import { formatNumber } from "@/lib/format";
 import { paths } from "@/lib/routes";
 import { FIRST_SHOWN, type Filters, MORE_SHOWN, withFilters } from "@/lib/songs/filters";
 import { MoreLink } from "./more-link";
@@ -17,7 +18,7 @@ export const cardId = (song: SongRow) => `song-${song.id}`;
 
 /** "N שירים" in Hebrew: "שיר אחד" for one. */
 export function foundText(count: number): string {
-  return count === 1 ? "שיר אחד" : `${count} שירים`;
+  return count === 1 ? "שיר אחד" : `${formatNumber(count)} שירים`;
 }
 
 /** The results, instead of the shelves, when anything is filtered: how many, a link to clear, the
@@ -62,7 +63,7 @@ export function Results({ matches, filters, pictureOf }: Props) {
       {left > 0 && next !== undefined && next !== null && (
         <div className={styles.more}>
           <MoreLink href={more} focusId={cardId(next)} className={styles["more-link"]}>
-            עוד שירים ({left})
+            עוד שירים ({formatNumber(left)})
           </MoreLink>
         </div>
       )}

@@ -1,7 +1,7 @@
 // Everything the game hero shows, as data. One pure function, so the page and the tests share it.
 // The winner comes from the API's `result` only (D66): no result rule is re-derived here.
 import type { GameDetail } from "../api/types";
-import { formatCrowd, hebrewDate, hebrewFullDate } from "../format";
+import { formatNumber, hebrewDate, hebrewFullDate } from "../format";
 import { GAME_TITLE_LABEL, homeAwayLabel, MACCABI_NAME, resultText, SPORT_LABEL } from "../labels";
 import { links, opponentHref } from "../routes";
 
@@ -94,7 +94,7 @@ export function gameHeroModel(game: GameDetail): GameHeroModel {
       { label: "תאריך", value: hebrewFullDate(game.played_on) },
       { label: "שעה", value: game.kickoff },
       { label: "מגרש", value: game.venue?.name ?? null },
-      { label: "קהל", value: game.crowd === null ? null : formatCrowd(game.crowd) },
+      { label: "קהל", value: game.crowd === null ? null : formatNumber(game.crowd) },
       { label: "סוג משחק", value: homeAwayLabel(game.home_away) },
     ],
   };

@@ -1,7 +1,7 @@
 // The player page's table columns, per sport (T29): which numbers a row shows and how each reads.
 // A cell is plain text; "–" is an unknown number, never 0 (a 0 is a real 0).
 import type { CareerTotals, PlayerPage, Sport } from "../api/types";
-import { fixed1, fixed2, formatCrowd } from "../format";
+import { fixed1, fixed2, formatNumber } from "../format";
 import { PLAYER_STAT } from "../labels";
 
 /** A table cell. `star`: a sum of the known games only (volleyball, some basketball players);
@@ -21,7 +21,7 @@ export type ColumnDef = {
 export const UNKNOWN_CELL: Cell = { text: "–" };
 
 const num = (value: number | null | undefined): Cell =>
-  value === null || value === undefined ? UNKNOWN_CELL : { text: formatCrowd(value) };
+  value === null || value === undefined ? UNKNOWN_CELL : { text: formatNumber(value) };
 
 const text = (value: string | null): Cell => (value === null ? UNKNOWN_CELL : { text: value });
 
@@ -49,7 +49,7 @@ export function perGameCell(sport: Sport, totals: CareerTotals): Cell {
 
 function shots(made: number | null, tried: number | null): Cell {
   if (made === null || tried === null) return UNKNOWN_CELL;
-  return { text: `${made}/${tried}`, ltr: true };
+  return { text: `${formatNumber(made)}/${formatNumber(tried)}`, ltr: true };
 }
 
 function column(

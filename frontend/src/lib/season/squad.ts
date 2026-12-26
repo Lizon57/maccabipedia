@@ -47,7 +47,7 @@ export type PlayerCard = {
   /** null: no badge (never "לא ידוע"). 0 is a real number. */
   number: number | null;
   games: Words;
-  /** "17 שערים" / "1022 נקודות"; null for none or unknown. */
+  /** "17 שערים" / "1,022 נקודות"; null for none or unknown. */
   scored: string | null;
   clean: Words | null;
   icons: IconKind[];

@@ -1,6 +1,7 @@
 "use client";
 
 import { cx } from "@/lib/cx";
+import { formatNumber } from "@/lib/format";
 import { NAMES_GROUP_LABEL } from "@/lib/labels";
 import styles from "./name-toggle.module.css";
 import { useOpponent } from "./opponent-scope";
@@ -25,7 +26,7 @@ export function NameToggle() {
             onClick={() => chooseName(each.name)}
           >
             <bdi className={styles.label}>{each.label}</bdi>
-            <span className={styles.count}>{each.count}</span>
+            <span className={styles.count}>{formatNumber(each.count)}</span>
           </button>
         );
       })}

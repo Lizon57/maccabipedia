@@ -8,6 +8,7 @@ import { SectionCard } from "@/components/ui/section-card";
 import { keepVisit } from "@/components/ui/use-visit-state";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
 import { cx } from "@/lib/cx";
+import { formatNumber } from "@/lib/format";
 import {
   ALL_GAMES_TITLE,
   gamesText,
@@ -112,7 +113,7 @@ export function GamesTable() {
             {ALL_GAMES_TITLE}
           </span>{" "}
           <span className={styles.count}>
-            {shown.length}
+            {formatNumber(shown.length)}
             <span className="sr-only"> {gamesWord(shown.length)}</span>
           </span>
         </span>

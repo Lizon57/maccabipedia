@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { NameLink } from "@/components/ui/name-link";
 import { useVisitState } from "@/components/ui/use-visit-state";
 import { cx } from "@/lib/cx";
+import { formatNumber } from "@/lib/format";
 import { LEADERS_LESS, leadersMoreText } from "@/lib/labels";
 import { type LeaderCardModel, MORE_ROWS, rowsOf } from "@/lib/leaders";
 import styles from "./leader-card.module.css";
@@ -59,7 +60,7 @@ export function LeaderCard({ card }: { card: LeaderCardModel }) {
             <span className={styles.name}>
               <NameLink href={row.href}>{row.name}</NameLink>
             </span>
-            <span className={styles.value}>{row.value}</span>
+            <span className={styles.value}>{formatNumber(row.value)}</span>
           </li>
         ))}
       </ol>

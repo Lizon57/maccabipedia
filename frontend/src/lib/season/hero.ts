@@ -3,7 +3,7 @@
 // order, with `title` set for a won entry, so the front end only puts words on it.
 import type { Achievement, SeasonGames, SeasonRecord, SeasonRef, Sport } from "../api/types";
 import type { CrumbItem } from "../crumbs";
-import { fixed2, monthSpan, percent, signedFixed2 } from "../format";
+import { fixed2, formatNumber, monthSpan, percent, signedFixed2 } from "../format";
 import { officialGamesText, SPORT_LABEL, TITLE_LABEL, titlesWord } from "../labels";
 import { links } from "../routes";
 
@@ -37,11 +37,11 @@ function orDash(value: string | null): string {
 }
 
 function ratio(a: number, b: number): string {
-  return `${a}:${b}`;
+  return `${formatNumber(a)}:${formatNumber(b)}`;
 }
 
 function winsFact(r: SeasonRecord): SeasonFact {
-  return { label: "ניצחונות", value: `${r.wins} (${percent(r.wins, r.games)}%)` };
+  return { label: "ניצחונות", value: `${formatNumber(r.wins)} (${percent(r.wins, r.games)}%)` };
 }
 
 // A Record over Sport: handball fails `tsc` until it is given facts. The win percent is of
@@ -49,10 +49,10 @@ function winsFact(r: SeasonRecord): SeasonFact {
 const SEASON_FACTS: Record<Sport, (r: SeasonRecord) => SeasonFact[]> = {
   football: (r) => [
     winsFact(r),
-    { label: "תיקו", value: String(r.draws) },
-    { label: "הפסדים", value: String(r.losses) },
+    { label: "תיקו", value: formatNumber(r.draws) },
+    { label: "הפסדים", value: formatNumber(r.losses) },
     { label: "שערים", value: ratio(r.scored, r.conceded) },
-    { label: "רשתות נקיות", value: String(r.clean_sheets) },
+    { label: "רשתות נקיות", value: formatNumber(r.clean_sheets) },
   ],
   basketball: (r) => {
     // Per-game figures are of the games with a score: an official game with no score
@@ -62,7 +62,7 @@ const SEASON_FACTS: Record<Sport, (r: SeasonRecord) => SeasonFact[]> = {
     const conceded = fixed2(r.conceded, scoredGames);
     return [
       winsFact(r),
-      { label: "הפסדים", value: String(r.losses) },
+      { label: "הפסדים", value: formatNumber(r.losses) },
       {
         label: "נקודות למשחק",
         value: scored === null || conceded === null ? DASH : `${scored}:${conceded}`,
@@ -72,7 +72,7 @@ const SEASON_FACTS: Record<Sport, (r: SeasonRecord) => SeasonFact[]> = {
   },
   volleyball: (r) => [
     winsFact(r),
-    { label: "הפסדים", value: String(r.losses) },
+    { label: "הפסדים", value: formatNumber(r.losses) },
     { label: "מערכות", value: ratio(r.scored, r.conceded) },
     { label: "יחס מערכות", value: orDash(fixed2(r.scored, r.conceded)) },
   ],

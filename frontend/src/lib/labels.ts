@@ -1,3 +1,4 @@
+import { formatNumber } from "./format";
 import type {
   AwardedName,
   CompetitionRef,
@@ -90,12 +91,12 @@ export const GAME_TITLE_LABEL: Record<TitleName, string> = {
 /** "35 משחקים רשמיים", "משחק רשמי אחד", "אין משחקים רשמיים". */
 export function officialGamesText(count: number): string {
   if (count === 0) return "אין משחקים רשמיים";
-  return count === 1 ? "משחק רשמי אחד" : `${count} משחקים רשמיים`;
+  return count === 1 ? "משחק רשמי אחד" : `${formatNumber(count)} משחקים רשמיים`;
 }
 
 /** "30 משחקים", "משחק אחד" (0 gives "0 משחקים"). */
 export function gamesText(count: number): string {
-  return count === 1 ? "משחק אחד" : `${count} משחקים`;
+  return count === 1 ? "משחק אחד" : `${formatNumber(count)} משחקים`;
 }
 
 /** The word under the titles number: "תואר" for one, "תארים" otherwise. */
@@ -152,42 +153,42 @@ export function playerGamesText(count: number): string {
 /** The phone form: "46 מש׳"; "לא שיחק" and "משחק אחד" as in the full form. */
 export function playerGamesShort(count: number): string {
   if (count === 0) return NEVER_PLAYED;
-  return count === 1 ? "משחק אחד" : `${count} מש׳`;
+  return count === 1 ? "משחק אחד" : `${formatNumber(count)} מש׳`;
 }
 
 /** "17 שערים", "שער אחד"; the caller leaves a zero out. */
 export function goalsText(count: number): string {
-  return count === 1 ? "שער אחד" : `${count} שערים`;
+  return count === 1 ? "שער אחד" : `${formatNumber(count)} שערים`;
 }
 
-/** "1022 נקודות", "נקודה אחת"; the caller leaves a zero out. */
+/** "1,022 נקודות", "נקודה אחת"; the caller leaves a zero out. */
 export function pointsText(count: number): string {
-  return count === 1 ? "נקודה אחת" : `${count} נקודות`;
+  return count === 1 ? "נקודה אחת" : `${formatNumber(count)} נקודות`;
 }
 
 /** "16 רשתות נקיות", "רשת נקייה אחת". */
 export function cleanSheetsText(count: number): string {
-  return count === 1 ? "רשת נקייה אחת" : `${count} רשתות נקיות`;
+  return count === 1 ? "רשת נקייה אחת" : `${formatNumber(count)} רשתות נקיות`;
 }
 
 /** The phone form: "16 ללא ספיגה". */
 export function cleanSheetsShort(count: number): string {
-  return `${count} ללא ספיגה`;
+  return `${formatNumber(count)} ללא ספיגה`;
 }
 
 /** "8 ניצחונות", "ניצחון אחד". */
 export function winsText(count: number): string {
-  return count === 1 ? "ניצחון אחד" : `${count} ניצחונות`;
+  return count === 1 ? "ניצחון אחד" : `${formatNumber(count)} ניצחונות`;
 }
 
 /** "4 תיקו" (the word does not change). */
 export function drawsText(count: number): string {
-  return `${count} תיקו`;
+  return `${formatNumber(count)} תיקו`;
 }
 
 /** "6 הפסדים", "הפסד אחד". */
 export function lossesText(count: number): string {
-  return count === 1 ? "הפסד אחד" : `${count} הפסדים`;
+  return count === 1 ? "הפסד אחד" : `${formatNumber(count)} הפסדים`;
 }
 
 /** The sport's word for the season's best scorer, in the legend and the badge's name. */
@@ -214,7 +215,7 @@ export const FEW_GAMES_PREFIX = "עד 3 משחקים";
 
 /** "14 שחקנים", "שחקן אחד": the count beside a position's name. */
 export function playersCountText(count: number): string {
-  return count === 1 ? "שחקן אחד" : `${count} שחקנים`;
+  return count === 1 ? "שחקן אחד" : `${formatNumber(count)} שחקנים`;
 }
 
 // ---- Season games list (T31) ----
@@ -275,7 +276,7 @@ export const ALL_PLAYERS_LABEL = "כל השחקנים";
 
 /** "7 עונות במכבי", "עונה אחת במכבי". */
 export function seasonsAtMaccabiText(count: number): string {
-  return count === 1 ? "עונה אחת במכבי" : `${count} עונות במכבי`;
+  return count === 1 ? "עונה אחת במכבי" : `${formatNumber(count)} עונות במכבי`;
 }
 
 /** The word under the appearances number: "הופעות", "הופעה" for one. */
@@ -302,7 +303,7 @@ export const PERIOD_UNTIL_NOW = "היום";
 
 /** "3 תקופות במכבי": the label over the period pills of a player who left and came back. */
 export function periodsCountText(count: number): string {
-  return `${count} תקופות במכבי`;
+  return `${formatNumber(count)} תקופות במכבי`;
 }
 
 const PERIOD_ORDINAL = [
@@ -326,7 +327,7 @@ export function periodRowText(index: number): string {
 
 /** "10 תארים", "תואר אחד" (the card's heading, the icons' name). */
 export function titlesCountText(count: number): string {
-  return count === 1 ? "תואר אחד" : `${count} תארים`;
+  return count === 1 ? "תואר אחד" : `${formatNumber(count)} תארים`;
 }
 
 export const TITLE_LEGEND_LABEL = "תואר";
@@ -349,7 +350,7 @@ export function seasonOpenerName(season: string): string {
 
 /** Under the by-opponent table when he has more opponents than the table lists. */
 export function opponentsNoteText(shown: number, all: number): string {
-  return `${shown} היריבות עם הכי הרבה משחקים, מתוך ${all}`;
+  return `${formatNumber(shown)} היריבות עם הכי הרבה משחקים, מתוך ${formatNumber(all)}`;
 }
 
 export const POINTS_STAR_NOTE =
@@ -414,7 +415,7 @@ export const SOON = "(בקרוב)";
 
 /** The number of collectible items of a kind: "12 פריטים", "פריט אחד", "0 פריטים". */
 export function itemsText(count: number): string {
-  return count === 1 ? "פריט אחד" : `${count} פריטים`;
+  return count === 1 ? "פריט אחד" : `${formatNumber(count)} פריטים`;
 }
 
 export const BALANCE_TITLE = "מאזן";
@@ -441,12 +442,12 @@ export const PICK_HINT = "אפשר לבחור שורה אחת או יותר כד
 
 /** "ל־12 המשחקים ברשימה", "למשחק ברשימה": the link from the chosen rows to the games. */
 export function toGamesText(count: number): string {
-  return count === 1 ? "למשחק ברשימה" : `ל־${count} המשחקים ברשימה`;
+  return count === 1 ? "למשחק ברשימה" : `ל־${formatNumber(count)} המשחקים ברשימה`;
 }
 
 /** "3 משחקים בלי תוצאה ידועה": under the balance table. */
 export function noResultText(count: number): string {
-  return count === 1 ? "משחק אחד בלי תוצאה ידועה" : `${count} משחקים בלי תוצאה ידועה`;
+  return count === 1 ? "משחק אחד בלי תוצאה ידועה" : `${formatNumber(count)} משחקים בלי תוצאה ידועה`;
 }
 
 export const MEMORY_TITLE = "משחקים לזכור";
@@ -504,12 +505,12 @@ export function leadersMoreText(left: number): string {
 
 /** The foot of a list recorded in only some of the games: "לפי 3 משחקים מתוך 12". */
 export function leadersPartialText(recorded: number, games: number): string {
-  return `לפי ${gamesText(recorded)} מתוך ${games}`;
+  return `לפי ${gamesText(recorded)} מתוך ${formatNumber(games)}`;
 }
 
 /** The foot of a list that sends only its first rows (the opponent page's 30): "30 הראשונים מתוך 492". */
 export function leadersCappedText(shown: number, count: number): string {
-  return `${shown} הראשונים מתוך ${count}`;
+  return `${formatNumber(shown)} הראשונים מתוך ${formatNumber(count)}`;
 }
 
 /** Under the cards of a kind: the lists nobody recorded. */

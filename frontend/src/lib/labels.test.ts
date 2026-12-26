@@ -74,6 +74,7 @@ describe("season labels", () => {
   });
   it("counts games", () => {
     expect(gamesText(30)).toBe("30 משחקים");
+    expect(gamesText(1234)).toBe("1,234 משחקים");
     expect(gamesText(1)).toBe("משחק אחד");
     expect(gamesText(0)).toBe("0 משחקים");
   });
@@ -91,7 +92,7 @@ describe("squad words", () => {
   it("counts goals, points and clean sheets with one in words", () => {
     expect(goalsText(17)).toBe("17 שערים");
     expect(goalsText(1)).toBe("שער אחד");
-    expect(pointsText(1022)).toBe("1022 נקודות");
+    expect(pointsText(1022)).toBe("1,022 נקודות");
     expect(pointsText(1)).toBe("נקודה אחת");
     expect(cleanSheetsText(16)).toBe("16 רשתות נקיות");
     expect(cleanSheetsText(1)).toBe("רשת נקייה אחת");

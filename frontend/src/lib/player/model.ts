@@ -10,7 +10,7 @@ import type {
   TitleGroup,
 } from "../api/types";
 import type { CrumbItem } from "../crumbs";
-import { formatCrowd, hebrewDate, monthSpan, monthYear, percent } from "../format";
+import { formatNumber, hebrewDate, monthSpan, monthYear, percent } from "../format";
 import {
   ALL_PLAYERS_LABEL,
   AT_MACCABI,
@@ -191,14 +191,17 @@ function yearsText(period: PlayerPeriod): { text: string; ltr: boolean } {
 function winsStat(total: CareerTotals): Stat {
   return {
     label: STRIP_LABEL.wins,
-    value: { text: `${total.wins} (${percent(total.wins, total.games)}%)`, ltr: true },
+    value: {
+      text: `${formatNumber(total.wins)} (${percent(total.wins, total.games)}%)`,
+      ltr: true,
+    },
   };
 }
 
 function stripOf(page: PlayerPage, titles: number): Stat[] {
   const { sport, total } = page;
   const plain = (n: number | null | undefined): Cell | null =>
-    n === null || n === undefined ? null : { text: formatCrowd(n) };
+    n === null || n === undefined ? null : { text: formatNumber(n) };
   const wins = winsStat(total);
   const titlesStat: Stat = { label: STRIP_LABEL.titles, value: { text: String(titles) } };
   if (sport === "football") {
@@ -390,7 +393,7 @@ export function playerModel(page: PlayerPage, today: string): PlayerModel {
         { key: "players", label: ALL_PLAYERS_LABEL, href: null },
       ],
       accent: seasonsAtMaccabiText(seasonCount),
-      count: formatCrowd(page.total.games),
+      count: formatNumber(page.total.games),
       word: appearancesWord(page.total.games),
       name: page.person.name,
       foreignName: page.foreign_name,

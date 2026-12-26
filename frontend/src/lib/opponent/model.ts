@@ -3,7 +3,7 @@
 // share it. Strings only, no `Date`.
 import type { OpponentGame, OpponentPage, OpponentView, SeasonRecord, Sport } from "../api/types";
 import type { CrumbItem } from "../crumbs";
-import { percent, scoreText, shortDate } from "../format";
+import { formatNumber, percent, scoreText, shortDate } from "../format";
 import { type GameCardModel, gameCardModel } from "../game-card";
 import {
   ALL_NAMES_LABEL,
@@ -108,21 +108,24 @@ export type OpponentModel = {
 
 function cells(record: SeasonRecord): BalanceCells {
   return {
-    games: String(record.games),
-    wins: String(record.wins),
-    draws: String(record.draws),
-    losses: String(record.losses),
-    scored: `${record.scored}:${record.conceded}`,
+    games: formatNumber(record.games),
+    wins: formatNumber(record.wins),
+    draws: formatNumber(record.draws),
+    losses: formatNumber(record.losses),
+    scored: `${formatNumber(record.scored)}:${formatNumber(record.conceded)}`,
     percent: `${percent(record.wins, record.games)}%`,
   };
 }
 
 function facts(record: SeasonRecord, scoredLabel: string, hasDraw: boolean): Fact[] {
   return [
-    { label: "ניצחונות", value: String(record.wins) },
-    ...(hasDraw ? [{ label: "תיקו", value: String(record.draws) }] : []),
-    { label: "הפסדים", value: String(record.losses) },
-    { label: scoredLabel, value: `${record.scored}:${record.conceded}` },
+    { label: "ניצחונות", value: formatNumber(record.wins) },
+    ...(hasDraw ? [{ label: "תיקו", value: formatNumber(record.draws) }] : []),
+    { label: "הפסדים", value: formatNumber(record.losses) },
+    {
+      label: scoredLabel,
+      value: `${formatNumber(record.scored)}:${formatNumber(record.conceded)}`,
+    },
     { label: WIN_PERCENT_LABEL, value: `${percent(record.wins, record.games)}%` },
   ];
 }

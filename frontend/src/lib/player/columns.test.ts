@@ -42,6 +42,10 @@ describe("basketball columns", () => {
       "3",
     ]);
   });
+  it("writes 4 digits with a comma, on both sides of made / tried", () => {
+    const many = { ...basketballOf(guard()), two_made: 1012, two_att: 2000 };
+    expect(texts("basketball", { basketball: many })[3]).toBe("1,012/2,000");
+  });
   it("shows – for an unknown stat and 0 for a real zero", () => {
     const page = guard();
     const empty = { ...basketballOf(page), rebounds: null, steals: 0, two_att: null };

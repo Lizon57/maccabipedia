@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   fixed1,
   fixed2,
-  formatCrowd,
+  formatNumber,
   hebrewDate,
   hebrewFullDate,
   hebrewWeekday,
@@ -93,13 +93,13 @@ describe("shortDate", () => {
   });
 });
 
-describe("formatCrowd", () => {
+describe("formatNumber", () => {
   it("adds thousands commas", () => {
-    expect(formatCrowd(30000)).toBe("30,000");
-    expect(formatCrowd(1500)).toBe("1,500");
-    expect(formatCrowd(999)).toBe("999");
-    expect(formatCrowd(1234567)).toBe("1,234,567");
-    expect(formatCrowd(1)).toBe("1");
+    expect(formatNumber(30000)).toBe("30,000");
+    expect(formatNumber(1500)).toBe("1,500");
+    expect(formatNumber(999)).toBe("999");
+    expect(formatNumber(1234567)).toBe("1,234,567");
+    expect(formatNumber(1)).toBe("1");
   });
 });
 

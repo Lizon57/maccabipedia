@@ -7,6 +7,7 @@
 // and the stands against Hapoel Tel Aviv, 2019-12-04. Where they are served from is `pictures.ts`.
 import type { SongRow } from "@/lib/api/types";
 import { pictureUrl } from "@/lib/pictures";
+import { formatNumber } from "../format";
 import { type SongsAddress, seasonValue } from "./filters";
 
 export type BannerSlide = {
@@ -53,7 +54,7 @@ export function bannerSlides(rows: readonly SongRow[]): BannerSlide[] {
     {
       key: "all",
       title: "אוסף השירים",
-      text: `מהלהיט החדש "המדים הצהובים" ועד "מה טוב להיות במכבי"${sinceThen}. מהיציע ועד לאולפן, ${rows.length} שירים והרבה מאוד קצב. אז יאללה, תרימו ת'ידיים!`,
+      text: `מהלהיט החדש "המדים הצהובים" ועד "מה טוב להיות במכבי"${sinceThen}. מהיציע ועד לאולפן, ${formatNumber(rows.length)} שירים והרבה מאוד קצב. אז יאללה, תרימו ת'ידיים!`,
       button: "לשירי היציע",
       address: { kind: "stands" },
       photo: photo("banner/stands-2019-800.jpg", 800, "banner/stands-2019-1280.jpg", "center 35%"),

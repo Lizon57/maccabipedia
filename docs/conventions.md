@@ -97,6 +97,7 @@ A convention that changes the plan gets both a bullet and a decision row (D89).
   flat in `lib/`; `lib/` never imports from `components/` (shared prop types live in `lib/`),
   so the folders stay navigable as pages grow (D91).
 - Dates are plain `YYYY-MM-DD` strings: never `new Date(...)`. "Today" is `israelToday()` (`lib/today.ts`), asked once per page and passed down, never read from a clock in a component (D116).
+- A count that can reach 4 digits goes through `formatNumber` (`lib/format.ts`, one `Intl.NumberFormat`), so 4 digits and up read `1,000`; never `String(n)`, a bare `{count}` or a hand-made comma. Years, seasons, IDs and shirt numbers are not counts (owner, 2026-12-26).
 - Scores render in `dir="ltr"`; Maccabi's score first everywhere, except where the layout follows
   the team sides: the game hero's boxes (D79) and the season game cards, home team on top with
   each score beside its team, no colon (their spoken result stays Maccabi first; D105).

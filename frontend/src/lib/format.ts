@@ -87,9 +87,12 @@ export function shortDate(isoDate: string): string {
   return `${String(day).padStart(2, "0")}.${String(month).padStart(2, "0")}.${year}`;
 }
 
-/** 30000 -> "30,000" (a fixed comma, not the browser's locale). */
-export function formatCrowd(crowd: number): string {
-  return String(crowd).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+// One formatter for the site: a fixed locale, never the browser's, so server and browser agree.
+const NUMBER = new Intl.NumberFormat("en-US");
+
+/** 30000 -> "30,000": every count shown to the reader; never a year, an ID or a shirt number. */
+export function formatNumber(value: number): string {
+  return NUMBER.format(value);
 }
 
 /** `{ maccabi: 2, opponent: 1 }` -> "2:1": Maccabi first, as everywhere outside the hero. */

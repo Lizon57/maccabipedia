@@ -3,6 +3,7 @@ import { SectionCard } from "@/components/ui/section-card";
 import { SongCard } from "@/components/ui/song-card";
 import { TileRow, TileRowArrows, TileRowScope } from "@/components/ui/tile-row";
 import type { SongRow } from "@/lib/api/types";
+import { formatNumber } from "@/lib/format";
 import { paths } from "@/lib/routes";
 import type { Shelf } from "@/lib/songs/shelves";
 import styles from "./shelf.module.css";
@@ -27,7 +28,7 @@ export function ShelfView({ shelf, pictureOf }: Props) {
           <>
             {all !== null && (
               <Link href={paths.songs(all.address)} className={styles.all}>
-                כל השירים ({all.count})
+                כל השירים ({formatNumber(all.count)})
               </Link>
             )}
             <TileRowArrows label={shelf.title} />
