@@ -2,11 +2,14 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { playerModel } from "@/lib/player/model";
+import type { PlayerPhoto } from "@/lib/player/photo";
 import { goalkeeper, striker } from "@/lib/player/player.fixtures";
 import { PlayerView } from "./player-view";
 
-const html = (page = striker()) =>
-  renderToStaticMarkup(createElement(PlayerView, { model: playerModel(page, "2026-12-24") }));
+const html = (page = striker(), photo: PlayerPhoto | null = null) =>
+  renderToStaticMarkup(
+    createElement(PlayerView, { model: playerModel(page, "2026-12-24"), photo }),
+  );
 const count = (text: string, part: string) => text.split(part).length - 1;
 
 describe("PlayerView", () => {
@@ -68,5 +71,19 @@ describe("PlayerView", () => {
 
   it("has no link while a season has none, and never an href of #", () => {
     expect(out).not.toContain('href="#"');
+  });
+
+  it("shows the photo card, with an empty alt and the count as one text, when there is a photo", () => {
+    const photo = { src: "/players/photos/13458.webp", position: "54% 10%" };
+    const withPhoto = html(striker(), photo);
+    expect(withPhoto).toContain('src="/players/photos/13458.webp"');
+    expect(withPhoto).toContain('alt=""');
+    expect(withPhoto).toContain("--photo-position:54% 10%");
+    expect(withPhoto).toMatch(
+      /<p class="[^"]*foot[^"]*"><span[^>]*>[^<]+<\/span> <span[^>]*>הופעות<\/span><\/p>/,
+    );
+    expect(count(withPhoto, ">הופעות</span>")).toBe(1); // one box only: the card replaces the CountBox
+    expect(count(out, ">הופעות</span>")).toBe(1);
+    expect(count(out, "<img")).toBe(0);
   });
 });

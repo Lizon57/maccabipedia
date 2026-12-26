@@ -41,7 +41,6 @@ A header only (footer: T16); what it shows: `pages/shell.md`. One DOM serves bot
   2. API good: the page.
   3. API down, hung or on another contract (`contract`: health `ok` with another `openapi_sha256`): the page with 200 when this server can draw it, which the gate finds by asking itself (`127.0.0.1:$PORT`, marker header, 5 s; under 500, and not 404 while no list is loaded). Else a rewrite to `/unavailable`: 503, `Retry-After: 60`, header `x-site-unavailable: down | contract`.
 - **Kept answers** (D132): `getJson` keeps each good answer in memory (not on disk; gone when the web server restarts), by path with its `data_version` (64 MB, least recently used out). Used while the version is the gate's and under 10 min (that covers a rule fixed in the API's code, same data); when the API fails or is not good, any kept answer. Never kept: errors, 404s, an address with a query.
-- **Why a proxy:** a page cannot answer 503 or a real 404.
 - **`/unavailable`** is a 404 without the header; `layout.tsx` skips the menu there, so a hung API adds no second timeout.
 - **`error.tsx` / `global-error.tsx`** show the same card when one endpoint fails while health is fine: 500, blank until scripts run.
 
@@ -88,13 +87,13 @@ Set in `next.config.ts` for pages, 404, 503 and files; `poweredByHeader` is off.
 
 ## Songs portal blocks (T50)
 
-- **Filtering runs in the web server** from the address (`lib/songs/filters.ts` alone knows the parameter names); `GET /api/songs` answers all songs, kept (D132), so a filtered list works with the API down (D135). The typed text is keyed by `lib/search-key.ts`, the twin of `match_key`; `backend/tests/text/match_key_cases.json` is read by a test on each side.
+- **Filtering runs in the web server** from the address (`lib/songs/filters.ts` alone knows the parameter names); `GET /api/songs` answers all songs, kept (D132), so a filtered list works with the API down (D135). The typed text is keyed by `lib/search-key.ts`, the twin of `match_key`.
 - **`pictureUrl(path)` (`lib/pictures.ts`) is the one source of picture addresses**; T53 changes that file only. Pictures live in subfolders of `public/songs/` (D136); banner and cover are WebP (D160).
+- **Player photos (T86, D166):** `public/players/photos/<person id>.webp`, listed by hand in `lib/player/photos.json` (`position` only when a face is cut; default `50% 0%`); read on the server only (`lib/player/photos.ts`), so the list never reaches the browser. To add one: WebP, at most 40 KB (a test checks), add the line; a changed photo gets a new name.
 
 ## Opponent page blocks (T19)
 
-- **`ui/jump.ts` `jumpTo(id)`:** scrolls to a heading with no `#` entry: one Back leaves the page.
-- **`shell/hash-entries.tsx`:** Next ignores `popstate` on an entry with no state, which a plain `#` link makes; one layout listener gives the entry the page's state, so `#` links stay plain (the skip link works with scripts off). Limit: a typed `#`.
+- **`shell/hash-entries.tsx`:** Next ignores `popstate` on an entry with no state, which a plain `#` link makes; one layout listener gives the entry the page's state, so `#` links stay plain (the skip link works with scripts off).
 
 ## Page check (D118, D125)
 
@@ -105,9 +104,8 @@ Set in `next.config.ts` for pages, 404, 503 and files; `poweredByHeader` is off.
 ## Speed check and weight (T76, D158, D159)
 
 - **`pnpm dev --then speed`** (repo root): production build, about 14 pages of the committed data on a simulated slow phone (CPU 4x, 1.6 Mbps, 150 ms), first and repeat visit; 2 minutes. **Run it alone**: load spoils the times. Limits (`scripts/page-limits.mjs`) are KB and requests only.
-- **Printed too:** first byte, first paint and the element of the largest paint.
 - **`e2e/weight.spec.ts`** (CI): script and style KB per page type, and the picture header.
-- **Picture cache:** 30 days plus `stale-while-revalidate`, only root files and `songs/<folder>/<file>`. **Trap:** a rule by ending alone also kept a missing `/songs/x.webp` (404) 30 days.
+- **Picture cache:** 30 days plus `stale-while-revalidate`, only root files and `songs|players/<folder>/<file>`. **Trap:** a rule by ending alone also kept a missing `/songs/x.webp` (404) 30 days.
 
 ## Tall tables (T77, D164)
 

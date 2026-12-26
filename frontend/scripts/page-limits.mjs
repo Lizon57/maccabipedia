@@ -20,8 +20,8 @@ export const PAGES = [
   { path: "/volleyball/seasons/2022-23", budgetKb: 40, kb: 277, requests: 20 },
   { path: "/volleyball/games/5404", kb: 261, requests: 20 },
   { path: "/volleyball/opponents/632", budgetKb: 32, kb: 284, requests: 20 },
-  { path: "/players/13458", budgetKb: 28, kb: 270, requests: 20 }, // Zahavi
-  { path: "/players/12526", budgetKb: 28, kb: 276, requests: 20 }, // Sharp
+  { path: "/players/13458", budgetKb: 28, kb: 294, requests: 21 }, // Zahavi
+  { path: "/players/12526", budgetKb: 28, kb: 300, requests: 21 }, // Sharp
 ];
 
 // The script and style KB (gzipped) of one page per type on the SAMPLE, checked by

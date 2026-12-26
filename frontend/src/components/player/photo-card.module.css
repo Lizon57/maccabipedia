@@ -1,0 +1,66 @@
+/* The player hero's photo card (T86, design B): the photo on the blue ground inside a yellow frame,
+   a yellow foot under it. Phone size by default. The frame is drawn by the border, and
+   `overflow: clip` gives the photo the inner corner. */
+.card {
+  inline-size: 112px; /* px-ok: the photo's drawn size */
+  flex: none;
+  overflow: clip;
+  border: 3px solid var(--result-winner-bg);
+  border-radius: var(--radius-md);
+  background: var(--result-winner-bg);
+}
+
+.photo {
+  display: block;
+  inline-size: 100%;
+  block-size: 112px;
+  object-fit: cover;
+  object-position: var(--photo-position, 50% 0%);
+  background: var(--color-bg-brand);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 var(--space-1);
+  margin: 0;
+  padding: var(--space-1) var(--space-1);
+  color: var(--result-winner-fg);
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.number {
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+}
+
+.word {
+  font-size: var(--text-xs);
+}
+
+@media (min-width: 48rem) {
+  .card {
+    inline-size: 164px; /* px-ok: the photo's drawn size */
+    border-width: 4px;
+  }
+
+  .photo {
+    block-size: 156px;
+  }
+
+  .foot {
+    padding: var(--space-2) var(--space-1);
+  }
+
+  .number {
+    font-size: var(--text-hero-3);
+  }
+
+  .word {
+    font-size: var(--text-md);
+  }
+}

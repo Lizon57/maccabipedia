@@ -6,6 +6,7 @@ import { getPlayer } from "@/lib/api/client";
 import type { PlayerPage } from "@/lib/api/types";
 import { parsePlayerId } from "@/lib/params";
 import { playerModel } from "@/lib/player/model";
+import { photoOf } from "@/lib/player/photos";
 import { israelToday } from "@/lib/today";
 
 /** Validates the address, then fetches the player once per request (shared by the metadata and the
@@ -28,5 +29,5 @@ export default async function PlayerPageRoute(props: PageProps<"/players/[player
   const { playerId } = await props.params;
   const page = await loadPlayer(playerId);
   // Today in Israel, asked for once and passed down: the age is worked out from it.
-  return <PlayerView model={playerModel(page, israelToday())} />;
+  return <PlayerView model={playerModel(page, israelToday())} photo={photoOf(page.person.id)} />;
 }

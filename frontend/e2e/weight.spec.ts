@@ -66,6 +66,7 @@ test.describe("pictures are kept by the browser", () => {
     "/maccabipedia-logo.webp",
     "/songs/banner/tifo-2008-800.webp",
     `/songs/stills/${still}`,
+    "/players/photos/13458.webp",
   ]) {
     test(`${address} is kept 30 days`, async ({ baseURL }) => {
       expect(await cacheControl(baseURL, address)).toEqual({ status: 200, header: PICTURE_CACHE });
@@ -79,6 +80,7 @@ test.describe("pictures are kept by the browser", () => {
       "/api/sports",
       "/songs/banner/nothing-here.webp",
       "/songs/nothing-here.webp",
+      "/players/photos/nothing-here.webp",
       "/players/nothing-here.png",
       "/football/games/1.jpg",
       "/football/seasons/2021-22.png",
@@ -91,6 +93,7 @@ test.describe("pictures are kept by the browser", () => {
     for (const address of [
       "/songs/banner/nothing-here.webp",
       "/songs/nothing-here.webp",
+      "/players/photos/nothing-here.webp",
       "/players/nothing-here.png",
       "/nothing-here.png",
     ]) {

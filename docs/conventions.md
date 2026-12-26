@@ -53,7 +53,7 @@ A convention that changes the plan gets both a bullet and a decision row (D89).
 - **Title sizes:** a section's `<h2>` is 18px (`--text-md`), a title inside a section 16px (`--text-base`); a tap target is 44px (`--touch-target`) even when the drawn bar is thinner (D119); the one exception for touch is a small icon on the football timeline, where crowded minutes leave no room (the lineup tables say the same).
 - **No opponent symbols:** team names only; the Maccabi symbol appears only in the header
   disc and in the slim phone header's logo, because opponent logos will never be uploaded (D78).
-- **A changed picture gets a new file name**: browsers keep pictures 30 days (D158). Pictures go in a subfolder of `public/songs/`, never directly in it: a rule by folder would reach page routes.
+- **A changed picture gets a new file name**: browsers keep pictures 30 days (D158). Pictures go in a subfolder of `public/songs/` or `public/players/`, never directly in it: a rule by folder would reach page routes.
 - Pages take every URL from `routes.ts` (`paths`, `links`); an unbuilt page is muted
   "(בקרוב)" text, never `href="#"` (D71, D74).
 - A section whose signs or colours need explaining passes `legend` to `SectionCard`; never a legend row in the page (D131).

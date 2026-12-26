@@ -1,6 +1,7 @@
 import { PageColumn } from "@/components/ui/page-column";
 import { DETAILS_TITLE } from "@/lib/labels";
 import type { PlayerModel } from "@/lib/player/model";
+import type { PlayerPhoto } from "@/lib/player/photo";
 import { CareerSection } from "./career-section";
 import { DetailsPanel } from "./details-panel";
 import { PlayerHero } from "./player-hero";
@@ -13,10 +14,10 @@ const PHONE_TITLES_ID = "titles-heading";
 /** The whole player page under the header: the hero, then (on phones) the details and the titles
  * as cards, then the career section. From 48rem the details live in the hero and the titles in
  * the career section, so the phone cards are hidden. */
-export function PlayerView({ model }: { model: PlayerModel }) {
+export function PlayerView({ model, photo }: { model: PlayerModel; photo: PlayerPhoto | null }) {
   return (
     <>
-      <PlayerHero model={model} />
+      <PlayerHero model={model} photo={photo} />
       <PageColumn className={styles.sections}>
         <section className={styles["details-card"]} aria-labelledby={DETAILS_ID}>
           <h2 id={DETAILS_ID} className={styles["details-title"]}>
