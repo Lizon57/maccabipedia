@@ -6,25 +6,34 @@ Per task of `roadmap.md`: measured numbers, the owner's answers, dependencies; w
 
 - **The 503 under load, cause not proved:** on `next dev`, 1 of 10 requests to `/songs?kind=stands` failed. If it returns, read the gate's log line first; a task only if seen on a production build.
 
-## T32 The whole wiki
+## For the owner, on the wiki
 
-The owner answers four questions at the start, each with our suggestion:
+Only the owner edits the wiki; each fix arrives with the next export.
 
-1. **Volleyball's four competitions** with no row on the wiki (`ליגה א`, `ליגה ב`, `ליגה ארצית`, `מגן ההתאחדות`: 7 title entries, 1 game, 57939; the wiki is not edited, D100). Suggestion: not official, so out of `SHELF_ORDER` too; else second-tier wins show as "אליפות", with two false doubles. First settle whether `ליגה ארצית` is the lookup's `הליגה הארצית`.
-2. **Football's `ליגת החירום`**, three games of 1948 (72518 to 72520): official or not is the owner's decision.
-3. **Two shares of known numbers.** 80% to name a season's top scorer (T30) or leader (T42): under it are 13 old football seasons and at least six volleyball ones; it keeps basketball points in 54 of 75 seasons, rebounds and assists in 34, volleyball points in 12 of 52 (not 2022/23, 71%). Half to show a player's own total, as now (`MIN_SHARE_RECORDED`, D115): 80% there would hide some of Sharp's career totals, recorded in 78-90% of his games. **Game pages** still count a basketball stat as known from one stray value: use D115's rule there too (2 or more Maccabi lines).
-4. **Old football players** show 0 where the wiki may only lack the number (12871, 1929 to 1933). Suggestion: goals "–" for a season with too few known scorers, `*` on a total with such gaps; assists and cards "–" before a first season the owner picks.
+- **`ליגת החירום`** has a row in the football competitions list with `League` 0, so its 3 games of 1948 count as official but sit under "יתר המסגרות". `League` 1 moves them to "ליגה".
+- **Nine shirt numbers above 99,** all basketball, shown as unknown: 399 for `ראשלצ` in three games of 2005 (53387, 53399, 53401), and Maccabi's 109 and 113 (53934), 109 (53982), 104 and 105 (54325), 133 (54355).
+- **Season 1941/42** holds seven games of 1943 (March to October), so a coach's dates there reach 18.09.1943: do they belong to season `1943`?
+- **`אריה ב'זרנו`:** the geresh looks misplaced.
+- **Titles and their games:** 73 won titles have no game marked as the title game, and 2 marked games have no title. `mp-data build` lists them.
 
-- **The nine committed seasons:** save every season's and game's API answer before and compare after (as T29 did); explain every difference. The committed `ids.json` keeps every ID. A changed club name in "לפי יריבה" can be right (`group_name` follows the latest game, D140); `opponent.id` must not change.
-- **Expected refusals,** 11 in a trial build, the same on 2026-12-26: games 72518 to 72520 and 57939, and the 7 volleyball title entries; any other is new.
-- **Small check to add:** `validate_groups` refuses a `group_name` that is no name in its group, with one test.
-- **Data:** a warning for shirt numbers above 99 (T29 drops them); 10 old volleyball seasons have hand-written squad lists (`סגל=`). A cup played twice in a season shows its year (`edition`); `title-shelf.tsx` keys cards by competition name, so 1966/68's two `גביע המדינה` need another key.
-- **Export:** fresh, with T35's `title_games` and T49's `songs` files (about 15 requests); `data/chords/` (none yet) is hand-written: carry it over, never overwrite it. Run `song-stills.mjs` after it for new songs and look at the repeats it lists (D136). Hand the owner the title-gaps list (74 won titles with no marked game, 3 marked with no won title); it does not block.
-- **Tests (D111):** `test_real_data.py` passes on the whole wiki in 22 s (2026-12-26); measure the full rebuild test, which runs in CI only (about 60 s). Not invariants (true on the slice only): seasons in date order, an awarded game has no boxscore, coaches' games equal the record, players' points within the record.
-- **Checks:** by hand with `page-check` on the committed data: wiki pages Zahavi 12974, Sharp 12037, Sokolov 969 at 390 and 1280; a goalkeeper, a player with no profile, one with no titles, one with one game; a few player songs and the 10 with a premiere game, whose links turn on (D128); the 14 title badges, none in football 2021/22 and volleyball 1976/77; 1937/38, the 1930s; new cases: a game with unknown home / away, one with a coach and no lineup (D145), 1966/68's repeated cup; and the page weight budget (T17): `--max-kb=25` on Sharp's player page, and measure the largest club's opponent page again with T60's lists (246 games; page the table only if too heavy). **Kept answers (T18):** measure the web server's memory with the whole wiki (estimate: 105 MB of answers; `CAP_BYTES` is 64 MB). GitHub reads only the first 3,000 changed files of a push: run a skipped workflow by hand (D123).
-- **CI:** both e2e workflows list `sample.py` in their paths but not `sample_songs.py`, which it imports: add it.
-- **Season page weight:** 26.7 to 28.4 KB after T42, T68's drawings not measured: `page-check --max-kb=30` on football 2021/22, production build.
-- **Docs:** `data-pipeline.md` has 45 bytes left: cut its "The first slice" section, which this task ends.
+## T72 Safe export and a faster gate
+
+- **Guard:** an export takes the seasons the wiki lists now, so a short answer drops seasons from the manifest and the build then drops their games; the fall check covers only captains and staff. Compare seasons and rows per sport with the manifest being replaced, before any file changes; the build compares games per sport with the `static/` it replaces. `--accept-fall` lets a real fall through.
+- **Known stats once:** `recorded_stats` runs several times per basketball game. Kept once per game (`BoxscoreRows`), the slowest opponent page went from 70 to 41 ms, season 2011/12 from 44 to 26, Sharp from 46 to 20.
+- **Gate:** 74 s at the end of T32, about 30 before. Measure the slowest tests first (`--durations`); `test_real_data.py` builds every page. Target 45 s; never by testing fewer games.
+
+## T09 All seasons
+
+- The owner said "not yet" on 2026-12-21, to be asked again after T32: now. 231 seasons, and the menu links only 4 of each sport's 53 to 103.
+- **S:** `/api/sports/<sport>/seasons` already gives every season with its official record. Titles are not in it: add the season's won titles (`season_shelf`) to `SeasonSummary`; `SportRows` then carries the achievements. Mockups first.
+- Turns the grey "כל העונות" into a link (`paths.sportsSeasons`); needs a rule for `/seasons` in `page-exists.ts` (T18). Ten start years have two labels (`1955`, `1955/56`): keep the API's order.
+
+## T73 Old seasons tidy-up
+
+- **"שיאנים":** in 48 seasons no list under "כל הרשמיים" reaches 80%. Open on the first tab that has a list; with none in any tab, one sentence and no tabs.
+- **Blank screen under short pages:** `ui/page-toc` keeps the page at least a screen high (`100lvh`) on purpose: find what it protects (T38) before changing it.
+- **Unknown numbers:** `*` on volleyball squad cards, a "–" note on volleyball player pages, "–" and not "בהרכב 0" when no lineup of his says who started.
+- **Points:** basketball player 841 has 392 on the season card of 1960 and 387 on his page. The card adds every stored point, the page only those of games whose points are recorded. Both add every stored point, with `*`. Trap: points per game must not divide all the points by the recorded games only (T32 met this in football).
 
 ## T45 Info bar
 
@@ -57,7 +66,7 @@ The full logo is unreadable at tab size: show the owner its star (needs a third 
 - Each row shows his seasons, games and goals / points; the page turns on the menu's "שחקנים" and the player page's breadcrumb; no export. An unknown sport is a 404 only with a sport check for `/<sport>/players` in `page-exists.ts` (T18); nothing in `/api/pages`.
 - Measured on the whole wiki: 803 football, 416 basketball and 268 volleyball players; the whole football list is 162 KB of JSON, so a page shows about 50. Building all 1,487 pages takes 4.8 s: count once at the API's start (2.2 s to about 7 s, limit 30 s), never per request.
 - **Filters as in T50** (D135, D137): the API answers a sport's whole list, the web server filters it from the address (`?q=…&position=…&decade=…&sort=…&show=100`). The box logic of `songs/filter-box.tsx` (typing delay, quick presses, Back) moves to a hook both boxes share. Search covers foreign names too (742 players have one).
-- **For the mockups:** "ללא עמדה" is 107 football, 60 basketball, 76 volleyball players; goalkeepers have clean sheets and need a place when sorted by goals; volleyball points are often partial (`*`); old football goals follow T32's answer; a decade means he played in it; the default order must not open with the 162 players of one game.
+- **For the mockups:** "ללא עמדה" is 107 football, 60 basketball, 76 volleyball players; goalkeepers have clean sheets and need a place when sorted by goals; volleyball points are often partial (`*`); old football goals are "–" or carry `*` (D152); a decade means he played in it; the default order must not open with the 162 players of one game.
 - **While filtering (T61):** `ui/list-wait` always draws ten picture cards: give it a choice of grey shape, rows for this list and T58's. Wrap the results in it with the list's own words and its "show more" parameter in `keep`; its own `error.tsx`, in a route group (as `songs/(portal)/`) if pages sit below it.
 
 ## T33 Home page
@@ -67,7 +76,7 @@ Shows Maccabi's games on this date in all three sports; every item links to a pa
 ## T51 Songs on the player page
 
 - **Ask the owner first:** (1) list the songs on the season page too? Our suggestion: no, T68's tile leads to them. (2) Should the game page name a song first sung at that game (10 songs)?
-- 251 player songs under 236 names; on today's slice 40, on 38 pages. A name two people of one sport share gets no link, as on the song page.
+- 251 player songs under 236 names; count at the start how many are on a player page. A name two people of one sport share gets no link, as on the song page.
 - `SongIndex` already counts by season (`season_count`) and knows a player's songs. Page files never import each other (D134): the songs arrive in `PlayerRows`, and the shared row builder goes in `assemble.py` or its own file.
 
 ## T58 Opponents list
@@ -78,6 +87,7 @@ Shows Maccabi's games on this date in all three sports; every item links to a pa
 ## T57 Collectible numbers
 
 - The muted tiles are on both pages (T66, T68); pass counts to `CollectTiles` (`items`), no address: no links until T69. Test the closed fold's total (the "fold" case checks only open).
+- **Before the export:** T72's guard.
 - **Measure first** items per sport and how many find their game; show the owner which tiles stay "(בקרוב)" (the total needs all four).
 - **Cargo:** `Football_Game_Posters`, `Basketball_Game_Posters`, `Basketball_Game_Tickets`, `Basketball_Game_Scarfs`, `Volleyball_Game_Posters` have `fileName, gamePage`; `Scarves` has a `Game` field. No table was seen for football tickets and programmes (T40's note: match by date), basketball programmes, or volleyball beyond posters.
 - **The export** covers every kind T40 needs, so the wiki is fetched once. **Answers carry counts only,** never items (100+ a group): T69's endpoint.
@@ -99,8 +109,8 @@ Shows Maccabi's games on this date in all three sports; every item links to a pa
 - **T53:** Cloudflare R2 on our own domain (D21, `stack.md`); the owner opens the account. Moves the song stills (about 1.6 MB), banner photos and CD cover (D130) out of `frontend/public/songs/`. Every picture address comes from `pictureUrl` (`lib/pictures.ts`, T50); long cache times, so a changed picture needs a new name; a re-runnable script uploads only what is missing. Tests and a local site must work without the storage. The rest of D21 stays out.
 - **T69:** the owner first agrees how the items open; pictures from T53's storage. Then T57's tiles get their addresses.
 - **T34:** as T30's canvas: the coach's photo replaces the silhouette, the team photo sits beside the staff card (under it on phones); with no photo the page stays as today. On the whole wiki 66 of 103 coaches (8.8 MB) and 123 of 231 seasons (138 MB) have a photo, as originals, no licence or credit in the files checked.
-- **T28:** the page name in `profiles.json` becomes the display name. 2 names appear in two sports on the whole wiki (`אורי כהן`, `נוימן`). A retired ID's `/players/<id>` answers 301 to the kept one, so the gate must know retired IDs (today: 404); a merged person needs one page with a section per sport (a page is per ID today, `features.md`; with one ID in two sports, `RecordStore.player()` shows only the last in `Sport` order). Two keys on one ID (D57) is built here: `IdRegistry` refuses it today, and it takes the highest ID in use plus one, so a retired ID must stay recorded or merging away the highest would hand it out again; write only through `output.write_registry` / `publish_registry` (D109).
-- **Postgres:** `schema/` first follows D95's departures. The season and player rows still carry whole-sport lookups (`boxes`, `profiles`) and `song_index()` returns every song in memory: narrow them when the store is built. Who has a player page, the known seasons and the clubs with a page are worked out when the file store loads. **T09** turns the grey "כל העונות" into a link; records are official only; with the full data the menu links 4 of each sport's 53 to 103 seasons.
+- **T28:** the page name in `profiles.json` becomes the display name. 2 names appear in two sports on the whole wiki (`אורי כהן`, `נוימן`). A retired ID's `/players/<id>` answers 301 to the kept one, so the gate must know retired IDs (today: 404); a merged person needs one page with a section per sport (a page is per ID today, `features.md`; with one ID in two sports, `RecordStore.player()` shows only the last in `Sport` order). Two keys on one ID (D57) is built here: `IdRegistry` refuses it today, and it takes the highest ID in use plus one, so a retired ID must stay recorded or merging away the highest would hand it out again; write only through `output.write_registry` / `publish_registry` (D109). T32 made the spelling tie rule: of several spellings the most quotes and geresh win, else the first met; for five opponents' players "the most frequent spelling with a geresh" would show another name: `יואל 'צ'חנוביץ'`, `ז'וז'ה פדרו`, `יז'י בז'צ'ק`, `ג'סמין הוקיץ'`, `ביצ'ניץ'`; the first two look like wiki typos.
+- **Postgres:** `schema/` first follows D95's departures. The season and player rows still carry whole-sport lookups (`boxes`, `profiles`) and `song_index()` returns every song in memory: narrow them when the store is built. Who has a player page, the known seasons and the clubs with a page are worked out when the file store loads.
 - **Coach page:** names link to it from the staff card and the game page (`TeamHeading`, `CoachesCard`); no export; needs a rule in `page-exists.ts` (T18). **Sports filter:** designed in the same task.
 - **Competition and venue pages:** one page per group of names (D140); a rule in `page-exists.ts` (T18).
 - **Site search:** a browser test for the header's search row on focus (T17's hand list).
