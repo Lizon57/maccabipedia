@@ -16,12 +16,14 @@ The owner answers four questions at the start, each with our suggestion:
 4. **Old football players** show 0 where the wiki may only lack the number (12871, 1929 to 1933). Suggestion: goals "–" for a season with too few known scorers, `*` on a total with such gaps; assists and cards "–" before a first season the owner picks.
 
 - **The nine committed seasons:** save every season's and game's API answer before and compare after (as T29 did); explain every difference. The committed `ids.json` keeps every ID. A changed club name in "לפי יריבה" can be right (`group_name` follows the latest game, D140); `opponent.id` must not change.
-- **Expected refusals,** 11 in a trial build of 2026-12-25: games 72518 to 72520 and 57939, and the 7 volleyball title entries; any other is new.
+- **Expected refusals,** 11 in a trial build, the same on 2026-12-26: games 72518 to 72520 and 57939, and the 7 volleyball title entries; any other is new.
 - **Small check to add:** `validate_groups` refuses a `group_name` that is no name in its group, with one test.
 - **Data:** a warning for shirt numbers above 99 (T29 drops them); 10 old volleyball seasons have hand-written squad lists (`סגל=`). A cup played twice in a season shows its year (`edition`); `title-shelf.tsx` keys cards by competition name, so 1966/68's two `גביע המדינה` need another key.
 - **Export:** fresh, with T35's `title_games` and T49's `songs` files (about 15 requests); `data/chords/` (none yet) is hand-written: carry it over, never overwrite it. Run `song-stills.mjs` after it for new songs and look at the repeats it lists (D136). Hand the owner the title-gaps list (74 won titles with no marked game, 3 marked with no won title); it does not block.
-- **Tests (D111):** only `test_real_data.py` and `test_static_up_to_date.py` read the committed data; the full rebuild test runs in CI only. Measure both again (34 s and about 60 s, before T29). Not invariants (true on the slice only): seasons in date order (9 overlaps), an awarded game has no boxscore (8 do), coaches' games equal the record (95 seasons differ), players' points within the record.
-- **Checks:** by hand with `page-check` on the committed data: wiki pages Zahavi 12974, Sharp 12037, Sokolov 969 at 390 and 1280; a goalkeeper, a player with no profile, one with no titles, one with one game; a few player songs and the 10 with a premiere game, whose links turn on (D128); the 14 title badges, none in football 2021/22 and volleyball 1976/77; 1937/38, the 1930s; new cases: a game with unknown home / away, one with a coach and no lineup (D145), 1966/68's repeated cup; and the page weight budget (T17): `--max-kb=25` on Sharp's player page, `--max-kb=30` on a season page (26.7 to 28.4 KB since T42), and measure the largest club's opponent page again with T60's lists (246 games; page the table only if too heavy). **Kept answers (T18):** measure the web server's memory with the whole wiki (estimate: 105 MB of answers; `CAP_BYTES` is 64 MB). GitHub reads only the first 3,000 changed files of a push: run a skipped workflow by hand (D123).
+- **Tests (D111):** `test_real_data.py` passes on the whole wiki in 22 s (2026-12-26); measure the full rebuild test, which runs in CI only (about 60 s). Not invariants (true on the slice only): seasons in date order, an awarded game has no boxscore, coaches' games equal the record, players' points within the record.
+- **Checks:** by hand with `page-check` on the committed data: wiki pages Zahavi 12974, Sharp 12037, Sokolov 969 at 390 and 1280; a goalkeeper, a player with no profile, one with no titles, one with one game; a few player songs and the 10 with a premiere game, whose links turn on (D128); the 14 title badges, none in football 2021/22 and volleyball 1976/77; 1937/38, the 1930s; new cases: a game with unknown home / away, one with a coach and no lineup (D145), 1966/68's repeated cup; and the page weight budget (T17): `--max-kb=25` on Sharp's player page, and measure the largest club's opponent page again with T60's lists (246 games; page the table only if too heavy). **Kept answers (T18):** measure the web server's memory with the whole wiki (estimate: 105 MB of answers; `CAP_BYTES` is 64 MB). GitHub reads only the first 3,000 changed files of a push: run a skipped workflow by hand (D123).
+- **CI:** both e2e workflows list `sample.py` in their paths but not `sample_songs.py`, which it imports: add it.
+- **Season page weight:** 26.7 to 28.4 KB after T42, T68's drawings not measured: `page-check --max-kb=30` on football 2021/22, production build.
 - **Docs:** `data-pipeline.md` has 45 bytes left: cut its "The first slice" section, which this task ends.
 
 ## T45 Info bar
@@ -32,6 +34,11 @@ The owner's request, 2026-12-24: nothing is built before the owner agrees every 
 - **Game** (`lib/game/hero.ts`), the same in all three: תאריך, שעה, מגרש, קהל, סוג משחק.
 - **Player** (`lib/player/model.ts`): football שערים, שערים למשחק, בישולים, ניצחונות, תארים (a goalkeeper: רשתות נקיות, בהרכב, בישולים, ניצחונות, תארים); basketball נקודות, נקודות למשחק, אסיסטים, ניצחונות, תארים; volleyball נקודות, נקודות למשחק, שיא במשחק, ניצחונות, תארים.
 - **Opponent** (`lib/opponent/model.ts`; follows the chosen name): ניצחונות, תיקו (basketball and volleyball: only when the club has a draw), הפסדים, שערים (basketball נקודות, volleyball מערכות), אחוז ניצחונות.
+- **Clean-up:** delete the unused `ui/score-text.tsx` (`ScoreText`) and its mention in `conventions.md`; `scoreText` stays.
+
+## T70 Tab icon
+
+The full logo is unreadable at tab size: show the owner its star (needs a third place in D78) or a yellow "מ" on blue. Then drop the favicon exceptions in `e2e/sound.ts` and `page-check.mjs`.
 
 ## T55 Hovers and transitions
 
@@ -48,7 +55,7 @@ The owner's request, 2026-12-24: nothing is built before the owner agrees every 
 ## T44 Players list
 
 - Each row shows his seasons, games and goals / points; the page turns on the menu's "שחקנים" and the player page's breadcrumb; no export. An unknown sport is a 404 only with a sport check for `/<sport>/players` in `page-exists.ts` (T18); nothing in `/api/pages`.
-- Measured on the whole wiki: 803 football, 416 basketball and 268 volleyball players; the whole football list is 162 KB of JSON, so a page shows about 50. Counting every player takes about 4 s for the three sports: once at the API's start, never per request.
+- Measured on the whole wiki: 803 football, 416 basketball and 268 volleyball players; the whole football list is 162 KB of JSON, so a page shows about 50. Building all 1,487 pages takes 4.8 s: count once at the API's start (2.2 s to about 7 s, limit 30 s), never per request.
 - **Filters as in T50** (D135, D137): the API answers a sport's whole list, the web server filters it from the address (`?q=…&position=…&decade=…&sort=…&show=100`). The box logic of `songs/filter-box.tsx` (typing delay, quick presses, Back) moves to a hook both boxes share. Search covers foreign names too (742 players have one).
 - **For the mockups:** "ללא עמדה" is 107 football, 60 basketball, 76 volleyball players; goalkeepers have clean sheets and need a place when sorted by goals; volleyball points are often partial (`*`); old football goals follow T32's answer; a decade means he played in it; the default order must not open with the 162 players of one game.
 - **While filtering (T61):** `ui/list-wait` always draws ten picture cards: give it a choice of grey shape, rows for this list and T58's. Wrap the results in it with the list's own words and its "show more" parameter in `keep`; its own `error.tsx`, in a route group (as `songs/(portal)/`) if pages sit below it.
@@ -57,12 +64,11 @@ The owner's request, 2026-12-24: nothing is built before the owner agrees every 
 
 Shows Maccabi's games on this date in all three sports; every item links to a page that exists; `/` is only a heading today. No sync yet (D51), so "last games" go stale: show their dates and lead with "on this day". That changes at midnight Israel time by itself, as pages are drawn per view (D132). The endpoint takes the day from the caller (`israelToday()`, D116) in its **path**: an answer to a query is not kept. With the API down just after midnight nothing is kept for the new day: plan for it, or home is the 503. The latest seasons: `/api/menu` has 4 per sport. Days with few games need a designed state (24 have under 5, none zero). One mockup includes a way to every season; if picked, T09 is absorbed.
 
-## T51 Songs on the player and season pages
+## T51 Songs on the player page
 
-- **Shown today**, on the nine seasons: 40 of the 251 player songs, on 38 players' pages (at most 3 each); 12 season songs (football 2021/22 has 6 and 1976/77 one, basketball 2011/12 has 5). After T32 up to 24 in a season (football 2007/08).
-- The API matches songs to players and seasons at its start (`SongIndex`): a lookup by season, one field in each of the two answers, one shared block of T50's song card, as T54 leaves it. A name two people of one sport share gets no link, as on the song page.
-- Page files never import each other (D134), so `season.py` and `player.py` cannot import `song.py`: the songs arrive in `SeasonRows` and `PlayerRows`, and the shared row builder goes in `assemble.py` or its own file, like `squad.py`.
-- **Product manager, at the start:** a season's songs as a row of cards (`ui/tile-row`) or a compact list? Also its title songs (the win season, `עונת זכיה`)? Where on the season page, and with an entry in the contents list?
+- **Ask the owner first:** (1) list the songs on the season page too? Our suggestion: no, T68's tile leads to them. (2) Should the game page name a song first sung at that game (10 songs)?
+- 251 player songs under 236 names; on today's slice 40, on 38 pages. A name two people of one sport share gets no link, as on the song page.
+- `SongIndex` already counts by season (`season_count`) and knows a player's songs. Page files never import each other (D134): the songs arrive in `PlayerRows`, and the shared row builder goes in `assemble.py` or its own file.
 
 ## T58 Opponents list
 
@@ -71,12 +77,11 @@ Shows Maccabi's games on this date in all three sports; every item links to a pa
 
 ## T57 Collectible numbers
 
-- T66 built the four group tiles (muted); T57 passes the counts to `CollectTiles` (`items`), with no address, so no tile is a link until T69.
-- **Measure first** how many items each sport has and how many find their game, and show the owner which tiles stay "(בקרוב)": the title's total needs all four counts.
+- The muted tiles are on both pages (T66, T68); pass counts to `CollectTiles` (`items`), no address: no links until T69. Test the closed fold's total (the "fold" case checks only open).
+- **Measure first** items per sport and how many find their game; show the owner which tiles stay "(בקרוב)" (the total needs all four).
 - **Cargo:** `Football_Game_Posters`, `Basketball_Game_Posters`, `Basketball_Game_Tickets`, `Basketball_Game_Scarfs`, `Volleyball_Game_Posters` have `fileName, gamePage`; `Scarves` has a `Game` field. No table was seen for football tickets and programmes (T40's note: match by date), basketball programmes, or volleyball beyond posters.
-- **The export** covers every kind T40 needs (its note below), so the wiki is fetched once.
-- **The opponent answer carries counts only,** never the items (a group can hold 100+): those get T69's endpoint.
-- An item counts for the game's opponent group (D140), official games only. A kind with no source in a sport stays muted; 0 is shown only where the export is known to cover it. A file with no certain game is not counted, with a build warning.
+- **The export** covers every kind T40 needs, so the wiki is fetched once. **Answers carry counts only,** never items (100+ a group): T69's endpoint.
+- An item counts for the game's season and opponent group (D140), official games only. A kind with no source in a sport stays muted; 0 is shown only where the export is known to cover it. A file with no certain game is not counted, with a build warning.
 
 ## Parked
 
@@ -84,9 +89,9 @@ Shows Maccabi's games on this date in all three sports; every item links to a pa
 - **T20:**
   - Merges the icon files, the song page's icons and the fold's plus / minus (T39). The owner picks: an icon library, or one registry of our own SVGs.
   - 22 component files draw their own `<svg>`; the same two chevrons are in `songs/banner.tsx` and `ui/tile-row.tsx`.
-- **T70:** the full logo is unreadable at tab size: show the owner its star (needs a third place in D78) or a yellow "מ" on blue. Then drop the favicon exceptions in `e2e/sound.ts` and `page-check.mjs`.
 - **T67:** decides where the log lines are kept, how long, and their rotation; collect stderr too (Next's own errors, crashes; D148). Sends HSTS where TLS ends (Caddy or Cloudflare), short `max-age` first; starts the API without `--docs` (T52).
 - **T13:** uses the shared card (`ui/game-card`); as its third user, `GAME_TITLE_LABEL` and `TITLE_LABEL` get one label helper. Filters in the URL; a cursor-paged endpoint; home / away has בית / חוץ / נייטרלי / רדיוס; technical results are a filter too. **404s (T18):** a sport check for `/<sport>/games`.
+- **T71:** the counts are official games only (T13's filter); a player's wins need a player filter and clean sheets their own, both built here. The season and opponent pages already hold all their games: first check whether a count can filter that list in place.
 - **T40:** agreed 2026-12-23; the rights question stays out (T34); the card stays one link. The owner confirms at the start that no links is enough for version 1; each icon has a Hebrew name for screen readers.
   - First measure what exists in basketball and volleyball and where video is recorded; the task lists each sport's icons. A type that cannot be matched to its game reliably waits.
   - **Matching:** football tickets name no game: match by the exact date in the file name (2 dates on the whole wiki have two games); a date unreadable, or fitting no game or two, gives no icon and a build warning. Programme icons follow the real files, not the wiki's broken lookup.
