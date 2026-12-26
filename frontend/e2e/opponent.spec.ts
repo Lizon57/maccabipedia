@@ -206,27 +206,12 @@ for (const width of [390, 1280]) {
       await expect(row(page, "בית")).toHaveAttribute("aria-pressed", "true");
     });
 
-    test("a row is 44px high, a tile's drawing is flush to its top, and the name is on one line", async ({
-      page,
-    }) => {
+    test("a row is 44px high", async ({ page }) => {
       await open(page, await TWO_NAMES());
       for (const button of await balance(page).getByRole("button").all()) {
         const box = await button.locator("xpath=ancestor::tr").boundingBox();
         expect(box?.height).toBeGreaterThanOrEqual(43.5);
         expect(box?.height).toBeLessThanOrEqual(45);
-      }
-      const tiles = page.locator("section:has(#opponent-collect) li");
-      const count = await tiles.count();
-      expect(count).toBe(4);
-      for (let i = 0; i < count; i++) {
-        const tile = tiles.nth(i);
-        const [outer, art, name] = await Promise.all([
-          tile.locator(":scope > *").first().boundingBox(),
-          tile.locator("[aria-hidden]").first().boundingBox(),
-          tile.locator("span").nth(1).boundingBox(),
-        ]);
-        expect(Math.abs((art?.y ?? 0) - ((outer?.y ?? 0) + 1))).toBeLessThan(2);
-        expect(name?.height).toBeLessThan(24); // one line
       }
     });
 
@@ -497,3 +482,49 @@ test.describe("the leaders follow the name, not the balance rows", () => {
     await expect(goalsTop(page)).toHaveText("2");
   });
 });
+
+for (const width of [320, 390, 768, 1280]) {
+  test.describe(`the collectible tiles at ${width}`, () => {
+    test.use({ viewport: { width, height: 900 } });
+
+    test("are two by two under 48rem and four in a row above, each saying its name and '(בקרוב)' inside its tile", async ({
+      page,
+    }) => {
+      await open(page, await ONE_NAME());
+      const tiles = page.locator("section:has(#opponent-collect) li");
+      await expect(tiles).toHaveCount(4);
+      const tops = new Set<number>();
+      for (let i = 0; i < 4; i++) {
+        const tile = tiles.nth(i);
+        const outer = await tile.boundingBox();
+        tops.add(Math.round(outer?.y ?? 0));
+        const textBox = (selector: string) =>
+          tile
+            .locator(selector)
+            .first()
+            .evaluate((el) => {
+              const range = document.createRange(); // the text itself, not its block
+              range.selectNodeContents(el);
+              const { x, y, width, height } = range.getBoundingClientRect();
+              return { x, y, width, height };
+            });
+        for (const box of [
+          await textBox("span:nth-of-type(2)"),
+          await textBox("span:last-of-type"),
+        ]) {
+          expect(box?.x).toBeGreaterThanOrEqual((outer?.x ?? 0) - 0.5);
+          expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(
+            (outer?.x ?? 0) + (outer?.width ?? 0) + 0.5,
+          );
+          expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(
+            (outer?.y ?? 0) + (outer?.height ?? 0) + 0.5,
+          );
+        }
+      }
+      expect(tops.size).toBe(width < 768 ? 2 : 1);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      ).toBe(true);
+    });
+  });
+}

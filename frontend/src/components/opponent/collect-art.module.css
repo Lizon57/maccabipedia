@@ -1,0 +1,114 @@
+/* The drawings of the collectible tiles (T66): flat shapes coloured by role. */
+.poster,
+.ticket,
+.program,
+.scarf {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.yellow {
+  fill: var(--color-bg-accent);
+}
+
+.blue {
+  fill: var(--color-bg-brand);
+}
+
+.navy {
+  fill: var(--color-bg-inverse);
+}
+
+.white {
+  fill: var(--color-bg-surface);
+}
+
+.white-soft {
+  fill: var(--color-bg-surface);
+  fill-opacity: 0.4;
+}
+
+.on-blue {
+  fill: var(--color-bg-surface);
+}
+
+.ring-navy {
+  fill: none;
+  stroke: var(--color-bg-inverse);
+  stroke-width: 3;
+}
+
+.frame-blue {
+  fill: none;
+  stroke: var(--color-bg-brand);
+  stroke-width: 2;
+}
+
+.line-yellow,
+.line-navy,
+.line-blue,
+.waves,
+.tear,
+.dots,
+.fringe-yellow,
+.fringe-blue {
+  fill: none;
+}
+
+.line-yellow {
+  stroke: var(--color-bg-accent);
+  stroke-width: 6;
+}
+
+.line-navy {
+  stroke: var(--color-bg-inverse);
+  stroke-width: 3;
+}
+
+.line-blue {
+  stroke: var(--color-bg-brand);
+  stroke-width: 3;
+}
+
+.waves {
+  stroke: var(--color-line-ticket);
+  stroke-opacity: 0.6;
+  stroke-width: 2;
+}
+
+.tear {
+  stroke: var(--color-bg-accent);
+  stroke-dasharray: 6 6;
+  stroke-width: 2.5;
+}
+
+/* Rows of dots are one dashed line with round caps: a dash of no length is a dot. */
+.dots {
+  stroke: var(--color-bg-inverse);
+  stroke-dasharray: 0 1;
+  stroke-linecap: round;
+}
+
+.fringe-yellow {
+  stroke: var(--color-bg-accent);
+  stroke-linecap: round;
+  stroke-width: 4.5;
+}
+
+.word {
+  font-family: inherit;
+  font-weight: 800;
+  text-anchor: middle;
+  direction: rtl;
+}
+
+.word-end {
+  text-anchor: start;
+}
+
+.fringe-blue {
+  stroke: var(--color-bg-brand);
+  stroke-linecap: round;
+  stroke-width: 4.5;
+}

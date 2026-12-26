@@ -1,22 +1,9 @@
-/* The collectible tiles (T19): a drawing on blue, the name, and the number of items or "(בקרוב)".
-   Phones: one row that scrolls sideways; from 48rem four equal tiles. */
-.scroll {
-  padding-block-end: var(--space-2-5); /* room for the thin scrollbar on phones */
-  overflow-x: auto;
-  scrollbar-color: var(--color-bg-level) transparent;
-  scrollbar-width: thin;
-}
-
-.scroll:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
-  outline-offset: 3px;
-  border-radius: var(--radius-sm);
-}
-
+/* The collectible group tiles (T66): one tile per group, its name on top, one tilted drawing and a
+   very large number at the bottom start corner. Two by two on phones, four in a row from 48rem.
+   The drawings and the number are sized in container units, so every width scales alike. */
 .list {
   display: grid;
-  grid-auto-columns: 13rem; /* wide enough that a phone always cuts a tile, so the row is seen to scroll */
-  grid-auto-flow: column;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
   margin: 0;
   padding: 0;
@@ -24,109 +11,167 @@
 }
 
 .item {
+  container-type: inline-size;
+  block-size: 13rem;
   min-inline-size: 0;
 }
 
 .tile {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-content: start; /* the drawing stays flush to the top when a tile is stretched */
-  align-items: center;
-  gap: 0 var(--space-2);
+  position: relative;
+  display: block;
   block-size: 100%;
   overflow: hidden;
-  padding: 0 var(--space-3) var(--space-2-5);
-  border: 1px solid var(--color-border);
+  padding: var(--space-3);
   border-radius: var(--radius-md);
-  background: var(--color-bg-surface);
-  color: var(--color-fg);
-  font-size: var(--text-sm);
+  background: var(--ground);
+  color: var(--ink-name);
   text-decoration: none;
 }
 
+/* Grounds, then the colours of the name, the number and "(בקרוב)". */
+.poster {
+  --ground: var(--color-bg-brand);
+  --ink-name: var(--color-fg-inverse);
+  --ink-number: var(--color-fg-inverse-accent);
+  --ink-soon: var(--color-fg-inverse-secondary);
+  --tilt: -10deg;
+}
+
+.ticket {
+  --ground: var(--color-bg-tile-pale);
+  --ink-name: var(--color-fg-strong);
+  --ink-number: var(--color-fg-brand);
+  --ink-soon: var(--color-fg-secondary);
+  --tilt: -13deg;
+}
+
+.program {
+  --ground: var(--color-bg-accent);
+  --ink-name: var(--color-fg-on-accent);
+  --ink-number: var(--color-fg-on-accent);
+  --ink-soon: var(--color-fg-secondary);
+  --tilt: -7deg;
+}
+
+.scarf {
+  --ground: var(--color-bg-inverse-raised);
+  --ink-name: var(--color-fg-inverse);
+  --ink-number: var(--color-fg-inverse-accent);
+  --ink-soon: var(--color-fg-inverse-secondary);
+  --tilt: 9deg;
+}
+
 .art {
-  display: block;
-  grid-column: 1 / -1;
-  margin: 0 calc(var(--space-3) * -1) var(--space-2);
-  padding: var(--space-3);
-  background: var(--color-bg-brand);
+  position: absolute;
+  inset-block-start: 3.5rem;
+  inset-inline-end: -3cqi;
+  inline-size: 50cqi;
+  transform: rotate(var(--tilt));
+  filter: drop-shadow(0 8px 10px color-mix(in srgb, var(--color-shadow) 35%, transparent));
 }
 
-.art svg {
-  display: block;
-  inline-size: 100%;
-  block-size: 4.5rem;
+.ticket .art {
+  inset-block-start: 4.5rem;
+  inset-inline-end: -1cqi;
+  inline-size: 74cqi;
 }
 
+.scarf .art {
+  inset-block-start: 3rem;
+  inset-inline-end: 6cqi;
+  inline-size: 40cqi;
+}
+
+/* Later than the drawing, so it paints over it: the name and the number are never covered. */
 .name {
+  position: relative;
+  display: block;
+  font-size: var(--text-base);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.figure {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: var(--space-3);
+  display: flex;
+  flex-direction: column-reverse; /* the number is read first, the word is drawn above it */
+}
+
+.number {
+  color: var(--ink-number);
+  font-size: 48cqi;
+  font-weight: 800;
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.05em;
+  line-height: 0.86;
+  /* An outline in the tile's own ground keeps the digits apart from the drawing under them. */
+  -webkit-text-stroke: 0.09em var(--ground);
+  paint-order: stroke fill;
+  margin-block-end: var(--space-1);
+}
+
+.big .number {
+  font-size: 32cqi; /* room for the comma: "1,234" */
+  margin-block-end: 0.2em; /* its tail hangs under the digits and must clear the tile's edge */
+}
+
+.word {
+  color: var(--ink-name);
+  font-size: var(--text-base);
   font-weight: 700;
-  white-space: nowrap;
+  line-height: 1;
 }
 
-a.tile:hover .name,
-a.tile:focus-visible .name {
-  text-decoration: underline;
-}
-
-/* The number of items, or "(בקרוב)" until the collection is there. */
-.count,
 .soon {
-  color: var(--color-fg-muted);
-  font-size: var(--text-2xs);
-}
-
-.count {
+  position: absolute;
+  inset-block-end: var(--space-3);
+  inset-inline-start: var(--space-3);
+  color: var(--ink-soon);
+  font-size: var(--text-md);
   font-weight: 700;
-}
-
-/* The drawings take their colours from roles, not from the picture. */
-.yellow {
-  fill: var(--color-bg-accent);
-}
-
-.blue {
-  fill: var(--color-bg-brand);
-}
-
-.white {
-  fill: var(--color-bg-surface);
-}
-
-.pale {
-  fill: var(--color-fg-inverse-muted);
-}
-
-.line {
-  fill: none;
-  stroke: var(--color-bg-inverse);
-  stroke-width: 3;
-}
-
-.dash {
-  fill: none;
-  stroke: var(--color-bg-brand);
-  stroke-width: 2;
-  stroke-dasharray: 4 3;
-}
-
-.stripe {
-  fill: none;
-  stroke: var(--color-bg-brand);
-  stroke-width: 5;
-}
-
-.fringe {
-  fill: none;
-  stroke: var(--color-bg-accent);
-  stroke-width: 3;
 }
 
 @media (min-width: 48rem) {
   .list {
-    grid-auto-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .art svg {
-    block-size: 7.5rem;
+  .item {
+    block-size: 17rem;
+  }
+
+  .tile {
+    padding: var(--space-4);
+  }
+
+  .figure,
+  .soon {
+    inset-inline-start: var(--space-4);
+  }
+
+  .soon {
+    inset-block-end: var(--space-4);
+  }
+
+  .name {
+    font-size: var(--text-md);
+  }
+
+  .art {
+    inset-block-start: 4.5rem;
+  }
+}
+
+/* A link tile straightens its drawing a little; the global rule only removes the transition. */
+@media (prefers-reduced-motion: no-preference) {
+  .art {
+    transition: transform 0.35s ease;
+  }
+
+  a.tile:hover .art,
+  a.tile:focus-visible .art {
+    transform: rotate(calc(var(--tilt) / 4)) scale(1.05);
   }
 }

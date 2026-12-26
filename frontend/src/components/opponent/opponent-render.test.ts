@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { opponentModel } from "@/lib/opponent/model";
 import { oneName, twoNames } from "@/lib/opponent/opponent.fixtures";
-import { CollectTile } from "./collect-tiles";
+import { type CollectItems, CollectTile, CollectTiles } from "./collect-tiles";
 import { OpponentView } from "./opponent-view";
 
 function render(page = twoNames()): string {
@@ -11,35 +11,64 @@ function render(page = twoNames()): string {
 }
 
 describe("the collectible tiles", () => {
-  it("are muted '(בקרוב)' with no number and no link until the collection exists", () => {
+  it("are four, in order, each '(בקרוב)' with no number, no link and no total until the collection exists", () => {
     const out = render();
     const tiles = out.match(/<li class="[^"]*">[\s\S]*?<\/li>/g) ?? [];
-    const collect = tiles.filter((tile) =>
-      /כרזת משחק|כרטיס משחק|תוכניית משחק|צעיף משחק/.test(tile),
-    );
+    const names = ["כרזות משחק", "כרטיסי משחק", "תוכניות משחק", "צעיפי משחק"];
+    const collect = tiles.filter((tile) => names.some((name) => tile.includes(name)));
     expect(collect).toHaveLength(4);
-    for (const tile of collect) {
+    collect.forEach((tile, i) => {
+      expect(tile).toContain(names[i] as string);
       expect(tile).toContain("(בקרוב)");
       expect(tile).not.toContain("<a ");
       expect(tile.replace(/<[^>]*>/g, "")).not.toMatch(/\d/); // the words: no number
-    }
+    });
+    expect(
+      out.match(
+        /<section[^>]*aria-labelledby="opponent-collect"[\s\S]*?<\/h2>[\s\S]*?<\/div>/,
+      )?.[0],
+    ).not.toContain("פריטים");
   });
 
-  it("show a number given to them, 0 as a number, and then link when they have an address", () => {
-    const tile = (props: { count?: number; href?: string }) =>
-      renderToStaticMarkup(
-        createElement(
-          "ul",
-          null,
-          createElement(CollectTile, { name: "כרזת משחק", drawing: null, ...props }),
-        ),
-      );
-    expect(tile({ count: 12 })).toContain("12 פריטים");
+  const tile = (props: { count?: number; href?: string }) =>
+    renderToStaticMarkup(
+      createElement(
+        "ul",
+        null,
+        createElement(CollectTile, { kind: "poster", name: "כרזות משחק", ...props }),
+      ),
+    );
+  const words = (html: string) => html.replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]*>/g, "");
+
+  it("say the number and its word: 'פריט' for 1, 'פריטים' otherwise, 0 a number", () => {
+    expect(words(tile({ count: 0 }))).toBe("כרזות משחק 0 פריטים");
+    expect(words(tile({ count: 1 }))).toBe("כרזות משחק 1 פריט");
+    expect(words(tile({ count: 128 }))).toBe("כרזות משחק 128 פריטים");
+    expect(words(tile({ count: 1234 }))).toBe("כרזות משחק 1,234 פריטים");
+    expect(tile({ count: 1234 })).toContain("big");
+    expect(tile({ count: 128 })).not.toContain("big");
     expect(tile({ count: 12 })).not.toContain("(בקרוב)");
-    expect(tile({ count: 1 })).toContain("פריט אחד");
-    expect(tile({ count: 0 })).toContain("0 פריטים");
+  });
+
+  it("link only with an address and at least one item", () => {
     expect(tile({ count: 3, href: "/x" })).toContain('href="/x"');
+    expect(tile({ count: 0, href: "/x" })).not.toContain("<a ");
     expect(tile({ href: "/x" })).not.toContain("<a ");
+    expect(tile({ count: 3 })).not.toContain("<a ");
+  });
+
+  it("show the total when all four counts are known, and none when one is missing", () => {
+    const render4 = (items: CollectItems) =>
+      renderToStaticMarkup(createElement(CollectTiles, { items }));
+    const four = {
+      poster: { count: 1 },
+      ticket: { count: 46 },
+      program: { count: 128 },
+      scarf: { count: 0 },
+    };
+    expect(render4(four)).toContain("175 פריטים"); // 1 + 46 + 128 + 0
+    const { scarf: _scarf, ...three } = four;
+    expect(render4(three)).not.toContain("175");
   });
 });
 
@@ -100,7 +129,7 @@ describe("the games table", () => {
 describe("the leaders block", () => {
   it("stands right under the collectible tiles and above the balance table", () => {
     const out = render();
-    const tiles = out.indexOf("כרזת משחק");
+    const tiles = out.indexOf("כרזות משחק");
     const leaders = out.indexOf('id="opponent-leaders-heading"');
     const balance = out.indexOf("מאזן");
     expect(tiles).toBeGreaterThan(-1);

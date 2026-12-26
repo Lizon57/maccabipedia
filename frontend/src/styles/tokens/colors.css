@@ -6,6 +6,8 @@
   --color-bg-inverse: var(--blue-950);
   --color-bg-inverse-raised: var(--blue-900);
   --color-bg-accent: var(--yellow-500);
+  --color-bg-tile-pale: var(--blue-100); /* the ticket tile of the opponent page (T66) */
+  --color-line-ticket: var(--yellow-600); /* the wavy lines drawn on the ticket tile (T66) */
   --color-bg-tint: var(--blue-50);
   --color-bg-track: var(--gray-100);
   --color-bg-level: var(--gray-300);

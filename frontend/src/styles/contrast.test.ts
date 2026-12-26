@@ -44,6 +44,7 @@ function ratio(a: string, b: string): number {
 
 const LIGHT = ["color-bg-page", "color-bg-surface"];
 const TINT = ["color-bg-tint", "color-bg-goal-label", "color-bg-won-set", "color-bg-track"];
+const PALE = ["color-bg-tile-pale"];
 const NAVY = ["color-bg-inverse", "color-bg-inverse-raised"];
 
 const text: [string, string[]][] = [
@@ -59,6 +60,10 @@ const text: [string, string[]][] = [
   ["color-fg-inverse", ["color-bg-brand", ...NAVY]],
   ["color-fg-inverse-secondary", ["color-bg-brand", ...NAVY]],
   ["color-fg-inverse-muted", NAVY],
+  // The collectible tiles (T66): the name, the number and "(בקרוב)" on each ground.
+  ["color-fg-strong", PALE],
+  ["color-fg-brand", PALE],
+  ["color-fg-secondary", [...PALE, "color-bg-accent"]],
   ["color-fg-inverse-accent", NAVY],
   // The table of contents' bar (the section) and the squad's shirt numbers: yellow on the brand blue.
   ["color-fg-inverse-accent", ["color-bg-brand"]],

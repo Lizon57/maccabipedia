@@ -1,4 +1,3 @@
-import { formatNumber } from "./format";
 import type {
   AwardedName,
   CompetitionRef,
@@ -11,6 +10,7 @@ import type {
   Sport,
   TitleName,
 } from "./api/types";
+import { formatNumber } from "./format";
 
 // Exhaustive over the generated unions: tsc fails when the API adds a value.
 export const SPORT_LABEL: Record<Sport, string> = {
@@ -410,10 +410,22 @@ export function gamesWord(count: number): string {
 }
 
 export const COLLECT_TITLE = "פריטי אספנות";
-export const COLLECT_TILES = ["כרזת משחק", "כרטיס משחק", "תוכניית משחק", "צעיף משחק"] as const;
+export type CollectKind = "poster" | "ticket" | "program" | "scarf";
+/** The four collectible groups, in the order of the tiles. */
+export const COLLECT_TILES: ReadonlyArray<{ kind: CollectKind; name: string }> = [
+  { kind: "poster", name: "כרזות משחק" },
+  { kind: "ticket", name: "כרטיסי משחק" },
+  { kind: "program", name: "תוכניות משחק" },
+  { kind: "scarf", name: "צעיפי משחק" },
+];
 export const SOON = "(בקרוב)";
 
-/** The number of collectible items of a kind: "12 פריטים", "פריט אחד", "0 פריטים". */
+/** The word beside a tile's number: "פריט" for 1, "פריטים" otherwise (0 is a number). */
+export function itemsWord(count: number): string {
+  return count === 1 ? "פריט" : "פריטים";
+}
+
+/** The total in the section's title bar: "12 פריטים", "פריט אחד", "0 פריטים". */
 export function itemsText(count: number): string {
   return count === 1 ? "פריט אחד" : `${formatNumber(count)} פריטים`;
 }
