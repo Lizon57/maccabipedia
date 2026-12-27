@@ -164,6 +164,15 @@ def test_result_opt_mismatch_fails(data_dir: Path) -> None:
         build.build(data_dir)
 
 
+def test_a_kind_of_items_missing_from_the_raw_manifest_stops_the_build(data_dir: Path) -> None:
+    manifest_path = data_dir / "raw" / "cargo" / "manifest.json"
+    manifest = read(manifest_path)
+    manifest["files"] = [f for f in manifest["files"] if f["path"] != "items/poster.json"]
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(build.BuildError, match=r"no poster file"):
+        build.build(data_dir)
+
+
 def test_unknown_value_fails_with_the_page_id(data_dir: Path) -> None:
     edit_raw(data_dir, "Volleyball_Games", 9000021, HomeAway="מקום אחר")
     with pytest.raises(build.BuildError, match=r"9000021.*HomeAway"):

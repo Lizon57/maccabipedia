@@ -31,6 +31,8 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
+from maccabipedia.domain.enums import Sport
+
 STATIC = "static"
 NEW = "static.new"
 OLD = "static.old"
@@ -243,15 +245,28 @@ def old_row_counts(static: Path) -> tuple[dict[str, int] | None, str | None]:
         return None, f"{static / MANIFEST} cannot be read ({error}): nothing to compare"
 
 
-def fall_check(
-    new: Mapping[str, int], old: Mapping[str, int] | None
-) -> tuple[list[str], list[str]]:
-    """The lines to print, and the falls: a count that is under half of the last build's."""
-    lines: list[str] = []
-    falls: list[str] = []
-    for key in sorted(set(new) | set(old or {})):
-        now, before = new.get(key, 0), None if old is None else old.get(key, 0)
-        lines.append(f"{key}: {now} seasons" + ("" if before is None else f" (was {before})"))
-        if before and now * 2 < before:
-            falls.append(f"{key}: {now} seasons, was {before}")
-    return lines, falls
+def item_counts(folder: Path) -> dict[str, int]:
+    """``"<sport> <kind>"`` -> items, read from each sport's ``items.json`` in ``folder`` (T57);
+    a missing or unreadable file counts nothing."""
+    counts: dict[str, int] = {}
+    for sport in Sport:
+        try:
+            rows = json.loads((folder / sport.value / "items.json").read_text(encoding="utf-8"))
+        except OSError, ValueError:
+            continue
+        if not isinstance(rows, list):
+            continue
+        for row in rows:
+            kind = row.get("kind") if isinstance(row, dict) else None
+            if isinstance(kind, str):
+                key = f"{sport.value} {kind}"
+                counts[key] = counts.get(key, 0) + 1
+    return counts
+
+
+def season_lines(new: Mapping[str, int], old: Mapping[str, int] | None) -> list[str]:
+    """The lines to print: every count of the new build, with the last build's in brackets."""
+    return [
+        f"{key}: {new.get(key, 0)} seasons" + ("" if old is None else f" (was {old.get(key, 0)})")
+        for key in sorted(set(new) | set(old or {}))
+    ]

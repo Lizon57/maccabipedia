@@ -177,6 +177,7 @@ export function twoNames(over: Partial<OpponentPage> = {}): OpponentPage {
     id: 181,
     name: NEW,
     country: "ישראל",
+    collectibles: { poster: 0, ticket: 12, program: 1, scarf: 0 },
     views: [ALL_VIEW, NEW_VIEW, OLD_VIEW],
     games: GAMES,
     ...over,
@@ -199,6 +200,7 @@ export function oneName(): OpponentPage {
     id: 9,
     name: "הפועל חיפה",
     country: null,
+    collectibles: { poster: 0, ticket: 0, program: 0, scarf: 0 },
     views: [
       {
         name: null,

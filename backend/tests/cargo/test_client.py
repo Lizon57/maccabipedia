@@ -272,3 +272,75 @@ def test_template_ids_refuse_an_empty_list_a_strange_answer_and_a_title_off_the_
         client, _ = make([ok(answer)])
         with pytest.raises(CargoError, match="templates"):
             client.template_ids(config.SEASON_TABLES_PREFIX)
+
+
+def file_page(
+    page_id: int,
+    title: str = "",
+    *,
+    text: str | None = "tag",
+    sha1: str | None = "abc",
+) -> dict[str, object]:
+    page: dict[str, object] = {
+        "pageid": page_id,
+        "ns": 6,
+        "title": title or f"קובץ:כרזת משחק {page_id}.jpg",
+    }
+    if text is not None:
+        page["revisions"] = [{"slots": {"main": {"content": text}}}]
+    if sha1 is not None:
+        page["imageinfo"] = [{"sha1": sha1}]
+    return page
+
+
+def test_file_pages_ask_for_the_prefix_text_and_sha1_and_follow_continue() -> None:
+    first = {
+        "continue": {"gapcontinue": "כרזת_משחק_3", "continue": "gapcontinue||"},
+        "query": {"pages": [file_page(30, text="c"), file_page(10, text="a", sha1="s10")]},
+    }
+    second = {"batchcomplete": True, "query": {"pages": [file_page(20, text="b", sha1=None)]}}
+    client, opener = make([ok(first), ok(second)])
+    rows = client.file_pages("כרזת משחק")
+    assert [(r["_pageID"], r["wikitext"], r["sha1"]) for r in rows] == [
+        (10, "a", "s10"),
+        (20, "b", None),  # a page with no file has no sha1
+        (30, "c", "abc"),
+    ]
+    assert rows[0]["_pageName"] == "קובץ:כרזת משחק 10.jpg"
+    one, two = (query(call[0]) for call in opener.calls)
+    assert (one["generator"], one["gapnamespace"], one["gapprefix"]) == (
+        ["allpages"],
+        ["6"],
+        ["כרזת משחק"],
+    )
+    assert one["gapfilterredir"] == ["nonredirects"] and one["gaplimit"] == ["50"]
+    assert one["rvprop"] == ["content"] and one["iiprop"] == ["sha1"]
+    assert "gapcontinue" not in one and two["gapcontinue"] == ["כרזת_משחק_3"]
+    assert two["continue"] == ["gapcontinue||"]  # every key of `continue` is sent back
+
+
+def test_a_file_page_that_comes_in_two_answers_is_merged() -> None:
+    first = {
+        "continue": {"iicontinue": "x", "gapcontinue": "כרזת_משחק_5", "continue": "||"},
+        "query": {"pages": [file_page(5, text="text", sha1=None)]},
+    }
+    second = {"query": {"pages": [file_page(5, text=None, sha1="late")]}}
+    client, _ = make([ok(first), ok(second)])
+    assert [(r["wikitext"], r["sha1"]) for r in client.file_pages("כרזת משחק")] == [
+        ("text", "late")
+    ]
+
+
+def test_file_pages_refuse_a_strange_answer() -> None:
+    answers: list[object] = [
+        {"batchcomplete": True},  # nothing starts with the prefix
+        {"query": {"pages": []}},
+        {"error": {"code": "x"}},
+        {"query": {"pages": [file_page(1, "קובץ:אחר 1.jpg")]}},
+        {"query": {"pages": [file_page(1, text=None)]}},
+        {"query": {"pages": [{"ns": 6, "title": "קובץ:כרזת משחק 1.jpg"}]}},
+    ]
+    for answer in answers:
+        client, _ = make([ok(answer)])
+        with pytest.raises(CargoError, match="files"):
+            client.file_pages("כרזת משחק")

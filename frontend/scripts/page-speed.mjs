@@ -159,7 +159,8 @@ export async function measurePage(browser, url) {
   }
 }
 
-/** The lines of a first visit that pass its limits; none is a pass. A null limit is not checked. */
+/** The lines of a first visit that pass its limits; none is a pass. A null limit is not checked;
+ * `budgetKb` is the limit of the HTML. */
 export function overLimits(first, limits) {
   const lines = [];
   if (limits.kb !== null && first.kb > limits.kb) {
@@ -167,6 +168,9 @@ export function overLimits(first, limits) {
   }
   if (limits.requests !== null && first.requests > limits.requests) {
     lines.push(`${first.requests} requests, limit ${limits.requests}`);
+  }
+  if (limits.budgetKb && first.html > limits.budgetKb) {
+    lines.push(`html ${first.html} KB gzipped, limit ${limits.budgetKb}`);
   }
   return lines;
 }

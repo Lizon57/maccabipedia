@@ -62,6 +62,33 @@ def urllib_opener(url: str, headers: Mapping[str, str], timeout: float) -> Respo
         )
 
 
+def _merge_file_page(prefix: str, pages: dict[int, Row], page: Any) -> None:
+    """Add one page of a ``file_pages`` answer: its text and its file's sha1, kept when a later
+    answer of the same page does not repeat them."""
+    try:
+        page_id, title = int(page["pageid"]), str(page["title"])
+    except KeyError, TypeError, ValueError:
+        raise CargoError(
+            f"files {prefix!r}: a page without id or title: {str(page)[:200]}"
+        ) from None
+    if not title.split(":", 1)[-1].replace("_", " ").startswith(prefix):
+        raise CargoError(f"files {prefix!r}: unexpected title {title!r}")
+    row = pages.setdefault(
+        page_id, {"_pageID": page_id, "_pageName": title, "wikitext": None, "sha1": None}
+    )
+    if row["_pageName"] != title:
+        raise CargoError(f"files {prefix!r}: page {page_id} has two titles")
+    try:
+        if page.get("revisions"):
+            row["wikitext"] = page["revisions"][0]["slots"]["main"]["content"]
+        if page.get("imageinfo"):
+            row["sha1"] = page["imageinfo"][0].get("sha1") or None
+    except KeyError, IndexError, TypeError, AttributeError:
+        raise CargoError(
+            f"files {prefix!r}: page {title!r}: unexpected {str(page)[:300]}"
+        ) from None
+
+
 class CargoClient:
     def __init__(
         self,
@@ -231,6 +258,55 @@ class CargoClient:
                 raise CargoError(f"templates {prefix!r}: unexpected title {title!r}")
             ids.add(page_id)
         return sorted(ids)
+
+    def file_pages(self, prefix: str) -> list[Row]:
+        """The file pages whose name (after `קובץ:`) starts with ``prefix``, redirects left out
+        (``generator=allpages``, 50 a request, following ``continue``): ``_pageID``, ``_pageName``,
+        ``wikitext`` and the file's ``sha1`` (``None`` when the page has no file), sorted by
+        ``_pageID``. A page that comes in two answers (its file's data may be continued) is merged.
+
+        An empty list is an error (a wrong prefix also answers with none), and so is a title that
+        does not start with the prefix or a page with no text.
+        """
+        pages: dict[int, Row] = {}
+        carry: dict[str, str] = {}
+        while True:
+            query = urllib.parse.urlencode(
+                {
+                    "action": "query",
+                    "generator": "allpages",
+                    "gapnamespace": str(config.FILE_NAMESPACE),
+                    "gapprefix": prefix,
+                    "gapfilterredir": "nonredirects",
+                    "gaplimit": str(config.SEASON_PAGES_CHUNK),
+                    "prop": "revisions|imageinfo",
+                    "rvprop": "content",
+                    "rvslots": "main",
+                    "iiprop": "sha1",
+                    "format": "json",
+                    "formatversion": "2",
+                    **carry,
+                }
+            )
+            data = self._get_json(f"{config.API_ENDPOINT}?{query}")
+            query_part = data.get("query") if isinstance(data, dict) else None
+            found = query_part.get("pages") if isinstance(query_part, dict) else None
+            if not isinstance(found, list):
+                raise CargoError(f"files {prefix!r}: unexpected answer {str(data)[:500]}")
+            for page in found:
+                _merge_file_page(prefix, pages, page)
+            more = data.get("continue")
+            if more is None:
+                break
+            if not isinstance(more, dict):
+                raise CargoError(f"files {prefix!r}: unexpected continue {str(more)[:200]}")
+            carry = {str(key): str(value) for key, value in more.items()}
+        if not pages:
+            raise CargoError(f"files {prefix!r}: none listed (is the prefix right?)")
+        for row in pages.values():
+            if row["wikitext"] is None:
+                raise CargoError(f"files {prefix!r}: page {row['_pageName']!r} came with no text")
+        return [pages[page_id] for page_id in sorted(pages)]
 
     def category_members(self, title: str) -> list[Row]:
         """The pages of a category (``list=categorymembers``), following ``continue``.

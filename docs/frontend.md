@@ -106,9 +106,9 @@ Set in `next.config.ts` for pages, 404, 503 and files; `poweredByHeader` is off.
 - **`e2e/weight.spec.ts`** (CI): script and style KB, picture header.
 - **Picture cache:** 30 days plus `stale-while-revalidate`, only root files and `songs|players/<folder>/<file>`. **Trap:** a rule by ending alone also kept a missing `/songs/x.webp` (404) 30 days.
 
-## Season page size (T84, D167)
+## Page size (T84, D167, D169)
 
-- **`pnpm dev --then season-size`** (repo root, 6 to 9 s): every season page of the committed data, over 40 KB gzipped fails. Run after `mp-data build`, at the end of the full speed check, and by `season-size.yml` on data pushes.
+- **`pnpm dev --then season-size`** (repo root, 6 to 9 s): every season page of the committed data, over 40 KB gzipped fails. Opponent and player pages have the same limit (`HTML_KB`, `page-limits.mjs`; the speed check fails over it), checked on the pages it lists. Run after `mp-data build`, at the end of the full speed check, and by `season-size.yml` on data pushes.
 - **Games are sent once, as small data** to a client block: Next sends each server block twice (HTML and flight data); every tab stays in the HTML. Kept only while the first visit gets no heavier: the numbers the same way were **reverted** (HTML 1.3 KB less, first visit 0.6 KB more). A client file imports types only from the model.
 
 ## Tall tables (T77, D164)

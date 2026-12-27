@@ -8,7 +8,7 @@ from typing import Any, get_args
 
 from pydantic import BaseModel, ValidationError
 
-from maccabipedia.dataset import validate_groups, validate_squad
+from maccabipedia.dataset import validate_groups, validate_items, validate_squad
 from maccabipedia.domain import shelf
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import (
@@ -17,6 +17,7 @@ from maccabipedia.domain.models import (
     Competition,
     FootballEvent,
     Game,
+    Item,
     Lineup,
     Official,
     Period,
@@ -124,10 +125,12 @@ def check(data_dir: Path, static: Path | None = None) -> dict[str, int]:
         games_dir = folder / "games"
         files = sorted(games_dir.glob("*.json")) if games_dir.exists() else []
         game_file: dict[int, str] = {}  # game id -> its season file's stem
+        game_season: dict[int, int] = {}  # game id -> its season id
         for path in files:
             games = _load(path, Game, static, problems)
             record(path.relative_to(static).as_posix(), games)
             game_file.update({game.id: path.stem for game in games})
+            game_season.update({game.id: game.season_id for game in games})
             for game in games:
                 _check_game(
                     game, path, sport, season_by_id, team_ids, competition_ids, venue_ids, problems
@@ -159,6 +162,11 @@ def check(data_dir: Path, static: Path | None = None) -> dict[str, int]:
         tables = _load(folder / "season_tables.json", SeasonTable, static, problems)
         counts[f"{sport.value}/season_tables.json"] = len(tables)
         _check_season_tables(sport, tables, season_by_id, competition_ids, team_ids, problems)
+        found_items = _load(folder / "items.json", Item, static, problems)
+        counts[f"{sport.value}/items.json"] = len(found_items)
+        validate_items.check(
+            f"{sport.value}/items.json", found_items, set(season_by_id), game_season, problems
+        )
         entries = _load(folder / "achievements.json", Achievement, static, problems)
         counts[f"{sport.value}/achievements.json"] = len(entries)
         _check_achievements(sport, entries, competitions, season_by_id, problems)

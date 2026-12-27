@@ -3,6 +3,7 @@
 from datetime import date
 
 from maccabipedia.api.schemas.common import (
+    Collectibles,
     CompetitionRef,
     GameSummary,
     Record,
@@ -119,6 +120,9 @@ def _song() -> SongPage:
     )
 
 
+COLLECTIBLES = Collectibles(poster=0, ticket=2, program=0, scarf=1)
+
+
 class FakeStore:
     """Two football seasons (a two-year and a single-year one) and one basketball game."""
 
@@ -148,6 +152,7 @@ class FakeStore:
                 tables=[],
                 leaders=None,
                 numbers=None,
+                collectibles=COLLECTIBLES,
                 song_count=0,
                 previous=SEASON_SINGLE_YEAR,
                 next=None,
@@ -162,6 +167,7 @@ class FakeStore:
                 tables=[],
                 leaders=None,
                 numbers=None,
+                collectibles=COLLECTIBLES,
                 song_count=0,
                 previous=None,
                 next=SEASON_TWO_YEARS,
@@ -256,6 +262,7 @@ class FakeStore:
             id=OPPONENT.id,
             name=OPPONENT.name,
             country=None,
+            collectibles=COLLECTIBLES,
             views=[
                 OpponentView(
                     name=None,

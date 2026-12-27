@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import Field
 
-from maccabipedia.api.schemas.common import GameSummary, Model, Record, SeasonRef
+from maccabipedia.api.schemas.common import Collectibles, GameSummary, Model, Record, SeasonRef
 from maccabipedia.api.schemas.leaders import Leaders
 from maccabipedia.domain.enums import Sport
 
@@ -69,6 +69,10 @@ class OpponentPage(Model):
     name: str = Field(description="The group's name: the name of Maccabi's latest game.")
     country: str | None = Field(
         description="From the row that has the latest name, else any row of the group."
+    )
+    collectibles: Collectibles = Field(
+        description="The club's tickets, posters, programmes and scarves (T57), under all its "
+        "names, friendlies included: only items tagged with one of its games; 0 when none."
     )
     views: list[OpponentView]
     games: list[OpponentGame] = Field(description="Official games, newest first.")

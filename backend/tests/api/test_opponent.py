@@ -18,6 +18,7 @@ import pytest
 
 from maccabipedia.api import opponent
 from maccabipedia.api.assemble import Refs
+from maccabipedia.api.collectibles import NONE
 from maccabipedia.api.opponent import OpponentRows
 from maccabipedia.api.schemas.opponent import OpponentPage
 from maccabipedia.api.store.static import StaticStore
@@ -108,7 +109,15 @@ def _page(
     people: dict[int, Person] | None = None,
 ) -> OpponentPage:
     rows = OpponentRows(
-        sport, REFS, 1, list(REFS.teams.values()), games, boxes or {}, people or {}, frozenset()
+        sport,
+        REFS,
+        1,
+        list(REFS.teams.values()),
+        games,
+        boxes or {},
+        people or {},
+        frozenset(),
+        NONE,
     )
     page = opponent.build_opponent(rows)
     assert page is not None
@@ -130,21 +139,23 @@ def test_each_name_has_a_view_latest_game_first_and_the_country_follows_the_late
 
 def test_no_game_or_an_unknown_name_has_no_page() -> None:
     assert (
-        opponent.build_opponent(OpponentRows(Sport.FOOTBALL, REFS, 1, [], [], {}, {}, frozenset()))
+        opponent.build_opponent(
+            OpponentRows(Sport.FOOTBALL, REFS, 1, [], [], {}, {}, frozenset(), NONE)
+        )
         is None
     )
     unknown = Team(id=3, name="x", country=None, wiki_group=None, group_id=3, group_name=UNKNOWN)
     refs = Refs(REFS.seasons, {3: unknown}, REFS.competitions, REFS.venues)
     games = [_game(1, 1, (1, 0), team=3)]
-    assert opponent.club_index(Sport.FOOTBALL, refs, games, {}, {}, frozenset()) == {}
+    assert opponent.club_index(Sport.FOOTBALL, refs, games, {}, {}, frozenset(), {}) == {}
 
 
 def test_the_index_has_official_games_only_and_no_page_for_friendlies_only() -> None:
     games = [_game(1, 1, (1, 0), competition=22), _game(2, 2, (1, 0), team=2)]
-    index = opponent.club_index(Sport.FOOTBALL, REFS, games, {}, {}, frozenset())
+    index = opponent.club_index(Sport.FOOTBALL, REFS, games, {}, {}, frozenset(), {})
     assert list(index) == [1]  # both teams are group 1 here
     assert [game.id for game in index[1].games] == [2]
-    assert opponent.club_index(Sport.FOOTBALL, REFS, games[:1], {}, {}, frozenset()) == {}
+    assert opponent.club_index(Sport.FOOTBALL, REFS, games[:1], {}, {}, frozenset(), {}) == {}
 
 
 def _box(game_id: int, *people: int) -> BoxscoreRows:

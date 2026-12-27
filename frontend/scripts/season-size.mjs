@@ -1,11 +1,11 @@
 // The season-size check (T84): fetches every season page of the site (no browser), gzips its HTML
-// and fails a page over SEASON_KB. Every season, not a guess at the heaviest, so a new export or a
+// and fails a page over HTML_KB. Every season, not a guess at the heaviest, so a new export or a
 // new season is covered with no edit. Started by `pnpm dev --then season-size` (by hand after
 // `mp-data build`), at the end of the full speed check, and by the season-size workflow on a data push.
 // Usage: node scripts/season-size.mjs        env: WEB_URL (default http://localhost:3000)
 import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
-import { SEASON_KB } from "./page-limits.mjs";
+import { HTML_KB } from "./page-limits.mjs";
 
 /** Pages fetched at once: the server renders each, so more is not faster. */
 const AT_ONCE = 8;
@@ -38,7 +38,7 @@ async function inParallel(items, job) {
  * Measures every season page. Returns `{ code, lines }`: code 1 for a page over `limitKb`, a status other
  * than 200, a failed request or an empty list of seasons; 0 otherwise. `fetchImpl` is for the tests.
  */
-export async function seasonSize({ web, limitKb = SEASON_KB, fetchImpl = fetch }) {
+export async function seasonSize({ web, limitKb = HTML_KB, fetchImpl = fetch }) {
   const pages = [];
   const lines = [];
   let failed = false;

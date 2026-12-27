@@ -5,6 +5,7 @@ today and on the whole wiki. No fact of a committed game is pinned here: facts a
 
 import json
 import re
+from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass
 from itertools import pairwise
@@ -19,7 +20,7 @@ from maccabipedia.api.schemas.season import SeasonGames
 from maccabipedia.api.schemas.song import SongPage
 from maccabipedia.api.store.static import StaticStore
 from maccabipedia.domain.enums import Sport
-from maccabipedia.domain.models import SeasonTable
+from maccabipedia.domain.models import ITEM_KINDS, Item, SeasonTable
 from maccabipedia.paths import repo_data_dir
 from maccabipedia.static_files import read_rows
 from maccabipedia.text.names import MACCABI_NAME, is_placeholder_name
@@ -29,7 +30,7 @@ from maccabipedia.text.names import MACCABI_NAME, is_placeholder_name
 # the largest group first, so it starts at once and is not the tail of the run.
 pytestmark = pytest.mark.xdist_group("real-data")
 
-MAX_SEASON_ANSWER = 60_000  # characters: a season page stays a small answer, with room to grow
+MAX_SEASON_ANSWER = 70_000  # characters: a season page stays a small answer (T57: 60,000 left 13)
 MAX_PLAYER_ANSWER = 60_000  # a player page too (the largest on the whole wiki is 34,000)
 MAX_OPPONENT_ANSWER = 250_000  # an opponent page with every game of the biggest club (T32: ~250)
 MAX_SONG_ANSWER = 60_000  # a song page too (the largest today is 5 KB)
@@ -628,3 +629,33 @@ def test_every_squad_card_equals_the_players_own_season_row(walk: Walk) -> None:
             assert card.scored_partial == (row.scored_games < row.games), where
             checked += 1
     assert checked > 1000, "the walk found too few cards"
+
+
+# --- Collectibles (T57) ----------------------------------------------------------------------
+
+
+def test_every_collectible_count_is_what_the_items_say_and_every_item_season_has_a_page(
+    walk: Walk,
+) -> None:
+    for sport in Sport:
+        items = read_rows(repo_data_dir() / "static" / sport.value / "items.json", Item)
+        listed = {page.season.id for s, page in walk.pages if s is sport}
+        assert {season for item in items for season in item.season_ids} <= listed, sport.value
+        per_season = Counter((season, item.kind) for item in items for season in item.season_ids)
+        for found, page in walk.pages:
+            if found is sport:
+                for kind in ITEM_KINDS:
+                    got = getattr(page.collectibles, kind)
+                    assert got == per_season[(page.season.id, kind)], _where(sport, page)
+        # a club's number counts an item once however many of its games the item names
+        rows = walk.store.sport_rows(sport)
+        club = {game.id: rows.refs.teams[game.opponent_id].group_id for game in rows.games}
+        per_club = Counter(
+            (group, item.kind) for item in items for group in {club[game] for game in item.game_ids}
+        )
+        for group in rows.opponents:
+            opponent = walk.store.opponent(sport, group)
+            assert opponent is not None
+            for kind in ITEM_KINDS:
+                got = getattr(opponent.collectibles, kind)
+                assert got == per_club[(group, kind)], f"{sport.value} opponent {group} {kind}"

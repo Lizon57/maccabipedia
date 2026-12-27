@@ -1,12 +1,13 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { type CollectItems, CollectTile, CollectTiles } from "./collect-tiles";
+import type { CollectItems } from "@/lib/collect";
+import { CollectTile, CollectTiles } from "./collect-tiles";
 
 const NAMES = ["כרזות משחק", "כרטיסי משחק", "תוכניות משחק", "צעיפי משחק"];
 
 describe("the collectible tiles", () => {
-  it("are four, in order, each '(בקרוב)' with no number, no link and no total until the collection exists", () => {
+  it("are four, in order, each '(בקרוב)' with no number, no link and no total when nothing is passed", () => {
     const out = renderToStaticMarkup(createElement(CollectTiles, { id: "opponent-collect" }));
     const tiles = out.match(/<li class="[^"]*">[\s\S]*?<\/li>/g) ?? [];
     const names = NAMES;
@@ -35,14 +36,19 @@ describe("the collectible tiles", () => {
     );
   const words = (html: string) => html.replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]*>/g, "");
 
-  it("say the number and its word: 'פריט' for 1, 'פריטים' otherwise, 0 a number", () => {
-    expect(words(tile({ count: 0 }))).toBe("כרזות משחק 0 פריטים");
+  it("say the number and its word: 'פריט' for 1, 'פריטים' otherwise", () => {
     expect(words(tile({ count: 1 }))).toBe("כרזות משחק 1 פריט");
     expect(words(tile({ count: 128 }))).toBe("כרזות משחק 128 פריטים");
     expect(words(tile({ count: 1234 }))).toBe("כרזות משחק 1,234 פריטים");
     expect(tile({ count: 1234 })).toContain("big");
     expect(tile({ count: 128 })).not.toContain("big");
     expect(tile({ count: 12 })).not.toContain("(בקרוב)");
+  });
+
+  it("say '(בקרוב)' for no items, never 0, whatever is passed", () => {
+    expect(words(tile({}))).toBe("כרזות משחק (בקרוב)");
+    expect(words(tile({ count: 0 }))).toBe("כרזות משחק (בקרוב)");
+    expect(tile({ count: 0 })).not.toContain("sr-only");
   });
 
   it("link only with an address and at least one item", () => {
@@ -52,18 +58,19 @@ describe("the collectible tiles", () => {
     expect(tile({ count: 3 })).not.toContain("<a ");
   });
 
-  it("show the total when all four counts are known, and none when one is missing", () => {
-    const render4 = (items: CollectItems) =>
+  it("show the total of the numbers shown: a sum, one item, 1,000 and over, and none with none", () => {
+    const render = (items: CollectItems) =>
       renderToStaticMarkup(createElement(CollectTiles, { id: "x", items }));
-    const four = {
-      poster: { count: 1 },
-      ticket: { count: 46 },
-      program: { count: 128 },
-      scarf: { count: 0 },
-    };
-    expect(render4(four)).toContain("175 פריטים"); // 1 + 46 + 128 + 0
-    const { scarf: _scarf, ...three } = four;
-    expect(render4(three)).not.toContain("175");
+    const bar = (html: string) => (html.match(/<h2[\s\S]*?<\/h2>[\s\S]*?<\/div>/) ?? [""])[0];
+    const three = { poster: { count: 1 }, ticket: { count: 46 }, program: { count: 128 } };
+    expect(bar(render(three))).toContain("175 פריטים"); // 1 + 46 + 128: the scarf has no number
+    expect(bar(render({ scarf: { count: 1 } }))).toContain("פריט אחד");
+    expect(bar(render({ ticket: { count: 1488 }, poster: { count: 290 } }))).toContain(
+      "1,778 פריטים",
+    );
+    expect(render({})).not.toContain("פריט אחד");
+    expect(bar(render({}))).not.toContain("פריטים");
+    expect(bar(render({ ticket: { count: 0 } }))).not.toContain("פריטים"); // a 0 is not a number shown
   });
 
   it("fold: the bar folds (its id kept) and the total is not shown while open", () => {
@@ -78,7 +85,7 @@ describe("the collectible tiles", () => {
     );
     expect(out).toContain('id="collect-heading"');
     expect(out).toContain("sign-upright"); // the fold's plus and minus
-    expect(out).not.toContain("175");
+    expect(out).not.toContain("175"); // the total shows on the folded bar only (client state)
   });
 
   it("songs tile: last, a link with the address and the number; no songs leaves it out", () => {

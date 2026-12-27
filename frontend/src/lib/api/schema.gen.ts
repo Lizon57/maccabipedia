@@ -337,6 +337,21 @@ export interface components {
             basketball: components["schemas"]["BasketballTotals"] | null;
             volleyball: components["schemas"]["VolleyballTotals"] | null;
         };
+        /**
+         * Collectibles
+         * @description How many collectibles (T57), per kind: a ticket, poster or scarf is one file, a programme is
+         *     one booklet. 0 means none known: the page shows "(בקרוב)", never 0.
+         */
+        Collectibles: {
+            /** Poster */
+            poster: number;
+            /** Ticket */
+            ticket: number;
+            /** Program */
+            program: number;
+            /** Scarf */
+            scarf: number;
+        };
         /** CompetitionRecord */
         CompetitionRecord: {
             /**
@@ -806,6 +821,8 @@ export interface components {
              * @description From the row that has the latest name, else any row of the group.
              */
             country: string | null;
+            /** @description The club's tickets, posters, programmes and scarves (T57), under all its names, friendlies included: only items tagged with one of its games; 0 when none. */
+            collectibles: components["schemas"]["Collectibles"];
             /** Views */
             views: components["schemas"]["OpponentView"][];
             /**
@@ -1148,6 +1165,8 @@ export interface components {
             leaders: components["schemas"]["Leaders"] | null;
             /** @description What kind of season it was, per kind of competition (T79); null when the season has no official game. */
             numbers: components["schemas"]["SeasonNumbers"] | null;
+            /** @description The season's tickets, posters, programmes and scarves (T57): the items whose game is of this season, else whose file name has a date in it; 0 when none. */
+            collectibles: components["schemas"]["Collectibles"];
             /**
              * Song Count
              * @description Songs of this sport and season label: what the songs page lists for this season (T68).
@@ -2095,4 +2114,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "230d7ac7f018388db08adefe8f15a61ee71b1d0971424fcbac46ac1877b85653";
+export const OPENAPI_SHA256 = "c2cfa9c1430bef4510d347ad2e30401a60d47cd88daf49be6bc3105147e6e176";

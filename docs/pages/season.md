@@ -4,7 +4,7 @@ The reader sees a hero (a yellow titles box only when a title was won), the shel
 
 - **Official games only (D82).** Win percent is over all official games; basketball per-game figures average over scored games (`games - no_result`); a ratio with a 0 denominator shows `–`.
 - **The shelf is the API's `achievements`**, already official and in order; the front end has no rule of its own. A second-tier win reads "עליית ליגה" and counts in the box (D151); a cup played twice shows its year ("גביע המדינה 1966/67").
-- **Not built yet:** the breadcrumb's sport and "כל העונות"; shelf cards are not links.
+- **Not built yet:** the breadcrumb's sport and "כל העונות"; shelf cards are no links.
 - **Previous / next season:** by position in the sport's list, never label arithmetic.
 - **Contents jump (D165):** no filler under the last section: a jump to a short one stops at the page's end, heading in view and marked.
 - **A season with titles and no games:** the shelf, no count, span or facts, the muted line "אין משחקים ידועים לעונה זו", no collectible tiles (items belong to games).
@@ -18,7 +18,7 @@ The reader sees a hero (a yellow titles box only when a title was won), the shel
 
 ## Collectibles, "פריטי אספנות" (T68, D150)
 
-First section under the shelf; only when the season has games. The four group tiles of the opponent page (`pages/opponent.md`), each "(בקרוב)" until T57. A fifth tile, "שירי העונה", comes last: `song_count`, linking to the songs page filtered by sport and season, so the number is what that address lists; at 0 it is left out. Folds; once T57 knows the total, it is the closed bar's count. First contents entry (phone: "אספנות").
+First section under the shelf; only when the season has games. The four tiles of the opponent page (`pages/opponent.md`), real counts (T57, D168: no known game, the date in the name counts). A fifth tile, "שירי העונה", comes last: `song_count`, linking to the songs page filtered by sport and season (the number is what that lists); at 0 left out. Folds; the closed bar shows the sum of the numbers shown. First contents entry (phone "אספנות").
 
 ## Numbers, "מספרים עונתיים" (T79, D162)
 

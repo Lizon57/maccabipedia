@@ -20090,6 +20090,66 @@
    "query": "api.php action=query list=allpages apnamespace=10 apprefix=טבלת  apfilterredir=nonredirects; then prop=revisions rvprop=content pageids, 50 per request",
    "rows": 314,
    "sha256": "fff91d2b415f302ef3bc706f3ca5074c9c257630b8ba6e2407e7e24cba7030d5"
+  },
+  {
+   "path": "items/ticket.json",
+   "table": "items",
+   "sport": null,
+   "season": null,
+   "fields": [
+    "_pageID",
+    "_pageName",
+    "wikitext",
+    "sha1"
+   ],
+   "query": "api.php action=query generator=allpages gapnamespace=6 gapprefix=כרטיס משחק gapfilterredir=nonredirects prop=revisions|imageinfo rvprop=content iiprop=sha1, 50 per request",
+   "rows": 2521,
+   "sha256": "23b105099b4e522494ca31151a508be31d4b0366344bb001c8b73aec245e3ee4"
+  },
+  {
+   "path": "items/poster.json",
+   "table": "items",
+   "sport": null,
+   "season": null,
+   "fields": [
+    "_pageID",
+    "_pageName",
+    "wikitext",
+    "sha1"
+   ],
+   "query": "api.php action=query generator=allpages gapnamespace=6 gapprefix=כרזת משחק gapfilterredir=nonredirects prop=revisions|imageinfo rvprop=content iiprop=sha1, 50 per request",
+   "rows": 319,
+   "sha256": "6d2cb4a39179f33eb3818661ca2220e42934b9ba542ad02a0778a9757cb5ee26"
+  },
+  {
+   "path": "items/program.json",
+   "table": "items",
+   "sport": null,
+   "season": null,
+   "fields": [
+    "_pageID",
+    "_pageName",
+    "wikitext",
+    "sha1"
+   ],
+   "query": "api.php action=query generator=allpages gapnamespace=6 gapprefix=תוכניית משחק | תכניית משחק gapfilterredir=nonredirects prop=revisions|imageinfo rvprop=content iiprop=sha1, 50 per request",
+   "rows": 171,
+   "sha256": "e0eb211d0289226805c7ec4ff700e87dece0e8aa0d2259dbe930af49adaf3022"
+  },
+  {
+   "path": "items/scarf.json",
+   "table": "items",
+   "sport": null,
+   "season": null,
+   "fields": [
+    "_pageID",
+    "_pageName",
+    "wikitext",
+    "sha1"
+   ],
+   "query": "api.php action=query generator=allpages gapnamespace=6 gapprefix=צעיף משחק gapfilterredir=nonredirects prop=revisions|imageinfo rvprop=content iiprop=sha1, 50 per request",
+   "rows": 1,
+   "sha256": "48851d2e1097f479207a43268f6f16041f0e30b3c230e76521c941416404324e"
   }
  ]
 }

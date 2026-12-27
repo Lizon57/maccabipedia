@@ -34,6 +34,11 @@ class FakeWiki:
         # the template pages of the season tables (T78): three, listed two at a time
         self.table_ids = [6001, 6002, 6003]
         self.table_text = "v1"
+        # the file pages of the items (T57): three a prefix, listed two at a time
+        self.item_text = "v1"
+        self.item_pages = 3
+        prefixes = [p for kind in config.ITEM_KINDS for p in kind.prefixes]
+        self.item_base = {p: 70000 + 100 * n for n, p in enumerate(prefixes)}  # first page ID
         # three song pages in each sport's branch (Cargo's `Songs`: 1001, 1002, 1003)
         self.tables[config.SONGS_CARGO_TABLE] = [
             {"_pageID": str(9000 + 10 * branch + n), "BranchId": str(1000 + branch)}
@@ -64,6 +69,28 @@ class FakeWiki:
             for table in sport.lookup_tables:
                 self.fields[table] = ["Name"]
 
+    def _file_pages(self, query: dict[str, str]) -> Response:
+        prefix = query["gapprefix"]
+        self.log.append({"kind": "files", "table": "items", "where": prefix})
+        assert query["gapnamespace"] == "6" and query["gapfilterredir"] == "nonredirects"
+        assert query["gaplimit"] == "50" and query["iiprop"] == "sha1"
+        base = self.item_base[prefix]
+        start = int(query.get("gapcontinue", "0"))
+        pages = [
+            {
+                "pageid": base + n,
+                "ns": 6,
+                "title": f"קובץ:{prefix} {n}.jpg",
+                "revisions": [{"slots": {"main": {"content": f"{self.item_text} of {base + n}"}}}],
+                "imageinfo": [{"sha1": f"sha{base + n}"}],
+            }
+            for n in reversed(range(start, min(start + 2, self.item_pages)))  # not in order
+        ]
+        reply: dict[str, Any] = {"batchcomplete": True, "query": {"pages": pages}}
+        if start + 2 < self.item_pages:
+            reply["continue"] = {"gapcontinue": str(start + 2), "continue": "gapcontinue||"}
+        return Response(200, "application/json; charset=utf-8", json.dumps(reply).encode())
+
     def _seasons(self, table: str, counts: Mapping[str, int]) -> list[dict[str, Any]]:
         rows: list[dict[str, Any]] = []
         for label, count in counts.items():
@@ -81,6 +108,8 @@ class FakeWiki:
         query = {
             k: v[0] for k, v in urllib.parse.parse_qs(urllib.parse.urlsplit(url).query).items()
         }
+        if query.get("generator") == "allpages":  # api.php: the file pages of one kind of item
+            return self._file_pages(query)
         if query.get("list") == "categorymembers":  # api.php: a title games category
             self.log.append({"kind": "category", "table": "title_games", "where": query["cmtitle"]})
             members = [
@@ -205,7 +234,9 @@ def test_all_takes_every_season_the_wiki_lists(tmp_path: Path) -> None:
     # games and players: 3 seasons (1937 read as text); titles: 3 (one has no games); 3 lookups,
     # a profiles table, a title games file, a songs file, and a season pages file for basketball
     # and volleyball
-    assert len(paths) == 3 * (3 + 3 + 3 + 3 + 1 + 1 + 1) + 2 + 1  # + the season tables
+    assert (
+        len(paths) == 3 * (3 + 3 + 3 + 3 + 1 + 1 + 1) + 2 + 1 + 4
+    )  # + season tables, 4 item files
     assert "games/f_games/1937.json" in paths
     assert "games/f_games/1966-68.json" in paths
     assert "achievements/f_achievements/1943-44.json" in paths
@@ -267,7 +298,7 @@ def test_refresh_fetches_every_file_again(tmp_path: Path) -> None:
     snapshot.run(tmp_path, True, client_for(forced))
     again = {(r["table"], r["where"]) for r in forced.exports()}
     assert again == {(r["table"], r["where"]) for r in first.exports()}
-    assert len(manifest_of(tmp_path)["files"]) == 3 * 15 + 2 + 1
+    assert len(manifest_of(tmp_path)["files"]) == 3 * 15 + 2 + 1 + 4
 
 
 def test_every_file_is_compared_with_the_wikis_count(tmp_path: Path) -> None:
@@ -333,7 +364,7 @@ def test_the_manifest_is_saved_after_every_file_and_a_restart_does_not_refetch(
     assert not fetched_tables & {"Football_Games", "Achievements", "Games_Events", "Opponents"}
     assert "Basketball_Games" in fetched_tables
     full = {f["path"] for f in manifest_of(tmp_path)["files"]}
-    assert len(full) == 3 * 15 + 2 + 1
+    assert len(full) == 3 * 15 + 2 + 1 + 4
     assert finished < full
 
     again = FakeWiki()  # a third run: only discovery, nothing fetched
@@ -557,8 +588,11 @@ def test_a_song_list_that_misses_a_row_stops_the_export(tmp_path: Path) -> None:
 
 def tables_entry(data_dir: Path) -> dict[str, Any]:
     files = manifest_of(data_dir)["files"]
-    assert files[-1]["path"] == "lookups/season_tables.json"  # last, like a full run lists it
-    return files[-1]  # type: ignore[no-any-return]
+    assert [f["path"] for f in files[-5:]] == [  # like a full run lists them: after every season
+        "lookups/season_tables.json",
+        *(item.file for item in config.ITEM_KINDS),
+    ]
+    return files[-5]  # type: ignore[no-any-return]
 
 
 def test_season_tables_are_one_file_of_the_template_pages_for_the_three_sports(
@@ -606,7 +640,7 @@ def test_only_season_tables_changes_nothing_else_in_the_manifest(tmp_path: Path)
     others = {p: p.read_bytes() for p in root.rglob("*.json") if p.name != "manifest.json"}
     wiki = FakeWiki()
     wiki.table_text = "v2"
-    snapshot.run_only_season_tables(tmp_path, client_for(wiki))
+    snapshot.run_only(tmp_path, "season-tables", client_for(wiki))
     assert [r["kind"] for r in wiki.log] == ["templates", "templates", "pages"]  # no discovery
     for file, content in others.items():
         if file.name != "season_tables.json":
@@ -615,11 +649,11 @@ def test_only_season_tables_changes_nothing_else_in_the_manifest(tmp_path: Path)
     before = json.loads(full)
     assert after["exported_at"] == before["exported_at"]
     assert [e["path"] for e in after["files"]] == [e["path"] for e in before["files"]]
-    assert [e for e in after["files"][:-1]] == [e for e in before["files"][:-1]]
-    assert after["files"][-1]["sha256"] != before["files"][-1]["sha256"]
+    changed = [a["path"] for a, b in zip(after["files"], before["files"], strict=True) if a != b]
+    assert changed == ["lookups/season_tables.json"]  # the items' entries are as they were
     # a second run on the same wiki changes nothing
     unchanged = manifest_path.read_bytes()
-    snapshot.run_only_season_tables(tmp_path, client_for(wiki))
+    snapshot.run_only(tmp_path, "season-tables", client_for(wiki))
     assert manifest_path.read_bytes() == unchanged
 
 
@@ -630,7 +664,7 @@ def test_only_season_tables_adds_its_entry_last_to_an_older_manifest(tmp_path: P
     manifest["files"] = [e for e in manifest["files"] if e["table"] != "season_tables"]
     manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
     (tmp_path / "raw/cargo/lookups/season_tables.json").unlink()
-    snapshot.run_only_season_tables(tmp_path, client_for(FakeWiki()))
+    snapshot.run_only(tmp_path, "season-tables", client_for(FakeWiki()))
     assert tables_entry(tmp_path)["rows"] == 3
     assert len(manifest_of(tmp_path)["files"]) == len(manifest["files"]) + 1
 
@@ -638,7 +672,7 @@ def test_only_season_tables_adds_its_entry_last_to_an_older_manifest(tmp_path: P
 def test_only_season_tables_needs_a_manifest(tmp_path: Path) -> None:
     wiki = FakeWiki()
     with pytest.raises(CargoError, match="run a full export first"):
-        snapshot.run_only_season_tables(tmp_path, client_for(wiki))
+        snapshot.run_only(tmp_path, "season-tables", client_for(wiki))
     assert not wiki.log
 
 
@@ -656,7 +690,7 @@ def test_a_season_table_page_that_does_not_come_back_stops_the_export(tmp_path: 
         return reply
 
     with pytest.raises(CargoError, match=r"1 season table page.*did not come back"):
-        snapshot.run_only_season_tables(tmp_path, CargoClient(dropping, sleep=lambda _: None))
+        snapshot.run_only(tmp_path, "season-tables", CargoClient(dropping, sleep=lambda _: None))
 
 
 # --- the guards against a short answer (T72) ----------------------------------------------
@@ -829,12 +863,12 @@ def test_season_tables_that_lose_a_page_are_not_written(tmp_path: Path) -> None:
     wiki = FakeWiki()
     wiki.table_ids = [6001, 6002]
     with pytest.raises(CargoError, match=r"lookups/season_tables\.json: 2 rows \(was 3\)"):
-        snapshot.run_only_season_tables(tmp_path, client_for(wiki))
+        snapshot.run_only(tmp_path, "season-tables", client_for(wiki))
     assert raw_tree(tmp_path) == before and manifest_path.exists()
     with pytest.raises(CargoError, match=r"lookups/season_tables\.json: 2 rows \(was 3\)"):
         snapshot.run(tmp_path, False, client_for(wiki))  # the full run stops at the same place
     assert raw_tree(tmp_path) == before
-    snapshot.run_only_season_tables(tmp_path, client_for(wiki), accept_fall=True)
+    snapshot.run_only(tmp_path, "season-tables", client_for(wiki), accept_fall=True)
     assert tables_entry(tmp_path)["rows"] == 2
 
 
@@ -865,3 +899,143 @@ def test_a_killed_accept_fall_run_is_stopped_again_without_the_flag(
     assert raw_tree(tmp_path) == after_kill
     snapshot.run(tmp_path, refresh, client_for(short_wiki(False)), accept_fall=True)
     assert lost not in {f["path"] for f in manifest_of(tmp_path)["files"]}  # completed: dropped
+
+
+# --- the collectible items (T57) -------------------------------------------------------------
+
+
+def item_entries(data_dir: Path) -> dict[str, dict[str, Any]]:
+    return {
+        e["path"]: e for e in manifest_of(data_dir)["files"] if e["table"] == config.ITEMS_TABLE
+    }
+
+
+def test_each_kind_of_item_is_one_file_of_the_file_pages_of_its_prefixes(tmp_path: Path) -> None:
+    wiki = FakeWiki()
+    snapshot.run(tmp_path, False, client_for(wiki))
+    entries = item_entries(tmp_path)
+    assert list(entries) == [
+        "items/ticket.json",
+        "items/poster.json",
+        "items/program.json",
+        "items/scarf.json",
+    ]
+    ticket = entries["items/ticket.json"]
+    assert (ticket["sport"], ticket["season"], ticket["rows"]) == (None, None, 3)
+    assert ticket["fields"] == ["_pageID", "_pageName", "wikitext", "sha1"]
+    rows = json.loads((tmp_path / "raw/cargo/items/ticket.json").read_text("utf-8"))
+    assert [r["_pageID"] for r in rows] == [70000, 70001, 70002]  # `continue` followed, sorted
+    assert rows[2] == {
+        "_pageID": 70002,
+        "_pageName": "קובץ:כרטיס משחק 2.jpg",
+        "wikitext": "v1 of 70002",
+        "sha1": "sha70002",
+    }
+    # the programmes are listed under both spellings, 3 pages each, one file
+    program = json.loads((tmp_path / "raw/cargo/items/program.json").read_text("utf-8"))
+    assert entries["items/program.json"]["rows"] == len(program) == 6
+    prefixes = [r["where"] for r in wiki.log if r["kind"] == "files"]
+    assert (
+        prefixes
+        == ["כרטיס משחק"] * 2
+        + ["כרזת משחק"] * 2
+        + ["תוכניית משחק"] * 2
+        + ["תכניית משחק"] * 2
+        + ["צעיף משחק"] * 2
+    )
+
+
+def test_items_are_asked_for_again_but_written_only_when_they_changed(tmp_path: Path) -> None:
+    snapshot.run(tmp_path, False, client_for(FakeWiki()))
+    path = tmp_path / "raw/cargo/items/poster.json"
+    before = path.stat().st_mtime_ns
+    same = FakeWiki()
+    snapshot.run(tmp_path, False, client_for(same))
+    assert len([r for r in same.log if r["kind"] == "files"]) == 10  # asked again: no count helps
+    assert path.stat().st_mtime_ns == before
+    changed = FakeWiki()
+    changed.item_text = "v2"  # an edited tag
+    snapshot.run(tmp_path, False, client_for(changed))
+    assert "v2 of" in path.read_text(encoding="utf-8")
+    entry = item_entries(tmp_path)["items/poster.json"]
+    assert entry["sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_only_items_fetches_just_the_item_files(tmp_path: Path) -> None:
+    snapshot.run(tmp_path, False, client_for(FakeWiki()))
+    manifest_path = tmp_path / "raw/cargo/manifest.json"
+    full = manifest_path.read_bytes()
+    root = tmp_path / "raw" / "cargo"
+    others = {
+        p: p.read_bytes()
+        for p in root.rglob("*.json")
+        if p.parent.name != "items" and p.name != "manifest.json"
+    }
+    wiki = FakeWiki()
+    wiki.item_text = "v2"
+    snapshot.run_only(tmp_path, "items", client_for(wiki))
+    assert {r["kind"] for r in wiki.log} == {"files"}  # no discovery, no season tables
+    assert all(p.read_bytes() == content for p, content in others.items())
+    after, before = json.loads(manifest_path.read_text("utf-8")), json.loads(full)
+    assert after["exported_at"] == before["exported_at"]
+    assert [e["path"] for e in after["files"]] == [e["path"] for e in before["files"]]
+    changed = [a["path"] for a, b in zip(after["files"], before["files"], strict=True) if a != b]
+    assert changed == [item.file for item in config.ITEM_KINDS]
+    unchanged = manifest_path.read_bytes()
+    snapshot.run_only(tmp_path, "items", client_for(wiki))  # the same answer: nothing is written
+    assert manifest_path.read_bytes() == unchanged
+
+
+def test_only_items_puts_the_entries_after_the_season_tables_of_an_older_manifest(
+    tmp_path: Path,
+) -> None:
+    snapshot.run(tmp_path, False, client_for(FakeWiki()))
+    manifest_path = tmp_path / "raw/cargo/manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["files"] = [e for e in manifest["files"] if e["table"] != config.ITEMS_TABLE]
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    for item in config.ITEM_KINDS:
+        (tmp_path / "raw/cargo" / item.file).unlink()
+    snapshot.run_only(tmp_path, "items", client_for(FakeWiki()))
+    assert [e["path"] for e in manifest_of(tmp_path)["files"][-5:]] == [
+        "lookups/season_tables.json",
+        *(item.file for item in config.ITEM_KINDS),
+    ]
+
+
+def test_an_item_file_may_lose_a_tenth_but_not_more(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    big = FakeWiki()
+    big.item_pages = 20
+    snapshot.run(tmp_path, False, client_for(big))
+    path = "items/ticket.json"
+    small = FakeWiki()
+    small.item_pages = 18  # 18 of 20: written, with a line
+    snapshot.run_only(tmp_path, "items", client_for(small))
+    assert f"smaller than before, written: {path}: 18 rows (was 20)" in capsys.readouterr().out
+    before = raw_tree(tmp_path)
+    smaller = FakeWiki()
+    smaller.item_pages = 16  # 16 of 18 is under 90%
+    with pytest.raises(CargoError, match=rf"{path}: 16 rows \(was 18\): the old file stays"):
+        snapshot.run_only(tmp_path, "items", client_for(smaller))
+    assert raw_tree(tmp_path) == before  # nothing changed, the manifest included
+    snapshot.run_only(tmp_path, "items", client_for(smaller), accept_fall=True)
+    assert item_entries(tmp_path)[path]["rows"] == 16
+
+
+def test_a_prefix_that_lists_nothing_stops_the_export(tmp_path: Path) -> None:
+    snapshot.run(tmp_path, False, client_for(FakeWiki()))
+    before = raw_tree(tmp_path)
+    wiki = FakeWiki()
+    wiki.item_pages = 0
+    with pytest.raises(CargoError, match="none listed"):
+        snapshot.run_only(tmp_path, "items", client_for(wiki))
+    assert raw_tree(tmp_path) == before
+
+
+def test_two_prefixes_that_list_one_page_stop_the_export(tmp_path: Path) -> None:
+    wiki = FakeWiki()
+    wiki.item_base["תכניית משחק"] = wiki.item_base["תוכניית משחק"]  # the same page IDs
+    with pytest.raises(CargoError, match=r"program\.json.*listed twice"):
+        snapshot.run(tmp_path, False, client_for(wiki))

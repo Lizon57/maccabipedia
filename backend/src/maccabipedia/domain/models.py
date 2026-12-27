@@ -369,3 +369,30 @@ class SeasonTable(Row):
     notes: list[str]
     wiki_page_id: int
     wiki_page_name: str
+
+
+ItemKind = Literal["ticket", "poster", "program", "scarf"]
+ITEM_KINDS: tuple[ItemKind, ...] = ("ticket", "poster", "program", "scarf")
+
+
+class ItemFile(Row):
+    """One file page of the wiki that makes up an item."""
+
+    wiki_page_id: int
+    wiki_page_name: str
+
+
+class Item(Row):
+    """One collectible (T57): a ticket, poster or scarf is one file; a programme is a booklet, all
+    the file pages of its pages. The same picture uploaded twice is one item with two files. The
+    sport is the folder. No ID until the item pages (T69).
+
+    ``game_ids``: the games it is known to belong to (the tag on the file, or for a football ticket
+    the one game on the date in its name). ``season_ids``: the seasons of those games; with no known
+    game, the season of the date in its name (``domain/item_season.py``). Never empty.
+    """
+
+    kind: ItemKind
+    season_ids: list[int]
+    game_ids: list[int]
+    files: list[ItemFile]

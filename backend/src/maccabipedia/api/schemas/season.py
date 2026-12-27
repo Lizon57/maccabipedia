@@ -6,6 +6,7 @@ from typing import Literal
 from pydantic import Field
 
 from maccabipedia.api.schemas.common import (
+    Collectibles,
     CompetitionRef,
     GameSummary,
     Model,
@@ -190,6 +191,10 @@ class SeasonGames(Model):
     numbers: SeasonNumbers | None = Field(
         description="What kind of season it was, per kind of competition (T79); null when the "
         "season has no official game."
+    )
+    collectibles: Collectibles = Field(
+        description="The season's tickets, posters, programmes and scarves (T57): the items whose "
+        "game is of this season, else whose file name has a date in it; 0 when none."
     )
     song_count: int = Field(
         description="Songs of this sport and season label: what the songs page lists for this "

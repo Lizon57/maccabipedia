@@ -269,6 +269,22 @@ test.describe("what the pages carry, on the sample", () => {
     await open(page, "/football/seasons/2021-22");
     const collect = page.locator("section[aria-labelledby=collect-heading]");
     await expect(collect.locator("li")).toHaveCount(4);
+    // Sample 2021/22: one poster and two tickets, no programme or scarf: 3 items.
+    const said = await collect.locator("li").evaluateAll((items) =>
+      items.map((item) =>
+        [...item.querySelectorAll(":scope > * > span:not([aria-hidden])")]
+          .map((span) => span.textContent)
+          .join(" ")
+          .replace(/\s+/g, " ")
+          .trim(),
+      ),
+    );
+    expect(said).toEqual([
+      "כרזות משחק 1 פריט",
+      "כרטיסי משחק 2 פריטים",
+      "תוכניות משחק (בקרוב)",
+      "צעיפי משחק (בקרוב)",
+    ]);
     const squad = page.locator("section[aria-labelledby=squad-heading]");
     const above = await Promise.all([collect.boundingBox(), squad.boundingBox()]);
     expect(above[0] && above[1] && above[0].y + above[0].height <= above[1].y).toBe(true);

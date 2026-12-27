@@ -16,7 +16,7 @@ export function OpponentView({ model }: { model: OpponentModel }) {
     <OpponentScope model={model}>
       <OpponentHero model={model} />
       <PageColumn className={styles.stack}>
-        <CollectTiles id="opponent-collect" />
+        <CollectTiles id="opponent-collect" items={model.collect} />
         <LeadersBlock />
         <div className={styles.pair}>
           <RecordTable />

@@ -9,6 +9,7 @@ from collections.abc import Mapping
 
 ANY_LOSS = 100  # percent of the old rows to keep: all of them
 NINETY = 90
+HALF = 50
 
 
 def describe(name: str, old: int, new: int | None, unit: str) -> str:

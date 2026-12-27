@@ -574,7 +574,7 @@ for (const width of [320, 390, 768, 1280]) {
   test.describe(`the collectible tiles at ${width}`, () => {
     test.use({ viewport: { width, height: 900 } });
 
-    test("are two by two under 48rem and four in a row above, each saying its name and '(בקרוב)' inside its tile", async ({
+    test("are two by two under 48rem and four in a row above, each saying its name and its number or '(בקרוב)' inside its tile", async ({
       page,
     }) => {
       await open(page, await ONE_NAME());
@@ -591,24 +591,45 @@ for (const width of [320, 390, 768, 1280]) {
             .first()
             .evaluate((el) => {
               const range = document.createRange(); // the text itself, not its block
-              range.selectNodeContents(el);
+              range.selectNodeContents(el.firstElementChild ?? el); // the number, not its hidden word
               const { x, y, width, height } = range.getBoundingClientRect();
               return { x, y, width, height };
             });
-        for (const box of [
-          await textBox("span:nth-of-type(2)"),
-          await textBox("span:last-of-type"),
-        ]) {
+        // A number's text box is its font's em box, taller than its digits (line-height 0.86):
+        // its lower part holds the room of a descender digits never use, so it may pass the edge.
+        for (const [box, slack] of [
+          [await textBox("span:nth-of-type(2)"), 0],
+          [await textBox(":scope > * > span:last-child"), 0.2],
+        ] as const) {
           expect(box?.x).toBeGreaterThanOrEqual((outer?.x ?? 0) - 0.5);
           expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(
             (outer?.x ?? 0) + (outer?.width ?? 0) + 0.5,
           );
-          expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(
+          expect((box?.y ?? 0) + (box?.height ?? 0) * (1 - slack)).toBeLessThanOrEqual(
             (outer?.y ?? 0) + (outer?.height ?? 0) + 0.5,
           );
         }
       }
       expect(tops.size).toBe(width < 768 ? 2 : 1);
+      // Sample club 205 (the one-name club): a poster, a ticket and a programme, no scarf.
+      const said = await tiles.evaluateAll((items) =>
+        items.map((item) =>
+          [...item.querySelectorAll(":scope > * > span:not([aria-hidden])")]
+            .map((span) => span.textContent)
+            .join(" ")
+            .replace(/\s+/g, " ")
+            .trim(),
+        ),
+      );
+      expect(said).toEqual([
+        "כרזות משחק 1 פריט",
+        "כרטיסי משחק 1 פריט",
+        "תוכניות משחק 1 פריט",
+        "צעיפי משחק (בקרוב)",
+      ]);
+      await expect(page.locator("section:has(#opponent-collect)").first()).toContainText(
+        "3 פריטים",
+      );
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
       ).toBe(true);

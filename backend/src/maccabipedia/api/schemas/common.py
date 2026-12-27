@@ -39,6 +39,16 @@ class Model(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
 
+class Collectibles(Model):
+    """How many collectibles (T57), per kind: a ticket, poster or scarf is one file, a programme is
+    one booklet. 0 means none known: the page shows "(בקרוב)", never 0."""
+
+    poster: int
+    ticket: int
+    program: int
+    scarf: int
+
+
 class SeasonRef(Model):
     id: int
     label: str

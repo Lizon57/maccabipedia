@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { SectionCard } from "@/components/ui/section-card";
+import type { CollectItems } from "@/lib/collect";
 import { cx } from "@/lib/cx";
 import { formatNumber } from "@/lib/format";
 import {
   COLLECT_TILES,
   COLLECT_TITLE,
-  type CollectKind,
   itemsText,
   itemsWord,
   SONGS_TILE_NAME,
@@ -16,14 +16,11 @@ import {
 import { COLLECT_ART } from "./collect-art";
 import styles from "./collect-tiles.module.css";
 
-/** What a group holds: the number of items, and the page that lists them. Until T57 nothing is passed. */
-export type CollectItems = Partial<Record<CollectKind, { count: number; href?: string }>>;
-
 type TileProps = {
   kind: TileKind;
   name: string;
-  /** The number of items of this group, when known: 0 is a number. Without it the tile says
-   * "(בקרוב)" and is no link. */
+  /** The number of items of this group. Without it, or at 0, the tile says "(בקרוב)" and is no
+   * link: a tile never shows 0. */
   count?: number;
   /** Where the items are listed; a tile with items and an address is a link (never at 0). */
   href?: string;
@@ -31,7 +28,7 @@ type TileProps = {
   unit?: (count: number) => string;
 };
 
-/** One collectible group: its name, one tilted drawing, and the number of its items (T57 fills them in). */
+/** One collectible group: its name, one tilted drawing, and the number of its items. */
 export function CollectTile({ kind, name, count, href, unit = itemsWord }: TileProps) {
   const body = (
     <>
@@ -39,7 +36,7 @@ export function CollectTile({ kind, name, count, href, unit = itemsWord }: TileP
         {COLLECT_ART[kind]}
       </span>
       <span className={styles.name}>{name}</span>{" "}
-      {count === undefined ? (
+      {count === undefined || count === 0 ? (
         <span className={styles.soon}>{SOON}</span>
       ) : (
         <span className={cx(styles.figure, count > 999 && styles.big)}>
@@ -63,9 +60,10 @@ export function CollectTile({ kind, name, count, href, unit = itemsWord }: TileP
 }
 
 /** "פריטי אספנות": one tile per group of collectibles, shared by the opponent and the season pages.
- * Until the collection exists (T57) every tile says "(בקרוב)"; the total shows only when every
- * group's count is known. `id` is the heading's id (the fold's state is kept under it); with `fold`
- * the bar folds and the total is its count, without it the total stands in the bar. */
+ * A group with no items (left out of `items`) says "(בקרוב)"; the total is the sum of the numbers
+ * shown, and with none shown there is no total. `id` is the heading's id (the fold's state is kept
+ * under it); with `fold` the bar folds and the total is its count, without it the total stands in
+ * the bar. */
 export function CollectTiles({
   id,
   fold = false,
@@ -79,13 +77,10 @@ export function CollectTiles({
    * Not part of the total, which counts collectibles. Left out when there is none. */
   songs?: { count: number; href: string };
 }) {
-  const counts = COLLECT_TILES.map(({ kind }) => items[kind]?.count);
-  const known = counts.filter((count): count is number => count !== undefined);
-  const total =
-    known.length === COLLECT_TILES.length
-      ? known.reduce((sum, count) => sum + count, 0)
-      : undefined;
-  const totalText = total === undefined ? null : itemsText(total);
+  const shown = COLLECT_TILES.map(({ kind }) => items[kind]?.count ?? 0).filter(
+    (count) => count > 0,
+  );
+  const totalText = shown.length === 0 ? null : itemsText(shown.reduce((sum, c) => sum + c, 0));
   return (
     <SectionCard
       id={id}

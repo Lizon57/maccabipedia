@@ -10,6 +10,8 @@ from dataclasses import dataclass
 
 from maccabipedia.api import assemble, leaders
 from maccabipedia.api.assemble import Refs
+from maccabipedia.api.collectibles import NONE
+from maccabipedia.api.schemas.common import Collectibles
 from maccabipedia.api.schemas.opponent import (
     CompetitionRecord,
     MemoryGames,
@@ -49,6 +51,7 @@ class OpponentRows:
     boxes: Mapping[int, BoxscoreRows]  # game id -> player rows (at least this club's games)
     people: Mapping[int, Person]
     pages: Container[int]  # the people who have a player page
+    collectibles: Collectibles  # the club's tickets, posters, programmes and scarves (T57)
 
 
 def club_index(
@@ -58,10 +61,12 @@ def club_index(
     boxes: Mapping[int, BoxscoreRows],
     people: Mapping[int, Person],
     pages: Container[int],
+    collectibles: Mapping[int, Collectibles],
 ) -> dict[int, OpponentRows]:
     """The clubs that have a page, by group ID: a group with an official game whose name is not
-    `לא ידוע`. ``games`` is the sport's, in date order. A member ID that is not its group's own
-    is not a key: it has no page."""
+    `לא ידוע`. ``games`` is the sport's, in date order. ``collectibles``: the counts of every
+    club that has any (T57); a club with a page and none has none. A member ID that is not its
+    group's own is not a key: it has no page."""
     teams: dict[int, list[Team]] = defaultdict(list)
     for team in refs.teams.values():
         teams[team.group_id].append(team)
@@ -70,7 +75,17 @@ def club_index(
         if refs.competitions[game.competition_id].is_official:
             official[refs.teams[game.opponent_id].group_id].append(game)
     return {
-        group_id: OpponentRows(sport, refs, group_id, teams[group_id], rows, boxes, people, pages)
+        group_id: OpponentRows(
+            sport,
+            refs,
+            group_id,
+            teams[group_id],
+            rows,
+            boxes,
+            people,
+            pages,
+            collectibles.get(group_id, NONE),
+        )
         for group_id, rows in official.items()
         if not _is_unknown(teams[group_id][0].group_name)
     }
@@ -180,6 +195,7 @@ def build_opponent(rows: OpponentRows) -> OpponentPage | None:
         id=rows.group_id,
         name=name,
         country=_country(rows, name),
+        collectibles=rows.collectibles,
         views=views,
         games=[
             OpponentGame(

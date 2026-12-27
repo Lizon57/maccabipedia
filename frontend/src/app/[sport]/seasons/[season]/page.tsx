@@ -13,6 +13,7 @@ import { PageColumn } from "@/components/ui/page-column";
 import { PageToc } from "@/components/ui/page-toc/page-toc";
 import { getSeasonGames } from "@/lib/api/client";
 import type { SeasonGames as SeasonGamesData, Sport } from "@/lib/api/types";
+import { collectItems } from "@/lib/collect";
 import { leadersModel } from "@/lib/leaders";
 import { parseSeasonSlug, parseSport } from "@/lib/params";
 import { links } from "@/lib/routes";
@@ -69,7 +70,7 @@ export default async function SeasonPage(props: PageProps<"/[sport]/seasons/[sea
   const toc = seasonToc(squad, kinds, leaders, collect, tables, numbers);
   const sections = (
     <>
-      {collect && <CollectSection songs={songs} />}
+      {collect && <CollectSection items={collectItems(data.collectibles)} songs={songs} />}
       {numbers !== null && <NumbersSection model={numbers} />}
       {squad !== null && <SquadSection model={squad} />}
       {tables !== null && <TablesSection model={tables} />}

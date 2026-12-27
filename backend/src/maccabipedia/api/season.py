@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 from maccabipedia.api import assemble, leaders, numbers, squad
 from maccabipedia.api.assemble import Refs
+from maccabipedia.api.schemas.common import Collectibles
 from maccabipedia.api.schemas.season import SeasonGames, TableGroup, TableRow
 from maccabipedia.api.schemas.season import SeasonTable as SeasonTableAnswer
 from maccabipedia.domain import appearances, league_table, shelf
@@ -45,6 +46,7 @@ class SeasonRows:
     staff: Sequence[SeasonStaff]  # the season page's staff
     people: Mapping[int, Person]
     pages: Container[int]  # the people who have a player page
+    collectibles: Collectibles  # the season's tickets, posters, programmes and scarves (T57)
     song_count: int  # the songs of this sport and season label (`SongIndex.season_count`)
     tables: Sequence[SeasonTable]  # the season's league tables, in the table `order`
     clubs: Container[int]  # the clubs that have an opponent page (group IDs)
@@ -148,6 +150,7 @@ def build_season(rows: SeasonRows) -> SeasonGames | None:
             found_in=found,
         ),
         numbers=numbers.build_numbers(rows.sport, rows.games, refs, rows.boxes, rows.periods),
+        collectibles=rows.collectibles,
         song_count=rows.song_count,
         previous=assemble.season_ref(rows.listed[index - 1]) if index > 0 else None,
         next=(

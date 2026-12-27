@@ -17,11 +17,12 @@ from typing import Self
 
 from pydantic import BaseModel, ValidationError
 
-from maccabipedia.api import opponent, player, site, song
+from maccabipedia.api import collectibles, opponent, player, site, song
 from maccabipedia.api.assemble import Refs
 from maccabipedia.api.game import GameRows
 from maccabipedia.api.opponent import OpponentRows
 from maccabipedia.api.player import PlayerRows
+from maccabipedia.api.schemas.common import Collectibles
 from maccabipedia.api.season import SeasonRows
 from maccabipedia.api.site import SportRows
 from maccabipedia.api.song import SongIndex
@@ -34,6 +35,7 @@ from maccabipedia.domain.models import (
     Competition,
     FootballEvent,
     Game,
+    Item,
     Lineup,
     Official,
     Period,
@@ -158,6 +160,7 @@ class _SportData:
     captains: dict[int, set[int]]  # season id -> the season page's captains (person ids)
     staff: dict[int, list[SeasonStaff]]  # season id -> the season page's staff
     tables: dict[int, list[SeasonTable]]  # season id -> its league tables, in `order`
+    collectibles: dict[int, Collectibles]  # season id -> its items (T57); none: no entry
     opponents: dict[int, OpponentRows]  # group ID -> the club's page rows (clubs with a page)
     careers: player.Careers  # who has a page, and the games of each
     view: player.SportView  # what a player page reads
@@ -232,7 +235,16 @@ class StaticStore(RecordStore):
                 profile.person_id: profile for profile in _read(folder / "profiles.json", Profile)
             }
             careers = player.sport_careers(sport, games, boxes, refs, people)
-            opponents = opponent.club_index(sport, refs, games, boxes, people, careers.pages)
+            items = _read(folder / "items.json", Item)
+            opponents = opponent.club_index(
+                sport,
+                refs,
+                games,
+                boxes,
+                people,
+                careers.pages,
+                collectibles.by_club(items, {game.id: game for game in games}, refs),
+            )
             data[sport] = _SportData(
                 refs=refs,
                 games=games,
@@ -247,6 +259,7 @@ class StaticStore(RecordStore):
                 captains=dict(captains),
                 staff=dict(staff),
                 tables=dict(tables),
+                collectibles=collectibles.by_season(items),
                 opponents=opponents,
                 careers=careers,
                 view=player.SportView(
@@ -309,6 +322,7 @@ class StaticStore(RecordStore):
             pages=data.careers.pages,
             song_count=self._songs.season_count(sport, season.label),
             tables=data.tables.get(season.id, []),
+            collectibles=data.collectibles.get(season.id, collectibles.NONE),
             clubs=data.opponents.keys(),
         )
 

@@ -2,6 +2,7 @@
 // rows of strings. The browser gets this, never the raw answer. Pure, so the page and the tests
 // share it. Strings only, no `Date`.
 import type { OpponentGame, OpponentPage, OpponentView, SeasonRecord, Sport } from "../api/types";
+import { type CollectItems, collectItems } from "../collect";
 import type { CrumbItem } from "../crumbs";
 import { formatNumber, percent, scoreText, shortDate } from "../format";
 import { type GameCardModel, gameCardModel } from "../game-card";
@@ -102,6 +103,8 @@ export type OpponentModel = {
   /** The "תיקו" column and fact: always in football, else only for a club with a draw. */
   hasDraw: boolean;
   scoredLabel: string;
+  /** The tiles' numbers (T57): a group with none is left out. */
+  collect: CollectItems;
   views: ViewModel[];
   games: GameRowModel[];
 };
@@ -229,6 +232,7 @@ export function opponentModel(page: OpponentPage): OpponentModel {
     hasNames: page.views.length > 1,
     hasDraw,
     scoredLabel,
+    collect: collectItems(page.collectibles),
     views: page.views.map((view, index) => viewModel(view, index, page, scoredLabel, hasDraw)),
     games: page.games.map((game) => gameRow(game, page.sport)),
   };

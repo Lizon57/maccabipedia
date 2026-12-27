@@ -37,9 +37,10 @@ def make_parser() -> argparse.ArgumentParser:
     export.add_argument("--refresh", action="store_true", help="fetch every file again")
     export.add_argument(
         "--only",
-        choices=[config.ONLY_SEASON_TABLES],
-        help="fetch only the season tables' file (about 8 requests, no discovery); every other "
-        "file and manifest entry stays as it is (needs a manifest from a full export)",
+        choices=[config.ONLY_SEASON_TABLES, config.ONLY_ITEMS],
+        help="fetch only the season tables' file (about 8 requests) or the four collectible item "
+        "files (about 65), no discovery; every other file and manifest entry stays as it is "
+        "(needs a manifest from a full export)",
     )
     export.add_argument(
         "--accept-fall",
@@ -74,8 +75,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "export":
             if args.only is not None and args.refresh:
                 raise ValueError("--only and --refresh do not go together")
-            if args.only == config.ONLY_SEASON_TABLES:
-                snapshot.run_only_season_tables(data_dir, accept_fall=args.accept_fall)
+            if args.only is not None:
+                snapshot.run_only(data_dir, args.only, accept_fall=args.accept_fall)
             else:
                 snapshot.run(data_dir, args.refresh, accept_fall=args.accept_fall)
         elif args.command == "build":

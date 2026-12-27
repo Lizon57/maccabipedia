@@ -766,6 +766,46 @@
    "query": "api.php action=query list=categorymembers cmtitle=קטגוריה:משחקי זכייה בתואר (כדורעף)",
    "rows": 2,
    "sha256": "5d9706ffd7d2605f07dc34f7070f9ba91dc8bd19719be803db8e73b74a75662f"
+  },
+  {
+   "path": "items/ticket.json",
+   "table": "items",
+   "sport": null,
+   "season": null,
+   "fields": [],
+   "query": "fixture",
+   "rows": 0,
+   "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  },
+  {
+   "path": "items/poster.json",
+   "table": "items",
+   "sport": null,
+   "season": null,
+   "fields": [],
+   "query": "fixture",
+   "rows": 0,
+   "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  },
+  {
+   "path": "items/program.json",
+   "table": "items",
+   "sport": null,
+   "season": null,
+   "fields": [],
+   "query": "fixture",
+   "rows": 0,
+   "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  },
+  {
+   "path": "items/scarf.json",
+   "table": "items",
+   "sport": null,
+   "season": null,
+   "fields": [],
+   "query": "fixture",
+   "rows": 0,
+   "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
   }
  ]
 }

@@ -218,16 +218,21 @@ def test_export_only_season_tables_runs_just_that_file(
 ) -> None:
     calls: list[tuple[object, ...]] = []
     monkeypatch.setattr(
-        "maccabipedia.cargo.snapshot.run_only_season_tables",
-        lambda data_dir, client=None, accept_fall=False: calls.append(
-            ("only", data_dir, accept_fall)
+        "maccabipedia.cargo.snapshot.run_only",
+        lambda data_dir, only, client=None, accept_fall=False: calls.append(
+            ("only", data_dir, only, accept_fall)
         ),
     )
     monkeypatch.setattr("maccabipedia.cargo.snapshot.run", lambda *_, **__: calls.append(("full",)))
     out = str(tmp_path)
     assert main(["--data-dir", out, "export", "--only", "season-tables"]) == 0
     assert main(["--data-dir", out, "export", "--only", "season-tables", "--accept-fall"]) == 0
-    assert calls == [("only", tmp_path, False), ("only", tmp_path, True)]
+    assert main(["--data-dir", out, "export", "--only", "items"]) == 0
+    assert calls == [
+        ("only", tmp_path, "season-tables", False),
+        ("only", tmp_path, "season-tables", True),
+        ("only", tmp_path, "items", False),
+    ]
     assert main(["--data-dir", out, "export", "--only", "season-tables", "--refresh"]) == 1
     assert "do not go together" in capsys.readouterr().err
-    assert len(calls) == 2
+    assert len(calls) == 3

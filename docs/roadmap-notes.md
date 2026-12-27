@@ -15,25 +15,24 @@ Only the owner edits the wiki; each fix arrives with the next export.
 - **Season 1941/42** holds seven games of 1943 (March to October): do they belong to season `1943`?
 - **`אריה ב'זרנו`:** a misplaced geresh?
 - **Titles and their games:** won titles with no marked title game, and the reverse: `mp-data build` lists them.
+- **Two football posters** (9-12-1933, 13-4-1940): the tag names a game with the teams swapped, so they count for the season only. Also: 142 football posters name no game; the build lists them and its other items warnings (a tag of no game of ours, an unreadable date, a basketball poster of 1949 with no season).
 - **Game page 51755** (25-03-1960, `הפועל תל אביב`): player 841's line says he did not play but holds 5 points; the score adds up without them.
-
-## T57 Collectible numbers
-
-- **Code, first:** `Job` in `cargo/snapshot.py` gets an explicit kind (today: which of five fields is set), its fall guards a file of their own, and `output.fall_check` uses `falls.compare` at 50%: one rule of a fall. A new raw file is guarded at 90%: decide if item counts need "any loss".
-- **Size:** basketball 2011/12 is 36.7 KB (3.3 KB of room); `season-size` checks.
-- **Item checks** get a file of their own beside `validate.py`, as `validate_squad.py`.
-- **HTML limit, waiting for the owner's yes:** opponent and player pages have a printed 32 and 28 KB, and basketball 533 is 33.4. Proposal: 40 KB for them too, as on season pages (D162), and the speed check fails over it (amends D159).
-- Pass counts to `CollectTiles` (`items`), no address: no links until T69. Test the closed fold's total (the "fold" case checks only open).
-- **Measure first** items per sport and how many find their game; show the owner which tiles stay "(בקרוב)" (the total needs all four).
-- **Cargo:** `Football_Game_Posters`, `Basketball_Game_Posters`, `Basketball_Game_Tickets`, `Basketball_Game_Scarfs`, `Volleyball_Game_Posters` have `fileName, gamePage`; `Scarves` has a `Game` field. No table was seen for football tickets and programmes (T40's note: match by date), basketball programmes, or volleyball beyond posters.
-- **The export** covers every kind T40 needs, so the wiki is fetched once. **Answers carry counts only,** never items (100+ a group): T69's endpoint.
-- An item counts for the game's season and opponent group (D140), official games only. A kind with no source in a sport stays muted; 0 is shown only where the export covers it. A file with no certain game is not counted, with a build warning.
 
 ## T82 Player height and table links
 
 - **Room:** basketball 2011/12 is 36.7 KB of 40; `season-size` checks.
 - **Height:** `height_cm` is in the built profiles (basketball 358 of 407, volleyball 186 of 294): one new field, unknown shows nothing. No mockups unless the owner asks.
 - **Links:** 92 of 103 unlinked basketball names in season tables differ in spelling (`הפועל גלבוע גליל` / `גלבוע גליל`): an alias list. The owner confirms the list of name pairs: a wrong pair links to the wrong club.
+
+## T88 Large text and a safer small export
+
+- **Large text:** at 390 px with 200% text the page scrolls sideways 13 px, because of a header chip (`shell/sport-chips.module.css:19`, `site-header.module.css:144`); T86 saw it too, so it is older than T57. Find it on one page, then test every page type.
+- **Export:** `run_only` (`cargo/snapshot.py:489`) saves the manifest only at the end, so a failure in the second file leaves the first one off its listed hash until a rerun. Save after each file, as `run` does.
+
+## T89 Collectibles on the game page
+
+- The data is there: `static/<sport>/items.json` holds the game IDs of each item; one API field with counts.
+- **Ask the owner first:** (1) where on the page it sits; (2) a tile or a short line ("כרטיס משחק"): nearly every such game has exactly one ticket, so tiles would mostly be one saying 1.
 
 ## T81 The season's story
 
@@ -83,12 +82,6 @@ The full logo is unreadable at tab size: show the owner its star (needs a third 
 - **Menu (T74):** T09 points the name "עונות" (grey today; `paths.sportsSeasons`) and its balls (each on its branch's newest season) at the portal. A season board was shown, not judged: version 2 of https://claude.ai/artifact/LqcP5koFEpbuJVB2hnKdiX.
 - Needs a rule for `/seasons` in `page-exists.ts` (T18). Ten start years have two labels (`1955`, `1955/56`): keep the API's order.
 
-## T55 Hovers and transitions
-
-- 20 CSS files have hovers (recount at the start), each with its own effect and time (0.14 to 0.6 s). Show the options live in a mock-up; then times and curves become a few tokens, with a rule in `conventions.md`. Reduced motion stays off, touch has no hover.
-- **Focus outlines:** three files write out what `--focus-outline` holds (`video-card`, `words`, `tile-row`); five blue ones (`--color-focus-ring`) have no token.
-- **T61's loader:** its times (logo 2.4 s, grey shapes 1.6 s) are the owner's choice; only the 0.15 s fade-in may take a token.
-
 ## T58 Opponents list
 
 - Rows are the clubs that have a page (`club_index`, `api/opponent.py`; 286 in football): not friendlies-only, not `לא ידוע`. The endpoint gives every name and `official_record`, counted once at the API's start; turns on the breadcrumb's "יריבות". **Not in the menu** (the wiki's has no such item, D157): the plan names another way in. `/<sport>/opponents` needs a sport check in `page-exists.ts` (T18).
@@ -96,6 +89,9 @@ The full logo is unreadable at tab size: show the owner its star (needs a third 
 
 ## Parked
 
+- **T55:** 20 CSS files have hovers (recount at the start), each with its own effect and time (0.14 to 0.6 s). Show the options live in a mock-up; then times and curves become a few tokens, with a rule in `conventions.md`. Reduced motion stays off, touch has no hover.
+  - **Focus outlines:** three files write out what `--focus-outline` holds (`video-card`, `words`, `tile-row`); five blue ones (`--color-focus-ring`) have no token.
+  - **T61's loader:** its times (logo 2.4 s, grey shapes 1.6 s) are the owner's choice; only the 0.15 s fade-in may take a token.
 - **T80:** basketball 2011/12 (36.7 KB) has one such link; room is there.
 - **T63:** the owner asked for "events report and dashboard"; visitors' use and errors is our reading: ask first. Takes Sentry's free tier and the Telegram uptime alert (D25), picks the tool; consent first. The logs (D148) give server errors with their request ID; request lines are not page views (prefetches count); searches, clicks and a reader's lost connection (T61) are never in them.
 - **T20:** the branch icons already share one map (`shell/icons.tsx`, T74). In the facts strip screen readers still hear the words.
@@ -105,12 +101,11 @@ The full logo is unreadable at tab size: show the owner its star (needs a third 
 - **T54:** today's tile (`ui/song-card`: picture, badges, name, one line) fits songs only; `ui/tile-row` already takes any tile. First list what each portal must show. The tile takes plain data, each page maps its own (today it reads `lib/songs/` and `lib/song/`). The loader's grey cards (`ui/skeleton`, T61) follow its shape.
 - **T71:** the counts are official games only (T13's filter); a player's wins need a player filter and clean sheets their own, both built here. The season and opponent pages already hold all their games: first check whether a count can filter that list in place.
 - **T40:** the rights question stays out (T34); the card stays one link. The owner first confirms that no links is enough for version 1; each icon has a Hebrew name for screen readers.
-  - First measure what exists in basketball and volleyball and where video is recorded. A type that cannot be matched to its game reliably waits.
-  - **Matching:** football tickets name no game: match by the exact date in the file name (2 dates have two games); a date unreadable, or fitting no game or two, gives no icon and a build warning. Programme icons follow the real files, not the wiki's broken lookup.
-  - The export (built in T57) gives `Job` in `cargo/snapshot.py` an explicit kind (songs are its latest special case).
+  - Posters, tickets, programmes and scarves are measured (T57). Still to measure: video, photos and press, which `items.json` does not hold. A type that cannot be matched to its game reliably waits.
+  - **Matching:** T57 stored the rows (`static/<sport>/items.json`: game IDs per item, football tickets matched by exact date), so no new export; a ticket for two games has both. Programme icons follow the real files.
 - **T53:** Cloudflare R2 on our own domain (D21, `stack.md`); the owner opens the account. Moves `public/players/photos/` (T86) and the song stills (about 1.6 MB), banner photos and CD cover (D130) out of `frontend/public/songs/`. Every address comes from `pictureUrl` (`lib/pictures.ts`, T50); a changed picture needs a new name (D158); a script uploads only what is missing. Tests and a local site work without it.
 - **T87:** `ProfilePicture` is in `data/raw/cargo/lookups/{f,b,v}_profiles.json`: "ללא תמונה.png" means none, 49 name a file the wiki lacks, 43 wide photos need a face `position`. Originals 153 MB, small about 17 MB. Rights: D27 (the repo is private today, D127).
-- **T69:** the owner first agrees how the items open; pictures from T53's storage. Then T57's tiles get their addresses. With a list page per kind it turns on the menu's "כרטיסים ומנויים", "כרזות", "קלפים ומדבקות".
+- **T69:** the owner first agrees how the items open; pictures from T53's storage. Then T57's tiles (done) get their addresses; it reads the stored rows (files, names), no new export. Originals: tickets 1.2 GB, programmes 180 MB, posters 114 MB (sizes T53 too). With a list page per kind it turns on the menu's "כרטיסים ומנויים", "כרזות", "קלפים ומדבקות".
 - **T34:** as T30's canvas: the coach's photo replaces the silhouette, the team photo sits beside the staff card (under it on phones); with no photo the page stays as today. 66 of 103 coaches (8.8 MB) and 123 of 231 seasons (138 MB) have a photo, as originals, no licence or credit in the files checked.
 - **T28:** the page name in `profiles.json` becomes the display name. 2 names appear in two sports (`אורי כהן`, `נוימן`). A retired ID's `/players/<id>` answers 301 to the kept one, so the gate must know retired IDs (today: 404); a merged person needs one page with a section per sport (a page is per ID today, `features.md`; with one ID in two sports, `RecordStore.player()` shows only the last in `Sport` order). Two keys on one ID (D57) is built here: `IdRegistry` refuses it today, and it takes the highest ID in use plus one, so a retired ID stays recorded, or merging away the highest hands it out again; write through `output.write_registry` / `publish_registry` (D109). The spelling tie rule is D156's.
 - **Postgres:** `schema/` first follows D95's departures. The season and player rows still carry whole-sport lookups (`boxes`, `profiles`) and `song_index()` returns every song in memory: narrow them when the store is built. The menu and the sport counts read every game of a sport (`api/site.py`): give them their own small query.
@@ -121,4 +116,4 @@ The full logo is unreadable at tab size: show the owner its star (needs a third 
 
 ## Dropped by health reviews, to revisit
 
-build problems as records (at sync); a season page by competition (T21, owner); `data/` growing with every re-export (8 MB packed, T12); relaxing the no-`Date` rule; search-engine basics (launch phase); back-end naming polish, one breadcrumb type, per-page labels and `nav.ts` using `params.ts` (when next touched); subfolders in `components/game/` at a second user; one shared state for the contents list, folds and tabs; the 503 page's words in `labels.ts`; font-weight tokens; splitting `labels.ts` (still readable), or `validate.py` (when T57 adds a table); Back onto a `#` entry: one typed by hand shows the wrong page, and from another page it lands at the target, not at the reader's place (T59); a refresh while offline (needs a service worker, T61); one retry helper for `page-wait` and `list-wait` at a third user (T66); the scroll hint, twice in CSS, at a third user; the heroes' same rows, with the coach or competition page; `DataTable`'s ten options, at the next one.
+build problems as records (at sync); a season page by competition (T21, owner); `data/` growing with every re-export (8 MB packed, T12); relaxing the no-`Date` rule; search-engine basics (launch phase); back-end naming polish, one breadcrumb type, per-page labels and `nav.ts` using `params.ts` (when next touched); subfolders in `components/game/` at a second user; one shared state for the contents list, folds and tabs; the 503 page's words in `labels.ts`; font-weight tokens; splitting `labels.ts` (still readable); Back onto a `#` entry: one typed by hand shows the wrong page, and from another page it lands at the target, not at the reader's place (T59); a refresh while offline (needs a service worker, T61); one retry helper for `page-wait` and `list-wait` at a third user (T66); the scroll hint, twice in CSS, at a third user; the heroes' same rows, with the coach or competition page; `DataTable`'s ten options, at the next one.

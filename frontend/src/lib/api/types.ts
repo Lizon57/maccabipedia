@@ -20,6 +20,9 @@ export type CompetitionRef = components["schemas"]["CompetitionRef"];
 export type Achievement = components["schemas"]["Achievement"];
 export type TitleName = NonNullable<Achievement["title"]>;
 
+// The collectible counts of the season and opponent pages (T57).
+export type Collectibles = components["schemas"]["Collectibles"];
+
 // The opponent page (T19): one club, its record by view, competition and place, its games.
 export type OpponentPage = components["schemas"]["OpponentPage"];
 export type OpponentView = components["schemas"]["OpponentView"];

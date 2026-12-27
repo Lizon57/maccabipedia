@@ -144,3 +144,29 @@ SEASON_TABLES_PREFIX = "טבלת "
 TEMPLATE_NAMESPACE = 10
 # `mp-data export --only <this>` fetches just that file (the three sports, about 8 requests).
 ONLY_SEASON_TABLES = "season-tables"
+
+# The collectible items (T57): the file pages of tickets, posters, programmes and scarves. They are
+# not in Cargo in full (its ticket table keeps 6 old file names and misses a file), so the files are
+# read: `list=allpages` in the File namespace by name prefix, with the page's text and the file's
+# `sha1`. One raw file per kind, the three sports together (the sport is in the file's name).
+ITEMS_TABLE = "items"
+FILE_NAMESPACE = 6
+ONLY_ITEMS = "items"
+
+
+@dataclass(frozen=True)
+class ItemKind:
+    kind: str  # the raw file's name and the static row's `kind`
+    prefixes: tuple[str, ...]  # the file names start with one of these (after `קובץ:`)
+
+    @property
+    def file(self) -> str:
+        return f"items/{self.kind}.json"
+
+
+ITEM_KINDS: tuple[ItemKind, ...] = (
+    ItemKind("ticket", ("כרטיס משחק",)),
+    ItemKind("poster", ("כרזת משחק",)),
+    ItemKind("program", ("תוכניית משחק", "תכניית משחק")),  # two spellings on the wiki
+    ItemKind("scarf", ("צעיף משחק",)),
+)

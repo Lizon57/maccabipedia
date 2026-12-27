@@ -857,6 +857,36 @@
         "title": "CareerTotals",
         "description": "What a row of the career table says. The sport's own part is set, the other two are null."
       },
+      "Collectibles": {
+        "properties": {
+          "poster": {
+            "type": "integer",
+            "title": "Poster"
+          },
+          "ticket": {
+            "type": "integer",
+            "title": "Ticket"
+          },
+          "program": {
+            "type": "integer",
+            "title": "Program"
+          },
+          "scarf": {
+            "type": "integer",
+            "title": "Scarf"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "poster",
+          "ticket",
+          "program",
+          "scarf"
+        ],
+        "title": "Collectibles",
+        "description": "How many collectibles (T57), per kind: a ticket, poster or scarf is one file, a programme is\none booklet. 0 means none known: the page shows \"(בקרוב)\", never 0."
+      },
       "CompetitionRecord": {
         "properties": {
           "id": {
@@ -2190,6 +2220,10 @@
             "title": "Country",
             "description": "From the row that has the latest name, else any row of the group."
           },
+          "collectibles": {
+            "$ref": "#/components/schemas/Collectibles",
+            "description": "The club's tickets, posters, programmes and scarves (T57), under all its names, friendlies included: only items tagged with one of its games; 0 when none."
+          },
           "views": {
             "items": {
               "$ref": "#/components/schemas/OpponentView"
@@ -2213,6 +2247,7 @@
           "id",
           "name",
           "country",
+          "collectibles",
           "views",
           "games"
         ],
@@ -3012,6 +3047,10 @@
             ],
             "description": "What kind of season it was, per kind of competition (T79); null when the season has no official game."
           },
+          "collectibles": {
+            "$ref": "#/components/schemas/Collectibles",
+            "description": "The season's tickets, posters, programmes and scarves (T57): the items whose game is of this season, else whose file name has a date in it; 0 when none."
+          },
           "song_count": {
             "type": "integer",
             "title": "Song Count",
@@ -3052,6 +3091,7 @@
           "tables",
           "leaders",
           "numbers",
+          "collectibles",
           "song_count",
           "previous",
           "next"

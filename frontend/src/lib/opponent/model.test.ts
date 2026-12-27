@@ -13,6 +13,14 @@ describe("opponentModel: the page", () => {
     expect(model.breadcrumb.map((crumb) => crumb.href)).toEqual([null, null, null]);
   });
 
+  it("passes the tiles' numbers, leaving out a group with none", () => {
+    expect(opponentModel(twoNames()).collect).toEqual({
+      ticket: { count: 12 },
+      program: { count: 1 },
+    });
+    expect(opponentModel(oneName()).collect).toEqual({});
+  });
+
   it("has a toggle only for a club with several names, the view of all names first", () => {
     const many = opponentModel(twoNames());
     expect(many.hasNames).toBe(true);

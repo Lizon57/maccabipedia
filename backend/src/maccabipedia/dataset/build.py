@@ -23,6 +23,7 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
+from maccabipedia.cargo.config import ITEM_KINDS
 from maccabipedia.dataset import output, validate
 from maccabipedia.dataset.ids import (
     IdRegistry,
@@ -38,6 +39,7 @@ from maccabipedia.dataset.tables import (
     boxscores,
     competitions,
     games,
+    items,
     season_tables,
     seasons,
     songs,
@@ -58,7 +60,7 @@ from maccabipedia.dataset.tables.common import (
 from maccabipedia.dataset.tables.game_rows import DecodedGame
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.season_slug import season_slug
-from maccabipedia.falls import ANY_LOSS, NINETY, compare
+from maccabipedia.falls import ANY_LOSS, HALF, NINETY, compare
 from maccabipedia.static_files import FORMAT_VERSION, CheckError
 from maccabipedia.text.names import match_key
 
@@ -91,13 +93,13 @@ def _sha256(data: bytes) -> str:
 
 def read_raw(
     data_dir: Path, refusals: list[Refusal]
-) -> tuple[list[RawFile], str, set[int], list[Row]]:
+) -> tuple[list[RawFile], str, set[int], list[Row], dict[str, list[Row]]]:
     """Read every file the raw manifest lists: check its hash and row count, decode its strings.
 
     A problem is appended to ``refusals`` (stage ``read``): a file with a wrong hash or count is
     still read, a row whose strings cannot be decoded is left out. Also returns the ``_pageID``
-    of every row left out, and the rows of the one file that has no sport (the season tables, T78:
-    kept apart so that ``RawFile.sport`` is always a sport).
+    of every row left out, and the rows of the files that have no sport: the season tables (T78)
+    and, by kind, the collectible items (T57), kept apart so ``RawFile.sport`` is always a sport.
     """
     cargo = data_dir / "raw" / "cargo"
     manifest_bytes = (cargo / "manifest.json").read_bytes()
@@ -105,6 +107,7 @@ def read_raw(
     files: list[RawFile] = []
     dropped: set[int] = set()
     table_rows: list[Row] = []
+    item_rows: dict[str, list[Row]] = {}
 
     def refuse(table: str, page_id: int | None, page_name: str, value: str) -> None:
         refusals.append(Refusal("refusal", "read", table, page_id, page_name, value))
@@ -141,11 +144,18 @@ def read_raw(
         if entry["sport"] is None:
             if table == season_tables.SEASON_TABLES_TABLE:
                 table_rows.extend(rows)
+            elif table == items.ITEMS_TABLE:
+                item_rows.setdefault(Path(entry["path"]).stem, []).extend(rows)
             else:
-                refuse(table, None, "", f"{entry['path']}: no sport, and not the season tables")
+                refuse(
+                    table,
+                    None,
+                    "",
+                    f"{entry['path']}: no sport, and not the season tables or items",
+                )
             continue
         files.append(RawFile(table, Sport(entry["sport"]), entry["season"], rows))
-    return files, _sha256(manifest_bytes), dropped, table_rows
+    return files, _sha256(manifest_bytes), dropped, table_rows, item_rows
 
 
 @dataclass
@@ -268,6 +278,7 @@ def _ids_and_models(
     squad_parts: squads.SquadParts,
     song_parts: songs.SongParts,
     table_parts: season_tables.TableParts,
+    item_parts: items.ItemParts,
 ) -> tuple[IdRegistry, dict[str, Sequence[BaseModel]]]:
     """Phases 2 and 3: give every kept entity its ID (one space), then make the rows of every
     output file, in a fixed order."""
@@ -311,6 +322,7 @@ def _ids_and_models(
     outputs.update(squads.rows(squad_parts, registry))
     outputs.update(songs.rows(song_parts, registry))
     outputs.update(season_tables.rows(table_parts, registry))
+    outputs.update(items.rows(item_parts, registry))
     return registry, outputs
 
 
@@ -472,7 +484,9 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
     report = BuildReport()
     recovered: list[str] = []
     output.recover(data_dir, recovered)
-    raw_files, raw_manifest_sha, refused_pages, table_rows = read_raw(data_dir, report.refusals)
+    raw_files, raw_manifest_sha, refused_pages, table_rows, item_rows = read_raw(
+        data_dir, report.refusals
+    )
     refusals = Refusals(raw_files, report.refusals)
     if report.refusals and not dry_run:
         # Strict stops here: a damaged file or row would only cause follow-on problems below.
@@ -501,6 +515,13 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
     stage("songs", songs.SONGS_TABLE)
     table_parts = _season_tables(table_rows, decoded, entries, drafts, lookups, problems)
     stage("season_tables", season_tables.SEASON_TABLES_TABLE)
+    problems.extend(
+        f"items: the raw manifest has no {kind.kind} file"
+        for kind in ITEM_KINDS
+        if kind.kind not in item_rows
+    )
+    item_parts = items.collect(item_rows, decoded, problems)
+    stage("items", items.ITEMS_TABLE)
     # (stage, table, warnings), in the order the report lists them.
     warned = [
         ("drafts", "", drafts.warnings),
@@ -510,6 +531,7 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
         ("title_games", title_games.TITLE_GAMES_TABLE, title_parts.warnings),
         ("songs", songs.SONGS_TABLE, song_parts.warnings),
         ("season_tables", season_tables.SEASON_TABLES_TABLE, table_parts.warnings),
+        ("items", items.ITEMS_TABLE, item_parts.warnings),
     ]
     report.warnings = [*recovered, *(text for _, _, texts in warned for text in texts)]
     for name, table, texts in warned:
@@ -519,7 +541,16 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
     if refused and not dry_run:
         raise BuildError(refused)
     registry, outputs = _ids_and_models(
-        data_dir, drafts, decoded, entries, title_parts, parts, squad_parts, song_parts, table_parts
+        data_dir,
+        drafts,
+        decoded,
+        entries,
+        title_parts,
+        parts,
+        squad_parts,
+        song_parts,
+        table_parts,
+        item_parts,
     )
     _write_checked(data_dir, outputs, registry, raw_manifest_sha, report, dry_run, accept_fall)
     return report
@@ -533,10 +564,29 @@ def _season_counts(static: Path) -> dict[str, int] | None:
         return None
 
 
-def _data_falls(static: Path, report: BuildReport) -> list[str]:
+SMALL_KIND = 10  # items: under this many in a kind, only losing all of it is a fall
+
+
+def _item_falls(static: Path, new: Path, report: BuildReport) -> list[str]:
+    """Each sport's items per kind against the data being replaced (T57): a kind of 10 or more
+    keeps 90%, a smaller one falls only when all of it is gone (a scan deleted on the wiki is
+    routine; a whole kind gone is a short answer)."""
+    before, now = output.item_counts(static), output.item_counts(new)
+    big = {name: rows for name, rows in before.items() if rows >= SMALL_KIND}
+    small = {name: rows for name, rows in before.items() if rows < SMALL_KIND}
+    lines: list[str] = []
+    for old, keep in ((big, NINETY), (small, 1)):
+        falls, notes = compare(old, now, keep, "items")
+        lines.extend(falls)
+        report.notes.extend(f"smaller than the last build: {line}" for line in notes)
+    return sorted(lines)
+
+
+def _data_falls(static: Path, new: Path, report: BuildReport) -> list[str]:
     """Games and lineups per sport and season against the data being replaced (T72): a game lost
     in any season, or a season's lineups under 90%; a raw manifest that lists a season's games
-    but not its players would build without a word otherwise."""
+    but not its players would build without a word otherwise. Also each sport's items under 90%
+    (T57)."""
     old, unreadable = output.old_row_counts(static)
     if unreadable:
         report.warnings.append(unreadable)
@@ -544,7 +594,10 @@ def _data_falls(static: Path, report: BuildReport) -> list[str]:
         report.notes.append("no earlier build: nothing to compare the games and lineups with")
         return []
     lines: list[str] = []
-    for folder, unit, keep in (("games", "games", ANY_LOSS), ("lineups", "lineups", NINETY)):
+    for folder, unit, keep in (
+        ("games", "games", ANY_LOSS),
+        ("lineups", "lineups", NINETY),
+    ):
         before, now = (
             {
                 f"{name.split('/')[0]} {Path(name).stem}": rows
@@ -556,7 +609,7 @@ def _data_falls(static: Path, report: BuildReport) -> list[str]:
         falls, notes = compare(before, now, keep, unit)
         lines.extend(falls)
         report.notes.extend(f"smaller than the last build: {line}" for line in notes)
-    return lines
+    return [*lines, *_item_falls(static, new, report)]
 
 
 def _check_falls(
@@ -565,10 +618,10 @@ def _check_falls(
     """Everything that fell against the data being replaced, in one error: seasons with a
     captain / staff / table at half (a renamed template parameter on the wiki would empty them
     without a word, T36), games and lineups per season (T72)."""
-    report.season_lines, season_falls = output.fall_check(
-        output.season_counts(new), _season_counts(static)
-    )
-    data_falls = _data_falls(static, report)
+    now, before = output.season_counts(new), _season_counts(static)
+    report.season_lines = output.season_lines(now, before)
+    season_falls = compare(before or {}, now, HALF, "seasons")[0]
+    data_falls = _data_falls(static, new, report)
     falls = [
         *(f"season pages fell by more than half: {fall}" for fall in season_falls),
         *(f"fell: {fall}" for fall in data_falls),

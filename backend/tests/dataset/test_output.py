@@ -14,6 +14,7 @@ import pytest
 
 from maccabipedia.api.store.static import StaticStore
 from maccabipedia.dataset import build, output, validate
+from maccabipedia.falls import HALF, compare
 from maccabipedia.static_files import CheckError
 from tests.dataset.helpers import FIXTURE_DATA, replace_rows
 
@@ -285,13 +286,15 @@ def test_the_counts_are_distinct_seasons_per_sport_and_table(tmp_path: Path) -> 
 
 
 def test_a_fall_is_fewer_than_half_of_the_last_build() -> None:
-    lines, falls = output.fall_check(
-        {"a captains": 2, "b captains": 1, "c staff": 0, "d staff": 5, "e captains": 3},
-        {"a captains": 4, "b captains": 3, "c staff": 0, "d staff": 0},
-    )
-    assert falls == ["b captains: 1 seasons, was 3"]  # 2 of 4 is half: no fall
+    new = {"a captains": 2, "b captains": 1, "c staff": 0, "d staff": 5, "e captains": 3}
+    old = {"a captains": 4, "b captains": 3, "c staff": 0, "d staff": 0}
+    falls, _ = compare(old, new, HALF, "seasons")
+    assert falls == ["b captains: 1 seasons (was 3)"]  # 2 of 4 is half: no fall
+    lines = output.season_lines(new, old)
     assert "a captains: 2 seasons (was 4)" in lines
     assert "c staff: 0 seasons (was 0)" in lines
+    assert "e captains: 3 seasons (was 0)" in lines
+    assert output.season_lines({"a captains": 2}, None) == ["a captains: 2 seasons"]
 
 
 def fake_counts(monkeypatch: pytest.MonkeyPatch, new: int, old: int) -> None:
@@ -308,7 +311,7 @@ def test_a_fall_stops_the_build_before_the_swap(
     fake_counts(monkeypatch, new=1, old=4)
     with pytest.raises(build.BuildError, match="--accept-fall") as caught:
         build.build(data_dir)
-    assert "basketball captains: 1 seasons, was 4" in str(caught.value)
+    assert "basketball captains: 1 seasons (was 4)" in str(caught.value)
     assert tree(data_dir) == before
     assert folders(data_dir) == {"raw", "static", "ids.json"}
 
@@ -407,11 +410,56 @@ def test_lineups_keep_ninety_percent_and_games_keep_all(tmp_path: Path) -> None:
             "football/lineups/2002-03.json": 25,
         }
     )
-    assert build._data_falls(static, report) == [
+    assert build._data_falls(static, static, report) == [
         "football 2000-01: 29 games (was 30)",
         "football 2001-02: 17 lineups (was 20)",
     ]
     assert report.notes == ["smaller than the last build: football 2000-01: 18 lineups (was 20)"]
+
+
+def _items_folder(root: Path, counts: dict[str, dict[str, int]]) -> Path:
+    """A static folder whose `<sport>/items.json` holds `counts[sport][kind]` items."""
+    for sport, kinds in counts.items():
+        folder = root / sport
+        folder.mkdir(parents=True)
+        rows = [{"kind": kind} for kind, number in kinds.items() for _ in range(number)]
+        (folder / "items.json").write_text(json.dumps(rows), encoding="utf-8")
+    return root
+
+
+def test_items_keep_ninety_percent_per_sport_and_kind_and_a_small_kind_may_not_vanish(
+    tmp_path: Path,
+) -> None:
+    static = _items_folder(
+        tmp_path / "static",
+        {
+            "football": {"ticket": 100, "poster": 3, "scarf": 1},
+            "basketball": {"ticket": 20, "poster": 21},
+        },
+    )
+    (static / "manifest.json").write_text(json.dumps({"row_counts": {}}), encoding="utf-8")
+    new = _items_folder(
+        tmp_path / "new",
+        {
+            "football": {"ticket": 90, "poster": 2, "scarf": 1},  # 90%: a note; 2 of 3: a note
+            "basketball": {"ticket": 17},  # under 90%: a fall; the posters are gone: a fall
+        },
+    )
+    report = build.BuildReport()
+    assert build._data_falls(static, new, report) == [
+        "basketball poster: gone (was 21 items)",
+        "basketball ticket: 17 items (was 20)",
+    ]
+    assert report.notes == [
+        "smaller than the last build: football ticket: 90 items (was 100)",
+        "smaller than the last build: football poster: 2 items (was 3)",
+    ]
+    gone = _items_folder(tmp_path / "gone", {"football": {"ticket": 100, "poster": 3}})
+    assert build._data_falls(static, gone, build.BuildReport()) == [
+        "basketball poster: gone (was 21 items)",
+        "basketball ticket: gone (was 20 items)",
+        "football scarf: gone (was 1 items)",
+    ]
 
 
 def test_accept_fall_lets_a_lost_game_through_and_says_so(staged: Staged) -> None:

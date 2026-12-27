@@ -26,6 +26,13 @@ it("fails a first visit over its KB or request limit and never on time", () => {
   expect(overLimits(first, { kb: null, requests: null })).toEqual([]);
 });
 
+it("fails a first visit whose HTML is over the page's HTML limit", () => {
+  const first = { kb: 300, requests: 20, html: 40.1 };
+  expect(overLimits(first, { kb: 300, requests: 20, budgetKb: 40 })).toHaveLength(1);
+  expect(overLimits({ ...first, html: 40 }, { kb: 300, requests: 20, budgetKb: 40 })).toEqual([]);
+  expect(overLimits(first, { kb: 300, requests: 20 })).toEqual([]);
+});
+
 it("reports a page with both visits, its HTML budget and each failure", () => {
   const visit = {
     lcp: 900,
