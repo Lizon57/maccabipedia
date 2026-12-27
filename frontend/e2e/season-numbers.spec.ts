@@ -81,6 +81,34 @@ test.describe("the season numbers", () => {
     }
   });
 
+  test("football is one row on a desktop, its ratio one bar with a mark in the middle", async ({
+    page,
+  }) => {
+    await open(page, "/football/seasons/1976-77");
+    await tab(page, "גביע").click();
+    const card = panel(page).locator("h3", { hasText: "מאזן" }).locator("xpath=../..");
+    const box = panel(page).locator("ul", { hasText: "צהובים" });
+    const goals = panel(page).getByText("שערים", { exact: true });
+    const conceded = panel(page).getByText("ספיגות", { exact: true });
+    const top = async (of: typeof box) => (await of.boundingBox())?.y ?? Number.NaN;
+    expect(Math.abs((await top(goals)) - (await top(conceded)))).toBeLessThan(2);
+    expect(Math.abs((await top(box)) - (await top(card)))).toBeLessThan(2);
+    const offCentre = await panel(page)
+      .locator("h3", { hasText: "יחס שערים" })
+      .locator("xpath=following-sibling::div")
+      .evaluate((split) => {
+        const centre = (of: Element) => {
+          const { left, width } = of.getBoundingClientRect();
+          return left + width / 2;
+        };
+        const mark = split.lastElementChild;
+        return mark === null ? Number.NaN : Math.abs(centre(mark) - centre(split));
+      });
+    expect(offCentre).toBeLessThan(1);
+    await page.setViewportSize({ width: 768, height: 900 });
+    expect(await top(box)).toBeGreaterThan((await top(card)) + 100);
+  });
+
   test("have no accessibility finding", async ({ page }) => {
     await open(page, "/football/seasons/1976-77");
     expect(await axeViolations(page)).toEqual([]);

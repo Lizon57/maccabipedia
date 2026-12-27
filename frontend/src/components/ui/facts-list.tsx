@@ -8,7 +8,8 @@ type Props = {
   items: readonly FactItem[];
   /** "navy" for a dark band, "light" for the page background. */
   tone: "navy" | "light";
-  /** The most grid columns: below 48rem (phone) and from 48rem (wide). */
+  /** The most grid columns: below 48rem (phone) and from 48rem (wide). Four facts in three equal
+   * phone columns go two and two, never three and one. */
   columns: { phone: number; wide: number };
   /** Columns as wide as their content, spread over the row, instead of equal ones: "phone" below
    * 48rem, "wide" from 48rem. A long value then takes the room a short one leaves. */
@@ -22,8 +23,9 @@ type Props = {
 export function FactsList({ items, tone, columns, spread, tight }: Props) {
   const known = items.filter((item) => item.value !== null);
   if (known.length === 0) return null;
+  const twoAndTwo = known.length === 4 && columns.phone === 3 && spread !== "phone";
   const style = {
-    "--facts-cols-phone": Math.min(columns.phone, known.length),
+    "--facts-cols-phone": twoAndTwo ? 2 : Math.min(columns.phone, known.length),
     "--facts-cols-wide": Math.min(columns.wide, known.length),
   } as CSSProperties;
   return (

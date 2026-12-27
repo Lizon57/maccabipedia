@@ -13,8 +13,8 @@ type Props = {
 };
 
 /** Previous at the start and next at the end; a missing previous leaves the start slot empty.
- * With no next, previous takes the end slot instead (the owner's rule: a lone link sits at the
- * end side). Nothing at all when both are missing. */
+ * A lone link sits at the end side in the hero, and takes the whole row on a phone (the owner's
+ * rules). Nothing at all when both are missing. */
 export function AdjacentNav({ label, variant, words, previous, next }: Props) {
   if (previous === null && next === null) return null;
   return (

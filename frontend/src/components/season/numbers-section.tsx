@@ -113,6 +113,52 @@ function Ratio({ model }: { model: RatioModel }) {
   );
 }
 
+/** Football's ratio: one bar shared by the goals and the conceded, a mark at its middle, and the
+ * words under it as in the balance card. The bar says nothing to a screen reader. */
+function Split({ model }: { model: RatioModel }) {
+  const parts = model.lines.map((line, index) => ({ ...line, part: index === 0 ? "win" : "loss" }));
+  const drawn = parts.filter((line) => line.fill !== null);
+  return (
+    <div className={styles.card}>
+      <h3 className={styles["card-title"]}>{model.title}</h3>
+      <div className={styles.split} aria-hidden="true">
+        <div className={styles.bar}>
+          {drawn.map((line) => (
+            <span
+              key={line.part}
+              className={cx(styles.part, styles[`part-${line.part}`])}
+              style={{ flexGrow: line.fill ?? 0 }}
+            />
+          ))}
+          {drawn.length === 0 && (
+            <span className={cx(styles.part, styles["part-unknown"])} style={{ flexGrow: 1 }} />
+          )}
+        </div>
+        <span className={styles.middle} />
+      </div>
+      <ul className={styles.counts}>
+        {parts.map((line) => (
+          <li key={line.part} className={styles.count}>
+            <span className={styles["count-label"]}>
+              <span className={cx(styles.swatch, styles[`part-${line.part}`])} aria-hidden="true" />
+              {line.label}
+            </span>
+            <span className={styles["count-line"]}>
+              <span className={styles["count-number"]}>{line.value}</span>
+              {line.perGame !== null && (
+                <>
+                  {" "}
+                  <span className={styles["count-share"]}>{line.perGame}</span>
+                </>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function Cell({ cell }: { cell: CellModel }) {
   return (
     <li className={styles.cell}>
@@ -136,25 +182,35 @@ function Cell({ cell }: { cell: CellModel }) {
 }
 
 /** One kind's cards, the box with the rest and the notes. The cards stand side by side from the
- * block's own width (a container query), the box is a row of its cells. */
+ * block's own width (a container query), the box is a row of its cells: under the cards, or on a
+ * wide block beside them (`compact`). */
 function Panel({ kind }: { kind: NumbersKindModel }) {
   const cells = kind.cells.length;
   const style = { "--cells": cells, "--cells-narrow": Math.min(cells, 3) } as CSSProperties;
+  const box = kind.cells.length > 0 && (
+    <ul className={styles.box}>
+      {kind.cells.map((cell) => (
+        <Cell key={cell.key} cell={cell} />
+      ))}
+    </ul>
+  );
   return (
     <div className={styles.block} style={style}>
-      <div className={styles.cards} data-cards={1 + kind.ratios.length}>
+      <div
+        className={styles.cards}
+        data-cards={1 + kind.ratios.length + (kind.compact && box ? 1 : 0)}
+      >
         <Balance model={kind.balance} />
-        {kind.ratios.map((ratio) => (
-          <Ratio key={ratio.key} model={ratio} />
-        ))}
+        {kind.ratios.map((ratio) =>
+          kind.compact ? (
+            <Split key={ratio.key} model={ratio} />
+          ) : (
+            <Ratio key={ratio.key} model={ratio} />
+          ),
+        )}
+        {kind.compact && box}
       </div>
-      {kind.cells.length > 0 && (
-        <ul className={styles.box}>
-          {kind.cells.map((cell) => (
-            <Cell key={cell.key} cell={cell} />
-          ))}
-        </ul>
-      )}
+      {!kind.compact && box}
       {kind.notes.length > 0 && (
         <div className={styles.notes}>
           {kind.notes.map((note) => (

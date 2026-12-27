@@ -4,7 +4,7 @@ The reader sees a navy hero (breadcrumb, competition line, the two teams with th
 
 - **Who is home:** Maccabi, unless `home_away` is away. With it null, Maccabi takes the home side and the facts strip leaves the game type out. There is no host / guest label, because home / away is in the facts strip (owner, 2026-12-20, D79).
 - **Who won:** from the API's `result` only, no rule re-derived in TS. A 3:3 won on penalties fills Maccabi's box.
-- **Previous / next is drawn twice**, one copy `display: none` per width, so the nav is announced once (D81). With no next game the lone previous link sits on the end side (owner, 2026-12-21).
+- **Previous / next is drawn twice**, one copy `display: none` per width, so the nav is announced once (D81). With no next game the lone previous link sits on the end side (owner, 2026-12-21); on a phone a lone link, either way, is one line over the whole row, on season pages too (D180).
 - **Title badge (D106):** a game with `title` set shows a yellow pill under Maccabi's name, on whichever side Maccabi is, and the words join the `<h1>`. Never read from the result: a lost title game has it.
 
 ## Boxscore (D94-D99)

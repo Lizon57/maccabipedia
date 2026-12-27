@@ -3,9 +3,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { type FactItem, FactsList } from "./facts-list";
 
-const html = (items: FactItem[]) =>
+const html = (items: FactItem[], phone = 2) =>
   renderToStaticMarkup(
-    createElement(FactsList, { items, tone: "navy", columns: { phone: 2, wide: 5 } }),
+    createElement(FactsList, { items, tone: "navy", columns: { phone, wide: 5 } }),
   );
 
 describe("FactsList", () => {
@@ -21,6 +21,14 @@ describe("FactsList", () => {
     expect(out).not.toMatch(/שעה|קהל|לא ידוע/);
     expect(out).toContain("--facts-cols-wide:3");
     expect(out).toContain("--facts-cols-phone:2");
+  });
+
+  it("puts four facts two and two on a phone, five and three in three columns", () => {
+    const facts = (count: number) =>
+      Array.from({ length: count }, (_, index) => ({ label: `עובדה ${index}`, value: index }));
+    expect(html(facts(4), 3)).toContain("--facts-cols-phone:2");
+    expect(html(facts(5), 3)).toContain("--facts-cols-phone:3");
+    expect(html(facts(3), 3)).toContain("--facts-cols-phone:3");
   });
 
   it("draws nothing when no fact is known", () => {

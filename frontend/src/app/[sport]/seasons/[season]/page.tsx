@@ -26,6 +26,7 @@ import { squadModel } from "@/lib/season/squad";
 import { tablesModel } from "@/lib/season/tables";
 import { seasonToc } from "@/lib/season/toc";
 import { seasonValue } from "@/lib/songs/filters";
+import styles from "./page.module.css";
 
 type Loaded = { sport: Sport; data: SeasonGamesData };
 
@@ -71,7 +72,7 @@ export default async function SeasonPage(props: PageProps<"/[sport]/seasons/[sea
   const toc = seasonToc(squad, kinds, leaders, collect, tables, numbers);
   const sections = (
     <PageColumn>
-      <PageSections>
+      <PageSections className={styles.sections}>
         {collect && <CollectSection items={collectItems(data.collectibles)} songs={songs} />}
         {numbers !== null && <NumbersSection model={numbers} />}
         {squad !== null && <SquadSection model={squad} />}

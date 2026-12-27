@@ -74,6 +74,9 @@ export type NumbersKindModel = {
   ratios: RatioModel[];
   /** The box with the rest; empty: none (nothing in it is known in this tab, or it has no cell). */
   cells: CellModel[];
+  /** Football: the ratio is one shared bar, and on a desktop the box (three cells at most) is the
+   * third card of the row. */
+  compact: boolean;
   notes: string[];
 };
 
@@ -237,6 +240,7 @@ function kindModel(
     balance: balanceOf(kind),
     ratios,
     cells: shown,
+    compact: sport === "football",
     notes: notesOf(kind, box, shown, points, data, box.length > 0 || points !== undefined),
   };
 }

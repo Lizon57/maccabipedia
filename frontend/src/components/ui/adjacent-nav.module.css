@@ -24,7 +24,24 @@
 /* Under the hero, on phones. */
 .row {
   align-items: stretch;
-  padding-block: var(--space-3) var(--space-4);
+  padding-block-start: var(--space-3);
+}
+
+/* A lone link, previous or next, takes the whole row, its text in one line at its own side. */
+.row > :only-child {
+  --adjacent-flow: row wrap;
+  --adjacent-gap: 0 var(--space-2);
+  --adjacent-align: baseline;
+
+  grid-column: 1 / -1;
+}
+
+.row > .next:only-child {
+  --adjacent-justify: flex-end;
+}
+
+.row > .previous-alone {
+  --adjacent-justify: flex-start;
 }
 
 /* In the hero's top row, from 48rem: equal columns sized to the wider link. */

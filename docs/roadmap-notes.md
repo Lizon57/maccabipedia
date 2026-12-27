@@ -19,6 +19,24 @@ Only the owner edits the wiki; a fix arrives with the next export.
 - **Game page 51755** (25-03-1960, `הפועל תל אביב`): player 841's line says he did not play but holds 5 points; the score adds up without them.
 - **Album categories** (T51; `mp-data build` lists them all): misspelled names ("ארהם גרנט", "אוסאמה חליאלה", "שחקן2=אבי כהן") match nobody, so those files are not counted.
 
+## T96 The whole season table
+
+- Owner, 2026-12-27; replaces his "no full table, no button" (D161, `pages/season.md`): a new decision row.
+- **The data is there:** `season_tables` holds every row; only the API cuts to 7 (`domain/league_table.py`, `WINDOW`). No link on a table of 7 rows or fewer.
+- **Page size:** the 40 KB limit; the heaviest season is basketball 2011/12, 36.7 KB. Measure all rows in the HTML first; if too heavy, fetch the rest on the press.
+- Phones: the dropped columns stay dropped, no sideways scroll. Headings among the rows (went down, playoffs) go to their full-table place when open. The opened table can close again.
+- T82's missing opponent links are in the same tables.
+
+## T97 Show all leaders
+
+- Owner, 2026-12-27: football shows 5 rows (done), and no "עוד" but "show all". Shared card: `ui/leaders/leader-card.tsx`; "פחות" and the focus rule stay.
+- Season pages already hold every row. Opponent pages hold 30 at most (D144; a club's list runs to hundreds): ask the owner if "all" is those 30 there, or a fetch on the press.
+- Volleyball starts at 10: ask. Same link words as T96.
+
+## T98 Update `README.md`
+
+- Owner, 2026-12-27. Today it names only `CLAUDE.md` and the agents: no `frontend/`, `backend/`, `data/`, nor how to start (`pnpm dev`). Point to the docs, never copy them (`architecture.md`, `docs/README.md`).
+
 ## T82 Player height and table links
 
 - **Room:** basketball 2011/12 is 36.7 KB of 40; `season-size` checks.

@@ -71,7 +71,7 @@ export function GameHero({ model, sport, topEnd }: Props) {
       crumbs={model.breadcrumb.map(toCrumb)}
       accent={model.competitionLine}
       topEnd={topEnd}
-      facts={<FactsList items={model.facts} tone="navy" columns={{ phone: 2, wide: 5 }} />}
+      facts={<FactsList items={model.facts} tone="navy" columns={{ phone: 3, wide: 5 }} />}
     >
       <h1 id={TITLE_ID} className="sr-only">
         {model.h1}

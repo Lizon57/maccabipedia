@@ -16,8 +16,8 @@ import {
 } from "./labels";
 import { playerHref } from "./routes";
 
-/** Rows a card shows before "עוד": 10, and 5 in basketball, which has 8 cards. */
-export const FIRST_ROWS = { football: 10, basketball: 5, volleyball: 10 } as const;
+/** Rows a card shows before "עוד": 5 (owner, 2026-12-27), and 10 in volleyball, which has two cards. */
+export const FIRST_ROWS = { football: 5, basketball: 5, volleyball: 10 } as const;
 /** The most rows one press of "עוד" adds. */
 export const MORE_ROWS = 10;
 

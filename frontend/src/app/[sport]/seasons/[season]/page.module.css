@@ -1,0 +1,10 @@
+/* On a phone the sections start right under the previous / next row. */
+.sections {
+  --sections-start: var(--space-4);
+}
+
+@media (min-width: 48rem) {
+  .sections {
+    --sections-start: var(--section-gap);
+  }
+}

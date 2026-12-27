@@ -32,7 +32,7 @@ export function SeasonHero({ model, sport, topEnd }: Props) {
       accentTone="white"
       topEnd={topEnd}
       facts={
-        facts && <FactsList items={facts} tone="navy" columns={{ phone: 2, wide: facts.length }} />
+        facts && <FactsList items={facts} tone="navy" columns={{ phone: 3, wide: facts.length }} />
       }
     >
       <div className={styles.row}>

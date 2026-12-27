@@ -24,7 +24,7 @@ First section under the shelf; only when the season has games. The four tiles of
 
 After the collectibles; folds, no count, one contents entry; no games, no section. Tabs as in leaders; other official games count only in "all".
 
-- **Cards:** results (draws: football always, basketball only when the season has one, volleyball never), for / against bars, one box of the rest.
+- **Cards:** results (draws: football always, basketball only when the season has one, volleyball never), for / against bars, one box of the rest (football, owner, 2026-12-27: one shared bar with a middle mark; on a desktop the box is the third card).
 - **Unknown (per tab):** all games recorded: plain; half or more: total with `*`, average over recorded games; under: "–". A stat at half in no tab is left out of all; a tab whose box would be all "–" has no box, one note. Football before 1971/72: no cards.
 - **Half here, 80% in leaders:** a total can say its games; a ranking cannot. Totals add every stored value (D162).
 - **Trap:** football yellows differ from the wiki's (it misses a first yellow before a red); ours is right.
@@ -56,5 +56,5 @@ After the squad; folds like it, no count on the closed bar, one contents entry. 
 After the tables: a card per stat, tabs by kind, official games only; shared with the opponent page. Opens on the first tab with a list (kept tab or `#` still win); none: one sentence, no tabs.
 
 - **Unknown is not zero:** a list with no recorded game is left out and a note names it; a partly recorded one says "לפי X משחקים מתוך Y". Nothing recorded at all: no section.
-- **Ties share a place;** every row in place 1 is yellow. "עוד" / "פחות" move focus to the button that stays.
+- **Ties share a place;** every row in place 1 is yellow. First 5 rows, volleyball 10; "עוד" / "פחות" move focus to the button that stays.
 - **Not enough data (D153):** a list recorded in under 80% of the kind's games is not ranked; a muted line names it ("אין מספיק נתונים לדירוג"). Not the player page's rule (half, D115).

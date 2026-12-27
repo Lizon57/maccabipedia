@@ -58,16 +58,16 @@ function render(leaders: Leaders, prefix = "leaders"): string {
 
 describe("LeaderTabs", () => {
   it("renders only the rows that show, with the first place marked, and a button for the rest", () => {
-    const out = render(data(14));
-    // two panels (all, league), each a card item and 10 rows: never the 4 hidden ones
-    expect(out.split("<li class=").length - 1).toBe(2 * (1 + 10));
+    const out = render(data(9));
+    // two panels (all, league), each a card item and 5 rows: never the 4 hidden ones
+    expect(out.split("<li class=").length - 1).toBe(2 * (1 + 5));
     expect(out).toContain("עוד 4 שחקנים");
     expect(out).not.toContain("פחות");
     expect(out.match(/_first_/g)?.length).toBe(2);
   });
 
   it("has no button when every row shows, and no tab list for one kind", () => {
-    const out = render(data(6, 1));
+    const out = render(data(5, 1));
     expect(out).not.toContain("עוד");
     expect(out).not.toContain('role="tablist"');
   });
