@@ -16,6 +16,8 @@ The reader sees "us against them": a hero, the collectibles, the record by compe
 - **Phones:** the facts are three columns, the goals column is left out, the toggle scrolls sideways (the second name is cut at the edge on purpose, it shows there is more), the games table also scrolls sideways with its date column fixed.
 - **Scale:** the biggest club has 247 games: one page, no paging.
 
-## Leaders, "שיאנים" (T60, D144)
+## Leaders, "שיאנים" (T60, T97, D182)
 
-Under "פריטי אספנות", above the balance table: T42's block (`pages/season.md`), bar section with no fold, official games only. It follows the chosen name (the whole group first); balance rows filter only the games. The block is remounted per name, with ids per view, so one name's tab or open rows never land on another's; a new name starts at "כל הרשמיים". At most 30 rows a list: the head keeps the true count, the foot says "30 הראשונים מתוך N" beside "פחות", and "עוד" goes away. No list for the name: no section.
+Under "פריטי אספנות", above the balance table: T42's block (`pages/season.md`), bar section with no fold, official games only. It follows the chosen name (the whole group first); balance rows filter only the games. The block is remounted per name, with ids per view, so one name's tab or open rows never land on another's; a new name starts at "כל הרשמיים". No list for the name: no section.
+- **Over 30 players:** the page holds 30; "הצג הכל" shows them at once and loads the rest, once. Meanwhile the foot says "טוענים את כל השחקנים…"; on failure (offline too) "הרשימה המלאה לא נטענה" and "נסו שוב", the 30 stay. Closing does not cancel the load. The full list is kept for the visit: opening again and Back ask nothing.
+- **Scale:** the longest list is 492 players, about 6.5 KB gzipped: plain rows, no virtual list.

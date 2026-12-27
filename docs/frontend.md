@@ -15,7 +15,7 @@ Status: current. A standalone pnpm project beside `backend/` (D67); commands run
 | Path | What |
 |---|---|
 | `src/app/` | Routes. `layout.tsx` owns the skip link, header and one full-width `<main>`: pages add no `<main>`, content goes in `PageColumn`. Error pages: "The gate" |
-| `src/lib/api/` | `schema.gen.ts` is generated, never edited; `client.ts`: the one server-side `no-store` client (D68) |
+| `src/lib/api/` | `schema.gen.ts` is generated, never edited; `client.ts`: the one server-side `no-store` client (D68); `browser.ts`: the browser's own calls (below) |
 | `src/lib/` | Flat shared helpers; `routes.ts` is the URL table (D74) |
 
 ## Design tokens (D87)
@@ -60,6 +60,7 @@ One shape for both servers: `architecture.md`. `lib/log.ts` is the only `console
 - `LOG_FORMAT=json|text`, `LOG_LEVEL`: JSON by default; text under `next dev` and the dev loop (request line `debug` there: Next prints its own).
 - Request lines are not page views: prefetches and in-site moves count (T63); a reader who leaves early gives no line.
 - **The ID header is deleted at the start of the request**, not only in the proxy: addresses the proxy's matcher skips (`/nope.png`) would carry a reader's own ID to the line. Only the API rewrite (the API checks it) and the gate's own try keep it.
+- **One leak:** with the API down, Next's `/api/*` rewrite prints the full URL to stderr, query included (a club's name from the leaders' call).
 
 ## Security headers (T52, D149)
 
@@ -84,7 +85,14 @@ Set in `next.config.ts` for pages, 404, 503 and files; `poweredByHeader` is off.
 
 - **`shell/hash-entries.tsx`:** Next ignores `popstate` on an entry with no state, which a plain `#` link makes; one layout listener gives it the page's state, so `#` links stay plain (the skip link works without scripts).
 
-## Tall tables and hydration (T77, D164, T94)
+## Show all and browser calls (T96, T97)
+
+- **`ui/show-all`** is the one "הצג הכל" / "הצג פחות" button, the same element in both states so focus stays; hidden without scripts.
+- **Only what a press asks for** is fetched by the browser: `lib/api/browser.ts`, through the `/api/*` rewrite (D32), no new Next route. The gate does not run there, so an API that is down is just a failed load; the browser logs nothing.
+- **Pass a client block data, not drawn rows**, or each row travels twice.
+- **Long lists set `prefetch={false}`** past the first rows: Next asks for the page of every link that comes into view.
+
+## Tall tables and hydration
 
 - **`DataTable deferred`** (with `tall`, many rows): a long table is laid out only when near the screen, the opponent page's cost. `content-visibility: auto` sits on a **wrapper round the scroll region, never on the scroller**: a skipped scroller forgets its place. The wrapper stays when the row count crosses the limit (`deferred={false}`), so React keeps the region and its place.
 - **`fitsFrom16rem`** hides the hint from the first paint in a box of 16rem or more; only for a table that never needs more (the season's tables, measured). Else the table moves when scripts run.

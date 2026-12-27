@@ -155,6 +155,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sports/{sport}/opponents/{opponent_id}/leaders/{kind}/{stat}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Opponent Leaders
+         * @description `name`: one of the club's names (a view of its page); without it, the whole club. A query,
+         *     so no Hebrew stands in a path, and queries are never logged (D148).
+         */
+        get: operations["get_opponent_leaders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/players/{player_id}": {
         parameters: {
             query?: never;
@@ -588,6 +609,11 @@ export interface components {
              */
             title: ("championship" | "promotion" | "trophy") | null;
         };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
         /** Health */
         Health: {
             /**
@@ -633,6 +659,19 @@ export interface components {
             slug: string;
             /** @description The game that won it, as the wiki marks it; null when none is marked. */
             game: components["schemas"]["GameSummary"] | null;
+        };
+        /**
+         * LeaderFull
+         * @description One list of the leaders, everyone in it (T97): what the opponent page asks for when a card
+         *     of more rows than it sent is opened.
+         */
+        LeaderFull: {
+            /**
+             * People
+             * @description Each person of the rows, once.
+             */
+            people: components["schemas"]["PersonRef"][];
+            list: components["schemas"]["LeaderList"];
         };
         /** LeaderKind */
         LeaderKind: {
@@ -1332,8 +1371,7 @@ export interface components {
         };
         /**
          * SeasonTable
-         * @description One league table of the season, cut to the rows round Maccabi: seven at most (owner), the
-         *     whole table when it has seven or fewer.
+         * @description One whole league table of the season.
          */
         SeasonTable: {
             competition: components["schemas"]["CompetitionRef"];
@@ -1364,14 +1402,15 @@ export interface components {
             columns: ("played" | "won" | "drawn" | "lost" | "sets" | "scored" | "difference" | "points")[];
             /**
              * Rows
-             * @description At most seven; the running group's heading is on row 0.
+             * @description The whole table.
              */
             rows: components["schemas"]["TableRow"][];
             /** Groups */
             groups: components["schemas"]["TableGroup"][];
+            window: components["schemas"]["TableWindow"];
             /**
              * Notes
-             * @description All the table's notes, also about teams not shown.
+             * @description All the table's notes.
              */
             notes: string[];
         };
@@ -1784,7 +1823,7 @@ export interface components {
         TableGroup: {
             /**
              * Row
-             * @description Index in `rows` of the row it stands above.
+             * @description Index in `rows` of the first row of the group it stands above.
              */
             row: number;
             /**
@@ -1853,6 +1892,17 @@ export interface components {
              * @description The wiki's table points; null when unknown (never worked out).
              */
             points: number | null;
+        };
+        /**
+         * TableWindow
+         * @description The rows shown while the table is closed: `rows[start:stop]`, seven at most (owner), Maccabi
+         *     among them.
+         */
+        TableWindow: {
+            /** Start */
+            start: number;
+            /** Stop */
+            stop: number;
         };
         /** TeamRef */
         TeamRef: {
@@ -1949,6 +1999,19 @@ export interface components {
              * @description The newest titles of all sports, newest first: by the winning game's date, else by the end of the season.
              */
             latest: components["schemas"]["LatestTitle"][];
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
         };
         /** VenueRef */
         VenueRef: {
@@ -2206,6 +2269,51 @@ export interface operations {
             };
         };
     };
+    get_opponent_leaders: {
+        parameters: {
+            query?: {
+                name?: string | null;
+            };
+            header?: never;
+            path: {
+                sport: components["schemas"]["Sport"];
+                opponent_id: number;
+                kind: "all" | "league" | "cup" | "international";
+                stat: "appearances" | "goals" | "assists" | "yellow" | "points" | "rebounds" | "blocks" | "steals" | "turnovers" | "fouls";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaderFull"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_player: {
         parameters: {
             query?: never;
@@ -2291,4 +2399,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "f8cfcd86df98d04c6efa520f101933da5cea8169b7fa0d43bc6df6c708c5b551";
+export const OPENAPI_SHA256 = "4d4a1e58d5a1614944a70541e5ab582dfe41f37751a0954ce6bdf1a3802657ad";

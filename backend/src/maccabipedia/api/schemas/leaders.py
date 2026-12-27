@@ -59,3 +59,11 @@ class Leaders(Model):
     kinds: list[LeaderKind] = Field(
         description="`all` first, then league, cup, international: those with official games."
     )
+
+
+class LeaderFull(Model):
+    """One list of the leaders, everyone in it (T97): what the opponent page asks for when a card
+    of more rows than it sent is opened."""
+
+    people: list[PersonRef] = Field(description="Each person of the rows, once.")
+    list: LeaderList

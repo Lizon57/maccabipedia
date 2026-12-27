@@ -12,6 +12,7 @@ from maccabipedia.api import assemble, leaders
 from maccabipedia.api.assemble import Refs
 from maccabipedia.api.collectibles import NONE
 from maccabipedia.api.schemas.common import Collectibles
+from maccabipedia.api.schemas.leaders import LeaderFull, LeaderKindName, LeaderStatName
 from maccabipedia.api.schemas.opponent import (
     CompetitionRecord,
     MemoryGames,
@@ -205,4 +206,45 @@ def build_opponent(rows: OpponentRows) -> OpponentPage | None:
             )
             for game in reversed(rows.games)
         ],
+    )
+
+
+def build_leader_list(
+    rows: OpponentRows, kind: LeaderKindName, stat: LeaderStatName, name: str | None
+) -> LeaderFull | None:
+    """One list of a view's leaders with everyone in it (T97): the page's own numbers, uncut.
+    ``name``: the view (`None`: every name). ``None`` when the view has no such list."""
+    games = [
+        game
+        for game in rows.games
+        if name is None or rows.refs.teams[game.opponent_id].name == name
+    ]
+    if not games:
+        return None
+    found = leaders.build_leaders(
+        rows.sport,
+        games,
+        rows.refs.competitions,
+        rows.boxes,
+        rows.people,
+        rows.pages,
+        named_only=False,
+    )
+    if found is None:
+        return None
+    wanted = next(
+        (
+            item
+            for of_kind in found.kinds
+            if of_kind.kind == kind
+            for item in of_kind.lists
+            if item.stat == stat
+        ),
+        None,
+    )
+    if wanted is None:
+        return None
+    listed = {row.person_id for row in wanted.rows}
+    return LeaderFull(
+        people=[person for person in found.people if person.id in listed], list=wanted
     )

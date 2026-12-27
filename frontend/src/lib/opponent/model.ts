@@ -169,6 +169,17 @@ function gameRow(game: OpponentGame, sport: Sport): GameRowModel {
   };
 }
 
+/** Where the browser asks for everyone of a list the page sends only the first rows of (T97). */
+function leaderListAddress(
+  page: OpponentPage,
+  name: string | null,
+  kind: string,
+  stat: string,
+): string {
+  const query = name === null ? "" : `?name=${encodeURIComponent(name)}`;
+  return `/api/sports/${page.sport}/opponents/${page.id}/leaders/${kind}/${stat}${query}`;
+}
+
 function viewModel(
   view: OpponentView,
   index: number,
@@ -201,7 +212,9 @@ function viewModel(
     })),
     total: { key: "total", label: TOTAL_ROW_LABEL, cells: cells(view.record) },
     noResult: view.record.no_result > 0 ? noResultText(view.record.no_result) : null,
-    leaders: leadersModel(view.leaders, page.sport, `${LEADERS_PREFIX}-v${index}`),
+    leaders: leadersModel(view.leaders, page.sport, `${LEADERS_PREFIX}-v${index}`, (kind, stat) =>
+      leaderListAddress(page, view.name, kind, stat),
+    ),
     memory:
       memory === null
         ? null

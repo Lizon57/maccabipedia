@@ -66,6 +66,23 @@
   border-block-start: 1px solid var(--color-border-soft);
 }
 
+/* A button in the footer ("הצג הכל") is a tap target high already: no room above it, and none
+   below when it is all there is. */
+.footer:has(> button) {
+  padding-block-start: 0;
+}
+
+.footer:has(> button:only-child) {
+  padding-block-end: 0;
+}
+
+/* No scripts: a footer that holds only a button (hidden then) is not drawn. */
+@media (scripting: none) {
+  .footer:has(> button:only-child) {
+    display: none;
+  }
+}
+
 .tint > * {
   background: var(--color-bg-tint);
 }

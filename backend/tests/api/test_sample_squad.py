@@ -10,7 +10,7 @@ from typing import Any
 from maccabipedia.api.schemas.season import SeasonGames, SquadPlayer
 from maccabipedia.api.store.static import StaticStore
 from maccabipedia.domain.enums import Sport
-from tests.sample import SECOND_COACH
+from tests.sample import LONG_LIST_PLAYERS, SECOND_COACH
 
 
 def season(store: StaticStore, sport: Sport, slug: str) -> SeasonGames:
@@ -63,8 +63,11 @@ def test_football_2021_22_leaves_out_the_friendly(sample_store: StaticStore) -> 
     page = season(sample_store, Sport.FOOTBALL, "2021-22")
     # `ידידותי` scored in the friendly 23838 (unofficial); only 23936's lineup is counted.
     # 23936 has no goal event for its score: his goals are not known, not 0
-    assert [facts(p) for p in page.squad.players] == [("חלוץ", 9, "attacker", 1, None)]
-    assert not page.squad.players[0].top_scorer
+    # The 33 of `LONG_LIST_PLAYERS` (T97) are in 23940's lineup, one game each.
+    others = [p for p in page.squad.players if p.person.name not in LONG_LIST_PLAYERS]
+    assert [facts(p) for p in others] == [("חלוץ", 9, "attacker", 1, None)]
+    assert len(page.squad.players) == 1 + len(LONG_LIST_PLAYERS)
+    assert not others[0].top_scorer
     assert page.squad.coaches[0].games == 2  # 23936 and 23940, not the two friendlies
 
 

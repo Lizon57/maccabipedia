@@ -125,9 +125,9 @@ def test_every_seasons_song_count_is_what_the_songs_page_lists(walk: Walk) -> No
     assert any(page.song_count > 0 for _, page in walk.pages), "no season has songs"
 
 
-def test_every_seasons_tables_are_at_most_seven_rows_with_maccabi_in_them(walk: Walk) -> None:
-    """T78, the owner's rule: never more than seven rows, no full table; each cut of a whole table
-    in the files keeps Maccabi, and the headings fall inside the shown rows."""
+def test_every_seasons_tables_are_whole_with_a_window_of_seven_round_maccabi(walk: Walk) -> None:
+    """T96: every table of the files is sent whole; closed it shows seven rows at most (T78, the
+    owner's rule), Maccabi among them; the headings fall inside the table."""
     static = repo_data_dir() / "static"
     whole: dict[Sport, dict[int, list[SeasonTable]]] = {}
     for sport in Sport:
@@ -139,24 +139,25 @@ def test_every_seasons_tables_are_at_most_seven_rows_with_maccabi_in_them(walk: 
     for sport, page in walk.pages:
         kept = whole[sport].get(page.season.id, [])
         assert len(page.tables) == len(kept), _where(sport, page)
-        for cut, full in zip(page.tables, kept, strict=True):
-            where = f"{_where(sport, page)} {cut.competition.name} {cut.stage}"
+        for sent, full in zip(page.tables, kept, strict=True):
+            where = f"{_where(sport, page)} {sent.competition.name} {sent.stage}"
             shown += 1
-            assert len(cut.rows) == min(7, len(full.rows)), where
-            maccabi = [row for row in cut.rows if row.maccabi]
-            assert [row.name for row in maccabi] == [MACCABI_NAME], where
-            assert maccabi[0].place == cut.place, where
-            assert [row.place for row in cut.rows] == list(
-                range(cut.rows[0].place, cut.rows[0].place + len(cut.rows))
+            assert [row.name for row in sent.rows] == [row.name for row in full.rows], where
+            assert [row.place for row in sent.rows] == list(
+                range(full.first_place, full.first_place + len(full.rows))
             ), where
-            names = [row.name for row in cut.rows]
-            start = cut.rows[0].place - full.first_place
-            assert names == [row.name for row in full.rows[start : start + len(names)]], where
-            assert (cut.total is None) == (full.first_place > 1), where
-            rows = [group.row for group in cut.groups]
-            assert rows == sorted(set(rows)) and all(0 <= r < len(cut.rows) for r in rows), where
-            assert cut.columns and not (sport is Sport.VOLLEYBALL and "difference" in cut.columns)
-            assert page.tables.index(cut) == full.order - 1, where
+            start, stop = sent.window.start, sent.window.stop
+            assert 0 <= start < stop <= len(sent.rows), where
+            assert stop - start == min(7, len(sent.rows)), where
+            maccabi = [index for index, row in enumerate(sent.rows) if row.maccabi]
+            assert [sent.rows[i].name for i in maccabi] == [MACCABI_NAME], where
+            assert start <= maccabi[0] < stop, where
+            assert sent.rows[maccabi[0]].place == sent.place, where
+            assert (sent.total is None) == (full.first_place > 1), where
+            rows = [group.row for group in sent.groups]
+            assert rows == sorted(rows) and all(0 <= r < len(sent.rows) for r in rows), where
+            assert sent.columns and not (sport is Sport.VOLLEYBALL and "difference" in sent.columns)
+            assert page.tables.index(sent) == full.order - 1, where
     assert shown >= 250, "the tables of the wiki are missing"
 
 

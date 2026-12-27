@@ -19,19 +19,11 @@ Only the owner edits the wiki; a fix arrives with the next export.
 - **Game page 51755** (25-03-1960, `הפועל תל אביב`): player 841's line says he did not play but holds 5 points; the score adds up without them.
 - **Album categories** (T51; `mp-data build` lists them all): misspelled names ("ארהם גרנט", "אוסאמה חליאלה", "שחקן2=אבי כהן") match nobody, so those files are not counted.
 
-## T96 The whole season table
+## T99 Faster opponent pages
 
-- Owner, 2026-12-27; replaces his "no full table, no button" (D161, `pages/season.md`): a new decision row.
-- **The data is there:** `season_tables` holds every row; only the API cuts to 7 (`domain/league_table.py`, `WINDOW`). No link on a table of 7 rows or fewer.
-- **Page size:** the 40 KB limit; the heaviest season is basketball 2011/12, 36.7 KB. Measure all rows in the HTML first; if too heavy, fetch the rest on the press.
-- Phones: the dropped columns stay dropped, no sideways scroll. Headings among the rows (went down, playoffs) go to their full-table place when open. The opened table can close again.
-- T82's missing opponent links are in the same tables.
-
-## T97 Show all leaders
-
-- Owner, 2026-12-27: football shows 5 rows (done), and no "עוד" but "show all". Shared card: `ui/leaders/leader-card.tsx`; "פחות" and the focus rule stay.
-- Season pages already hold every row. Opponent pages hold 30 at most (D144; a club's list runs to hundreds): ask the owner if "all" is those 30 there, or a fetch on the press.
-- Volleyball starts at 10: ask. Same link words as T96.
+- **Measured** (2026-12-27, best of 3, in process): football 595 363 ms, basketball 528 233, volleyball 632 173; slowest season 129; one full leaders list 139.
+- 87% of an opponent page is `build_leaders`, over half of the total `appearances()`, the same games again on each call. Keep each game's result once in the store, for the opponent, season and player pages, the leaders list, then T44 and T93.
+- **Target:** every page under 100 ms. Measure start time (10 s today, limit 30) and memory (about 600 MB) before and after: once at the start or on first use.
 
 ## T98 Update `README.md`
 
@@ -41,7 +33,7 @@ Only the owner edits the wiki; a fix arrives with the next export.
 
 - **Room:** basketball 2011/12 is 36.7 KB of 40; `season-size` checks.
 - **Height:** `height_cm` is in the built profiles (basketball 358 of 407, volleyball 186 of 294): one new field, unknown shows nothing. Mockups only if the owner asks.
-- **Links:** 92 of 103 unlinked basketball names in season tables differ in spelling (`הפועל גלבוע גליל` / `גלבוע גליל`): an alias list; the owner confirms the pairs (a wrong one links to the wrong club).
+- **Links:** since T96 opens whole tables, more names show with no link. 92 of 103 unlinked basketball names differ only in spelling (`הפועל גלבוע גליל` / `גלבוע גליל`): an alias list; the owner confirms the pairs (a wrong one links to the wrong club).
 
 ## T93 Most titled players
 
@@ -89,6 +81,8 @@ The full logo is unreadable at tab size: show the owner its star (needs a third 
 
 - 24 CSS files have hovers (recount first), each with its own effect and time (0.14 to 0.6 s). Show the options live in a mock-up; then times and curves become tokens and a rule in `conventions.md`. Reduced motion stays off, no hover on touch. T61's loader times (logo 2.4 s, grey shapes 1.6 s) are the owner's choice; only its 0.15 s fade-in may take a token.
 - **Buttons** start from `ui/pill`'s tones: only `tint` (the titles cards, turns yellow) and `navy` (the other cabinets, a yellow edge) have a hover. Ask for one side padding too: 24px, but 16px on the titles stage and the cabinet links.
+- **An open leaders card has no sign that it scrolls** where scrollbars are hidden (phone, Mac): show the owner live a soft shadow at the bottom edge, gone at the end of the list, against no sign; his choice.
+- The text-button style is written twice (`ui/show-all`, `.retry` in `leader-card.module.css`): make it one.
 
 ## T67 Test site
 

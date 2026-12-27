@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from maccabipedia.api import assemble, leaders, numbers, squad
 from maccabipedia.api.assemble import Refs
 from maccabipedia.api.schemas.common import Collectibles
-from maccabipedia.api.schemas.season import SeasonGames, TableGroup, TableRow
+from maccabipedia.api.schemas.season import SeasonGames, TableGroup, TableRow, TableWindow
 from maccabipedia.api.schemas.season import SeasonTable as SeasonTableAnswer
 from maccabipedia.domain import appearances, league_table, shelf
 from maccabipedia.domain.enums import Sport
@@ -53,25 +53,25 @@ class SeasonRows:
 
 
 def _table(rows: SeasonRows, table: SeasonTable) -> SeasonTableAnswer:
-    """One table cut to its window (`league_table`): the rows, their headings and the columns."""
+    """One whole table: its rows, their headings, the columns and the window shown closed."""
     refs = rows.refs
     competition = refs.competitions[table.competition_id]
     kind = assemble.competition_ref(competition).kind
     finished = league_table.is_finished(
         rows.season.id, rows.listed[-1].id, competition, rows.achievements, refs.competitions
     )
-    shown = league_table.cut(table, kind == "league", finished)
+    maccabi = league_table.maccabi_index(table)
+    start, stop = league_table.window(len(table.rows), maccabi)
     columns = league_table.columns(table, rows.sport)
     answers: list[TableRow] = []
-    for index in range(shown.start, shown.stop):
-        row = table.rows[index]
+    for index, row in enumerate(table.rows):
         club = None if row.team_id is None else refs.teams[row.team_id].group_id
         answers.append(
             TableRow(
                 place=table.first_place + index,
                 name=row.name,
                 opponent_id=club if club in rows.clubs else None,
-                maccabi=index == shown.maccabi,
+                maccabi=index == maccabi,
                 played=row.played,
                 won=row.won,
                 drawn=row.drawn,
@@ -93,12 +93,16 @@ def _table(rows: SeasonRows, table: SeasonTable) -> SeasonTableAnswer:
     return SeasonTableAnswer(
         competition=assemble.competition_ref(competition),
         stage=table.stage,
-        place=table.first_place + shown.maccabi,
+        place=table.first_place + maccabi,
         total=len(table.rows) if table.first_place == 1 else None,
         finished=finished,
         columns=columns,
         rows=answers,
-        groups=[TableGroup(row=h.row, kind=h.kind, name=h.name) for h in shown.headings],
+        groups=[
+            TableGroup(row=h.row, kind=h.kind, name=h.name)
+            for h in league_table.headings(table, kind == "league", finished)
+        ],
+        window=TableWindow(start=start, stop=stop),
         notes=list(table.notes),
     )
 

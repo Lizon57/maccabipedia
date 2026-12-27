@@ -10,6 +10,14 @@ export async function ready(page: Page): Promise<void> {
   await page.evaluate(() => document.fonts.ready);
 }
 
+/** Wait for two animation frames of the page: what it scheduled for the next frame (a kept scroll
+ * place, a state applied) is done. */
+export async function frames(page: Page): Promise<void> {
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  );
+}
+
 /** Open a page in a state you can click: hydrated, fonts loaded. Returns the response status. */
 export async function open(page: Page, path: string): Promise<number> {
   const response = await page.goto(path);

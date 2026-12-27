@@ -15,6 +15,7 @@ from maccabipedia.api.game import GameRows
 from maccabipedia.api.opponent import OpponentRows
 from maccabipedia.api.player import PlayerRows
 from maccabipedia.api.schemas.game import GameDetail
+from maccabipedia.api.schemas.leaders import LeaderFull, LeaderKindName, LeaderStatName
 from maccabipedia.api.schemas.opponent import OpponentPage
 from maccabipedia.api.schemas.player import PlayerPage
 from maccabipedia.api.schemas.season import SeasonGames, SeasonSummary
@@ -49,6 +50,15 @@ class Store(Protocol):
     def game(self, sport: Sport, game_id: int) -> GameDetail | None: ...
 
     def opponent(self, sport: Sport, opponent_id: int) -> OpponentPage | None: ...
+
+    def opponent_leaders(
+        self,
+        sport: Sport,
+        opponent_id: int,
+        kind: LeaderKindName,
+        stat: LeaderStatName,
+        name: str | None,
+    ) -> LeaderFull | None: ...
 
     def player(self, player_id: int) -> PlayerPage | None: ...
 
@@ -116,6 +126,17 @@ class RecordStore(ABC):
     def opponent(self, sport: Sport, opponent_id: int) -> OpponentPage | None:
         rows = self.opponent_rows(sport, opponent_id)
         return None if rows is None else opponent.build_opponent(rows)
+
+    def opponent_leaders(
+        self,
+        sport: Sport,
+        opponent_id: int,
+        kind: LeaderKindName,
+        stat: LeaderStatName,
+        name: str | None,
+    ) -> LeaderFull | None:
+        rows = self.opponent_rows(sport, opponent_id)
+        return None if rows is None else opponent.build_leader_list(rows, kind, stat, name)
 
     def player(self, player_id: int) -> PlayerPage | None:
         """A person with a page in two sports is shown in the last of them in `Sport` order."""

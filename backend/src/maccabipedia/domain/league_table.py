@@ -1,13 +1,12 @@
-"""The season table's window and headings, in one place (T78, owner: always at most 7 rows).
+"""The season table's window and headings, in one place (T78, T96).
 
-A season table is kept whole (`SeasonTable`); the page shows seven rows of it at most: Maccabi
-with three above and three below, the first seven when Maccabi is in the top three, the last seven
-near the bottom, the whole table when it has seven or fewer. There is no "full table" anywhere.
+A season table is kept and sent whole (`SeasonTable`). Closed, the page shows its window, seven
+rows at most: Maccabi with three above and three below, the first seven when Maccabi is in the top
+three, the last seven near the bottom, the whole table when it has seven or fewer.
 
 Headings stand among the rows: the wiki's playoffs, the teams that go down (in a league) or did not
 go on (elsewhere), the test games, and "went on" above the rest of a table whose last teams did not.
-When the seven rows start inside a group, its heading is moved to the top, so the first row is
-never without its heading.
+The page keeps a group's heading on top when the window starts inside it.
 """
 
 from collections.abc import Mapping, Sequence
@@ -27,19 +26,9 @@ ColumnName = Literal["played", "won", "drawn", "lost", "sets", "scored", "differ
 
 @dataclass(frozen=True)
 class Heading:
-    row: int  # index in the whole table, or in the window once cut
+    row: int  # index in the whole table
     kind: HeadingKind
     name: str | None  # the wiki's own words (a playoff); None: the page says it by `kind`
-
-
-@dataclass(frozen=True)
-class Cut:
-    """The rows of a table that are shown, and the headings among them (`row` from 0 in them)."""
-
-    start: int
-    stop: int
-    maccabi: int  # index of Maccabi's row in the whole table
-    headings: tuple[Heading, ...]
 
 
 def maccabi_index(table: SeasonTable) -> int:
@@ -75,19 +64,6 @@ def headings(table: SeasonTable, is_league: bool, finished: bool) -> list[Headin
     if table.test_teams and is_league:
         found.append(Heading(total - table.relegated - table.test_teams, "test", None))
     return sorted(found, key=lambda heading: heading.row)
-
-
-def cut(table: SeasonTable, is_league: bool, finished: bool) -> Cut:
-    """The window of the table and its headings, the running group's heading on top."""
-    maccabi = maccabi_index(table)
-    start, stop = window(len(table.rows), maccabi)
-    every = headings(table, is_league, finished)
-    inside = [Heading(h.row - start, h.kind, h.name) for h in every if start <= h.row < stop]
-    if start > 0 and not any(h.row == start for h in every):
-        running = [h for h in every if h.row < start]
-        if running:  # the group the first shown row is in
-            inside.insert(0, Heading(0, running[-1].kind, running[-1].name))
-    return Cut(start, stop, maccabi, tuple(inside))
 
 
 def is_finished(

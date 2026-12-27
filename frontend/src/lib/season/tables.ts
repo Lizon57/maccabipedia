@@ -1,8 +1,9 @@
-// The season's tables as data (T78): the API's `SeasonTable`s (at most seven rows each, never the
-// whole table) into tabs, a strip, a pill, headings among the rows and ready-made cells. Pure.
+// The season's tables as data (T78, T96): the API's whole `SeasonTable`s into tabs, a strip, a
+// pill, headings among the rows, ready-made cells and the window a closed table shows. Pure.
 import type {
   CompetitionRef,
   SeasonGames,
+  Sport,
   TableColumnName,
   TableGroup,
   TableRow,
@@ -19,16 +20,10 @@ import {
   tableColumnWords,
   tablePlaceText,
 } from "../labels";
-import { links } from "../routes";
 import { tablePanelId } from "./section-ids";
 
 /** The minus sign is U+2212, as everywhere else in the site. */
 const MINUS = "\u2212";
-
-export type TableCell = {
-  /** The number as shown; null: the wiki has none ("–" on the page, "לא ידוע" for a reader). */
-  text: string | null;
-};
 
 export type TableColumnModel = TableColumnWords & {
   key: TableColumnName;
@@ -36,23 +31,25 @@ export type TableColumnModel = TableColumnWords & {
   phoneHidden: boolean;
 };
 
-export type TableRowModel = {
-  /** Unique in its table. */
-  key: string;
-  place: number;
-  name: string;
-  /** The opponent page, or null: plain text. */
-  href: string | null;
-  maccabi: boolean;
-  cells: TableCell[];
-};
+/** A row, small on purpose: every row of every table travels to the browser. Its cells are the
+ * numbers as shown, by column; a null one is unknown ("–" on the page, "לא ידוע" for a reader). */
+export type TableRowData = [
+  place: number,
+  name: string,
+  opponentId: number | null,
+  cells: (string | null)[],
+];
 
 export type TableGroupModel = {
-  key: string;
+  /** Index in the whole table of the group's first row: the group's key. */
+  start: number;
   /** The heading above the rows; null: the rows before the first heading. */
   heading: string | null;
-  rows: TableRowModel[];
+  rows: TableRowData[];
 };
+
+/** A group as drawn: `from` is the index in the whole table of the first row it holds. */
+export type ShownGroup = TableGroupModel & { from: number };
 
 export type TableModel = {
   /** The tab's name. */
@@ -64,8 +61,14 @@ export type TableModel = {
   strip: string;
   /** The yellow pill: "מקום 1 מתוך 14". */
   pill: string;
+  sport: Sport;
   columns: TableColumnModel[];
+  /** The whole table. */
   groups: TableGroupModel[];
+  /** Index of Maccabi's row in the whole table. */
+  maccabi: number;
+  /** The rows a closed table shows, as [start, stop) of the whole table. */
+  window: [number, number];
   notes: string[];
 };
 
@@ -124,6 +127,20 @@ function stripText(
   return tabs || own ? base : `${competition}, ${base}`;
 }
 
+/** The groups cut to the rows ``[start, stop)`` of the whole table, empty ones dropped: a window
+ * that starts inside a group keeps its heading, which so stands on top. */
+export function windowGroups(
+  groups: readonly TableGroupModel[],
+  start: number,
+  stop: number,
+): ShownGroup[] {
+  return groups.flatMap((group) => {
+    const from = Math.max(group.start, start);
+    const rows = group.rows.slice(from - group.start, Math.max(stop - group.start, 0));
+    return rows.length === 0 ? [] : [{ ...group, from, rows }];
+  });
+}
+
 export function tablesModel(data: SeasonGames): TablesModel | null {
   const given = data.tables;
   if (given.length === 0) return null;
@@ -144,17 +161,11 @@ export function tablesModel(data: SeasonGames): TablesModel | null {
       const heading = headings.get(at) ?? null;
       let group = groups.at(-1);
       if (group === undefined || heading !== null) {
-        group = { key: `${index}-${at}`, heading, rows: [] };
+        group = { start: at, heading, rows: [] };
         groups.push(group);
       }
-      group.rows.push({
-        key: `${index}-${row.place}`,
-        place: row.place,
-        name: row.name,
-        href: row.opponent_id === null ? null : links.opponent(data.sport, row.opponent_id),
-        maccabi: row.maccabi,
-        cells: columns.map(({ key }) => ({ text: VALUE[key](row) })),
-      });
+      const cells = columns.map(({ key }) => VALUE[key](row));
+      group.rows.push([row.place, row.name, row.opponent_id, cells]);
     });
     return {
       tabLabel: later && table.stage !== null ? table.stage : table.competition.name,
@@ -163,8 +174,11 @@ export function tablesModel(data: SeasonGames): TablesModel | null {
         table.stage === null ? table.competition.name : `${table.competition.name}, ${table.stage}`,
       strip: stripText(table.stage, table.competition.kind, table.competition.name, tabs),
       pill: tablePlaceText(table.place, table.total),
+      sport: data.sport,
       columns,
       groups,
+      maccabi: table.rows.findIndex((row) => row.maccabi),
+      window: [table.window.start, table.window.stop],
       notes: table.notes,
     };
   });

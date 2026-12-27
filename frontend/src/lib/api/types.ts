@@ -85,6 +85,7 @@ export type SongList = components["schemas"]["SongList"];
 export type Leaders = components["schemas"]["Leaders"];
 export type LeaderKindName = components["schemas"]["LeaderKind"]["kind"];
 export type LeaderStatName = components["schemas"]["LeaderList"]["stat"];
+export type LeaderFull = components["schemas"]["LeaderFull"];
 
 // The season's numbers (T79): per kind of competition, one shape for every sport.
 export type SeasonNumbers = components["schemas"]["SeasonNumbers"];
@@ -92,7 +93,7 @@ export type NumbersKind = components["schemas"]["NumbersKind"];
 export type SeasonNumber = components["schemas"]["SeasonNumber"];
 export type NumberName = SeasonNumber["name"];
 
-// The season's tables (T78): at most seven rows round Maccabi, never the whole table.
+// The season's tables (T78, T96): whole, with the window of rows shown closed.
 export type SeasonTable = components["schemas"]["SeasonTable"];
 export type TableRow = components["schemas"]["TableRow"];
 export type TableGroup = components["schemas"]["TableGroup"];

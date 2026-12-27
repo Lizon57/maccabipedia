@@ -533,6 +533,13 @@ export const OPPONENT_GAMES_COLUMNS = {
 export const SIDE_SCROLL_HINT = "אפשר לגלול את הטבלה הצידה";
 export const TO_THE_GAME = "לעמוד המשחק";
 
+// ---- Show all (T96, T97) ----
+
+/** Under a table or a list that holds more than it shows. */
+export const SHOW_ALL = "הצג הכל";
+export const SHOW_LESS = "הצג פחות";
+export const RETRY = "נסו שוב";
+
 // ---- Season leaders (T42) ----
 
 export const LEADERS_TITLE = "שיאנים";
@@ -540,7 +547,9 @@ export const TOC_LEADERS_SHORT = "שיאנים";
 export const LEADERS_TABS_LABEL = "מסגרות השיאנים";
 /** The "all" tab: every official game (the ring tab is "יתר המסגרות"). */
 export const LEADERS_ALL_LABEL = "כל הרשמיים";
-export const LEADERS_LESS = "פחות";
+/** The foot of an opened card while the rest of its list is on the way, and when it did not come. */
+export const LEADERS_LOADING = "טוענים את כל השחקנים…";
+export const LEADERS_FAILED = "הרשימה המלאה לא נטענה";
 /** The title of each list. */
 export const LEADER_TITLE: Record<LeaderStatName, string> = {
   appearances: "הופעות",
@@ -557,19 +566,9 @@ export const LEADER_TITLE: Record<LeaderStatName, string> = {
 /** Basketball calls an assist "אסיסט". */
 export const LEADER_BASKETBALL_ASSISTS = "אסיסטים";
 
-/** "עוד 10 שחקנים", "עוד שחקן אחד": the button that opens up to 10 more rows. */
-export function leadersMoreText(left: number): string {
-  return `עוד ${playersCountText(left)}`;
-}
-
 /** The foot of a list recorded in only some of the games: "לפי 3 משחקים מתוך 12". */
 export function leadersPartialText(recorded: number, games: number): string {
   return `לפי ${gamesText(recorded)} מתוך ${formatNumber(games)}`;
-}
-
-/** The foot of a list that sends only its first rows (the opponent page's 30): "30 הראשונים מתוך 492". */
-export function leadersCappedText(shown: number, count: number): string {
-  return `${formatNumber(shown)} הראשונים מתוך ${formatNumber(count)}`;
 }
 
 /** Under the cards of a kind: the lists nobody recorded. */

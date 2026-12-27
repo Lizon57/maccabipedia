@@ -283,6 +283,116 @@
         }
       }
     },
+    "/api/sports/{sport}/opponents/{opponent_id}/leaders/{kind}/{stat}": {
+      "get": {
+        "summary": "Get Opponent Leaders",
+        "description": "`name`: one of the club's names (a view of its page); without it, the whole club. A query,\nso no Hebrew stands in a path, and queries are never logged (D148).",
+        "operationId": "get_opponent_leaders",
+        "parameters": [
+          {
+            "name": "sport",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Sport"
+            }
+          },
+          {
+            "name": "opponent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Opponent Id"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "all",
+                "league",
+                "cup",
+                "international"
+              ],
+              "type": "string",
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "stat",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "appearances",
+                "goals",
+                "assists",
+                "yellow",
+                "points",
+                "rebounds",
+                "blocks",
+                "steals",
+                "turnovers",
+                "fouls"
+              ],
+              "type": "string",
+              "title": "Stat"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaderFull"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/players/{player_id}": {
       "get": {
         "summary": "Get Player",
@@ -1626,6 +1736,19 @@
         ],
         "title": "GameSummary"
       },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
       "Health": {
         "properties": {
           "status": {
@@ -1736,6 +1859,29 @@
           "game"
         ],
         "title": "LatestTitle"
+      },
+      "LeaderFull": {
+        "properties": {
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/PersonRef"
+            },
+            "type": "array",
+            "title": "People",
+            "description": "Each person of the rows, once."
+          },
+          "list": {
+            "$ref": "#/components/schemas/LeaderList"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "people",
+          "list"
+        ],
+        "title": "LeaderFull",
+        "description": "One list of the leaders, everyone in it (T97): what the opponent page asks for when a card\nof more rows than it sent is opened."
       },
       "LeaderKind": {
         "properties": {
@@ -3540,7 +3686,7 @@
             },
             "type": "array",
             "title": "Rows",
-            "description": "At most seven; the running group's heading is on row 0."
+            "description": "The whole table."
           },
           "groups": {
             "items": {
@@ -3549,13 +3695,16 @@
             "type": "array",
             "title": "Groups"
           },
+          "window": {
+            "$ref": "#/components/schemas/TableWindow"
+          },
           "notes": {
             "items": {
               "type": "string"
             },
             "type": "array",
             "title": "Notes",
-            "description": "All the table's notes, also about teams not shown."
+            "description": "All the table's notes."
           }
         },
         "additionalProperties": false,
@@ -3569,10 +3718,11 @@
           "columns",
           "rows",
           "groups",
+          "window",
           "notes"
         ],
         "title": "SeasonTable",
-        "description": "One league table of the season, cut to the rows round Maccabi: seven at most (owner), the\nwhole table when it has seven or fewer."
+        "description": "One whole league table of the season."
       },
       "Side": {
         "properties": {
@@ -4643,7 +4793,7 @@
           "row": {
             "type": "integer",
             "title": "Row",
-            "description": "Index in `rows` of the row it stands above."
+            "description": "Index in `rows` of the first row of the group it stands above."
           },
           "kind": {
             "type": "string",
@@ -4843,6 +4993,26 @@
           "points"
         ],
         "title": "TableRow"
+      },
+      "TableWindow": {
+        "properties": {
+          "start": {
+            "type": "integer",
+            "title": "Start"
+          },
+          "stop": {
+            "type": "integer",
+            "title": "Stop"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "start",
+          "stop"
+        ],
+        "title": "TableWindow",
+        "description": "The rows shown while the table is closed: `rows[start:stop]`, seven at most (owner), Maccabi\namong them."
       },
       "TeamRef": {
         "properties": {
@@ -5048,6 +5218,46 @@
           "latest"
         ],
         "title": "TitlesPage"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
       },
       "VenueRef": {
         "properties": {

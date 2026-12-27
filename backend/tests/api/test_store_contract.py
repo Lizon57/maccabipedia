@@ -512,28 +512,34 @@ def _table_names(page: Any) -> list[str]:
     return [row.name for row in page.rows]
 
 
-def test_a_football_league_is_cut_to_the_seven_rows_round_maccabi(store: Store) -> None:
+def test_a_football_league_is_whole_with_a_window_round_maccabi(store: Store) -> None:
     page = store.season_games(Sport.FOOTBALL, "1976-77")
     assert page is not None and len(page.tables) == 1
     table = page.tables[0]
-    # 14 teams, Maccabi 7th: rows 4 to 10 (three above, three below), never the whole table
-    assert [row.place for row in table.rows] == [4, 5, 6, 7, 8, 9, 10]
-    assert [row.maccabi for row in table.rows] == [False, False, False, True, False, False, False]
+    # 14 teams, Maccabi 7th: closed, rows 4 to 10 (three above, three below)
+    assert [row.place for row in table.rows] == list(range(1, len(table.rows) + 1))
+    assert (table.window.start, table.window.stop) == (3, 10)
+    assert [row.maccabi for row in table.rows].index(True) == 6
     assert (table.place, table.total, table.stage, table.finished) == (7, 14, None, True)
     assert table.competition.name == "ליגה לאומית" and table.competition.kind == "league"
-    assert len(table.rows) <= 7
+    assert len(table.rows) == 14
     assert table.columns == ["played", "won", "drawn", "lost", "scored", "difference", "points"]
-    maccabi = table.rows[3]
+    maccabi = table.rows[6]
     assert (maccabi.played, maccabi.won, maccabi.drawn, maccabi.lost) == (26, 10, 8, 8)
     assert (maccabi.scored, maccabi.conceded, maccabi.difference, maccabi.points) == (38, 34, 4, 28)
 
 
-def test_the_running_playoff_heading_is_moved_to_the_first_row(store: Store) -> None:
+def test_the_headings_stand_where_they_are_in_the_whole_table(store: Store) -> None:
     page = store.season_games(Sport.FOOTBALL, "1976-77")
     assert page is not None
     # headings of the whole table: `עליון` at 0, `תחתון` at 8, the test game at 11, down at 12
     groups = [(group.row, group.kind, group.name) for group in page.tables[0].groups]
-    assert groups == [(0, "playoff", "פלייאוף עליון"), (5, "playoff", "פלייאוף תחתון")]
+    assert groups == [
+        (0, "playoff", "פלייאוף עליון"),
+        (8, "playoff", "פלייאוף תחתון"),
+        (11, "test", None),
+        (12, "relegated", None),
+    ]
 
 
 def test_a_notes_list_holds_all_of_them_with_links_as_text(store: Store) -> None:
@@ -556,7 +562,8 @@ def test_a_table_that_holds_the_last_rows_only_says_no_total(store: Store) -> No
     assert page is not None and len(page.tables) == 1
     table = page.tables[0]
     assert (table.place, table.total, table.stage) == (29, None, "שלב הליגה")
-    assert [row.place for row in table.rows] == [26, 27, 28, 29, 30, 31, 32]  # 7 of 7: whole
+    assert [row.place for row in table.rows] == [26, 27, 28, 29, 30, 31, 32]
+    assert (table.window.start, table.window.stop) == (0, 7)  # 7 of 7: nothing hidden
 
 
 def test_the_newest_season_without_a_result_is_still_running(store: Store) -> None:
@@ -577,10 +584,11 @@ def test_basketball_has_three_tables_in_the_order_league_then_stage(store: Store
         ("גביע אירופה לאלופות", "בית הגמר"),
     ]
     league, group, final = page.tables
-    # Maccabi last of 10: the last seven, the two going down at rows 5 and 6
-    assert [row.place for row in league.rows] == [4, 5, 6, 7, 8, 9, 10]
+    # Maccabi last of 10: the last seven closed, the two going down at rows 8 and 9
+    assert [row.place for row in league.rows] == list(range(1, 11))
+    assert (league.window.start, league.window.stop) == (3, 10)
     assert (league.place, league.total) == (10, 10)
-    assert [(g.row, g.kind) for g in league.groups] == [(5, "relegated")]
+    assert [(g.row, g.kind) for g in league.groups] == [(8, "relegated")]
     assert group.place == 2  # of 4: one went on, three did not
     assert [(g.row, g.kind) for g in group.groups] == [(0, "advanced"), (1, "not_advanced")]
     assert (final.place, len(final.rows), final.groups) == (1, 6, [])  # under seven: whole
@@ -600,15 +608,17 @@ def test_a_points_column_the_wiki_left_blank_is_not_a_column(store: Store) -> No
     assert [last.played, last.won, last.lost, last.sets_won, last.points] == [None] * 5
 
 
-def test_the_euroleague_cut_has_the_play_in_heading_on_top(store: Store) -> None:
+def test_the_euroleague_window_starts_inside_the_play_in(store: Store) -> None:
     page = store.season_games(Sport.BASKETBALL, "2025-26")
     assert page is not None
     (table,) = page.tables
     assert table.finished and table.competition.kind == "international"
-    assert [row.place for row in table.rows] == [9, 10, 11, 12, 13, 14, 15]
+    assert [row.place for row in table.rows] == list(range(1, 19))
+    assert (table.window.start, table.window.stop) == (8, 15)
     assert [(g.row, g.kind, g.name) for g in table.groups] == [
-        (0, "play_in", "פליי-אין"),
-        (2, "not_advanced", None),
+        (0, "playoff", "פלייאוף"),
+        (6, "play_in", "פליי-אין"),
+        (10, "not_advanced", None),
     ]
 
 

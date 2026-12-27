@@ -219,4 +219,18 @@ describe("opponentModel: the leaders", () => {
     expect(all?.leaders?.kinds[0]?.panelId).toBe("leaders-v0-all");
     expect(news?.leaders?.kinds[0]?.panelId).toBe("leaders-v1-all");
   });
+
+  it("gives a list that is cut the address of the whole one, with the view's name", () => {
+    const page = structuredClone(twoNames());
+    for (const view of page.views) {
+      const list = view.leaders?.kinds[0]?.lists[0];
+      if (list !== undefined) list.count = 99;
+    }
+    const [all, news] = opponentModel(page).views;
+    const base = `/api/sports/football/opponents/${page.id}/leaders/all/appearances`;
+    expect(all?.leaders?.kinds[0]?.cards[0]?.fullList).toBe(base);
+    const name = encodeURIComponent(page.views[1]?.name ?? "");
+    expect(news?.leaders?.kinds[0]?.cards[0]?.fullList).toBe(`${base}?name=${name}`);
+    expect(opponentModel(twoNames()).views[0]?.leaders?.kinds[0]?.cards[0]?.fullList).toBeNull();
+  });
 });

@@ -1,14 +1,20 @@
 // The leaders (T42, T60) as data: the API's `Leaders` into cards of ranked rows, in a tab per kind
 // of competition. Knows nothing of a page, only of the sport and an id prefix, so the season and the
 // opponent page take it as it is. Pure.
-import type { LeaderKindName, LeaderStatName, Leaders, Sport } from "./api/types";
+import type {
+  LeaderFull,
+  LeaderKindName,
+  LeaderStatName,
+  Leaders,
+  PersonRef,
+  Sport,
+} from "./api/types";
 import { kindLabel, repeatsAll } from "./kinds";
 import {
   LEADER_BASKETBALL_ASSISTS,
   LEADER_TITLE,
   LEADERS_NONE_TEXT,
   LEADERS_TITLE,
-  leadersCappedText,
   leadersMissingText,
   leadersNotEnoughText,
   leadersPartialText,
@@ -16,14 +22,13 @@ import {
 } from "./labels";
 import { playerHref } from "./routes";
 
-/** Rows a card shows before "עוד": 5 (owner, 2026-12-27), and 10 in volleyball, which has two cards. */
-export const FIRST_ROWS = { football: 5, basketball: 5, volleyball: 10 } as const;
-/** The most rows one press of "עוד" adds. */
-export const MORE_ROWS = 10;
+/** Rows a card shows, in every sport and at every width; open, the rest scroll in the same room
+ * (owner, 2026-12-27). The box's height in `leader-card.module.css` is as many rows. */
+export const FIRST_ROWS = 7;
 
 export type LeaderRowModel = {
-  /** Unique in its card: the index into the block's people. */
-  key: number;
+  /** Unique in its card, and the same in the full list: the player's address. */
+  key: string;
   /** Ties share a place (1, 2, 3, 3, 3, 6). */
   place: number;
   /** Every row in place 1 is marked. */
@@ -42,17 +47,16 @@ export type LeaderCardModel = {
   id: string;
   title: string;
   countText: string;
-  /** The rows sent, best first, as [index into `people`, value]: the card shows the first `firstRows`
-   * and what "עוד" opens. Small on purpose: every row of every card travels to the browser. */
+  /** The rows sent, best first, as [index into `people`, value]: the card shows the first
+   * ones until it is opened. Small on purpose: every row of every card travels to the browser. */
   rows: [number, number][];
   /** The block's one list of people (the same array in every card). */
   people: LeaderPerson[];
-  firstRows: number;
   /** "לפי 3 משחקים מתוך 12", when the list is recorded in only some of the games. */
   partial: string | null;
-  /** "30 הראשונים מתוך 492", when the list sends only its first rows (`rows` is shorter than the
-   * count); the card says it once every row it has is open. */
-  capped: string | null;
+  /** The API's address of everyone in the list, asked when the card is opened; null when `rows`
+   * is everyone. */
+  fullList: string | null;
 };
 
 export type LeaderKindModel = {
@@ -82,7 +86,12 @@ export type LeadersModel = {
 
 /** The place of each row of a list ordered best first: the first row of its value, plus one. */
 export function ranksOf(values: readonly number[]): number[] {
-  return values.map((value) => values.indexOf(value) + 1);
+  const places: number[] = [];
+  for (const [index, value] of values.entries()) {
+    const tied = index > 0 && values[index - 1] === value;
+    places.push(tied ? (places[index - 1] as number) : index + 1);
+  }
+  return places;
 }
 
 /** The rows of a card as the page draws them: place (ties share one), who, and the number. */
@@ -91,15 +100,35 @@ export function rowsOf(card: Pick<LeaderCardModel, "rows" | "people">): LeaderRo
   return card.rows.map(([at, value], index) => {
     const place = places[index] ?? index + 1;
     const person = card.people[at];
+    const name = person?.name ?? "";
+    const href = person?.href ?? null;
     return {
-      key: at,
+      key: href ?? `${index}.${name}`,
       place,
       first: place === 1,
-      name: person?.name ?? "",
-      href: person?.href ?? null,
+      name,
+      href,
       value,
     };
   });
+}
+
+/** The people and rows of a card, from the API's people and one of its lists. */
+function cardRows(
+  given: readonly PersonRef[],
+): [LeaderPerson[], (rows: LeaderFull["list"]["rows"]) => [number, number][]] {
+  const index = new Map(given.map((person, at) => [person.id, at]));
+  const people = given.map((person) => ({ name: person.name, href: playerHref(person) }));
+  return [
+    people,
+    (rows) => rows.map((row): [number, number] => [index.get(row.person_id) ?? 0, row.value]),
+  ];
+}
+
+/** The whole list, as a card draws it: it takes the place of the rows the page sent. */
+export function fullRows(answer: LeaderFull): Pick<LeaderCardModel, "rows" | "people"> {
+  const [people, rows] = cardRows(answer.people);
+  return { people, rows: rows(answer.list.rows) };
 }
 
 function titleOf(sport: Sport, stat: LeaderStatName): string {
@@ -110,18 +139,16 @@ function titleOf(sport: Sport, stat: LeaderStatName): string {
 
 /** The leaders to show, or null when "all" has no list with rows and none withheld (no section then).
  * It opens on the first tab with a list; with none in any, the section says so in one sentence.
- * ``prefix`` starts the ids of the panels, so two blocks on a page never share one. */
+ * ``prefix`` starts the ids of the panels, so two blocks on a page never share one.
+ * ``address`` gives the API's address of a whole list, for a page that sends only its first rows. */
 export function leadersModel(
   data: Leaders | null,
   sport: Sport,
   prefix: string,
+  address?: (kind: LeaderKindName, stat: LeaderStatName) => string,
 ): LeadersModel | null {
   if (data === null) return null;
-  const index = new Map(data.people.map((person, at) => [person.id, at]));
-  const people: LeaderPerson[] = data.people.map((person) => ({
-    name: person.name,
-    href: playerHref(person),
-  }));
+  const [people, rowsAs] = cardRows(data.people);
   const kinds = data.kinds.map((kind): LeaderKindModel => {
     const cards: LeaderCardModel[] = [];
     const missing: string[] = [];
@@ -143,12 +170,10 @@ export function leadersModel(
         id,
         title,
         countText: playersCountText(list.count),
-        rows: list.rows.map((row): [number, number] => [index.get(row.person_id) ?? 0, row.value]),
+        rows: rowsAs(list.rows),
         people,
-        firstRows: FIRST_ROWS[sport],
         partial: list.recorded < kind.games ? leadersPartialText(list.recorded, kind.games) : null,
-        capped:
-          list.count > list.rows.length ? leadersCappedText(list.rows.length, list.count) : null,
+        fullList: list.count > list.rows.length ? (address?.(kind.kind, list.stat) ?? null) : null,
       });
     }
     return {

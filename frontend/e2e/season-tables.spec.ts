@@ -1,6 +1,7 @@
 // The season tables (T78) on the sample: football 1976/77 (one league table, Maccabi 7th of 14),
 // basketball 1976/77 (three tables, Maccabi last of 10 in the league) and basketball 2025/26 (the
-// Euroleague, Maccabi 12th of 18). tests/sample_tables.py has the numbers worked out by hand.
+// Euroleague, Maccabi 12th of 18). Closed, a table shows seven rows; "הצג הכל" shows it whole (T96).
+// tests/sample_tables.py has the numbers worked out by hand.
 import { expect, type Page, test } from "@playwright/test";
 import { axeViolations, open, UNBUILT_ENTRIES } from "./sound";
 
@@ -16,18 +17,15 @@ const sidewaysOverflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 test.describe("the season tables", () => {
-  test("a single table has no tabs, seven rows round Maccabi and nothing to open @smoke", async ({
-    page,
-  }) => {
+  test("a single table has no tabs and shows seven rows round Maccabi @smoke", async ({ page }) => {
     await open(page, FOOTBALL);
     await expect(page.locator(`${SECTION} h2`)).toHaveText("טבלאות");
     await expect(page.getByRole("tablist", { name: "בחירת טבלה" })).toHaveCount(0);
     const table = page.locator(`${SECTION} table`);
     await expect(table).toHaveCount(1);
-    // Seven rows (3 above and 3 below), and the headings among them: never a button or a link to more.
+    // Seven rows (3 above and 3 below), and the headings among them, then the button for the rest.
     await expect(table.locator("tbody th[scope='row']")).toHaveCount(7);
-    await expect(page.locator(`${SECTION} button`)).toHaveCount(1); // the fold bar only
-    await expect(page.locator(SECTION).getByText(/עוד|הצג|הטבלה המלאה/)).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "הצג הכל, ליגה לאומית" })).toBeVisible();
     await expect(table.locator("tbody tr").filter({ hasText: "מכבי תל אביב" })).toHaveCount(1);
     // The strip: the stage and the pill.
     await expect(page.locator(`${SECTION} thead`)).toContainText("טבלת הליגה");
@@ -66,8 +64,9 @@ test.describe("the season tables", () => {
     await tab(page, "בית הגמר").click();
     await expect(page.locator(`${SECTION} table:visible thead`)).toContainText("בית הגמר");
     await expect(page.locator(`${SECTION} table:visible thead`)).toContainText("מקום 1 מתוך 6");
-    // A table of six or fewer is whole
+    // A table of seven or fewer is whole, with nothing to open
     await expect(page.locator(`${SECTION} table:visible tbody th[scope=row]`)).toHaveCount(6);
+    await expect(page.locator(`${SECTION} button:visible`, { hasText: "הצג" })).toHaveCount(0);
   });
 
   test("the league's last seven rows end at Maccabi, with 'ירדו ליגה' above the last two", async ({
@@ -88,6 +87,61 @@ test.describe("the season tables", () => {
     const first = table.locator("tbody tr").first();
     await expect(first.locator("th[scope=rowgroup]")).toBeVisible();
     await expect(table.locator("thead")).toContainText("מתוך 18");
+  });
+
+  test("'הצג הכל' shows the whole table with its headings, 'הצג פחות' the same seven rows", async ({
+    page,
+  }) => {
+    await open(page, FOOTBALL);
+    const rows = page.locator(`${SECTION} table tbody th[scope=row]`);
+    const headings = page.locator(`${SECTION} table tbody th[scope=rowgroup]`);
+    const closed = await rows.allTextContents();
+    // Closed: the two playoffs. Open: also the test game and the two going down.
+    await expect(headings).toHaveCount(2);
+    const button = page.locator(`${SECTION} button`, { hasText: "הצג" });
+    await button.click();
+    await expect(rows).toHaveCount(14);
+    await expect(headings).toHaveText([
+      "פלייאוף עליון",
+      "פלייאוף תחתון",
+      "למשחקי מבחן",
+      "ירדו ליגה",
+    ]);
+    await expect(shown(page).first().locator("th")).toHaveText("פלייאוף עליון");
+    await expect(button).toHaveText("הצג פחות");
+    await expect(button).toBeFocused();
+    expect((await button.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    // Above the notes, under the rows
+    const notes = await page.getByRole("list", { name: "הערות לטבלה" }).boundingBox();
+    const under = await page.locator(`${SECTION} table`).boundingBox();
+    const at = await button.boundingBox();
+    expect(at?.y ?? 0).toBeGreaterThan((under?.y ?? 0) + (under?.height ?? 0) - 1);
+    expect(at?.y ?? 0).toBeLessThan(notes?.y ?? 0);
+    expect(await axeViolations(page, UNBUILT_ENTRIES)).toEqual([]);
+    await page.keyboard.press("Enter");
+    await expect(button).toHaveText("הצג הכל");
+    await expect(button).toBeFocused();
+    await expect(button).toBeInViewport();
+    expect(await rows.allTextContents()).toEqual(closed);
+    await expect(headings).toHaveCount(2);
+  });
+
+  test("each table is opened by itself, and Back keeps it open", async ({ page }) => {
+    await open(page, BASKETBALL);
+    const rows = page.locator(`${SECTION} table:visible tbody th[scope=row]`);
+    const button = page.locator(`${SECTION} button:visible`, { hasText: "הצג" });
+    await button.click();
+    await expect(rows).toHaveCount(10);
+    await tab(page, "גביע אירופה לאלופות").click();
+    await expect(rows).toHaveCount(4);
+    await tab(page, "הליגה הלאומית").click();
+    await expect(rows).toHaveCount(10);
+    await page.locator("main a[href^='/basketball/seasons/']").first().click();
+    await expect(page).not.toHaveURL(new RegExp(`${BASKETBALL}$`));
+    await page.goBack();
+    await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+    await expect(rows).toHaveCount(10);
+    await expect(button).toHaveText("הצג פחות");
   });
 
   test("the notes stand under the table", async ({ page }) => {
@@ -245,6 +299,11 @@ test.describe("the season tables", () => {
         for (let i = 0; i < Math.max(count, 1); i++) {
           if (count > 0) await tabs.nth(i).click();
           expect(await sidewaysOverflow(page), `${path} tab ${i}`).toBe(0);
+          const more = page.locator(`${SECTION} button:visible`, { hasText: "הצג הכל" });
+          if ((await more.count()) > 0) {
+            await more.click();
+            expect(await sidewaysOverflow(page), `${path} tab ${i} open`).toBe(0);
+          }
           for (const tab of await page.locator(`${SECTION} [role=tab]`).all()) {
             expect((await tab.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
           }
@@ -295,6 +354,9 @@ test.describe("the season tables", () => {
     const page = await context.newPage();
     await page.goto(BASKETBALL);
     await expect(page.locator(`${SECTION} table:visible`)).toHaveCount(3);
+    await expect(page.locator(`${SECTION} button:visible`, { hasText: "הצג" })).toHaveCount(0);
+    const league = page.locator(`${SECTION} table`).first();
+    await expect(league.locator("tbody th[scope=row]")).toHaveCount(7);
     await context.close();
   });
 });

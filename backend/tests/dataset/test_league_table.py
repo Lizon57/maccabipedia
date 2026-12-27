@@ -98,15 +98,13 @@ def test_every_place_of_every_table_size_has_a_window_with_maccabi_in_it() -> No
 # --- the headings ---------------------------------------------------------------------------
 
 
-def places(cut: lt.Cut) -> list[tuple[int, str]]:
-    return [(h.row, h.kind) for h in cut.headings]
+def places(table: SeasonTable, is_league: bool, finished: bool) -> list[tuple[int, str]]:
+    return [(h.row, h.kind) for h in lt.headings(table, is_league, finished)]
 
 
 def test_a_league_says_who_went_down_and_who_plays_the_test_games() -> None:
     table = make_table(14, 11, relegated=2, test_teams=1)
-    cut = lt.cut(table, True, True)
-    assert (cut.start, cut.stop) == (7, 14)
-    assert places(cut) == [(4, "test"), (5, "relegated")]
+    assert places(table, True, True) == [(11, "test"), (12, "relegated")]
 
 
 def test_the_test_games_heading_is_for_a_league_only() -> None:
@@ -118,21 +116,14 @@ def test_the_test_games_heading_is_for_a_league_only() -> None:
 
 def test_elsewhere_the_last_teams_did_not_go_on_and_the_rest_did() -> None:
     table = make_table(16, 7, relegated=8)
-    cut = lt.cut(table, False, True)
-    assert (cut.start, cut.stop) == (4, 11)
-    assert places(cut) == [(0, "advanced"), (4, "not_advanced")]
+    assert places(table, False, True) == [(0, "advanced"), (8, "not_advanced")]
 
 
 def test_a_playoff_table_has_no_went_on_heading_above_its_playoffs() -> None:
     table = make_table(
         18, 11, groups=((0, "playoff", "פלייאוף"), (6, "play_in", "פליי-אין")), relegated=8
     )
-    every = lt.headings(table, False, True)
-    assert [(h.row, h.kind) for h in every] == [
-        (0, "playoff"),
-        (6, "play_in"),
-        (10, "not_advanced"),
-    ]
+    assert places(table, False, True) == [(0, "playoff"), (6, "play_in"), (10, "not_advanced")]
 
 
 def test_a_season_still_running_has_nothing_above_the_line() -> None:
@@ -146,30 +137,6 @@ def test_a_season_still_running_has_nothing_above_the_line() -> None:
 def test_a_table_with_no_one_going_down_has_no_headings_but_its_playoffs() -> None:
     assert lt.headings(make_table(4, 1), False, True) == []
     assert lt.headings(make_table(4, 1), True, False) == []
-
-
-def test_the_running_groups_heading_moves_to_the_first_row() -> None:
-    table = make_table(
-        18, 11, groups=((0, "playoff", "פלייאוף"), (6, "play_in", "פליי-אין")), relegated=8
-    )
-    cut = lt.cut(table, False, True)
-    assert (cut.start, cut.stop) == (8, 15)
-    assert [(h.row, h.kind) for h in cut.headings] == [(0, "play_in"), (2, "not_advanced")]
-
-
-def test_a_heading_on_the_first_shown_row_is_not_given_twice() -> None:
-    table = make_table(14, 8, groups=((0, "playoff", "עליון"), (5, "playoff", "תחתון")))
-    cut = lt.cut(table, True, True)
-    assert (cut.start, cut.stop) == (5, 12)
-    assert [(h.row, h.name) for h in cut.headings] == [(0, "תחתון")]
-
-
-def test_the_first_seven_show_their_headings_in_place() -> None:
-    table = make_table(
-        14, 0, groups=((0, "playoff", "עליון"), (8, "playoff", "תחתון")), relegated=2
-    )
-    cut = lt.cut(table, True, True)
-    assert [(h.row, h.kind) for h in cut.headings] == [(0, "playoff")]
 
 
 def test_the_playoff_heading_keeps_the_wikis_name_and_the_others_have_none() -> None:

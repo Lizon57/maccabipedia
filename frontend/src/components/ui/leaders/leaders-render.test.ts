@@ -16,8 +16,7 @@ function lines(count: number): { person_id: number; value: number }[] {
   }));
 }
 
-// `count`: how many players the list has in all, when it sends only its first rows (the opponent page).
-const data = (rows: number, kinds = 2, count = rows): Leaders => ({
+const data = (rows: number, kinds = 2): Leaders => ({
   people: Array.from({ length: rows }, (_, index) => ({
     id: index + 1,
     name: `שחקן ${index + 1}`,
@@ -28,7 +27,7 @@ const data = (rows: number, kinds = 2, count = rows): Leaders => ({
     {
       kind: "all",
       games: 4,
-      lists: [{ stat: "appearances", recorded: 4, ranked: true, count, rows: lines(rows) }],
+      lists: [{ stat: "appearances", recorded: 4, ranked: true, count: rows, rows: lines(rows) }],
     },
     ...(kinds > 1
       ? [
@@ -57,31 +56,28 @@ function render(leaders: Leaders, prefix = "leaders"): string {
 }
 
 describe("LeaderTabs", () => {
-  it("renders only the rows that show, with the first place marked, and a button for the rest", () => {
-    const out = render(data(9));
-    // two panels (all, league), each a card item and 5 rows: never the 4 hidden ones
-    expect(out.split("<li class=").length - 1).toBe(2 * (1 + 5));
-    expect(out).toContain("עוד 4 שחקנים");
-    expect(out).not.toContain("פחות");
+  it("renders seven rows, with the first place marked, and the button for the rest", () => {
+    const out = render(data(14));
+    // two panels (all, league), each a card item and 7 rows: never the 7 others
+    expect(out.split("<li class=").length - 1).toBe(2 * (1 + 7));
+    expect(out).toContain("הצג הכל");
+    expect(out).not.toContain("הצג פחות");
     expect(out.match(/_first_/g)?.length).toBe(2);
   });
 
   it("has no button when every row shows, and no tab list for one kind", () => {
     const out = render(data(5, 1));
-    expect(out).not.toContain("עוד");
+    expect(out).not.toContain("הצג");
     expect(out).not.toContain('role="tablist"');
   });
 
-  it("says how many of the list's players show when all its rows are open, and not before", () => {
-    // 30 rows of 492 players. The rows opened are kept per visit and card id: an id of its own,
-    // because the kept rows are shared by every test of the file.
-    const leaders = data(30, 1, 492);
-    expect(render(leaders, "foot-closed")).not.toContain("הראשונים מתוך");
-    keepVisit(1, "leaders-rows|foot-open-all-appearances", 30);
-    const open = render(leaders, "foot-open");
-    expect(open).toContain("30 הראשונים מתוך 492");
-    expect(open).not.toContain("עוד");
-    expect(open).toContain("פחות");
+  it("draws an opened card whole, in a named box", () => {
+    // The open state is kept per visit and card id: ids of their own.
+    keepVisit(1, "leaders-open|open-long-all-appearances", true);
+    const long = render(data(12, 1), "open-long");
+    expect(long).toContain("הצג פחות");
+    expect(long.split("<li class=").length - 1).toBe(1 + 12);
+    expect(long).toMatch(/<section[^>]*aria-label="הופעות"/);
   });
 
   it("links a player with a page and names the panel and tab", () => {

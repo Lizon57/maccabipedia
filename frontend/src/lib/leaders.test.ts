@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Leaders } from "./api/types";
-import { FIRST_ROWS, leadersModel, ranksOf, rowsOf } from "./leaders";
+import { fullRows, leadersModel, ranksOf, rowsOf } from "./leaders";
 
 type Rows = [number, number][];
 
@@ -42,22 +42,32 @@ const TIES: Rows = [
 describe("ranksOf", () => {
   it("gives ties one place and skips the places after them", () => {
     expect(ranksOf([9, 7, 5, 5, 5, 2])).toEqual([1, 2, 3, 3, 3, 6]);
+    expect(ranksOf([4, 4, 1])).toEqual([1, 1, 3]);
+    expect(ranksOf([])).toEqual([]);
   });
 });
 
 describe("leadersModel", () => {
-  it("counts everyone but says so when the rows are the first of more (a capped list)", () => {
-    const capped = { kind: "all" as const, games: 3, lists: [list("appearances", 3, TIES, 492)] };
-    const card = leadersModel(football([capped]), "football", "leaders")?.kinds[0]?.cards[0];
+  it("gives the address of the whole list only when the rows are the first of more", () => {
+    const address = (kind: string, stat: string) => `/api/${kind}/${stat}`;
+    const cut = { kind: "all" as const, games: 3, lists: [list("appearances", 3, TIES, 492)] };
+    const card = leadersModel(football([cut]), "football", "x", address)?.kinds[0]?.cards[0];
     expect(card?.countText).toBe("492 שחקנים"); // the true count, not the 6 rows sent
     expect(card?.rows).toHaveLength(6);
-    expect(card?.capped).toBe("6 הראשונים מתוך 492");
-    const whole = leadersModel(
-      football([{ ...capped, lists: [list("appearances", 3, TIES)] }]),
-      "football",
-      "leaders",
-    );
-    expect(whole?.kinds[0]?.cards[0]?.capped).toBeNull();
+    expect(card?.fullList).toBe("/api/all/appearances");
+    const whole = { ...cut, lists: [list("appearances", 3, TIES)] };
+    const full = leadersModel(football([whole]), "football", "x", address)?.kinds[0]?.cards[0];
+    expect(full?.fullList).toBeNull();
+    // the season page gives no address
+    expect(leadersModel(football([cut]), "football", "x")?.kinds[0]?.cards[0]?.fullList).toBeNull();
+  });
+
+  it("draws the whole list's answer as a card, a row keyed by the player's address", () => {
+    const answer = { people: PEOPLE, list: list("appearances", 3, TIES) };
+    const rows = rowsOf(fullRows(answer));
+    expect(rows.map((row) => row.place)).toEqual([1, 2, 3, 3, 3, 6]);
+    expect(rows[0]).toMatchObject({ key: "/players/1", name: "שחקן 1", value: 9 });
+    expect(rows[1]?.key).toBe("1.שחקן 2"); // no page: by place in the list and name
   });
 
   const all = {
@@ -91,7 +101,6 @@ describe("leadersModel", () => {
     // one list of people for every card, not a copy in each
     expect(model?.kinds[0]?.cards[0]?.people).toBe(model?.kinds[1]?.cards[0]?.people);
     expect(card?.countText).toBe("6 שחקנים");
-    expect(card?.firstRows).toBe(FIRST_ROWS.football);
   });
 
   it("leaves out an unrecorded list with a note, and a recorded list nobody scored in silently", () => {
@@ -132,7 +141,6 @@ describe("leadersModel", () => {
   it("builds panel ids from the prefix, and sport words", () => {
     const model = leadersModel(football([all, league]), "basketball", "leaders");
     expect(model?.kinds.map((k) => k.panelId)).toEqual(["leaders-all", "leaders-league"]);
-    expect(model?.kinds[0]?.cards[0]?.firstRows).toBe(5);
     const assists = leadersModel(
       football([{ ...all, lists: [list("assists", 10, [[1, 3]])] }]),
       "basketball",

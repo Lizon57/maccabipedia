@@ -20,7 +20,7 @@ Status: current. The wiki sources that come from `api.php` or a category, not fr
 ## Season tables (T78, D161)
 
 - **Export:** the tables are in the wiki's template pages `טבלת ...`, not in Cargo. Listed by `allpages` (namespace 10, an empty list stops it), texts by `pageids`, 50 a request, into `lookups/season_tables.json`. A full export asks every time, writes only on a changed hash. `--only season-tables` (about 8 requests) keeps every other manifest entry, and stops with no manifest.
-- **Static:** `<sport>/season_tables.json`, a row per table, **whole** (every row and note); only the API cuts it to 7 rows (`api.md`).
+- **Static:** `<sport>/season_tables.json`, a row per table, **whole** (every row and note), and the API sends it whole (`api.md`).
 - **Parser** (`tables/season_tables.py`): the sport is the renderer's name; a page with no renderer or table is skipped quietly. Rows are not uniform (a last field that is the difference, `0\` typos, `{{#switch}}` on European pages): the field count says the layout. Basketball: a signed last field means points unknown for the **whole** table. Name alone or all blank is a withdrawn team, kept.
 - **Pages with no season, by page ID:** 2683 is 1934/35. 2677, 2681, 2685, 2703 are old copies, 2776 a draft: skipped and named, as is any new one or one of a season we have no page for.
 - **Refuses:** Maccabi not exactly once; a competition we lack that season; an unknown row shape. **Warns:** sums that do not add up (10: shown as the wiki has them), an unreadable number (null), two tables with one season, competition and stage, team names with no `team_id` (links by `match_key`, else the opponents lookup; basketball spelling misses many: `roadmap-notes.md`, T82).

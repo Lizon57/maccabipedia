@@ -148,6 +148,11 @@ OLD_SEASON_OPPONENT = "הפועל חדרה"  # football 1947/48: a club no other
 VETERAN = "ותיק א"  # football 1947/48, in all four games
 VETERAN_2 = "ותיק ב"  # football 1947/48, in two games
 PROMOTED = "עולה"  # volleyball 1972/73
+# T97: 33 players of one appearance in football 23940 (2021/22, the one official game against
+# `הפועל ירושלים`, a club no spec names): its list of appearances is longer than the 30 the page
+# sends. `מחליף 01` to `מחליף 33`, so they are in order by name.
+LONG_LIST_GAME = 23940
+LONG_LIST_PLAYERS = tuple(f"מחליף {n:02d}" for n in range(1, 34))
 FOOTBALL_1947_GAMES = (9301001, 9301002, 9301003, 9301004)
 VOLLEYBALL_PROMOTION_GAME = 9302001
 
@@ -422,6 +427,7 @@ def build_sample(target: Path) -> Path:
             f(23838, FRIENDLY_SCORER, 1, 3, 31, minute=5),
             f(23936, STRIKER, 1, 1, number=9),
             *_timeline_game(),
+            *[f(LONG_LIST_GAME, name, 1, 1) for name in LONG_LIST_PLAYERS],
         ],
     )
     helpers.edit_game(data, "football", 23837, ResultOpponent=2)  # lost 0:2, two goals to show

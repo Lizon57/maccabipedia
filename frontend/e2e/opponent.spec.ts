@@ -1,6 +1,14 @@
 import { expect, type Page, test } from "@playwright/test";
 import { gamePath, memberOpponentPath, opponentPath } from "./sample";
-import { axeViolations, open, problems, ready, watchErrors } from "./sound";
+import {
+  axeViolations,
+  frames,
+  open,
+  problems,
+  ready,
+  UNBUILT_ENTRIES,
+  watchErrors,
+} from "./sound";
 
 // The sample's club of two names (tests/sample.py): `הפועל יהוד` five games, `יהוד החדשה` two (the
 // last one and a State Cup game), seven official games. 8254's `מכבי חיפה` has one name, two games.
@@ -567,6 +575,149 @@ test.describe("the leaders follow the name, not the balance rows", () => {
     await ready(page);
     await expect(cup).toHaveAttribute("aria-selected", "true");
     await expect(goalsTop(page)).toHaveText("2");
+  });
+});
+
+// The full list (T97): the sample's club of football 23940 has 33 players of one appearance, so
+// the page sends 30 rows and the card asks the rest when it is opened.
+test.describe("a long list is asked for on the press", () => {
+  const LIST = /\/api\/sports\/football\/opponents\/\d+\/leaders\/all\/appearances/;
+  const LOADING = "טוענים את כל השחקנים…";
+  const FAILED = "הרשימה המלאה לא נטענה";
+
+  /** The page of the club, its card of appearances, and the requests of the list. */
+  async function longList(page: Page) {
+    const asked: string[] = [];
+    const players: string[] = []; // the player pages asked for, from the start
+    page.on("request", (request) => {
+      const { pathname } = new URL(request.url());
+      if (pathname.includes("/leaders/")) asked.push(request.url());
+      if (pathname.startsWith("/players/")) players.push(pathname);
+    });
+    await open(page, await opponentPath("football", 23940));
+    const card = leaders(page)
+      .locator("h3:visible", { hasText: "הופעות" })
+      .first()
+      .locator("xpath=../..");
+    return {
+      asked,
+      players,
+      card,
+      rows: card.locator("ol > li"),
+      button: card.getByRole("button", { name: /^הצג/ }),
+      status: card.getByRole("status"),
+    };
+  }
+
+  test("thirty rows at once, then everyone, from one request", async ({ page }) => {
+    let answer = () => {};
+    const held = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    await page.route(LIST, async (route) => {
+      await held;
+      await route.continue();
+    });
+    const { asked, players, card, rows, button, status } = await longList(page);
+    await expect(rows).toHaveCount(7);
+    expect(asked).toEqual([]);
+    await button.click();
+    await expect(rows).toHaveCount(30);
+    await expect(status).toHaveText(LOADING);
+    // Fast presses while it is on the way: no second request
+    await button.click();
+    await expect(rows).toHaveCount(7);
+    await button.click();
+    await button.click();
+    await button.click();
+    answer();
+    await expect(rows).toHaveCount(33);
+    await expect(status).toHaveText("");
+    await expect(button).toBeFocused();
+    await expect(card.getByRole("region", { name: "הופעות" })).toBeVisible();
+    expect(asked).toHaveLength(1);
+    await button.click();
+    await button.click();
+    await expect(rows).toHaveCount(33);
+    expect(asked).toHaveLength(1);
+    expect(await axeViolations(page, UNBUILT_ENTRIES)).toEqual([]);
+    // Scrolling the box asks for no player's page (`prefetch={false}` past the first rows). Only a
+    // production build prefetches, as CI's is.
+    await card.getByRole("region").evaluate((element) => element.scrollTo(0, element.scrollHeight));
+    await expect(rows.last()).toBeInViewport();
+    await frames(page);
+    const late = await rows
+      .locator("a")
+      .evaluateAll((links) => links.slice(7).map((link) => link.getAttribute("href")));
+    expect(late).toHaveLength(26);
+    expect(players.filter((path) => late.includes(path))).toEqual([]);
+  });
+
+  test("closed while loading, the card stays closed", async ({ page }) => {
+    let answer = () => {};
+    const held = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    await page.route(LIST, async (route) => {
+      await held;
+      await route.continue();
+    });
+    const { asked, rows, button, status } = await longList(page);
+    await button.click();
+    await expect(status).toHaveText(LOADING);
+    await button.click();
+    const done = page.waitForResponse(LIST);
+    answer();
+    await (await done).finished(); // the whole answer is in the page
+    await frames(page);
+    await expect(status).toHaveText("");
+    await expect(rows).toHaveCount(7);
+    await expect(button).toHaveText("הצג הכל");
+    await button.click();
+    await expect(rows).toHaveCount(33);
+    expect(asked).toHaveLength(1);
+  });
+
+  for (const [how, fail] of [
+    ["the API fails", { status: 500, body: "boom" }],
+    ["there is no network", null],
+  ] as const) {
+    test(`${how}: the thirty rows stay, and 'נסו שוב' asks again`, async ({ page }) => {
+      let broken = true;
+      await page.route(LIST, async (route) => {
+        if (!broken) await route.continue();
+        else if (fail === null) await route.abort("internetdisconnected");
+        else await route.fulfill(fail);
+      });
+      const { asked, card, rows, button, status } = await longList(page);
+      await button.click();
+      await expect(status).toContainText(FAILED);
+      await expect(rows).toHaveCount(30);
+      broken = false;
+      const retry = card.getByRole("button", { name: "נסו שוב" });
+      expect((await retry.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+      await retry.click();
+      await expect(rows).toHaveCount(33);
+      await expect(button).toBeFocused();
+      await expect(status).toHaveText("");
+      expect(asked).toHaveLength(2);
+    });
+  }
+
+  test("Back brings the rows and the place in the box, with no request", async ({ page }) => {
+    const { asked, card, rows, button } = await longList(page);
+    await button.click();
+    await expect(rows).toHaveCount(33);
+    const box = card.getByRole("region", { name: "הופעות" });
+    await box.evaluate((element) => element.scrollTo(0, 500));
+    await frames(page); // the place is kept at the next frame
+    await rows.nth(14).locator("a").click();
+    await expect(page).toHaveURL(/\/players\//);
+    await page.goBack();
+    await ready(page);
+    await expect(rows).toHaveCount(33);
+    await expect.poll(() => box.evaluate((element) => element.scrollTop)).toBeGreaterThan(400);
+    expect(asked).toHaveLength(1);
   });
 });
 

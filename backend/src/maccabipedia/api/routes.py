@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Path, Request
 
 from maccabipedia.api.schemas.common import SEASON_SLUG_PATTERN
 from maccabipedia.api.schemas.game import GameDetail
+from maccabipedia.api.schemas.leaders import LeaderFull, LeaderKindName, LeaderStatName
 from maccabipedia.api.schemas.opponent import OpponentPage
 from maccabipedia.api.schemas.player import PlayerPage
 from maccabipedia.api.schemas.season import SeasonGames, SeasonSummary
@@ -91,6 +92,27 @@ def get_game(sport: Sport, game_id: int, store: StoreDep) -> GameDetail:
 )
 def get_opponent(sport: Sport, opponent_id: int, store: StoreDep) -> OpponentPage:
     found = store.opponent(sport, opponent_id)
+    if found is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return found
+
+
+@router.get(
+    "/sports/{sport}/opponents/{opponent_id}/leaders/{kind}/{stat}",
+    response_model=LeaderFull,
+    responses=NOT_FOUND,
+)
+def get_opponent_leaders(
+    sport: Sport,
+    opponent_id: int,
+    kind: LeaderKindName,
+    stat: LeaderStatName,
+    store: StoreDep,
+    name: str | None = None,
+) -> LeaderFull:
+    """`name`: one of the club's names (a view of its page); without it, the whole club. A query,
+    so no Hebrew stands in a path, and queries are never logged (D148)."""
+    found = store.opponent_leaders(sport, opponent_id, kind, stat, name)
     if found is None:
         raise HTTPException(status_code=404, detail="Not Found")
     return found

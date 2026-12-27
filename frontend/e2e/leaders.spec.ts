@@ -1,9 +1,10 @@
 // The season leaders (T42) on the sample. Basketball 2011/12 has the lists the rules need: one
-// kind with a short list, seven people in "all" (the first 5 show), every stat recorded in 8 of
-// its 10 official games (the 80% a season page needs to rank a list, T32).
+// kind with a short list, seven people in "all" (as many as a card shows), every stat recorded in 8 of
+// its 10 official games (the 80% a season page needs to rank a list, T32). Football 2021/22 has 34
+// players who appeared, for the box of a long open list (T97).
 import { expect, type Page, test } from "@playwright/test";
 import { paths } from "./sample";
-import { onScreen, open } from "./sound";
+import { axeViolations, frames, onScreen, open, UNBUILT_ENTRIES } from "./sound";
 
 const SEASON = paths.season("basketball", "2011-12");
 const BLOCK = 'section[aria-labelledby="leaders-heading"]';
@@ -36,8 +37,8 @@ test.describe("the season leaders", () => {
     const places = (title: string) =>
       card(page, title).locator("ol > li > span:first-child").allTextContents();
     // Sample 2011/12: seven players with 8 appearances each (all in place 1); points 54, 45, 44, 36, 27.
-    expect(await places("הופעות")).toEqual(["1", "1", "1", "1", "1"]);
-    expect(await places("נקודות")).toEqual(["1", "2", "3", "4", "5"]);
+    expect(await places("הופעות")).toEqual(["1", "1", "1", "1", "1", "1", "1"]);
+    expect((await places("נקודות")).slice(0, 5)).toEqual(["1", "2", "3", "4", "5"]);
     const background = (row: number, title: string) =>
       card(page, title)
         .locator("ol > li")
@@ -51,35 +52,100 @@ test.describe("the season leaders", () => {
     await expect(card(page, "אסיסטים")).toContainText("לפי 8 משחקים מתוך 10");
   });
 
-  test("עוד opens the rest and פחות goes back, the focus staying on the button left", async ({
+  test("seven rows, and 'הצג הכל' only turns the scroll on: the card keeps its size, the focus its button", async ({
     page,
   }) => {
+    for (const width of [390, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, paths.season("football", "2021-22"));
+      const appearances = card(page, "הופעות");
+      const rows = appearances.locator("ol > li");
+      await expect(rows).toHaveCount(7);
+      const height = async () => (await appearances.boundingBox())?.height ?? 0;
+      const closed = await height();
+      const button = appearances.getByRole("button", { name: "הצג הכל, הופעות" });
+      await button.click();
+      await expect(rows).toHaveCount(34);
+      expect(Math.abs((await height()) - closed)).toBeLessThanOrEqual(1);
+      await expect(appearances.getByRole("button", { name: "הצג פחות, הופעות" })).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(rows).toHaveCount(7);
+      await expect(button).toBeFocused();
+    }
+    // Seven rows or fewer: nothing to open
     await open(page, SEASON);
-    const appearances = card(page, "הופעות");
-    const rows = appearances.locator("ol > li");
-    await expect(rows).toHaveCount(5);
-    await appearances.getByRole("button", { name: /^עוד 2 שחקנים/ }).click();
-    await expect(rows).toHaveCount(7);
-    const less = appearances.getByRole("button", { name: /^פחות/ });
-    await expect(less).toBeFocused();
-    await expect(appearances.getByRole("button", { name: /^עוד/ })).toHaveCount(0);
-    await less.click();
-    await expect(rows).toHaveCount(5);
-    await expect(appearances.getByRole("button", { name: /^עוד/ })).toBeFocused();
+    await expect(card(page, "הופעות").locator("ol > li")).toHaveCount(7);
+    await expect(card(page, "הופעות").getByRole("button")).toHaveCount(0);
   });
 
-  test("Back keeps the open tab and the rows opened", async ({ page }) => {
+  // An open card after Back: the box's own test, below.
+  test("Back keeps the open tab", async ({ page }) => {
     await open(page, SEASON);
-    await card(page, "הופעות").getByRole("button", { name: /^עוד/ }).click();
     await tab(page, "בינלאומי").click();
     await card(page, "הופעות").locator("a").first().click();
     await expect(page).toHaveURL(/\/players\//);
     await page.goBack();
     await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
     await expect(tab(page, "בינלאומי")).toHaveAttribute("aria-selected", "true");
-    await tab(page, "כל הרשמיים").click();
-    await expect(card(page, "הופעות").locator("ol > li")).toHaveCount(7);
   });
+
+  test("a long open list scrolls in a named box, the button under it, and asks for nothing", async ({
+    page,
+  }) => {
+    const asked: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().includes("/api/")) asked.push(request.url());
+    });
+    await open(page, paths.season("football", "2021-22"));
+    const appearances = card(page, "הופעות");
+    await appearances.getByRole("button", { name: /^הצג הכל/ }).click();
+    await expect(appearances.locator("ol > li")).toHaveCount(34);
+    const box = appearances.getByRole("region", { name: "הופעות" });
+    const facts = await box.evaluate((element) => ({
+      height: element.clientHeight,
+      full: element.scrollHeight,
+    }));
+    expect(facts.full).toBeGreaterThan(facts.height);
+    expect(facts.height).toBeLessThanOrEqual(7 * 45 + 1);
+    const less = appearances.getByRole("button", { name: /^הצג פחות/ });
+    await expect(less).toBeInViewport();
+    const boxBottom = (await box.boundingBox()) ?? { y: 0, height: 0 };
+    expect((await less.boundingBox())?.y ?? 0).toBeGreaterThanOrEqual(
+      boxBottom.y + boxBottom.height - 1,
+    );
+    // The keyboard reaches the box and scrolls it
+    await box.focus();
+    await page.keyboard.press("End");
+    await expect.poll(() => box.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    expect(await axeViolations(page, UNBUILT_ENTRIES)).toEqual([]);
+    // Back brings the place in the box back
+    await box.evaluate((element) => element.scrollTo(0, 500));
+    await frames(page); // the place is kept at the next frame
+    await box.locator("a").nth(14).click();
+    await expect(page).toHaveURL(/\/players\//);
+    await page.goBack();
+    await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+    await expect.poll(() => box.evaluate((element) => element.scrollTop)).toBeGreaterThan(400);
+    // Closed and opened again it starts at the top
+    await less.click();
+    await appearances.getByRole("button", { name: /^הצג הכל/ }).click();
+    expect(await box.evaluate((element) => element.scrollTop)).toBe(0);
+    expect(asked).toEqual([]);
+  });
+
+  for (const width of [360, 390, 1280]) {
+    test(`an open card makes no sideways scroll at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, paths.season("football", "2021-22"));
+      await card(page, "הופעות")
+        .getByRole("button", { name: /^הצג הכל/ })
+        .click();
+      const over = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(over).toBe(0);
+    });
+  }
 
   test("a row is a tap target high", async ({ page }) => {
     await open(page, SEASON);
@@ -148,6 +214,7 @@ test.describe("the season leaders", () => {
       await page.goto(SEASON);
       const block = page.locator(BLOCK);
       await expect(block.getByRole("tablist")).toBeHidden();
+      await expect(block.getByRole("button", { name: /^הצג/ })).toHaveCount(0);
       for (const name of ["כל הרשמיים", "ליגה", "בינלאומי"]) {
         await expect(block.locator("p").getByText(name, { exact: true })).toBeVisible();
       }

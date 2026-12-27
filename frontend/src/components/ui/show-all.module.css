@@ -1,0 +1,22 @@
+.button {
+  min-block-size: var(--touch-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-fg-brand);
+  font: inherit;
+  font-size: var(--text-body);
+  font-weight: var(--weight-strong);
+  cursor: pointer;
+}
+
+.button:hover {
+  text-decoration: underline;
+}
+
+/* No scripts: the first rows show and the button would do nothing. */
+@media (scripting: none) {
+  .button {
+    display: none;
+  }
+}

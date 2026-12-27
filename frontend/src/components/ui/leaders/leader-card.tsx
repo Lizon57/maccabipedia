@@ -1,50 +1,85 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { NameLink } from "@/components/ui/name-link";
-import { useVisitState } from "@/components/ui/use-visit-state";
+import { ScrollRegion } from "@/components/ui/scroll-region";
+import { ShowAll } from "@/components/ui/show-all";
+import { keepVisit, useVisitState } from "@/components/ui/use-visit-state";
+import { getLeaderList } from "@/lib/api/browser";
 import { cx } from "@/lib/cx";
 import { formatNumber } from "@/lib/format";
-import { LEADERS_LESS, leadersMoreText } from "@/lib/labels";
-import { type LeaderCardModel, MORE_ROWS, rowsOf } from "@/lib/leaders";
+import { LEADERS_FAILED, LEADERS_LOADING, RETRY } from "@/lib/labels";
+import { FIRST_ROWS, fullRows, type LeaderCardModel, rowsOf } from "@/lib/leaders";
 import styles from "./leader-card.module.css";
 
-/** One list of the leaders: a navy head, the ranked rows, and a foot that opens up to 10 more rows
- * ("עוד") or goes back to the first ones ("פחות"). The rows opened are kept for the visit (Back).
- * Only the rows that show are rendered; without scripts the first rows show and the buttons are
- * hidden. When the button the reader pressed goes away, the focus moves to the one that stays. */
+type Full = ReturnType<typeof fullRows>;
+
+/** One list of the leaders: a navy head, 7 ranked rows and a foot. Open ("הצג הכל"), the rest scroll
+ * inside the card, which keeps its size. A list the page sent only the first rows of is asked for
+ * on the first opening, one request at a time; a failure keeps the rows there are. Open or not, and
+ * the full list, are kept for the visit (Back). Without scripts the first rows show. */
 export function LeaderCard({ card }: { card: LeaderCardModel }) {
-  const [shown, setShown] = useVisitState<number>(`leaders-rows|${card.id}`, card.firstRows);
-  const more = useRef<HTMLButtonElement>(null);
-  const less = useRef<HTMLButtonElement>(null);
-  const focusAfter = useRef<"more" | "less" | null>(null);
-  const rows = rowsOf(card);
-  const total = rows.length;
-  const left = total - shown;
-  const open = shown > card.firstRows;
-  // A capped list says so when every row it has is open ("עוד" is gone then, "פחות" stays).
-  const capNote = left === 0 ? card.capped : null;
+  const { bfcacheId } = useRouter();
+  const [open, setOpen] = useVisitState<boolean>(`leaders-open|${card.id}`, false);
+  const [full, setFull] = useVisitState<Full | null>(`leaders-full|${card.id}`, null);
+  const [load, setLoad] = useState<"idle" | "loading" | "failed">("idle");
+  const asking = useRef(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const address = card.fullList;
 
-  // After the render that removed the pressed button.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once per change of the rows shown
+  const ask = useCallback(async () => {
+    if (address === null || asking.current) return;
+    asking.current = true;
+    setLoad("loading");
+    try {
+      setFull(fullRows(await getLeaderList(address)));
+      setLoad("idle");
+    } catch {
+      setLoad("failed"); // no network, too slow, or the API's error: it logs its own
+    } finally {
+      asking.current = false;
+    }
+  }, [address, setFull]);
+
+  // On the press that opens the card, and on a page drawn with it open and no list kept.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once per opening, never after a failure
   useEffect(() => {
-    const target = focusAfter.current === "more" ? more.current : less.current;
-    if (focusAfter.current !== null) target?.focus();
-    focusAfter.current = null;
-  }, [shown]);
+    if (open && full === null) void ask();
+  }, [open]);
 
-  function showMore() {
-    const next = Math.min(total, shown + MORE_ROWS);
-    if (next >= total) focusAfter.current = "less";
-    setShown(next);
-  }
-
-  function showFewer() {
-    focusAfter.current = "more";
-    setShown(card.firstRows);
-  }
-
+  const rows = rowsOf(full ?? card);
+  const shown = open ? rows : rows.slice(0, FIRST_ROWS);
+  const more = rows.length > FIRST_ROWS;
+  const boxKey = `leaders-box|${card.id}`;
   const headingId = `${card.id}-title`;
+
+  function onToggle() {
+    if (open) keepVisit(bfcacheId, boxKey, null); // the next opening starts at the top
+    setOpen(!open);
+  }
+
+  function retry() {
+    toggle.current?.focus(); // this button goes away
+    void ask();
+  }
+
+  const list = (
+    <ol className={styles.rows} aria-labelledby={headingId}>
+      {shown.map((row, index) => (
+        <li key={row.key} className={cx(styles.row, row.first && styles.first)}>
+          <span className={styles.place}>{row.place}</span>
+          <span className={styles.name}>
+            <NameLink href={row.href} prefetch={index < FIRST_ROWS ? undefined : false}>
+              {row.name}
+            </NameLink>
+          </span>
+          <span className={styles.value}>{formatNumber(row.value)}</span>
+        </li>
+      ))}
+    </ol>
+  );
+
   return (
     <div className={styles.card}>
       <div className={styles.head}>
@@ -53,49 +88,35 @@ export function LeaderCard({ card }: { card: LeaderCardModel }) {
         </h3>
         <span className={styles.count}>{card.countText}</span>
       </div>
-      <ol className={styles.rows} aria-labelledby={headingId}>
-        {rows.slice(0, shown).map((row) => (
-          <li key={row.key} className={cx(styles.row, row.first && styles.first)}>
-            <span className={styles.place}>{row.place}</span>
-            <span className={styles.name}>
-              <NameLink href={row.href}>{row.name}</NameLink>
-            </span>
-            <span className={styles.value}>{formatNumber(row.value)}</span>
-          </li>
-        ))}
-      </ol>
-      {(left > 0 || open || card.partial !== null || capNote !== null) && (
+      {open && more ? (
+        <ScrollRegion scrollKey={boxKey} className={styles.box} label={card.title}>
+          {list}
+        </ScrollRegion>
+      ) : (
+        list
+      )}
+      {(more || card.partial !== null) && (
         <div className={styles.foot}>
-          {(card.partial !== null || capNote !== null) && (
-            <span className={styles.notes}>
-              {card.partial !== null && <span>{card.partial}</span>}
-              {capNote !== null && <span>{capNote}</span>}
+          {card.partial !== null && <span className={styles.notes}>{card.partial}</span>}
+          {address !== null && (
+            // Always there on such a card, so a screen reader hears what appears in it.
+            <span role="status" className={styles.status}>
+              {open && full === null && load === "loading" && LEADERS_LOADING}
+              {open && full === null && load === "failed" && (
+                <>
+                  {LEADERS_FAILED}
+                  <button type="button" className={styles.retry} onClick={retry}>
+                    {RETRY}
+                  </button>
+                </>
+              )}
             </span>
           )}
-          <span className={styles.actions}>
-            {left > 0 && (
-              <button
-                ref={more}
-                type="button"
-                className={styles.button}
-                aria-label={`${leadersMoreText(Math.min(MORE_ROWS, left))}, ${card.title}`}
-                onClick={showMore}
-              >
-                {leadersMoreText(Math.min(MORE_ROWS, left))}
-              </button>
-            )}
-            {open && (
-              <button
-                ref={less}
-                type="button"
-                className={styles.button}
-                aria-label={`${LEADERS_LESS}, ${card.title}`}
-                onClick={showFewer}
-              >
-                {LEADERS_LESS}
-              </button>
-            )}
-          </span>
+          {more && (
+            <span className={styles.actions}>
+              <ShowAll ref={toggle} open={open} onToggle={onToggle} name={card.title} />
+            </span>
+          )}
         </div>
       )}
     </div>

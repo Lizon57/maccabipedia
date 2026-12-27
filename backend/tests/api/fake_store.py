@@ -13,6 +13,12 @@ from maccabipedia.api.schemas.common import (
     VenueRef,
 )
 from maccabipedia.api.schemas.game import GameDetail, GameLink
+from maccabipedia.api.schemas.leaders import (
+    LeaderFull,
+    LeaderKindName,
+    LeaderList,
+    LeaderStatName,
+)
 from maccabipedia.api.schemas.opponent import OpponentPage, OpponentView
 from maccabipedia.api.schemas.player import PlayerPage
 from maccabipedia.api.schemas.season import (
@@ -310,6 +316,19 @@ class FakeStore:
             ],
             games=[],
         )
+
+    def opponent_leaders(
+        self,
+        sport: Sport,
+        opponent_id: int,
+        kind: LeaderKindName,
+        stat: LeaderStatName,
+        name: str | None,
+    ) -> LeaderFull | None:
+        if (sport, opponent_id) != (Sport.FOOTBALL, OPPONENT.id) or name == "אין":
+            return None
+        empty = LeaderList(stat=stat, recorded=0, ranked=True, count=0, rows=[])
+        return LeaderFull(people=[], list=empty)
 
     def player(self, player_id: int) -> PlayerPage | None:
         return None

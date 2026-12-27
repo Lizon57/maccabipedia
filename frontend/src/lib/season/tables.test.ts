@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { SeasonTable, TableGroup, TableRow } from "../api/types";
 import { seasonWith } from "./squad.fixtures";
-import { tablesModel } from "./tables";
+import { tablesModel, windowGroups } from "./tables";
 
 function row(place: number, over: Partial<TableRow> = {}): TableRow {
   return {
@@ -33,6 +33,7 @@ function table(over: Partial<SeasonTable> = {}): SeasonTable {
     columns: ["played", "won", "drawn", "lost", "scored", "difference", "points"],
     rows: [row(1, { maccabi: true, name: "מכבי תל אביב" }), row(2)],
     groups: [],
+    window: { start: 0, stop: 2 },
     notes: [],
     ...over,
   };
@@ -130,11 +131,11 @@ describe("tablesModel", () => {
         ],
       }),
     ]);
-    const texts = m?.tables[0]?.groups[0]?.rows[0]?.cells.map((cell) => cell.text);
+    const texts = m?.tables[0]?.groups[0]?.rows[0]?.[3];
     expect(texts).toEqual(["10", "5", "0", "3", "2,333:2,110", "\u22127", null]);
     const plus = model([table({ rows: [row(1, { difference: 50 }), row(2, { difference: 0 })] })]);
     const rows = plus?.tables[0]?.groups[0]?.rows ?? [];
-    expect(rows.map((r) => r.cells[5]?.text)).toEqual(["+50", "0"]);
+    expect(rows.map((r) => r[3][5])).toEqual(["+50", "0"]);
   });
 
   it("drops no column but marks the ratio one for the phone", () => {
@@ -187,14 +188,65 @@ describe("tablesModel", () => {
     expect(down?.tables[0]?.groups[1]?.heading).toBe("מקומות הירידה");
   });
 
-  it("links a club with a page and leaves the others as text", () => {
+  it("keeps the club's page ID, or null for plain text", () => {
     const m = model([table({ rows: [row(1, { opponent_id: 7 }), row(2)] })]);
     const [a, b] = m?.tables[0]?.groups[0]?.rows ?? [];
-    expect(a?.href).toBe("/football/opponents/7");
-    expect(b?.href).toBeNull();
+    expect(a?.[2]).toBe(7);
+    expect(b?.[2]).toBeNull();
+    expect(m?.tables[0]?.sport).toBe("football");
   });
 
   it("keeps all the notes", () => {
     expect(model([table({ notes: ["א", "ב"] })])?.tables[0]?.notes).toEqual(["א", "ב"]);
+  });
+});
+
+// Ten rows: "went on" from place 1, "down" from place 9.
+describe("windowGroups: the closed table", () => {
+  const rows = Array.from({ length: 10 }, (_, i) => row(i + 1, { maccabi: i === 5 }));
+  const [first] =
+    model([
+      table({
+        rows,
+        groups: [group(0, "advanced"), group(8, "not_advanced")],
+        window: { start: 2, stop: 9 },
+      }),
+    ])?.tables ?? [];
+  const groups = first?.groups ?? [];
+  const seen = (start: number, stop: number) =>
+    windowGroups(groups, start, stop).map((g) => [
+      g.heading,
+      g.from,
+      g.rows.map((r) => r[0]).join(" "),
+    ]);
+
+  it("holds Maccabi's index and the window", () => {
+    expect(first?.maccabi).toBe(5);
+    expect(first?.window).toEqual([2, 9]);
+  });
+
+  it("starts at the top with the group's own heading", () => {
+    expect(seen(0, 7)).toEqual([["העפילו", 0, "1 2 3 4 5 6 7"]]);
+  });
+
+  it("puts the running heading on top when it starts inside a group", () => {
+    expect(seen(2, 9)).toEqual([
+      ["העפילו", 2, "3 4 5 6 7 8"],
+      ["לא העפילו", 8, "9"],
+    ]);
+  });
+
+  it("ends at the bottom, a heading in its place", () => {
+    expect(seen(3, 10)).toEqual([
+      ["העפילו", 3, "4 5 6 7 8"],
+      ["לא העפילו", 8, "9 10"],
+    ]);
+  });
+
+  it("is the whole table when open", () => {
+    expect(seen(0, 10)).toEqual([
+      ["העפילו", 0, "1 2 3 4 5 6 7 8"],
+      ["לא העפילו", 8, "9 10"],
+    ]);
   });
 });

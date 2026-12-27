@@ -15,8 +15,10 @@ from datetime import date
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 
 from maccabipedia.api import opponent
+from maccabipedia.api.app import create_app
 from maccabipedia.api.assemble import Refs
 from maccabipedia.api.collectibles import NONE
 from maccabipedia.api.opponent import OpponentRows
@@ -26,7 +28,14 @@ from maccabipedia.domain.enums import Awarded, HomeAway, Penalties, Sport
 from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import Competition, Game, Lineup, Person, Season, Team, Venue
 from maccabipedia.text.names import UNKNOWN
-from tests.sample import NEW_NAME, NEW_NAME_GAMES, OLD_NAME, OLD_NAME_GAMES
+from tests.sample import (
+    LONG_LIST_GAME,
+    LONG_LIST_PLAYERS,
+    NEW_NAME,
+    NEW_NAME_GAMES,
+    OLD_NAME,
+    OLD_NAME_GAMES,
+)
 
 # --- The counting, on made-up rows -------------------------------------------------------------
 
@@ -410,3 +419,54 @@ def test_the_other_sports_answer_for_their_listed_clubs(
         assert page is not None and page.sport is sport and page.id == club
         view = page.views[0]
         assert sum(c.record.games for c in view.competitions) == view.record.games
+
+
+# The full list of a card (T97): the sample's club of the one game 23940, where 33 Maccabi players
+# have one appearance each (`sample.LONG_LIST_PLAYERS`).
+def _long_list_path(store: StaticStore) -> str:
+    return f"/api/sports/football/opponents/{_group_of(store, LONG_LIST_GAME)}/leaders"
+
+
+def test_the_full_list_is_everyone_and_starts_with_the_pages_rows(
+    sample_store: StaticStore,
+) -> None:
+    club = _group_of(sample_store, LONG_LIST_GAME)
+    page = sample_store.opponent(Sport.FOOTBALL, club)
+    assert page is not None
+    block = page.views[0].leaders
+    assert block is not None
+    sent = next(i for i in block.kinds[0].lists if i.stat == "appearances")
+    assert (sent.count, len(sent.rows)) == (33, 30)
+    full = sample_store.opponent_leaders(Sport.FOOTBALL, club, "all", "appearances", None)
+    assert full is not None
+    assert (full.list.count, len(full.list.rows)) == (33, 33)
+    assert full.list.rows[:30] == sent.rows
+    assert [person.id for person in full.people] == sorted(row.person_id for row in full.list.rows)
+    names = {person.id: person.name for person in full.people}
+    assert [names[row.person_id] for row in full.list.rows] == list(LONG_LIST_PLAYERS)
+
+
+def test_the_full_list_of_one_name_is_of_its_games_only(sample_store: StaticStore) -> None:
+    club = _group_of(sample_store, 8255)
+    every = sample_store.opponent_leaders(Sport.FOOTBALL, club, "all", "goals", None)
+    old = sample_store.opponent_leaders(Sport.FOOTBALL, club, "all", "goals", OLD_NAME)
+    assert every is not None and old is not None
+    assert [row.value for row in every.list.rows] == [3]
+    assert [row.value for row in old.list.rows] == [1]
+
+
+def test_the_full_list_route_answers_and_refuses(sample_store: StaticStore) -> None:
+    path = _long_list_path(sample_store)
+    with TestClient(create_app(lambda: sample_store)) as client:
+        good = client.get(f"{path}/all/appearances")
+        assert good.status_code == 200 and len(good.json()["list"]["rows"]) == 33
+        for bad in (
+            f"{path.replace('/football/', '/tennis/')}/all/appearances",
+            "/api/sports/football/opponents/999999/leaders/all/appearances",
+            f"{path}/friendly/appearances",
+            f"{path}/all/salary",
+            f"{path}/all/rebounds",  # a list of another sport
+            f"{path}/international/appearances",  # a kind with no game
+            f"{path}/all/appearances?name=אין כזה",
+        ):
+            assert client.get(bad).status_code == 404, bad

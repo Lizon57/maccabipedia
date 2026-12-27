@@ -102,7 +102,7 @@ class Squad(Model):
     )
 
 
-# The season's league tables (T78): at most seven rows of each, never the whole table.
+# The season's league tables (T78, T96): whole, with the window of seven rows shown closed.
 TableColumnName = Literal[
     "played", "won", "drawn", "lost", "sets", "scored", "difference", "points"
 ]
@@ -134,7 +134,7 @@ class TableRow(Model):
 
 
 class TableGroup(Model):
-    row: int = Field(description="Index in `rows` of the row it stands above.")
+    row: int = Field(description="Index in `rows` of the first row of the group it stands above.")
     kind: TableGroupKind = Field(
         description="`playoff` and `play_in`: the wiki's own `name`; `relegated` (a league) and "
         "`not_advanced` (elsewhere): the last teams; `advanced`: the rest, above them; `test`: "
@@ -143,9 +143,16 @@ class TableGroup(Model):
     name: str | None = Field(description="Only a playoff or the play-in has one.")
 
 
+class TableWindow(Model):
+    """The rows shown while the table is closed: `rows[start:stop]`, seven at most (owner), Maccabi
+    among them."""
+
+    start: int
+    stop: int
+
+
 class SeasonTable(Model):
-    """One league table of the season, cut to the rows round Maccabi: seven at most (owner), the
-    whole table when it has seven or fewer."""
+    """One whole league table of the season."""
 
     competition: CompetitionRef
     stage: str | None = Field(
@@ -164,11 +171,10 @@ class SeasonTable(Model):
     columns: list[TableColumnName] = Field(
         description="The columns some team of the whole table has a number for, in order."
     )
-    rows: list[TableRow] = Field(
-        description="At most seven; the running group's heading is on row 0."
-    )
+    rows: list[TableRow] = Field(description="The whole table.")
     groups: list[TableGroup]
-    notes: list[str] = Field(description="All the table's notes, also about teams not shown.")
+    window: TableWindow
+    notes: list[str] = Field(description="All the table's notes.")
 
 
 class SeasonGames(Model):

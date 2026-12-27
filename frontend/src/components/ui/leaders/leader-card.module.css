@@ -95,6 +95,27 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* An open card: the room of the seven rows it had closed (`FIRST_ROWS`), so opening only turns the
+   scroll on. At its end the page goes on scrolling. */
+.box {
+  /* A row is a tap target and its line under it. */
+  max-block-size: calc((var(--touch-target) + 1px) * 7);
+  overflow-y: auto;
+}
+
+/* The card clips, so the focus ring of the box is drawn inside it. */
+.box:focus-visible {
+  outline-offset: -3px;
+  box-shadow: none;
+}
+
+@media print {
+  .box {
+    max-block-size: none;
+    overflow: visible;
+  }
+}
+
 .foot {
   display: flex;
   flex-wrap: wrap;
@@ -109,10 +130,20 @@
 .actions {
   display: flex;
   margin-inline-start: auto; /* at the end of the foot, also when alone */
-  gap: var(--space-4);
 }
 
-.button {
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-3);
+}
+
+.status:empty {
+  position: absolute; /* a flex item that takes no room, and still a live region */
+}
+
+.retry {
   min-block-size: var(--touch-target);
   padding: 0;
   border: 0;
@@ -121,22 +152,10 @@
   font: inherit;
   font-size: var(--text-body);
   font-weight: var(--weight-strong);
+  text-decoration: underline;
   cursor: pointer;
 }
 
-.button:hover {
-  text-decoration: underline;
-}
-
-/* No scripts: the first rows show and the buttons would do nothing. */
-@media (scripting: none) {
-  .actions {
-    display: none;
-  }
-}
-
 .notes {
-  display: flex;
-  flex-direction: column;
   padding-block: var(--space-1);
 }
