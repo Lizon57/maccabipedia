@@ -79,21 +79,13 @@
 
 /* Only for a reader without scripts: with them, Enter, the lists and the chips act at once. */
 .submit {
-  display: none;
-  min-block-size: var(--touch-target);
-  padding: var(--space-2) var(--space-5);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--color-bg-accent);
-  color: var(--color-fg-on-accent);
-  font-weight: var(--weight-bold);
+  --pill-display: none;
   cursor: pointer;
 }
 
 @media (scripting: none) {
   .submit {
-    display: inline-flex;
-    align-items: center;
+    --pill-display: inline-flex;
   }
 }
 

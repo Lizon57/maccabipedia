@@ -22,7 +22,7 @@
 }
 
 .scroll:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
+  outline: var(--focus-outline-dark);
   outline-offset: 3px;
   border-radius: var(--radius-sm);
 }
@@ -119,7 +119,7 @@
 }
 
 .arrow:focus-visible {
-  outline: 3px solid var(--color-focus);
+  outline: var(--focus-outline);
   outline-offset: -6px; /* yellow, inside the blue bar */
   box-shadow: none; /* the global ring would spill out of the bar */
   border-radius: var(--radius-sm);

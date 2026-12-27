@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { reducedMotion } from "@/components/ui/jump";
 import { PageColumn } from "@/components/ui/page-column";
+import { pill } from "@/components/ui/pill";
 import type { CrumbItem } from "@/lib/crumbs";
 import { cx } from "@/lib/cx";
 import styles from "./banner.module.css";
@@ -101,7 +102,7 @@ export function Banner({ slides, crumbs, label }: Props) {
                 <div className={styles.say}>
                   <h2 className={styles.title}>{slide.title}</h2>
                   <p className={styles.text}>{slide.text}</p>
-                  <Link href={slide.href} className={styles.button}>
+                  <Link href={slide.href} className={pill("accent")}>
                     {slide.button}
                   </Link>
                 </div>

@@ -93,7 +93,7 @@
 }
 
 .opener:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
+  outline: var(--focus-outline-dark);
   outline-offset: 2px;
 }
 

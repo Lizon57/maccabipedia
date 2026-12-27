@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { pill } from "@/components/ui/pill";
 import { SongCard } from "@/components/ui/song-card";
 import type { SongRow } from "@/lib/api/types";
+import { cx } from "@/lib/cx";
 import { formatNumber } from "@/lib/format";
 import { paths } from "@/lib/routes";
 import { FIRST_SHOWN, type Filters, MORE_SHOWN, withFilters } from "@/lib/songs/filters";
@@ -47,7 +49,7 @@ export function Results({ matches, filters, pictureOf }: Props) {
         <div className={styles.none}>
           <h3 className={styles["none-title"]}>לא מצאנו שיר כזה</h3>
           <p>אפשר לחפש גם לפי המנגינה המקורית או לנקות את הסינון.</p>
-          <Link href={paths.songs()} className={styles.all}>
+          <Link href={paths.songs()} className={cx(pill("accent"), styles.all)}>
             לכל השירים
           </Link>
         </div>
@@ -67,7 +69,11 @@ export function Results({ matches, filters, pictureOf }: Props) {
       )}
       {left > 0 && next !== undefined && next !== null && (
         <div className={styles.more}>
-          <MoreLink href={more} focusId={cardId(next)} className={styles["more-link"]}>
+          <MoreLink
+            href={more}
+            focusId={cardId(next)}
+            className={cx(pill("white"), styles["more-link"])}
+          >
             עוד שירים ({formatNumber(left)})
           </MoreLink>
         </div>

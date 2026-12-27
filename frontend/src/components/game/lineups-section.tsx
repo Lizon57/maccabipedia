@@ -5,7 +5,7 @@ import { Tabs } from "@/components/ui/tabs";
 import type { LineupSide } from "@/lib/game/lineups";
 import { LineupNotes, LineupTable } from "./lineup-table";
 import styles from "./lineups-section.module.css";
-import { TeamHeading } from "./team-heading";
+import { TeamHeading, TeamTabLabel } from "./team-heading";
 
 const TITLE_ID = "lineups-title";
 
@@ -26,7 +26,7 @@ export function LineupsSection({ sides }: { sides: LineupSide[] }) {
   const single = sides.length === 1;
   const tabs = sides.map((side) => ({
     key: side.side,
-    label: side.teamName,
+    label: <TeamTabLabel name={side.teamName} />,
     name: side.teamName,
     content: (
       <div className={styles.team}>

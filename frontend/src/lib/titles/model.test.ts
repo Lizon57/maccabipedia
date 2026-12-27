@@ -6,7 +6,6 @@ import {
   promotionsText,
   resultLine,
   sportCards,
-  titlesCount,
 } from "./model";
 import { game, latest, titlesPage } from "./titles.fixtures";
 
@@ -164,12 +163,6 @@ describe("promotionsText", () => {
 });
 
 describe("a count of one", () => {
-  it("is never written with a plural noun", () => {
-    expect(titlesCount(1)).toBe("תואר אחד");
-    expect(titlesCount(5)).toBe("5 תארים");
-    expect(titlesCount(1002)).toBe("1,002 תארים");
-  });
-
   it("reads right in the banner and the cabinet", () => {
     const page = titlesPage();
     const [volleyball] = page.sports.slice(2);

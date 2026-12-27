@@ -75,6 +75,11 @@ Set in `next.config.ts` for pages, 404, 503 and files; `poweredByHeader` is off.
 - **`pictureUrl(path)` (`lib/pictures.ts`) is the one source of picture addresses**; T53 changes that file only. Pictures live in subfolders of `public/songs/` (D136), WebP (D160).
 - **Player photos (T86, D166):** `public/players/photos/<person id>.webp`, listed by hand in `lib/player/photos.json` (`position` only when a face is cut; default `50% 0%`); read on the server only (`lib/player/photos.ts`), so the list never reaches the browser. To add one: WebP, at most 40 KB (a test checks), add the line; a changed photo gets a new name.
 
+## Shared banner and pill (T88, T95)
+
+- **Banner shade from 48rem:** the portals keep it dense to the end of the words' column (`--band-*-wide`, `banner.module.css`); the stops are lengths that equal the percentages again at 1280. The cabinets keep the band's own.
+- **`ui/pill`:** why a class, D177. `ui/fail-card`'s blue button is another look, on purpose.
+
 ## Opponent page blocks (T19)
 
 - **`shell/hash-entries.tsx`:** Next ignores `popstate` on an entry with no state, which a plain `#` link makes; one layout listener gives it the page's state, so `#` links stay plain (the skip link works without scripts).

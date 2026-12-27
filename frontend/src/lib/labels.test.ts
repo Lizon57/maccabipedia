@@ -21,6 +21,7 @@ import {
   SPORT_LABEL,
   TITLE_LABEL,
   TOP_SCORER_LABEL,
+  titlesCountText,
   titlesWord,
   UNKNOWN,
   winsText,
@@ -137,5 +138,13 @@ describe("playersCountText", () => {
   it("counts players with one in words", () => {
     expect(playersCountText(14)).toBe("14 שחקנים");
     expect(playersCountText(1)).toBe("שחקן אחד");
+  });
+});
+
+describe("titlesCountText", () => {
+  it("is never one with a plural noun", () => {
+    expect(titlesCountText(1)).toBe("תואר אחד");
+    expect(titlesCountText(5)).toBe("5 תארים");
+    expect(titlesCountText(1002)).toBe("1,002 תארים");
   });
 });

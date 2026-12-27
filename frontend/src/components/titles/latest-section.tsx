@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { BRANCH_ICON } from "@/components/shell/icons";
+import { BRANCH_ICON } from "@/components/ui/branch-icons";
+import { pill } from "@/components/ui/pill";
 import { SectionCard } from "@/components/ui/section-card";
+import { cx } from "@/lib/cx";
 import type { LatestEntry, ResultLine } from "@/lib/titles/model";
 import { Cup } from "./cup";
 import styles from "./latest-section.module.css";
@@ -47,11 +49,14 @@ function Stage({ entry }: { entry: LatestEntry }) {
       )}
       <div className={styles.buttons}>
         {game !== null && (
-          <Link href={game.href} className={styles["stage-button"]}>
+          <Link href={game.href} className={cx(pill("accent-framed"), styles["stage-button"])}>
             לעמוד המשחק
           </Link>
         )}
-        <Link href={entry.seasonHref} className={styles["stage-button"]}>
+        <Link
+          href={entry.seasonHref}
+          className={cx(pill(game === null ? "accent-framed" : "ghost"), styles["stage-button"])}
+        >
           לעונה
         </Link>
       </div>

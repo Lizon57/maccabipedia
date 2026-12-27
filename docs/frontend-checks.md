@@ -12,7 +12,7 @@ Status: current. How to run and check the site: dev loop, browser tests, page ch
 
 - **One spec** against running servers: `pnpm dev --sample --low-memory`, then `pnpm e2e <spec>` from `frontend/` (`WEB_URL`: `127.0.0.1:3000`, `localhost` for `next dev`). `global-setup.mjs` stops the run unless the API behind the web is the sample, on this checkout's contract (D85).
 - **`outage.spec.ts`** (production build, else skipped): a second `next start` behind a stand-in API; waits out the gate's 1 s and 5 s memories.
-- **`large-text.spec.ts`:** font set by CDP `Page.setFontSizes`; `html { font-size }` does not move `@media`.
+- **`large-text.spec.ts`:** font set by CDP `Page.setFontSizes`; `html { font-size }` does not move `@media`. A new page type adds a line to its `TARGETS`.
 
 **Not guarded:** a real phone, screen reader, non-Chrome, text geometry.
 

@@ -30,11 +30,6 @@
   border-color: var(--color-border-inverse-strong);
 }
 
-.pill:focus-visible {
-  outline: var(--focus-outline);
-  outline-offset: 2px;
-}
-
 .pressed {
   border-color: var(--result-winner-bg);
   background: var(--result-winner-bg);

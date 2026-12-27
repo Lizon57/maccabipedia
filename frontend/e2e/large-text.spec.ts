@@ -1,5 +1,5 @@
 import { type Browser, expect, type Page, test } from "@playwright/test";
-import { gamePath, paths, playerPath, songPath } from "./sample";
+import { gamePath, opponentPath, paths, playerPath, songPath } from "./sample";
 import { open, problems, watchErrors } from "./sound";
 
 // A reader who raised the browser's own font size (T27): the text grows everywhere, the header
@@ -20,6 +20,11 @@ const TARGETS = [
   { name: "three-digit score", path: () => gamePath("basketball", 55558), titled: false },
   { name: "player", path: () => playerPath("football", 8254, "חלוץ") },
   { name: "song", path: () => songPath(900001) },
+  { name: "songs portal", path: async () => paths.songs() },
+  // A club of two names.
+  { name: "opponent", path: () => opponentPath("football", 8255) },
+  { name: "football game", path: () => gamePath("football", 23940), titled: false },
+  { name: "volleyball game", path: () => gamePath("volleyball", 36517), titled: false },
   { name: "titles portal", path: async () => paths.titles() },
   { name: "trophy cabinet", path: async () => paths.cabinet("basketball") },
 ];

@@ -7,7 +7,7 @@ import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
 import type { BasketballModel, BasketballSide, StatColumn } from "@/lib/game/basketball";
 import { UNKNOWN } from "@/lib/labels";
 import styles from "./basketball-stats.module.css";
-import { TeamHeading } from "./team-heading";
+import { TeamHeading, TeamTabLabel } from "./team-heading";
 
 const TITLE_ID = "stats-title";
 
@@ -132,7 +132,7 @@ export function BasketballStats({ model }: { model: BasketballModel }) {
   const single = model.sides.length === 1;
   const tabs = model.sides.map((side) => ({
     key: side.side,
-    label: side.teamName,
+    label: <TeamTabLabel name={side.teamName} />,
     name: side.teamName,
     content: (
       <div className={side.showNumbers ? `${styles.team} ${styles.numbered}` : styles.team}>

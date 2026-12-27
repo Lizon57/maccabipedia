@@ -5,7 +5,7 @@ import { SectionCard } from "@/components/ui/section-card";
 import { Tabs } from "@/components/ui/tabs";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
 import type { VolleyballModel, VolleyballSide } from "@/lib/game/volleyball";
-import { TeamHeading } from "./team-heading";
+import { TeamHeading, TeamTabLabel } from "./team-heading";
 import styles from "./volleyball-points.module.css";
 
 const TITLE_ID = "players-title";
@@ -143,7 +143,7 @@ export function VolleyballPoints({ model }: { model: VolleyballModel }) {
   const single = model.sides.length === 1;
   const tabs = model.sides.map((side) => ({
     key: side.side,
-    label: side.teamName,
+    label: <TeamTabLabel name={side.teamName} />,
     name: side.teamName,
     content: (
       <div className={styles.team}>

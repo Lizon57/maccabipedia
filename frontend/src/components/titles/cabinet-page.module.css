@@ -166,10 +166,6 @@
   color: var(--color-fg-inverse-accent);
 }
 
-.promotion-link:focus-visible {
-  outline: var(--focus-outline);
-}
-
 .others {
   display: flex;
   flex-wrap: wrap;
@@ -181,26 +177,9 @@
 }
 
 .other-link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-block-size: var(--touch-target);
-  padding-inline: var(--space-4);
-  border: 1px solid var(--color-border-inverse);
-  border-radius: var(--radius-pill);
-  background: var(--color-bg-inverse-raised);
-  color: var(--color-fg-inverse);
-  font-weight: var(--weight-strong);
-  text-decoration: none;
-}
-
-.other-link:hover {
-  border-color: var(--color-border-accent);
-  color: var(--color-fg-inverse-accent);
-}
-
-.other-link:focus-visible {
-  outline: var(--focus-outline);
+  --pill-padding: 0 var(--space-4);
+  --pill-gap: var(--space-2);
+  --pill-weight: var(--weight-strong);
 }
 
 @media (min-width: 48rem) {

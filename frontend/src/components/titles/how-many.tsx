@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { BRANCH_ICON } from "@/components/shell/icons";
+import { BRANCH_ICON } from "@/components/ui/branch-icons";
+import { pill } from "@/components/ui/pill";
 import { SectionCard } from "@/components/ui/section-card";
+import { cx } from "@/lib/cx";
 import type { SportCard } from "@/lib/titles/model";
 import styles from "./how-many.module.css";
 
@@ -30,7 +32,7 @@ export function HowMany({ cards }: { cards: SportCard[] }) {
                   </li>
                 ))}
               </ul>
-              <Link href={card.href} className={styles.button}>
+              <Link href={card.href} className={cx(pill("tint"), styles.button)}>
                 {card.button}
                 <span aria-hidden="true">‹</span>
               </Link>

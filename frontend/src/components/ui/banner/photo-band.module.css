@@ -5,6 +5,8 @@
    --band-room: on phones, the height under the photo that the words take
    --band-foot / --band-foot-wide: the padding under the words (room for controls)
    --band-fade-from / --band-fade-to: on phones, where the photo starts to fade into navy and where it is navy
+   --band-soft-wide / --band-clear-wide: from 48rem, how far from the words' side the shade stays
+   dense and where it is gone
    Phone layout by default: the photo on top fading into navy, the words on the navy below. From
    48rem the words stand on the start side over a gradient. */
 .band {
@@ -72,8 +74,8 @@
     background: linear-gradient(
       to left /* rtl-ok: the gradient follows the page's one direction */,
       var(--color-banner-shade) 0,
-      var(--color-banner-shade-soft) 34%,
-      var(--color-banner-clear) 62%
+      var(--color-banner-shade-soft) var(--band-soft-wide, 34%),
+      var(--color-banner-clear) var(--band-clear-wide, 62%)
     );
   }
 

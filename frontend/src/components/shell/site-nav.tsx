@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { BRANCH_ICON } from "@/components/ui/branch-icons";
 import { cx } from "@/lib/cx";
 import type { Branch, Menu, MenuEntry, MenuItem } from "@/lib/nav";
 import { BRANCH_LABEL, sectionForPath } from "@/lib/nav";
-import { BRANCH_ICON, ChevronIcon, CloseIcon, MenuIcon } from "./icons";
+import { ChevronIcon, CloseIcon, MenuIcon } from "./icons";
 import { MenuLink } from "./menu-link";
 import styles from "./site-nav.module.css";
 

@@ -19,25 +19,11 @@ Only the owner edits the wiki; a fix arrives with the next export.
 - **Game page 51755** (25-03-1960, `הפועל תל אביב`): player 841's line says he did not play but holds 5 points; the score adds up without them.
 - **Album categories** (T51; `mp-data build` lists them all): misspelled names ("ארהם גרנט", "אוסאמה חליאלה", "שחקן2=אבי כהן") match nobody, so those files are not counted.
 
-## T95 One button, one focus outline
-
-- **Done means nothing changes for the reader.** If the copies differ in look today, the owner sees before / after and picks. Paths: `frontend/src/components/`.
-- **Yellow pill, four copies:** `songs/results`, `songs/filter-box`, `ui/banner/banner` (24px side padding), `titles/latest-section` (16px, a border). Two variants: `titles/how-many` (pale), `.other-link` in `titles/cabinet-page` (outlined). `ui/fail-card`'s blue button stays.
-- **Outlines:** `globals.css` draws the yellow one everywhere; four rules repeat it (`cabinet-page` twice, `latest-section`, `opponent/name-toggle`). Three write out what `--focus-outline` holds (`song/video-card`, `song/words`, `ui/tile-row`). Five blue ones (`--color-focus-ring`) have no token: `record-table`, `career-table`, `section-card` twice, `tile-row`.
-- **Wrong place:** three titles files import `BRANCH_ICON` from `shell/icons`; `titlesCount` (`lib/titles/model.ts`) equals `titlesCountText` (`lib/labels.ts`).
-
 ## T82 Player height and table links
 
 - **Room:** basketball 2011/12 is 36.7 KB of 40; `season-size` checks.
 - **Height:** `height_cm` is in the built profiles (basketball 358 of 407, volleyball 186 of 294): one new field, unknown shows nothing. Mockups only if the owner asks.
 - **Links:** 92 of 103 unlinked basketball names in season tables differ in spelling (`הפועל גלבוע גליל` / `גלבוע גליל`): an alias list; the owner confirms the pairs (a wrong one links to the wrong club).
-
-## T88 Large text on every page
-
-- **Large text:** `e2e/large-text.spec.ts` checks sideways scroll at 200% on home, season, basketball game, player, song, titles portal and a cabinet. Missing: opponent, songs portal, football and volleyball games. First reproduce the 13 px scroll of a header chip at 390 (T57, T86): the chips' text is capped.
-- **Until then** each new page (T33, T44) adds itself to that spec.
-- **Guard:** a test that no CSS class is missing (the kind of slip T90's review caught). Not unused ones: many names are built from a variable.
-- **Banner on a tablet** (T75's review): from 768 to about 1024 the end of the white paragraph runs over the bright photo on `/titles` and `/songs`. Widen the shade from 48rem to 64rem in `ui/banner/photo-band.module.css` (both use it); narrower text makes the banner taller. Show the owner 768 before / after.
 
 ## T93 Most titled players
 
@@ -81,6 +67,15 @@ Only the owner edits the wiki; a fix arrives with the next export.
 
 The full logo is unreadable at tab size: show the owner its star (needs a third place in D78) or a yellow "מ" on blue. Then drop the favicon exceptions of `e2e/sound.ts` and `page-check.mjs`.
 
+## T55 Hovers and transitions
+
+- 24 CSS files have hovers (recount first), each with its own effect and time (0.14 to 0.6 s). Show the options live in a mock-up; then times and curves become tokens and a rule in `conventions.md`. Reduced motion stays off, no hover on touch. T61's loader times (logo 2.4 s, grey shapes 1.6 s) are the owner's choice; only its 0.15 s fade-in may take a token.
+- **Buttons** start from `ui/pill`'s tones: only `tint` (the titles cards, turns yellow) and `navy` (the other cabinets, a yellow edge) have a hover. Ask for one side padding too: 24px, but 16px on the titles stage and the cabinet links.
+
+## T67 Test site
+
+- The API held about 600 MB locally: size the server for it. Decides where logs are kept, how long, and their rotation; collect stderr too (Next's own errors, crashes; D148). Sends HSTS where TLS ends (Caddy or Cloudflare), short `max-age` first; starts the API without `--docs` (T52). Pages hold nothing personal: measure a short cache, and Brotli (Next's server gives gzip only; before T73 and T84 basketball 2011/12 was 39.8 KB in gzip, 33.8 in Brotli 4, 30.5 in Brotli 5: measure again).
+
 ## T09 All seasons
 
 - The owner said "not yet" on 2026-12-21 and again on 2026-12-26 (T74). 234 seasons, 55 to 104 a sport.
@@ -98,11 +93,9 @@ The full logo is unreadable at tab size: show the owner its star (needs a third 
 - **T89:** `static/<sport>/items.json` holds the game IDs of each item: one API field with counts.
   - **Ask the owner first:** (1) where on the page it sits; (2) a tile or a short line: nearly every such game has one ticket, so most tiles would say 1.
   - **Ask again:** the season section "פריטי אספנות" also holds the songs tile; does he want another title? Asked in T51, no answer.
-- **T55:** 24 CSS files have hovers (recount first), each with its own effect and time (0.14 to 0.6 s). Show the options live in a mock-up; then times and curves become tokens and a rule in `conventions.md`. Reduced motion stays off, no hover on touch. T61's loader times (logo 2.4 s, grey shapes 1.6 s) are the owner's choice; only its 0.15 s fade-in may take a token.
 - **T80:** read only the parameters `כתבה1` to `כתבה4`: 63 of 75 basketball pages, none in volleyball. Outside links in the prose are no articles. 92 of 97 links go to web.archive.org; that each opens an article is unchecked. Basketball 2011/12 (36.7 KB) has one: room is there.
 - **T63:** the owner asked for "events report and dashboard"; visitors' use and errors is our reading: ask first. Takes Sentry's free tier and the Telegram uptime alert (D25); consent first. The logs (D148) give server errors by request ID; request lines are not page views (prefetches count), and searches, clicks and lost connections (T61) are not in them.
-- **T20:** the branch icons already share one map (`shell/icons.tsx`, T74). In the facts strip screen readers still hear the words. Merges the icon files, the song page's icons and the fold's plus / minus. The owner picks: an icon library or our own SVGs in one registry.
-- **T67:** the API held about 600 MB locally: size the server for it. Decides where logs are kept, how long, and their rotation; collect stderr too (Next's own errors, crashes; D148). Sends HSTS where TLS ends (Caddy or Cloudflare), short `max-age` first; starts the API without `--docs` (T52). Pages hold nothing personal: measure a short cache, and Brotli (Next's server gives gzip only; before T73 and T84 basketball 2011/12 was 39.8 KB in gzip, 33.8 in Brotli 4, 30.5 in Brotli 5: measure again).
+- **T20:** the branch icons already share one map (`ui/branch-icons.tsx`). In the facts strip screen readers still hear the words. Merges the icon files, the song page's icons and the fold's plus / minus. The owner picks: an icon library or our own SVGs in one registry.
 - **T13:** uses the shared card (`ui/game-card`); as its third user, `GAME_TITLE_LABEL` and `TITLE_LABEL` get one label helper. Filters in the URL; a cursor-paged endpoint; home / away has בית / חוץ / נייטרלי / רדיוס; technical results filter too. One page for all branches or `/<sport>/games`: follows T44's answer (the second needs a sport check in `page-exists.ts`, T18).
 - **T54:** today's tile (`ui/song-card`: picture, badges, name, one line) fits songs only; `ui/tile-row` already takes any tile. First list what each portal must show. The tile takes plain data, mapped by each page (today it reads `lib/songs/`, `lib/song/`). The loader's grey cards (`ui/skeleton`, T61) follow its shape. `player/song-tile` (T51) repeats the "still or clef" picture: one shared block.
 - **T71:** the counts are official games only (T13's filter); a player's wins and clean sheets need filters of their own, built here. Season and opponent pages hold all their games: first check if a count can filter in place.

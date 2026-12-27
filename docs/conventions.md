@@ -72,6 +72,8 @@ A convention that changes the plan gets both a bullet and a decision row (D89).
 - A page sizes a shared block only through the block's custom properties, never by overriding its property with `className`: the order of CSS modules is not fixed (D133).
 - `--text-*` tokens are in rem (13px = `0.8125rem`), so a reader's larger browser font enlarges the text; `tokens.test.ts` checks it.
 - One global `box-sizing: border-box` (`globals.css`), so a width means the box. `content-box` only on a drawn element whose exact size matters (swatches, the volleyball set card, the chip's check box: three today), each with a comment saying what it draws.
+- A pill button takes its class from `pill(tone)` (`ui/pill`), never a copy; a page's class changes the pill only through its `--pill-*` properties (placing it, such as a margin, stays the page's) (D177).
+- A focus outline written in CSS is `--focus-outline` (yellow) or `--focus-outline-dark` (blue, on a light ground); where `globals.css` already draws it, none is written.
 - Shared blocks live in `components/ui/`, page-only ones in `components/<page>/`: no per-page
   copies of a shared block (D75).
 - Pages are full-bleed and put content in `PageColumn` (1200px column), not a column in

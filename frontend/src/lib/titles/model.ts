@@ -4,7 +4,7 @@
 // banner are the live wiki's; only the numbers in them are ours.
 import type { CupName, GameSummary, LatestTitle, Sport, TitlesPage } from "@/lib/api/types";
 import { formatNumber, hebrewDate, scoreText, shortDate } from "@/lib/format";
-import { resultText, SPORT_LABEL, UNKNOWN } from "@/lib/labels";
+import { resultText, SPORT_LABEL, titlesCountText, UNKNOWN } from "@/lib/labels";
 import { SPORTS } from "@/lib/params";
 import { titlesPhotoUrl } from "@/lib/pictures";
 import { paths } from "@/lib/routes";
@@ -34,11 +34,6 @@ export function photoOf(sport: Sport): Photo {
 /** A Hebrew prefix letter on a count: a hyphen only before a digit ("ל־6 זכיות", "לזכייה אחת"). */
 function prefixed(letter: string, text: string): string {
   return /^\d/.test(text) ? `${letter}־${text}` : `${letter}${text}`;
-}
-
-/** "תואר אחד", "5 תארים": a count of one is never "1 תארים". */
-export function titlesCount(count: number): string {
-  return count === 1 ? "תואר אחד" : `${formatNumber(count)} תארים`;
 }
 
 /** "זכייה אחת", "6 זכיות". */
@@ -89,15 +84,15 @@ export function bannerSlides(page: TitlesPage): TitlesSlide[] {
     football: {
       // "The fifth star" is fixed text: with the 30th championship it is no longer true.
       title: "הכוכב החמישי כבר כאן!",
-      text: `קבוצת הכדורגל אספה את הכוכב החמישי, ובארון כבר ${titlesCount(count("football"))}. בעמוד התארים תגלו את כל הגביעים והצלחות, עונה אחר עונה.`,
+      text: `קבוצת הכדורגל אספה את הכוכב החמישי, ובארון כבר ${titlesCountText(count("football"))}. בעמוד התארים תגלו את כל הגביעים והצלחות, עונה אחר עונה.`,
     },
     basketball: {
-      title: `הכדורסל חוגגים ${titlesCount(count("basketball"))}`,
+      title: `הכדורסל חוגגים ${titlesCountText(count("basketball"))}`,
       text: `מכונת התארים שלא מפסיקה לזלול עוד משנות החמישים הגיעה כבר ${prefixed("ל", winsCount(count("basketball")))}. בואו נראה אם אתם זוכרים את המספרים המלאים!`,
     },
     volleyball: {
       title: "עושים כבוד לכדורעף",
-      text: `עם ${championshipsCount(championships)} ${prefixed("ו", stateCupsCount(cups))}, מכבי כדורעף היא אימפריה! מלבד זאת, הקבוצה זכתה בעוד ${titlesCount(others)}. יודעים אילו?`,
+      text: `עם ${championshipsCount(championships)} ${prefixed("ו", stateCupsCount(cups))}, מכבי כדורעף היא אימפריה! מלבד זאת, הקבוצה זכתה בעוד ${titlesCountText(others)}. יודעים אילו?`,
     },
   };
   return SPORTS.map((sport) => ({
@@ -271,7 +266,7 @@ export function cabinetModel(page: TitlesPage, sport: Sport): Cabinet {
     sport,
     label: SPORT_LABEL[sport],
     total: formatNumber(entry.count),
-    totalText: titlesCount(entry.count),
+    totalText: titlesCountText(entry.count),
     lead: `${entry.count === 1 ? "תואר רשמי אחד" : `${formatNumber(entry.count)} תארים רשמיים`} ב${SPORT_LABEL[sport]}, גביע לכל זכייה.`,
     photo: photoOf(sport),
     shelves: entry.groups.map((group, index) => ({

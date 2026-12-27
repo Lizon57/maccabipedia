@@ -5,7 +5,7 @@ Owner's choice, version 3 of the mockups (2026-12-27, D173). One answer, `GET /a
 ## Portal, `/titles`
 
 - **No branch filter** (unlike the songs portal). Three blocks: the banner, "כמה מכל תואר", "התואר האחרון".
-- **Banner:** one slide per branch with the wiki's own celebration photo, a title, a text and a yellow button to that branch's cabinet. A shared block (`components/ui/banner`, with `/songs`) and so the same behaviour: 6 s, arrows, dots, waits on hover and focus, stops with reduced motion, the first slide without scripts. Numbers are counted from the data. The title breaks in two balanced lines. **Fixed text:** "הכוכב החמישי" is wrong at football's 30th championship (26 today).
+- **Banner:** one slide per branch with the wiki's own celebration photo, a title, a text and a yellow button to that branch's cabinet. A shared block (`components/ui/banner`, with `/songs`) and so the same behaviour: 6 s, arrows, dots, waits on hover and focus, stops with reduced motion, the first slide without scripts. On a tablet its shade reaches further over the photo than the cabinets' (`frontend.md`). Numbers are counted from the data. The title breaks in two balanced lines. **Fixed text:** "הכוכב החמישי" is wrong at football's 30th championship (26 today).
 - **"כמה מכל תואר":** a card per branch with a bar per competition; one scale for all three cards, so bars compare across branches.
 - **"התואר האחרון":** the newest title on a stage, the six before it beside it (under it on a phone).
   - **Order is the winning game's date.** A title with no marked game is placed by its season's end (30 June; a one-year season 31 December) and shows its season where the date goes, with no result line; the placing date is never shown, because it is a guess.
@@ -26,4 +26,3 @@ Owner's choice, version 3 of the mockups (2026-12-27, D173). One answer, `GET /a
 - **Left out:** runners-up, doubles, top players, unofficial titles, and the wiki's 7 hand-typed handball titles (D173).
 - **Shelf rows:** the line under the cups is a repeating background of exactly one row's height, so it holds at 200% text and under a short last row.
 - **Limits:** the basketball photo is 740 px wide, a bit soft on a wide screen (accepted). Photos are in the repo until T53 (`public/titles/banner/`; the cache rule in `frontend-checks.md`).
-- **Known flaw:** at tablet width (768) the end of the white banner text can run over the bright photo (`roadmap-notes.md`).

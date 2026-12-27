@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { BRANCH_ICON } from "@/components/shell/icons";
 import { PhotoBand } from "@/components/ui/banner/photo-band";
+import { BRANCH_ICON } from "@/components/ui/branch-icons";
 import { PageColumn } from "@/components/ui/page-column";
+import { pill } from "@/components/ui/pill";
 import type { CrumbItem } from "@/lib/crumbs";
 import { cx } from "@/lib/cx";
 import { paths } from "@/lib/routes";
@@ -86,7 +87,11 @@ export function CabinetPage({ cabinet }: { cabinet: Cabinet }) {
             {cabinet.others.map((other) => {
               const OtherBall = BRANCH_ICON[other.sport];
               return (
-                <Link key={other.sport} href={other.href} className={styles["other-link"]}>
+                <Link
+                  key={other.sport}
+                  href={other.href}
+                  className={cx(pill("navy"), styles["other-link"])}
+                >
                   {other.label}
                   <OtherBall size={18} />
                 </Link>

@@ -82,22 +82,10 @@
 }
 
 .button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-1-5);
-  min-block-size: var(--touch-target);
+  --pill-display: flex;
+  --pill-padding: 0;
+  --pill-gap: var(--space-1-5);
   margin-block-start: auto;
-  border-radius: var(--radius-pill);
-  background: var(--color-bg-tint);
-  color: var(--color-fg-brand);
-  font-weight: var(--weight-bold);
-  text-decoration: none;
-}
-
-.button:hover {
-  background: var(--color-bg-accent);
-  color: var(--color-fg-on-accent);
 }
 
 @media (min-width: 48rem) {

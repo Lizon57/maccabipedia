@@ -20,6 +20,11 @@
   --band-room: 220px; /* px-ok: the room the words take, as drawn */
   --band-foot: calc(var(--touch-target) + var(--space-6));
   --band-foot-wide: calc(var(--space-7) * 2);
+  /* A banner's words are long: on a tablet they reach further across the photo than the band's own
+     34% and 62%, so the shade stays dense up to 540px (the end of the 500px words' column) and is
+     gone from 740px. Both are the percentages again at 1280. */
+  --band-soft-wide: max(34%, min(540px, calc(959.2px - 40.94%)));
+  --band-clear-wide: max(62%, 740px);
   position: relative;
   display: grid;
   grid-area: 1 / 1;
@@ -50,19 +55,6 @@
   margin: 0;
   font-size: var(--text-body);
   line-height: var(--line-reading);
-}
-
-.button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-block-size: var(--touch-target);
-  padding: var(--space-2) var(--space-5);
-  border-radius: var(--radius-pill);
-  background: var(--color-bg-accent);
-  color: var(--color-fg-on-accent);
-  font-weight: var(--weight-bold);
-  text-decoration: none;
 }
 
 /* The photographer's credit, which the crop would hide at the photo's bottom edge. */

@@ -11,7 +11,9 @@ import {
   useState,
   useTransition,
 } from "react";
+import { pill } from "@/components/ui/pill";
 import type { SongKindName, Sport } from "@/lib/api/types";
+import { cx } from "@/lib/cx";
 import { SPORT_LABEL } from "@/lib/labels";
 import { SPORTS } from "@/lib/params";
 import { paths } from "@/lib/routes";
@@ -198,7 +200,7 @@ export function FilterBox({ filters, counts, seasons, organisations }: Props) {
               ))}
             </select>
           </label>
-          <button type="submit" className={styles.submit}>
+          <button type="submit" className={cx(pill("accent"), styles.submit)}>
             חיפוש
           </button>
         </div>

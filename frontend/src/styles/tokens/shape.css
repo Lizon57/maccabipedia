@@ -8,5 +8,7 @@
   --shadow-panel: 0 12px 28px color-mix(in srgb, var(--color-shadow) 22%, transparent);
 
   --focus-outline: 3px solid var(--color-focus);
+  /* The blue outline, for a light ground. */
+  --focus-outline-dark: 3px solid var(--color-focus-ring);
   --focus-ring: 0 0 0 6px var(--color-focus-ring);
 }

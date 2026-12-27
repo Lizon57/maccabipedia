@@ -165,7 +165,7 @@
 }
 
 .switch:focus-visible {
-  outline: 3px solid var(--color-focus);
+  outline: var(--focus-outline);
   outline-offset: 0;
   box-shadow: none;
 }
