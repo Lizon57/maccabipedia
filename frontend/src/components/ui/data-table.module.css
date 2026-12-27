@@ -229,4 +229,9 @@
   .deferred {
     content-visibility: visible;
   }
+
+  /* A deferred table far down is never measured, so it has no `data-fits`: paper has no scroll. */
+  .wrap > .hint {
+    display: none;
+  }
 }

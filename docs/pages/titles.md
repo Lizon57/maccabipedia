@@ -25,5 +25,5 @@ Owner's choice, version 3 of the mockups (2026-12-27, D173). One answer, `GET /a
 - **No game is marked** for many older titles (most basketball leagues before 2025/26): never dropped, never given a date. Two won editions in one season get no game, never a guess.
 - **Left out:** runners-up, doubles, top players, unofficial titles, and the wiki's 7 hand-typed handball titles (D173).
 - **Shelf rows:** the line under the cups is a repeating background of exactly one row's height, so it holds at 200% text and under a short last row.
-- **Limits:** the basketball photo is 740 px wide, a bit soft on a wide screen (accepted). Photos are in the repo until T53 (`public/titles/banner/`; the cache rule in `frontend.md`).
+- **Limits:** the basketball photo is 740 px wide, a bit soft on a wide screen (accepted). Photos are in the repo until T53 (`public/titles/banner/`; the cache rule in `frontend-checks.md`).
 - **Known flaw:** at tablet width (768) the end of the white banner text can run over the bright photo (`roadmap-notes.md`).

@@ -73,6 +73,17 @@ class SportConfig:
     def lookup_tables(self) -> tuple[str, str, str]:
         return (self.opponents_table, self.venues_table, self.competitions_table)
 
+    @property
+    def tables(self) -> tuple[str, ...]:
+        """Every Cargo table of the sport the export reads."""
+        return (
+            self.games_table,
+            *self.lookup_tables,
+            self.achievements_table,
+            self.players_table,
+            self.profiles_table,
+        )
+
 
 SPORTS: tuple[SportConfig, ...] = (
     SportConfig(
@@ -142,8 +153,6 @@ SEASON_TABLES_FILE = "lookups/season_tables.json"
 # `list=allpages` in the Template namespace (10), titles that start with this.
 SEASON_TABLES_PREFIX = "טבלת "
 TEMPLATE_NAMESPACE = 10
-# `mp-data export --only <this>` fetches just that file (the three sports, about 8 requests).
-ONLY_SEASON_TABLES = "season-tables"
 
 # The collectible items (T57): the file pages of tickets, posters, programmes and scarves. They are
 # not in Cargo in full (its ticket table keeps 6 old file names and misses a file), so the files are
@@ -151,7 +160,6 @@ ONLY_SEASON_TABLES = "season-tables"
 # `sha1`. One raw file per kind, the three sports together (the sport is in the file's name).
 ITEMS_TABLE = "items"
 FILE_NAMESPACE = 6
-ONLY_ITEMS = "items"
 
 
 @dataclass(frozen=True)
@@ -170,7 +178,6 @@ class ItemKind:
 # since a suffix cannot be asked for; the rows kept are those with this prefix or this suffix.
 ALBUMS_TABLE = "albums"
 ALBUMS_FILE = "lookups/albums.json"
-ONLY_ALBUMS = "albums"
 CATEGORY_PREFIX = "קטגוריה:"
 STICKERS_PREFIX = "מדבקות וקלפים של "
 PHOTOS_SUFFIX = "/תמונות"

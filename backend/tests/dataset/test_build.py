@@ -1,10 +1,12 @@
 import hashlib
 import json
+import re
 from pathlib import Path
 from typing import Any
 
 import pytest
 
+from maccabipedia.cargo import config, sources
 from maccabipedia.dataset import build, validate
 from maccabipedia.dataset.tables import achievements
 from maccabipedia.dataset.tables.common import RawFile
@@ -13,7 +15,15 @@ from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import Achievement, Competition
 from maccabipedia.static_files import FORMAT_VERSION, CheckError
 from tests.conftest import Built
-from tests.dataset.helpers import edit_file, edit_raw, entry_row, games, read, replace_rows
+from tests.dataset.helpers import (
+    add_raw_file,
+    edit_file,
+    edit_raw,
+    entry_row,
+    games,
+    read,
+    replace_rows,
+)
 
 GAME_FIELDS = [
     "id",
@@ -164,12 +174,56 @@ def test_result_opt_mismatch_fails(data_dir: Path) -> None:
         build.build(data_dir)
 
 
-def test_a_kind_of_items_missing_from_the_raw_manifest_stops_the_build(data_dir: Path) -> None:
+@pytest.mark.parametrize("path", [path for path, _ in sources.required_files()])
+def test_a_file_of_a_source_missing_from_the_raw_manifest_stops_the_build(
+    data_dir: Path, path: str
+) -> None:
     manifest_path = data_dir / "raw" / "cargo" / "manifest.json"
     manifest = read(manifest_path)
-    manifest["files"] = [f for f in manifest["files"] if f["path"] != "items/poster.json"]
+    manifest["files"] = [f for f in manifest["files"] if f["path"] != path]
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
-    with pytest.raises(build.BuildError, match=r"no poster file"):
+    with pytest.raises(build.BuildError, match=re.escape(f"the raw manifest has no file {path}")):
+        build.build(data_dir)
+
+
+def test_a_table_no_source_describes_stops_the_build(data_dir: Path) -> None:
+    add_raw_file(data_dir, "lookups/other.json", "other_table", None, [])
+    assert "lookups/other.json: table 'other_table' is described by no source" in build_problems(
+        data_dir
+    )
+
+
+def test_a_shared_source_file_listed_with_a_sport_stops_the_build(data_dir: Path) -> None:
+    add_raw_file(data_dir, "lookups/albums.json", "albums", "football", [])
+    assert "lookups/albums.json: a shared source's file has a sport" in build_problems(data_dir)
+
+
+def made_up_source() -> sources.Source:
+    """A shared source, as a new wiki source would be added to ``SOURCES``."""
+
+    def files(sport: config.SportConfig | None, seasons: Any) -> list[sources.FileSpec]:
+        return [sources.FileSpec("lookups/made_up.json")]
+
+    def fetch(client: Any, job: sources.Job) -> list[dict[str, Any]]:
+        return []
+
+    return sources.Source("made_up", ("_pageName",), files, fetch, str, shared=True)
+
+
+def test_a_source_the_manifest_lacks_stops_the_build(
+    data_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(sources, "SOURCES", (*sources.SOURCES, made_up_source()))
+    with pytest.raises(build.BuildError, match=r"no file lookups/made_up\.json"):
+        build.build(data_dir)
+
+
+def test_a_source_with_no_block_in_build_stops_the_build(
+    data_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(sources, "SOURCES", (*sources.SOURCES, made_up_source()))
+    add_raw_file(data_dir, "lookups/made_up.json", "made_up", None, [])  # listed, but not read
+    with pytest.raises(build.BuildError, match="no block for the source of table 'made_up'"):
         build.build(data_dir)
 
 

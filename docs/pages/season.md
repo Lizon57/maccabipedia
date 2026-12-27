@@ -6,8 +6,8 @@ The reader sees a hero (a yellow titles box only when a title was won), the shel
 - **The shelf is the API's `achievements`**, already official and in order; the front end has no rule of its own. A second-tier win reads "עליית ליגה" and counts in the box (D151); a cup played twice shows its year ("גביע המדינה 1966/67").
 - **Not built yet:** the breadcrumb's sport and "כל העונות"; shelf cards are no links.
 - **Previous / next season:** by position in the sport's list, never label arithmetic.
-- **Contents jump (D165):** no filler under the last section: a jump to a short one stops at the page's end, heading in view and marked.
-- **A season with titles and no games:** the shelf, no count, span or facts, the muted line "אין משחקים ידועים לעונה זו", no collectible tiles (items belong to games).
+- **Contents jump (D165):** no filler under the last section; a jump to a short one stops at the page's end.
+- **Titles and no games:** the shelf, no count, span or facts, the muted line "אין משחקים ידועים לעונה זו", no collectible tiles.
 
 ## Games list (D105)
 
@@ -18,7 +18,7 @@ The reader sees a hero (a yellow titles box only when a title was won), the shel
 
 ## Collectibles, "פריטי אספנות" (T68, D150)
 
-First section under the shelf; only when the season has games. The four tiles of the opponent page (`pages/opponent.md`), real counts (T57, D168: no known game, the date in the name counts). A fifth tile, "שירי העונה", comes last: `song_count`, linking to the songs page filtered by sport and season (the number is what that lists); at 0 left out. Folds; the closed bar shows the sum of the numbers shown. First contents entry (phone "אספנות").
+First section under the shelf; only when the season has games. The four tiles of the opponent page (`pages/opponent.md`), real counts (T57, D168). A fifth, "שירי העונה", last: `song_count`, linking to the songs page filtered by sport and season; at 0 left out. Folds; the closed bar shows the sum shown. First contents entry (phone "אספנות").
 
 ## Numbers, "מספרים עונתיים" (T79, D162)
 
@@ -39,15 +39,15 @@ Official games only; the bar folds like the games list's (closed: the player cou
 - **Few games:** two or more players of a position with up to 3 games share one line; the top scorer keeps a card.
 - **Icons** come from the profile: none without one; the legend lists only what the season shows.
 - **Staff card:** a row per head coach in date order with his record (no draws in basketball and volleyball), other roles as label and names.
-- **Missing data:** no lineups, staff card only; no staff, no card; neither, no section. Short lineups: a muted line "לפי ההרכבים הידועים".
+- **Missing data:** no lineups, staff card only; no staff, no card; neither, no section. Short lineups: the muted line "לפי ההרכבים הידועים".
 
 ## Tables, "טבלאות" (T78, D161)
 
 After the squad; folds like it, no count on the closed bar, one contents entry. No table: no section. A season with no games still shows it.
 
 - **At most 7 rows, never a full table** (owner, 2026-12-26): no button, no "more". Maccabi's row is yellow and bold; other teams link to their opponent page when we have one.
-- **Tabs** by competition, league first; one table, no tabs.  A navy strip names the stage and a pill "מקום 2 מתוך 8" ("מתוך" left out when the table starts above place 1).
-- **Phone:** goals, baskets and small points dropped, short heads; never sideways scroll.
+- **Tabs** by competition, league first; one table, no tabs. A navy strip names the stage and a pill "מקום 2 מתוך 8" ("מתוך" left out when the table starts above place 1).
+- **Phone:** goals, baskets and small points dropped; never sideways scroll.
 - **Headings:** "ירדו ליגה" only in a league, "למשחקי מבחן" for test games; elsewhere "לא העפילו" (and "העפילו" above). Season still running: "מקומות הירידה", nothing above.
 - **Unknown is "–"**, points never worked out; a withdrawn team keeps its row. Notes stand under the table, all of them.
 

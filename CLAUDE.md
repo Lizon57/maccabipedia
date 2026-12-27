@@ -116,8 +116,8 @@ Never edit that repository from here.
 | `.claude/agents/` | The team (see Workflow) |
 | `docs/` | Roadmap and its notes, task files, decisions, architecture, stack, data pipeline, API, front end, pages (what each page shows), games, features, target schema (partly tracked: see `.gitignore`) |
 | `docs/conventions.md` | The standing rules, imported above |
-| `frontend/` | The Next.js app (pnpm): site shell, game, season, player, opponent, song and titles pages, shared UI blocks, generated API types, RTL and no-red checks, browser tests in `e2e/` (`docs/frontend.md`; what each page shows: `docs/pages/`, a file per page) |
-| `backend/` | The Python project (uv): `mp-data` pipeline and the read API `mp-api` (`docs/data-pipeline.md`, `docs/api.md`) |
+| `frontend/` | The Next.js app (pnpm): site shell, game, season, player, opponent, song and titles pages, shared UI blocks, generated API types, RTL and no-red checks, browser tests in `e2e/` (`docs/frontend.md`, `docs/frontend-checks.md`; what each page shows: `docs/pages/`, a file per page) |
+| `backend/` | The Python project (uv): `mp-data` pipeline and the read API `mp-api` (`docs/data-pipeline.md`, `docs/data-sources.md` for the `api.php` sources and how to add one, `docs/api.md`) |
 | `.github/workflows/` | CI, one file per job by path: `backend.yml`, `frontend.yml`, `e2e.yml`, `e2e-windows.yml` (also weekly), `season-size.yml` (data pushes); a docs-only push starts nothing (D86, D123) |
 | `.github/dependabot.yml` | Dependabot: weekly dependency PRs for `frontend`, `backend` and the workflows (D92) |
 | `data/` | Committed raw Cargo snapshot, ID registry (`ids.json`) and static JSON: the whole wiki, 8,729 games. After a change in `backend/.../dataset/` run `mp-data build` and commit the result (`docs/data-pipeline.md`) |
@@ -141,15 +141,15 @@ From `frontend/` (pnpm; `docs/frontend.md`):
 | Command | Does |
 |---|---|
 | `pnpm dev` / `pnpm build` / `pnpm start` | Next on port 3000 (the build needs no API) |
-| `pnpm dev [--api-port N] [--web-port N] [--low-memory] [--sample] [--then <script>]` (from the **repo root**) | Dev loop: API and web together, held ports named, Ctrl+C stops both; `--sample` serves the test sample (`docs/frontend.md`) |
+| `pnpm dev [--api-port N] [--web-port N] [--low-memory] [--sample] [--then <script>]` (from the **repo root**) | Dev loop: API and web together, held ports named, Ctrl+C stops both; `--sample` serves the test sample (`docs/frontend-checks.md`) |
 | `pnpm dev --sample --then e2e` (from the **repo root**) | Browser tests (Playwright, installed Chrome) on the sample: the one command, locally and in CI; `e2e:smoke` runs only the `@smoke` subset (Windows CI) |
-| `pnpm e2e [<spec>]` | The browser tests against servers already running on the sample (`docs/frontend.md`, Browser tests) |
+| `pnpm e2e [<spec>]` | The browser tests against servers already running on the sample (`docs/frontend-checks.md`, Browser tests) |
 | `pnpm check` | Quality gate: Biome + RTL lint, `api:types:check`, typecheck, Vitest |
 | `pnpm lint` / `pnpm format` / `pnpm typecheck` / `pnpm test` | The parts of the gate |
 | `pnpm api:types` / `pnpm api:types:check` | Regenerate / verify TS types from `backend/openapi.json` |
-| `node scripts/page-check.mjs [--widths=390,1280] [--out=<folder>] [--max-kb=N] <page>...` | Check pages of any running site in Chrome (`WEB_URL`, default `http://localhost:3000`): status, errors, sideways scroll, axe, pictures, gzipped size; the way to look at the committed data (`docs/frontend.md`) |
-| `pnpm dev --then speed` (from the **repo root**) | Speed check: production build, about 14 pages on a simulated slow phone, first and repeat visit; fails over the KB and request limits of `scripts/page-limits.mjs`; about 2 minutes, run alone (`docs/frontend.md`) |
-| `pnpm dev --then season-size` (from the **repo root**) | Every season page of the committed data under 40 KB gzipped, 6 to 9 s; run after `mp-data build` (`docs/frontend.md`) |
+| `node scripts/page-check.mjs [--widths=390,1280] [--out=<folder>] [--max-kb=N] <page>...` | Check pages of any running site in Chrome (`WEB_URL`, default `http://localhost:3000`): status, errors, sideways scroll, axe, pictures, gzipped size; the way to look at the committed data (`docs/frontend-checks.md`) |
+| `pnpm dev --then speed` (from the **repo root**) | Speed check: production build, about 14 pages on a simulated slow phone, first and repeat visit; fails over the KB and request limits of `scripts/page-limits.mjs`; about 2 minutes, run alone (`docs/frontend-checks.md`) |
+| `pnpm dev --then season-size` (from the **repo root**) | Every season page of the committed data under 40 KB gzipped, 6 to 9 s; run after `mp-data build` (`docs/frontend-checks.md`) |
 | `node scripts/song-stills.mjs` | By hand after an export, never CI or a build: fetches each song's first-video still into `frontend/public/songs/stills/` and rewrites the list of those held (`docs/frontend.md`) |
 
 Grows with each task; keep this table current.

@@ -6,6 +6,7 @@ from typing import Any
 import pytest
 from pydantic import BaseModel
 
+from maccabipedia.cargo.config import SEASON_PAGES_TABLE
 from maccabipedia.dataset import build, validate, validate_squad
 from maccabipedia.dataset.tables import profiles, season_pages
 from maccabipedia.dataset.tables.common import TABLES, RawFile
@@ -140,7 +141,7 @@ def test_only_a_parameter_at_the_start_of_a_line_counts() -> None:
 
 
 def pages(sport: Sport, *rows: dict[str, Any]) -> list[RawFile]:
-    return [RawFile(season_pages.SEASON_PAGES_TABLE, sport, None, list(rows))]
+    return [RawFile(SEASON_PAGES_TABLE, sport, None, list(rows))]
 
 
 def test_a_captain_outside_the_seasons_lineups_is_a_warning_and_left_out() -> None:

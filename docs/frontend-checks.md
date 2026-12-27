@@ -1,0 +1,35 @@
+# Front-end checks
+
+Status: current. How to run and check the site: dev loop, browser tests, page check, speed check, page size. How the app is built: `frontend.md`.
+
+## Dev loop (D84)
+
+`pnpm dev` from the repo root (its `package.json` has no `packageManager`, or Turbopack picks the root) runs `mp-api serve --docs` and `next dev`; Ctrl+C stops both. Flags: `CLAUDE.md`.
+
+## Browser tests (T17, D124, D125)
+
+`pnpm dev --sample --then e2e` (repo root) is the one command, locally and in CI. It runs on the sample, not `data/` (D111). Windows runs only `@smoke` (`e2e:smoke`): its point is the dev loop's processes (D86).
+
+- **One spec** against running servers: `pnpm dev --sample --low-memory`, then `pnpm e2e <spec>` from `frontend/` (`WEB_URL`: `127.0.0.1:3000`, `localhost` for `next dev`). `global-setup.mjs` stops the run unless the API behind the web is the sample, on this checkout's contract (D85).
+- **`outage.spec.ts`** (production build, else skipped): a second `next start` behind a stand-in API; waits out the gate's 1 s and 5 s memories.
+- **`large-text.spec.ts`:** font set by CDP `Page.setFontSizes`; `html { font-size }` does not move `@media`.
+
+**Not guarded:** a real phone, screen reader, non-Chrome, text geometry.
+
+## Page check (D118, D125)
+
+`node scripts/page-check.mjs --out=C:/tmp/shots home players/12` looks at **any** running site, the committed data included.
+
+- Per page and width: status, errors, scroll, one `h1`, axe; `--max-kb=N` fails a gzipped HTML over N KB.
+
+## Speed check and weight (T76, D158, D159)
+
+- **`pnpm dev --then speed`** (repo root): production build, about 14 pages of the committed data on a simulated slow phone (CPU 4x, 1.6 Mbps, 150 ms), first and repeat visit; 2 minutes, **run alone**. Limits (`page-limits.mjs`): KB and requests only.
+- **`e2e/weight.spec.ts`** (CI): script and style KB, picture header.
+- **Picture cache:** 30 days plus `stale-while-revalidate`, only root files and `songs|players|titles/<folder>/<file>`. **Trap:** a rule by ending alone also kept a missing `/songs/x.webp` (404) 30 days.
+
+## Page size (T84, D167, D169)
+
+- **`pnpm dev --then season-size`** (repo root, 6 to 9 s): every season page of the committed data, over 40 KB gzipped fails. Opponent and player pages have the same limit (`HTML_KB`, `page-limits.mjs`; the speed check fails over it), checked on the pages it lists. Run after `mp-data build`, at the end of the full speed check, and by `season-size.yml` on data pushes.
+- **Games are sent once, as small data** to a client block: Next sends each server block twice (HTML and flight data); every tab stays in the HTML. Kept only while the first visit gets no heavier: the numbers the same way were **reverted** (HTML 1.3 KB less, first visit 0.6 KB more). A client file imports types only from the model.
+

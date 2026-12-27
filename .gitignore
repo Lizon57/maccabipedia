@@ -36,12 +36,14 @@ docs/*
 !docs/stack.md
 !docs/games.md
 !docs/data-pipeline.md
+!docs/data-sources.md
 !docs/decisions.md
 !docs/conventions.md
 !docs/architecture.md
 !docs/README.md
 !docs/api.md
 !docs/frontend.md
+!docs/frontend-checks.md
 !docs/schema/
 !docs/tasks/
 docs/tasks/*

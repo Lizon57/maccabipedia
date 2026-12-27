@@ -28,6 +28,47 @@ test.describe("the scroll hint", () => {
     expect(seen[1280]).toBe(false);
   });
 
+  test("follows a resize and a tab change, measured when the page has drawn", async ({
+    browser,
+  }) => {
+    const { page, close } = await onScreen(browser, 390);
+    try {
+      await open(page, await gamePath("basketball", 55558));
+      const region = page.getByRole("region", { name: /^סטטיסטיקה מכבי/ });
+      const hint = region.locator("xpath=preceding-sibling::p");
+      // The hint is shown in the server markup: only the measuring hides it.
+      await expect(region).toHaveAttribute("data-fits", "");
+      await expect(hint).toBeHidden();
+      await page.setViewportSize({ width: 768, height: 900 });
+      await expect(hint).toBeVisible();
+      await page.setViewportSize({ width: 390, height: 844 });
+      await expect(hint).toBeHidden();
+      // The other team's table was hidden while the page loaded: it is measured when it opens.
+      await page.getByRole("tab").nth(1).click();
+      const other = page.getByRole("region", { name: /^סטטיסטיקה (?!מכבי)\S/ });
+      await expect(other).toHaveAttribute("data-fits", "");
+      await expect(other.locator("xpath=preceding-sibling::p")).toBeHidden();
+    } finally {
+      await close();
+    }
+  });
+
+  test("prints no hint, in a table never measured", async ({ browser }) => {
+    const { page, close } = await onScreen(browser, 390);
+    try {
+      await open(page, await gamePath("basketball", 55558));
+      const region = page.getByRole("region", { name: /^סטטיסטיקה מכבי/ });
+      await region.evaluate((el) => el.removeAttribute("data-fits"));
+      const hint = region.locator("xpath=preceding-sibling::p");
+      await page.setViewportSize({ width: 768, height: 900 });
+      await expect(hint).toBeVisible();
+      await page.emulateMedia({ media: "print" });
+      await expect(hint).toBeHidden();
+    } finally {
+      await close();
+    }
+  });
+
   test("hides once a table fits, though the window is narrow", async ({ browser }) => {
     // The basketball table keeps no minimum width on a phone: it fits its box there.
     const { page, close } = await onScreen(browser, 390);

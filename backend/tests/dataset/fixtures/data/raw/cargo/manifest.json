@@ -816,6 +816,66 @@
    "query": "fixture",
    "rows": 0,
    "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  },
+  {
+   "path": "season_pages/b_season_pages.json",
+   "table": "season_pages",
+   "sport": "basketball",
+   "season": null,
+   "fields": [],
+   "query": "fixture",
+   "rows": 0,
+   "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  },
+  {
+   "path": "season_pages/v_season_pages.json",
+   "table": "season_pages",
+   "sport": "volleyball",
+   "season": null,
+   "fields": [],
+   "query": "fixture",
+   "rows": 0,
+   "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  },
+  {
+   "path": "lookups/f_songs.json",
+   "table": "songs",
+   "sport": "football",
+   "season": null,
+   "fields": [],
+   "query": "fixture",
+   "rows": 0,
+   "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  },
+  {
+   "path": "lookups/b_songs.json",
+   "table": "songs",
+   "sport": "basketball",
+   "season": null,
+   "fields": [],
+   "query": "fixture",
+   "rows": 0,
+   "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  },
+  {
+   "path": "lookups/v_songs.json",
+   "table": "songs",
+   "sport": "volleyball",
+   "season": null,
+   "fields": [],
+   "query": "fixture",
+   "rows": 0,
+   "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  },
+  {
+   "path": "lookups/season_tables.json",
+   "table": "season_tables",
+   "sport": null,
+   "season": null,
+   "fields": [],
+   "query": "fixture",
+   "rows": 0,
+   "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
   }
  ]
 }

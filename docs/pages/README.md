@@ -1,6 +1,6 @@
 # Pages
 
-What each page shows and why. How the app is built and run: `frontend.md`; the data behind a page: `api.md`, `games.md`. Rules every page follows (no red, tokens, URLs, unknown values): `conventions.md`. Owner's choices carry their date; `decisions.md` has the rows.
+What each page shows and why. How the app is built: `frontend.md`, run and checked: `frontend-checks.md`; the data behind a page: `api.md`, `games.md`. Rules every page follows (no red, tokens, URLs, unknown values): `conventions.md`. Owner's choices carry their date; `decisions.md` has the rows.
 
 Every page is server-rendered, works without JavaScript, and per sport changes only its court art (`SPORT_ART`) and, on the season page, its facts; both are exhaustive over `Sport`, so a new sport fails `tsc` until handled. A bad sport, a malformed ID or slug, an unknown or another sport's ID is a 404.
 

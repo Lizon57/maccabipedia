@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 
-from maccabipedia.cargo import config, snapshot
+from maccabipedia.cargo import config, snapshot, sources
 from maccabipedia.cargo.client import CargoClient, CargoError, Response
 
 
@@ -1191,3 +1191,99 @@ def test_a_kind_that_lists_nothing_stops_the_export(tmp_path: Path, lost: str) -
     with pytest.raises(CargoError, match=f"no {lost} category listed"):
         snapshot.run_only(tmp_path, "albums", client_for(wiki), accept_fall=True)
     assert raw_tree(tmp_path) == before
+
+
+# --- the list of sources (T91) ------------------------------------------------------------
+
+
+def made_up_sources(rows: list[dict[str, Any]]) -> tuple[sources.Source, sources.Source]:
+    """A source of each kind that asks the wiki nothing: its rows are the list given."""
+
+    def per_sport(sport: config.SportConfig | None, seasons: Any) -> list[sources.FileSpec]:
+        assert sport is not None
+        return [sources.FileSpec(f"lookups/{sport.prefix}_made_up.json")]
+
+    def shared(sport: config.SportConfig | None, seasons: Any) -> list[sources.FileSpec]:
+        return [sources.FileSpec("lookups/made_up_shared.json")]
+
+    def fetch(client: CargoClient, job: sources.Job) -> list[dict[str, Any]]:
+        return list(rows)
+
+    def query(job: sources.Job) -> str:
+        return f"made up for {job.path}"
+
+    fields = ("_pageName",)
+    return (
+        sources.Source("made_up", fields, per_sport, fetch, query),
+        sources.Source(
+            "made_up_shared",
+            fields,
+            shared,
+            fetch,
+            query,
+            shared=True,
+            only="made-up",
+            only_help="the made-up file",
+        ),
+    )
+
+
+def test_a_source_added_to_the_list_is_fetched_and_listed_in_its_place(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rows = [{"_pageName": "one"}]
+    per_sport, shared = made_up_sources(rows)
+    monkeypatch.setattr(sources, "SOURCES", (*sources.SOURCES, per_sport, shared))
+    snapshot.run(tmp_path, False, client_for(FakeWiki()))
+    paths = [f["path"] for f in manifest_of(tmp_path)["files"]]
+    for sport in config.SPORTS:  # after the sport's own title games, before the next sport
+        here = paths.index(f"lookups/{sport.prefix}_made_up.json")
+        assert paths[here - 1] == sport.title_games_file
+    assert paths[-1] == "lookups/made_up_shared.json"  # after the albums
+    assert paths[-2] == config.ALBUMS_FILE
+    entry = next(f for f in manifest_of(tmp_path)["files"] if f["path"] == paths[-1])
+    assert (entry["query"], entry["fields"], entry["rows"]) == (
+        "made up for lookups/made_up_shared.json",
+        ["_pageName"],
+        1,
+    )
+    assert "made-up" in sources.only_names()
+    assert "the made-up file" in sources.only_help()
+
+    rows.append({"_pageName": "two"})  # only it changes: --only fetches it, and nothing else
+    wiki = FakeWiki()
+    snapshot.run_only(tmp_path, "made-up", client_for(wiki))
+    assert not wiki.log
+    after = manifest_of(tmp_path)["files"]
+    assert [f["path"] for f in after] == paths
+    assert after[-1]["rows"] == 2
+
+
+def test_only_that_fails_on_its_second_file_leaves_the_first_listed_with_its_hash(
+    tmp_path: Path,
+) -> None:
+    snapshot.run(tmp_path, False, client_for(FakeWiki()))
+    before = [f["path"] for f in manifest_of(tmp_path)["files"]]
+    wiki = FakeWiki()
+    wiki.item_text = "v2"  # every item file changed
+
+    def stops_at_posters(url: str, headers: Mapping[str, str], timeout: float) -> Response:
+        if "gapprefix=%D7%9B%D7%A8%D7%96%D7%AA" in url:  # `כרזת משחק`, the second kind
+            raise Killed("poster")
+        return wiki(url, headers, timeout)
+
+    with pytest.raises(Killed):
+        snapshot.run_only(tmp_path, "items", CargoClient(stops_at_posters, sleep=lambda _: None))
+    listed = {f["path"]: f for f in manifest_of(tmp_path)["files"]}
+    assert list(listed) == before  # the same place
+    ticket = listed["items/ticket.json"]
+    assert (
+        ticket["sha256"]
+        == hashlib.sha256((tmp_path / "raw/cargo/items/ticket.json").read_bytes()).hexdigest()
+    )
+    assert "v2" in (tmp_path / "raw/cargo/items/ticket.json").read_text(encoding="utf-8")
+    poster = listed["items/poster.json"]  # not reached: still the old file and its old hash
+    assert (
+        poster["sha256"]
+        == hashlib.sha256((tmp_path / "raw/cargo/items/poster.json").read_bytes()).hexdigest()
+    )

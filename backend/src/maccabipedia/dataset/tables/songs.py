@@ -15,6 +15,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+from maccabipedia.cargo.config import SONGS_TABLE
 from maccabipedia.dataset.ids import IdRegistry, song_key
 from maccabipedia.dataset.tables import chords
 from maccabipedia.dataset.tables.common import RawFile, page_id_of
@@ -32,7 +33,6 @@ from maccabipedia.domain.season_slug import is_season_label
 from maccabipedia.text import wikitext
 from maccabipedia.text.names import MACCABI_NAME, canonical_text, match_key
 
-SONGS_TABLE = "songs"
 PAGE_PREFIX = "שיר:"
 TEMPLATE = "שיר"
 

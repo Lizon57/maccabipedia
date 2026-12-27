@@ -1,6 +1,7 @@
 "use client";
 
-import { type ReactNode, type UIEvent, useEffect, useRef } from "react";
+import { type ReactNode, type UIEvent, useRef } from "react";
+import { useFits } from "./use-fits";
 
 /** Less than this is a finger resting, not a scroll (px). */
 const SCROLLED_FROM = 4;
@@ -18,7 +19,7 @@ export function SideScroll({
   className: string | undefined;
   /** The region's accessible name. */
   label: string;
-  /** Called with the region where it already measures: at the mount, at a resize and at a scroll
+  /** Called with the region where it already measures: at the first layout after the mount, at a resize and at a scroll
    * (the tile row's arrows). */
   onPlace?: (region: HTMLElement) => void;
   children: ReactNode;
@@ -34,20 +35,7 @@ export function SideScroll({
     placed.current?.(currentTarget);
   }
 
-  useEffect(() => {
-    const element = region.current;
-    if (element === null) return;
-    const mark = () => {
-      element.toggleAttribute("data-fits", element.scrollWidth <= element.clientWidth);
-      placed.current?.(element);
-    };
-    mark();
-    // The region's own box changes with the window, the table inside it with its content.
-    const watch = new ResizeObserver(mark);
-    watch.observe(element);
-    for (const child of element.children) watch.observe(child);
-    return () => watch.disconnect();
-  }, []);
+  useFits(region, placed);
 
   return (
     <section

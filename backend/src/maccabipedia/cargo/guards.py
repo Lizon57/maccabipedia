@@ -12,7 +12,8 @@ from maccabipedia.cargo.client import CargoError
 from maccabipedia.falls import ANY_LOSS, NINETY, compare
 
 if TYPE_CHECKING:  # the types only: `snapshot` imports this module
-    from maccabipedia.cargo.snapshot import Job, SportSeasons
+    from maccabipedia.cargo.snapshot import SportSeasons
+    from maccabipedia.cargo.sources import Job
 
 
 def plan_falls(

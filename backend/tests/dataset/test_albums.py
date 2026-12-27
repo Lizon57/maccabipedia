@@ -350,5 +350,5 @@ def test_a_raw_manifest_without_the_albums_file_stops_the_build(tmp_path: Path) 
     found = json.loads(manifest.read_text(encoding="utf-8"))
     found["files"] = [f for f in found["files"] if f["table"] != "albums"]
     manifest.write_text(json.dumps(found), encoding="utf-8")
-    with pytest.raises(build.BuildError, match="the raw manifest has no albums file"):
+    with pytest.raises(build.BuildError, match=r"no file lookups/albums\.json"):
         build.build(data)

@@ -39,12 +39,18 @@ def test_a_marked_page_that_is_not_ours_is_one_warning_a_sport(built: Built) -> 
     assert outside == [f"{sport}: 1 of 2 title games are not among our games" for sport in MARKED]
 
 
-@pytest.mark.parametrize("rows", [None, []])
+@pytest.mark.parametrize(
+    ("rows", "message"),
+    [
+        (None, "the raw manifest has no file lookups/b_title_games.json"),
+        ([], "basketball: title games are missing or empty"),
+    ],
+)
 def test_a_missing_or_empty_title_games_file_stops_the_build(
-    data_dir: Path, rows: list[dict[str, Any]] | None
+    data_dir: Path, rows: list[dict[str, Any]] | None, message: str
 ) -> None:
     drop_title_games(data_dir, "basketball", rows)
-    with pytest.raises(build.BuildError, match="basketball: title games are missing or empty"):
+    with pytest.raises(build.BuildError, match=message):
         build.build(data_dir)
 
 

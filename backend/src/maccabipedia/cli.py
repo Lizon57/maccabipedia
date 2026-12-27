@@ -5,7 +5,7 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from maccabipedia.cargo import config, snapshot
+from maccabipedia.cargo import snapshot, sources
 from maccabipedia.cargo.client import CargoError
 from maccabipedia.console import use_utf8_output
 from maccabipedia.dataset import build, validate
@@ -37,10 +37,8 @@ def make_parser() -> argparse.ArgumentParser:
     export.add_argument("--refresh", action="store_true", help="fetch every file again")
     export.add_argument(
         "--only",
-        choices=[config.ONLY_SEASON_TABLES, config.ONLY_ITEMS, config.ONLY_ALBUMS],
-        help="fetch only the season tables' file (about 8 requests), the four collectible item "
-        "files (about 65) or the album categories' file (about 41), no discovery; every other "
-        "file and manifest entry stays as it is (needs a manifest from a full export)",
+        choices=sources.only_names(),
+        help=sources.only_help(),
     )
     export.add_argument(
         "--accept-fall",

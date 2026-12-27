@@ -19,11 +19,13 @@ import hashlib
 import json
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
+from functools import partial
 from pathlib import Path
 
 from pydantic import BaseModel
 
-from maccabipedia.cargo.config import ITEM_KINDS
+from maccabipedia.cargo import config as cargo_config
+from maccabipedia.cargo import sources
 from maccabipedia.dataset import output, validate
 from maccabipedia.dataset.ids import (
     IdRegistry,
@@ -92,26 +94,35 @@ def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def read_raw(
-    data_dir: Path, refusals: list[Refusal]
-) -> tuple[list[RawFile], str, set[int], list[Row], dict[str, list[Row]], list[Row]]:
+@dataclass
+class RawData:
+    """Everything the raw manifest lists, read once."""
+
+    files: list[RawFile]  # the files that belong to a sport
+    manifest_sha: str
+    dropped: set[int]  # the `_pageID` of every row left out
+    shared: dict[str, dict[str, list[Row]]]  # the shared sources: table -> file stem -> rows
+
+
+def _known_tables() -> set[str]:
+    """Every `table` the raw manifest may list: the sports' Cargo tables and the sources'."""
+    return {*(table for sport in cargo_config.SPORTS for table in sport.tables), *sources.tables()}
+
+
+def read_raw(data_dir: Path, refusals: list[Refusal]) -> RawData:
     """Read every file the raw manifest lists: check its hash and row count, decode its strings.
 
     A problem is appended to ``refusals`` (stage ``read``): a file with a wrong hash or count is
-    still read, a row whose strings cannot be decoded is left out. Also returns the ``_pageID``
-    of every row left out, and the rows of the files that have no sport: the season tables (T78)
-    the collectible items (T57), by kind, and the album categories (T51), kept apart so
-    ``RawFile.sport`` is always a sport.
+    still read, a row whose strings cannot be decoded is left out. A table that no sport and no
+    source describes is refused, and so is a file of ``sources.SOURCES`` the manifest does not
+    list. The rows of the shared sources (the sports together: season tables T78, items T57,
+    albums T51) are kept apart, so ``RawFile.sport`` is always a sport.
     """
     cargo = data_dir / "raw" / "cargo"
     manifest_bytes = (cargo / "manifest.json").read_bytes()
     manifest = json.loads(manifest_bytes)
-    files: list[RawFile] = []
-    dropped: set[int] = set()
-    table_rows: list[Row] = []
-    item_rows: dict[str, list[Row]] = {}
-    album_rows: list[Row] = []
-    has_albums = False
+    raw = RawData([], _sha256(manifest_bytes), set(), {})
+    known, shared = _known_tables(), sources.shared_tables()
 
     def refuse(table: str, page_id: int | None, page_name: str, value: str) -> None:
         refusals.append(Refusal("refusal", "read", table, page_id, page_name, value))
@@ -120,6 +131,8 @@ def read_raw(
         path = cargo / entry["path"]
         data = path.read_bytes()
         table = entry["table"]
+        if table not in known:
+            refuse(table, None, "", f"{entry['path']}: table {table!r} is described by no source")
         if _sha256(data) != entry["sha256"]:
             refuse(table, None, "", f"{entry['path']}: sha256 differs from the raw manifest")
         raw_rows = json.loads(data)
@@ -137,7 +150,7 @@ def read_raw(
             except ValueError as error:
                 page_id = page_id_of(raw_row)
                 if page_id is not None:
-                    dropped.add(page_id)
+                    raw.dropped.add(page_id)
                 name = raw_row.get("_pageName")
                 refuse(
                     table,
@@ -145,26 +158,23 @@ def read_raw(
                     name if isinstance(name, str) else "",
                     f"{table} {raw_row.get('_pageID')}: {error}",
                 )
+        if table in shared and entry["sport"] is not None:
+            refuse(table, None, "", f"{entry['path']}: a shared source's file has a sport")
         if entry["sport"] is None:
-            if table == season_tables.SEASON_TABLES_TABLE:
-                table_rows.extend(rows)
-            elif table == items.ITEMS_TABLE:
-                item_rows.setdefault(Path(entry["path"]).stem, []).extend(rows)
-            elif table == albums.ALBUMS_TABLE:
-                album_rows.extend(rows)
-                has_albums = True
-            else:
-                refuse(
-                    table,
-                    None,
-                    "",
-                    f"{entry['path']}: no sport, and not the season tables, items or albums",
-                )
+            if table in shared:
+                by_file = raw.shared.setdefault(table, {})
+                by_file.setdefault(Path(entry["path"]).stem, []).extend(rows)
+            elif table in known:
+                refuse(table, None, "", f"{entry['path']}: no sport, and not a shared source")
             continue
-        files.append(RawFile(table, Sport(entry["sport"]), entry["season"], rows))
-    if not has_albums:
-        refuse(albums.ALBUMS_TABLE, None, "", "the raw manifest has no albums file")
-    return files, _sha256(manifest_bytes), dropped, table_rows, item_rows, album_rows
+        raw.files.append(RawFile(table, Sport(entry["sport"]), entry["season"], rows))
+    listed = {entry["path"]: entry["table"] for entry in manifest["files"]}
+    for path, table in sources.required_files():
+        if path not in listed:
+            refuse(table, None, "", f"the raw manifest has no file {path}")
+        elif listed[path] != table:
+            refuse(table, None, "", f"{path}: listed as table {listed[path]!r}, not {table!r}")
+    return raw
 
 
 @dataclass
@@ -277,23 +287,40 @@ def _collect_drafts(
     return found
 
 
+@dataclass(frozen=True)
+class Part:
+    """What one source gives the build, after its parser: the stage and table it is reported
+    under (one name), its warnings, the IDs it needs and how to make its output files."""
+
+    table: str  # also the stage's name
+    warnings: list[str]
+    rows: Callable[[IdRegistry], Mapping[str, Sequence[BaseModel]]]
+    keys: list[str] = field(default_factory=list)
+
+
+@dataclass
+class _GameStages:
+    """The parts of the games' own stages (title games, box scores, squads), which no `Part`
+    carries: they read the games, not a source of their own."""
+
+    decoded: dict[Sport, list[DecodedGame]]
+    entries: dict[Sport, list[achievements.AchievementDraft]]
+    title_parts: title_games.TitleGames
+    boxscores: boxscores.Parts
+    squads: squads.SquadParts
+
+
 def _ids_and_models(
     data_dir: Path,
     drafts: _Drafts,
-    decoded: dict[Sport, list[DecodedGame]],
-    entries: dict[Sport, list[achievements.AchievementDraft]],
-    title_parts: title_games.TitleGames,
-    parts: boxscores.Parts,
-    squad_parts: squads.SquadParts,
-    song_parts: songs.SongParts,
-    table_parts: season_tables.TableParts,
-    item_parts: items.ItemParts,
-    album_parts: albums.AlbumParts,
+    stages: _GameStages,
+    parts: Sequence[Part],
 ) -> tuple[IdRegistry, dict[str, Sequence[BaseModel]]]:
     """Phases 2 and 3: give every kept entity its ID (one space), then make the rows of every
     output file, in a fixed order."""
     season_labels, venue_names = drafts.season_labels, drafts.venue_names
     team_drafts, competition_drafts = drafts.teams, drafts.competitions
+    decoded, entries = stages.decoded, stages.entries
 
     # Phase 2: IDs, one space for everything.
     registry = IdRegistry.load(data_dir / "ids.json")
@@ -303,8 +330,9 @@ def _ids_and_models(
         keys += [team_key(sport, k) for k in team_drafts[sport]]
         keys += [competition_key(sport, k) for k in competition_drafts[sport]]
         keys += [game_key(g.page_id) for g in decoded[sport]]
-    keys += boxscores.keys(parts)
-    keys += songs.keys(song_parts)
+    keys += boxscores.keys(stages.boxscores)
+    for part in parts:
+        keys += part.keys
     registry.assign(keys)
 
     # Phase 3: models, written in a fixed order.
@@ -322,18 +350,16 @@ def _ids_and_models(
             sport, entries[sport], registry
         )
         for label, season_games in games.rows_by_season(
-            sport, decoded[sport], registry, title_parts.page_ids[sport]
+            sport, decoded[sport], registry, stages.title_parts.page_ids[sport]
         ).items():
             outputs[f"{sport.value}/games/{season_slug(label)}.json"] = sorted(
                 season_games, key=lambda g: (g.played_on, g.id)
             )
 
-    outputs.update(boxscores.rows(parts, decoded, registry))
-    outputs.update(squads.rows(squad_parts, registry))
-    outputs.update(songs.rows(song_parts, registry))
-    outputs.update(season_tables.rows(table_parts, registry))
-    outputs.update(items.rows(item_parts, registry))
-    outputs.update(albums.rows(album_parts, registry))
+    outputs.update(boxscores.rows(stages.boxscores, decoded, registry))
+    outputs.update(squads.rows(stages.squads, registry))
+    for part in parts:
+        outputs.update(part.rows(registry))
     return registry, outputs
 
 
@@ -495,9 +521,8 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
     report = BuildReport()
     recovered: list[str] = []
     output.recover(data_dir, recovered)
-    raw_files, raw_manifest_sha, refused_pages, table_rows, item_rows, album_rows = read_raw(
-        data_dir, report.refusals
-    )
+    raw = read_raw(data_dir, report.refusals)
+    raw_files, refused_pages = raw.files, raw.dropped
     refusals = Refusals(raw_files, report.refusals)
     if report.refusals and not dry_run:
         # Strict stops here: a damaged file or row would only cause follow-on problems below.
@@ -507,6 +532,13 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
     def stage(name: str, table: str = "", *, players: bool = False) -> None:
         """End of a stage: its problems become refusals (and the next stage goes on)."""
         refusals.take(problems, name, table, players=players)
+
+    def shared_rows(table: str) -> dict[str, list[Row]]:
+        return raw.shared.get(table, {})
+
+    def all_rows(table: str) -> list[Row]:
+        """The rows of every file of a shared table."""
+        return [row for rows in shared_rows(table).values() for row in rows]
 
     lookups = _read_lookups(raw_files, problems)
     stage("lookups")
@@ -518,39 +550,57 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
     stage("drafts")
     title_parts = title_games.collect(raw_files, decoded, entries, problems)
     stage("title_games", title_games.TITLE_GAMES_TABLE)
-    parts = boxscores.collect(raw_files, decoded, problems, refused_pages)
+    box_parts = boxscores.collect(raw_files, decoded, problems, refused_pages)
     stage("boxscores", players=True)
-    squad_parts = squads.collect(raw_files, decoded, entries, parts, problems)
+    squad_parts = squads.collect(raw_files, decoded, entries, box_parts, problems)
     stage("squad")
     song_parts = songs.collect(raw_files, data_dir / "chords", problems)
-    stage("songs", songs.SONGS_TABLE)
-    table_parts = _season_tables(table_rows, decoded, entries, drafts, lookups, problems)
-    stage("season_tables", season_tables.SEASON_TABLES_TABLE)
-    problems.extend(
-        f"items: the raw manifest has no {kind.kind} file"
-        for kind in ITEM_KINDS
-        if kind.kind not in item_rows
+    stage("songs", cargo_config.SONGS_TABLE)
+    table_parts = _season_tables(
+        all_rows(season_tables.SEASON_TABLES_TABLE), decoded, entries, drafts, lookups, problems
     )
-    item_parts = items.collect(item_rows, decoded, problems)
+    stage("season_tables", season_tables.SEASON_TABLES_TABLE)
+    item_parts = items.collect(shared_rows(items.ITEMS_TABLE), decoded, problems)
     stage("items", items.ITEMS_TABLE)
     album_parts = albums.collect(
-        album_rows,
-        boxscores.keys(parts),
+        all_rows(albums.ALBUMS_TABLE),
+        boxscores.keys(box_parts),
         (team.name for sport_teams in drafts.teams.values() for team in sport_teams.values()),
         problems,
     )
     stage("albums", albums.ALBUMS_TABLE)
+    # The sources' parts, in the order their files are written.
+    parts = [
+        Part(
+            cargo_config.SONGS_TABLE,
+            song_parts.warnings,
+            partial(songs.rows, song_parts),
+            songs.keys(song_parts),
+        ),
+        Part(
+            season_tables.SEASON_TABLES_TABLE,
+            table_parts.warnings,
+            partial(season_tables.rows, table_parts),
+        ),
+        Part(items.ITEMS_TABLE, item_parts.warnings, partial(items.rows, item_parts)),
+        Part(albums.ALBUMS_TABLE, album_parts.warnings, partial(albums.rows, album_parts)),
+    ]
+    # Season pages and title games are read by the squad and title stages, not by a part.
+    read = {part.table for part in parts} | {
+        cargo_config.SEASON_PAGES_TABLE,
+        title_games.TITLE_GAMES_TABLE,
+    }
+    unread = sorted(sources.tables() - read)
+    if unread:
+        raise BuildError([f"build() has no block for the source of table {t!r}" for t in unread])
     # (stage, table, warnings), in the order the report lists them.
     warned = [
         ("drafts", "", drafts.warnings),
         ("games", "", result.warnings),
-        ("boxscores", "", parts.warnings),
+        ("boxscores", "", box_parts.warnings),
         ("squad", "", squad_parts.warnings),
         ("title_games", title_games.TITLE_GAMES_TABLE, title_parts.warnings),
-        ("songs", songs.SONGS_TABLE, song_parts.warnings),
-        ("season_tables", season_tables.SEASON_TABLES_TABLE, table_parts.warnings),
-        ("items", items.ITEMS_TABLE, item_parts.warnings),
-        ("albums", albums.ALBUMS_TABLE, album_parts.warnings),
+        *((part.table, part.table, part.warnings) for part in parts),
     ]
     report.warnings = [*recovered, *(text for _, _, texts in warned for text in texts)]
     for name, table, texts in warned:
@@ -559,20 +609,9 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
     refused = [r.value for r in report.refusals if r.kind == "refusal"]
     if refused and not dry_run:
         raise BuildError(refused)
-    registry, outputs = _ids_and_models(
-        data_dir,
-        drafts,
-        decoded,
-        entries,
-        title_parts,
-        parts,
-        squad_parts,
-        song_parts,
-        table_parts,
-        item_parts,
-        album_parts,
-    )
-    _write_checked(data_dir, outputs, registry, raw_manifest_sha, report, dry_run, accept_fall)
+    stages = _GameStages(decoded, entries, title_parts, box_parts, squad_parts)
+    registry, outputs = _ids_and_models(data_dir, drafts, stages, parts)
+    _write_checked(data_dir, outputs, registry, raw.manifest_sha, report, dry_run, accept_fall)
     return report
 
 

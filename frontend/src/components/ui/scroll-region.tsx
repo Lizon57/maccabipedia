@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
+import { useFits } from "./use-fits";
 import { keepVisit, readVisit } from "./use-visit-state";
 
 type Place = { top: number; left: number };
@@ -48,17 +49,7 @@ export function ScrollRegion({ scrollKey, className, label, resetKey, children }
   }, [resetKey, bfcacheId, scrollKey]);
 
   // `data-fits` while there is nothing to scroll: the table's CSS hides its scroll hint then.
-  useEffect(() => {
-    const region = element.current;
-    if (region === null) return;
-    const mark = () =>
-      region.toggleAttribute("data-fits", region.scrollWidth <= region.clientWidth);
-    mark();
-    const watch = new ResizeObserver(mark);
-    watch.observe(region);
-    for (const child of region.children) watch.observe(child);
-    return () => watch.disconnect();
-  }, []);
+  useFits(element);
 
   function onScroll() {
     cancelAnimationFrame(frame.current);

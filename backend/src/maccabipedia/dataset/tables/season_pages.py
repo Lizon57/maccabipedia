@@ -10,6 +10,7 @@ import re
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 
+from maccabipedia.cargo.config import SEASON_PAGES_TABLE
 from maccabipedia.dataset.ids import IdRegistry, person_key
 from maccabipedia.dataset.tables.common import RawFile, page_id_of
 from maccabipedia.domain.enums import Sport
@@ -17,7 +18,6 @@ from maccabipedia.domain.models import SeasonCaptain, SeasonStaff
 from maccabipedia.domain.season_slug import season_page_label
 from maccabipedia.text.names import canonical_text, is_placeholder_name, match_key
 
-SEASON_PAGES_TABLE = "season_pages"
 CAPTAIN_PARAMETERS = ("קפטן", "קפטנים")
 STAFF_PARAMETER = "צוות מקצועי"
 
