@@ -23,7 +23,7 @@ Status: current. The wiki sources that come from `api.php` or a category, not fr
 - **Static:** `<sport>/season_tables.json`, a row per table, **whole** (every row and note), and the API sends it whole (`api.md`).
 - **Parser** (`tables/season_tables.py`): the sport is the renderer's name; a page with no renderer or table is skipped quietly. Rows are not uniform (a last field that is the difference, `0\` typos, `{{#switch}}` on European pages): the field count says the layout. Basketball: a signed last field means points unknown for the **whole** table. Name alone or all blank is a withdrawn team, kept.
 - **Pages with no season, by page ID:** 2683 is 1934/35. 2677, 2681, 2685, 2703 are old copies, 2776 a draft: skipped and named, as is any new one or one of a season we have no page for.
-- **Refuses:** Maccabi not exactly once; a competition we lack that season; an unknown row shape. **Warns:** sums that do not add up (10: shown as the wiki has them), an unreadable number (null), two tables with one season, competition and stage, team names with no `team_id` (links by `match_key`, else the opponents lookup; basketball spelling misses many: `roadmap-notes.md`, T82).
+- **Refuses:** Maccabi not exactly once; a competition we lack that season; an unknown row shape. **Warns:** sums that do not add up (10: shown as the wiki has them), an unreadable number (null), two tables with one season, competition and stage, team names with no `team_id`. Links: by `match_key`, else the opponents lookup, else the hand list `SAME_CLUB` (`dataset/tables/same_club.py`, D188).
 
 ## Collectible items (T57, D168)
 

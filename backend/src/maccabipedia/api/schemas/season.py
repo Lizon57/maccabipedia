@@ -85,6 +85,7 @@ class SquadPlayer(Model):
         "fewer games (shown with `*`)."
     )
     top_scorer: bool = Field(description="Most goals / points of the season (above 0; ties all).")
+    height_cm: int | None = Field(description="From the player's profile; null when unknown.")
 
 
 class Squad(Model):

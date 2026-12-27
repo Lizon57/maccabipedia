@@ -5422,6 +5422,18 @@
             "type": "boolean",
             "title": "Top Scorer",
             "description": "Most goals / points of the season (above 0; ties all)."
+          },
+          "height_cm": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height Cm",
+            "description": "From the player's profile; null when unknown."
           }
         },
         "additionalProperties": false,
@@ -5438,7 +5450,8 @@
           "naturalized",
           "foreign",
           "scored_partial",
-          "top_scorer"
+          "top_scorer",
+          "height_cm"
         ],
         "title": "SquadPlayer"
       },

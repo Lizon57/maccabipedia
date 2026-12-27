@@ -484,7 +484,7 @@
       },
       {
         "name": "הפועל גבת/עמק יזרעאל",
-        "team_id": null,
+        "team_id": 33150,
         "played": 26,
         "won": 9,
         "drawn": null,
@@ -565,7 +565,7 @@
       },
       {
         "name": "פריסטרי אתונה",
-        "team_id": null,
+        "team_id": 33210,
         "played": null,
         "won": 3,
         "drawn": null,
@@ -578,7 +578,7 @@
       },
       {
         "name": "אסטודיאנטס מדריד",
-        "team_id": null,
+        "team_id": 33100,
         "played": null,
         "won": 3,
         "drawn": null,
@@ -591,7 +591,7 @@
       },
       {
         "name": "רג'ו קלבריה",
-        "team_id": null,
+        "team_id": 33261,
         "played": null,
         "won": 1,
         "drawn": null,
@@ -736,7 +736,7 @@
       },
       {
         "name": "מכבי גבעת שמואל",
-        "team_id": null,
+        "team_id": 33129,
         "played": 22,
         "won": 7,
         "drawn": null,
@@ -936,7 +936,7 @@
       },
       {
         "name": "ספליט",
-        "team_id": null,
+        "team_id": 33244,
         "played": 16,
         "won": 5,
         "drawn": null,
@@ -1003,7 +1003,7 @@
       },
       {
         "name": "הפועל גלבוע גליל",
-        "team_id": null,
+        "team_id": 515,
         "played": 25,
         "won": 16,
         "drawn": null,
@@ -1081,7 +1081,7 @@
       },
       {
         "name": "מ.כ. הבקעה",
-        "team_id": null,
+        "team_id": 541,
         "played": 24,
         "won": 10,
         "drawn": null,
@@ -1094,7 +1094,7 @@
       },
       {
         "name": "אליצור מכבי ברק נתניה",
-        "team_id": null,
+        "team_id": 514,
         "played": 24,
         "won": 9,
         "drawn": null,
@@ -1107,7 +1107,7 @@
       },
       {
         "name": "בני השרון/הרצליה",
-        "team_id": null,
+        "team_id": 534,
         "played": 24,
         "won": 7,
         "drawn": null,
@@ -1215,7 +1215,7 @@
       },
       {
         "name": "פרטיזן בלגראד",
-        "team_id": null,
+        "team_id": 559,
         "played": 10,
         "won": 4,
         "drawn": null,
@@ -1282,7 +1282,7 @@
       },
       {
         "name": "בנט קאנטו",
-        "team_id": null,
+        "team_id": 565,
         "played": 6,
         "won": 3,
         "drawn": null,
@@ -1427,7 +1427,7 @@
       },
       {
         "name": "הפועל גלבוע גליל",
-        "team_id": null,
+        "team_id": 515,
         "played": 22,
         "won": 9,
         "drawn": null,
@@ -1690,7 +1690,7 @@
       },
       {
         "name": "אסוול ליון-וילרבאן",
-        "team_id": null,
+        "team_id": 33169,
         "played": 28,
         "won": 8,
         "drawn": null,
@@ -1703,7 +1703,7 @@
       },
       {
         "name": "זניט סנקט פטרבורג",
-        "team_id": null,
+        "team_id": 33174,
         "played": null,
         "won": null,
         "drawn": null,
@@ -1837,7 +1837,7 @@
       },
       {
         "name": "הפועל באר שבע דימונה",
-        "team_id": null,
+        "team_id": 522,
         "played": 22,
         "won": 10,
         "drawn": null,
@@ -1902,7 +1902,7 @@
       },
       {
         "name": "הפועל גלבוע גליל",
-        "team_id": null,
+        "team_id": 515,
         "played": 22,
         "won": 4,
         "drawn": null,
@@ -2165,7 +2165,7 @@
       },
       {
         "name": "אסוול ליון-וילרבאן",
-        "team_id": null,
+        "team_id": 33169,
         "played": 34,
         "won": 8,
         "drawn": null,
@@ -2297,7 +2297,7 @@
       },
       {
         "name": "מכבי עירוני רמת גן",
-        "team_id": null,
+        "team_id": 548,
         "played": 26,
         "won": 10,
         "drawn": null,
@@ -2362,7 +2362,7 @@
       },
       {
         "name": "מכבי עירוני רעננה",
-        "team_id": null,
+        "team_id": 549,
         "played": 26,
         "won": 6,
         "drawn": null,
@@ -2637,7 +2637,7 @@
       },
       {
         "name": "ליון-וילרבן",
-        "team_id": null,
+        "team_id": 540,
         "played": 38,
         "won": 8,
         "drawn": null,
@@ -4089,7 +4089,7 @@
       },
       {
         "name": "מכבי קריית מוצקין",
-        "team_id": null,
+        "team_id": 33257,
         "played": 22,
         "won": 7,
         "drawn": null,
@@ -4420,7 +4420,7 @@
       },
       {
         "name": "הפועל קרית חיים",
-        "team_id": null,
+        "team_id": 33256,
         "played": 26,
         "won": 12,
         "drawn": null,
@@ -4608,7 +4608,7 @@
       },
       {
         "name": "הפועל קרית חיים",
-        "team_id": null,
+        "team_id": 33256,
         "played": 26,
         "won": 12,
         "drawn": null,
@@ -5017,7 +5017,7 @@
       },
       {
         "name": "הפועל קרית חיים",
-        "team_id": null,
+        "team_id": 33256,
         "played": 26,
         "won": 11,
         "drawn": null,
@@ -5162,7 +5162,7 @@
       },
       {
         "name": "בל מלכן",
-        "team_id": null,
+        "team_id": 567,
         "played": 3,
         "won": 0,
         "drawn": null,
@@ -5255,7 +5255,7 @@
       },
       {
         "name": "הפועל קרית חיים",
-        "team_id": null,
+        "team_id": 33256,
         "played": 24,
         "won": 10,
         "drawn": null,
@@ -5387,7 +5387,7 @@
       },
       {
         "name": "סטנדרט ליאז'",
-        "team_id": null,
+        "team_id": 33216,
         "played": 3,
         "won": 2,
         "drawn": null,
@@ -5400,7 +5400,7 @@
       },
       {
         "name": "אורנסודה קאנטו",
-        "team_id": null,
+        "team_id": 565,
         "played": 3,
         "won": 1,
         "drawn": null,
@@ -5532,7 +5532,7 @@
       },
       {
         "name": "הפועל קרית חיים",
-        "team_id": null,
+        "team_id": 33256,
         "played": 22,
         "won": 9,
         "drawn": null,
@@ -5729,7 +5729,7 @@
       },
       {
         "name": "הפועל קרית חיים",
-        "team_id": null,
+        "team_id": 33256,
         "played": 22,
         "won": 7,
         "drawn": null,
@@ -5887,7 +5887,7 @@
       },
       {
         "name": "הפועל קרית חיים",
-        "team_id": null,
+        "team_id": 33256,
         "played": 22,
         "won": 7,
         "drawn": null,
@@ -6032,7 +6032,7 @@
       },
       {
         "name": "הפועל גבעת ברנר/נען",
-        "team_id": null,
+        "team_id": 33127,
         "played": 22,
         "won": 11,
         "drawn": null,
@@ -6045,7 +6045,7 @@
       },
       {
         "name": "הפועל קרית חיים",
-        "team_id": null,
+        "team_id": 33256,
         "played": 22,
         "won": 9,
         "drawn": null,
@@ -6071,7 +6071,7 @@
       },
       {
         "name": "הפועל ניר דוד/בית אלפא",
-        "team_id": null,
+        "team_id": 33163,
         "played": 22,
         "won": 7,
         "drawn": null,
@@ -6097,7 +6097,7 @@
       },
       {
         "name": "הפועל אשדות יעקב/אפיקים",
-        "team_id": null,
+        "team_id": 33107,
         "played": 22,
         "won": 1,
         "drawn": null,
@@ -6125,7 +6125,7 @@
     "rows": [
       {
         "name": "סימנטל מילאנו",
-        "team_id": null,
+        "team_id": 33081,
         "played": 3,
         "won": 3,
         "drawn": null,
@@ -6205,7 +6205,7 @@
       },
       {
         "name": "ברק",
-        "team_id": null,
+        "team_id": 33123,
         "played": 3,
         "won": 2,
         "drawn": null,
@@ -6231,7 +6231,7 @@
       },
       {
         "name": "רסינג פורד",
-        "team_id": null,
+        "team_id": 33258,
         "played": 3,
         "won": 0,
         "drawn": null,
@@ -6350,7 +6350,7 @@
       },
       {
         "name": "הפועל גבעת ברנר/נען",
-        "team_id": null,
+        "team_id": 33127,
         "played": 22,
         "won": 10,
         "drawn": null,
@@ -6389,7 +6389,7 @@
       },
       {
         "name": "הפועל ניר דוד/בית אלפא",
-        "team_id": null,
+        "team_id": 33163,
         "played": 22,
         "won": 3,
         "drawn": null,
@@ -6402,7 +6402,7 @@
       },
       {
         "name": "הפועל קרית חיים",
-        "team_id": null,
+        "team_id": 33256,
         "played": 22,
         "won": 3,
         "drawn": null,
@@ -6534,7 +6534,7 @@
       },
       {
         "name": "הפועל גבעת ברנר/נען",
-        "team_id": null,
+        "team_id": 33127,
         "played": 26,
         "won": 11,
         "drawn": null,
@@ -6586,7 +6586,7 @@
       },
       {
         "name": "הפועל קרית חיים",
-        "team_id": null,
+        "team_id": 33256,
         "played": 26,
         "won": 5,
         "drawn": null,
@@ -6640,7 +6640,7 @@
       },
       {
         "name": "ברק",
-        "team_id": null,
+        "team_id": 33123,
         "played": 4,
         "won": 2,
         "drawn": null,
@@ -6666,7 +6666,7 @@
       },
       {
         "name": "טרנזול אר.ז.",
-        "team_id": null,
+        "team_id": 33262,
         "played": 4,
         "won": 2,
         "drawn": null,
@@ -6679,7 +6679,7 @@
       },
       {
         "name": "אלוויק",
-        "team_id": null,
+        "team_id": 33091,
         "played": 4,
         "won": 0,
         "drawn": null,
@@ -6787,7 +6787,7 @@
       },
       {
         "name": "הפועל גבעת ברנר/נען",
-        "team_id": null,
+        "team_id": 33127,
         "played": 24,
         "won": 10,
         "drawn": null,
@@ -6919,7 +6919,7 @@
       },
       {
         "name": "פורסט קאנטו",
-        "team_id": null,
+        "team_id": 565,
         "played": 5,
         "won": 4,
         "drawn": null,
@@ -6945,7 +6945,7 @@
       },
       {
         "name": "ספרה וינה",
-        "team_id": null,
+        "team_id": 33170,
         "played": 5,
         "won": 2,
         "drawn": null,
@@ -6958,7 +6958,7 @@
       },
       {
         "name": "טרנזול אר.ז.",
-        "team_id": null,
+        "team_id": 33262,
         "played": 5,
         "won": 1,
         "drawn": null,
@@ -6971,7 +6971,7 @@
       },
       {
         "name": "פדרלה",
-        "team_id": null,
+        "team_id": 33185,
         "played": 5,
         "won": 0,
         "drawn": null,
@@ -7209,7 +7209,7 @@
       },
       {
         "name": "אסוול ליון-וילרבאן",
-        "team_id": null,
+        "team_id": 540,
         "played": 10,
         "won": 5,
         "drawn": null,
@@ -7248,7 +7248,7 @@
       },
       {
         "name": "אלוויק",
-        "team_id": null,
+        "team_id": 33091,
         "played": 10,
         "won": 2,
         "drawn": null,
@@ -7328,7 +7328,7 @@
       },
       {
         "name": "הפועל יגור/העמק",
-        "team_id": null,
+        "team_id": 33150,
         "played": 22,
         "won": 13,
         "drawn": null,
@@ -7461,7 +7461,7 @@
     "rows": [
       {
         "name": "מוביל ג'ירג'י וארזה",
-        "team_id": null,
+        "team_id": 33087,
         "played": 10,
         "won": 7,
         "drawn": null,
@@ -7474,7 +7474,7 @@
       },
       {
         "name": "בוסנה",
-        "team_id": null,
+        "team_id": 33112,
         "played": 10,
         "won": 7,
         "drawn": null,
@@ -7513,7 +7513,7 @@
       },
       {
         "name": "חובטוד פריקסנט",
-        "team_id": null,
+        "team_id": 33175,
         "played": 10,
         "won": 3,
         "drawn": null,
@@ -7697,7 +7697,7 @@
       },
       {
         "name": "הפועל יגור/העמק",
-        "team_id": null,
+        "team_id": 33150,
         "played": null,
         "won": null,
         "drawn": null,
@@ -7753,7 +7753,7 @@
       },
       {
         "name": "בוסנה",
-        "team_id": null,
+        "team_id": 33112,
         "played": 10,
         "won": 6,
         "drawn": null,
@@ -7766,7 +7766,7 @@
       },
       {
         "name": "סינודינה בולניה",
-        "team_id": null,
+        "team_id": 535,
         "played": 10,
         "won": 5,
         "drawn": null,
@@ -7779,7 +7779,7 @@
       },
       {
         "name": "נשואה אי.בי.בי.סי.",
-        "team_id": null,
+        "team_id": 33138,
         "played": 10,
         "won": 4,
         "drawn": null,
@@ -7991,7 +7991,7 @@
     "rows": [
       {
         "name": "סינודינה בולניה",
-        "team_id": null,
+        "team_id": 535,
         "played": 10,
         "won": 7,
         "drawn": null,
@@ -8017,7 +8017,7 @@
       },
       {
         "name": "נשואה אי.בי.בי.סי.",
-        "team_id": null,
+        "team_id": 33138,
         "played": 10,
         "won": 5,
         "drawn": null,
@@ -8030,7 +8030,7 @@
       },
       {
         "name": "בוסנה",
-        "team_id": null,
+        "team_id": 33112,
         "played": 10,
         "won": 4,
         "drawn": null,
@@ -8281,7 +8281,7 @@
       },
       {
         "name": "סקויב קאנטו",
-        "team_id": null,
+        "team_id": 565,
         "played": 10,
         "won": 7,
         "drawn": null,
@@ -8320,7 +8320,7 @@
       },
       {
         "name": "נשואה אי.בי.בי.סי.",
-        "team_id": null,
+        "team_id": 33138,
         "played": 10,
         "won": 2,
         "drawn": null,
@@ -8546,7 +8546,7 @@
     "rows": [
       {
         "name": "סקויב קאנטו",
-        "team_id": null,
+        "team_id": 565,
         "played": 10,
         "won": 7,
         "drawn": null,
@@ -8559,7 +8559,7 @@
       },
       {
         "name": "בילי מילאנו",
-        "team_id": null,
+        "team_id": 33081,
         "played": 10,
         "won": 7,
         "drawn": null,
@@ -8837,7 +8837,7 @@
       },
       {
         "name": "בנקו די רומה וירטוס",
-        "team_id": null,
+        "team_id": 33186,
         "played": 10,
         "won": 7,
         "drawn": null,
@@ -8850,7 +8850,7 @@
       },
       {
         "name": "ג'וליקולומבני קאנטו",
-        "team_id": null,
+        "team_id": 565,
         "played": 10,
         "won": 6,
         "drawn": null,
@@ -9154,7 +9154,7 @@
       },
       {
         "name": "בנקו די רומה וירטוס",
-        "team_id": null,
+        "team_id": 33186,
         "played": 10,
         "won": 4,
         "drawn": null,
@@ -9167,7 +9167,7 @@
       },
       {
         "name": "גרנרולו בולוניה",
-        "team_id": null,
+        "team_id": 535,
         "played": 10,
         "won": 2,
         "drawn": null,
@@ -9325,7 +9325,7 @@
       },
       {
         "name": "אליצור קרית אונו",
-        "team_id": null,
+        "team_id": 33254,
         "played": 20,
         "won": 4,
         "drawn": null,
@@ -9407,7 +9407,7 @@
       },
       {
         "name": "סימק מילאנו",
-        "team_id": null,
+        "team_id": 33081,
         "played": 10,
         "won": 6,
         "drawn": null,
@@ -9604,7 +9604,7 @@
       },
       {
         "name": "הפועל איתן גבת",
-        "team_id": null,
+        "team_id": 33150,
         "played": 22,
         "won": 6,
         "drawn": null,
@@ -9659,7 +9659,7 @@
     "rows": [
       {
         "name": "טרייסר מילאנו",
-        "team_id": null,
+        "team_id": 33081,
         "played": 10,
         "won": 7,
         "drawn": null,
@@ -9950,7 +9950,7 @@
       },
       {
         "name": "אריס",
-        "team_id": null,
+        "team_id": 33106,
         "played": 14,
         "won": 9,
         "drawn": null,
@@ -9963,7 +9963,7 @@
       },
       {
         "name": "טרייסר מילאנו",
-        "team_id": null,
+        "team_id": 33081,
         "played": 14,
         "won": 9,
         "drawn": null,
@@ -10028,7 +10028,7 @@
       },
       {
         "name": "נשוא י.בי.בי.סי",
-        "team_id": null,
+        "team_id": 33138,
         "played": 14,
         "won": 4,
         "drawn": null,
@@ -10186,7 +10186,7 @@
       },
       {
         "name": "אליצור נווה דוד רמלה",
-        "team_id": null,
+        "team_id": 33095,
         "played": 22,
         "won": 3,
         "drawn": null,
@@ -10268,7 +10268,7 @@
       },
       {
         "name": "יוגופלסטיקה",
-        "team_id": null,
+        "team_id": 33244,
         "played": 14,
         "won": 8,
         "drawn": null,
@@ -10281,7 +10281,7 @@
       },
       {
         "name": "אריס",
-        "team_id": null,
+        "team_id": 33106,
         "played": 14,
         "won": 8,
         "drawn": null,
@@ -10307,7 +10307,7 @@
       },
       {
         "name": "סקאבוליני פזארו",
-        "team_id": null,
+        "team_id": 33219,
         "played": 14,
         "won": 5,
         "drawn": null,
@@ -10333,7 +10333,7 @@
       },
       {
         "name": "נשוא י.בי.בי.סי",
-        "team_id": null,
+        "team_id": 33138,
         "played": 14,
         "won": 2,
         "drawn": null,
@@ -10478,7 +10478,7 @@
       },
       {
         "name": "הפועל רמת השרון",
-        "team_id": null,
+        "team_id": 33264,
         "played": 20,
         "won": 7,
         "drawn": null,
@@ -10560,7 +10560,7 @@
       },
       {
         "name": "יוגופלסטיקה",
-        "team_id": null,
+        "team_id": 33244,
         "played": 14,
         "won": 11,
         "drawn": null,
@@ -10586,7 +10586,7 @@
       },
       {
         "name": "אריס",
-        "team_id": null,
+        "team_id": 33106,
         "played": 14,
         "won": 8,
         "drawn": null,
@@ -10599,7 +10599,7 @@
       },
       {
         "name": "פיליפס מילאנו",
-        "team_id": null,
+        "team_id": 33081,
         "played": 14,
         "won": 7,
         "drawn": null,
@@ -10625,7 +10625,7 @@
       },
       {
         "name": "קומודור דן חלדן",
-        "team_id": null,
+        "team_id": 33139,
         "played": 14,
         "won": 2,
         "drawn": null,
@@ -10638,7 +10638,7 @@
       },
       {
         "name": "לך פוזנן",
-        "team_id": null,
+        "team_id": 33190,
         "played": 14,
         "won": 0,
         "drawn": null,
@@ -10783,7 +10783,7 @@
       },
       {
         "name": "הפועל רמת השרון",
-        "team_id": null,
+        "team_id": 33264,
         "played": 20,
         "won": 5,
         "drawn": null,
@@ -10865,7 +10865,7 @@
       },
       {
         "name": "פופ 84",
-        "team_id": null,
+        "team_id": 33182,
         "played": 14,
         "won": 9,
         "drawn": null,
@@ -10878,7 +10878,7 @@
       },
       {
         "name": "סקאבוליני פזארו",
-        "team_id": null,
+        "team_id": 33219,
         "played": 14,
         "won": 8,
         "drawn": null,
@@ -10904,7 +10904,7 @@
       },
       {
         "name": "אריס",
-        "team_id": null,
+        "team_id": 33106,
         "played": 14,
         "won": 7,
         "drawn": null,
@@ -10930,7 +10930,7 @@
       },
       {
         "name": "קינגסטון קינגס",
-        "team_id": null,
+        "team_id": 33131,
         "played": 14,
         "won": 4,
         "drawn": null,
@@ -11101,7 +11101,7 @@
       },
       {
         "name": "הפועל רמת השרון",
-        "team_id": null,
+        "team_id": 33264,
         "played": 22,
         "won": 7,
         "drawn": null,
@@ -11156,7 +11156,7 @@
     "rows": [
       {
         "name": "קנור בולוניה",
-        "team_id": null,
+        "team_id": 535,
         "played": 14,
         "won": 10,
         "drawn": null,
@@ -11208,7 +11208,7 @@
       },
       {
         "name": "סלובודנה דלמציה",
-        "team_id": null,
+        "team_id": 33244,
         "played": 14,
         "won": 7,
         "drawn": null,
@@ -11221,7 +11221,7 @@
       },
       {
         "name": "אולימפיק אנטיב",
-        "team_id": null,
+        "team_id": 33266,
         "played": 14,
         "won": 4,
         "drawn": null,
@@ -11247,7 +11247,7 @@
       },
       {
         "name": "פונולה קזרטה",
-        "team_id": null,
+        "team_id": 33181,
         "played": 14,
         "won": 3,
         "drawn": null,
@@ -11512,7 +11512,7 @@
       },
       {
         "name": "סקאבוליני פזארו",
-        "team_id": null,
+        "team_id": 33219,
         "played": 12,
         "won": 7,
         "drawn": null,
@@ -11525,7 +11525,7 @@
       },
       {
         "name": "קנור בולוניה",
-        "team_id": null,
+        "team_id": 535,
         "played": 12,
         "won": 6,
         "drawn": null,
@@ -11538,7 +11538,7 @@
       },
       {
         "name": "מונטיגלה בדלונה",
-        "team_id": null,
+        "team_id": 33175,
         "played": 12,
         "won": 6,
         "drawn": null,
@@ -11737,7 +11737,7 @@
       },
       {
         "name": "הפועל גבת/עמק יזרעאל",
-        "team_id": null,
+        "team_id": 33223,
         "played": 26,
         "won": 10,
         "drawn": null,
@@ -11857,7 +11857,7 @@
       },
       {
         "name": "סקאבוליני פזארו",
-        "team_id": null,
+        "team_id": 33219,
         "played": 14,
         "won": 9,
         "drawn": null,
@@ -11883,7 +11883,7 @@
       },
       {
         "name": "פאוק בראבו",
-        "team_id": null,
+        "team_id": 33224,
         "played": 14,
         "won": 6,
         "drawn": null,
@@ -11896,7 +11896,7 @@
       },
       {
         "name": "סמלט אולימפיה",
-        "team_id": null,
+        "team_id": 33082,
         "played": 14,
         "won": 3,
         "drawn": null,
@@ -11909,7 +11909,7 @@
       },
       {
         "name": "בנפיקה",
-        "team_id": null,
+        "team_id": 33121,
         "played": 14,
         "won": 2,
         "drawn": null,
@@ -12080,7 +12080,7 @@
       },
       {
         "name": "הפועל גבת/עמק יזרעאל",
-        "team_id": null,
+        "team_id": 33223,
         "played": 22,
         "won": 2,
         "drawn": null,
@@ -12175,7 +12175,7 @@
       },
       {
         "name": "באקלר בולוניה",
-        "team_id": null,
+        "team_id": 535,
         "played": 14,
         "won": 6,
         "drawn": null,
@@ -12214,7 +12214,7 @@
       },
       {
         "name": "בנפיקה",
-        "team_id": null,
+        "team_id": 33121,
         "played": 14,
         "won": 2,
         "drawn": null,
@@ -12346,7 +12346,7 @@
       },
       {
         "name": "מכבי גבעת שמואל",
-        "team_id": null,
+        "team_id": 33129,
         "played": 20,
         "won": 7,
         "drawn": null,
@@ -12428,7 +12428,7 @@
     "rows": [
       {
         "name": "סטפנל מילאנו",
-        "team_id": null,
+        "team_id": 33081,
         "played": 10,
         "won": 7,
         "drawn": null,
@@ -12467,7 +12467,7 @@
       },
       {
         "name": "אולקר",
-        "team_id": null,
+        "team_id": 557,
         "played": 10,
         "won": 4,
         "drawn": null,
@@ -12521,7 +12521,7 @@
     "rows": [
       {
         "name": "סטפנל מילאנו",
-        "team_id": null,
+        "team_id": 33081,
         "played": 16,
         "won": 11,
         "drawn": null,
@@ -12586,7 +12586,7 @@
       },
       {
         "name": "ספירו שרלרואה",
-        "team_id": null,
+        "team_id": 571,
         "played": 16,
         "won": 1,
         "drawn": null,
@@ -12744,7 +12744,7 @@
       },
       {
         "name": "מכבי גבעת שמואל",
-        "team_id": null,
+        "team_id": 33129,
         "played": 22,
         "won": 7,
         "drawn": null,
@@ -12931,7 +12931,7 @@
       },
       {
         "name": "פלקנסטרו וארזה",
-        "team_id": null,
+        "team_id": 33087,
         "played": 16,
         "won": 7,
         "drawn": null,
@@ -12944,7 +12944,7 @@
       },
       {
         "name": "טאו קרמיקה",
-        "team_id": null,
+        "team_id": 33177,
         "played": 16,
         "won": 7,
         "drawn": null,
@@ -13011,7 +13011,7 @@
       },
       {
         "name": "הפועל חיפה/נשר",
-        "team_id": null,
+        "team_id": 33153,
         "played": 20,
         "won": 12,
         "drawn": null,
@@ -13089,7 +13089,7 @@
       },
       {
         "name": "מ.כ. חיפה",
-        "team_id": null,
+        "team_id": 33191,
         "played": 20,
         "won": 6,
         "drawn": null,
@@ -13171,7 +13171,7 @@
     "rows": [
       {
         "name": "אסוול ליון-ולירבאן",
-        "team_id": null,
+        "team_id": 540,
         "played": 10,
         "won": 8,
         "drawn": null,
@@ -13210,7 +13210,7 @@
       },
       {
         "name": "אולקר",
-        "team_id": null,
+        "team_id": 557,
         "played": 10,
         "won": 5,
         "drawn": null,
@@ -13223,7 +13223,7 @@
       },
       {
         "name": "פלקנסטרו וארזה",
-        "team_id": null,
+        "team_id": 33087,
         "played": 10,
         "won": 3,
         "drawn": null,
@@ -13277,7 +13277,7 @@
       },
       {
         "name": "אסוול ליון-וילרבאן",
-        "team_id": null,
+        "team_id": 540,
         "played": 16,
         "won": 11,
         "drawn": null,
@@ -13303,7 +13303,7 @@
       },
       {
         "name": "בודנצ'וסט",
-        "team_id": null,
+        "team_id": 510,
         "played": 16,
         "won": 7,
         "drawn": null,
@@ -13316,7 +13316,7 @@
       },
       {
         "name": "קאחה סן פרננדו",
-        "team_id": null,
+        "team_id": 33249,
         "played": 16,
         "won": 6,
         "drawn": null,
@@ -13329,7 +13329,7 @@
       },
       {
         "name": "פאו-אורטז",
-        "team_id": null,
+        "team_id": 33226,
         "played": 16,
         "won": 4,
         "drawn": null,
@@ -13435,7 +13435,7 @@
       },
       {
         "name": "אליצור קרית אתא/מוצקין",
-        "team_id": null,
+        "team_id": 33094,
         "played": 28,
         "won": 9,
         "drawn": null,
@@ -13461,7 +13461,7 @@
       },
       {
         "name": "מכבי גבעת שמואל",
-        "team_id": null,
+        "team_id": 33129,
         "played": 28,
         "won": 18,
         "drawn": null,
@@ -13647,7 +13647,7 @@
       },
       {
         "name": "סקאבוליני פזארו",
-        "team_id": null,
+        "team_id": 33219,
         "played": 18,
         "won": 9,
         "drawn": null,
@@ -13712,7 +13712,7 @@
       },
       {
         "name": "פלניה",
-        "team_id": null,
+        "team_id": 33187,
         "played": 18,
         "won": 2,
         "drawn": null,
@@ -13779,7 +13779,7 @@
       },
       {
         "name": "מ.כ. חיפה",
-        "team_id": null,
+        "team_id": 33191,
         "played": 27,
         "won": 15,
         "drawn": null,
@@ -13792,7 +13792,7 @@
       },
       {
         "name": "מכבי גבעת שמואל",
-        "team_id": null,
+        "team_id": 33129,
         "played": 27,
         "won": 14,
         "drawn": null,
@@ -13818,7 +13818,7 @@
       },
       {
         "name": "אליצור קרית אתא/מוצקין",
-        "team_id": null,
+        "team_id": 33094,
         "played": 27,
         "won": 9,
         "drawn": null,
@@ -13953,7 +13953,7 @@
       },
       {
         "name": "אוניקחה מלאגה",
-        "team_id": null,
+        "team_id": 33204,
         "played": 14,
         "won": 6,
         "drawn": null,
@@ -13992,7 +13992,7 @@
       },
       {
         "name": "שרלואה",
-        "team_id": null,
+        "team_id": 571,
         "played": 14,
         "won": 3,
         "drawn": null,
@@ -14033,7 +14033,7 @@
       },
       {
         "name": "טאו קרמיקה",
-        "team_id": null,
+        "team_id": 33177,
         "played": 6,
         "won": 4,
         "drawn": null,
@@ -14059,7 +14059,7 @@
       },
       {
         "name": "אולקר",
-        "team_id": null,
+        "team_id": 33234,
         "played": 6,
         "won": 1,
         "drawn": null,
@@ -14126,7 +14126,7 @@
       },
       {
         "name": "מכבי גבעת שמואל",
-        "team_id": null,
+        "team_id": 33129,
         "played": 27,
         "won": 14,
         "drawn": null,
@@ -14191,7 +14191,7 @@
       },
       {
         "name": "הפועל חיפה/רמת השרון",
-        "team_id": null,
+        "team_id": 33264,
         "played": 27,
         "won": 12,
         "drawn": null,
@@ -14217,7 +14217,7 @@
       },
       {
         "name": "מ.כ. חיפה",
-        "team_id": null,
+        "team_id": 33191,
         "played": 27,
         "won": 10,
         "drawn": null,
@@ -14230,7 +14230,7 @@
       },
       {
         "name": "אליצור קרית אתא/מוצקין",
-        "team_id": null,
+        "team_id": 33094,
         "played": 27,
         "won": 6,
         "drawn": null,
@@ -14285,7 +14285,7 @@
       },
       {
         "name": "טאו קרמיקה",
-        "team_id": null,
+        "team_id": 33177,
         "played": 14,
         "won": 9,
         "drawn": null,
@@ -14298,7 +14298,7 @@
       },
       {
         "name": "אולימפיה ליובליאנה",
-        "team_id": null,
+        "team_id": 33082,
         "played": 14,
         "won": 9,
         "drawn": null,
@@ -14311,7 +14311,7 @@
       },
       {
         "name": "אוניקחה מלאגה",
-        "team_id": null,
+        "team_id": 33204,
         "played": 14,
         "won": 7,
         "drawn": null,
@@ -14363,7 +14363,7 @@
       },
       {
         "name": "בודנצ'וסט",
-        "team_id": null,
+        "team_id": 510,
         "played": 14,
         "won": 2,
         "drawn": null,
@@ -14391,7 +14391,7 @@
     "rows": [
       {
         "name": "בנטון טרוויזו",
-        "team_id": null,
+        "team_id": 33119,
         "played": 6,
         "won": 6,
         "drawn": null,
@@ -14417,7 +14417,7 @@
       },
       {
         "name": "טאו קרמיקה",
-        "team_id": null,
+        "team_id": 33177,
         "played": 6,
         "won": 2,
         "drawn": null,
@@ -14523,7 +14523,7 @@
       },
       {
         "name": "מכבי גבעת שמואל/פתח תקווה",
-        "team_id": null,
+        "team_id": 33130,
         "played": 22,
         "won": 11,
         "drawn": null,
@@ -14549,7 +14549,7 @@
       },
       {
         "name": "הפועל חיפה/רמת השרון",
-        "team_id": null,
+        "team_id": 33265,
         "played": 22,
         "won": 8,
         "drawn": null,
@@ -14588,7 +14588,7 @@
       },
       {
         "name": "מ.כ. חיפה/נשר",
-        "team_id": null,
+        "team_id": 33191,
         "played": 22,
         "won": 7,
         "drawn": null,
@@ -14684,7 +14684,7 @@
       },
       {
         "name": "מונטפסקי סיינה",
-        "team_id": null,
+        "team_id": 33217,
         "played": 14,
         "won": 8,
         "drawn": null,
@@ -14736,7 +14736,7 @@
       },
       {
         "name": "קרקה נובו מסטו",
-        "team_id": null,
+        "team_id": 550,
         "played": 14,
         "won": 2,
         "drawn": null,
@@ -14777,7 +14777,7 @@
       },
       {
         "name": "פאמסה ולנסיה",
-        "team_id": null,
+        "team_id": 536,
         "played": 6,
         "won": 4,
         "drawn": null,
@@ -14803,7 +14803,7 @@
       },
       {
         "name": "אולקר",
-        "team_id": null,
+        "team_id": 33234,
         "played": 6,
         "won": 1,
         "drawn": null,
@@ -14909,7 +14909,7 @@
       },
       {
         "name": "מכבי גבעת שמואל",
-        "team_id": null,
+        "team_id": 33129,
         "played": 22,
         "won": 10,
         "drawn": null,
@@ -14948,7 +14948,7 @@
       },
       {
         "name": "הפועל חיפה/רמת השרון",
-        "team_id": null,
+        "team_id": 33264,
         "played": 28,
         "won": 12,
         "drawn": null,
@@ -14974,7 +14974,7 @@
       },
       {
         "name": "מ.כ. חיפה/נשר",
-        "team_id": null,
+        "team_id": 33191,
         "played": 28,
         "won": 7,
         "drawn": null,
@@ -15069,7 +15069,7 @@
       },
       {
         "name": "מונטיפייסקי סיינה",
-        "team_id": null,
+        "team_id": 33217,
         "played": 14,
         "won": 7,
         "drawn": null,
@@ -15108,7 +15108,7 @@
       },
       {
         "name": "אסוול ליון-וילרבאן",
-        "team_id": null,
+        "team_id": 33169,
         "played": 14,
         "won": 2,
         "drawn": null,
@@ -15149,7 +15149,7 @@
       },
       {
         "name": "אולקר",
-        "team_id": null,
+        "team_id": 33234,
         "played": 6,
         "won": 3,
         "drawn": null,
@@ -15162,7 +15162,7 @@
       },
       {
         "name": "מונטפסקי סיינה",
-        "team_id": null,
+        "team_id": 33217,
         "played": 6,
         "won": 2,
         "drawn": null,
@@ -15281,7 +15281,7 @@
       },
       {
         "name": "מכבי גבעת שמואל",
-        "team_id": null,
+        "team_id": 33129,
         "played": 30,
         "won": 13,
         "drawn": null,
@@ -15333,7 +15333,7 @@
       },
       {
         "name": "הפועל חיפה/רמת השרון",
-        "team_id": null,
+        "team_id": 33264,
         "played": 30,
         "won": 7,
         "drawn": null,
@@ -15454,7 +15454,7 @@
       },
       {
         "name": "ארקה גדיניה",
-        "team_id": null,
+        "team_id": 33213,
         "played": 14,
         "won": 5,
         "drawn": null,
@@ -15521,7 +15521,7 @@
       },
       {
         "name": "קלינמיו בולוניה",
-        "team_id": null,
+        "team_id": 33251,
         "played": 6,
         "won": 2,
         "drawn": null,
@@ -15534,7 +15534,7 @@
       },
       {
         "name": "אולקר",
-        "team_id": null,
+        "team_id": 33234,
         "played": 6,
         "won": 1,
         "drawn": null,
@@ -15627,7 +15627,7 @@
       },
       {
         "name": "הפועל גלבוע/עפולה",
-        "team_id": null,
+        "team_id": 33134,
         "played": 27,
         "won": 11,
         "drawn": null,
@@ -15679,7 +15679,7 @@
       },
       {
         "name": "מכבי גבעת שמואל",
-        "team_id": null,
+        "team_id": 33129,
         "played": 27,
         "won": 7,
         "drawn": null,
@@ -15760,7 +15760,7 @@
       },
       {
         "name": "אוניקחה מלאגה",
-        "team_id": null,
+        "team_id": 33083,
         "played": 14,
         "won": 7,
         "drawn": null,
@@ -15786,7 +15786,7 @@
       },
       {
         "name": "פרטיזן בלגראד",
-        "team_id": null,
+        "team_id": 559,
         "played": 14,
         "won": 6,
         "drawn": null,
@@ -15840,7 +15840,7 @@
     "rows": [
       {
         "name": "טאו קרמיקה",
-        "team_id": null,
+        "team_id": 33177,
         "played": 6,
         "won": 6,
         "drawn": null,
@@ -16024,7 +16024,7 @@
       },
       {
         "name": "הפועל גלבוע/עפולה",
-        "team_id": null,
+        "team_id": 33134,
         "played": 27,
         "won": 8,
         "drawn": null,
@@ -16093,7 +16093,7 @@
       },
       {
         "name": "אוניקחה מלאגה",
-        "team_id": null,
+        "team_id": 33083,
         "played": 14,
         "won": 10,
         "drawn": null,
@@ -16158,7 +16158,7 @@
       },
       {
         "name": "לה מאן",
-        "team_id": null,
+        "team_id": 33184,
         "played": 14,
         "won": 2,
         "drawn": null,
@@ -16292,7 +16292,7 @@
       },
       {
         "name": "הפועל גלבוע גליל",
-        "team_id": null,
+        "team_id": 515,
         "played": 22,
         "won": 13,
         "drawn": null,
@@ -16370,7 +16370,7 @@
       },
       {
         "name": "מכבי גבעת שמואל",
-        "team_id": null,
+        "team_id": 33129,
         "played": 22,
         "won": 7,
         "drawn": null,
@@ -16439,7 +16439,7 @@
     "rows": [
       {
         "name": "אוניקחה מלאגה",
-        "team_id": null,
+        "team_id": 33204,
         "played": 10,
         "won": 8,
         "drawn": null,
@@ -16504,7 +16504,7 @@
       },
       {
         "name": "לה מאן",
-        "team_id": null,
+        "team_id": 33184,
         "played": 10,
         "won": 2,
         "drawn": null,
@@ -16625,7 +16625,7 @@
       },
       {
         "name": "הפועל גלבוע גליל",
-        "team_id": null,
+        "team_id": 515,
         "played": 22,
         "won": 14,
         "drawn": null,
@@ -16651,7 +16651,7 @@
       },
       {
         "name": "אליצור מכבי ברק נתניה",
-        "team_id": null,
+        "team_id": 514,
         "played": 22,
         "won": 13,
         "drawn": null,
@@ -16798,7 +16798,7 @@
       },
       {
         "name": "קאחה ויטוריה",
-        "team_id": null,
+        "team_id": 33246,
         "played": 10,
         "won": 7,
         "drawn": null,
@@ -16904,7 +16904,7 @@
       },
       {
         "name": "מונטפסקי סיינה",
-        "team_id": null,
+        "team_id": 33217,
         "played": 6,
         "won": 3,
         "drawn": null,
@@ -16958,7 +16958,7 @@
       },
       {
         "name": "הפועל גלבוע גליל",
-        "team_id": null,
+        "team_id": 515,
         "played": 27,
         "won": 17,
         "drawn": null,
@@ -17107,7 +17107,7 @@
       },
       {
         "name": "קאחה ויטוריה",
-        "team_id": null,
+        "team_id": 33245,
         "played": 10,
         "won": 5,
         "drawn": null,
@@ -17133,7 +17133,7 @@
       },
       {
         "name": "םרטיזן בלגראד",
-        "team_id": null,
+        "team_id": 559,
         "played": 10,
         "won": 5,
         "drawn": null,
@@ -17146,7 +17146,7 @@
       },
       {
         "name": "קימחי מוסקבה",
-        "team_id": null,
+        "team_id": 33176,
         "played": 10,
         "won": 4,
         "drawn": null,
@@ -17159,7 +17159,7 @@
       },
       {
         "name": "ארקה גדיניה",
-        "team_id": null,
+        "team_id": 33238,
         "played": 10,
         "won": 2,
         "drawn": null,
@@ -17293,7 +17293,7 @@
       },
       {
         "name": "אליצור מכבי ברק נתניה",
-        "team_id": null,
+        "team_id": 514,
         "played": 27,
         "won": 15,
         "drawn": null,
@@ -17332,7 +17332,7 @@
       },
       {
         "name": "הפועל גלבוע גליל",
-        "team_id": null,
+        "team_id": 515,
         "played": 27,
         "won": 14,
         "drawn": null,
@@ -17453,7 +17453,7 @@
       },
       {
         "name": "אוניקחה מלאגה",
-        "team_id": null,
+        "team_id": 33083,
         "played": 10,
         "won": 8,
         "drawn": null,
@@ -17466,7 +17466,7 @@
       },
       {
         "name": "מונטפסקי סיינה",
-        "team_id": null,
+        "team_id": 33217,
         "played": 10,
         "won": 5,
         "drawn": null,
@@ -17505,7 +17505,7 @@
       },
       {
         "name": "ארקה גדיניה",
-        "team_id": null,
+        "team_id": 33238,
         "played": 10,
         "won": 2,
         "drawn": null,
@@ -17572,7 +17572,7 @@
       },
       {
         "name": "קאחה לבורל",
-        "team_id": null,
+        "team_id": 33245,
         "played": 14,
         "won": 8,
         "drawn": null,
@@ -17598,7 +17598,7 @@
       },
       {
         "name": "מונטפסקי סיינה",
-        "team_id": null,
+        "team_id": 33217,
         "played": 14,
         "won": 7,
         "drawn": null,
@@ -17611,7 +17611,7 @@
       },
       {
         "name": "בשיקטש",
-        "team_id": null,
+        "team_id": 33126,
         "played": 14,
         "won": 2,
         "drawn": null,
@@ -17743,7 +17743,7 @@
       },
       {
         "name": "הפועל גלבוע גליל",
-        "team_id": null,
+        "team_id": 515,
         "played": 29,
         "won": 14,
         "drawn": null,
@@ -17851,7 +17851,7 @@
       },
       {
         "name": "קאחה וירטוריה",
-        "team_id": null,
+        "team_id": 33246,
         "played": 10,
         "won": 6,
         "drawn": null,
@@ -17864,7 +17864,7 @@
       },
       {
         "name": "לוקומוטיב קובאן",
-        "team_id": null,
+        "team_id": 33248,
         "played": 10,
         "won": 6,
         "drawn": null,
@@ -17983,7 +17983,7 @@
       },
       {
         "name": "לוקומוטיב קובאן",
-        "team_id": null,
+        "team_id": 33248,
         "played": 14,
         "won": 7,
         "drawn": null,
@@ -18193,7 +18193,7 @@
       },
       {
         "name": "הפועל גלבוע גליל",
-        "team_id": null,
+        "team_id": 515,
         "played": 33,
         "won": 9,
         "drawn": null,
@@ -18551,7 +18551,7 @@
       },
       {
         "name": "מכבי אשדוד/באר טוביה",
-        "team_id": null,
+        "team_id": 544,
         "played": 33,
         "won": 14,
         "drawn": null,
@@ -18659,7 +18659,7 @@
       },
       {
         "name": "ברוזה בסקטס",
-        "team_id": null,
+        "team_id": 33110,
         "played": 10,
         "won": 6,
         "drawn": null,
@@ -18698,7 +18698,7 @@
       },
       {
         "name": "דינמו סאסארי",
-        "team_id": null,
+        "team_id": 33218,
         "played": 10,
         "won": 0,
         "drawn": null,
@@ -18830,7 +18830,7 @@
       },
       {
         "name": "הפועל גלבוע גליל",
-        "team_id": null,
+        "team_id": 515,
         "played": 33,
         "won": 15,
         "drawn": null,
@@ -18856,7 +18856,7 @@
       },
       {
         "name": "מכבי אשדוד/באר טוביה",
-        "team_id": null,
+        "team_id": 544,
         "played": 33,
         "won": 13,
         "drawn": null,
@@ -18990,7 +18990,7 @@
       },
       {
         "name": "באסקוניה ויטוריה",
-        "team_id": null,
+        "team_id": 33122,
         "played": 30,
         "won": 17,
         "drawn": null,
@@ -19068,7 +19068,7 @@
       },
       {
         "name": "במברג",
-        "team_id": null,
+        "team_id": 33110,
         "played": 30,
         "won": 10,
         "drawn": null,
@@ -19174,7 +19174,7 @@
       },
       {
         "name": "מכבי אשדוד/באר טוביה",
-        "team_id": null,
+        "team_id": 544,
         "played": 33,
         "won": 20,
         "drawn": null,
@@ -19200,7 +19200,7 @@
       },
       {
         "name": "הפועל גלבוע גליל",
-        "team_id": null,
+        "team_id": 515,
         "played": 33,
         "won": 17,
         "drawn": null,
@@ -19399,7 +19399,7 @@
       },
       {
         "name": "סאסקי בסקוניה",
-        "team_id": null,
+        "team_id": 33122,
         "played": 30,
         "won": 16,
         "drawn": null,
@@ -19425,7 +19425,7 @@
       },
       {
         "name": "אוניקאחה מלאגה",
-        "team_id": null,
+        "team_id": 33204,
         "played": 30,
         "won": 13,
         "drawn": null,
@@ -19464,7 +19464,7 @@
       },
       {
         "name": "במברג",
-        "team_id": null,
+        "team_id": 33110,
         "played": 30,
         "won": 11,
         "drawn": null,
@@ -19622,7 +19622,7 @@
       },
       {
         "name": "הפועל באר שבע בני שמשון",
-        "team_id": null,
+        "team_id": 522,
         "played": 33,
         "won": 15,
         "drawn": null,
@@ -19648,7 +19648,7 @@
       },
       {
         "name": "מכבי אשדוד/באר טוביה",
-        "team_id": null,
+        "team_id": 544,
         "played": 33,
         "won": 13,
         "drawn": null,
@@ -19661,7 +19661,7 @@
       },
       {
         "name": "הפועל גלבוע גליל",
-        "team_id": null,
+        "team_id": 515,
         "played": 33,
         "won": 12,
         "drawn": null,
@@ -19808,7 +19808,7 @@
       },
       {
         "name": "סאסקי בסקוניה",
-        "team_id": null,
+        "team_id": 33122,
         "played": 30,
         "won": 15,
         "drawn": null,
@@ -19912,7 +19912,7 @@
       },
       {
         "name": "בודוצ'נוסט פודגוריצה",
-        "team_id": null,
+        "team_id": 510,
         "played": 30,
         "won": 6,
         "drawn": null,
@@ -20070,7 +20070,7 @@
       },
       {
         "name": "הפועל גלבוע גליל",
-        "team_id": null,
+        "team_id": 515,
         "played": 22,
         "won": 9,
         "drawn": null,
@@ -20359,7 +20359,7 @@
       },
       {
         "name": "זניט סנט פטרבורג",
-        "team_id": null,
+        "team_id": 33174,
         "played": 28,
         "won": 8,
         "drawn": null,
@@ -20415,7 +20415,7 @@
       },
       {
         "name": "הפועל גלבוע גליל",
-        "team_id": null,
+        "team_id": 515,
         "played": 29,
         "won": 19,
         "drawn": null,
@@ -20679,7 +20679,7 @@
       },
       {
         "name": "זניט סנקט פטרבורג",
-        "team_id": null,
+        "team_id": 33173,
         "played": 34,
         "won": 20,
         "drawn": null,
@@ -20757,7 +20757,7 @@
       },
       {
         "name": "אסוול ליון-וילרבאן",
-        "team_id": null,
+        "team_id": 33169,
         "played": 34,
         "won": 13,
         "drawn": null,
@@ -20863,7 +20863,7 @@
       },
       {
         "name": "מכבי עירוני רמת גן",
-        "team_id": null,
+        "team_id": 548,
         "played": 24,
         "won": 18,
         "drawn": null,
@@ -20993,7 +20993,7 @@
       },
       {
         "name": "הפועל באר שבע דימונה",
-        "team_id": null,
+        "team_id": 522,
         "played": 24,
         "won": 6,
         "drawn": null,
@@ -21049,7 +21049,7 @@
       },
       {
         "name": "פנאתינאיקוס",
-        "team_id": null,
+        "team_id": 556,
         "played": 34,
         "won": 23,
         "drawn": null,
@@ -21244,7 +21244,7 @@
       },
       {
         "name": "אסוול ליון-וילרבאן",
-        "team_id": null,
+        "team_id": 33169,
         "played": 34,
         "won": 9,
         "drawn": null,
@@ -21361,7 +21361,7 @@
       },
       {
         "name": "מכבי עירוני רמת גן",
-        "team_id": null,
+        "team_id": 548,
         "played": 26,
         "won": 13,
         "drawn": null,
@@ -21387,7 +21387,7 @@
       },
       {
         "name": "הפועל גלבוע גליל",
-        "team_id": null,
+        "team_id": 515,
         "played": 26,
         "won": 12,
         "drawn": null,
@@ -21400,7 +21400,7 @@
       },
       {
         "name": "הפועל באר שבע דימונה",
-        "team_id": null,
+        "team_id": 522,
         "played": 26,
         "won": 12,
         "drawn": null,
@@ -21540,7 +21540,7 @@
       },
       {
         "name": "פנאתינאיקוס",
-        "team_id": null,
+        "team_id": 556,
         "played": 34,
         "won": 22,
         "drawn": null,
@@ -21696,7 +21696,7 @@
       },
       {
         "name": "אסוול ליון-וילרבאן",
-        "team_id": null,
+        "team_id": 33169,
         "played": 34,
         "won": 13,
         "drawn": null,
@@ -21904,7 +21904,7 @@
       },
       {
         "name": "מכבי עירוני רמת גן",
-        "team_id": null,
+        "team_id": 548,
         "played": 10,
         "won": 4,
         "drawn": null,
@@ -22218,7 +22218,7 @@
       },
       {
         "name": "ליון-וילרבן",
-        "team_id": null,
+        "team_id": 540,
         "played": 19,
         "won": 4,
         "drawn": null,

@@ -21,12 +21,13 @@ from maccabipedia.api.schemas.song import SongPage
 from maccabipedia.api.store.static import StaticStore
 from maccabipedia.api.titles import wins_of
 from maccabipedia.cargo.config import SPORTS
+from maccabipedia.dataset.tables.same_club import SAME_CLUB
 from maccabipedia.domain import titles
 from maccabipedia.domain.enums import Sport
-from maccabipedia.domain.models import ITEM_KINDS, Item, SeasonTable
+from maccabipedia.domain.models import ITEM_KINDS, Item, SeasonTable, Team
 from maccabipedia.paths import repo_data_dir
 from maccabipedia.static_files import read_rows
-from maccabipedia.text.names import MACCABI_NAME, is_placeholder_name
+from maccabipedia.text.names import MACCABI_NAME, is_placeholder_name, match_key
 from maccabipedia.text.wikitext import name_list
 
 # One walk is built per worker that runs one of these tests (about 20 s alone, far more beside
@@ -161,6 +162,31 @@ def test_every_seasons_tables_are_whole_with_a_window_of_seven_round_maccabi(wal
             assert sent.columns and not (sport is Sport.VOLLEYBALL and "difference" in sent.columns)
             assert page.tables.index(sent) == full.order - 1, where
     assert shown >= 250, "the tables of the wiki are missing"
+
+
+def test_the_hand_kept_club_spellings_are_all_used_and_link_no_club_twice() -> None:
+    """T82: every name of `SAME_CLUB` is an opponent of its sport, every spelling stands in a table
+    and is linked to another name than its own, and no table links two rows to one club."""
+    static = repo_data_dir() / "static"
+    for sport in Sport:
+        teams = read_rows(static / sport.value / "teams.json", Team)
+        known = {match_key(team.name) for team in teams}
+        by_id = {team.id: team for team in teams}
+        listed = {match_key(spelling): ours for spelling, ours in SAME_CLUB[sport].items()}
+        unknown = [n for ours in listed.values() for n in ours if match_key(n) not in known]
+        assert not unknown, f"{sport.value}: no opponent is called {unknown}"
+        used: set[str] = set()
+        for table in read_rows(static / sport.value / "season_tables.json", SeasonTable):
+            linked = [(row.name, by_id[row.team_id]) for row in table.rows if row.team_id]
+            where = f"{sport.value} {table.wiki_page_name}"
+            assert len({team.id for _, team in linked}) == len(linked), where
+            # By group only for the listed spellings: the lookups already group two teams that
+            # played each other (football 1975/76, 1979/80, 1983/84: the Ramat Gan clubs).
+            groups = Counter(team.group_id for _, team in linked)
+            for name, team in linked:
+                assert match_key(name) not in listed or groups[team.group_id] == 1, (where, name)
+            used |= {match_key(n) for n, team in linked if match_key(team.name) != match_key(n)}
+        assert not set(listed) - used, f"{sport.value}: stale {sorted(set(listed) - used)}"
 
 
 def _record_of(cards: Iterable[GameSummary]) -> tuple[int, ...]:

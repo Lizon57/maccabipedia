@@ -24,11 +24,13 @@ Only the owner edits the wiki; a fix arrives with the next export.
 
 - Owner, 2026-12-27. Today it names only `CLAUDE.md` and the agents: no `frontend/`, `backend/`, `data/`, nor how to start (`pnpm dev`). Point to the docs, never copy them (`architecture.md`, `docs/README.md`).
 
-## T82 Player height and table links
+## T101 One page per club
 
-- **Room:** basketball 2011/12 is 36.7 KB of 40; `season-size` checks.
-- **Height:** `height_cm` is in the built profiles (basketball 358 of 407, volleyball 186 of 294): one new field, unknown shows nothing. Mockups only if the owner asks. Its wording is in `lib/players/squad.ts` (T44): share it.
-- **Links:** since T96 opens whole tables, more names show with no link. 92 of 103 unlinked basketball names differ only in spelling (`הפועל גלבוע גליל` / `גלבוע גליל`): an alias list; the owner confirms the pairs (a wrong one links to the wrong club).
+- **Why:** clubs are grouped only by the wiki's `CanonicalName`, which 222 of 262 basketball names lack (football 23, volleyball 9).
+- **Candidates** (similar names, `SAME_CLUB` lines with two of our names): about 30 pairs in basketball, 15 to 25 real; about 5 in the others. `גליל עליון` (112 games) / `הפועל גליל עליון` (3).
+- **The owner confirms every pair.** Different clubs: `הפועל גבע` / `הפועל גבת`, `הפועל גבעת חיים` / `הפועל גבעתיים`. Ask: the names of `קרית גת`, `אשקלון`, `קרית אתא`; `הפועל גבת` / `עמק יזרעאל`. Two names in one season prove nothing: the wiki mixes them.
+- **How:** a list by sport beside `SAME_VENUE` (`tables/groups.py`), applied where `club_label` is called: a name takes the other name's label (it may have a `CanonicalName`). `SAME_CLUB` moves beside it; its lines keep one name, and the "met that season" rule can probably go (D188). Then `mp-data build`; no table may link two rows to one club.
+- **Address:** a joined club's page is the group's lowest ID (`גליל עליון`: 33135 to 525); the old one may be a 404 before launch. The shown name is the latest game's (D140).
 
 ## T93 Most titled players
 
@@ -45,6 +47,7 @@ Only the owner edits the wiki; a fix arrives with the next export.
 
 ## T81 The season's story
 
+- `docs/pages/season.md` is at its size limit: cut before adding.
 - Basketball 2011/12 and 2024/25 have no story; football 2025/26 (35.3 KB, 4.7 of room) has a long one: the plan sets the opening's length, measuring that page first.
 - **Where the text is:** about 51 of the 58 are football's, not fetched: `has_season_pages` (`cargo/config.py`) needs its own flag (football has no title prefix), the source has no `--only`; no new `Source` (T91). Basketball (3) and volleyball (4) are in `raw/cargo/season_pages/`. T80 reads the same text.
 - **Parameter:** `סיכום העונה` in basketball, `סיכום עונה` in volleyball, empty on some pages; football's name is unchecked. Read the whole value: some have several lines. Pictures and file links are left out (D27); some stories are mostly those.
@@ -65,9 +68,10 @@ The full logo is unreadable at tab size: show the owner its star (needs a third 
 
 ## T55 Hovers and transitions
 
-- 24 CSS files have hovers (recount first: T44 added the players portal's branch buttons, tabs and cards), each with its own effect and time (0.14 to 0.6 s). Show the options live in a mock-up; then times and curves become tokens and a rule in `conventions.md`. Reduced motion stays off, no hover on touch. T61's loader times (logo 2.4 s, grey shapes 1.6 s) are the owner's choice; only its 0.15 s fade-in may take a token.
+- 26 CSS files have hovers, each with its own effect and time (0.14 to 0.6 s). Show the options live in a mock-up; then times and curves become tokens and a rule in `conventions.md`. Reduced motion stays off, no hover on touch. T61's loader times (logo 2.4 s, grey shapes 1.6 s) are the owner's choice; only its 0.15 s fade-in may take a token.
 - **Buttons** start from `ui/pill`'s tones: only `tint` (the titles cards, turns yellow) and `navy` (the other cabinets, a yellow edge) have a hover. Ask for one side padding too: 24px, but 16px on the titles stage and the cabinet links.
 - **An open leaders card has no sign that it scrolls** where scrollbars are hidden (phone, Mac): show the owner live a soft shadow at the bottom edge, gone at the end of the list, against no sign; his choice.
+- **One "selected" look:** the yellow line under a chosen tab is written twice (`players/leaders-view`, `players/players-page`), and `ui/tabs` has two other looks: settle them with the hovers.
 - The text-button style is written twice (`ui/show-all`, `.retry` in `leader-card.module.css`): make it one.
 
 ## T67 Test site
@@ -84,10 +88,12 @@ The full logo is unreadable at tab size: show the owner its star (needs a third 
 ## T58 Opponents list
 
 - Rows are the clubs that have a page (`club_index`, `api/opponent.py`; 286 in football): not friendlies-only, not `לא ידוע`. The endpoint gives every name and `official_record`, counted at the API's start; turns on the breadcrumb's "יריבות". **Not in the menu** (the wiki's has no such item, D157): the plan settles the way in (the opponent page's breadcrumb is one). **Address:** one page with `?sport=`, as `/players` (T44), or `/<sport>/opponents`, which needs a sport check in `page-exists.ts` (T18).
-- Shares T44's filter hook and grey rows (`ui/list-wait`); an `error.tsx` of its own in a route group. `players/filter-box.module.css` repeats the songs one: share it at the third user.
+- **After T101**, which joins the clubs that have two pages. Only 40 of 262 basketball teams have a country: no sort by country there unless filled.
+- **Second user of T44's list, so move to `ui/`, never copy:** the row table (`players/list-view`: a table, two lines a row on a phone) and, with `?sport=`, the branch row of `players-page.tsx`. Third user of the search box: share `filter-box` (its CSS, the search field and the labelled lists) with the songs. An `error.tsx` of its own in a route group.
 
 ## Parked
 
+- **T100:** `ui/banner/banner.tsx`: `loaded` lets every slide's photo in at once. Before or with T67.
 - **T89:** `static/<sport>/items.json` holds the game IDs of each item: one API field with counts.
   - **Ask the owner first:** (1) where on the page it sits; (2) a tile or a short line: nearly every such game has one ticket, so most tiles would say 1.
   - **Ask again:** the season section "פריטי אספנות" also holds the songs tile; does he want another title? Asked in T51, no answer.
@@ -100,7 +106,7 @@ The full logo is unreadable at tab size: show the owner its star (needs a third 
 - **T40:** the rights question stays out (T34); the card stays one link. The owner first confirms version 1 without links; each icon has a Hebrew name for screen readers.
   - Posters, tickets, programmes and scarves are measured (T57). Still to measure: video, photos and press (not in `items.json`). A type with no reliable match to its game waits.
   - **Matching:** T57 stored the game IDs per item (`static/<sport>/items.json`), so no new export; a ticket for two games has both.
-- **T53:** Cloudflare R2 on our own domain (D21, `stack.md`); the owner opens the account. Moves `public/players/photos/` (T86) and the song stills (about 1.6 MB), banner photos and CD cover (D130) out of `frontend/public/songs/`, and `public/titles/banner/` (about 670 KB, T75) and `public/players/banner/` (about 1.7 MB, T44). Every address comes from `pictureUrl` (`lib/pictures.ts`, T50); a changed picture needs a new name (D158); a script uploads only what is missing. Tests and local sites work without it. Also `public/players/banner/` (T44). Here or in T55: a banner should load only the current and next slide's photo (all five load, about 535 KB on `/players`).
+- **T53:** Cloudflare R2 on our own domain (D21, `stack.md`); the owner opens the account. Moves `public/players/photos/` (T86) and the song stills (about 1.6 MB), banner photos and CD cover (D130) out of `frontend/public/songs/`, and `public/titles/banner/` (about 670 KB, T75) and `public/players/banner/` (about 1.7 MB, T44). Every address comes from `pictureUrl` (`lib/pictures.ts`, T50); a changed picture needs a new name (D158); a script uploads only what is missing. Tests and local sites work without it.
 - **T87:** `ProfilePicture` is in `data/raw/cargo/lookups/{f,b,v}_profiles.json`: "ללא תמונה.png" means none, 49 name a file the wiki lacks, 43 wide photos need a face `position`. Originals 153 MB, small about 17 MB. Rights: D27 (the repo is private today, D127). The players portal's squad cards (T44) are a second place for them.
 - **T69:** the links of the sticker and photo tiles on the player page (T51) belong here too. The owner first agrees how items open; pictures from T53's storage. Then T57's tiles get their addresses from the stored rows (files, names), no new export; stickers and photos need one, as `albums.json` holds only counts. In `collect-tiles.module.css` three pairs of tiles repeat their colours: name the three grounds once. Originals: tickets 1.2 GB, programmes 180 MB, posters 114 MB (sizes T53 too). With a list page per kind it turns on the menu's "כרטיסים ומנויים", "כרזות", "קלפים ומדבקות".
 - **T34:** as T30's canvas: the coach's photo replaces the silhouette, the team photo sits beside the staff card (under it on phones); no photo, no change. 66 of 103 coaches (8.8 MB) and 123 of 231 seasons (138 MB) have a photo, as originals, no licence or credit in the files checked.

@@ -10,10 +10,12 @@ import { WordsText } from "./words";
 const html = (node: Parameters<typeof renderToStaticMarkup>[0]) => renderToStaticMarkup(node);
 const count = (text: string, part: string) => text.split(part).length - 1;
 
-function cardHtml(over: Parameters<typeof player>[0]): string {
-  const model = squadModel(
-    seasonWith("football", { players: [player({ position: "attacker", ...over })] }),
-  );
+function cardHtml(
+  over: Parameters<typeof player>[0],
+  sport: "football" | "basketball" = "football",
+): string {
+  const position = sport === "football" ? "attacker" : "guard";
+  const model = squadModel(seasonWith(sport, { players: [player({ position, ...over })] }));
   const card = model?.rows[0]?.cards[0];
   if (!card) throw new Error("no card");
   return html(createElement(PlayerCard, { card, topScorerLabel: "מלך השערים" }));
@@ -46,6 +48,24 @@ describe("PlayerCard", () => {
     expect(out).toContain('aria-label="שחקן זר"');
     expect(out).toMatch(/_number_\w+">0</);
     expect(cardHtml({ number: null })).not.toMatch(/_number_/);
+  });
+});
+
+describe("PlayerCard height (T82)", () => {
+  it("follows the name, and the cut name keeps its whole text in a title", () => {
+    const out = cardHtml({ name: "שם ארוך", height_cm: 198 }, "basketball");
+    expect(out).toContain('title="שם ארוך"');
+    expect(out.indexOf("1.98")).toBeGreaterThan(out.indexOf("שם ארוך</span>"));
+    expect(out.indexOf("1.98")).toBeLessThan(out.indexOf("משחקים"));
+  });
+  it("leaves a card with no height as it was: nothing cut, no title", () => {
+    for (const out of [
+      cardHtml({ height_cm: null }, "basketball"),
+      cardHtml({ height_cm: 198 }, "football"),
+    ]) {
+      expect(out).not.toContain("title=");
+      expect(out).not.toMatch(/_(head|cut|height)_/);
+    }
   });
 });
 

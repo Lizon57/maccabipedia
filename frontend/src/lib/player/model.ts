@@ -11,6 +11,7 @@ import type {
 } from "../api/types";
 import type { CrumbItem } from "../crumbs";
 import { formatNumber, hebrewDate, monthSpan, monthYear, percent } from "../format";
+import { heightView } from "../height";
 import {
   ALL_PLAYERS_LABEL,
   AT_MACCABI,
@@ -24,7 +25,6 @@ import {
   ICON_LABEL,
   KIND_LABEL,
   KIND_ORDER,
-  METRES_SUFFIX,
   opponentsNoteText,
   PERIOD_UNTIL_NOW,
   POINTS_STAR_NOTE,
@@ -141,8 +141,8 @@ function birthText(page: PlayerPage, today: string): string | null {
 }
 
 function heightText(cm: number | null): string | null {
-  if (cm === null) return null;
-  return `${Math.floor(cm / 100)}.${String(cm % 100).padStart(2, "0")} ${METRES_SUFFIX}`;
+  const height = heightView(cm);
+  return height === null ? null : `${height.value} ${height.unit}`;
 }
 
 function detailsOf(page: PlayerPage, today: string): Detail[] {

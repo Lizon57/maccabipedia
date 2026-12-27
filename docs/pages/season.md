@@ -1,12 +1,12 @@
 # Season page: `/<sport>/seasons/<slug>`
 
-The yellow titles box of the hero shows only when a title was won.
+The hero's titles box shows only with a title won.
 
 - **Official games only (D82).** Basketball per-game figures average over scored games; a ratio with a 0 denominator shows `–`.
-- **The shelf is the API's `achievements`**, already official and in order; the front end has no rule of its own. A second-tier win reads "עליית ליגה" and counts in the box (D151); a cup played twice shows its year ("גביע המדינה 1966/67").
+- **The shelf is the API's `achievements`**, already official and in order; no front-end rule. A second-tier win reads "עליית ליגה" and counts in the box (D151); a cup played twice shows its year ("גביע המדינה 1966/67").
 - **Not built yet:** the breadcrumb's sport and "כל העונות"; shelf card links.
-- **Previous / next season:** by position in the sport's list, never label arithmetic.
-- **Contents jump (D165):** no filler under the last section; a jump to a short one stops at the page's end.
+- **Previous / next:** by position in the sport's list, never label arithmetic.
+- **Contents jump (D165):** no filler; a jump to a short last section stops at the page's end.
 - **Titles and no games:** the shelf, no count, span or facts, the muted line "אין משחקים ידועים לעונה זו", no collectible tiles.
 
 ## Games list (D105)
@@ -34,6 +34,7 @@ After the collectibles; folds, no count, one contents entry; no games, no sectio
 Official games only; the bar folds like the games list's (closed: the player count); position rows do not fold.
 
 - **One card at every width** (owner, 2026-12-22): the number as a box on the corner. A player is a card or in the few-games line, never both.
+- **Height** top left, basketball and volleyball only, none when unknown; on those cards a name too long is cut with "…" (owner, 2026-12-27).
 - **Number:** none when unknown; 0 is a real shirt in basketball. A zero stat is left out; one is in words ("שער אחד").
 - **Unknown goals and points:** none known all season: games only, no top scorer; under 80% of games (D153): no top scorer, a muted line says so. `*` after a card's number has a note, also in volleyball. Points are those of games he played with points recorded, as on his page (D165).
 - **Few games:** two or more players of a position with up to 3 games share one line; the top scorer keeps a card.

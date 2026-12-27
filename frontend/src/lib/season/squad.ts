@@ -5,6 +5,7 @@
 // Strings only, no `Date`.
 import type { SeasonGames, Sport, SquadCoach, SquadPlayer, SquadStaff } from "../api/types";
 import { monthYear, shortDate } from "../format";
+import { type HeightView, heightView } from "../height";
 import {
   cleanSheetsShort,
   cleanSheetsText,
@@ -53,6 +54,8 @@ export type PlayerCard = {
   /** "17 שערים" / "1,022 נקודות"; null for none or unknown. */
   scored: string | null;
   clean: Words | null;
+  /** Basketball and volleyball only; null when unknown. */
+  height: HeightView | null;
   icons: IconKind[];
   topScorer: boolean;
 };
@@ -145,6 +148,7 @@ function cardOf(sport: Sport, player: SquadPlayer): PlayerCard {
             short: cleanSheetsShort(player.clean_sheets),
           }
         : null,
+    height: sport === "football" ? null : heightView(player.height_cm),
     icons: iconsOf(player),
     topScorer: player.top_scorer,
   };

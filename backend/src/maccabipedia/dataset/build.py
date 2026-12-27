@@ -446,7 +446,11 @@ def _season_tables(
     them. A line says how many team names have no club we met (they are shown as plain text)."""
     seasons: dict[Sport, set[str]] = {}
     played_in: dict[Sport, dict[str, set[str]]] = {}
+    met: dict[Sport, dict[str, set[str]]] = {}
     for sport in SPORT_ORDER:
+        met[sport] = {}
+        for game in decoded[sport]:
+            met[sport].setdefault(game.season_label, set()).add(match_key(game.opponent_name))
         seasons[sport] = set()
         played_in[sport] = {}
         for label, name in [
@@ -462,6 +466,7 @@ def _season_tables(
         played_in,
         drafts.teams,
         {sport: lookups[sport][0] if sport in lookups else Lookup([]) for sport in SPORT_ORDER},
+        met,
         problems,
     )
     names, rows = season_tables.unmatched_names(parts)

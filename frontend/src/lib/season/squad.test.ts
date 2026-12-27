@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Sport } from "../api/types";
 import { playerHref } from "../routes";
 import { squadModel } from "./squad";
 import { coach, emptySquad, player, seasonWith } from "./squad.fixtures";
@@ -412,5 +413,21 @@ describe("squadModel: the star note needs a star on the page (T32)", () => {
       player({ scored: null, scored_partial: true }),
     ];
     expect(squadModel(seasonWith("football", { players }))?.starNote).toBeNull();
+  });
+});
+
+describe("the height on a card (T82)", () => {
+  const cards = (sport: Sport, height_cm: number | null) =>
+    squadModel(seasonWith(sport, { players: [player({ height_cm })] }))?.rows[0]?.cards;
+
+  it("is written in metres in basketball and volleyball", () => {
+    for (const sport of ["basketball", "volleyball"] as const) {
+      expect(cards(sport, 205)?.[0]?.height).toEqual({ value: "2.05", unit: "מ׳" });
+    }
+  });
+
+  it("is left out when unknown, and in football", () => {
+    expect(cards("basketball", null)?.[0]?.height).toBeNull();
+    expect(cards("football", 180)?.[0]?.height).toBeNull();
   });
 });

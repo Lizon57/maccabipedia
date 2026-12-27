@@ -35,6 +35,7 @@ def test_football_1976_77_squad(sample_store: StaticStore) -> None:
         ("חלוץ", 9, "attacker", 3, 6),
     ]
     keeper, striker = page.squad.players
+    assert (keeper.height_cm, striker.height_cm) == (185, None)  # the striker's profile has none
     assert (keeper.clean_sheets, striker.clean_sheets) == (1, 0)
     assert (keeper.home_player, keeper.naturalized, keeper.foreign) == (True, False, False)
     assert (striker.home_player, striker.naturalized, striker.foreign) == (False, True, False)

@@ -348,7 +348,7 @@
       },
       {
         "name": "צפרירים חולון",
-        "team_id": null,
+        "team_id": 593,
         "played": 39,
         "won": 11,
         "drawn": 12,
@@ -628,7 +628,7 @@
       },
       {
         "name": "עירוני ראשון לציון",
-        "team_id": null,
+        "team_id": 33380,
         "played": 30,
         "won": 10,
         "drawn": 6,
@@ -866,7 +866,7 @@
       },
       {
         "name": "הפועל רמת השרון",
-        "team_id": null,
+        "team_id": 33378,
         "played": 37,
         "won": 11,
         "drawn": 13,
@@ -1478,7 +1478,7 @@
       },
       {
         "name": "עירוני קרית שמונה",
-        "team_id": null,
+        "team_id": 610,
         "played": 33,
         "won": 5,
         "drawn": 17,
@@ -11355,7 +11355,7 @@
       },
       {
         "name": "צפרירים חולון",
-        "team_id": null,
+        "team_id": 593,
         "played": 33,
         "won": 9,
         "drawn": 13,
@@ -11628,7 +11628,7 @@
       },
       {
         "name": "צפרירים חולון",
-        "team_id": null,
+        "team_id": 593,
         "played": 33,
         "won": 7,
         "drawn": 9,
@@ -11970,7 +11970,7 @@
       },
       {
         "name": "צפרירים חולון",
-        "team_id": null,
+        "team_id": 593,
         "played": 32,
         "won": 9,
         "drawn": 11,
@@ -12139,7 +12139,7 @@
       },
       {
         "name": "צפרירים חולון",
-        "team_id": null,
+        "team_id": 593,
         "played": 32,
         "won": 11,
         "drawn": 8,
@@ -12295,7 +12295,7 @@
       },
       {
         "name": "צפרירים חולון",
-        "team_id": null,
+        "team_id": 593,
         "played": 33,
         "won": 13,
         "drawn": 5,
@@ -12481,7 +12481,7 @@
       },
       {
         "name": "צפרירים חולון",
-        "team_id": null,
+        "team_id": 593,
         "played": 30,
         "won": 13,
         "drawn": 5,
@@ -12507,7 +12507,7 @@
       },
       {
         "name": "עירוני ראשון לציון",
-        "team_id": null,
+        "team_id": 33380,
         "played": 30,
         "won": 7,
         "drawn": 13,
@@ -12730,7 +12730,7 @@
       },
       {
         "name": "עירוני ראשון לציון",
-        "team_id": null,
+        "team_id": 33380,
         "played": 30,
         "won": 8,
         "drawn": 7,
@@ -12782,7 +12782,7 @@
       },
       {
         "name": "צפרירים חולון",
-        "team_id": null,
+        "team_id": 593,
         "played": 30,
         "won": 7,
         "drawn": 6,
@@ -12953,7 +12953,7 @@
       },
       {
         "name": "עירוני ראשון לציון",
-        "team_id": null,
+        "team_id": 33380,
         "played": 30,
         "won": 11,
         "drawn": 7,
@@ -13031,7 +13031,7 @@
       },
       {
         "name": "צפרירים חולון",
-        "team_id": null,
+        "team_id": 593,
         "played": 30,
         "won": 4,
         "drawn": 9,
@@ -13150,7 +13150,7 @@
       },
       {
         "name": "עירוני ראשון לציון",
-        "team_id": null,
+        "team_id": 33380,
         "played": 30,
         "won": 12,
         "drawn": 6,
@@ -13241,7 +13241,7 @@
       },
       {
         "name": "צפרירים חולון",
-        "team_id": null,
+        "team_id": 593,
         "played": 30,
         "won": 8,
         "drawn": 10,
@@ -13399,7 +13399,7 @@
       },
       {
         "name": "עירוני ראשון לציון",
-        "team_id": null,
+        "team_id": 33380,
         "played": 39,
         "won": 10,
         "drawn": 13,
@@ -13637,7 +13637,7 @@
       },
       {
         "name": "צפרירים חולון",
-        "team_id": null,
+        "team_id": 593,
         "played": 38,
         "won": 4,
         "drawn": 4,
@@ -15675,7 +15675,7 @@
       },
       {
         "name": "הפועל רמת השרון",
-        "team_id": null,
+        "team_id": 33378,
         "played": 36,
         "won": 12,
         "drawn": 4,
@@ -15974,7 +15974,7 @@
       },
       {
         "name": "הפועל רמת השרון",
-        "team_id": null,
+        "team_id": 33378,
         "played": 33,
         "won": 9,
         "drawn": 6,

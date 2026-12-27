@@ -2096,6 +2096,11 @@ export interface components {
              * @description Most goals / points of the season (above 0; ties all).
              */
             top_scorer: boolean;
+            /**
+             * Height Cm
+             * @description From the player's profile; null when unknown.
+             */
+            height_cm: number | null;
         };
         /**
          * SquadStaff
@@ -2813,4 +2818,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "d4af197ded1cdc88b9afe16fa5906bde34832ef3cbe091dab5f9ed1cfff55c7d";
+export const OPENAPI_SHA256 = "762a1b6b6ebba6e3b294c8959a94264b425ddc5e40d34e80f4c748033bbdb1f5";

@@ -10,6 +10,7 @@ import pytest
 from maccabipedia.dataset.tables import season_tables as st
 from maccabipedia.dataset.tables.common import Lookup
 from maccabipedia.dataset.tables.competitions import CompetitionDraft
+from maccabipedia.dataset.tables.same_club import SAME_CLUB
 from maccabipedia.dataset.tables.teams import TeamDraft
 from maccabipedia.domain.enums import Sport
 from maccabipedia.text.names import match_key
@@ -252,6 +253,7 @@ def collect(
     played: Mapping[str, set[str]] | None = None,
     teams: Mapping[str, TeamDraft] | None = None,
     lookup: list[dict[str, object]] | None = None,
+    met: Mapping[str, set[str]] | None = None,
 ) -> tuple[st.TableParts, list[str]]:
     """The tables of pages `{id: (name, text)}`, Maccabi's football season `2000/01` by default."""
     rows = [
@@ -265,6 +267,7 @@ def collect(
         {sport: played or {match_key("ליגת העל"): {"2000/01"}} for sport in Sport},
         {sport: teams or dict([team("א"), team("ב")]) for sport in Sport},
         {sport: Lookup(lookup or []) for sport in Sport},
+        {sport: met or {} for sport in Sport},
         problems,
     )
     return parts, problems
@@ -412,3 +415,46 @@ def test_a_name_we_never_met_is_matched_through_the_lookup_to_a_club_we_did() ->
     (table,) = parts.tables[Sport.FOOTBALL]
     assert table.team_keys == (None, match_key("הפועל יהוד"), None, match_key("ב"))
     assert st.unmatched_names(parts) == (1, 1)
+
+
+# --- the hand-kept spellings (T82) ------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("ours", "teams", "met", "expected"),
+    [
+        (("ג", "ד"), ("ג", "ד"), {"ד"}, "ד"),  # of several names, the one met this season
+        (("ג",), ("ג",), set(), "ג"),  # a single name needs no game
+        (("ג", "ד"), ("ג", "ד"), set(), None),  # several, none met
+        (("ג", "ד"), ("ג", "ד"), {"ג", "ד"}, None),  # several met: the list cannot say
+        (("ג",), ("ד",), set(), None),  # no opponent has the listed name
+        (("ג",), ("ג", "שם"), {"ג"}, "שם"),  # the table's own name wins
+    ],
+)
+def test_a_listed_spelling_links_to_the_club_met_that_season(
+    monkeypatch: pytest.MonkeyPatch,
+    ours: tuple[str, ...],
+    teams: tuple[str, ...],
+    met: set[str],
+    expected: str | None,
+) -> None:
+    monkeypatch.setitem(SAME_CLUB, Sport.FOOTBALL, {"שם": ours})
+    text = GOOD.replace("א^2", "שם^2")
+    parts, problems = collect(
+        {1: ("תבנית:א", text)},
+        teams=dict([team(name) for name in teams]),
+        met={"2000/01": {match_key(name) for name in met}},
+    )
+    assert problems == []
+    (table,) = parts.tables[Sport.FOOTBALL]
+    assert table.team_keys[1] == (None if expected is None else match_key(expected))
+
+
+def test_a_listed_spelling_never_takes_a_club_another_row_has(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setitem(SAME_CLUB, Sport.FOOTBALL, {"שם": ("א",)})
+    text = GOOD.replace("^3,", "^3,\nשם^2^1^0^1^2^2^3,")
+    parts, _ = collect({1: ("תבנית:א", text)})
+    (table,) = parts.tables[Sport.FOOTBALL]
+    assert table.team_keys == (None, None, match_key("א"))

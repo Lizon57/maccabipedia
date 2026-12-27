@@ -1,13 +1,8 @@
 // "הסגל הנוכחי" (T44) as data: the wiki's hand-kept names by position, each with its number, age,
 // height and one icon. The age is counted here from the birth date, on the page's one "today".
 import type { CurrentSquad, SquadMember } from "../api/types";
-import {
-  ageText,
-  METRES_SUFFIX,
-  NO_POSITION_LABEL,
-  POSITION_LABEL,
-  POSITIONS_BY_SPORT,
-} from "../labels";
+import { type HeightView, heightView } from "../height";
+import { ageText, NO_POSITION_LABEL, POSITION_LABEL, POSITIONS_BY_SPORT } from "../labels";
 import type { IconKind } from "../legend";
 import { links, playerHref } from "../routes";
 import { ageOn } from "../today";
@@ -20,7 +15,7 @@ export type SquadCardView = {
   number: string;
   age: string | null;
   /** "1.80", read left to right, and its unit. */
-  height: { value: string; unit: string } | null;
+  height: HeightView | null;
   icon: IconKind | null;
 };
 
@@ -41,20 +36,13 @@ function iconOf(member: SquadMember): IconKind | null {
 
 function cardOf(member: SquadMember, at: number, today: string): SquadCardView {
   const age = member.birth_date === null ? null : ageOn(member.birth_date, today);
-  const cm = member.height_cm;
   return {
     key: member.player_id === null ? `${at}.${member.name}` : String(member.player_id),
     name: member.name,
     href: member.player_id === null ? null : links.player(member.player_id),
     number: member.number === null ? "–" : String(member.number),
     age: age === null ? null : ageText(age),
-    height:
-      cm === null
-        ? null
-        : {
-            value: `${Math.floor(cm / 100)}.${String(cm % 100).padStart(2, "0")}`,
-            unit: METRES_SUFFIX,
-          },
+    height: heightView(member.height_cm),
     icon: iconOf(member),
   };
 }

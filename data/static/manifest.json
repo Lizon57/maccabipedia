@@ -1451,7 +1451,7 @@
     "basketball/profiles.json": "01e9b6f1cdaa8a37c647b0af13bff76aa0d0aff2d99249268d28e4410a2c81d7",
     "basketball/season_captains.json": "13225f1189c1f0cfd8583ba345e2e983c9bbdf84eceab8c1f965ff48bb1ca79b",
     "basketball/season_staff.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
-    "basketball/season_tables.json": "251eba5d62ae97fe99d39398dc9cbd7c47d8da9f773dee0f6665c8c048b56552",
+    "basketball/season_tables.json": "c6c21e1384b050ad5627eaa39d0b4469f1c3e8776acc6f497cb8729083749b7f",
     "basketball/songs.json": "31de3155779b4e13c57b325fb2a49f7df0564a0c666eb5777f7ffa954807136d",
     "basketball/teams.json": "7344b7d980f5ce4d3137db424c8d65f67b5266c7b87b64f868b185c11fa24e5b",
     "football/achievements.json": "69ceb9f2278f45ca5950f006fafa9d98993a968a1472ac7701042d790e86b908",
@@ -1862,7 +1862,7 @@
     "football/officials/2025-26.json": "5897a1396e6c5f1fdab0e687497f5a43d023b9aa44dd0dc0943cb8dd32ae3e2c",
     "football/officials/2026-27.json": "88d550c6a9b77425a2980494139bfe3d032abef60903a4907a2bcd86330f4930",
     "football/profiles.json": "ef554f8ef26c011114505887140f8e7629bb240adcbf33fe5ac6d1f9e51d6047",
-    "football/season_tables.json": "9180d24b9d785c6313592a6552481551a1d7c85aa4a839e9666306f59bb3a260",
+    "football/season_tables.json": "98eca109063b5139345319048b19808fa0a75f0984496aa9f5957cf76465d9d2",
     "football/songs.json": "344e239cef8936c355c586b3c2df777a85cdbafd552e00af1394dbf3a1c09e4f",
     "football/teams.json": "9cb687478287e11f020e3724052007be9882cc23da16608fefc05968ec1b5123",
     "people.json": "c630aad18c22df326a3734c8cbe8fb7f02b168574d4d0654308574ee61947194",
@@ -2135,7 +2135,7 @@
     "volleyball/profiles.json": "2eacde509799a54721fef158a500eea9c7861c4541c56ba72d6d611b95b3eca4",
     "volleyball/season_captains.json": "b6a0966db35460a7b1681fb0dc02414b8c04eedbc9f16f5922f383c75eafe2ec",
     "volleyball/season_staff.json": "2793bc1d54eda6ee58bee860c3955249f1a706e83334cda2f76a2e127a0449a1",
-    "volleyball/season_tables.json": "866f87455822fcb2c1a0aa29c8219d737e81968dea8240c28226307032e41bb8",
+    "volleyball/season_tables.json": "41013af31d109e92768553f967c88807ac7658bc0ad7ed09bc2d929d0e43ce29",
     "volleyball/songs.json": "cc9f89adc13280bba2b0eb9d13215052a9395c90d11cafa376b66bf1d6759e49",
     "volleyball/teams.json": "d3b7b0253aa45100d11bf2920fe832c366f7bb562fadf58534cbdf5379ddbd43"
   }

@@ -20,6 +20,7 @@ from maccabipedia.dataset.ids import IdRegistry, competition_key, season_key, te
 from maccabipedia.dataset.tables import groups
 from maccabipedia.dataset.tables.common import Lookup, Row, page_id_of
 from maccabipedia.dataset.tables.competitions import CompetitionDraft
+from maccabipedia.dataset.tables.same_club import SAME_CLUB
 from maccabipedia.dataset.tables.teams import TeamDraft
 from maccabipedia.domain import shelf
 from maccabipedia.domain.enums import Sport
@@ -371,9 +372,14 @@ def _team_keys(
     names: Sequence[str],
     drafts: Mapping[str, TeamDraft],
     lookup: Lookup,
+    same_club: Mapping[str, Sequence[str]],
+    met: Collection[str],
 ) -> list[str | None]:
     """The club each name stands for: a team we met under that name, else one of the same club (the
-    opponents lookup says the names are one club), else ``None`` (plain text). Maccabi: ``None``."""
+    opponents lookup says the names are one club), else one `SAME_CLUB` lists, else ``None``
+    (plain text). Maccabi: ``None``.
+
+    ``met``: the keys of the season's opponents."""
     by_label: dict[str, str] = {}
     for key in sorted(drafts):
         by_label.setdefault(drafts[key].group_label, key)
@@ -387,7 +393,27 @@ def _team_keys(
         else:
             label, _ = groups.club_label(lookup.index.get(key, []), name)
             found.append(by_label.get(label))
+    listed = {match_key(spelling): ours for spelling, ours in same_club.items()}
+    taken = {drafts[key].group_label for key in found if key is not None}
+    for index, name in enumerate(names):
+        if found[index] is None and match_key(name) in listed:
+            club = _listed_club(listed[match_key(name)], drafts, met)
+            if club is not None and drafts[club].group_label not in taken:
+                found[index] = club
+                taken.add(drafts[club].group_label)
     return found
+
+
+def _listed_club(
+    ours: Sequence[str], drafts: Mapping[str, TeamDraft], met: Collection[str]
+) -> str | None:
+    """Of the names `SAME_CLUB` gives a spelling, the one met this season; none or several met:
+    only a list of one name says which."""
+    keys = [match_key(name) for name in ours]
+    played = [key for key in keys if key in met]
+    if len(played) != 1:
+        played = keys if len(keys) == 1 else []
+    return played[0] if played and played[0] in drafts else None
 
 
 def collect(
@@ -397,12 +423,14 @@ def collect(
     competition_seasons: Mapping[Sport, Mapping[str, Collection[str]]],
     teams: Mapping[Sport, Mapping[str, TeamDraft]],
     opponent_lookups: Mapping[Sport, Lookup],
+    opponents_met: Mapping[Sport, Mapping[str, Collection[str]]],
     problems: list[str],
 ) -> TableParts:
     """Every table of the season tables' raw file that belongs to a season page we build.
 
     ``seasons``: each sport's season labels with a page; ``competition_seasons``: competition
-    key -> the seasons it has games or a title in. Refused: Maccabi not exactly once, a competition
+    key -> the seasons it has games or a title in; ``opponents_met``: season label -> the keys of
+    the opponents played. Refused: Maccabi not exactly once, a competition
     the season does not have, a row shape we do not know. Skipped and named: a table of a season
     with no page, a page with no season. Warned: sums that do not add up, an unreadable number, two
     tables of one season, competition and stage.
@@ -442,6 +470,7 @@ def collect(
             competition_seasons,
             teams,
             opponent_lookups,
+            opponents_met,
             problems,
         )
     _duplicates(parts)
@@ -457,6 +486,7 @@ def _add(
     competition_seasons: Mapping[Sport, Mapping[str, Collection[str]]],
     teams: Mapping[Sport, Mapping[str, TeamDraft]],
     opponent_lookups: Mapping[Sport, Lookup],
+    opponents_met: Mapping[Sport, Mapping[str, Collection[str]]],
     problems: list[str],
 ) -> None:
     sport = parsed.sport
@@ -504,7 +534,15 @@ def _add(
             ),
             first_place=parsed.first_place,
             rows=parsed.rows,
-            team_keys=tuple(_team_keys(names, teams[sport], opponent_lookups[sport])),
+            team_keys=tuple(
+                _team_keys(
+                    names,
+                    teams[sport],
+                    opponent_lookups[sport],
+                    SAME_CLUB[sport],
+                    opponents_met[sport].get(label, ()),
+                )
+            ),
             groups=playoffs,
             relegated=relegated,
             test_teams=tests,

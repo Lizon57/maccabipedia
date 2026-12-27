@@ -146,6 +146,7 @@ def build_squad(
             naturalized=profile is not None and profile.naturalized,
             foreign=profile is not None and profile.foreign,
             top_scorer=person_id in top,
+            height_cm=None if profile is None else profile.height_cm,
         )
         key = squad.player_sort_key(
             position, tally.totals.games, scored[person_id], player.person.name
