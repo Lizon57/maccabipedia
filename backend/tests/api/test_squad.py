@@ -17,7 +17,7 @@ from maccabipedia.domain.models import (
     Profile,
     SeasonStaff,
 )
-from tests.dataset.helpers import make_game
+from tests.dataset.helpers import found_of, make_game
 
 KEEPER, STRIKER, DEFENDER, BENCH, UNKNOWN = 1, 2, 3, 4, 5
 NAMES = {
@@ -72,7 +72,8 @@ def squad_of(
     staff: Sequence[SeasonStaff] = (),
     pages: Container[int] = frozenset(),
 ) -> Any:
-    return build_squad(sport, games, boxes, {}, profiles or {}, (), staff, PEOPLE, pages)
+    found = found_of(sport, games, boxes)
+    return build_squad(sport, games, boxes, found, {}, profiles or {}, (), staff, PEOPLE, pages)
 
 
 def football_season() -> tuple[list[Game], dict[int, BoxscoreRows]]:

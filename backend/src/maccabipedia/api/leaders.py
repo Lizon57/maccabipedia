@@ -15,8 +15,8 @@ from maccabipedia.api.schemas.leaders import (
     LeaderRow,
     Leaders,
 )
-from maccabipedia.domain import appearances, leaders
-from maccabipedia.domain.appearances import Appearance
+from maccabipedia.domain import leaders
+from maccabipedia.domain.appearances import Found
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import Competition, Game, Person
@@ -28,33 +28,28 @@ def build_leaders(
     games: Sequence[Game],
     competitions: Mapping[int, Competition],
     boxes: Mapping[int, BoxscoreRows],
+    found: Found,
     people: Mapping[int, Person],
     pages: Container[int],
     named_only: bool,
     top: int | None = None,
-    found_in: Mapping[int, Mapping[int, Appearance]] | None = None,
 ) -> Leaders | None:
     """The leaders of the official ``games``; ``None`` when no list of any is recorded (so there
     is nothing to show). ``named_only`` (the season page): a list recorded in under
     `MIN_SHARE_NAMED` of the kind's games names nobody (`ranked` false). ``top``: send at most
     this many rows a list (`count` stays the true number, `people` holds only the rows sent).
-    ``found_in``: the games' `appearances` by game ID when the caller has them already."""
+    ``found``: the appearances of the games, by game ID."""
     tallies: dict[LeaderKindName, leaders.Tally] = {ALL: leaders.Tally(sport)}
     for game in games:
         competition = competitions[game.competition_id]
         if not competition.is_official:
             continue
         rows = boxes.get(game.id)
-        if rows is None:
-            found: Mapping[int, Appearance] = {}
-        elif found_in is None:
-            found = appearances.appearances(sport, game, rows)
-        else:
-            found = found_in[game.id]
-        took_part = leaders.took_part_in(found.values())
+        of_game = found.get(game.id, {})
+        took_part = leaders.took_part_in(of_game.values())
         countable = {
             person: appearance
-            for person, appearance in found.items()
+            for person, appearance in of_game.items()
             if not is_placeholder_name(people[person].name)
         }
         targets = [tallies[ALL]]

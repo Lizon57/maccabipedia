@@ -17,8 +17,8 @@ from maccabipedia.api.schemas.season import (
     SquadPlayer,
     SquadStaff,
 )
-from maccabipedia.domain import appearances, known, leaders, squad
-from maccabipedia.domain.appearances import Appearance, Totals
+from maccabipedia.domain import known, leaders, squad
+from maccabipedia.domain.appearances import Found, Totals
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import Game, Official, Person, Profile, SeasonStaff
@@ -35,19 +35,10 @@ class _Tally:
     worn: list[tuple[date, int, int | None]] = field(default_factory=list)
 
 
-def _tallies(
-    sport: Sport,
-    games: Sequence[Game],
-    boxes: Mapping[int, BoxscoreRows],
-    found: Mapping[int, Mapping[int, Appearance]] | None,
-) -> dict[int, _Tally]:
+def _tallies(sport: Sport, games: Sequence[Game], found: Found) -> dict[int, _Tally]:
     tallies: dict[int, _Tally] = defaultdict(lambda: _Tally(Totals(sport)))
     for game in games:
-        rows = boxes.get(game.id)
-        if rows is None:
-            continue
-        of_game = appearances.appearances(sport, game, rows) if found is None else found[game.id]
-        for person_id, appearance in of_game.items():
+        for person_id, appearance in found.get(game.id, {}).items():
             tally = tallies[person_id]
             tally.clean_sheets += appearance.clean_sheet
             tally.captain_games += appearance.captain
@@ -114,18 +105,17 @@ def build_squad(
     sport: Sport,
     games: Sequence[Game],
     boxes: Mapping[int, BoxscoreRows],
+    found: Found,
     officials: Mapping[int, Sequence[Official]],
     profiles: Mapping[int, Profile],
     stored_captains: Collection[int],
     staff: Sequence[SeasonStaff],
     people: Mapping[int, Person],
     pages: Container[int],
-    found: Mapping[int, Mapping[int, Appearance]] | None = None,
 ) -> Squad:
-    """The squad of one season. ``games`` are its official games, in date order. ``found``: their
-    `appearances` by game ID when the caller has them already (the season page asks both this and
-    the leaders), else worked out here."""
-    tallies = _tallies(sport, games, boxes, found)
+    """The squad of one season. ``games`` are its official games, in date order; ``found``: their
+    appearances, by game ID."""
+    tallies = _tallies(sport, games, found)
     # Goals (football: known in at least half of his games, D115) or the points of the games he
     # played whose points are recorded: the player page's own rule (T73).
     scored = {

@@ -4,6 +4,7 @@ from datetime import date, timedelta
 
 from maccabipedia.api.assemble import Refs
 from maccabipedia.api.player import SportView, build_player, player_appearances
+from maccabipedia.domain.appearances import Found
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import (
@@ -17,7 +18,7 @@ from maccabipedia.domain.models import (
     Venue,
 )
 from maccabipedia.domain.season_slug import season_years
-from tests.dataset.helpers import make_game
+from tests.dataset.helpers import found_of, make_game
 
 PLAYER = 1
 LEAGUE = Competition(
@@ -85,10 +86,10 @@ def career(captain_games: dict[int, int]) -> tuple[list[Game], dict[int, Boxscor
     return games, boxes
 
 
-def view(boxes: dict[int, BoxscoreRows], stored: dict[str, set[int]]) -> SportView:
+def view(found: Found, stored: dict[str, set[int]]) -> SportView:
     return SportView(
         refs=REFS,
-        boxes=boxes,
+        found=found,
         profiles={},
         known_seasons={season_years(s.label) for s in SEASONS.values()},
         shelves={
@@ -111,11 +112,12 @@ def view(boxes: dict[int, BoxscoreRows], stored: dict[str, set[int]]) -> SportVi
 def test_a_captain_is_the_season_pages_or_a_lineup_captain_in_more_than_five_games() -> None:
     games, boxes = career({1: 6, 2: 5, 3: 0})
     stored = {"2022-23": {PLAYER}}  # the third season's page names him; the first has 6 games
+    found = found_of(Sport.FOOTBALL, games, boxes)
     page = build_player(
         Sport.FOOTBALL,
         PERSON,
-        player_appearances(Sport.FOOTBALL, PLAYER, games, boxes),
-        view(boxes, stored),
+        player_appearances(PLAYER, games, found),
+        view(found, stored),
         [],
         None,
     )
@@ -132,12 +134,13 @@ def test_a_captain_is_the_season_pages_or_a_lineup_captain_in_more_than_five_gam
     assert len(page.periods) == 1 and page.periods[0].current
     assert (page.total.games, page.total.wins, page.numbers) == (13, 13, [7])
 
-    plain = career({1: 5, 2: 5, 3: 0})
+    plain_games, plain_boxes = career({1: 5, 2: 5, 3: 0})
+    plain = found_of(Sport.FOOTBALL, plain_games, plain_boxes)
     nobody = build_player(
         Sport.FOOTBALL,
         PERSON,
-        player_appearances(Sport.FOOTBALL, PLAYER, plain[0], plain[1]),
-        view(plain[1], {}),
+        player_appearances(PLAYER, plain_games, plain),
+        view(plain, {}),
         [],
         None,
     )

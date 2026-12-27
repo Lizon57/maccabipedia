@@ -27,6 +27,7 @@ from maccabipedia.api.season import SeasonRows
 from maccabipedia.api.site import SportRows
 from maccabipedia.api.song import SongIndex
 from maccabipedia.api.store.base import RecordStore
+from maccabipedia.domain.appearances import Found, appearances
 from maccabipedia.domain.enums import HAS_SEASON_TEXT, Sport
 from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import (
@@ -155,6 +156,7 @@ class _SportData:
     seasons: list[Season]  # the listed seasons, oldest first
     achievements: dict[int, list[Achievement]]  # season id -> the season page's title rows
     boxes: dict[int, BoxscoreRows]  # game id -> its boxscore rows (games with player rows)
+    found: Found  # the appearances of the official games with player rows, worked out here once
     officials: dict[int, list[Official]]  # game id -> head coaches (games with no lineup too)
     periods: dict[int, list[Period]]  # game id -> period scores (games with no lineup too)
     profiles: dict[int, Profile]  # person id -> profile
@@ -236,7 +238,12 @@ class StaticStore(RecordStore):
             profiles = {
                 profile.person_id: profile for profile in _read(folder / "profiles.json", Profile)
             }
-            careers = player.sport_careers(sport, games, boxes, refs, people)
+            found = {
+                game.id: appearances(sport, game, boxes[game.id])
+                for game in games
+                if game.id in boxes and refs.competitions[game.competition_id].is_official
+            }
+            careers = player.sport_careers(sport, games, boxes, found, refs, people)
             albums = {
                 album.person_id: album for album in _read(folder / "albums.json", PlayerAlbum)
             }
@@ -246,6 +253,7 @@ class StaticStore(RecordStore):
                 refs,
                 games,
                 boxes,
+                found,
                 people,
                 careers.pages,
                 collectibles.by_club(items, {game.id: game for game in games}, refs),
@@ -258,6 +266,7 @@ class StaticStore(RecordStore):
                 seasons=listed,
                 achievements=dict(achievements),
                 boxes=boxes,
+                found=found,
                 officials=officials,
                 periods=periods,
                 profiles=profiles,
@@ -270,7 +279,7 @@ class StaticStore(RecordStore):
                 careers=careers,
                 view=player.SportView(
                     refs=refs,
-                    boxes=boxes,
+                    found=found,
                     profiles=profiles,
                     known_seasons=careers.known_seasons,
                     shelves=dict(achievements),
@@ -320,6 +329,7 @@ class StaticStore(RecordStore):
             games=data.by_season.get(season.id, []),
             achievements=data.achievements.get(season.id, []),
             boxes=data.boxes,
+            found=data.found,
             officials=data.officials,
             periods=data.periods,
             profiles=data.profiles,

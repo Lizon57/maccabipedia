@@ -3,11 +3,14 @@
 import hashlib
 import json
 import shutil
-from collections.abc import Callable
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
 from maccabipedia.dataset.tables.common import Lookup
+from maccabipedia.domain.appearances import Found, appearances
+from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import Game
 
 FIXTURE_DATA = Path(__file__).parent / "fixtures" / "data"
@@ -28,6 +31,11 @@ def copy_fixture(tmp_path: Path) -> Path:
     target = tmp_path / "data"
     shutil.copytree(FIXTURE_DATA, target)
     return target
+
+
+def found_of(sport: Sport, games: Sequence[Game], boxes: Mapping[int, BoxscoreRows]) -> Found:
+    """The appearances a store keeps (`Found`), of hand-made games and their rows."""
+    return {game.id: appearances(sport, game, boxes[game.id]) for game in games if game.id in boxes}
 
 
 def read(path: Path) -> Any:

@@ -23,6 +23,7 @@ from maccabipedia.api.schemas.opponent import (
     PlaceRecord,
 )
 from maccabipedia.domain import rules
+from maccabipedia.domain.appearances import Found
 from maccabipedia.domain.enums import HomeAway, Sport
 from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import Game, Person, Team
@@ -50,6 +51,7 @@ class OpponentRows:
     teams: Sequence[Team]  # the club's rows (its names), any order
     games: Sequence[Game]  # its official games only, by (played_on, id)
     boxes: Mapping[int, BoxscoreRows]  # game id -> player rows (at least this club's games)
+    found: Found  # the appearances of the official games (at least this club's)
     people: Mapping[int, Person]
     pages: Container[int]  # the people who have a player page
     collectibles: Collectibles  # the club's tickets, posters, programmes and scarves (T57)
@@ -60,6 +62,7 @@ def club_index(
     refs: Refs,
     games: Sequence[Game],
     boxes: Mapping[int, BoxscoreRows],
+    found: Found,
     people: Mapping[int, Person],
     pages: Container[int],
     collectibles: Mapping[int, Collectibles],
@@ -83,6 +86,7 @@ def club_index(
             teams[group_id],
             rows,
             boxes,
+            found,
             people,
             pages,
             collectibles.get(group_id, NONE),
@@ -155,6 +159,7 @@ def _view(name: str | None, games: Sequence[Game], rows: OpponentRows) -> Oppone
             games,
             refs.competitions,
             rows.boxes,
+            rows.found,
             rows.people,
             rows.pages,
             named_only=False,
@@ -226,6 +231,7 @@ def build_leader_list(
         games,
         rows.refs.competitions,
         rows.boxes,
+        rows.found,
         rows.people,
         rows.pages,
         named_only=False,

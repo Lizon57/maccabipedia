@@ -9,8 +9,10 @@ What is *known* in a game (unknown points, goals, assists, cards) is `known.py`.
 """
 
 from collections import defaultdict
-from collections.abc import Collection, Container, Iterable, Mapping
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass, field
+from operator import attrgetter
+from types import MappingProxyType
 
 from maccabipedia.domain import rules
 from maccabipedia.domain.enums import Result, Sport
@@ -28,10 +30,18 @@ from maccabipedia.domain.known import (
 )
 from maccabipedia.domain.models import Game, Lineup
 
+# Game ID, then person ID: the appearances of a sport's official games, worked out once and shared
+# by every answer (nobody changes them). A game with no lineup has no entry.
+type Found = Mapping[int, Mapping[int, Appearance]]
+
 # Football events that show the player was on the pitch (besides starting).
 _ON_PITCH_EVENTS = frozenset({"sub_in", "goal", "assist"})
 _RED_EVENTS = frozenset({"red", "second_yellow"})
 TEN_POINTS = 10  # volleyball: a game with this many points or more counts in `ten_plus`
+_line_stats = attrgetter(*LINE_STATS)
+# Shared by every appearance with no basketball stats: read only.
+_NO_STATS: Mapping[str, int] = MappingProxyType(dict.fromkeys(LINE_STATS, 0))
+_NONE_RECORDED = frozenset[str]()
 
 
 def took_part(sport: Sport, line: Lineup, events: Collection[str]) -> bool:
@@ -79,93 +89,87 @@ class Appearance:
     starters_known: bool = True
 
 
-def appearances(
-    sport: Sport, game: Game, rows: BoxscoreRows, only: Container[int] | None = None
-) -> dict[int, Appearance]:
-    """Every Maccabi person of the game (the opponent's lines are not his), by person ID; with
-    ``only``, just those of them."""
+def appearances(sport: Sport, game: Game, rows: BoxscoreRows) -> dict[int, Appearance]:
+    """Every Maccabi person of the game (the opponent's lines are not his), by person ID, in
+    lineup order. A store works this out once per game and keeps it (`Found`)."""
     events = rows.events_by_line
     clean = rules.is_clean_sheet(game, sport)
-    basketball = sport is Sport.BASKETBALL
-    known_stats = recorded_stats(rows) if basketball else frozenset[str]()
-    recorded_lines = known_stats - {
-        "points"
-    }  # `recorded`: the page stats; points are `Appearance.points`
     football = sport is Sport.FOOTBALL
+    basketball = sport is Sport.BASKETBALL
+    known_stats = recorded_stats(rows) if basketball else _NONE_RECORDED
+    # `recorded`: the page stats; points are `Appearance.points`
+    recorded_lines = known_stats - {"points"}
+    points_known = "points" in known_stats
     known_goals = football and goals_known(game, rows)
     known_assists = not football or assists_known(rows)
     known_cards = not football or cards_known(rows)
     known_starters = not football or starters_known(rows)
     by_person: dict[int, list[Lineup]] = defaultdict(list)
     for line in rows.lineups:
-        if line.side == "maccabi" and (only is None or line.person_id in only):
+        if line.side == "maccabi":
             by_person[line.person_id].append(line)
     found: dict[int, Appearance] = {}
     for person_id, lines in by_person.items():
-        names = {line.line: {e.event for e in events.get(line.line, ())} for line in lines}
-        played = {line.line for line in lines if took_part(sport, line, names[line.line])}
-        mine = [event for line in lines for event in events.get(line.line, ())]
-        goals = [e for e in mine if e.event == "goal" and e.how != "own_goal"]
-        points: list[int | None] = []
-        stats = dict.fromkeys(LINE_STATS, 0)
+        played = False
+        goals = penalties = assists = yellow = red = 0
+        points: int | None = None
+        stats: dict[str, int] | None = None
         for line in lines:
-            if sport is Sport.FOOTBALL:
-                count = sum(
-                    1
-                    for e in events.get(line.line, ())
-                    if e.event == "goal" and e.how != "own_goal"
-                )
-                points.append(count if known_goals else None)
-            elif sport is Sport.BASKETBALL:
+            names: list[str] = []
+            for event in events.get(line.line, ()):
+                name = event.event
+                names.append(name)
+                if name == "goal":
+                    if event.how != "own_goal":
+                        goals += 1
+                        penalties += event.how == "penalty"
+                elif name == "assist":
+                    assists += 1
+                elif name == "yellow":
+                    yellow += 1
+                elif name in _RED_EVENTS:
+                    red += 1
+            on_pitch = took_part(sport, line, names)
+            played = played or on_pitch
+            line_points: int | None = None
+            if basketball:
                 stat_row = rows.basketball.get(line.line)
-                recorded = stat_row is not None and "points" in known_stats and line.played
-                points.append(stat_row.points if recorded and stat_row else None)
-                if line.line in played and stat_row is not None:
-                    for name in LINE_STATS:  # every stored value, recorded game or not
-                        stats[name] += getattr(stat_row, name) or 0
-            else:
+                if stat_row is not None:
+                    if points_known and line.played:
+                        line_points = stat_row.points
+                    if on_pitch:  # every stored value, recorded game or not
+                        if stats is None:
+                            stats = dict.fromkeys(LINE_STATS, 0)
+                        for stat, value in zip(LINE_STATS, _line_stats(stat_row), strict=True):
+                            stats[stat] += value or 0
+            elif not football:
                 volley = rows.volleyball.get(line.line)
-                played_points = None if volley is None or not line.played else volley.points
-                points.append(played_points)
+                if volley is not None and line.played:
+                    line_points = volley.points
+            if line_points is not None:
+                points = (points or 0) + line_points
+        if known_goals:  # football's points are its goals
+            points = goals
         found[person_id] = Appearance(
-            took_part=bool(played),
+            took_part=played,
             started=any(line.starter is True for line in lines),
             captain=any(line.captain for line in lines),
             clean_sheet=clean and any(is_starting_goalkeeper(line) for line in lines),
             numbers=tuple(line.number for line in lines),
-            goals=len(goals),
-            penalties=sum(1 for e in goals if e.how == "penalty"),
-            assists=sum(1 for e in mine if e.event == "assist"),
-            yellow=sum(1 for e in mine if e.event == "yellow"),
-            red=sum(1 for e in mine if e.event in _RED_EVENTS),
-            points=_sum_known(points),
-            stats=stats,
-            recorded=recorded_lines if played else frozenset(),
+            goals=goals,
+            penalties=penalties,
+            assists=assists,
+            yellow=yellow,
+            red=red,
+            points=points,
+            stats=_NO_STATS if stats is None else stats,
+            recorded=recorded_lines if played else _NONE_RECORDED,
             goals_known=known_goals or not football,
             assists_known=known_assists,
             cards_known=known_cards,
             starters_known=known_starters,
         )
     return found
-
-
-def _sum_known(values: Iterable[int | None]) -> int | None:
-    """The sum of the known values; null when none is."""
-    known = [value for value in values if value is not None]
-    return sum(known) if known else None
-
-
-def participants(sport: Sport, rows: BoxscoreRows) -> set[int]:
-    """The Maccabi people who took part in the game (the cheap part of `appearances`)."""
-    events: dict[int, set[str]] = defaultdict(set)
-    if sport is Sport.FOOTBALL:
-        for event in rows.events:
-            events[event.line].add(event.event)
-    return {
-        line.person_id
-        for line in rows.lineups
-        if line.side == "maccabi" and took_part(sport, line, events[line.line])
-    }
 
 
 @dataclass

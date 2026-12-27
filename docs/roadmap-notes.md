@@ -19,12 +19,6 @@ Only the owner edits the wiki; a fix arrives with the next export.
 - **Game page 51755** (25-03-1960, `הפועל תל אביב`): player 841's line says he did not play but holds 5 points; the score adds up without them.
 - **Album categories** (T51; `mp-data build` lists them all): misspelled names ("ארהם גרנט", "אוסאמה חליאלה", "שחקן2=אבי כהן") match nobody, so those files are not counted.
 
-## T99 Faster opponent pages
-
-- **Measured** (2026-12-27, best of 3, in process): football 595 363 ms, basketball 528 233, volleyball 632 173; slowest season 129; one full leaders list 139.
-- 87% of an opponent page is `build_leaders`, over half of the total `appearances()`, the same games again on each call. Keep each game's result once in the store, for the opponent, season and player pages, the leaders list, then T44 and T93.
-- **Target:** every page under 100 ms. Measure start time (10 s today, limit 30) and memory (about 600 MB) before and after: once at the start or on first use.
-
 ## T98 Update `README.md`
 
 - Owner, 2026-12-27. Today it names only `CLAUDE.md` and the agents: no `frontend/`, `backend/`, `data/`, nor how to start (`pnpm dev`). Point to the docs, never copy them (`architecture.md`, `docs/README.md`).
@@ -37,7 +31,7 @@ Only the owner edits the wiki; a fix arrives with the next export.
 
 ## T93 Most titled players
 
-- **One number:** as on his player page, every official title of a season he took part in (`api/player.py`). Move that rule to one place; count in T44's pass over the players.
+- **One number:** as on his player page, every official title of a season he took part in (`api/player.py`). Move that rule to one place; count in T44's pass over the players; who took part in a season comes from `found` (D183).
 - **Promotions** count on the player page but not in the cabinet (D151, D174): one rule, or a line to explain.
 - **Ask the owner:** is one game in the season enough?
 - **Measure first:** title seasons with no lineups undercount early players.
@@ -46,7 +40,7 @@ Only the owner edits the wiki; a fix arrives with the next export.
 
 - The wiki's profile has "אירועים בולטים": debut, first win, first goal, last game. Official games only; a current player has a latest game, not a last one.
 - **First goal or basket** is left out when an earlier game he played has no recorded scorers (D152). Volleyball points are partial too: measure first, for the best scoring game as well.
-- Not his full list of games (T13, T71). `PlayerRows` already holds his games and their box scores: new fields only. Room: player pages, 40 KB.
+- Not his full list of games (T13, T71). `PlayerRows` already holds his games, their box scores and what he did in each (`view.found`, D183: do not count again): new fields only. Room: player pages, 40 KB.
 
 ## T81 The season's story
 
@@ -58,7 +52,7 @@ Only the owner edits the wiki; a fix arrives with the next export.
 
 - **One page for all branches** (`/players`, branch as `?sport=`), as in the menu, its name for all and a ball for one (D157); settled in the mockups. Goals and points do not mix: for all branches, perhaps only name, seasons, games.
 - Each row: his seasons, games and goals / points; also turns on the player page's breadcrumb; no export. No rule in `page-exists.ts` (T18), nothing in `/api/pages`; an unknown `?sport=` is handled as on `/songs`.
-- 803 football, 416 basketball, 268 volleyball players; football's list is 162 KB of JSON, so a page shows about 50. Count once at the API's start, never per request, in one pass T93 shares (about 5 s more; at most 9.8, the time to build every player page; limit 30 s).
+- 803 football, 416 basketball, 268 volleyball players; football's list is 162 KB of JSON, so a page shows about 50. Count once at the API's start from `found` (D183), never calling `appearances()` again, in one pass T93 shares; measure the added time (the start is 10 s now, limit 30).
 - **Filters as in T50** (D135, D137): the API answers the whole list, the web server filters it from the address (`?sport=…&q=…&position=…&decade=…&sort=…&show=100`). The box logic of `songs/filter-box.tsx` (typing delay, quick presses, Back) moves to a shared hook. Search covers foreign names too (742 players).
 - **For the mockups:** "ללא עמדה" is 107 football, 60 basketball, 76 volleyball players; goalkeepers have clean sheets and need a place when sorted by goals; unknown clean sheets (D165) need a place in that sort; volleyball points are often partial (`*`); old football goals are "–" or carry `*` (D152); a decade means he played in it; the list must not open with the 162 players of one game.
 - **While filtering (T61):** `ui/list-wait` always draws ten picture cards: add grey rows, for this list and T58's. Wrap the results in it with the list's own words, its "show more" parameter in `keep`; its own `error.tsx` in a route group (as `songs/(portal)/`): `/players/<id>` sits below it.
@@ -86,7 +80,7 @@ The full logo is unreadable at tab size: show the owner its star (needs a third 
 
 ## T67 Test site
 
-- The API held about 600 MB locally: size the server for it. Decides where logs are kept, how long, and their rotation; collect stderr too (Next's own errors, crashes; D148). Sends HSTS where TLS ends (Caddy or Cloudflare), short `max-age` first; starts the API without `--docs` (T52). Pages hold nothing personal: measure a short cache, and Brotli (Next's server gives gzip only; before T73 and T84 basketball 2011/12 was 39.8 KB in gzip, 33.8 in Brotli 4, 30.5 in Brotli 5: measure again).
+- The API holds 563 MB just after loading (T99), before any request or T44's list: leave room. Its start takes 10 s on the owner's computer, so a deploy waits for it to answer before sending traffic. Decides where logs are kept, how long, and their rotation; collect stderr too (Next's own errors, crashes; D148). Sends HSTS where TLS ends (Caddy or Cloudflare), short `max-age` first; starts the API without `--docs` (T52). Pages hold nothing personal: measure a short cache, and Brotli (Next's server gives gzip only; before T73 and T84 basketball 2011/12 was 39.8 KB in gzip, 33.8 in Brotli 4, 30.5 in Brotli 5: measure again).
 
 ## T09 All seasons
 
@@ -119,7 +113,7 @@ The full logo is unreadable at tab size: show the owner its star (needs a third 
 - **T69:** the links of the sticker and photo tiles on the player page (T51) belong here too. The owner first agrees how items open; pictures from T53's storage. Then T57's tiles get their addresses from the stored rows (files, names), no new export; stickers and photos need one, as `albums.json` holds only counts. In `collect-tiles.module.css` three pairs of tiles repeat their colours: name the three grounds once. Originals: tickets 1.2 GB, programmes 180 MB, posters 114 MB (sizes T53 too). With a list page per kind it turns on the menu's "כרטיסים ומנויים", "כרזות", "קלפים ומדבקות".
 - **T34:** as T30's canvas: the coach's photo replaces the silhouette, the team photo sits beside the staff card (under it on phones); no photo, no change. 66 of 103 coaches (8.8 MB) and 123 of 231 seasons (138 MB) have a photo, as originals, no licence or credit in the files checked.
 - **T28:** the page name in `profiles.json` becomes the display name. 2 names appear in two sports (`אורי כהן`, `נוימן`). A retired ID's `/players/<id>` answers 301 to the kept one, so the gate must know retired IDs (today: 404); a merged person needs one page with a section per sport (`features.md`; with one ID in two sports, `RecordStore.player()` shows only the last in `Sport` order). Two keys on one ID (D57) is built here: `IdRegistry` refuses it today, and it takes the highest ID in use plus one, so a retired ID stays recorded, or the highest is handed out again; write through `output.write_registry` / `publish_registry` (D109). The spelling tie rule is D156's.
-- **Postgres:** `schema/` first follows D95's departures. The season and player rows still carry whole-sport lookups (`boxes`, `profiles`) and `song_index()` returns every song in memory: narrow them when the store is built. The menu and the sport counts read every game of a sport (`api/site.py`): give them a small query.
+- **Postgres:** `schema/` first follows D95's departures. The season and player rows still carry whole-sport lookups (`boxes`, `profiles`, `found`) and `song_index()` returns every song in memory: narrow them when the store is built. The menu and the sport counts read every game of a sport (`api/site.py`): give them a small query. Add a store contract test: `found` holds every official game with player rows, in the season, opponent and player rows (a missing one reads as nobody played, with no error; `api.md`, D183).
 - **Coach page:** names link to it from the staff card and the game page (`TeamHeading`, `CoachesCard`); no export; needs a rule in `page-exists.ts` (T18). The menu's "אנשי צוות" (football and volleyball only) needs a list page.
 - **Competition and venue pages:** one page per group of names (D140); a rule in `page-exists.ts` (T18). The menu's "מפעלים" and "מתקנים" need a list page each.
 - **Site search:** a browser test for the header's search row on focus (T17's hand list).
@@ -127,4 +121,4 @@ The full logo is unreadable at tab size: show the owner its star (needs a third 
 
 ## Dropped by health reviews, to revisit
 
-build problems as records (at sync); a season page by competition (T21, owner); `data/` growing with every re-export (8 MB packed, T12); relaxing the no-`Date` rule; search-engine basics (launch phase); back-end naming polish, one breadcrumb type, per-page labels and `nav.ts` using `params.ts` (when next touched); subfolders in `components/game/` at a second user; one shared state for the contents list, folds and tabs; the 503 page's words in `labels.ts`; splitting `labels.ts` (still readable); Back onto a `#` entry: one typed by hand shows the wrong page, and from another page it lands at the target, not at the reader's place (T59); a refresh while offline (needs a service worker, T61); one retry helper for `page-wait` and `list-wait` at a third user (T66); the scroll hint, twice in CSS, at a third user; the heroes' same rows, with the coach or competition page; `DataTable`'s ten options, at the next one.
+build problems as records (at sync); a season page by competition (T21, owner); `data/` growing with every re-export (8 MB packed, T12); relaxing the no-`Date` rule; search-engine basics (launch phase); back-end naming polish, one breadcrumb type, per-page labels and `nav.ts` using `params.ts` (when next touched); subfolders in `components/game/` at a second user; one shared state for the contents list, folds and tabs; the 503 page's words in `labels.ts`; splitting `labels.ts` (still readable); Back onto a `#` entry: one typed by hand shows the wrong page, and from another page it lands at the target, not at the reader's place (T59); a refresh while offline (needs a service worker, T61); one retry helper for `page-wait` and `list-wait` at a third user (T66); the scroll hint, twice in CSS, at a third user; the heroes' same rows, with the coach or competition page; `DataTable`'s ten options, at the next one; `value_of` (`domain/leaders.py`) gives goals for a football list it does not know: name `goals` and raise on the rest, when a football list is added (T99).

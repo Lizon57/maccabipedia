@@ -9,7 +9,6 @@ from maccabipedia.domain.appearances import (
     Appearance,
     Totals,
     appearances,
-    participants,
 )
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.known import (
@@ -232,8 +231,6 @@ def test_the_opponents_lines_are_nobodys() -> None:
     rows = BoxscoreRows(lineups=lines, season_start=2000)
     game = make_game(score_maccabi=1, score_opponent=0)
     assert set(appearances(Sport.FOOTBALL, game, rows)) == {PLAYER}
-    assert participants(Sport.FOOTBALL, rows) == {PLAYER}
-    assert set(appearances(Sport.FOOTBALL, game, rows, only={OTHER})) == set()
 
 
 def basketball_game(*per_line: BasketballLine) -> tuple[Any, BoxscoreRows]:

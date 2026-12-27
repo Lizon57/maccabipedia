@@ -12,7 +12,8 @@ from maccabipedia.api.assemble import Refs
 from maccabipedia.api.schemas.common import Collectibles
 from maccabipedia.api.schemas.season import SeasonGames, TableGroup, TableRow, TableWindow
 from maccabipedia.api.schemas.season import SeasonTable as SeasonTableAnswer
-from maccabipedia.domain import appearances, league_table, shelf
+from maccabipedia.domain import league_table, shelf
+from maccabipedia.domain.appearances import Found
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import (
@@ -39,6 +40,7 @@ class SeasonRows:
     games: Sequence[Game]  # the season's, in date order
     achievements: Sequence[Achievement]  # the season's rows of the wiki's `הישגים`, all of them
     boxes: Mapping[int, BoxscoreRows]  # game id -> player rows (at least this season's games)
+    found: Found  # the appearances of the official games (at least this season's)
     officials: Mapping[int, Sequence[Official]]  # game id -> head coaches
     periods: Mapping[int, Sequence[Period]]  # game id -> stored quarters or sets (no lineup needed)
     profiles: Mapping[int, Profile]  # person id -> profile
@@ -115,12 +117,6 @@ def build_season(rows: SeasonRows) -> SeasonGames | None:
     index = ids.index(rows.season.id)
     refs = rows.refs
     official = [game for game in rows.games if refs.competitions[game.competition_id].is_official]
-    # The squad and the leaders both read the appearances of the official games: worked out once.
-    found = {
-        game.id: appearances.appearances(rows.sport, game, rows.boxes[game.id])
-        for game in official
-        if game.id in rows.boxes
-    }
     return SeasonGames(
         sport=rows.sport,
         season=assemble.season_ref(rows.season),
@@ -134,13 +130,13 @@ def build_season(rows: SeasonRows) -> SeasonGames | None:
             rows.sport,
             official,
             rows.boxes,
+            rows.found,
             rows.officials,
             rows.profiles,
             rows.captains,
             rows.staff,
             rows.people,
             rows.pages,
-            found,
         ),
         tables=[_table(rows, table) for table in rows.tables],
         leaders=leaders.build_leaders(
@@ -148,10 +144,10 @@ def build_season(rows: SeasonRows) -> SeasonGames | None:
             official,
             refs.competitions,
             rows.boxes,
+            rows.found,
             rows.people,
             rows.pages,
             named_only=True,
-            found_in=found,
         ),
         numbers=numbers.build_numbers(rows.sport, rows.games, refs, rows.boxes, rows.periods),
         collectibles=rows.collectibles,

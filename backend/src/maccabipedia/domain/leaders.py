@@ -56,8 +56,11 @@ def value_of(sport: Sport, stat: str, appearance: Appearance) -> int:
     if stat == "points":
         return appearance.points or 0
     if sport is Sport.FOOTBALL:  # goals, assists, yellow: of the games the stat is known in
-        known = {"assists": appearance.assists_known, "yellow": appearance.cards_known}
-        return int(getattr(appearance, stat)) if known.get(stat, True) else 0
+        if stat == "assists":
+            return appearance.assists if appearance.assists_known else 0
+        if stat == "yellow":
+            return appearance.yellow if appearance.cards_known else 0
+        return appearance.goals
     return appearance.stats[stat]
 
 

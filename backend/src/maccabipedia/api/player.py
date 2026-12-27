@@ -1,7 +1,7 @@
 """A player's career (T29): the rows of his official games -> the `PlayerPage` response model.
 
 Store-agnostic and pure (D65): a store passes the player's official games (those in which he has
-a Maccabi line) with their boxscore rows, and the lookups. What he did in a game is
+a Maccabi line) with their appearances, and the lookups. What he did in a game is
 `domain/appearances.py`; periods, titles and the order of rows are `domain/career.py`. Who has
 a page, and which seasons count as known, is `sport_careers`, asked once per sport at load.
 """
@@ -29,8 +29,8 @@ from maccabipedia.api.schemas.player import (
     TitleGroup,
     VolleyballTotals,
 )
-from maccabipedia.domain import appearances, career, rules, shelf, squad
-from maccabipedia.domain.appearances import Appearance, Totals
+from maccabipedia.domain import career, rules, shelf, squad
+from maccabipedia.domain.appearances import Appearance, Found, Totals
 from maccabipedia.domain.enums import CompetitionKind, Sport
 from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import (
@@ -51,7 +51,7 @@ class SportView:
     """What a player's page needs from his sport's data (a store fills it)."""
 
     refs: Refs
-    boxes: Mapping[int, BoxscoreRows]
+    found: Found  # the appearances of the official games
     profiles: Mapping[int, Profile]
     known_seasons: Collection[career.SeasonKey]  # seasons with a full Maccabi lineup somewhere
     shelves: Mapping[int, Sequence[Achievement]]  # season id -> its achievement rows
@@ -72,6 +72,7 @@ def sport_careers(
     sport: Sport,
     games: Sequence[Game],
     boxes: Mapping[int, BoxscoreRows],
+    found: Found,
     refs: Refs,
     people: Mapping[int, Person],
 ) -> Careers:
@@ -92,7 +93,7 @@ def sport_careers(
             continue
         for person_id in {line.person_id for line in lines}:
             player_games[person_id].append(game)
-        took_part |= appearances.participants(sport, rows)
+        took_part.update(person for person, each in found[game.id].items() if each.took_part)
     pages = frozenset(
         person_id for person_id in took_part if not is_placeholder_name(people[person_id].name)
     )
@@ -113,7 +114,7 @@ class PlayerRows:
 
 def build_page(rows: PlayerRows) -> PlayerPage | None:
     """The player's page; ``None`` when he took part in no game (he has no page)."""
-    appeared = player_appearances(rows.sport, rows.person.id, rows.games, rows.view.boxes)
+    appeared = player_appearances(rows.person.id, rows.games, rows.view.found)
     return build_player(rows.sport, rows.person, appeared, rows.view, rows.songs, rows.album)
 
 
@@ -366,10 +367,7 @@ def build_player(
 
 
 def player_appearances(
-    sport: Sport, person_id: int, games: Sequence[Game], boxes: Mapping[int, BoxscoreRows]
+    person_id: int, games: Sequence[Game], found: Found
 ) -> list[tuple[Game, Appearance]]:
     """What the person did in each of the games (all of which have his Maccabi line)."""
-    return [
-        (game, appearances.appearances(sport, game, boxes[game.id], (person_id,))[person_id])
-        for game in games
-    ]
+    return [(game, found[game.id][person_id]) for game in games]

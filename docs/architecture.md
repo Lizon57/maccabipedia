@@ -34,6 +34,7 @@ Next.js site (127.0.0.1:3000)   proxy.ts (gate) -> pages, rendered per request, 
 
 - Read only, JSON, `StaticStore` in memory behind a `Store` protocol; the contract is `backend/openapi.json`.
 - At start it checks the manifest, the format version, every file's hash and that each file fits its model; the row rules are the build's and CI's (`mp-data check`, D112). It holds no file after, so a new build is picked up by a restart.
+- It also works out every official game's appearances at start, so no request does (D183; `api.md`, Structure). Whole wiki, 2026-12-27: start about 10 s, memory about 563 MB; both grow with the games.
 - `/api/health` answers `status`, `data_version` and `openapi_sha256` (D85); `/api/menu` and `/api/pages` are the site's small answers for the menu and the list of existing pages.
 
 ## The site (`frontend/`)

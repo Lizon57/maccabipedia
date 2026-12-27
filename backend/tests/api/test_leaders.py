@@ -3,12 +3,12 @@
 from datetime import date, timedelta
 from typing import Any
 
-from maccabipedia.api.leaders import build_leaders as build_season_leaders
+from maccabipedia.api.leaders import build_leaders as api_build_leaders
 from maccabipedia.api.schemas.leaders import LeaderKind, Leaders
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import BasketballLine, Competition, FootballEvent, Lineup, Person
-from tests.dataset.helpers import make_game
+from tests.dataset.helpers import found_of, make_game
 
 LEAGUE, CUP, INTERNATIONAL, SUPER_CUP, FRIENDLY = 1, 2, 3, 4, 5
 NAMES = {1: "אבי", 2: "בני", 3: "גדי", 4: "דני", 5: "לא ידוע"}
@@ -41,9 +41,19 @@ COMPETITIONS = {
 }
 
 
-def build_leaders(*args: Any, **kwargs: Any) -> Leaders | None:
+def build_leaders(
+    sport: Sport,
+    games: list[Any],
+    competitions: dict[int, Competition],
+    boxes: dict[int, BoxscoreRows],
+    people: dict[int, Person],
+    pages: set[int],
+    **kwargs: Any,
+) -> Leaders | None:
     """The opponent page's way (every list ranked); a test of the season page says `named_only`."""
-    return build_season_leaders(*args, **{"named_only": False, **kwargs})
+    found = found_of(sport, games, boxes)
+    options = {"named_only": False, **kwargs}
+    return api_build_leaders(sport, games, competitions, boxes, found, people, pages, **options)
 
 
 def game(game_id: int, competition_id: int) -> Any:
@@ -214,13 +224,11 @@ def test_a_season_names_nobody_in_a_list_recorded_in_under_80_percent_of_the_gam
     # 5 games, appearances recorded in 4 of them (80%: named), a fifth game with no boxscore
     games = [game(n, LEAGUE) for n in range(1, 6)]
     boxes = {n: BoxscoreRows(season_start=2000, lineups=[lineup(n, 1, 1)]) for n in range(1, 5)}
-    found = build_season_leaders(
-        Sport.FOOTBALL, games, COMPETITIONS, boxes, PEOPLE, {1}, named_only=True
-    )
+    found = build_leaders(Sport.FOOTBALL, games, COMPETITIONS, boxes, PEOPLE, {1}, named_only=True)
     assert found is not None
     named = next(i for i in kind(found, "all").lists if i.stat == "appearances")
     assert (named.ranked, named.recorded, named.count) == (True, 4, 1)
-    few = build_season_leaders(
+    few = build_leaders(
         Sport.FOOTBALL, games, COMPETITIONS, {1: boxes[1], 2: boxes[2], 3: boxes[3]}, PEOPLE, {1},
         named_only=True,
     )  # fmt: skip

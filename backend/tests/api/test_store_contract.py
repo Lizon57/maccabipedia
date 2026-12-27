@@ -16,12 +16,13 @@ from typing import Any
 import pytest
 
 from maccabipedia.api import assemble
+from maccabipedia.api import player as player_page
 from maccabipedia.api.schemas.common import SEASON_SLUG_PATTERN, Score
 from maccabipedia.api.schemas.game import Boxscore, GameDetail
 from maccabipedia.api.store.base import Store
 from maccabipedia.api.store.static import StaticStore
 from maccabipedia.dataset import validate
-from maccabipedia.domain import shelf
+from maccabipedia.domain import appearances, shelf
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import Achievement, Competition, Game
 from maccabipedia.domain.season_slug import season_slug
@@ -626,3 +627,25 @@ def test_a_season_with_no_table_has_none(store: Store) -> None:
     for sport, slug in ((Sport.BASKETBALL, "2011-12"), (Sport.FOOTBALL, "1993-94")):
         page = store.season_games(sport, slug)
         assert page is not None and page.tables == []
+
+
+def test_no_page_works_out_the_appearances_again_after_the_start(
+    sample_store: StaticStore, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def refuse(**_: object) -> None:
+        raise AssertionError("appearances() was called by a request (T99)")
+
+    # `appearances()` builds every `Appearance`, however the caller imported it
+    monkeypatch.setattr(appearances, "Appearance", refuse)
+    asked: list[object] = []
+    for sport in Sport:
+        rows = sample_store.sport_rows(sport)
+        asked += [sample_store.opponent(sport, club) for club in rows.opponents]
+        asked += [sample_store.season_games(sport, season_slug(s.label)) for s in rows.seasons]
+        for person in rows.pages:
+            found = sample_store.player_rows(sport, person)
+            assert found is not None
+            asked.append(player_page.build_page(found))
+    club = next(iter(sample_store.sport_rows(Sport.FOOTBALL).opponents))
+    asked.append(sample_store.opponent_leaders(Sport.FOOTBALL, club, "all", "appearances", None))
+    assert asked and all(answer is not None for answer in asked)
