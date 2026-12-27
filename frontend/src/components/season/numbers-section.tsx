@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react";
 import { EventIcon } from "@/components/ui/event-icons";
 import { KindTabs } from "@/components/ui/kind-tabs";
-import { PageColumn } from "@/components/ui/page-column";
 import { SectionCard } from "@/components/ui/section-card";
 import { cx } from "@/lib/cx";
 import { formatNumber } from "@/lib/format";
@@ -175,22 +174,20 @@ function Panel({ kind }: { kind: NumbersKindModel }) {
 export function NumbersSection({ model }: { model: NumbersModel }) {
   const [only] = model.kinds;
   return (
-    <PageColumn className={styles.root}>
-      <SectionCard id={NUMBERS_HEADING} title={model.title} bar fold={{ count: null }}>
-        {!model.tabs && only !== undefined ? (
-          <Panel kind={only} />
-        ) : (
-          <KindTabs
-            label={NUMBERS_TABS_LABEL}
-            tabs={model.kinds.map((kind) => ({
-              kind: kind.kind,
-              id: kind.panelId,
-              label: kind.label,
-              content: <Panel kind={kind} />,
-            }))}
-          />
-        )}
-      </SectionCard>
-    </PageColumn>
+    <SectionCard id={NUMBERS_HEADING} title={model.title} fold={{ count: null }}>
+      {!model.tabs && only !== undefined ? (
+        <Panel kind={only} />
+      ) : (
+        <KindTabs
+          label={NUMBERS_TABS_LABEL}
+          tabs={model.kinds.map((kind) => ({
+            kind: kind.kind,
+            id: kind.panelId,
+            label: kind.label,
+            content: <Panel kind={kind} />,
+          }))}
+        />
+      )}
+    </SectionCard>
   );
 }

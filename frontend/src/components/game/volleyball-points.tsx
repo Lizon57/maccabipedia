@@ -154,7 +154,7 @@ export function VolleyballPoints({ model }: { model: VolleyballModel }) {
     ),
   }));
   return (
-    <SectionCard id={TITLE_ID} title="שחקנים" bare>
+    <SectionCard id={TITLE_ID} title="שחקנים">
       {single ? (
         <div>{tabs[0]?.content}</div>
       ) : (

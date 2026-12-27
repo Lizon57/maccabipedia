@@ -18,14 +18,14 @@ test.describe("the scroll hint", () => {
         const overflows = await region.evaluate((el) => el.scrollWidth > el.clientWidth);
         const hint = region.locator("xpath=preceding-sibling::p");
         seen[width] = await hint.isVisible();
-        // The hint is there exactly while there is something to scroll to (and this box is
-        // narrower than the wide table's own width).
-        if (width < 1280) expect(overflows, `overflow at ${width}`).toBe(true);
+        // The hint is there exactly while there is something to scroll to.
+        expect(seen[width], `hint at ${width}`).toBe(overflows);
+        if (width === 390) expect(overflows, "overflow at 390").toBe(true);
       } finally {
         await close();
       }
     }
-    expect(seen).toEqual({ 390: true, 768: true, 1280: false });
+    expect(seen[1280]).toBe(false);
   });
 
   test("hides once a table fits, though the window is narrow", async ({ browser }) => {

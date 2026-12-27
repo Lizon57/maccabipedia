@@ -27,7 +27,7 @@ export function ExtraSection({
   const picture = songPicture(extra.image);
   if (!extraShows(extra)) return null;
   return (
-    <SectionCard id={`extra-${index + 1}-heading`} title={extra.title} bar>
+    <SectionCard id={`extra-${index + 1}-heading`} title={extra.title}>
       <div className={styles.body}>
         {picture !== null && (
           // biome-ignore lint/performance/noImgElement: our own small file in public/, sized by its table

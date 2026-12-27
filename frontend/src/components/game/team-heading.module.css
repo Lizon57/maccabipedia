@@ -9,15 +9,15 @@
 .name {
   margin: 0;
   color: var(--color-fg-strong);
-  font-size: var(--text-base);
-  font-weight: 800;
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
 }
 
 .coach {
   margin: 0;
   color: var(--color-fg-secondary);
-  font-size: var(--text-xs);
-  line-height: 1.6;
+  font-size: var(--text-small);
+  line-height: var(--line-reading);
 }
 
 /* The tabs name the team below 48rem; without scripts there are none. */

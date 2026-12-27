@@ -99,7 +99,7 @@
 
 .word {
   font-family: inherit;
-  font-weight: 800;
+  font-weight: var(--weight-bold);
   text-anchor: middle;
   direction: rtl;
 }

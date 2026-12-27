@@ -89,7 +89,6 @@ export function WordsSection({ page }: { page: SongPage }) {
     <SectionCard
       id={WORDS_ID}
       title="מילים"
-      bar
       action={chords === null ? undefined : <ChordsSwitch />}
     >
       <div className={styles.paper}>

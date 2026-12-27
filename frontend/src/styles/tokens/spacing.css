@@ -11,3 +11,15 @@
 
   --touch-target: 44px;
 }
+
+/* Between the sections of a page; inside a section the gap is --space-3. */
+:root {
+  --section-gap: var(--space-6);
+  --card-padding: var(--space-3);
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --card-padding: var(--space-4);
+  }
+}

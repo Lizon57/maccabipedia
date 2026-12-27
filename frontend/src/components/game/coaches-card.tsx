@@ -7,7 +7,7 @@ import styles from "./coaches-card.module.css";
 export function CoachesCard({ lines }: { lines: CoachLine[] }) {
   if (lines.length === 0) return null;
   return (
-    <SectionCard id="coaches-title" title={lines.length === 1 ? "מאמן" : "מאמנים"}>
+    <SectionCard id="coaches-title" title={lines.length === 1 ? "מאמן" : "מאמנים"} card>
       <ul className={styles.list}>
         {lines.map((line) => (
           <li key={line.side} className={styles.line}>

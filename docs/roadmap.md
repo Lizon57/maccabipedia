@@ -4,7 +4,7 @@ Always 10 open tasks. The user picks one; its owner runs it (`CLAUDE.md`). Its n
 
 - **Priority:** 1 = next, agreed by the tech lead and product manager. **Owner:** product or tech. **Need:** must / should / nice. **Effort:** S (a day or less) / M (a few days) / L (a week+).
 - **Parked:** candidates outside the 10, in order; the first come back at next refill.
-- **Health review** every 3 finished tasks. Last: T84, 2026-12-26; 1 finished since.
+- **Health review** every 3 finished tasks. Last: T84, 2026-12-26; 2 finished since.
   - Dropped, to revisit: `roadmap-notes.md`, end.
   - Open owner decisions: O3, is the API public (if not, block the `/api/*` rewrite in production).
 
@@ -12,16 +12,16 @@ Always 10 open tasks. The user picks one; its owner runs it (`CLAUDE.md`). Its n
 
 | Priority | ID | Task | Owner | Need | Effort | Status |
 |---|---|---|---|---|---|---|
-| 1 | T82 | **Player height and table links (גובה וקישורים בטבלאות).** Height on squad cards (basketball, volleyball), and the missing opponent links in basketball season tables. No export. | product | should | S | open |
-| 2 | T88 | **Large text and a safer small export.** With text at 200% on a phone no page scrolls sideways, with a browser test per page type; `export --only` saves its manifest after each file. | tech | should | S | open |
-| 3 | T51 | **Songs on the player page (שירים בעמוד השחקן).** The player's songs on their page, on today's song tile; no songs, no section. No export. | product | should | S | open |
-| 4 | T89 | **Collectibles on the game page (פריטי אספנות בעמוד המשחק).** How many posters, tickets, programmes and scarves that game has, only the kinds it has; no items, no section. No export, pictures or links. | product | should | S | open |
-| 5 | T75 | **Titles (כל התארים)** at `/titles`: every official title, by branch and competition, with a count, each year linking to its season; mockups first. One new API endpoint; turns on the menu's "תארים". | product | should | S | open |
-| 6 | T44 | **Players list (כל השחקנים)** at `/players`: every player, found by name, sorted, filtered by branch, position or decade; mockups first. One new API endpoint; turns on the menu's "שחקנים". | product | should | M | open |
-| 7 | T81 | **The season's story (סיכום העונה).** The opening of the wiki's own season summary on the season page, for the 58 seasons that have one; no story, no section. Where the rest is read is settled with the owner in mockups; no photos (T53, D27). | product | should | M | open |
-| 8 | T33 | **Home page (דף הבית)** at `/`: the owner picks from three mockups on real data, with "היום לפני…", the latest seasons and last games per sport. One new API endpoint. | product | should | M | open |
-| 9 | T70 | **Tab icon and link preview (סמל הלשונית).** Our icon in browser tabs and on a phone's home screen (today `/favicon.ico` is a 404); title, line and picture when a page is shared; the owner picks the icon. Before T67. | product | should | S | open |
-| 10 | T45 | **What the header info bar shows (פס הנתונים).** Agree with the owner which facts the dark bar shows per page and sport, in what order, then build; not the song page. | product | should | S | open |
+| 1 | T51 | **Songs on the player page (שירים בעמוד השחקן).** The player's songs on their page, on today's song tile; no songs, no section. No export. | product | should | S | open |
+| 2 | T75 | **Titles (כל התארים)** at `/titles`: every official title, by branch and competition, with a count, each year linking to its season; mockups first. One new API endpoint; turns on the menu's "תארים". | product | should | M | open |
+| 3 | T45 | **What the header info bar shows (פס הנתונים).** Agree with the owner which facts the dark bar shows per page and sport, in what order, then build; not the song page. | product | should | S | open |
+| 4 | T33 | **Home page (דף הבית)** at `/`: the owner picks from three mockups on real data, with "היום לפני…", the latest seasons and last games per sport. One new API endpoint. | product | should | M | open |
+| 5 | T44 | **Players list (כל השחקנים)** at `/players`: every player, found by name, sorted, filtered by branch, position or decade; mockups first. One new API endpoint; turns on the menu's "שחקנים". | product | should | M | open |
+| 6 | T82 | **Player height and table links (גובה וקישורים בטבלאות).** Height on squad cards (basketball, volleyball), and the missing opponent links in basketball season tables. No export. | product | should | S | open |
+| 7 | T89 | **Collectibles on the game page (פריטי אספנות בעמוד המשחק).** How many posters, tickets, programmes and scarves that game has, only the kinds it has; no items, no section. No export, pictures or links. | product | should | S | open |
+| 8 | T88 | **Large text and a safer small export.** The 200% text test also covers opponent pages, the songs portal, and football and volleyball games, and a phone's header chips fit; `export --only` saves its manifest after each file. | tech | should | S | open |
+| 9 | T81 | **The season's story (סיכום העונה).** The opening of the wiki's own season summary on the season page, for the 58 seasons that have one; no story, no section. Where the rest is read is settled with the owner in mockups; no photos (T53, D27). | product | should | M | open |
+| 10 | T70 | **Tab icon and link preview (סמל הלשונית).** Our icon in browser tabs and on a phone's home screen (today `/favicon.ico` is a 404); title, line and picture when a page is shared; the owner picks the icon. Before T67. | product | should | S | open |
 
 ## Parked
 
@@ -58,7 +58,6 @@ Owner, need, effort.
 
 | ID | Task | Done on |
 |---|---|---|
-| T74 | The wiki's menu, a ball per branch | 2026-12-26 |
 | T76 | Faster site | 2026-12-26 |
 | T78 | Season tables | 2026-12-26 |
 | T79 | Season numbers | 2026-12-26 |
@@ -68,5 +67,6 @@ Owner, need, effort.
 | T86 | A profile photo in the player hero | 2026-12-26 |
 | T84 | Room on season pages | 2026-12-26 |
 | T57 | Collectible numbers | 2026-12-27 |
+| T90 | One order for text sizes and spacing | 2026-12-27 |
 
 Earlier tasks: git history; each decision row names its task.

@@ -1,5 +1,5 @@
-.root {
-  padding-block: var(--space-6) var(--space-7);
+.panels {
+  min-inline-size: 0;
   --unknown-color: var(--color-fg-muted);
   /* A card with no page to link to stays as readable as the others. */
   --muted-text: var(--color-fg);
@@ -19,7 +19,7 @@
   padding: 0 var(--space-2) var(--space-1);
   border-block-end: 3px solid var(--color-bg-brand);
   color: var(--color-fg-brand);
-  font-size: var(--text-base);
+  font-size: var(--text-title);
 }
 
 .grid {
@@ -49,5 +49,5 @@
 /* The line under the bar of a season with no game at all. */
 .empty {
   margin: 0;
-  font-size: var(--text-md);
+  font-size: var(--text-body);
 }

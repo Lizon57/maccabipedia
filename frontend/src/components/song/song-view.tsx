@@ -1,5 +1,6 @@
 import { Disclaimer } from "@/components/ui/disclaimer";
 import { PageColumn } from "@/components/ui/page-column";
+import { PageSections } from "@/components/ui/page-sections";
 import type { SongPage } from "@/lib/api/types";
 import { AboutSection, hasAbout } from "./about-section";
 import { ExtraSection, extraShows } from "./extras-section";
@@ -17,26 +18,28 @@ export function SongView({ page }: { page: SongPage }) {
   return (
     <>
       <SongHero page={page} />
-      <PageColumn className={styles.body}>
-        <Disclaimer />
-        <div className={hasWords && hasSide ? styles.duo : styles.solo}>
-          {hasWords && <WordsSection page={page} />}
-          {hasSide && (
-            <div className={styles.side}>
-              <VideosSection videos={page.videos} songName={page.name} />
-              {hasAbout(page) && <AboutSection page={page} />}
-              {page.extras.map((extra, index) => (
-                <ExtraSection
-                  // biome-ignore lint/suspicious/noArrayIndexKey: extras are a fixed list, titles may repeat
-                  key={index}
-                  extra={extra}
-                  index={index}
-                  songName={page.name}
-                />
-              ))}
-            </div>
-          )}
-        </div>
+      <PageColumn>
+        <PageSections className={styles.body}>
+          <Disclaimer />
+          <div className={hasWords && hasSide ? styles.duo : styles.solo}>
+            {hasWords && <WordsSection page={page} />}
+            {hasSide && (
+              <div className={styles.side}>
+                <VideosSection videos={page.videos} songName={page.name} />
+                {hasAbout(page) && <AboutSection page={page} />}
+                {page.extras.map((extra, index) => (
+                  <ExtraSection
+                    // biome-ignore lint/suspicious/noArrayIndexKey: extras are a fixed list, titles may repeat
+                    key={index}
+                    extra={extra}
+                    index={index}
+                    songName={page.name}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        </PageSections>
       </PageColumn>
     </>
   );

@@ -201,3 +201,91 @@ for (const width of [390, 900]) {
     }
   });
 }
+
+// The game page's section titles are the blue bars of the other pages, 40px high; the timeline, the
+// period strip and the coaches stand in a card 12px under their bar, the other sections have none.
+const CARD_TITLES = /^(מהלך המשחק|מאמן|מאמנים)$/;
+
+for (const width of [390, 1280]) {
+  test(`a game's section titles are 40px bars with the card under them at ${width}`, async ({
+    browser,
+  }) => {
+    const { page, close } = await onScreen(browser, width);
+    try {
+      for (const [sport, wikiPage] of [
+        ["football", 8254],
+        ["basketball", 53942],
+        ["volleyball", 36517],
+      ] as const) {
+        await open(page, await gamePath(sport, wikiPage));
+        const sections = await page.evaluate(() =>
+          [
+            ...document.querySelectorAll(
+              "main section:has(> h2:first-child), main section:has(> div:first-child > h2:first-child)",
+            ),
+          ].map((section) => {
+            const bar = section.firstElementChild as HTMLElement;
+            const last = section.lastElementChild as HTMLElement;
+            const style = getComputedStyle(last);
+            const card =
+              last !== bar &&
+              style.borderTopWidth === "1px" &&
+              style.backgroundColor !== "rgba(0, 0, 0, 0)"
+                ? last
+                : null;
+            return {
+              title: section.querySelector("h2")?.textContent?.trim() ?? "",
+              height: Math.round(bar.getBoundingClientRect().height),
+              gap: card
+                ? Math.round(card.getBoundingClientRect().top - bar.getBoundingClientRect().bottom)
+                : null,
+            };
+          }),
+        );
+        expect(sections.length, `${sport}: sections`).toBeGreaterThan(0);
+        for (const { title, height, gap } of sections) {
+          expect(height, `${sport} ${title}: bar height`).toBe(40);
+          if (CARD_TITLES.test(title))
+            expect(gap, `${sport} ${title}: card under its bar`).toBe(12);
+          else expect(gap, `${sport} ${title}: no card`).toBeNull();
+        }
+      }
+    } finally {
+      await close();
+    }
+  });
+}
+
+// A period's number stands on the row of its bar: a stacked card would put them on rows of their own.
+test("a period's number is on the row of its bar at 1280", async ({ browser }) => {
+  const { page, close } = await onScreen(browser, 1280);
+  try {
+    for (const [sport, wikiPage] of [
+      ["basketball", 53942],
+      ["volleyball", 36517],
+    ] as const) {
+      await open(page, await gamePath(sport, wikiPage));
+      const rows = await page.evaluate(() => {
+        const centre = (el: Element | null) => {
+          const box = el?.getBoundingClientRect();
+          return box ? box.top + box.height / 2 : null;
+        };
+        return [...document.querySelectorAll("li:has([class*='track'])")].map((card) => {
+          const track = card.querySelector("[class*='track']");
+          const other = card.querySelector("[class*='bar-value']");
+          return [centre(track), centre(other)];
+        });
+      });
+      expect(rows.length, `${sport}: period cards`).toBeGreaterThan(0);
+      for (const [track, other] of rows) {
+        expect(track, `${sport}: bar drawn`).not.toBeNull();
+        expect(other, `${sport}: number drawn`).not.toBeNull();
+        expect(Math.abs((track as number) - (other as number)), `${sport}: same row`).toBeLessThan(
+          4,
+        );
+      }
+    }
+  } finally {
+    await close();
+  }
+});

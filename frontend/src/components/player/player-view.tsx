@@ -1,4 +1,5 @@
 import { PageColumn } from "@/components/ui/page-column";
+import { PageSections } from "@/components/ui/page-sections";
 import { DETAILS_TITLE } from "@/lib/labels";
 import type { PlayerModel } from "@/lib/player/model";
 import type { PlayerPhoto } from "@/lib/player/photo";
@@ -18,19 +19,21 @@ export function PlayerView({ model, photo }: { model: PlayerModel; photo: Player
   return (
     <>
       <PlayerHero model={model} photo={photo} />
-      <PageColumn className={styles.sections}>
-        <section className={styles["details-card"]} aria-labelledby={DETAILS_ID}>
-          <h2 id={DETAILS_ID} className={styles["details-title"]}>
-            {DETAILS_TITLE}
-          </h2>
-          <DetailsPanel model={model} tone="light" />
-        </section>
-        {model.titles !== null && (
-          <section className={styles["titles-card"]} aria-labelledby={PHONE_TITLES_ID}>
-            <TitlesCard titles={model.titles} headingId={PHONE_TITLES_ID} level={2} />
+      <PageColumn>
+        <PageSections className={styles.sections}>
+          <section className={styles["details-card"]} aria-labelledby={DETAILS_ID}>
+            <h2 id={DETAILS_ID} className={styles["details-title"]}>
+              {DETAILS_TITLE}
+            </h2>
+            <DetailsPanel model={model} tone="light" />
           </section>
-        )}
-        <CareerSection model={model} />
+          {model.titles !== null && (
+            <section className={styles["titles-card"]} aria-labelledby={PHONE_TITLES_ID}>
+              <TitlesCard titles={model.titles} headingId={PHONE_TITLES_ID} level={2} />
+            </section>
+          )}
+          <CareerSection model={model} />
+        </PageSections>
       </PageColumn>
     </>
   );

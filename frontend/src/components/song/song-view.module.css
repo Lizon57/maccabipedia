@@ -1,10 +1,7 @@
 /* The song page's body under the hero (T49): the disclaimer (`ui/disclaimer`), then the words
    beside a column of the rest. Phones stack them in the order of the HTML. */
 .body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-  padding-block: var(--space-4) var(--space-7);
+  --sections-start: var(--space-4);
 }
 
 .duo,
@@ -12,21 +9,22 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: var(--space-5);
+  gap: var(--section-gap);
 }
 
 .side {
   display: grid;
-  gap: var(--space-5);
+  gap: var(--section-gap);
   min-inline-size: 0;
 }
 
 @media (min-width: 48rem) {
   .body {
-    padding-block: var(--space-5) var(--space-7);
+    --sections-start: var(--space-5);
   }
 
   .duo {
     grid-template-columns: minmax(0, 1fr) 380px;
+    column-gap: var(--space-5);
   }
 }

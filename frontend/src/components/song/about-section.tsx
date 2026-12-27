@@ -26,7 +26,7 @@ export function AboutSection({ page }: { page: SongPage }) {
   const markedSources = new Set([...marks].map((run) => run.source));
   const notedLines = new Set(page.stanzas.flat().flatMap((line) => line.notes));
   return (
-    <SectionCard id={ABOUT_ID} title="על השיר" bar>
+    <SectionCard id={ABOUT_ID} title="על השיר">
       <div className={styles.body}>
         {page.about.map((runs, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: paragraphs are a fixed list

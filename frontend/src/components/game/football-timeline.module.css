@@ -14,7 +14,7 @@
 .sides {
   margin: 0;
   color: var(--color-fg-muted);
-  font-size: var(--text-2xs);
+  font-size: var(--text-small);
 }
 
 .sides strong {
@@ -27,8 +27,8 @@
   gap: var(--space-1-5);
   margin: 0;
   color: var(--color-fg-brand);
-  font-size: var(--text-2xs);
-  font-weight: 700;
+  font-size: var(--text-small);
+  font-weight: var(--weight-strong);
 }
 
 .hint-arrow {
@@ -75,7 +75,7 @@
   position: relative;
   block-size: calc(var(--height) * 1px);
   min-inline-size: calc(820px + var(--overflow) * 1px);
-  font-size: var(--text-sm);
+  font-size: var(--text-body);
 }
 
 .plot {
@@ -177,7 +177,7 @@
 
 .name {
   margin-inline-end: var(--space-2);
-  font-weight: 700;
+  font-weight: var(--weight-strong);
 }
 
 .assist {
@@ -187,18 +187,18 @@
   align-items: center;
   gap: var(--space-1);
   color: var(--color-fg-secondary);
-  font-size: var(--text-2xs);
-  font-weight: 500;
-  line-height: 1.2;
+  font-size: var(--text-small);
+  font-weight: var(--weight-regular);
+  line-height: var(--line-normal);
 }
 
 .suffix {
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 
 .minute {
   color: var(--color-fg-secondary);
-  font-weight: 700;
+  font-weight: var(--weight-strong);
 }
 
 .chip {
@@ -207,8 +207,8 @@
   border-radius: var(--radius-xs);
   background: var(--color-bg-inverse);
   color: var(--color-fg-inverse);
-  font-size: var(--text-2xs);
-  font-weight: 800;
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
 }
 
 /* The stem joins the label to the bar, on the anchor's own x: 2px wide, centred on it. The ball sits
@@ -294,13 +294,13 @@
 .tick-text {
   flex: none;
   color: var(--color-fg-secondary);
-  font-size: var(--text-2xs);
-  font-weight: 700;
+  font-size: var(--text-small);
+  font-weight: var(--weight-strong);
 }
 
 .tick-phone .tick-text {
-  font-size: var(--text-2xs);
-  font-weight: 600;
+  font-size: var(--text-small);
+  font-weight: var(--weight-strong);
   color: var(--color-fg-muted);
 }
 
@@ -336,8 +336,8 @@
     display: block;
     block-size: calc(var(--height) * 1px);
     color: var(--color-fg-strong);
-    font-size: var(--text-sm);
-    font-weight: 800;
+    font-size: var(--text-body);
+    font-weight: var(--weight-bold);
   }
 
   .team-name {

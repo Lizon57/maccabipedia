@@ -17,14 +17,13 @@ Status: current. A standalone pnpm project beside `backend/` (D67); commands run
 | `src/app/` | Routes. `layout.tsx` owns the skip link, header and one full-width `<main>`: pages add no `<main>`, content goes in `PageColumn`. Error pages: "The gate" |
 | `src/lib/api/` | `schema.gen.ts` is generated, never edited; `client.ts`: the one server-side `no-store` client (D68) |
 | `src/lib/` | Flat shared helpers; `routes.ts` is the URL table (D74) |
-| `src/lib/<page>/`, `src/components/<page>/` | A page's view-models and blocks (D91); shared blocks in `ui/` (the by-kind tabs `KindTabs`: leaders, games, numbers), the header in `shell/` |
 
 ## Design tokens (D87)
 
 - `palette.css` holds the hex ramps; `colors.css` the **roles**, and only it reads the palette, so a dark theme would redefine it alone.
 - **The palette stays hex:** `no-red.test.ts` cannot parse `oklch()` (D98).
 - **Viewports:** custom properties do not work in `@media`: write the rem value, a test checks it equals a `--viewport-*` token (D107).
-- **Text is rem:** `@media` follows the browser's font, so at 200% a 1280px window gets the phone layout.
+- **Text is rem:** `@media` follows the browser's font, so at 200% a 1280px window gets the phone layout. Sizes are roles (`conventions.md`); `SectionCard` always draws the 40px bar, `card` adds the white card under it; `PageSections` owns the gap between sections.
 
 ## Site shell (D71, D73)
 

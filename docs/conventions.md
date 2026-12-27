@@ -50,7 +50,7 @@ A convention that changes the plan gets both a bullet and a decision row (D89).
   every later task, and `styles/no-red.test.ts` fails on any red (D77). The one exception is
   the red card icon (`--card-red`, owner, 2026-12-21): the test allows that single literal,
   read in one rule (D98).
-- **Title sizes:** a section's `<h2>` is 18px (`--text-md`), a title inside a section 16px (`--text-base`); a tap target is 44px (`--touch-target`) even when the drawn bar is thinner (D119); the one exception for touch is a small icon on the football timeline, where crowded minutes leave no room (the lineup tables say the same).
+- **Text and space by role (T90, D170):** a text picks the role of its job, never a pixel: small (labels, notes, chips), body (tables, lists, names), control (fields a reader types in, menu rows: an iPhone zooms in under 16px), title (a title inside a section), section (`<h2>`), page (`<h1>`) and the number scale for scores and figures. One size at every width, except the page title and the numbers. Weights 400 / 600 / 800 and three line heights (tight, normal, reading) only; the page default is the body role. Between sections `--section-gap` through `PageSections`, in a card `--card-padding`, never a gap of the page's own. Text drawn rather than set (tile numbers, the armband letter, ticks) says `type-ok: reason`; `tokens.test.ts` guards it. A tap target is 44px (`--touch-target`) even when the drawn bar is thinner; the one exception for touch is a small icon on the football timeline, where crowded minutes leave no room (the lineup tables say the same).
 - **No opponent symbols:** team names only; the Maccabi symbol appears only in the header
   disc and in the slim phone header's logo, because opponent logos will never be uploaded (D78).
 - **A changed picture gets a new file name**: browsers keep pictures 30 days (D158). Pictures go in a subfolder of `public/songs/` or `public/players/`, never directly in it: a rule by folder would reach page routes.
@@ -67,7 +67,7 @@ A convention that changes the plan gets both a bullet and a decision row (D89).
   it, `rtl-ok` marks an exception (D4).
 - Colours by role tokens only (`--color-bg/fg/border-*`); never a hex, a colour word or a
   palette name in a component (D87; `tokens.test.ts`).
-- Spacing, type and radius by tokens, not literals, so later pages build on the same pieces (D75). In component CSS the three families `gap` / `padding` / `margin`, `border-radius` and text (`font-size`, `line-height`) take a token; an optical value used once says `/* px-ok: reason */` on its line. Borders, outlines, offsets and drawn sizes stay px; `tokens.test.ts` guards the rule (D133).
+- Spacing, type and radius by tokens, not literals, so later pages build on the same pieces (D75). In component CSS `gap`, `padding`, `margin` and `border-radius` take a token (text: the roles above); an optical value used once says `/* px-ok: reason */` on its line. Borders, outlines, offsets and drawn sizes stay px; `tokens.test.ts` guards the rule (D133).
 - `z-index` is `auto` or one `--z-*` from `tokens/layers.css`, which tells the order; never a bare number (D133).
 - A page sizes a shared block only through the block's custom properties, never by overriding its property with `className`: the order of CSS modules is not fixed (D133).
 - `--text-*` tokens are in rem (13px = `0.8125rem`), so a reader's larger browser font enlarges the text; `tokens.test.ts` checks it.

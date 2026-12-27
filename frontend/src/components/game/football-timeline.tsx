@@ -191,7 +191,7 @@ export function FootballTimeline({ model }: Props) {
     </section>
   );
   return (
-    <SectionCard id={TITLE_ID} title="מהלך המשחק" legend={legendOf(model)}>
+    <SectionCard id={TITLE_ID} title="מהלך המשחק" card legend={legendOf(model)}>
       <div
         className={
           model.overflow === 0 ? `${styles["timeline-box"]} ${styles.fits}` : styles["timeline-box"]

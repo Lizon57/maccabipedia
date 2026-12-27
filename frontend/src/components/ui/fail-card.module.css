@@ -23,15 +23,15 @@
 .title {
   margin: 0;
   color: var(--color-fg-strong);
-  font-size: var(--text-xl);
-  font-weight: 800;
+  font-size: var(--text-section);
+  font-weight: var(--weight-bold);
 }
 
 .text {
   margin: 0;
   max-inline-size: 26rem;
   color: var(--color-fg-secondary);
-  font-size: var(--text-base);
+  font-size: var(--text-body);
   text-wrap: balance;
 }
 
@@ -39,7 +39,7 @@
 .note {
   margin: 0;
   color: var(--color-fg-muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-small);
 }
 
 .retry {
@@ -54,7 +54,7 @@
   background: var(--color-bg-brand);
   color: var(--color-fg-inverse);
   font: inherit;
-  font-weight: 700;
+  font-weight: var(--weight-strong);
   text-decoration: none;
   cursor: pointer;
 }
@@ -68,19 +68,11 @@
   align-items: center;
   min-block-size: var(--touch-target);
   color: var(--color-fg-brand);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 
 @media (min-width: 48rem) {
   .card {
     padding: var(--space-6) var(--space-7);
-  }
-
-  .title {
-    font-size: var(--text-2xl);
-  }
-
-  .text {
-    font-size: var(--text-md);
   }
 }

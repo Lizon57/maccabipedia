@@ -209,7 +209,10 @@ function unmarkedPx(css: string): string[] {
     if (![...(m[2] as string).matchAll(PX)].some((p) => Number(p[1]) > 2)) continue;
     const end = css.indexOf("\n", m.index + m[0].length);
     const spot = css.slice(css.lastIndexOf("\n", m.index) + 1, end === -1 ? undefined : end);
-    if (!/px-ok:\s*[^\s*/]/.test(spot)) hits.push(`${lineOf(code, m.index)}: ${m[0].trim()}`);
+    const marker = /font|line-height/.test(m[1] as string)
+      ? /(?:px|type)-ok:\s*[^\s*/]/
+      : /px-ok:\s*[^\s*/]/;
+    if (!marker.test(spot)) hits.push(`${lineOf(code, m.index)}: ${m[0].trim()}`);
   }
   return hits;
 }
@@ -241,11 +244,88 @@ describe("layers and px", () => {
     expect(unmarkedPx("/* Phones: smaller */ .a { gap: 6px; }")).toHaveLength(1);
     // A reason is needed; a comment that only names a declaration is nothing.
     expect(unmarkedPx(".a { gap: 6px; /* px-ok: */ }")).toHaveLength(1);
+    // A type-ok excuses a text property, never a space.
+    expect(unmarkedPx(".a { gap: 6px; /* type-ok: a drawn letter */ }")).toHaveLength(1);
+    expect(unmarkedPx(".a { font-size: 8.5px; /* type-ok: a drawn letter */ }")).toEqual([]);
     expect(unmarkedPx("/* was gap: 6px */ .a { gap: var(--space-1); }")).toEqual([]);
-    expect(unmarkedPx(".a {\n  font-size: 8.5px; /* px-ok: a letter */\n}")).toEqual([]);
+    expect(unmarkedPx(".a {\n  font-size: 8.5px; /* type-ok: a letter */\n}")).toEqual([]);
     expect(
       unmarkedPx(
         ".a { gap: var(--space-2) 1px; margin: calc(2 * 1px); width: 40px; scroll-padding: 9px; }",
+      ),
+    ).toEqual([]);
+  });
+});
+
+// Text roles (T90): a size, weight and line height is a role token, so a new text picks the role of its
+// job; the few drawn texts say "type-ok: reason" on the declaration's line.
+const SIZE = /^var\(--text-(?:small|body|control|title|section|page|number-(?:s|m|l|xl|2xl))\)$/;
+const WEIGHT = /^var\(--weight-(?:regular|strong|bold)\)$/;
+const LINE = /^var\(--line-(?:tight|normal|reading)\)$/;
+const SHORTHAND = /^var\(--weight-\w+\)\s+var\(--text-[\w-]+\)\s*\/\s*var\(--line-\w+\)\s+\S/;
+
+/** "line: declaration" for each text size, weight, line height or font shorthand that is not a
+ * role token (or inherit) and has no `type-ok: reason` on its own line. */
+function unmarkedType(css: string): string[] {
+  const code = blank(css);
+  const hits: string[] = [];
+  for (const m of code.matchAll(
+    /(?<![\w-])(--[\w-]*font-size|font-size|font-weight|line-height|font)\s*:\s*([^;{}]+)/g,
+  )) {
+    const name = m[1] as string;
+    const value = (m[2] as string).trim().replace(/\s+/g, " ");
+    const ok =
+      value === "inherit" ||
+      (name.endsWith("font-size")
+        ? SIZE.test(value)
+        : name === "font-weight"
+          ? WEIGHT.test(value)
+          : name === "line-height"
+            ? LINE.test(value)
+            : SHORTHAND.test(value));
+    if (ok) continue;
+    const end = css.indexOf("\n", m.index + m[0].length);
+    const spot = css.slice(css.lastIndexOf("\n", m.index) + 1, end === -1 ? undefined : end);
+    if (!/type-ok:\s*[^\s*/]/.test(spot)) hits.push(`${lineOf(code, m.index)}: ${name}: ${value}`);
+  }
+  return hits;
+}
+
+describe("text roles", () => {
+  it("every size, weight and line height in a component is a role token, or says type-ok", () => {
+    const bad = componentCss.flatMap((f) => unmarkedType(read(f)).map((h) => `${rel(f)}:${h}`));
+    expect(bad).toEqual([]);
+  });
+
+  it("there are at most 10 text sizes, exactly 3 weights and 3 line heights", () => {
+    const tokens = stripComments(read(path.join(TOKENS, "typography.css")));
+    const values = (prefix: string) =>
+      [...tokens.matchAll(new RegExp(`--${prefix}-[\\w-]+\\s*:\\s*([^;]+);`, "g"))].map((m) =>
+        (m[1] as string).trim(),
+      );
+    // The page title is 2rem, as number-s, and 3.5rem from 48rem, as number-l: the same sizes.
+    expect(new Set(values("text")).size).toBeLessThanOrEqual(10);
+    expect(new Set(values("weight")).size).toBe(3);
+    expect(new Set(values("line")).size).toBe(3);
+  });
+
+  it("finds a planted size, weight, line height and shorthand, and leaves the roles alone", () => {
+    expect(unmarkedType(".a { font-size: 1.5rem; }")).toHaveLength(1);
+    expect(unmarkedType(".a { font-size: 0.6em; }")).toHaveLength(1);
+    expect(unmarkedType(".a { --chip-font-size: 15px; }")).toHaveLength(1);
+    expect(unmarkedType(".a { font-weight: 700; }")).toHaveLength(1);
+    expect(unmarkedType(".a { line-height: 1.25; }")).toHaveLength(1);
+    expect(unmarkedType(".a { font: 500 0.8125rem / 1.35 Consolas, monospace; }")).toHaveLength(1);
+    expect(unmarkedType(".a { font-size: 1rem; /* type-ok: */ }")).toHaveLength(1);
+    expect(unmarkedType(".a { font-size: 1rem; /* type-ok: a drawn letter */ }")).toEqual([]);
+    expect(
+      unmarkedType(
+        ".a { font: inherit; font-size: var(--text-body); font-weight: var(--weight-bold); line-height: var(--line-reading); }",
+      ),
+    ).toEqual([]);
+    expect(
+      unmarkedType(
+        ".a { font: var(--weight-regular) var(--text-small) / var(--line-normal) Consolas, monospace; }",
       ),
     ).toEqual([]);
   });

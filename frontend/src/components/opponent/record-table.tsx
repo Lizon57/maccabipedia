@@ -76,7 +76,7 @@ export function RecordTable() {
     BALANCE_COLUMNS.percent,
   ];
   return (
-    <SectionCard id={BALANCE_HEADING} title={BALANCE_TITLE} bar>
+    <SectionCard id={BALANCE_HEADING} title={BALANCE_TITLE}>
       <DataTable caption={BALANCE_TITLE}>
         <thead>
           <tr>

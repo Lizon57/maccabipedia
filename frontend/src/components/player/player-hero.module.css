@@ -35,9 +35,9 @@
 .title {
   margin: 0;
   color: var(--color-fg-inverse-accent);
-  font-size: var(--text-hero-1);
-  font-weight: 800;
-  line-height: 1.05;
+  font-size: var(--text-page);
+  font-weight: var(--weight-bold);
+  line-height: var(--line-tight);
   overflow-wrap: anywhere;
 }
 
@@ -54,7 +54,7 @@
 .foreign {
   margin: var(--space-1) 0 0;
   color: var(--color-fg-inverse-secondary);
-  font-size: var(--text-md);
+  font-size: var(--text-title);
   text-align: start;
 }
 
@@ -74,10 +74,6 @@
     --count-box-padding: var(--space-3) var(--space-5);
   }
 
-  .title {
-    font-size: var(--text-hero-6);
-  }
-
   .icons {
     gap: var(--space-2);
   }
@@ -85,10 +81,6 @@
   .icons > svg {
     inline-size: 30px;
     block-size: 30px;
-  }
-
-  .foreign {
-    font-size: var(--text-lg);
   }
 
   .panel {

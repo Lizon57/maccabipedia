@@ -13,7 +13,7 @@ export function LeadersBlock() {
   const { view } = useOpponent();
   if (view.leaders === null) return null;
   return (
-    <SectionCard key={view.key} id={HEADING} title={view.leaders.title} bar>
+    <SectionCard key={view.key} id={HEADING} title={view.leaders.title}>
       <LeaderTabs model={view.leaders} />
     </SectionCard>
   );

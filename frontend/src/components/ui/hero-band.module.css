@@ -126,8 +126,8 @@
 .accent {
   margin: var(--space-1) 0 0;
   color: var(--color-fg-inverse-accent);
-  font-size: var(--text-md);
-  font-weight: 800;
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
 }
 
 .accent-white {
@@ -155,10 +155,6 @@
     display: block;
     min-inline-size: 0;
     margin-inline-start: auto;
-  }
-
-  .accent {
-    font-size: var(--text-lg);
   }
 
   .facts-column {

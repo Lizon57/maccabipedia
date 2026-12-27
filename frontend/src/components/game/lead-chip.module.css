@@ -6,7 +6,7 @@
 .chip {
   padding-inline: 3px; /* px-ok: no token has this value, tuned by eye */
   border-radius: var(--radius-xs);
-  font-weight: 800;
+  font-weight: var(--weight-bold);
 }
 
 .ahead {
@@ -25,7 +25,7 @@
 }
 
 .words {
-  font-weight: 700;
+  font-weight: var(--weight-strong);
 }
 
 /* "מכבי " before "מובילה" only where the row has room. */

@@ -17,6 +17,7 @@ body {
   background: var(--color-bg-page);
   color: var(--color-fg);
   font-family: var(--font-family-site);
+  font-size: var(--text-body);
 }
 
 a {
@@ -25,6 +26,23 @@ a {
 
 button {
   font: inherit;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+b,
+strong,
+th {
+  font-weight: var(--weight-bold);
+}
+
+h1 {
+  font-size: var(--text-page);
+  line-height: var(--line-tight);
 }
 
 .sr-only {
@@ -45,7 +63,7 @@ button {
   border-radius: 8px; /* px-ok: optical, used once */
   background: var(--color-bg-accent);
   color: var(--color-fg-on-accent);
-  font-weight: 700;
+  font-weight: var(--weight-strong);
   text-decoration: none;
 }
 

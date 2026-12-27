@@ -1,4 +1,3 @@
-import { PageColumn } from "@/components/ui/page-column";
 import { SectionCard } from "@/components/ui/section-card";
 import type { Sport } from "@/lib/api/types";
 import { GAMES_TITLE, gamesText, NO_GAMES_TEXT } from "@/lib/labels";
@@ -26,23 +25,20 @@ export function SeasonGames({
   if (first === undefined) {
     if (!noGames) return null;
     return (
-      <PageColumn className={styles.root}>
-        <SectionCard id={GAMES_HEADING} title={GAMES_TITLE} bar>
-          <p className={styles.empty}>{NO_GAMES_TEXT}</p>
-        </SectionCard>
-      </PageColumn>
+      <SectionCard id={GAMES_HEADING} title={GAMES_TITLE}>
+        <p className={styles.empty}>{NO_GAMES_TEXT}</p>
+      </SectionCard>
     );
   }
   return (
-    <PageColumn className={styles.root}>
-      <SectionCard
-        id={GAMES_HEADING}
-        title={GAMES_TITLE}
-        bar
-        fold={{ count: gamesText(gamesCount(kinds)) }}
-      >
+    <SectionCard
+      id={GAMES_HEADING}
+      title={GAMES_TITLE}
+      fold={{ count: gamesText(gamesCount(kinds)) }}
+    >
+      <div className={styles.panels}>
         <GamesPanels kinds={packGames(kinds, gamesText)} sport={sport} />
-      </SectionCard>
-    </PageColumn>
+      </div>
+    </SectionCard>
   );
 }

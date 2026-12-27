@@ -143,7 +143,7 @@ export function BasketballStats({ model }: { model: BasketballModel }) {
     ),
   }));
   return (
-    <SectionCard id={TITLE_ID} title="סטטיסטיקה" bare legend={model.hasBench ? BENCH : undefined}>
+    <SectionCard id={TITLE_ID} title="סטטיסטיקה" legend={model.hasBench ? BENCH : undefined}>
       {single ? (
         <div>{tabs[0]?.content}</div>
       ) : (

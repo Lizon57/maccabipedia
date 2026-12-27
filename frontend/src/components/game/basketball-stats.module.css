@@ -18,7 +18,7 @@
 
 .number-cell {
   color: var(--color-fg-secondary);
-  font-weight: 800;
+  font-weight: var(--weight-bold);
 }
 
 .name-first,
@@ -38,7 +38,7 @@ th.name-second {
 
 td.points-column {
   color: var(--color-fg-strong);
-  font-weight: 800;
+  font-weight: var(--weight-bold);
 }
 
 /* As wide as the whole name, always: the hidden copy holds the column while the name is cut. */
@@ -114,13 +114,13 @@ td.points-column {
 .percent {
   display: block;
   color: var(--color-fg-secondary);
-  font-size: var(--text-2xs);
-  font-weight: 600;
+  font-size: var(--text-small);
+  font-weight: var(--weight-strong);
 }
 
 .note {
   margin: 0;
   color: var(--color-fg-secondary);
-  font-size: var(--text-xs);
-  line-height: 1.6;
+  font-size: var(--text-small);
+  line-height: var(--line-reading);
 }

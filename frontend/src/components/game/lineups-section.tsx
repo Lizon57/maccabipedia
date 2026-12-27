@@ -38,7 +38,7 @@ export function LineupsSection({ sides }: { sides: LineupSide[] }) {
     ),
   }));
   return (
-    <SectionCard id={TITLE_ID} title="הרכבים" bare legend={LEGEND}>
+    <SectionCard id={TITLE_ID} title="הרכבים" legend={LEGEND}>
       {single ? (
         <div>{tabs[0]?.content}</div>
       ) : (

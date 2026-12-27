@@ -52,8 +52,8 @@
 .text {
   margin: 0;
   color: var(--color-fg-secondary);
-  font-size: var(--text-base);
-  font-weight: 600;
+  font-size: var(--text-body);
+  font-weight: var(--weight-strong);
 }
 
 /* The failure card: in the results' place, from the top. */

@@ -118,9 +118,9 @@
   grid-column: 2;
   color: var(--color-fg-inverse);
   /* A long name at a large browser font stops at 8.5vw, so the header row holds. */
-  font-size: min(var(--text-lg), 8.5vw);
-  font-weight: 800;
-  line-height: 1.1;
+  font-size: min(1.25rem, 8.5vw); /* type-ok: the site name keeps its row */
+  font-weight: var(--weight-bold);
+  line-height: var(--line-tight);
   visibility: var(--full-visibility);
   opacity: var(--full-opacity);
   transition: var(--slim-transition);
@@ -176,7 +176,7 @@
     --chip-radius: var(--radius-sm);
     --chip-padding-inline: var(--space-2-5) 14px; /* px-ok: optical, used once */
     --chip-block-size: var(--touch-target);
-    --chip-font-size: var(--text-sm);
+    --chip-font-size: var(--text-body);
     --chip-icon-size: 17px;
     --chip-gap: var(--space-1-5);
 
@@ -209,7 +209,7 @@
     --full-opacity: 1;
     --disc-transform: translateY(-20px) scale(0.42);
     --menu-row-bg: var(--color-bg-brand);
-    --menu-row-muted: var(--color-fg-inverse-muted);
+    --menu-row-muted: var(--color-fg-inverse-secondary);
   }
 
   /* On the way up the whole header is back, over the page. */

@@ -215,7 +215,7 @@ export function CareerSection({ model }: { model: PlayerModel }) {
     </>
   );
   return (
-    <SectionCard id={CAREER_HEADING} title={CAREER_TITLE} bar legend={iconLegend(model.legend)}>
+    <SectionCard id={CAREER_HEADING} title={CAREER_TITLE} legend={iconLegend(model.legend)}>
       <div className={styles.career}>
         <div
           className={model.titles === null ? styles.grid : `${styles.grid} ${styles["with-side"]}`}

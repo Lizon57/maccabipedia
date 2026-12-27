@@ -3,6 +3,7 @@
 import { type MouseEvent, useEffect, useRef, useState } from "react";
 import { ExternalLink } from "@/components/ui/external-link";
 import type { SongVideo } from "@/lib/api/types";
+import { cx } from "@/lib/cx";
 import styles from "./video-card.module.css";
 
 const SITE_NAME: Record<SongVideo["site"], string> = {
@@ -70,10 +71,10 @@ export function VideoCard({ video, title, main = false }: Props) {
     if (playing) player.current?.focus();
   }, [playing]);
 
-  const size = main ? styles.main : styles.small;
+  const card = cx(styles.card, !main && styles.small);
   if (video.site !== "youtube" || video.youtube_id === null) {
     return (
-      <div className={`${styles.card} ${size}`}>
+      <div className={card}>
         <ExternalLink href={video.url} className={styles["site-card"]}>
           <span className={styles["site-name"]}>{SITE_NAME[video.site]}</span>
           <span className={styles["site-action"]}>
@@ -87,7 +88,7 @@ export function VideoCard({ video, title, main = false }: Props) {
 
   if (playing) {
     return (
-      <div className={`${styles.card} ${size}`}>
+      <div className={card}>
         <div className={styles.pic}>
           <iframe
             ref={player}
@@ -104,7 +105,7 @@ export function VideoCard({ video, title, main = false }: Props) {
   }
 
   return (
-    <div className={`${styles.card} ${size}`}>
+    <div className={card}>
       <a
         className={styles.link}
         href={video.url}

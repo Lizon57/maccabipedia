@@ -18,7 +18,7 @@
 .label {
   display: block;
   color: var(--color-fg-muted);
-  font-size: var(--text-2xs);
+  font-size: var(--text-small);
 }
 
 .navy .label {
@@ -35,8 +35,8 @@
 }
 
 .span {
-  font-size: var(--text-md);
-  font-weight: 700;
+  font-size: var(--text-title);
+  font-weight: var(--weight-strong);
 }
 
 .pill {
@@ -45,8 +45,8 @@
   border-radius: var(--radius-pill);
   background: var(--color-bg-tint);
   color: var(--color-fg-strong);
-  font-size: var(--text-2xs);
-  font-weight: 700;
+  font-size: var(--text-small);
+  font-weight: var(--weight-strong);
 }
 
 .navy .pill {
@@ -56,16 +56,11 @@
 }
 
 @media (min-width: 48rem) {
-  .label {
-    font-size: var(--text-xs);
-  }
-
   .list {
     gap: var(--space-2);
   }
 
   .pill {
     padding-inline: var(--space-3);
-    font-size: var(--text-sm);
   }
 }

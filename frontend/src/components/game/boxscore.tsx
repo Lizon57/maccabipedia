@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { PageSections } from "@/components/ui/page-sections";
 import type { Boxscore as BoxscoreData, GameDetail, Sport, TeamSide } from "@/lib/api/types";
 import { buildBasketball } from "@/lib/game/basketball";
 import { buildCoaches } from "@/lib/game/coaches";
@@ -99,10 +100,10 @@ export function Boxscore({ game, sport }: { game: GameDetail; sport: Sport }) {
     <>
       {drawn.any ? null : <p className={styles.empty}>{NO_DATA}</p>}
       {drawn.any || coaches.length > 0 ? (
-        <div className={styles.boxscore}>
+        <PageSections className={styles.boxscore}>
           {drawn.parts}
           <CoachesCard lines={coaches} />
-        </div>
+        </PageSections>
       ) : null}
     </>
   );

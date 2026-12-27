@@ -1,7 +1,8 @@
 // How wide a goal label on the timeline is, as a conservative estimate (T15). The timeline's layout
 // is computed on the server at a reference width, so it cannot measure the DOM: these constants
-// were measured once in Assistant (700 weight, 15px; the score chip 800, 13px) and rounded UP, so
-// a real label is never wider than its estimate and two labels the layout keeps apart never touch.
+// were measured once in Assistant (700 weight, 15px; the score chip 800, 13px) and rounded UP; the
+// weights drawn now are lighter (600 and 800), so a real label is never wider than its estimate
+// and two labels the layout keeps apart never touch.
 //
 // Measured on 2026-12-21 against the 1,770 distinct goal scorers' surnames in the live wiki: the
 // widest was 105.3px ("לא-ידוע2-אולבורג", 17 chars), the median 36px, the 99th percentile
@@ -29,7 +30,7 @@ export const CHIP_PX_COLON = 6;
 export const CHIP_PADDING_PX = 12;
 
 /** The assist, a second line as wide as the label: the border and the padding, its 15px icon, a
- * gap, and the surname in 13px, 500 weight. Measured on 2026-12-24 against the 13,624 surnames of
+ * gap, and the surname in 13px (measured at 500 weight, drawn at 400). Measured on 2026-12-24 against the 13,624 surnames of
  * the wiki's people: "Mumbru" (6 characters, 46.3px) is the widest for its length. */
 export const ASSIST_FRAME_PX = 2 + 20 + 15 + 4;
 export const ASSIST_PX_PER_CHAR = 6.5;

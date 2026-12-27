@@ -26,9 +26,9 @@
   position: relative;
   padding-inline: var(--space-2);
   color: var(--color-fg);
-  font-size: var(--text-md);
-  font-weight: 600;
-  line-height: 1.6;
+  font-size: var(--text-title);
+  font-weight: var(--weight-strong);
+  line-height: var(--line-reading);
 }
 
 .stanza + .stanza {
@@ -47,17 +47,17 @@
 }
 
 .ref {
-  font-size: var(--text-2xs);
-  line-height: 0;
+  font-size: var(--text-small);
+  line-height: 0; /* type-ok: a mark that adds no height */
 }
 
 .ref a {
   position: relative;
   display: inline-block;
   padding-inline: var(--space-1);
-  line-height: 1;
+  line-height: 1; /* type-ok: a mark */
   color: var(--color-fg-brand);
-  font-weight: 800;
+  font-weight: var(--weight-bold);
   text-decoration: none;
 }
 
@@ -66,9 +66,9 @@
 .chord {
   display: none;
   color: var(--color-fg-brand);
-  font-size: var(--text-sm);
-  font-weight: 800;
-  line-height: 1.2;
+  font-size: var(--text-body);
+  font-weight: var(--weight-bold);
+  line-height: var(--line-normal);
 }
 
 .frame[data-chords="on"] .seg {
@@ -104,8 +104,8 @@
 .guitar-title {
   margin: 0;
   color: var(--color-fg-strong);
-  font-size: var(--text-base);
-  font-weight: 800;
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
 }
 
 .shapes {
@@ -123,7 +123,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  font-size: var(--text-base);
+  font-size: var(--text-body);
 }
 
 /* Tab lines are monospace, left to right, and scroll inside their own box. */
@@ -135,7 +135,7 @@
   overflow-x: auto;
   color: var(--color-fg);
   font:
-    500 0.8125rem / 1.35 Consolas,
+    var(--weight-regular) var(--text-small) / var(--line-normal) Consolas,
     "Roboto Mono",
     ui-monospace,
     monospace;
@@ -159,8 +159,8 @@
   border: 0;
   background: none;
   color: var(--color-fg-inverse);
-  font-size: var(--text-sm);
-  font-weight: 700;
+  font-size: var(--text-body);
+  font-weight: var(--weight-strong);
   cursor: pointer;
 }
 

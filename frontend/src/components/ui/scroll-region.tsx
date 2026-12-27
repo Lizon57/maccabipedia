@@ -19,7 +19,8 @@ type Props = {
 };
 
 /** The scroll region of a `DataTable` that keeps its place on Back and forward: a link or a
- * reload starts at the top. Only the open view is restored (a hidden one has no size). */
+ * reload starts at the top. Only the open view is restored (a hidden one has no size). It marks
+ * `data-fits` like `SideScroll`, so the hint shows only when there is something to scroll. */
 export function ScrollRegion({ scrollKey, className, label, resetKey, children }: Props) {
   const { bfcacheId } = useRouter();
   const element = useRef<HTMLElement>(null);
@@ -45,6 +46,19 @@ export function ScrollRegion({ scrollKey, className, label, resetKey, children }
     // A region already at the top fires no scroll event: keep the top for Back here.
     keepVisit(bfcacheId, scrollKey, { top: 0, left: el.scrollLeft });
   }, [resetKey, bfcacheId, scrollKey]);
+
+  // `data-fits` while there is nothing to scroll: the table's CSS hides its scroll hint then.
+  useEffect(() => {
+    const region = element.current;
+    if (region === null) return;
+    const mark = () =>
+      region.toggleAttribute("data-fits", region.scrollWidth <= region.clientWidth);
+    mark();
+    const watch = new ResizeObserver(mark);
+    watch.observe(region);
+    for (const child of region.children) watch.observe(child);
+    return () => watch.disconnect();
+  }, []);
 
   function onScroll() {
     cancelAnimationFrame(frame.current);

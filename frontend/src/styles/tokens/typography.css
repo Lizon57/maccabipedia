@@ -1,27 +1,43 @@
 /* Type: Assistant, set by next/font in src/app/font.ts. Sizes are in rem, so a reader who raised
-   the browser's font size gets larger text (16px = 1rem at the default). */
+   the browser's font size gets larger text (16px = 1rem at the default). A size is a role, not a
+   pixel: a new text picks the role of its job, and every role has one size at every width except
+   the page title and the big numbers. */
 :root {
   --font-family-site: var(--font-site), system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
 
-  --text-2xs: 0.8125rem;
-  --text-xs: 0.875rem;
-  --text-sm: 0.9375rem;
-  --text-base: 1rem;
-  --text-md: 1.125rem;
-  --text-lg: 1.25rem;
-  --text-xl: 1.375rem;
-  --text-2xl: 1.75rem;
-  --text-display: 2.375rem;
-  --text-menu: 1.0625rem; /* the phone menu's rows */
+  /* Labels, dates, notes, badges, chips. */
+  --text-small: 0.8125rem;
+  /* Tables, lists, running text, names, tabs, values. */
+  --text-body: 0.9375rem;
+  /* Fields a reader types in and the menu's rows: an iPhone zooms in on a field under 16px. */
+  --text-control: 1rem;
+  /* A title inside a section (an h3, a card title), song words. */
+  --text-title: 1.125rem;
+  /* A section title (h2) and the figures of the numbers block. */
+  --text-section: 1.375rem;
+  /* The page title (h1): 32px, and 56px from 48rem. */
+  --text-page: 2rem;
 
-  /* Hero titles and big numbers: a scale, not a name per use. A new hero picks one of these. */
-  --text-hero-1: 1.875rem;
-  --text-hero-2: 2rem;
-  --text-hero-3: 2.125rem;
-  --text-hero-4: 2.5rem;
-  --text-hero-5: 3.25rem;
-  --text-hero-6: 3.5rem;
-  --text-hero-7: 4rem;
-  --text-hero-8: 4.375rem;
-  --text-hero-9: 5.5rem;
+  /* Big numbers and scores: a scale; a number picks one and sets it larger from 48rem when it grows. */
+  --text-number-s: 2rem;
+  --text-number-m: 2.5rem;
+  --text-number-l: 3.5rem;
+  --text-number-xl: 4rem;
+  --text-number-2xl: 5.5rem;
+
+  /* Weights: regular text, emphasis, headings and the figures that carry a block. */
+  --weight-regular: 400;
+  --weight-strong: 600;
+  --weight-bold: 800;
+
+  /* Line heights: one line of a title or a figure, a block of short lines, running text and notes. */
+  --line-tight: 1.1;
+  --line-normal: 1.3;
+  --line-reading: 1.6;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --text-page: 3.5rem;
+  }
 }

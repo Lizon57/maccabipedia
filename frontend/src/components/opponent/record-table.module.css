@@ -44,11 +44,11 @@
 .pick.chosen > * {
   background: var(--result-winner-bg);
   color: var(--result-winner-fg);
-  font-weight: 800;
+  font-weight: var(--weight-bold);
 }
 
 .pick.chosen .button {
-  font-weight: 800;
+  font-weight: var(--weight-bold);
 }
 
 /* The hint under the table and the link to the games. */
@@ -58,7 +58,7 @@
   gap: var(--space-1) var(--space-3);
   margin: 0;
   color: var(--color-fg-muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-small);
 }
 
 .tip b {
@@ -67,13 +67,13 @@
 
 .tip a {
   color: var(--color-fg-brand);
-  font-weight: 700;
+  font-weight: var(--weight-strong);
 }
 
 .note {
   margin: 0;
   color: var(--color-fg-muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-small);
 }
 
 .goals {

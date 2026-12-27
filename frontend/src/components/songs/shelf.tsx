@@ -23,7 +23,6 @@ export function ShelfView({ shelf, pictureOf }: Props) {
       <SectionCard
         id={`shelf-${shelf.key}`}
         title={shelf.title}
-        bar
         action={
           <>
             {all !== null && (

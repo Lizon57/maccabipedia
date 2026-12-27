@@ -1,34 +1,26 @@
 /* The player page's sections under the hero (T29). The two cards are for phones: from 48rem the
    details are in the hero and the titles in the career section. */
 .sections {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-  padding-block: var(--space-4) var(--space-7);
+  --sections-start: var(--space-4);
 }
 
 .details-card {
-  padding: var(--space-3);
+  padding: var(--card-padding);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-bg-surface);
 }
 
 .details-title {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--space-3);
   color: var(--color-fg-strong);
-  font-size: var(--text-md);
-  font-weight: 800;
-}
-
-/* The two cards read as one block: the titles sit closer to the details than the sections do. */
-.details-card + .titles-card {
-  margin-block-start: calc(-1 * var(--space-2));
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
 }
 
 @media (min-width: 48rem) {
   .sections {
-    padding-block-start: var(--space-6);
+    --sections-start: var(--section-gap);
   }
 
   .details-card,

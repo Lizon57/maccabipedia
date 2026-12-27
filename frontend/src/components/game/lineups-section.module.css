@@ -7,5 +7,5 @@
 .footnote {
   margin: 0;
   color: var(--color-fg-secondary);
-  font-size: var(--text-xs);
+  font-size: var(--text-small);
 }

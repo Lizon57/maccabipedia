@@ -4,7 +4,7 @@
 .card {
   --unknown-color: var(--color-fg-muted);
   margin: 0;
-  padding: var(--space-1) var(--space-3);
+  padding: var(--card-padding);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-bg-surface);
@@ -64,15 +64,15 @@
 
 .name {
   color: var(--color-fg-brand);
-  font-size: var(--text-sm);
+  font-size: var(--text-body);
 }
 
 .role,
 .record {
   margin: 0;
   color: var(--color-fg-secondary);
-  font-size: var(--text-2xs);
-  line-height: 1.35;
+  font-size: var(--text-small);
+  line-height: var(--line-normal);
 }
 
 .roles {
@@ -87,16 +87,16 @@
   display: flex;
   flex-direction: column;
   min-inline-size: 0;
-  line-height: 1.3;
+  line-height: var(--line-normal);
 }
 
 .member-role {
   color: var(--color-fg-muted);
-  font-size: var(--text-2xs);
+  font-size: var(--text-small);
 }
 
 .member-name {
-  font-size: var(--text-xs);
+  font-size: var(--text-body);
 }
 
 /* A card with only roles has no coach above them to draw a line from. */
@@ -105,19 +105,15 @@
 }
 
 @media (min-width: 48rem) {
-  .card {
-    padding: var(--space-4);
-  }
-
   .title {
     position: static;
     inline-size: auto;
     block-size: auto;
     overflow: visible;
     clip-path: none;
-    margin-block-end: var(--space-2);
+    margin-block-end: var(--space-3);
     color: var(--color-fg-strong);
-    font-size: var(--text-base);
+    font-size: var(--text-title);
   }
 
   .coach {
@@ -136,21 +132,11 @@
 
   .name {
     display: block;
-    font-size: var(--text-base);
-  }
-
-  .role,
-  .record {
-    font-size: var(--text-xs);
   }
 
   .roles {
     gap: var(--space-3) var(--space-4);
     padding-block: var(--space-3) 0;
-  }
-
-  .member-name {
-    font-size: var(--text-base);
   }
 
   /* One coach, no roles: a big silhouette with the text beside it, the pair centred. */
@@ -168,15 +154,6 @@
   .solo .coach > svg {
     inline-size: 96px;
     block-size: 96px;
-  }
-
-  .solo .name {
-    font-size: var(--text-md);
-  }
-
-  .solo .role,
-  .solo .record {
-    font-size: var(--text-base);
   }
 
   /* Several coaches: side by side, three across at 1280. */

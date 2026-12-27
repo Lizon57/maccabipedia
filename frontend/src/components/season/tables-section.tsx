@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { DataTable } from "@/components/ui/data-table";
-import { PageColumn } from "@/components/ui/page-column";
 import { SectionCard } from "@/components/ui/section-card";
 import { Tabs } from "@/components/ui/tabs";
 import { cx } from "@/lib/cx";
@@ -130,23 +129,21 @@ function Table({ table }: { table: TableModel }) {
 export function TablesSection({ model }: { model: TablesModel }) {
   const [only] = model.tables;
   return (
-    <PageColumn className={styles.root}>
-      <SectionCard id={TABLES_HEADING} title={model.title} bar fold={{ count: null }}>
-        {!model.tabs && only !== undefined ? (
-          <Table table={only} />
-        ) : (
-          <Tabs
-            label={TABLES_TABS_LABEL}
-            tabs={model.tables.map((table) => ({
-              key: table.panelId,
-              id: table.panelId,
-              label: table.tabLabel,
-              name: table.tabLabel,
-              content: <Table table={table} />,
-            }))}
-          />
-        )}
-      </SectionCard>
-    </PageColumn>
+    <SectionCard id={TABLES_HEADING} title={model.title} fold={{ count: null }}>
+      {!model.tabs && only !== undefined ? (
+        <Table table={only} />
+      ) : (
+        <Tabs
+          label={TABLES_TABS_LABEL}
+          tabs={model.tables.map((table) => ({
+            key: table.panelId,
+            id: table.panelId,
+            label: table.tabLabel,
+            name: table.tabLabel,
+            content: <Table table={table} />,
+          }))}
+        />
+      )}
+    </SectionCard>
   );
 }

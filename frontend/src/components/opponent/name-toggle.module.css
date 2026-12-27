@@ -22,8 +22,8 @@
   color: var(--color-fg-inverse);
   cursor: pointer;
   font: inherit;
-  font-size: var(--text-sm);
-  font-weight: 700;
+  font-size: var(--text-body);
+  font-weight: var(--weight-strong);
 }
 
 .pill:hover {
@@ -46,8 +46,8 @@
 }
 
 .count {
-  font-size: var(--text-2xs);
-  font-weight: 400;
+  font-size: var(--text-small);
+  font-weight: var(--weight-regular);
 }
 
 @media (min-width: 48rem) {
@@ -56,10 +56,6 @@
     margin-inline: 0;
     padding-inline: 0;
     overflow: visible;
-  }
-
-  .pill {
-    font-size: var(--text-base);
   }
 }
 

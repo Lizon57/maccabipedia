@@ -14,7 +14,7 @@ const render = (props: Partial<Parameters<typeof SectionCard>[0]> = {}) =>
   );
 
 describe("SectionCard without fold", () => {
-  const out = render({ bar: true });
+  const out = render();
   it("is the plain heading and content, no button and no wrapper", () => {
     expect(out).not.toContain("<button");
     expect(out).not.toContain("data-closed");
@@ -22,8 +22,27 @@ describe("SectionCard without fold", () => {
   });
 });
 
+describe("SectionCard with card", () => {
+  it("puts the content in a card under the bar, after the legend panel", () => {
+    const out = render({ card: true });
+    expect(out).toMatch(
+      /<h2 id="x-heading" class="[^"]*">כותרת<\/h2><div class="[^"]*panel[^"]*"><p>תוכן<\/p><\/div>/,
+    );
+  });
+  it("puts the card inside the folding content", () => {
+    const out = render({ card: true, fold: { count: null } });
+    expect(out).toMatch(
+      /<div class="[^"]*content[^"]*"><div class="[^"]*panel[^"]*"><p>תוכן<\/p><\/div><\/div>/,
+    );
+  });
+  it("keeps the action at the end of the bar, outside the card", () => {
+    const out = render({ card: true, action: "פעולה" });
+    expect(out).toMatch(/<\/h2>פעולה<\/div><div class="[^"]*panel/);
+  });
+});
+
 describe("SectionCard with fold, as the server sends it", () => {
-  const out = render({ bar: true, fold: { count: "43 שחקנים" } });
+  const out = render({ fold: { count: "43 שחקנים" } });
   it("is open: no data-closed, the content not hidden, no count", () => {
     expect(out).not.toContain("data-closed");
     expect(out).not.toMatch(/<div[^>]*hidden/);
@@ -114,7 +133,7 @@ describe("FoldView, the client form", () => {
 });
 
 describe("SectionCard with an action", () => {
-  const out = render({ bar: true, action: createElement("div", null, "מתג") });
+  const out = render({ action: createElement("div", null, "מתג") });
   it("puts the control on the bar beside the heading, not inside it", () => {
     expect(out).toMatch(/<h2 id="x-heading" class="[^"]*">כותרת<\/h2><div>מתג<\/div>/);
     expect(out).toContain("<p>תוכן</p>");
@@ -135,7 +154,7 @@ describe("SectionCard with a legend", () => {
     expect(render({ legend: [] })).not.toContain("<button");
   });
   it("on a folding bar the heading holds the title only: the fold is beside it", () => {
-    const out = render({ bar: true, fold: { count: "43 שחקנים" }, legend });
+    const out = render({ fold: { count: "43 שחקנים" }, legend });
     expect(out).toMatch(/<h2 id="x-heading"[^>]*><button[^>]*>כותרת<\/button><\/h2><span/);
   });
 });

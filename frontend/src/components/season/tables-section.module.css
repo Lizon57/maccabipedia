@@ -1,9 +1,5 @@
 /* The season's tables: the strip and heads are the navy of `DataTable`'s head; a Maccabi row is pale
    yellow; the phone drops the ratio column and says the short word in the heads. */
-.root {
-  padding-block-start: var(--space-6);
-}
-
 .block {
   display: flex;
   flex-direction: column;
@@ -30,8 +26,8 @@
 .stage {
   min-inline-size: 0;
   white-space: normal;
-  font-size: var(--text-base);
-  font-weight: 800;
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
 }
 
 .pill {
@@ -40,8 +36,8 @@
   border-radius: var(--radius-pill);
   background: var(--color-bg-accent);
   color: var(--color-fg-on-accent);
-  font-size: var(--text-xs);
-  font-weight: 800;
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
   white-space: nowrap;
 }
 
@@ -62,8 +58,8 @@
 .group {
   background: var(--color-bg-tint);
   color: var(--color-fg-brand);
-  font-size: var(--text-xs);
-  font-weight: 800;
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
 }
 
 /* Every cell is a plain `th` or `td`. The numbers are centred and read left to right (a sign and a
@@ -84,7 +80,7 @@
 /* The points column, when the table has one (it is the last): some basketball tables have none,
    and their last column is not points. */
 .points-last td:last-child {
-  font-weight: 800;
+  font-weight: var(--weight-bold);
 }
 
 .block .team,
@@ -100,11 +96,11 @@
 .maccabi > * {
   background: var(--color-bg-leader-row);
   color: var(--color-fg-strong);
-  font-weight: 800;
+  font-weight: var(--weight-bold);
 }
 
 .maccabi > .team[scope="row"] {
-  font-weight: 800;
+  font-weight: var(--weight-bold);
 }
 
 .short {
@@ -126,7 +122,7 @@
   padding-block: 0;
   padding-inline: var(--space-5) 0;
   color: var(--color-fg-muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-small);
 }
 
 @media (width < 48rem) {

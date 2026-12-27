@@ -15,8 +15,8 @@
   gap: var(--space-1-5);
   margin: 0;
   color: var(--color-fg-brand);
-  font-size: var(--text-2xs);
-  font-weight: 700;
+  font-size: var(--text-small);
+  font-weight: var(--weight-strong);
 }
 
 .hint-arrow {
@@ -88,7 +88,7 @@
   border-collapse: separate;
   border-spacing: 0;
   background: var(--color-bg-surface);
-  font-size: var(--text-sm);
+  font-size: var(--text-body);
   font-variant-numeric: tabular-nums;
 }
 
@@ -106,12 +106,12 @@
 .table thead th {
   background: var(--color-bg-inverse);
   color: var(--color-fg-inverse);
-  font-size: var(--text-xs);
-  font-weight: 800;
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
 }
 
 .table tbody th[scope="row"] {
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 
 .table tbody tr:last-child > * {
@@ -121,12 +121,12 @@
 .table tfoot th,
 .table tfoot td {
   background: var(--color-bg-page);
-  font-weight: 800;
+  font-weight: var(--weight-bold);
 }
 
 /* The label is regular weight (like a player's name); the sums stay strong. */
 .table tfoot th[scope="row"] {
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 
 /* A sticky cell in the head keeps the navy; in a tinted row, the tint. */

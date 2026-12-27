@@ -30,15 +30,15 @@
 
 .label {
   color: var(--facts-label);
-  font-size: var(--text-2xs);
+  font-size: var(--text-small);
 }
 
 .value {
   margin: 0;
   margin-block-start: var(--space-1);
   color: var(--facts-value);
-  font-size: var(--text-base);
-  font-weight: 700;
+  font-size: var(--text-body);
+  font-weight: var(--weight-bold);
   overflow-wrap: anywhere;
 }
 
@@ -50,13 +50,5 @@
   .spread-wide {
     grid-template-columns: repeat(var(--facts-cols-wide), auto);
     justify-content: space-between;
-  }
-
-  .label {
-    font-size: var(--text-xs);
-  }
-
-  .value {
-    font-size: var(--text-md);
   }
 }

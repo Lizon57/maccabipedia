@@ -11,7 +11,7 @@
 .label {
   display: var(--chips-label-display, none);
   color: var(--color-fg-inverse);
-  font-weight: 500;
+  font-weight: var(--weight-regular);
   white-space: nowrap;
   margin-inline-end: var(--space-1);
 }
@@ -29,8 +29,11 @@
   background: var(--chip-on-bg, var(--color-bg-accent));
   color: var(--color-fg-strong);
   /* A large browser font stops at 5vw, so the phone header's chips keep their row. */
-  font-size: var(--chip-font-size, min(var(--text-2xs), 5vw));
-  font-weight: 700;
+  font-size: var(
+    --chip-font-size,
+    min(var(--text-small), 5vw)
+  ); /* type-ok: the chips keep their row */
+  font-weight: var(--weight-strong);
   white-space: nowrap;
   user-select: none;
 }

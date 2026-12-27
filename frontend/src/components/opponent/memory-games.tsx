@@ -12,7 +12,7 @@ export function MemoryGames() {
   const { view } = useOpponent();
   if (view.memory === null || view.memory.length === 0) return null;
   return (
-    <SectionCard id="opponent-memory" title={MEMORY_TITLE} bar>
+    <SectionCard id="opponent-memory" title={MEMORY_TITLE}>
       <ul className={styles.grid}>
         {view.memory.map((item) => (
           <li key={item.key} className={styles.item}>

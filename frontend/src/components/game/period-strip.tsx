@@ -108,11 +108,12 @@ export function PeriodStrip({ model }: { model: PeriodsModel }) {
     <SectionCard
       id={TITLE_ID}
       title="מהלך המשחק"
-      action={<Teams maccabi={model.maccabiName} opponent={model.opponentName} />}
+      card
       legend={
         model.sport === "volleyball" && model.cards.some((card) => card.won) ? WON_SET : undefined
       }
     >
+      <Teams maccabi={model.maccabiName} opponent={model.opponentName} />
       <div className={strip}>
         {model.sport === "volleyball" ? (
           <p className={styles["row-head"]} aria-hidden="true">

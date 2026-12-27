@@ -26,7 +26,9 @@ Only the owner edits the wiki; each fix arrives with the next export.
 
 ## T88 Large text and a safer small export
 
-- **Large text:** at 390 px with 200% text the page scrolls sideways 13 px, because of a header chip (`shell/sport-chips.module.css:19`, `site-header.module.css:144`); T86 saw it too, so it is older than T57. Find it on one page, then test every page type.
+- **Large text:** `e2e/large-text.spec.ts` checks sideways scroll at 200% on home, season, basketball game, player and song. Missing: opponent, songs portal, football and volleyball games. The 13 px scroll of a header chip at 390 (seen in T57, T86) must be reproduced first: the chips' text is capped.
+- **Until then** each new page (T75, T33, T44) adds itself to that spec's targets.
+- **Guard:** a test that no CSS class is unused or missing (the kind of slip T90's review caught).
 - **Export:** `run_only` (`cargo/snapshot.py:489`) saves the manifest only at the end, so a failure in the second file leaves the first one off its listed hash until a rerun. Save after each file, as `run` does.
 
 ## T89 Collectibles on the game page
@@ -67,7 +69,7 @@ Only the owner edits the wiki; each fix arrives with the next export.
 
 ## T45 Info bar
 
-- Nothing is built before the owner agrees every bar (2026-12-24). Per bar, today's facts, what else the data gives and for which years.
+- Values are 15px, bold (T90): mockups start there. Nothing is built before the owner agrees every bar (2026-12-24). Per bar, today's facts, what else the data gives and for which years.
 - **Shown today:** `lib/season/hero.ts` (per sport, official games), `lib/game/hero.ts` (the same in all three), `lib/player/model.ts` (per sport; a goalkeeper has his own), `lib/opponent/model.ts` (follows the chosen name; basketball and volleyball show draws only when there is one).
 - A goalkeeper's bar leaves out "בהרכב" and "רשתות נקיות" when no lineup says who started (D165).
 
@@ -116,4 +118,4 @@ The full logo is unreadable at tab size: show the owner its star (needs a third 
 
 ## Dropped by health reviews, to revisit
 
-build problems as records (at sync); a season page by competition (T21, owner); `data/` growing with every re-export (8 MB packed, T12); relaxing the no-`Date` rule; search-engine basics (launch phase); back-end naming polish, one breadcrumb type, per-page labels and `nav.ts` using `params.ts` (when next touched); subfolders in `components/game/` at a second user; one shared state for the contents list, folds and tabs; the 503 page's words in `labels.ts`; font-weight tokens; splitting `labels.ts` (still readable); Back onto a `#` entry: one typed by hand shows the wrong page, and from another page it lands at the target, not at the reader's place (T59); a refresh while offline (needs a service worker, T61); one retry helper for `page-wait` and `list-wait` at a third user (T66); the scroll hint, twice in CSS, at a third user; the heroes' same rows, with the coach or competition page; `DataTable`'s ten options, at the next one.
+build problems as records (at sync); a season page by competition (T21, owner); `data/` growing with every re-export (8 MB packed, T12); relaxing the no-`Date` rule; search-engine basics (launch phase); back-end naming polish, one breadcrumb type, per-page labels and `nav.ts` using `params.ts` (when next touched); subfolders in `components/game/` at a second user; one shared state for the contents list, folds and tabs; the 503 page's words in `labels.ts`; splitting `labels.ts` (still readable); Back onto a `#` entry: one typed by hand shows the wrong page, and from another page it lands at the target, not at the reader's place (T59); a refresh while offline (needs a service worker, T61); one retry helper for `page-wait` and `list-wait` at a third user (T66); the scroll hint, twice in CSS, at a third user; the heroes' same rows, with the coach or competition page; `DataTable`'s ten options, at the next one.

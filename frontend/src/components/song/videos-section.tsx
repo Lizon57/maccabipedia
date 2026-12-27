@@ -48,7 +48,7 @@ export function VideosSection({
 }) {
   if (videos.length === 0) return null;
   return (
-    <SectionCard id={VIDEOS_ID} title="ביצועים" bar>
+    <SectionCard id={VIDEOS_ID} title="ביצועים">
       <VideoList videos={videos} songName={songName} />
     </SectionCard>
   );

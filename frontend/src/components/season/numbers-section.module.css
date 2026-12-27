@@ -1,10 +1,6 @@
 /* "מספרים עונתיים" (T79): a balance card, cards of two bars, a box with the rest, the notes. The
    block is the container, because the page's column is narrower than the window: cards stand side
    by side from 36rem of its own width (three from 56rem), the box is one row from 40rem. */
-.root {
-  padding-block-start: var(--space-6);
-}
-
 .block {
   display: flex;
   flex-direction: column;
@@ -24,7 +20,7 @@
   flex-direction: column;
   gap: var(--space-3);
   min-inline-size: 0;
-  padding: var(--space-3);
+  padding: var(--card-padding);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-bg-surface);
@@ -40,13 +36,13 @@
 .card-title {
   margin: 0;
   color: var(--color-fg-strong);
-  font-size: var(--text-base);
-  font-weight: 800;
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
 }
 
 .games-count {
   color: var(--color-fg-muted);
-  font-size: var(--text-sm);
+  font-size: var(--text-body);
 }
 
 .games-count b {
@@ -111,8 +107,8 @@
   align-items: center;
   gap: var(--space-1-5);
   color: var(--color-fg-muted);
-  font-size: var(--text-xs);
-  font-weight: 600;
+  font-size: var(--text-small);
+  font-weight: var(--weight-strong);
 }
 
 .swatch {
@@ -122,20 +118,20 @@
   border-radius: 3px; /* px-ok: the corner of a 10px swatch */
 }
 
+/* The space after the numbers is this wide too: the gap to the share. */
 .count-line {
-  font-size: 1.5rem; /* the balance's numbers, a size between --text-xl and --text-2xl; the space after
-                        them is this wide too, the gap to the share */
-  line-height: 1.2;
+  font-size: var(--text-section);
+  line-height: var(--line-normal);
 }
 
 .count-number {
   color: var(--color-fg-strong);
-  font-weight: 800;
+  font-weight: var(--weight-bold);
 }
 
 .count-share {
   color: var(--color-fg-muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-small);
 }
 
 /* ---- Two bars on one scale. */
@@ -154,21 +150,21 @@
 
 .line-label {
   color: var(--color-fg-muted);
-  font-size: var(--text-xs);
-  font-weight: 600;
+  font-size: var(--text-small);
+  font-weight: var(--weight-strong);
 }
 
 .line-value {
   color: var(--color-fg-strong);
-  font-size: var(--text-lg);
-  font-weight: 800;
-  line-height: 1.2;
+  font-size: var(--text-section);
+  font-weight: var(--weight-bold);
+  line-height: var(--line-normal);
 }
 
 .line-sub {
   color: var(--color-fg-muted);
-  font-size: var(--text-xs);
-  font-weight: 400;
+  font-size: var(--text-small);
+  font-weight: var(--weight-regular);
 }
 
 .track {
@@ -218,21 +214,21 @@
   align-items: center;
   gap: var(--space-1-5);
   color: var(--color-fg-muted);
-  font-size: var(--text-xs);
-  font-weight: 600;
+  font-size: var(--text-small);
+  font-weight: var(--weight-strong);
 }
 
 .cell-value {
   color: var(--color-fg-strong);
-  font-size: var(--text-xl);
-  font-weight: 800;
-  line-height: 1.2;
+  font-size: var(--text-section);
+  font-weight: var(--weight-bold);
+  line-height: var(--line-normal);
 }
 
 .cell-sub {
   min-block-size: 1lh;
   color: var(--color-fg-muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-small);
 }
 
 .notes {
@@ -244,18 +240,14 @@
 .note {
   margin: 0;
   color: var(--color-fg-muted);
-  font-size: var(--text-xs);
-  line-height: 1.45;
+  font-size: var(--text-small);
+  line-height: var(--line-reading);
 }
 
 @container numbers (min-width: 36rem) {
   .cards[data-cards="2"],
   .cards[data-cards="3"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .card {
-    padding: var(--space-4) calc(var(--space-4) + var(--space-1));
   }
 }
 

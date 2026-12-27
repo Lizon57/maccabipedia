@@ -10,6 +10,7 @@ import { SeasonHero } from "@/components/season/season-hero";
 import { SquadSection } from "@/components/season/squad-section";
 import { TablesSection } from "@/components/season/tables-section";
 import { PageColumn } from "@/components/ui/page-column";
+import { PageSections } from "@/components/ui/page-sections";
 import { PageToc } from "@/components/ui/page-toc/page-toc";
 import { getSeasonGames } from "@/lib/api/client";
 import type { SeasonGames as SeasonGamesData, Sport } from "@/lib/api/types";
@@ -69,14 +70,16 @@ export default async function SeasonPage(props: PageProps<"/[sport]/seasons/[sea
   const songs = songsHref === null ? undefined : { count: data.song_count, href: songsHref };
   const toc = seasonToc(squad, kinds, leaders, collect, tables, numbers);
   const sections = (
-    <>
-      {collect && <CollectSection items={collectItems(data.collectibles)} songs={songs} />}
-      {numbers !== null && <NumbersSection model={numbers} />}
-      {squad !== null && <SquadSection model={squad} />}
-      {tables !== null && <TablesSection model={tables} />}
-      {leaders !== null && <LeadersSection model={leaders} />}
-      <SeasonGames kinds={kinds} sport={sport} noGames={data.games.length === 0} />
-    </>
+    <PageColumn>
+      <PageSections>
+        {collect && <CollectSection items={collectItems(data.collectibles)} songs={songs} />}
+        {numbers !== null && <NumbersSection model={numbers} />}
+        {squad !== null && <SquadSection model={squad} />}
+        {tables !== null && <TablesSection model={tables} />}
+        {leaders !== null && <LeadersSection model={leaders} />}
+        <SeasonGames kinds={kinds} sport={sport} noGames={data.games.length === 0} />
+      </PageSections>
+    </PageColumn>
   );
   return (
     <>

@@ -120,7 +120,6 @@ export function GamesTable() {
           </span>
         </span>
       }
-      bar
       action={action}
     >
       <p className="sr-only" role="status">

@@ -85,7 +85,6 @@ export function CollectTiles({
     <SectionCard
       id={id}
       title={COLLECT_TITLE}
-      bar
       {...(fold
         ? { fold: { count: totalText } }
         : { action: totalText === null ? undefined : <span>{totalText}</span> })}

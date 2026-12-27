@@ -1,20 +1,16 @@
 .boxscore {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-  padding-block: var(--space-5) var(--space-7);
+  --sections-start: var(--space-5);
 }
 
 .empty {
   margin: 0;
   padding-block: var(--space-5) var(--space-7);
   color: var(--color-fg-muted);
-  font-size: var(--text-sm);
+  font-size: var(--text-body);
 }
 
 @media (min-width: 48rem) {
   .boxscore {
-    gap: 28px; /* px-ok: no token has this value, tuned by eye */
-    padding-block: var(--space-6) var(--space-7);
+    --sections-start: var(--section-gap);
   }
 }

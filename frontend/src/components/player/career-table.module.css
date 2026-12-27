@@ -34,8 +34,8 @@
   display: none;
   margin: 0;
   color: var(--color-fg-strong);
-  font-size: var(--text-base);
-  font-weight: 800;
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
 }
 
 @media (scripting: none) {
@@ -47,7 +47,7 @@
 .note {
   margin: 0;
   color: var(--color-fg-muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-small);
 }
 
 .abbr {
@@ -55,7 +55,7 @@
 }
 
 .strong {
-  font-weight: 800;
+  font-weight: var(--weight-bold);
 }
 
 /* The first cell: a plus / minus button, the season, a captain icon and a trophy per title. On a
@@ -99,7 +99,7 @@
 
 .link {
   color: var(--color-fg-brand);
-  font-weight: 700;
+  font-weight: var(--weight-strong);
   text-decoration: none;
 }
 
@@ -146,13 +146,13 @@
   display: block;
   max-inline-size: 112px;
   padding-inline-start: var(--space-2);
-  font-size: var(--text-xs);
-  font-weight: 400;
-  line-height: 1.25;
+  font-size: var(--text-small);
+  font-weight: var(--weight-regular);
+  line-height: var(--line-normal);
 }
 
 .sub td {
-  font-size: var(--text-xs);
+  font-size: var(--text-small);
 }
 
 .kind {
@@ -169,12 +169,12 @@
 .opponent-name {
   display: block;
   max-inline-size: 118px;
-  line-height: 1.25;
+  line-height: var(--line-normal);
 }
 
 tr.period-row > * {
   background: var(--color-bg-track);
-  font-weight: 800;
+  font-weight: var(--weight-bold);
 }
 
 .period {
@@ -185,8 +185,8 @@ tr.period-row > * {
 
 .period small {
   color: var(--color-fg-secondary);
-  font-size: var(--text-xs);
-  font-weight: 400;
+  font-size: var(--text-small);
+  font-weight: var(--weight-regular);
 }
 
 @media (min-width: 48rem) {

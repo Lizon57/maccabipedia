@@ -5,7 +5,7 @@
   align-items: center;
   min-block-size: var(--touch-target);
   color: var(--color-fg-inverse-accent);
-  font-weight: 700;
+  font-weight: var(--weight-strong);
   text-decoration: underline;
 }
 

@@ -19,7 +19,7 @@
 
 .number {
   color: var(--color-fg-secondary);
-  font-weight: 800;
+  font-weight: var(--weight-bold);
 }
 
 .points-cell {
@@ -33,13 +33,13 @@
   display: inline-block;
   inline-size: 24px;
   color: var(--color-fg-strong);
-  font-weight: 800;
+  font-weight: var(--weight-bold);
   text-align: end;
 }
 
 .zero {
   color: var(--color-fg-muted);
-  font-weight: 700;
+  font-weight: var(--weight-strong);
 }
 
 .room {
@@ -65,12 +65,12 @@
 .errors td,
 .errors .sum {
   color: var(--color-fg-secondary);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 
 .note {
   margin: 0;
   color: var(--color-fg-secondary);
-  font-size: var(--text-xs);
-  line-height: 1.6;
+  font-size: var(--text-small);
+  line-height: var(--line-reading);
 }

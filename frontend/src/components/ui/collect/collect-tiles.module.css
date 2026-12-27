@@ -133,9 +133,9 @@
 .name {
   position: relative;
   display: block;
-  font-size: var(--text-base);
-  font-weight: 800;
-  line-height: 1.2;
+  font-size: var(--text-body);
+  font-weight: var(--weight-bold);
+  line-height: var(--line-normal);
 }
 
 /* The ground's outline keeps the words readable if a drawing reaches them (large text). */
@@ -155,11 +155,11 @@
 
 .number {
   color: var(--ink-number);
-  font-size: min(46cqb, 30cqi);
-  font-weight: 800;
+  font-size: min(46cqb, 30cqi); /* type-ok: drawn to the tile */
+  font-weight: var(--weight-bold);
   font-variant-numeric: lining-nums;
   letter-spacing: -0.05em;
-  line-height: 0.86;
+  line-height: 0.86; /* type-ok: digits */
   /* An outline in the tile's own ground keeps the digits apart from the drawing under them. */
   -webkit-text-stroke: 0.09em var(--ground);
   paint-order: stroke fill;
@@ -167,7 +167,7 @@
 }
 
 .big .number {
-  font-size: min(30cqb, 22cqi); /* room for the comma: "1,234" */
+  font-size: min(30cqb, 22cqi); /* type-ok: drawn to the tile, room for the comma: "1,234" */
   margin-block-end: 0.2em; /* its tail hangs under the digits and must clear the tile's edge */
 }
 
@@ -176,8 +176,8 @@
   inset-block-end: var(--space-3);
   inset-inline-start: var(--space-3);
   color: var(--ink-soon);
-  font-size: var(--text-md);
-  font-weight: 700;
+  font-size: var(--text-title);
+  font-weight: var(--weight-strong);
 }
 
 /* Phones: the fifth tile (songs) takes the whole row, at the same height. */
@@ -213,10 +213,6 @@
 
   .soon {
     inset-block-end: var(--space-4);
-  }
-
-  .name {
-    font-size: var(--text-md);
   }
 }
 

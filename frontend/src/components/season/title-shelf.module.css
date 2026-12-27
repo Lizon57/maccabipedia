@@ -20,14 +20,14 @@
 }
 
 .name {
-  font-size: var(--text-base);
-  font-weight: 800;
-  line-height: 1.2;
+  font-size: var(--text-body);
+  font-weight: var(--weight-bold);
+  line-height: var(--line-normal);
 }
 
 .text {
-  font-size: var(--text-xs);
-  line-height: 1.3;
+  font-size: var(--text-small);
+  line-height: var(--line-normal);
 }
 
 .plain {
@@ -66,13 +66,5 @@
   .shelf {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: var(--space-3);
-  }
-
-  .name {
-    font-size: var(--text-md);
-  }
-
-  .text {
-    font-size: var(--text-sm);
   }
 }

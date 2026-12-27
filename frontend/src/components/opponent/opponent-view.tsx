@@ -1,5 +1,6 @@
 import { CollectTiles } from "@/components/ui/collect/collect-tiles";
 import { PageColumn } from "@/components/ui/page-column";
+import { PageSections } from "@/components/ui/page-sections";
 import type { OpponentModel } from "@/lib/opponent/model";
 import { GamesTable } from "./games-table";
 import { LeadersBlock } from "./leaders-block";
@@ -15,14 +16,16 @@ export function OpponentView({ model }: { model: OpponentModel }) {
   return (
     <OpponentScope model={model}>
       <OpponentHero model={model} />
-      <PageColumn className={styles.stack}>
-        <CollectTiles id="opponent-collect" items={model.collect} />
-        <LeadersBlock />
-        <div className={styles.pair}>
-          <RecordTable />
-          <MemoryGames />
-        </div>
-        <GamesTable />
+      <PageColumn>
+        <PageSections className={styles.stack}>
+          <CollectTiles id="opponent-collect" items={model.collect} />
+          <LeadersBlock />
+          <div className={styles.pair}>
+            <RecordTable />
+            <MemoryGames />
+          </div>
+          <GamesTable />
+        </PageSections>
       </PageColumn>
     </OpponentScope>
   );

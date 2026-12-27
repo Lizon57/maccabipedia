@@ -28,18 +28,18 @@
   margin: 0;
   padding: var(--space-1) var(--space-1);
   color: var(--result-winner-fg);
-  font-weight: 800;
-  line-height: 1.1;
+  font-weight: var(--weight-bold);
+  line-height: var(--line-tight);
   text-align: center;
 }
 
 .number {
-  font-size: var(--text-xl);
+  font-size: var(--text-section);
   font-variant-numeric: tabular-nums;
 }
 
 .word {
-  font-size: var(--text-xs);
+  font-size: var(--text-body);
 }
 
 @media (min-width: 48rem) {
@@ -57,10 +57,6 @@
   }
 
   .number {
-    font-size: var(--text-hero-3);
-  }
-
-  .word {
-    font-size: var(--text-md);
+    font-size: var(--text-number-s);
   }
 }
