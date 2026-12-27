@@ -20,6 +20,8 @@ const TARGETS = [
   { name: "three-digit score", path: () => gamePath("basketball", 55558), titled: false },
   { name: "player", path: () => playerPath("football", 8254, "חלוץ") },
   { name: "song", path: () => songPath(900001) },
+  { name: "titles portal", path: async () => paths.titles() },
+  { name: "trophy cabinet", path: async () => paths.cabinet("basketball") },
 ];
 
 /** A page of its own at a width with the browser's font size set, as a phone below 768. */

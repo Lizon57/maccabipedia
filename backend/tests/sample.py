@@ -322,6 +322,32 @@ def _second_tier_and_repeated_cup(data: Path) -> None:
         )
 
 
+TOTO_FINAL = 23940  # football 2021/22, 1:1 and won on penalties: the title of T75's penalties line
+
+
+def _toto_won_on_penalties(data: Path) -> None:
+    """T75: football 2021/22 won `גביע הטוטו`, and the wiki marks game 23940 (1:1, won on
+    penalties) as its title game. It is the newest title of the sample, the one a draw sealed."""
+    helpers.add_raw_file(
+        data,
+        "achievements/f_achievements/2021-22.json",
+        "Achievements",
+        "football",
+        [helpers.entry_row("2021/22", "גביע הטוטו", "זכיה", page_id=3202)],
+        "2021/22",
+    )
+    helpers.edit_file(
+        data,
+        "lookups/f_title_games.json",
+        lambda rows: rows.append(
+            {
+                "_pageID": TOTO_FINAL,
+                "_pageName": "משחק:22-08-2021 מכבי תל אביב נגד הפועל ירושלים - גביע הטוטו",
+            }
+        ),
+    )
+
+
 def _season_page(text: str) -> str:
     return "{{x\n" + text + "\n}}"
 
@@ -403,6 +429,7 @@ def build_sample(target: Path) -> Path:
     # full lineup, so it is not a known season (T29) and a player skipping it keeps one period.
     helpers.add_players(data, "football", "1993/94", [f(8935, BENCH, 1, 2)])
     helpers.edit_game(data, "football", 23940, Penalties=1, ResultOpt=1)  # won on penalties
+    _toto_won_on_penalties(data)
     helpers.edit_game(data, "football", 8963, HomeAway="רדיוס")
     for page in (8958, 8963):
         helpers.edit_game(data, "football", page, CoachMaccabi=SECOND_COACH)

@@ -11,8 +11,8 @@ A header only; the footer returns in T16. Build details: `frontend.md`.
 
 - **The live wiki's items**, its words and order: 5 headings, 18 items. A heading with a panel opens a small drop-down under it (accordion on a phone); מכבימדיה is a plain link.
 - **Name = all branches, ball = one branch** (football, basketball, volleyball, handball), in fixed columns so a missing one leaves a gap. No branch titles above the columns (owner, 2026-12-26); each ball is named for screen readers and the mouse ("שירים, כדורסל"). An item the wiki does not split has no balls.
-- **Built:** שירים (name: the portal; ball: filtered by branch) and עונות (name grey until T09; each ball opens that branch's newest season, as the older seasons are reached from it). Everything else is grey.
-- A season page marks the "מכבי תל אביב" heading.
+- **Built:** שירים (name: the portal; ball: filtered by branch), תארים (name: the portal; ball: that branch's cabinet; handball grey, no data) and עונות (name grey until T09; each ball opens that branch's newest season, as the older seasons are reached from it). Everything else is grey.
+- A season page, the titles portal and a cabinet mark the "מכבי תל אביב" heading.
 
 ## Table of contents (D107)
 

@@ -12,6 +12,7 @@ Every page is server-rendered, works without JavaScript, and per sport changes o
 | `opponent.md` | Opponent page |
 | `song.md` | Song page |
 | `songs-portal.md` | Songs portal |
+| `titles.md` | Titles portal and a cabinet per branch |
 | `shell.md` | Header and menu, table of contents |
 
 A new page gets its own file here and a row above.

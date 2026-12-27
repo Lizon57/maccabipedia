@@ -100,6 +100,17 @@ describe("pageExists", () => {
     }
   });
 
+  it("is true for the cabinet of every sport and false for any other (T75)", () => {
+    for (const sport of ["football", "basketball", "volleyball"]) {
+      expect(exists(`/${sport}/titles`), sport).toBe(true);
+      expect(exists(`/${sport}/titles/`), sport).toBe(true);
+    }
+    for (const path of ["/handball/titles", "/tennis/titles", "/%E0%A4%A/titles"]) {
+      expect(exists(path), path).toBe(false);
+    }
+    expect(exists("/titles")).toBe(true);
+  });
+
   it("is true for an address of no known kind: Next decides", () => {
     for (const path of ["/", "/nope", "/unavailable", "/football", "/football/games", "/a/b/c/d"]) {
       expect(exists(path), path).toBe(true);
@@ -154,6 +165,8 @@ describe("every dynamic route has a rule in pageExists", () => {
       expect(exists(address(value("held"))), "all held").toBe(true);
       for (const param of params) {
         for (const kind of ["unknown", "malformed"] as const) {
+          // Every sport has a cabinet: `/<sport>/titles` has no data a sport can lack (T75).
+          if (kind === "unknown" && route.at(-1) === "titles") continue;
           expect(
             exists(address(value(kind), param)),
             `${param} ${kind}: ${address(value(kind), param)}`,

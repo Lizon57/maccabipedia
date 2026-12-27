@@ -7,20 +7,11 @@ from collections import defaultdict
 from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass
 
-from maccabipedia.domain import rules, shelf
-from maccabipedia.domain.enums import CompetitionKind
+from maccabipedia.domain import shelf, titles
 from maccabipedia.domain.models import Competition
 
 SeasonKey = tuple[int, int]
-# The kinds in the order the career table and the titles list them.
-KIND_ORDER = (
-    CompetitionKind.LEAGUE,
-    CompetitionKind.CUP,
-    CompetitionKind.INTERNATIONAL,
-    CompetitionKind.OTHER,
-)
-CHAMPIONSHIP_NAME = "אליפות"  # every top-tier league won is one row, whatever it is called
-PROMOTION_NAME = "עליית ליגה"  # every second-tier league won is one row (T32)
+KIND_ORDER = titles.KIND_ORDER
 OPPONENT_ROWS = 15  # the table lists this many opponents, the ones with the most games
 
 
@@ -52,12 +43,6 @@ class TitleRow:
     # by two editions shows twice)
 
 
-def title_group_name(competition: Competition) -> str:
-    """The name of a competition's row: its current name, then the shelf's own wording."""
-    name = competition.current_name or competition.name
-    return shelf.TITLE_GROUP_NAMES.get(name, name)
-
-
 def title_rows(
     won: Iterable[tuple[str, Competition]],
     season_key: Mapping[str, SeasonKey],
@@ -66,26 +51,13 @@ def title_rows(
     season he took part in. Every top-tier league is one `אליפות` row, every second-tier league
     one `עליית ליגה` row; any other competition is a `trophy` row by its current name. Order: the
     championship, then cup, international, other, each by the shelf's rank, the promotion last."""
-    seasons: dict[tuple[shelf.TitleKind, str], list[str]] = defaultdict(list)
-    sort: dict[tuple[shelf.TitleKind, str], tuple[int, int, str]] = {}
+    seasons: dict[titles.GroupKey, list[str]] = defaultdict(list)
+    sort: dict[titles.GroupKey, titles.GroupSort] = {}
     for label, competition in won:
-        kind = shelf.won_kind(competition)
-        if kind is shelf.TitleKind.CHAMPIONSHIP:
-            name = CHAMPIONSHIP_NAME
-        elif kind is shelf.TitleKind.PROMOTION:
-            name = PROMOTION_NAME
-        else:
-            name = title_group_name(competition)
-        key = (kind, name)
+        key = titles.group_key(competition, titles.PLAYER_CHAMPIONSHIP_NAME)
         seasons[key].append(label)
-        if kind is shelf.TitleKind.CHAMPIONSHIP:
-            kind_rank = 0
-        elif kind is shelf.TitleKind.PROMOTION:
-            kind_rank = len(KIND_ORDER) + 1
-        else:
-            kind_rank = KIND_ORDER.index(rules.competition_kind(competition))
-        rank = competition.shelf_rank if competition.shelf_rank is not None else 10**6
-        sort[key] = min(sort.get(key, (kind_rank, rank, name)), (kind_rank, rank, name))
+        place = titles.group_sort(competition, key)
+        sort[key] = min(sort.get(key, place), place)
     return [
         TitleRow(
             title=key[0],

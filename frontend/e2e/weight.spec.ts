@@ -31,6 +31,8 @@ test.beforeAll(async ({ baseURL }) => {
 const PAGES: Record<string, () => Promise<string>> = {
   home: async () => "/",
   songs: async () => "/songs",
+  titles: async () => "/titles",
+  cabinet: async () => "/basketball/titles",
   song: () => songPath(900001),
   season: async () => "/football/seasons/2021-22",
   game: () => gamePath("football", 8254),
@@ -65,6 +67,7 @@ test.describe("pictures are kept by the browser", () => {
   for (const address of [
     "/maccabipedia-logo.webp",
     "/songs/banner/tifo-2008-800.webp",
+    "/titles/banner/football-800.webp",
     `/songs/stills/${still}`,
     "/players/photos/13458.webp",
   ]) {
@@ -80,6 +83,8 @@ test.describe("pictures are kept by the browser", () => {
       "/api/sports",
       "/songs/banner/nothing-here.webp",
       "/songs/nothing-here.webp",
+      "/titles/banner/nothing-here.webp",
+      "/titles/nothing-here.webp",
       "/players/photos/nothing-here.webp",
       "/players/nothing-here.png",
       "/football/games/1.jpg",
@@ -93,6 +98,8 @@ test.describe("pictures are kept by the browser", () => {
     for (const address of [
       "/songs/banner/nothing-here.webp",
       "/songs/nothing-here.webp",
+      "/titles/banner/nothing-here.webp",
+      "/titles/nothing-here.webp",
       "/players/photos/nothing-here.webp",
       "/players/nothing-here.png",
       "/nothing-here.png",

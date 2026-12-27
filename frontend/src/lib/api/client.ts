@@ -15,6 +15,7 @@ import type {
   SongList,
   SongPage,
   Sport,
+  TitlesPage,
 } from "./types";
 
 /** One call's whole budget, the body included: a hung API fails a page instead of hanging it. */
@@ -181,5 +182,13 @@ export async function getSongs(): Promise<SongList> {
   const body = await getJson<SongList>("/api/songs");
   if (body === null)
     throw new ApiError("API returned 404 for the songs", 404, `${API_BASE_URL}/api/songs`, "");
+  return body;
+}
+
+/** What every titles page shows (T75), kept like the menu. The API always has it, so a 404 is a failure. */
+export async function getTitles(): Promise<TitlesPage> {
+  const body = await getJson<TitlesPage>("/api/titles");
+  if (body === null)
+    throw new ApiError("API returned 404 for the titles", 404, `${API_BASE_URL}/api/titles`, "");
   return body;
 }

@@ -1,7 +1,7 @@
-/* The songs banner (T50). Phone layout by default: the photo on top fading into navy, the words
-   on the navy below, the controls under them in the middle. From 48rem the words stand on the
-   start side over a gradient and the controls under them. All slides share one grid cell, so the
-   height is the tallest slide's (a larger browser font makes them all taller, never a jump). */
+/* The banner (T50, T75): slides of a photo band, one at a time, each with its words and a button.
+   All slides share one grid cell, so the height is the tallest slide's (a larger browser font
+   makes them all taller, never a jump). The photo, shade and column are `photo-band`'s; the slide
+   sizes it with its custom properties. */
 .banner {
   position: relative;
   overflow: hidden;
@@ -15,44 +15,20 @@
 }
 
 .slide {
+  --band-min: 520px; /* px-ok: a drawn size: photo room above the words */
+  --band-min-wide: 470px; /* px-ok: a drawn size */
+  --band-room: 220px; /* px-ok: the room the words take, as drawn */
+  --band-foot: calc(var(--touch-target) + var(--space-6));
+  --band-foot-wide: calc(var(--space-7) * 2);
   position: relative;
   display: grid;
   grid-area: 1 / 1;
-  min-block-size: 520px; /* px-ok: a drawn size: photo room above the words */
   opacity: 0;
   transition: opacity 0.6s;
 }
 
 .active {
   opacity: 1;
-}
-
-/* Phones: the photo ends above the words (220px from the bottom, as drawn) and the shade covers its
-   edge; from 48rem it fills the slide. */
-.photo {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline: 0;
-  inline-size: 100%;
-  block-size: calc(100% - 220px); /* px-ok: the room the words take, as drawn */
-  object-fit: cover;
-}
-
-.shade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to bottom,
-    var(--color-banner-clear) 22%,
-    var(--color-bg-inverse) 55%
-  );
-}
-
-.column {
-  position: relative;
-  display: grid;
-  align-content: end;
-  padding-block: var(--space-7) calc(var(--touch-target) + var(--space-6));
 }
 
 .say {
@@ -67,6 +43,7 @@
   font-size: var(--text-page);
   font-weight: var(--weight-bold);
   line-height: var(--line-tight);
+  text-wrap: var(--banner-title-wrap, wrap);
 }
 
 .text {
@@ -96,22 +73,6 @@
   margin: 0;
   color: var(--color-fg-inverse-secondary);
   font-size: var(--text-small);
-}
-
-/* The breadcrumb stays put while the slides change: a chip on the photo. */
-.crumbs {
-  position: absolute;
-  inset-block-start: var(--space-2-5);
-  inset-inline: 0;
-  pointer-events: none;
-}
-
-.crumbs nav {
-  display: inline-block;
-  padding: 2px var(--space-2-5); /* px-ok: a small chip */
-  border-radius: var(--radius-xs);
-  background: var(--color-banner-chip);
-  pointer-events: auto;
 }
 
 .controls-column {
@@ -161,40 +122,8 @@
 }
 
 @media (min-width: 48rem) {
-  .photo {
-    block-size: 100%;
-  }
-
-  .slide {
-    min-block-size: 470px; /* px-ok: a drawn size */
-  }
-
-  .shade {
-    /* Physical: the page is right to left, the words are at its right edge. */
-    background: linear-gradient(
-      to left /* rtl-ok: the gradient follows the page's one direction */,
-      var(--color-banner-shade) 0,
-      var(--color-banner-shade-soft) 34%,
-      var(--color-banner-clear) 62%
-    );
-  }
-
-  .column {
-    align-content: center;
-    padding-block: var(--space-7) calc(var(--space-7) * 2);
-  }
-
   .say {
     max-inline-size: 500px; /* px-ok: the words' column, as drawn */
-  }
-
-  .crumbs {
-    inset-block-start: var(--space-4);
-  }
-
-  .crumbs nav {
-    padding: 0;
-    background: none;
   }
 
   .controls-column {

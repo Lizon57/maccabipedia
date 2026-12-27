@@ -159,7 +159,8 @@ def test_other_slice_shelves(client: TestClient) -> None:
         ("ליגה לאומית", "championship"),
         ("גביע המדינה", "trophy"),
     ]
-    assert _shelf(_season(client, "football", "2021-22")) == []
+    # 2021/22 has the tote cup won on penalties (T75)
+    assert _shelf(_season(client, "football", "2021-22")) == [("גביע הטוטו", None, "trophy")]
     b76 = _shelf(_season(client, "basketball", "1976-77"))
     assert [(n, t) for n, _, t in b76] == [
         ("הליגה הלאומית", "championship"),

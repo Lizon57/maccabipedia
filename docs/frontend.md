@@ -103,7 +103,7 @@ Set in `next.config.ts` for pages, 404, 503 and files; `poweredByHeader` is off.
 
 - **`pnpm dev --then speed`** (repo root): production build, about 14 pages of the committed data on a simulated slow phone (CPU 4x, 1.6 Mbps, 150 ms), first and repeat visit; 2 minutes, **run alone**. Limits (`page-limits.mjs`): KB and requests only.
 - **`e2e/weight.spec.ts`** (CI): script and style KB, picture header.
-- **Picture cache:** 30 days plus `stale-while-revalidate`, only root files and `songs|players/<folder>/<file>`. **Trap:** a rule by ending alone also kept a missing `/songs/x.webp` (404) 30 days.
+- **Picture cache:** 30 days plus `stale-while-revalidate`, only root files and `songs|players|titles/<folder>/<file>`. **Trap:** a rule by ending alone also kept a missing `/songs/x.webp` (404) 30 days.
 
 ## Page size (T84, D167, D169)
 

@@ -6,6 +6,11 @@ export function pictureUrl(path: string): string {
   return `/songs/${path}`;
 }
 
+/** The address of a titles banner photo, by its file name inside `public/titles/banner/` (T75). */
+export function titlesPhotoUrl(file: string): string {
+  return `/titles/banner/${file}`;
+}
+
 /** The address of a player's photo, by its file name inside `public/players/photos/`. */
 export function playerPhotoUrl(file: string): string {
   return `/players/photos/${file}`;

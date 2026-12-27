@@ -30,6 +30,7 @@ class SportRows:
     games: Sequence[Game]  # the whole sport, by (played_on, id)
     pages: Collection[int]  # the people who have a player page
     opponents: Collection[int]  # the clubs that have a page (`opponent.club_index`), group IDs
+    achievements: Sequence[Achievement]  # every title entry of the sport (T75)
 
 
 def listed_seasons(

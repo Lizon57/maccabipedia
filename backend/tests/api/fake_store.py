@@ -32,6 +32,13 @@ from maccabipedia.api.schemas.song import (
     SongVideo,
     TextRun,
 )
+from maccabipedia.api.schemas.titles import (
+    LatestTitle,
+    SportTitles,
+    TitleShelf,
+    TitlesPage,
+    TitleWin,
+)
 from maccabipedia.domain.enums import Sport
 from tests.api.boxscore_samples import basketball_boxscore, football_boxscore
 
@@ -223,6 +230,34 @@ class FakeStore:
                 MenuSport(sport=sport, seasons=[s.season for s in reversed(self.seasons(sport))])
                 for sport in Sport
             ]
+        )
+
+    def titles(self) -> TitlesPage:
+        win = TitleWin(label=SEASON_TWO_YEARS.label, slug=SEASON_TWO_YEARS.slug)
+        return TitlesPage(
+            sports=[
+                SportTitles(
+                    sport=sport,
+                    count=1,
+                    groups=[
+                        TitleShelf(title="trophy", name="גביע המדינה", cup="state_cup", wins=[win])
+                    ],
+                    promotions=[],
+                )
+                for sport in Sport
+            ],
+            latest=[
+                LatestTitle(
+                    sport=Sport.FOOTBALL,
+                    name="גביע המדינה",
+                    cup="state_cup",
+                    label=win.label,
+                    slug=win.slug,
+                    game=_summary(
+                        FOOTBALL_GAME_ID, date(1994, 5, 1), score=Score(maccabi=1, opponent=0)
+                    ),
+                )
+            ],
         )
 
     def pages(self) -> PageList:

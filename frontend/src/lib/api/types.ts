@@ -98,3 +98,11 @@ export type TableRow = components["schemas"]["TableRow"];
 export type TableGroup = components["schemas"]["TableGroup"];
 export type TableColumnName = SeasonTable["columns"][number];
 export type TableGroupKind = TableGroup["kind"];
+
+// The titles pages (T75): the portal and the cabinet of every branch, one answer.
+export type TitlesPage = components["schemas"]["TitlesPage"];
+export type SportTitles = components["schemas"]["SportTitles"];
+export type TitleShelf = components["schemas"]["TitleShelf"];
+export type TitleWin = components["schemas"]["TitleWin"];
+export type LatestTitle = components["schemas"]["LatestTitle"];
+export type CupName = TitleShelf["cup"];

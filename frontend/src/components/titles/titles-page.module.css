@@ -1,0 +1,5 @@
+/* The portal sizes the shared banner through its custom property: a title that needs two lines
+   is balanced, never one word alone. */
+.banner {
+  --banner-title-wrap: balance;
+}

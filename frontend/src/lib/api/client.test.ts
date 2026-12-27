@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { API_BASE_URL } from "./base-url";
-import { ApiError, getGame, getMenu, getPlayer, getSeasonGames } from "./client";
+import { ApiError, getGame, getMenu, getPlayer, getSeasonGames, getTitles } from "./client";
 
 function stubFetch(response: Response | Error) {
   const fn = vi.fn(async () => {
@@ -121,6 +121,19 @@ describe("getMenu", () => {
     await expect(getMenu()).rejects.toBeInstanceOf(ApiError);
     stubFetch(new Response("boom", { status: 500, headers: { "content-type": "text/plain" } }));
     await expect(getMenu()).rejects.toMatchObject({ status: 500 });
+  });
+});
+
+describe("getTitles", () => {
+  it("calls the titles URL and throws ApiError on a 404", async () => {
+    const fetchMock = stubFetch(json({ sports: [], latest: [] }));
+    await expect(getTitles()).resolves.toEqual({ sports: [], latest: [] });
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${API_BASE_URL}/api/titles`,
+      expect.objectContaining({ cache: "no-store" }),
+    );
+    stubFetch(json({ detail: "x" }, 404));
+    await expect(getTitles()).rejects.toBeInstanceOf(ApiError);
   });
 });
 

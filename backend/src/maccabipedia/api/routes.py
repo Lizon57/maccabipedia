@@ -11,6 +11,7 @@ from maccabipedia.api.schemas.player import PlayerPage
 from maccabipedia.api.schemas.season import SeasonGames, SeasonSummary
 from maccabipedia.api.schemas.site import ErrorResponse, Health, Menu, PageList, SportSummary
 from maccabipedia.api.schemas.song import SongList, SongPage
+from maccabipedia.api.schemas.titles import TitlesPage
 from maccabipedia.api.store.base import Store
 from maccabipedia.domain.enums import Sport
 
@@ -44,6 +45,11 @@ def list_sports(store: StoreDep) -> list[SportSummary]:
 @router.get("/menu", response_model=Menu)
 def get_menu(store: StoreDep) -> Menu:
     return store.menu()
+
+
+@router.get("/titles", response_model=TitlesPage)
+def get_titles(store: StoreDep) -> TitlesPage:
+    return store.titles()
 
 
 @router.get("/pages", response_model=PageList)

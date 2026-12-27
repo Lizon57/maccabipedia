@@ -17,7 +17,7 @@ say, within its size limit (D123).
 | `games.md` | current | The game record, enums, derived result, sport rules, data traps |
 | `api.md` | current | The read API: endpoints, health identity, rules, contracts |
 | `frontend.md` | current | The Next.js app: how it is built and run, tokens, shell, the gate and error pages, browser tests and what they leave out, known limits |
-| `pages/` | current | What each page shows and why, a file per page: game, season, player, opponent, song, songs portal, and the shell with the contents list |
+| `pages/` | current | What each page shows and why, a file per page: game, season, player, opponent, song, songs portal, titles, and the shell with the contents list |
 | `architecture.md` | current | What runs today on one page: pipeline, data folder, API, site, dev loop and CI |
 | `stack.md` | reviewed | The chosen stack (Next.js, FastAPI, PostgreSQL, Docker) and why |
 | `schema/` | target design | The data model, its SQL draft and Cargo mapping; its README lists the differences since |

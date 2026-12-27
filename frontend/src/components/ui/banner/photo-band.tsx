@@ -1,0 +1,55 @@
+import type { ReactNode } from "react";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { PageColumn } from "@/components/ui/page-column";
+import type { CrumbItem } from "@/lib/crumbs";
+import { cx } from "@/lib/cx";
+import styles from "./photo-band.module.css";
+
+export type BandPhoto = { src: string; srcSet: string; focus: string };
+
+/** The breadcrumb chip of a band. A banner whose slides change keeps one of these outside them. */
+export function BandCrumbs({ items }: { items: CrumbItem[] }) {
+  return (
+    <div className={styles.crumbs}>
+      <PageColumn>
+        <Breadcrumb items={items} />
+      </PageColumn>
+    </div>
+  );
+}
+
+type Props = {
+  /** Null: the photo is not fetched yet (a banner's other slides wait for the page to load). */
+  photo: BandPhoto | null;
+  /** The first photo is the page's biggest picture and is fetched first. */
+  first?: boolean;
+  /** A breadcrumb of the band's own; a banner passes none and keeps its own. */
+  crumbs?: CrumbItem[];
+  className?: string;
+  children: ReactNode;
+};
+
+/** A photo under a shade with words on it (no script: the cabinet's low banner, and every slide of
+ * the portal's banner). Sized through the custom properties in `photo-band.module.css`. */
+export function PhotoBand({ photo, first = true, crumbs, className, children }: Props) {
+  return (
+    <div className={cx(styles.band, className)}>
+      {photo !== null && (
+        // biome-ignore lint/performance/noImgElement: our own files in public/, through `pictureUrl`; D21
+        <img
+          className={styles.photo}
+          src={photo.src}
+          srcSet={photo.srcSet}
+          sizes="100vw"
+          alt=""
+          decoding="async"
+          fetchPriority={first ? "high" : "low"}
+          style={{ objectPosition: photo.focus }}
+        />
+      )}
+      <div className={styles.shade} aria-hidden="true" />
+      <PageColumn className={styles.column}>{children}</PageColumn>
+      {crumbs !== undefined && <BandCrumbs items={crumbs} />}
+    </div>
+  );
+}

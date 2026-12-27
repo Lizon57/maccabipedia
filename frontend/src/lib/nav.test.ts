@@ -125,11 +125,20 @@ describe("buildMenu", () => {
     );
   });
 
+  it("opens the titles portal from the name and a branch's cabinet from a ball, handball grey (T75)", () => {
+    const titles = entry(buildMenu(EMPTY), "תארים");
+    expect(titles.href).toBe(links.titles());
+    expect(titles.branches).toEqual([
+      ...SPORTS.map((sport) => ({ branch: sport, href: links.cabinet(sport) })),
+      { branch: "handball", href: null },
+    ]);
+  });
+
   it("leaves every other entry, name and balls, grey", () => {
     const menu = buildMenu(LATEST);
     for (const panel of panels(menu)) {
       for (const e of panel.entries) {
-        if (e.label === "עונות" || e.label === "שירים") continue;
+        if (e.label === "עונות" || e.label === "שירים" || e.label === "תארים") continue;
         expect(e.href, e.label).toBeNull();
         expect(
           e.branches.map((ball) => ball.href),
@@ -183,6 +192,14 @@ describe("sectionForPath", () => {
   it("marks a player page as the people section", () => {
     expect(sectionForPath("/players/12974")).toBe("people");
     for (const p of ["/players", "/players/abc", "/players/01", "/players/1/x"]) {
+      expect(sectionForPath(p), p).toBeNull();
+    }
+  });
+  it("marks the titles portal and a cabinet as the Maccabi section (T75)", () => {
+    for (const p of ["/titles", "/football/titles", "/basketball/titles", "/volleyball/titles"]) {
+      expect(sectionForPath(p), p).toBe("maccabi");
+    }
+    for (const p of ["/handball/titles", "/titles/x", "/football/titles/x"]) {
       expect(sectionForPath(p), p).toBeNull();
     }
   });

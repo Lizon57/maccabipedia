@@ -116,7 +116,8 @@ def test_the_striker_has_one_period_because_no_football_season_is_known(
     )
     assert [s.season.label for s in period.seasons] == ["1976/77", "2021/22"]
     assert [c.competition.kind for c in period.seasons[0].competitions] == ["league", "cup"]
-    assert [s.titles for s in period.seasons] == [2, 0]  # the league and the cup of 1976/77
+    # the league and the cup of 1976/77; the tote cup of 2021/22 (T75)
+    assert [s.titles for s in period.seasons] == [2, 1]
     assert not page.captain
 
 

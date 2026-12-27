@@ -25,6 +25,7 @@ def test_operation_ids_are_route_names() -> None:
         "health",
         "list_sports",
         "get_menu",
+        "get_titles",
         "list_pages",
         "list_seasons",
         "get_season_games",

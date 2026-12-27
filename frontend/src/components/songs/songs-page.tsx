@@ -1,3 +1,4 @@
+import { Banner } from "@/components/ui/banner/banner";
 import { Disclaimer } from "@/components/ui/disclaimer";
 import { ListWait } from "@/components/ui/list-wait";
 import { PageColumn } from "@/components/ui/page-column";
@@ -10,7 +11,6 @@ import { type Filters, isFiltered, SHOW_PARAM } from "@/lib/songs/filters";
 import { organisationOptions, seasonOptions, selectSongs } from "@/lib/songs/select";
 import { buildShelves } from "@/lib/songs/shelves";
 import { stillOf } from "@/lib/songs/stills";
-import { Banner } from "./banner";
 import { FilterBox } from "./filter-box";
 import { foundText, Results } from "./results";
 import { ShelfView } from "./shelf";
@@ -35,7 +35,7 @@ export function SongsPage({ rows, filters }: { rows: readonly SongRow[]; filters
   }));
   return (
     <>
-      <Banner slides={slides} crumbs={CRUMBS} />
+      <Banner slides={slides} crumbs={CRUMBS} label="באנר השירים" />
       <PageColumn className={styles.under}>
         <h1 className="sr-only">פורטל השירים</h1>
         <FilterBox

@@ -287,6 +287,7 @@ class StaticStore(RecordStore):
                     games=games,
                     pages=careers.pages,
                     opponents=opponents.keys(),
+                    achievements=rows,
                 ),
             )
         index = song.build_index(

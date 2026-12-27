@@ -1,0 +1,227 @@
+/* A branch's trophy cabinet (T75): a low photo band, then a dark blue case. Sizes of a shelf are in
+   rem, so a reader's larger text grows the rows and the lines drawn under the cups with them. */
+.band {
+  --band-min: 22.5rem;
+  --band-min-wide: 18.75rem;
+  --band-room: 7.5rem;
+  --band-foot: var(--space-5);
+  --band-foot-wide: var(--space-6);
+  --band-fade-from: 30%;
+  --band-fade-to: 66%;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-fg-inverse-accent);
+  font-size: var(--text-page);
+  font-weight: var(--weight-bold);
+  line-height: var(--line-tight);
+}
+
+.lead {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-body);
+  line-height: var(--line-reading);
+}
+
+.page {
+  padding-block: var(--space-5) var(--space-7);
+  background: var(--color-bg-inverse);
+  color: var(--color-fg-inverse);
+}
+
+.cabinet {
+  overflow: hidden;
+  border: 1px solid var(--color-border-inverse-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-inverse-raised);
+  box-shadow: var(--shadow-panel);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-block-end: 4px solid var(--color-border-accent);
+  background: var(--color-bg-brand);
+  font-size: var(--text-section);
+  font-weight: var(--weight-bold);
+}
+
+.bar small {
+  margin-inline-start: auto;
+  color: var(--color-fg-inverse-secondary);
+  font-size: var(--text-body);
+  font-weight: var(--weight-regular);
+}
+
+/* Phones: one column, the small shelves in pairs. From 48rem 12 columns, a shelf spans 12, 6 or 4. */
+.cases {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px; /* px-ok: the line between two cases */
+  background: var(--color-border-inverse-soft);
+}
+
+.case {
+  --shelf-column: 3.625rem;
+  --shelf-row: 5.625rem;
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+  background: linear-gradient(var(--color-cabinet-back), var(--color-cabinet-back-deep));
+}
+
+.half {
+  grid-column: span 1;
+}
+
+.case-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-4) var(--space-4) 0;
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
+}
+
+.case-title b {
+  color: var(--color-fg-inverse-accent);
+  font-size: var(--text-section);
+}
+
+/* One row is `--shelf-row` high: the cup, then the shelf's two lines, then the season. The same
+   height repeats as the background, so a line is under every row, a short last one too. */
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--shelf-column), 1fr));
+  margin: 0 var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-3);
+  list-style: none;
+  background-image: repeating-linear-gradient(
+    transparent 0 calc(var(--shelf-row) - 1.625rem),
+    var(--color-shelf-top) calc(var(--shelf-row) - 1.625rem) calc(var(--shelf-row) - 1.4375rem),
+    var(--color-shelf-front) calc(var(--shelf-row) - 1.4375rem) calc(var(--shelf-row) - 1.1875rem),
+    transparent calc(var(--shelf-row) - 1.1875rem) var(--shelf-row)
+  );
+  background-position: 0 var(--space-2);
+  background-size: 100% var(--shelf-row);
+}
+
+.win {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  block-size: var(--shelf-row);
+  border-radius: var(--radius-xs);
+  color: var(--color-fg-inverse-secondary);
+  font-size: var(--text-small);
+  font-weight: var(--weight-strong);
+  line-height: 1.1875rem; /* type-ok: the label is as tall as the gap under the shelf line, in rem */
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.win:hover {
+  color: var(--color-fg-inverse-accent);
+}
+
+.win:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: -3px; /* px-ok: inside the row, not cut by the case */
+}
+
+.cup {
+  --cup-size: calc(var(--shelf-row) - 2.375rem);
+  margin-block-end: 0.4375rem; /* px-ok: the gap above the shelf line, in rem */
+  transition: translate 0.16s;
+}
+
+.win:hover .cup {
+  translate: 0 -6px; /* px-ok: the cup lifts */
+}
+
+.promotions {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-block-start: 1px solid var(--color-border-inverse-soft);
+  color: var(--color-fg-inverse-secondary);
+  font-size: var(--text-body);
+  line-height: var(--line-reading);
+}
+
+.promotion-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--touch-target);
+  color: var(--color-fg-inverse);
+  text-decoration: underline;
+  text-underline-offset: 3px; /* px-ok: an underline offset */
+}
+
+.promotion-link:hover {
+  color: var(--color-fg-inverse-accent);
+}
+
+.promotion-link:focus-visible {
+  outline: var(--focus-outline);
+}
+
+.others {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2-5);
+  margin-block-start: var(--space-5);
+  color: var(--color-fg-inverse-secondary);
+  font-size: var(--text-body);
+}
+
+.other-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--touch-target);
+  padding-inline: var(--space-4);
+  border: 1px solid var(--color-border-inverse);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-inverse-raised);
+  color: var(--color-fg-inverse);
+  font-weight: var(--weight-strong);
+  text-decoration: none;
+}
+
+.other-link:hover {
+  border-color: var(--color-border-accent);
+  color: var(--color-fg-inverse-accent);
+}
+
+.other-link:focus-visible {
+  outline: var(--focus-outline);
+}
+
+@media (min-width: 48rem) {
+  .cases {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .case {
+    --shelf-column: 4.75rem;
+    --shelf-row: 6.5rem;
+  }
+
+  .span-12 {
+    grid-column: span 12;
+  }
+
+  .span-6 {
+    grid-column: span 6;
+  }
+
+  .span-4 {
+    grid-column: span 4;
+  }
+}

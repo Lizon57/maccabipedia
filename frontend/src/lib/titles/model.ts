@@ -1,0 +1,302 @@
+// The titles pages' view-models (T75): the portal's banner, its "how many of each" cards and the
+// latest titles, and a branch's cabinet. Every number is counted from the one answer
+// (`/api/titles`), so the banner, the cards and the cabinets always agree. The words of the
+// banner are the live wiki's; only the numbers in them are ours.
+import type { CupName, GameSummary, LatestTitle, Sport, TitlesPage } from "@/lib/api/types";
+import { formatNumber, hebrewDate, scoreText, shortDate } from "@/lib/format";
+import { resultText, SPORT_LABEL, UNKNOWN } from "@/lib/labels";
+import { SPORTS } from "@/lib/params";
+import { titlesPhotoUrl } from "@/lib/pictures";
+import { paths } from "@/lib/routes";
+import { cabinetShelves, type PlacedShelf } from "./layout";
+
+export type Photo = { src: string; srcSet: string; focus: string };
+
+/** The three photos of the live wiki's titles banner: the files we hold of each, widths in px. */
+const PHOTOS: Readonly<Record<Sport, { file: string; widths: readonly number[]; focus: string }>> =
+  {
+    football: { file: "football", widths: [800, 1280], focus: "center 30%" },
+    basketball: { file: "basketball", widths: [740], focus: "center 30%" },
+    volleyball: { file: "volleyball", widths: [800, 1280], focus: "center 40%" },
+  };
+
+export function photoOf(sport: Sport): Photo {
+  const { file, widths, focus } = PHOTOS[sport];
+  const urls = widths.map((width) => ({ width, url: titlesPhotoUrl(`${file}-${width}.webp`) }));
+  const biggest = urls.at(-1);
+  return {
+    src: biggest?.url ?? "",
+    srcSet: urls.map(({ width, url }) => `${url} ${width}w`).join(", "),
+    focus,
+  };
+}
+
+/** A Hebrew prefix letter on a count: a hyphen only before a digit ("ל־6 זכיות", "לזכייה אחת"). */
+function prefixed(letter: string, text: string): string {
+  return /^\d/.test(text) ? `${letter}־${text}` : `${letter}${text}`;
+}
+
+/** "תואר אחד", "5 תארים": a count of one is never "1 תארים". */
+export function titlesCount(count: number): string {
+  return count === 1 ? "תואר אחד" : `${formatNumber(count)} תארים`;
+}
+
+/** "זכייה אחת", "6 זכיות". */
+function winsCount(count: number): string {
+  return count === 1 ? "זכייה אחת" : `${formatNumber(count)} זכיות`;
+}
+
+/** "אליפות אחת", "16 אליפויות". */
+function championshipsCount(count: number): string {
+  return count === 1 ? "אליפות אחת" : `${formatNumber(count)} אליפויות`;
+}
+
+/** "גביע מדינה אחד", "11 גביעי מדינה". */
+function stateCupsCount(count: number): string {
+  return count === 1 ? "גביע מדינה אחד" : `${formatNumber(count)} גביעי מדינה`;
+}
+
+function sportOf(page: TitlesPage, sport: Sport) {
+  const found = page.sports.find((entry) => entry.sport === sport);
+  if (found === undefined) throw new Error(`the titles answer has no ${sport}`);
+  return found;
+}
+
+/** The wins of one shelf kind of a sport: the championships, the State Cup. */
+function winsOf(page: TitlesPage, sport: Sport, cup: CupName): number {
+  return sportOf(page, sport)
+    .groups.filter((group) => group.cup === cup)
+    .reduce((sum, group) => sum + group.wins.length, 0);
+}
+
+export type TitlesSlide = {
+  key: string;
+  title: string;
+  text: string;
+  button: string;
+  href: string;
+  photo: Photo;
+  credit: null;
+};
+
+/** One slide a branch: its words with the branch's numbers, the button to its cabinet. */
+export function bannerSlides(page: TitlesPage): TitlesSlide[] {
+  const count = (sport: Sport) => sportOf(page, sport).count;
+  const championships = winsOf(page, "volleyball", "plate");
+  const cups = winsOf(page, "volleyball", "state_cup");
+  const others = sportOf(page, "volleyball").count - championships - cups;
+  const words: Record<Sport, { title: string; text: string }> = {
+    football: {
+      // "The fifth star" is fixed text: with the 30th championship it is no longer true.
+      title: "הכוכב החמישי כבר כאן!",
+      text: `קבוצת הכדורגל אספה את הכוכב החמישי, ובארון כבר ${titlesCount(count("football"))}. בעמוד התארים תגלו את כל הגביעים והצלחות, עונה אחר עונה.`,
+    },
+    basketball: {
+      title: `הכדורסל חוגגים ${titlesCount(count("basketball"))}`,
+      text: `מכונת התארים שלא מפסיקה לזלול עוד משנות החמישים הגיעה כבר ${prefixed("ל", winsCount(count("basketball")))}. בואו נראה אם אתם זוכרים את המספרים המלאים!`,
+    },
+    volleyball: {
+      title: "עושים כבוד לכדורעף",
+      text: `עם ${championshipsCount(championships)} ${prefixed("ו", stateCupsCount(cups))}, מכבי כדורעף היא אימפריה! מלבד זאת, הקבוצה זכתה בעוד ${titlesCount(others)}. יודעים אילו?`,
+    },
+  };
+  return SPORTS.map((sport) => ({
+    key: sport,
+    ...words[sport],
+    button: "קח אותי לשם",
+    href: paths.cabinet(sport),
+    photo: photoOf(sport),
+    credit: null,
+  }));
+}
+
+// --- "כמה מכל תואר" ---
+
+export type CountRow = { key: string; name: string; count: string; share: number };
+export type SportCard = {
+  sport: Sport;
+  label: string;
+  total: string;
+  rows: CountRow[];
+  href: string;
+  button: string;
+};
+
+/** A card a branch: its total and a row per competition. One scale for all the cards: a bar is its
+ * count's share of the largest count of any branch. */
+export function sportCards(page: TitlesPage): SportCard[] {
+  const largest = Math.max(
+    1,
+    ...page.sports.flatMap((entry) => entry.groups.map((group) => group.wins.length)),
+  );
+  return SPORTS.map((sport) => {
+    const entry = sportOf(page, sport);
+    return {
+      sport,
+      label: SPORT_LABEL[sport],
+      total: formatNumber(entry.count),
+      rows: entry.groups.map((group) => ({
+        key: group.name,
+        name: group.name,
+        count: formatNumber(group.wins.length),
+        share: (group.wins.length / largest) * 100,
+      })),
+      href: paths.cabinet(sport),
+      button: `לארון התארים ב${SPORT_LABEL[sport]}`,
+    };
+  });
+}
+
+// --- "התואר האחרון" ---
+
+/** "ניצחון 3:1 על X": how the title game went. `words` and `score` are the linked part. */
+export type ResultLine = {
+  words: string;
+  score: string;
+  preposition: "על" | "מול";
+  /** The club, or null when the wiki does not say. */
+  opponent: string | null;
+  /** What a screen reader says for the link, naming the title. */
+  label: string;
+};
+
+export type LatestGame = {
+  href: string;
+  /** `17.09.2026`. */
+  date: string;
+  /** `17 בספטמבר 2026`. */
+  fullDate: string;
+  venue: string | null;
+  line: ResultLine | null;
+};
+
+export type LatestEntry = {
+  key: string;
+  sport: Sport;
+  sportLabel: string;
+  name: string;
+  cup: CupName;
+  season: string;
+  seasonHref: string;
+  game: LatestGame | null;
+};
+
+/** The line of a game: the result as the game says it (a draw sealed on penalties is "ניצחון בפנדלים"),
+ * its score, and the opponent. Null with no result or no score: no words for what we do not know. */
+export function resultLine(game: GameSummary, title: string): ResultLine | null {
+  if (game.result === null || game.score === null) return null;
+  const words = resultText(game);
+  const score = scoreText(game.score);
+  const preposition = game.result === "win" ? "על" : "מול";
+  const opponent = game.opponent.name === UNKNOWN ? null : game.opponent.name;
+  return {
+    words,
+    score,
+    preposition,
+    opponent,
+    label: `${words} ${score}${opponent === null ? "" : ` ${preposition} ${opponent}`}, ${title}`,
+  };
+}
+
+function latestEntry(sport: Sport, title: LatestTitle): LatestEntry {
+  const game = title.game;
+  const spoken = `${title.name} ${title.label}`;
+  return {
+    key: `${sport}-${title.slug}-${title.label}-${title.name}`,
+    sport,
+    sportLabel: SPORT_LABEL[sport],
+    name: title.name,
+    cup: title.cup,
+    season: title.label,
+    seasonHref: paths.season(sport, title.slug),
+    game:
+      game === null
+        ? null
+        : {
+            href: paths.game(sport, game.id),
+            date: shortDate(game.played_on),
+            fullDate: hebrewDate(game.played_on),
+            venue: game.venue?.name ?? null,
+            line: resultLine(game, spoken),
+          },
+  };
+}
+
+/** The newest title on a stage and the ones before it in a list. */
+export function latestModel(page: TitlesPage): {
+  stage: LatestEntry | null;
+  before: LatestEntry[];
+} {
+  const [first, ...rest] = page.latest.map((title) => latestEntry(title.sport, title));
+  return { stage: first ?? null, before: rest };
+}
+
+// --- A cabinet ---
+
+export type CabinetWin = { key: string; label: string; href: string; spoken: string };
+export type CabinetShelf = PlacedShelf & {
+  /** The heading's id: by place, since a name has spaces and Hebrew. */
+  id: string;
+  key: string;
+  name: string;
+  count: string;
+  cup: CupName;
+  wins: CabinetWin[];
+};
+export type Cabinet = {
+  sport: Sport;
+  label: string;
+  total: string;
+  /** "126 תארים", "תואר אחד". */
+  totalText: string;
+  lead: string;
+  photo: Photo;
+  shelves: CabinetShelf[];
+  /** Second-tier leagues won: shown in one line, in no count. */
+  promotions: { label: string; href: string }[];
+  promotionsText: string;
+  others: { sport: Sport; label: string; href: string }[];
+};
+
+/** The words before the promotions: "ועוד 4 עליות ליגה, שאינן נספרות בתארים:". */
+export function promotionsText(count: number): string {
+  if (count === 1) return "ועוד עליית ליגה אחת, שאינה נספרת בתארים:";
+  return `ועוד ${formatNumber(count)} עליות ליגה, שאינן נספרות בתארים:`;
+}
+
+export function cabinetModel(page: TitlesPage, sport: Sport): Cabinet {
+  const entry = sportOf(page, sport);
+  const placed = cabinetShelves(entry.groups.map((group) => group.wins.length));
+  return {
+    sport,
+    label: SPORT_LABEL[sport],
+    total: formatNumber(entry.count),
+    totalText: titlesCount(entry.count),
+    lead: `${entry.count === 1 ? "תואר רשמי אחד" : `${formatNumber(entry.count)} תארים רשמיים`} ב${SPORT_LABEL[sport]}, גביע לכל זכייה.`,
+    photo: photoOf(sport),
+    shelves: entry.groups.map((group, index) => ({
+      ...(placed[index] ?? { span: 12, half: false }),
+      id: `shelf-${index}`,
+      key: group.name,
+      name: group.name,
+      count: formatNumber(group.wins.length),
+      cup: group.cup,
+      wins: group.wins.map((win) => ({
+        key: `${win.slug}-${win.label}`,
+        label: win.label,
+        href: paths.season(sport, win.slug),
+        spoken: group.name,
+      })),
+    })),
+    promotions: entry.promotions.map((win) => ({
+      label: win.label,
+      href: paths.season(sport, win.slug),
+    })),
+    promotionsText: promotionsText(entry.promotions.length),
+    others: SPORTS.filter((other) => other !== sport).map((other) => ({
+      sport: other,
+      label: SPORT_LABEL[other],
+      href: paths.cabinet(other),
+    })),
+  };
+}

@@ -14,6 +14,8 @@ describe("paths", () => {
     expect(paths.player(9)).toBe("/players/9");
     expect(paths.song(9)).toBe("/songs/9");
     expect(paths.songs()).toBe("/songs");
+    expect(paths.titles()).toBe("/titles");
+    expect(paths.cabinet("basketball")).toBe("/basketball/titles");
   });
 
   it("opens the songs portal at its results when something is chosen", () => {
@@ -45,6 +47,8 @@ describe("links", () => {
       player: links.player(1),
       song: links.song(1),
       songs: links.songs(),
+      titles: links.titles(),
+      cabinet: links.cabinet("football"),
     };
     for (const kind of Object.keys(BUILT) as PageKind[]) {
       expect(calls[kind] === null, kind).toBe(!BUILT[kind]);

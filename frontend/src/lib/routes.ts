@@ -16,7 +16,9 @@ export type PageKind =
   | "competition"
   | "player"
   | "song"
-  | "songs";
+  | "songs"
+  | "titles"
+  | "cabinet";
 
 export const BUILT: Readonly<Record<PageKind, boolean>> = {
   home: true,
@@ -30,6 +32,8 @@ export const BUILT: Readonly<Record<PageKind, boolean>> = {
   player: true, // T29
   song: true, // T49
   songs: true, // T50
+  titles: true, // T75
+  cabinet: true, // T75
 };
 
 const seg = encodeURIComponent;
@@ -46,6 +50,10 @@ export const paths = {
     `/${seg(sport)}/competitions/${seg(String(id))}`,
   player: (id: number): string => `/players/${seg(String(id))}`,
   song: (id: number): string => `/songs/${seg(String(id))}`,
+  /** The titles portal (T75). */
+  titles: (): string => "/titles",
+  /** A branch's trophy cabinet (T75). */
+  cabinet: (sport: Sport): string => `/${seg(sport)}/titles`,
   /** The songs portal; with something chosen, its address ends in `#results` so the page opens with
    * the results in view, not the top of the banner. */
   songs: (address: SongsAddress = {}): string => {
@@ -71,6 +79,8 @@ export const links = {
   player: gated("player", paths.player),
   song: gated("song", paths.song),
   songs: gated("songs", paths.songs),
+  titles: gated("titles", paths.titles),
+  cabinet: gated("cabinet", paths.cabinet),
 } as const;
 
 /**

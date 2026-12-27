@@ -15,6 +15,8 @@ export const HTML_KB = 40;
 export const PAGES = [
   { path: "/", kb: 249, requests: 20 },
   { path: "/songs", kb: 872, requests: 47 },
+  { path: "/titles", budgetKb: HTML_KB, kb: 553, requests: 22 },
+  { path: "/basketball/titles", budgetKb: HTML_KB, kb: 327, requests: 19 }, // the heaviest cabinet: 58 championships
   { path: "/songs/3849", kb: 279, requests: 21 }, // the CD cover
   { path: "/football/seasons/2025-26", budgetKb: HTML_KB, kb: 284, requests: 20 },
   { path: "/football/games/12217", kb: 266, requests: 20 },
@@ -35,6 +37,8 @@ export const PAGES = [
 export const WEIGHT_KB = {
   home: 189,
   songs: 196,
+  titles: 186,
+  cabinet: 182,
   song: 192,
   season: 196,
   game: 194,

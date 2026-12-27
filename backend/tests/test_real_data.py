@@ -19,6 +19,8 @@ from maccabipedia.api.schemas.player import CareerTotals, PlayerPage
 from maccabipedia.api.schemas.season import SeasonGames
 from maccabipedia.api.schemas.song import SongPage
 from maccabipedia.api.store.static import StaticStore
+from maccabipedia.api.titles import wins_of
+from maccabipedia.domain import titles
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import ITEM_KINDS, Item, SeasonTable
 from maccabipedia.paths import repo_data_dir
@@ -659,3 +661,49 @@ def test_every_collectible_count_is_what_the_items_say_and_every_item_season_has
             for kind in ITEM_KINDS:
                 got = getattr(opponent.collectibles, kind)
                 assert got == per_club[(group, kind)], f"{sport.value} opponent {group} {kind}"
+
+
+# --- Titles (T75) ----------------------------------------------------------------------------
+
+
+def test_every_titles_shelf_adds_up_and_no_two_titles_share_a_game(walk: Walk) -> None:
+    page = walk.store.titles()
+    assert len(page.latest) == 7
+    for order, sport in enumerate(page.sports):
+        assert sport.count == sum(len(g.wins) for g in sport.groups), sport.sport.value
+        assert [len(g.wins) for g in sport.groups] == sorted(
+            (len(g.wins) for g in sport.groups), reverse=True
+        ), sport.sport.value
+        # every title of the sport, not only the latest: no game won two titles
+        wins = wins_of(order, walk.store.sport_rows(sport.sport))
+        games = [win.game.id for win in wins if win.game is not None]
+        assert len(games) == len(set(games)), f"{sport.sport.value}: two titles share a game"
+
+
+def test_every_cup_opens_a_season_page_that_holds_that_very_title(walk: Walk) -> None:
+    page = walk.store.titles()
+    for sport in page.sports:
+        refs = walk.store.sport_rows(sport.sport).refs
+        # what each season page says it won: (shelf name, edition or season label)
+        held: dict[str, set[tuple[str, str]]] = {}
+        for found, season in walk.pages:
+            if found is sport.sport:
+                held[season.season.slug] = {
+                    (
+                        titles.group_key(
+                            refs.competitions[a.competition.id], titles.CHAMPIONSHIP_NAME
+                        )[1],
+                        a.edition or season.season.label,
+                    )
+                    for a in season.achievements
+                    if a.title is not None
+                }
+        for shelf in sport.groups:
+            for win in shelf.wins:
+                assert (shelf.name, win.label) in held[win.slug], (
+                    f"{sport.sport.value} {shelf.name} {win.label} is not on page {win.slug}"
+                )
+        for win in sport.promotions:
+            assert (titles.PROMOTION_NAME, win.label) in held[win.slug], (
+                f"{sport.sport.value} promotion {win.label} is not on page {win.slug}"
+            )

@@ -28,8 +28,16 @@ Only the owner edits the wiki; each fix arrives with the next export.
 ## T88 Large text on every page
 
 - **Large text:** `e2e/large-text.spec.ts` checks sideways scroll at 200% on home, season, basketball game, player and song. Missing: opponent, songs portal, football and volleyball games. The 13 px scroll of a header chip at 390 (seen in T57, T86) must be reproduced first: the chips' text is capped.
-- **Until then** each new page (T75, T33, T44) adds itself to that spec's targets.
+- **Until then** each new page (T33, T44) adds itself to that spec's targets.
 - **Guard:** a test that no CSS class is unused or missing (the kind of slip T90's review caught).
+- **Banner on a tablet** (T75's review): from 768 to about 1024 the end of the white paragraph runs over the bright photo on `/titles` and `/songs`. Widen the shade from 48rem to 64rem in `ui/banner/photo-band.module.css`, which both use; narrower text makes the banner taller. Show the owner before / after at 768.
+
+## T93 Most titled players
+
+- **One number:** as on his player page, every official title of a season he took part in (`api/player.py`). Move that rule to one place; count once at the API's start.
+- **Promotions** count on the player page but not in the cabinet (D151, D174): one rule, or a line to explain.
+- **Ask the owner:** is one game in the season enough?
+- **Measure first:** title seasons with no lineups undercount early players.
 
 ## T91 Room for new wiki data
 
@@ -54,13 +62,6 @@ Only the owner edits the wiki; each fix arrives with the next export.
 
 - Basketball 2011/12 and 2024/25 have no story; football 2025/26 (35.3 KB, 4.7 of room) has a long one: the plan sets the opening's length and measures that page first.
 - A wikitext export of the season pages; T80 reads the same text.
-
-## T75 Titles
-
-- One page with a branch filter, as the songs portal; the handball ball stays grey (no data).
-- About 245 raw rows are marked won (basketball 126, football 84, volleyball 35), some perhaps unofficial: `season_shelf` keeps the official ones. No export.
-- Promotions stand apart from championships (D151). A year links to its season, not the final: 73 won titles have no game marked.
-- T09 needs the titles per season too: share that part.
 
 ## T44 Players list
 
@@ -88,7 +89,7 @@ The full logo is unreadable at tab size: show the owner its star (needs a third 
 ## T09 All seasons
 
 - The owner said "not yet" on 2026-12-21 and again on 2026-12-26 (T74). 234 seasons, 55 to 104 a sport.
-- **S:** `/api/sports/<sport>/seasons` already gives every season with its official record. Add its won titles (`season_shelf`) to `SeasonSummary`; `SportRows` then carries the achievements. Mockups first.
+- **S:** `/api/sports/<sport>/seasons` already gives every season with its official record. Add its won titles (`season_shelf`) to `SeasonSummary`; `SportRows` holds them since T75. Mockups first.
 - **Menu (T74):** T09 points the name "עונות" (grey today; `paths.sportsSeasons`) and its balls (each on its branch's newest season) at the portal. A season board was shown, not judged: version 2 of https://claude.ai/artifact/LqcP5koFEpbuJVB2hnKdiX.
 - Needs a rule for `/seasons` in `page-exists.ts` (T18). Ten start years have two labels (`1955`, `1955/56`): keep the API's order.
 
@@ -123,6 +124,10 @@ The full logo is unreadable at tab size: show the owner its star (needs a third 
 - **Competition and venue pages:** one page per group of names (D140); a rule in `page-exists.ts` (T18). The menu's "מפעלים" and "מתקנים" need a list page each.
 - **Site search:** a browser test for the header's search row on focus (T17's hand list).
 - **T14:** today's season slug already fits all 234 seasons; titles such as `משחק:…`, `עונת 1976/77`, `עונת 1937`, `עונת 1966/68`, `שיר:…` (some with a space after the colon, one song page with no prefix), normalised once (D45). Each song keeps its wiki page name and ID.
+
+## Titles pages (T75)
+
+- The banner words "הכוכב החמישי" are fixed text: change them at football's 30th championship (26 today).
 
 ## Dropped by health reviews, to revisit
 

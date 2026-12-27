@@ -1,0 +1,93 @@
+/* The photo band (T75): a photo under a shade, words on it, a breadcrumb chip. The songs banner
+   draws one per slide and the trophy cabinet's low banner draws one alone. A page sizes it only
+   through these custom properties, set on the band or an ancestor:
+   --band-min / --band-min-wide: the least height, phone and from 48rem
+   --band-room: on phones, the height under the photo that the words take
+   --band-foot / --band-foot-wide: the padding under the words (room for controls)
+   --band-fade-from / --band-fade-to: on phones, where the photo starts to fade into navy and where it is navy
+   Phone layout by default: the photo on top fading into navy, the words on the navy below. From
+   48rem the words stand on the start side over a gradient. */
+.band {
+  position: relative;
+  display: grid;
+  min-block-size: var(--band-min, 360px); /* px-ok: a drawn size */
+  overflow: hidden;
+  background: var(--color-bg-inverse);
+  color: var(--color-fg-inverse);
+}
+
+.photo {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  inline-size: 100%;
+  block-size: calc(100% - var(--band-room, 120px)); /* px-ok: the room the words take, as drawn */
+  object-fit: cover;
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--color-banner-clear) var(--band-fade-from, 22%),
+    var(--color-bg-inverse) var(--band-fade-to, 55%)
+  );
+}
+
+.column {
+  position: relative;
+  display: grid;
+  align-content: end;
+  padding-block: var(--space-7) var(--band-foot, var(--space-5));
+}
+
+/* The breadcrumb stays put while a banner's slides change: a chip on the photo. */
+.crumbs {
+  position: absolute;
+  inset-block-start: var(--space-2-5);
+  inset-inline: 0;
+  pointer-events: none;
+}
+
+.crumbs nav {
+  display: inline-block;
+  padding: 2px var(--space-2-5); /* px-ok: a small chip */
+  border-radius: var(--radius-xs);
+  background: var(--color-banner-chip);
+  pointer-events: auto;
+}
+
+@media (min-width: 48rem) {
+  .band {
+    min-block-size: var(--band-min-wide, 300px); /* px-ok: a drawn size */
+  }
+
+  .photo {
+    block-size: 100%;
+  }
+
+  .shade {
+    /* Physical: the page is right to left, the words are at its right edge. */
+    background: linear-gradient(
+      to left /* rtl-ok: the gradient follows the page's one direction */,
+      var(--color-banner-shade) 0,
+      var(--color-banner-shade-soft) 34%,
+      var(--color-banner-clear) 62%
+    );
+  }
+
+  .column {
+    align-content: center;
+    padding-block: var(--space-7) var(--band-foot-wide, var(--space-6));
+  }
+
+  .crumbs {
+    inset-block-start: var(--space-4);
+  }
+
+  .crumbs nav {
+    padding: 0;
+    background: none;
+  }
+}

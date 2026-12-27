@@ -53,6 +53,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/titles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Titles */
+        get: operations["get_titles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/pages": {
         parameters: {
             query?: never;
@@ -596,6 +613,26 @@ export interface components {
              * @description Most games first.
              */
             competitions: components["schemas"]["CompetitionTotals"][];
+        };
+        /** LatestTitle */
+        LatestTitle: {
+            sport: components["schemas"]["Sport"];
+            /**
+             * Name
+             * @description The competition's own name; a league is `אליפות המדינה`.
+             */
+            name: string;
+            /**
+             * Cup
+             * @enum {string}
+             */
+            cup: "plate" | "state_cup" | "super_cup" | "international" | "other";
+            /** Label */
+            label: string;
+            /** Slug */
+            slug: string;
+            /** @description The game that won it, as the wiki marks it; null when none is marked. */
+            game: components["schemas"]["GameSummary"] | null;
         };
         /** LeaderKind */
         LeaderKind: {
@@ -1610,6 +1647,25 @@ export interface components {
             /** Game Count */
             game_count: number;
         };
+        /** SportTitles */
+        SportTitles: {
+            sport: components["schemas"]["Sport"];
+            /**
+             * Count
+             * @description Official titles won, promotions not counted.
+             */
+            count: number;
+            /**
+             * Groups
+             * @description Most wins first, ties by the player page's order.
+             */
+            groups: components["schemas"]["TitleShelf"][];
+            /**
+             * Promotions
+             * @description Second-tier leagues won: not titles here, newest first.
+             */
+            promotions: components["schemas"]["TitleWin"][];
+        };
         /** Squad */
         Squad: {
             /**
@@ -1841,6 +1897,59 @@ export interface components {
              */
             seasons: string[];
         };
+        /**
+         * TitleShelf
+         * @description The wins of one competition (every top league is one `אליפות המדינה` shelf).
+         */
+        TitleShelf: {
+            /**
+             * Title
+             * @enum {string}
+             */
+            title: "championship" | "promotion" | "trophy";
+            /** Name */
+            name: string;
+            /**
+             * Cup
+             * @description How the title is drawn.
+             * @enum {string}
+             */
+            cup: "plate" | "state_cup" | "super_cup" | "international" | "other";
+            /**
+             * Wins
+             * @description Newest first.
+             */
+            wins: components["schemas"]["TitleWin"][];
+        };
+        /**
+         * TitleWin
+         * @description One title (or one promotion) as a season page shows it.
+         */
+        TitleWin: {
+            /**
+             * Label
+             * @description The edition when the season page holds two, else the season.
+             */
+            label: string;
+            /**
+             * Slug
+             * @description The season page's slug.
+             */
+            slug: string;
+        };
+        /** TitlesPage */
+        TitlesPage: {
+            /**
+             * Sports
+             * @description Every sport, in the order of `/api/sports`.
+             */
+            sports: components["schemas"]["SportTitles"][];
+            /**
+             * Latest
+             * @description The newest titles of all sports, newest first: by the winning game's date, else by the end of the season.
+             */
+            latest: components["schemas"]["LatestTitle"][];
+        };
         /** VenueRef */
         VenueRef: {
             /** Id */
@@ -1926,6 +2035,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Menu"];
+                };
+            };
+        };
+    };
+    get_titles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TitlesPage"];
                 };
             };
         };
@@ -2162,4 +2291,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "4cbcccf217cea3d9dc6eecae021e496a8d08164952944ecf2f50de5c23e615e9";
+export const OPENAPI_SHA256 = "f8cfcd86df98d04c6efa520f101933da5cea8169b7fa0d43bc6df6c708c5b551";

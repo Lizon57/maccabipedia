@@ -10,7 +10,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import Protocol
 
-from maccabipedia.api import game, opponent, player, season, site
+from maccabipedia.api import game, opponent, player, season, site, titles
 from maccabipedia.api.game import GameRows
 from maccabipedia.api.opponent import OpponentRows
 from maccabipedia.api.player import PlayerRows
@@ -20,6 +20,7 @@ from maccabipedia.api.schemas.player import PlayerPage
 from maccabipedia.api.schemas.season import SeasonGames, SeasonSummary
 from maccabipedia.api.schemas.site import Menu, PageList, SportSummary
 from maccabipedia.api.schemas.song import SongList, SongPage
+from maccabipedia.api.schemas.titles import TitlesPage
 from maccabipedia.api.season import SeasonRows
 from maccabipedia.api.site import SportRows
 from maccabipedia.api.song import SongIndex
@@ -38,6 +39,8 @@ class Store(Protocol):
     def menu(self) -> Menu: ...
 
     def pages(self) -> PageList: ...
+
+    def titles(self) -> TitlesPage: ...
 
     def seasons(self, sport: Sport) -> list[SeasonSummary]: ...
 
@@ -92,6 +95,9 @@ class RecordStore(ABC):
 
     def menu(self) -> Menu:
         return site.build_menu(self._all_sports())
+
+    def titles(self) -> TitlesPage:
+        return titles.build_titles(self._all_sports())
 
     def pages(self) -> PageList:
         return site.build_pages(self._all_sports(), self.song_index().ids())

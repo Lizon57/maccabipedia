@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { reducedMotion } from "@/components/ui/jump";
 import { PageColumn } from "@/components/ui/page-column";
 import type { CrumbItem } from "@/lib/crumbs";
 import { cx } from "@/lib/cx";
 import styles from "./banner.module.css";
+import { BandCrumbs, type BandPhoto, PhotoBand } from "./photo-band";
 
 /** The seconds between two slides, as ms. */
 const EVERY_MS = 6000;
@@ -19,18 +19,23 @@ export type SlideView = {
   button: string;
   /** Where the button goes: an address, made by `paths`. */
   href: string;
-  photo: { src: string; srcSet: string; focus: string };
+  photo: BandPhoto;
   credit: string | null;
 };
 
-type Props = { slides: readonly SlideView[]; crumbs: CrumbItem[] };
+type Props = {
+  slides: readonly SlideView[];
+  crumbs: CrumbItem[];
+  /** What a screen reader calls the banner (`באנר השירים`). */
+  label: string;
+};
 
 /** The portal's banner: photos of the stands, one at a time, each with its words and a button
  * to a list. Everything is in one grid cell, so the height is the tallest slide's and never
  * jumps; hidden slides are `inert`. It moves every six seconds until the mouse or the keyboard
  * is on it (it waits) or a control is used (it stops for good); with reduced motion it starts
  * stopped. Without scripts the first slide stays, with no controls. */
-export function Banner({ slides, crumbs }: Props) {
+export function Banner({ slides, crumbs, label }: Props) {
   const [at, setAt] = useState(0);
   const [moving, setMoving] = useState(true);
   // The mouse and the keyboard focus are told apart: the banner waits while either is on it.
@@ -70,7 +75,7 @@ export function Banner({ slides, crumbs }: Props) {
   return (
     <section
       className={styles.banner}
-      aria-label="באנר השירים"
+      aria-label={label}
       aria-roledescription="קרוסלה"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -92,21 +97,7 @@ export function Banner({ slides, crumbs }: Props) {
               aria-label={`${index + 1} מתוך ${count}`}
               inert={!active}
             >
-              {(index === 0 || loaded) && (
-                // biome-ignore lint/performance/noImgElement: our own files in public/, through `pictureUrl`; D21
-                <img
-                  className={styles.photo}
-                  src={slide.photo.src}
-                  srcSet={slide.photo.srcSet}
-                  sizes="100vw"
-                  alt=""
-                  decoding="async"
-                  fetchPriority={index === 0 ? "high" : "low"}
-                  style={{ objectPosition: slide.photo.focus }}
-                />
-              )}
-              <div className={styles.shade} aria-hidden="true" />
-              <PageColumn className={styles.column}>
+              <PhotoBand photo={index === 0 || loaded ? slide.photo : null} first={index === 0}>
                 <div className={styles.say}>
                   <h2 className={styles.title}>{slide.title}</h2>
                   <p className={styles.text}>{slide.text}</p>
@@ -114,16 +105,12 @@ export function Banner({ slides, crumbs }: Props) {
                     {slide.button}
                   </Link>
                 </div>
-              </PageColumn>
+              </PhotoBand>
               {slide.credit !== null && <p className={styles.credit}>{slide.credit}</p>}
             </div>
           );
         })}
-        <div className={styles.crumbs}>
-          <PageColumn>
-            <Breadcrumb items={crumbs} />
-          </PageColumn>
-        </div>
+        <BandCrumbs items={crumbs} />
         <PageColumn className={styles["controls-column"]}>
           <div className={styles.controls}>
             <button
@@ -203,9 +190,9 @@ export function Banner({ slides, crumbs }: Props) {
           </div>
         </PageColumn>
       </div>
-      <p className="sr-only" aria-live="polite">
+      <div className="sr-only" aria-live="polite">
         {said}
-      </p>
+      </div>
     </section>
   );
 }

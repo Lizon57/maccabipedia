@@ -100,7 +100,12 @@ export function buildMenu(latest: LatestSeasons): Menu {
     { label: "מתקנים", branches: "fv" },
     { label: "מפעלים", branches: "fbv" },
     { label: "מדים", branches: "fbvh" },
-    { label: "תארים", branches: "fbvh" },
+    {
+      label: "תארים",
+      branches: "fbvh",
+      href: links.titles(),
+      branchHref: (branch) => (branch === "handball" ? null : links.cabinet(branch)),
+    },
   ]);
   const people = panel("people", "שחקנים וצוות", [
     { label: "שחקנים", branches: "fbv" },
@@ -132,6 +137,8 @@ const SECTION_PATHS: readonly (readonly [RegExp, SectionId])[] = [
   [new RegExp(`^/(${SPORTS.join("|")})/seasons/\\d{4}(-\\d{2})?$`), "maccabi"],
   // A player page: /players/<id>.
   [/^\/players\/[1-9]\d*$/, "people"],
+  // The titles portal and a branch's cabinet: /titles, /<sport>/titles (under the Maccabi heading).
+  [new RegExp(`^/(titles|(${SPORTS.join("|")})/titles)$`), "maccabi"],
   // The songs portal and a song page: /songs, /songs/<id>.
   [/^\/songs(\/[1-9]\d*)?$/, "fans"],
 ];

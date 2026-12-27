@@ -75,6 +75,9 @@ export function pageExists(pathname: string, pages: PageSet | null): boolean {
     const slug = parseSeasonSlug(third ?? "");
     return slug !== null && (found === undefined || found.seasons.has(slug));
   }
+  if (segments.length === 2 && second === "titles") {
+    return parseSport(first ?? "") !== null;
+  }
   if (segments.length === 2 && first === "players") {
     const id = parsePlayerId(second ?? "");
     return id !== null && (pages === null || pages.players.has(id));

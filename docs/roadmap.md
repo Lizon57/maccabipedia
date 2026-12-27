@@ -4,7 +4,7 @@ Always 10 open tasks. The user picks one; its owner runs it (`CLAUDE.md`). Its n
 
 - **Priority:** 1 = next, agreed by the tech lead and product manager. **Owner:** product or tech. **Need:** must / should / nice. **Effort:** S (a day or less) / M (a few days) / L (a week+).
 - **Parked:** candidates outside the 10, in order; the first come back at next refill.
-- **Health review** every 3 finished tasks. Last: T51, 2026-12-27; 0 finished since.
+- **Health review** every 3 finished tasks. Last: T51, 2026-12-27; 1 finished since.
   - Dropped, to revisit: `roadmap-notes.md`, end.
   - Open owner decisions: O3, is the API public (if not, block the `/api/*` rewrite in production).
 
@@ -12,15 +12,15 @@ Always 10 open tasks. The user picks one; its owner runs it (`CLAUDE.md`). Its n
 
 | Priority | ID | Task | Owner | Need | Effort | Status |
 |---|---|---|---|---|---|---|
-| 1 | T75 | **Titles (כל התארים)** at `/titles`: every official title, by branch and competition, with a count, each year linking to its season; mockups first. One new API endpoint; turns on the menu's "תארים". | product | should | M | open |
-| 2 | T33 | **Home page (דף הבית)** at `/`: the owner picks from three mockups on real data, with "היום לפני…", the latest seasons and last games per sport. One new API endpoint. | product | should | M | open |
+| 1 | T33 | **Home page (דף הבית)** at `/`: the owner picks from three mockups on real data, with "היום לפני…", the latest seasons and last games per sport. One new API endpoint. | product | should | M | open |
+| 2 | T44 | **Players list (כל השחקנים)** at `/players`: every player, found by name, sorted, filtered by branch, position or decade; mockups first. One new API endpoint; turns on the menu's "שחקנים". | product | should | M | open |
 | 3 | T45 | **What the header info bar shows (פס הנתונים).** Agree with the owner which facts the dark bar shows per page and sport, in what order, then build; not the song page. | product | should | S | open |
-| 4 | T44 | **Players list (כל השחקנים)** at `/players`: every player, found by name, sorted, filtered by branch, position or decade; mockups first. One new API endpoint; turns on the menu's "שחקנים". | product | should | M | open |
-| 5 | T92 | **First and last games (המשחקים שלו).** On the player page: his first game, first goal or basket, best scoring game and last game, each linking to its game; mockups first. No export. | product | should | M | open |
-| 6 | T82 | **Player height and table links (גובה וקישורים בטבלאות).** Height on squad cards (basketball, volleyball), and the missing opponent links in basketball season tables. No export. | product | should | S | open |
-| 7 | T88 | **Large text on every page.** The 200% text test also covers opponent pages, the songs portal, and football and volleyball games; a phone's header chips fit. | tech | should | S | open |
-| 8 | T91 | **Room for new wiki data.** Each wiki source is described in one place for the export and the build; a small export saves its manifest after each file. Splits the two full docs. | tech | should | M | open |
-| 9 | T81 | **The season's story (סיכום העונה).** The opening of the wiki's own season summary on the season page, for the 58 seasons that have one; no story, no section. Where the rest is read is settled with the owner in mockups; no photos (T53, D27). | product | should | M | open |
+| 4 | T88 | **Large text on every page.** The 200% text test also covers opponent pages, the songs portal, and football and volleyball games; a phone's header chips fit, and the banner's words stay readable on a tablet. | tech | should | S | open |
+| 5 | T93 | **Most titled players (שיאני התארים).** In each branch's trophy cabinet, the players who won the most titles there, each linking to his page; mockups first. No export. | product | should | M | open |
+| 6 | T92 | **First and last games (המשחקים שלו).** On the player page: his first game, first goal or basket, best scoring game and last game, each linking to its game; mockups first. No export. | product | should | M | open |
+| 7 | T91 | **Room for new wiki data.** Each wiki source is described in one place for the export and the build; a small export saves its manifest after each file. Splits the two full docs. | tech | should | M | open |
+| 8 | T81 | **The season's story (סיכום העונה).** The opening of the wiki's own season summary on the season page, for the 58 seasons that have one; no story, no section. Where the rest is read is settled with the owner in mockups; no photos (T53, D27). | product | should | M | open |
+| 9 | T82 | **Player height and table links (גובה וקישורים בטבלאות).** Height on squad cards (basketball, volleyball), and the missing opponent links in basketball season tables. No export. | product | should | S | open |
 | 10 | T89 | **Collectibles on the game page (פריטי אספנות בעמוד המשחק).** How many posters, tickets, programmes and scarves that game has, only the kinds it has; no items, no section. No export, pictures or links. | product | should | S | open |
 
 ## Parked
@@ -59,7 +59,6 @@ Owner, need, effort.
 
 | ID | Task | Done on |
 |---|---|---|
-| T78 | Season tables | 2026-12-26 |
 | T79 | Season numbers | 2026-12-26 |
 | T72 | Safe export and a faster gate | 2026-12-26 |
 | T77 | Opponent pages sooner | 2026-12-26 |
@@ -69,5 +68,6 @@ Owner, need, effort.
 | T57 | Collectible numbers | 2026-12-27 |
 | T90 | One order for text sizes and spacing | 2026-12-27 |
 | T51 | From the stand and the album | 2026-12-27 |
+| T75 | Titles | 2026-12-27 |
 
 Earlier tasks: git history; each decision row names its task.

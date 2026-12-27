@@ -52,6 +52,30 @@
   --color-banner-clear: color-mix(in srgb, var(--color-bg-inverse) 0%, transparent);
   --color-banner-chip: color-mix(in srgb, var(--color-bg-inverse) 80%, transparent);
 
+  /* The drawn cups of the titles pages (T75): gold, silver and the blue base. The ramps are the
+     palette's own, so a cup is a shade of the site's yellow, grey and blue. */
+  --color-cup-gold-light: var(--yellow-200);
+  --color-cup-gold: var(--yellow-500);
+  --color-cup-gold-dark: var(--yellow-700);
+  --color-cup-gold-edge: var(--yellow-800);
+  --color-cup-gold-deep: var(--yellow-900);
+  --color-cup-gold-ink: var(--yellow-950);
+  --color-cup-silver-light: var(--white);
+  --color-cup-silver: var(--gray-200);
+  --color-cup-silver-dark: var(--gray-400);
+  --color-cup-silver-deep: var(--gray-600);
+  --color-cup-base-light: var(--blue-400);
+  --color-cup-base-dark: var(--blue-800);
+  --color-cup-shine: var(--white);
+  --color-cup-shadow: color-mix(in srgb, var(--blue-950) 60%, transparent);
+
+  /* The trophy cabinet (T75): the case, its back and the shelf's two lines. */
+  --color-cabinet-back: var(--blue-800);
+  --color-cabinet-back-deep: var(--blue-900);
+  --color-shelf-top: var(--blue-300);
+  --color-shelf-front: var(--blue-600);
+  --color-stage-light: var(--blue-500);
+
   /* The logo of the loaders and the failure cards (T61): full, and washed out. */
   --color-logo-full-body: var(--blue-500);
   --color-logo-full-lines: var(--yellow-500);

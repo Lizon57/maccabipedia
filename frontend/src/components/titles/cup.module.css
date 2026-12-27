@@ -1,0 +1,89 @@
+/* The five drawn cups of the titles pages (T75). Gradients and parts take their colours from the
+   `--color-cup-*` roles, so the defs and every use agree. A cup is sized by `--cup-size` (its
+   height) and its shadow by `--cup-shadow-x` / `--cup-shadow-y`, set by whoever draws it. */
+.defs {
+  position: absolute; /* not display: none, which kills gradients */
+  inline-size: 0;
+  block-size: 0;
+}
+
+.cup {
+  display: block;
+  flex: none;
+  block-size: var(--cup-size, 56px); /* px-ok: a drawn size */
+  aspect-ratio: 60 / 76;
+  filter: drop-shadow(var(--cup-shadow-x, 3px) var(--cup-shadow-y, 1px) 0 var(--color-cup-shadow));
+}
+
+.gold-1 {
+  stop-color: var(--color-cup-gold-light);
+}
+
+.gold-2 {
+  stop-color: var(--color-cup-gold);
+}
+
+.gold-3 {
+  stop-color: var(--color-cup-gold-dark);
+}
+
+.gold-4 {
+  stop-color: var(--color-cup-gold-deep);
+}
+
+.silver-1 {
+  stop-color: var(--color-cup-silver-light);
+}
+
+.silver-2 {
+  stop-color: var(--color-cup-silver);
+}
+
+.silver-3 {
+  stop-color: var(--color-cup-silver-dark);
+}
+
+.silver-4 {
+  stop-color: var(--color-cup-silver-deep);
+}
+
+.base-1 {
+  stop-color: var(--color-cup-base-light);
+}
+
+.base-2 {
+  stop-color: var(--color-cup-base-dark);
+}
+
+.gold-edge {
+  fill: var(--color-cup-gold-edge);
+}
+
+.gold-deep {
+  fill: var(--color-cup-gold-deep);
+}
+
+.silver-rim {
+  fill: var(--color-cup-silver-deep);
+}
+
+.ink {
+  fill: none;
+  stroke: var(--color-cup-gold-ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.ring {
+  fill: none;
+  stroke: var(--color-cup-gold-deep);
+  stroke-opacity: 0.55;
+  stroke-width: 1.5;
+}
+
+.shine {
+  fill: none;
+  stroke: var(--color-cup-shine);
+  stroke-opacity: 0.85;
+  stroke-linecap: round;
+}
