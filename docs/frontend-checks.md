@@ -24,7 +24,7 @@ Status: current. How to run and check the site: dev loop, browser tests, page ch
 
 ## Speed check and weight (T76, D158, D159)
 
-- **`pnpm dev --then speed`** (repo root): production build, about 14 pages of the committed data on a simulated slow phone (CPU 4x, 1.6 Mbps, 150 ms), first and repeat visit; 2 minutes, **run alone**. Limits (`page-limits.mjs`): KB and requests only.
+- **`pnpm dev --then speed`** (repo root): production build, pages of the committed data (`page-limits.mjs`) on a simulated slow phone (CPU 4x, 1.6 Mbps, 150 ms; pixel ratio 1, so a `srcset` always loads the 800-wide photo), first and repeat visit; 2 minutes, **run alone**. Limits (`page-limits.mjs`): KB and requests only.
 - **`e2e/weight.spec.ts`** (CI): script and style KB, picture header.
 - **Picture cache:** 30 days plus `stale-while-revalidate`, only root files and `songs|players|titles/<folder>/<file>`. **Trap:** a rule by ending alone also kept a missing `/songs/x.webp` (404) 30 days.
 

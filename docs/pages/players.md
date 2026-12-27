@@ -1,0 +1,42 @@
+# Players portal: `/players` (T44)
+
+The reader sees a banner of team photos, the `<h1>`, three branch buttons (football first, no "all branches" view) and three tabs: the current squad, leaders, all players. The menu's "שחקנים" and its balls open it; so does "כל השחקנים" in a player page's breadcrumb (his branch's list). The owner's design (2026-12-27, D185).
+
+## Address
+
+- `?sport=basketball&tab=leaders`, or `tab=all` with `q`, `position`, `decade`, `sort`, `show`. Defaults (football, squad, sort by games, 50) are left out; `lib/players/address.ts` alone knows the names.
+- Branches and tabs are links, so Back, sharing and a page without scripts work. A branch change keeps the tab and drops the filters. Only the open tab's data is asked for and sent.
+- An unknown `sport` or `tab` opens the default. An unknown or repeated filter is the empty result, never a 404, and its list shows "לא ידוע" so another can be chosen.
+
+## Current squad
+
+- **Exactly the names of the wiki's hand-kept templates**, `תבנית:שחקני סגל נוכחי בכדורגל` / `בכדורסל` / `בכדורעף`, never worked out from games. So it is as current as the template and the last export.
+- **To update it:** edit the template on the wiki (the owner), `uv run mp-data export --only squads` (1 request), `uv run mp-data build`, commit the data.
+- A name never vanishes: one who matches nobody is shown by name alone, and the build warns, naming him. Names match by `match_key`, so a wiki suffix such as `(החלוץ)` must be in the template too.
+- One with no official game has a card and **no link**.
+- Order: position, then shirt number (none last), then the template's order. Football's number is the profile's `MainNumber`; basketball and volleyball take the one he wore most this season.
+- One icon a card: home, else naturalized, else foreign. A legend row above the cards names the icons on screen, with the coach of the latest official game: an exception to D131 (D186). The season shown is the sport's newest listed.
+- Age is counted on the page from the birth date (`israelToday()`); a birth year alone shows none.
+
+## Leaders
+
+- All time, official games. Football: goals, appearances, assists, yellow cards; basketball: points, appearances, assists, rebounds; volleyball: points, appearances.
+- **By the player page's rules** (`Totals`, the half rule, "–", `*`), not the season page's: the season rule would rank 277 basketball players for assists, the page's knows 271. A number here equals the one on his page.
+- Each card has its own הכול / ליגה / גביע / בינלאומי (a super cup counts in "הכול" only), kept for Back; without scripts "הכול" shows. 7 rows, then "הצג הכל". The `*` footnote shows only while a `*` is on screen.
+
+## All players
+
+- Search covers the Hebrew and the foreign name. Position has "ללא עמדה". A decade keeps those who played a season that began in it. Sort: most games, name, newest (last game), goals or points. 50 at a time.
+- Unknown is "–", never 0, and last in its sort; ties go to more games, then name.
+- Years: up to two spells are listed; more become first to last with "(N עונות)".
+- Number 0 is a real shirt in basketball, unknown in football.
+
+## Banner
+
+- The shared block with `/songs` and `/titles`: five slides, each button opening that season. **A finger swipe turns the slides and stops them, on all three portals**: over 40px and more sideways than down; to the right goes on (D187).
+- **The words are written by hand** in `lib/players/banner.ts`, numbers included: check them after a new export.
+- Photos are the wiki's team photos in `public/players/banner/`, 800 and 1280 wide, until T53. From 48rem the shade covers the right side, so each slide has a second focus point. Accepted: on a phone slide 4 loses the staff at the ends.
+
+## Not here
+
+Most titled players (T93), more photos (T87), clean sheets in the list.

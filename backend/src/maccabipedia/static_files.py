@@ -10,7 +10,7 @@ from typing import Any
 
 from pydantic import BaseModel, TypeAdapter
 
-FORMAT_VERSION = 7
+FORMAT_VERSION = 8
 
 
 class CheckError(Exception):

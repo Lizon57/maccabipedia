@@ -1,17 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import {
-  type ChangeEvent,
-  type FormEvent,
-  type MouseEvent,
-  useEffect,
-  useRef,
-  useState,
-  useTransition,
-} from "react";
+import { type MouseEvent, useState } from "react";
 import { pill } from "@/components/ui/pill";
+import { useAddressFilters } from "@/components/ui/use-address-filters";
 import type { SongKindName, Sport } from "@/lib/api/types";
 import { cx } from "@/lib/cx";
 import { SPORT_LABEL } from "@/lib/labels";
@@ -27,9 +19,6 @@ import {
 import type { SeasonOption, SongCounts } from "@/lib/songs/select";
 import styles from "./filter-box.module.css";
 
-/** How long after the last typed letter the address follows the text (ms). */
-const TYPING_MS = 250;
-
 type Props = {
   filters: Filters;
   counts: SongCounts;
@@ -43,76 +32,18 @@ type Props = {
  * the "חיפוש" button, the lists and the chips (links) all work. Choosing from a list or a chip
  * takes a step in the history; typing replaces the address and does not scroll. */
 export function FilterBox({ filters, counts, seasons, organisations }: Props) {
-  const router = useRouter();
-
-  // What the box last asked for. The address answers late, so every new request is built from
-  // this, never from the address on screen: two quick actions both count.
-  const requested = useRef<Filters>(filters);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const toResults = useRef(false);
-  // True while a request of the box is on its way: the box is left alone until it has landed.
-  const [running, start] = useTransition();
-  const [text, setText] = useState(filters.q);
   const [season, setSeason] = useState(filters.season ?? "");
   const [org, setOrg] = useState(filters.org ?? "");
-
-  const arrived = paths.songs(filters);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the address as a string is the trigger; `filters` is read as it stands
-  useEffect(() => {
-    if (running) return;
-    if (toResults.current) {
-      toResults.current = false;
-      document.getElementById("results")?.scrollIntoView();
-    }
-    // Text still being typed, or our own answer: nothing to follow.
-    if (timer.current !== null || arrived === paths.songs(requested.current)) return;
-    // Back, or a link on the page: the box shows the address.
-    requested.current = filters;
-    setText(filters.q);
-    setSeason(filters.season ?? "");
-    setOrg(filters.org ?? "");
-  }, [arrived, running]);
-  useEffect(
-    () => () => {
-      if (timer.current !== null) clearTimeout(timer.current);
+  const { requested, text, type, search, choose } = useAddressFilters<Filters>({
+    filters,
+    hrefOf: paths.songs,
+    changed: (last, change) => ({ ...last, ...change, show: FIRST_SHOWN }),
+    onArrive: (arrived) => {
+      setSeason(arrived.season ?? "");
+      setOrg(arrived.org ?? "");
     },
-    [],
-  );
-
-  /** One request from the box, on top of the last one: true when it changed the address. */
-  function ask(change: Partial<Filters>, how: "push" | "replace", scroll: boolean): boolean {
-    if (timer.current !== null) clearTimeout(timer.current);
-    timer.current = null;
-    const next: Filters = { ...requested.current, ...change, show: FIRST_SHOWN };
-    const href = paths.songs(next);
-    if (href === paths.songs(requested.current)) return false;
-    requested.current = next;
-    start(() => {
-      if (how === "push") router.push(href, { scroll });
-      else router.replace(href, { scroll });
-    });
-    return true;
-  }
-
-  function type(event: ChangeEvent<HTMLInputElement>) {
-    const typed = event.target.value;
-    setText(typed);
-    if (timer.current !== null) clearTimeout(timer.current);
-    timer.current = setTimeout(() => ask({ q: typed.trim() }, "replace", false), TYPING_MS);
-  }
-
-  function search(event: FormEvent) {
-    event.preventDefault();
-    const changed = ask({ q: text.trim() }, "push", true);
-    // Enter always brings the results into view: at once if nothing is on its way, else on landing.
-    if (changed || running) toResults.current = true;
-    else document.getElementById("results")?.scrollIntoView();
-  }
-
-  /** A list or a chip: the typed text goes along, the typing timer is dropped. */
-  function choose(change: Partial<Filters>) {
-    ask({ q: text.trim(), ...change }, "push", false);
-  }
+    resultsId: "results",
+  });
 
   const chip = (kind: SongKindName | null, sport: Sport | null): Partial<Filters> => ({
     ...(kind === null ? {} : { kind: requested.current.kind === kind ? null : kind }),

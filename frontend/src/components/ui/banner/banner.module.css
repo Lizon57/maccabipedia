@@ -5,6 +5,8 @@
 .banner {
   position: relative;
   overflow: hidden;
+  /* A sideways finger is the banner's (a swipe); up, down and a pinch stay the browser's. */
+  touch-action: pan-y pinch-zoom;
   background: var(--color-bg-inverse);
   color: var(--color-fg-inverse);
 }
@@ -22,9 +24,10 @@
   --band-foot-wide: calc(var(--space-7) * 2);
   /* A banner's words are long: on a tablet they reach further across the photo than the band's own
      34% and 62%, so the shade stays dense up to 540px (the end of the 500px words' column) and is
-     gone from 740px. Both are the percentages again at 1280. */
-  --band-soft-wide: max(34%, min(540px, calc(959.2px - 40.94%)));
-  --band-clear-wide: max(62%, 740px);
+     gone from 740px. Both are the percentages again at 1280. A portal with a narrower column says
+     so (`--banner-say-wide`) and gives its own two stops (`--banner-soft-wide`, `-clear-wide`). */
+  --band-soft-wide: var(--banner-soft-wide, max(34%, min(540px, calc(959.2px - 40.94%))));
+  --band-clear-wide: var(--banner-clear-wide, max(62%, 740px));
   position: relative;
   display: grid;
   grid-area: 1 / 1;
@@ -115,7 +118,7 @@
 
 @media (min-width: 48rem) {
   .say {
-    max-inline-size: 500px; /* px-ok: the words' column, as drawn */
+    max-inline-size: var(--banner-say-wide, 500px); /* px-ok: the words' column, as drawn */
   }
 
   .controls-column {

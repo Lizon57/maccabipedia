@@ -41,6 +41,7 @@ from maccabipedia.dataset.tables import (
     albums,
     boxscores,
     competitions,
+    current_squads,
     games,
     items,
     season_tables,
@@ -552,7 +553,14 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
     stage("title_games", title_games.TITLE_GAMES_TABLE)
     box_parts = boxscores.collect(raw_files, decoded, problems, refused_pages)
     stage("boxscores", players=True)
-    squad_parts = squads.collect(raw_files, decoded, entries, box_parts, problems)
+    squad_parts = squads.collect(
+        raw_files,
+        decoded,
+        entries,
+        box_parts,
+        all_rows(current_squads.TABLE),
+        problems,
+    )
     stage("squad")
     song_parts = songs.collect(raw_files, data_dir / "chords", problems)
     stage("songs", cargo_config.SONGS_TABLE)
@@ -585,9 +593,11 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
         Part(items.ITEMS_TABLE, item_parts.warnings, partial(items.rows, item_parts)),
         Part(albums.ALBUMS_TABLE, album_parts.warnings, partial(albums.rows, album_parts)),
     ]
-    # Season pages and title games are read by the squad and title stages, not by a part.
+    # Season pages, current squads and title games are read by the squad and title stages, not by
+    # a part.
     read = {part.table for part in parts} | {
         cargo_config.SEASON_PAGES_TABLE,
+        current_squads.TABLE,
         title_games.TITLE_GAMES_TABLE,
     }
     unread = sorted(sources.tables() - read)

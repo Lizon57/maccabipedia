@@ -35,6 +35,8 @@ const PAGES: Record<string, () => Promise<string>> = {
   cabinet: async () => "/basketball/titles",
   song: () => songPath(900001),
   season: async () => "/football/seasons/2021-22",
+  players: async () => "/players?tab=all",
+  playersLeaders: async () => "/players?tab=leaders",
   game: () => gamePath("football", 8254),
   opponent: () => opponentPath("football", 8254),
   player: () => playerPath("football", 8254, "חלוץ"),
@@ -70,6 +72,7 @@ test.describe("pictures are kept by the browser", () => {
     "/titles/banner/football-800.webp",
     `/songs/stills/${still}`,
     "/players/photos/13458.webp",
+    "/players/banner/football-2024-25-800.webp",
   ]) {
     test(`${address} is kept 30 days`, async ({ baseURL }) => {
       expect(await cacheControl(baseURL, address)).toEqual({ status: 200, header: PICTURE_CACHE });

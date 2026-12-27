@@ -94,6 +94,9 @@ export function buildMenu(latest: LatestSeasons): Menu {
   const songsOf = (branch: Branch): string | null =>
     branch === "handball" ? null : links.songs({ sport: branch });
 
+  const playersOf = (branch: Branch): string | null =>
+    branch === "handball" ? null : links.players({ sport: branch });
+
   const maccabi = panel("maccabi", "מכבי תל אביב", [
     { label: "ההיסטוריה", branches: "f" },
     { label: "עונות", branches: "fbv", branchHref: newestSeason },
@@ -108,7 +111,7 @@ export function buildMenu(latest: LatestSeasons): Menu {
     },
   ]);
   const people = panel("people", "שחקנים וצוות", [
-    { label: "שחקנים", branches: "fbv" },
+    { label: "שחקנים", branches: "fbv", href: links.players(), branchHref: playersOf },
     { label: "אנשי צוות", branches: "fv" },
   ]);
   const fans = panel("fans", "אוהדים ותרבות", [
@@ -135,8 +138,8 @@ const SECTION_PATHS: readonly (readonly [RegExp, SectionId])[] = [
   [new RegExp(`^/(${SPORTS.join("|")})/games/[1-9]\\d*$`), "games"],
   // A season page: /<sport>/seasons/<slug>, under the Maccabi heading (עונות is its item).
   [new RegExp(`^/(${SPORTS.join("|")})/seasons/\\d{4}(-\\d{2})?$`), "maccabi"],
-  // A player page: /players/<id>.
-  [/^\/players\/[1-9]\d*$/, "people"],
+  // The players portal and a player page: /players, /players/<id>.
+  [/^\/players(\/[1-9]\d*)?$/, "people"],
   // The titles portal and a branch's cabinet: /titles, /<sport>/titles (under the Maccabi heading).
   [new RegExp(`^/(titles|(${SPORTS.join("|")})/titles)$`), "maccabi"],
   // The songs portal and a song page: /songs, /songs/<id>.

@@ -1,0 +1,24 @@
+import type { Metadata } from "next";
+import { type PlayersContent, PlayersPage } from "@/components/players/players-page";
+import { getCurrentSquad, getPlayerLeaders, getPlayerList } from "@/lib/api/client";
+import { type PlayersFilters, parsePlayersAddress } from "@/lib/players/address";
+import { israelToday } from "@/lib/today";
+
+export const metadata: Metadata = {
+  title: "שחקנים",
+  description:
+    "שחקני מכבי תל אביב בכדורגל, בכדורסל ובכדורעף: הסגל הנוכחי, שיאני כל הזמנים וכל השחקנים",
+};
+
+/** Only the open tab's data is asked for, and so sent. */
+async function contentOf(filters: PlayersFilters): Promise<PlayersContent> {
+  const { sport, tab } = filters;
+  if (tab === "leaders") return { tab, leaders: await getPlayerLeaders(sport) };
+  if (tab === "all") return { tab, list: await getPlayerList(sport) };
+  return { tab, squad: await getCurrentSquad(sport), today: israelToday() };
+}
+
+export default async function PlayersRoute(props: PageProps<"/players">) {
+  const filters = parsePlayersAddress(await props.searchParams);
+  return <PlayersPage filters={filters} content={await contentOf(filters)} />;
+}

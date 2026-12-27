@@ -20163,6 +20163,20 @@
    "query": "api.php action=query list=allcategories acprop=size, 500 per request; kept: titles that start with 'מדבקות וקלפים של ' or end with '/תמונות'",
    "rows": 1350,
    "sha256": "7e37e7489ec1f1359d53ba2c6eecdeae8d63834c991968c3d309885f31b1a423"
+  },
+  {
+   "path": "lookups/current_squads.json",
+   "table": "current_squads",
+   "sport": null,
+   "season": null,
+   "fields": [
+    "_pageID",
+    "_pageName",
+    "wikitext"
+   ],
+   "query": "api.php action=query prop=revisions rvprop=content titles=תבנית:שחקני סגל נוכחי בכדורגל | תבנית:שחקני סגל נוכחי בכדורסל | תבנית:שחקני סגל נוכחי בכדורעף",
+   "rows": 3,
+   "sha256": "dbdd977c37ec26898504540e196150222b133f74059736ab4276df256c43cc2e"
   }
  ]
 }

@@ -17,11 +17,12 @@ from typing import Self
 
 from pydantic import BaseModel, ValidationError
 
-from maccabipedia.api import collectibles, opponent, player, site, song
+from maccabipedia.api import collectibles, opponent, player, players, site, song
 from maccabipedia.api.assemble import Refs
 from maccabipedia.api.game import GameRows
 from maccabipedia.api.opponent import OpponentRows
 from maccabipedia.api.player import PlayerRows
+from maccabipedia.api.players import SportPlayers
 from maccabipedia.api.schemas.common import Collectibles
 from maccabipedia.api.season import SeasonRows
 from maccabipedia.api.site import SportRows
@@ -48,6 +49,7 @@ from maccabipedia.domain.models import (
     SeasonStaff,
     SeasonTable,
     Song,
+    SquadListEntry,
     Team,
     Venue,
     VolleyballLine,
@@ -168,6 +170,8 @@ class _SportData:
     albums: dict[int, PlayerAlbum]  # person id -> his sticker and photo numbers (T51)
     careers: player.Careers  # who has a page, and the games of each
     view: player.SportView  # what a player page reads
+    sums: dict[int, players.PlayerSums]  # per player, for the players portal (T44)
+    squad: list[SquadListEntry]  # the wiki's current squad
     rows: SportRows  # what the site-wide answers read
 
 
@@ -277,6 +281,8 @@ class StaticStore(RecordStore):
                 opponents=opponents,
                 albums=albums,
                 careers=careers,
+                sums=players.sport_sums(sport, careers.games, found, refs, careers.pages),
+                squad=_read(folder / "current_squad.json", SquadListEntry),
                 view=player.SportView(
                     refs=refs,
                     found=found,
@@ -379,6 +385,25 @@ class StaticStore(RecordStore):
             view=data.view,
             songs=self._songs.player_songs(sport, player_id),
             album=data.albums.get(player_id),
+        )
+
+    def sport_players(self, sport: Sport) -> SportPlayers:
+        data = self._data[sport]
+        season = data.seasons[-1]
+        return SportPlayers(
+            sport=sport,
+            refs=data.refs,
+            people=self._people,
+            profiles=data.profiles,
+            pages=data.careers.pages,
+            sums=data.sums,
+            known_seasons=data.careers.known_seasons,
+            season=season,
+            games=data.games,
+            season_games=data.by_season.get(season.id, []),
+            found=data.found,
+            officials=data.officials,
+            squad=data.squad,
         )
 
     def song_index(self) -> SongIndex:

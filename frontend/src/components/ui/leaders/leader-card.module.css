@@ -33,6 +33,13 @@
   list-style: none;
 }
 
+.empty {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-fg-muted);
+  font-size: var(--text-body);
+}
+
 /* A row is as high as a tap target, and its link fills that height. */
 .row {
   display: grid;

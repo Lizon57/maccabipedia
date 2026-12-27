@@ -704,3 +704,100 @@ export function numbersSparseNote(names: readonly string[]): string {
 export function numbersUnknownResultNote(games: number): string {
   return `תוצאה לא ידועה: ${gamesText(games)}`;
 }
+
+// ---- Players portal (T44) ----
+
+export const PLAYERS_TITLE = "שחקנים";
+export const PLAYERS_BRANCHES_LABEL = "ענף";
+export const PLAYERS_TABS_LABEL = "תצוגות השחקנים";
+export const PLAYERS_TAB_LABEL = {
+  squad: "הסגל הנוכחי",
+  leaders: "שיאנים",
+  all: "כל השחקנים",
+} as const;
+export const PLAYERS_COACH_LABEL = "מאמן";
+
+/** "בן 27": the age on a squad card. */
+export function ageText(age: number): string {
+  return `בן ${age}`;
+}
+
+/** The titles of the all-time leader cards; a sport has some of them only. */
+export const PLAYERS_LEADER_TITLE: Partial<Record<LeaderStatName, string>> = {
+  appearances: "שיאני הופעות",
+  goals: "שיאני כיבושים",
+  assists: "שיאני בישולים",
+  yellow: "שיאני מוצהבים",
+  points: "שיאני נקודות",
+  rebounds: "שיאני ריבאונדים",
+};
+export const PLAYERS_BASKETBALL_ASSISTS_TITLE = "שיאני אסיסטים";
+export const PLAYERS_KIND_ALL_LABEL = "הכול";
+export const PLAYERS_KINDS_LABEL = "מסגרת";
+export const PLAYERS_NO_LEADERS = "אין נתונים";
+export const PLAYERS_LEADERS_NOTE = "* בחלק מהמשחקים הנתון חסר";
+
+/** "417 שחקנים שונים": how many are in a list. */
+export function differentPlayersText(count: number): string {
+  return count === 1 ? "שחקן אחד" : `${formatNumber(count)} שחקנים שונים`;
+}
+
+export const PLAYERS_SEARCH_LABEL = "חיפוש לפי שם";
+export const PLAYERS_SEARCH_BUTTON = "חיפוש";
+export const PLAYERS_FIND_LABEL = "חיפוש וסינון";
+export const PLAYERS_POSITION_LABEL = "עמדה";
+export const PLAYERS_ALL_POSITIONS = "כל העמדות";
+export const PLAYERS_DECADE_LABEL = "עשור";
+export const PLAYERS_ALL_YEARS = "כל השנים";
+export const PLAYERS_SORT_LABEL = "מיון";
+export const PLAYERS_SORT_LABELS = {
+  games: "הכי הרבה משחקים",
+  name: "שם (א-ת)",
+  newest: "מהחדש לישן",
+} as const;
+export const PLAYERS_HEAD = {
+  name: "שם",
+  position: "עמדה",
+  years: "שנים במכבי",
+  games: "משחקים",
+} as const;
+export const PLAYERS_NONE_TITLE = "לא נמצאו שחקנים";
+export const PLAYERS_NONE_TEXT = 'נסו שם אחר, או בחרו "כל העמדות" ו"כל השנים"';
+export const PLAYERS_LIST_NOTE = "* חלק מהמשחקים בלי נתון · קו (–) מסמן נתון שלא ידוע";
+export const PLAYERS_WAIT = "טוענים את השחקנים…";
+export const PLAYERS_FAIL_TITLE = "השחקנים לא נטענו";
+export const PLAYERS_FAIL_TEXT = "אפשר לנסות שוב.";
+export const PLAYERS_FAIL_FILTERED_TEXT = "הסינון שבחרתם נשמר. אפשר לנסות שוב.";
+
+/** "הכי הרבה שערים" / "הכי הרבה נקודות". */
+export function mostScoredText(unit: string): string {
+  return `הכי הרבה ${unit}`;
+}
+
+/** "שנות ה־90", "שנות ה־2000". */
+export function decadeText(decade: number): string {
+  const short = decade < 2000 && decade % 100 !== 0 ? decade % 100 : decade;
+  return `שנות ה־${short}`;
+}
+
+/** "(7 עונות)": after the first and last year of a player with many spells. */
+export function seasonsCountText(count: number): string {
+  return count === 1 ? "עונה אחת" : `${formatNumber(count)} עונות`;
+}
+
+/** The unit after a number on a phone: "1 משחק", "12 משחקים". */
+export function gameWord(count: number): string {
+  return count === 1 ? "משחק" : "משחקים";
+}
+
+export function morePlayersText(count: number): string {
+  return count === 1 ? "עוד שחקן אחד" : `עוד ${formatNumber(count)} שחקנים`;
+}
+
+export function shownOfText(shown: number, total: number): string {
+  return `מוצגים ${formatNumber(shown)} מתוך ${formatNumber(total)}`;
+}
+
+export function playersFoundText(count: number): string {
+  return count === 0 ? PLAYERS_NONE_TITLE : `נמצאו ${playersCountText(count)}`;
+}

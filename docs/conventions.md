@@ -56,7 +56,7 @@ A convention that changes the plan gets both a bullet and a decision row (D89).
 - **A changed picture gets a new file name**: browsers keep pictures 30 days (D158). Pictures go in a subfolder of `public/songs/`, `players/` or `titles/`, never directly in it: a rule by folder would reach page routes.
 - Pages take every URL from `routes.ts` (`paths`, `links`); an unbuilt page is muted
   "(בקרוב)" text, never `href="#"` (D71, D74).
-- A section whose signs or colours need explaining passes `legend` to `SectionCard`; never a legend row in the page (D131).
+- A section whose signs or colours need explaining passes `legend` to `SectionCard`; never a legend row in the page (D131; the one exception is the players squad's visible row, D186).
 - Unknown values show "לא ידוע" in the muted role colour, via `ValueOrUnknown`; in a list of facts
   (`FactsList`: the hero's info bar) an unknown one is left out and the others share its room
   (owner, 2026-12-24).

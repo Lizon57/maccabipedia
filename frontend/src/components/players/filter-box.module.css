@@ -1,0 +1,74 @@
+/* The search and lists of "כל השחקנים" (T44): a white card. On a phone the search has its own
+   line; from 48rem all stand in one. */
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2-5);
+  padding: var(--card-padding);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+}
+
+.input,
+.select select {
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: 46px; /* px-ok: a little over the 44px touch target, as the songs' box */
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+  color: var(--color-fg);
+  font: inherit;
+  font-size: var(--text-control);
+}
+
+.input {
+  flex: 1 1 100%;
+}
+
+.input::placeholder {
+  color: var(--color-fg-muted);
+  opacity: 1;
+}
+
+.select {
+  display: grid;
+  flex: 1 1 40%;
+  gap: 2px; /* px-ok: a label tight over its list */
+  min-inline-size: 0;
+  color: var(--color-fg-secondary);
+  font-size: var(--text-small);
+}
+
+/* Only for a reader without scripts: with them, Enter and the lists act at once. */
+.submit {
+  --pill-display: none;
+  cursor: pointer;
+}
+
+@media (scripting: none) {
+  .submit {
+    --pill-display: inline-flex;
+  }
+}
+
+@media (min-width: 48rem) {
+  .input {
+    flex: 1 1 240px; /* px-ok: the search takes what the lists leave, never under this */
+    inline-size: auto;
+  }
+
+  .select {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .select select {
+    inline-size: auto;
+  }
+}

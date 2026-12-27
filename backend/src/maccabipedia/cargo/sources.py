@@ -15,6 +15,7 @@ from typing import Any
 
 from maccabipedia.cargo import config
 from maccabipedia.cargo.client import CargoClient, CargoError
+from maccabipedia.text.wikitext import name_list
 
 # A fetched file is compared with the wiki's COUNT(*); the wiki is edited meanwhile, so a
 # different count means fetching again, this many times in all.
@@ -287,6 +288,35 @@ def _albums_query(job: Job) -> str:
     )
 
 
+# --- current squads -------------------------------------------------------------------------
+
+
+def _squads_files(sport: config.SportConfig | None, seasons: Sequence[str]) -> list[FileSpec]:
+    titles = tuple(sport_config.squad_template for sport_config in config.SPORTS)
+    return [FileSpec(config.CURRENT_SQUADS_FILE, titles)]
+
+
+def _squads_fetch(client: CargoClient, job: Job) -> Rows:
+    """The wikitext of the three squad templates (T44), sorted by `_pageID`. A missing page, or
+    one that is no list of names, or an empty list stops the export: the squad is mandatory."""
+    rows = client.season_pages(job.asks)
+    missing = sorted(set(job.asks) - {row["_pageName"] for row in rows})
+    if missing or len(rows) != len(job.asks):
+        raise CargoError(f"{job.path}: squad pages that did not come back: {missing}")
+    for row in rows:
+        try:
+            names = name_list(row["wikitext"])
+        except ValueError as error:
+            raise CargoError(f"{job.path}: {row['_pageName']}: {error}") from None
+        if not names:
+            raise CargoError(f"{job.path}: {row['_pageName']} lists nobody")
+    return rows
+
+
+def _squads_query(job: Job) -> str:
+    return f"api.php action=query prop=revisions rvprop=content titles={' | '.join(job.asks)}"
+
+
 SEASON_PAGES = Source(
     config.SEASON_PAGES_TABLE,
     SEASON_PAGE_FIELDS,
@@ -335,10 +365,29 @@ ALBUMS = Source(
     only="albums",
     only_help="the album categories' file (about 41)",
 )
+CURRENT_SQUADS = Source(
+    config.CURRENT_SQUADS_TABLE,
+    SEASON_PAGE_FIELDS,
+    _squads_files,
+    _squads_fetch,
+    _squads_query,
+    shared=True,
+    only="squads",
+    only_help="the current squads' file (1 request)",
+    exact=True,
+)
 
 # In manifest order: each sport's files sit between its Cargo files in the order season pages,
 # songs, title games; the shared ones come last. Read this tuple at call time (a test adds to it).
-SOURCES: tuple[Source, ...] = (SEASON_PAGES, SONGS, TITLE_GAMES, SEASON_TABLES, ITEMS, ALBUMS)
+SOURCES: tuple[Source, ...] = (
+    SEASON_PAGES,
+    SONGS,
+    TITLE_GAMES,
+    SEASON_TABLES,
+    ITEMS,
+    ALBUMS,
+    CURRENT_SQUADS,
+)
 
 
 def tables() -> set[str]:

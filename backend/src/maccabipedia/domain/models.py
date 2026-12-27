@@ -218,8 +218,17 @@ class Profile(Row):
     birth_country: str | None
     height_cm: int | None
     foot: Foot | None  # football only
+    main_number: int | None  # football only (T44)
     wiki_page_id: int
     wiki_page_name: str
+
+
+class SquadListEntry(Row):
+    """One name of the wiki's hand-kept current squad of a sport (T44), in the list's order."""
+
+    order: int
+    name: str
+    person_id: int | None  # none: the name matches nobody we know
 
 
 class SeasonCaptain(Row):

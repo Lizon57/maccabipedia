@@ -43,6 +43,7 @@ DETAILS = (
     "birth_country",
     "height_cm",
     "foot",
+    "main_number",
 )
 MIN_HEIGHT_CM, MAX_HEIGHT_CM = 100, 250
 
@@ -61,6 +62,7 @@ class ProfileDraft:
     birth_country: str | None
     height_cm: int | None
     foot: Foot | None
+    main_number: int | None
     page_id: int
     page_name: str
 
@@ -142,6 +144,17 @@ def _foot(sport: Sport, row: Row, where: str, problems: list[str]) -> Foot | Non
         return None
 
 
+def _main_number(sport: Sport, row: Row, where: str, problems: list[str]) -> int | None:
+    """Football's `MainNumber` (the other sports have no such column); 0 is unknown."""
+    text = numeric_text(row.get("MainNumber")) if sport is Sport.FOOTBALL else None
+    if text is None or not text.strip() or text.strip() == "0":
+        return None
+    if text.strip().isdecimal() and int(text) <= squad.MAX_SHIRT_NUMBER:
+        return int(text)
+    problems.append(f"{where}: MainNumber {row.get('MainNumber')!r} is not a shirt number")
+    return None
+
+
 def cleared(detail: str) -> dict[str, Any]:
     """The `replace` argument that sets one personal detail to none."""
     return {detail: None}
@@ -149,6 +162,23 @@ def cleared(detail: str) -> dict[str, Any]:
 
 def _stored(draft: ProfileDraft) -> tuple[object, ...]:
     return (draft.position, draft.home_player, draft.naturalized, draft.foreign)
+
+
+def page_keys(raw_files: Sequence[RawFile]) -> dict[Sport, set[str]]:
+    """The person key every profile page of a sport would match."""
+    return {
+        sport: {
+            person_key(
+                sport, match_key(page_title(sport, canonical_text(str(row.get("_pageName", "")))))
+            )
+            for raw_file in raw_files
+            if raw_file.sport == sport
+            and raw_file.season is None
+            and raw_file.table == TABLES[sport].profiles_table
+            for row in raw_file.rows
+        }
+        for sport in Sport
+    }
 
 
 def collect(
@@ -198,6 +228,7 @@ def collect(
                         birth_country=_text(row, "BornPlaceCountry"),
                         height_cm=_height(row, where, problems),
                         foot=_foot(sport, row, where, problems),
+                        main_number=_main_number(sport, row, where, problems),
                         page_id=page_id,
                         page_name=name,
                         **{
@@ -255,6 +286,7 @@ def rows(drafts: Sequence[ProfileDraft], registry: IdRegistry) -> list[Profile]:
                 birth_country=draft.birth_country,
                 height_cm=draft.height_cm,
                 foot=draft.foot,
+                main_number=draft.main_number,
                 wiki_page_id=draft.page_id,
                 wiki_page_name=draft.page_name,
             )

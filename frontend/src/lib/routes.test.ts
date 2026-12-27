@@ -28,6 +28,14 @@ describe("paths", () => {
     expect(paths.songs({ kind: null, q: "  " })).toBe("/songs");
   });
 
+  it("gives the players portal a tab's address plain and a filtered one at its results", () => {
+    expect(paths.players()).toBe("/players");
+    expect(paths.players({ sport: "basketball", tab: "leaders" })).toBe(
+      "/players?sport=basketball&tab=leaders",
+    );
+    expect(paths.players({ tab: "all", sort: "name" })).toBe("/players?tab=all&sort=name#results");
+  });
+
   it("encodes each segment", () => {
     expect(paths.season("football", "a/b c")).toBe("/football/seasons/a%2Fb%20c");
   });
@@ -45,6 +53,7 @@ describe("links", () => {
       sport: links.sport("football"),
       competition: links.competition("football", 1),
       player: links.player(1),
+      players: links.players(),
       song: links.song(1),
       songs: links.songs(),
       titles: links.titles(),

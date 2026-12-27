@@ -8,10 +8,13 @@ from pydantic import BaseModel
 
 from maccabipedia.cargo.config import SEASON_PAGES_TABLE
 from maccabipedia.dataset import build, validate, validate_squad
-from maccabipedia.dataset.tables import profiles, season_pages
+from maccabipedia.dataset.tables import current_squads, profiles, season_pages
+from maccabipedia.dataset.tables import profiles as profiles_table
 from maccabipedia.dataset.tables.common import TABLES, RawFile
+from maccabipedia.dataset.tables.people import People, key_of
 from maccabipedia.domain.enums import Foot, Position, Sport
 from maccabipedia.domain.models import Person, Profile, Season, SeasonCaptain, SeasonStaff
+from maccabipedia.text.wikitext import name_list
 from tests.dataset.fixtures import boxscores as fx
 from tests.dataset.helpers import (
     add_players,
@@ -493,6 +496,7 @@ def profile_model(person_id: int, position: Position | None, page: int) -> Profi
         birth_country=None,
         height_cm=None,
         foot=None,
+        main_number=None,
         wiki_page_id=page,
         wiki_page_name="x",
     )
@@ -560,7 +564,8 @@ def test_football_has_profiles_only() -> None:
         {},
         problems,
     )
-    assert result == {"football/profiles.json": 1} and not problems
+    assert result == {"football/profiles.json": 1, "football/current_squad.json": 0}
+    assert not problems
 
 
 def test_the_check_finds_a_bad_player_page_fact() -> None:
@@ -593,3 +598,55 @@ def test_the_check_finds_a_bad_player_page_fact() -> None:
     assert "a foot is football only" in "\n".join(
         run_check(Sport.BASKETBALL, {"profiles.json": basketball}, {})
     )
+
+
+def test_a_current_squad_matches_people_adds_a_profile_and_keeps_an_unknown_name() -> None:
+    people = People()
+    player = people.note(Sport.FOOTBALL, "maccabi", "ראשון")
+    rows = [
+        {"_pageName": "תבנית:שחקני סגל נוכחי בכדורגל", "wikitext": "חדש, ראשון,<br /> זר"},
+        {"_pageName": "תבנית:שחקני סגל נוכחי בכדורסל", "wikitext": "א, א"},
+    ]
+    newcomer = key_of(Sport.FOOTBALL, "maccabi", "חדש")
+    known = {sport: {player} if sport is Sport.FOOTBALL else set() for sport in Sport}
+    profiles = {sport: {newcomer} if sport is Sport.FOOTBALL else set() for sport in Sport}
+    problems: list[str] = []
+    found = current_squads.collect(rows, known, profiles, people, problems)
+    assert found.lists[Sport.FOOTBALL] == [("חדש", newcomer), ("ראשון", player), ("זר", None)]
+    noted = people.keys()
+    assert newcomer in noted
+    assert [w for w in found.warnings if "football" in w] == [
+        "football current squad: 'חדש' has a profile and no game yet, added",
+        "football current squad: 'זר' matches nobody, shown by name",
+    ]
+    # a name listed twice refuses nothing: the first is kept, with a warning
+    assert [name for name, _ in found.lists[Sport.BASKETBALL]] == ["א"]
+    assert "basketball current squad: 'א' is listed twice, the first is kept" in found.warnings
+    assert not any("listed twice" in problem for problem in problems)
+    assert any("בכדורעף: no list of names" in problem for problem in problems)
+
+
+def test_the_main_number_is_footballs_and_0_is_unknown() -> None:
+    problems: list[str] = []
+    read = [
+        profiles_table._main_number(Sport.FOOTBALL, {"MainNumber": value}, "x", problems)
+        for value in (7, "7", 0, None, "")
+    ]
+    assert read == [7, 7, None, None, None] and not problems
+    assert profiles_table._main_number(Sport.BASKETBALL, {"MainNumber": 4}, "x", problems) is None
+    assert profiles_table._main_number(Sport.FOOTBALL, {"MainNumber": 100}, "x", problems) is None
+    assert len(problems) == 1
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "א, ב<noinclude/>, ג",
+        "א, ב<noinclude />, ג",
+        "א, ב<br>ג",
+        "א, ב<br/>, ג<BR />",
+        "<noinclude>doc</noinclude>א, ב, ג<!-- ד -->",
+    ],
+)
+def test_no_name_of_a_squad_list_vanishes_or_joins_another(text: str) -> None:
+    assert name_list(text) == ["א", "ב", "ג"]

@@ -7,9 +7,12 @@ import { API_BASE_URL } from "./base-url";
 import { anyAnswer, currentAnswer, isKeepable, type Keeping, keeping, kept } from "./kept";
 import { currentRequestId, REQUEST_ID_HEADER } from "./request-id";
 import type {
+  CurrentSquad,
   GameDetail,
   Menu,
   OpponentPage,
+  PlayerLeaders,
+  PlayerList,
   PlayerPage,
   SeasonGames,
   SongList,
@@ -164,6 +167,23 @@ export async function getMenu(): Promise<Menu> {
     throw new ApiError("API returned 404 for the menu", 404, `${API_BASE_URL}/api/menu`, "");
   return body;
 }
+
+/** The players portal's three answers (T44), one a tab. The sport must be validated by the caller;
+ * the API has every sport, so a 404 is a failure. */
+async function getPlayers<T>(sport: Sport, rest: "" | "/squad" | "/leaders"): Promise<T> {
+  const path = `/api/sports/${encodeURIComponent(sport)}/players${rest}`;
+  const body = await getJson<T>(path);
+  if (body === null)
+    throw new ApiError("API returned 404 for the players", 404, `${API_BASE_URL}${path}`, "");
+  return body;
+}
+
+export const getPlayerList = (sport: Sport): Promise<PlayerList> => getPlayers(sport, "");
+
+export const getCurrentSquad = (sport: Sport): Promise<CurrentSquad> => getPlayers(sport, "/squad");
+
+export const getPlayerLeaders = (sport: Sport): Promise<PlayerLeaders> =>
+  getPlayers(sport, "/leaders");
 
 /** The ID must be validated by the caller (`parsePlayerId`). 404 gives null: no such person, or
  * one with no page (never in an official game). */

@@ -8,7 +8,7 @@ import { getServerWait, getWait, markRetry, sameExcept, subscribe } from "@/lib/
 import { FailCard } from "./fail-card";
 import styles from "./list-wait.module.css";
 import { LogoLoader } from "./logo-loader";
-import { SkeletonCards } from "./skeleton";
+import { SkeletonCards, SkeletonRows } from "./skeleton";
 
 type Props = {
   children: ReactNode;
@@ -18,6 +18,8 @@ type Props = {
   failure: { title: string; text: string };
   /** Query parameters whose change only shows more of the same list: it keeps its cards. */
   keep?: readonly string[];
+  /** The grey shapes over the old list: cards (the usual) or the rows of a table. */
+  shapes?: "cards" | "rows";
 };
 
 /** Wraps the part of a page that a filter changes (T61): the results, or what stands in their
@@ -26,7 +28,7 @@ type Props = {
  * the failure card takes the loader's place. A move that only shows more (`keep`) has no loader and
  * keeps its cards; with the connection lost the card stands under them. A page with no such wrapper
  * shows nothing for a query-only move. */
-export function ListWait({ children, text, failure, keep = [] }: Props) {
+export function ListWait({ children, text, failure, keep = [], shapes = "cards" }: Props) {
   const wait = useSyncExternalStore(subscribe, getWait, getServerWait);
   const offline = useOffline();
   const router = useRouter();
@@ -65,7 +67,7 @@ export function ListWait({ children, text, failure, keep = [] }: Props) {
             card
           ) : (
             <>
-              <SkeletonCards />
+              {shapes === "rows" ? <SkeletonRows /> : <SkeletonCards />}
               <div className={styles.float} role="status">
                 <div className={styles.logo}>
                   <LogoLoader />

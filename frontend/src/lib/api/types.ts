@@ -107,3 +107,12 @@ export type TitleShelf = components["schemas"]["TitleShelf"];
 export type TitleWin = components["schemas"]["TitleWin"];
 export type LatestTitle = components["schemas"]["LatestTitle"];
 export type CupName = TitleShelf["cup"];
+
+// The players portal (T44): one sport's players, current squad and all-time leaders.
+export type PlayerList = components["schemas"]["PlayerList"];
+export type PlayerRow = components["schemas"]["PlayerRow"];
+export type PlayerSpell = components["schemas"]["PlayerSpell"];
+export type CurrentSquad = components["schemas"]["CurrentSquad"];
+export type SquadMember = components["schemas"]["SquadMember"];
+export type PlayerLeaders = components["schemas"]["PlayerLeaders"];
+export type PlayerLeadersFull = components["schemas"]["PlayerLeadersFull"];

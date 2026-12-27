@@ -2,21 +2,11 @@
 
 Status: current. A standalone pnpm project beside `backend/` (D67); commands run from `frontend/`. Pages: `pages/`. Rules: `conventions.md`. Dev loop, browser tests, page, speed and size checks: `frontend-checks.md`.
 
-## Commands
+## Where things are
 
-| Command | Does |
-|---|---|
-| `pnpm check` | The gate: lint (Biome, `check-rtl.mjs`), `api:types:check`, `typecheck`, `test` |
-| `pnpm api:types` / `api:types:check` | Regenerate / verify `schema.gen.ts` (types and `OPENAPI_SHA256`) from `backend/openapi.json`. After an API schema change: `uv run mp-api openapi`, then this; until both, the gate answers 503 |
-| `node scripts/page-check.mjs <page>...` | Look at pages of a running site |
-
-## Structure
-
-| Path | What |
-|---|---|
-| `src/app/` | Routes. `layout.tsx` owns the skip link, header and one full-width `<main>`: pages add no `<main>`, content goes in `PageColumn`. Error pages: "The gate" |
-| `src/lib/api/` | `schema.gen.ts` is generated, never edited; `client.ts`: the one server-side `no-store` client (D68); `browser.ts`: the browser's own calls (below) |
-| `src/lib/` | Flat shared helpers; `routes.ts` is the URL table (D74) |
+- `layout.tsx` owns the skip link, header and one full-width `<main>`: pages add no `<main>`, content goes in `PageColumn`.
+- `lib/api/`: `schema.gen.ts` is generated, never edited; `client.ts` is the one server-side `no-store` client (D68); `browser.ts` the browser's own calls (below). `lib/routes.ts` is the URL table (D74).
+- **After an API schema change:** `uv run mp-api openapi`, then `pnpm api:types`; until both, the gate answers 503.
 
 ## Design tokens (D87)
 
@@ -70,15 +60,18 @@ Set in `next.config.ts` for pages, 404, 503 and files; `poweredByHeader` is off.
 - **`Permissions-Policy` never names** what the video frame is given (autoplay, encrypted-media, picture-in-picture, fullscreen), nor `browsing-topics` (a console error in some browsers).
 - No CSP until launch; no HSTS until TLS ends (T67). Read at build.
 
-## Songs portal blocks (T50)
+## Portal blocks (T50, T44)
 
-- **Filtering runs in the web server** from the address (`lib/songs/filters.ts` alone knows the parameter names); `GET /api/songs` answers all songs, kept (D132), so a filtered list works with the API down (D135). The typed text is keyed by `lib/search-key.ts`, the twin of `match_key`.
+- **Filtering runs in the web server** from the address (`lib/songs/filters.ts` and `lib/players/address.ts` alone know the parameter names); the API answers whole lists, kept (D132), so a filtered list works with the API down (D135). The typed text is keyed by `lib/search-key.ts`, the twin of `match_key`.
+- **Shared by the two lists:** `ui/use-address-filters` (typing replaces the address, Enter and a choice push, Back refills the box), `ui/more-link` (keeps the place, focuses the first new item), `ListWait` with grey cards or `rows`.
+- **`LeaderCard`** takes an optional `kinds` row under its head; the node stays put when the list under it changes, so those buttons keep the focus.
 - **`pictureUrl(path)` (`lib/pictures.ts`) is the one source of picture addresses**; T53 changes that file only. Pictures live in subfolders of `public/songs/` (D136), WebP (D160).
 - **Player photos (T86, D166):** `public/players/photos/<person id>.webp`, listed by hand in `lib/player/photos.json` (`position` only when a face is cut; default `50% 0%`); read on the server only (`lib/player/photos.ts`), so the list never reaches the browser. To add one: WebP, at most 40 KB (a test checks), add the line; a changed photo gets a new name.
 
-## Shared banner and pill (T88, T95)
+## Shared banner and pill (T88, T95, T44)
 
-- **Banner shade from 48rem:** the portals keep it dense to the end of the words' column (`--band-*-wide`, `banner.module.css`); the stops are lengths that equal the percentages again at 1280. The cabinets keep the band's own.
+- **Banner shade from 48rem:** the portals keep it dense to the end of the words' column (`--band-*-wide`, `banner.module.css`); the stops are lengths that equal the percentages again at 1280. The cabinets keep the band's own. A portal with a narrower column sets `--banner-say-wide`, `--banner-soft-wide`, `--banner-clear-wide`.
+- **Photo focus:** `focus`, and `focusWide` from 48rem (`photo-band`). **Swipe** (`lib/swipe.ts`): `touch-action: pan-y pinch-zoom` on the banner leaves scrolling and zoom to the browser.
 - **`ui/pill`:** why a class, D177. `ui/fail-card`'s blue button is another look, on purpose.
 
 ## Opponent page blocks (T19)

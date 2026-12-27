@@ -646,6 +646,12 @@ def test_no_page_works_out_the_appearances_again_after_the_start(
             found = sample_store.player_rows(sport, person)
             assert found is not None
             asked.append(player_page.build_page(found))
+        asked += [
+            sample_store.player_list(sport),
+            sample_store.current_squad(sport),
+            sample_store.player_leaders(sport),
+            sample_store.player_leaders_full(sport, "all", "appearances"),
+        ]
     club = next(iter(sample_store.sport_rows(Sport.FOOTBALL).opponents))
     asked.append(sample_store.opponent_leaders(Sport.FOOTBALL, club, "all", "appearances", None))
     assert asked and all(answer is not None for answer in asked)

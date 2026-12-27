@@ -21,6 +21,12 @@ from maccabipedia.api.schemas.leaders import (
 )
 from maccabipedia.api.schemas.opponent import OpponentPage, OpponentView
 from maccabipedia.api.schemas.player import PlayerPage
+from maccabipedia.api.schemas.players import (
+    CurrentSquad,
+    PlayerLeaders,
+    PlayerLeadersFull,
+    PlayerList,
+)
 from maccabipedia.api.schemas.season import (
     Achievement,
     SeasonGames,
@@ -332,6 +338,22 @@ class FakeStore:
 
     def player(self, player_id: int) -> PlayerPage | None:
         return None
+
+    def player_list(self, sport: Sport) -> PlayerList:
+        return PlayerList(sport=sport, players=[])
+
+    def current_squad(self, sport: Sport) -> CurrentSquad:
+        return CurrentSquad(sport=sport, season=SEASON_TWO_YEARS, coach=None, players=[])
+
+    def player_leaders(self, sport: Sport) -> PlayerLeaders:
+        return PlayerLeaders(sport=sport, people=[], lists=[])
+
+    def player_leaders_full(
+        self, sport: Sport, kind: LeaderKindName, stat: LeaderStatName
+    ) -> PlayerLeadersFull | None:
+        if stat != "appearances":
+            return None
+        return PlayerLeadersFull(people=[], kind=kind, stat=stat, count=0, rows=[])
 
     def song(self, song_id: int) -> SongPage | None:
         return _song() if song_id == SONG_ID else None

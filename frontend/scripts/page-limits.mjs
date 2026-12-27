@@ -27,6 +27,9 @@ export const PAGES = [
   { path: "/volleyball/seasons/2022-23", budgetKb: HTML_KB, kb: 277, requests: 20 },
   { path: "/volleyball/games/5404", kb: 261, requests: 20 },
   { path: "/volleyball/opponents/632", budgetKb: HTML_KB, kb: 284, requests: 20 },
+  { path: "/players", budgetKb: HTML_KB, kb: 841, requests: 28 }, // the squad
+  { path: "/players?tab=leaders", budgetKb: HTML_KB, kb: 840, requests: 27 },
+  { path: "/players?tab=all", budgetKb: HTML_KB, kb: 844, requests: 27 },
   { path: "/players/13458", budgetKb: HTML_KB, kb: 294, requests: 22 }, // Zahavi: +1 the song's still (T51)
   { path: "/players/12526", budgetKb: HTML_KB, kb: 300, requests: 21 }, // Sharp
 ];
@@ -44,4 +47,6 @@ export const WEIGHT_KB = {
   game: 194,
   opponent: 199,
   player: 193,
+  players: 196,
+  playersLeaders: 196,
 };

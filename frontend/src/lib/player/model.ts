@@ -412,7 +412,11 @@ export function playerModel(page: PlayerPage, today: string): PlayerModel {
     hero: {
       crumbs: [
         { key: "sport", label: sportLabel, href: null },
-        { key: "players", label: ALL_PLAYERS_LABEL, href: null },
+        {
+          key: "players",
+          label: ALL_PLAYERS_LABEL,
+          href: links.players({ sport: page.sport, tab: "all" }),
+        },
       ],
       accent: seasonsAtMaccabiText(seasonCount),
       count: formatNumber(page.total.games),

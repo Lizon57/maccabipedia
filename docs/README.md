@@ -14,12 +14,12 @@ say, within its size limit (D123).
 | `decisions.md` | current | Every decision with its reason and rejected options, and the open questions |
 | `conventions.md` | current | The standing rules for code, UI, docs, tests and commits (D89) |
 | `data-pipeline.md` | current | Export, snapshot, static JSON, ID registry, the safe build, whole-wiki measurements and refusal rules, the test sample |
-| `data-sources.md` | current | The `api.php` sources: title games, songs and chord files, season tables, collectible items, stickers and photos; how to add a source |
+| `data-sources.md` | current | The `api.php` sources: title games, songs and chord files, season tables, collectible items, stickers and photos, current squads; how to add a source |
 | `games.md` | current | The game record, enums, derived result, sport rules, data traps |
 | `api.md` | current | The read API: endpoints, health identity, rules, contracts |
 | `frontend.md` | current | The Next.js app: how it is built, tokens, shell, the gate and error pages, the tall-table and hydration traps, known limits |
 | `frontend-checks.md` | current | Dev loop, browser tests and what they leave out, page check, speed check, page size |
-| `pages/` | current | What each page shows and why, a file per page: game, season, player, opponent, song, songs portal, titles, and the shell with the contents list |
+| `pages/` | current | What each page shows and why, a file per page: game, season, player, opponent, song, songs portal, titles, players portal, and the shell with the contents list |
 | `architecture.md` | current | What runs today on one page: pipeline, data folder, API, site, dev loop and CI |
 | `stack.md` | reviewed | The chosen stack (Next.js, FastAPI, PostgreSQL, Docker) and why |
 | `schema/` | target design | The data model, its SQL draft and Cargo mapping; its README lists the differences since |

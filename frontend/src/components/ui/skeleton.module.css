@@ -67,6 +67,19 @@
   margin: 0 auto var(--space-6);
 }
 
+.rows {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  block-size: 3.25rem; /* a row of the list: two lines on a phone */
+}
+
 .card-picture {
   display: block;
   aspect-ratio: 16 / 9;

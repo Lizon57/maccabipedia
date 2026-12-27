@@ -7,6 +7,9 @@
    --band-fade-from / --band-fade-to: on phones, where the photo starts to fade into navy and where it is navy
    --band-soft-wide / --band-clear-wide: from 48rem, how far from the words' side the shade stays
    dense and where it is gone
+   --band-photo-wide: from 48rem, the photo's width, at the side away from the words (the whole
+   band by default), so a group photo keeps its heads. A narrower one needs the shade solid up to
+   its edge: --band-shade-from (its colour there) and --band-solid-wide (how far)
    Phone layout by default: the photo on top fading into navy, the words on the navy below. From
    48rem the words stand on the start side over a gradient. */
 .band {
@@ -25,6 +28,7 @@
   inline-size: 100%;
   block-size: calc(100% - var(--band-room, 120px)); /* px-ok: the room the words take, as drawn */
   object-fit: cover;
+  object-position: var(--band-focus);
 }
 
 .shade {
@@ -66,14 +70,18 @@
   }
 
   .photo {
+    /* Physical side, as the gradient below: the words are at the right. */
+    inset-inline: auto 0;
+    inline-size: var(--band-photo-wide, 100%);
     block-size: 100%;
+    object-position: var(--band-focus-wide);
   }
 
   .shade {
     /* Physical: the page is right to left, the words are at its right edge. */
     background: linear-gradient(
       to left /* rtl-ok: the gradient follows the page's one direction */,
-      var(--color-banner-shade) 0,
+      var(--band-shade-from, var(--color-banner-shade)) var(--band-solid-wide, 0%),
       var(--color-banner-shade-soft) var(--band-soft-wide, 34%),
       var(--color-banner-clear) var(--band-clear-wide, 62%)
     );

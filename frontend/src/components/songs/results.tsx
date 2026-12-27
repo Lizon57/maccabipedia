@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MoreLink } from "@/components/ui/more-link";
 import { pill } from "@/components/ui/pill";
 import { SongCard } from "@/components/ui/song-card";
 import type { SongRow } from "@/lib/api/types";
@@ -6,7 +7,6 @@ import { cx } from "@/lib/cx";
 import { formatNumber } from "@/lib/format";
 import { paths } from "@/lib/routes";
 import { FIRST_SHOWN, type Filters, MORE_SHOWN, withFilters } from "@/lib/songs/filters";
-import { MoreLink } from "./more-link";
 import styles from "./results.module.css";
 
 type Props = {

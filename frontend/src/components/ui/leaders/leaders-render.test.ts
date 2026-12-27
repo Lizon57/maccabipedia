@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { Leaders } from "@/lib/api/types";
 import { leadersModel } from "@/lib/leaders";
 import { keepVisit } from "../use-visit-state";
+import { LeaderCard } from "./leader-card";
 import { LeaderTabs } from "./leader-tabs";
 
 // The block keeps its rows through the router's visit id; a render needs none.
@@ -63,6 +64,16 @@ describe("LeaderTabs", () => {
     expect(out).toContain("הצג הכל");
     expect(out).not.toContain("הצג פחות");
     expect(out.match(/_first_/g)?.length).toBe(2);
+  });
+
+  it("has the button when the page was sent only the first rows (T44)", () => {
+    const [kind] = leadersModel(data(7, 1), "football", "first-only")?.kinds ?? [];
+    const card = kind?.cards[0];
+    if (card === undefined) throw new Error("no card");
+    const out = renderToStaticMarkup(
+      createElement(LeaderCard, { card: { ...card, fullList: "/api/the-rest" } }),
+    );
+    expect(out).toContain("הצג הכל");
   });
 
   it("has no button when every row shows, and no tab list for one kind", () => {

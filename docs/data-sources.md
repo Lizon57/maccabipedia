@@ -39,9 +39,15 @@ Status: current. The wiki sources that come from `api.php` or a category, not fr
 - **Matching:** name minus a last sport bracket; a bare photo name counts only when one person in all sports has it. The larger of two categories, never the sum. One warning a kind lists the unmatched.
 
 
+## Current squads (T44, D184)
+
+- **Export:** the wikitext of one template page a sport (`squad_template`, `cargo/config.py`), a list of names split by commas or `<br>`, into `lookups/current_squads.json`. `--only squads` is 1 request. A missing page, an empty list or leftover markup stops the export: the squad is mandatory.
+- **Build:** `<sport>/current_squad.json`, `{order, name, person_id}`. A name with a profile page and no game yet becomes a person, under the key a later lineup gives him; one who matches nobody is kept with no `person_id`; a repeat is kept once. All three warn.
+
+
 ## Adding a source (T91, D176)
 
-The six `api.php` sources (season pages, songs, title games, season tables, items, albums) are described once, in `SOURCES` (`cargo/sources.py`); the export and the build read that one list. Plain Cargo tables stay in `SportConfig`.
+The `api.php` sources are described once, in `SOURCES` (`cargo/sources.py`); the export and the build read that one list. Plain Cargo tables stay in `SportConfig`.
 
 - **Steps:** one `Source` in `SOURCES`, in manifest order (per-sport ones between each sport's Cargo files, shared ones last); its parser and output model in `dataset/tables/`; one `Part` in `build()` (`dataset/build.py`). The parser, model and its check are the real work.
 - **A `Source` says:** its `table`, `fields`, `files(sport, seasons)` (a `FileSpec` per raw file), `fetch`, the manifest's `query`; `shared` (the sports together: asked again on every run, may have `--only`), `exact` (no row may be lost; else 10%), `same_query` (reuse a file only while its `query` is unchanged: season pages and title games, not songs). `--only` and its help text come from the same entry.

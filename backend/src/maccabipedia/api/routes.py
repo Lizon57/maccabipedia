@@ -9,6 +9,12 @@ from maccabipedia.api.schemas.game import GameDetail
 from maccabipedia.api.schemas.leaders import LeaderFull, LeaderKindName, LeaderStatName
 from maccabipedia.api.schemas.opponent import OpponentPage
 from maccabipedia.api.schemas.player import PlayerPage
+from maccabipedia.api.schemas.players import (
+    CurrentSquad,
+    PlayerLeaders,
+    PlayerLeadersFull,
+    PlayerList,
+)
 from maccabipedia.api.schemas.season import SeasonGames, SeasonSummary
 from maccabipedia.api.schemas.site import ErrorResponse, Health, Menu, PageList, SportSummary
 from maccabipedia.api.schemas.song import SongList, SongPage
@@ -113,6 +119,35 @@ def get_opponent_leaders(
     """`name`: one of the club's names (a view of its page); without it, the whole club. A query,
     so no Hebrew stands in a path, and queries are never logged (D148)."""
     found = store.opponent_leaders(sport, opponent_id, kind, stat, name)
+    if found is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return found
+
+
+@router.get("/sports/{sport}/players", response_model=PlayerList, responses=NOT_FOUND)
+def list_players(sport: Sport, store: StoreDep) -> PlayerList:
+    return store.player_list(sport)
+
+
+@router.get("/sports/{sport}/players/squad", response_model=CurrentSquad, responses=NOT_FOUND)
+def get_current_squad(sport: Sport, store: StoreDep) -> CurrentSquad:
+    return store.current_squad(sport)
+
+
+@router.get("/sports/{sport}/players/leaders", response_model=PlayerLeaders, responses=NOT_FOUND)
+def get_player_leaders(sport: Sport, store: StoreDep) -> PlayerLeaders:
+    return store.player_leaders(sport)
+
+
+@router.get(
+    "/sports/{sport}/players/leaders/{kind}/{stat}",
+    response_model=PlayerLeadersFull,
+    responses=NOT_FOUND,
+)
+def get_player_leaders_full(
+    sport: Sport, kind: LeaderKindName, stat: LeaderStatName, store: StoreDep
+) -> PlayerLeadersFull:
+    found = store.player_leaders_full(sport, kind, stat)
     if found is None:
         raise HTTPException(status_code=404, detail="Not Found")
     return found

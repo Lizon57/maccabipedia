@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { type TouchEvent, useEffect, useRef, useState } from "react";
 import { reducedMotion } from "@/components/ui/jump";
 import { PageColumn } from "@/components/ui/page-column";
 import { pill } from "@/components/ui/pill";
 import type { CrumbItem } from "@/lib/crumbs";
 import { cx } from "@/lib/cx";
+import { swipeStep } from "@/lib/swipe";
 import styles from "./banner.module.css";
 import { BandCrumbs, type BandPhoto, PhotoBand } from "./photo-band";
 
@@ -34,8 +35,8 @@ type Props = {
 /** The portal's banner: photos of the stands, one at a time, each with its words and a button
  * to a list. Everything is in one grid cell, so the height is the tallest slide's and never
  * jumps; hidden slides are `inert`. It moves every six seconds until the mouse or the keyboard
- * is on it (it waits) or a control is used (it stops for good); with reduced motion it starts
- * stopped. Without scripts the first slide stays, with no controls. */
+ * is on it (it waits) or a control is used, or a finger swipes it (it stops for good); with reduced
+ * motion it starts stopped. Without scripts the first slide stays, with no controls. */
 export function Banner({ slides, crumbs, label }: Props) {
   const [at, setAt] = useState(0);
   const [moving, setMoving] = useState(true);
@@ -73,11 +74,31 @@ export function Banner({ slides, crumbs, label }: Props) {
     setSaid(`${slides[next]?.title ?? ""}, ${next + 1} מתוך ${count}`);
   }
 
+  // Where a finger went down; null with no finger, or with two (a pinch is the browser's).
+  const touched = useRef<{ x: number; y: number } | null>(null);
+  function touchStart(event: TouchEvent) {
+    const finger = event.touches.length === 1 ? event.touches[0] : undefined;
+    touched.current = finger === undefined ? null : { x: finger.clientX, y: finger.clientY };
+  }
+  function touchEnd(event: TouchEvent) {
+    const from = touched.current;
+    const finger = event.changedTouches[0];
+    touched.current = null;
+    if (from === null || finger === undefined) return;
+    const step = swipeStep(finger.clientX - from.x, finger.clientY - from.y);
+    if (step !== 0) go(at + step);
+  }
+
   return (
     <section
       className={styles.banner}
       aria-label={label}
       aria-roledescription="קרוסלה"
+      onTouchStart={touchStart}
+      onTouchEnd={touchEnd}
+      onTouchCancel={() => {
+        touched.current = null;
+      }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}

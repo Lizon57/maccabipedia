@@ -267,6 +267,33 @@ test.describe("the banner", () => {
     }
   });
 
+  test("a finger swipe turns the slides: to the right goes on, a short or upright one does not", async ({
+    browser,
+  }) => {
+    const { page, close } = await onScreen(browser, 390);
+    await open(page, "/songs");
+    const current = page.locator("section[aria-label='באנר השירים'] [role=group]:not([inert])");
+    const cdp = await page.context().newCDPSession(page);
+    const swipe = async (dx: number, dy: number) => {
+      const touch = (type: "touchStart" | "touchMove" | "touchEnd", x?: number, y = 0) =>
+        cdp.send("Input.dispatchTouchEvent", {
+          type,
+          touchPoints: x === undefined ? [] : [{ x, y }],
+        });
+      await touch("touchStart", 200, 160);
+      await touch("touchMove", 200 + dx, 160 + dy);
+      await touch("touchEnd");
+    };
+    await swipe(30, 0);
+    await swipe(60, 120);
+    await expect(current.getByRole("heading")).toHaveText("אוסף השירים");
+    await swipe(120, 10);
+    await expect(current.getByRole("heading")).toHaveText("התקף געגועים?");
+    await swipe(-120, 10);
+    await expect(current.getByRole("heading")).toHaveText("אוסף השירים");
+    await close();
+  });
+
   test("moves by itself, waits under the mouse and with reduced motion starts stopped", async ({
     page,
   }) => {

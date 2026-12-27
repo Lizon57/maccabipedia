@@ -24,8 +24,8 @@ function focusWhenDrawn(id: string) {
   setTimeout(() => watch.disconnect(), WAIT_MS);
 }
 
-/** "עוד שירים": a link to the same results with more shown. Pressed, it keeps the reader where he
- * is and, since the button goes away on the last press, moves the focus to the first new card
+/** "עוד שירים" and its like: a link to the same results with more shown. Pressed, it keeps the reader where he
+ * is and, since the button goes away on the last press, moves the focus to the first new one
  * (`focusId`). Without scripts it is the plain link. */
 export function MoreLink({
   href,

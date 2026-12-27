@@ -1,0 +1,128 @@
+"""The players portal over the sample (T44). Numbers are worked out by hand from the raw fixture
+rows and the sample's additions; "every number equals the player page" is checked over the whole
+wiki in ``tests/test_real_data.py``."""
+
+from datetime import date
+
+from maccabipedia.api.schemas.leaders import LeaderKindName, LeaderStatName
+from maccabipedia.api.schemas.players import PlayerLeaders, PlayerRow
+from maccabipedia.api.store.static import StaticStore
+from maccabipedia.domain.enums import Sport
+from tests.sample import BENCH, FRIENDLY_SCORER, KEEPER, NEWCOMER, NOBODY, STRIKER
+
+
+def rows(store: StaticStore, sport: Sport) -> dict[str, PlayerRow]:
+    return {row.name: row for row in store.player_list(sport).players}
+
+
+def top(
+    found: PlayerLeaders, stat: LeaderStatName, kind: LeaderKindName
+) -> list[tuple[str, int, bool]]:
+    names = {person.id: person.name for person in found.people}
+    lists = {each.stat: each for each in found.lists}
+    one = next(each for each in lists[stat].kinds if each.kind == kind)
+    return [(names[row.person_id], row.value, row.partial) for row in one.rows]
+
+
+def test_the_list_holds_exactly_who_has_a_page_most_games_first(sample_store: StaticStore) -> None:
+    players = sample_store.player_list(Sport.FOOTBALL).players
+    assert all(sample_store.player(row.id) is not None for row in players)
+    assert not {BENCH, FRIENDLY_SCORER, NEWCOMER, NOBODY, "לא ידוע"} & {r.name for r in players}
+    # `ותיק א` and the striker have 4 games each: by name. Then the two of 2 games, then the 33
+    # substitutes of one game.
+    assert [(row.name, row.games) for row in players[:4]] == [
+        ("ותיק א", 4),
+        (STRIKER, 4),
+        ("ותיק ב", 2),
+        (KEEPER, 2),
+    ]
+
+
+def test_a_row_says_what_the_player_page_says(sample_store: StaticStore) -> None:
+    football = rows(sample_store, Sport.FOOTBALL)
+    striker = football[STRIKER]
+    # 8254 (3 goals), 8255 (1), 8273 (2) and 23936, whose goals are not known: a floor
+    assert (striker.games, striker.scored, striker.scored_partial) == (4, 6, True)
+    assert (striker.seasons, striker.decades, striker.position) == (2, [1970, 2020], "attacker")
+    assert [(s.first_year, s.last_year, s.current) for s in striker.spells] == [(1976, 2021, True)]
+    # goals known in neither of his games: unknown, never 0, and nothing to mark
+    assert (football["ותיק ב"].scored, football["ותיק ב"].scored_partial) == (None, False)
+    assert football[KEEPER].search == "שוער|danny keeper"
+    assert football[KEEPER].last_game == date(1977, 2, 1)
+    # `שחקן 1` left after 1976/77, missed 2011/12 and came back in 2025/26
+    back = rows(sample_store, Sport.BASKETBALL)["שחקן 1"]
+    assert [(s.first_year, s.last_year, s.current) for s in back.spells] == [
+        (1976, 1977, False),
+        (2026, 2026, True),
+    ]
+
+
+def test_the_squad_keeps_every_listed_name_by_position_then_number(
+    sample_store: StaticStore,
+) -> None:
+    squad = sample_store.current_squad(Sport.FOOTBALL)
+    assert squad.season.slug == "2021-22"  # the newest listed
+    # goalkeeper, defender, attacker, then the three with no position in the list's order
+    assert [(m.name, m.number, m.position, m.player_id is not None) for m in squad.players] == [
+        (KEEPER, 1, "goalkeeper", True),
+        (NEWCOMER, 5, "defender", False),  # a profile, no game yet
+        (STRIKER, 9, "attacker", True),
+        (BENCH, None, None, False),  # never on the pitch
+        (FRIENDLY_SCORER, None, None, False),  # a friendly only
+        (NOBODY, None, None, False),
+    ]
+    keeper, newcomer = squad.players[:2]
+    assert (keeper.birth_date, keeper.height_cm, keeper.home_player) == ("1950-03-04", 185, True)
+    assert (newcomer.birth_date, newcomer.height_cm) == (None, None)
+
+
+def test_basketball_numbers_are_the_newest_seasons_and_0_is_a_number(
+    sample_store: StaticStore,
+) -> None:
+    squad = sample_store.current_squad(Sport.BASKETBALL)
+    assert squad.season.slug == "2025-26"
+    # `שחקן 2` (a forward) did not play in 2025/26: no number; then by number among the unknown
+    # positions: `אפס` 0, `שחקן 1` 11
+    assert [(m.name, m.number) for m in squad.players] == [
+        ("שחקן 2", None),
+        ("אפס", 0),
+        ("שחקן 1", 11),
+        (NOBODY, None),
+    ]
+    assert squad.coach is not None and squad.coach.name == "עודד קטש"
+
+
+def test_leaders_are_the_first_seven_with_the_number_of_all(sample_store: StaticStore) -> None:
+    found = sample_store.player_leaders(Sport.FOOTBALL)
+    assert [each.stat for each in found.lists] == ["goals", "appearances", "assists", "yellow"]
+    assert all(
+        [k.kind for k in each.kinds] == ["all", "league", "cup", "international"]
+        for each in found.lists
+    )
+    assert top(found, "goals", "all") == [(STRIKER, 6, True), ("ותיק א", 3, True)]
+    assert top(found, "goals", "league") == [(STRIKER, 4, False), ("ותיק א", 3, True)]
+    assert top(found, "goals", "international") == []
+    appearances = found.lists[1].kinds[0]
+    assert (appearances.count, len(appearances.rows)) == (37, 7)
+    # a tie in points goes by more games, then name; a partial sum is marked
+    basketball = sample_store.player_leaders(Sport.BASKETBALL)
+    assert top(basketball, "points", "all")[:2] == [("שחקן 5", 250, False), ("שחקן 4", 200, False)]
+    assert ("שחקן 1", 50, True) in top(basketball, "points", "all")
+    assert [each.stat for each in basketball.lists] == [
+        "points",
+        "appearances",
+        "assists",
+        "rebounds",
+    ]
+    assert top(basketball, "assists", "all")[2] == ("ישן 1", 28, True)  # 53934 has points only
+    assert top(basketball, "assists", "league")[2] == ("ישן 1", 28, False)
+
+
+def test_a_full_list_has_everyone_and_only_the_sports_own_stats(sample_store: StaticStore) -> None:
+    full = sample_store.player_leaders_full(Sport.FOOTBALL, "all", "appearances")
+    assert full is not None
+    assert (full.count, len(full.rows), len(full.people)) == (37, 37, 37)
+    assert sample_store.player_leaders_full(Sport.FOOTBALL, "all", "points") is None
+    assert sample_store.player_leaders_full(Sport.BASKETBALL, "all", "blocks") is None
+    empty = sample_store.player_leaders_full(Sport.VOLLEYBALL, "cup", "points")
+    assert empty is not None and (empty.count, empty.rows) == (0, [])

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { NameLink } from "@/components/ui/name-link";
 import { ScrollRegion } from "@/components/ui/scroll-region";
 import { ShowAll } from "@/components/ui/show-all";
@@ -9,7 +9,7 @@ import { keepVisit, useVisitState } from "@/components/ui/use-visit-state";
 import { getLeaderList } from "@/lib/api/browser";
 import { cx } from "@/lib/cx";
 import { formatNumber } from "@/lib/format";
-import { LEADERS_FAILED, LEADERS_LOADING, RETRY } from "@/lib/labels";
+import { LEADERS_FAILED, LEADERS_LOADING, PLAYERS_NO_LEADERS, RETRY } from "@/lib/labels";
 import { FIRST_ROWS, fullRows, type LeaderCardModel, rowsOf } from "@/lib/leaders";
 import styles from "./leader-card.module.css";
 
@@ -18,8 +18,26 @@ type Full = ReturnType<typeof fullRows>;
 /** One list of the leaders: a navy head, 7 ranked rows and a foot. Open ("הצג הכל"), the rest scroll
  * inside the card, which keeps its size. A list the page sent only the first rows of is asked for
  * on the first opening, one request at a time; a failure keeps the rows there are. Open or not, and
- * the full list, are kept for the visit (Back). Without scripts the first rows show. */
-export function LeaderCard({ card }: { card: LeaderCardModel }) {
+ * the full list, are kept for the visit (Back). Without scripts the first rows show. `kinds` is a
+ * row of its own under the head (the players portal's kinds of competition, T44): another card
+ * handed in stands in the same place, so those buttons keep the focus. */
+export function LeaderCard({ card, kinds }: { card: LeaderCardModel; kinds?: ReactNode }) {
+  const headingId = `${card.id}-title`;
+  return (
+    <div className={styles.card}>
+      <div className={styles.head}>
+        <h3 id={headingId} className={styles.title}>
+          {card.title}
+        </h3>
+        <span className={styles.count}>{card.countText}</span>
+      </div>
+      {kinds}
+      <Rows key={card.id} card={card} headingId={headingId} />
+    </div>
+  );
+}
+
+function Rows({ card, headingId }: { card: LeaderCardModel; headingId: string }) {
   const { bfcacheId } = useRouter();
   const [open, setOpen] = useVisitState<boolean>(`leaders-open|${card.id}`, false);
   const [full, setFull] = useVisitState<Full | null>(`leaders-full|${card.id}`, null);
@@ -50,9 +68,9 @@ export function LeaderCard({ card }: { card: LeaderCardModel }) {
 
   const rows = rowsOf(full ?? card);
   const shown = open ? rows : rows.slice(0, FIRST_ROWS);
-  const more = rows.length > FIRST_ROWS;
+  // There is more when rows are held back here, or the page was sent only the first of them.
+  const more = rows.length > FIRST_ROWS || card.fullList !== null;
   const boxKey = `leaders-box|${card.id}`;
-  const headingId = `${card.id}-title`;
 
   function onToggle() {
     if (open) keepVisit(bfcacheId, boxKey, null); // the next opening starts at the top
@@ -74,21 +92,20 @@ export function LeaderCard({ card }: { card: LeaderCardModel }) {
               {row.name}
             </NameLink>
           </span>
-          <span className={styles.value}>{formatNumber(row.value)}</span>
+          <span className={styles.value} data-partial={row.partial}>
+            {formatNumber(row.value)}
+            {row.partial && "*"}
+          </span>
         </li>
       ))}
     </ol>
   );
 
   return (
-    <div className={styles.card}>
-      <div className={styles.head}>
-        <h3 id={headingId} className={styles.title}>
-          {card.title}
-        </h3>
-        <span className={styles.count}>{card.countText}</span>
-      </div>
-      {open && more ? (
+    <>
+      {rows.length === 0 ? (
+        <p className={styles.empty}>{PLAYERS_NO_LEADERS}</p>
+      ) : open && more ? (
         <ScrollRegion scrollKey={boxKey} className={styles.box} label={card.title}>
           {list}
         </ScrollRegion>
@@ -119,6 +136,6 @@ export function LeaderCard({ card }: { card: LeaderCardModel }) {
           )}
         </div>
       )}
-    </div>
+    </>
   );
 }

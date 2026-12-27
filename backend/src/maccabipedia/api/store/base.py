@@ -10,14 +10,21 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import Protocol
 
-from maccabipedia.api import game, opponent, player, season, site, titles
+from maccabipedia.api import game, opponent, player, players, season, site, titles
 from maccabipedia.api.game import GameRows
 from maccabipedia.api.opponent import OpponentRows
 from maccabipedia.api.player import PlayerRows
+from maccabipedia.api.players import SportPlayers
 from maccabipedia.api.schemas.game import GameDetail
 from maccabipedia.api.schemas.leaders import LeaderFull, LeaderKindName, LeaderStatName
 from maccabipedia.api.schemas.opponent import OpponentPage
 from maccabipedia.api.schemas.player import PlayerPage
+from maccabipedia.api.schemas.players import (
+    CurrentSquad,
+    PlayerLeaders,
+    PlayerLeadersFull,
+    PlayerList,
+)
 from maccabipedia.api.schemas.season import SeasonGames, SeasonSummary
 from maccabipedia.api.schemas.site import Menu, PageList, SportSummary
 from maccabipedia.api.schemas.song import SongList, SongPage
@@ -62,6 +69,16 @@ class Store(Protocol):
 
     def player(self, player_id: int) -> PlayerPage | None: ...
 
+    def player_list(self, sport: Sport) -> PlayerList: ...
+
+    def current_squad(self, sport: Sport) -> CurrentSquad: ...
+
+    def player_leaders(self, sport: Sport) -> PlayerLeaders: ...
+
+    def player_leaders_full(
+        self, sport: Sport, kind: LeaderKindName, stat: LeaderStatName
+    ) -> PlayerLeadersFull | None: ...
+
     def song(self, song_id: int) -> SongPage | None: ...
 
     def songs(self) -> SongList: ...
@@ -93,6 +110,9 @@ class RecordStore(ABC):
     @abstractmethod
     def player_rows(self, sport: Sport, player_id: int) -> PlayerRows | None:
         """``None`` when he has no player page in this sport."""
+
+    @abstractmethod
+    def sport_players(self, sport: Sport) -> SportPlayers: ...
 
     @abstractmethod
     def song_index(self) -> SongIndex: ...
@@ -145,6 +165,20 @@ class RecordStore(ABC):
             if rows is not None:
                 return player.build_page(rows)
         return None
+
+    def player_list(self, sport: Sport) -> PlayerList:
+        return players.build_list(self.sport_players(sport))
+
+    def current_squad(self, sport: Sport) -> CurrentSquad:
+        return players.build_squad(self.sport_players(sport))
+
+    def player_leaders(self, sport: Sport) -> PlayerLeaders:
+        return players.build_leaders(self.sport_players(sport))
+
+    def player_leaders_full(
+        self, sport: Sport, kind: LeaderKindName, stat: LeaderStatName
+    ) -> PlayerLeadersFull | None:
+        return players.build_leaders_full(self.sport_players(sport), kind, stat)
 
     def song(self, song_id: int) -> SongPage | None:
         return self.song_index().page(song_id)

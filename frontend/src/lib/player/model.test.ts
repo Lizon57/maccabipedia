@@ -22,6 +22,7 @@ describe("playerModel hero", () => {
     expect(model.hero.word).toBe("הופעות");
     expect(model.hero.accent).toBe("5 עונות במכבי"); // 2 + 3 seasons
     expect(model.hero.crumbs.map((c) => c.label)).toEqual(["כדורגל", "כל השחקנים"]);
+    expect(model.hero.crumbs[1]?.href).toBe("/players?tab=all");
   });
   it("says one appearance and one season in the singular", () => {
     const one = playerModel(

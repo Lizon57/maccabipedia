@@ -12,9 +12,15 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from maccabipedia.text.names import canonical_text
+
 Warn = Callable[[str], None]
 
 _COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
+# A self-closing `<noinclude/>` opens nothing: it is a plain tag, never "all the rest".
+_NOINCLUDE = re.compile(r"<noinclude\b[^>]*(?<!/)>.*?(?:</noinclude\s*>|$)", re.DOTALL)
+_BREAK = re.compile(r"</?br\b[^>]*>", re.IGNORECASE)
+_TAG = re.compile(r"</?[A-Za-z][^<>]*>")
 # `<ref name="x">text</ref>` and the self-closing `<ref name="x"/>` that points to it.
 _REF = re.compile(r"<ref(?P<attrs>\s[^>]*?)?(?:/>|(?<!\/)>(?P<body>.*?)</ref\s*>)", re.DOTALL)
 _REF_NAME = re.compile(r'name\s*=\s*["\']?([^"\'\s/>]+)')
@@ -59,6 +65,20 @@ class Template:
 
 def strip_comments(text: str) -> str:
     return _COMMENT.sub("", text)
+
+
+def name_list(text: str) -> list[str]:
+    """The names of a template page that is a list split by commas (the current squads, T44):
+    comments and `<noinclude>` parts dropped, `<br>` splits as a comma does, other tags stripped.
+    ``ValueError`` when what is left holds markup, so a page that changed its shape is never read
+    as names."""
+    text = _NOINCLUDE.sub("", strip_comments(text))
+    text = _TAG.sub("", _BREAK.sub(",", text))
+    names = [name for part in text.split(",") if (name := canonical_text(part))]
+    for name in names:
+        if re.search(r"[\[\]{}|=<>#]", name):
+            raise ValueError(f"not a plain name: {name[:60]!r}")
+    return names
 
 
 def split_paragraphs(text: str) -> list[str]:

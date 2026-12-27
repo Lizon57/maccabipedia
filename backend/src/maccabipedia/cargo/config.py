@@ -22,6 +22,7 @@ class SportConfig:
     season_page_prefix: str  # namespace of the season pages: "" (football), "כדורסל:", "כדורעף:"
     title_games_category: str  # the wiki category of the games that won a title (T35)
     songs_branch: int  # the Cargo `Songs.BranchId` of the sport's songs (T49)
+    squad_template: str  # the page with the hand-kept list of the current squad (T44)
 
     @property
     def games_dir(self) -> str:
@@ -99,6 +100,7 @@ SPORTS: tuple[SportConfig, ...] = (
         season_page_prefix="",
         title_games_category="קטגוריה:משחקי זכייה בתואר (כדורגל)",
         songs_branch=1001,
+        squad_template="תבנית:שחקני סגל נוכחי בכדורגל",
     ),
     SportConfig(
         sport="basketball",
@@ -113,6 +115,7 @@ SPORTS: tuple[SportConfig, ...] = (
         season_page_prefix="כדורסל:",
         title_games_category="קטגוריה:משחקי זכייה בתואר (כדורסל)",
         songs_branch=1002,
+        squad_template="תבנית:שחקני סגל נוכחי בכדורסל",
     ),
     SportConfig(
         sport="volleyball",
@@ -127,6 +130,7 @@ SPORTS: tuple[SportConfig, ...] = (
         season_page_prefix="כדורעף:",
         title_games_category="קטגוריה:משחקי זכייה בתואר (כדורעף)",
         songs_branch=1003,
+        squad_template="תבנית:שחקני סגל נוכחי בכדורעף",
     ),
 )
 
@@ -153,6 +157,11 @@ SEASON_TABLES_FILE = "lookups/season_tables.json"
 # `list=allpages` in the Template namespace (10), titles that start with this.
 SEASON_TABLES_PREFIX = "טבלת "
 TEMPLATE_NAMESPACE = 10
+
+# Pseudo-table of the raw manifest for the current squads (T44): one template page per sport,
+# its wikitext a list of names split by commas, the three sports in one file.
+CURRENT_SQUADS_TABLE = "current_squads"
+CURRENT_SQUADS_FILE = "lookups/current_squads.json"
 
 # The collectible items (T57): the file pages of tickets, posters, programmes and scarves. They are
 # not in Cargo in full (its ticket table keeps 6 old file names and misses a file), so the files are

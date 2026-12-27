@@ -393,6 +393,194 @@
         }
       }
     },
+    "/api/sports/{sport}/players": {
+      "get": {
+        "summary": "List Players",
+        "operationId": "list_players",
+        "parameters": [
+          {
+            "name": "sport",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Sport"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerList"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/sports/{sport}/players/squad": {
+      "get": {
+        "summary": "Get Current Squad",
+        "operationId": "get_current_squad",
+        "parameters": [
+          {
+            "name": "sport",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Sport"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentSquad"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/sports/{sport}/players/leaders": {
+      "get": {
+        "summary": "Get Player Leaders",
+        "operationId": "get_player_leaders",
+        "parameters": [
+          {
+            "name": "sport",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Sport"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerLeaders"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/sports/{sport}/players/leaders/{kind}/{stat}": {
+      "get": {
+        "summary": "Get Player Leaders Full",
+        "operationId": "get_player_leaders_full",
+        "parameters": [
+          {
+            "name": "sport",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Sport"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "all",
+                "league",
+                "cup",
+                "international"
+              ],
+              "type": "string",
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "stat",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "appearances",
+                "goals",
+                "assists",
+                "yellow",
+                "points",
+                "rebounds",
+                "blocks",
+                "steals",
+                "turnovers",
+                "fouls"
+              ],
+              "type": "string",
+              "title": "Stat"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerLeadersFull"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/players/{player_id}": {
       "get": {
         "summary": "Get Player",
@@ -1093,6 +1281,45 @@
           "total"
         ],
         "title": "CompetitionTotals"
+      },
+      "CurrentSquad": {
+        "properties": {
+          "sport": {
+            "$ref": "#/components/schemas/Sport"
+          },
+          "season": {
+            "$ref": "#/components/schemas/SeasonRef",
+            "description": "The sport's newest listed season."
+          },
+          "coach": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PersonRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The coach of the latest official game."
+          },
+          "players": {
+            "items": {
+              "$ref": "#/components/schemas/SquadMember"
+            },
+            "type": "array",
+            "title": "Players",
+            "description": "In the page's order: by position, then shirt number."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sport",
+          "season",
+          "coach",
+          "players"
+        ],
+        "title": "CurrentSquad"
       },
       "ErrorResponse": {
         "properties": {
@@ -2760,6 +2987,196 @@
         "title": "PlayerAlbumCounts",
         "description": "The files of the wiki's sticker and photo categories of this person (T51); 0 is none."
       },
+      "PlayerLeaderKind": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "all",
+              "league",
+              "cup",
+              "international"
+            ],
+            "title": "Kind",
+            "description": "`all`: every official game."
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count",
+            "description": "Everyone above 0; 0 for an empty list."
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/PlayerLeaderRow"
+            },
+            "type": "array",
+            "title": "Rows",
+            "description": "The first 7, best first."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "count",
+          "rows"
+        ],
+        "title": "PlayerLeaderKind"
+      },
+      "PlayerLeaderList": {
+        "properties": {
+          "stat": {
+            "type": "string",
+            "enum": [
+              "appearances",
+              "goals",
+              "assists",
+              "yellow",
+              "points",
+              "rebounds",
+              "blocks",
+              "steals",
+              "turnovers",
+              "fouls"
+            ],
+            "title": "Stat"
+          },
+          "kinds": {
+            "items": {
+              "$ref": "#/components/schemas/PlayerLeaderKind"
+            },
+            "type": "array",
+            "title": "Kinds",
+            "description": "Always four: `all`, league, cup, international."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stat",
+          "kinds"
+        ],
+        "title": "PlayerLeaderList"
+      },
+      "PlayerLeaderRow": {
+        "properties": {
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id",
+            "description": "A person of the answer's `people`."
+          },
+          "value": {
+            "type": "integer",
+            "title": "Value",
+            "description": "Above 0."
+          },
+          "partial": {
+            "type": "boolean",
+            "title": "Partial",
+            "description": "Some game of his in this kind lacks the stat."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "person_id",
+          "value",
+          "partial"
+        ],
+        "title": "PlayerLeaderRow"
+      },
+      "PlayerLeaders": {
+        "properties": {
+          "sport": {
+            "$ref": "#/components/schemas/Sport"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/PersonRef"
+            },
+            "type": "array",
+            "title": "People",
+            "description": "Each person of the rows, once."
+          },
+          "lists": {
+            "items": {
+              "$ref": "#/components/schemas/PlayerLeaderList"
+            },
+            "type": "array",
+            "title": "Lists",
+            "description": "The sport's lists, in the page's order."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sport",
+          "people",
+          "lists"
+        ],
+        "title": "PlayerLeaders"
+      },
+      "PlayerLeadersFull": {
+        "properties": {
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/PersonRef"
+            },
+            "type": "array",
+            "title": "People",
+            "description": "Each person of the rows, once."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "all",
+              "league",
+              "cup",
+              "international"
+            ],
+            "title": "Kind"
+          },
+          "stat": {
+            "type": "string",
+            "enum": [
+              "appearances",
+              "goals",
+              "assists",
+              "yellow",
+              "points",
+              "rebounds",
+              "blocks",
+              "steals",
+              "turnovers",
+              "fouls"
+            ],
+            "title": "Stat"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/PlayerLeaderRow"
+            },
+            "type": "array",
+            "title": "Rows",
+            "description": "Everyone above 0, best first."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "people",
+          "kind",
+          "stat",
+          "count",
+          "rows"
+        ],
+        "title": "PlayerLeadersFull",
+        "description": "One list, everyone in it."
+      },
       "PlayerLine": {
         "properties": {
           "line": {
@@ -2860,6 +3277,28 @@
           "points"
         ],
         "title": "PlayerLine"
+      },
+      "PlayerList": {
+        "properties": {
+          "sport": {
+            "$ref": "#/components/schemas/Sport"
+          },
+          "players": {
+            "items": {
+              "$ref": "#/components/schemas/PlayerRow"
+            },
+            "type": "array",
+            "title": "Players",
+            "description": "Most games first, then by name."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sport",
+          "players"
+        ],
+        "title": "PlayerList"
       },
       "PlayerPage": {
         "properties": {
@@ -3128,6 +3567,113 @@
         ],
         "title": "PlayerPeriod"
       },
+      "PlayerRow": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "`GET /api/players/{id}` answers for him."
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "search": {
+            "type": "string",
+            "title": "Search",
+            "description": "The name and the foreign name, normalised for matching and joined by `|`."
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "goalkeeper",
+                  "defender",
+                  "midfielder",
+                  "attacker",
+                  "guard",
+                  "forward",
+                  "center",
+                  "libero",
+                  "outside_hitter",
+                  "setter",
+                  "middle_blocker",
+                  "opposite"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "spells": {
+            "items": {
+              "$ref": "#/components/schemas/PlayerSpell"
+            },
+            "type": "array",
+            "title": "Spells",
+            "description": "Oldest first."
+          },
+          "seasons": {
+            "type": "integer",
+            "title": "Seasons",
+            "description": "Seasons he played in."
+          },
+          "decades": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Decades",
+            "description": "The decades (`1990`) in which a season he played began, oldest first."
+          },
+          "games": {
+            "type": "integer",
+            "title": "Games",
+            "description": "Official games he took part in."
+          },
+          "scored": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scored",
+            "description": "Goals (football) or points, as the player page's total; null when unknown."
+          },
+          "scored_partial": {
+            "type": "boolean",
+            "title": "Scored Partial",
+            "description": "`scored` misses some of his games."
+          },
+          "last_game": {
+            "type": "string",
+            "format": "date",
+            "title": "Last Game"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "search",
+          "position",
+          "spells",
+          "seasons",
+          "decades",
+          "games",
+          "scored",
+          "scored_partial",
+          "last_game"
+        ],
+        "title": "PlayerRow"
+      },
       "PlayerSeason": {
         "properties": {
           "season": {
@@ -3243,6 +3789,34 @@
         ],
         "title": "PlayerSong",
         "description": "The song of a player (T51): one, when the wiki has several, with how many there are."
+      },
+      "PlayerSpell": {
+        "properties": {
+          "first_year": {
+            "type": "integer",
+            "title": "First Year",
+            "description": "The year of its first game."
+          },
+          "last_year": {
+            "type": "integer",
+            "title": "Last Year",
+            "description": "The year of its last game."
+          },
+          "current": {
+            "type": "boolean",
+            "title": "Current",
+            "description": "No known season of the sport comes after his last one (still at Maccabi)."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "first_year",
+          "last_year",
+          "current"
+        ],
+        "title": "PlayerSpell",
+        "description": "One period at Maccabi, as the player page splits them."
       },
       "Record": {
         "properties": {
@@ -4650,6 +5224,113 @@
           "losses"
         ],
         "title": "SquadCoach"
+      },
+      "SquadMember": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "player_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Player Id",
+            "description": "Null when he has no player page."
+          },
+          "number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number",
+            "description": "Football: his main number. Else the one he wore most this season."
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "goalkeeper",
+                  "defender",
+                  "midfielder",
+                  "attacker",
+                  "guard",
+                  "forward",
+                  "center",
+                  "libero",
+                  "outside_hitter",
+                  "setter",
+                  "middle_blocker",
+                  "opposite"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "birth_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birth Date",
+            "description": "As stored: `1987-07-25`, or only the year (`1909`) when that is all known."
+          },
+          "height_cm": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height Cm"
+          },
+          "home_player": {
+            "type": "boolean",
+            "title": "Home Player"
+          },
+          "naturalized": {
+            "type": "boolean",
+            "title": "Naturalized"
+          },
+          "foreign": {
+            "type": "boolean",
+            "title": "Foreign"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "player_id",
+          "number",
+          "position",
+          "birth_date",
+          "height_cm",
+          "home_player",
+          "naturalized",
+          "foreign"
+        ],
+        "title": "SquadMember",
+        "description": "A name of the wiki's hand-kept squad list."
       },
       "SquadPlayer": {
         "properties": {

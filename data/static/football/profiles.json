@@ -12,6 +12,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 4,
     "wiki_page_id": 1114,
     "wiki_page_name": "אבי ירושלמי"
   },
@@ -28,6 +29,7 @@
     "birth_country": "מצרים",
     "height_cm": 176,
     "foot": null,
+    "main_number": 5,
     "wiki_page_id": 1115,
     "wiki_page_name": "אבי כהן"
   },
@@ -44,6 +46,7 @@
     "birth_country": "ישראל",
     "height_cm": 184,
     "foot": 1,
+    "main_number": 12,
     "wiki_page_id": 1123,
     "wiki_page_name": "אבי כהן (הירושלמי)"
   },
@@ -60,6 +63,7 @@
     "birth_country": "ישראל",
     "height_cm": 187,
     "foot": 2,
+    "main_number": 8,
     "wiki_page_id": 1132,
     "wiki_page_name": "אבי נמני"
   },
@@ -76,6 +80,7 @@
     "birth_country": "ישראל",
     "height_cm": 171,
     "foot": 2,
+    "main_number": 22,
     "wiki_page_id": 1150,
     "wiki_page_name": "אבי ריקן"
   },
@@ -92,6 +97,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 6091,
     "wiki_page_name": "אברהם גרנט"
   },
@@ -108,6 +114,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 17,
     "wiki_page_id": 1171,
     "wiki_page_name": "אברהם לוי"
   },
@@ -124,6 +131,7 @@
     "birth_country": "פנמה",
     "height_cm": 177,
     "foot": null,
+    "main_number": 39,
     "wiki_page_id": 17734,
     "wiki_page_name": "אדוארדו גררו"
   },
@@ -140,6 +148,7 @@
     "birth_country": "ישראל",
     "height_cm": 188,
     "foot": 1,
+    "main_number": 20,
     "wiki_page_id": 23843,
     "wiki_page_name": "אוסאמה חלאילה"
   },
@@ -156,6 +165,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": 3,
+    "main_number": 11,
     "wiki_page_id": 23944,
     "wiki_page_name": "אוסקר גלוך"
   },
@@ -172,6 +182,7 @@
     "birth_country": "ישראל",
     "height_cm": 181,
     "foot": 2,
+    "main_number": 27,
     "wiki_page_id": 1203,
     "wiki_page_name": "אופיר דוידזאדה"
   },
@@ -188,6 +199,7 @@
     "birth_country": "ישראל",
     "height_cm": 175,
     "foot": null,
+    "main_number": 18,
     "wiki_page_id": 1209,
     "wiki_page_name": "אופיר חיים"
   },
@@ -204,6 +216,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 59,
     "wiki_page_id": 23947,
     "wiki_page_name": "אופק ששון"
   },
@@ -220,6 +233,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 33,
     "wiki_page_id": 14683,
     "wiki_page_name": "אור יצחק"
   },
@@ -236,6 +250,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 35,
     "wiki_page_id": 28042,
     "wiki_page_name": "אוראל באייה"
   },
@@ -252,6 +267,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 16,
     "wiki_page_id": 1233,
     "wiki_page_name": "אורי סלימאן"
   },
@@ -268,6 +284,7 @@
     "birth_country": "ישראל",
     "height_cm": 173,
     "foot": 3,
+    "main_number": 23,
     "wiki_page_id": 1314,
     "wiki_page_name": "אייל גולסה"
   },
@@ -284,6 +301,7 @@
     "birth_country": "ישראל",
     "height_cm": 181,
     "foot": 1,
+    "main_number": 29,
     "wiki_page_id": 1336,
     "wiki_page_name": "אילון אלמוג"
   },
@@ -300,6 +318,7 @@
     "birth_country": "ישראל",
     "height_cm": 186,
     "foot": 1,
+    "main_number": 10,
     "wiki_page_id": 6193,
     "wiki_page_name": "איציק זוהר"
   },
@@ -316,6 +335,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1378,
     "wiki_page_name": "איתן יפת"
   },
@@ -332,6 +352,7 @@
     "birth_country": "דרום אפריקה",
     "height_cm": 187,
     "foot": 1,
+    "main_number": 16,
     "wiki_page_id": 1407,
     "wiki_page_name": "אלון ברומר"
   },
@@ -348,6 +369,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 17,
     "wiki_page_id": 1424,
     "wiki_page_name": "אלון קפלן"
   },
@@ -364,6 +386,7 @@
     "birth_country": "ישראל",
     "height_cm": 187,
     "foot": 1,
+    "main_number": 7,
     "wiki_page_id": 1447,
     "wiki_page_name": "אלי דריקס"
   },
@@ -380,6 +403,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1485,
     "wiki_page_name": "אליעזר ספייר"
   },
@@ -396,6 +420,7 @@
     "birth_country": "ברית המועצות",
     "height_cm": 190,
     "foot": 1,
+    "main_number": 1,
     "wiki_page_id": 1504,
     "wiki_page_name": "אלכסנדר אובארוב"
   },
@@ -412,6 +437,7 @@
     "birth_country": "ברית המועצות",
     "height_cm": 181,
     "foot": 1,
+    "main_number": 5,
     "wiki_page_id": 1512,
     "wiki_page_name": "אלכסנדר פולוקארוב"
   },
@@ -428,6 +454,7 @@
     "birth_country": "ישראל",
     "height_cm": 183,
     "foot": 1,
+    "main_number": 4,
     "wiki_page_id": 1536,
     "wiki_page_name": "אמיר שלח"
   },
@@ -444,6 +471,7 @@
     "birth_country": "יוון",
     "height_cm": 190,
     "foot": 1,
+    "main_number": 17,
     "wiki_page_id": 13601,
     "wiki_page_name": "אנדראס יאניוטיס"
   },
@@ -460,6 +488,7 @@
     "birth_country": "פורטוגל",
     "height_cm": 181,
     "foot": null,
+    "main_number": 28,
     "wiki_page_id": 13642,
     "wiki_page_name": "אנדרה ג'ראלדש"
   },
@@ -476,6 +505,7 @@
     "birth_country": "ספרד",
     "height_cm": 187,
     "foot": 2,
+    "main_number": 4,
     "wiki_page_id": 1572,
     "wiki_page_name": "אנריק סבוריט"
   },
@@ -492,6 +522,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1602,
     "wiki_page_name": "אריה מזרחי"
   },
@@ -508,6 +539,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 16,
     "wiki_page_id": 1609,
     "wiki_page_name": "אריק שריקי"
   },
@@ -524,6 +556,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": 1,
+    "main_number": 15,
     "wiki_page_id": 1634,
     "wiki_page_name": "בני טבק"
   },
@@ -540,6 +573,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 34,
     "wiki_page_id": 13294,
     "wiki_page_name": "בר כהן"
   },
@@ -556,6 +590,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 54,
     "wiki_page_id": 23946,
     "wiki_page_name": "בר לין"
   },
@@ -572,6 +607,7 @@
     "birth_country": "קוראסאו",
     "height_cm": 181,
     "foot": 2,
+    "main_number": 17,
     "wiki_page_id": 24189,
     "wiki_page_name": "ברנדלי קובאס"
   },
@@ -588,6 +624,7 @@
     "birth_country": "ישראל",
     "height_cm": 174,
     "foot": 1,
+    "main_number": 10,
     "wiki_page_id": 1658,
     "wiki_page_name": "ברק יצחקי"
   },
@@ -604,6 +641,7 @@
     "birth_country": "ישראל",
     "height_cm": 165,
     "foot": 1,
+    "main_number": 16,
     "wiki_page_id": 14150,
     "wiki_page_name": "גבי קניקובסקי"
   },
@@ -620,6 +658,7 @@
     "birth_country": "דרום אפריקה",
     "height_cm": 189,
     "foot": 1,
+    "main_number": 5,
     "wiki_page_id": 1699,
     "wiki_page_name": "גדי ברומר"
   },
@@ -636,6 +675,7 @@
     "birth_country": "סרביה",
     "height_cm": 187,
     "foot": 1,
+    "main_number": 99,
     "wiki_page_id": 27620,
     "wiki_page_name": "ג'ורג'ה יובאנוביץ'"
   },
@@ -652,6 +692,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 24,
     "wiki_page_id": 23906,
     "wiki_page_name": "גיא מזרחי"
   },
@@ -668,6 +709,7 @@
     "birth_country": null,
     "height_cm": 183,
     "foot": null,
+    "main_number": 6,
     "wiki_page_id": 1718,
     "wiki_page_name": "גיא נחמן"
   },
@@ -684,6 +726,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1730,
     "wiki_page_name": "גידעון אלרן"
   },
@@ -700,6 +743,7 @@
     "birth_country": "ישראל",
     "height_cm": 183,
     "foot": null,
+    "main_number": 15,
     "wiki_page_id": 1753,
     "wiki_page_name": "גל פיבך"
   },
@@ -716,6 +760,7 @@
     "birth_country": "ישראל",
     "height_cm": 186,
     "foot": null,
+    "main_number": 9,
     "wiki_page_id": 17751,
     "wiki_page_name": "דור תורג'מן"
   },
@@ -732,6 +777,7 @@
     "birth_country": "ישראל",
     "height_cm": 175,
     "foot": null,
+    "main_number": 10,
     "wiki_page_id": 17739,
     "wiki_page_name": "דן ביטון"
   },
@@ -748,6 +794,7 @@
     "birth_country": "ישראל",
     "height_cm": 178,
     "foot": 1,
+    "main_number": 6,
     "wiki_page_id": 1815,
     "wiki_page_name": "דן גלזר"
   },
@@ -764,6 +811,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 20072,
     "wiki_page_name": "דני מילר"
   },
@@ -780,6 +828,7 @@
     "birth_country": "ברזיל",
     "height_cm": 191,
     "foot": 1,
+    "main_number": 19,
     "wiki_page_id": 1829,
     "wiki_page_name": "דניאל טננבאום"
   },
@@ -796,6 +845,7 @@
     "birth_country": "ישראל",
     "height_cm": 187,
     "foot": 1,
+    "main_number": 1,
     "wiki_page_id": 1840,
     "wiki_page_name": "דניאל פרץ"
   },
@@ -812,6 +862,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 9,
     "wiki_page_id": 1871,
     "wiki_page_name": "ויקי פרץ"
   },
@@ -828,6 +879,7 @@
     "birth_country": "פורטוגל",
     "height_cm": 187,
     "foot": null,
+    "main_number": 32,
     "wiki_page_id": 27946,
     "wiki_page_name": "ז'וסואה סה"
   },
@@ -844,6 +896,7 @@
     "birth_country": "ישראל",
     "height_cm": 173,
     "foot": null,
+    "main_number": 11,
     "wiki_page_id": 1910,
     "wiki_page_name": "חיים חג'ג'"
   },
@@ -860,6 +913,7 @@
     "birth_country": "ישראל",
     "height_cm": 179,
     "foot": 1,
+    "main_number": 11,
     "wiki_page_id": 1937,
     "wiki_page_name": "טל בן חיים (החלוץ)"
   },
@@ -876,6 +930,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 12,
     "wiki_page_id": 1959,
     "wiki_page_name": "יהודה גרגיר"
   },
@@ -892,6 +947,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1961,
     "wiki_page_name": "יהודה לינקר"
   },
@@ -908,6 +964,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1985,
     "wiki_page_name": "יוז'י סורינוב"
   },
@@ -924,6 +981,7 @@
     "birth_country": "ישראל",
     "height_cm": 186,
     "foot": 1,
+    "main_number": 11,
     "wiki_page_id": 1989,
     "wiki_page_name": "יונתן כהן"
   },
@@ -940,6 +998,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2583,
     "wiki_page_name": "יוסי שושני"
   },
@@ -956,6 +1015,7 @@
     "birth_country": "פולין",
     "height_cm": 169,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 6131,
     "wiki_page_name": "יעקב גרונדמן"
   },
@@ -972,6 +1032,7 @@
     "birth_country": "ישראל",
     "height_cm": 180,
     "foot": null,
+    "main_number": 3,
     "wiki_page_id": 2042,
     "wiki_page_name": "יעקב הלל"
   },
@@ -988,6 +1049,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 14,
     "wiki_page_id": 2088,
     "wiki_page_name": "ירון מליקה"
   },
@@ -1004,6 +1066,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 8,
     "wiki_page_id": 2090,
     "wiki_page_name": "ירון עוז"
   },
@@ -1020,6 +1083,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2100,
     "wiki_page_name": "ישראל ששון"
   },
@@ -1036,6 +1100,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2104,
     "wiki_page_name": "כפיר חיים"
   },
@@ -1052,6 +1117,7 @@
     "birth_country": "ספרד",
     "height_cm": 182,
     "foot": 1,
+    "main_number": 44,
     "wiki_page_id": 19737,
     "wiki_page_name": "לואיס הרננדס"
   },
@@ -1068,6 +1134,7 @@
     "birth_country": "ישראל",
     "height_cm": 178,
     "foot": 1,
+    "main_number": 30,
     "wiki_page_id": 2141,
     "wiki_page_name": "מאור קנדיל"
   },
@@ -1084,6 +1151,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2148,
     "wiki_page_name": "מאיר כהן"
   },
@@ -1100,6 +1168,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 15,
     "wiki_page_id": 2152,
     "wiki_page_name": "מאיר מליקה"
   },
@@ -1116,6 +1185,7 @@
     "birth_country": "לוב",
     "height_cm": null,
     "foot": null,
+    "main_number": 13,
     "wiki_page_id": 2154,
     "wiki_page_name": "מאיר נמני"
   },
@@ -1132,6 +1202,7 @@
     "birth_country": "ישראל",
     "height_cm": 168,
     "foot": 2,
+    "main_number": 3,
     "wiki_page_id": 2191,
     "wiki_page_name": "מיקו בלו"
   },
@@ -1148,6 +1219,7 @@
     "birth_country": "סרביה",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 27261,
     "wiki_page_name": "מלאדן קרסטאיץ'"
   },
@@ -1164,6 +1236,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 7,
     "wiki_page_id": 2227,
     "wiki_page_name": "משה גולדנברג"
   },
@@ -1180,6 +1253,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 6,
     "wiki_page_id": 2246,
     "wiki_page_name": "משה קונסטנטין"
   },
@@ -1196,6 +1270,7 @@
     "birth_country": "ישראל",
     "height_cm": 185,
     "foot": 2,
+    "main_number": 30,
     "wiki_page_id": 2250,
     "wiki_page_name": "מתן בלטקסה"
   },
@@ -1212,6 +1287,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": 1,
+    "main_number": 77,
     "wiki_page_id": 2253,
     "wiki_page_name": "מתן חוזז"
   },
@@ -1228,6 +1304,7 @@
     "birth_country": "ישראל",
     "height_cm": 178,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 28795,
     "wiki_page_name": "נג'ואן גרייב"
   },
@@ -1244,6 +1321,7 @@
     "birth_country": "ישראל",
     "height_cm": 180,
     "foot": 1,
+    "main_number": 24,
     "wiki_page_id": 12636,
     "wiki_page_name": "נדב נידם"
   },
@@ -1260,6 +1338,7 @@
     "birth_country": "טנזניה",
     "height_cm": null,
     "foot": null,
+    "main_number": 37,
     "wiki_page_id": 23908,
     "wiki_page_name": "נובאטוס דיסמאס מירושי"
   },
@@ -1276,6 +1355,7 @@
     "birth_country": "ישראל",
     "height_cm": 170,
     "foot": null,
+    "main_number": 13,
     "wiki_page_id": 2259,
     "wiki_page_name": "נועם שוהם"
   },
@@ -1292,6 +1372,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 3,
     "wiki_page_id": 2265,
     "wiki_page_name": "ניני עשור"
   },
@@ -1308,6 +1389,7 @@
     "birth_country": "ישראל",
     "height_cm": 183,
     "foot": null,
+    "main_number": 14,
     "wiki_page_id": 2279,
     "wiki_page_name": "ניר סביליה"
   },
@@ -1324,6 +1406,7 @@
     "birth_country": "ישראל",
     "height_cm": 180,
     "foot": null,
+    "main_number": 9,
     "wiki_page_id": 2281,
     "wiki_page_name": "ניר קלינגר"
   },
@@ -1340,6 +1423,7 @@
     "birth_country": "קרואטיה",
     "height_cm": 193,
     "foot": null,
+    "main_number": 9,
     "wiki_page_id": 23942,
     "wiki_page_name": "סטיפה פריצה"
   },
@@ -1356,6 +1440,7 @@
     "birth_country": "אוזבקיסטן",
     "height_cm": 164,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1617,
     "wiki_page_name": "סטניסלב בונדרוב"
   },
@@ -1372,6 +1457,7 @@
     "birth_country": "קמרון",
     "height_cm": 183,
     "foot": null,
+    "main_number": 11,
     "wiki_page_id": 2297,
     "wiki_page_name": "סיריל מקנאקי"
   },
@@ -1388,6 +1474,7 @@
     "birth_country": "ישראל",
     "height_cm": 186,
     "foot": 1,
+    "main_number": 72,
     "wiki_page_id": 2313,
     "wiki_page_name": "עדן קארצב"
   },
@@ -1404,6 +1491,7 @@
     "birth_country": "ישראל",
     "height_cm": 187,
     "foot": null,
+    "main_number": 18,
     "wiki_page_id": 23913,
     "wiki_page_name": "עדן שמיר"
   },
@@ -1420,6 +1508,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 2,
     "wiki_page_id": 2336,
     "wiki_page_name": "עופר וילנצ'יק"
   },
@@ -1436,6 +1525,7 @@
     "birth_country": "ישראל",
     "height_cm": 171,
     "foot": 1,
+    "main_number": 36,
     "wiki_page_id": 17747,
     "wiki_page_name": "עידו שחר"
   },
@@ -1452,6 +1542,7 @@
     "birth_country": "ישראל",
     "height_cm": 190,
     "foot": null,
+    "main_number": 5,
     "wiki_page_id": 23847,
     "wiki_page_name": "עידן נחמיאס"
   },
@@ -1468,6 +1559,7 @@
     "birth_country": null,
     "height_cm": 175,
     "foot": null,
+    "main_number": 2,
     "wiki_page_id": 2360,
     "wiki_page_name": "עמית לוי"
   },
@@ -1484,6 +1576,7 @@
     "birth_country": "הולנד",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 19768,
     "wiki_page_name": "פטריק ואן לוון"
   },
@@ -1500,6 +1593,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2421,
     "wiki_page_name": "קובי אברמוב"
   },
@@ -1516,6 +1610,7 @@
     "birth_country": "ישראל",
     "height_cm": 180,
     "foot": null,
+    "main_number": 10,
     "wiki_page_id": 2423,
     "wiki_page_name": "קובי רפואה"
   },
@@ -1532,6 +1627,7 @@
     "birth_country": "ישראל",
     "height_cm": 183,
     "foot": null,
+    "main_number": 3,
     "wiki_page_id": 23095,
     "wiki_page_name": "רוי רביבו"
   },
@@ -1548,6 +1644,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 38,
     "wiki_page_id": 17737,
     "wiki_page_name": "רונן חנציס"
   },
@@ -1564,6 +1661,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2550,
     "wiki_page_name": "רפי פור"
   },
@@ -1580,6 +1678,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 34,
     "wiki_page_id": 28041,
     "wiki_page_name": "שון עדרי"
   },
@@ -1596,6 +1695,7 @@
     "birth_country": "רוסיה",
     "height_cm": 177,
     "foot": 1,
+    "main_number": 31,
     "wiki_page_id": 2589,
     "wiki_page_name": "שחר פיבן"
   },
@@ -1612,6 +1712,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 2,
     "wiki_page_id": 2612,
     "wiki_page_name": "שלומי בן חמו"
   },
@@ -1628,6 +1729,7 @@
     "birth_country": "ישראל",
     "height_cm": 177,
     "foot": 1,
+    "main_number": 21,
     "wiki_page_id": 2646,
     "wiki_page_name": "שרן ייני"
   },
@@ -1644,6 +1746,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 13,
     "wiki_page_id": 1108,
     "wiki_page_name": "אבי אל חי"
   },
@@ -1660,6 +1763,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1110,
     "wiki_page_name": "אבי גבאי"
   },
@@ -1676,6 +1780,7 @@
     "birth_country": "ישראל",
     "height_cm": 180,
     "foot": 1,
+    "main_number": 3,
     "wiki_page_id": 1112,
     "wiki_page_name": "אבי יחיאל"
   },
@@ -1692,6 +1797,7 @@
     "birth_country": "ישראל",
     "height_cm": 186,
     "foot": 1,
+    "main_number": 26,
     "wiki_page_id": 1141,
     "wiki_page_name": "אבי סטרול"
   },
@@ -1708,6 +1814,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2379,
     "wiki_page_name": "אבי פוסטולסקי"
   },
@@ -1724,6 +1831,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 8,
     "wiki_page_id": 1148,
     "wiki_page_name": "אבי פיטוסי"
   },
@@ -1740,6 +1848,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1157,
     "wiki_page_name": "אבי ששון"
   },
@@ -1756,6 +1865,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 23,
     "wiki_page_id": 1159,
     "wiki_page_name": "אביב חדד"
   },
@@ -1772,6 +1882,7 @@
     "birth_country": "ישראל",
     "height_cm": 176,
     "foot": null,
+    "main_number": 2,
     "wiki_page_id": 35840,
     "wiki_page_name": "אבישי כהן"
   },
@@ -1788,6 +1899,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1161,
     "wiki_page_name": "אברהם (אג'ו) מורטקוביץ'"
   },
@@ -1804,6 +1916,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 4,
     "wiki_page_id": 12395,
     "wiki_page_name": "אברהם בית הלוי"
   },
@@ -1820,6 +1933,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1163,
     "wiki_page_name": "אברהם בכר"
   },
@@ -1836,6 +1950,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 1,
     "wiki_page_id": 1165,
     "wiki_page_name": "אברהם בנדורי"
   },
@@ -1852,6 +1967,7 @@
     "birth_country": "אוסטריה",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 12840,
     "wiki_page_name": "אברהם ברייטפלד"
   },
@@ -1868,6 +1984,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1167,
     "wiki_page_name": "אברהם גולדברג"
   },
@@ -1884,6 +2001,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1169,
     "wiki_page_name": "אברהם טוריקה"
   },
@@ -1900,6 +2018,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1173,
     "wiki_page_name": "אברהם מלצמן"
   },
@@ -1916,6 +2035,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1175,
     "wiki_page_name": "אברהם עוזיאל"
   },
@@ -1932,6 +2052,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 3,
     "wiki_page_id": 11260,
     "wiki_page_name": "אברהם רזניק"
   },
@@ -1948,6 +2069,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1177,
     "wiki_page_name": "אברהם שטמברג"
   },
@@ -1964,6 +2086,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 15,
     "wiki_page_id": 12123,
     "wiki_page_name": "אברהם שניידרוביץ'"
   },
@@ -1980,6 +2103,7 @@
     "birth_country": "אוסטריה",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 10879,
     "wiki_page_name": "אגון פולק"
   },
@@ -1996,6 +2120,7 @@
     "birth_country": "ברזיל",
     "height_cm": 181,
     "foot": null,
+    "main_number": 27,
     "wiki_page_id": 1180,
     "wiki_page_name": "אדוארדו מארקש"
   },
@@ -2012,6 +2137,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 31,
     "wiki_page_id": 38053,
     "wiki_page_name": "אדיר קורדובה"
   },
@@ -2028,6 +2154,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2651,
     "wiki_page_name": "אדיר שרעבי"
   },
@@ -2044,6 +2171,7 @@
     "birth_country": "הונגריה",
     "height_cm": 189,
     "foot": null,
+    "main_number": 1,
     "wiki_page_id": 1182,
     "wiki_page_name": "אדם וזיר"
   },
@@ -2060,6 +2188,7 @@
     "birth_country": "פולין",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 13422,
     "wiki_page_name": "אדמונד הרמן"
   },
@@ -2076,6 +2205,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 13,
     "wiki_page_id": 1184,
     "wiki_page_name": "אדר כהן"
   },
@@ -2092,6 +2222,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1186,
     "wiki_page_name": "אהוד פרדי שוחט"
   },
@@ -2108,6 +2239,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1188,
     "wiki_page_name": "אהרון סידי"
   },
@@ -2124,6 +2256,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1190,
     "wiki_page_name": "אהרון שרשטינסקי"
   },
@@ -2140,6 +2273,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 6097,
     "wiki_page_name": "אודי נוסבוים"
   },
@@ -2156,6 +2290,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1192,
     "wiki_page_name": "אודי רון"
   },
@@ -2172,6 +2307,7 @@
     "birth_country": "ספרד",
     "height_cm": 184,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 6156,
     "wiki_page_name": "אוסקר גארסיה"
   },
@@ -2188,6 +2324,7 @@
     "birth_country": "ארגנטינה",
     "height_cm": 179,
     "foot": 1,
+    "main_number": 5,
     "wiki_page_id": 1196,
     "wiki_page_name": "אוסקר סקאריונה"
   },
@@ -2204,6 +2341,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 26,
     "wiki_page_id": 1211,
     "wiki_page_name": "אופק ברזני"
   },
@@ -2220,6 +2358,7 @@
     "birth_country": "ישראל",
     "height_cm": 187,
     "foot": null,
+    "main_number": 22,
     "wiki_page_id": 41134,
     "wiki_page_name": "אופק מליקה"
   },
@@ -2236,6 +2375,7 @@
     "birth_country": "ישראל",
     "height_cm": 171,
     "foot": 1,
+    "main_number": 45,
     "wiki_page_id": 1213,
     "wiki_page_name": "אור דסה"
   },
@@ -2252,6 +2392,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 56,
     "wiki_page_id": 23093,
     "wiki_page_name": "אור רויזמן"
   },
@@ -2268,6 +2409,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 24,
     "wiki_page_id": 1217,
     "wiki_page_name": "אוראל אדרי"
   },
@@ -2284,6 +2426,7 @@
     "birth_country": "סרביה",
     "height_cm": 184,
     "foot": 2,
+    "main_number": 70,
     "wiki_page_id": 7278,
     "wiki_page_name": "אורוש ניקוליץ'"
   },
@@ -2300,6 +2443,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 24,
     "wiki_page_id": 1220,
     "wiki_page_name": "אורי ביטון"
   },
@@ -2316,6 +2460,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 3,
     "wiki_page_id": 1223,
     "wiki_page_name": "אורי כהן"
   },
@@ -2332,6 +2477,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 8,
     "wiki_page_id": 1228,
     "wiki_page_name": "אורי מלמיליאן"
   },
@@ -2348,6 +2494,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 38,
     "wiki_page_id": 37037,
     "wiki_page_name": "אורי עזו"
   },
@@ -2364,6 +2511,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1237,
     "wiki_page_name": "אורי קדמי"
   },
@@ -2380,6 +2528,7 @@
     "birth_country": "ישראל",
     "height_cm": 176,
     "foot": 2,
+    "main_number": 26,
     "wiki_page_id": 1241,
     "wiki_page_name": "אורי שטרית"
   },
@@ -2396,6 +2545,7 @@
     "birth_country": "פנמה",
     "height_cm": 191,
     "foot": null,
+    "main_number": 22,
     "wiki_page_id": 35841,
     "wiki_page_name": "אורלנדו מוסקרה"
   },
@@ -2412,6 +2562,7 @@
     "birth_country": "פורטוגל",
     "height_cm": 188,
     "foot": 1,
+    "main_number": 70,
     "wiki_page_id": 1250,
     "wiki_page_name": "אורלנדו סה"
   },
@@ -2428,6 +2579,7 @@
     "birth_country": "ישראל",
     "height_cm": 183,
     "foot": null,
+    "main_number": 14,
     "wiki_page_id": 1259,
     "wiki_page_name": "אורן זיתוני"
   },
@@ -2444,6 +2596,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 4,
     "wiki_page_id": 1263,
     "wiki_page_name": "אורן רותם"
   },
@@ -2460,6 +2613,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 26,
     "wiki_page_id": 1267,
     "wiki_page_name": "אושר אבו"
   },
@@ -2476,6 +2630,7 @@
     "birth_country": "ישראל",
     "height_cm": 185,
     "foot": null,
+    "main_number": 77,
     "wiki_page_id": 35833,
     "wiki_page_name": "אושר דוידה"
   },
@@ -2492,6 +2647,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 22,
     "wiki_page_id": 1271,
     "wiki_page_name": "אושרי לוי"
   },
@@ -2508,6 +2664,7 @@
     "birth_country": "סרביה",
     "height_cm": 182,
     "foot": null,
+    "main_number": 27,
     "wiki_page_id": 1276,
     "wiki_page_name": "איביצ'ה אילייב"
   },
@@ -2524,6 +2681,7 @@
     "birth_country": "צרפת",
     "height_cm": 176,
     "foot": null,
+    "main_number": 97,
     "wiki_page_id": 35698,
     "wiki_page_name": "איבן מאסון"
   },
@@ -2540,6 +2698,7 @@
     "birth_country": "קרואטיה",
     "height_cm": 185,
     "foot": 1,
+    "main_number": 10,
     "wiki_page_id": 1281,
     "wiki_page_name": "איבן רזיץ'"
   },
@@ -2556,6 +2715,7 @@
     "birth_country": "ניגריה",
     "height_cm": 176,
     "foot": null,
+    "main_number": 5,
     "wiki_page_id": 1284,
     "wiki_page_name": "איברהים נדאלה"
   },
@@ -2572,6 +2732,7 @@
     "birth_country": "קרואטיה",
     "height_cm": 186,
     "foot": 1,
+    "main_number": 13,
     "wiki_page_id": 1288,
     "wiki_page_name": "איגור טומאסיץ'"
   },
@@ -2588,6 +2749,7 @@
     "birth_country": "ברית המועצות",
     "height_cm": 194,
     "foot": 1,
+    "main_number": 21,
     "wiki_page_id": 1292,
     "wiki_page_name": "איגור פיליפנקה"
   },
@@ -2604,6 +2766,7 @@
     "birth_country": "ארגנטינה",
     "height_cm": 188,
     "foot": 2,
+    "main_number": 39,
     "wiki_page_id": 1301,
     "wiki_page_name": "איגנסיו פידלף"
   },
@@ -2620,6 +2783,7 @@
     "birth_country": "הונגריה",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 6098,
     "wiki_page_name": "איגנץ מולנר"
   },
@@ -2636,6 +2800,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 13139,
     "wiki_page_name": "איזיה גרינגרוס"
   },
@@ -2652,6 +2817,7 @@
     "birth_country": "ארגנטינה",
     "height_cm": 184,
     "foot": 2,
+    "main_number": null,
     "wiki_page_id": 1305,
     "wiki_page_name": "איזקיאל ויסנטה"
   },
@@ -2668,6 +2834,7 @@
     "birth_country": "פולין",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 12084,
     "wiki_page_name": "אייבי וילסון"
   },
@@ -2684,6 +2851,7 @@
     "birth_country": "ספרד",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 31341,
     "wiki_page_name": "אייטור קראנקה"
   },
@@ -2700,6 +2868,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 42768,
     "wiki_page_name": "אייל אלדד"
   },
@@ -2716,6 +2885,7 @@
     "birth_country": "ישראל",
     "height_cm": 170,
     "foot": 1,
+    "main_number": 9,
     "wiki_page_id": 1309,
     "wiki_page_name": "אייל ברקוביץ'"
   },
@@ -2732,6 +2902,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 35,
     "wiki_page_id": 14684,
     "wiki_page_name": "אייל חן"
   },
@@ -2748,6 +2919,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2026,
     "wiki_page_name": "אייל יזדי"
   },
@@ -2764,6 +2936,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1323,
     "wiki_page_name": "אייל כהן"
   },
@@ -2780,6 +2953,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2367,
     "wiki_page_name": "אייל עמר"
   },
@@ -2796,6 +2970,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 3,
     "wiki_page_id": 1327,
     "wiki_page_name": "אייל שן"
   },
@@ -2812,6 +2987,7 @@
     "birth_country": "רומניה",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1331,
     "wiki_page_name": "איילין רוס"
   },
@@ -2828,6 +3004,7 @@
     "birth_country": "לטביה",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 13536,
     "wiki_page_name": "איליה וסטרמנס"
   },
@@ -2844,6 +3021,7 @@
     "birth_country": "ברית המועצות",
     "height_cm": 178,
     "foot": 1,
+    "main_number": 9,
     "wiki_page_id": 1340,
     "wiki_page_name": "איליה יבוריאן"
   },
@@ -2860,6 +3038,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1344,
     "wiki_page_name": "אילן בן יהונתן"
   },
@@ -2876,6 +3055,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1348,
     "wiki_page_name": "אילן שטנגל"
   },
@@ -2892,6 +3072,7 @@
     "birth_country": "מאלי",
     "height_cm": 174,
     "foot": null,
+    "main_number": 28,
     "wiki_page_id": 42869,
     "wiki_page_name": "איסוף סיסוקו"
   },
@@ -2908,6 +3089,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1351,
     "wiki_page_name": "איציק סוויסה"
   },
@@ -2924,6 +3106,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 6099,
     "wiki_page_name": "איציק עובדיה"
   },
@@ -2940,6 +3123,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 29,
     "wiki_page_id": 1354,
     "wiki_page_name": "איציק שמש"
   },
@@ -2956,6 +3140,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1357,
     "wiki_page_name": "איתי אריכא"
   },
@@ -2972,6 +3157,7 @@
     "birth_country": "ישראל",
     "height_cm": 183,
     "foot": null,
+    "main_number": 35,
     "wiki_page_id": 17754,
     "wiki_page_name": "איתי בן חמו"
   },
@@ -2988,6 +3174,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 58,
     "wiki_page_id": 56307,
     "wiki_page_name": "איתי זפרני"
   },
@@ -3004,6 +3191,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": 1,
+    "main_number": 16,
     "wiki_page_id": 1362,
     "wiki_page_name": "איתי טואף"
   },
@@ -3020,6 +3208,7 @@
     "birth_country": "ישראל",
     "height_cm": 178,
     "foot": 3,
+    "main_number": 11,
     "wiki_page_id": 1366,
     "wiki_page_name": "איתי שכטר"
   },
@@ -3036,6 +3225,7 @@
     "birth_country": "ישראל",
     "height_cm": 175,
     "foot": null,
+    "main_number": 30,
     "wiki_page_id": 49327,
     "wiki_page_name": "איתמר נוי"
   },
@@ -3052,6 +3242,7 @@
     "birth_country": "ישראל",
     "height_cm": 185,
     "foot": 1,
+    "main_number": 18,
     "wiki_page_id": 1373,
     "wiki_page_name": "איתן טיבי"
   },
@@ -3068,6 +3259,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 3,
     "wiki_page_id": 1383,
     "wiki_page_name": "איתן לוי"
   },
@@ -3084,6 +3276,7 @@
     "birth_country": "קמרון",
     "height_cm": null,
     "foot": null,
+    "main_number": 3,
     "wiki_page_id": 1387,
     "wiki_page_name": "אלברט באנינג"
   },
@@ -3100,6 +3293,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1391,
     "wiki_page_name": "אלדד בוקשפן"
   },
@@ -3116,6 +3310,7 @@
     "birth_country": "פרגוואי",
     "height_cm": 175,
     "foot": null,
+    "main_number": 12,
     "wiki_page_id": 1395,
     "wiki_page_name": "אלדו אדורנו"
   },
@@ -3132,6 +3327,7 @@
     "birth_country": "אלבניה",
     "height_cm": null,
     "foot": null,
+    "main_number": 14,
     "wiki_page_id": 1399,
     "wiki_page_name": "אלוין בג'ירי"
   },
@@ -3148,6 +3344,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 21,
     "wiki_page_id": 1403,
     "wiki_page_name": "אלון אופיר"
   },
@@ -3164,6 +3361,7 @@
     "birth_country": "ישראל",
     "height_cm": 178,
     "foot": 1,
+    "main_number": 11,
     "wiki_page_id": 1415,
     "wiki_page_name": "אלון מזרחי"
   },
@@ -3180,6 +3378,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 10,
     "wiki_page_id": 1420,
     "wiki_page_name": "אלון נתן"
   },
@@ -3196,6 +3395,7 @@
     "birth_country": "ארגנטינה",
     "height_cm": null,
     "foot": null,
+    "main_number": 7,
     "wiki_page_id": 1426,
     "wiki_page_name": "אלחנדרו מרטין קניג"
   },
@@ -3212,6 +3412,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1430,
     "wiki_page_name": "אלי אשר"
   },
@@ -3228,6 +3429,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1433,
     "wiki_page_name": "אלי ביבי"
   },
@@ -3244,6 +3446,7 @@
     "birth_country": "ישראל",
     "height_cm": 174,
     "foot": 1,
+    "main_number": 24,
     "wiki_page_id": 1437,
     "wiki_page_name": "אלי ביטון"
   },
@@ -3260,6 +3463,7 @@
     "birth_country": "ישראל",
     "height_cm": 170,
     "foot": 1,
+    "main_number": 2,
     "wiki_page_id": 1441,
     "wiki_page_name": "אלי דסה"
   },
@@ -3276,6 +3480,7 @@
     "birth_country": "ישראל",
     "height_cm": 178,
     "foot": null,
+    "main_number": 11,
     "wiki_page_id": 1453,
     "wiki_page_name": "אלי זיזוב"
   },
@@ -3292,6 +3497,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 6100,
     "wiki_page_name": "אלי כהן"
   },
@@ -3308,6 +3514,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2116,
     "wiki_page_name": "אלי לוונטל"
   },
@@ -3324,6 +3531,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1459,
     "wiki_page_name": "אלי מיאלי"
   },
@@ -3340,6 +3548,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1456,
     "wiki_page_name": "אלי מכלוף"
   },
@@ -3356,6 +3565,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1462,
     "wiki_page_name": "אלי סנדלר"
   },
@@ -3372,6 +3582,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 6,
     "wiki_page_id": 1465,
     "wiki_page_name": "אלי פוקס"
   },
@@ -3388,6 +3599,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 72560,
     "wiki_page_name": "אלי פיקסמן"
   },
@@ -3404,6 +3616,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1468,
     "wiki_page_name": "אלי פרחיה"
   },
@@ -3420,6 +3633,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1471,
     "wiki_page_name": "אלי קטן"
   },
@@ -3436,6 +3650,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 13,
     "wiki_page_id": 1474,
     "wiki_page_name": "אליאור וקנין"
   },
@@ -3452,6 +3667,7 @@
     "birth_country": "ישראל",
     "height_cm": 189,
     "foot": 1,
+    "main_number": 45,
     "wiki_page_id": 1477,
     "wiki_page_name": "אליאל פרץ"
   },
@@ -3468,6 +3684,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1482,
     "wiki_page_name": "אליעזר וילנסקי"
   },
@@ -3484,6 +3701,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1488,
     "wiki_page_name": "אליעזר פרופר"
   },
@@ -3500,6 +3718,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 6104,
     "wiki_page_name": "אליעזר שפיגל"
   },
@@ -3516,6 +3735,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 3,
     "wiki_page_id": 1492,
     "wiki_page_name": "אלירן ג'ורג'"
   },
@@ -3532,6 +3752,7 @@
     "birth_country": "ישראל",
     "height_cm": 179,
     "foot": null,
+    "main_number": 16,
     "wiki_page_id": 1495,
     "wiki_page_name": "אלירן עטר"
   },
@@ -3548,6 +3769,7 @@
     "birth_country": "ברית המועצות",
     "height_cm": 174,
     "foot": 1,
+    "main_number": 18,
     "wiki_page_id": 1498,
     "wiki_page_name": "אלכסיי גרסימוב"
   },
@@ -3564,6 +3786,7 @@
     "birth_country": "ברית המועצות",
     "height_cm": 178,
     "foot": 1,
+    "main_number": 10,
     "wiki_page_id": 1501,
     "wiki_page_name": "אלכסיי קוסולאפוב"
   },
@@ -3580,6 +3803,7 @@
     "birth_country": "סרביה",
     "height_cm": 190,
     "foot": 1,
+    "main_number": 72,
     "wiki_page_id": 19777,
     "wiki_page_name": "אלכסנדר פשיץ'"
   },
@@ -3596,6 +3820,7 @@
     "birth_country": "ברית המועצות",
     "height_cm": 185,
     "foot": 1,
+    "main_number": 21,
     "wiki_page_id": 1515,
     "wiki_page_name": "אלכסנדר קוסירין"
   },
@@ -3612,6 +3837,7 @@
     "birth_country": "אוקראינה",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 27421,
     "wiki_page_name": "אלכסנדר רדצ'נקו"
   },
@@ -3628,6 +3854,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1518,
     "wiki_page_name": "אלכסנדר שוגר"
   },
@@ -3644,6 +3871,7 @@
     "birth_country": "הרפובליקה הדמוקרטית של קונגו",
     "height_cm": 174,
     "foot": 1,
+    "main_number": 24,
     "wiki_page_id": 1521,
     "wiki_page_name": "אלן מסודי"
   },
@@ -3660,6 +3888,7 @@
     "birth_country": null,
     "height_cm": 197,
     "foot": null,
+    "main_number": 1,
     "wiki_page_id": 1524,
     "wiki_page_name": "אלן משרקי"
   },
@@ -3676,6 +3905,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 9,
     "wiki_page_id": 1527,
     "wiki_page_name": "אלעד בונפלד"
   },
@@ -3692,6 +3922,7 @@
     "birth_country": "ישראל",
     "height_cm": 175,
     "foot": null,
+    "main_number": 19,
     "wiki_page_id": 42426,
     "wiki_page_name": "אלעד מדמון"
   },
@@ -3708,6 +3939,7 @@
     "birth_country": "הונגריה",
     "height_cm": null,
     "foot": null,
+    "main_number": 10,
     "wiki_page_id": 1530,
     "wiki_page_name": "אלק נילאש"
   },
@@ -3724,6 +3956,7 @@
     "birth_country": "קמרון",
     "height_cm": 176,
     "foot": 2,
+    "main_number": 30,
     "wiki_page_id": 1533,
     "wiki_page_name": "אמיל אמבמבה"
   },
@@ -3740,6 +3973,7 @@
     "birth_country": "סרביה",
     "height_cm": 174,
     "foot": null,
+    "main_number": 70,
     "wiki_page_id": 57756,
     "wiki_page_name": "אמיר סהיטי"
   },
@@ -3756,6 +3990,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1541,
     "wiki_page_name": "אמנון אהרונסקינד"
   },
@@ -3772,6 +4007,7 @@
     "birth_country": "פולין",
     "height_cm": 196,
     "foot": 1,
+    "main_number": 9,
     "wiki_page_id": 1547,
     "wiki_page_name": "אנדז'יי קוביקה"
   },
@@ -3788,6 +4024,7 @@
     "birth_country": "לטביה",
     "height_cm": 186,
     "foot": 3,
+    "main_number": 23,
     "wiki_page_id": 1554,
     "wiki_page_name": "אנדראס פרוחננקובס"
   },
@@ -3804,6 +4041,7 @@
     "birth_country": "ברית המועצות",
     "height_cm": 180,
     "foot": 2,
+    "main_number": 5,
     "wiki_page_id": 1557,
     "wiki_page_name": "אנדריי באל"
   },
@@ -3820,6 +4058,7 @@
     "birth_country": "ברית המועצות",
     "height_cm": 179,
     "foot": 3,
+    "main_number": 12,
     "wiki_page_id": 1561,
     "wiki_page_name": "אנדריי טיחונוב"
   },
@@ -3836,6 +4075,7 @@
     "birth_country": "יוגוסלביה",
     "height_cm": 176,
     "foot": 1,
+    "main_number": 6,
     "wiki_page_id": 1565,
     "wiki_page_name": "אנדריי קומאץ'"
   },
@@ -3852,6 +4092,7 @@
     "birth_country": "סלובניה",
     "height_cm": 181,
     "foot": null,
+    "main_number": 9,
     "wiki_page_id": 63727,
     "wiki_page_name": "אסטר סוקלר"
   },
@@ -3868,6 +4109,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 20,
     "wiki_page_id": 1576,
     "wiki_page_name": "אסף כריספיס"
   },
@@ -3884,6 +4126,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 1,
     "wiki_page_id": 28793,
     "wiki_page_name": "אסף מנדס"
   },
@@ -3900,6 +4143,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 6,
     "wiki_page_id": 1578,
     "wiki_page_name": "אסף שדה"
   },
@@ -3916,6 +4160,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 20,
     "wiki_page_id": 1580,
     "wiki_page_name": "אפי צפריר"
   },
@@ -3932,6 +4177,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 37,
     "wiki_page_id": 17756,
     "wiki_page_name": "אפק ספיר נבות"
   },
@@ -3948,6 +4194,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1582,
     "wiki_page_name": "אפרים מאיר"
   },
@@ -3964,6 +4211,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1584,
     "wiki_page_name": "אפרים שמעונוב"
   },
@@ -3980,6 +4228,7 @@
     "birth_country": "ארצות הברית",
     "height_cm": 193,
     "foot": 1,
+    "main_number": 25,
     "wiki_page_id": 1588,
     "wiki_page_name": "ארון שוינפלד"
   },
@@ -3996,6 +4245,7 @@
     "birth_country": "ישראל",
     "height_cm": 184,
     "foot": null,
+    "main_number": 17,
     "wiki_page_id": 1594,
     "wiki_page_name": "ארז אליאב"
   },
@@ -4012,6 +4262,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 8,
     "wiki_page_id": 1596,
     "wiki_page_name": "ארז לולו"
   },
@@ -4028,6 +4279,7 @@
     "birth_country": "ישראל",
     "height_cm": 184,
     "foot": 2,
+    "main_number": 11,
     "wiki_page_id": 1598,
     "wiki_page_name": "ארז מסיקה"
   },
@@ -4044,6 +4296,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 13546,
     "wiki_page_name": "אריה בורשטיין"
   },
@@ -4060,6 +4313,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 28044,
     "wiki_page_name": "אריה הופמן"
   },
@@ -4076,6 +4330,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 13593,
     "wiki_page_name": "אריה זליבנסקי"
   },
@@ -4092,6 +4347,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1600,
     "wiki_page_name": "אריה טסה"
   },
@@ -4108,6 +4364,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1604,
     "wiki_page_name": "אריה עפרוני"
   },
@@ -4124,6 +4381,7 @@
     "birth_country": "ארצות הברית",
     "height_cm": 168,
     "foot": null,
+    "main_number": 2,
     "wiki_page_id": 63783,
     "wiki_page_name": "אריק הורט"
   },
@@ -4140,6 +4398,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1606,
     "wiki_page_name": "אריק חנגלי"
   },
@@ -4156,6 +4415,7 @@
     "birth_country": "פרסבורג (ברטיסלאבה)",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 12091,
     "wiki_page_name": "ארמין וייס"
   },
@@ -4172,6 +4432,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1611,
     "wiki_page_name": "אשר גרטלר"
   },
@@ -4188,6 +4449,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1613,
     "wiki_page_name": "אשר סימנטוב"
   },
@@ -4204,6 +4466,7 @@
     "birth_country": "אנגליה",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1615,
     "wiki_page_name": "בארי סילקמן"
   },
@@ -4220,6 +4483,7 @@
     "birth_country": "ישראל",
     "height_cm": 184,
     "foot": 1,
+    "main_number": 1,
     "wiki_page_id": 1619,
     "wiki_page_name": "בוני גינצבורג"
   },
@@ -4236,6 +4500,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1622,
     "wiki_page_name": "בועז קורק"
   },
@@ -4252,6 +4517,7 @@
     "birth_country": "ברית המועצות",
     "height_cm": null,
     "foot": null,
+    "main_number": 10,
     "wiki_page_id": 1624,
     "wiki_page_name": "בוריס מטבייב"
   },
@@ -4268,6 +4534,7 @@
     "birth_country": "ניגריה",
     "height_cm": 180,
     "foot": null,
+    "main_number": 14,
     "wiki_page_id": 1626,
     "wiki_page_name": "בלסינג קאקו"
   },
@@ -4284,6 +4551,7 @@
     "birth_country": "ישראל",
     "height_cm": 179,
     "foot": null,
+    "main_number": 2,
     "wiki_page_id": 17742,
     "wiki_page_name": "בן ביטון"
   },
@@ -4300,6 +4568,7 @@
     "birth_country": "ישראל",
     "height_cm": 171,
     "foot": null,
+    "main_number": 29,
     "wiki_page_id": 1628,
     "wiki_page_name": "בן בן יאיר"
   },
@@ -4316,6 +4585,7 @@
     "birth_country": "ארצות הברית",
     "height_cm": 182,
     "foot": null,
+    "main_number": 23,
     "wiki_page_id": 49329,
     "wiki_page_name": "בן לדרמן"
   },
@@ -4332,6 +4602,7 @@
     "birth_country": "ישראל",
     "height_cm": 171,
     "foot": null,
+    "main_number": 15,
     "wiki_page_id": 1630,
     "wiki_page_name": "בן לוז"
   },
@@ -4348,6 +4619,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 41,
     "wiki_page_id": 17749,
     "wiki_page_name": "בן מוסאיוף"
   },
@@ -4364,6 +4636,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 12695,
     "wiki_page_name": "בן ציון אפשטיין"
   },
@@ -4380,6 +4653,7 @@
     "birth_country": "ישראל",
     "height_cm": 180,
     "foot": 1,
+    "main_number": 16,
     "wiki_page_id": 1632,
     "wiki_page_name": "בן רייכרט"
   },
@@ -4396,6 +4670,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1586,
     "wiki_page_name": "בני ארבלי"
   },
@@ -4412,6 +4687,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1639,
     "wiki_page_name": "בני רווח"
   },
@@ -4428,6 +4704,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1922,
     "wiki_page_name": "בנימין חסון"
   },
@@ -4444,6 +4721,7 @@
     "birth_country": "ארץ ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 2,
     "wiki_page_id": 12149,
     "wiki_page_name": "בנימין מזרחי"
   },
@@ -4460,6 +4738,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1641,
     "wiki_page_name": "בנימין רבינוביץ"
   },
@@ -4476,6 +4755,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 4,
     "wiki_page_id": 1643,
     "wiki_page_name": "בצלאל רוזנברגר"
   },
@@ -4492,6 +4772,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 32,
     "wiki_page_id": 14156,
     "wiki_page_name": "בר גלילי"
   },
@@ -4508,6 +4789,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 13486,
     "wiki_page_name": "ברוך בן אמוץ"
   },
@@ -4524,6 +4806,7 @@
     "birth_country": "אתיופיה",
     "height_cm": 170,
     "foot": 1,
+    "main_number": 10,
     "wiki_page_id": 1645,
     "wiki_page_name": "ברוך דגו"
   },
@@ -4540,6 +4823,7 @@
     "birth_country": "ברזיל",
     "height_cm": null,
     "foot": 1,
+    "main_number": 7,
     "wiki_page_id": 1647,
     "wiki_page_name": "ברונו רייס"
   },
@@ -4556,6 +4840,7 @@
     "birth_country": "ארגנטינה",
     "height_cm": null,
     "foot": null,
+    "main_number": 25,
     "wiki_page_id": 1651,
     "wiki_page_name": "בריאן מן"
   },
@@ -4572,6 +4857,7 @@
     "birth_country": "ישראל",
     "height_cm": 186,
     "foot": 1,
+    "main_number": 23,
     "wiki_page_id": 1653,
     "wiki_page_name": "ברק בדש"
   },
@@ -4588,6 +4874,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 21,
     "wiki_page_id": 1656,
     "wiki_page_name": "ברק ורד"
   },
@@ -4604,6 +4891,7 @@
     "birth_country": "ישראל",
     "height_cm": 188,
     "foot": 1,
+    "main_number": 1,
     "wiki_page_id": 1662,
     "wiki_page_name": "ברק לוי"
   },
@@ -4620,6 +4908,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 14,
     "wiki_page_id": 6114,
     "wiki_page_name": "גאול מכליס"
   },
@@ -4636,6 +4925,7 @@
     "birth_country": "גרמניה",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 19764,
     "wiki_page_name": "גאורגיוס דוניס"
   },
@@ -4652,6 +4942,7 @@
     "birth_country": "ישראל",
     "height_cm": 175,
     "foot": 1,
+    "main_number": 30,
     "wiki_page_id": 1691,
     "wiki_page_name": "גאל מרגוליס"
   },
@@ -4668,6 +4959,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 1,
     "wiki_page_id": 1693,
     "wiki_page_name": "גבי אלבז"
   },
@@ -4684,6 +4976,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1695,
     "wiki_page_name": "גבי דבוש"
   },
@@ -4700,6 +4993,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1697,
     "wiki_page_name": "גבי לסרי"
   },
@@ -4716,6 +5010,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1703,
     "wiki_page_name": "גדי צלינקר"
   },
@@ -4732,6 +5027,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1807,
     "wiki_page_name": "גדעון דמתי"
   },
@@ -4748,6 +5044,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1705,
     "wiki_page_name": "גדעון שרר"
   },
@@ -4764,6 +5061,7 @@
     "birth_country": "אורגוואי",
     "height_cm": 188,
     "foot": null,
+    "main_number": 80,
     "wiki_page_id": 1665,
     "wiki_page_name": "ג'ו ביזרה"
   },
@@ -4780,6 +5078,7 @@
     "birth_country": "קרואטיה",
     "height_cm": 187,
     "foot": 1,
+    "main_number": 11,
     "wiki_page_id": 1667,
     "wiki_page_name": "ג'ובאני רוסו"
   },
@@ -4796,6 +5095,7 @@
     "birth_country": "סלובקיה",
     "height_cm": null,
     "foot": null,
+    "main_number": 6,
     "wiki_page_id": 1669,
     "wiki_page_name": "ג'וזף ולאחוביץ'"
   },
@@ -4812,6 +5112,7 @@
     "birth_country": "אנגליה",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 12691,
     "wiki_page_name": "ג'ון וינטר"
   },
@@ -4828,6 +5129,7 @@
     "birth_country": "גאנה",
     "height_cm": 177,
     "foot": null,
+    "main_number": 17,
     "wiki_page_id": 1671,
     "wiki_page_name": "ג'ון פנטסיל"
   },
@@ -4844,6 +5146,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 3,
     "wiki_page_id": 1707,
     "wiki_page_name": "גונן בוטל"
   },
@@ -4860,6 +5163,7 @@
     "birth_country": "אורגוואי",
     "height_cm": 182,
     "foot": 3,
+    "main_number": 10,
     "wiki_page_id": 1709,
     "wiki_page_name": "גונסאלו גארסיה"
   },
@@ -4876,6 +5180,7 @@
     "birth_country": "צרפת",
     "height_cm": 177,
     "foot": 1,
+    "main_number": 6,
     "wiki_page_id": 1673,
     "wiki_page_name": "ג'ונתן אסוס"
   },
@@ -4892,6 +5197,7 @@
     "birth_country": "הולנד",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 6107,
     "wiki_page_name": "ג'ורדי קרויף"
   },
@@ -4908,6 +5214,7 @@
     "birth_country": "פולין",
     "height_cm": 174,
     "foot": null,
+    "main_number": 11,
     "wiki_page_id": 1711,
     "wiki_page_name": "גז'גוז' ודז'ינסקי"
   },
@@ -4924,6 +5231,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": 3,
+    "main_number": 25,
     "wiki_page_id": 1713,
     "wiki_page_name": "גיא אביב"
   },
@@ -4940,6 +5248,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1715,
     "wiki_page_name": "גיא ברק"
   },
@@ -4956,6 +5265,7 @@
     "birth_country": "ישראל",
     "height_cm": 184,
     "foot": null,
+    "main_number": 55,
     "wiki_page_id": 1717,
     "wiki_page_name": "גיא חיימוב"
   },
@@ -4972,6 +5282,7 @@
     "birth_country": "ישראל",
     "height_cm": 189,
     "foot": null,
+    "main_number": 22,
     "wiki_page_id": 1719,
     "wiki_page_name": "גיא סולומון"
   },
@@ -4988,6 +5299,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1720,
     "wiki_page_name": "גיא פרימור"
   },
@@ -5004,6 +5316,7 @@
     "birth_country": "ישראל",
     "height_cm": 173,
     "foot": 3,
+    "main_number": 10,
     "wiki_page_id": 1722,
     "wiki_page_name": "גיא צרפתי"
   },
@@ -5020,6 +5333,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 24,
     "wiki_page_id": 1724,
     "wiki_page_name": "גיא שמיר"
   },
@@ -5036,6 +5350,7 @@
     "birth_country": "מאלי",
     "height_cm": 180,
     "foot": 1,
+    "main_number": 20,
     "wiki_page_id": 1675,
     "wiki_page_name": "ג'יבריל סידיבה"
   },
@@ -5052,6 +5367,7 @@
     "birth_country": "ישראל",
     "height_cm": 179,
     "foot": 2,
+    "main_number": 17,
     "wiki_page_id": 1726,
     "wiki_page_name": "גידי קאניוק"
   },
@@ -5068,6 +5384,7 @@
     "birth_country": "גאורגיה הסובייטית",
     "height_cm": 184,
     "foot": null,
+    "main_number": 20,
     "wiki_page_id": 1677,
     "wiki_page_name": "ג'יווה דידווה"
   },
@@ -5084,6 +5401,7 @@
     "birth_country": "ישראל",
     "height_cm": 180,
     "foot": 1,
+    "main_number": 8,
     "wiki_page_id": 1732,
     "wiki_page_name": "גיורא שפיגל"
   },
@@ -5100,6 +5418,7 @@
     "birth_country": "גאורגיה",
     "height_cm": 169,
     "foot": 1,
+    "main_number": 26,
     "wiki_page_id": 1735,
     "wiki_page_name": "גיורגי דמיטרדזה"
   },
@@ -5116,6 +5435,7 @@
     "birth_country": "ארגנטינה",
     "height_cm": 164,
     "foot": 2,
+    "main_number": 7,
     "wiki_page_id": 1737,
     "wiki_page_name": "גיז'רמו ישראלביץ'"
   },
@@ -5132,6 +5452,7 @@
     "birth_country": "אנגליה",
     "height_cm": 182,
     "foot": 1,
+    "main_number": 2,
     "wiki_page_id": 64077,
     "wiki_page_name": "ג'יימס טברנייר"
   },
@@ -5148,6 +5469,7 @@
     "birth_country": "ישראל",
     "height_cm": 175,
     "foot": 1,
+    "main_number": 28,
     "wiki_page_id": 1739,
     "wiki_page_name": "גילי ורמוט"
   },
@@ -5164,6 +5486,7 @@
     "birth_country": "ישראל",
     "height_cm": 180,
     "foot": 1,
+    "main_number": 6,
     "wiki_page_id": 1744,
     "wiki_page_name": "גל אלברמן"
   },
@@ -5180,6 +5503,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 55,
     "wiki_page_id": 1749,
     "wiki_page_name": "גל טובלי"
   },
@@ -5196,6 +5520,7 @@
     "birth_country": "ישראל",
     "height_cm": 195,
     "foot": null,
+    "main_number": 22,
     "wiki_page_id": 1751,
     "wiki_page_name": "גל ניר"
   },
@@ -5212,6 +5537,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 28,
     "wiki_page_id": 1754,
     "wiki_page_name": "גל פיליאן"
   },
@@ -5228,6 +5554,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 2,
     "wiki_page_id": 1679,
     "wiki_page_name": "ג'פרי ישי"
   },
@@ -5244,6 +5571,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1681,
     "wiki_page_name": "ג'ק ביקר"
   },
@@ -5260,6 +5588,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1683,
     "wiki_page_name": "ג'קי פורטוגז"
   },
@@ -5276,6 +5605,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 9,
     "wiki_page_id": 1685,
     "wiki_page_name": "ג'קי צרפתי"
   },
@@ -5292,6 +5622,7 @@
     "birth_country": "פולין",
     "height_cm": 167,
     "foot": null,
+    "main_number": 11,
     "wiki_page_id": 1687,
     "wiki_page_name": "ג'רי בית הלוי"
   },
@@ -5308,6 +5639,7 @@
     "birth_country": "ישראל",
     "height_cm": 179,
     "foot": 2,
+    "main_number": 19,
     "wiki_page_id": 1756,
     "wiki_page_name": "דדי בן דיין"
   },
@@ -5324,6 +5656,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1758,
     "wiki_page_name": "דוב וייס"
   },
@@ -5340,6 +5673,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 6119,
     "wiki_page_name": "דוד (דוביד) שווייצר"
   },
@@ -5356,6 +5690,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 3,
     "wiki_page_id": 1760,
     "wiki_page_name": "דוד אזולאי"
   },
@@ -5372,6 +5707,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 11,
     "wiki_page_id": 1772,
     "wiki_page_name": "דוד אמיגה"
   },
@@ -5388,6 +5724,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1762,
     "wiki_page_name": "דוד גלזינגר"
   },
@@ -5404,6 +5741,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 12293,
     "wiki_page_name": "דוד ויינברג"
   },
@@ -5420,6 +5758,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1776,
     "wiki_page_name": "דוד לוי"
   },
@@ -5436,6 +5775,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1764,
     "wiki_page_name": "דוד קרקו"
   },
@@ -5452,6 +5792,7 @@
     "birth_country": "ישראל",
     "height_cm": 176,
     "foot": 1,
+    "main_number": 12,
     "wiki_page_id": 1765,
     "wiki_page_name": "דוד רביבו"
   },
@@ -5468,6 +5809,7 @@
     "birth_country": "ישראל",
     "height_cm": 182,
     "foot": null,
+    "main_number": 28,
     "wiki_page_id": 1767,
     "wiki_page_name": "דודו אברהם"
   },
@@ -5484,6 +5826,7 @@
     "birth_country": "ישראל",
     "height_cm": 185,
     "foot": 1,
+    "main_number": 9,
     "wiki_page_id": 1770,
     "wiki_page_name": "דודו ביטון"
   },
@@ -5500,6 +5843,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1774,
     "wiki_page_name": "דויד דוברין"
   },
@@ -5516,6 +5860,7 @@
     "birth_country": "ליבריה",
     "height_cm": 176,
     "foot": 3,
+    "main_number": 30,
     "wiki_page_id": 1779,
     "wiki_page_name": "דולי ג'ונסון"
   },
@@ -5532,6 +5877,7 @@
     "birth_country": "קרואטיה",
     "height_cm": 166,
     "foot": null,
+    "main_number": 10,
     "wiki_page_id": 1781,
     "wiki_page_name": "דומאגוי קוסיץ'"
   },
@@ -5548,6 +5894,7 @@
     "birth_country": "ישראל",
     "height_cm": 178,
     "foot": 1,
+    "main_number": 27,
     "wiki_page_id": 1783,
     "wiki_page_name": "דור ג'אן"
   },
@@ -5564,6 +5911,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 34,
     "wiki_page_id": 14155,
     "wiki_page_name": "דור גלילי"
   },
@@ -5580,6 +5928,7 @@
     "birth_country": "ישראל",
     "height_cm": 174,
     "foot": 1,
+    "main_number": 15,
     "wiki_page_id": 1786,
     "wiki_page_name": "דור מיכה"
   },
@@ -5596,6 +5945,7 @@
     "birth_country": "ישראל",
     "height_cm": 181,
     "foot": 3,
+    "main_number": 19,
     "wiki_page_id": 1789,
     "wiki_page_name": "דור מלול"
   },
@@ -5612,6 +5962,7 @@
     "birth_country": "ישראל",
     "height_cm": 184,
     "foot": 1,
+    "main_number": 42,
     "wiki_page_id": 1791,
     "wiki_page_name": "דור פרץ"
   },
@@ -5628,6 +5979,7 @@
     "birth_country": "סרביה",
     "height_cm": 179,
     "foot": null,
+    "main_number": 10,
     "wiki_page_id": 1795,
     "wiki_page_name": "דז'אן איליץ'"
   },
@@ -5644,6 +5996,7 @@
     "birth_country": "ישראל",
     "height_cm": 168,
     "foot": 1,
+    "main_number": 20,
     "wiki_page_id": 1797,
     "wiki_page_name": "דיא סבע"
   },
@@ -5660,6 +6013,7 @@
     "birth_country": "גרמניה",
     "height_cm": 190,
     "foot": 1,
+    "main_number": 99,
     "wiki_page_id": 1799,
     "wiki_page_name": "דיאן ראדוניץ'"
   },
@@ -5676,6 +6030,7 @@
     "birth_country": "גאנה",
     "height_cm": 185,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 59104,
     "wiki_page_name": "דייויד אנאס"
   },
@@ -5692,6 +6047,7 @@
     "birth_country": "ברית המועצות",
     "height_cm": 174,
     "foot": 1,
+    "main_number": 16,
     "wiki_page_id": 1801,
     "wiki_page_name": "דימטרי פופוב"
   },
@@ -5708,6 +6064,7 @@
     "birth_country": "בולגריה",
     "height_cm": 183,
     "foot": 1,
+    "main_number": 13,
     "wiki_page_id": 1803,
     "wiki_page_name": "דימיטאר רנגלוב"
   },
@@ -5724,6 +6081,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1805,
     "wiki_page_name": "דימקובסקי"
   },
@@ -5740,6 +6098,7 @@
     "birth_country": "סרביה",
     "height_cm": 186,
     "foot": 2,
+    "main_number": null,
     "wiki_page_id": 2175,
     "wiki_page_name": "דליבור מיטרוביץ'"
   },
@@ -5756,6 +6115,7 @@
     "birth_country": "ברית המועצות",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2435,
     "wiki_page_name": "דמיטרי קורסקוב"
   },
@@ -5772,6 +6132,7 @@
     "birth_country": "ישראל",
     "height_cm": 184,
     "foot": 1,
+    "main_number": 17,
     "wiki_page_id": 1809,
     "wiki_page_name": "דן איינבינדר"
   },
@@ -5788,6 +6149,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1811,
     "wiki_page_name": "דן ברידקין"
   },
@@ -5804,6 +6166,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1813,
     "wiki_page_name": "דן בריצקי"
   },
@@ -5820,6 +6183,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 17,
     "wiki_page_id": 1817,
     "wiki_page_name": "דן רומן"
   },
@@ -5836,6 +6200,7 @@
     "birth_country": "ישראל",
     "height_cm": 176,
     "foot": null,
+    "main_number": 14,
     "wiki_page_id": 49328,
     "wiki_page_name": "דני גרופר"
   },
@@ -5852,6 +6217,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1819,
     "wiki_page_name": "דני היימן"
   },
@@ -5868,6 +6234,7 @@
     "birth_country": "ישראל",
     "height_cm": 178,
     "foot": null,
+    "main_number": 21,
     "wiki_page_id": 1821,
     "wiki_page_name": "דני משען"
   },
@@ -5884,6 +6251,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1823,
     "wiki_page_name": "דני נוימן"
   },
@@ -5900,6 +6268,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1825,
     "wiki_page_name": "דני שלום"
   },
@@ -5916,6 +6285,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 7,
     "wiki_page_id": 1827,
     "wiki_page_name": "דניאל היידמן"
   },
@@ -5932,6 +6302,7 @@
     "birth_country": "ישראל",
     "height_cm": 181,
     "foot": null,
+    "main_number": 73,
     "wiki_page_id": 45016,
     "wiki_page_name": "דניאל טישלר"
   },
@@ -5948,6 +6319,7 @@
     "birth_country": "צ'כיה",
     "height_cm": 178,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1928,
     "wiki_page_name": "דניאל טכור"
   },
@@ -5964,6 +6336,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 2,
     "wiki_page_id": 1836,
     "wiki_page_name": "דניאל לוי"
   },
@@ -5980,6 +6353,7 @@
     "birth_country": "שוודיה",
     "height_cm": 186,
     "foot": 1,
+    "main_number": 1,
     "wiki_page_id": 1837,
     "wiki_page_name": "דניאל ליפשיץ"
   },
@@ -5996,6 +6370,7 @@
     "birth_country": "יוגוסלביה",
     "height_cm": 185,
     "foot": null,
+    "main_number": 1,
     "wiki_page_id": 1842,
     "wiki_page_name": "דראגוסלב יבריץ'"
   },
@@ -6012,6 +6387,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": 1,
+    "main_number": 9,
     "wiki_page_id": 1843,
     "wiki_page_name": "דרור בר נור"
   },
@@ -6028,6 +6404,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 6120,
     "wiki_page_name": "דרור קשטן"
   },
@@ -6044,6 +6421,7 @@
     "birth_country": "הולנד",
     "height_cm": 186,
     "foot": null,
+    "main_number": 25,
     "wiki_page_id": 30906,
     "wiki_page_name": "דריק לוקאסן"
   },
@@ -6060,6 +6438,7 @@
     "birth_country": "גרמניה",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2429,
     "wiki_page_name": "הארי קלאוזנר"
   },
@@ -6076,6 +6455,7 @@
     "birth_country": "בוסניה והרצגובינה",
     "height_cm": 186,
     "foot": 2,
+    "main_number": 4,
     "wiki_page_id": 1845,
     "wiki_page_name": "האריס מדוניאנין"
   },
@@ -6092,6 +6472,7 @@
     "birth_country": "ברזיל",
     "height_cm": 187,
     "foot": null,
+    "main_number": 4,
     "wiki_page_id": 49434,
     "wiki_page_name": "הייטור"
   },
@@ -6108,6 +6489,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 11,
     "wiki_page_id": 1847,
     "wiki_page_name": "הישאם זועבי"
   },
@@ -6124,6 +6506,7 @@
     "birth_country": "ישראל",
     "height_cm": 175,
     "foot": null,
+    "main_number": 33,
     "wiki_page_id": 42445,
     "wiki_page_name": "הישאם לאיוס"
   },
@@ -6140,6 +6523,7 @@
     "birth_country": "פורטוגל",
     "height_cm": 176,
     "foot": null,
+    "main_number": 29,
     "wiki_page_id": 49908,
     "wiki_page_name": "הליו וארלה"
   },
@@ -6156,6 +6540,7 @@
     "birth_country": "גאנה",
     "height_cm": 180,
     "foot": null,
+    "main_number": 20,
     "wiki_page_id": 37610,
     "wiki_page_name": "הנרי אדו"
   },
@@ -6172,6 +6557,7 @@
     "birth_country": "ניגריה",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1851,
     "wiki_page_name": "הנרי מקינאווה"
   },
@@ -6188,6 +6574,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1854,
     "wiki_page_name": "הרצל ליפשיץ"
   },
@@ -6204,6 +6591,7 @@
     "birth_country": "אוקראינה",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 11256,
     "wiki_page_name": "הרצל פריצנר"
   },
@@ -6220,6 +6608,7 @@
     "birth_country": "אורוגוואי",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1856,
     "wiki_page_name": "ואלקיר סילבה"
   },
@@ -6236,6 +6625,7 @@
     "birth_country": "הונגריה",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 12550,
     "wiki_page_name": "ווילי ברגר"
   },
@@ -6252,6 +6642,7 @@
     "birth_country": "ברזיל",
     "height_cm": 172,
     "foot": null,
+    "main_number": 10,
     "wiki_page_id": 44345,
     "wiki_page_name": "ווסלי פטאצ'י"
   },
@@ -6268,6 +6659,7 @@
     "birth_country": "ברית המועצות",
     "height_cm": 180,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1858,
     "wiki_page_name": "ויאצ'יסלב מלניקוב"
   },
@@ -6284,6 +6676,7 @@
     "birth_country": "איסלנד",
     "height_cm": 186,
     "foot": 1,
+    "main_number": 9,
     "wiki_page_id": 1860,
     "wiki_page_name": "וידאר קיארטאנסון"
   },
@@ -6300,6 +6693,7 @@
     "birth_country": "ניגריה",
     "height_cm": 180,
     "foot": 2,
+    "main_number": 32,
     "wiki_page_id": 1865,
     "wiki_page_name": "וינסנט אניימה"
   },
@@ -6316,6 +6710,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 9,
     "wiki_page_id": 12191,
     "wiki_page_name": "וינר סינקה"
   },
@@ -6332,6 +6727,7 @@
     "birth_country": "ברית המועצות",
     "height_cm": 178,
     "foot": null,
+    "main_number": 10,
     "wiki_page_id": 1867,
     "wiki_page_name": "ויקטור בלקין"
   },
@@ -6348,6 +6744,7 @@
     "birth_country": "ברית המועצות",
     "height_cm": 182,
     "foot": 2,
+    "main_number": 14,
     "wiki_page_id": 1869,
     "wiki_page_name": "ויקטור מורוז"
   },
@@ -6364,6 +6761,7 @@
     "birth_country": "יוגוסלביה",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 6546,
     "wiki_page_name": "ולדימיר איביץ'"
   },
@@ -6380,6 +6778,7 @@
     "birth_country": "ישראל",
     "height_cm": 182,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 6121,
     "wiki_page_name": "זאב זלצר"
   },
@@ -6396,6 +6795,7 @@
     "birth_country": "פורטוגל",
     "height_cm": 190,
     "foot": 1,
+    "main_number": 3,
     "wiki_page_id": 1873,
     "wiki_page_name": "ז'איר אמאדור"
   },
@@ -6412,6 +6812,7 @@
     "birth_country": "צרפת",
     "height_cm": 181,
     "foot": 1,
+    "main_number": 5,
     "wiki_page_id": 1877,
     "wiki_page_name": "ז'אן סילבאן באבין"
   },
@@ -6428,6 +6829,7 @@
     "birth_country": "סרביה",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 41141,
     "wiki_page_name": "ז'ארקו לאזטיץ'"
   },
@@ -6444,6 +6846,7 @@
     "birth_country": "ברזיל",
     "height_cm": 187,
     "foot": null,
+    "main_number": 10,
     "wiki_page_id": 1883,
     "wiki_page_name": "ז'וזה דוארטה"
   },
@@ -6460,6 +6863,7 @@
     "birth_country": "ברזיל",
     "height_cm": 177,
     "foot": null,
+    "main_number": 28,
     "wiki_page_id": 1881,
     "wiki_page_name": "ז'וז'ה רמאליו"
   },
@@ -6476,6 +6880,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1885,
     "wiki_page_name": "זכריה בן צבי"
   },
@@ -6492,6 +6897,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1887,
     "wiki_page_name": "זכריה לביא"
   },
@@ -6508,6 +6914,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 13491,
     "wiki_page_name": "זלמן סלונים"
   },
@@ -6524,6 +6931,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 6122,
     "wiki_page_name": "חאבייר פריירה"
   },
@@ -6540,6 +6948,7 @@
     "birth_country": "ישראל",
     "height_cm": 186,
     "foot": 1,
+    "main_number": 13,
     "wiki_page_id": 1892,
     "wiki_page_name": "חאתם עבד אלחמיד"
   },
@@ -6556,6 +6965,7 @@
     "birth_country": "ישראל",
     "height_cm": 194,
     "foot": 1,
+    "main_number": 55,
     "wiki_page_id": 1894,
     "wiki_page_name": "חביב אוחיון"
   },
@@ -6572,6 +6982,7 @@
     "birth_country": "ספרד",
     "height_cm": 190,
     "foot": 1,
+    "main_number": 25,
     "wiki_page_id": 1897,
     "wiki_page_name": "חואן פאבלו קולינאס"
   },
@@ -6588,6 +6999,7 @@
     "birth_country": "ספרד",
     "height_cm": 181,
     "foot": 1,
+    "main_number": 6,
     "wiki_page_id": 1899,
     "wiki_page_name": "חוסה רודריגס"
   },
@@ -6604,6 +7016,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 18,
     "wiki_page_id": 1902,
     "wiki_page_name": "חי אטיאס"
   },
@@ -6620,6 +7033,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 12,
     "wiki_page_id": 1904,
     "wiki_page_name": "חי קרייס"
   },
@@ -6636,6 +7050,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 12841,
     "wiki_page_name": "חיים בורשטיין"
   },
@@ -6652,6 +7067,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 4,
     "wiki_page_id": 1906,
     "wiki_page_name": "חיים גולדברג"
   },
@@ -6668,6 +7084,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 14221,
     "wiki_page_name": "חיים גלזר"
   },
@@ -6684,6 +7101,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 13490,
     "wiki_page_name": "חיים דליצקי"
   },
@@ -6700,6 +7118,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1908,
     "wiki_page_name": "חיים הלפרין"
   },
@@ -6716,6 +7135,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1912,
     "wiki_page_name": "חיים לוי"
   },
@@ -6732,6 +7152,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1914,
     "wiki_page_name": "חיים לוין"
   },
@@ -6748,6 +7169,7 @@
     "birth_country": "ישראל",
     "height_cm": 176,
     "foot": 2,
+    "main_number": 18,
     "wiki_page_id": 1916,
     "wiki_page_name": "חיים מגרלשווילי"
   },
@@ -6764,6 +7186,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1918,
     "wiki_page_name": "חיים צברי"
   },
@@ -6780,6 +7203,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1920,
     "wiki_page_name": "חיים רוזנבלום"
   },
@@ -6796,6 +7220,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 31251,
     "wiki_page_name": "חיים רייך"
   },
@@ -6812,6 +7237,7 @@
     "birth_country": "ישראל",
     "height_cm": 180,
     "foot": null,
+    "main_number": 20,
     "wiki_page_id": 1924,
     "wiki_page_name": "חסן אבו זייד"
   },
@@ -6828,6 +7254,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1926,
     "wiki_page_name": "חצ'קלביץ"
   },
@@ -6844,6 +7271,7 @@
     "birth_country": "הולנד",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 6128,
     "wiki_page_name": "טון קאנן"
   },
@@ -6860,6 +7288,7 @@
     "birth_country": "הולנד",
     "height_cm": 188,
     "foot": null,
+    "main_number": 6,
     "wiki_page_id": 41136,
     "wiki_page_name": "טייריס אסנטה"
   },
@@ -6876,6 +7305,7 @@
     "birth_country": "יוגוסלביה",
     "height_cm": 186,
     "foot": 2,
+    "main_number": 31,
     "wiki_page_id": 1930,
     "wiki_page_name": "טינו-סוון סושיץ'"
   },
@@ -6892,6 +7322,7 @@
     "birth_country": "ישראל",
     "height_cm": 180,
     "foot": 1,
+    "main_number": 26,
     "wiki_page_id": 1935,
     "wiki_page_name": "טל בן חיים (הבלם)"
   },
@@ -6908,6 +7339,7 @@
     "birth_country": "ישראל",
     "height_cm": 171,
     "foot": 1,
+    "main_number": 7,
     "wiki_page_id": 1941,
     "wiki_page_name": "טל בנין"
   },
@@ -6924,6 +7356,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 35,
     "wiki_page_id": 56296,
     "wiki_page_name": "טקלה אסמלש"
   },
@@ -6940,6 +7373,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 16,
     "wiki_page_id": 1947,
     "wiki_page_name": "יאיר סנדורי"
   },
@@ -6956,6 +7390,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1949,
     "wiki_page_name": "יאיר פנטילט"
   },
@@ -6972,6 +7407,7 @@
     "birth_country": "צרפת",
     "height_cm": 186,
     "foot": null,
+    "main_number": 10,
     "wiki_page_id": 1951,
     "wiki_page_name": "יאניק קאמנן"
   },
@@ -6988,6 +7424,7 @@
     "birth_country": "ברית המועצות",
     "height_cm": 174,
     "foot": null,
+    "main_number": 12,
     "wiki_page_id": 1953,
     "wiki_page_name": "יבגני קשנצב"
   },
@@ -7004,6 +7441,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 46773,
     "wiki_page_name": "יגאל דעואל"
   },
@@ -7020,6 +7458,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1955,
     "wiki_page_name": "יגאל עמרם"
   },
@@ -7036,6 +7475,7 @@
     "birth_country": null,
     "height_cm": 179,
     "foot": null,
+    "main_number": 17,
     "wiki_page_id": 1957,
     "wiki_page_name": "יגיל ביטון"
   },
@@ -7052,6 +7492,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 32,
     "wiki_page_id": 36628,
     "wiki_page_name": "יהודה בלאי"
   },
@@ -7068,6 +7509,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1963,
     "wiki_page_name": "יהודה עסיס"
   },
@@ -7084,6 +7526,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 14,
     "wiki_page_id": 1965,
     "wiki_page_name": "יהודה קצב"
   },
@@ -7100,6 +7543,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 13488,
     "wiki_page_name": "יהודה שקולניק"
   },
@@ -7116,6 +7560,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1967,
     "wiki_page_name": "יהושוע קוצ'ינסקי"
   },
@@ -7132,6 +7577,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1969,
     "wiki_page_name": "יהושע ריגל"
   },
@@ -7148,6 +7594,7 @@
     "birth_country": "ישראל",
     "height_cm": 185,
     "foot": null,
+    "main_number": 1,
     "wiki_page_id": 49322,
     "wiki_page_name": "יואב ג'ראפי"
   },
@@ -7164,6 +7611,7 @@
     "birth_country": "ישראל",
     "height_cm": 177,
     "foot": 1,
+    "main_number": 14,
     "wiki_page_id": 1971,
     "wiki_page_name": "יואב זיו"
   },
@@ -7180,6 +7628,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 2,
     "wiki_page_id": 1976,
     "wiki_page_name": "יואל סוויסה"
   },
@@ -7196,6 +7645,7 @@
     "birth_country": "ישראל",
     "height_cm": 171,
     "foot": 1,
+    "main_number": 10,
     "wiki_page_id": 1978,
     "wiki_page_name": "יובל אבידור"
   },
@@ -7212,6 +7662,7 @@
     "birth_country": "ישראל",
     "height_cm": 178,
     "foot": 1,
+    "main_number": 3,
     "wiki_page_id": 1981,
     "wiki_page_name": "יובל שפונגין"
   },
@@ -7228,6 +7679,7 @@
     "birth_country": "רומניה",
     "height_cm": 178,
     "foot": 1,
+    "main_number": 25,
     "wiki_page_id": 1983,
     "wiki_page_name": "יוג'ין טריקה"
   },
@@ -7244,6 +7696,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2425,
     "wiki_page_name": "יוליאן קיריצה"
   },
@@ -7260,6 +7713,7 @@
     "birth_country": "מולדובה",
     "height_cm": 184,
     "foot": null,
+    "main_number": 98,
     "wiki_page_id": 49324,
     "wiki_page_name": "יון ניקולאסקו"
   },
@@ -7276,6 +7730,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 13533,
     "wiki_page_name": "יונה אפריימוב"
   },
@@ -7292,6 +7747,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1986,
     "wiki_page_name": "יונה פוקס"
   },
@@ -7308,6 +7764,7 @@
     "birth_country": "ישראל",
     "height_cm": 188,
     "foot": null,
+    "main_number": 15,
     "wiki_page_id": 37575,
     "wiki_page_name": "יונס מלדה"
   },
@@ -7324,6 +7781,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 31,
     "wiki_page_id": 63791,
     "wiki_page_name": "יונתן אוסגי"
   },
@@ -7340,6 +7798,7 @@
     "birth_country": "ישראל",
     "height_cm": 174,
     "foot": 1,
+    "main_number": 51,
     "wiki_page_id": 1991,
     "wiki_page_name": "יוסי בניון"
   },
@@ -7356,6 +7815,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 14024,
     "wiki_page_name": "יוסי גורפינקל"
   },
@@ -7372,6 +7832,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 31,
     "wiki_page_id": 50984,
     "wiki_page_name": "יוסי גינזבורג"
   },
@@ -7388,6 +7849,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1995,
     "wiki_page_name": "יוסי יעל"
   },
@@ -7404,6 +7866,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1997,
     "wiki_page_name": "יוסי כהן"
   },
@@ -7420,6 +7883,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 10227,
     "wiki_page_name": "יוסי מזרחי"
   },
@@ -7436,6 +7900,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1999,
     "wiki_page_name": "יוסי מזרחי (הקשר)"
   },
@@ -7452,6 +7917,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2001,
     "wiki_page_name": "יוסי עגיב"
   },
@@ -7468,6 +7934,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 2,
     "wiki_page_id": 2003,
     "wiki_page_name": "יוסי קרמר"
   },
@@ -7484,6 +7951,7 @@
     "birth_country": "ישראל",
     "height_cm": 175,
     "foot": 1,
+    "main_number": 14,
     "wiki_page_id": 2005,
     "wiki_page_name": "יוסי שבחון"
   },
@@ -7500,6 +7968,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 1,
     "wiki_page_id": 2007,
     "wiki_page_name": "יוסף (ג'ו) סידי"
   },
@@ -7516,6 +7985,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": 1,
+    "main_number": 8,
     "wiki_page_id": 2009,
     "wiki_page_name": "יוסף גולדשטיין"
   },
@@ -7532,6 +8002,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2011,
     "wiki_page_name": "יוסף גלייט"
   },
@@ -7548,6 +8019,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 6130,
     "wiki_page_name": "יוסף טסלר"
   },
@@ -7564,6 +8036,7 @@
     "birth_country": "אוסטריה",
     "height_cm": null,
     "foot": null,
+    "main_number": 6,
     "wiki_page_id": 12202,
     "wiki_page_name": "יוסף ליברמן"
   },
@@ -7580,6 +8053,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2013,
     "wiki_page_name": "יוסף מורדקוביץ"
   },
@@ -7596,6 +8070,7 @@
     "birth_country": "קפריסין",
     "height_cm": null,
     "foot": null,
+    "main_number": 25,
     "wiki_page_id": 2015,
     "wiki_page_name": "יוסף מרימוביץ'"
   },
@@ -7612,6 +8087,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 28759,
     "wiki_page_name": "יוסף עמרם"
   },
@@ -7628,6 +8104,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2021,
     "wiki_page_name": "יוסף פיזנטי"
   },
@@ -7644,6 +8121,7 @@
     "birth_country": "ברית המועצות",
     "height_cm": 177,
     "foot": 2,
+    "main_number": 6,
     "wiki_page_id": 2023,
     "wiki_page_name": "יורי שוקאנוב"
   },
@@ -7660,6 +8138,7 @@
     "birth_country": "הולנד",
     "height_cm": 181,
     "foot": null,
+    "main_number": 14,
     "wiki_page_id": 29637,
     "wiki_page_name": "יוריס ואן אובריים"
   },
@@ -7676,6 +8155,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 2,
     "wiki_page_id": 2025,
     "wiki_page_name": "יותם פנסו"
   },
@@ -7692,6 +8172,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2027,
     "wiki_page_name": "יזהר נוגיק"
   },
@@ -7708,6 +8189,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 2,
     "wiki_page_id": 2028,
     "wiki_page_name": "יחיאל אבן צור"
   },
@@ -7724,6 +8206,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2029,
     "wiki_page_name": "יחיאל חיאווי"
   },
@@ -7740,6 +8223,7 @@
     "birth_country": "ישראל",
     "height_cm": 180,
     "foot": 1,
+    "main_number": 9,
     "wiki_page_id": 2031,
     "wiki_page_name": "יניב עזרן"
   },
@@ -7756,6 +8240,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2033,
     "wiki_page_name": "ינקו גובי"
   },
@@ -7772,6 +8257,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2035,
     "wiki_page_name": "יעקב בריל"
   },
@@ -7788,6 +8274,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2037,
     "wiki_page_name": "יעקב גוזלי"
   },
@@ -7804,6 +8291,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2039,
     "wiki_page_name": "יעקב גרגיר"
   },
@@ -7820,6 +8308,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2044,
     "wiki_page_name": "יעקב ווגן"
   },
@@ -7836,6 +8325,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2046,
     "wiki_page_name": "יעקב וייסברוד"
   },
@@ -7852,6 +8342,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 11259,
     "wiki_page_name": "יעקב זליבנסקי"
   },
@@ -7868,6 +8359,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2048,
     "wiki_page_name": "יעקב חמצני"
   },
@@ -7884,6 +8376,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2050,
     "wiki_page_name": "יעקב יעקובי"
   },
@@ -7900,6 +8393,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2052,
     "wiki_page_name": "יעקב ישבינסקי"
   },
@@ -7916,6 +8410,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 3,
     "wiki_page_id": 2054,
     "wiki_page_name": "יעקב כהן"
   },
@@ -7932,6 +8427,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 12692,
     "wiki_page_name": "יעקב מכליס"
   },
@@ -7948,6 +8444,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 9,
     "wiki_page_id": 2056,
     "wiki_page_name": "יעקב נומדר"
   },
@@ -7964,6 +8461,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2058,
     "wiki_page_name": "יעקב פלנצמן"
   },
@@ -7980,6 +8478,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2060,
     "wiki_page_name": "יעקב פרץ"
   },
@@ -7996,6 +8495,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2062,
     "wiki_page_name": "יעקב קסטנבוים"
   },
@@ -8012,6 +8512,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 2,
     "wiki_page_id": 2064,
     "wiki_page_name": "יפתח הלוי"
   },
@@ -8028,6 +8529,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 15,
     "wiki_page_id": 2066,
     "wiki_page_name": "יצחק בלחסן"
   },
@@ -8044,6 +8546,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2068,
     "wiki_page_name": "יצחק גוזלאן"
   },
@@ -8060,6 +8563,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2070,
     "wiki_page_name": "יצחק לוי"
   },
@@ -8076,6 +8580,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 13537,
     "wiki_page_name": "יצחק מאוזנר"
   },
@@ -8092,6 +8597,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2072,
     "wiki_page_name": "יצחק נחמיאס"
   },
@@ -8108,6 +8614,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2074,
     "wiki_page_name": "יצחק פוסטולסקי"
   },
@@ -8124,6 +8631,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2076,
     "wiki_page_name": "יצחק פלשל"
   },
@@ -8140,6 +8648,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2078,
     "wiki_page_name": "יצחק רוקבן"
   },
@@ -8156,6 +8665,7 @@
     "birth_country": "פולין",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2080,
     "wiki_page_name": "יצחק שניאור"
   },
@@ -8172,6 +8682,7 @@
     "birth_country": "ישראל",
     "height_cm": 185,
     "foot": null,
+    "main_number": 30,
     "wiki_page_id": 2082,
     "wiki_page_name": "יקיר שינה"
   },
@@ -8188,6 +8699,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 15,
     "wiki_page_id": 2084,
     "wiki_page_name": "ירון גוזלי"
   },
@@ -8204,6 +8716,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 14,
     "wiki_page_id": 2086,
     "wiki_page_name": "ירון דרורי"
   },
@@ -8220,6 +8733,7 @@
     "birth_country": "גאנה",
     "height_cm": 180,
     "foot": null,
+    "main_number": 18,
     "wiki_page_id": 2092,
     "wiki_page_name": "ישמעאל אדו"
   },
@@ -8236,6 +8750,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2094,
     "wiki_page_name": "ישראל אייזנמן"
   },
@@ -8252,6 +8767,7 @@
     "birth_country": "פולין",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 12200,
     "wiki_page_name": "ישראל אלסנר"
   },
@@ -8268,6 +8784,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 21,
     "wiki_page_id": 2096,
     "wiki_page_name": "ישראל חיים"
   },
@@ -8284,6 +8801,7 @@
     "birth_country": "פולין",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2098,
     "wiki_page_name": "ישראל חליבנר"
   },
@@ -8300,6 +8818,7 @@
     "birth_country": "ישראל",
     "height_cm": 178,
     "foot": 2,
+    "main_number": 17,
     "wiki_page_id": 2102,
     "wiki_page_name": "כפיר אדרי"
   },
@@ -8316,6 +8835,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2107,
     "wiki_page_name": "כץ"
   },
@@ -8332,6 +8852,7 @@
     "birth_country": "ארגנטינה",
     "height_cm": 169,
     "foot": 1,
+    "main_number": 28,
     "wiki_page_id": 2109,
     "wiki_page_name": "כריסטיאן באטוקיו"
   },
@@ -8348,6 +8869,7 @@
     "birth_country": "בלגיה",
     "height_cm": 177,
     "foot": null,
+    "main_number": 17,
     "wiki_page_id": 49743,
     "wiki_page_name": "כריסטיאן בליץ'"
   },
@@ -8364,6 +8886,7 @@
     "birth_country": "אורוגוואי",
     "height_cm": null,
     "foot": 1,
+    "main_number": 6,
     "wiki_page_id": 2113,
     "wiki_page_name": "כריסטיאן גונסאלס"
   },
@@ -8380,6 +8903,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2114,
     "wiki_page_name": "לאון קונסטנטינובסקי"
   },
@@ -8396,6 +8920,7 @@
     "birth_country": "אוסטריה",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 14887,
     "wiki_page_name": "לאיוש הס"
   },
@@ -8412,6 +8937,7 @@
     "birth_country": "ישראל",
     "height_cm": 185,
     "foot": null,
+    "main_number": 59,
     "wiki_page_id": 56305,
     "wiki_page_name": "לוטם אסרס"
   },
@@ -8428,6 +8954,7 @@
     "birth_country": "ישראל",
     "height_cm": 178,
     "foot": null,
+    "main_number": 16,
     "wiki_page_id": 2118,
     "wiki_page_name": "ליאור ג'אן"
   },
@@ -8444,6 +8971,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 5,
     "wiki_page_id": 2120,
     "wiki_page_name": "ליאור רוזנטל"
   },
@@ -8460,6 +8988,7 @@
     "birth_country": "אנגולה",
     "height_cm": 178,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 6168,
     "wiki_page_name": "ליטו וידיגאל"
   },
@@ -8476,6 +9005,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 11,
     "wiki_page_id": 2122,
     "wiki_page_name": "לירון בסיס"
   },
@@ -8492,6 +9022,7 @@
     "birth_country": "ישראל",
     "height_cm": 178,
     "foot": null,
+    "main_number": 24,
     "wiki_page_id": 2124,
     "wiki_page_name": "לירון דיאמנט"
   },
@@ -8508,6 +9039,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2126,
     "wiki_page_name": "לירן זיגל"
   },
@@ -8524,6 +9056,7 @@
     "birth_country": "ישראל",
     "height_cm": 173,
     "foot": 1,
+    "main_number": 15,
     "wiki_page_id": 2128,
     "wiki_page_name": "לירן כהן"
   },
@@ -8540,6 +9073,7 @@
     "birth_country": "ישראל",
     "height_cm": 193,
     "foot": 1,
+    "main_number": 1,
     "wiki_page_id": 2130,
     "wiki_page_name": "לירן שטראובר"
   },
@@ -8556,6 +9090,7 @@
     "birth_country": "ניגריה",
     "height_cm": 194,
     "foot": null,
+    "main_number": 23,
     "wiki_page_id": 2133,
     "wiki_page_name": "לנרי קהינדה"
   },
@@ -8572,6 +9107,7 @@
     "birth_country": "קונגו",
     "height_cm": 177,
     "foot": 2,
+    "main_number": 13,
     "wiki_page_id": 2135,
     "wiki_page_name": "מאוויס צ'יבוטה"
   },
@@ -8588,6 +9124,7 @@
     "birth_country": "קמרון",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 14687,
     "wiki_page_name": "מאוסו אמבסה"
   },
@@ -8604,6 +9141,7 @@
     "birth_country": "ישראל",
     "height_cm": 176,
     "foot": 1,
+    "main_number": 11,
     "wiki_page_id": 2137,
     "wiki_page_name": "מאור בוזגלו"
   },
@@ -8620,6 +9158,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 25,
     "wiki_page_id": 2139,
     "wiki_page_name": "מאור חלבי"
   },
@@ -8636,6 +9175,7 @@
     "birth_country": "צ'ילה",
     "height_cm": 175,
     "foot": 2,
+    "main_number": 2,
     "wiki_page_id": 2144,
     "wiki_page_name": "מאוריסיו ארוס"
   },
@@ -8652,6 +9192,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 2,
     "wiki_page_id": 2146,
     "wiki_page_name": "מאיר חנוכה"
   },
@@ -8668,6 +9209,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2150,
     "wiki_page_name": "מאיר מורי"
   },
@@ -8684,6 +9226,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2159,
     "wiki_page_name": "מאיר קרני"
   },
@@ -8700,6 +9243,7 @@
     "birth_country": "ברזיל",
     "height_cm": 188,
     "foot": null,
+    "main_number": 23,
     "wiki_page_id": 2161,
     "wiki_page_name": "מארסיו ג'ובאניני"
   },
@@ -8716,6 +9260,7 @@
     "birth_country": "יוגוסלביה",
     "height_cm": 188,
     "foot": null,
+    "main_number": 9,
     "wiki_page_id": 2163,
     "wiki_page_name": "מהו קודרו"
   },
@@ -8732,6 +9277,7 @@
     "birth_country": "ישראל",
     "height_cm": 181,
     "foot": 3,
+    "main_number": 9,
     "wiki_page_id": 2165,
     "wiki_page_name": "מהראן ראדי"
   },
@@ -8748,6 +9294,7 @@
     "birth_country": "ישראל",
     "height_cm": 182,
     "foot": 1,
+    "main_number": 13,
     "wiki_page_id": 2167,
     "wiki_page_name": "מואנס דאבור"
   },
@@ -8764,6 +9311,7 @@
     "birth_country": "גינאה",
     "height_cm": 193,
     "foot": null,
+    "main_number": 5,
     "wiki_page_id": 49430,
     "wiki_page_name": "מוחמד עלי קמארה"
   },
@@ -8780,6 +9328,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": 1,
+    "main_number": 8,
     "wiki_page_id": 2169,
     "wiki_page_name": "מוטי איווניר"
   },
@@ -8796,6 +9345,7 @@
     "birth_country": "סנגל",
     "height_cm": 183,
     "foot": 1,
+    "main_number": 18,
     "wiki_page_id": 2171,
     "wiki_page_name": "מוסא קונאטה"
   },
@@ -8812,6 +9362,7 @@
     "birth_country": "סנגל",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2173,
     "wiki_page_name": "מחטר נדאיה"
   },
@@ -8828,6 +9379,7 @@
     "birth_country": "ישראל",
     "height_cm": 182,
     "foot": null,
+    "main_number": 39,
     "wiki_page_id": 49867,
     "wiki_page_name": "מחמוד עוויסאת"
   },
@@ -8844,6 +9396,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 31,
     "wiki_page_id": 51499,
     "wiki_page_name": "מייק חן"
   },
@@ -8860,6 +9413,7 @@
     "birth_country": "ניגריה",
     "height_cm": 185,
     "foot": null,
+    "main_number": 20,
     "wiki_page_id": 2177,
     "wiki_page_name": "מייקל אמנלו"
   },
@@ -8876,6 +9430,7 @@
     "birth_country": "ברית המועצות",
     "height_cm": 180,
     "foot": null,
+    "main_number": 6,
     "wiki_page_id": 2179,
     "wiki_page_name": "מיכאל אוסינוב"
   },
@@ -8892,6 +9447,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2181,
     "wiki_page_name": "מיכאל בן הרוש"
   },
@@ -8908,6 +9464,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2183,
     "wiki_page_name": "מיכאל גרשוביץ'"
   },
@@ -8924,6 +9481,7 @@
     "birth_country": "מצרים",
     "height_cm": null,
     "foot": null,
+    "main_number": 1,
     "wiki_page_id": 2185,
     "wiki_page_name": "מיכאל קדוש"
   },
@@ -8940,6 +9498,7 @@
     "birth_country": "יוגוסלביה",
     "height_cm": 187,
     "foot": null,
+    "main_number": 6,
     "wiki_page_id": 2187,
     "wiki_page_name": "מילאן מרדקוביץ'"
   },
@@ -8956,6 +9515,7 @@
     "birth_country": "יוגוסלביה",
     "height_cm": 181,
     "foot": 1,
+    "main_number": 6,
     "wiki_page_id": 2189,
     "wiki_page_name": "מילאן מרטינוביץ'"
   },
@@ -8972,6 +9532,7 @@
     "birth_country": "אוקראינה",
     "height_cm": 175,
     "foot": null,
+    "main_number": 16,
     "wiki_page_id": 12132,
     "wiki_page_name": "מילה גינזבורג"
   },
@@ -8988,6 +9549,7 @@
     "birth_country": "אנגולה",
     "height_cm": 170,
     "foot": null,
+    "main_number": 17,
     "wiki_page_id": 35704,
     "wiki_page_name": "מילסון"
   },
@@ -9004,6 +9566,7 @@
     "birth_country": "קריית אתא",
     "height_cm": null,
     "foot": null,
+    "main_number": 10,
     "wiki_page_id": 2194,
     "wiki_page_name": "מיקי בן שיטרית"
   },
@@ -9020,6 +9583,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 11,
     "wiki_page_id": 2196,
     "wiki_page_name": "מיקי כהן"
   },
@@ -9036,6 +9600,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2198,
     "wiki_page_name": "מיקי מיכאלי"
   },
@@ -9052,6 +9617,7 @@
     "birth_country": "פולין",
     "height_cm": 186,
     "foot": null,
+    "main_number": 23,
     "wiki_page_id": 2200,
     "wiki_page_name": "מירוסלאב טרזציאק"
   },
@@ -9068,6 +9634,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 36,
     "wiki_page_id": 56303,
     "wiki_page_name": "מישל נחמיאס"
   },
@@ -9084,6 +9651,7 @@
     "birth_country": "ספרד",
     "height_cm": 175,
     "foot": null,
+    "main_number": 3,
     "wiki_page_id": 2202,
     "wiki_page_name": "מנואל אורטיז"
   },
@@ -9100,6 +9668,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 11231,
     "wiki_page_name": "מנחם חרש"
   },
@@ -9116,6 +9685,7 @@
     "birth_country": "קפריסין",
     "height_cm": null,
     "foot": null,
+    "main_number": 8,
     "wiki_page_id": 12199,
     "wiki_page_name": "מנחם מרימוביץ'"
   },
@@ -9132,6 +9702,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2203,
     "wiki_page_name": "מנחם נויהוז"
   },
@@ -9148,6 +9719,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2205,
     "wiki_page_name": "מנחם שפירא"
   },
@@ -9164,6 +9736,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 11,
     "wiki_page_id": 2207,
     "wiki_page_name": "מני בסון"
   },
@@ -9180,6 +9753,7 @@
     "birth_country": "ישראל",
     "height_cm": 176,
     "foot": 1,
+    "main_number": 12,
     "wiki_page_id": 2209,
     "wiki_page_name": "מני לוי"
   },
@@ -9196,6 +9770,7 @@
     "birth_country": null,
     "height_cm": 184,
     "foot": null,
+    "main_number": 6,
     "wiki_page_id": 2211,
     "wiki_page_name": "מנשה שמעונוב"
   },
@@ -9212,6 +9787,7 @@
     "birth_country": "אוקראינה",
     "height_cm": 182,
     "foot": 2,
+    "main_number": 35,
     "wiki_page_id": 14157,
     "wiki_page_name": "מקסים גרצ'קין"
   },
@@ -9228,6 +9804,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 13591,
     "wiki_page_name": "מרדכי פצנובסקי"
   },
@@ -9244,6 +9821,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2213,
     "wiki_page_name": "מרסל כהן"
   },
@@ -9260,6 +9838,7 @@
     "birth_country": "ברזיל",
     "height_cm": 181,
     "foot": 1,
+    "main_number": 29,
     "wiki_page_id": 2215,
     "wiki_page_name": "מרסלו דוס סנטוס"
   },
@@ -9276,6 +9855,7 @@
     "birth_country": "פולין",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 12043,
     "wiki_page_name": "מרק פצנובסקי"
   },
@@ -9292,6 +9872,7 @@
     "birth_country": "ישראל",
     "height_cm": 183,
     "foot": null,
+    "main_number": 13,
     "wiki_page_id": 2219,
     "wiki_page_name": "מרקו בלבול"
   },
@@ -9308,6 +9889,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 31244,
     "wiki_page_name": "משה אורנשטיין"
   },
@@ -9324,6 +9906,7 @@
     "birth_country": "ישראל",
     "height_cm": 177,
     "foot": null,
+    "main_number": 9,
     "wiki_page_id": 2221,
     "wiki_page_name": "משה ביטון"
   },
@@ -9340,6 +9923,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2223,
     "wiki_page_name": "משה בלייברג"
   },
@@ -9356,6 +9940,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2225,
     "wiki_page_name": "משה בן נון"
   },
@@ -9372,6 +9957,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1649,
     "wiki_page_name": "משה ברוקס"
   },
@@ -9388,6 +9974,7 @@
     "birth_country": "ישראל",
     "height_cm": 180,
     "foot": null,
+    "main_number": 14,
     "wiki_page_id": 2229,
     "wiki_page_name": "משה גלאם"
   },
@@ -9404,6 +9991,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 9,
     "wiki_page_id": 2231,
     "wiki_page_name": "משה גריאני"
   },
@@ -9420,6 +10008,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2233,
     "wiki_page_name": "משה וולפריד"
   },
@@ -9436,6 +10025,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2235,
     "wiki_page_name": "משה ישראלי"
   },
@@ -9452,6 +10042,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 13487,
     "wiki_page_name": "משה לבוק"
   },
@@ -9468,6 +10059,7 @@
     "birth_country": "ישראל",
     "height_cm": 176,
     "foot": 2,
+    "main_number": 23,
     "wiki_page_id": 2237,
     "wiki_page_name": "משה לוגסי"
   },
@@ -9484,6 +10076,7 @@
     "birth_country": "ארץ ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 12885,
     "wiki_page_name": "משה ליטבק"
   },
@@ -9500,6 +10093,7 @@
     "birth_country": "ישראל",
     "height_cm": 179,
     "foot": 1,
+    "main_number": 5,
     "wiki_page_id": 2239,
     "wiki_page_name": "משה מישאלוב"
   },
@@ -9516,6 +10110,7 @@
     "birth_country": null,
     "height_cm": 189,
     "foot": null,
+    "main_number": 1,
     "wiki_page_id": 2241,
     "wiki_page_name": "משה מרכוס"
   },
@@ -9532,6 +10127,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2243,
     "wiki_page_name": "משה עסיס"
   },
@@ -9548,6 +10144,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 10,
     "wiki_page_id": 2248,
     "wiki_page_name": "משה שוויצר"
   },
@@ -9564,6 +10161,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 21,
     "wiki_page_id": 2255,
     "wiki_page_name": "מתן לוטטי"
   },
@@ -9580,6 +10178,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 30766,
     "wiki_page_name": "נדב אגאייב"
   },
@@ -9596,6 +10195,7 @@
     "birth_country": "ניגריה",
     "height_cm": 182,
     "foot": 1,
+    "main_number": 40,
     "wiki_page_id": 2257,
     "wiki_page_name": "נוסא איגיבור"
   },
@@ -9612,6 +10212,7 @@
     "birth_country": "ישראל",
     "height_cm": 176,
     "foot": null,
+    "main_number": 21,
     "wiki_page_id": 49399,
     "wiki_page_name": "נועם בן הרוש"
   },
@@ -9628,6 +10229,7 @@
     "birth_country": null,
     "height_cm": 175,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 13608,
     "wiki_page_name": "נועם כהן"
   },
@@ -9644,6 +10246,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 45,
     "wiki_page_id": 65384,
     "wiki_page_name": "נועם לוי"
   },
@@ -9660,6 +10263,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 24,
     "wiki_page_id": 63610,
     "wiki_page_name": "נועם שוורץ"
   },
@@ -9676,6 +10280,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 5,
     "wiki_page_id": 2261,
     "wiki_page_name": "נח רזניק"
   },
@@ -9692,6 +10297,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 49,
     "wiki_page_id": 18613,
     "wiki_page_name": "ניב ברקוביץ"
   },
@@ -9708,6 +10314,7 @@
     "birth_country": "ברזיל",
     "height_cm": 187,
     "foot": 2,
+    "main_number": 4,
     "wiki_page_id": 2263,
     "wiki_page_name": "ניבאלדו בטיסטה סנטנה"
   },
@@ -9724,6 +10331,7 @@
     "birth_country": "קונגו",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 1544,
     "wiki_page_name": "נינבה אמפאטי"
   },
@@ -9740,6 +10348,7 @@
     "birth_country": "ישראל",
     "height_cm": 180,
     "foot": null,
+    "main_number": 5,
     "wiki_page_id": 2267,
     "wiki_page_name": "ניסו קפילוטו"
   },
@@ -9756,6 +10365,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 4,
     "wiki_page_id": 2269,
     "wiki_page_name": "ניסים בכר"
   },
@@ -9772,6 +10382,7 @@
     "birth_country": "אנגליה",
     "height_cm": 186,
     "foot": 2,
+    "main_number": 11,
     "wiki_page_id": 2271,
     "wiki_page_name": "ניק בלקמן"
   },
@@ -9788,6 +10399,7 @@
     "birth_country": "יוגוסלביה",
     "height_cm": 176,
     "foot": 1,
+    "main_number": 24,
     "wiki_page_id": 2275,
     "wiki_page_name": "ניקולה מיטרוביץ'"
   },
@@ -9804,6 +10416,7 @@
     "birth_country": "ישראל",
     "height_cm": 196,
     "foot": null,
+    "main_number": 55,
     "wiki_page_id": 30328,
     "wiki_page_name": "ניר ביטון"
   },
@@ -9820,6 +10433,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 6136,
     "wiki_page_name": "ניר לוין"
   },
@@ -9836,6 +10450,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2283,
     "wiki_page_name": "ניר שרצקי"
   },
@@ -9852,6 +10467,7 @@
     "birth_country": "סרביה",
     "height_cm": 190,
     "foot": null,
+    "main_number": 18,
     "wiki_page_id": 44078,
     "wiki_page_name": "נמניה סטואיץ'"
   },
@@ -9868,6 +10484,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 11,
     "wiki_page_id": 2285,
     "wiki_page_name": "נצח מסובי"
   },
@@ -9884,6 +10501,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 12021,
     "wiki_page_name": "נתן פנץ"
   },
@@ -9900,6 +10518,7 @@
     "birth_country": "יוגוסלביה",
     "height_cm": 187,
     "foot": 1,
+    "main_number": 17,
     "wiki_page_id": 2287,
     "wiki_page_name": "סאבו פאביצ'ביץ'"
   },
@@ -9916,6 +10535,7 @@
     "birth_country": "ישראל",
     "height_cm": 180,
     "foot": 2,
+    "main_number": 3,
     "wiki_page_id": 2289,
     "wiki_page_name": "סאלם אבו סיאם"
   },
@@ -9932,6 +10552,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": 1,
+    "main_number": 55,
     "wiki_page_id": 2292,
     "wiki_page_name": "סהר חסון"
   },
@@ -9948,6 +10569,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 12,
     "wiki_page_id": 2293,
     "wiki_page_name": "סוהיל ארמלי"
   },
@@ -9964,6 +10586,7 @@
     "birth_country": "בורקינה פאסו",
     "height_cm": 185,
     "foot": null,
+    "main_number": 27,
     "wiki_page_id": 63086,
     "wiki_page_name": "סומאילה טאסמבדו"
   },
@@ -9980,6 +10603,7 @@
     "birth_country": "חוף השנהב",
     "height_cm": 187,
     "foot": null,
+    "main_number": 45,
     "wiki_page_id": 2295,
     "wiki_page_name": "סטיב גוהורי"
   },
@@ -9996,6 +10620,7 @@
     "birth_country": "ישראל",
     "height_cm": 184,
     "foot": null,
+    "main_number": 34,
     "wiki_page_id": 35706,
     "wiki_page_name": "סייד אבו פרחי"
   },
@@ -10012,6 +10637,7 @@
     "birth_country": null,
     "height_cm": 160,
     "foot": null,
+    "main_number": 10,
     "wiki_page_id": 12188,
     "wiki_page_name": "סימון אלמביק"
   },
@@ -10028,6 +10654,7 @@
     "birth_country": "קרואטיה",
     "height_cm": 191,
     "foot": null,
+    "main_number": 23,
     "wiki_page_id": 45000,
     "wiki_page_name": "סימון סלוגה"
   },
@@ -10044,6 +10671,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 13869,
     "wiki_page_name": "סיקה שוורץ"
   },
@@ -10060,6 +10688,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 6138,
     "wiki_page_name": "סלבוליו סטנקוביץ"
   },
@@ -10076,6 +10705,7 @@
     "birth_country": "יוגוסלביה",
     "height_cm": 191,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 6173,
     "wiki_page_name": "סלבישה יוקאנוביץ'"
   },
@@ -10092,6 +10722,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2299,
     "wiki_page_name": "סמי צרפתי"
   },
@@ -10108,6 +10739,7 @@
     "birth_country": "ניגריה",
     "height_cm": 178,
     "foot": null,
+    "main_number": 7,
     "wiki_page_id": 35386,
     "wiki_page_name": "סמסון גודווין"
   },
@@ -10124,6 +10756,7 @@
     "birth_country": "טרינידד וטובגו",
     "height_cm": 178,
     "foot": 1,
+    "main_number": 7,
     "wiki_page_id": 2307,
     "wiki_page_name": "סקוט סילי"
   },
@@ -10140,6 +10773,7 @@
     "birth_country": "ישראל",
     "height_cm": 190,
     "foot": null,
+    "main_number": 4,
     "wiki_page_id": 44343,
     "wiki_page_name": "סתיו למקין"
   },
@@ -10156,6 +10790,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 20,
     "wiki_page_id": 2309,
     "wiki_page_name": "עדי סלוניקי"
   },
@@ -10172,6 +10807,7 @@
     "birth_country": "ישראל",
     "height_cm": 185,
     "foot": 1,
+    "main_number": 5,
     "wiki_page_id": 2311,
     "wiki_page_name": "עדן בן בסט"
   },
@@ -10188,6 +10824,7 @@
     "birth_country": "ישראל",
     "height_cm": 178,
     "foot": null,
+    "main_number": 8,
     "wiki_page_id": 2315,
     "wiki_page_name": "עודד מכנס"
   },
@@ -10204,6 +10841,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 19,
     "wiki_page_id": 2317,
     "wiki_page_name": "עוז יפרח"
   },
@@ -10220,6 +10858,7 @@
     "birth_country": "ישראל",
     "height_cm": 170,
     "foot": 3,
+    "main_number": 27,
     "wiki_page_id": 2319,
     "wiki_page_name": "עוז ראלי"
   },
@@ -10236,6 +10875,7 @@
     "birth_country": "ישראל",
     "height_cm": 178,
     "foot": 2,
+    "main_number": 7,
     "wiki_page_id": 2321,
     "wiki_page_name": "עומר אצילי"
   },
@@ -10252,6 +10892,7 @@
     "birth_country": "ישראל",
     "height_cm": 178,
     "foot": 1,
+    "main_number": 27,
     "wiki_page_id": 2323,
     "wiki_page_name": "עומר ורד"
   },
@@ -10268,6 +10909,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 1,
     "wiki_page_id": 13606,
     "wiki_page_name": "עומר כץ"
   },
@@ -10284,6 +10926,7 @@
     "birth_country": "ישראל",
     "height_cm": 180,
     "foot": 3,
+    "main_number": 20,
     "wiki_page_id": 2324,
     "wiki_page_name": "עומר פרץ"
   },
@@ -10300,6 +10943,7 @@
     "birth_country": "ישראל",
     "height_cm": 180,
     "foot": 1,
+    "main_number": 29,
     "wiki_page_id": 2326,
     "wiki_page_name": "עומרי אלטמן"
   },
@@ -10316,6 +10960,7 @@
     "birth_country": "ישראל",
     "height_cm": 185,
     "foot": 2,
+    "main_number": 20,
     "wiki_page_id": 2328,
     "wiki_page_name": "עומרי בן הרוש"
   },
@@ -10332,6 +10977,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 17,
     "wiki_page_id": 2330,
     "wiki_page_name": "עומרי רון"
   },
@@ -10348,6 +10994,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 30,
     "wiki_page_id": 2332,
     "wiki_page_name": "עומרי שקל"
   },
@@ -10364,6 +11011,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2334,
     "wiki_page_name": "עופר אלקבץ"
   },
@@ -10380,6 +11028,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 3,
     "wiki_page_id": 2338,
     "wiki_page_name": "עופר לוי"
   },
@@ -10396,6 +11045,7 @@
     "birth_country": "ישראל",
     "height_cm": 185,
     "foot": null,
+    "main_number": 12,
     "wiki_page_id": 2340,
     "wiki_page_name": "עופר מזרחי"
   },
@@ -10412,6 +11062,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 23439,
     "wiki_page_name": "עופר מזרחי (הקשר)"
   },
@@ -10428,6 +11079,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2342,
     "wiki_page_name": "עופר נמני"
   },
@@ -10444,6 +11096,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2344,
     "wiki_page_name": "עזרא עוזרי"
   },
@@ -10460,6 +11113,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2347,
     "wiki_page_name": "עזרא צפדיה"
   },
@@ -10476,6 +11130,7 @@
     "birth_country": "ישראל",
     "height_cm": 178,
     "foot": null,
+    "main_number": 48,
     "wiki_page_id": 44561,
     "wiki_page_name": "עידו עולי"
   },
@@ -10492,6 +11147,7 @@
     "birth_country": "ישראל",
     "height_cm": 175,
     "foot": null,
+    "main_number": 25,
     "wiki_page_id": 2349,
     "wiki_page_name": "עידן ביטון"
   },
@@ -10508,6 +11164,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 38,
     "wiki_page_id": 45029,
     "wiki_page_name": "עידן וינברג"
   },
@@ -10524,6 +11181,7 @@
     "birth_country": "ישראל",
     "height_cm": 194,
     "foot": null,
+    "main_number": 70,
     "wiki_page_id": 46039,
     "wiki_page_name": "עידן טראו"
   },
@@ -10540,6 +11198,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 60,
     "wiki_page_id": 50751,
     "wiki_page_name": "עילאי בן סימון"
   },
@@ -10556,6 +11215,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 35,
     "wiki_page_id": 35506,
     "wiki_page_name": "עילאי תומר"
   },
@@ -10572,6 +11232,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2350,
     "wiki_page_name": "עמוס זלוטולוב"
   },
@@ -10588,6 +11249,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2352,
     "wiki_page_name": "עמי גואטה"
   },
@@ -10604,6 +11266,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 22,
     "wiki_page_id": 2354,
     "wiki_page_name": "עמי רוזנברג"
   },
@@ -10620,6 +11283,7 @@
     "birth_country": "ישראל",
     "height_cm": 182,
     "foot": null,
+    "main_number": 9,
     "wiki_page_id": 2356,
     "wiki_page_name": "עמיר תורג'מן"
   },
@@ -10636,6 +11300,7 @@
     "birth_country": "ישראל",
     "height_cm": 178,
     "foot": null,
+    "main_number": 18,
     "wiki_page_id": 2358,
     "wiki_page_name": "עמירן שקלים"
   },
@@ -10652,6 +11317,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 25,
     "wiki_page_id": 17745,
     "wiki_page_name": "עמית גלזר"
   },
@@ -10668,6 +11334,7 @@
     "birth_country": "זמביה",
     "height_cm": 176,
     "foot": null,
+    "main_number": 24,
     "wiki_page_id": 2362,
     "wiki_page_name": "עמנואל מאיוקה"
   },
@@ -10684,6 +11351,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 1,
     "wiki_page_id": 2365,
     "wiki_page_name": "עמנואל שוורץ"
   },
@@ -10700,6 +11368,7 @@
     "birth_country": null,
     "height_cm": 173,
     "foot": null,
+    "main_number": 2,
     "wiki_page_id": 2370,
     "wiki_page_name": "ענבר מוספי"
   },
@@ -10716,6 +11385,7 @@
     "birth_country": "ישראל",
     "height_cm": 180,
     "foot": 1,
+    "main_number": 7,
     "wiki_page_id": 2373,
     "wiki_page_name": "ערן זהבי"
   },
@@ -10732,6 +11402,7 @@
     "birth_country": "ישראל",
     "height_cm": 179,
     "foot": null,
+    "main_number": 17,
     "wiki_page_id": 2375,
     "wiki_page_name": "ערן לוי"
   },
@@ -10748,6 +11419,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": 2,
+    "main_number": 4,
     "wiki_page_id": 2377,
     "wiki_page_name": "פאדי נג'אר"
   },
@@ -10764,6 +11436,7 @@
     "birth_country": "פורטוגל",
     "height_cm": 177,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 6176,
     "wiki_page_name": "פאולו סוזה"
   },
@@ -10780,6 +11453,7 @@
     "birth_country": "ספרד",
     "height_cm": 178,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 6178,
     "wiki_page_name": "פאקו אייסטאראן"
   },
@@ -10796,6 +11470,7 @@
     "birth_country": "חוף השנהב",
     "height_cm": null,
     "foot": 1,
+    "main_number": 18,
     "wiki_page_id": 19970,
     "wiki_page_name": "פארפה גויאגון"
   },
@@ -10812,6 +11487,7 @@
     "birth_country": "גאנה",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 16903,
     "wiki_page_name": "פוקו קוג'ו"
   },
@@ -10828,6 +11504,7 @@
     "birth_country": "הולנד",
     "height_cm": 175,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 6182,
     "wiki_page_name": "פיטר בוס"
   },
@@ -10844,6 +11521,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2381,
     "wiki_page_name": "פיני דרורי"
   },
@@ -10860,6 +11538,7 @@
     "birth_country": "ישראל",
     "height_cm": 175,
     "foot": null,
+    "main_number": 12,
     "wiki_page_id": 2383,
     "wiki_page_name": "פליקס חלפון"
   },
@@ -10876,6 +11555,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2385,
     "wiki_page_name": "פסח"
   },
@@ -10892,6 +11572,7 @@
     "birth_country": "סרביה",
     "height_cm": 191,
     "foot": 1,
+    "main_number": 95,
     "wiki_page_id": 2387,
     "wiki_page_name": "פרדראג ראיקוביץ'"
   },
@@ -10908,6 +11589,7 @@
     "birth_country": "הונגריה",
     "height_cm": null,
     "foot": null,
+    "main_number": 12,
     "wiki_page_id": 11257,
     "wiki_page_name": "פרי נויפלד"
   },
@@ -10924,6 +11606,7 @@
     "birth_country": "אוסטריה",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 12098,
     "wiki_page_name": "פרידריך דוננפלד"
   },
@@ -10940,6 +11623,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": 1,
+    "main_number": 40,
     "wiki_page_id": 11285,
     "wiki_page_name": "פרינס תומאס"
   },
@@ -10956,6 +11640,7 @@
     "birth_country": "ארגנטינה",
     "height_cm": 180,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2392,
     "wiki_page_name": "פרננדו פליגמן"
   },
@@ -10972,6 +11657,7 @@
     "birth_country": "הונגריה",
     "height_cm": 186,
     "foot": null,
+    "main_number": 29,
     "wiki_page_id": 2394,
     "wiki_page_name": "פרנץ הורבאט"
   },
@@ -10988,6 +11674,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2400,
     "wiki_page_name": "צבי אייזנבוים"
   },
@@ -11004,6 +11691,7 @@
     "birth_country": "אוסטריה",
     "height_cm": null,
     "foot": null,
+    "main_number": 13,
     "wiki_page_id": 6143,
     "wiki_page_name": "צבי ארליך"
   },
@@ -11020,6 +11708,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 7,
     "wiki_page_id": 2402,
     "wiki_page_name": "צבי גורדון"
   },
@@ -11036,6 +11725,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2404,
     "wiki_page_name": "צבי היימן"
   },
@@ -11052,6 +11742,7 @@
     "birth_country": "גרמניה",
     "height_cm": null,
     "foot": null,
+    "main_number": 10,
     "wiki_page_id": 2407,
     "wiki_page_name": "צבי סטודינסקי"
   },
@@ -11068,6 +11759,7 @@
     "birth_country": "ארץ ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 7,
     "wiki_page_id": 12201,
     "wiki_page_name": "צבי פוקס"
   },
@@ -11084,6 +11776,7 @@
     "birth_country": "גרמניה",
     "height_cm": null,
     "foot": null,
+    "main_number": 5,
     "wiki_page_id": 2409,
     "wiki_page_name": "צביקה רוזן"
   },
@@ -11100,6 +11793,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 20,
     "wiki_page_id": 2413,
     "wiki_page_name": "צחי סלוק"
   },
@@ -11116,6 +11810,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2415,
     "wiki_page_name": "ציון כהן"
   },
@@ -11132,6 +11827,7 @@
     "birth_country": "ישראל",
     "height_cm": 180,
     "foot": null,
+    "main_number": 23,
     "wiki_page_id": 2417,
     "wiki_page_name": "ציון צמח"
   },
@@ -11148,6 +11844,7 @@
     "birth_country": "ניגריה",
     "height_cm": 173,
     "foot": 1,
+    "main_number": 10,
     "wiki_page_id": 2396,
     "wiki_page_name": "צ'יקו אופואדו"
   },
@@ -11164,6 +11861,7 @@
     "birth_country": "יוגוסלביה",
     "height_cm": 194,
     "foot": 1,
+    "main_number": 1,
     "wiki_page_id": 2419,
     "wiki_page_name": "קאלה דרשלר"
   },
@@ -11180,6 +11878,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 13,
     "wiki_page_id": 2420,
     "wiki_page_name": "קובי אבדייב"
   },
@@ -11196,6 +11895,7 @@
     "birth_country": "ישראל",
     "height_cm": 178,
     "foot": 1,
+    "main_number": 4,
     "wiki_page_id": 2422,
     "wiki_page_name": "קובי מוסא"
   },
@@ -11212,6 +11912,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 5,
     "wiki_page_id": 21670,
     "wiki_page_name": "קוסטל סולומון"
   },
@@ -11228,6 +11929,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 6,
     "wiki_page_id": 13442,
     "wiki_page_name": "קורט פלאצ'ק"
   },
@@ -11244,6 +11946,7 @@
     "birth_country": "פורטוגל",
     "height_cm": 171,
     "foot": 1,
+    "main_number": 70,
     "wiki_page_id": 35835,
     "wiki_page_name": "קיקו בונדוזו"
   },
@@ -11260,6 +11963,7 @@
     "birth_country": "קרואטיה",
     "height_cm": 177,
     "foot": null,
+    "main_number": 19,
     "wiki_page_id": 2427,
     "wiki_page_name": "קלאודיו וורקוביץ'"
   },
@@ -11276,6 +11980,7 @@
     "birth_country": "ישראל",
     "height_cm": 174,
     "foot": 1,
+    "main_number": 2,
     "wiki_page_id": 2431,
     "wiki_page_name": "קלמי סבן"
   },
@@ -11292,6 +11997,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2434,
     "wiki_page_name": "קלמן סופרין"
   },
@@ -11308,6 +12014,7 @@
     "birth_country": "סקוטלנד",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 61398,
     "wiki_page_name": "קני מילר"
   },
@@ -11324,6 +12031,7 @@
     "birth_country": "ונצואלה",
     "height_cm": 163,
     "foot": null,
+    "main_number": 10,
     "wiki_page_id": 49903,
     "wiki_page_name": "קרווין אנדרדה"
   },
@@ -11340,6 +12048,7 @@
     "birth_country": "ספרד",
     "height_cm": 185,
     "foot": 1,
+    "main_number": 31,
     "wiki_page_id": 2438,
     "wiki_page_name": "קרלוס גרסיה"
   },
@@ -11356,6 +12065,7 @@
     "birth_country": "שוודיה",
     "height_cm": 185,
     "foot": 1,
+    "main_number": 22,
     "wiki_page_id": 2441,
     "wiki_page_name": "ראדה פריצה"
   },
@@ -11372,6 +12082,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 16,
     "wiki_page_id": 2445,
     "wiki_page_name": "ראובן אלקבץ"
   },
@@ -11388,6 +12099,7 @@
     "birth_country": "ישראל",
     "height_cm": 173,
     "foot": 1,
+    "main_number": 21,
     "wiki_page_id": 1074,
     "wiki_page_name": "ראובן עובד"
   },
@@ -11404,6 +12116,7 @@
     "birth_country": "ברזיל",
     "height_cm": 186,
     "foot": 1,
+    "main_number": 4,
     "wiki_page_id": 2448,
     "wiki_page_name": "ראמון רומא"
   },
@@ -11420,6 +12133,7 @@
     "birth_country": "רומניה",
     "height_cm": 183,
     "foot": null,
+    "main_number": 11,
     "wiki_page_id": 32028,
     "wiki_page_name": "רארש אילייה"
   },
@@ -11436,6 +12150,7 @@
     "birth_country": "ישראל",
     "height_cm": 173,
     "foot": 1,
+    "main_number": 30,
     "wiki_page_id": 2452,
     "wiki_page_name": "רביד גזל"
   },
@@ -11452,6 +12167,7 @@
     "birth_country": "אירלנד",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 35710,
     "wiki_page_name": "רובי קין"
   },
@@ -11468,6 +12184,7 @@
     "birth_country": "פורטוגל",
     "height_cm": 175,
     "foot": 1,
+    "main_number": 14,
     "wiki_page_id": 2455,
     "wiki_page_name": "רובן מיקאל"
   },
@@ -11484,6 +12201,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 6145,
     "wiki_page_name": "רובן מרטינז"
   },
@@ -11500,6 +12218,7 @@
     "birth_country": "זמביה",
     "height_cm": 173,
     "foot": 1,
+    "main_number": 19,
     "wiki_page_id": 2459,
     "wiki_page_name": "רוברט ארנשואו"
   },
@@ -11516,6 +12235,7 @@
     "birth_country": "ג'מייקה",
     "height_cm": 170,
     "foot": 2,
+    "main_number": null,
     "wiki_page_id": 2305,
     "wiki_page_name": "רוברט סקארלט"
   },
@@ -11532,6 +12252,7 @@
     "birth_country": "קרואטיה",
     "height_cm": 186,
     "foot": 1,
+    "main_number": 44,
     "wiki_page_id": 2462,
     "wiki_page_name": "רוברטו פונצ'ץ"
   },
@@ -11548,6 +12269,7 @@
     "birth_country": "ארגנטינה",
     "height_cm": 180,
     "foot": null,
+    "main_number": 24,
     "wiki_page_id": 2468,
     "wiki_page_name": "רוברטו קולאוטי"
   },
@@ -11564,6 +12286,7 @@
     "birth_country": "צרפת",
     "height_cm": 180,
     "foot": 1,
+    "main_number": 7,
     "wiki_page_id": 2471,
     "wiki_page_name": "רודי חדד"
   },
@@ -11580,6 +12303,7 @@
     "birth_country": "צ'ילה",
     "height_cm": 175,
     "foot": 1,
+    "main_number": 18,
     "wiki_page_id": 2474,
     "wiki_page_name": "רודריגו גולדברג"
   },
@@ -11596,6 +12320,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2480,
     "wiki_page_name": "רוזנבוים"
   },
@@ -11612,6 +12337,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2483,
     "wiki_page_name": "רוטר"
   },
@@ -11628,6 +12354,7 @@
     "birth_country": "ישראל",
     "height_cm": 181,
     "foot": null,
+    "main_number": 37,
     "wiki_page_id": 41143,
     "wiki_page_name": "רוי נאוי"
   },
@@ -11644,6 +12371,7 @@
     "birth_country": null,
     "height_cm": 182,
     "foot": null,
+    "main_number": 21,
     "wiki_page_id": 2485,
     "wiki_page_name": "רון נחמן"
   },
@@ -11660,6 +12388,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2488,
     "wiki_page_name": "רוני באומן"
   },
@@ -11676,6 +12405,7 @@
     "birth_country": "ארצות הברית",
     "height_cm": 180,
     "foot": 2,
+    "main_number": 18,
     "wiki_page_id": 2491,
     "wiki_page_name": "רוני גפני"
   },
@@ -11692,6 +12422,7 @@
     "birth_country": "נורבגיה",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 57780,
     "wiki_page_name": "רוני דיילה"
   },
@@ -11708,6 +12439,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2495,
     "wiki_page_name": "רוני לוריה"
   },
@@ -11724,6 +12456,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2499,
     "wiki_page_name": "רוני סימנוביץ"
   },
@@ -11740,6 +12473,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2503,
     "wiki_page_name": "רוני צמח"
   },
@@ -11756,6 +12490,7 @@
     "birth_country": "בוליביה",
     "height_cm": 180,
     "foot": 1,
+    "main_number": 16,
     "wiki_page_id": 2507,
     "wiki_page_name": "רונלד ראלדס"
   },
@@ -11772,6 +12507,7 @@
     "birth_country": "ישראל",
     "height_cm": 176,
     "foot": 1,
+    "main_number": 77,
     "wiki_page_id": 2509,
     "wiki_page_name": "רוסלן ברסקי"
   },
@@ -11788,6 +12524,7 @@
     "birth_country": "ישראל",
     "height_cm": 182,
     "foot": 1,
+    "main_number": 19,
     "wiki_page_id": 2514,
     "wiki_page_name": "רועי דיין"
   },
@@ -11804,6 +12541,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 41,
     "wiki_page_id": 45031,
     "wiki_page_name": "רועי מגור"
   },
@@ -11820,6 +12558,7 @@
     "birth_country": "ישראל",
     "height_cm": 192,
     "foot": null,
+    "main_number": 90,
     "wiki_page_id": 35687,
     "wiki_page_name": "רועי משפתי"
   },
@@ -11836,6 +12575,7 @@
     "birth_country": "ישראל",
     "height_cm": 194,
     "foot": null,
+    "main_number": 50,
     "wiki_page_id": 42449,
     "wiki_page_name": "רועי עמדי"
   },
@@ -11852,6 +12592,7 @@
     "birth_country": "ישראל",
     "height_cm": 179,
     "foot": 2,
+    "main_number": 19,
     "wiki_page_id": 2517,
     "wiki_page_name": "רועי קהת"
   },
@@ -11868,6 +12609,7 @@
     "birth_country": "אנגליה",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 37035,
     "wiki_page_name": "רורי דלאפ"
   },
@@ -11884,6 +12626,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 52,
     "wiki_page_id": 18616,
     "wiki_page_name": "רותם יצקר"
   },
@@ -11900,6 +12643,7 @@
     "birth_country": "ישראל",
     "height_cm": 188,
     "foot": null,
+    "main_number": 13,
     "wiki_page_id": 37590,
     "wiki_page_name": "רז שלמה"
   },
@@ -11916,6 +12660,7 @@
     "birth_country": "בולגריה",
     "height_cm": null,
     "foot": null,
+    "main_number": 7,
     "wiki_page_id": 2519,
     "wiki_page_name": "רחמים טלבי"
   },
@@ -11932,6 +12677,7 @@
     "birth_country": "אתיופיה",
     "height_cm": 173,
     "foot": null,
+    "main_number": 42,
     "wiki_page_id": 2522,
     "wiki_page_name": "רחמים צ'קול"
   },
@@ -11948,6 +12694,7 @@
     "birth_country": "ישראל",
     "height_cm": 182,
     "foot": null,
+    "main_number": 5,
     "wiki_page_id": 2525,
     "wiki_page_name": "ריף פרץ"
   },
@@ -11964,6 +12711,7 @@
     "birth_country": "צרפת",
     "height_cm": 182,
     "foot": 2,
+    "main_number": 26,
     "wiki_page_id": 2528,
     "wiki_page_name": "רמי מארבאל"
   },
@@ -11980,6 +12728,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2531,
     "wiki_page_name": "רמי מרציאנו"
   },
@@ -11996,6 +12745,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 6146,
     "wiki_page_name": "רן בן שמעון"
   },
@@ -12012,6 +12762,7 @@
     "birth_country": null,
     "height_cm": 175,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2534,
     "wiki_page_name": "רן דז'ילובסקי"
   },
@@ -12028,6 +12779,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2536,
     "wiki_page_name": "רפי בן חמו"
   },
@@ -12044,6 +12796,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2538,
     "wiki_page_name": "רפי ברנס"
   },
@@ -12060,6 +12813,7 @@
     "birth_country": "ישראל",
     "height_cm": 169,
     "foot": 1,
+    "main_number": 7,
     "wiki_page_id": 2541,
     "wiki_page_name": "רפי דהן"
   },
@@ -12076,6 +12830,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 4,
     "wiki_page_id": 23528,
     "wiki_page_name": "רפי כהן (החלוץ)"
   },
@@ -12092,6 +12847,7 @@
     "birth_country": "ישראל",
     "height_cm": 189,
     "foot": null,
+    "main_number": 22,
     "wiki_page_id": 2544,
     "wiki_page_name": "רפי כהן (השוער)"
   },
@@ -12108,6 +12864,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 9,
     "wiki_page_id": 2547,
     "wiki_page_name": "רפי לוי"
   },
@@ -12124,6 +12881,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2554,
     "wiki_page_name": "שאול בן דוד"
   },
@@ -12140,6 +12898,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2557,
     "wiki_page_name": "שאול כהן"
   },
@@ -12156,6 +12915,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2560,
     "wiki_page_name": "שאול מתניה"
   },
@@ -12172,6 +12932,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2563,
     "wiki_page_name": "שאולי ציון"
   },
@@ -12188,6 +12949,7 @@
     "birth_country": "ישראל",
     "height_cm": 183,
     "foot": null,
+    "main_number": 1,
     "wiki_page_id": 2567,
     "wiki_page_name": "שביט אלימלך"
   },
@@ -12204,6 +12966,7 @@
     "birth_country": "ישראל",
     "height_cm": 173,
     "foot": 1,
+    "main_number": 13,
     "wiki_page_id": 2570,
     "wiki_page_name": "שגיא מזרחי"
   },
@@ -12220,6 +12983,7 @@
     "birth_country": "ישראל",
     "height_cm": 185,
     "foot": 1,
+    "main_number": 11,
     "wiki_page_id": 2573,
     "wiki_page_name": "שגיב יחזקאל"
   },
@@ -12236,6 +13000,7 @@
     "birth_country": "גאורגיה",
     "height_cm": 182,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 6187,
     "wiki_page_name": "שוטא ארבלדזה"
   },
@@ -12252,6 +13017,7 @@
     "birth_country": "ישראל",
     "height_cm": 179,
     "foot": 3,
+    "main_number": 28,
     "wiki_page_id": 2576,
     "wiki_page_name": "שון גולדברג"
   },
@@ -12268,6 +13034,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2579,
     "wiki_page_name": "שוקי דנישבסקי"
   },
@@ -12284,6 +13051,7 @@
     "birth_country": "ישראל",
     "height_cm": 180,
     "foot": 2,
+    "main_number": 20,
     "wiki_page_id": 2581,
     "wiki_page_name": "שוקי נגר"
   },
@@ -12300,6 +13068,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 12,
     "wiki_page_id": 2586,
     "wiki_page_name": "שחר בראל"
   },
@@ -12316,6 +13085,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 35,
     "wiki_page_id": 41138,
     "wiki_page_name": "שחר רוזן"
   },
@@ -12332,6 +13102,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2592,
     "wiki_page_name": "שטוב"
   },
@@ -12348,6 +13119,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2595,
     "wiki_page_name": "שי שגב"
   },
@@ -12364,6 +13136,7 @@
     "birth_country": "ישראל",
     "height_cm": 173,
     "foot": 1,
+    "main_number": 9,
     "wiki_page_id": 2597,
     "wiki_page_name": "שייע גלזר"
   },
@@ -12380,6 +13153,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2601,
     "wiki_page_name": "שימי נסרי"
   },
@@ -12396,6 +13170,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2604,
     "wiki_page_name": "שלום שיקווה"
   },
@@ -12412,6 +13187,7 @@
     "birth_country": "רומניה",
     "height_cm": null,
     "foot": null,
+    "main_number": 5,
     "wiki_page_id": 2606,
     "wiki_page_name": "שלום שלומזון"
   },
@@ -12428,6 +13204,7 @@
     "birth_country": "ישראל",
     "height_cm": 177,
     "foot": 1,
+    "main_number": 16,
     "wiki_page_id": 2609,
     "wiki_page_name": "שלומי אזולאי"
   },
@@ -12444,6 +13221,7 @@
     "birth_country": "ישראל",
     "height_cm": 188,
     "foot": null,
+    "main_number": 51,
     "wiki_page_id": 45894,
     "wiki_page_name": "שליו סעדיה"
   },
@@ -12460,6 +13238,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2615,
     "wiki_page_name": "שלמה ג'רבי"
   },
@@ -12476,6 +13255,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2618,
     "wiki_page_name": "שלמה סידס"
   },
@@ -12492,6 +13272,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2621,
     "wiki_page_name": "שלמה צפניק"
   },
@@ -12508,6 +13289,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2624,
     "wiki_page_name": "שלמה קירט"
   },
@@ -12524,6 +13306,7 @@
     "birth_country": "ברית המועצות",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 6147,
     "wiki_page_name": "שלמה שרף"
   },
@@ -12540,6 +13323,7 @@
     "birth_country": "יוון",
     "height_cm": null,
     "foot": 1,
+    "main_number": null,
     "wiki_page_id": 2627,
     "wiki_page_name": "שמואל (פפו) ישראלי"
   },
@@ -12556,6 +13340,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 11258,
     "wiki_page_name": "שמואל בכר"
   },
@@ -12572,6 +13357,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2630,
     "wiki_page_name": "שמואל מליקה"
   },
@@ -12588,6 +13374,7 @@
     "birth_country": "פולין",
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 11217,
     "wiki_page_name": "שמעון (לומק) לאומי"
   },
@@ -12604,6 +13391,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 6149,
     "wiki_page_name": "שמעון שנהר"
   },
@@ -12620,6 +13408,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2634,
     "wiki_page_name": "שמשון לבקוביץ"
   },
@@ -12636,6 +13425,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 13,
     "wiki_page_id": 2637,
     "wiki_page_name": "שרון מרציאנו"
   },
@@ -12652,6 +13442,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": 25,
     "wiki_page_id": 2654,
     "wiki_page_name": "תום מנשרוב"
   },
@@ -12668,6 +13459,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 15282,
     "wiki_page_name": "תומאס צ'ארלס"
   },
@@ -12684,6 +13476,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": null,
+    "main_number": 50,
     "wiki_page_id": 32105,
     "wiki_page_name": "תומר אלון"
   },
@@ -12700,6 +13493,7 @@
     "birth_country": "ישראל",
     "height_cm": null,
     "foot": 2,
+    "main_number": 48,
     "wiki_page_id": 2657,
     "wiki_page_name": "תומר אלטמן"
   },
@@ -12716,6 +13510,7 @@
     "birth_country": "ישראל",
     "height_cm": 190,
     "foot": null,
+    "main_number": 41,
     "wiki_page_id": 2659,
     "wiki_page_name": "תומר חנצ'ינסקי"
   },
@@ -12732,6 +13527,7 @@
     "birth_country": null,
     "height_cm": null,
     "foot": null,
+    "main_number": null,
     "wiki_page_id": 2661,
     "wiki_page_name": "תמיר גילת"
   },
@@ -12748,6 +13544,7 @@
     "birth_country": "ישראל",
     "height_cm": 189,
     "foot": 1,
+    "main_number": null,
     "wiki_page_id": 31270,
     "wiki_page_name": "תמיר גלזר"
   },
@@ -12764,6 +13561,7 @@
     "birth_country": "ישראל",
     "height_cm": 181,
     "foot": 1,
+    "main_number": 19,
     "wiki_page_id": 2663,
     "wiki_page_name": "תמיר כהן"
   },
@@ -12780,6 +13578,7 @@
     "birth_country": "ישראל",
     "height_cm": 178,
     "foot": 3,
+    "main_number": 28,
     "wiki_page_id": 2665,
     "wiki_page_name": "תמיר כחלון"
   }

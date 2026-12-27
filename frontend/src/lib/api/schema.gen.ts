@@ -176,6 +176,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sports/{sport}/players": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Players */
+        get: operations["list_players"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sports/{sport}/players/squad": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Current Squad */
+        get: operations["get_current_squad"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sports/{sport}/players/leaders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Player Leaders */
+        get: operations["get_player_leaders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sports/{sport}/players/leaders/{kind}/{stat}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Player Leaders Full */
+        get: operations["get_player_leaders_full"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/players/{player_id}": {
         parameters: {
             query?: never;
@@ -426,6 +494,19 @@ export interface components {
         CompetitionTotals: {
             competition: components["schemas"]["CompetitionRef"];
             total: components["schemas"]["CareerTotals"];
+        };
+        /** CurrentSquad */
+        CurrentSquad: {
+            sport: components["schemas"]["Sport"];
+            /** @description The sport's newest listed season. */
+            season: components["schemas"]["SeasonRef"];
+            /** @description The coach of the latest official game. */
+            coach: components["schemas"]["PersonRef"] | null;
+            /**
+             * Players
+             * @description In the page's order: by position, then shirt number.
+             */
+            players: components["schemas"]["SquadMember"][];
         };
         /** ErrorResponse */
         ErrorResponse: {
@@ -1027,6 +1108,98 @@ export interface components {
             /** Photos */
             photos: number;
         };
+        /** PlayerLeaderKind */
+        PlayerLeaderKind: {
+            /**
+             * Kind
+             * @description `all`: every official game.
+             * @enum {string}
+             */
+            kind: "all" | "league" | "cup" | "international";
+            /**
+             * Count
+             * @description Everyone above 0; 0 for an empty list.
+             */
+            count: number;
+            /**
+             * Rows
+             * @description The first 7, best first.
+             */
+            rows: components["schemas"]["PlayerLeaderRow"][];
+        };
+        /** PlayerLeaderList */
+        PlayerLeaderList: {
+            /**
+             * Stat
+             * @enum {string}
+             */
+            stat: "appearances" | "goals" | "assists" | "yellow" | "points" | "rebounds" | "blocks" | "steals" | "turnovers" | "fouls";
+            /**
+             * Kinds
+             * @description Always four: `all`, league, cup, international.
+             */
+            kinds: components["schemas"]["PlayerLeaderKind"][];
+        };
+        /** PlayerLeaderRow */
+        PlayerLeaderRow: {
+            /**
+             * Person Id
+             * @description A person of the answer's `people`.
+             */
+            person_id: number;
+            /**
+             * Value
+             * @description Above 0.
+             */
+            value: number;
+            /**
+             * Partial
+             * @description Some game of his in this kind lacks the stat.
+             */
+            partial: boolean;
+        };
+        /** PlayerLeaders */
+        PlayerLeaders: {
+            sport: components["schemas"]["Sport"];
+            /**
+             * People
+             * @description Each person of the rows, once.
+             */
+            people: components["schemas"]["PersonRef"][];
+            /**
+             * Lists
+             * @description The sport's lists, in the page's order.
+             */
+            lists: components["schemas"]["PlayerLeaderList"][];
+        };
+        /**
+         * PlayerLeadersFull
+         * @description One list, everyone in it.
+         */
+        PlayerLeadersFull: {
+            /**
+             * People
+             * @description Each person of the rows, once.
+             */
+            people: components["schemas"]["PersonRef"][];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "all" | "league" | "cup" | "international";
+            /**
+             * Stat
+             * @enum {string}
+             */
+            stat: "appearances" | "goals" | "assists" | "yellow" | "points" | "rebounds" | "blocks" | "steals" | "turnovers" | "fouls";
+            /** Count */
+            count: number;
+            /**
+             * Rows
+             * @description Everyone above 0, best first.
+             */
+            rows: components["schemas"]["PlayerLeaderRow"][];
+        };
         /** PlayerLine */
         PlayerLine: {
             /**
@@ -1064,6 +1237,15 @@ export interface components {
              * @description Volleyball only: the player's points; null for a side with no recorded points.
              */
             points: number | null;
+        };
+        /** PlayerList */
+        PlayerList: {
+            sport: components["schemas"]["Sport"];
+            /**
+             * Players
+             * @description Most games first, then by name.
+             */
+            players: components["schemas"]["PlayerRow"][];
         };
         /** PlayerPage */
         PlayerPage: {
@@ -1164,6 +1346,58 @@ export interface components {
              */
             seasons: components["schemas"]["PlayerSeason"][];
         };
+        /** PlayerRow */
+        PlayerRow: {
+            /**
+             * Id
+             * @description `GET /api/players/{id}` answers for him.
+             */
+            id: number;
+            /** Name */
+            name: string;
+            /**
+             * Search
+             * @description The name and the foreign name, normalised for matching and joined by `|`.
+             */
+            search: string;
+            /** Position */
+            position: ("goalkeeper" | "defender" | "midfielder" | "attacker" | "guard" | "forward" | "center" | "libero" | "outside_hitter" | "setter" | "middle_blocker" | "opposite") | null;
+            /**
+             * Spells
+             * @description Oldest first.
+             */
+            spells: components["schemas"]["PlayerSpell"][];
+            /**
+             * Seasons
+             * @description Seasons he played in.
+             */
+            seasons: number;
+            /**
+             * Decades
+             * @description The decades (`1990`) in which a season he played began, oldest first.
+             */
+            decades: number[];
+            /**
+             * Games
+             * @description Official games he took part in.
+             */
+            games: number;
+            /**
+             * Scored
+             * @description Goals (football) or points, as the player page's total; null when unknown.
+             */
+            scored: number | null;
+            /**
+             * Scored Partial
+             * @description `scored` misses some of his games.
+             */
+            scored_partial: boolean;
+            /**
+             * Last Game
+             * Format: date
+             */
+            last_game: string;
+        };
         /** PlayerSeason */
         PlayerSeason: {
             season: components["schemas"]["SeasonRef"];
@@ -1218,6 +1452,27 @@ export interface components {
              * @description His songs in all (1 or more); the one given is the song named as he is, else the one with the lowest wiki page ID.
              */
             count: number;
+        };
+        /**
+         * PlayerSpell
+         * @description One period at Maccabi, as the player page splits them.
+         */
+        PlayerSpell: {
+            /**
+             * First Year
+             * @description The year of its first game.
+             */
+            first_year: number;
+            /**
+             * Last Year
+             * @description The year of its last game.
+             */
+            last_year: number;
+            /**
+             * Current
+             * @description No known season of the sport comes after his last one (still at Maccabi).
+             */
+            current: boolean;
         };
         /**
          * Record
@@ -1761,6 +2016,39 @@ export interface components {
             draws: number;
             /** Losses */
             losses: number;
+        };
+        /**
+         * SquadMember
+         * @description A name of the wiki's hand-kept squad list.
+         */
+        SquadMember: {
+            /** Name */
+            name: string;
+            /**
+             * Player Id
+             * @description Null when he has no player page.
+             */
+            player_id: number | null;
+            /**
+             * Number
+             * @description Football: his main number. Else the one he wore most this season.
+             */
+            number: number | null;
+            /** Position */
+            position: ("goalkeeper" | "defender" | "midfielder" | "attacker" | "guard" | "forward" | "center" | "libero" | "outside_hitter" | "setter" | "middle_blocker" | "opposite") | null;
+            /**
+             * Birth Date
+             * @description As stored: `1987-07-25`, or only the year (`1909`) when that is all known.
+             */
+            birth_date: string | null;
+            /** Height Cm */
+            height_cm: number | null;
+            /** Home Player */
+            home_player: boolean;
+            /** Naturalized */
+            naturalized: boolean;
+            /** Foreign */
+            foreign: boolean;
         };
         /** SquadPlayer */
         SquadPlayer: {
@@ -2314,6 +2602,132 @@ export interface operations {
             };
         };
     };
+    list_players: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sport: components["schemas"]["Sport"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayerList"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_current_squad: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sport: components["schemas"]["Sport"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurrentSquad"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_player_leaders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sport: components["schemas"]["Sport"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayerLeaders"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_player_leaders_full: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sport: components["schemas"]["Sport"];
+                kind: "all" | "league" | "cup" | "international";
+                stat: "appearances" | "goals" | "assists" | "yellow" | "points" | "rebounds" | "blocks" | "steals" | "turnovers" | "fouls";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayerLeadersFull"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     get_player: {
         parameters: {
             query?: never;
@@ -2399,4 +2813,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "4d4a1e58d5a1614944a70541e5ab582dfe41f37751a0954ce6bdf1a3802657ad";
+export const OPENAPI_SHA256 = "d4af197ded1cdc88b9afe16fa5906bde34832ef3cbe091dab5f9ed1cfff55c7d";

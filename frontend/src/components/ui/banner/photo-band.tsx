@@ -1,11 +1,13 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { PageColumn } from "@/components/ui/page-column";
 import type { CrumbItem } from "@/lib/crumbs";
 import { cx } from "@/lib/cx";
 import styles from "./photo-band.module.css";
 
-export type BandPhoto = { src: string; srcSet: string; focus: string };
+/** `focus` is the part of the photo kept in view (`object-position`); `focusWide` replaces it from
+ * 48rem. */
+export type BandPhoto = { src: string; srcSet: string; focus: string; focusWide?: string };
 
 /** The breadcrumb chip of a band. A banner whose slides change keeps one of these outside them. */
 export function BandCrumbs({ items }: { items: CrumbItem[] }) {
@@ -44,7 +46,12 @@ export function PhotoBand({ photo, first = true, crumbs, className, children }: 
           alt=""
           decoding="async"
           fetchPriority={first ? "high" : "low"}
-          style={{ objectPosition: photo.focus }}
+          style={
+            {
+              "--band-focus": photo.focus,
+              "--band-focus-wide": photo.focusWide ?? photo.focus,
+            } as CSSProperties
+          }
         />
       )}
       <div className={styles.shade} aria-hidden="true" />

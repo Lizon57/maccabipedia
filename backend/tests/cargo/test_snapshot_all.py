@@ -30,6 +30,7 @@ class FakeWiki:
         self.short_first: set[str] = set()  # the first row export of these tables misses a row
         self.always_short: set[str] = set()
         self.missing_pages: set[str] = set()  # season page titles that do not exist
+        self.squad_text = "<noinclude>doc</noinclude>א, ב<br />"  # each squad template (T44)
         self._seen: set[str] = set()
         # the template pages of the season tables (T78): three, listed two at a time
         self.table_ids = [6001, 6002, 6003]
@@ -179,6 +180,20 @@ class FakeWiki:
             ]
             reply = {"batchcomplete": True, "query": {"pages": song_pages}}
             return Response(200, "application/json; charset=utf-8", json.dumps(reply).encode())
+        if query.get("titles", "").startswith("תבנית:שחקני סגל"):  # api.php: the squad lists
+            self.log.append({"kind": "pages", "table": "current_squads", "where": query["titles"]})
+            found_pages = [
+                {"title": t, "missing": True}
+                if t in self.missing_pages
+                else {
+                    "pageid": 8000 + number,
+                    "title": t,
+                    "revisions": [{"slots": {"main": {"content": self.squad_text}}}],
+                }
+                for number, t in enumerate(query["titles"].split("|"))
+            ]
+            reply = {"batchcomplete": True, "query": {"pages": found_pages}}
+            return Response(200, "application/json; charset=utf-8", json.dumps(reply).encode())
         if query.get("action") == "query":  # api.php: the wikitext of season pages
             titles = query["titles"].split("|")
             self.log.append({"kind": "pages", "table": "season_pages", "where": query["titles"]})
@@ -257,8 +272,8 @@ def test_all_takes_every_season_the_wiki_lists(tmp_path: Path) -> None:
     # a profiles table, a title games file, a songs file, and a season pages file for basketball
     # and volleyball
     assert (
-        len(paths) == 3 * (3 + 3 + 3 + 3 + 1 + 1 + 1) + 2 + 1 + 4 + 1
-    )  # + season tables, 4 item files, albums
+        len(paths) == 3 * (3 + 3 + 3 + 3 + 1 + 1 + 1) + 2 + 1 + 4 + 1 + 1
+    )  # + season tables, 4 item files, albums, squads
     assert "games/f_games/1937.json" in paths
     assert "games/f_games/1966-68.json" in paths
     assert "achievements/f_achievements/1943-44.json" in paths
@@ -320,7 +335,7 @@ def test_refresh_fetches_every_file_again(tmp_path: Path) -> None:
     snapshot.run(tmp_path, True, client_for(forced))
     again = {(r["table"], r["where"]) for r in forced.exports()}
     assert again == {(r["table"], r["where"]) for r in first.exports()}
-    assert len(manifest_of(tmp_path)["files"]) == 3 * 15 + 2 + 1 + 4 + 1
+    assert len(manifest_of(tmp_path)["files"]) == 3 * 15 + 2 + 1 + 4 + 1 + 1
 
 
 def test_every_file_is_compared_with_the_wikis_count(tmp_path: Path) -> None:
@@ -386,7 +401,7 @@ def test_the_manifest_is_saved_after_every_file_and_a_restart_does_not_refetch(
     assert not fetched_tables & {"Football_Games", "Achievements", "Games_Events", "Opponents"}
     assert "Basketball_Games" in fetched_tables
     full = {f["path"] for f in manifest_of(tmp_path)["files"]}
-    assert len(full) == 3 * 15 + 2 + 1 + 4 + 1
+    assert len(full) == 3 * 15 + 2 + 1 + 4 + 1 + 1
     assert finished < full
 
     again = FakeWiki()  # a third run: only discovery, nothing fetched
@@ -610,12 +625,13 @@ def test_a_song_list_that_misses_a_row_stops_the_export(tmp_path: Path) -> None:
 
 def tables_entry(data_dir: Path) -> dict[str, Any]:
     files = manifest_of(data_dir)["files"]
-    assert [f["path"] for f in files[-6:]] == [  # like a full run lists them: after every season
+    assert [f["path"] for f in files[-7:]] == [  # like a full run lists them: after every season
         "lookups/season_tables.json",
         *(item.file for item in config.ITEM_KINDS),
         "lookups/albums.json",
+        "lookups/current_squads.json",
     ]
-    return files[-6]  # type: ignore[no-any-return]
+    return files[-7]  # type: ignore[no-any-return]
 
 
 def test_season_tables_are_one_file_of_the_template_pages_for_the_three_sports(
@@ -1020,10 +1036,11 @@ def test_only_items_puts_the_entries_after_the_season_tables_of_an_older_manifes
     for item in config.ITEM_KINDS:
         (tmp_path / "raw/cargo" / item.file).unlink()
     snapshot.run_only(tmp_path, "items", client_for(FakeWiki()))
-    assert [e["path"] for e in manifest_of(tmp_path)["files"][-6:]] == [
+    assert [e["path"] for e in manifest_of(tmp_path)["files"][-7:]] == [
         "lookups/season_tables.json",
         *(item.file for item in config.ITEM_KINDS),
         "lookups/albums.json",
+        "lookups/current_squads.json",
     ]
 
 
@@ -1087,7 +1104,7 @@ def test_the_albums_are_one_file_of_the_two_kinds_of_category_and_nothing_else(
         {"_pageName": "קטגוריה:ב (כדורסל)/תמונות", "files": 3},
         {"_pageName": "קטגוריה:מדבקות וקלפים של א (כדורגל)", "files": 7},
     ]
-    assert [e["path"] for e in manifest_of(tmp_path)["files"]][-1] == "lookups/albums.json"
+    assert [e["path"] for e in manifest_of(tmp_path)["files"]][-2] == "lookups/albums.json"
     assert len([r for r in wiki.log if r["kind"] == "categories"]) == 3  # 6 categories, 2 a request
 
 
@@ -1137,10 +1154,11 @@ def test_only_items_keeps_the_albums_entry_last(tmp_path: Path) -> None:
     wiki.item_text = "v2"
     snapshot.run_only(tmp_path, "items", client_for(wiki))
     paths = [e["path"] for e in manifest_of(tmp_path)["files"]]
-    assert paths[-6:] == [
+    assert paths[-7:] == [
         "lookups/season_tables.json",
         *(item.file for item in config.ITEM_KINDS),
         "lookups/albums.json",
+        "lookups/current_squads.json",
     ]
 
 
@@ -1239,8 +1257,8 @@ def test_a_source_added_to_the_list_is_fetched_and_listed_in_its_place(
     for sport in config.SPORTS:  # after the sport's own title games, before the next sport
         here = paths.index(f"lookups/{sport.prefix}_made_up.json")
         assert paths[here - 1] == sport.title_games_file
-    assert paths[-1] == "lookups/made_up_shared.json"  # after the albums
-    assert paths[-2] == config.ALBUMS_FILE
+    assert paths[-1] == "lookups/made_up_shared.json"  # after the squads
+    assert paths[-2] == config.CURRENT_SQUADS_FILE
     entry = next(f for f in manifest_of(tmp_path)["files"] if f["path"] == paths[-1])
     assert (entry["query"], entry["fields"], entry["rows"]) == (
         "made up for lookups/made_up_shared.json",
@@ -1287,3 +1305,38 @@ def test_only_that_fails_on_its_second_file_leaves_the_first_listed_with_its_has
         poster["sha256"]
         == hashlib.sha256((tmp_path / "raw/cargo/items/poster.json").read_bytes()).hexdigest()
     )
+
+
+def test_only_squads_is_one_request_for_the_three_templates(tmp_path: Path) -> None:
+    snapshot.run(tmp_path, False, client_for(FakeWiki()))
+    wiki = FakeWiki()
+    wiki.squad_text = "א, ב, ג"
+    snapshot.run_only(tmp_path, "squads", client_for(wiki))
+    assert [(r["kind"], r["where"]) for r in wiki.log] == [
+        (
+            "pages",
+            "תבנית:שחקני סגל נוכחי בכדורגל|תבנית:שחקני סגל נוכחי בכדורסל|"
+            "תבנית:שחקני סגל נוכחי בכדורעף",
+        )
+    ]
+    rows = json.loads((tmp_path / "raw/cargo/lookups/current_squads.json").read_text("utf-8"))
+    assert [row["wikitext"] for row in rows] == ["א, ב, ג"] * 3
+
+
+@pytest.mark.parametrize(
+    ("text", "missing", "message"),
+    [
+        ("א", "תבנית:שחקני סגל נוכחי בכדורסל", "did not come back"),
+        ("<noinclude>א, ב</noinclude>", "", "lists nobody"),
+        ("#הפניה [[תבנית:אחרת]]", "", "not a plain name"),
+    ],
+)
+def test_a_squad_list_that_cannot_be_read_stops_the_export(
+    tmp_path: Path, text: str, missing: str, message: str
+) -> None:
+    wiki = FakeWiki()
+    wiki.squad_text = text
+    wiki.missing_pages = {missing}
+    with pytest.raises(CargoError, match=message):
+        snapshot.run(tmp_path, False, client_for(wiki))
+    assert not (tmp_path / "raw/cargo/lookups/current_squads.json").exists()

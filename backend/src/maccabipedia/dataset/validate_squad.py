@@ -9,9 +9,16 @@ from typing import Protocol
 from pydantic import BaseModel
 
 from maccabipedia.domain.enums import HAS_SEASON_TEXT, Sport
-from maccabipedia.domain.models import Person, Profile, Season, SeasonCaptain, SeasonStaff
+from maccabipedia.domain.models import (
+    Person,
+    Profile,
+    Season,
+    SeasonCaptain,
+    SeasonStaff,
+    SquadListEntry,
+)
 from maccabipedia.domain.season_slug import season_slug
-from maccabipedia.domain.squad import POSITION_OF_CODE
+from maccabipedia.domain.squad import MAX_SHIRT_NUMBER, POSITION_OF_CODE
 
 
 class Loader(Protocol):
@@ -81,12 +88,25 @@ def check(
                 problems.append(f"{where}: {name} {value!r} is not a date or a year")
         if profile.height_cm is not None and not 100 <= profile.height_cm <= 250:
             problems.append(f"{where}: height {profile.height_cm} cm is out of range")
+        number = profile.main_number
+        if number is not None and (
+            sport is not Sport.FOOTBALL or not 1 <= number <= MAX_SHIRT_NUMBER
+        ):
+            problems.append(f"{where}: main number {number} is not a football shirt number")
         if profile.foot is not None and sport is not Sport.FOOTBALL:
             problems.append(f"{where}: a foot is football only")
         if profile.birth_date and profile.death_date and profile.death_date < profile.birth_date:
             problems.append(f"{where}: died before he was born")
     if [p.person_id for p in profiles] != sorted(p.person_id for p in profiles):
         problems.append(f"{sport.value} profiles.json: rows are not sorted by person_id")
+
+    current: list[SquadListEntry] = load(folder / "current_squad.json", SquadListEntry)
+    counts[f"{sport.value}/current_squad.json"] = len(current)
+    if [entry.order for entry in current] != list(range(1, len(current) + 1)):
+        problems.append(f"{sport.value} current_squad.json: the order is not 1..n")
+    for entry in current:
+        if entry.person_id is not None:
+            person_ok(f"{sport.value} current_squad.json {entry.order}", entry.person_id)
 
     if sport not in HAS_SEASON_TEXT:
         return counts

@@ -408,6 +408,35 @@ def add_renames(data: Path) -> None:
     helpers.edit_game(data, "football", 8261, Stadium="בלומפילד")
 
 
+NOBODY = "אין כזה"  # listed in every squad and known nowhere
+NEWCOMER = "חדש"  # listed in the football squad, with a profile and no game yet
+# The current squad of each sport (T44), as the wiki lists them. Football: `ספסל` never played
+# and `ידידותי` played only a friendly, so neither has a page.
+CURRENT_SQUADS = {
+    "football": (STRIKER, KEEPER, BENCH, FRIENDLY_SCORER, NEWCOMER, NOBODY),
+    "basketball": ("שחקן 2", "שחקן 1", BASKETBALL_ZERO, NOBODY),
+    "volleyball": ("א א", "ג ג", NOBODY),
+}
+
+
+def _current_squads(data: Path) -> None:
+    hebrew = {"football": "כדורגל", "basketball": "כדורסל", "volleyball": "כדורעף"}
+    helpers.add_raw_file(
+        data,
+        "lookups/current_squads.json",
+        "current_squads",
+        None,
+        [
+            {
+                "_pageID": 9400000 + n,
+                "_pageName": f"תבנית:שחקני סגל נוכחי ב{hebrew[sport]}",
+                "wikitext": ", ".join(names),
+            }
+            for n, (sport, names) in enumerate(CURRENT_SQUADS.items(), start=1)
+        ],
+    )
+
+
 def build_sample(target: Path) -> Path:
     """Build the sample in ``target/data`` (a new folder) and return that data folder."""
     data = helpers.copy_fixture(target)
@@ -527,6 +556,7 @@ def build_sample(target: Path) -> Path:
                 BornPlaceCountry="ישראל",
                 Height=185,
                 PreferFoot=3,
+                MainNumber=1,
             ),
             helpers.profile_row(
                 STRIKER,
@@ -538,7 +568,9 @@ def build_sample(target: Path) -> Path:
                 DoD="2020-02-02",
                 DoD__precision=1,
                 PreferFoot=2,
+                MainNumber=9,
             ),
+            helpers.profile_row(NEWCOMER, 14, MainPosition=2, MainNumber=5),
         ],
     )
     helpers.add_raw_file(
@@ -568,6 +600,7 @@ def build_sample(target: Path) -> Path:
     sample_tables.add_tables(data)
     sample_items.add_items(data)
     sample_albums.add_albums(data)
+    _current_squads(data)
     build.build(data)
     return data
 

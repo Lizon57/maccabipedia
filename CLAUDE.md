@@ -116,7 +116,7 @@ Never edit that repository from here.
 | `.claude/agents/` | The team (see Workflow) |
 | `docs/` | Roadmap and its notes, task files, decisions, architecture, stack, data pipeline, API, front end, pages (what each page shows), games, features, target schema (partly tracked: see `.gitignore`) |
 | `docs/conventions.md` | The standing rules, imported above |
-| `frontend/` | The Next.js app (pnpm): site shell, game, season, player, opponent, song and titles pages, shared UI blocks, generated API types, RTL and no-red checks, browser tests in `e2e/` (`docs/frontend.md`, `docs/frontend-checks.md`; what each page shows: `docs/pages/`, a file per page) |
+| `frontend/` | The Next.js app (pnpm): site shell, game, season, player, players portal, opponent, song and titles pages, shared UI blocks, generated API types, RTL and no-red checks, browser tests in `e2e/` (`docs/frontend.md`, `docs/frontend-checks.md`; what each page shows: `docs/pages/`, a file per page) |
 | `backend/` | The Python project (uv): `mp-data` pipeline and the read API `mp-api` (`docs/data-pipeline.md`, `docs/data-sources.md` for the `api.php` sources and how to add one, `docs/api.md`) |
 | `.github/workflows/` | CI, one file per job by path: `backend.yml`, `frontend.yml`, `e2e.yml`, `e2e-windows.yml` (also weekly), `season-size.yml` (data pushes); a docs-only push starts nothing (D86, D123) |
 | `.github/dependabot.yml` | Dependabot: weekly dependency PRs for `frontend`, `backend` and the workflows (D92) |
@@ -128,7 +128,7 @@ Commands, from `backend/` (the data folder of every `mp-data` and `mp-api` comma
 
 | Command | Does |
 |---|---|
-| `uv run mp-data export [--refresh \| --only season-tables \| items \| albums] [--accept-fall]` | Fetch the raw Cargo snapshot, every season of the wiki (about 30 minutes; a rerun fetches only what is missing); `--only season-tables` fetches just the season tables (about 8 requests), `--only items` just the item files (64 requests, about 83 s), `--only albums` the sticker and photo category counts (41 requests, about a minute); may write into the repo's `data/`; stops on a short answer from the wiki (fewer games or titles, a smaller file) unless `--accept-fall` |
+| `uv run mp-data export [--refresh \| --only season-tables \| items \| albums \| squads] [--accept-fall]` | Fetch the raw Cargo snapshot, every season of the wiki (about 30 minutes; a rerun fetches only what is missing); `--only season-tables` fetches just the season tables (about 8 requests), `--only items` just the item files (64 requests, about 83 s), `--only albums` the sticker and photo category counts (41 requests, about a minute), `--only squads` the current squads (1 request); may write into the repo's `data/`; stops on a short answer from the wiki (fewer games or titles, a smaller file) unless `--accept-fall` |
 | `uv run mp-data build [--accept-fall]` | Raw snapshot to `data/static/` and `data/ids.json`, checked before it replaces the old data; `--accept-fall` lets a real fall through: games, lineups, season-page captains, staff, tables, items |
 | `uv run mp-data --data-dir <dir> build --dry-run` | Build listing every refusal in `<dir>/refusals.txt`, only outside the repo |
 | `uv run mp-data check` | Validate `data/static/` |
@@ -148,7 +148,7 @@ From `frontend/` (pnpm; `docs/frontend.md`):
 | `pnpm lint` / `pnpm format` / `pnpm typecheck` / `pnpm test` | The parts of the gate |
 | `pnpm api:types` / `pnpm api:types:check` | Regenerate / verify TS types from `backend/openapi.json` |
 | `node scripts/page-check.mjs [--widths=390,1280] [--out=<folder>] [--max-kb=N] <page>...` | Check pages of any running site in Chrome (`WEB_URL`, default `http://localhost:3000`): status, errors, sideways scroll, axe, pictures, gzipped size; the way to look at the committed data (`docs/frontend-checks.md`) |
-| `pnpm dev --then speed` (from the **repo root**) | Speed check: production build, about 14 pages on a simulated slow phone, first and repeat visit; fails over the KB and request limits of `scripts/page-limits.mjs`; about 2 minutes, run alone (`docs/frontend-checks.md`) |
+| `pnpm dev --then speed` (from the **repo root**) | Speed check: production build, about 19 pages on a simulated slow phone, first and repeat visit; fails over the KB and request limits of `scripts/page-limits.mjs`; about 2 minutes, run alone (`docs/frontend-checks.md`) |
 | `pnpm dev --then season-size` (from the **repo root**) | Every season page of the committed data under 40 KB gzipped, 6 to 9 s; run after `mp-data build` (`docs/frontend-checks.md`) |
 | `node scripts/song-stills.mjs` | By hand after an export, never CI or a build: fetches each song's first-video still into `frontend/public/songs/stills/` and rewrites the list of those held (`docs/frontend.md`) |
 

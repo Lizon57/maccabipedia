@@ -4,21 +4,21 @@ Always 10 open tasks. The user picks one; its owner runs it (`CLAUDE.md`). Its n
 
 - **Priority:** 1 = next, agreed by the tech lead and product manager. **Owner:** product or tech. **Need:** must / should / nice. **Effort:** S (a day) / M (a few days) / L (a week+).
 - **Parked:** candidates outside the 10, in order; the first return at the next refill.
-- **Health review** every 3 finished tasks. Last: T97, 2026-12-27; 1 finished since.
+- **Health review** every 3 finished tasks. Last: T97, 2026-12-27; 2 finished since.
   - Dropped, to revisit: `roadmap-notes.md`, end.
-  - Open owner decisions: O3, is the API public (if not, let through only the paths our pages ask for: today the leaders list); with T67.
+  - Open owner decisions: O3, is the API public (if not, let through only the paths our pages ask for: today the full leaders lists, opponents' and players'); with T67.
 
 ## Open
 
 | Priority | ID | Task | Owner | Need | Effort | Status |
 |---|---|---|---|---|---|---|
 | 1 | T33 | **Home page (דף הבית)** at `/`: the owner picks from three mockups ("היום לפני…", latest seasons, last games per sport). One new API endpoint. | product | should | M | open |
-| 2 | T44 | **Players list (כל השחקנים)** at `/players`: every player, found by name, sorted, filtered by branch, position or decade; mockups first. Turns on the menu's "שחקנים". | product | should | M | open |
-| 3 | T82 | **Player height and table links (גובה וקישורים בטבלאות).** Height on squad cards (basketball, volleyball) and the missing opponent links in basketball season tables. No export. | product | should | S | open |
-| 4 | T98 | **Update `README.md`.** What the site is, its parts, how to run and check it, and where the docs are. | tech | should | S | open |
+| 2 | T82 | **Player height and table links (גובה וקישורים בטבלאות).** Height on the season page's squad cards (basketball, volleyball) and the missing opponent links in basketball season tables. No export. | product | should | S | open |
+| 3 | T98 | **Update `README.md`.** What the site is, its parts, how to run and check it, and where the docs are. | tech | should | S | open |
+| 4 | T58 | **Opponents list (כל היריבות).** Every club Maccabi met in an official game, by branch, found by name and sorted by games, name or country, each with its record and a link to its page; mockups first. | product | should | M | open |
 | 5 | T55 | **Hovers and transitions (ריחוף ומעברים).** One set for every hover and press, and one side padding for the buttons, chosen with the owner. | product | should | S | open |
 | 6 | T92 | **First and last games (המשחקים שלו).** On the player page: his first game, first goal or basket, best scoring game and last game, each linking to its game; mockups first. No export. | product | should | M | open |
-| 7 | T93 | **Most titled players (שיאני התארים).** In each branch's trophy cabinet, the players who won the most titles there, each linking to his page; mockups first. No export. | product | should | M | open |
+| 7 | T93 | **Most titled players (שיאני התארים).** The players who won the most titles in each branch, each linking to his page; the mockups show it in the trophy cabinet and in the players portal's "שיאנים". No export. | product | should | M | open |
 | 8 | T81 | **The season's story (סיכום העונה).** The opening of the wiki's own season summary on the season page, for the 58 seasons that have one; the rest settled in mockups; no photos (T53, D27). | product | should | M | open |
 | 9 | T45 | **What the header info bar shows (פס הנתונים).** Agree with the owner which facts, per page and sport, then build; not the song page. | product | should | S | open |
 | 10 | T70 | **Tab icon and link preview (סמל הלשונית).** Our icon in tabs and on a phone's home screen; title, line and picture when a page is shared. The owner picks the icon. | product | should | S | open |
@@ -27,11 +27,11 @@ Always 10 open tasks. The user picks one; its owner runs it (`CLAUDE.md`). Its n
 
 Owner, need, effort.
 
-1. **T67 Test site on a server (staging)** (tech, should, M): on its server (D18, D24), behind a login, updated from `main`. Waits for the owner's Hetzner and Cloudflare accounts.
-2. **T80 External articles (כתבות חיצוניות)** (product, should, S): links to articles on the season page: 63 basketball seasons, already in the raw data, none in volleyball; football comes with T81's export.
-3. **T89 Collectibles on the game page (פריטי אספנות בעמוד המשחק)** (product, should, S): how many posters, tickets, programmes and scarves that game has, only the kinds it has. No export, pictures or links.
-4. **T09 All seasons (כל העונות)** (product, should, S): `/seasons`, each sport's seasons with records and titles, and the menu's "עונות". Waits for the owner's yes.
-5. **T58 Opponents list (כל היריבות)** (product, should, M): `/<sport>/opponents`, every club with an official game, by name, games or country, with its record; mockups first. After T44 (its filter box).
+1. **T100 Lighter portal banners** (tech, should, S): the shared banner loads only the slide on screen and the next (`/players`: five photos, 535 KB, 1,150 KB on a sharp phone); the API prepares each branch's players list at its start.
+2. **T67 Test site on a server (staging)** (tech, should, M): on its server (D18, D24), behind a login, updated from `main`. Waits for the owner's Hetzner and Cloudflare accounts.
+3. **T80 External articles (כתבות חיצוניות)** (product, should, S): links to articles on the season page: 63 basketball seasons, already in the raw data, none in volleyball; football comes with T81's export.
+4. **T89 Collectibles on the game page (פריטי אספנות בעמוד המשחק)** (product, should, S): how many posters, tickets, programmes and scarves that game has, only the kinds it has. No export, pictures or links.
+5. **T09 All seasons (כל העונות)** (product, should, S): `/seasons`, each sport's seasons with records and titles, and the menu's "עונות". Waits for the owner's yes.
 6. **T13 Game search (חיפוש משחקים)** (product, should, M): T31's cards, filtered by branch, season, competition, opponent, home / away, result, official, with count and record; the menu's "חיפוש משחק". A paged endpoint.
 7. **T54 Richer tiles (כרטיסים עשירים)** (product, should, M): richer variants of the song tile for the other portals; mockups first. After T55.
 8. **T83 Found a mistake? (מצאתם טעות?)** (product, should, S): a link at every page's foot to the wiki's contact form, naming the page. After T67.
@@ -58,7 +58,6 @@ Owner, need, effort.
 
 | ID | Task | Done on |
 |---|---|---|
-| T90 | One order for text sizes and spacing | 2026-12-27 |
 | T51 | From the stand and the album | 2026-12-27 |
 | T75 | Titles | 2026-12-27 |
 | T94 | Pages that wake up faster | 2026-12-27 |
@@ -68,5 +67,6 @@ Owner, need, effort.
 | T96 | The whole season table | 2026-12-27 |
 | T97 | Show all leaders | 2026-12-27 |
 | T99 | Faster opponent pages | 2026-12-27 |
+| T44 | Players portal | 2026-12-27 |
 
 Earlier tasks: git history; each decision row names its task.

@@ -1,6 +1,6 @@
 # Player page: `/players/<id>`
 
-The reader sees a hero, details, a titles card and the career table by season, kind or opponent. Official games only; one request (`api.md`). A person with no page is a 404. The whole wiki is in (T32).
+The reader sees a hero, details, a titles card and the career table by season, kind or opponent. Official games only; one request (`api.md`). The breadcrumb's "כל השחקנים" opens his branch's list (`players.md`); its sport crumb is grey. A person with no page is a 404. The whole wiki is in (T32).
 
 - **Names lead here** (links on since 2026-12-24, the owner's choice): `NameLink` in the squad, the few-games line, lineups, bench and stat tables. Not the timeline's labels, not coaches. A person with no page is plain text, never muted and never "(בקרוב)".
 - **The number of appearances** (never the shirt number) is the yellow box, or, when we hold the player's photo (T86, D166), the foot of a photo card with a yellow frame; the screen reader hears it once. Goalkeepers: clean sheets instead of goals.

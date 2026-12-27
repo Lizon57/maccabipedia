@@ -20,12 +20,14 @@ from maccabipedia.api.schemas.season import SeasonGames
 from maccabipedia.api.schemas.song import SongPage
 from maccabipedia.api.store.static import StaticStore
 from maccabipedia.api.titles import wins_of
+from maccabipedia.cargo.config import SPORTS
 from maccabipedia.domain import titles
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import ITEM_KINDS, Item, SeasonTable
 from maccabipedia.paths import repo_data_dir
 from maccabipedia.static_files import read_rows
 from maccabipedia.text.names import MACCABI_NAME, is_placeholder_name
+from maccabipedia.text.wikitext import name_list
 
 # One walk is built per worker that runs one of these tests (about 20 s alone, far more beside
 # other workers), so under `--dist loadgroup` the whole file goes to one worker (T72); xdist queues
@@ -708,3 +710,101 @@ def test_every_cup_opens_a_season_page_that_holds_that_very_title(walk: Walk) ->
             assert (titles.PROMOTION_NAME, win.label) in held[win.slug], (
                 f"{sport.sport.value} promotion {win.label} is not on page {win.slug}"
             )
+
+
+# --- The players portal (T44) ----------------------------------------------------------------
+
+
+def _expected_value(total: CareerTotals, stat: str) -> int | None:
+    """The player page's number of a leaders stat."""
+    if stat == "appearances":
+        return total.games
+    if stat in ("goals", "points"):
+        return total.scored
+    part = total.football or total.basketball
+    assert part is not None
+    return int(value) if (value := getattr(part, stat)) is not None else None
+
+
+def _expected_partial(total: CareerTotals, stat: str) -> bool | None:
+    """Whether some game lacks the stat, by what the player page says; ``None`` when it does not
+    say it per stat (basketball's assists and rebounds)."""
+    if stat == "appearances":
+        return False
+    if stat in ("goals", "points"):
+        return total.scored_games < total.games
+    if total.football is None:
+        return None
+    known = total.football.assist_games if stat == "assists" else total.football.card_games
+    return known < total.games
+
+
+def test_every_row_and_leader_of_the_players_portal_is_the_player_pages(walk: Walk) -> None:
+    by_sport = {
+        sport: {p.person.id: p for p in walk.players if p.sport is sport} for sport in Sport
+    }
+    for sport in Sport:
+        pages = by_sport[sport]
+        players = walk.store.player_list(sport).players
+        assert {row.id for row in players} == set(pages), sport.value
+        for row in players:
+            page = pages[row.id]
+            where = f"{sport.value} {row.name}"
+            total = page.total
+            assert (row.games, row.scored) == (total.games, total.scored), where
+            partial = total.scored is not None and total.scored_games < total.games
+            assert row.scored_partial == partial, where
+            seasons = [s for period in page.periods for s in period.seasons]
+            assert row.seasons == len(seasons), where
+            assert row.position == page.position, where
+            decades = sorted({s.season.start_year // 10 * 10 for s in seasons})
+            assert row.decades == decades, where
+            assert [(s.first_year, s.last_year, s.current) for s in row.spells] == [
+                (p.first_game.year, p.last_game.year, p.current) for p in page.periods
+            ], where
+            assert row.last_game == page.periods[-1].last_game, where
+        leaders = walk.store.player_leaders(sport)
+        for each in leaders.lists:
+            for kind in each.kinds:
+                full = walk.store.player_leaders_full(sport, kind.kind, each.stat)
+                assert full is not None
+                assert (full.count, full.rows[:7]) == (kind.count, kind.rows)
+                expected = {}
+                for person_id, page in pages.items():
+                    total_of = (
+                        page.total
+                        if kind.kind == "all"
+                        else next((k.total for k in page.kinds if k.kind == kind.kind), None)
+                    )
+                    value = None if total_of is None else _expected_value(total_of, each.stat)
+                    if total_of is not None and value:
+                        expected[person_id] = (value, _expected_partial(total_of, each.stat))
+                where = f"{sport.value} {kind.kind} {each.stat}"
+                assert set(expected) == {r.person_id for r in full.rows}, where
+                for r in full.rows:
+                    value, lacking = expected[r.person_id]
+                    who = f"{where} {pages[r.person_id].person.name}"
+                    assert r.value == value, who
+                    if lacking is not None:
+                        assert r.partial == lacking, who
+                    elif r.partial:  # the page only says that some basketball stat is partial
+                        total_of = next(
+                            (k.total for k in pages[r.person_id].kinds if k.kind == kind.kind),
+                            pages[r.person_id].total,
+                        )
+                        assert total_of.basketball and total_of.basketball.partial, who
+
+
+def test_every_name_of_the_wikis_squad_lists_is_in_the_squad(walk: Walk) -> None:
+    raw = repo_data_dir() / "raw/cargo/lookups/current_squads.json"
+    listed = {
+        row["_pageName"]: name_list(row["wikitext"])
+        for row in json.loads(raw.read_text(encoding="utf-8"))
+    }
+    for config in SPORTS:
+        squad = walk.store.current_squad(Sport(config.sport))
+        names = set(listed[config.squad_template])  # a name listed twice is kept once
+        assert sorted(member.name for member in squad.players) == sorted(names), config.sport
+        for member in squad.players:
+            if member.player_id is not None:
+                assert walk.store.player(member.player_id) is not None, member.name

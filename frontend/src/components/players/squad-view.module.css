@@ -1,0 +1,138 @@
+/* "הסגל הנוכחי" (T44): a card is the number on navy beside the name and the facts. Two cards a
+   row on a phone, three from 48rem, four where the box has room. */
+.season {
+  color: var(--color-fg-inverse-secondary);
+  font-size: var(--text-small);
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  color: var(--color-fg-muted);
+  font-size: var(--text-small);
+}
+
+.entry {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+
+.entry b {
+  color: var(--color-fg);
+}
+
+/* The coach's name, when he has a page, is a target of a finger's height. */
+.entry a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--touch-target);
+}
+
+.squad {
+  display: grid;
+  gap: var(--space-4);
+  container-type: inline-size;
+}
+
+.position {
+  margin: 0 0 var(--space-2);
+  color: var(--color-fg-brand);
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cards li {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  min-block-size: 66px; /* px-ok: a drawn card: two lines */
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+  color: var(--color-fg);
+  text-decoration: none;
+}
+
+a.card:hover {
+  border-color: var(--color-border-hover);
+}
+
+.number {
+  display: grid;
+  place-items: center;
+  background: var(--color-bg-inverse);
+  color: var(--color-fg-inverse-accent);
+  font-size: var(--text-section);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.about {
+  display: grid;
+  align-content: center;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  padding: var(--space-1-5) var(--space-2);
+}
+
+.name {
+  font-weight: var(--weight-bold);
+  line-height: var(--line-tight);
+  overflow-wrap: anywhere;
+}
+
+/* Blue only when the card leads somewhere. */
+a.card .name {
+  color: var(--color-fg-brand);
+}
+
+.facts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1-5);
+  min-block-size: 20px; /* px-ok: the icon's height, with or without one */
+  color: var(--color-fg-secondary);
+  font-size: var(--text-small);
+}
+
+.icon {
+  flex: none;
+}
+
+@media (min-width: 48rem) {
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2-5);
+  }
+
+  .card {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+
+  .about {
+    padding-inline: var(--space-3);
+  }
+}
+
+@container (min-width: 64rem) {
+  .cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

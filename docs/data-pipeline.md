@@ -1,6 +1,6 @@
 # Data pipeline
 
-Status: current. Python project in `backend/` (uv, package `maccabipedia`); the read API shares it (`api.md`). The wiki is only read, never written (D51). Single wiki sources (title games, songs, season tables, items, albums) and how to add one: `data-sources.md`.
+Status: current. Python project in `backend/` (uv, package `maccabipedia`); the read API shares it (`api.md`). The wiki is only read, never written (D51). Single wiki sources (title games, songs, season tables, items, albums, current squads) and how to add one: `data-sources.md`.
 
 ## Folders
 
@@ -11,7 +11,7 @@ backend/src/maccabipedia/
 data/
   raw/cargo/                     manifest.json and the files below
     games/ achievements/ players/  {f,b,v}_<table>/<1976-77>.json
-    lookups/                     {f,b,v}_opponents, stadiums, competitions, profiles, title_games, songs; season_tables, albums (one file each, no sport)
+    lookups/                     {f,b,v}_opponents, stadiums, competitions, profiles, title_games, songs; season_tables, albums, current_squads (one file each, no sport)
     season_pages/, items/        {b,v}_season_pages.json; ticket, poster, program, scarf
   chords/                        hand-written <wiki page id>.cho (`data-sources.md`)
   ids.json                       the ID registry
@@ -61,7 +61,7 @@ The row shapes are the Pydantic models in `domain/models.py`. What the code cann
 - Shared across sports: seasons (same span), venues (a hall is one place), people. Per sport: teams, competitions, games (a club's football and basketball teams differ; D59, D62). No `sport` field in any row; the folder is the sport.
 - `competitions.json`: `shelf_rank` is null when a competition is on no shelf. `achievements.json` keeps the wiki's facts, unofficial entries included; `result` null is unknown or running; `edition` is null unless the wiki gives the entry's own year (D100); `won` is not stored (D58).
 - `lineups`: the same columns in every sport (D60). `football/events`, `basketball|volleyball/player_lines` and `periods` exist for the sports that have them. `officials`: head coaches only, from the raw games' `CoachMaccabi` / `CoachOpponent`.
-- `profiles.json`: `position` is one integer enum across sports (D102); details in "Squad data". `season_captains.json` and `season_staff.json` (basketball, volleyball): staff are names only, no person IDs.
+- `profiles.json`: `position` is one integer enum across sports (D102); details in "Squad data". `current_squad.json`: `data-sources.md`. `season_captains.json` and `season_staff.json` (basketball, volleyball): staff are names only, no person IDs.
 - `manifest.json`: format version (`FORMAT_VERSION`), raw manifest sha256, row counts per file, and `file_sha256`: the SHA-256 of every other static file by relative path.
 - The display name comes from the sport's lookup when exactly one row matches, else from the game's value.
 
@@ -100,7 +100,7 @@ The row shapes are the Pydantic models in `domain/models.py`. What the code cann
 - **Matching:** Maccabi people only (coaches too), same sport, the page name without its prefix, by `match_key`. No match is no row and one warning per sport with the count; two pages for one key stop the build.
 - **Positions:** the wiki's `MainPosition` codes map to one enum (`domain/squad.py`). Empty is null; unknown is null with a warning.
 - **Season page text:** `קפטן` / `קפטנים` and `צוות מקצועי` (`name^role`), items split by comma or line break; a value may run over lines. A captain not in the lineups is a warning, left out. Staff exist only in volleyball pages; the head coach comes from the games, so a staff row with a head-coach role is dropped in the API. Football captains are derived from the lineups (`games.md`).
-- **Personal details:** read from the same profile rows. Empty is null; `foot` (football only) is the wiki's `PreferFoot` code, 1 right, 2 left, 3 both. `birth_date` / `death_date` hold only what is known: `1987-07-25`, or `1909` when `DoB__precision` is 3 (year only); any other precision or shape stops the build. `height_cm` is whole cm, 100 to 250, else the build stops. A page stored twice with differing details gets null there and a warning; a differing position or flag stops the build.
+- **Personal details:** read from the same profile rows. Empty is null; `foot` (football only) is the wiki's `PreferFoot` code, 1 right, 2 left, 3 both. `birth_date` / `death_date` hold only what is known: `1987-07-25`, or `1909` when `DoB__precision` is 3 (year only); any other precision or shape stops the build. `height_cm` is whole cm, 100 to 250, else the build stops. `main_number` is football's `MainNumber` (0 is unknown; over the highest shirt number stops the build). A page stored twice with differing details gets null there and a warning; a differing position or flag stops the build.
 - **Not stored:** captains from the lineups, games played, numbers, top scorers: derived (D58, D103).
 
 ## Season titles (D83)

@@ -7,6 +7,7 @@ import type {
   LeaderStatName,
   Leaders,
   PersonRef,
+  PlayerLeadersFull,
   Sport,
 } from "./api/types";
 import { kindLabel, repeatsAll } from "./kinds";
@@ -36,6 +37,8 @@ export type LeaderRowModel = {
   name: string;
   href: string | null;
   value: number;
+  /** Some game of his lacks the number (the players portal, T44): "*" after it. */
+  partial?: true;
 };
 
 /** A person of the block: one list shared by every card, so a name is sent once. */
@@ -49,7 +52,7 @@ export type LeaderCardModel = {
   countText: string;
   /** The rows sent, best first, as [index into `people`, value]: the card shows the first
    * ones until it is opened. Small on purpose: every row of every card travels to the browser. */
-  rows: [number, number][];
+  rows: [number, number, true?][];
   /** The block's one list of people (the same array in every card). */
   people: LeaderPerson[];
   /** "לפי 3 משחקים מתוך 12", when the list is recorded in only some of the games. */
@@ -97,7 +100,7 @@ export function ranksOf(values: readonly number[]): number[] {
 /** The rows of a card as the page draws them: place (ties share one), who, and the number. */
 export function rowsOf(card: Pick<LeaderCardModel, "rows" | "people">): LeaderRowModel[] {
   const places = ranksOf(card.rows.map(([, value]) => value));
-  return card.rows.map(([at, value], index) => {
+  return card.rows.map(([at, value, partial], index) => {
     const place = places[index] ?? index + 1;
     const person = card.people[at];
     const name = person?.name ?? "";
@@ -109,26 +112,35 @@ export function rowsOf(card: Pick<LeaderCardModel, "rows" | "people">): LeaderRo
       name,
       href,
       value,
+      ...(partial && { partial }),
     };
   });
 }
 
+type ApiRow = { person_id: number; value: number; partial?: boolean };
+
 /** The people and rows of a card, from the API's people and one of its lists. */
-function cardRows(
+export function cardRows(
   given: readonly PersonRef[],
-): [LeaderPerson[], (rows: LeaderFull["list"]["rows"]) => [number, number][]] {
+): [LeaderPerson[], (rows: ApiRow[]) => LeaderCardModel["rows"]] {
   const index = new Map(given.map((person, at) => [person.id, at]));
   const people = given.map((person) => ({ name: person.name, href: playerHref(person) }));
   return [
     people,
-    (rows) => rows.map((row): [number, number] => [index.get(row.person_id) ?? 0, row.value]),
+    (rows) =>
+      rows.map((row): LeaderCardModel["rows"][number] => {
+        const at = index.get(row.person_id) ?? 0;
+        return row.partial ? [at, row.value, true] : [at, row.value];
+      }),
   ];
 }
 
 /** The whole list, as a card draws it: it takes the place of the rows the page sent. */
-export function fullRows(answer: LeaderFull): Pick<LeaderCardModel, "rows" | "people"> {
+export function fullRows(
+  answer: LeaderFull | PlayerLeadersFull,
+): Pick<LeaderCardModel, "rows" | "people"> {
   const [people, rows] = cardRows(answer.people);
-  return { people, rows: rows(answer.list.rows) };
+  return { people, rows: rows("list" in answer ? answer.list.rows : answer.rows) };
 }
 
 function titleOf(sport: Sport, stat: LeaderStatName): string {

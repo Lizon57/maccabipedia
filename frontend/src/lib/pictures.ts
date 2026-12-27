@@ -15,3 +15,8 @@ export function titlesPhotoUrl(file: string): string {
 export function playerPhotoUrl(file: string): string {
   return `/players/photos/${file}`;
 }
+
+/** The address of a players banner photo, by its file name inside `public/players/banner/` (T44). */
+export function playersBannerUrl(file: string): string {
+  return `/players/banner/${file}`;
+}
