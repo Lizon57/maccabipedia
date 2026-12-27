@@ -164,6 +164,19 @@ class ItemKind:
         return f"items/{self.kind}.json"
 
 
+# The album categories (T51): a person's stickers and cards (`קטגוריה:מדבקות וקלפים של <name>
+# (<sport>)`) and photos (`קטגוריה:<name>/תמונות`). Their file counts are the numbers on a player's
+# page. One listing of all the wiki's categories (`list=allcategories`, 500 a request) serves both,
+# since a suffix cannot be asked for; the rows kept are those with this prefix or this suffix.
+ALBUMS_TABLE = "albums"
+ALBUMS_FILE = "lookups/albums.json"
+ONLY_ALBUMS = "albums"
+CATEGORY_PREFIX = "קטגוריה:"
+STICKERS_PREFIX = "מדבקות וקלפים של "
+PHOTOS_SUFFIX = "/תמונות"
+CATEGORIES_CHUNK = 500
+
+
 ITEM_KINDS: tuple[ItemKind, ...] = (
     ItemKind("ticket", ("כרטיס משחק",)),
     ItemKind("poster", ("כרזת משחק",)),

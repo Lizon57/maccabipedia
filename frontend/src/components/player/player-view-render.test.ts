@@ -73,6 +73,16 @@ describe("PlayerView", () => {
     expect(out).not.toContain('href="#"');
   });
 
+  it("puts the song and album section between the phone cards and the career, only with a tile", () => {
+    expect(out).not.toContain("album-heading");
+    const page = striker({ album: { stickers: 32, photos: 54 } });
+    const withAlbum = html(page);
+    const at = (text: string) => withAlbum.indexOf(text);
+    expect(at("מהאלבום")).toBeGreaterThan(at("titles-heading"));
+    expect(at("מהאלבום")).toBeLessThan(at("career-heading"));
+    expect(count(withAlbum, 'aria-labelledby="album-heading"')).toBe(1);
+  });
+
   it("shows the photo card, with an empty alt and the count as one text, when there is a photo", () => {
     const photo = { src: "/players/photos/13458.webp", position: "54% 10%" };
     const withPhoto = html(striker(), photo);

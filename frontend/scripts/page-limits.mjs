@@ -25,7 +25,7 @@ export const PAGES = [
   { path: "/volleyball/seasons/2022-23", budgetKb: HTML_KB, kb: 277, requests: 20 },
   { path: "/volleyball/games/5404", kb: 261, requests: 20 },
   { path: "/volleyball/opponents/632", budgetKb: HTML_KB, kb: 284, requests: 20 },
-  { path: "/players/13458", budgetKb: HTML_KB, kb: 294, requests: 21 }, // Zahavi
+  { path: "/players/13458", budgetKb: HTML_KB, kb: 294, requests: 22 }, // Zahavi: +1 the song's still (T51)
   { path: "/players/12526", budgetKb: HTML_KB, kb: 300, requests: 21 }, // Sharp
 ];
 

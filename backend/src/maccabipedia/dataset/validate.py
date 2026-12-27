@@ -8,7 +8,7 @@ from typing import Any, get_args
 
 from pydantic import BaseModel, ValidationError
 
-from maccabipedia.dataset import validate_groups, validate_items, validate_squad
+from maccabipedia.dataset import validate_albums, validate_groups, validate_items, validate_squad
 from maccabipedia.domain import shelf
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import (
@@ -23,6 +23,7 @@ from maccabipedia.domain.models import (
     Period,
     PeriodKind,
     Person,
+    PlayerAlbum,
     Season,
     SeasonTable,
     Song,
@@ -166,6 +167,14 @@ def check(data_dir: Path, static: Path | None = None) -> dict[str, int]:
         counts[f"{sport.value}/items.json"] = len(found_items)
         validate_items.check(
             f"{sport.value}/items.json", found_items, set(season_by_id), game_season, problems
+        )
+        found_albums = _load(folder / "albums.json", PlayerAlbum, static, problems)
+        counts[f"{sport.value}/albums.json"] = len(found_albums)
+        validate_albums.check(
+            f"{sport.value}/albums.json",
+            found_albums,
+            {person.id for person in people if not person.is_stub},
+            problems,
         )
         entries = _load(folder / "achievements.json", Achievement, static, problems)
         counts[f"{sport.value}/achievements.json"] = len(entries)

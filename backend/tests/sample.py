@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 from maccabipedia.dataset import build
-from tests import sample_items, sample_songs, sample_tables
+from tests import sample_albums, sample_items, sample_songs, sample_tables
 from tests.dataset import helpers
 from tests.dataset.fixtures import boxscores as fx
 
@@ -534,6 +534,7 @@ def build_sample(target: Path) -> Path:
     sample_songs.add_songs(data)
     sample_tables.add_tables(data)
     sample_items.add_items(data)
+    sample_albums.add_albums(data)
     build.build(data)
     return data
 

@@ -353,6 +353,51 @@ class CargoClient:
                 raise CargoError(f"category {title}: member without id: {member}") from None
         return sorted(rows, key=lambda row: row["_pageID"])
 
+    def categories(self) -> list[Row]:
+        """The album categories of the whole wiki (``list=allcategories``, 500 a request, following
+        ``continue``): the titles that start with ``STICKERS_PREFIX`` or end with ``PHOTOS_SUFFIX``,
+        as ``_pageName`` (with `קטגוריה:`) and ``files`` (the number of files in it), sorted by
+        name. Every other category is dropped here; a category with no files is kept (the build
+        decides). An empty answer is an error, and so is a category without a name or a count."""
+        kept: dict[str, int] = {}
+        seen = 0
+        carry: dict[str, str] = {}
+        while True:
+            query = urllib.parse.urlencode(
+                {
+                    "action": "query",
+                    "list": "allcategories",
+                    "acprop": "size",
+                    "aclimit": str(config.CATEGORIES_CHUNK),
+                    "format": "json",
+                    "formatversion": "2",
+                    **carry,
+                }
+            )
+            data = self._get_json(f"{config.API_ENDPOINT}?{query}")
+            found = data.get("query", {}).get("allcategories") if isinstance(data, dict) else None
+            if not isinstance(found, list):
+                raise CargoError(f"categories: unexpected answer {str(data)[:500]}")
+            for category in found:
+                try:
+                    name, files = str(category["category"]), int(category["files"])
+                except KeyError, TypeError, ValueError:
+                    raise CargoError(
+                        f"categories: unexpected entry {str(category)[:200]}"
+                    ) from None
+                seen += 1
+                if name.startswith(config.STICKERS_PREFIX) or name.endswith(config.PHOTOS_SUFFIX):
+                    kept[config.CATEGORY_PREFIX + name] = files
+            more = data.get("continue")
+            if more is None:
+                break
+            if not isinstance(more, dict):
+                raise CargoError(f"categories: unexpected continue {str(more)[:200]}")
+            carry = {str(key): str(value) for key, value in more.items()}
+        if not seen:
+            raise CargoError("categories: the wiki listed none")
+        return [{"_pageName": name, "files": kept[name]} for name in sorted(kept)]
+
     def export(self, table: str, fields: list[str], where: str | None = None) -> list[Row]:
         """All rows of a table, paged by ``limit``/``offset`` until a short page."""
         return self._paged(table, fields, where, config.ORDER_BY, None)

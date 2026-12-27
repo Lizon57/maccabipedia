@@ -62,7 +62,7 @@ The row shapes are the Pydantic models in `domain/models.py`. What the code cann
 - `competitions.json`: `shelf_rank` is null when a competition is on no shelf. `achievements.json` keeps the wiki's facts, unofficial entries included; `result` null is unknown or running; `edition` is null unless the wiki gives the entry's own year (D100); `won` is not stored (D58).
 - `lineups`: the same columns in every sport (D60). `football/events`, `basketball|volleyball/player_lines` and `periods` exist for the sports that have them. `officials`: head coaches only, from the raw games' `CoachMaccabi` / `CoachOpponent`.
 - `profiles.json`: `position` is one integer enum across sports (D102); details in "Squad data". `season_captains.json` and `season_staff.json` (basketball, volleyball): staff are names only, no person IDs.
-- `manifest.json`: format version (5 since T78: `season_tables.json`), raw manifest sha256, row counts per file, and `file_sha256`: the SHA-256 of every other static file by relative path.
+- `manifest.json`: format version (`FORMAT_VERSION`), raw manifest sha256, row counts per file, and `file_sha256`: the SHA-256 of every other static file by relative path.
 - The display name comes from the sport's lookup when exactly one row matches, else from the game's value.
 
 ## ID registry (`data/ids.json`, D57)
@@ -122,14 +122,14 @@ Every shelf rule is in `domain/shelf.py`, the one filter and order for every sto
 - **Parser** (`text/wikitext.py`): a whitelist, no HTML ever. Anything else (unknown parameter or tag, a note whose quote is not in the words, a malformed video link) is a build warning, never a refusal. A video ID is fixed where clear (`?si=` tails), else dropped.
 - **Static:** `<sport>/songs.json`; IDs `song:wiki:<_pageID>`. Links stay wiki titles (`api.md`).
 - **Lyrics are in `data/` (D127):** copyright text; the repo is private; the owner decides before it goes public.
-- **Chord files (D129):** `data/chords/<wiki page id>.cho`, by hand: the song's whole words, one line each, an empty line between stanzas, with `[Am]` before the word it stands over; `{define: Am x02210}` gives a chord shape (six frets, low E first, `x` = not played); `{start_of_tab}` ... `{end_of_tab}` holds tab lines. With the marks removed the words must equal the wiki's, else the build warns and the song has no chords (never chords over the wrong words); an unknown `{directive}` is the same.
+- **Chord files (D129):** `data/chords/<wiki page id>.cho`, by hand: the song's whole words, one line each, an empty line between stanzas, with `[Am]` before the word it stands over; Also `{define: Am x02210}` (a chord shape) and `{start_of_tab}` ... `{end_of_tab}`. With the marks removed the words must equal the wiki's, else the build warns and the song has no chords (never chords over the wrong words); an unknown `{directive}` is the same.
 
 ## Season tables (T78, D161)
 
-- **Export:** the tables are in the wiki's template pages `טבלת ...`, not in Cargo. Listed by `allpages` (namespace 10, an empty list stops it), texts by `pageids`, 50 a request, into `lookups/season_tables.json`. A full export asks every time (no row count shows a change), writes only on a changed hash. `--only season-tables` (about 8 requests) keeps every other manifest entry, and stops with no manifest.
-- **Static:** `<sport>/season_tables.json`, a row per table, **whole** (every row and note); only the API cuts it to 7 rows (`api.md`). The difference is derived.
+- **Export:** the tables are in the wiki's template pages `טבלת ...`, not in Cargo. Listed by `allpages` (namespace 10, an empty list stops it), texts by `pageids`, 50 a request, into `lookups/season_tables.json`. A full export asks every time, writes only on a changed hash. `--only season-tables` (about 8 requests) keeps every other manifest entry, and stops with no manifest.
+- **Static:** `<sport>/season_tables.json`, a row per table, **whole** (every row and note); only the API cuts it to 7 rows (`api.md`).
 - **Parser** (`tables/season_tables.py`): the sport is the renderer's name; a page with no renderer or table is skipped quietly. Rows are not uniform (a last field that is the difference, `0\` typos, `{{#switch}}` on European pages): the field count says the layout. Basketball: a signed last field means points unknown for the **whole** table. Name alone or all blank is a withdrawn team, kept.
-- **Pages with no season, by page ID:** 2683 is 1934/35. 2677, 2681, 2685, 2703 are old copies of tables we have, 2776 a draft: skipped and named. A new one is skipped with a warning. A table of a season we have no page for is skipped and named too.
+- **Pages with no season, by page ID:** 2683 is 1934/35. 2677, 2681, 2685, 2703 are old copies, 2776 a draft: skipped and named, as is any new one or one of a season we have no page for.
 - **Refuses:** Maccabi not exactly once; a competition we lack that season; an unknown row shape. **Warns:** sums that do not add up (10: shown as the wiki has them), an unreadable number (null), two tables with one season, competition and stage, team names with no `team_id` (links by `match_key`, else the opponents lookup; basketball spelling misses many: `roadmap-notes.md`, Parked).
 
 ## Collectible items (T57, D168)
@@ -139,8 +139,13 @@ Every shelf rule is in `domain/shelf.py`, the one filter and order for every sto
 - **Date to season** (`domain/item_season.py`): our games that day; else the season whose span holds it; else the neighbour whose label has the year. None: not counted, warned.
 - **Warns:** one line a sport and kind for files with no game (142 football posters), one a file left unplaced; a missing kind stops the build.
 
+## Stickers and photos of people (T51, D171)
+
+- **Export:** `export --only albums` (41 requests), always fetched again, last in a full export. `api.php` `allcategories` with sizes, keeping `מדבקות וקלפים של <name>` and `<name>/תמונות`; raw `lookups/albums.json`.
+- **Static:** `<sport>/albums.json`, `PlayerAlbum {person_id, stickers, photos}`; 0 files is no number.
+- **Matching:** name minus a last sport bracket; a bare photo name counts only when one person in all sports has it. The larger of two categories, never the sum. One warning a kind lists the unmatched.
+
 ## Quality gate
 
 - `build` and `check` run the row rules in `dataset/validate.py`; the files on disk must be exactly the manifest's `file_sha256` keys (an extra file fails). `build` also checks the result against `ResultOpt`. The field order is guarded by the hash and `test_static_up_to_date.py`, not by `check`.
 - **What the API start covers (D112):** `mp-api serve` runs only the manifest part (`static_files.check_files`: manifest, format version, every file's hash) and then parses each file with its model; the row rules are `build`'s and CI's `mp-data check`. A single-file table missing from both disk and manifest is refused; a season file or folder missing from both is not noticed, so adding a table raises `FORMAT_VERSION` (`conventions.md`).
-- **Test data (D111):** a small raw fixture (`backend/tests/dataset/fixtures/`) and a **sample** built from it in code (`tests/sample.py`) are built once a session; the store contract tests and the squad and app tests run on the sample. `test_real_data.py` checks the committed data by invariants only; `test_static_up_to_date.py` rebuilds the committed raw and expects byte-identical `data/static/`.

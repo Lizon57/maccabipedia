@@ -21,9 +21,11 @@ from maccabipedia.api.schemas.player import (
     FootballTotals,
     KindTotals,
     OpponentTotals,
+    PlayerAlbumCounts,
     PlayerPage,
     PlayerPeriod,
     PlayerSeason,
+    PlayerSong,
     TitleGroup,
     VolleyballTotals,
 )
@@ -31,7 +33,15 @@ from maccabipedia.domain import appearances, career, rules, shelf, squad
 from maccabipedia.domain.appearances import Appearance, Totals
 from maccabipedia.domain.enums import CompetitionKind, Sport
 from maccabipedia.domain.known import BoxscoreRows
-from maccabipedia.domain.models import Achievement, Competition, Game, Person, Profile
+from maccabipedia.domain.models import (
+    Achievement,
+    Competition,
+    Game,
+    Person,
+    PlayerAlbum,
+    Profile,
+    Song,
+)
 from maccabipedia.domain.season_slug import season_slug, season_years
 from maccabipedia.text.names import is_placeholder_name
 
@@ -97,12 +107,31 @@ class PlayerRows:
     person: Person
     games: Sequence[Game]  # official games with a Maccabi line of his, in date order
     view: SportView
+    songs: Sequence[Song]  # his songs, the one to show first first (`SongIndex.player_songs`)
+    album: PlayerAlbum | None  # his sticker and photo numbers; none when the wiki has neither
 
 
 def build_page(rows: PlayerRows) -> PlayerPage | None:
     """The player's page; ``None`` when he took part in no game (he has no page)."""
     appeared = player_appearances(rows.sport, rows.person.id, rows.games, rows.view.boxes)
-    return build_player(rows.sport, rows.person, appeared, rows.view)
+    return build_player(rows.sport, rows.person, appeared, rows.view, rows.songs, rows.album)
+
+
+def player_song(songs: Sequence[Song]) -> PlayerSong | None:
+    """The first of his songs for the tile, with how many he has; none when he has none."""
+    if not songs:
+        return None
+    song = songs[0]
+    first = song.videos[0] if song.videos else None
+    return PlayerSong(
+        id=song.id,
+        name=song.name,
+        season=song.season,
+        original_name=song.original_name,
+        original_performer=song.original_performer,
+        youtube_id=None if first is None else first.youtube_id,
+        count=len(songs),
+    )
 
 
 def career_totals(sport: Sport, totals: Totals) -> CareerTotals:
@@ -169,6 +198,8 @@ def build_player(
     person: Person,
     games: Sequence[tuple[Game, Appearance]],
     view: SportView,
+    songs: Sequence[Song],
+    album: PlayerAlbum | None,
 ) -> PlayerPage | None:
     """The page of one player. ``games``: every official game in which he has a Maccabi line,
     with what he did, in date order. ``None`` when he took part in none (he has no page)."""
@@ -326,6 +357,11 @@ def build_player(
         kinds=kinds,
         opponents=opponents,
         opponent_count=len(opponent_totals),
+        song=player_song(songs),
+        album=PlayerAlbumCounts(
+            stickers=0 if album is None else album.stickers,
+            photos=0 if album is None else album.photos,
+        ),
     )
 
 

@@ -36,6 +36,7 @@ from maccabipedia.dataset.ids import (
 from maccabipedia.dataset.refusals import Refusal, Refusals, write_refusals
 from maccabipedia.dataset.tables import (
     achievements,
+    albums,
     boxscores,
     competitions,
     games,
@@ -93,13 +94,14 @@ def _sha256(data: bytes) -> str:
 
 def read_raw(
     data_dir: Path, refusals: list[Refusal]
-) -> tuple[list[RawFile], str, set[int], list[Row], dict[str, list[Row]]]:
+) -> tuple[list[RawFile], str, set[int], list[Row], dict[str, list[Row]], list[Row]]:
     """Read every file the raw manifest lists: check its hash and row count, decode its strings.
 
     A problem is appended to ``refusals`` (stage ``read``): a file with a wrong hash or count is
     still read, a row whose strings cannot be decoded is left out. Also returns the ``_pageID``
     of every row left out, and the rows of the files that have no sport: the season tables (T78)
-    and, by kind, the collectible items (T57), kept apart so ``RawFile.sport`` is always a sport.
+    the collectible items (T57), by kind, and the album categories (T51), kept apart so
+    ``RawFile.sport`` is always a sport.
     """
     cargo = data_dir / "raw" / "cargo"
     manifest_bytes = (cargo / "manifest.json").read_bytes()
@@ -108,6 +110,8 @@ def read_raw(
     dropped: set[int] = set()
     table_rows: list[Row] = []
     item_rows: dict[str, list[Row]] = {}
+    album_rows: list[Row] = []
+    has_albums = False
 
     def refuse(table: str, page_id: int | None, page_name: str, value: str) -> None:
         refusals.append(Refusal("refusal", "read", table, page_id, page_name, value))
@@ -146,16 +150,21 @@ def read_raw(
                 table_rows.extend(rows)
             elif table == items.ITEMS_TABLE:
                 item_rows.setdefault(Path(entry["path"]).stem, []).extend(rows)
+            elif table == albums.ALBUMS_TABLE:
+                album_rows.extend(rows)
+                has_albums = True
             else:
                 refuse(
                     table,
                     None,
                     "",
-                    f"{entry['path']}: no sport, and not the season tables or items",
+                    f"{entry['path']}: no sport, and not the season tables, items or albums",
                 )
             continue
         files.append(RawFile(table, Sport(entry["sport"]), entry["season"], rows))
-    return files, _sha256(manifest_bytes), dropped, table_rows, item_rows
+    if not has_albums:
+        refuse(albums.ALBUMS_TABLE, None, "", "the raw manifest has no albums file")
+    return files, _sha256(manifest_bytes), dropped, table_rows, item_rows, album_rows
 
 
 @dataclass
@@ -279,6 +288,7 @@ def _ids_and_models(
     song_parts: songs.SongParts,
     table_parts: season_tables.TableParts,
     item_parts: items.ItemParts,
+    album_parts: albums.AlbumParts,
 ) -> tuple[IdRegistry, dict[str, Sequence[BaseModel]]]:
     """Phases 2 and 3: give every kept entity its ID (one space), then make the rows of every
     output file, in a fixed order."""
@@ -323,6 +333,7 @@ def _ids_and_models(
     outputs.update(songs.rows(song_parts, registry))
     outputs.update(season_tables.rows(table_parts, registry))
     outputs.update(items.rows(item_parts, registry))
+    outputs.update(albums.rows(album_parts, registry))
     return registry, outputs
 
 
@@ -484,7 +495,7 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
     report = BuildReport()
     recovered: list[str] = []
     output.recover(data_dir, recovered)
-    raw_files, raw_manifest_sha, refused_pages, table_rows, item_rows = read_raw(
+    raw_files, raw_manifest_sha, refused_pages, table_rows, item_rows, album_rows = read_raw(
         data_dir, report.refusals
     )
     refusals = Refusals(raw_files, report.refusals)
@@ -522,6 +533,13 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
     )
     item_parts = items.collect(item_rows, decoded, problems)
     stage("items", items.ITEMS_TABLE)
+    album_parts = albums.collect(
+        album_rows,
+        boxscores.keys(parts),
+        (team.name for sport_teams in drafts.teams.values() for team in sport_teams.values()),
+        problems,
+    )
+    stage("albums", albums.ALBUMS_TABLE)
     # (stage, table, warnings), in the order the report lists them.
     warned = [
         ("drafts", "", drafts.warnings),
@@ -532,6 +550,7 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
         ("songs", songs.SONGS_TABLE, song_parts.warnings),
         ("season_tables", season_tables.SEASON_TABLES_TABLE, table_parts.warnings),
         ("items", items.ITEMS_TABLE, item_parts.warnings),
+        ("albums", albums.ALBUMS_TABLE, album_parts.warnings),
     ]
     report.warnings = [*recovered, *(text for _, _, texts in warned for text in texts)]
     for name, table, texts in warned:
@@ -551,6 +570,7 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
         song_parts,
         table_parts,
         item_parts,
+        album_parts,
     )
     _write_checked(data_dir, outputs, registry, raw_manifest_sha, report, dry_run, accept_fall)
     return report
@@ -582,11 +602,20 @@ def _item_falls(static: Path, new: Path, report: BuildReport) -> list[str]:
     return sorted(lines)
 
 
+def _album_falls(static: Path, new: Path, report: BuildReport) -> list[str]:
+    """Each kind of album against the data being replaced (T51), over the three sports: the people
+    who have a number and the files they add up to must keep 90%. A category prefix renamed on the
+    wiki, or a short answer, would empty a kind without a word."""
+    falls, notes = compare(output.album_counts(static), output.album_counts(new), NINETY, "albums")
+    report.notes.extend(f"smaller than the last build: {line}" for line in notes)
+    return falls
+
+
 def _data_falls(static: Path, new: Path, report: BuildReport) -> list[str]:
     """Games and lineups per sport and season against the data being replaced (T72): a game lost
     in any season, or a season's lineups under 90%; a raw manifest that lists a season's games
     but not its players would build without a word otherwise. Also each sport's items under 90%
-    (T57)."""
+    (T57) and the album numbers (T51)."""
     old, unreadable = output.old_row_counts(static)
     if unreadable:
         report.warnings.append(unreadable)
@@ -609,7 +638,7 @@ def _data_falls(static: Path, new: Path, report: BuildReport) -> list[str]:
         falls, notes = compare(before, now, keep, unit)
         lines.extend(falls)
         report.notes.extend(f"smaller than the last build: {line}" for line in notes)
-    return [*lines, *_item_falls(static, new, report)]
+    return [*lines, *_item_falls(static, new, report), *_album_falls(static, new, report)]
 
 
 def _check_falls(

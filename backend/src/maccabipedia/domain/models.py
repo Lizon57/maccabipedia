@@ -396,3 +396,13 @@ class Item(Row):
     season_ids: list[int]
     game_ids: list[int]
     files: list[ItemFile]
+
+
+class PlayerAlbum(Row):
+    """What the wiki's album categories hold for one person (T51): the files in his sticker and
+    card category and in his photo category. A number is never 0: no row for a person with
+    neither, and 0 means none. Two categories of one person and kind give the larger number."""
+
+    person_id: int
+    stickers: int = Field(ge=0)
+    photos: int = Field(ge=0)

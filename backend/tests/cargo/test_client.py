@@ -344,3 +344,48 @@ def test_file_pages_refuse_a_strange_answer() -> None:
         client, _ = make([ok(answer)])
         with pytest.raises(CargoError, match="files"):
             client.file_pages("כרזת משחק")
+
+
+def category(name: str, files: int = 1) -> dict[str, object]:
+    return {"category": name, "size": files, "pages": 0, "files": files, "subcats": 0}
+
+
+def test_categories_keep_the_two_kinds_follow_continue_and_name_them_with_their_namespace() -> None:
+    first = {
+        "continue": {"accontinue": "ב", "continue": "-||"},
+        "query": {
+            "allcategories": [
+                category("תמונות"),
+                category("ערן זהבי/תמונות", 54),
+                category("מדבקות וקלפים של ערן זהבי (כדורגל)", 32),
+            ]
+        },
+    }
+    second = {
+        "batchcomplete": True,
+        "query": {"allcategories": [category("אחר"), category("א/תמונות", 0)]},
+    }
+    client, opener = make([ok(first), ok(second)])
+    assert client.categories() == [
+        {"_pageName": "קטגוריה:א/תמונות", "files": 0},  # a category with no files is kept
+        {"_pageName": "קטגוריה:מדבקות וקלפים של ערן זהבי (כדורגל)", "files": 32},
+        {"_pageName": "קטגוריה:ערן זהבי/תמונות", "files": 54},
+    ]
+    one, two = (query(call[0]) for call in opener.calls)
+    assert (one["list"], one["acprop"], one["aclimit"]) == (["allcategories"], ["size"], ["500"])
+    assert "accontinue" not in one and two["accontinue"] == ["ב"]
+    assert two["continue"] == ["-||"]
+
+
+def test_categories_refuse_an_empty_list_and_a_strange_answer() -> None:
+    answers: list[object] = [
+        {"query": {"allcategories": []}},
+        {"error": {"code": "x"}},
+        {"query": {"allcategories": [{"category": "x"}]}},  # no count
+        {"query": {"allcategories": [{"size": 1, "files": 1}]}},  # no name
+        {"query": {"allcategories": [category("א/תמונות")]}, "continue": "later"},
+    ]
+    for answer in answers:
+        client, _ = make([ok(answer)])
+        with pytest.raises(CargoError, match="categories"):
+            client.categories()

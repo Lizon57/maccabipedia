@@ -11,9 +11,11 @@
   list-style: none;
 }
 
+/* The height is a property of its own, so a row whose tallest tile grows (the player page's song)
+   can hand its height to the others: it sets --tile-block to auto, and the grid stretches them. */
 .item {
   container-type: size;
-  block-size: 7rem;
+  block-size: var(--tile-block, 7rem);
   min-inline-size: 0;
 }
 
@@ -70,6 +72,23 @@
   --tilt: 0deg;
 }
 
+/* The player page's two (T51): the stickers on yellow, the photos on pale blue. */
+.sticker {
+  --ground: var(--color-bg-accent);
+  --ink-name: var(--color-fg-on-accent);
+  --ink-number: var(--color-fg-on-accent);
+  --ink-soon: var(--color-fg-secondary);
+  --tilt: -9deg;
+}
+
+.photo {
+  --ground: var(--color-bg-tile-pale);
+  --ink-name: var(--color-fg-strong);
+  --ink-number: var(--color-fg-brand);
+  --ink-soon: var(--color-fg-secondary);
+  --tilt: -6deg;
+}
+
 /* --u is 1% of the tile's height, or less in a tile that is narrow for its height (five tiles on a
    tablet, large text): the drawing shrinks as a whole. --from is how far down the drawing starts in a
    full-size tile; it hangs from the bottom edge, so a smaller one moves away from the name. */
@@ -107,6 +126,18 @@
   inline-size: calc(118 * var(--u));
 }
 
+.sticker .art {
+  --from: 12;
+  inset-inline-end: calc(2 * var(--u));
+  inline-size: calc(84 * var(--u)); /* the card: about 95% of the height */
+}
+
+.photo .art {
+  --from: 20;
+  inset-inline-end: calc(-6 * var(--u));
+  inline-size: calc(118 * var(--u));
+}
+
 /* A narrow tile (two by two on a phone, five on a tablet): the names take most of its width, so the
    drawings start lower and lean further out of the side edge. */
 @container (max-width: 13rem) {
@@ -126,6 +157,16 @@
 
   .ticket .art {
     inset-inline-end: calc(-8 * var(--u));
+  }
+
+  .sticker .art {
+    --from: 32;
+    inset-inline-end: calc(-4 * var(--u));
+  }
+
+  .photo .art {
+    --from: 34;
+    inset-inline-end: calc(-34 * var(--u));
   }
 }
 
@@ -191,7 +232,7 @@
   }
 
   .item {
-    block-size: 8.75rem;
+    block-size: var(--tile-block, 8.75rem);
   }
 
   .five {

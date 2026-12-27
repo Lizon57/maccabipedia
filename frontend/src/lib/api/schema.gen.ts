@@ -941,6 +941,16 @@ export interface components {
             place: "home" | "away" | "neutral";
             record: components["schemas"]["Record"];
         };
+        /**
+         * PlayerAlbumCounts
+         * @description The files of the wiki's sticker and photo categories of this person (T51); 0 is none.
+         */
+        PlayerAlbumCounts: {
+            /** Stickers */
+            stickers: number;
+            /** Photos */
+            photos: number;
+        };
         /** PlayerLine */
         PlayerLine: {
             /**
@@ -1050,6 +1060,9 @@ export interface components {
              * @description All his opponents.
              */
             opponent_count: number;
+            /** @description His song; null when there is none, or when his name is also another player's (the song could be the other's). */
+            song: components["schemas"]["PlayerSong"] | null;
+            album: components["schemas"]["PlayerAlbumCounts"];
         };
         /** PlayerPeriod */
         PlayerPeriod: {
@@ -1094,6 +1107,41 @@ export interface components {
              * @description By the date of the first game.
              */
             competitions: components["schemas"]["CompetitionTotals"][];
+        };
+        /**
+         * PlayerSong
+         * @description The song of a player (T51): one, when the wiki has several, with how many there are.
+         */
+        PlayerSong: {
+            /** Id */
+            id: number;
+            /**
+             * Name
+             * @description The song page's name without `שיר:`.
+             */
+            name: string;
+            /**
+             * Season
+             * @description The premiere season's label.
+             */
+            season: string | null;
+            /**
+             * Original Name
+             * @description The song it is sung to.
+             */
+            original_name: string | null;
+            /** Original Performer */
+            original_performer: string | null;
+            /**
+             * Youtube Id
+             * @description The first video's ID, when it is a YouTube one.
+             */
+            youtube_id: string | null;
+            /**
+             * Count
+             * @description His songs in all (1 or more); the one given is the song named as he is, else the one with the lowest wiki page ID.
+             */
+            count: number;
         };
         /**
          * Record
@@ -2114,4 +2162,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "c2cfa9c1430bef4510d347ad2e30401a60d47cd88daf49be6bc3105147e6e176";
+export const OPENAPI_SHA256 = "4cbcccf217cea3d9dc6eecae021e496a8d08164952944ecf2f50de5c23e615e9";

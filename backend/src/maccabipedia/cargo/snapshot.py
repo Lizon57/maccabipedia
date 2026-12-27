@@ -1,8 +1,8 @@
 """Config -> raw Cargo files (as Cargo returned them) + ``manifest.json``.
 
 Every season the wiki's games and titles tables list, each file counted against the wiki
-(docs: T12, T32), then the season tables (T78) and the collectible items (T57), which are asked
-for again on every run.
+(docs: T12, T32), then the season tables (T78), the collectible items (T57) and the album
+categories (T51), which are asked for again on every run.
 """
 
 import hashlib
@@ -30,6 +30,9 @@ SEASON_PAGE_FIELDS = ("_pageID", "_pageName", "wikitext")
 CATEGORY_FIELDS = ("_pageID", "_pageName")
 # The raw items file (`api.php`): a file page, its text and the file's SHA-1.
 ITEM_FIELDS = ("_pageID", "_pageName", "wikitext", "sha1")
+# The raw albums file (`api.php`): a category and the number of files in it (it has no `_pageID`:
+# a category can list no page of its own, its title is the key).
+ALBUM_FIELDS = ("_pageName", "files")
 
 
 class JobKind(Enum):
@@ -42,17 +45,20 @@ class JobKind(Enum):
     SONGS = "songs"  # the song pages of a branch
     SEASON_TABLES = "season_tables"  # the template pages of the season tables (T78)
     ITEMS = "items"  # the file pages of one kind of collectible (T57)
+    ALBUMS = "albums"  # the stickers and photos categories, with their file counts (T51)
 
 
 # The kinds asked for again on every run: an edited page shows in no row count.
-ALWAYS_ASKED = (JobKind.SEASON_TABLES, JobKind.ITEMS)
+ALWAYS_ASKED = (JobKind.SEASON_TABLES, JobKind.ITEMS, JobKind.ALBUMS)
 
 
 @dataclass(frozen=True)
 class Job:
     kind: JobKind
     table: str
-    sport: str | None  # None only for the season tables and the items: all three sports in one file
+    sport: (
+        str | None
+    )  # None only for the season tables, items and albums: the three sports in one file
     season: str | None  # None for lookups
     path: str  # relative to data/raw/cargo, forward slashes
     where: str | None
@@ -183,6 +189,7 @@ def jobs(plan: Mapping[str, SportSeasons]) -> list[Job]:
         )
     result.append(season_tables_job())
     result.extend(item_jobs())
+    result.append(albums_job())
     return result
 
 
@@ -215,6 +222,11 @@ def item_jobs() -> list[Job]:
     ]
 
 
+def albums_job() -> Job:
+    """The one file of the album categories (T51): last in the job order, for all three sports."""
+    return Job(JobKind.ALBUMS, config.ALBUMS_TABLE, None, None, config.ALBUMS_FILE, None)
+
+
 def _dump(value: object) -> bytes:
     return (json.dumps(value, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
 
@@ -228,6 +240,12 @@ def _write_atomic(path: Path, content: bytes) -> None:
 
 
 def _query_text(job: Job, fields: list[str]) -> str:
+    if job.kind is JobKind.ALBUMS:
+        return (
+            f"api.php action=query list=allcategories acprop=size, {config.CATEGORIES_CHUNK} per "
+            f"request; kept: titles that start with {config.STICKERS_PREFIX!r} or end with "
+            f"{config.PHOTOS_SUFFIX!r}"
+        )
     if job.kind is JobKind.ITEMS:
         return (
             f"api.php action=query generator=allpages gapnamespace={config.FILE_NAMESPACE} "
@@ -378,7 +396,27 @@ def _export_items(client: CargoClient, job: Job) -> list[dict[str, Any]]:
     return [rows[page_id] for page_id in sorted(rows)]
 
 
+def _export_albums(client: CargoClient) -> list[dict[str, Any]]:
+    """The album categories, both kinds in one listing. Either kind missing whole is a short
+    answer (or a renamed prefix), so it stops the run."""
+    rows = client.categories()
+    stickers = sum(
+        1
+        for row in rows
+        if row["_pageName"].startswith(config.CATEGORY_PREFIX + config.STICKERS_PREFIX)
+    )
+    photos = sum(1 for row in rows if row["_pageName"].endswith(config.PHOTOS_SUFFIX))
+    for kind, number in (("stickers", stickers), ("photos", photos)):
+        if not number:
+            raise CargoError(
+                f"{config.ALBUMS_FILE}: no {kind} category listed (is the name right?)"
+            )
+    return rows
+
+
 def _fetch(client: CargoClient, job: Job, fields: list[str], root: Path) -> list[dict[str, Any]]:
+    if job.kind is JobKind.ALBUMS:
+        return _export_albums(client)
     if job.kind is JobKind.SONGS:
         return _export_songs(client, job)
     if job.kind is JobKind.TITLE_GAMES:
@@ -421,6 +459,8 @@ def _is_reusable(root: Path, job: Job, entry: dict[str, Any] | None) -> bool:
 def _fields_of(client: CargoClient, job: Job) -> list[str]:
     if job.kind is JobKind.ITEMS:
         return list(ITEM_FIELDS)
+    if job.kind is JobKind.ALBUMS:
+        return list(ALBUM_FIELDS)
     if job.kind in (JobKind.SEASON_PAGES, JobKind.SONGS, JobKind.SEASON_TABLES):
         return list(SEASON_PAGE_FIELDS)
     if job.kind is JobKind.TITLE_GAMES:
@@ -472,6 +512,8 @@ def _fetch_again(
 
 def _static_fields(job: Job) -> list[str]:
     """The fields of a file that is not a Cargo table (no `cargofields` request)."""
+    if job.kind is JobKind.ALBUMS:
+        return list(ALBUM_FIELDS)
     return list(ITEM_FIELDS if job.kind is JobKind.ITEMS else SEASON_PAGE_FIELDS)
 
 
@@ -481,19 +523,23 @@ def only_jobs(only: str) -> list[Job]:
         return [season_tables_job()]
     if only == config.ONLY_ITEMS:
         return item_jobs()
+    if only == config.ONLY_ALBUMS:
+        return [albums_job()]
     raise CargoError(
-        f"--only {only!r}: not one of {config.ONLY_SEASON_TABLES}, {config.ONLY_ITEMS}"
+        f"--only {only!r}: not one of {config.ONLY_SEASON_TABLES}, {config.ONLY_ITEMS}, "
+        f"{config.ONLY_ALBUMS}"
     )
 
 
 def run_only(
     data_dir: Path, only: str, client: CargoClient | None = None, accept_fall: bool = False
 ) -> None:
-    """``mp-data export --only season-tables`` or ``--only items``: fetch just those files (about
-    8 or 65 requests, no discovery) and put their entries in the manifest, after the others, in
-    the order a full run writes them. Every other entry, and the manifest's `exported_at`, stay as
-    they are. Needs a manifest (a full export first). A file may not have fewer rows than the last
-    one unless ``accept_fall``; it is written only when its bytes changed."""
+    """``mp-data export --only season-tables``, ``items`` or ``albums``: fetch just those files
+    (about 8, 65 or 41 requests, no discovery) and put their entries in the manifest, after the
+    others, in the order a full run writes them. Every other entry, and the manifest's
+    `exported_at`, stay as they are. Needs a manifest (a full export first). A file may not have
+    fewer rows than the last one unless ``accept_fall``; it is written only when its bytes
+    changed."""
     client = client or CargoClient()
     root = data_dir / "raw" / "cargo"
     manifest_path = root / "manifest.json"
@@ -512,7 +558,7 @@ def run_only(
     print(f"{client.request_count} requests", flush=True)
     if not wrote:
         return
-    tail = [*(season_tables_job(),), *item_jobs()]  # the order a full run lists them
+    tail = [season_tables_job(), *item_jobs(), albums_job()]  # the order a full run lists them
     tail_paths = {job.path for job in tail}
     manifest["files"] = [e for e in manifest["files"] if e["path"] not in tail_paths] + [
         known[job.path] for job in tail if job.path in known

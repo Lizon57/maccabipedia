@@ -1,0 +1,60 @@
+/* The album row (T51). Phones: the song takes the whole row, the other two tiles sit side by side
+   under it, and a single tile takes the whole row. From 48rem: one row, the song twice as wide as
+   the others; two tiles share the row and a lone tile takes half of it. The rows are at least the
+   collectible tiles' height; the tiles are stretched to the tallest one (`--tile-block` is the shared
+   tile's height), so a long song name makes all of them taller together. */
+.row {
+  --tile-block: auto;
+  --row-min: 7rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(var(--row-min), auto);
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.with-song > :first-child,
+.tiles-1 > li {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 48rem) {
+  .row {
+    --row-min: 8.75rem;
+    grid-template-columns: repeat(var(--columns, 1), minmax(0, 1fr));
+  }
+
+  /* A tile alone in the row (one album tile, or only the song) is as wide as one of two. */
+  .tiles-0,
+  .tiles-1 {
+    --columns: 2;
+  }
+
+  .tiles-2 {
+    --columns: 2;
+  }
+
+  .with-song.tiles-1 {
+    --columns: 3;
+  }
+
+  .with-song.tiles-2 {
+    --columns: 4;
+  }
+
+  /* The song spans two of the columns when there are tiles beside it; alone it takes half the row, one column of two. */
+  .with-song.tiles-1 > :first-child,
+  .with-song.tiles-2 > :first-child {
+    grid-column: span 2;
+  }
+
+  .tiles-1 > li {
+    grid-column: auto;
+  }
+
+  .with-song.tiles-0 > :first-child {
+    grid-column: auto;
+  }
+}

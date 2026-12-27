@@ -300,3 +300,62 @@ def test_a_second_tier_title_is_one_promotion_row_after_the_others(
     assert [(t.title, t.name, t.seasons) for t in page.titles] == [
         ("promotion", "עליית ליגה", ["1972/73"])
     ]
+
+
+# --- the song and the album tiles (T51): `tests/sample_songs.py`, `tests/sample_albums.py` ---
+
+
+def test_the_strikers_song_is_the_one_named_as_he_is_with_the_count_of_both(
+    sample_store: StaticStore,
+) -> None:
+    # `חלוץ` has two player songs: 900002 (page `שיר:חלוץ`, a Facebook video first) and 900003 (page
+    # `שיר:חלוץ 2`); both are of 1976/77 and sung to the same invented tune.
+    page = page_of(sample_store, Sport.FOOTBALL, "1976-77", STRIKER)
+    song = page.song
+    assert song is not None
+    assert (song.name, song.season, song.count) == ("חלוץ", "1976/77", 2)
+    assert (song.original_name, song.original_performer) == ("שיר דוגמה", "זמר דוגמה")
+    assert song.youtube_id is None  # the first video is a Facebook one: no still
+    assert sample_store.song(song.id) is not None  # the song page the tile opens
+    assert (page.album.stickers, page.album.photos) == (12, 30)
+
+
+def test_a_player_with_only_stickers_has_no_song_and_no_photos(sample_store: StaticStore) -> None:
+    page = page_of(sample_store, Sport.FOOTBALL, "1976-77", KEEPER)
+    assert page.song is None
+    assert (page.album.stickers, page.album.photos) == (3, 0)
+
+
+@pytest.mark.parametrize(
+    ("sport", "slug", "name", "numbers"),
+    [
+        (Sport.BASKETBALL, "2011-12", "דן לוי", (0, 6)),  # a bare name of one person
+        (Sport.BASKETBALL, "1976-77", "שחקן 1", (0, 9)),  # two categories (4, 9): the larger
+        (Sport.BASKETBALL, "1976-77", "שחקן 2", (0, 0)),  # a category with 0 files: nothing
+        (Sport.BASKETBALL, "1976-77", "שחקן 3", (0, 0)),  # categories that name another sport
+        (Sport.VOLLEYBALL, "2022-23", "א א", (0, 15)),
+    ],
+)
+def test_the_other_sports_albums_and_a_player_with_nothing(
+    sample_store: StaticStore, sport: Sport, slug: str, name: str, numbers: tuple[int, int]
+) -> None:
+    page = page_of(sample_store, sport, slug, name)
+    assert (page.album.stickers, page.album.photos) == numbers
+    assert page.song is None  # the sample's basketball and volleyball songs are stands songs
+
+
+def test_the_page_answers_with_the_song_and_the_album(
+    client: TestClient, sample_store: StaticStore
+) -> None:
+    striker = person_id(sample_store, Sport.FOOTBALL, "1976-77", STRIKER)
+    body = client.get(f"/api/players/{striker}").json()
+    assert body["album"] == {"stickers": 12, "photos": 30}
+    assert list(body["song"]) == [
+        "id",
+        "name",
+        "season",
+        "original_name",
+        "original_performer",
+        "youtube_id",
+        "count",
+    ]

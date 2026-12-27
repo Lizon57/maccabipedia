@@ -3,8 +3,8 @@ import { cx } from "@/lib/cx";
 import type { TileKind } from "@/lib/labels";
 import styles from "./collect-art.module.css";
 
-// The five drawings of the collectible tiles (T66, T68): flat, coloured by role classes, no gradients
-// and no ids. They name no club, date or sport, so they fit every opponent page.
+// The seven drawings of the collectible tiles (T66, T68, T51): flat, coloured by role classes, no
+// gradients and no ids. They name no club, date or sport, so they fit every opponent page.
 
 const RAYS =
   "M150 206L570 206L555.7 314.7zM150 206L513.7 416L447 503zM150 206L360 569.7L258.7 611.7zM150 206L150 626L41.3 611.7zM150 206L-60 569.7L-147 503zM150 206L-213.7 416L-255.7 314.7zM150 206L-270 206L-255.7 97.3zM150 206L-213.7 -4L-147 -91zM150 206L-60 -157.7L41.3 -199.7zM150 206L150 -214L258.7 -199.7zM150 206L360 -157.7L447 -91zM150 206L513.7 -4L555.7 97.3z";
@@ -135,7 +135,69 @@ function Record() {
   );
 }
 
+/** The sticker (the player page's stickers and cards, T51): a card with a white edge, blue rays, a
+ * bust in a yellow shirt, a navy name bar and a peeled corner. */
+function Sticker() {
+  return (
+    <svg viewBox="0 0 300 400" aria-hidden="true" className={styles.sticker}>
+      <path
+        d="M14 0h272a14 14 0 0 1 14 14v306l-80 80H14a14 14 0 0 1-14-14V14A14 14 0 0 1 14 0z"
+        className={styles.white}
+      />
+      <path d="M20 20h260v292l-68 68H20z" className={styles.blue} />
+      <path
+        d="M150 180L20 60V20h50zM150 180L120 20h60zM150 180L230 20h50v40zM150 180L280 130v70zM150 180L20 130v70z"
+        className={styles["white-faint"]}
+      />
+      <path d="M52 318c0-74 42-104 98-104s98 30 98 104z" className={styles.yellow} />
+      <path d="M124 190h52v34q-26 26-52 0z" className={styles.pale} />
+      <path d="M116 222q34 34 68 0l10 6q-44 46-88 0z" className={styles.navy} />
+      <ellipse cx="150" cy="142" rx="44" ry="54" className={styles.pale} />
+      <path
+        d="M104 142c-8-60 20-78 48-78s54 20 44 78c-6-24-16-36-26-38-22 6-44 4-54-2-6 10-10 20-12 40z"
+        className={styles.navy}
+      />
+      <path d="M20 306h260v6l-52 52H20z" className={styles.navy} />
+      <path d="M20 306h260" className={styles["line-yellow"]} />
+      <text x="118" y="348" className={cx(styles.word, styles["on-blue"])} fontSize="32">
+        מכבי
+      </text>
+      <path d="M300 320l-80 80q12-36-2-66 42 8 82-14z" className={styles.pale} />
+      <path d="M300 320l-80 80q12-36-2-66 42 8 82-14z" className={styles.peel} />
+    </svg>
+  );
+}
+
+/** Photographs (the player page's photos tile, T51): a print over a yellow one, a pitch under
+ * floodlights, a player with raised arms. */
+function Photo() {
+  return (
+    <svg viewBox="0 0 400 320" aria-hidden="true" className={styles.photo}>
+      <g transform="rotate(-9 200 160)">
+        <rect x="40" y="26" width="320" height="252" rx="6" className={styles.yellow} />
+      </g>
+      <rect x="44" y="30" width="320" height="260" rx="6" className={styles.white} />
+      <rect x="62" y="48" width="284" height="200" className={styles.blue} />
+      <path d="M62 150h284v98H62z" className={styles.navy} />
+      <path d="M62 176q142-34 284 0v72H62z" className={styles.blue} />
+      <path d="M62 176q142-34 284 0" className={styles["line-white"]} />
+      <path d="M72 134h270M79 148h260M72 162h40M300 162h40" className={styles.crowd} />
+      <path d="M92 128V72M316 128V72" className={styles.pole} />
+      <rect x="76" y="58" width="32" height="18" rx="3" className={styles.yellow} />
+      <rect x="300" y="58" width="32" height="18" rx="3" className={styles.yellow} />
+      <path
+        d="M204 116q26 0 26 34v34l14 46h-18l-22-42-22 42h-18l14-46v-34q0-34 26-34z"
+        className={styles.yellow}
+      />
+      <path d="M182 132l-28-34 8-7 32 30zM226 132l28-34-8-7-32 30z" className={styles.yellow} />
+      <circle cx="204" cy="98" r="15" className={styles.pale} />
+    </svg>
+  );
+}
+
 export const COLLECT_ART: Record<TileKind, ReactNode> = {
+  sticker: <Sticker />,
+  photo: <Photo />,
   record: <Record />,
   poster: <Poster />,
   ticket: <Ticket />,

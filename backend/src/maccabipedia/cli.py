@@ -37,10 +37,10 @@ def make_parser() -> argparse.ArgumentParser:
     export.add_argument("--refresh", action="store_true", help="fetch every file again")
     export.add_argument(
         "--only",
-        choices=[config.ONLY_SEASON_TABLES, config.ONLY_ITEMS],
-        help="fetch only the season tables' file (about 8 requests) or the four collectible item "
-        "files (about 65), no discovery; every other file and manifest entry stays as it is "
-        "(needs a manifest from a full export)",
+        choices=[config.ONLY_SEASON_TABLES, config.ONLY_ITEMS, config.ONLY_ALBUMS],
+        help="fetch only the season tables' file (about 8 requests), the four collectible item "
+        "files (about 65) or the album categories' file (about 41), no discovery; every other "
+        "file and manifest entry stays as it is (needs a manifest from a full export)",
     )
     export.add_argument(
         "--accept-fall",

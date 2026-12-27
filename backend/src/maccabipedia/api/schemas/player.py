@@ -138,6 +138,28 @@ class OpponentTotals(Model):
     total: CareerTotals
 
 
+class PlayerSong(Model):
+    """The song of a player (T51): one, when the wiki has several, with how many there are."""
+
+    id: int
+    name: str = Field(description="The song page's name without `שיר:`.")
+    season: str | None = Field(description="The premiere season's label.")
+    original_name: str | None = Field(description="The song it is sung to.")
+    original_performer: str | None
+    youtube_id: str | None = Field(description="The first video's ID, when it is a YouTube one.")
+    count: int = Field(
+        description="His songs in all (1 or more); the one given is the song named as he is, "
+        "else the one with the lowest wiki page ID."
+    )
+
+
+class PlayerAlbumCounts(Model):
+    """The files of the wiki's sticker and photo categories of this person (T51); 0 is none."""
+
+    stickers: int
+    photos: int
+
+
 class PlayerPage(Model):
     sport: Sport
     person: PersonRef
@@ -169,3 +191,8 @@ class PlayerPage(Model):
         description="The 15 opponents with the most games (then by name)."
     )
     opponent_count: int = Field(description="All his opponents.")
+    song: PlayerSong | None = Field(
+        description="His song; null when there is none, or when his name is also another "
+        "player's (the song could be the other's)."
+    )
+    album: PlayerAlbumCounts

@@ -74,6 +74,11 @@ class SongIndex:
             (sport, song.season) for sport, song in self._songs.values() if song.season
         )
         self._players = players
+        self._player_name = {  # (sport, person ID) -> his name's key: the reverse of `players`
+            (sport, person): key
+            for sport, names in players.items()
+            for key, person in names.items()
+        }
         self._song_by_title: dict[str, int] = {}
         self._games: dict[str, tuple[Sport, int] | None] = {}
         self._sport_games: dict[Sport, dict[str, int]] = defaultdict(dict)
@@ -94,6 +99,16 @@ class SongIndex:
                 self._organisation[match_key(song.organisation)].append(song_id)
             if song.kind is SongKind.PLAYER:
                 self._player_songs[(sport, match_key(song.title))].append(song_id)
+
+    def player_songs(self, sport: Sport, person_id: int) -> list[Song]:
+        """The songs of one player, the one to show first: the song named as he is (its page name
+        is his), then the others by wiki page ID. A name that two players share belongs to nobody
+        (``_players`` holds only the names that are one person's), so none."""
+        key = self._player_name.get((sport, person_id))
+        if key is None:
+            return []
+        songs = [self._songs[i][1] for i in self._player_songs.get((sport, key), [])]
+        return sorted(songs, key=lambda song: (match_key(song.name) != key, song.wiki_page_id))
 
     def season_count(self, sport: Sport, label: str) -> int:
         """The songs of this sport with this season label: what the songs page lists for it."""

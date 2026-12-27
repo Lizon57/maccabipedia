@@ -3,7 +3,9 @@
 .ticket,
 .program,
 .scarf,
-.record {
+.record,
+.sticker,
+.photo {
   display: block;
   inline-size: 100%;
   block-size: auto;
@@ -23,6 +25,15 @@
 
 .white {
   fill: var(--color-bg-surface);
+}
+
+.pale {
+  fill: var(--color-bg-tile-pale);
+}
+
+.white-faint {
+  fill: var(--color-bg-surface);
+  fill-opacity: 0.14;
 }
 
 .white-soft {
@@ -49,6 +60,10 @@
 .line-yellow,
 .line-navy,
 .line-blue,
+.line-white,
+.crowd,
+.pole,
+.peel,
 .waves,
 .tear,
 .dots,
@@ -70,6 +85,28 @@
 .line-blue {
   stroke: var(--color-bg-brand);
   stroke-width: 3;
+}
+
+.line-white,
+.pole {
+  stroke: var(--color-bg-surface);
+  stroke-width: 4;
+}
+
+/* The crowd on the photo: rows of dots (a dash of no length, round caps). */
+.crowd {
+  stroke: var(--color-bg-surface);
+  stroke-dasharray: 0 14;
+  stroke-linecap: round;
+  stroke-opacity: 0.35;
+  stroke-width: 7;
+}
+
+/* The shadow of the sticker's peeled corner. */
+.peel {
+  stroke: var(--color-bg-inverse);
+  stroke-opacity: 0.25;
+  stroke-width: 2;
 }
 
 .waves {

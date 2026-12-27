@@ -134,6 +134,8 @@ export function striker(over: Over<PlayerPage> = {}): PlayerPage {
       { opponent: { id: 21, name: "בית״ר ירושלים" }, total: totals({ games: 18, scored: 8 }) },
     ],
     opponent_count: 41,
+    song: null,
+    album: { stickers: 0, photos: 0 },
     ...over,
   };
 }

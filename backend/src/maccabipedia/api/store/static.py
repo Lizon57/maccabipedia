@@ -40,6 +40,7 @@ from maccabipedia.domain.models import (
     Official,
     Period,
     Person,
+    PlayerAlbum,
     Profile,
     Season,
     SeasonCaptain,
@@ -162,6 +163,7 @@ class _SportData:
     tables: dict[int, list[SeasonTable]]  # season id -> its league tables, in `order`
     collectibles: dict[int, Collectibles]  # season id -> its items (T57); none: no entry
     opponents: dict[int, OpponentRows]  # group ID -> the club's page rows (clubs with a page)
+    albums: dict[int, PlayerAlbum]  # person id -> his sticker and photo numbers (T51)
     careers: player.Careers  # who has a page, and the games of each
     view: player.SportView  # what a player page reads
     rows: SportRows  # what the site-wide answers read
@@ -235,6 +237,9 @@ class StaticStore(RecordStore):
                 profile.person_id: profile for profile in _read(folder / "profiles.json", Profile)
             }
             careers = player.sport_careers(sport, games, boxes, refs, people)
+            albums = {
+                album.person_id: album for album in _read(folder / "albums.json", PlayerAlbum)
+            }
             items = _read(folder / "items.json", Item)
             opponents = opponent.club_index(
                 sport,
@@ -261,6 +266,7 @@ class StaticStore(RecordStore):
                 tables=dict(tables),
                 collectibles=collectibles.by_season(items),
                 opponents=opponents,
+                albums=albums,
                 careers=careers,
                 view=player.SportView(
                     refs=refs,
@@ -360,6 +366,8 @@ class StaticStore(RecordStore):
             person=self._people[player_id],
             games=data.careers.games[player_id],
             view=data.view,
+            songs=self._songs.player_songs(sport, player_id),
+            album=data.albums.get(player_id),
         )
 
     def song_index(self) -> SongIndex:

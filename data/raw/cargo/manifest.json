@@ -20150,6 +20150,19 @@
    "query": "api.php action=query generator=allpages gapnamespace=6 gapprefix=צעיף משחק gapfilterredir=nonredirects prop=revisions|imageinfo rvprop=content iiprop=sha1, 50 per request",
    "rows": 1,
    "sha256": "48851d2e1097f479207a43268f6f16041f0e30b3c230e76521c941416404324e"
+  },
+  {
+   "path": "lookups/albums.json",
+   "table": "albums",
+   "sport": null,
+   "season": null,
+   "fields": [
+    "_pageName",
+    "files"
+   ],
+   "query": "api.php action=query list=allcategories acprop=size, 500 per request; kept: titles that start with 'מדבקות וקלפים של ' or end with '/תמונות'",
+   "rows": 1350,
+   "sha256": "7e37e7489ec1f1359d53ba2c6eecdeae8d63834c991968c3d309885f31b1a423"
   }
  ]
 }

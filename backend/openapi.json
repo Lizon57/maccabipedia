@@ -2523,6 +2523,26 @@
         ],
         "title": "PlaceRecord"
       },
+      "PlayerAlbumCounts": {
+        "properties": {
+          "stickers": {
+            "type": "integer",
+            "title": "Stickers"
+          },
+          "photos": {
+            "type": "integer",
+            "title": "Photos"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stickers",
+          "photos"
+        ],
+        "title": "PlayerAlbumCounts",
+        "description": "The files of the wiki's sticker and photo categories of this person (T51); 0 is none."
+      },
       "PlayerLine": {
         "properties": {
           "line": {
@@ -2806,6 +2826,20 @@
             "type": "integer",
             "title": "Opponent Count",
             "description": "All his opponents."
+          },
+          "song": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlayerSong"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "His song; null when there is none, or when his name is also another player's (the song could be the other's)."
+          },
+          "album": {
+            "$ref": "#/components/schemas/PlayerAlbumCounts"
           }
         },
         "additionalProperties": false,
@@ -2831,7 +2865,9 @@
           "titles",
           "kinds",
           "opponents",
-          "opponent_count"
+          "opponent_count",
+          "song",
+          "album"
         ],
         "title": "PlayerPage"
       },
@@ -2912,6 +2948,84 @@
           "competitions"
         ],
         "title": "PlayerSeason"
+      },
+      "PlayerSong": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "The song page's name without `שיר:`."
+          },
+          "season": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Season",
+            "description": "The premiere season's label."
+          },
+          "original_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Name",
+            "description": "The song it is sung to."
+          },
+          "original_performer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Performer"
+          },
+          "youtube_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Youtube Id",
+            "description": "The first video's ID, when it is a YouTube one."
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count",
+            "description": "His songs in all (1 or more); the one given is the song named as he is, else the one with the lowest wiki page ID."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "season",
+          "original_name",
+          "original_performer",
+          "youtube_id",
+          "count"
+        ],
+        "title": "PlayerSong",
+        "description": "The song of a player (T51): one, when the wiki has several, with how many there are."
       },
       "Record": {
         "properties": {

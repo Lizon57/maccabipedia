@@ -17,6 +17,7 @@ Only the owner edits the wiki; each fix arrives with the next export.
 - **Titles and their games:** won titles with no marked title game, and the reverse: `mp-data build` lists them.
 - **Two football posters** (9-12-1933, 13-4-1940): the tag names a game with the teams swapped, so they count for the season only. Also: 142 football posters name no game; the build lists them and its other items warnings (a tag of no game of ours, an unreadable date, a basketball poster of 1949 with no season).
 - **Game page 51755** (25-03-1960, `הפועל תל אביב`): player 841's line says he did not play but holds 5 points; the score adds up without them.
+- **Album categories** (T51; `mp-data build` lists them all): misspelled names ("ארהם גרנט", "אוסאמה חליאלה", "שחקן2=אבי כהן") match nobody, so those files are not counted.
 
 ## T82 Player height and table links
 
@@ -24,17 +25,30 @@ Only the owner edits the wiki; each fix arrives with the next export.
 - **Height:** `height_cm` is in the built profiles (basketball 358 of 407, volleyball 186 of 294): one new field, unknown shows nothing. No mockups unless the owner asks.
 - **Links:** 92 of 103 unlinked basketball names in season tables differ in spelling (`הפועל גלבוע גליל` / `גלבוע גליל`): an alias list. The owner confirms the list of name pairs: a wrong pair links to the wrong club.
 
-## T88 Large text and a safer small export
+## T88 Large text on every page
 
 - **Large text:** `e2e/large-text.spec.ts` checks sideways scroll at 200% on home, season, basketball game, player and song. Missing: opponent, songs portal, football and volleyball games. The 13 px scroll of a header chip at 390 (seen in T57, T86) must be reproduced first: the chips' text is capped.
 - **Until then** each new page (T75, T33, T44) adds itself to that spec's targets.
 - **Guard:** a test that no CSS class is unused or missing (the kind of slip T90's review caught).
-- **Export:** `run_only` (`cargo/snapshot.py:489`) saves the manifest only at the end, so a failure in the second file leaves the first one off its listed hash until a rerun. Save after each file, as `run` does.
+
+## T91 Room for new wiki data
+
+- **Why:** T51's one source took about 10 edits in `cargo/snapshot.py`, and in `dataset/build.py` `read_raw` returns 6 values and `_ids_and_models` takes 11 arguments. A source forgotten in `run_only`'s `tail` list drops its manifest entry in silence. T81 and T80 come next.
+- **Export:** `run_only` (`cargo/snapshot.py:534`) saves the manifest only at the end, so a failure in the second file leaves the first off its listed hash until a rerun. Save after each file, as `run` does.
+- **Proof:** no new export; `data/static/` comes out byte-identical.
+- **Docs:** the sections on single sources leave `data-pipeline.md` for `data-sources.md`; dev loop, browser tests, page, speed and size checks leave `frontend.md` for `frontend-checks.md` (the owner decides if git tracks the two). Trim `pages/season.md` (3 bytes left; T81 and T82 add to it).
+
+## T92 First and last games
+
+- The wiki's profile has "אירועים בולטים": debut, first win, first goal, last game. Official games only; a player still at Maccabi has a latest game, not a last one.
+- **First goal or basket** is left out when an earlier game he played has no recorded scorers (D152). Volleyball points are partial too: measure first; the best scoring game has the same doubt.
+- Not his full list of games (T13, T71). `PlayerRows` already holds his games and their box scores: new fields only. Room: player pages, 40 KB.
 
 ## T89 Collectibles on the game page
 
 - The data is there: `static/<sport>/items.json` holds the game IDs of each item; one API field with counts.
 - **Ask the owner first:** (1) where on the page it sits; (2) a tile or a short line ("כרטיס משחק"): nearly every such game has exactly one ticket, so tiles would mostly be one saying 1.
+- **Ask again:** the season section "פריטי אספנות" also holds the songs tile; does he want another title there? He was asked in T51 and did not answer.
 
 ## T81 The season's story
 
@@ -60,12 +74,6 @@ Only the owner edits the wiki; each fix arrives with the next export.
 ## T33 Home page
 
 "On this day" covers all three sports; every item links to a page that exists. No sync yet (D51), so "last games" go stale: show their dates and lead with "on this day", which changes at midnight Israel time by itself, as pages are drawn per view (D132). The endpoint takes the day from the caller (`israelToday()`, D116) in its **path**: an answer to a query is not kept. Plan for the API being down just after midnight (nothing kept for the new day), or home is the 503. Days with few games need a designed state (24 have under 5, none zero). The latest seasons (`/api/menu` has 4 per sport) matter more since T74: the menu links only the newest. **Ask the owner before drawing** a way to every season (he said "not yet" to T09, which it would absorb).
-
-## T51 Songs on the player page
-
-- **Ask the owner first:** (1) list the songs on the season page too? Our suggestion: no, T68's tile leads to them. (2) Should the game page name a song first sung at that game (10 songs)?
-- 251 player songs under 236 names; count at the start how many are on a player page. A name two people of one sport share gets no link, as on the song page.
-- `SongIndex` already counts by season (`season_count`) and knows a player's songs. The songs arrive in `PlayerRows`; the shared row builder goes in `assemble.py` (D134).
 
 ## T45 Info bar
 
@@ -100,14 +108,14 @@ The full logo is unreadable at tab size: show the owner its star (needs a third 
   - Merges the icon files, the song page's icons and the fold's plus / minus. The owner picks: an icon library, or one registry of our own SVGs.
 - **T67:** decides where logs are kept, how long, and their rotation; collect stderr too (Next's own errors, crashes; D148). Sends HSTS where TLS ends (Caddy or Cloudflare), short `max-age` first; starts the API without `--docs` (T52). Pages hold nothing personal: measure a short cache in front, and Brotli (Next's server gives gzip only; basketball 2011/12 is 39.8 KB in gzip, 33.8 in Brotli level 4, 30.5 in level 5; measured before T73 and T84: measure again).
 - **T13:** uses the shared card (`ui/game-card`); as its third user, `GAME_TITLE_LABEL` and `TITLE_LABEL` get one label helper. Filters in the URL; a cursor-paged endpoint; home / away has בית / חוץ / נייטרלי / רדיוס; technical results are a filter too. One page for all branches or `/<sport>/games`: follows T44's answer (the second needs a sport check in `page-exists.ts`, T18).
-- **T54:** today's tile (`ui/song-card`: picture, badges, name, one line) fits songs only; `ui/tile-row` already takes any tile. First list what each portal must show. The tile takes plain data, each page maps its own (today it reads `lib/songs/` and `lib/song/`). The loader's grey cards (`ui/skeleton`, T61) follow its shape.
+- **T54:** today's tile (`ui/song-card`: picture, badges, name, one line) fits songs only; `ui/tile-row` already takes any tile. First list what each portal must show. The tile takes plain data, each page maps its own (today it reads `lib/songs/` and `lib/song/`). The loader's grey cards (`ui/skeleton`, T61) follow its shape. The player page's song tile (`player/song-tile`, T51) repeats the "still or clef" picture: one shared block.
 - **T71:** the counts are official games only (T13's filter); a player's wins need a player filter and clean sheets their own, both built here. The season and opponent pages already hold all their games: first check whether a count can filter that list in place.
 - **T40:** the rights question stays out (T34); the card stays one link. The owner first confirms that no links is enough for version 1; each icon has a Hebrew name for screen readers.
   - Posters, tickets, programmes and scarves are measured (T57). Still to measure: video, photos and press, which `items.json` does not hold. A type that cannot be matched to its game reliably waits.
   - **Matching:** T57 stored the rows (`static/<sport>/items.json`: game IDs per item, football tickets matched by exact date), so no new export; a ticket for two games has both. Programme icons follow the real files.
 - **T53:** Cloudflare R2 on our own domain (D21, `stack.md`); the owner opens the account. Moves `public/players/photos/` (T86) and the song stills (about 1.6 MB), banner photos and CD cover (D130) out of `frontend/public/songs/`. Every address comes from `pictureUrl` (`lib/pictures.ts`, T50); a changed picture needs a new name (D158); a script uploads only what is missing. Tests and a local site work without it.
 - **T87:** `ProfilePicture` is in `data/raw/cargo/lookups/{f,b,v}_profiles.json`: "ללא תמונה.png" means none, 49 name a file the wiki lacks, 43 wide photos need a face `position`. Originals 153 MB, small about 17 MB. Rights: D27 (the repo is private today, D127).
-- **T69:** the owner first agrees how the items open; pictures from T53's storage. Then T57's tiles (done) get their addresses; it reads the stored rows (files, names), no new export. Originals: tickets 1.2 GB, programmes 180 MB, posters 114 MB (sizes T53 too). With a list page per kind it turns on the menu's "כרטיסים ומנויים", "כרזות", "קלפים ומדבקות".
+- **T69:** the links of the sticker and photo tiles on the player page (T51) belong here too. The owner first agrees how the items open; pictures from T53's storage. Then T57's tiles (done) get their addresses; they read the stored rows (files, names), no new export; stickers and photos need one, as `albums.json` holds only counts. In `collect-tiles.module.css` three pairs of tiles repeat their colours: name the three grounds once. Originals: tickets 1.2 GB, programmes 180 MB, posters 114 MB (sizes T53 too). With a list page per kind it turns on the menu's "כרטיסים ומנויים", "כרזות", "קלפים ומדבקות".
 - **T34:** as T30's canvas: the coach's photo replaces the silhouette, the team photo sits beside the staff card (under it on phones); with no photo the page stays as today. 66 of 103 coaches (8.8 MB) and 123 of 231 seasons (138 MB) have a photo, as originals, no licence or credit in the files checked.
 - **T28:** the page name in `profiles.json` becomes the display name. 2 names appear in two sports (`אורי כהן`, `נוימן`). A retired ID's `/players/<id>` answers 301 to the kept one, so the gate must know retired IDs (today: 404); a merged person needs one page with a section per sport (a page is per ID today, `features.md`; with one ID in two sports, `RecordStore.player()` shows only the last in `Sport` order). Two keys on one ID (D57) is built here: `IdRegistry` refuses it today, and it takes the highest ID in use plus one, so a retired ID stays recorded, or merging away the highest hands it out again; write through `output.write_registry` / `publish_registry` (D109). The spelling tie rule is D156's.
 - **Postgres:** `schema/` first follows D95's departures. The season and player rows still carry whole-sport lookups (`boxes`, `profiles`) and `song_index()` returns every song in memory: narrow them when the store is built. The menu and the sport counts read every game of a sport (`api/site.py`): give them their own small query.

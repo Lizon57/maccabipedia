@@ -228,11 +228,13 @@ def test_export_only_season_tables_runs_just_that_file(
     assert main(["--data-dir", out, "export", "--only", "season-tables"]) == 0
     assert main(["--data-dir", out, "export", "--only", "season-tables", "--accept-fall"]) == 0
     assert main(["--data-dir", out, "export", "--only", "items"]) == 0
+    assert main(["--data-dir", out, "export", "--only", "albums"]) == 0
     assert calls == [
         ("only", tmp_path, "season-tables", False),
         ("only", tmp_path, "season-tables", True),
         ("only", tmp_path, "items", False),
+        ("only", tmp_path, "albums", False),
     ]
     assert main(["--data-dir", out, "export", "--only", "season-tables", "--refresh"]) == 1
     assert "do not go together" in capsys.readouterr().err
-    assert len(calls) == 3
+    assert len(calls) == 4

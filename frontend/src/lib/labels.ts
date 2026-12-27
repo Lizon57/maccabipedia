@@ -258,7 +258,7 @@ export const TOC_GAMES_SHORT = "משחקים";
 export const COLLECT_TITLE = "פריטי אספנות";
 export type CollectKind = "poster" | "ticket" | "program" | "scarf";
 /** The tile's kinds: the four groups, and the record of the season page's songs tile (T68). */
-export type TileKind = CollectKind | "record";
+export type TileKind = CollectKind | "record" | "sticker" | "photo";
 export const SONGS_TILE_NAME = "שירי העונה";
 /** The word beside the songs tile's number: "שיר" for 1. */
 export function songsWord(count: number): string {
@@ -441,6 +441,30 @@ export const STRIP_LABEL = {
   wins: "ניצחונות",
   titles: "תארים",
 } as const;
+
+// ---- Player page: from the stand and the album (T51) ----
+
+/** The section's title by what the player has: a song and album tiles, only album tiles, only a song. */
+export const ALBUM_TITLE = {
+  both: "מהיציע והאלבום",
+  album: "מהאלבום",
+  song: "מהיציע",
+} as const;
+export const PLAYER_SONG_LABEL = "שיר השחקן";
+/** The song tile's label: "שיר השחקן", and with several songs which one this is: "· 1 מתוך 3". */
+export function playerSongLabel(count: number): string {
+  return count > 1 ? `${PLAYER_SONG_LABEL} · 1 מתוך ${formatNumber(count)}` : PLAYER_SONG_LABEL;
+}
+/** The muted line's pieces: the tune ("לפי"), its performer ("של") and the premiere season. */
+export const SONG_BASED_ON = "לפי";
+export const SONG_OF = "של";
+export const SONG_BASED_ON_SONG = "לפי שיר של";
+export const STICKERS_TILE_NAME = "מדבקות וקלפים";
+export const PHOTOS_TILE_NAME = "תמונות";
+/** The word beside the photos tile's number: "תמונה" for 1. */
+export function photosWord(count: number): string {
+  return count === 1 ? "תמונה" : "תמונות";
+}
 
 // ---- Opponent page (T19) ----
 

@@ -264,6 +264,32 @@ def item_counts(folder: Path) -> dict[str, int]:
     return counts
 
 
+def album_counts(folder: Path) -> dict[str, int]:
+    """The album numbers over the three sports, read from each ``albums.json`` in ``folder``
+    (T51): the people with stickers and with photos, and the files they add up to, e.g.
+    ``{"stickers people": 384, "stickers files": 1530, ...}``. A missing or unreadable file counts
+    nothing."""
+    counts = {
+        f"{kind} {what}": 0 for kind in ("stickers", "photos") for what in ("people", "files")
+    }
+    for sport in Sport:
+        try:
+            rows = json.loads((folder / sport.value / "albums.json").read_text(encoding="utf-8"))
+        except OSError, ValueError:
+            continue
+        if not isinstance(rows, list):
+            continue
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            for kind in ("stickers", "photos"):
+                number = row.get(kind)
+                if isinstance(number, int) and number > 0:
+                    counts[f"{kind} people"] += 1
+                    counts[f"{kind} files"] += number
+    return counts
+
+
 def season_lines(new: Mapping[str, int], old: Mapping[str, int] | None) -> list[str]:
     """The lines to print: every count of the new build, with the last build's in brackets."""
     return [

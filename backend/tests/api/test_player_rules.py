@@ -116,6 +116,8 @@ def test_a_captain_is_the_season_pages_or_a_lineup_captain_in_more_than_five_gam
         PERSON,
         player_appearances(Sport.FOOTBALL, PLAYER, games, boxes),
         view(boxes, stored),
+        [],
+        None,
     )
     assert page is not None
     seasons = [s for period in page.periods for s in period.seasons]
@@ -136,5 +138,7 @@ def test_a_captain_is_the_season_pages_or_a_lineup_captain_in_more_than_five_gam
         PERSON,
         player_appearances(Sport.FOOTBALL, PLAYER, plain[0], plain[1]),
         view(plain[1], {}),
+        [],
+        None,
     )
     assert nobody is not None and not nobody.captain

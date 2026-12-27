@@ -40,6 +40,7 @@ import {
 import { ICON_ORDER, type IconKind, type LegendItem } from "../legend";
 import { links, opponentHref } from "../routes";
 import { ageOn } from "../today";
+import { type AlbumModel, albumModel } from "./album";
 import {
   type Cell,
   type ColumnDef,
@@ -95,6 +96,8 @@ export type TitleRow = { key: string; count: number | null; name: string; season
 
 export type PlayerModel = {
   pageTitle: string;
+  /** The song and album tiles (T51); null when he has none. */
+  album: AlbumModel | null;
   sport: Sport;
   hero: {
     crumbs: CrumbItem[];
@@ -404,6 +407,7 @@ export function playerModel(page: PlayerPage, today: string): PlayerModel {
   const sportLabel = SPORT_LABEL[page.sport];
   return {
     pageTitle: `${page.person.name} · ${sportLabel}`,
+    album: albumModel(page),
     sport: page.sport,
     hero: {
       crumbs: [
