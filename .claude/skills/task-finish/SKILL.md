@@ -1,18 +1,22 @@
 ---
 name: task-finish
-description: Close the current task after the user approved it and bring the project back to point zero, ready for the next task. Verifies the task is fully done and documented, leaves no leftovers, and has the tech lead and product manager refill and prioritise the roadmap. Run only when the user types /task-finish.
+description: Close the current task after the user approved it and bring the project back to point zero, ready for the next task. Verifies the task is fully done and documented, leaves no leftovers, runs the health review when due, and refills the roadmap when 7 open tasks are left. Run only when the user types /task-finish.
+argument-hint: "[T<nn>] [push]"
 disable-model-invocation: true
 ---
 
 # /task-finish
 
 The user has approved the task. Bring the project to **point zero**: the task closed with
-nothing left behind, the roadmap full and in priority order, and the working tree holding
+nothing left behind, the roadmap in priority order, and the working tree holding
 only what the user is about to commit. The main session runs every step (`CLAUDE.md`,
 Workflow); agents never talk to each other directly.
 
-Argument: the task ID (e.g. `T01`). Without one, take the task whose status is
-`documented` or the last one in progress, and confirm it with the user if unsure.
+Arguments, both optional, in any order:
+
+- the task ID (e.g. `T01`). Without one, take the task whose status is `documented` or the
+  last one in progress, and confirm it with the user if unsure.
+- `push`: also commit and push at the end (step 6), e.g. `/task-finish T01 push`.
 
 ## 1. The task is really done
 
@@ -21,7 +25,7 @@ the work (a junior through the tech lead, docs through the docs maintainer).
 
 - `docs/tasks/T<nn>-*.md`: status `documented`; every definition-of-done box ticked; the
   Log has the approval of every reviewer the task's team has (`CLAUDE.md`, D117) and the docs
-  update. Add a Log row: `task finished (user approved)`.
+  update. Add a Log row: `task finished (user approved)`, and fill "what slowed us" in one line.
 - `docs/roadmap.md`: the task is under **Done** with its date, and not under Open.
 - Notes left for later in the task's Log (by the tech lead, reviewer or owner) are either
   on the roadmap as a task, recorded as a decision, or explicitly dropped. Bring any that
@@ -29,13 +33,9 @@ the work (a junior through the tech lead, docs through the docs maintainer).
 
 ## 2. No leftovers
 
-- **Quality gate** green from `backend/` (and the web app's checks once it exists):
-  `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest -n 6 --dist loadgroup`,
-  plus `uv run mp-data check`.
-- **Speed check** when the task touched `frontend/` or `backend/src/`: `pnpm dev --then speed` (repo
-  root, about 2 minutes with the build, run alone, T76). It fails on a page over its KB or request limit
-  (`frontend/scripts/page-limits.mjs`); times are only printed. A page that must grow raises its
-  limit in that file, with the reason in the task.
+- **Gate:** `pnpm gate` (repo root). It says so and stops at once when nothing but docs changed since
+  it last passed. A page that must grow past its limit raises it in
+  `frontend/scripts/page-limits.mjs`, with the reason in the task.
 - **Working tree** (`git status --short --untracked-files=all`): every change belongs to
   the task. No temp files, scratch scripts, stray folders, caches outside `.gitignore`, or
   files written outside the repo by the task's runs. Remove what the session itself
@@ -44,7 +44,8 @@ the work (a junior through the tech lead, docs through the docs maintainer).
   for names, paths or files the task renamed or retired; the `CLAUDE.md` Layout and
   commands tables match the tree; new docs the user wants tracked are in `.gitignore`'s
   allow-list (ask if unsure).
-- **Doc size limits** (`docs-maintainer.md`, D123): `wc -c` on the limited docs and the longest row of `decisions.md`; over a limit goes back to the docs maintainer. Delete the finished task's section from `roadmap-notes.md`, and keep Done at the last 10 tasks.
+- **Doc sizes:** `pnpm docs-size`; over a limit or over 95% goes to the docs maintainer. Delete the
+  finished task's section from `roadmap-notes.md`, and keep Done at the last 10 tasks.
 - **Agents:** no task agent is still running; stop only those this session started.
 
 ## 3. Health review (every 3 finished tasks)
@@ -57,19 +58,22 @@ the whole code base, not just this task:
 - **Design system:** tokens, shared components and CSS conventions: duplication,
   missing tokens, components that should be shared.
 - **Scale:** is the code ready for the next tasks and for the whole wiki and Postgres?
+- **Workflow:** what "what slowed us" says in the last three task files: which rule or tool changes?
 
 Each finding becomes a tech task proposal for step 4, a decision, or is dropped with a
-reason. Update the roadmap's health review line to this task's ID and date.
+reason; nothing is fixed outside a task. Update the roadmap's health review line to this task's ID and date.
 
-## 4. Refill and prioritise the roadmap
+## 4. Refill and prioritise the roadmap (only at 7 open or fewer)
 
-The roadmap must hold **10 open tasks in priority order** after this step.
+The roadmap holds 7 to 12 open tasks. With **8 or more open** after this task moved to Done, skip
+this step: renumber the priorities, and put a health review's or a leftover's task under Parked in
+`docs/roadmap-parked.md` (or in Open when it cannot wait and there is room). With **7 or fewer**,
+bring it to **12**:
 
 1. **Proposals, in parallel.** Ask the `tech-lead` and the `product-manager` (resume them
    if they ran this session) each for:
-   - enough new tasks of their own kind to reach 10 open between them (the tech lead
-     includes the health review's task proposals, if one ran) (the finished
-     task's owner proposes at least one), each: title, up to 2 sentences, need, effort;
+   - enough tasks of their own kind to reach 12 open between them, the first parked ones before
+     new ones; each new one: title, up to 2 sentences, need, effort;
    - their priority order of **all** open tasks (existing + proposed), one line of reason
      each.
    They return text only; neither edits files at this point.
@@ -88,6 +92,17 @@ Short:
 - the health review's findings, if one ran;
 - the leftovers removed or still waiting for a decision;
 - the new roadmap: the top 3 by priority, and what was added;
-- what changed in the tree, and a suggested commit message.
+- what changed in the tree, and a suggested commit message (with `push`: the commit made).
 
-Never commit or push: the user commits.
+## 6. Push (only with `push`, or when the user then says push)
+
+Before the report, once steps 1 to 4 are done and every file is final:
+
+1. **Stop, do not push,** and say why, if the gate failed, a doc is over its limit, a box or an
+   approval is missing, a file in the tree is not the task's, or a question waits for the user.
+2. Stage the task's files by name, commit with the suggested message, push to `main`. A
+   rejected push is reported, never forced.
+3. Wait for the GitHub runs of that commit and report them; a failure is told, not fixed
+   unasked.
+
+Without `push`, nothing is committed (`CLAUDE.md`, Commits).

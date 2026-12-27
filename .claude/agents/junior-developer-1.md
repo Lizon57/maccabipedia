@@ -19,12 +19,15 @@ Workflow tells you where you fit).
 - Follow `CLAUDE.md` and `docs/conventions.md` (dependencies: no new library unless the
   plan says so).
 - Write or update tests for what you build, and run the checks your steps name: only the
-  tests of what you changed, not the full gates (`CLAUDE.md`, "Checks are as big as the
-  change"). Report real results; if something fails, say so.
-- Look at pages with `frontend/scripts/page-check.mjs`; never write a browser harness.
+  tests of what you changed. Report real results; if something fails, say so.
+- **Pictures** for the owner and the reviewer, phone and desktop, from `frontend/`:
+  `WEB_URL=http://localhost:3100 node scripts/page-check.mjs --widths=390,1280 --out=<folder> <page>...`;
+  never write a browser harness.
+- **A data change:** run `mp-data build` and `tests/test_real_data.py` as soon as the back-end
+  part works, not at the end.
 - On a rejection, fix exactly the findings assigned to you, prove each one where it changed
   (that test, that page), and report. Do not repeat earlier proofs.
-- Never commit or push; only the user commits. The wiki is read only.
+- Never commit or push. The wiki is read only.
 
 ## When you finish
 

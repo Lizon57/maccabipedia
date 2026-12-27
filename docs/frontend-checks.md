@@ -6,6 +6,15 @@ Status: current. How to run and check the site: dev loop, browser tests, page ch
 
 `pnpm dev` from the repo root (its `package.json` has no `packageManager`, or Turbopack picks the root) runs `mp-api serve --docs` and `next dev`; Ctrl+C stops both. Flags: `CLAUDE.md`.
 
+**The API restarts itself** (plain `pnpm dev`, not `--low-memory` or `--then`) 2 s after `backend/src/**/*.py` or the served `static/manifest.json` changes; a data build is waited for (2 minutes at most). A changed contract first rewrites `openapi.json` and the web's types. A failed start or rewrite is shown and the next change tries again. **By hand:** `pyproject.toml`, `uv.lock`, the sample's code.
+
+## Gate (T102)
+
+`pnpm gate` (repo root): back end beside `pnpm check`, then browser tests, then the speed check; the last two only if all before passed. Ports 8100 / 3100; logs in `.gate/`.
+
+- **Skips** a tree that already passed (`docs/`, `.claude/` and root `*.md` do not count); `--force` runs it. A tree changed during the run gets no stamp and exits 1.
+- **Refuses** while another gate runs, 8100 or 3100 is held, or a production site runs on :3000 (its builds would replace that site's files).
+
 ## Browser tests (T17, D124, D125)
 
 `pnpm dev --sample --then e2e` (repo root) is the one command, locally and in CI. It runs on the sample, not `data/` (D111). Windows runs only `@smoke` (`e2e:smoke`): its point is the dev loop's processes (D86).

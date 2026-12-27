@@ -1,10 +1,15 @@
 # Roadmap notes
 
-Per task of `roadmap.md`: what its row does not say. Whole-wiki sizes and times: `data-pipeline.md`.
+Per open task of `roadmap.md`: what its row does not say (parked ones: `roadmap-parked.md`). Whole-wiki sizes and times: `data-pipeline.md`.
 
 ## Left from T56
 
 - **The 503 under load, cause not proved:** on `next dev`, 1 of 10 requests to `/songs?kind=stands` failed. If it returns, read the gate's log line first; a task only if production shows it.
+
+## Left from T102
+
+- **The speed check failed once** on `/basketball/opponents/533` ("the network never got quiet"), then passed 8 reruns and 2 gates; cause not proved. If it returns, it is a real fault: make it a task.
+- **Not tested:** Ctrl+C during `pnpm gate` or an API restart.
 
 ## For the owner, on the wiki
 
@@ -74,48 +79,11 @@ The full logo is unreadable at tab size: show the owner its star (needs a third 
 - **One "selected" look:** the yellow line under a chosen tab is written twice (`players/leaders-view`, `players/players-page`), and `ui/tabs` has two other looks: settle them with the hovers.
 - The text-button style is written twice (`ui/show-all`, `.retry` in `leader-card.module.css`): make it one.
 
-## T67 Test site
-
-- The API holds about 570 MB just after loading (T44), before any request: leave room. Its start takes 10 s on the owner's computer, so a deploy waits for it to answer before sending traffic. Decides where logs are kept, how long, and their rotation; collect stderr too (Next's own errors, crashes; D148). Sends HSTS where TLS ends (Caddy or Cloudflare), short `max-age` first; starts the API without `--docs` (T52). Pages hold nothing personal: measure a short cache, and Brotli (Next's server gives gzip only; before T73 and T84 basketball 2011/12 was 39.8 KB in gzip, 33.8 in Brotli 4, 30.5 in Brotli 5: measure again).
-
-## T09 All seasons
-
-- The owner said "not yet" on 2026-12-21 and again on 2026-12-26 (T74). 234 seasons, 55 to 104 a sport.
-- **S:** `/api/sports/<sport>/seasons` already gives every season with its official record. Add its won titles (`season_shelf`) to `SeasonSummary`; `SportRows` holds them since T75. Mockups first.
-- **Menu (T74):** T09 points the name "עונות" (grey today; `paths.sportsSeasons`) and its balls (each on its branch's newest season) at the portal. A season board, shown but not judged: version 2 of https://claude.ai/artifact/LqcP5koFEpbuJVB2hnKdiX.
-- Needs a rule for `/seasons` in `page-exists.ts` (T18). Ten start years have two labels (`1955`, `1955/56`): keep the API's order.
-
 ## T58 Opponents list
 
 - Rows are the clubs that have a page (`club_index`, `api/opponent.py`; 286 in football): not friendlies-only, not `לא ידוע`. The endpoint gives every name and `official_record`, counted at the API's start; turns on the breadcrumb's "יריבות". **Not in the menu** (the wiki's has no such item, D157): the plan settles the way in (the opponent page's breadcrumb is one). **Address:** one page with `?sport=`, as `/players` (T44), or `/<sport>/opponents`, which needs a sport check in `page-exists.ts` (T18).
 - **After T101**, which joins the clubs that have two pages. Only 40 of 262 basketball teams have a country: no sort by country there unless filled.
 - **Second user of T44's list, so move to `ui/`, never copy:** the row table (`players/list-view`: a table, two lines a row on a phone) and, with `?sport=`, the branch row of `players-page.tsx`. Third user of the search box: share `filter-box` (its CSS, the search field and the labelled lists) with the songs. An `error.tsx` of its own in a route group.
-
-## Parked
-
-- **T100:** `ui/banner/banner.tsx`: `loaded` lets every slide's photo in at once. Before or with T67.
-- **T89:** `static/<sport>/items.json` holds the game IDs of each item: one API field with counts.
-  - **Ask the owner first:** (1) where on the page it sits; (2) a tile or a short line: nearly every such game has one ticket, so most tiles would say 1.
-  - **Ask again:** the season section "פריטי אספנות" also holds the songs tile; does he want another title? Asked in T51, no answer.
-- **T80:** read only the parameters `כתבה1` to `כתבה4`: 63 of 75 basketball pages, none in volleyball. Outside links in the prose are no articles. 92 of 97 links go to web.archive.org; that each opens an article is unchecked. Basketball 2011/12 (36.7 KB) has one: room is there.
-- **T63:** the owner asked for "events report and dashboard"; visitors' use and errors is our reading: ask first. Takes Sentry's free tier and the Telegram uptime alert (D25); consent first. The logs (D148) give server errors by request ID; request lines are not page views (prefetches count), and searches, clicks and lost connections (T61) are not in them.
-- **T20:** the branch icons already share one map (`ui/branch-icons.tsx`). In the facts strip screen readers still hear the words. Merges the icon files, the song page's icons and the fold's plus / minus. The owner picks: an icon library or our own SVGs in one registry.
-- **T13:** uses the shared card (`ui/game-card`); as its third user, `GAME_TITLE_LABEL` and `TITLE_LABEL` get one label helper. Filters in the URL; a cursor-paged endpoint; home / away has בית / חוץ / נייטרלי / רדיוס; technical results filter too. One page for all branches or `/<sport>/games`: T44 chose one page with a branch parameter and no all-branches view (the second needs a sport check in `page-exists.ts`, T18).
-- **T54:** today's tile (`ui/song-card`: picture, badges, name, one line) fits songs only; `ui/tile-row` already takes any tile. First list what each portal must show. The tile takes plain data, mapped by each page (today it reads `lib/songs/`, `lib/song/`). The loader's grey cards (`ui/skeleton`, T61) follow its shape. `player/song-tile` (T51) repeats the "still or clef" picture: one shared block.
-- **T71:** the counts are official games only (T13's filter); a player's wins and clean sheets need filters of their own, built here. Season and opponent pages hold all their games: first check if a count can filter in place.
-- **T40:** the rights question stays out (T34); the card stays one link. The owner first confirms version 1 without links; each icon has a Hebrew name for screen readers.
-  - Posters, tickets, programmes and scarves are measured (T57). Still to measure: video, photos and press (not in `items.json`). A type with no reliable match to its game waits.
-  - **Matching:** T57 stored the game IDs per item (`static/<sport>/items.json`), so no new export; a ticket for two games has both.
-- **T53:** Cloudflare R2 on our own domain (D21, `stack.md`); the owner opens the account. Moves `public/players/photos/` (T86) and the song stills (about 1.6 MB), banner photos and CD cover (D130) out of `frontend/public/songs/`, and `public/titles/banner/` (about 670 KB, T75) and `public/players/banner/` (about 1.7 MB, T44). Every address comes from `pictureUrl` (`lib/pictures.ts`, T50); a changed picture needs a new name (D158); a script uploads only what is missing. Tests and local sites work without it.
-- **T87:** `ProfilePicture` is in `data/raw/cargo/lookups/{f,b,v}_profiles.json`: "ללא תמונה.png" means none, 49 name a file the wiki lacks, 43 wide photos need a face `position`. Originals 153 MB, small about 17 MB. Rights: D27 (the repo is private today, D127). The players portal's squad cards (T44) are a second place for them.
-- **T69:** the links of the sticker and photo tiles on the player page (T51) belong here too. The owner first agrees how items open; pictures from T53's storage. Then T57's tiles get their addresses from the stored rows (files, names), no new export; stickers and photos need one, as `albums.json` holds only counts. In `collect-tiles.module.css` three pairs of tiles repeat their colours: name the three grounds once. Originals: tickets 1.2 GB, programmes 180 MB, posters 114 MB (sizes T53 too). With a list page per kind it turns on the menu's "כרטיסים ומנויים", "כרזות", "קלפים ומדבקות".
-- **T34:** as T30's canvas: the coach's photo replaces the silhouette, the team photo sits beside the staff card (under it on phones); no photo, no change. 66 of 103 coaches (8.8 MB) and 123 of 231 seasons (138 MB) have a photo, as originals, no licence or credit in the files checked.
-- **T28:** the page name in `profiles.json` becomes the display name. 2 names appear in two sports (`אורי כהן`, `נוימן`). A retired ID's `/players/<id>` answers 301 to the kept one, so the gate must know retired IDs (today: 404); a merged person needs one page with a section per sport (`features.md`; with one ID in two sports, `RecordStore.player()` shows only the last in `Sport` order). Two keys on one ID (D57) is built here: `IdRegistry` refuses it today, and it takes the highest ID in use plus one, so a retired ID stays recorded, or the highest is handed out again; write through `output.write_registry` / `publish_registry` (D109). The spelling tie rule is D156's.
-- **Postgres:** `schema/` first follows D95's departures. `SportPlayers` (`api/players.py`) is one object feeding all four players answers, the whole sport's games included: narrow it. The season and player rows still carry whole-sport lookups (`boxes`, `profiles`, `found`) and `song_index()` returns every song in memory: narrow them when the store is built. The menu and the sport counts read every game of a sport (`api/site.py`): give them a small query. Add a store contract test: `found` holds every official game with player rows, in the season, opponent and player rows (a missing one reads as nobody played, with no error; `api.md`, D183).
-- **Coach page:** names link to it from the staff card and the game page (`TeamHeading`, `CoachesCard`); no export; needs a rule in `page-exists.ts` (T18). The menu's "אנשי צוות" (football and volleyball only) needs a list page. Give the sample a coach with a page: the coach link's 44px on `/players` has no browser test (T44).
-- **Competition and venue pages:** one page per group of names (D140); a rule in `page-exists.ts` (T18). The menu's "מפעלים" and "מתקנים" need a list page each.
-- **Site search:** a browser test for the header's search row on focus (T17's hand list).
-- **T14:** today's season slug already fits all 234 seasons; titles such as `משחק:…`, `עונת 1976/77`, `עונת 1937`, `עונת 1966/68`, `שיר:…` (some with a space after the colon, one song with none), normalised once (D45). Each song keeps its wiki page name and ID.
 
 ## Dropped by health reviews, to revisit
 

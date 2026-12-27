@@ -4,6 +4,8 @@
     "node": ">=24 <25"
   },
   "scripts": {
-    "dev": "node frontend/scripts/dev-loop.mjs"
+    "dev": "node frontend/scripts/dev-loop.mjs",
+    "gate": "node frontend/scripts/gate.mjs",
+    "docs-size": "node frontend/scripts/doc-size.mjs"
   }
 }

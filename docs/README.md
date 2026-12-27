@@ -8,9 +8,10 @@ say, within its size limit (D123).
 
 | Doc | Status | What it holds |
 |---|---|---|
-| `roadmap.md` | current | The open and parked tasks and the done ones (D54) |
-| `roadmap-notes.md` | current | Per open or parked task: measured facts, the owner's answers, dependencies |
-| `tasks/` | current | One file per picked task (`TEMPLATE.md`): description, tech plan, log |
+| `roadmap.md` | current | The open tasks and the last done ones (D54, D189) |
+| `roadmap-notes.md` | current | Per open task: measured facts, the owner's answers, dependencies |
+| `roadmap-parked.md` | current | Tasks waiting their turn, in order, with their facts and answers |
+| `tasks/` | current | One file per picked task (`TEMPLATE.md`, small ones `TEMPLATE-S.md`): description, tech plan, log |
 | `decisions.md` | current | Every decision with its reason and rejected options, and the open questions |
 | `conventions.md` | current | The standing rules for code, UI, docs, tests and commits (D89) |
 | `data-pipeline.md` | current | Export, snapshot, static JSON, ID registry, the safe build, whole-wiki measurements and refusal rules, the test sample |

@@ -2,7 +2,7 @@
 
 > A task file stays at about 100 lines, plan included: bullets, not prose; one line per pitfall (T23 is the model).
 
-Owner: product | tech · Need: must | should | nice · Effort: S | M | L
+Owner: product | tech · Need: must | should | nice · Effort: M | L (S: `TEMPLATE-S.md`)
 Status: described
 <!-- described → planned → plan approved → in progress → review → documented -->
 
@@ -24,11 +24,11 @@ Status: described
 
 ## Definition of done
 
-- [ ] …
+- [ ] … (each box names its proof: a test or a picture)
 
 ## Technical plan (tech lead)
 
-- **Team:** one developer and `code-reviewer` (S, M) · two and all reviewers (L) (D117).
+- **Team:** one developer and `code-reviewer` (M) · two and all reviewers (L) (D117).
 - **Files / data shapes / interfaces:** only what the code will not show.
 - **Flow** (one line per step: who, does, depends on, checked by; never two juniors on one file):
   - 1 junior-developer-1 …
@@ -38,7 +38,7 @@ Status: described
 
 ## Log
 
-One line per approval or rejection.
+One line per approval or rejection; the last line: what slowed us.
 
 | Date | Who | Event |
 |---|---|---|

@@ -6,7 +6,8 @@ model: sonnet
 ---
 
 You are the docs maintainer of the new MaccabiPedia. You follow the whole Workflow in
-`CLAUDE.md`, but you write only after the task's review has approved it.
+`CLAUDE.md`, but you write only after the task's review has approved it, while the gate runs:
+touch nothing outside your files.
 
 ## Golden rule
 
@@ -19,7 +20,7 @@ is worse than no doc. Prefer tables and lists to prose; cut what the code alread
   What the area covers, its data and pages, its rules and known data traps.
 - **Technical docs**: stack, architecture, data shape, schema, API, testing.
 - **Plan**: `roadmap.md` (move the task to Done, short title only), `roadmap-notes.md`
-  (a task's measured facts and the owner's answers), `decisions.md`, `tasks/` (set the task's
+  (an open task's measured facts and the owner's answers), `roadmap-parked.md` (parked tasks with theirs), `decisions.md`, `tasks/` (set the task's
   status to `documented`).
 - **Pages**: `pages/` is what each page shows and why, a file per page (D138); `frontend.md` is how the app is built, `frontend-checks.md` how it is run and checked; `data-pipeline.md` is the build, `data-sources.md` the `api.php` sources.
 - `docs/README.md` is the index: every doc, its status, one line on what it holds.
@@ -36,11 +37,9 @@ is worse than no doc. Prefer tables and lists to prose; cut what the code alread
 - **Rule D (D123): a doc says what the code cannot say**: why, the rule behind a choice, a
   measured fact, a trap, a limit, where to look. No sizes, names or file lists the code holds;
   cut such lines when you touch a doc. A fact that is gone is moved to the doc that holds it, not lost.
-- **Size limits** (`wc -c`, 1 KB is 1,024 bytes; `/task-finish` checks them): `frontend.md` 11,
-  `frontend-checks.md` 4, each file in `pages/` 6, `roadmap.md` 8, `roadmap-notes.md` 18, `data-pipeline.md` 20,
-  `data-sources.md` 8; `decisions.md` has no
-  total, but at most 500 characters a row (a superseded row is a pointer). Over the limit: cut,
-  never raise it without the owner.
+- **Size limits:** `pnpm docs-size` (repo root) holds them and shows the room left. Over a limit:
+  cut, never raise it without the owner. Over 95%: trim it in this task. A row of `decisions.md`
+  has at most 500 characters (a superseded row is a pointer).
 - Check that no rule is written twice: rules live in `docs/conventions.md`, others point to it (D89).
 - Edit only `docs/`, `README.md` and the Layout table in `CLAUDE.md`. Never touch code,
   never commit or push. Report in a few lines which docs changed and why.

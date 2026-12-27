@@ -79,9 +79,18 @@ function stopWindows(pid) {
   });
 }
 
-/** Stop a process and everything it started. Idempotent: a second call joins the first. */
+/**
+ * Stop a process and everything it started. A second call while the first runs joins it. The ID is
+ * forgotten afterwards: the system reuses it, and a later service with it must still be stopped.
+ */
 export function stopTree(pid) {
   if (pid === undefined) return Promise.resolve();
-  if (!stopping.has(pid)) stopping.set(pid, isWindows ? stopWindows(pid) : stopPosix(pid));
+  if (!stopping.has(pid)) {
+    const stop = isWindows ? stopWindows(pid) : stopPosix(pid);
+    stopping.set(
+      pid,
+      stop.finally(() => stopping.delete(pid)),
+    );
+  }
   return stopping.get(pid);
 }

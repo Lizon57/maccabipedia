@@ -4,71 +4,68 @@ The from-scratch rebuild of www.maccabipedia.co.il (replacing MediaWiki), built 
 at a time. Read `docs/README.md` first, then `docs/roadmap.md` (the tasks to pick from).
 Every decision and its reason is in `docs/decisions.md`.
 
-## Workflow (D54)
+## Workflow (D54, D189)
 
 The team is the agents in `.claude/agents/`: `product-manager`, `tech-lead`,
 `junior-developer-1`, `junior-developer-2`, `code-reviewer`, `docs-maintainer`.
-"The user" below is the project owner, who picks tasks and makes every commit.
+"The user" below is the project owner, who picks and approves tasks.
 
 **Agents never talk to each other.** The main session runs every step: it starts each
 agent, passes the task file and messages between them, and resumes the same agent
-(`SendMessage`) for its follow-ups so it keeps its context. An agent with a question
-stops and reports it; the main session takes it to whoever can answer.
+(`SendMessage`) for its follow-ups. An agent with a question stops and reports it. The
+user gets questions **in one message**, each with a recommended default, while whatever
+does not depend on the answer goes on.
 
-1. **Roadmap.** `docs/roadmap.md` always holds 10 open tasks, proposed by the product
-   manager (product tasks) and the tech lead (technical tasks the product manager need
-   not know about). Each: up to 2 sentences, need (must / should / nice), effort (S/M/L),
-   and a priority (1 = next) agreed between them. `/task-finish` refills and re-ranks it.
-2. **The user picks** a task. Its owner (product manager or tech lead) runs it from here.
-3. **Task file.** The owner writes `docs/tasks/T<nn>-<slug>.md` from
-   `docs/tasks/TEMPLATE.md`: motivation, way to implement, pitfalls, scaling, definition
-   of done, and anything else needed. **Keep it short:** about 100 lines including the
-   plan, bullets over prose, no tables that tests already enforce (T23 is the model).
-4. **Tech plan.** The tech lead adds the technical plan: how it is built, files, the team
-   (below), who does what in what order, and the checks (below).
-5. **The user approves the plan.** Nothing is implemented before that.
-6. **Implementation.** The developers read the task file, ask the owner or the tech lead
-   (through the main session) until nothing is unclear, then build and test their parts.
-7. **One joint review** when the building is done: every reviewer of the task starts at the
-   same time, on the same code and the same pictures, and the main session merges their
-   findings into **one list**. Never one reviewer after another.
-8. **One fix round.** Each finding goes to the developer who owns that code. A finding that
-   is no bug, breaks no rule and changes nothing the reader sees is noted, not fixed. Then whoever
-   raised a finding rechecks **only the lines changed for it**, and approves.
-9. **Gate.** The main session runs both full quality gates once, on the final code.
-10. **Docs.** Only after the review approves, the docs maintainer updates `docs/`.
-11. **The main session tells the user** the task is ready, with a suggested commit message.
-12. **`/task-finish`** (the user runs it once they approve the task): checks the task is
-    closed everywhere, removes leftovers, and has the tech lead and product manager refill
-    the roadmap to 10 and agree its priority order. The project is then at point zero,
-    ready for the next task (`.claude/skills/task-finish/SKILL.md`).
+**The team follows the size (D117, D189).**
 
-**The team follows the size (D117).**
+| Effort | Task file | Builds | Reviews |
+|---|---|---|---|
+| S | `TEMPLATE-S.md`, by the main session; shown to the user, no approval | The main session | `code-reviewer` |
+| M | `TEMPLATE.md`, by its owner; plan approved | One developer | `code-reviewer` |
+| L | as M | Two developers, never on the same file | `code-reviewer`, `tech-lead`, and `product-manager` on a product task |
 
-| Effort | Builds | Reviews |
-|---|---|---|
-| S, M | One developer | `code-reviewer`, who also checks the definition of done and the pictures |
-| L | Two developers, never on the same file | `code-reviewer`, `tech-lead` and, on a product task, `product-manager` |
+The plan may ask for the full team on an M task, with the reason (it rewrites stored data,
+or changes the API contract for several pages).
 
-The plan may ask for the full team on an S or M task, with the reason (it rewrites stored
-data, or changes the API contract for several pages).
+1. **The user picks** a task from `docs/roadmap.md` (7 to 12 open). Small tasks on the same
+   pages are then proposed together: one build, one review, one gate.
+2. **Look first.** What the reader will see is settled before building: one picture (phone
+   and desktop) or one question to the user. Mockups start from the live wiki page.
+3. **Task file** in `docs/tasks/`. On M and L the tech lead adds the plan, and **nothing is
+   built before the user approves it**.
+4. **Build.** When back end and front end both change, the API field is agreed and generated
+   first, then both are built at once. A data task runs `mp-data build` and
+   `tests/test_real_data.py` right after its back-end part.
+5. **One joint review:** all reviewers at once, on the same code and pictures, merged into
+   **one list**. The brief is only the task ID, changed files, pictures folder and
+   definition of done, never the builder's reasoning. On an L task, or an M task with both
+   sides, a finished part may be reviewed while the rest is built; same list.
+6. **One fix round.** Each finding goes to whoever owns that code; one that is no bug, breaks
+   no rule and changes nothing the reader sees is noted, not fixed. Its reviewer rechecks
+   **only the lines changed for it**. A kind of finding seen twice becomes a lint rule or test.
+7. **Gate and docs, side by side,** once the review approves: the main session runs
+   `pnpm gate` on the final code, the docs maintainer updates `docs/`.
+8. **The user is told** the task is ready, with a suggested commit message.
+9. **`/task-finish`** (only the user runs it) closes the task, and refills the roadmap and
+   reviews the code base's health when due (`.claude/skills/task-finish/SKILL.md`).
+10. **Push** only when the user says so (Commits, below).
 
 **Checks are as big as the change (D117).**
-- While building and fixing, run only the tests of the files you changed. The full gates are
-  step 9's; nobody else runs them.
-- A fix is proved where it changed: that test, or that page at the widths it touches. A
-  finding does not reopen a proof of the whole site or the whole wiki.
-- A check of over 5 minutes must be written in the plan the user approved. If one turns out
-  to be needed later, stop and ask through the main session.
-- Pages are checked by the browser tests of their spec file (`frontend/e2e/`, `pnpm dev --sample --then e2e`) and, on the committed data, with `frontend/scripts/page-check.mjs`; a one-off browser script imports `chromium` from `@playwright/test`. Do not write another harness.
+- While building and fixing, run only the tests of the files you changed; the gate is step 7's.
+- A fix is proved where it changed: that test, or that page at the widths it touches.
+- A check of over 5 minutes, the gate apart, must be in the approved plan; if one turns out to
+  be needed later, ask first.
+- Pages are checked by the browser tests of their spec file and, on the committed data, with
+  `page-check.mjs` (commands below). Do not write another harness; a one-off browser script
+  imports `chromium` from `@playwright/test`.
 - Run a long command in the background and wait for its notice (`Yield`), not with `sleep`.
+- **Never stop the owner's site** (:3000, :8000). Your own servers use
+  `--api-port 8100 --web-port 3100` with `--low-memory` or `--then`: Next allows one `next dev`
+  per folder, and it is the owner's. Never two builds at once.
 
-**Health review, every 3 finished tasks.** When 3 tasks have been finished since the last review (`docs/roadmap.md` notes the last one), `/task-finish` has the tech lead step back from the task and review the whole code base: does the file structure still fit, does the design system (tokens, shared components, CSS conventions) need work, and is the code ready for the next tasks at scale (the whole wiki, Postgres)? Each finding becomes a tech task on the roadmap, a decision, or is dropped with a reason; nothing is fixed outside a task.
-
-Any reviewer who rejects the same task 3 times stops the loop and the question goes to
-the user. Every approval and rejection is logged at the end of the task file, and the
-task's status line is kept current: `described → planned → plan approved → in progress
-→ review → documented`.
+A reviewer who rejects the same task 3 times stops the loop and the question goes to the
+user. Approvals and rejections are logged in the task file, and its status line is kept
+current.
 
 ## Ground rules
 
@@ -140,6 +137,8 @@ From `frontend/` (pnpm; `docs/frontend.md`):
 
 | Command | Does |
 |---|---|
+| `pnpm gate [--force]` (from the **repo root**) | The final checks: both quality gates, browser tests, speed check, on ports 8100 and 3100; about 10 minutes; skips when nothing but docs changed since it last passed (`docs/frontend-checks.md`) |
+| `pnpm docs-size` (from the **repo root**) | Bytes and room of each doc with a limit, and the longest decision row; fails over a limit, warns over 95% |
 | `pnpm dev` / `pnpm build` / `pnpm start` | Next on port 3000 (the build needs no API) |
 | `pnpm dev [--api-port N] [--web-port N] [--low-memory] [--sample] [--then <script>]` (from the **repo root**) | Dev loop: API and web together, held ports named, Ctrl+C stops both; `--sample` serves the test sample (`docs/frontend-checks.md`) |
 | `pnpm dev --sample --then e2e` (from the **repo root**) | Browser tests (Playwright, installed Chrome) on the sample: the one command, locally and in CI; `e2e:smoke` runs only the `@smoke` subset (Windows CI) |
@@ -164,5 +163,7 @@ loads them. Stack: `docs/stack.md`.
 
 ## Commits
 
-**Never commit or push: only the owner does.** Suggest a commit message when a task is
-documented. `docs/` is partly git-ignored; `.gitignore` lists the tracked docs (the owner decides what to track).
+**The main session commits and pushes only when the owner says push** (also as
+`/task-finish push`), for that work only,
+straight to `main`; agents never do. Afterwards it reads the GitHub runs (`gh run list`) and
+reports any failure. `docs/` is partly git-ignored; `.gitignore` lists the tracked docs (the owner decides what to track).

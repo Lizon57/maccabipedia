@@ -1,10 +1,18 @@
 // One command for the whole app: the API and the web, prefixed output, both stopped on Ctrl+C.
 // Usage (repo root): pnpm dev [--api-port N] [--web-port N] [--low-memory] [--sample] [--then <script>]
 // It never shares a port and never touches a server it did not start (D84).
+// Plain `pnpm dev` also restarts its own API when the back end's code or data changes (T102).
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import {
+  buildRunning,
+  createChanges,
+  POLL_MS as LOOK_MS,
+  restartApi,
+  snapshot,
+} from "./api-restart.mjs";
 import {
   classify,
   describeApi,
@@ -105,7 +113,7 @@ export function pidHint(port, platform = process.platform) {
  * The message for a held port. `holder` is `{kind: "api", classification}`,
  * `{kind: "web", classification | null}` (what its /api reaches) or `{kind: "foreign", reason}`.
  */
-export function portMessage(port, role, holder, platform = process.platform) {
+export function portMessage(port, role, holder, platform = process.platform, otherWay) {
   let what;
   if (holder.kind === "web") {
     const behind = holder.classification
@@ -118,7 +126,8 @@ export function portMessage(port, role, holder, platform = process.platform) {
     what = `a foreign program (${holder.reason})`;
   }
   const flag = role === "api" ? "--api-port" : "--web-port";
-  return `port ${port} is held by ${what}. Stop it (find its PID: ${pidHint(port, platform)}) or use ${flag}.`;
+  const way = otherWay ?? `use ${flag}`;
+  return `port ${port} is held by ${what}. Find who holds it (${pidHint(port, platform)}) and ask them (the owner, for the owner's site), or ${way}.`;
 }
 
 const short = (hash) => (typeof hash === "string" ? hash.slice(0, 8) : "none");
@@ -127,7 +136,7 @@ export function readyLine({ webPort, apiPort, health }) {
   return `ready  web http://localhost:${webPort}  api http://127.0.0.1:${apiPort}  data ${short(health?.data_version)}  openapi ${short(health?.openapi_sha256)}`;
 }
 
-async function inspectPort(port, role, expected) {
+export async function inspectPort(port, role, expected) {
   const base = `http://127.0.0.1:${port}`;
   const probe = await probeHealth(base);
   const classification = classify(probe, expected);
@@ -143,7 +152,7 @@ async function inspectPort(port, role, expected) {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-function pnpmCommand() {
+export function pnpmCommand() {
   const exec = process.env.npm_execpath;
   if (!exec) return null;
   return /\.[cm]?js$/.test(exec)
@@ -267,9 +276,11 @@ async function main(argv) {
   };
   // A child that exits while we are not shutting down is a crash, after a short grace: on
   // Windows Ctrl+C reaches the children too, and they can exit before our handler runs.
+  // A service this loop stops on purpose is marked `replaced`: its exit is no crash.
   const watch = (name, service) => {
     void service.exited.then(async (code) => {
       await sleep(CRASH_GRACE_MS);
+      if (service.replaced) return;
       await shutdown(1, `[${name}] exited with code ${code}`);
     });
   };
@@ -293,6 +304,11 @@ async function main(argv) {
   const apiEnv = { API_INTERNAL_URL: `http://127.0.0.1:${apiPort}` };
   const apiUrl = `http://127.0.0.1:${apiPort}`;
   const webUrl = `http://127.0.0.1:${webPort}`;
+
+  const failed = (error) =>
+    error instanceof Stopping
+      ? undefined
+      : shutdown(1, `dev loop failed: ${error?.stack ?? error}`);
 
   const run = async () => {
     // 2b. The sample (D111): rebuilt each start, from the test code, in backend/.sample.
@@ -329,22 +345,106 @@ async function main(argv) {
       }
     }
 
-    // 4. API.
-    const api = launch(
-      "api",
-      "uv",
-      [
-        "run",
-        "mp-api",
-        "serve",
-        "--docs",
-        "--port",
-        String(apiPort),
-        ...(dataDir === undefined ? [] : ["--data-dir", dataDir]),
-      ],
-      {},
+    // The commands of a restart. They write only generated files, which are not watched.
+    const uvApi = ["run", "--no-sync", "mp-api", "openapi"];
+    const apiTypes = path.join(frontendDir, "scripts", "api-types.mjs");
+    const commands = {
+      "openapi-check": ["uv", [...uvApi, "--check"], backendDir],
+      openapi: ["uv", uvApi, backendDir],
+      "types-check": [process.execPath, [apiTypes, "--check"], frontendDir],
+      types: [process.execPath, [apiTypes], frontendDir],
+    };
+    const runStep = async (step) => {
+      const [command, args, cwd] = commands[step];
+      const service = launch("restart", command, args, {}, cwd);
+      const code = await service.exited;
+      forget(service);
+      if (shuttingDown) throw new Stopping();
+      return code;
+    };
+    const say = (text) => console.log(`[restart] ${text}`);
+
+    const replaceApi = async () => {
+      if (api.isRunning()) {
+        api.replaced = true;
+        await stopTree(api.pid);
+        await api.exited;
+      }
+      forget(api);
+      const deadline = Date.now() + 10_000;
+      while ((await isPortHeld(apiPort)) && Date.now() < deadline) await sleep(100);
+      if (await isPortHeld(apiPort)) {
+        say(`port ${apiPort} is still held: the next change tries again`);
+        return;
+      }
+      api = launchApi("--no-sync");
+      const readyBy = Date.now() + READY_TIMEOUT_MS;
+      while (!shuttingDown && api.isRunning() && Date.now() < readyBy) {
+        const probe = await probeHealth(apiUrl);
+        if (probe.ok && probe.body?.status === "ok" && api.isRunning()) {
+          watch("api", api);
+          say("the API is up again");
+          return;
+        }
+        await sleep(POLL_MS);
+      }
+      if (shuttingDown) return;
+      // The web stays up: a failed start is a fault in the change, and the next one may mend it.
+      api.replaced = true;
+      if (api.isRunning()) await stopTree(api.pid);
+      say("the API did not start (see above): the next change tries again");
+    };
+
+    const keepFresh = async () => {
+      const changes = createChanges(atStart);
+      while (!shuttingDown) {
+        await sleep(LOOK_MS);
+        const seen = changes.look(
+          snapshot(backendDir, servedDir),
+          buildRunning(servedDir),
+          Date.now(),
+        );
+        if (seen.deps) say("the back end's dependencies changed: restart `pnpm dev` by hand");
+        if (seen.waiting) say("waiting for the data build to finish");
+        if (seen.restart && !shuttingDown) {
+          say("the back end changed: restarting the API");
+          const done = await restartApi({
+            ...seen.restart,
+            run: runStep,
+            replace: replaceApi,
+            log: say,
+          });
+          if (done === "kept") changes.kept();
+        }
+      }
+    };
+
+    // 4. API. `--no-sync` for a restart: uv then never rewrites `mp-api.exe`, which Windows may
+    // still hold.
+    const launchApi = (...uvArgs) =>
+      launch(
+        "api",
+        "uv",
+        [
+          "run",
+          ...uvArgs,
+          "mp-api",
+          "serve",
+          "--docs",
+          "--port",
+          String(apiPort),
+          ...(dataDir === undefined ? [] : ["--data-dir", dataDir]),
+        ],
+        {},
+        backendDir,
+      );
+    // Looked at before it starts, so a change made while it loads restarts it too.
+    const servedDir = path.resolve(
       backendDir,
+      dataDir ?? (process.env.MP_DATA_DIR || path.join(REPO_ROOT, "data")),
     );
+    const atStart = snapshot(backendDir, servedDir);
+    let api = launchApi();
     watch("api", api);
     const health = await waitFor("api", api, async () => {
       const probe = await probeHealth(apiUrl);
@@ -388,6 +488,9 @@ async function main(argv) {
     // 6. Ready.
     console.log(readyLine({ webPort, apiPort, health }));
 
+    // 6b. Restart the API after a change. Not for a built site: it keeps its contract.
+    if (!lowMemory) void keepFresh().catch(failed);
+
     // 7. --then <script>.
     if (thenScript !== undefined) {
       const script = launch(
@@ -403,11 +506,7 @@ async function main(argv) {
     }
   };
 
-  void run().catch((error) =>
-    error instanceof Stopping
-      ? undefined
-      : shutdown(1, `dev loop failed: ${error?.stack ?? error}`),
-  );
+  void run().catch(failed);
   return await done;
 }
 

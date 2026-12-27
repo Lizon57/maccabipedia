@@ -1,25 +1,25 @@
 # Front end (`frontend/`)
 
-Status: current. A standalone pnpm project beside `backend/` (D67); commands run from `frontend/`. Pages: `pages/`. Rules: `conventions.md`. Dev loop, browser tests, page, speed and size checks: `frontend-checks.md`.
+Status: current. A standalone pnpm project (D67). Pages: `pages/`. Rules: `conventions.md`. Running and checking: `frontend-checks.md`.
 
 ## Where things are
 
 - `layout.tsx` owns the skip link, header and one full-width `<main>`: pages add no `<main>`, content goes in `PageColumn`.
-- `lib/api/`: `schema.gen.ts` is generated, never edited; `client.ts` is the one server-side `no-store` client (D68); `browser.ts` the browser's own calls (below). `lib/routes.ts` is the URL table (D74).
-- **After an API schema change:** `uv run mp-api openapi`, then `pnpm api:types`; until both, the gate answers 503.
+- `lib/api/`: `schema.gen.ts` is generated, never edited; `client.ts` is the one server-side `no-store` client (D68).
+- **After an API schema change** `pnpm dev` regenerates the contract and types itself (`frontend-checks.md`); else `uv run mp-api openapi`, then `pnpm api:types`, or the site answers 503.
 
 ## Design tokens (D87)
 
 - `palette.css` holds the hex ramps; `colors.css` the **roles**, and only it reads the palette, so a dark theme would redefine it alone.
 - **The palette stays hex:** `no-red.test.ts` cannot parse `oklch()` (D98).
 - **Viewports:** custom properties do not work in `@media`: write the rem value, a test checks it equals a `--viewport-*` token (D107).
-- **Text is rem:** `@media` follows the browser's font, so at 200% a 1280px window gets the phone layout. Sizes are roles (`conventions.md`); `SectionCard` always draws the 40px bar, `card` adds the white card under it; `PageSections` owns the gap between sections.
+- **Text is rem:** `@media` follows the browser's font, so at 200% a 1280px window gets the phone layout.
 
 ## Site shell (D71, D73)
 
-A header only (footer: T16): `pages/shell.md`. One DOM serves both layouts.
+`pages/shell.md`. One DOM serves both layouts.
 
-- **Menu:** defined only in `lib/nav.ts`. A name or ball with `href: null` is a page not built: grey, never an `<a>`; a grey name tells screen readers "(בקרוב)", a grey ball is hidden from them. Built pages set `href` from `routes.links`.
+- **Menu:** only in `lib/nav.ts`; `href: null` is a page not built, grey and never an `<a>` (screen readers hear "(בקרוב)" on a name; a grey ball is hidden from them).
 - **Seasons in the menu:** the "עונות" balls open each sport's newest season from `/api/menu` (a kept answer; T09 replaces it). A failed load greys them; the layout reads `headers()`, so pages are per request and the build needs no API.
 - **Sticky header (D120):** keeps its full room; `--header-stuck` feeds `scroll-padding`; 0 without scripts.
 
@@ -30,7 +30,7 @@ A header only (footer: T16): `pages/shell.md`. One DOM serves both layouts.
   2. API good: the page.
   3. API down, hung or on another contract (`contract`: health `ok` with another `openapi_sha256`): the page with 200 when this server can draw it, which the gate finds by asking itself (`127.0.0.1:$PORT`, marker header, 5 s; under 500, and not 404 while no list is loaded). Else a rewrite to `/unavailable`: 503, `Retry-After: 60`, header `x-site-unavailable: down | contract`.
 - **Kept answers** (D132): `getJson` keeps each good answer in memory (not on disk; gone when the web server restarts), by path with its `data_version` (64 MB, least recently used out). Used while the version is the gate's and under 10 min (that covers a rule fixed in the API's code, same data); when the API fails or is not good, any kept answer. Never kept: errors, 404s, an address with a query.
-- **`/unavailable`** is a 404 without the header; `layout.tsx` skips the menu there, so a hung API adds no second timeout.
+- **`/unavailable`** is a 404 without the header; `layout.tsx` skips the menu there (no second timeout).
 - **`error.tsx` / `global-error.tsx`** show the same card when one endpoint fails while health is fine: 500, blank until scripts run.
 
 ## Waits and lost connection (T61, D146)
@@ -63,16 +63,16 @@ Set in `next.config.ts` for pages, 404, 503 and files; `poweredByHeader` is off.
 ## Portal blocks (T50, T44)
 
 - **Filtering runs in the web server** from the address (`lib/songs/filters.ts` and `lib/players/address.ts` alone know the parameter names); the API answers whole lists, kept (D132), so a filtered list works with the API down (D135). The typed text is keyed by `lib/search-key.ts`, the twin of `match_key`.
-- **Shared by the two lists:** `ui/use-address-filters` (typing replaces the address, Enter and a choice push, Back refills the box), `ui/more-link` (keeps the place, focuses the first new item), `ListWait` with grey cards or `rows`.
-- **`LeaderCard`** takes an optional `kinds` row under its head; the node stays put when the list under it changes, so those buttons keep the focus.
-- **`pictureUrl(path)` (`lib/pictures.ts`) is the one source of picture addresses**; T53 changes that file only. Pictures live in subfolders of `public/songs/` (D136), WebP (D160).
+- **The two lists' filters:** typing replaces the address, Enter and a choice push, Back refills the box; "more" keeps the place and focuses the first new item.
+- **`LeaderCard`'s `kinds` row** stays the same node when the list under it changes, so its buttons keep the focus.
+- **`pictureUrl(path)` (`lib/pictures.ts`) is the one source of picture addresses**; T53 changes that file only. WebP (D160).
 - **Player photos (T86, D166):** `public/players/photos/<person id>.webp`, listed by hand in `lib/player/photos.json` (`position` only when a face is cut; default `50% 0%`); read on the server only (`lib/player/photos.ts`), so the list never reaches the browser. To add one: WebP, at most 40 KB (a test checks), add the line; a changed photo gets a new name.
 
 ## Shared banner and pill (T88, T95, T44)
 
 - **Banner shade from 48rem:** the portals keep it dense to the end of the words' column (`--band-*-wide`, `banner.module.css`); the stops are lengths that equal the percentages again at 1280. The cabinets keep the band's own. A portal with a narrower column sets `--banner-say-wide`, `--banner-soft-wide`, `--banner-clear-wide`.
 - **Photo focus:** `focus`, and `focusWide` from 48rem (`photo-band`). **Swipe** (`lib/swipe.ts`): `touch-action: pan-y pinch-zoom` on the banner leaves scrolling and zoom to the browser.
-- **`ui/pill`:** why a class, D177. `ui/fail-card`'s blue button is another look, on purpose.
+- `ui/fail-card`'s blue button is not `ui/pill`, on purpose.
 
 ## Opponent page blocks (T19)
 

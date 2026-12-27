@@ -127,7 +127,7 @@ A convention that changes the plan gets both a bullet and a decision row (D89).
   are updated in the same commit.
 - Conventions live here, decisions in `decisions.md` (D89).
 - A doc says what the code cannot say: why, the rule behind a choice, a measured fact, a trap, a limit, where to look. Never sizes, names or file lists the code holds (D123).
-- Each doc has a size limit; the numbers are in `.claude/agents/docs-maintainer.md` (D123).
+- Each doc has a size limit; `pnpm docs-size` holds them (D123).
 
 ## Git
 
