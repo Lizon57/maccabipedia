@@ -56,8 +56,11 @@ const text: [string, string[]][] = [
   ["color-fg", TINT],
   ["color-fg-secondary", TINT],
   ["color-fg-strong", [...LIGHT, "color-bg-accent"]],
-  // On the accent: the squad's top scorer.
-  ["color-fg-brand", [...LIGHT, "color-bg-track", "color-bg-accent"]],
+  // On the accent: the squad's top scorer. On the tint and the leader's row: names that link.
+  [
+    "color-fg-brand",
+    [...LIGHT, "color-bg-tint", "color-bg-leader-row", "color-bg-track", "color-bg-accent"],
+  ],
   ["color-fg-on-accent", ["color-bg-accent"]],
   ["color-fg-inverse", ["color-bg-brand", ...NAVY, ...CABINET]],
   ["color-fg-inverse-secondary", ["color-bg-brand", ...NAVY, ...CABINET]],

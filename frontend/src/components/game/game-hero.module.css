@@ -48,6 +48,7 @@
 }
 
 .name {
+  --name-link-color: currentcolor;
   margin: 0;
   max-inline-size: 100%;
   font-size: clamp(1rem, 15cqi, 1.25rem); /* type-ok: a name that fits its box */

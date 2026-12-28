@@ -84,7 +84,6 @@
 }
 
 .first .name > a {
-  color: var(--color-fg-strong);
   font-weight: var(--weight-bold);
 }
 

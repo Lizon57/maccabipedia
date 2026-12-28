@@ -82,6 +82,7 @@
 }
 
 .name {
+  --name-link-color: currentcolor;
   overflow-wrap: anywhere;
   font-size: var(--text-body);
   font-weight: var(--weight-strong);

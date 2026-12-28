@@ -52,7 +52,7 @@ class SquadMember(Model):
     name: str
     player_id: int | None = Field(description="Null when he has no player page.")
     number: int | None = Field(
-        description="Football: his main number. Else the one he wore most this season."
+        description="The one he was listed with most this season; football: else his main number."
     )
     position: PositionName | None
     birth_date: str | None = Field(

@@ -30,7 +30,8 @@ FRIENDLY_SCORER = "ידידותי"
 OPPONENT_SUB = "זר שני"  # the opponent's substitute in the friendly 23837
 SECOND_COACH = "מאמן שני"
 BASKETBALL_ZERO = "אפס"  # number 0, no profile
-BENCH = "ספסל"  # listed on the bench of football 8935 (1993/94) and never on the pitch
+# Listed on the bench of football 8935 (1993/94) and 23936 (2021/22), and never on the pitch.
+BENCH = "ספסל"
 
 BASKETBALL_1976_GAMES = (52229, 58323, 52232, 64595, 64219)  # the played official games
 FOOTBALL_1976_LEAGUE_GOALS_MINUTES = (10, 20, 60)
@@ -455,6 +456,7 @@ def build_sample(target: Path) -> Path:
             f(23838, FRIENDLY_SCORER, 1, 1),
             f(23838, FRIENDLY_SCORER, 1, 3, 31, minute=5),
             f(23936, STRIKER, 1, 1, number=9),
+            f(23936, BENCH, 1, 2, number=12),  # on the bench only: a number all the same
             *_timeline_game(),
             *[f(LONG_LIST_GAME, name, 1, 1) for name in LONG_LIST_PLAYERS],
         ],
@@ -568,7 +570,7 @@ def build_sample(target: Path) -> Path:
                 DoD="2020-02-02",
                 DoD__precision=1,
                 PreferFoot=2,
-                MainNumber=9,
+                MainNumber=19,  # not what he wears this season
             ),
             helpers.profile_row(NEWCOMER, 14, MainPosition=2, MainNumber=5),
         ],

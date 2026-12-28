@@ -14,7 +14,7 @@ The reader sees a banner of team photos, the `<h1>`, three branch buttons (footb
 - **To update it:** edit the template on the wiki (the owner), `uv run mp-data export --only squads` (1 request), `uv run mp-data build`, commit the data.
 - A name never vanishes: one who matches nobody is shown by name alone, and the build warns, naming him. Names match by `match_key`, so a wiki suffix such as `(החלוץ)` must be in the template too.
 - One with no official game has a card and **no link**.
-- Order: position, then shirt number (none last), then the template's order. Football's number is the profile's `MainNumber`; basketball and volleyball take the one he wore most this season.
+- Order: position, then shirt number (none last), then the template's order. The number is the one he was listed with most this season, as on the season page (owner, 2026-12-28); football falls back to the profile's `MainNumber` before his first game.
 - One icon a card: home, else naturalized, else foreign. A legend row above the cards names the icons on screen, with the coach of the latest official game: an exception to D131 (D186). The season shown is the sport's newest listed.
 - Age is counted on the page from the birth date (`israelToday()`); a birth year alone shows none.
 

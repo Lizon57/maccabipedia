@@ -63,7 +63,7 @@
 }
 
 .name {
-  color: var(--color-fg-brand);
+  color: var(--color-fg-strong);
   font-size: var(--text-body);
 }
 

@@ -2103,7 +2103,7 @@ export interface components {
             player_id: number | null;
             /**
              * Number
-             * @description Football: his main number. Else the one he wore most this season.
+             * @description The one he was listed with most this season; football: else his main number.
              */
             number: number | null;
             /** Position */
@@ -2984,4 +2984,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "ece192bff00bcb8b867f571eb66687d3bd89f370f94d22031fd2d3fddabbbdff";
+export const OPENAPI_SHA256 = "97438470761ae12623d218a5e8e486c0512197139be86ad2fe9bd5a472575fe1";

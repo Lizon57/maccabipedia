@@ -66,8 +66,11 @@ def test_football_2021_22_leaves_out_the_friendly(sample_store: StaticStore) -> 
     # 23936 has no goal event for its score: his goals are not known, not 0
     # The 33 of `LONG_LIST_PLAYERS` (T97) are in 23940's lineup, one game each.
     others = [p for p in page.squad.players if p.person.name not in LONG_LIST_PLAYERS]
-    assert [facts(p) for p in others] == [("חלוץ", 9, "attacker", 1, None)]
-    assert len(page.squad.players) == 1 + len(LONG_LIST_PLAYERS)
+    assert [facts(p) for p in others] == [
+        ("חלוץ", 9, "attacker", 1, None),
+        ("ספסל", 12, None, 0, 0),  # 23936 lists him on the bench
+    ]
+    assert len(page.squad.players) == 2 + len(LONG_LIST_PLAYERS)
     assert not others[0].top_scorer
     assert page.squad.coaches[0].games == 2  # 23936 and 23940, not the two friendlies
 

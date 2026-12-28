@@ -28,6 +28,8 @@ export type SeasonHeroModel = {
   span: string | null;
   /** null when the season has no game at all: no line (the games section says so). */
   gamesCount: string | null;
+  /** The sport's newest season: a badge says it is the current one. */
+  current: boolean;
   /** null when no title was won: no box at all. */
   titles: { count: number; word: string } | null;
   /** API order; [] means no shelf. */
@@ -145,6 +147,7 @@ export function seasonHeroModel(
     ],
     span: seasonSpan(data),
     gamesCount: data.games.length === 0 ? null : officialGamesText(data.record.games),
+    current: adjacent.next === null,
     titles: won > 0 ? { count: won, word: titlesWord(won) } : null,
     shelf: data.achievements.map((entry, place) => shelfCard(entry, place, tabs)),
     facts: data.record.games > 0 ? SEASON_FACTS[data.sport](data.record) : null,

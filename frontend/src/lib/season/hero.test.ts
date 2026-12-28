@@ -95,6 +95,7 @@ describe("football 1976/77: two titles", () => {
     expect(m.pageTitle).toBe("עונת 1976/77 · כדורגל");
     expect(m.span).toBe("ספטמבר 1976 – יוני 1977");
     expect(m.gamesCount).toBe("35 משחקים רשמיים");
+    expect(m.current).toBe(false);
     expect(m.titles).toEqual({ count: 2, word: "תארים" });
   });
   it("shows אליפות for the league and זכייה for the cup", () => {

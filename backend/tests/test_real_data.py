@@ -853,3 +853,16 @@ def test_every_name_of_the_wikis_squad_lists_is_in_the_squad(walk: Walk) -> None
         for member in squad.players:
             if member.player_id is not None:
                 assert walk.store.player(member.player_id) is not None, member.name
+
+
+def test_the_portals_shirt_numbers_are_the_season_pages(walk: Walk) -> None:
+    """One player, one number: whoever wore one this season has it on both pages (T127)."""
+    for sport in Sport:
+        portal = walk.store.current_squad(sport)
+        page = next(p for s, p in walk.pages if s is sport and p.season.id == portal.season.id)
+        worn = {p.person.id: p.number for p in page.squad.players if p.number is not None}
+        both = [m for m in portal.players if m.player_id in worn]
+        assert both, sport
+        assert [(m.name, m.number) for m in both] == [
+            (m.name, worn[m.player_id]) for m in both if m.player_id is not None
+        ], sport

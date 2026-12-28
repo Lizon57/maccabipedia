@@ -38,8 +38,8 @@ const EMPTY: SeasonGames = {
   next: null,
 };
 
-function render(data: SeasonGames): string {
-  const model = seasonHeroModel(data, { previous: null, next: null });
+function render(data: SeasonGames, next: SeasonGames["next"] = null): string {
+  const model = seasonHeroModel(data, { previous: null, next });
   return renderToStaticMarkup(createElement(SeasonHero, { model, sport: data.sport }));
 }
 
@@ -51,6 +51,12 @@ describe("SeasonHero of a season with no game", () => {
     expect(out).not.toContain("אין משחקים");
     expect(out).not.toMatch(/class="[^"]*accent/);
     expect(out).not.toMatch(/class="[^"]*facts/);
+  });
+
+  it("says the newest season is the current one, and only that", () => {
+    expect(out).toContain("העונה הנוכחית");
+    const older = render(EMPTY, { id: 9, label: "1938/39", slug: "1938-39", start_year: 1938 });
+    expect(older).not.toContain("העונה הנוכחית");
   });
 
   it("keeps the title and the shelf", () => {

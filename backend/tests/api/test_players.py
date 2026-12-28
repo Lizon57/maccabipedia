@@ -65,9 +65,9 @@ def test_the_squad_keeps_every_listed_name_by_position_then_number(
     # goalkeeper, defender, attacker, then the three with no position in the list's order
     assert [(m.name, m.number, m.position, m.player_id is not None) for m in squad.players] == [
         (KEEPER, 1, "goalkeeper", True),
-        (NEWCOMER, 5, "defender", False),  # a profile, no game yet
-        (STRIKER, 9, "attacker", True),
-        (BENCH, None, None, False),  # never on the pitch
+        (NEWCOMER, 5, "defender", False),  # no game yet: the profile's number
+        (STRIKER, 9, "attacker", True),  # worn this season; his profile says 19
+        (BENCH, 12, None, False),  # never on the pitch: the number he was listed with
         (FRIENDLY_SCORER, None, None, False),  # a friendly only
         (NOBODY, None, None, False),
     ]

@@ -71,11 +71,7 @@ function GameRow({ game, hasNames }: { game: GameRowModel; hasNames: boolean }) 
       )}
       <Td numeric className={styles["season-cell"]}>
         <NameLink href={game.seasonHref} cover>
-          {game.seasonHref === null ? (
-            game.season
-          ) : (
-            <span className={styles.season}>{game.season}</span>
-          )}
+          {game.season}
         </NameLink>
       </Td>
     </Tr>

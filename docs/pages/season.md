@@ -6,6 +6,7 @@ The hero's titles box shows only with a title won. Footnotes are sample text (`s
 - **The shelf is the API's `achievements`**, no front-end rule. A second-tier win reads "עליית ליגה" and counts in the box (D151); a cup played twice shows its year ("גביע המדינה 1966/67").
 - **Not built yet:** the breadcrumb's sport and "כל העונות".
 - **A shelf card opens its kind's games tab**; with no games of that kind, or one kind only, it is plain. The wiki's `*` after a stage (one season) is dropped: its reason stands under the table.
+- **"העונה הנוכחית"** beside the games' count on the sport's newest season; no date, and its games stay oldest first (owner, 2026-12-28).
 - **Previous / next:** by position in the sport's list, never label arithmetic.
 - **Titles and no games:** the shelf, the muted line "אין משחקים ידועים לעונה זו", no count, span, facts or collectibles.
 

@@ -173,14 +173,14 @@ def build_list(rows: SportPlayers) -> PlayerList:
 
 
 def _numbers(rows: SportPlayers) -> dict[int, list[tuple[date, int, int | None]]]:
-    """What each person wore in the newest season's official games."""
+    """What each person wore in the newest season's official games, on the bench too: the season
+    page's own rule (`squad._tallies`), so a player has one number on both."""
     worn: dict[int, list[tuple[date, int, int | None]]] = {}
     for game in rows.season_games:
         for person_id, appearance in rows.found.get(game.id, {}).items():
-            if appearance.took_part:
-                worn.setdefault(person_id, []).extend(
-                    (game.played_on, game.id, number) for number in appearance.numbers
-                )
+            worn.setdefault(person_id, []).extend(
+                (game.played_on, game.id, number) for number in appearance.numbers
+            )
     return worn
 
 
@@ -197,16 +197,18 @@ def _coach(rows: SportPlayers) -> PersonRef | None:
 
 
 def build_squad(rows: SportPlayers) -> CurrentSquad:
-    worn = {} if rows.sport is Sport.FOOTBALL else _numbers(rows)
+    worn = _numbers(rows)
     members: list[tuple[tuple[int, int, int], SquadMember]] = []
     for entry in rows.squad:
         person_id = entry.person_id
         profile = None if person_id is None else rows.profiles.get(person_id)
+        # What he wore this season, as the season page shows; before his first game of it, the
+        # profile's number (football only: the other sports' profiles have none).
         number = None
-        if rows.sport is Sport.FOOTBALL:
-            number = None if profile is None else profile.main_number
-        elif person_id is not None:
+        if person_id is not None:
             number = squad.main_number(rows.sport, worn.get(person_id, []))
+        if number is None and profile is not None:
+            number = profile.main_number
         position = None if profile is None else profile.position
         member = SquadMember(
             name=entry.name,

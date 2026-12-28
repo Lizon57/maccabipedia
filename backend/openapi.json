@@ -5402,7 +5402,7 @@
               }
             ],
             "title": "Number",
-            "description": "Football: his main number. Else the one he wore most this season."
+            "description": "The one he was listed with most this season; football: else his main number."
           },
           "position": {
             "anyOf": [
