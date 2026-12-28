@@ -59,9 +59,10 @@ Only the owner edits the wiki; a fix arrives with the next export.
 - **Shown today:** `lib/season/hero.ts` (per sport, official games), `lib/game/hero.ts` (the same in all three), `lib/player/model.ts` (per sport; a goalkeeper has his own), `lib/opponent/model.ts` (follows the chosen name; basketball and volleyball show draws only if any).
 - A goalkeeper's bar leaves out "בהרכב" and "רשתות נקיות" when no lineup says who started (D165).
 
-## T70 Tab icon
+## T110 Link preview and home-screen icon
 
-The full logo is unreadable at tab size: show the owner its star (needs a third place in D78) or a yellow "מ" on blue. Then drop the favicon exceptions of `e2e/sound.ts` and `page-check.mjs`.
+- **Home screen:** the symbol of the tab icon (T70) is readable at that size. An apple icon needs an opaque background: the owner chooses its colour.
+- **Link preview:** the owner chooses the picture.
 
 ## T55 Hovers and transitions
 

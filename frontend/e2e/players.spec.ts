@@ -280,6 +280,8 @@ test.describe("every tab", () => {
     for (const width of [320, 768, 1280]) {
       const { page, close } = await onScreen(browser, width);
       for (const address of ["/players", "/players?tab=leaders", "/players?tab=all"]) {
+        // Leaving a page cancels what it still loads: before the watch, or the next page is blamed.
+        await page.goto("about:blank");
         const errors = watchErrors(page);
         expect(await open(page, address)).toBe(200);
         // the banner's buttons lead to seasons the sample has not: their prefetch is a 404 there

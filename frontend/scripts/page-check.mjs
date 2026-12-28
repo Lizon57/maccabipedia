@@ -138,7 +138,7 @@ async function checkPage(browser, web, options, { pagePath, width }) {
     }
   });
   page.on("response", (response) => {
-    if (response.status() >= 400 && !response.url().endsWith("/favicon.ico")) {
+    if (response.status() >= 400) {
       // The page asked for a 404 or 503: its own address is not an error.
       if (response.request().resourceType() !== "document") {
         errors.push(`${response.status()} ${response.url()}`);

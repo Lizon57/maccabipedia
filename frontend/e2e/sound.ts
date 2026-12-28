@@ -64,7 +64,7 @@ export function watchErrors(page: Page): () => string[] {
     errors.push(`failed: ${request.url()} ${request.failure()?.errorText}`),
   );
   page.on("response", (response) => {
-    if (response.status() >= 400 && !response.url().endsWith("/favicon.ico")) {
+    if (response.status() >= 400) {
       errors.push(`${response.status()} ${response.url()}`);
     }
   });

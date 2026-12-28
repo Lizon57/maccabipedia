@@ -4,7 +4,7 @@
 
 - **Priority:** 1 = next, agreed by the tech lead and product manager. **Owner:** product or tech. **Need:** must / should / nice. **Effort:** S (a day) / M (a few days) / L (a week+).
 - **Parked:** `roadmap-parked.md`, in order; the first return at the next refill.
-- **Health review** every 3 finished tasks. Last: T98, 2026-12-28; 0 finished since.
+- **Health review** every 3 finished tasks. Last: T98, 2026-12-28; 1 finished since.
   - Dropped, to revisit: `roadmap-notes.md`, end.
   - Open owner decisions: O3, is the API public (if not, let through only the paths our pages ask for: today the full leaders lists, opponents' and players'); with T67.
 
@@ -19,14 +19,13 @@
 | 5 | T55 | **Hovers and transitions (ריחוף ומעברים).** One set for every hover and press, and one side padding for the buttons, chosen with the owner. | product | should | S | open |
 | 6 | T81 | **The season's story (סיכום העונה).** The opening of the wiki's own season summary on the season page, for the 58 seasons that have one; the rest settled in mockups; no photos (T53, D27). | product | should | M | open |
 | 7 | T45 | **What the header info bar shows (פס הנתונים).** Agree with the owner which facts, per page and sport, then build; not the song page. | product | should | S | open |
-| 8 | T70 | **Tab icon and link preview (סמל הלשונית).** Our icon in tabs and on a phone's home screen; title, line and picture when a page is shared. The owner picks the icon. | product | should | S | open |
+| 8 | T110 | **Link preview and home-screen icon (תצוגה בשיתוף ואייקון לנייד).** Our icon on a phone's home screen; title, line and picture when a page is shared. The owner picks the picture and the icon's background. | product | should | S | open |
 | 9 | T108 | **A shorter trophy cabinet on phones (ארון קצר בנייד).** A way past the endless scroll: today every cup (126 in basketball) comes before the most titled players and the other cabinets; mockups first. Phones only. | product | should | S | open |
 
 ## Done
 
 | ID | Task | Done on |
 |---|---|---|
-| T97 | Show all leaders | 2026-12-27 |
 | T99 | Faster opponent pages | 2026-12-27 |
 | T44 | Players portal | 2026-12-27 |
 | T82 | Player height and table links | 2026-12-27 |
@@ -36,5 +35,6 @@
 | T106 | Cheaper browser tests on GitHub | 2026-12-28 |
 | T93 | Most titled players | 2026-12-28 |
 | T98 | An up-to-date README | 2026-12-28 |
+| T70 | Tab icon | 2026-12-28 |
 
 Earlier tasks: git history; each decision row names its task.

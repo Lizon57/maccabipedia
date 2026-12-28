@@ -18,6 +18,21 @@ test.describe("the frame of every page", () => {
     await expect(page.locator("#main-content")).toBeAttached();
   });
 
+  test("the tab has the Maccabi symbol, as a drawing and for older browsers @smoke", async ({
+    page,
+    request,
+  }) => {
+    await open(page, "/");
+    const icons = page.locator('link[rel="icon"]');
+    const links = await icons.evaluateAll((all) => all.map((icon) => icon.getAttribute("href")));
+    expect(links.map((link) => link?.split("?")[0]).sort()).toEqual(["/favicon.ico", "/icon.svg"]);
+    for (const link of links) {
+      const response = await request.get(link ?? "");
+      expect(response.status(), link ?? "").toBe(200);
+      expect(response.headers()["content-type"], link ?? "").toMatch(/^image\//);
+    }
+  });
+
   test("an unknown address is a 404 with the same shell @smoke", async ({ page }) => {
     expect(await open(page, "/nope")).toBe(404);
     await expect(page.getByText("הדף לא נמצא")).toBeVisible();
