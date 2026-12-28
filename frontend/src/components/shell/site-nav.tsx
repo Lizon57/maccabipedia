@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BRANCH_ICON } from "@/components/ui/branch-icons";
+import { SiteLink } from "@/components/ui/site-link";
 import { cx } from "@/lib/cx";
 import type { Branch, Menu, MenuEntry, MenuItem } from "@/lib/nav";
 import { BRANCH_LABEL, sectionForPath } from "@/lib/nav";
@@ -33,14 +33,14 @@ function Ball({ entry, branch }: { entry: MenuEntry; branch: Branch }) {
   }
   const name = `${entry.label}, ${BRANCH_LABEL[branch]}`;
   return (
-    <Link
+    <SiteLink
       href={ball.href}
       className={cx(styles.ball, styles["ball-link"])}
       aria-label={name}
       title={name}
     >
       <Icon size={24} />
-    </Link>
+    </SiteLink>
   );
 }
 

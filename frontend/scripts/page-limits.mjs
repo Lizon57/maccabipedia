@@ -2,8 +2,7 @@
 // heaviest page of the committed data (picked by the size of its HTML, so the list does not grow with
 // the wiki); the IDs are written by hand. `kb` and `requests` are limits of the FIRST visit (KB
 // over the wire, requests of the page itself, prefetches apart): the measured number plus 10%, a null is not checked.
-// One of the requests is the tab icon (T70). Season and opponent pages went from 20 to 21 on 2026-12-28: the
-// bundler splits the blocks more pages now share into one more small file, with the KB inside the limit.
+// All are at pixel ratio 3 since 2026-12-28 (T125). One of the requests is the tab icon (T70).
 // `budgetKb` is the HTML limit (gzipped): a page over it fails (T57), it is `HTML_KB` for season,
 // opponent and player pages.
 // A changed export can move the heaviest page: pick again then, and set the limits from the new
@@ -14,26 +13,32 @@
 // row below fails above it.
 export const HTML_KB = 40;
 
+// For every page (T125). A visit whose layout shifts more than this fails.
+export const SHIFT_LIMIT = 0.05;
+// A first visit whose largest paint is later than this is measured again, and fails when that one
+// is late too.
+export const LCP_LIMIT_MS = 4000;
+
 export const PAGES = [
-  { path: "/", kb: 249, requests: 20 },
-  { path: "/songs", kb: 872, requests: 47 },
-  { path: "/titles", budgetKb: HTML_KB, kb: 553, requests: 22 },
-  { path: "/basketball/titles", budgetKb: HTML_KB, kb: 327, requests: 19 }, // the heaviest cabinet: 58 championships
-  { path: "/songs/3849", kb: 279, requests: 21 }, // the CD cover
-  { path: "/football/seasons/2025-26", budgetKb: HTML_KB, kb: 284, requests: 21 },
-  { path: "/football/games/12217", kb: 266, requests: 21 },
-  { path: "/football/opponents/595", budgetKb: HTML_KB, kb: 287, requests: 21 },
-  { path: "/basketball/seasons/2011-12", budgetKb: HTML_KB, kb: 285, requests: 21 },
-  { path: "/basketball/games/8739", kb: 265, requests: 21 },
-  { path: "/basketball/opponents/533", budgetKb: HTML_KB, kb: 290, requests: 21 },
-  { path: "/volleyball/seasons/2022-23", budgetKb: HTML_KB, kb: 277, requests: 21 },
-  { path: "/volleyball/games/5404", kb: 261, requests: 21 },
-  { path: "/volleyball/opponents/632", budgetKb: HTML_KB, kb: 284, requests: 21 },
-  { path: "/players", budgetKb: HTML_KB, kb: 841, requests: 28 }, // the squad
-  { path: "/players?tab=leaders", budgetKb: HTML_KB, kb: 840, requests: 27 },
-  { path: "/players?tab=all", budgetKb: HTML_KB, kb: 844, requests: 27 },
-  { path: "/players/13458", budgetKb: HTML_KB, kb: 294, requests: 23 }, // Zahavi: +1 the song's still (T51)
-  { path: "/players/12526", budgetKb: HTML_KB, kb: 300, requests: 22 }, // Sharp
+  { path: "/", kb: 249, requests: 19 },
+  { path: "/songs", kb: 820, requests: 45 },
+  { path: "/titles", budgetKb: HTML_KB, kb: 477, requests: 22 },
+  { path: "/basketball/titles", budgetKb: HTML_KB, kb: 341, requests: 21 }, // the heaviest cabinet: 58 championships
+  { path: "/songs/3849", kb: 284, requests: 22 }, // the CD cover
+  { path: "/football/seasons/2025-26", budgetKb: HTML_KB, kb: 307, requests: 23 },
+  { path: "/football/games/12217", kb: 282, requests: 23 },
+  { path: "/football/opponents/595", budgetKb: HTML_KB, kb: 302, requests: 23 },
+  { path: "/basketball/seasons/2011-12", budgetKb: HTML_KB, kb: 310, requests: 23 },
+  { path: "/basketball/games/8739", kb: 281, requests: 23 },
+  { path: "/basketball/opponents/533", budgetKb: HTML_KB, kb: 306, requests: 23 },
+  { path: "/volleyball/seasons/2022-23", budgetKb: HTML_KB, kb: 300, requests: 23 },
+  { path: "/volleyball/games/5404", kb: 276, requests: 23 },
+  { path: "/volleyball/opponents/632", budgetKb: HTML_KB, kb: 300, requests: 23 },
+  { path: "/players", budgetKb: HTML_KB, kb: 632, requests: 24 }, // the squad
+  { path: "/players?tab=leaders", budgetKb: HTML_KB, kb: 636, requests: 24 },
+  { path: "/players?tab=all", budgetKb: HTML_KB, kb: 635, requests: 24 },
+  { path: "/players/13458", budgetKb: HTML_KB, kb: 320, requests: 25 }, // Zahavi: +1 the song's still (T51)
+  { path: "/players/12526", budgetKb: HTML_KB, kb: 317, requests: 24 }, // Sharp
 ];
 
 // The script and style KB (gzipped) of one page per type on the SAMPLE, checked by

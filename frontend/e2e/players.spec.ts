@@ -294,9 +294,7 @@ test.describe("every tab", () => {
         await page.goto("about:blank");
         const errors = watchErrors(page);
         expect(await open(page, address)).toBe(200);
-        // the banner's buttons lead to seasons the sample has not: their prefetch is a 404 there
-        const found = (await problems(page, errors)).filter((line) => !/\/seasons\//.test(line));
-        expect(found, `${address} at ${width}`).toEqual([]);
+        expect(await problems(page, errors), `${address} at ${width}`).toEqual([]);
         for (const link of await tabs(page).getByRole("link").all()) {
           expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
         }

@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { ClefArt } from "@/components/ui/clef-art";
+import { SiteLink } from "@/components/ui/site-link";
 import type { SongTile as SongTileModel } from "@/lib/player/album";
 import styles from "./song-tile.module.css";
 
@@ -37,7 +37,7 @@ function Line({ line }: { line: NonNullable<SongTileModel["line"]> }) {
 export function SongTile({ song }: { song: SongTileModel }) {
   return (
     <li className={styles.item}>
-      <Link href={song.href} className={styles.tile}>
+      <SiteLink href={song.href} className={styles.tile}>
         <span className={styles.text}>
           <span className={styles.label}>{song.label}</span>
           <span className={styles.name}>
@@ -55,7 +55,7 @@ export function SongTile({ song }: { song: SongTileModel }) {
             <img src={song.still} alt="" width={320} height={180} loading="lazy" decoding="async" />
           )}
         </span>
-      </Link>
+      </SiteLink>
     </li>
   );
 }

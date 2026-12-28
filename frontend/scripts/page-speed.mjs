@@ -1,14 +1,19 @@
 // The speed check (T76): opens each page of `page-limits.mjs` on a slow phone, twice in one browser
 // context (empty cache, then again), and prints per visit: largest contentful paint, blocking time,
-// KB over the wire and requests. A first visit over its KB or request limit fails; times are only
-// printed, because they jump between runs and machines. Started by `page-check.mjs --speed`.
+// layout shift, KB over the wire and requests; per page, how long the server takes unthrottled. A
+// first visit over its KB or request limit fails, and either visit over the shift limit. Times are
+// only printed, because they jump between runs and machines, but a largest paint so late that a
+// second measurement says so too. Started by `page-check.mjs --speed`.
 import { gzipSync } from "node:zlib";
 import { chromium } from "@playwright/test";
+import { LCP_LIMIT_MS, SHIFT_LIMIT } from "./page-limits.mjs";
 
 /** A slow phone: Chrome's own throttling through the DevTools protocol, one page at a time. */
 export const PHONE = {
   width: 390,
   height: 844,
+  // Nearly every phone is sharp: it asks for the wide pictures.
+  deviceScaleFactor: 3,
   cpuSlowdown: 4,
   downBitsPerSecond: 1_600_000,
   upBitsPerSecond: 750_000,
@@ -39,9 +44,10 @@ export function blockingTime(durations) {
   return Math.round(durations.reduce((sum, ms) => sum + Math.max(0, ms - LONG_TASK_MS), 0));
 }
 
-/** Runs before the page's own scripts: collects the largest paint (and its element) and the long tasks. */
+/** Runs before the page's own scripts: collects the largest paint (and its element), the long tasks
+ * and the layout shifts. */
 function installObservers() {
-  const found = { lcp: null, lcpElement: null, tasks: [] };
+  const found = { lcp: null, lcpElement: null, tasks: [], shift: 0 };
   window.__speed = found;
   new PerformanceObserver((list) => {
     for (const entry of list.getEntries()) {
@@ -55,6 +61,11 @@ function installObservers() {
   new PerformanceObserver((list) => {
     for (const entry of list.getEntries()) found.tasks.push(entry.duration);
   }).observe({ type: "longtask", buffered: true });
+  new PerformanceObserver((list) => {
+    for (const entry of list.getEntries()) {
+      if (!entry.hadRecentInput) found.shift += entry.value;
+    }
+  }).observe({ type: "layout-shift", buffered: true });
 }
 
 /** Counts the requests of one visit from the protocol's events. */
@@ -93,9 +104,18 @@ function watchNetwork(cdp) {
   return { seen, state };
 }
 
-/** Waits for a silent network; false when the visit was cut at the limit, still busy. */
-async function untilQuiet(state) {
+/** Waits until the page's scripts run (a slow phone may be silent before them, and a banner asks for
+ * its next photo only then) and the network is silent; false when the visit was cut at the limit. */
+async function untilQuiet(page, state) {
   const start = Date.now();
+  const running = await page
+    .waitForSelector("html[data-hydrated]", { state: "attached", timeout: VISIT_LIMIT_MS })
+    .then(
+      () => true,
+      () => false,
+    );
+  if (!running) return false;
+  state.lastBusy = Date.now();
   while (Date.now() - start < VISIT_LIMIT_MS) {
     if (state.inFlight <= 0 && Date.now() - state.lastBusy >= QUIET_MS) return true;
     await new Promise((resolve) => setTimeout(resolve, 100));
@@ -107,7 +127,7 @@ async function visit(page, cdp, url) {
   const { seen, state } = watchNetwork(cdp);
   const response = await page.goto(url, { waitUntil: "load", timeout: 60_000 });
   const html = gzipKb((await response?.text().catch(() => "")) ?? "");
-  const quiet = await untilQuiet(state);
+  const quiet = await untilQuiet(page, state);
   const found = await page.evaluate(() => ({
     ...window.__speed,
     byte: Math.round(performance.getEntriesByType("navigation")[0]?.responseStart ?? 0),
@@ -124,6 +144,7 @@ async function visit(page, cdp, url) {
     byte: found.byte,
     paint: found.paint,
     blocking: blockingTime(found.tasks),
+    shift: Math.round(found.shift * 1000) / 1000,
     kb: toKb(own.reduce((sum, request) => sum + request.bytes, 0)),
     requests: own.filter((request) => !request.cached).length,
     prefetches: prefetched.length,
@@ -132,12 +153,26 @@ async function visit(page, cdp, url) {
   };
 }
 
+/** How long the server itself takes to send the whole page, in ms: asked twice with no throttling,
+ * the second time from what the web server has kept. */
+async function serverTimes(url) {
+  const times = [];
+  for (let ask = 0; ask < 2; ask += 1) {
+    const start = performance.now();
+    await (await fetch(url)).arrayBuffer();
+    times.push(Math.round(performance.now() - start));
+  }
+  return times;
+}
+
 /** One page: first visit with an empty cache, then the repeat visit in the same context. */
 export async function measurePage(browser, url) {
+  const server = await serverTimes(url);
   const context = await browser.newContext({
     viewport: { width: PHONE.width, height: PHONE.height },
     isMobile: true,
     hasTouch: true,
+    deviceScaleFactor: PHONE.deviceScaleFactor,
   });
   try {
     await context.addInitScript(installObservers);
@@ -153,7 +188,7 @@ export async function measurePage(browser, url) {
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: PHONE.cpuSlowdown });
     const first = await visit(page, cdp, url);
     const repeat = await visit(page, cdp, url);
-    return { first, repeat };
+    return { server, first, repeat };
   } finally {
     await context.close();
   }
@@ -175,22 +210,41 @@ export function overLimits(first, limits) {
   return lines;
 }
 
+/** The lines of the visits whose layout shifts more than the limit; none is a pass. */
+export function overShift(first, repeat) {
+  return Object.entries({ first, repeat })
+    .filter(([, { shift }]) => shift > SHIFT_LIMIT)
+    .map(([name, { shift }]) => `layout shift ${shift.toFixed(3)} (${name}), limit ${SHIFT_LIMIT}`);
+}
+
+/** True for a first visit whose largest paint is late enough to be measured again. */
+export const isSlow = (first) => first.lcp > LCP_LIMIT_MS;
+
+/** The line of a page that was slow twice; one slow measurement alone is noise. */
+export function slowTwice(first, again) {
+  if (!isSlow(first) || !isSlow(again)) return [];
+  return [`LCP ${first.lcp} ms and ${again.lcp} ms measured again, limit ${LCP_LIMIT_MS}`];
+}
+
 const cell = (value, unit = "") => (value === null ? "-" : `${value}${unit}`);
 
 function visitText(visitResult) {
-  const { lcp, blocking, kb, requests, prefetches, quiet, lcpElement, byte, paint } = visitResult;
+  const { lcp, blocking, shift, kb, requests, prefetches, quiet, lcpElement, byte, paint } =
+    visitResult;
   const extra = prefetches > 0 ? ` (+${prefetches} prefetch)` : "";
   const busy = quiet ? "" : " NOT QUIET (cut at the limit)";
   const timing =
     byte === undefined ? "" : ` [byte ${byte} ms, paint ${paint} ms, largest ${lcpElement ?? "-"}]`;
-  return `LCP ${cell(lcp, " ms")}, block ${blocking} ms, ${kb} KB, ${requests} req${extra}${timing}${busy}`;
+  const moved = shift === undefined ? "" : ` shift ${shift.toFixed(3)},`;
+  return `LCP ${cell(lcp, " ms")}, block ${blocking} ms,${moved} ${kb} KB, ${requests} req${extra}${timing}${busy}`;
 }
 
 /** The report of one page, as lines. */
 export function reportLines(page, result, failures) {
   const budget = page.budgetKb ? ` (budget ${page.budgetKb})` : "";
+  const server = result.server ? `, server ${result.server.join("/")} ms` : "";
   const lines = [
-    `${failures.length > 0 ? "FAIL" : "ok  "} ${page.path}  html ${result.first.html} KB gzipped${budget}`,
+    `${failures.length > 0 ? "FAIL" : "ok  "} ${page.path}  html ${result.first.html} KB gzipped${budget}${server}`,
     `       first  ${visitText(result.first)}`,
     `       repeat ${visitText(result.repeat)}`,
   ];
@@ -204,19 +258,23 @@ export async function runSpeed({ web, pages }) {
   const started = Date.now();
   let failed = 0;
   console.log(
-    `phone ${PHONE.width}px, CPU ${PHONE.cpuSlowdown}x slower, ${PHONE.downBitsPerSecond / 1e6} Mbps down, ${PHONE.upBitsPerSecond / 1e3} Kbps up, ${PHONE.latencyMs} ms delay`,
+    `phone ${PHONE.width}px at pixel ratio ${PHONE.deviceScaleFactor}, CPU ${PHONE.cpuSlowdown}x slower, ${PHONE.downBitsPerSecond / 1e6} Mbps down, ${PHONE.upBitsPerSecond / 1e3} Kbps up, ${PHONE.latencyMs} ms delay`,
   );
   try {
     for (const page of pages) {
       let lines;
       try {
-        const result = await measurePage(browser, new URL(page.path, web).href);
+        const url = new URL(page.path, web).href;
+        const result = await measurePage(browser, url);
+        const again = isSlow(result.first) ? (await measurePage(browser, url)).first : null;
         const failures = [
           ...(result.first.status === 200 ? [] : [`status ${result.first.status}, expected 200`]),
           ...(result.first.quiet && result.repeat.quiet
             ? []
             : ["the network never got quiet: not measured"]),
           ...overLimits(result.first, page),
+          ...overShift(result.first, result.repeat),
+          ...(again === null ? [] : slowTwice(result.first, again)),
         ];
         if (failures.length > 0) failed += 1;
         lines = reportLines(page, result, failures);

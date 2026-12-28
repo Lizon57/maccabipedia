@@ -6,7 +6,7 @@
 // once): the stands of Maccabi Fanatics against Haifa, 2019-09-21; the 2008-09 opening-game tifo;
 // and the stands against Hapoel Tel Aviv, 2019-12-04. Where they are served from is `pictures.ts`.
 import type { SongRow } from "@/lib/api/types";
-import { pictureUrl } from "@/lib/pictures";
+import { BANNER_WIDTHS, pictureSet, pictureUrl } from "@/lib/pictures";
 import { formatNumber } from "../format";
 import { type SongsAddress, seasonValue } from "./filters";
 
@@ -22,17 +22,10 @@ export type BannerSlide = {
   credit: string | null;
 };
 
-const photo = (small: string, smallWidth: number, large: string | null, focus: string) => {
-  const big = large ?? small;
-  return {
-    src: pictureUrl(big),
-    srcSet:
-      large === null
-        ? `${pictureUrl(small)} ${smallWidth}w`
-        : `${pictureUrl(small)} ${smallWidth}w, ${pictureUrl(large)} 1280w`,
-    focus,
-  };
-};
+const photo = (name: string, focus: string, widths: readonly number[] = BANNER_WIDTHS) => ({
+  ...pictureSet(pictureUrl, `banner/${name}`, widths),
+  focus,
+});
 
 /** The oldest season of any song (the last that has one: the rows are newest first), or null. */
 function oldestSeason(rows: readonly SongRow[]): string | null {
@@ -57,12 +50,7 @@ export function bannerSlides(rows: readonly SongRow[]): BannerSlide[] {
       text: `מהלהיט החדש "המדים הצהובים" ועד "מה טוב להיות במכבי"${sinceThen}. מהיציע ועד לאולפן, ${formatNumber(rows.length)} שירים והרבה מאוד קצב. אז יאללה, תרימו ת'ידיים!`,
       button: "לשירי היציע",
       address: { kind: "stands" },
-      photo: photo(
-        "banner/stands-2019-800.webp",
-        800,
-        "banner/stands-2019-1280.webp",
-        "center 35%",
-      ),
+      photo: photo("stands-2019", "center 35%"),
       credit: null,
     },
     {
@@ -72,7 +60,7 @@ export function bannerSlides(rows: readonly SongRow[]): BannerSlide[] {
       button: `לשירים של ${NOSTALGIA_SEASON}`,
       address: { season: seasonValue(NOSTALGIA_SEASON) },
       // The wiki holds this photo at 800 only: it is soft on a wide screen.
-      photo: photo("banner/tifo-2008-800.webp", 800, null, "center 40%"),
+      photo: photo("tifo-2008", "center 40%", [800]),
       credit: "צילום: Amos Barkan, 12p.co.il",
     },
     {
@@ -81,7 +69,7 @@ export function bannerSlides(rows: readonly SongRow[]): BannerSlide[] {
       text: 'יותר מעשרה שירים נכתבו על מנגינות של זוהר ארגוב. "אלינור" לבדה הפכה לשיר של שישה שחקנים שונים.',
       button: "לשירים על מנגינות ארגוב",
       address: { q: ARGOV_SEARCH },
-      photo: photo("banner/flags-2019-800.webp", 800, "banner/flags-2019-1280.webp", "center 60%"),
+      photo: photo("flags-2019", "center 60%"),
       credit: null,
     },
   ];

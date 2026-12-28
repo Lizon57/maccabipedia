@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { MoreLink } from "@/components/ui/more-link";
 import { pill } from "@/components/ui/pill";
 import { SectionCard } from "@/components/ui/section-card";
+import { SiteLink } from "@/components/ui/site-link";
 import type { PlayerRow } from "@/lib/api/types";
 import { cx } from "@/lib/cx";
 import {
@@ -24,9 +24,6 @@ import { PlayersWait } from "./wait";
 
 /** The id of a row's link, which the focus after "עוד שחקנים" looks for. */
 const linkId = (id: number) => `player-${id}`;
-
-/** The first rows' pages are asked for ahead; past them a list of hundreds would ask for all. */
-const PREFETCHED = 10;
 
 type Props = { rows: readonly PlayerRow[]; filters: PlayersFilters };
 
@@ -72,19 +69,15 @@ export function ListView({ rows, filters }: Props) {
                     </tr>
                   </thead>
                   <tbody>
-                    {view.rows.map((row, at) => (
+                    {view.rows.map((row) => (
                       <tr key={row.id}>
                         <th scope="row" className={styles.name}>
                           {row.href === null ? (
                             row.name
                           ) : (
-                            <Link
-                              id={linkId(row.id)}
-                              href={row.href}
-                              prefetch={at < PREFETCHED ? undefined : false}
-                            >
+                            <SiteLink id={linkId(row.id)} href={row.href}>
                               {row.name}
-                            </Link>
+                            </SiteLink>
                           )}
                         </th>
                         <td className={styles.position}>{row.position}</td>

@@ -4,10 +4,11 @@ import { gzipSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
 import { WEIGHT_KB } from "../scripts/page-limits.mjs";
 import { gamePath, opponentPath, playerPath, songPath } from "./sample";
-import { open } from "./sound";
+import { frames, open } from "./sound";
 
-// What a page weighs and how long the browser keeps its pictures (T76). Both need a production
-// build: `next dev` serves every file fresh and in many pieces, so the file skips itself there.
+// What a page weighs and how long the browser keeps its pictures (T76), and that its links ask for
+// nothing ahead (T125). All need a production build: `next dev` serves every file fresh and in many
+// pieces and never prefetches, so the file skips itself there.
 
 const PICTURE_CACHE = "public, max-age=2592000, stale-while-revalidate=31536000";
 const kb = (bytes: number) => Math.round((bytes / 1024) * 10) / 10;
@@ -59,6 +60,37 @@ test.describe("scripts and styles of a page", () => {
       expect(total, `${type}: ${total} KB of scripts and styles`).toBeLessThanOrEqual(
         WEIGHT_KB[type] ?? 0,
       );
+    });
+  }
+});
+
+test.describe("links ask for no page ahead", () => {
+  for (const type of ["season", "game"]) {
+    test(`a ${type} page scrolled to its end, and a press still moves inside it`, async ({
+      page,
+    }) => {
+      const asked: string[] = []; // the requests of Next for a page, prefetches among them
+      page.on("request", (request) => {
+        const prefetch = request.headers()["next-router-prefetch"] !== undefined;
+        if (prefetch || request.url().includes("_rsc=")) asked.push(request.url());
+      });
+      await open(page, (await PAGES[type]?.()) ?? "");
+      // A screen at a time, so every link comes into view.
+      const screens = await page.evaluate(() =>
+        Math.ceil(document.documentElement.scrollHeight / window.innerHeight),
+      );
+      for (let screen = 1; screen <= screens; screen += 1) {
+        await page.evaluate((to) => window.scrollTo(0, to * window.innerHeight), screen);
+        await frames(page);
+      }
+      expect(asked).toEqual([]);
+      await page.evaluate(() => Object.assign(window, { stayed: true }));
+      const link = page.locator("main a[href^='/players/']").first();
+      await link.click();
+      await expect(page).toHaveURL(/\/players\/\d+$/);
+      expect(await page.evaluate(() => (window as { stayed?: boolean }).stayed)).toBe(true);
+      expect(asked.length).toBeGreaterThan(0);
+      expect(asked.filter((url) => !new URL(url).pathname.startsWith("/players/"))).toEqual([]);
     });
   }
 });

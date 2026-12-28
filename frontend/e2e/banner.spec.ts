@@ -1,0 +1,37 @@
+import { expect, test } from "@playwright/test";
+import { frames, open } from "./sound";
+
+// The photos of the three portals' banner (T125), on a sharp phone; reduced motion, so the banner
+// starts stopped and only a press moves it.
+test.use({
+  viewport: { width: 390, height: 800 },
+  deviceScaleFactor: 3,
+  hasTouch: true,
+  isMobile: true,
+  reducedMotion: "reduce",
+});
+
+for (const address of ["/players", "/songs", "/titles"]) {
+  test(`${address}: the first photo is the 1080, and only the first two are fetched before a move`, async ({
+    page,
+  }) => {
+    const asked = new Set<string>();
+    page.on("request", (request) => {
+      const { pathname } = new URL(request.url());
+      if (pathname.includes("/banner/")) asked.add(pathname);
+    });
+    await open(page, address);
+    await page.waitForLoadState("load");
+    const first = page.locator("section[aria-roledescription] [role=group] img").first();
+    await expect
+      .poll(() => first.evaluate((image: HTMLImageElement) => image.currentSrc))
+      .toMatch(/-1080\.webp$/);
+    await expect.poll(() => asked.size).toBe(2);
+    await frames(page);
+    expect(asked.size).toBe(2);
+    // The banner is one component: a move is followed on one portal.
+    if (address !== "/players") return;
+    await page.getByRole("button", { name: "הבאנר הבא" }).click();
+    await expect.poll(() => asked.size).toBe(3);
+  });
+}

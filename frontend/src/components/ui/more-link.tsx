@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { MouseEvent, ReactNode } from "react";
+import { SiteLink } from "@/components/ui/site-link";
 
 const WAIT_MS = 4000;
 
@@ -48,8 +48,8 @@ export function MoreLink({
     focusWhenDrawn(focusId);
   }
   return (
-    <Link href={href} scroll={false} className={className} onClick={press}>
+    <SiteLink href={href} scroll={false} className={className} onClick={press}>
       {children}
-    </Link>
+    </SiteLink>
   );
 }

@@ -37,6 +37,11 @@ test.describe("on a phone", () => {
       await show(page, 1);
       await expect(bubble(page)).toBeVisible();
       await expect(margin(page).first()).toBeHidden();
+      // The words come and go outside the button: its box stays, so nothing shifts (T125).
+      await expect(bubble(page)).toHaveAccessibleName(/במסך: ./);
+      const withWords = await bubble(page).boundingBox();
+      await expect(bubble(page)).toHaveAccessibleName(/במסך:$/);
+      expect(await bubble(page).boundingBox()).toEqual(withWords);
       expect(await axeViolations(page, UNBUILT_ENTRIES)).toEqual([]);
       const words = await page.locator(`${LIST} li`).first().locator("span").innerText();
       await bubble(page).tap();

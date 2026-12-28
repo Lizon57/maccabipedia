@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SiteLink } from "@/components/ui/site-link";
 import type { SongRow } from "@/lib/api/types";
 import { paths } from "@/lib/routes";
 import { cardFacts } from "@/lib/songs/card";
@@ -23,7 +23,7 @@ type Props = {
 export function SongCard({ song, picture, id, without = {} }: Props) {
   const { season, sport, organisation, kind } = cardFacts(song);
   return (
-    <Link href={paths.song(song.id)} className={styles.card} id={id}>
+    <SiteLink href={paths.song(song.id)} className={styles.card} id={id}>
       <span className={styles.thumb}>
         {picture === null ? (
           <span className={styles.clef}>
@@ -47,6 +47,6 @@ export function SongCard({ song, picture, id, without = {} }: Props) {
       </span>
       <span className={styles.name}>{song.name}</span>
       <span className={styles.meta}>{kind}</span>
-    </Link>
+    </SiteLink>
   );
 }

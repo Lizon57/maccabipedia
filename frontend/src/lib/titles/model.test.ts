@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   bannerSlides,
@@ -30,10 +32,22 @@ describe("bannerSlides", () => {
     expect(volleyball?.text).toContain("בעוד תואר אחד.");
   });
 
-  it("holds the photos we have: two widths of two, one of the basketball's", () => {
+  it("points every address of a photo at a file of public/", () => {
+    for (const slide of bannerSlides(titlesPage())) {
+      const addresses = slide.photo.srcSet.split(", ").map((part) => part.split(" ")[0]);
+      for (const address of [slide.photo.src, ...addresses]) {
+        const file = path.join(import.meta.dirname, "../../../public", address ?? "");
+        expect(existsSync(file), address).toBe(true);
+      }
+    }
+  });
+
+  it("holds the photos we have: three widths of two, one of the basketball's", () => {
     const [football, basketball] = bannerSlides(titlesPage());
     expect(football?.photo.srcSet).toBe(
-      "/titles/banner/football-800.webp 800w, /titles/banner/football-1280.webp 1280w",
+      [800, 1080, 1280]
+        .map((width) => `/titles/banner/football-${width}.webp ${width}w`)
+        .join(", "),
     );
     expect(basketball?.photo).toMatchObject({
       src: "/titles/banner/basketball-740.webp",

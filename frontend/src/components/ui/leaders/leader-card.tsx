@@ -42,13 +42,11 @@ function Rows({ card, headingId }: { card: LeaderCardModel; headingId: string })
 
   const ranked = (
     <ol className={styles.rows} aria-labelledby={headingId}>
-      {shown.map((row, index) => (
+      {shown.map((row) => (
         <li key={row.key} className={cx(styles.row, row.first && styles.first)}>
           <span className={styles.place}>{row.place}</span>
           <span className={styles.name}>
-            <NameLink href={row.href} prefetch={index < FIRST_ROWS ? undefined : false}>
-              {row.name}
-            </NameLink>
+            <NameLink href={row.href}>{row.name}</NameLink>
           </span>
           <span className={styles.value} data-partial={row.partial}>
             {formatNumber(row.value)}

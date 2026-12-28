@@ -1,8 +1,8 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { ClefArt } from "@/components/ui/clef-art";
 import { NoteRef } from "@/components/ui/notes/note-ref";
 import { SectionCard } from "@/components/ui/section-card";
+import { SiteLink } from "@/components/ui/site-link";
 import type { SongPage } from "@/lib/api/types";
 import { type WordLine, type WordPart, wordLines } from "@/lib/song/model";
 import { ChordShape } from "./chord-shape";
@@ -15,9 +15,9 @@ function Part({ part }: { part: WordPart }) {
   let node: ReactNode = part.bold ? <strong>{part.text}</strong> : part.text;
   if (part.href !== null) {
     node = (
-      <Link href={part.href} className={styles.link}>
+      <SiteLink href={part.href} className={styles.link}>
         {node}
-      </Link>
+      </SiteLink>
     );
   }
   if (part.chord === null) return node;

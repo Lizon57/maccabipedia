@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { type TouchEvent, useEffect, useRef, useState } from "react";
 import { reducedMotion } from "@/components/ui/jump";
 import { PageColumn } from "@/components/ui/page-column";
 import { pill } from "@/components/ui/pill";
+import { SiteLink } from "@/components/ui/site-link";
 import type { CrumbItem } from "@/lib/crumbs";
 import { cx } from "@/lib/cx";
 import { swipeStep } from "@/lib/swipe";
@@ -46,8 +46,10 @@ export function Banner({ slides, crumbs, label }: Props) {
   const waiting = hovered || focused;
   // What the screen reader hears after a press; the automatic moves say nothing.
   const [said, setSaid] = useState("");
-  // The other photos are fetched only once the page has loaded.
+  // Only the first photo is fetched until the page has loaded; then the one on screen and the next,
+  // and a photo once fetched stays.
   const [loaded, setLoaded] = useState(false);
+  const [fetched, setFetched] = useState<readonly number[]>([0]);
 
   useEffect(() => {
     if (reducedMotion()) setMoving(false);
@@ -60,13 +62,18 @@ export function Banner({ slides, crumbs, label }: Props) {
     return () => window.removeEventListener("load", done);
   }, []);
 
+  const count = slides.length;
+  useEffect(() => {
+    if (!loaded) return;
+    setFetched((before) => [...new Set([...before, at, (at + 1) % count])]);
+  }, [loaded, at, count]);
+
   useEffect(() => {
     if (!moving || waiting) return;
-    const timer = setInterval(() => setAt((now) => (now + 1) % slides.length), EVERY_MS);
+    const timer = setInterval(() => setAt((now) => (now + 1) % count), EVERY_MS);
     return () => clearInterval(timer);
-  }, [moving, waiting, slides.length]);
+  }, [moving, waiting, count]);
 
-  const count = slides.length;
   function go(to: number) {
     const next = (to + count) % count;
     setMoving(false);
@@ -119,13 +126,13 @@ export function Banner({ slides, crumbs, label }: Props) {
               aria-label={`${index + 1} מתוך ${count}`}
               inert={!active}
             >
-              <PhotoBand photo={index === 0 || loaded ? slide.photo : null} first={index === 0}>
+              <PhotoBand photo={fetched.includes(index) ? slide.photo : null} first={index === 0}>
                 <div className={styles.say}>
                   <h2 className={styles.title}>{slide.title}</h2>
                   <p className={styles.text}>{slide.text}</p>
-                  <Link href={slide.href} className={pill("accent")}>
+                  <SiteLink href={slide.href} className={pill("accent")}>
                     {slide.button}
-                  </Link>
+                  </SiteLink>
                 </div>
               </PhotoBand>
               {slide.credit !== null && <p className={styles.credit}>{slide.credit}</p>}

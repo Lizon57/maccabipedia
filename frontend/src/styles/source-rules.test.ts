@@ -43,6 +43,12 @@ const RULES: readonly Rule[] = [
     instead: "use a plain <img> (D21)",
   },
   {
+    name: "next/link",
+    pattern: /["']next\/link["']/g,
+    allowed: ["components/ui/site-link.tsx"],
+    instead: "use SiteLink (components/ui/site-link.tsx): it never prefetches (T125)",
+  },
+  {
     name: "class template",
     // A template in `className={}`, or one anywhere that puts `styles` or a class prop in its text.
     pattern:
@@ -82,6 +88,7 @@ describe("breaks", () => {
     ["lib imports components", "lib/a/x.ts", 'import type { A } from "../../components/a";'],
     ["lib imports components", "lib/x.ts", 'const a = await import("@/components/a");'],
     ["next/image", "components/a.tsx", 'import Image from "next/image";'],
+    ["next/link", "components/a.tsx", 'import Link from "next/link";'],
     // biome-ignore lint/suspicious/noTemplateCurlyInString: the source a rule reads
     ["class template", "components/a.tsx", "<p className={`a ${b}`} />"],
     // biome-ignore lint/suspicious/noTemplateCurlyInString: the source a rule reads

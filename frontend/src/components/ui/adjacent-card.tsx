@@ -1,5 +1,5 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { SiteLink } from "@/components/ui/site-link";
 import { cx } from "@/lib/cx";
 import styles from "./adjacent-card.module.css";
 
@@ -76,8 +76,8 @@ export function AdjacentCard({ variant, direction, word, item }: Props) {
       </>
     );
   return (
-    <Link href={item.href} className={classes}>
+    <SiteLink href={item.href} className={classes}>
       {body}
-    </Link>
+    </SiteLink>
   );
 }

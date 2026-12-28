@@ -28,8 +28,7 @@ test.describe("the season leaders", () => {
     // The international games recorded appearances and points only: two cards and the note.
     await expect(titles).toHaveText(["הופעות", "נקודות"]);
     await expect(page.getByText("במסגרת הזו אין נתונים על אסיסטים, ריבאונדים")).toBeVisible();
-    // Links that come into view are prefetched by Next (`_rsc`): that is not the cards asking.
-    expect(requests.filter((url) => !url.includes("_rsc="))).toEqual([]);
+    expect(requests).toEqual([]);
   });
 
   test("on a phone the last card stops at the page's gutter, not at the window's edge", async ({

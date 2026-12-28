@@ -11,7 +11,6 @@ Status: current. A standalone pnpm project (D67). Pages: `pages/`. Rules: `.clau
 
 - `palette.css` holds the hex ramps; `colors.css` the **roles**, and only it reads the palette, so a dark theme would redefine it alone.
 - **The palette stays hex:** `no-red.test.ts` cannot parse `oklch()` (D98).
-- **Viewports:** custom properties do not work in `@media`: write the rem value, a test checks it equals a `--viewport-*` token (D107).
 - **`@media` follows the browser's font,** so at 200% a 1280px window gets the phone layout.
 
 ## Site shell (D71, D73)
@@ -28,7 +27,7 @@ Status: current. A standalone pnpm project (D67). Pages: `pages/`. Rules: `.clau
   1. An address no page has (malformed, or not in `/api/pages`, loaded per `data_version`, ages out at 10 min) is rewritten to an address with no route: status 404, full Hebrew HTML. No list loaded: only malformed ones.
   2. API good: the page.
   3. API down, hung or on another contract (`contract`: health `ok` with another `openapi_sha256`): the page with 200 when this server can draw it, which the gate finds by asking itself (`127.0.0.1:$PORT`, marker header, 5 s; under 500, and not 404 while no list is loaded). Else a rewrite to `/unavailable`: 503, `Retry-After: 60`, header `x-site-unavailable: down | contract`.
-- **Kept answers** (D132): `getJson` keeps each good answer in memory (not on disk; gone when the web server restarts), by path with its `data_version` (64 MB, least recently used out). Used while the version is the gate's and under 10 min (that covers a rule fixed in the API's code, same data); when the API fails or is not good, any kept answer. Never kept: errors, 404s, an address with a query.
+- **Kept answers** (D132): `getJson` keeps each good answer in memory, by path with its `data_version` (64 MB, least recently used out). Used while the version is the gate's and under 10 min (that covers a rule fixed in the API's code, same data); when the API fails or is not good, any kept answer. Never kept: errors, 404s, an address with a query.
 - **`/unavailable`** is a 404 without the header; `layout.tsx` skips the menu there (no second timeout).
 - **`error.tsx` / `global-error.tsx`** show the same card when one endpoint fails while health is fine: 500, blank until scripts run.
 
@@ -36,7 +35,7 @@ Status: current. A standalone pnpm project (D67). Pages: `pages/`. Rules: `.clau
 
 No `loading.tsx`: it answers 200 before the page is drawn, so the gate's 503 and a throwing page's 500 are lost, and without scripts the page stays on the fallback. A first load or reload stays the browser's own.
 
-- **Start:** `onRouterTransitionStart` into `lib/navigation-wait.ts`, a store outside React (a `useState` set in a navigation waits for it to land). Shown after 250 ms; the same place (path and query, `#` ignored, compared with the screen, not `location`) starts nothing. `PageWait` covers the old page (hiding it loses Back's place).
+- **Start:** `onRouterTransitionStart` into `lib/navigation-wait.ts`, a store outside React (a `useState` set in a navigation waits for it to land). Shown after 250 ms; the same place (path and query, `#` ignored, compared with the screen, not `location`) starts nothing. `PageWait` covers the old page.
 - **End:** the page's path or query changes, or Next's history write (guard against a stuck loader), in a microtask (Next writes inside `useInsertionEffect`).
 - **A list that filters through the server** wraps its results in `ListWait` with its own words; `filters.ts` says when only `show` changed (no loader).
 - **Lost connection:** `experimental.useOffline`; the wait shows the card, a button retries.
@@ -47,7 +46,7 @@ No `loading.tsx`: it answers 200 before the page is drawn, so the gate's 503 and
 One shape for both servers: `architecture.md`. `lib/log.ts` is the only `console` user.
 
 - `LOG_FORMAT=json|text`, `LOG_LEVEL`: JSON by default; text under `next dev` and the dev loop (request line `debug` there: Next prints its own).
-- Request lines are not page views: prefetches and in-site moves count (T63); a reader who leaves early gives no line.
+- Request lines are not page views: in-site moves count (T63); a reader who leaves early gives no line.
 - **The ID header is deleted at the start of the request**, not only in the proxy: addresses the proxy's matcher skips (`/nope.png`) would carry a reader's own ID to the line. Only the API rewrite (the API checks it) and the gate's own try keep it.
 - **One leak:** with the API down, Next's `/api/*` rewrite prints the full URL to stderr, query included (a club's name from the leaders' call).
 
@@ -70,9 +69,9 @@ Set in `next.config.ts`, not for `/api/*`.
 ## Shared banner and pill (T88, T95, T44)
 
 - **Banner shade from 48rem:** the portals keep it dense to the end of the words' column (`--band-*-wide`, `banner.module.css`); the stops are lengths that equal the percentages again at 1280. The cabinets keep the band's own. A portal with a narrower column sets `--banner-say-wide`, `--banner-soft-wide`, `--banner-clear-wide`.
+- **Photos (T125):** three widths by `pictureSet`; a phone is told 80vw, so pixel ratio 3 takes the 1080 (WebP quality 75, half the 1280's weight, no difference seen). A banner fetches the photo on screen and, once the page has loaded, the next.
 - **Photo focus:** `focus`, and `focusWide` from 48rem (`photo-band`). **Swipe** (`lib/swipe.ts`): `touch-action: pan-y pinch-zoom` on the banner leaves scrolling and zoom to the browser.
 - **Hero art (D88):** one drawing per sport for every hero, shown whole (`meet`, never cropped); landscape or portrait by the art box's own shape (container query), so the court stays readable in a short phone hero.
-- `ui/fail-card`'s blue button is not `ui/pill`, on purpose.
 
 ## Opponent page blocks (T19)
 
@@ -83,8 +82,7 @@ Set in `next.config.ts`, not for `/api/*`.
 - **`ui/show-all`** is the one "הצג הכל" / "הצג פחות" button, one element in both states (focus stays); hidden without scripts.
 - **`ui/full-list`** is the state of a list the page sent short (asked once, retry, kept for Back): use it, never a copy.
 - **The browser fetches only what a press asks for** (`lib/api/browser.ts`), through the `/api/*` rewrite (D32), no new Next route. No gate runs there: an API that is down is a failed load, not logged.
-- **Pass a client block data, not drawn rows**, or each row travels twice.
-- **Long lists set `prefetch={false}`** past the first rows: Next asks for the page of every link that comes into view.
+- **No link fetches ahead** (T125): every link is `ui/site-link`. Next's prefetch brings only a title and a shape of our pages, for a whole page build; a press is one request either way.
 
 ## Tall tables and hydration
 
@@ -92,10 +90,11 @@ Set in `next.config.ts`, not for `/api/*`.
 - **`fitsFrom16rem`** hides the hint from the first paint in a box of 16rem or more; only for a table that never needs more (the season's, measured). Else the table moves when scripts run.
 - Trap: a full-page capture shows a deferred table empty. A deferred table is measured only when it nears the screen, so print hides its scroll hint (`.wrap > .hint`).
 - **Reading `scrollWidth` in an effect while a page hydrates** forces a layout, about 160 ms on opponent pages (T94, D175): `use-fits.ts` waits for the `ResizeObserver`'s first callback instead.
-- **The script:** React and Next are about 130 of the 150 KB on every page, our code 12 KB plus 0.3 to 9 of the page's own. `content-visibility` on page sections did not help (season page 177 to 307 ms).
+- **The script:** React and Next are about 130 of the 150 KB on every page, our code 12 KB plus 0.3 to 9 of the page's own. `content-visibility` on page sections did not help.
 
 ## Toast and footnotes (T103)
 
+- **The toast's words hang outside its button** and are revealed by `clip-path`: a button that grows is a layout shift on every frame.
 - **A page gets notes:** `numberNotes` in reading order, `PageNotes` round the page, `NotesFrame` (or `PageToc`'s `below`, with `NotesMargin`), `NotesSection` last. `placeholder.ts` is sample text; song notes are real (`lib/song/notes.ts`).
 - **Trap:** give a note only to what is on the page as it opens (or the other team's tab), not behind a fold or "show all".
 

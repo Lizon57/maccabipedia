@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { SectionCard } from "@/components/ui/section-card";
+import { SiteLink } from "@/components/ui/site-link";
 import { SongCard } from "@/components/ui/song-card";
 import { TileRow, TileRowArrows, TileRowScope } from "@/components/ui/tile-row";
 import type { SongRow } from "@/lib/api/types";
@@ -26,9 +26,9 @@ export function ShelfView({ shelf, pictureOf }: Props) {
         action={
           <>
             {all !== null && (
-              <Link href={paths.songs(all.address)} className={styles.all}>
+              <SiteLink href={paths.songs(all.address)} className={styles.all}>
                 כל השירים ({formatNumber(all.count)})
-              </Link>
+              </SiteLink>
             )}
             <TileRowArrows label={shelf.title} />
           </>

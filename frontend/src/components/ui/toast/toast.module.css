@@ -6,12 +6,14 @@
   z-index: var(--z-toast);
 }
 
+/* The button is the round sign alone and never changes its box: the words hang outside it, so
+   their coming and going shifts nothing (T125). */
 .button {
-  display: flex;
-  align-items: center;
+  --toast-sign: 40px;
+  --toast-size: calc(var(--toast-sign) + 2 * var(--space-1-5));
+
   inset-block-end: calc(var(--space-4) + env(safe-area-inset-bottom));
   inset-inline-end: var(--space-4);
-  max-inline-size: calc(100% - 2 * var(--space-4));
   padding: var(--space-1-5);
   border: 0;
   border-radius: var(--radius-pill);
@@ -26,11 +28,11 @@
 }
 
 .badge {
+  position: relative; /* over the words */
   display: grid;
-  flex: none;
   place-items: center;
-  inline-size: 40px;
-  block-size: 40px;
+  inline-size: var(--toast-sign);
+  block-size: var(--toast-sign);
   border-radius: 50%;
   background: var(--color-bg-accent);
   color: var(--color-fg-on-accent);
@@ -43,15 +45,36 @@
   animation: toast-pop 0.5s ease-out;
 }
 
+/* One pill with the sign: from under it toward the inline start. */
 .words {
-  min-inline-size: 0;
-  max-inline-size: 17rem;
-  padding-inline: var(--space-3);
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: max-content;
+  max-inline-size: min(17rem + var(--toast-size), 100vw - 2 * var(--space-4));
+  padding-inline: var(--space-3) calc(var(--toast-size) + var(--space-3));
   overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-inverse);
+  box-shadow: var(--shadow-disc);
   font-size: var(--text-body);
+  line-height: var(--toast-size); /* type-ok: centres one line in the pill */
   text-overflow: ellipsis;
   white-space: nowrap;
   animation: toast-words 0.35s ease-out;
+}
+
+/* While the words are out, the keyboard's ring is round the whole pill (the global style, moved):
+   on the button it would ring the sign alone, under the words. */
+.button:focus-visible:has(.words) {
+  outline: none;
+  box-shadow: var(--shadow-disc);
+}
+
+.button:focus-visible .words {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring);
 }
 
 .panel {
@@ -132,10 +155,15 @@
   }
 }
 
+/* Clipped, not resized: from the sign's circle, at the left in our right-to-left page, to the
+   whole pill with room for its shadow. */
 @keyframes toast-words {
   from {
-    max-inline-size: 0;
-    padding-inline: 0;
+    clip-path: inset(0 calc(100% - var(--toast-size)) 0 0 round var(--radius-pill));
+  }
+
+  to {
+    clip-path: inset(-16px -16px -16px -16px round var(--radius-pill));
   }
 }
 

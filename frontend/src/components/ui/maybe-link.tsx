@@ -1,12 +1,12 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { SiteLink } from "@/components/ui/site-link";
 import { cx } from "@/lib/cx";
 import styles from "./maybe-link.module.css";
 
 type Props = { href: string | null; children: ReactNode; className?: string };
 
 /**
- * Internal href: next/link. https: href: plain anchor. null: the page is not built yet, so
+ * Internal href: a SiteLink. https: href: plain anchor. null: the page is not built yet, so
  * muted text with a screen-reader "(בקרוב)", never a link (D71). The muted colour is
  * `--muted-text`, set by the caller for its background.
  */
@@ -27,8 +27,8 @@ export function MaybeLink({ href, children, className }: Props) {
     );
   }
   return (
-    <Link href={href} className={className}>
+    <SiteLink href={href} className={className}>
       {children}
-    </Link>
+    </SiteLink>
   );
 }

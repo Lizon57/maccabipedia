@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { type MouseEvent, useState } from "react";
 import { pill } from "@/components/ui/pill";
+import { SiteLink } from "@/components/ui/site-link";
 import { useAddressFilters } from "@/components/ui/use-address-filters";
 import type { SongKindName, Sport } from "@/lib/api/types";
 import { cx } from "@/lib/cx";
@@ -142,7 +142,7 @@ export function FilterBox({ filters, counts, seasons, organisations }: Props) {
         <fieldset className={styles.chips}>
           <legend className="sr-only">סוג השיר</legend>
           {KINDS.map((kind) => (
-            <Link
+            <SiteLink
               key={kind}
               href={chipHref(kind, null)}
               onClick={(event) => press(event, chip(kind, null))}
@@ -151,14 +151,14 @@ export function FilterBox({ filters, counts, seasons, organisations }: Props) {
               className={styles.chip}
             >
               {KIND_CHIP_LABEL[kind]} <small>{counts.kind[kind]}</small>
-            </Link>
+            </SiteLink>
           ))}
         </fieldset>
         <span className={styles.sep} aria-hidden="true" />
         <fieldset className={styles.chips}>
           <legend className="sr-only">ענף</legend>
           {SPORTS.map((sport) => (
-            <Link
+            <SiteLink
               key={sport}
               href={chipHref(null, sport)}
               onClick={(event) => press(event, chip(null, sport))}
@@ -167,7 +167,7 @@ export function FilterBox({ filters, counts, seasons, organisations }: Props) {
               className={styles.chip}
             >
               {SPORT_LABEL[sport]} <small>{counts.sport[sport]}</small>
-            </Link>
+            </SiteLink>
           ))}
         </fieldset>
       </div>

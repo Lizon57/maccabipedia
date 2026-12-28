@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import type { CSSProperties } from "react";
 import { DataTable } from "@/components/ui/data-table";
 import { NoteRef } from "@/components/ui/notes/note-ref";
 import { ShowAll } from "@/components/ui/show-all";
+import { SiteLink } from "@/components/ui/site-link";
 import { useVisitState } from "@/components/ui/use-visit-state";
 import { cx } from "@/lib/cx";
 import {
@@ -62,7 +62,7 @@ function Row({
     <tr className={maccabi ? styles.maccabi : undefined}>
       <td className={styles.place}>{place}</td>
       <th scope="row" className={styles.team}>
-        {href === null ? name : <Link href={href}>{name}</Link>}
+        {href === null ? name : <SiteLink href={href}>{name}</SiteLink>}
         <NoteRef number={note} />
       </th>
       {table.columns.map((column, i) => (

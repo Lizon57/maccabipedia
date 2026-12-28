@@ -6,7 +6,7 @@ import type { CupName, GameSummary, LatestTitle, Sport, TitlesPage } from "@/lib
 import { formatNumber, hebrewDate, scoreText, shortDate } from "@/lib/format";
 import { resultText, SPORT_LABEL, titlesCountText, UNKNOWN } from "@/lib/labels";
 import { SPORTS } from "@/lib/params";
-import { titlesPhotoUrl } from "@/lib/pictures";
+import { BANNER_WIDTHS, pictureSet, titlesPhotoUrl } from "@/lib/pictures";
 import { paths } from "@/lib/routes";
 import { cabinetShelves, type PlacedShelf } from "./layout";
 
@@ -15,20 +15,14 @@ export type Photo = { src: string; srcSet: string; focus: string };
 /** The three photos of the live wiki's titles banner: the files we hold of each, widths in px. */
 const PHOTOS: Readonly<Record<Sport, { file: string; widths: readonly number[]; focus: string }>> =
   {
-    football: { file: "football", widths: [800, 1280], focus: "center 30%" },
+    football: { file: "football", widths: BANNER_WIDTHS, focus: "center 30%" },
     basketball: { file: "basketball", widths: [740], focus: "center 30%" },
-    volleyball: { file: "volleyball", widths: [800, 1280], focus: "center 40%" },
+    volleyball: { file: "volleyball", widths: BANNER_WIDTHS, focus: "center 40%" },
   };
 
 export function photoOf(sport: Sport): Photo {
   const { file, widths, focus } = PHOTOS[sport];
-  const urls = widths.map((width) => ({ width, url: titlesPhotoUrl(`${file}-${width}.webp`) }));
-  const biggest = urls.at(-1);
-  return {
-    src: biggest?.url ?? "",
-    srcSet: urls.map(({ width, url }) => `${url} ${width}w`).join(", "),
-    focus,
-  };
+  return { ...pictureSet(titlesPhotoUrl, file, widths), focus };
 }
 
 /** A Hebrew prefix letter on a count: a hyphen only before a digit ("ל־6 זכיות", "לזכייה אחת"). */

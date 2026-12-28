@@ -256,10 +256,7 @@ test.describe("the API stopped, hung, on another contract, or with new data", ()
     const context = await browser.newContext();
     try {
       // The menu has no link to an older season: the way there is the season page's own link to
-      // its neighbour. A prefetch would make the web server see that page before the failure.
-      await context.route("**/*", (route) =>
-        route.request().headers()["next-router-prefetch"] ? route.abort() : route.continue(),
-      );
+      // its neighbour.
       const page = await context.newPage();
       await page.goto(`${web}${seen.season}`);
       await ready(page);

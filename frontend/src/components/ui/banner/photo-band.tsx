@@ -42,7 +42,9 @@ export function PhotoBand({ photo, first = true, crumbs, className, children }: 
           className={styles.photo}
           src={photo.src}
           srcSet={photo.srcSet}
-          sizes="100vw"
+          // A phone is told less than it shows, so at pixel ratio 3 one of 360 to 440px takes the
+          // 1080 and not the 1280 (checked by eye: no difference).
+          sizes="(width < 48rem) 80vw, 100vw"
           alt=""
           decoding="async"
           fetchPriority={first ? "high" : "low"}

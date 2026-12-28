@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { Banner } from "@/components/ui/banner/banner";
 import { BRANCH_ICON } from "@/components/ui/branch-icons";
 import { PageColumn } from "@/components/ui/page-column";
 import { pill } from "@/components/ui/pill";
+import { SiteLink } from "@/components/ui/site-link";
 import { tabStrip } from "@/components/ui/tab-strip";
 import type { CurrentSquad, PlayerLeaders, PlayerList, PlayerTitles } from "@/lib/api/types";
 import type { CrumbItem } from "@/lib/crumbs";
@@ -53,7 +53,7 @@ export function PlayersPage({ filters, content }: Props) {
             {SPORTS.map((branch) => {
               const Ball = BRANCH_ICON[branch];
               return (
-                <Link
+                <SiteLink
                   key={branch}
                   href={paths.players({ sport: branch, tab })}
                   scroll={false}
@@ -62,14 +62,14 @@ export function PlayersPage({ filters, content }: Props) {
                 >
                   <Ball size={19} />
                   {SPORT_LABEL[branch]}
-                </Link>
+                </SiteLink>
               );
             })}
           </nav>
         </div>
         <nav aria-label={PLAYERS_TABS_LABEL} className={tabStrip.list}>
           {TABS.map((each) => (
-            <Link
+            <SiteLink
               key={each}
               href={paths.players({ sport, tab: each })}
               scroll={false}
@@ -77,7 +77,7 @@ export function PlayersPage({ filters, content }: Props) {
               className={tabStrip.tab}
             >
               {PLAYERS_TAB_LABEL[each]}
-            </Link>
+            </SiteLink>
           ))}
         </nav>
         {content.tab === "squad" && <SquadView squad={content.squad} today={content.today} />}

@@ -26,17 +26,13 @@ async function screenOf(browser: Browser, width: number, reducedMotion = false) 
   return { page: await context.newPage(), close: () => context.close() };
 }
 
-/** Holds the answers of moves (the `_rsc` requests, not the browser's prefetches) until `release`. */
+/** Holds the answers of moves (the `_rsc` requests) until `release`. */
 async function hold(page: Page): Promise<() => void> {
   let release = () => {};
   const gate = new Promise<void>((resolve) => {
     release = resolve;
   });
   await page.route(/[?&]_rsc=/, async (route) => {
-    if (route.request().headers()["next-router-prefetch"] !== undefined) {
-      await route.continue();
-      return;
-    }
     await gate;
     await route.continue().catch(() => {});
   });

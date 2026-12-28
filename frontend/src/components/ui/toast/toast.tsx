@@ -100,6 +100,12 @@ export function Toast({
         }}
       >
         <span className="sr-only">{label}: </span>
+        {/* Before the badge: it is drawn over the words' end. */}
+        {fresh && told !== topic && (
+          <span key={`words-${topic}`} className={styles.words}>
+            {words}
+          </span>
+        )}
         <span
           key={`badge-${topic}`}
           className={styles.badge}
@@ -108,11 +114,6 @@ export function Toast({
         >
           {badge}
         </span>
-        {fresh && told !== topic && (
-          <span key={`words-${topic}`} className={styles.words}>
-            {words}
-          </span>
-        )}
       </button>
       {open && (
         <div className={styles.panel} role="dialog" aria-labelledby={titleId}>

@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { BRANCH_ICON } from "@/components/ui/branch-icons";
 import { pill } from "@/components/ui/pill";
 import { SectionCard } from "@/components/ui/section-card";
+import { SiteLink } from "@/components/ui/site-link";
 import { cx } from "@/lib/cx";
 import type { SportCard } from "@/lib/titles/model";
 import styles from "./how-many.module.css";
@@ -17,10 +17,10 @@ export function HowMany({ cards }: { cards: SportCard[] }) {
           return (
             <section key={card.sport} className={styles.card} aria-labelledby={`how-${card.sport}`}>
               <h3 id={`how-${card.sport}`} className={styles.head}>
-                <Link href={card.href} className={styles.branch}>
+                <SiteLink href={card.href} className={styles.branch}>
                   <Ball size={20} />
                   {card.label}
-                </Link>
+                </SiteLink>
                 <b className={styles.total}>{card.total}</b>
               </h3>
               <ul className={styles.rows}>
@@ -34,10 +34,10 @@ export function HowMany({ cards }: { cards: SportCard[] }) {
                   </li>
                 ))}
               </ul>
-              <Link href={card.href} className={cx(pill("tint"), styles.button)}>
+              <SiteLink href={card.href} className={cx(pill("tint"), styles.button)}>
                 {card.button}
                 <span aria-hidden="true">‹</span>
-              </Link>
+              </SiteLink>
             </section>
           );
         })}

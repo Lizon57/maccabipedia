@@ -12,13 +12,11 @@ import styles from "./titled-players.module.css";
 
 const readFull = async (address: string) => titledRows(await getTitledPlayers(address));
 
-function Who({ row, prefetch }: { row: TitledRow; prefetch?: false }) {
+function Who({ row }: { row: TitledRow }) {
   return (
     <span className={styles.who}>
       <span className={styles.name}>
-        <NameLink href={row.href} prefetch={prefetch}>
-          {row.name}
-        </NameLink>
+        <NameLink href={row.href}>{row.name}</NameLink>
       </span>
       <span className={styles.years} dir={row.years.ltr ? "ltr" : undefined}>
         {row.years.text}
@@ -47,10 +45,10 @@ export function TitledList({ model }: { model: TitledModel }) {
   if (leader === undefined) return null;
   const rows = (
     <ol className={styles.rows} start={2} aria-labelledby={model.id}>
-      {shown.map((row, index) => (
+      {shown.map((row) => (
         <li key={row.id} className={styles.row}>
           <Total row={row} />
-          <Who row={row} prefetch={index < closed ? undefined : false} />
+          <Who row={row} />
           <span className={styles.cups}>
             {row.cups.map(({ cup, name, count }) => (
               <span key={cup} className={styles.cup}>

@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { BRANCH_ICON } from "@/components/ui/branch-icons";
 import { Cup } from "@/components/ui/cup";
 import { SectionCard } from "@/components/ui/section-card";
+import { SiteLink } from "@/components/ui/site-link";
 import type { LatestEntry, ResultLine } from "@/lib/titles/model";
 import styles from "./latest-section.module.css";
 
@@ -9,9 +9,9 @@ import styles from "./latest-section.module.css";
 function Line({ line, href }: { line: ResultLine; href: string }) {
   return (
     <>
-      <Link href={href} className={styles["game-link"]} aria-label={line.label}>
+      <SiteLink href={href} className={styles["game-link"]} aria-label={line.label}>
         {line.words} <bdi dir="ltr">{line.score}</bdi>
-      </Link>
+      </SiteLink>
       {line.opponent !== null && ` ${line.preposition} ${line.opponent}`}
     </>
   );
@@ -30,15 +30,15 @@ function Stage({ entry }: { entry: LatestEntry }) {
           <Ball size={17} />
           <span>
             {entry.sportLabel} ·{" "}
-            <Link href={entry.seasonHref} className={styles["stage-link"]}>
+            <SiteLink href={entry.seasonHref} className={styles["stage-link"]}>
               <span className="sr-only">עונת </span>
               {entry.season}
-            </Link>
+            </SiteLink>
           </span>
         </p>
         <h3 className={styles["stage-name"]}>{entry.name}</h3>
         {game !== null && line !== null && (
-          <Link href={game.href} className={styles["stage-game"]}>
+          <SiteLink href={game.href} className={styles["stage-game"]}>
             <span className={styles.score} dir="ltr">
               {line.score}
             </span>{" "}
@@ -46,14 +46,14 @@ function Stage({ entry }: { entry: LatestEntry }) {
               {line.words}
               {line.opponent !== null && ` ${line.preposition} ${line.opponent}`}
             </span>
-          </Link>
+          </SiteLink>
         )}
         {game !== null && (
           <p>
             {line === null ? (
-              <Link href={game.href} className={styles["stage-link"]}>
+              <SiteLink href={game.href} className={styles["stage-link"]}>
                 {game.fullDate}
-              </Link>
+              </SiteLink>
             ) : (
               game.fullDate
             )}
@@ -72,13 +72,13 @@ function Before({ entry }: { entry: LatestEntry }) {
     <li className={styles.item}>
       <Cup kind={entry.cup} />
       <div className={styles["item-text"]}>
-        <Link href={entry.seasonHref} className={styles["item-name"]}>
+        <SiteLink href={entry.seasonHref} className={styles["item-name"]}>
           {entry.name}
           <span className="sr-only">
             {" "}
             ב{entry.sportLabel}, עונת {entry.season}
           </span>
-        </Link>
+        </SiteLink>
         {game?.line != null ? (
           <p className={styles["item-line"]}>
             <Line line={game.line} href={game.href} />

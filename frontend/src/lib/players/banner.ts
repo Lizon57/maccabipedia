@@ -2,7 +2,7 @@
 // photos are the wiki's team photos, resized (`public/players/banner/`); the words are the chosen
 // design's, its numbers written by hand, so check them again after a new export.
 import type { Sport } from "../api/types";
-import { playersBannerUrl } from "../pictures";
+import { BANNER_WIDTHS, pictureSet, playersBannerUrl } from "../pictures";
 import { paths } from "../routes";
 
 export type PlayersSlide = {
@@ -77,13 +77,12 @@ const SPECS: readonly Spec[] = [
 
 export function playersSlides(): PlayersSlide[] {
   return SPECS.map(({ sport, season, focus, focusWide, ...words }) => {
-    const small = playersBannerUrl(`${sport}-${season}-800.webp`);
-    const large = playersBannerUrl(`${sport}-${season}-1280.webp`);
+    const files = pictureSet(playersBannerUrl, `${sport}-${season}`, BANNER_WIDTHS);
     return {
       key: `${sport}-${season}`,
       ...words,
       href: paths.season(sport, season),
-      photo: { src: large, srcSet: `${small} 800w, ${large} 1280w`, focus, focusWide },
+      photo: { ...files, focus, focusWide },
       credit: null,
     };
   });

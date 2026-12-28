@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { NameLink } from "@/components/ui/name-link";
 import { PlayerIcon } from "@/components/ui/player-icons";
 import { SectionCard } from "@/components/ui/section-card";
+import { SiteLink } from "@/components/ui/site-link";
 import type { CurrentSquad } from "@/lib/api/types";
 import { ICON_LABEL, PLAYERS_COACH_LABEL, PLAYERS_TAB_LABEL } from "@/lib/labels";
 import { type SquadCardView, squadView } from "@/lib/players/squad";
@@ -31,9 +31,9 @@ function Card({ card }: { card: SquadCardView }) {
   );
   if (card.href === null) return <div className={styles.card}>{body}</div>;
   return (
-    <Link href={card.href} className={styles.card}>
+    <SiteLink href={card.href} className={styles.card}>
       {body}
-    </Link>
+    </SiteLink>
   );
 }
 

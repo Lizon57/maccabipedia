@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { DataTable, Td, Th, Tr, WIDE_TABLE } from "@/components/ui/data-table";
 import { SectionCard } from "@/components/ui/section-card";
+import { SiteLink } from "@/components/ui/site-link";
 import { keepVisit } from "@/components/ui/use-visit-state";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
 import { cx } from "@/lib/cx";
@@ -41,13 +41,13 @@ function GameRow({ game, hasNames }: { game: GameRowModel; hasNames: boolean }) 
           {game.href === null ? (
             <span className={styles.score}>{game.score}</span>
           ) : (
-            <Link href={game.href} className={cx(styles.score, game.win ? styles.win : "")}>
+            <SiteLink href={game.href} className={cx(styles.score, game.win ? styles.win : "")}>
               <bdi dir="ltr">{game.score}</bdi>
               <span className="sr-only">
                 {" "}
                 {TO_THE_GAME} {game.date}
               </span>
-            </Link>
+            </SiteLink>
           )}
           {game.decided !== null && <span className={styles.decided}>({game.decided})</span>}
           <span className={cx(styles.words, game.win ? styles["words-win"] : "")}>

@@ -616,11 +616,9 @@ test.describe("a long list is asked for on the press", () => {
   /** The page of the club, its card of appearances, and the requests of the list. */
   async function longList(page: Page) {
     const asked: string[] = [];
-    const players: string[] = []; // the player pages asked for, from the start
     page.on("request", (request) => {
       const { pathname } = new URL(request.url());
       if (pathname.includes("/leaders/")) asked.push(request.url());
-      if (pathname.startsWith("/players/")) players.push(pathname);
     });
     await open(page, await opponentPath("football", 23940));
     const card = leaders(page)
@@ -629,7 +627,6 @@ test.describe("a long list is asked for on the press", () => {
       .locator("xpath=../..");
     return {
       asked,
-      players,
       card,
       rows: card.locator("ol > li"),
       button: card.getByRole("button", { name: /^הצג/ }),
@@ -646,7 +643,7 @@ test.describe("a long list is asked for on the press", () => {
       await held;
       await route.continue();
     });
-    const { asked, players, card, rows, button, status } = await longList(page);
+    const { asked, card, rows, button, status } = await longList(page);
     await expect(rows).toHaveCount(7);
     expect(asked).toEqual([]);
     await button.click();
@@ -669,16 +666,6 @@ test.describe("a long list is asked for on the press", () => {
     await expect(rows).toHaveCount(33);
     expect(asked).toHaveLength(1);
     expect(await axeViolations(page, UNBUILT_ENTRIES)).toEqual([]);
-    // Scrolling the box asks for no player's page (`prefetch={false}` past the first rows). Only a
-    // production build prefetches, as CI's is.
-    await card.getByRole("region").evaluate((element) => element.scrollTo(0, element.scrollHeight));
-    await expect(rows.last()).toBeInViewport();
-    await frames(page);
-    const late = await rows
-      .locator("a")
-      .evaluateAll((links) => links.slice(7).map((link) => link.getAttribute("href")));
-    expect(late).toHaveLength(26);
-    expect(players.filter((path) => late.includes(path))).toEqual([]);
   });
 
   test("closed while loading, the card stays closed", async ({ page }) => {

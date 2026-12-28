@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { ExternalLink } from "@/components/ui/external-link";
+import { SiteLink } from "@/components/ui/site-link";
 import type { Piece } from "@/lib/song/model";
 import styles from "./pieces.module.css";
 import { Runs } from "./runs";
@@ -14,9 +14,9 @@ export function PieceView({ piece }: { piece: Piece }) {
       return piece.href === null ? (
         piece.text
       ) : (
-        <Link href={piece.href} className={styles.link}>
+        <SiteLink href={piece.href} className={styles.link}>
           {piece.text}
-        </Link>
+        </SiteLink>
       );
     case "external":
       return (

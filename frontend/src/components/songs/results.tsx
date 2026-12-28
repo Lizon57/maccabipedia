@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { MoreLink } from "@/components/ui/more-link";
 import { pill } from "@/components/ui/pill";
+import { SiteLink } from "@/components/ui/site-link";
 import { SongCard } from "@/components/ui/song-card";
 import type { SongRow } from "@/lib/api/types";
 import { cx } from "@/lib/cx";
@@ -46,17 +46,17 @@ export function Results({ matches, filters, pictureOf }: Props) {
         <h2 id="results-title" className={styles.count}>
           {foundText(matches.length)}
         </h2>
-        <Link href={paths.songs()} className={styles.clear}>
+        <SiteLink href={paths.songs()} className={styles.clear}>
           ניקוי הסינון
-        </Link>
+        </SiteLink>
       </div>
       {matches.length === 0 ? (
         <div className={styles.none}>
           <h3 className={styles["none-title"]}>לא מצאנו שיר כזה</h3>
           <p>אפשר לחפש גם לפי המנגינה המקורית או לנקות את הסינון.</p>
-          <Link href={paths.songs()} className={cx(pill("accent"), styles.all)}>
+          <SiteLink href={paths.songs()} className={cx(pill("accent"), styles.all)}>
             לכל השירים
-          </Link>
+          </SiteLink>
         </div>
       ) : (
         <ul className={styles.grid}>

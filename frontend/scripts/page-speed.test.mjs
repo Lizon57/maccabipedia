@@ -1,7 +1,16 @@
 import { expect, it } from "vitest";
 import { speedPages } from "./page-check.mjs";
 import { PAGES } from "./page-limits.mjs";
-import { blockingTime, isPrefetch, overLimits, reportLines, toKb } from "./page-speed.mjs";
+import {
+  blockingTime,
+  isPrefetch,
+  isSlow,
+  overLimits,
+  overShift,
+  reportLines,
+  slowTwice,
+  toKb,
+} from "./page-speed.mjs";
 
 it("counts only the part of a task over 50 ms as blocking", () => {
   expect(blockingTime([20, 50, 51, 120])).toBe(1 + 70);
@@ -31,6 +40,30 @@ it("fails a first visit whose HTML is over the page's HTML limit", () => {
   expect(overLimits(first, { kb: 300, requests: 20, budgetKb: 40 })).toHaveLength(1);
   expect(overLimits({ ...first, html: 40 }, { kb: 300, requests: 20, budgetKb: 40 })).toEqual([]);
   expect(overLimits(first, { kb: 300, requests: 20 })).toEqual([]);
+});
+
+it("fails either visit whose layout shifts over the limit", () => {
+  expect(overShift({ shift: 0.05 }, { shift: 0 })).toEqual([]);
+  expect(overShift({ shift: 0.051 }, { shift: 0.2 })).toEqual([
+    "layout shift 0.051 (first), limit 0.05",
+    "layout shift 0.200 (repeat), limit 0.05",
+  ]);
+});
+
+it("fails a late largest paint only when the second measurement is late too", () => {
+  expect(isSlow({ lcp: 4000 })).toBe(false);
+  expect(isSlow({ lcp: null })).toBe(false);
+  expect(isSlow({ lcp: 4001 })).toBe(true);
+  expect(slowTwice({ lcp: 4500 }, { lcp: 3900 })).toEqual([]);
+  expect(slowTwice({ lcp: 4500 }, { lcp: 4100 })).toHaveLength(1);
+});
+
+it("prints the layout shift of a visit and the server's own time", () => {
+  const visit = { lcp: 1, blocking: 0, shift: 0.0123, kb: 1, requests: 1, html: 1, quiet: true };
+  const result = { server: [85, 52], first: visit, repeat: visit };
+  const lines = reportLines({ path: "/x" }, result, []);
+  expect(lines[0]).toBe("ok   /x  html 1 KB gzipped, server 85/52 ms");
+  expect(lines[1]).toContain("block 0 ms, shift 0.012, 1 KB");
 });
 
 it("reports a page with both visits, its HTML budget and each failure", () => {

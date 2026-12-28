@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { PageColumn } from "@/components/ui/page-column";
+import { SiteLink } from "@/components/ui/site-link";
 
 export const metadata: Metadata = { title: "הדף לא נמצא" };
 
@@ -9,7 +9,7 @@ export default function NotFound() {
     <PageColumn clearDisc>
       <h1>הדף לא נמצא</h1>
       <p>
-        <Link href="/">חזרה לדף הבית</Link>
+        <SiteLink href="/">חזרה לדף הבית</SiteLink>
       </p>
     </PageColumn>
   );

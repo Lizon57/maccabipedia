@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { SectionCard } from "@/components/ui/section-card";
+import { SiteLink } from "@/components/ui/site-link";
 import type { CollectItems } from "@/lib/collect";
 import { cx } from "@/lib/cx";
 import { formatNumber } from "@/lib/format";
@@ -49,9 +49,9 @@ export function CollectTile({ kind, name, count, href, unit = itemsWord }: TileP
   return (
     <li className={cx(styles.item, styles[kind])}>
       {href !== undefined && count !== undefined && count > 0 ? (
-        <Link href={href} className={styles.tile}>
+        <SiteLink href={href} className={styles.tile}>
           {body}
-        </Link>
+        </SiteLink>
       ) : (
         <div className={styles.tile}>{body}</div>
       )}

@@ -1,7 +1,7 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { ExternalLink } from "@/components/ui/external-link";
 import { NoteAgain, NoteRef } from "@/components/ui/notes/note-ref";
+import { SiteLink } from "@/components/ui/site-link";
 import type { TextRun } from "@/lib/api/types";
 import { linkHref } from "@/lib/song/model";
 import type { SongNotes } from "@/lib/song/notes";
@@ -36,9 +36,9 @@ function Run({ run, notes, linkClass, tabIndex }: Shared & { run: TextRun }) {
     );
   } else if (href !== null) {
     node = (
-      <Link href={href} className={linkClass} tabIndex={tabIndex}>
+      <SiteLink href={href} className={linkClass} tabIndex={tabIndex}>
         {node}
-      </Link>
+      </SiteLink>
     );
   }
   return node;

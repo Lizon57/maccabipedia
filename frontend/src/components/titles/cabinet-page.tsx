@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { PhotoBand } from "@/components/ui/banner/photo-band";
 import { BRANCH_ICON } from "@/components/ui/branch-icons";
 import { Cup, CupDefs } from "@/components/ui/cup";
 import { PageColumn } from "@/components/ui/page-column";
+import { SiteLink } from "@/components/ui/site-link";
 import { TitledPlayers } from "@/components/ui/titled-players/titled-players";
 import type { CrumbItem } from "@/lib/crumbs";
 import { cx } from "@/lib/cx";
@@ -32,11 +32,11 @@ function ShelfCase({ shelf }: { shelf: CabinetShelf }) {
       <ul className={styles.shelf}>
         {shelf.wins.map((win) => (
           <li key={win.key}>
-            <Link href={win.href} className={styles.win}>
+            <SiteLink href={win.href} className={styles.win}>
               <Cup kind={shelf.cup} className={styles.cup} />
               <span className="sr-only">{win.spoken} </span>
               {win.label}
-            </Link>
+            </SiteLink>
           </li>
         ))}
       </ul>
@@ -80,9 +80,9 @@ export function CabinetPage({ cabinet, titled }: { cabinet: Cabinet; titled: Tit
                 {cabinet.promotions.map((win, index) => (
                   <span key={win.label}>
                     {index > 0 && " · "}
-                    <Link href={win.href} className={styles["promotion-link"]}>
+                    <SiteLink href={win.href} className={styles["promotion-link"]}>
                       {win.label}
-                    </Link>
+                    </SiteLink>
                   </span>
                 ))}
               </p>

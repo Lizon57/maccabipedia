@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SiteLink } from "@/components/ui/site-link";
 import type { Menu } from "@/lib/nav";
 import { HeaderFrame } from "./header-frame";
 import { SearchButton, SearchForm } from "./search-box";
@@ -12,13 +12,13 @@ import { SportChips } from "./sport-chips";
 export function SiteHeader({ menu }: { menu: Menu }) {
   return (
     <HeaderFrame className={styles.header}>
-      <Link href="/" aria-label="מכביפדיה, לעמוד הראשי" className={styles.disc}>
+      <SiteLink href="/" aria-label="מכביפדיה, לעמוד הראשי" className={styles.disc}>
         <SiteSymbol />
-      </Link>
-      <Link href="/" aria-label="מכביפדיה, לעמוד הראשי" className={styles.logo}>
+      </SiteLink>
+      <SiteLink href="/" aria-label="מכביפדיה, לעמוד הראשי" className={styles.logo}>
         {/* biome-ignore lint/performance/noImgElement: D21, no next/image */}
         <img src="/maccabipedia-logo.webp" alt="" width={300} height={144} />
-      </Link>
+      </SiteLink>
       <span className={styles.title}>מכביפדיה</span>
       <SportChips className={styles.chips} />
       <SearchForm className={styles["search-form"]} />
