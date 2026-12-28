@@ -220,6 +220,13 @@ describe("opponentModel: the leaders", () => {
     expect(news?.leaders?.kinds[0]?.panelId).toBe("leaders-v1-all");
   });
 
+  it("does not say in how many games a list was recorded (owner)", () => {
+    const page = structuredClone(twoNames());
+    const list = page.views[0]?.leaders?.kinds[0]?.lists[0];
+    if (list !== undefined) list.recorded = 3; // of 7
+    expect(opponentModel(page).views[0]?.leaders?.kinds[0]?.cards[0]?.partial).toBeNull();
+  });
+
   it("gives a list that is cut the address of the whole one, with the view's name", () => {
     const page = structuredClone(twoNames());
     for (const view of page.views) {

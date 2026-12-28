@@ -98,27 +98,21 @@ describe("TocLines", () => {
 });
 
 describe("TocBar", () => {
-  it("reads the contents label until a place is known, then the part and the section", () => {
-    expect(bar(parts)).toContain("תוכן עניינים");
+  it("says what it is, then the part and the section once a place is known", () => {
+    expect(bar(parts)).toContain(">תוכן עניינים</span>");
     const out = bar(parts, { part: squadPart.id, entry: defender });
-    expect(out).toContain("סגל");
-    expect(out).toMatch(/<b[^>]*>הגנה<\/b>/);
-    expect(out).not.toContain("תוכן עניינים");
+    expect(out).toMatch(/>תוכן עניינים<\/span>: <span[^>]*>סגל · הגנה<\/span>/);
   });
 
   it("reads a closed part by its short name alone: the bar is the place", () => {
     const out = bar(parts, { part: squadPart.id, entry: squadPart.id });
-    expect(out).toContain("סגל");
-    expect(out).not.toContain(" · ");
-    expect(out).not.toContain("<b");
+    expect(out).toMatch(/>תוכן עניינים<\/span>: <span[^>]*>סגל<\/span>/);
   });
 
   it("reads a part with no sections alone", () => {
     const [, games] = alone as [TocPart, TocPart];
     const out = bar(alone, { part: games.id, entry: games.id });
-    expect(out).not.toContain(" · ");
-    expect(out).not.toContain("<b");
-    expect(out).toContain(">משחקים<");
+    expect(out).toMatch(/>תוכן עניינים<\/span>: <span[^>]*>משחקים<\/span>/);
   });
 
   it("sends the parts open and the list closed, every link in the HTML", () => {

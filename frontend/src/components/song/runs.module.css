@@ -3,26 +3,3 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-
-.mark {
-  font-size: var(--text-small);
-  line-height: 0; /* type-ok: a mark that adds no height */
-}
-
-.mark a {
-  position: relative;
-  display: inline-block;
-  padding-inline: var(--space-1);
-  line-height: 1; /* type-ok: a mark */
-  color: var(--color-fg-brand);
-  font-weight: var(--weight-bold);
-  text-decoration: none;
-}
-
-/* The number is small; the link around it is a finger tall (44px) and as wide as its number, so that neighbours do not overlap. */
-.mark a::after {
-  content: "";
-  position: absolute;
-  inset-block: -16px;
-  inset-inline: 0;
-}

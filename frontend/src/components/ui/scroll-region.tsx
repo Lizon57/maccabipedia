@@ -7,6 +7,14 @@ import { keepVisit, readVisit } from "./use-visit-state";
 
 type Place = { top: number; left: number };
 
+/** Less than this under the box is the end of the list (px): a zoomed page has half pixels. */
+const MORE_FROM = 4;
+
+/** `data-more` while there is more below, for the CSS of a box that shows it. */
+function markMore(el: HTMLElement) {
+  el.toggleAttribute("data-more", el.scrollHeight - el.clientHeight - el.scrollTop > MORE_FROM);
+}
+
 type Props = {
   /** The key the place is kept under for this visit (Back and forward), unique on the page. */
   scrollKey: string;
@@ -21,11 +29,13 @@ type Props = {
 
 /** The scroll region of a `DataTable` that keeps its place on Back and forward: a link or a
  * reload starts at the top. Only the open view is restored (a hidden one has no size). It marks
- * `data-fits` like `SideScroll`, so the hint shows only when there is something to scroll. */
+ * `data-fits` like `SideScroll`, so the hint shows only when there is something to scroll, and
+ * `data-more` while there is more below. */
 export function ScrollRegion({ scrollKey, className, label, resetKey, children }: Props) {
   const { bfcacheId } = useRouter();
   const element = useRef<HTMLElement>(null);
   const frame = useRef(0);
+  const placed = useRef(markMore);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: restores once, as the page is drawn
   useLayoutEffect(() => {
@@ -49,13 +59,15 @@ export function ScrollRegion({ scrollKey, className, label, resetKey, children }
   }, [resetKey, bfcacheId, scrollKey]);
 
   // `data-fits` while there is nothing to scroll: the table's CSS hides its scroll hint then.
-  useFits(element);
+  useFits(element, placed);
 
   function onScroll() {
     cancelAnimationFrame(frame.current);
     frame.current = requestAnimationFrame(() => {
       const el = element.current;
-      if (el !== null) keepVisit(bfcacheId, scrollKey, { top: el.scrollTop, left: el.scrollLeft });
+      if (el === null) return;
+      keepVisit(bfcacheId, scrollKey, { top: el.scrollTop, left: el.scrollLeft });
+      markMore(el);
     });
   }
 

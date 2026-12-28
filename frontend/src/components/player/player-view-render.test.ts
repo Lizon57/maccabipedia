@@ -38,7 +38,12 @@ describe("PlayerView", () => {
 
   it("opens the newest season only, and names each plus button with its season", () => {
     expect(count(out, 'data-open="true"')).toBe(1);
-    expect(count(out, 'data-open="false"')).toBe(4);
+    // the four other seasons and the kinds of competition; a period starts open
+    const seasons = [
+      ...out.matchAll(/aria-expanded="(\w+)" aria-label="פירוט לפי מסגרת: ([^"]+)"/g),
+    ];
+    expect(seasons.map((each) => each[1])).toEqual(["true", "false", "false", "false", "false"]);
+    expect(out).not.toMatch(/data-away/);
     expect(out).toContain('aria-label="פירוט לפי מסגרת: 2024/25"');
     expect(out).toContain('aria-expanded="true"');
   });

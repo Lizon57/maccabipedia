@@ -12,14 +12,15 @@ type Props = {
   /** An id for the card's link, when something must find it (the focus after "עוד שירים"). A
    * song may stand on two shelves, so a shelf gives none. */
   id?: string;
-  /** False in a list of one season's songs: the badge would say the same on every card. */
-  showSeason?: boolean;
+  /** Badges to leave out: in a list of one season, branch or organisation the badge would say the
+   * same on every card. */
+  without?: Partial<Record<"season" | "sport" | "organisation", boolean>>;
 };
 
 /** A song as a card, one link to its page (the portal's shelves and results; the organisation
  * and other lists of songs reuse it): the picture with its badges (season, sport,
  * organisation; an unknown one is left out), the name, and the kind under it. Pictures load as they near the screen. */
-export function SongCard({ song, picture, id, showSeason = true }: Props) {
+export function SongCard({ song, picture, id, without = {} }: Props) {
   const { season, sport, organisation, kind } = cardFacts(song);
   return (
     <Link href={paths.song(song.id)} className={styles.card} id={id}>
@@ -33,13 +34,15 @@ export function SongCard({ song, picture, id, showSeason = true }: Props) {
           <img src={picture} alt="" width={320} height={180} loading="lazy" decoding="async" />
         )}
         <span className={styles.badges}>
-          {showSeason && season !== null && (
+          {!without.season && season !== null && (
             <span className={styles.badge}>
               <bdi dir="ltr">{season}</bdi>
             </span>
           )}
-          <span className={styles.badge}>{sport}</span>
-          {organisation !== null && <span className={styles.badge}>{organisation}</span>}
+          {!without.sport && <span className={styles.badge}>{sport}</span>}
+          {!without.organisation && organisation !== null && (
+            <span className={styles.badge}>{organisation}</span>
+          )}
         </span>
       </span>
       <span className={styles.name}>{song.name}</span>

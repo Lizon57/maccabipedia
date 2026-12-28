@@ -16,6 +16,23 @@ export function NoteRef({ number }: { number: number | undefined }) {
   return <Mark number={number} />;
 }
 
+/** One more number of a note that already has its place: a plain link to the note in the list, with
+ * no id and nothing told when it comes on the screen. */
+export function NoteAgain({ number, tabIndex }: { number: number; tabIndex?: number }) {
+  return (
+    <sup className={styles.ref}>
+      <a
+        href={`#${noteId(number)}`}
+        className={styles.mark}
+        aria-label={noteRefLabel(number)}
+        tabIndex={tabIndex}
+      >
+        {number}
+      </a>
+    </sup>
+  );
+}
+
 function Mark({ number }: { number: number }) {
   const element = useRef<HTMLAnchorElement>(null);
   const notes = useNotes();

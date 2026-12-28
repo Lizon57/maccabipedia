@@ -84,6 +84,7 @@ const faint: [string, string[]][] = [
   ["color-focus", ["color-focus-ring", "color-bg-brand", ...NAVY]],
   // Graphics with an accessible name (WCAG 1.4.11): the event icons and the card strokes.
   ["color-card-red", LIGHT],
+  ["color-border-relegation", LIGHT],
   ["color-card-stroke", LIGHT],
   ["color-icon-in", [...LIGHT, ...TINT]],
   // The squad icons: yellow glyph on the blue disc, the coach silhouette on its tint.

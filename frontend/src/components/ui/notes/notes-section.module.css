@@ -8,8 +8,12 @@
   display: flex;
   gap: var(--space-2);
   align-items: baseline;
-  font-size: var(--text-body);
-  line-height: var(--line-reading);
+  font-size: var(--text-small);
+  line-height: var(--line-normal);
+}
+
+.note + .note {
+  margin-block-start: var(--space-2);
 }
 
 .note:target,
@@ -22,16 +26,21 @@
   box-shadow: none;
 }
 
-/* The number is the way back: the whole height of a tap target. */
+/* The number is the way back. The notes stand close (owner), so what a finger can press is as wide as a
+   tap target but only as high as the row and its gap. */
 .back {
-  display: inline-flex;
+  position: relative;
   flex: none;
-  align-items: center;
-  justify-content: center;
-  min-inline-size: var(--touch-target);
-  min-block-size: var(--touch-target);
+  min-inline-size: var(--space-5);
   color: var(--color-fg-brand);
   font-weight: var(--weight-bold);
+}
+
+.back::before {
+  content: "";
+  position: absolute;
+  inset-block: calc(-1 * var(--space-1));
+  inset-inline: calc((var(--space-5) - var(--touch-target)) / 2);
 }
 
 .back:focus-visible {
@@ -40,8 +49,24 @@
   box-shadow: none;
 }
 
-@media print {
-  .back {
-    min-block-size: 0;
+/* Two columns, read down the first and then the second. */
+@media (min-width: 48rem) {
+  .list {
+    columns: 2;
+    column-gap: var(--space-6);
+  }
+
+  .note {
+    break-inside: avoid;
+  }
+}
+
+@media (min-width: 48rem) and (hover: hover) and (pointer: fine) {
+  .note {
+    gap: var(--space-1);
+  }
+
+  .note + .note {
+    margin-block-start: var(--space-1);
   }
 }

@@ -21,11 +21,10 @@ import {
 } from "@/lib/labels";
 import { choiceText } from "@/lib/opponent/choice";
 import type { GameRowModel } from "@/lib/opponent/model";
+import { GAMES_HEADING } from "@/lib/opponent/section-ids";
 import styles from "./games-table.module.css";
 import { useOpponent } from "./opponent-scope";
 
-/** The id of the games title: the link from the balance table jumps to it. */
-export const GAMES_HEADING = "opponent-games";
 const FOCUS_ID = "opponent-games-focus";
 const SCROLL_KEY = "opponent-games";
 /** A table of more rows than this fills its tall box and is drawn only when near the screen (T77). */

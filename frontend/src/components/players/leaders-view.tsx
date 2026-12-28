@@ -1,15 +1,15 @@
 import { CupDefs } from "@/components/ui/cup";
+import { LeaderTabs } from "@/components/ui/leaders/leader-tabs";
 import { TitledPlayers } from "@/components/ui/titled-players/titled-players";
 import type { PlayerLeaders, PlayerTitles } from "@/lib/api/types";
-import { PLAYERS_LEADERS_NOTE, PLAYERS_TAB_LABEL } from "@/lib/labels";
+import { PLAYERS_TAB_LABEL } from "@/lib/labels";
 import { playerLeadersModel } from "@/lib/players/leaders";
 import { titledModel } from "@/lib/titled-players";
-import { KindCard } from "./kind-card";
 import styles from "./leaders-view.module.css";
 import { PlayersWait } from "./wait";
 
-/** "שיאנים": the most titled players, then the all-time lists, each with its own kind of
- * competition. The footnote is under them in the page and shows only while a "*" is on screen (the CSS). */
+/** "שיאנים": the most titled players, then the all-time lists in the block of the season and the
+ * opponent page. A branch is another page here, so its block starts afresh (`key`). */
 export function LeadersView({ leaders, titles }: { leaders: PlayerLeaders; titles: PlayerTitles }) {
   const titled = titledModel(titles);
   return (
@@ -24,12 +24,7 @@ export function LeadersView({ leaders, titles }: { leaders: PlayerLeaders; title
             <TitledPlayers model={titled} level={3} />
           </div>
         )}
-        <div className={styles.cards}>
-          {playerLeadersModel(leaders).map((card) => (
-            <KindCard key={card.id} model={card} />
-          ))}
-        </div>
-        <p className={styles.note}>{PLAYERS_LEADERS_NOTE}</p>
+        <LeaderTabs key={leaders.sport} model={playerLeadersModel(leaders)} />
       </section>
     </PlayersWait>
   );

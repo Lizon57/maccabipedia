@@ -47,8 +47,13 @@ test.describe("the portal", () => {
     }
   });
 
-  test("the card's button and the slide's button open that branch's cabinet", async ({ page }) => {
+  test("the card's title, its button and the slide's button open that branch's cabinet", async ({
+    page,
+  }) => {
     await open(page, "/titles");
+    await page.locator("section[aria-labelledby='how-volleyball'] h3").getByRole("link").click();
+    await expect(page).toHaveURL(paths.cabinet("volleyball"));
+    await page.goBack();
     await page.getByRole("link", { name: "לארון התארים בכדורסל" }).click();
     await expect(page).toHaveURL(paths.cabinet("basketball"));
     await page.goBack();
@@ -60,16 +65,16 @@ test.describe("the portal", () => {
     page,
   }) => {
     await open(page, "/titles");
-    // the newest by date is the basketball cup, with no game marked: the season's button only
+    // the newest by date is the basketball cup, with no game marked: its season is the only link
     const first = page.locator("section[aria-labelledby='latest'] article");
-    await expect(first).toContainText("כדורסל · עונת 2025/26");
-    await expect(first.getByRole("link", { name: "לעמוד המשחק" })).toHaveCount(0);
-    await expect(first.getByRole("link", { name: "לעונה" })).toHaveAttribute(
+    await expect(first).toContainText("כדורסל · עונת 2025/26"); // "עונת" for a screen reader only
+    await expect(first.getByRole("link")).toHaveCount(1);
+    await expect(first.getByRole("link", { name: "עונת 2025/26" })).toHaveAttribute(
       "href",
       paths.season("basketball", "2025-26"),
     );
     const rows = page.locator("section[aria-labelledby='latest'] ol li");
-    await expect(rows).toHaveCount(6);
+    await expect(rows).toHaveCount(4);
     // the tote cup was won on penalties and its line says so, linked to the game
     const toto = rows.filter({ hasText: "גביע הטוטו" });
     await expect(toto).toContainText("ניצחון בפנדלים 1:1 על הפועל ירושלים");
@@ -85,18 +90,65 @@ test.describe("the portal", () => {
     const noGame = rows.filter({ hasText: "2022/23" });
     await expect(noGame).toHaveCount(1);
     await expect(noGame.getByRole("link", { name: /ניצחון/ })).toHaveCount(0);
-    // every link of a row is at least 44px high
-    for (const link of await rows.getByRole("link").all()) {
-      expect(((await link.boundingBox())?.height ?? 0) >= 43.5).toBe(true);
+  });
+
+  test("a finger gets 44px for every link, a mouse a block a third lower", async ({
+    page,
+    browser,
+  }) => {
+    const block = (of: Page) => of.locator("section[aria-labelledby='latest'] article + ol");
+    for (const width of [390, 1024]) {
+      const context = await browser.newContext({
+        hasTouch: true,
+        viewport: { width, height: 900 },
+      });
+      try {
+        const touch = await context.newPage();
+        await open(touch, "/titles");
+        const rows = block(touch).locator("li");
+        const all = touch.locator("section[aria-labelledby='latest']").getByRole("link");
+        for (const link of await all.all()) {
+          expect((await link.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(43.5);
+        }
+        // the name's and the result's targets of one row touch without overlapping
+        const boxes = await rows
+          .filter({ hasText: "גביע הטוטו" })
+          .getByRole("link")
+          .evaluateAll((links) =>
+            links.map((link) => link.getBoundingClientRect()).map((b) => [b.top, b.bottom]),
+          );
+        expect(boxes.length).toBe(2);
+        expect(boxes[1]?.[0] ?? 0).toBeGreaterThanOrEqual((boxes[0]?.[1] ?? 0) - 0.5);
+        if (width < 1024) continue;
+        const tall = (await block(touch).boundingBox())?.height ?? 0;
+        await page.setViewportSize({ width, height: 900 });
+        await open(page, "/titles");
+        const low = (await block(page).boundingBox())?.height ?? 0;
+        expect(low / tall).toBeGreaterThan(0.6);
+        expect(low / tall).toBeLessThan(0.7);
+      } finally {
+        await context.close();
+      }
     }
-    // the name's and the result's targets of one row touch without overlapping
-    const boxes = await toto
-      .getByRole("link")
-      .evaluateAll((links) =>
-        links.map((link) => link.getBoundingClientRect()).map((b) => [b.top, b.bottom]),
+  });
+
+  test("on a phone the newest title is low, and the four before it stand two in a row", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page, "/titles");
+    const latest = page.locator("section[aria-labelledby='latest']");
+    // It was 437px, with the cup over the words (owner: half of it).
+    expect((await latest.locator("article").boundingBox())?.height).toBeLessThan(240);
+    const cells = await latest
+      .locator("ol li")
+      .evaluateAll((all) =>
+        all.map((cell) => cell.getBoundingClientRect()).map(({ top, width }) => [top, width]),
       );
-    expect(boxes.length).toBe(2);
-    expect(boxes[1]?.[0] ?? 0).toBeGreaterThanOrEqual((boxes[0]?.[1] ?? 0) - 0.5);
+    const [one, two, three, four] = cells;
+    expect(two).toEqual(one);
+    expect(four).toEqual(three);
+    expect(three?.[0]).toBeGreaterThan(one?.[0] ?? 0);
   });
 
   test("a result line that wraps keeps its normal line height", async ({ page }) => {
@@ -120,8 +172,8 @@ test.describe("the portal", () => {
     });
     // it wraps, and its lines stand one under the other at a text line's height each: the 44px
     // target's padding does not push them apart
-    expect(lines).toBe(2);
-    expect(spread).toBeLessThan(size * 1.6 * 2 + 4);
+    expect(lines).toBeGreaterThanOrEqual(2);
+    expect(spread).toBeLessThan(size * 1.6 * lines + 4);
   });
 
   test("it is under the Maccabi heading of the menu", async ({ page }) => {
@@ -277,7 +329,7 @@ test.describe("a cabinet", () => {
     await expect(block).toContainText("1976–היום");
     await expect(block).toContainText("1 אליפות");
     const rows = block.locator("ol > li");
-    await expect(rows).toHaveCount(6);
+    await expect(rows).toHaveCount(4);
     await expect(rows.first()).toHaveText(
       /^2 תארים\s*שוער\s*1976–1977\s*1 אליפות\s*1 גביע המדינה$/,
     );
@@ -292,7 +344,7 @@ test.describe("a cabinet", () => {
     await page.goBack();
     await expect(rows).toHaveCount(34);
     await block.getByRole("button", { name: "הצג פחות, שיאני התארים" }).click();
-    await expect(rows).toHaveCount(6);
+    await expect(rows).toHaveCount(4);
   });
 
   test("the most titled players: opening keeps the height at every width, and a press on the stage opens the leader", async ({
@@ -315,6 +367,27 @@ test.describe("a cabinet", () => {
     if (at === null) throw new Error("no cups on the stage");
     await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2);
     await expect(page).toHaveURL(/\/players\/\d+$/);
+  });
+
+  test("the most titled players: on a phone the leader's cups stand in two even columns", async ({
+    page,
+  }) => {
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await open(page, paths.cabinet("football"));
+      // Each kind of cup: the picture with its number and name.
+      const boxes = await titled(page)
+        .locator("b")
+        .locator("xpath=../..")
+        .evaluateAll((all) =>
+          all
+            .map((kind) => kind.getBoundingClientRect())
+            .map(({ right, width: wide }) => [Math.round(right), Math.round(wide)]),
+        );
+      expect(boxes.length, `at ${width}`).toBeGreaterThan(1);
+      expect(new Set(boxes.map(([, wide]) => wide)).size).toBe(1);
+      expect(new Set(boxes.map(([right]) => right)).size).toBe(2);
+    }
   });
 
   test("the most titled players: a long name on the stage stays on one line from 768", async ({
@@ -342,12 +415,29 @@ test.describe("a cabinet", () => {
     await expect(block.getByRole("button", { name: /הצג/ })).toHaveCount(0);
     await block.getByRole("button", { name: "שיאני התארים" }).click();
     await expect(page.getByRole("dialog").locator("li")).toHaveText(["אליפות"]);
+    // every cup of the legend is whole on its tile, and the tiles do not touch
+    await open(page, paths.cabinet("football"));
+    await titled(page).getByRole("button", { name: "שיאני התארים", exact: true }).click();
+    const signs = await page
+      .getByRole("dialog")
+      .locator("li svg")
+      .evaluateAll((all) =>
+        all.map((svg) => {
+          const cup = svg.getBoundingClientRect();
+          const tile = (svg.parentElement as Element).getBoundingClientRect();
+          const inside = cup.left > tile.left && cup.right < tile.right && cup.top > tile.top;
+          return { inside: inside && cup.bottom < tile.bottom, top: tile.top, bottom: tile.bottom };
+        }),
+      );
+    expect(signs.length).toBeGreaterThan(1);
+    for (const [index, sign] of signs.entries()) {
+      expect(sign.inside).toBe(true);
+      expect(sign.top).toBeGreaterThan(signs[index - 1]?.bottom ?? Number.NEGATIVE_INFINITY);
+    }
   });
 
-  test("links to the other cabinets, the portal and no handball", async ({ page }) => {
+  test("the crumbs lead back to the portal", async ({ page }) => {
     await open(page, paths.cabinet("football"));
-    const others = page.getByRole("navigation", { name: "ארונות של ענפים אחרים" });
-    await expect(others.getByRole("link")).toHaveText(["כדורסל", "כדורעף"]);
     await page
       .getByRole("navigation", { name: "נתיב ניווט" })
       .getByRole("link", { name: "תארים" })

@@ -237,38 +237,23 @@ test.describe("Back after a link to a place on the page", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
   });
 
-  test("a song's notes and sources: Back brings the song back, then goes line by line", async ({
+  test("a song opened at one of its notes: Back brings the song back at the note", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     const song = await songPage(900001);
-    const note = song.stanzas.flat().flatMap((line) => line.notes)[0];
-    expect(note, "the sample's first song has a note on a line").toBeDefined();
-    const address = await songPath(900001);
+    const note = song.line_notes[0]?.number;
+    expect(note, "the sample's first song has a note").toBeDefined();
+    const address = `${await songPath(900001)}#note-${note}`;
     await open(page, address);
     const title = await page.getByRole("heading", { level: 1 }).innerText();
-
-    await page.locator(`#note-ref-${note}`).click();
-    await expect(page).toHaveURL(new RegExp(`#note-${note}$`));
-    await page.locator(`#note-${note} a[href="#note-ref-${note}"]`).click();
-    await expect(page).toHaveURL(new RegExp(`#note-ref-${note}$`));
-
-    const mark = page.locator('a[id^="source-ref-"]').first();
-    const number = ((await mark.getAttribute("id")) ?? "").replace("source-ref-", "");
-    expect(number, "the sample's first song has a source mark").not.toBe("");
-    await mark.click();
-    await expect(page).toHaveURL(new RegExp(`#source-${number}$`));
-    await page.locator(`#source-${number} a[href="#source-ref-${number}"]`).click();
-    await expect(page).toHaveURL(new RegExp(`#source-ref-${number}$`));
+    await expect(page.locator(`#note-${note}`)).toBeInViewport();
 
     await leaveBySiteLink(page);
     await page.goBack();
     await ready(page);
-    await expect(page).toHaveURL(new RegExp(`${address}#source-ref-${number}$`));
+    await expect(page).toHaveURL(new RegExp(`${address}$`));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
-
-    await page.goBack();
-    await expect(page).toHaveURL(new RegExp(`#source-${number}$`));
-    await expect(page.locator(`#source-${number}`)).toBeInViewport();
+    await expect(page.locator(`#note-${note}`)).toBeInViewport();
   });
 });

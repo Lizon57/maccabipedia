@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { DataTable } from "@/components/ui/data-table";
 import { NoteRef } from "@/components/ui/notes/note-ref";
 import { ShowAll } from "@/components/ui/show-all";
@@ -36,7 +37,7 @@ function Cell({ text }: { text: string | null }) {
 // a table is not a wall of class names (the season page's HTML is held to a size).
 function Head({ column }: { column: TableColumnModel }) {
   return (
-    <th scope="col" className={column.phoneHidden ? styles["phone-hidden"] : undefined}>
+    <th scope="col" className={cx(styles.number, column.phoneHidden && styles["phone-hidden"])}>
       <span className={styles.short} aria-hidden="true">
         {column.short}
       </span>
@@ -74,7 +75,7 @@ function Row({
 }
 
 /** One table: a navy strip (the stage and the place pill) over the column heads, then the rows
- * in groups, a heading above each. Closed it draws the window of rows round Maccabi; "הצג הכל"
+ * in groups, a heading above each (a red line above the teams going down). Closed it draws the window of rows round Maccabi; "הצג הכל"
  * draws them all. Open or not is kept for the visit (Back). `note`: of Maccabi's row. */
 export function SeasonTable({ table, note }: { table: TableModel; note?: number }) {
   const [open, setOpen] = useVisitState<boolean>(`table-open|${table.panelId}`, false);
@@ -86,6 +87,7 @@ export function SeasonTable({ table, note }: { table: TableModel; note?: number 
   return (
     <div
       className={cx(styles.block, table.columns.at(-1)?.key === "points" && styles["points-last"])}
+      style={{ "--columns": table.columns.length } as CSSProperties}
     >
       <DataTable
         caption={table.caption}
@@ -132,8 +134,16 @@ export function SeasonTable({ table, note }: { table: TableModel; note?: number 
           <tbody key={group.start}>
             {group.heading !== null && (
               <tr>
-                <th scope="rowgroup" colSpan={span} className={styles.group}>
-                  {group.heading}
+                <th
+                  scope="rowgroup"
+                  colSpan={span}
+                  className={group.relegated ? styles.relegation : styles.group}
+                >
+                  {group.relegated ? (
+                    <span className="sr-only">{group.heading}</span>
+                  ) : (
+                    group.heading
+                  )}
                 </th>
               </tr>
             )}

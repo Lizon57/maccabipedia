@@ -170,22 +170,6 @@
   margin-block-start: var(--space-5);
 }
 
-.others {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2-5);
-  margin-block-start: var(--space-5);
-  color: var(--color-fg-inverse-secondary);
-  font-size: var(--text-body);
-}
-
-.other-link {
-  --pill-padding: 0 var(--space-4);
-  --pill-gap: var(--space-2);
-  --pill-weight: var(--weight-strong);
-}
-
 @media (min-width: 48rem) {
   .cases {
     grid-template-columns: repeat(12, minmax(0, 1fr));

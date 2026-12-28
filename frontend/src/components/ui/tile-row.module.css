@@ -32,8 +32,12 @@
   grid-auto-columns: calc((100cqi - var(--tile-gap) * (var(--tiles) - 1)) / var(--tiles));
   grid-auto-flow: column;
   gap: var(--tile-gap);
+  /* As wide as its tiles, so that the room after the last one, where the row runs into the gutter, is
+     part of the swipe. */
+  inline-size: max-content;
   margin: 0;
   padding: 0;
+  padding-inline-end: var(--tile-row-bleed, 0px); /* px-ok: a length with a unit, default none */
   list-style: none;
 }
 

@@ -137,10 +137,6 @@ describe("cabinetModel", () => {
       href: "/football/seasons/2025-26",
       spoken: "אליפות המדינה",
     });
-    expect(cabinet.others.map((other) => other.href)).toEqual([
-      "/basketball/titles",
-      "/volleyball/titles",
-    ]);
     expect(cabinet.promotions).toEqual([]);
   });
 

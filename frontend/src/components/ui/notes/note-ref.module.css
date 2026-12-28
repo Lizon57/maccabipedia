@@ -10,6 +10,11 @@
   white-space: nowrap;
 }
 
+/* Two notes on one word: 1 and 2, not 12. */
+.ref + .ref {
+  margin-inline-start: 7px; /* px-ok: optical, tells two raised numbers apart */
+}
+
 .mark {
   position: relative;
   display: inline-block;

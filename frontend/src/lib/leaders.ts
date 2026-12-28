@@ -1,6 +1,6 @@
 // The leaders (T42, T60) as data: the API's `Leaders` into cards of ranked rows, in a tab per kind
 // of competition. Knows nothing of a page, only of the sport and an id prefix, so the season and the
-// opponent page take it as it is. Pure.
+// opponent page take it as it is; the players portal fills the same model (`players/leaders.ts`). Pure.
 import type {
   LeaderFull,
   LeaderKindName,
@@ -72,6 +72,8 @@ export type LeaderKindModel = {
   missing: string | null;
   /** "… אין מספיק נתונים כדי לדרג …": recorded, but in under 80% of the games (season page). */
   notEnough: string | null;
+  /** What a "*" after a number means (the players portal); it shows only while one is on screen. */
+  star?: string;
 };
 
 export type LeadersModel = {
@@ -143,7 +145,8 @@ export function fullRows(
   return { people, rows: rows("list" in answer ? answer.list.rows : answer.rows) };
 }
 
-function titleOf(sport: Sport, stat: LeaderStatName): string {
+/** A list's title, one word for each on every page. */
+export function leaderTitle(sport: Sport, stat: LeaderStatName): string {
   return sport === "basketball" && stat === "assists"
     ? LEADER_BASKETBALL_ASSISTS
     : LEADER_TITLE[stat];
@@ -152,12 +155,14 @@ function titleOf(sport: Sport, stat: LeaderStatName): string {
 /** The leaders to show, or null when "all" has no list with rows and none withheld (no section then).
  * It opens on the first tab with a list; with none in any, the section says so in one sentence.
  * ``prefix`` starts the ids of the panels, so two blocks on a page never share one.
- * ``address`` gives the API's address of a whole list, for a page that sends only its first rows. */
+ * ``address`` gives the API's address of a whole list, for a page that sends only its first rows.
+ * ``partialFoot`` off: no "לפי N משחקים" under a list recorded in only some of the games. */
 export function leadersModel(
   data: Leaders | null,
   sport: Sport,
   prefix: string,
   address?: (kind: LeaderKindName, stat: LeaderStatName) => string,
+  partialFoot = true,
 ): LeadersModel | null {
   if (data === null) return null;
   const [people, rowsAs] = cardRows(data.people);
@@ -166,7 +171,7 @@ export function leadersModel(
     const missing: string[] = [];
     const notEnough: string[] = [];
     for (const list of kind.lists) {
-      const title = titleOf(sport, list.stat);
+      const title = leaderTitle(sport, list.stat);
       if (list.recorded === 0) {
         missing.push(title);
         continue;
@@ -184,7 +189,10 @@ export function leadersModel(
         countText: playersCountText(list.count),
         rows: rowsAs(list.rows),
         people,
-        partial: list.recorded < kind.games ? leadersPartialText(list.recorded, kind.games) : null,
+        partial:
+          partialFoot && list.recorded < kind.games
+            ? leadersPartialText(list.recorded, kind.games)
+            : null,
         fullList: list.count > list.rows.length ? (address?.(kind.kind, list.stat) ?? null) : null,
       });
     }

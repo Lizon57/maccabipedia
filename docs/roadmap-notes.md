@@ -67,9 +67,9 @@ Only the owner edits the wiki; a fix arrives with the next export.
 ## T55 Hovers and transitions
 
 - 26 CSS files have hovers, each with its own effect and time (0.14 to 0.6 s). Show the options live in a mock-up; then times and curves become tokens and a rule in `conventions.md`. Reduced motion stays off, no hover on touch. T61's loader times (logo 2.4 s, grey shapes 1.6 s) are the owner's choice; only its 0.15 s fade-in may take a token.
-- **Buttons** start from `ui/pill`'s tones: only `tint` (the titles cards, turns yellow) and `navy` (the other cabinets, a yellow edge) have a hover. Ask for one side padding too: 24px, but 16px on the titles stage and the cabinet links.
-- **An open leaders card has no sign that it scrolls** where scrollbars are hidden (phone, Mac): show the owner live a soft shadow at the bottom edge, gone at the end of the list, against no sign; his choice.
-- **One "selected" look:** the yellow line under a chosen tab is written twice (`players/leaders-view`, `players/players-page`), and `ui/tabs` has two other looks: settle them with the hovers.
+- **Buttons** start from `ui/pill`'s tones: only `tint` (the titles cards, turns yellow) and `navy` (the players list's "more", a yellow edge) have a hover. Ask for one side padding too: 24px, but 16px in some places.
+- **The open most-titled list has no sign that it scrolls** (leaders cards have one): the owner was asked, no answer yet.
+- The tabs' one "selected" look is T114's.
 - The text-button style is written twice (`ui/show-all`, `.retry` in `ui/full-list`): make it one. The notes' "pop" is written three times (`note-ref`, `page-notes`, `toast`): one too.
 
 ## T58 Opponents list
@@ -81,7 +81,53 @@ Only the owner edits the wiki; a fix arrives with the next export.
 ## T108 A shorter trophy cabinet on phones
 
 - The owner's request (T93, 2026-12-28): the players' block stays under the shelves, so the shelves must get shorter.
+- **Asked again 2026-12-28:** every competition must get smaller, basketball is "super long".
 - Ideas to draw: each shelf shows its newest rows and "הצג הכל" (`ui/show-all`); shelves that fold; a shelf that slides sideways. A cup of every title stays reachable, and the page works without scripts.
+
+## T117 Every full-width section folds
+
+- The owner's request (2026-12-28); today it is by history, not by a rule. It becomes a line in `conventions.md`. **Fold today:** all of the season page but its notes, and the player page's "מהיציע והאלבום".
+- **Do not, alone in their row:** the notes list (every page), the career, the opponent's collectibles, "שיאנים" and "כל המשחקים", the game page's lineups, statistics, timeline and coaches, the titles portal's two, the song shelves. **Side by side from 48rem:** the opponent's "מאזן" and "משחקים לזכור", the song page's columns.
+- **Ask the owner:** (1) on phones the pairs stand alone: fold there only? (2) A page's one main list (the players portal's tabs, a trophy cabinet): recommended no.
+- `SectionCard` takes `fold` already. Traps: a way to a note (Enter on a number, T115, a `#note-` link) opens a closed list, as `note-back.tsx` does the other way; a legend and an action share the bar with the sign (`career-section`, the shelves' arrows); paper prints closed sections.
+
+## T118 Long lists come in pieces
+
+- The owner's request (2026-12-28), for every list that scrolls in its section: the most titled players (566 in football), the leaders cards (492 at most) and T116's games; do T116 with it. One shared way in `ui/full-list`, today "everyone at once"; the API answers take a start and a count (in the path, an answer to a query is not kept).
+- **Measured:** the longest full leaders list is 7.5 KB gzipped. Pieces save little there, so measure each list first and set the piece's size; a ranked list needs the right place on its first row (ties). Traps: Back restores the rows and the place; a failed piece keeps the rest; print, a keyboard and a screen reader reach the end.
+
+## T119 A contents list by rule
+
+- The owner's request (2026-12-28). The block is `ui/page-toc`, on season and opponent pages today. **Counted 2026-12-28:** songs have up to 4 ("מילים", "ביצועים", "על השיר", then "הערות" or an extra), the songs portal 6 shelves; game, player and titles pages, the cabinets and the players portal 3 or fewer.
+- **Ask the owner:** does "הערות" count (without it most songs are at 3)? Do the cabinets' shelves count (each competition is a title there, 7 in basketball)? The titles of banner slides do not. Song columns stand side by side on the desktop: `markedEntry` marks the first of a pair. The margin's notes then go under the lines (`below`).
+
+## T120 Wide tables on phones
+
+- The owner's request (2026-12-28): a talk first, not a build. Start with the player's career (11 number columns in football, about 4 on a phone's screen), then list every table with `ui/data-table`'s `hint` or `minWidth`: the boxscores, the opponent's games, the season tables.
+- Bring to the talk, for each table: a phone picture, its columns in the order a reader needs them, and a choice of drop on phones, put in the row's opening (a season, a competition), or keep the scroll. A column dropped on a phone stays reachable on the page.
+
+## T112 Trophy pages in a light look
+
+- The owner's request (2026-12-28): "it looks weird now, since all the site is bright and those pages are dark".
+- "שיאני התארים" is the same dark block on the players portal, dark there by the owner's choice (D193): ask if it turns light too. The silver cups fade on white, so they need a ground or an edge (the legend gives each a dark tile). Colours are roles (`--color-cabinet-*`, `--color-shelf-*`), so most of it is one file.
+- Draw it with T108 in mind: same pages, so one set of mockups may settle both.
+
+## T113 Doubles and three-title seasons
+
+- The owner's request (2026-12-28). The wiki's rules: "דאבלים (N)", "אליפות וגביע המדינה באותה עונה"; "שלושה תארים ויותר בעונה", each season with its number and the titles' names. A season may stand in both.
+- **Measured 2026-12-28 on `/api/titles`, equal to the wiki season by season:** doubles football 7, basketball 37, volleyball 9; three or more: football 3, basketball 9 (four at most), volleyball 2. So "three or more", not "more than three", which leaves football and volleyball empty.
+- Group by the title's `label`, not its page: football's page 1966/68 holds a league title and the cup of 1966/67, and the wiki counts no double there. Promotions do not count (D174). 37 seasons are long on a phone: draw it with T108 and T112, same pages.
+- The wiki has two more lists there: top players (ours is T93) and top coaches (רלף קליין 22 in basketball), not asked for.
+
+## T114 Photo tiles and one look for tabs
+
+- The owner's request (2026-12-28). Drawings and the scripts that made them, on the real pages: `docs/tasks/T114-drawings/` (not in git).
+- **Ask first:** "כל השחקנים" A (no photo) or B (photo or silhouette, recommended); every tab of the site or only some (every one recommended); the yes to download.
+- **Photos:** 49 of the 56 current players have one on the wiki (football 27 of 27, basketball 16 of 16, volleyball 6 of 13) and we hold 2. The other 47 are about 25 MB of originals, about 1 MB as the small WebP of T86, in the repo until T53. A silhouette for the rest (the season's staff card has one). In the big list nearly all stay silhouettes until T87.
+- **Squad tile:** photo at the start, the number as the season card's badge (`season/player-card`). On phones age and height must not wrap.
+- **List tile:** name, position, years, games, goals or points; one a row on phones (the years do not fit two). Keep the links, `player-<id>` focus, "עוד שחקנים" and the page's size limit.
+- **Tabs:** `ui/tab-strip` is now the shared piece of the portal's look (the players portal's tabs; the player's career, `Tabs` look "strip"). Still to move: the `pills` and `bar` looks of `ui/tabs`.
+- T58 plans to share the list's table: it takes the tile instead.
 
 ## Dropped by health reviews, to revisit
 

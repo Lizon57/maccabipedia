@@ -1,59 +1,42 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ExternalLink } from "@/components/ui/external-link";
+import { NoteAgain, NoteRef } from "@/components/ui/notes/note-ref";
 import type { TextRun } from "@/lib/api/types";
 import { linkHref } from "@/lib/song/model";
+import type { SongNotes } from "@/lib/song/notes";
 import styles from "./runs.module.css";
 
-/** The runs whose footnote mark carries the anchor a source's way back leads to: the first mark
- * of each source (a second mark of the same source has no id, ids stay unique). */
-export function firstSourceMarks(groups: readonly (readonly TextRun[])[]): Set<TextRun> {
-  const seen = new Set<number>();
-  const first = new Set<TextRun>();
-  for (const runs of groups) {
-    for (const run of runs) {
-      if (run.source !== null && !seen.has(run.source)) {
-        seen.add(run.source);
-        first.add(run);
-      }
-    }
-  }
-  return first;
-}
+type Shared = {
+  /** The page's notes, where the text may have source marks: without them a mark is left out. */
+  notes?: SongNotes;
+  /** The links' class, for a dark background (the hero's). */
+  linkClass?: string;
+  /** `-1` where the links are for the mouse only (the notes in the margin). */
+  tabIndex?: number;
+};
 
-function Run({
-  run,
-  anchored,
-  linkClass,
-}: {
-  run: TextRun;
-  anchored: boolean;
-  linkClass: string | undefined;
-}) {
+function Run({ run, notes, linkClass, tabIndex }: Shared & { run: TextRun }) {
   if (run.source !== null) {
-    return (
-      <sup className={styles.mark}>
-        <a
-          id={anchored ? `source-ref-${run.source}` : undefined}
-          href={`#source-${run.source}`}
-          aria-label={`מקור ${run.source}`}
-        >
-          [{run.source}]
-        </a>
-      </sup>
+    if (notes === undefined) return null;
+    const number = notes.offset + run.source;
+    return notes.first.has(run) ? (
+      <NoteRef number={number} />
+    ) : (
+      <NoteAgain number={number} tabIndex={tabIndex} />
     );
   }
   let node: ReactNode = run.bold ? <strong>{run.text}</strong> : run.text;
   const href = linkHref(run.link);
   if (run.url !== null) {
     node = (
-      <ExternalLink href={run.url} icon={false} className={linkClass}>
+      <ExternalLink href={run.url} icon={false} className={linkClass} tabIndex={tabIndex}>
         {node}
       </ExternalLink>
     );
   } else if (href !== null) {
     node = (
-      <Link href={href} className={linkClass}>
+      <Link href={href} className={linkClass} tabIndex={tabIndex}>
         {node}
       </Link>
     );
@@ -61,23 +44,18 @@ function Run({
   return node;
 }
 
-/** Text runs of the song page: bold, a link of ours, an outside link, or a footnote mark that
- * leads to its source. */
+/** Text runs of the song page: bold, a link of ours, an outside link, or the number of the note
+ * that holds a source. */
 export function Runs({
   runs,
-  marks,
   linkClass = styles.link,
-}: {
-  runs: readonly TextRun[];
-  marks?: ReadonlySet<TextRun>;
-  /** The links' class, for a dark background (the hero's). */
-  linkClass?: string;
-}) {
+  ...shared
+}: Shared & { runs: readonly TextRun[] }) {
   return (
     <>
       {runs.map((run, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: runs are a fixed list, never reordered
-        <Run key={index} run={run} anchored={marks?.has(run) ?? false} linkClass={linkClass} />
+        <Run key={index} run={run} linkClass={linkClass} {...shared} />
       ))}
     </>
   );

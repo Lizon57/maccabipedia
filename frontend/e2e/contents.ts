@@ -86,7 +86,7 @@ export async function landing(
  * the lines when the margin shows them, else the ones in the bar's list. */
 export async function entries(page: Page): Promise<string[]> {
   const lines = toc(page).locator('a[href^="#"]:visible');
-  const all = (await lines.count()) > 0 ? lines : toc(page).locator('details details a[href^="#"]');
+  const all = (await lines.count()) > 0 ? lines : toc(page).locator('details a[href^="#"]');
   const hrefs = await all.evaluateAll((links) =>
     links
       .filter((link) => !link.textContent?.includes("לראש העמוד"))
@@ -114,7 +114,7 @@ export async function jump(page: Page, href: string, touch = false): Promise<voi
     await press(page, bar.locator("summary").first(), touch);
   }
   await expect(bar).toHaveAttribute("open", "");
-  const link = toc(page).locator(`details details a[href="${href}"]`);
+  const link = toc(page).locator(`details a[href="${href}"]`);
   const part = link.locator("xpath=ancestor::details[1]");
   if (!(await part.evaluate((details) => (details as HTMLDetailsElement).open))) {
     // Its part is folded in the list: open that part first.

@@ -32,6 +32,27 @@ test.describe("the season leaders", () => {
     expect(requests.filter((url) => !url.includes("_rsc="))).toEqual([]);
   });
 
+  test("on a phone the last card stops at the page's gutter, not at the window's edge", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page, SEASON);
+    const panel = page.locator(`${BLOCK} [role="tabpanel"]:not([hidden])`);
+    const bar = await page.locator(BLOCK).boundingBox();
+    const card = panel.locator("li:has(h3)").last();
+    await card.evaluate((element) => {
+      let row = element.parentElement;
+      while (row !== null && !/auto|scroll/.test(getComputedStyle(row).overflowX)) {
+        row = row.parentElement;
+      }
+      row?.scrollTo({ left: -row.scrollWidth, behavior: "instant" });
+    });
+    // Within a pixel: the cards' width is a share of the row, so it may end between two pixels.
+    await expect
+      .poll(async () => Math.abs(((await card.boundingBox())?.x ?? 0) - (bar?.x ?? 0)))
+      .toBeLessThan(1);
+  });
+
   test("a tie shares a place, and every row in place 1 is marked", async ({ page }) => {
     await open(page, SEASON);
     const places = (title: string) =>
@@ -113,10 +134,15 @@ test.describe("the season leaders", () => {
     expect((await less.boundingBox())?.y ?? 0).toBeGreaterThanOrEqual(
       boxBottom.y + boxBottom.height - 1,
     );
-    // The keyboard reaches the box and scrolls it
+    // A fade with an arrow says that there is more below, takes no room and no press
+    const more = box.locator(":scope > span");
+    await expect(more).toHaveCSS("opacity", "1");
+    await expect(more).toHaveCSS("pointer-events", "none");
+    // The keyboard reaches the box and scrolls it; at the end the sign is gone
     await box.focus();
     await page.keyboard.press("End");
     await expect.poll(() => box.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    await expect(more).toHaveCSS("opacity", "0");
     expect(await axeViolations(page, UNBUILT_ENTRIES)).toEqual([]);
     // Back brings the place in the box back
     await box.evaluate((element) => element.scrollTo(0, 500));

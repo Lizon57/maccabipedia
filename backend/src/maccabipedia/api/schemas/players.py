@@ -122,7 +122,7 @@ class TitledPlayer(Model):
 
 
 class PlayerTitles(Model):
-    """The sport's most titled players: the first 7, or everyone."""
+    """The sport's most titled players: the first 5, or everyone."""
 
     sport: Sport
     count: int = Field(description="Everyone with a title.")

@@ -64,12 +64,14 @@
   background: var(--color-bg-brand);
   color: var(--color-fg-inverse);
   font-size: var(--text-body);
+}
+
+.now-title {
   font-weight: var(--weight-strong);
 }
 
-.now-section {
+.now-place {
   color: var(--color-fg-inverse-accent);
-  font-weight: var(--weight-bold);
 }
 
 .chevron {

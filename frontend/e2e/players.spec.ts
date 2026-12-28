@@ -19,7 +19,6 @@ const rows = (page: Page) => page.locator("#results tbody tr");
 const names = (page: Page) => page.locator("#results tbody th");
 const tabs = (page: Page) => page.getByRole("navigation", { name: "תצוגות השחקנים" });
 const branches = (page: Page) => page.getByRole("navigation", { name: "ענף" });
-const card = (page: Page, title: string) => page.locator("h3", { hasText: title }).locator("../..");
 const searchBox = (page: Page) => page.getByRole("searchbox", { name: "חיפוש לפי שם" });
 
 test.describe("the current squad", () => {
@@ -115,53 +114,64 @@ test.describe("the branches and the tabs", () => {
 });
 
 test.describe("the leaders", () => {
-  test("each card has its kinds, all the players at a press, and Back keeps both", async ({
+  const shown = (page: Page) => page.getByRole("tabpanel");
+  const kind = (page: Page, name: string) =>
+    page.getByRole("tablist", { name: "מסגרות השיאנים" }).getByRole("tab", { name });
+  const leaders = (page: Page, title: string) =>
+    shown(page).locator("h3", { hasText: title }).locator("../..");
+
+  // The block is the season's and the opponent's (`leaders.spec.ts`): here only what the portal
+  // fills it with.
+  test("a tab changes every card, a press brings all the players, and Back keeps both", async ({
     page,
   }) => {
     await open(page, "/players?tab=leaders");
-    await expect(page.locator("h3")).toHaveText([
-      "שיאני התארים",
-      "שיאני כיבושים",
-      "שיאני הופעות",
-      "שיאני בישולים",
-      "שיאני מוצהבים",
-    ]);
+    await expect(shown(page).locator("h3")).toHaveText(["שערים", "הופעות", "צהובים"]);
     // nobody assisted in the sample
-    await expect(card(page, "שיאני בישולים")).toContainText("אין נתונים");
-    const appearances = card(page, "שיאני הופעות");
-    const list = appearances.locator("ol > li");
+    await expect(shown(page)).toContainText("במסגרת הזו אין נתונים על בישולים.");
+    const list = leaders(page, "הופעות").locator("ol > li");
     await expect(list).toHaveCount(7);
-    await expect(appearances).toContainText("37 שחקנים שונים");
-    await appearances.getByRole("button", { name: /הצג הכל/ }).click();
-    await expect(list).toHaveCount(37);
-    const league = appearances.getByRole("button", { name: "ליגה" });
-    await league.click();
-    await expect(league).toHaveAttribute("aria-pressed", "true");
-    await expect(league).toBeFocused();
+    await expect(leaders(page, "הופעות")).toContainText("37 שחקנים");
+    await kind(page, "ליגה").click();
     await expect(list).toHaveCount(4);
-    await expect(appearances).toContainText("4 שחקנים שונים");
-    await appearances.getByRole("button", { name: "הכול" }).click();
+    await kind(page, "כל הרשמיים").click();
+    await leaders(page, "הופעות")
+      .getByRole("button", { name: /הצג הכל/ })
+      .click();
     await expect(list).toHaveCount(37);
-    await league.click();
     await list.getByRole("link").first().click();
     await expect(page).toHaveURL(/\/players\/\d+$/);
     await page.goBack();
     await ready(page);
-    await expect(league).toHaveAttribute("aria-pressed", "true");
-    await expect(list).toHaveCount(4);
+    await expect(list).toHaveCount(37);
+    // another branch starts at "all", whatever was open here
+    await kind(page, "ליגה").click();
+    await branches(page).getByRole("link", { name: "כדורסל" }).click();
+    await expect(page).toHaveURL(/sport=basketball/);
+    await expect(kind(page, "כל הרשמיים")).toHaveAttribute("aria-selected", "true");
+  });
+
+  test("on a phone the cards are one row to swipe", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page, "/players?tab=leaders");
+    const tops = await shown(page)
+      .locator("ul > li")
+      .evaluateAll((cards) => cards.map((each) => each.getBoundingClientRect().top));
+    expect(tops.length).toBeGreaterThan(1);
+    expect(new Set(tops).size).toBe(1);
   });
 
   test("says what a star means only while one is on screen", async ({ page }) => {
-    const note = page.getByText("בחלק מהמשחקים הנתון חסר");
+    const note = page.getByText("בחלק מהמשחקים הנתון חסר").filter({ visible: true });
     await open(page, "/players?tab=leaders");
     // the forward's goals miss some games
-    await expect(card(page, "שיאני כיבושים").locator("ol > li").first()).toContainText("*");
-    await expect(note).toBeVisible();
+    await expect(leaders(page, "שערים").locator("ol > li").first()).toContainText("*");
+    await expect(note).toHaveCount(1);
     // volleyball: points of א א are partial on "all", nothing is in the league
     await open(page, "/players?sport=volleyball&tab=leaders");
-    await expect(note).toBeVisible();
-    await card(page, "שיאני נקודות").getByRole("button", { name: "ליגה" }).click();
-    await expect(note).toBeHidden();
+    await expect(note).toHaveCount(1);
+    await kind(page, "ליגה").click();
+    await expect(note).toHaveCount(0);
   });
 });
 

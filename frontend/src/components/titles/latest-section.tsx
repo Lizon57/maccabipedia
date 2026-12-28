@@ -1,9 +1,7 @@
 import Link from "next/link";
 import { BRANCH_ICON } from "@/components/ui/branch-icons";
 import { Cup } from "@/components/ui/cup";
-import { pill } from "@/components/ui/pill";
 import { SectionCard } from "@/components/ui/section-card";
-import { cx } from "@/lib/cx";
 import type { LatestEntry, ResultLine } from "@/lib/titles/model";
 import styles from "./latest-section.module.css";
 
@@ -19,46 +17,49 @@ function Line({ line, href }: { line: ResultLine; href: string }) {
   );
 }
 
+/** The newest title. Its season and its result are the links: no buttons (owner, 2026-12-28). */
 function Stage({ entry }: { entry: LatestEntry }) {
   const Ball = BRANCH_ICON[entry.sport];
   const game = entry.game;
+  const line = game?.line ?? null;
   return (
     <article className={styles.stage}>
       <Cup kind={entry.cup} className={styles["stage-cup"]} />
-      <p className={styles.tag}>
-        <Ball size={17} />
-        {entry.sportLabel} · עונת {entry.season}
-      </p>
-      <h3 className={styles["stage-name"]}>{entry.name}</h3>
-      {game?.line != null && (
-        <>
-          <p className={styles.score} dir="ltr">
-            {game.line.score}
-          </p>
-          <p>
-            {game.line.words}
-            {game.line.opponent !== null && ` ${game.line.preposition} ${game.line.opponent}`}
-          </p>
-        </>
-      )}
-      {game !== null && (
-        <p>
-          {game.fullDate}
-          {game.venue !== null && ` · ${game.venue}`}
+      <div className={styles["stage-text"]}>
+        <p className={styles.tag}>
+          <Ball size={17} />
+          <span>
+            {entry.sportLabel} ·{" "}
+            <Link href={entry.seasonHref} className={styles["stage-link"]}>
+              <span className="sr-only">עונת </span>
+              {entry.season}
+            </Link>
+          </span>
         </p>
-      )}
-      <div className={styles.buttons}>
-        {game !== null && (
-          <Link href={game.href} className={cx(pill("accent-framed"), styles["stage-button"])}>
-            לעמוד המשחק
+        <h3 className={styles["stage-name"]}>{entry.name}</h3>
+        {game !== null && line !== null && (
+          <Link href={game.href} className={styles["stage-game"]}>
+            <span className={styles.score} dir="ltr">
+              {line.score}
+            </span>{" "}
+            <span className={styles["stage-line"]}>
+              {line.words}
+              {line.opponent !== null && ` ${line.preposition} ${line.opponent}`}
+            </span>
           </Link>
         )}
-        <Link
-          href={entry.seasonHref}
-          className={cx(pill(game === null ? "accent-framed" : "ghost"), styles["stage-button"])}
-        >
-          לעונה
-        </Link>
+        {game !== null && (
+          <p>
+            {line === null ? (
+              <Link href={game.href} className={styles["stage-link"]}>
+                {game.fullDate}
+              </Link>
+            ) : (
+              game.fullDate
+            )}
+            {game.venue !== null && ` · ${game.venue}`}
+          </p>
+        )}
       </div>
     </article>
   );
@@ -93,7 +94,7 @@ function Before({ entry }: { entry: LatestEntry }) {
 }
 
 /** "התואר האחרון": the newest title of all branches on a stage with the game's details, and the
- * six before it in a list (under it on a phone). */
+ * four before it in a list (under it on a phone). */
 export function LatestSection({ stage, before }: { stage: LatestEntry; before: LatestEntry[] }) {
   return (
     <SectionCard id="latest" title="התואר האחרון">

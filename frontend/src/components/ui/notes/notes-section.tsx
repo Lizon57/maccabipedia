@@ -15,8 +15,12 @@ export function NotesSection({ notes }: { notes: Note[] }) {
       <ol className={styles.list}>
         {notes.map((note) => (
           <li key={note.number} id={noteId(note.number)} className={styles.note}>
-            <NoteBack number={note.number} />
-            <span>{note.text}</span>
+            {note.unplaced ? (
+              <span className={styles.back}>{note.number}</span>
+            ) : (
+              <NoteBack number={note.number} />
+            )}
+            <span>{note.rich?.page ?? note.text}</span>
           </li>
         ))}
       </ol>

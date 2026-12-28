@@ -1,22 +1,40 @@
 "use client";
 
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Toast } from "@/components/ui/toast/toast";
 import { NOTES_ON_SCREEN, notesButtonLabel } from "@/lib/labels";
-import {
-  marginLines,
-  marginNumbers,
-  type Note,
-  type NoteView,
-  noteRefId,
-  noteView,
-} from "@/lib/notes/notes";
+import { marginNumbers, type Note, type NoteView, noteRefId, noteView } from "@/lib/notes/notes";
 import { NotesProvider, type NotesState, useNotes } from "./notes-context";
 import styles from "./page-notes.module.css";
 
 /** The notes are told once the numbers have stood still this long: a fast scroll past ten of them
  * shows nothing. */
 const SETTLE_MS = 150;
+
+/** The room an open note of the margin leaves above the window's end (px). */
+const WINDOW_GAP = 8;
+
+/** The most lines a note is cut to when the whole notes do not fit, and the least: one line only in a
+ * window with no room for two. */
+const LINES_MOST = 8;
+const LINES_LEAST = 1;
+
+/** Gives the notes of the margin all the lines they need, or as many as the window has room for. */
+function fitLines(list: HTMLElement) {
+  const fits = () => list.getBoundingClientRect().bottom + WINDOW_GAP <= window.innerHeight;
+  list.style.removeProperty("--note-lines");
+  for (let lines = LINES_MOST; lines >= LINES_LEAST && !fits(); lines--) {
+    list.style.setProperty("--note-lines", String(lines));
+  }
+}
 
 /** The strip at the window's top the header and the contents bar cover: the root's scroll padding,
  * which every page keeps for its jumps. */
@@ -143,7 +161,7 @@ export function PageNotes({ notes, children }: { notes: Note[]; children: ReactN
                   data-picked={picked === note.number || undefined}
                 >
                   <span className={styles.number}>{note.number}</span>
-                  <span>{note.text}</span>
+                  <span>{note.rich?.page ?? note.text}</span>
                 </li>
               ))}
             </ul>
@@ -154,34 +172,68 @@ export function PageNotes({ notes, children }: { notes: Note[]; children: ReactN
   );
 }
 
-/** The notes on the screen, in the margin beside the page: from 96rem their text, cut to a few
- * lines; from 80rem only their numbers. Pointing at one, or pressing its number in the page, opens
- * all of it over the page's edge. For the eye and the mouse only: a reader without them has the
- * links and the list. */
+/** The notes on the screen, in the margin beside the page: from 96rem their text, cut only when the
+ * window has no room for all of it; from 80rem only their numbers. Pointing at one, or pressing its number in the page, opens
+ * all of it: the same card grows and moves the ones under it down. For the eye and the mouse only: a
+ * reader without them has the links and the list. */
 export function NotesMargin({ notes }: { notes: Note[] }) {
   const state = useNotes();
-  if (state === null || state.view.length === 0) return null;
-  const numbers = marginNumbers(state.view, state.fresh);
+  const [pointed, setPointed] = useState<number | null>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const isOpen = (number: number) => pointed === number || state?.picked === number;
+
+  // Longer, the list may pass the window's end: it goes up by what is missing, never by more than it
+  // grew, or the note would leave the mouse and close.
+  const restHeight = useRef(0);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: when a note opens, closes, comes or goes
+  useLayoutEffect(() => {
+    if (list.current === null) return;
+    list.current.style.translate = "";
+    if (list.current.querySelector("[data-open]") === null) {
+      fitLines(list.current);
+      restHeight.current = list.current.getBoundingClientRect().height;
+      return;
+    }
+    const { height, bottom } = list.current.getBoundingClientRect();
+    const over = bottom + WINDOW_GAP - window.innerHeight;
+    const up = Math.min(over, height - restHeight.current);
+    if (up > 0) list.current.style.translate = `0 ${-up}px`;
+  }, [pointed, state?.picked, state?.view.join()]);
+
+  // The room changes with the window, and with the page's top scrolling away over the list.
+  useEffect(() => {
+    function refit() {
+      if (list.current === null || list.current.querySelector("[data-open]") !== null) return;
+      fitLines(list.current);
+      restHeight.current = list.current.getBoundingClientRect().height;
+    }
+    window.addEventListener("resize", refit, { passive: true });
+    document.addEventListener("scrollend", refit, { passive: true });
+    return () => {
+      window.removeEventListener("resize", refit);
+      document.removeEventListener("scrollend", refit);
+    };
+  }, []);
+
+  const numbers = state === null ? [] : marginNumbers(state.view, state.fresh, state.picked);
+  // A note that leaves from under the mouse tells no `pointerleave`: it is let go here, or it would
+  // come back open.
+  if (pointed !== null && !numbers.includes(pointed)) setPointed(null);
+  if (state === null || numbers.length === 0) return null;
   const told = notes.filter((note) => numbers.includes(note.number));
   return (
-    <ul
-      className={styles.margin}
-      aria-hidden="true"
-      style={{ "--note-lines": marginLines(told.length) } as React.CSSProperties}
-    >
+    <ul ref={list} className={styles.margin} aria-hidden="true">
       {told.map((note) => (
         <li
           key={note.number}
           className={styles.item}
           data-fresh={state.fresh.includes(note.number) || undefined}
-          data-picked={state.picked === note.number || undefined}
+          data-open={isOpen(note.number) || undefined}
+          onPointerEnter={() => setPointed(note.number)}
+          onPointerLeave={() => setPointed(null)}
         >
           <span className={styles.number}>{note.number}</span>
-          <span className={styles.text}>{note.text}</span>
-          <span className={styles.whole}>
-            <span className={styles.number}>{note.number}</span>
-            {note.text}
-          </span>
+          <span className={styles.text}>{note.rich?.margin ?? note.text}</span>
         </li>
       ))}
     </ul>

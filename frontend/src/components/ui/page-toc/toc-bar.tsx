@@ -13,7 +13,7 @@ type Props = {
   onTop: (event: MouseEvent<HTMLAnchorElement>) => void;
 };
 
-/** The phone design: a thin blue bar saying where the reader is, and a list that opens over the
+/** The phone design: a thin blue bar saying what it is and where the reader is, and a list that opens over the
  * page. Native `<details>` all through, so without scripts the bar reads "תוכן עניינים", opens the
  * full list, and every link works. With scripts the open state is held here: the click is taken
  * over, so a choice, a tap outside or Escape can close it. The reader's progress is
@@ -71,18 +71,14 @@ export function TocBar({ parts, current, onJump, onTop }: Props) {
         >
           <ListIcon />
           <span className={styles["now-text"]}>
-            {part ? (
+            <span className={styles["now-title"]}>{TOC_LABEL}</span>
+            {part && (
               <>
-                {part.short}
-                {entry && (
-                  <>
-                    {" · "}
-                    <b className={styles["now-section"]}>{entry.label}</b>
-                  </>
-                )}
+                {": "}
+                <span className={styles["now-place"]}>
+                  {entry ? `${part.short} · ${entry.label}` : part.short}
+                </span>
               </>
-            ) : (
-              TOC_LABEL
             )}
           </span>
           <span className={styles.chevron}>

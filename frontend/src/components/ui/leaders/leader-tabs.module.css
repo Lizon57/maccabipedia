@@ -29,8 +29,17 @@
   list-style: none;
 }
 
+/* The gutter after the last card: the cards run over the track, so the region's own padding is not
+   there at the end of the swipe. With the gap before it, as wide as the gutter. */
+.track::after {
+  content: "";
+  flex: none;
+  inline-size: calc(var(--page-gutter) - var(--space-3));
+  block-size: 1px; /* an empty box is no room to scroll to */
+}
+
 .item {
-  flex: 0 0 82%;
+  flex: 0 0 max(68%, 14.5rem); /* the least a name, its place and a number read well in */
   min-inline-size: 0;
   scroll-snap-align: start;
 }
@@ -39,6 +48,15 @@
   margin: 0;
   color: var(--color-fg-muted);
   font-size: var(--text-small);
+}
+
+/* Only while a "*" is on screen. */
+.star {
+  display: none;
+}
+
+.block:has([data-partial]) > .star {
+  display: block;
 }
 
 @container leaders (min-width: 40rem) {
@@ -52,6 +70,10 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-4);
+  }
+
+  .track::after {
+    content: none;
   }
 
   .item {

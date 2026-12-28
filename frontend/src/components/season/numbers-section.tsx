@@ -36,20 +36,23 @@ function Balance({ model }: { model: BalanceModel }) {
         <h3 className={styles["card-title"]}>{model.title}</h3>
         <GamesCount games={model.games} />
       </div>
-      <div className={styles.bar} aria-hidden="true">
-        {drawn.map((part) => (
-          <span
-            key={part.key}
-            className={cx(styles.part, styles[`part-${part.key}`])}
-            style={{ flexGrow: part.grow }}
-          />
-        ))}
-        {model.unknown > 0 && (
-          <span
-            className={cx(styles.part, styles["part-unknown"])}
-            style={{ flexGrow: model.unknown }}
-          />
-        )}
+      <div className={styles.split} aria-hidden="true">
+        <div className={styles.bar}>
+          {drawn.map((part) => (
+            <span
+              key={part.key}
+              className={cx(styles.part, styles[`part-${part.key}`])}
+              style={{ flexGrow: part.grow }}
+            />
+          ))}
+          {model.unknown > 0 && (
+            <span
+              className={cx(styles.part, styles["part-unknown"])}
+              style={{ flexGrow: model.unknown }}
+            />
+          )}
+        </div>
+        {model.half && <span className={styles.middle} />}
       </div>
       <ul className={styles.counts}>
         {model.parts.map((part) => (
@@ -182,8 +185,8 @@ function Cell({ cell }: { cell: CellModel }) {
 }
 
 /** One kind's cards, the box with the rest and the notes. The cards stand side by side from the
- * block's own width (a container query), the box is a row of its cells: under the cards, or on a
- * wide block beside them (`compact`). */
+ * block's own width (a container query); the box is a row of its cells under them, or on a wide block
+ * the last card of their row. */
 function Panel({ kind }: { kind: NumbersKindModel }) {
   const cells = kind.cells.length;
   const style = { "--cells": cells, "--cells-narrow": Math.min(cells, 3) } as CSSProperties;
@@ -196,21 +199,17 @@ function Panel({ kind }: { kind: NumbersKindModel }) {
   );
   return (
     <div className={styles.block} style={style}>
-      <div
-        className={styles.cards}
-        data-cards={1 + kind.ratios.length + (kind.compact && box ? 1 : 0)}
-      >
+      <div className={styles.cards} data-cards={1 + kind.ratios.length + (box ? 1 : 0)}>
         <Balance model={kind.balance} />
         {kind.ratios.map((ratio) =>
-          kind.compact ? (
+          kind.oneBar ? (
             <Split key={ratio.key} model={ratio} />
           ) : (
             <Ratio key={ratio.key} model={ratio} />
           ),
         )}
-        {kind.compact && box}
+        {box}
       </div>
-      {!kind.compact && box}
       {kind.notes.length > 0 && (
         <div className={styles.notes}>
           {kind.notes.map((note) => (

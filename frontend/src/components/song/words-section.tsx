@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ClefArt } from "@/components/ui/clef-art";
+import { NoteRef } from "@/components/ui/notes/note-ref";
 import { SectionCard } from "@/components/ui/section-card";
 import type { SongPage } from "@/lib/api/types";
 import { type WordLine, type WordPart, wordLines } from "@/lib/song/model";
@@ -38,11 +39,7 @@ function Line({ line }: { line: WordLine }) {
         <Part key={index} part={part} />
       ))}
       {line.notes.map((note) => (
-        <sup key={note} className={styles.ref}>
-          <a id={`note-ref-${note}`} href={`#note-${note}`} aria-label={`הערה ${note}`}>
-            {note}
-          </a>
-        </sup>
+        <NoteRef key={note} number={note} />
       ))}
     </p>
   );
@@ -79,8 +76,7 @@ function Guitar({ chords }: { chords: NonNullable<SongPage["chords"]> }) {
   );
 }
 
-/** "מילים": the stanzas with a faint treble clef behind, a numbered note on a line leading to its
- * note. A song with chords has the switch on the bar, and the chords above their words and the
+/** "מילים": the stanzas with a faint treble clef behind, a line's notes as footnote numbers. A song with chords has the switch on the bar, and the chords above their words and the
  * guitar tabs under the words follow it. */
 export function WordsSection({ page }: { page: SongPage }) {
   const stanzas = wordLines(page.stanzas);

@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { entries, jump, landing, toc } from "./contents";
 import { gamePath, memberOpponentPath, opponentPath } from "./sample";
 import {
   axeViolations,
@@ -31,6 +32,33 @@ async function axeAtTop(page: Page): Promise<string[]> {
   await page.evaluate(() => window.scrollTo(0, 0));
   return axeViolations(page);
 }
+
+test("the contents list the sections of the chosen name, and lead to them", async ({ page }) => {
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await open(page, await TWO_NAMES());
+    const all = await entries(page);
+    expect(all).toContain("#opponent-memory");
+    // Every address is a section of the page, in the page's order.
+    const sections = await page
+      .locator("main section > div > h2, main h2")
+      .evaluateAll((titles) => titles.map((title) => `#${title.id}`));
+    expect(all).toEqual(sections.filter((id) => all.includes(id)));
+    await jump(page, "#opponent-games");
+    await expect(page.locator("#opponent-games")).toBeInViewport();
+    const place = await landing(page, "opponent-games");
+    expect(place.covered).toBe(false);
+    if (width === 390) {
+      await expect(toc(page).locator("summary").first()).toHaveText("תוכן עניינים: כל המשחקים");
+    }
+    // A name with too few games to remember has no such place.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await toggle(page)
+      .getByRole("button", { name: new RegExp(`^${OLD}`) })
+      .click();
+    await expect.poll(() => entries(page)).not.toContain("#opponent-memory");
+  }
+});
 
 const clearButton = (page: Page) => page.getByRole("button", { name: /הסרת הסינון/ });
 

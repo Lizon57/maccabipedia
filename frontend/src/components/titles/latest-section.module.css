@@ -1,19 +1,23 @@
-/* "התואר האחרון" (T75): the stage and the list before it; side by side from 48rem. */
+/* "התואר האחרון" (T75): the stage and the four before it. On a phone the stage is low, its cup beside
+   the words, and the four stand two in a row (owner, 2026-12-28). From 48rem side by side, the four in
+   a list, and with a mouse a third lower: rows without the room for a finger. */
 .two {
+  container: latest / inline-size;
   display: grid;
   gap: var(--space-3);
   grid-template-columns: minmax(0, 1fr);
 }
 
 .stage {
-  --cup-size: 190px; /* px-ok: the big cup of the stage, as drawn */
+  --cup-size: 130px; /* px-ok: the cup beside the words, in the low stage */
   --cup-shadow-x: 8px;
   --cup-shadow-y: 4px;
   display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: var(--space-1-5);
-  padding: var(--space-5) var(--space-4);
+  grid-template-columns: auto auto;
+  place-content: center;
+  place-items: center;
+  gap: var(--space-1-5) var(--space-5);
+  padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
   background: radial-gradient(
     70% 60% at 50% 34%,
@@ -24,13 +28,16 @@
   text-align: center;
 }
 
+.stage-text {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1-5);
+  min-inline-size: 0;
+}
+
 .stage p {
   margin: 0;
   font-size: var(--text-body);
-}
-
-.stage-cup {
-  margin-block-end: var(--space-2);
 }
 
 .tag {
@@ -40,6 +47,7 @@
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-pill);
   background: var(--color-bg-inverse-raised);
+  white-space: nowrap;
 }
 
 .stage-name {
@@ -50,47 +58,61 @@
   line-height: var(--line-tight);
 }
 
-.stage .score {
+/* The score and its words are one link, underlined at the words only. */
+.stage-game {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1-5);
+  color: inherit;
+  font-size: var(--text-body);
+  text-decoration: none;
+}
+
+.score {
   font-size: var(--text-number-l);
   font-weight: var(--weight-bold);
   line-height: var(--line-tight);
 }
 
-.buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-2);
-  margin-block-start: var(--space-2-5);
+.stage-line,
+.stage-link {
+  text-decoration: underline;
+  text-underline-offset: 3px; /* px-ok: an underline offset */
 }
 
-.stage-button {
-  --pill-padding: 0 var(--space-4);
+/* 44px to press; an inline box's padding moves nothing round it. */
+.stage-link {
+  padding-block: calc((var(--touch-target) - 1lh) / 2);
+  color: inherit;
+}
+
+.stage-game:hover,
+.stage-link:hover {
+  color: var(--color-fg-inverse-accent);
 }
 
 .list {
   display: grid;
-  grid-auto-rows: 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px; /* px-ok: the line between two cells */
   margin: 0;
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--color-bg-surface);
+  background: var(--color-border-soft);
   list-style: none;
 }
 
 .item {
-  --cup-size: 46px; /* px-ok: a drawn size */
+  --cup-size: 38px; /* px-ok: a drawn size */
   display: grid;
-  grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-1) var(--space-4);
-}
-
-.item + .item {
-  border-block-start: 1px solid var(--color-border-soft);
+  column-gap: var(--space-2);
+  padding: var(--space-1) var(--space-2) var(--space-2);
+  background: var(--color-bg-surface);
 }
 
 /* The two targets of a row are 44px each and touch without overlapping: the name's text sits at the
@@ -137,8 +159,9 @@
 }
 
 .when {
-  display: grid;
-  justify-items: end;
+  display: flex;
+  grid-column: 2;
+  align-items: center;
   gap: var(--space-1);
   margin: 0;
   color: var(--color-fg-muted);
@@ -152,5 +175,68 @@
 @media (min-width: 48rem) {
   .two {
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+
+  .stage {
+    --cup-size: 190px; /* px-ok: the big cup of the stage, as drawn */
+    grid-template-columns: auto;
+    padding-block: var(--space-5);
+  }
+
+  .stage-cup {
+    margin-block-end: var(--space-2);
+  }
+
+  .list {
+    grid-auto-rows: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .item {
+    --cup-size: 46px; /* px-ok: a drawn size */
+    grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+    grid-template-rows: auto;
+    column-gap: var(--space-3);
+    padding: var(--space-1) var(--space-4);
+  }
+
+  .when {
+    display: grid;
+    grid-column: auto;
+    justify-items: end;
+  }
+}
+
+@media (min-width: 48rem) and (hover: hover) and (pointer: fine) {
+  .stage {
+    --cup-size: 110px; /* px-ok: the cup beside the words, in the low stage */
+    grid-template-columns: auto auto;
+    column-gap: var(--space-4);
+    padding-block: var(--space-3);
+  }
+
+  .stage-cup {
+    margin-block-end: 0;
+  }
+
+  .item {
+    padding-block: var(--space-2);
+  }
+
+  .item-name,
+  .item-line {
+    min-block-size: 0;
+  }
+
+  .game-link {
+    margin-block-end: 0;
+    padding-block-end: 0;
+  }
+
+  @container latest (min-width: 56rem) {
+    .stage {
+      --cup-size: 190px; /* px-ok: the big cup of the stage, as drawn */
+      column-gap: var(--space-6);
+    }
   }
 }

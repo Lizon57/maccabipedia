@@ -10,33 +10,3 @@
 .paragraph {
   margin: 0;
 }
-
-.title {
-  margin: var(--space-2) 0 0;
-  color: var(--color-fg-strong);
-  font-size: var(--text-title);
-  font-weight: var(--weight-bold);
-}
-
-.notes {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-  padding-inline-start: var(--space-5);
-  font-size: var(--text-body);
-  line-height: var(--line-reading);
-}
-
-.notes li::marker {
-  color: var(--color-fg-brand);
-  font-weight: var(--weight-bold);
-}
-
-/* Plain inline, not a box: a box would be a place to break the line before it, and the arrow
-   must stay with the last word of its note. */
-.back {
-  padding-inline: var(--space-2);
-  color: var(--color-fg-brand);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}

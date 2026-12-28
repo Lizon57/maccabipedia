@@ -189,7 +189,7 @@ export const getCurrentSquad = (sport: Sport): Promise<CurrentSquad> => getPlaye
 export const getPlayerLeaders = (sport: Sport): Promise<PlayerLeaders> =>
   getPlayers(sport, "/leaders");
 
-/** The seven most titled players (T93), for the leaders' tab and the branch's cabinet. */
+/** The five most titled players (T93), for the leaders' tab and the branch's cabinet. */
 export const getPlayerTitles = (sport: Sport): Promise<PlayerTitles> =>
   getPlayers(sport, "/titles");
 

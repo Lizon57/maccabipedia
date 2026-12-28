@@ -39,6 +39,9 @@ export type BalanceModel = {
   parts: BalancePart[];
   /** Games with no known result: the bar's empty track, in the same scale. */
   unknown: number;
+  /** A mark at half of the games, as on football's shared bar: basketball and volleyball, where
+   * a draw is rare or never. */
+  half: boolean;
 };
 
 export type RatioLine = {
@@ -74,9 +77,8 @@ export type NumbersKindModel = {
   ratios: RatioModel[];
   /** The box with the rest; empty: none (nothing in it is known in this tab, or it has no cell). */
   cells: CellModel[];
-  /** Football: the ratio is one shared bar, and on a desktop the box (three cells at most) is the
-   * third card of the row. */
-  compact: boolean;
+  /** Football: the ratio is one bar shared by both sides, not two on one scale. */
+  oneBar: boolean;
   notes: string[];
 };
 
@@ -113,11 +115,17 @@ function sharePart(
   };
 }
 
-function balanceOf(kind: NumbersKind): BalanceModel {
+function balanceOf(kind: NumbersKind, sport: Sport): BalanceModel {
   const parts = [sharePart("win", NUMBERS_WINS, kind.wins, kind.games)];
   if (kind.draws !== null) parts.push(sharePart("draw", NUMBERS_DRAWS, kind.draws, kind.games));
   parts.push(sharePart("loss", NUMBERS_LOSSES, kind.losses, kind.games));
-  return { title: NUMBERS_BALANCE, games: kind.games, parts, unknown: kind.no_result };
+  return {
+    title: NUMBERS_BALANCE,
+    games: kind.games,
+    parts,
+    unknown: kind.no_result,
+    half: sport !== "football",
+  };
 }
 
 function find(kind: NumbersKind, name: string): SeasonNumber | undefined {
@@ -237,10 +245,10 @@ function kindModel(
     kind: kind.kind,
     label: kindLabel(kind.kind),
     panelId: `${prefix}-${kind.kind}`,
-    balance: balanceOf(kind),
+    balance: balanceOf(kind, sport),
     ratios,
     cells: shown,
-    compact: sport === "football",
+    oneBar: sport === "football",
     notes: notesOf(kind, box, shown, points, data, box.length > 0 || points !== undefined),
   };
 }

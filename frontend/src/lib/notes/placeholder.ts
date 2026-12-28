@@ -51,7 +51,7 @@ export function seasonNotes(
 
 /** Two of the seasons of his career: the newest and the third. */
 export function playerNotes(model: PlayerModel): PageNotesModel {
-  const seasons = model.seasonItems.filter((item) => item.type === "season");
+  const seasons = model.periodSeasons.flatMap((group) => group.seasons);
   return sample([seasons[0]?.key, seasons[2]?.key]);
 }
 

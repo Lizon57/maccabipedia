@@ -42,7 +42,6 @@
     padding: 0;
     padding-inline-start: var(--space-3);
     list-style: none;
-    pointer-events: auto;
     inline-size: max-content;
   }
 
@@ -52,10 +51,10 @@
 }
 
 .item {
-  position: relative;
   display: flex;
   align-items: flex-start;
   gap: var(--space-2);
+  pointer-events: auto;
 }
 
 .number {
@@ -78,52 +77,47 @@
 
 .text {
   display: none;
-}
-
-/* All of one note, over the page's edge. Under the contents it opens upwards, over the lines, so the
-   window's end never cuts it; alone at the margin's top it opens downwards, clear of the header. */
-.whole {
-  position: absolute;
-  inset-block-end: 0;
-  inset-inline-start: 0;
-  z-index: var(--z-raised);
-  display: none;
-  gap: var(--space-2);
-  align-items: flex-start;
-  inline-size: 17rem;
-  padding: var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg-surface);
-  box-shadow: var(--shadow-panel);
   color: var(--color-fg);
   font-size: var(--text-small);
   line-height: var(--line-normal);
+  overflow-wrap: anywhere;
 }
 
-.frame .whole {
-  inset-block: 0 auto;
+.item[data-open] > .text {
+  display: block;
 }
 
-.item:hover .whole,
-.item[data-picked] .whole {
-  display: flex;
+/* A narrow margin: the card opens round its number, which stays where it was, over the page's edge. */
+.item[data-open] {
+  inline-size: 17rem;
+  margin-block-start: calc(-1 * var(--space-2));
+  margin-inline-start: calc(-1 * var(--space-2));
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-panel);
 }
 
 @media (min-width: 96rem) {
   .margin {
     align-items: stretch;
     gap: var(--space-1-5);
-    /* Beside the content column, as the lines are, and no wider than reads well. */
-    inline-size: min(calc(100% - 2 * var(--space-5) - var(--space-2)), 14rem);
-    margin-inline: auto var(--space-5);
+    /* Beside the content column; under the contents' lines, the width of their box (`toc-lines`). */
+    inline-size: var(--notes-inline-size, var(--notes-size));
+    min-inline-size: var(--notes-min, 0);
+    margin-inline: var(--notes-inline, auto var(--space-5));
     padding: 0;
   }
 
-  .item {
+  .item,
+  .item[data-open] {
+    inline-size: auto;
+    margin: 0;
     padding: var(--space-1-5) var(--space-2);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
     background: var(--color-bg-surface);
+    box-shadow: none;
   }
 
   .item .number {
@@ -140,11 +134,7 @@
     display: -webkit-box;
     overflow: hidden;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: var(--note-lines);
-    color: var(--color-fg);
-    font-size: var(--text-small);
-    line-height: var(--line-normal);
-    overflow-wrap: anywhere;
+    -webkit-line-clamp: var(--note-lines, none); /* set only when the whole notes do not fit */
   }
 }
 
@@ -180,6 +170,9 @@
   from {
     opacity: 0;
     transform: translateY(16px);
+  }
+  40% {
+    opacity: 1; /* soon: a note under the mouse is read while it arrives */
   }
 }
 

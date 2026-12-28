@@ -6,7 +6,7 @@ import { cx } from "@/lib/cx";
 import type { SportCard } from "@/lib/titles/model";
 import styles from "./how-many.module.css";
 
-/** "כמה מכל תואר": a card a branch with its total, a row a competition (the number as text, the
+/** "כמה מכל תואר": a card a branch with its total (its name opens the cabinet too), a row a competition (the number as text, the
  * bar drawn, all on one scale) and the button to its cabinet. */
 export function HowMany({ cards }: { cards: SportCard[] }) {
   return (
@@ -17,8 +17,10 @@ export function HowMany({ cards }: { cards: SportCard[] }) {
           return (
             <section key={card.sport} className={styles.card} aria-labelledby={`how-${card.sport}`}>
               <h3 id={`how-${card.sport}`} className={styles.head}>
-                <Ball size={20} />
-                {card.label}
+                <Link href={card.href} className={styles.branch}>
+                  <Ball size={20} />
+                  {card.label}
+                </Link>
                 <b className={styles.total}>{card.total}</b>
               </h3>
               <ul className={styles.rows}>

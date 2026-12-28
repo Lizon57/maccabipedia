@@ -209,7 +209,12 @@ describe("playerModel titles and legend", () => {
 describe("playerModel career table", () => {
   const model = playerModel(striker(), TODAY);
   it("turns the periods round, with a grey row above each when there are several", () => {
-    expect(model.seasonItems.map((i) => (i.type === "period" ? i.label : i.label))).toEqual([
+    expect(
+      model.periodSeasons.flatMap(({ period, seasons }) => [
+        period?.label,
+        ...seasons.map((season) => season.label),
+      ]),
+    ).toEqual([
       "תקופה שנייה",
       "2024/25",
       "2023/24",
@@ -218,24 +223,21 @@ describe("playerModel career table", () => {
       "2015/16",
       "2013/14",
     ]);
-    const second = model.seasonItems[0];
-    expect(second).toMatchObject({ years: "2022–2025", yearsLtr: true });
+    expect(model.periodSeasons[0]?.period).toMatchObject({ years: "2022–2025", yearsLtr: true });
   });
   it("has no period row for one period, and the newest season alone starts open", () => {
     const one = playerModel(goalkeeper(), TODAY);
-    expect(one.seasonItems.map((i) => i.type)).toEqual(["season"]);
-    const open = model.seasonItems.flatMap((i) => (i.type === "season" ? [i.open] : []));
+    expect(one.periodSeasons.map(({ period, seasons }) => [period, seasons.length])).toEqual([
+      [null, 1],
+    ]);
+    const open = model.periodSeasons.flatMap(({ seasons }) => seasons.map((season) => season.open));
     expect(open).toEqual([true, false, false, false, false]);
   });
   it("keeps the captain, the title count and a link in each season row", () => {
-    const row = model.seasonItems[1];
-    expect(row).toMatchObject({ type: "season", label: "2024/25", captain: true, titles: 3 });
-    expect(row?.type === "season" && row.href).toMatch(/^\/football\/seasons\/2024-25$/);
-    expect(row?.type === "season" && row.rows.map((r) => r.label)).toEqual([
-      "ליגת העל",
-      "גביע המדינה",
-      "הליגה האירופית",
-    ]);
+    const row = model.periodSeasons[0]?.seasons[0];
+    expect(row).toMatchObject({ label: "2024/25", captain: true, titles: 3 });
+    expect(row?.href).toMatch(/^\/football\/seasons\/2024-25$/);
+    expect(row?.rows.map((r) => r.label)).toEqual(["ליגת העל", "גביע המדינה", "הליגה האירופית"]);
   });
   it("shows football columns: 3 results, goals bold, per game with two decimals", () => {
     expect(model.columns.map((c) => c.head)).toEqual([

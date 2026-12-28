@@ -12,21 +12,18 @@ import {
   CAREER_TITLE,
   CAREER_VIEW_LABEL,
   CAREER_VIEWS_LABEL,
+  kindOpenerName,
+  periodOpenerName,
   SCROLL_HINT,
   seasonOpenerName,
   TOTAL_ROW_LABEL,
 } from "@/lib/labels";
 import type { NoteNumbers } from "@/lib/notes/notes";
 import type { Cell, ColumnDef } from "@/lib/player/columns";
-import type {
-  PeriodRow,
-  PlayerModel,
-  SeasonGroup as SeasonGroupModel,
-  SubRow,
-} from "@/lib/player/model";
+import type { PeriodRow, PlayerModel, SeasonGroup, SubRow } from "@/lib/player/model";
 import styles from "./career-table.module.css";
 import { CellText } from "./cell-text";
-import { SeasonGroup } from "./season-group";
+import { PeriodGroup, RowGroup } from "./row-group";
 import { TitlesCard } from "./titles-card";
 import { TrophyMarks } from "./trophy-marks";
 
@@ -90,19 +87,12 @@ function SubRows({ columns, rows }: { columns: readonly ColumnDef[]; rows: SubRo
   ));
 }
 
-function PeriodRowView({ columns, item }: { columns: readonly ColumnDef[]; item: PeriodRow }) {
+function PeriodHead({ item }: { item: PeriodRow }) {
   return (
-    <tbody>
-      <tr className={styles["period-row"]}>
-        <Th scope="row" sticky>
-          <span className={styles.period}>
-            <b>{item.label}</b>
-            <small>{item.yearsLtr ? <bdi dir="ltr">{item.years}</bdi> : item.years}</small>
-          </span>
-        </Th>
-        <Cells columns={columns} cells={item.cells} />
-      </tr>
-    </tbody>
+    <span className={styles.period}>
+      <b>{item.label}</b>
+      <small>{item.yearsLtr ? <bdi dir="ltr">{item.years}</bdi> : item.years}</small>
+    </span>
   );
 }
 
@@ -112,11 +102,11 @@ function SeasonGroupView({
   note,
 }: {
   columns: readonly ColumnDef[];
-  item: SeasonGroupModel;
+  item: SeasonGroup;
   note: number | undefined;
 }) {
   return (
-    <SeasonGroup
+    <RowGroup
       id={item.key}
       defaultOpen={item.open}
       openerName={seasonOpenerName(item.label)}
@@ -139,7 +129,7 @@ function SeasonGroupView({
       cells={<Cells columns={columns} cells={item.cells} />}
     >
       <SubRows columns={columns} rows={item.rows} />
-    </SeasonGroup>
+    </RowGroup>
   );
 }
 
@@ -161,13 +151,25 @@ export function CareerSection({ model, at }: { model: PlayerModel; at: NoteNumbe
         scrollKey={VIEW_IDS.season}
       >
         <Head columns={columns} first={model.firstColumn.season} />
-        {model.seasonItems.map((item) =>
-          item.type === "period" ? (
-            <PeriodRowView key={item.key} columns={columns} item={item} />
-          ) : (
+        {model.periodSeasons.map(({ period, seasons }) => {
+          const rows = seasons.map((item) => (
             <SeasonGroupView key={item.key} columns={columns} item={item} note={at[item.key]} />
-          ),
-        )}
+          ));
+          return period === null ? (
+            rows
+          ) : (
+            <PeriodGroup
+              key={period.key}
+              id={period.key}
+              defaultOpen
+              openerName={periodOpenerName(period.label)}
+              head={<PeriodHead item={period} />}
+              cells={<Cells columns={columns} cells={period.cells} />}
+            >
+              {rows}
+            </PeriodGroup>
+          );
+        })}
         <Foot columns={columns} cells={model.total} />
       </DataTable>
     </>
@@ -178,25 +180,28 @@ export function CareerSection({ model, at }: { model: PlayerModel; at: NoteNumbe
       <DataTable caption={CAREER_VIEW_LABEL.kind} hint={SCROLL_HINT} tall scrollKey={VIEW_IDS.kind}>
         <Head columns={columns} first={model.firstColumn.kind} />
         {model.kinds.map((row) => (
-          <tbody key={row.key}>
-            <tr>
-              <Th scope="row" sticky>
-                <span className={styles.kind}>
-                  <KindIcon kind={row.kind} />
-                  {row.label}
-                </span>
-              </Th>
-              <Cells columns={columns} cells={row.cells} />
-            </tr>
+          <RowGroup
+            key={row.key}
+            id={row.key}
+            defaultOpen={false}
+            openerName={kindOpenerName(row.label)}
+            head={
+              <span className={styles.kind}>
+                <KindIcon kind={row.kind} />
+                {row.label}
+              </span>
+            }
+            cells={<Cells columns={columns} cells={row.cells} />}
+          >
             <SubRows columns={columns} rows={row.rows} />
-          </tbody>
+          </RowGroup>
         ))}
         <Foot columns={columns} cells={model.total} />
       </DataTable>
     </>
   );
   const opponent = (
-    <>
+    <div className={styles.opponents}>
       <ViewTitle>{CAREER_VIEW_LABEL.opponent}</ViewTitle>
       <DataTable
         caption={CAREER_VIEW_LABEL.opponent}
@@ -219,7 +224,7 @@ export function CareerSection({ model, at }: { model: PlayerModel; at: NoteNumbe
         </tbody>
       </DataTable>
       {model.opponentsNote === null ? null : <p className={styles.note}>{model.opponentsNote}</p>}
-    </>
+    </div>
   );
   return (
     <SectionCard id={CAREER_HEADING} title={CAREER_TITLE} legend={iconLegend(model.legend)}>
@@ -231,7 +236,7 @@ export function CareerSection({ model, at }: { model: PlayerModel; at: NoteNumbe
             <div className={styles.views}>
               <Tabs
                 label={CAREER_VIEWS_LABEL}
-                look="pills"
+                look="strip"
                 tabs={[
                   {
                     key: "season",

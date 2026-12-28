@@ -94,3 +94,67 @@ test.describe("the song and album tiles", () => {
     await expect(page.locator(STRIPE)).toHaveCount(0);
   });
 });
+
+test.describe("the career", () => {
+  const view = (page: Page) => page.getByRole("tabpanel");
+
+  test("a period folds its seasons, so the periods stand one under the other", async ({ page }) => {
+    // `שחקן 1` left after 1976/77 and came back in 2025/26: two periods
+    await open(page, await playerPath("basketball", 52229, "שחקן 1"));
+    const seasons = view(page).locator('a[href*="/seasons/"]').filter({ visible: true });
+    const all = await seasons.count();
+    expect(all).toBeGreaterThan(1);
+    const periods = page.getByRole("button", { name: /^פירוט לפי עונה: תקופה/ });
+    await expect(periods).toHaveCount(2);
+    await periods.first().click();
+    await expect(periods.first()).toHaveAttribute("aria-expanded", "false");
+    const left = await seasons.count();
+    expect(left).toBeLessThan(all);
+    expect(left).toBeGreaterThan(0); // the other period keeps its own
+    await periods.nth(1).click();
+    await expect(seasons).toHaveCount(0);
+
+    // a note whose season is folded away opens its period
+    const note = page.locator("section[aria-labelledby='notes-heading'] a[href^='#note-ref-']");
+    await note.first().click();
+    await expect(periods.first()).toHaveAttribute("aria-expanded", "true");
+    await expect(seasons).not.toHaveCount(0);
+  });
+
+  test("a kind of competition starts closed and opens its competitions", async ({ page }) => {
+    await open(page, await playerPath("football", STRIKER_GAME, "חלוץ"));
+    await page.getByRole("tab", { name: "לפי מסגרת" }).click();
+    const rows = view(page).locator("tbody tr").filter({ visible: true });
+    const openers = view(page).getByRole("button", { name: /^פירוט המפעלים/ });
+    await expect(rows).toHaveCount(await openers.count());
+    await openers.first().click();
+    await expect(openers.first()).toHaveAttribute("aria-expanded", "true");
+    expect(await rows.count()).toBeGreaterThan(await openers.count());
+  });
+
+  for (const width of [390, 1280]) {
+    test(`no name runs into the numbers, and seven rows fill the opponents' box at ${width}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, await playerPath("football", STRIKER_GAME, "חלוץ"));
+      for (const tab of ["לפי עונה", "לפי מסגרת", "לפי יריבה"]) {
+        await page.getByRole("tab", { name: tab }).click();
+        const over = await view(page)
+          .locator("tbody th")
+          .evaluateAll(
+            (cells) => cells.filter((cell) => cell.scrollWidth > cell.clientWidth).length,
+          );
+        expect(over, tab).toBe(0);
+      }
+      const row = await view(page).locator("tbody tr").first().boundingBox();
+      const most = await view(page)
+        .getByRole("region", { name: "לפי יריבה" })
+        .evaluate((box) => Number.parseFloat(getComputedStyle(box).maxBlockSize));
+      const head = await view(page).locator("thead").boundingBox();
+      const fits = (most - (head?.height ?? 0)) / (row?.height ?? 1);
+      expect(fits).toBeGreaterThan(6.8);
+      expect(fits).toBeLessThan(7.3);
+    });
+  }
+});

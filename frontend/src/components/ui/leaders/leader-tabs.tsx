@@ -1,5 +1,6 @@
 import { KindTabs } from "@/components/ui/kind-tabs";
 import { SideScroll } from "@/components/ui/side-scroll";
+import { cx } from "@/lib/cx";
 import { LEADERS_CARDS_LABEL, LEADERS_TABS_LABEL } from "@/lib/labels";
 import type { LeaderKindModel, LeadersModel } from "@/lib/leaders";
 import { LeaderCard } from "./leader-card";
@@ -21,6 +22,7 @@ function Panel({ kind, narrow }: { kind: LeaderKindModel; narrow: boolean }) {
           </ul>
         </SideScroll>
       )}
+      {kind.star !== undefined && <p className={cx(styles.note, styles.star)}>{kind.star}</p>}
       {kind.missing !== null && <p className={styles.note}>{kind.missing}</p>}
       {kind.notEnough !== null && <p className={styles.note}>{kind.notEnough}</p>}
     </div>
@@ -28,7 +30,7 @@ function Panel({ kind, narrow }: { kind: LeaderKindModel; narrow: boolean }) {
 }
 
 /** The leaders of a page: a tab per kind of competition, each with its cards. With one kind to
- * show there is no tab list. The shared block of the season and the opponent page. */
+ * show there is no tab list. The one block of the season, the opponent page and the players portal. */
 export function LeaderTabs({ model }: { model: LeadersModel }) {
   const [only] = model.kinds;
   if (model.none !== null) {

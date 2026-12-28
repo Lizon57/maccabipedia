@@ -52,6 +52,7 @@ STATS: Mapping[Sport, tuple[LeaderStatName, ...]] = {
     Sport.VOLLEYBALL: ("points", "appearances"),
 }
 TOP = 7  # the rows a card shows before "הצג הכל"
+TITLED_TOP = 5  # the same for "שיאני התארים": the leader and four more
 
 
 @dataclass
@@ -298,8 +299,8 @@ def build_leaders_full(
 
 
 def build_titles(rows: SportPlayers, *, everyone: bool) -> PlayerTitles:
-    """Everyone with a title: the most first, a tie by more games, then name. The first ``TOP``,
-    or all of them."""
+    """Everyone with a title: the most first, a tie by more games, then name. The first
+    ``TITLED_TOP``, or all of them."""
     ranked = sorted(
         (
             (-mine.cups.total(), -mine.totals[ALL].games, rows.people[person_id].name, person_id)
@@ -308,7 +309,7 @@ def build_titles(rows: SportPlayers, *, everyone: bool) -> PlayerTitles:
         ),
     )
     players = []
-    for count, _, name, person_id in ranked if everyone else ranked[:TOP]:
+    for count, _, name, person_id in ranked if everyone else ranked[:TITLED_TOP]:
         mine = rows.sums[person_id]
         last_season = max(mine.seasons)
         players.append(

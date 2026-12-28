@@ -1,7 +1,7 @@
 // The season numbers (T79) on the sample: football 1976/77 (three kinds, cards in too few games),
 // 1947/48 (one kind, no card ever recorded), basketball 2011/12 (a kind with no box) and 1976/77
 // (every stat left out, four kinds). tests/api/test_sample_app.py has the numbers by hand.
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { axeViolations, open, ready } from "./sound";
 
 const SECTION = 'section[aria-labelledby="numbers-heading"]';
@@ -10,6 +10,16 @@ const tab = (page: Page, name: string) =>
 const panel = (page: Page) => page.locator(`${SECTION} [role="tabpanel"]:not([hidden])`);
 const sideways = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+/** How far a bar's mark is from the bar's middle (px). */
+const markOffCentre = (split: Locator) =>
+  split.evaluate((element) => {
+    const centre = (of: Element) => {
+      const { left, width } = of.getBoundingClientRect();
+      return left + width / 2;
+    };
+    const mark = element.querySelector(":scope > span");
+    return mark === null ? Number.NaN : Math.abs(centre(mark) - centre(element));
+  });
 
 test.describe("the season numbers", () => {
   test("stand under the collectibles and above the squad @smoke", async ({ page }) => {
@@ -93,20 +103,48 @@ test.describe("the season numbers", () => {
     const top = async (of: typeof box) => (await of.boundingBox())?.y ?? Number.NaN;
     expect(Math.abs((await top(goals)) - (await top(conceded)))).toBeLessThan(2);
     expect(Math.abs((await top(box)) - (await top(card)))).toBeLessThan(2);
-    const offCentre = await panel(page)
+    const split = panel(page)
       .locator("h3", { hasText: "יחס שערים" })
-      .locator("xpath=following-sibling::div")
-      .evaluate((split) => {
-        const centre = (of: Element) => {
-          const { left, width } = of.getBoundingClientRect();
-          return left + width / 2;
-        };
-        const mark = split.lastElementChild;
-        return mark === null ? Number.NaN : Math.abs(centre(mark) - centre(split));
-      });
-    expect(offCentre).toBeLessThan(1);
+      .locator("xpath=following-sibling::div");
+    expect(await markOffCentre(split)).toBeLessThan(1);
     await page.setViewportSize({ width: 768, height: 900 });
     expect(await top(box)).toBeGreaterThan((await top(card)) + 100);
+  });
+
+  test("basketball is one row on a desktop too, its box three numbers to a line", async ({
+    page,
+  }) => {
+    await open(page, "/basketball/seasons/2011-12");
+    const top = async (of: Locator) => (await of.boundingBox())?.y ?? Number.NaN;
+    const card = panel(page).locator("h3", { hasText: "מאזן" }).locator("xpath=../..");
+    const box = panel(page).locator("ul", { hasText: "ריבאונדים" });
+    const rows = () =>
+      box
+        .locator("> li")
+        .evaluateAll((all) => new Set(all.map((li) => li.getBoundingClientRect().top)).size);
+    const cells = await box.locator("> li").count();
+    expect(cells).toBeGreaterThan(3);
+    expect(Math.abs((await top(box)) - (await top(card)))).toBeLessThan(2);
+    expect(await rows()).toBe(Math.ceil(cells / 3));
+    // The balance bar has football's mark, at half of the games.
+    expect(await markOffCentre(card.locator("> div").nth(1))).toBeLessThan(1);
+    expect(await sideways(page)).toBeLessThanOrEqual(0);
+    await page.setViewportSize({ width: 768, height: 900 });
+    expect(await top(box)).toBeGreaterThan((await top(card)) + 100);
+    expect(await rows()).toBe(1);
+  });
+
+  test("volleyball's balance bar has the mark at its middle, football's has none", async ({
+    page,
+  }) => {
+    const bar = () =>
+      page
+        .locator(`${SECTION} h3:visible`, { hasText: "מאזן" })
+        .locator("xpath=../following-sibling::div[1]");
+    await open(page, "/volleyball/seasons/1976-77");
+    expect(await markOffCentre(bar())).toBeLessThan(1);
+    await open(page, "/football/seasons/1976-77");
+    await expect(bar().locator("> span")).toHaveCount(0);
   });
 
   test("have no accessibility finding", async ({ page }) => {

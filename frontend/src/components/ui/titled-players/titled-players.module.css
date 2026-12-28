@@ -2,6 +2,8 @@
 .block {
   --show-all-color: var(--color-fg-inverse-accent);
   --legend-line: var(--color-fg-inverse-accent);
+  --legend-sign: 44px;
+  --legend-gap: var(--space-2);
   overflow: hidden;
   border: 1px solid var(--color-border-inverse-soft);
   border-radius: var(--radius-md);
@@ -32,8 +34,17 @@
   font-size: var(--text-body);
 }
 
+/* The legend's window is white, where silver fades: each cup stands on a tile of the cabinet's blue,
+   with no shadow (at this size it only blurs the drawing). */
 .legend-cup {
-  --cup-size: 30px; /* px-ok: a drawn size */
+  --cup-size: 34px; /* px-ok: a drawn size */
+  --cup-filter: none;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: var(--radius-sm);
+  background: var(--color-cabinet-back);
 }
 
 /* The leader. On a phone his cups are under him, from 48rem at the row's end. */
@@ -88,11 +99,12 @@
   font-size: var(--text-small);
 }
 
+/* Two even columns on a phone, so the cups stand one under the other. */
 .won {
-  display: flex;
+  display: grid;
   flex: 1 1 100%;
-  flex-wrap: wrap;
-  gap: var(--space-3) var(--space-5);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
 }
 
 .kind {
@@ -182,9 +194,9 @@
   }
 }
 
-/* Open: the room of the six rows it had closed, so opening only turns the scroll on. */
+/* Open: the room of the rows it had closed (two in a line from 48rem), so opening only turns the scroll on. */
 .box {
-  max-block-size: calc((var(--row) + 1px) * 6);
+  max-block-size: calc((var(--row) + 1px) * var(--closed));
   overflow-y: auto;
 }
 
@@ -204,14 +216,6 @@
   font-size: var(--text-small);
 }
 
-.note {
-  margin: 0;
-  padding: var(--space-2) var(--space-4) var(--space-4);
-  color: var(--color-fg-inverse-secondary);
-  font-size: var(--text-small);
-  line-height: var(--line-reading);
-}
-
 @media (min-width: 48rem) {
   .stage {
     padding-inline: var(--space-6);
@@ -227,8 +231,11 @@
   }
 
   .won {
+    display: flex;
     flex: 0 1 auto;
+    flex-wrap: wrap;
     justify-content: flex-end;
+    gap: var(--space-3) var(--space-5);
   }
 
   .rows {
@@ -240,7 +247,7 @@
   }
 
   .box {
-    max-block-size: calc((var(--row) + 1px) * 3);
+    max-block-size: calc((var(--row) + 1px) * var(--closed-pairs));
   }
 }
 

@@ -115,6 +115,7 @@ html:has(.panel:popover-open) {
 
 .entries {
   display: grid;
+  gap: var(--legend-gap, 0);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -122,7 +123,7 @@ html:has(.panel:popover-open) {
 
 .entry {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
+  grid-template-columns: var(--legend-sign, 28px) minmax(0, 1fr);
   align-items: center;
   gap: var(--space-3);
   min-block-size: 36px;

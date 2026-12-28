@@ -1,6 +1,6 @@
 # Opponent page: `/<sport>/opponents/<id>`
 
-The reader sees "us against them": a hero, the collectibles, the record by competition and place, the games worth remembering and every game. Official games only, the yellow box included; one request (`api.md`). Design A of four, chosen by the owner 2026-12-25 (D141, D142).
+The reader sees "us against them": a hero, a table of contents (T38's block; the sections of the chosen name), the collectibles, the record by competition and place, the games worth remembering and every game. Official games only, the yellow box included; one request (`api.md`). Design A of four, chosen by the owner 2026-12-25 (D141, D142).
 
 - **One page per group of names** (D140): the address ID is the group's. A member ID that is not the group's is a 404, so a club never has two pages. The wiki's groups join different clubs (`הכח רמת גן` with `מכבי רמת עמידר`), so the **name toggle** ("כל השמות" first, then each name with its games) tells them apart; only a club with several names has one.
 - **The toggle changes** the box, facts, record table, memory games and games table; not the `<h1>` (the latest name), the country or the collectibles. The country is the only place line: the mockup's city was invented.
@@ -14,10 +14,11 @@ The reader sees "us against them": a hero, the collectibles, the record by compe
 - **Back keeps** the chosen name and rows (`useVisitState`, not the address, so a new link starts clean) and the table's place. An empty choice scrolls the games table back to the top (`ScrollRegion`'s `resetKey`; never on the first draw).
 - **The link "ל־N המשחקים ברשימה" is not an `#` link**: `ui/jump.ts` scrolls and focuses the title and leaves the address alone, because a `#` entry made Back stop on the page. `use-page-toc` uses it too.
 - **Phones:** the facts are three columns, the goals column is left out, the toggle scrolls sideways (the second name is cut at the edge on purpose, it shows there is more), the games table also scrolls sideways with its date column fixed.
-- **Scale:** the biggest club has 247 games: one page, no paging.
+- **Scale:** the biggest club has 247 games: one page, no paging until T116.
 
 ## Leaders, "שיאנים" (T60, T97, D182)
 
-Under "פריטי אספנות", above the balance table: T42's block (`pages/season.md`), bar section with no fold, official games only. It follows the chosen name (the whole group first); balance rows filter only the games. The block is remounted per name, with ids per view, so one name's tab or open rows never land on another's; a new name starts at "כל הרשמיים". No list for the name: no section.
+Under "פריטי אספנות", above the balance table: T42's block (`pages/season.md`), bar section with no fold, official games only. It follows the chosen name (the whole group first); balance rows filter only the games. The block is remounted per name, with ids per view, so one name's tab or open rows never land on another's; a new name starts at "כל הרשמיים". No "לפי N משחקים" under a list (owner, 2026-12-28), unlike the season page. No list for the name: no section.
+
 - **Over 30 players:** the page holds 30; "הצג הכל" shows them at once and loads the rest, once. Meanwhile the foot says "טוענים את כל השחקנים…"; on failure (offline too) "הרשימה המלאה לא נטענה" and "נסו שוב", the 30 stay. Closing does not cancel the load. The full list is kept for the visit: opening again and Back ask nothing.
 - **Scale:** the longest list is 492 players, about 6.5 KB gzipped: plain rows, no virtual list.

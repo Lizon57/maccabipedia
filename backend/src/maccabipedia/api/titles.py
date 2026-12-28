@@ -25,7 +25,7 @@ from maccabipedia.domain import shelf, titles
 from maccabipedia.domain.models import Competition, Game
 from maccabipedia.domain.season_slug import season_slug, season_years
 
-LATEST = 7  # the titles listed under "התואר האחרון"
+LATEST = 5  # the titles listed under "התואר האחרון"
 
 
 @dataclass(frozen=True)

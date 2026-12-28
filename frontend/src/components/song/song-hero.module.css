@@ -43,6 +43,11 @@
   font-weight: var(--weight-regular);
 }
 
+.in-row {
+  display: inline-block;
+  margin-inline-start: var(--space-3);
+}
+
 .same {
   margin: 0;
   color: var(--color-fg-inverse);
@@ -61,6 +66,11 @@
 }
 
 @media (min-width: 48rem) {
+  .in-row {
+    display: block;
+    margin-inline-start: 0;
+  }
+
   .row {
     padding-block: var(--space-5) var(--space-6);
   }

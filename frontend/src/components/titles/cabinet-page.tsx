@@ -3,7 +3,6 @@ import { PhotoBand } from "@/components/ui/banner/photo-band";
 import { BRANCH_ICON } from "@/components/ui/branch-icons";
 import { Cup, CupDefs } from "@/components/ui/cup";
 import { PageColumn } from "@/components/ui/page-column";
-import { pill } from "@/components/ui/pill";
 import { TitledPlayers } from "@/components/ui/titled-players/titled-players";
 import type { CrumbItem } from "@/lib/crumbs";
 import { cx } from "@/lib/cx";
@@ -94,22 +93,6 @@ export function CabinetPage({ cabinet, titled }: { cabinet: Cabinet; titled: Tit
               <TitledPlayers model={titled} level={2} />
             </div>
           )}
-          <nav className={styles.others} aria-label="ארונות של ענפים אחרים">
-            <span>עוד ארונות:</span>
-            {cabinet.others.map((other) => {
-              const OtherBall = BRANCH_ICON[other.sport];
-              return (
-                <Link
-                  key={other.sport}
-                  href={other.href}
-                  className={cx(pill("navy"), styles["other-link"])}
-                >
-                  {other.label}
-                  <OtherBall size={18} />
-                </Link>
-              );
-            })}
-          </nav>
         </PageColumn>
       </div>
     </>

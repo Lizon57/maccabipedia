@@ -59,7 +59,6 @@ export type Detail = { label: string; value: string };
 export type SubRow = { key: string; label: string; cells: Cell[] };
 
 export type PeriodRow = {
-  type: "period";
   key: string;
   /** "תקופה שנייה". */
   label: string;
@@ -70,7 +69,6 @@ export type PeriodRow = {
 };
 
 export type SeasonGroup = {
-  type: "season";
   key: string;
   label: string;
   /** null: no page to lead to. */
@@ -83,6 +81,9 @@ export type SeasonGroup = {
   cells: Cell[];
   rows: SubRow[];
 };
+
+/** The seasons under their period; one group with no period for a player of one spell. */
+export type PeriodSeasons = { period: PeriodRow | null; seasons: SeasonGroup[] };
 
 export type KindRow = {
   key: string;
@@ -115,7 +116,7 @@ export type PlayerModel = {
   titles: { heading: string; rows: TitleRow[] } | null;
   columns: ColumnDef[];
   total: Cell[];
-  seasonItems: (PeriodRow | SeasonGroup)[];
+  periodSeasons: PeriodSeasons[];
   kinds: KindRow[];
   opponents: { key: string; label: string; href: string | null; cells: Cell[] }[];
   opponentsNote: string | null;
@@ -281,7 +282,6 @@ function seasonGroup(
   open: boolean,
 ): SeasonGroup {
   return {
-    type: "season",
     key: `season-${season.season.id}`,
     label: season.season.label,
     href: links.season(sport, season.season.slug),
@@ -297,37 +297,30 @@ function seasonGroup(
   };
 }
 
-/** Newest period first; inside each its seasons newest first; a grey row above each period when
+/** Newest period first; inside each its seasons newest first. A period has a row of its own when
  * there are several. The very newest season starts open. */
-function seasonItemsOf(page: PlayerPage, columns: ColumnDef[]): (PeriodRow | SeasonGroup)[] {
-  const items: (PeriodRow | SeasonGroup)[] = [];
+function periodSeasonsOf(page: PlayerPage, columns: ColumnDef[]): PeriodSeasons[] {
   const several = page.periods.length > 1;
-  for (let i = page.periods.length - 1; i >= 0; i--) {
-    const period = page.periods[i];
-    if (period === undefined) continue;
-    if (several) {
+  const last = page.periods.length - 1;
+  return page.periods
+    .map((period, i): PeriodSeasons => {
       const years = yearsText(period);
-      items.push({
-        type: "period",
-        key: `period-${i}`,
-        label: periodRowText(i),
-        years: years.text,
-        yearsLtr: years.ltr,
-        cells: cellsOf(columns, period.total),
-      });
-    }
-    for (const season of [...period.seasons].reverse()) {
-      items.push(
-        seasonGroup(
-          page.sport,
-          season,
-          columns,
-          items.every((x) => x.type !== "season"),
-        ),
-      );
-    }
-  }
-  return items;
+      return {
+        period: several
+          ? {
+              key: `period-${i}`,
+              label: periodRowText(i),
+              years: years.text,
+              yearsLtr: years.ltr,
+              cells: cellsOf(columns, period.total),
+            }
+          : null,
+        seasons: [...period.seasons]
+          .reverse()
+          .map((season, at) => seasonGroup(page.sport, season, columns, i === last && at === 0)),
+      };
+    })
+    .reverse();
 }
 
 /** The profile icons he has, in the order of every list. */
@@ -363,7 +356,8 @@ function hasStar(cells: Cell[][]): boolean {
 export function playerModel(page: PlayerPage, today: string): PlayerModel {
   const columns = playerColumns(page.sport, isGoalkeeper(page));
   const titleCount = page.titles.reduce((sum, group) => sum + group.seasons.length, 0);
-  const seasonItems = seasonItemsOf(page, columns);
+  const periodSeasons = periodSeasonsOf(page, columns);
+  const seasons = periodSeasons.flatMap((group) => group.seasons);
   const kinds = KIND_ORDER.flatMap((kind) => {
     const row = page.kinds.find((k) => k.kind === kind);
     if (row === undefined) return [];
@@ -390,8 +384,9 @@ export function playerModel(page: PlayerPage, today: string): PlayerModel {
   const total = cellsOf(columns, page.total);
   const everyCell = [
     total,
-    ...seasonItems.map((item) => item.cells),
-    ...seasonItems.flatMap((item) => (item.type === "season" ? item.rows.map((r) => r.cells) : [])),
+    ...periodSeasons.flatMap(({ period }) => (period === null ? [] : [period.cells])),
+    ...seasons.map((season) => season.cells),
+    ...seasons.flatMap((season) => season.rows.map((row) => row.cells)),
     ...kinds.flatMap((k) => [k.cells, ...k.rows.map((r) => r.cells)]),
     ...opponents.map((o) => o.cells),
   ];
@@ -434,7 +429,7 @@ export function playerModel(page: PlayerPage, today: string): PlayerModel {
         : { heading: titlesCountText(titleCount), rows: titleRowsOf(page.titles) },
     columns,
     total,
-    seasonItems,
+    periodSeasons,
     kinds,
     opponents,
     opponentsNote:

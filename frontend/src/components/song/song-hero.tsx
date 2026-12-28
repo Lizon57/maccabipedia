@@ -1,6 +1,7 @@
 import { FactsList } from "@/components/ui/facts-list";
 import { HeroBand } from "@/components/ui/hero-band";
 import type { SongPage } from "@/lib/api/types";
+import { cx } from "@/lib/cx";
 import {
   type Fact,
   KIND_LABEL,
@@ -15,13 +16,14 @@ import styles from "./song-hero.module.css";
 
 export const SONG_TITLE_ID = "song-title";
 
-function FactValue({ fact }: { fact: Fact }) {
+/** `alone`: the last of an odd number, which has the row on a phone: its lines go into one. */
+function FactValue({ fact, alone }: { fact: Fact; alone: boolean }) {
   return (
     <>
       <PieceView piece={fact.main} />
       {fact.below.map((piece, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: a fixed list
-        <span key={index} className={styles.below}>
+        <span key={index} className={cx(styles.below, alone && styles["in-row"])}>
           <PieceView piece={piece} />
         </span>
       ))}
@@ -34,9 +36,9 @@ function FactValue({ fact }: { fact: Fact }) {
 export function SongHero({ page }: { page: SongPage }) {
   const { main, sub } = splitName(page.name);
   const same = sameTune(page);
-  const items = songFacts(page).map((fact) => ({
+  const items = songFacts(page).map((fact, index, all) => ({
     label: fact.label,
-    value: <FactValue fact={fact} />,
+    value: <FactValue fact={fact} alone={index === all.length - 1 && index % 2 === 0} />,
   }));
   const hasFacts = items.length > 0;
   return (

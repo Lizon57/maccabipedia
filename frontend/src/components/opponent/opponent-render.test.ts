@@ -68,7 +68,7 @@ describe("the leaders block", () => {
     const out = render();
     const tiles = out.indexOf("כרזות משחק");
     const leaders = out.indexOf('id="opponent-leaders-heading"');
-    const balance = out.indexOf("מאזן");
+    const balance = out.indexOf('id="opponent-balance"');
     expect(tiles).toBeGreaterThan(-1);
     expect(leaders).toBeGreaterThan(tiles);
     expect(balance).toBeGreaterThan(leaders);

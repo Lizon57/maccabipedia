@@ -30,6 +30,11 @@ export function Results({ matches, filters, pictureOf }: Props) {
   const shown = matches.slice(0, filters.show);
   const left = matches.length - shown.length;
   const next = shown.length === 0 ? null : matches[shown.length];
+  const without = {
+    season: filters.season !== null,
+    sport: filters.sport !== null,
+    organisation: filters.org !== null,
+  };
   const more = paths.songs(
     withFilters(filters, {
       show: filters.show === FIRST_SHOWN ? FIRST_SHOWN + MORE_SHOWN : filters.show + MORE_SHOWN,
@@ -57,12 +62,7 @@ export function Results({ matches, filters, pictureOf }: Props) {
         <ul className={styles.grid}>
           {shown.map((song) => (
             <li key={song.id}>
-              <SongCard
-                song={song}
-                picture={pictureOf(song)}
-                id={cardId(song)}
-                showSeason={filters.season === null}
-              />
+              <SongCard song={song} picture={pictureOf(song)} id={cardId(song)} without={without} />
             </li>
           ))}
         </ul>

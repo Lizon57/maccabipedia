@@ -7,11 +7,9 @@ import { cx } from "@/lib/cx";
 import { BALANCE_COLUMNS, BALANCE_TITLE, PICK_HINT, toGamesText } from "@/lib/labels";
 import { choiceText } from "@/lib/opponent/choice";
 import type { BalanceCells, BalanceRow } from "@/lib/opponent/model";
-import { GAMES_HEADING } from "./games-table";
+import { BALANCE_HEADING, GAMES_HEADING } from "@/lib/opponent/section-ids";
 import { useOpponent } from "./opponent-scope";
 import styles from "./record-table.module.css";
-
-export const BALANCE_HEADING = "opponent-balance";
 
 function Cells({ cells, hasDraw }: { cells: BalanceCells; hasDraw: boolean }) {
   return (

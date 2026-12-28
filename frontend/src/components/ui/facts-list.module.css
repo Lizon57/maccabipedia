@@ -50,7 +50,16 @@
   overflow-wrap: anywhere;
 }
 
+/* Two columns and one fact left over: it has the whole row. */
+.last-row .fact:last-child {
+  grid-column: 1 / -1;
+}
+
 @media (min-width: 48rem) {
+  .last-row .fact:last-child {
+    grid-column: auto;
+  }
+
   .list {
     grid-template-columns: repeat(var(--facts-cols-wide), minmax(0, 1fr));
   }

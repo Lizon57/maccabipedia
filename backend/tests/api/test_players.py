@@ -139,7 +139,7 @@ def test_the_most_titled_have_every_official_title_of_a_season_they_played_in(
     assert [(p.name, p.titles) for p in found.players] == [
         (STRIKER, 3),
         (KEEPER, 2),
-        *((f"מחליף 0{number}", 1) for number in range(1, 6)),
+        *((f"מחליף 0{number}", 1) for number in range(1, 4)),
     ]
     striker = found.players[0]
     assert [(c.cup, c.count) for c in striker.cups] == [
@@ -150,7 +150,7 @@ def test_the_most_titled_have_every_official_title_of_a_season_they_played_in(
     assert (striker.first_year, striker.last_year, striker.current) == (1976, 2021, True)
     everyone = sample_store.player_titles(Sport.FOOTBALL, everyone=True)
     assert (everyone.count, len(everyone.players)) == (35, 35)
-    assert everyone.players[:7] == found.players
+    assert everyone.players[:5] == found.players
 
 
 def test_a_promotion_is_on_the_player_page_and_not_among_the_most_titled(

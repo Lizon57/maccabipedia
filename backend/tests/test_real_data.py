@@ -13,13 +13,14 @@ from pathlib import Path
 
 import pytest
 
+from maccabipedia.api.players import TITLED_TOP
 from maccabipedia.api.schemas.common import SEASON_SLUG_PATTERN, GameSummary
 from maccabipedia.api.schemas.game import GameDetail
 from maccabipedia.api.schemas.player import CareerTotals, PlayerPage
 from maccabipedia.api.schemas.season import SeasonGames
 from maccabipedia.api.schemas.song import SongPage
 from maccabipedia.api.store.static import StaticStore
-from maccabipedia.api.titles import wins_of
+from maccabipedia.api.titles import LATEST, wins_of
 from maccabipedia.cargo.config import SPORTS
 from maccabipedia.dataset.tables.same_club import SAME_CLUB
 from maccabipedia.domain import titles
@@ -697,7 +698,7 @@ def test_every_collectible_count_is_what_the_items_say_and_every_item_season_has
 
 def test_every_titles_shelf_adds_up_and_no_two_titles_share_a_game(walk: Walk) -> None:
     page = walk.store.titles()
-    assert len(page.latest) == 7
+    assert len(page.latest) == LATEST
     for order, sport in enumerate(page.sports):
         assert sport.count == sum(len(g.wins) for g in sport.groups), sport.sport.value
         assert [len(g.wins) for g in sport.groups] == sorted(
@@ -832,7 +833,7 @@ def test_the_most_titled_players_have_the_titles_of_their_pages(walk: Walk) -> N
         found = walk.store.player_titles(sport, everyone=True)
         assert {p.id: p.titles for p in found.players} == expected, sport.value
         assert found.count == len(found.players), sport.value
-        assert walk.store.player_titles(sport, everyone=False).players == found.players[:7]
+        assert walk.store.player_titles(sport, everyone=False).players == found.players[:TITLED_TOP]
         counts = [p.titles for p in found.players]
         assert counts == sorted(counts, reverse=True), sport.value
         for player in found.players:

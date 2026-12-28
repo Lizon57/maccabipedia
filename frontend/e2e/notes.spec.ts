@@ -12,6 +12,16 @@ const panel = (page: Page) => page.getByRole("dialog", { name: "הערות במ�
 /** The notes in the margin: hidden from assistive technology, so found by their element. */
 const margin = (page: Page) => page.locator("main ul[aria-hidden='true'] > li");
 
+/** Waits until the notes of the margin, which slide in, stand in their places. */
+const arrived = async (page: Page) => {
+  await margin(page).first().waitFor();
+  await margin(page).evaluateAll((all) =>
+    Promise.all(
+      all.flatMap((note) => note.getAnimations({ subtree: true }).map((one) => one.finished)),
+    ).then(() => undefined),
+  );
+};
+
 /** Puts a number in the middle of the window. */
 const show = (page: Page, number: number) =>
   mark(page, number).evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
@@ -90,13 +100,11 @@ for (const [name, path] of [
       expect(box.width).toBeGreaterThan(120);
       expect(box.y + box.height).toBeLessThanOrEqual(900);
       // Its words show, not only the number, and under the mouse all of them do, clear of the header.
-      const words = note.locator("> span");
       const sentence = await page.locator(`${LIST} li`).first().locator("span").innerText();
-      await expect(words.nth(1)).toBeVisible();
-      await expect(words.nth(1)).toHaveText(sentence);
+      await expect(note.getByText(sentence)).toBeVisible();
       await note.hover();
-      await expect(words.nth(2)).toBeVisible();
-      const whole = await words.nth(2).boundingBox();
+      await expect(note.getByText(sentence)).toBeVisible();
+      const whole = await note.boundingBox();
       const header = await page.locator("header").evaluate((el) => {
         // The slim header's box is taller than what it draws: the root's padding is what it covers.
         const covered = getComputedStyle(document.documentElement).scrollPaddingBlockStart;
@@ -138,21 +146,143 @@ test("a narrow margin shows the number alone, and the whole note under the mouse
   }
 });
 
-test("at the top of a narrow margin the whole note opens downwards, clear of the header", async ({
+test("in a narrow margin the note opens round its number: down, clear of the header, or up at the window's end", async ({
   browser,
 }) => {
   const { page, close } = await onScreen(browser, 1280);
   try {
+    const note = margin(page).filter({ hasText: /^1/ });
+    const number = note.locator("> span").first();
+    const text = note.locator("> span").last();
     await open(page, await gamePath("football", 8254));
     await show(page, 1);
-    const note = margin(page).filter({ hasText: /^1/ });
+    await arrived(page);
+    const before = await number.boundingBox();
     await note.hover();
-    const whole = note.locator("> span").nth(2);
-    await expect(whole).toBeVisible();
-    const top = (await whole.boundingBox())?.y ?? -1;
-    expect(top).toBeGreaterThanOrEqual(((await note.boundingBox())?.y ?? 0) - 1);
+    await expect(text).toBeVisible();
+    expect(await number.boundingBox()).toEqual(before);
+    const header = await page.evaluate(
+      () =>
+        Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockStart) - 24,
+    );
+    expect((await note.boundingBox())?.y ?? 0).toBeGreaterThanOrEqual(header);
+
+    // Under the contents of a season page the whole note stays in the window, however short it is
+    for (const height of [900, 500, 420]) {
+      await page.setViewportSize({ width: 1280, height });
+      await open(page, SEASON);
+      await show(page, 1);
+      await arrived(page);
+      await note.hover();
+      await expect(text).toBeVisible();
+      const box = await note.boundingBox();
+      expect((box?.y ?? 0) + (box?.height ?? 0), `at ${height}`).toBeLessThanOrEqual(height);
+      await page.mouse.move(600, 100);
+    }
   } finally {
     await close();
+  }
+});
+
+test("a note is whole where the window has room, else cut to two lines or more, and whole under the mouse", async ({
+  browser,
+}) => {
+  const { page, close } = await onScreen(browser, 1536);
+  try {
+    // A window that shows several notes at once.
+    await page.setViewportSize({ width: 1536, height: 1600 });
+    await open(page, SEASON);
+    await show(page, 3);
+    await expect.poll(() => margin(page).count()).toBeGreaterThan(2);
+    await arrived(page);
+    const read = () =>
+      margin(page).evaluateAll((all) =>
+        all.map((note) => {
+          const { top, bottom } = note.getBoundingClientRect();
+          const text = note.lastElementChild as HTMLElement;
+          const lines = text.clientHeight / Number.parseFloat(getComputedStyle(text).lineHeight);
+          return {
+            box: { top, bottom },
+            lines: Math.round(lines),
+            cut: text.scrollHeight > text.clientHeight + 1,
+          };
+        }),
+      );
+    const whole = await read();
+    expect(whole.filter((note) => note.cut)).toEqual([]);
+    expect(whole.some((note) => note.lines > 2)).toBe(true);
+    await margin(page).first().hover();
+    expect(await read()).toEqual(whole);
+    await page.mouse.move(600, 300);
+
+    // Less room than they need: the list pushed down to 60px short of it.
+    const missing = 60;
+    const start = whole[0]?.box.top ?? 0;
+    const height = (whole.at(-1)?.box.bottom ?? 0) - start;
+    await page.addStyleTag({
+      content: `main ul[aria-hidden="true"] { padding-block-start: ${1600 - 8 - start - height + missing}px !important; }`,
+    });
+    await page.setViewportSize({ width: 1537, height: 1600 });
+    await expect.poll(async () => (await read()).some((note) => note.cut)).toBe(true);
+    const before = await read();
+    const edge = ((await margin(page).first().boundingBox())?.x ?? 0) + 40;
+    for (const note of before) if (note.cut) expect(note.lines).toBeGreaterThanOrEqual(2);
+    expect(before.at(-1)?.box.bottom).toBeLessThanOrEqual(1600);
+    for (const [index, was] of before.entries()) {
+      const y = (was.box.top + was.box.bottom) / 2;
+      await page.mouse.move(edge, y);
+      const now = await read();
+      expect(now[index]?.cut).toBe(false);
+      if (!was.cut) expect(now).toEqual(before);
+      // It stays under the mouse, and in the window with all the others.
+      expect(now[index]?.box.top).toBeLessThan(y);
+      expect(now[index]?.box.bottom).toBeGreaterThan(y);
+      expect(now.at(-1)?.box.bottom).toBeLessThanOrEqual(1600);
+      await page.mouse.move(600, 300);
+      expect(await read()).toEqual(before);
+    }
+  } finally {
+    await close();
+  }
+});
+
+test("a note that scrolls away from under the mouse does not come back open", async ({
+  browser,
+}) => {
+  const { page, close } = await onScreen(browser, 1600);
+  try {
+    await open(page, SEASON);
+    await show(page, 1);
+    await arrived(page);
+    const first = margin(page).filter({ hasText: /^1/ });
+    await first.hover();
+    await expect(first).toHaveAttribute("data-open", "true");
+    await page.evaluate(() => window.scrollTo({ top: 1e6, behavior: "instant" }));
+    await expect(first).toHaveCount(0);
+    await page.mouse.move(700, 300);
+    await show(page, 1);
+    await expect(first).toBeVisible();
+    await expect(first).not.toHaveAttribute("data-open");
+  } finally {
+    await close();
+  }
+});
+
+test("the contents' lines and the notes under them start at one edge", async ({ browser }) => {
+  for (const width of [1536, 1920]) {
+    const { page, close } = await onScreen(browser, width);
+    try {
+      await open(page, SEASON);
+      await show(page, 1);
+      await arrived(page);
+      const lines = page.getByRole("navigation", { name: "תוכן עניינים" }).locator("ol").first();
+      const list = await lines.boundingBox();
+      const note = await margin(page).first().boundingBox();
+      if (list === null || note === null) throw new Error("not drawn");
+      expect(list.x + list.width, `at ${width}`).toBeCloseTo(note.x + note.width, 0);
+    } finally {
+      await close();
+    }
   }
 });
 
@@ -199,6 +329,41 @@ test("the list has every number of the page, once each and in reading order", as
   expect(numbers.length).toBeGreaterThan(1);
   expect(numbers).toEqual(numbers.map((_, index) => String(index + 1)));
   await expect(page.locator(`${LIST} li`)).toHaveCount(numbers.length);
+});
+
+test("with a mouse the list stands in two columns, its notes close; on a phone one, close too", async ({
+  browser,
+}) => {
+  const boxes = (page: Page) =>
+    page.locator(`${LIST} li`).evaluateAll((all) =>
+      all.map((note) => {
+        const { left, top, bottom } = note.getBoundingClientRect();
+        return { left, top, bottom };
+      }),
+    );
+  for (const width of [1280, 390]) {
+    const { page, close } = await onScreen(browser, width);
+    try {
+      await open(page, SEASON);
+      const columns = new Set((await boxes(page)).map(({ left }) => Math.round(left)));
+      expect(columns.size, `at ${width}`).toBe(width === 390 ? 1 : 2);
+      // No more between two notes than half a line, though a phone's number takes a 24px press.
+      const rows = await boxes(page);
+      const [one, two] = rows;
+      if (one === undefined || two === undefined) throw new Error("two notes");
+      expect(two.top - one.bottom, `at ${width}`).toBeLessThanOrEqual(10);
+      const gaps = await page.locator(`${LIST} li a`).evaluateAll((all) =>
+        all.map((link) => {
+          const own = link.getBoundingClientRect();
+          const press = getComputedStyle(link, "::before");
+          return own.height - Number.parseFloat(press.top) - Number.parseFloat(press.bottom);
+        }),
+      );
+      expect(Math.min(...gaps)).toBeGreaterThanOrEqual(24);
+    } finally {
+      await close();
+    }
+  }
 });
 
 test("on paper only the list is left", async ({ browser }) => {

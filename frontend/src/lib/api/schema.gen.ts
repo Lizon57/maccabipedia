@@ -253,7 +253,7 @@ export interface paths {
         };
         /**
          * Get Player Titles
-         * @description The first 7, for the players portal and the trophy cabinet (T93).
+         * @description The first 5, for the players portal and the trophy cabinet (T93).
          */
         get: operations["get_player_titles"];
         put?: never;
@@ -1526,7 +1526,7 @@ export interface components {
         };
         /**
          * PlayerTitles
-         * @description The sport's most titled players: the first 7, or everyone.
+         * @description The sport's most titled players: the first 5, or everyone.
          */
         PlayerTitles: {
             sport: components["schemas"]["Sport"];
@@ -2984,4 +2984,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "21276eb05b47b8ee2c8646a8220b1ad2d1a5de286d6738d48236ff3b4dffbeb9";
+export const OPENAPI_SHA256 = "ece192bff00bcb8b867f571eb66687d3bd89f370f94d22031fd2d3fddabbbdff";

@@ -584,7 +584,7 @@
     "/api/sports/{sport}/players/titles": {
       "get": {
         "summary": "Get Player Titles",
-        "description": "The first 7, for the players portal and the trophy cabinet (T93).",
+        "description": "The first 5, for the players portal and the trophy cabinet (T93).",
         "operationId": "get_player_titles",
         "parameters": [
           {
@@ -3965,7 +3965,7 @@
           "players"
         ],
         "title": "PlayerTitles",
-        "description": "The sport's most titled players: the first 7, or everyone."
+        "description": "The sport's most titled players: the first 5, or everyone."
       },
       "Record": {
         "properties": {

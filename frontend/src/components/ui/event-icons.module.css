@@ -1,5 +1,5 @@
-/* Icons of the game boxscore (T15). Every colour is a role. The red card is the one red on the
-   site (D77 exception): --color-card-red is read here and nowhere else (no-red.test.ts). */
+/* Icons of the game boxscore (T15). Every colour is a role. The red card is one of the two
+   reds on the site (D77): --color-card-red is read here and nowhere else (no-red.test.ts). */
 .icon {
   display: inline-block;
   flex: none;

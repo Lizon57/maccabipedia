@@ -26,7 +26,7 @@ export type TitledModel = {
   countText: string;
   /** The kinds of cup somebody has, for the drawings and the legend. */
   cups: { cup: CupName; name: string }[];
-  /** The first one stands on the stage. */
+  /** The closed block's, the first one on the stage. */
   rows: TitledRow[];
   /** The API's address of everyone, asked when the block is opened; null when `rows` is everyone. */
   fullList: string | null;
@@ -51,15 +51,13 @@ export function titledRows(answer: PlayerTitles): TitledRow[] {
 /** Null when nobody of the sport has a title: no block then. */
 export function titledModel(answer: PlayerTitles): TitledModel | null {
   if (answer.players.length === 0) return null;
+  const rows = titledRows(answer);
   return {
     sport: answer.sport,
     id: `titled-${answer.sport}`,
     countText: wonTitleText(answer.count),
     cups: answer.cups.map((cup) => ({ cup, name: cupName(answer.sport, cup) })),
-    rows: titledRows(answer),
-    fullList:
-      answer.count > answer.players.length
-        ? `/api/sports/${answer.sport}/players/titles/all`
-        : null,
+    rows,
+    fullList: answer.count > rows.length ? `/api/sports/${answer.sport}/players/titles/all` : null,
   };
 }

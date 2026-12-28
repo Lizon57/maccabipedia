@@ -31,6 +31,15 @@ describe("FactsList", () => {
     expect(html(facts(3), 3)).toContain("--facts-cols-phone:3");
   });
 
+  it("gives the odd fact of two columns the whole row", () => {
+    const facts = (count: number) =>
+      Array.from({ length: count }, (_, index) => ({ label: `עובדה ${index}`, value: index }));
+    expect(html(facts(3))).toContain("last-row");
+    expect(html(facts(4))).not.toContain("last-row");
+    expect(html(facts(1))).not.toContain("last-row");
+    expect(html(facts(3), 3)).not.toContain("last-row");
+  });
+
   it("draws nothing when no fact is known", () => {
     expect(html([{ label: "שעה", value: null }])).toBe("");
   });

@@ -133,6 +133,16 @@ describe("tablesModel", () => {
     ]);
     const texts = m?.tables[0]?.groups[0]?.rows[0]?.[3];
     expect(texts).toEqual(["10", "5", "0", "3", "2,333:2,110", "\u22127", null]);
+    // Four digits a side: in basketball and volleyball the colon has a space that never breaks
+    const long = [row(1, { maccabi: true, scored: 1586, conceded: 1728 })];
+    for (const [sport, text] of [
+      ["basketball", "1,586\u00a0:\u00a01,728"],
+      ["volleyball", "1,586\u00a0:\u00a01,728"],
+      ["football", "1,586:1,728"],
+    ] as const) {
+      const cells = model([table({ rows: long })], sport)?.tables[0]?.groups[0]?.rows[0]?.[3];
+      expect(cells?.[4]).toBe(text);
+    }
     const plus = model([table({ rows: [row(1, { difference: 50 }), row(2, { difference: 0 })] })]);
     const rows = plus?.tables[0]?.groups[0]?.rows ?? [];
     expect(rows.map((r) => r[3][5])).toEqual(["+50", "0"]);
@@ -170,7 +180,10 @@ describe("tablesModel", () => {
     const open = model([
       table({ rows: [row(1), row(2), row(3)], groups: [group(1, "relegated")] }),
     ]);
-    expect(open?.tables[0]?.groups.map((g) => g.heading)).toEqual([null, "ירדו ליגה"]);
+    expect(open?.tables[0]?.groups.map((g) => [g.heading, g.relegated])).toEqual([
+      [null, undefined],
+      ["ירדו ליגה", true],
+    ]);
   });
 
   it("words the headings of a finished and of a running season", () => {

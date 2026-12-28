@@ -212,8 +212,12 @@ function viewModel(
     })),
     total: { key: "total", label: TOTAL_ROW_LABEL, cells: cells(view.record) },
     noResult: view.record.no_result > 0 ? noResultText(view.record.no_result) : null,
-    leaders: leadersModel(view.leaders, page.sport, `${LEADERS_PREFIX}-v${index}`, (kind, stat) =>
-      leaderListAddress(page, view.name, kind, stat),
+    leaders: leadersModel(
+      view.leaders,
+      page.sport,
+      `${LEADERS_PREFIX}-v${index}`,
+      (kind, stat) => leaderListAddress(page, view.name, kind, stat),
+      false, // the owner's choice (2026-12-28)
     ),
     memory:
       memory === null

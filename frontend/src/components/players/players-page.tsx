@@ -3,6 +3,7 @@ import { Banner } from "@/components/ui/banner/banner";
 import { BRANCH_ICON } from "@/components/ui/branch-icons";
 import { PageColumn } from "@/components/ui/page-column";
 import { pill } from "@/components/ui/pill";
+import { tabStrip } from "@/components/ui/tab-strip";
 import type { CurrentSquad, PlayerLeaders, PlayerList, PlayerTitles } from "@/lib/api/types";
 import type { CrumbItem } from "@/lib/crumbs";
 import { cx } from "@/lib/cx";
@@ -66,14 +67,14 @@ export function PlayersPage({ filters, content }: Props) {
             })}
           </nav>
         </div>
-        <nav aria-label={PLAYERS_TABS_LABEL} className={styles.tabs}>
+        <nav aria-label={PLAYERS_TABS_LABEL} className={tabStrip.list}>
           {TABS.map((each) => (
             <Link
               key={each}
               href={paths.players({ sport, tab: each })}
               scroll={false}
               aria-current={each === tab ? "page" : undefined}
-              className={styles.tab}
+              className={tabStrip.tab}
             >
               {PLAYERS_TAB_LABEL[each]}
             </Link>

@@ -39,6 +39,7 @@
   --white: #ffffff;
   --black: #000000;
 
-  /* The one red on the site: the red card icon (D77 exception, T15). Not a ramp. */
+  /* The one red on the site: the red card icon (T15) and the relegation line of the season tables
+     (D77 exceptions). Not a ramp. */
   --card-red: #d32f2f;
 }

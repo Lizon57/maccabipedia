@@ -39,10 +39,11 @@ describe("SongView, a song with everything", () => {
     expect(out).not.toContain('href="#note-ref-2"');
   });
 
-  it("leads a footnote mark to its source and back", () => {
-    expect(out).toContain('id="source-ref-1" href="#source-1"');
-    expect(out).toContain('id="source-1"');
-    expect(out).toContain('href="#source-ref-1"');
+  it("numbers a source on from the notes of the lines, in the same list with its link", () => {
+    expect(out).toContain('id="note-ref-3" href="#note-3"');
+    expect(out).toContain('href="#note-ref-3"');
+    expect(count(out, 'https://example.com/s"')).toBe(1);
+    expect(out.indexOf('id="note-3"')).toBeGreaterThan(out.indexOf("חלק נוסף"));
   });
 
   it("has each video as a link, plays nothing and loads no player before a press", () => {

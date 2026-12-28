@@ -1,14 +1,13 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { FullListStatus, useFullList } from "@/components/ui/full-list";
 import { NameLink } from "@/components/ui/name-link";
+import { ChevronIcon } from "@/components/ui/page-toc/icons";
 import { ScrollRegion } from "@/components/ui/scroll-region";
 import { ShowAll } from "@/components/ui/show-all";
 import { getLeaderList } from "@/lib/api/browser";
 import { cx } from "@/lib/cx";
 import { formatNumber } from "@/lib/format";
-import { PLAYERS_NO_LEADERS } from "@/lib/labels";
 import { FIRST_ROWS, fullRows, type LeaderCardModel, rowsOf } from "@/lib/leaders";
 import styles from "./leader-card.module.css";
 
@@ -17,10 +16,8 @@ const readFull = async (address: string) => fullRows(await getLeaderList(address
 /** One list of the leaders: a navy head, 7 ranked rows and a foot. Open ("הצג הכל"), the rest scroll
  * inside the card, which keeps its size. A list the page sent only the first rows of is asked for
  * on the first opening, one request at a time; a failure keeps the rows there are. Open or not, and
- * the full list, are kept for the visit (Back). Without scripts the first rows show. `kinds` is a
- * row of its own under the head (the players portal's kinds of competition, T44): another card
- * handed in stands in the same place, so those buttons keep the focus. */
-export function LeaderCard({ card, kinds }: { card: LeaderCardModel; kinds?: ReactNode }) {
+ * the full list, are kept for the visit (Back). Without scripts the first rows show. */
+export function LeaderCard({ card }: { card: LeaderCardModel }) {
   const headingId = `${card.id}-title`;
   return (
     <div className={styles.card}>
@@ -30,8 +27,7 @@ export function LeaderCard({ card, kinds }: { card: LeaderCardModel; kinds?: Rea
         </h3>
         <span className={styles.count}>{card.countText}</span>
       </div>
-      {kinds}
-      <Rows key={card.id} card={card} headingId={headingId} />
+      <Rows card={card} headingId={headingId} />
     </div>
   );
 }
@@ -65,11 +61,12 @@ function Rows({ card, headingId }: { card: LeaderCardModel; headingId: string })
 
   return (
     <>
-      {rows.length === 0 ? (
-        <p className={styles.empty}>{PLAYERS_NO_LEADERS}</p>
-      ) : open && more ? (
+      {open && more ? (
         <ScrollRegion scrollKey={list.boxKey} className={styles.box} label={card.title}>
           {ranked}
+          <span className={styles.more} aria-hidden="true">
+            <ChevronIcon />
+          </span>
         </ScrollRegion>
       ) : (
         ranked

@@ -20,7 +20,10 @@
 | 6 | T81 | **The season's story (סיכום העונה).** The opening of the wiki's own season summary on the season page, for the 58 seasons that have one; the rest settled in mockups; no photos (T53, D27). | product | should | M | open |
 | 7 | T45 | **What the header info bar shows (פס הנתונים).** Agree with the owner which facts, per page and sport, then build; not the song page. | product | should | S | open |
 | 8 | T110 | **Link preview and home-screen icon (תצוגה בשיתוף ואייקון לנייד).** Our icon on a phone's home screen; title, line and picture when a page is shared. The owner picks the picture and the icon's background. | product | should | S | open |
-| 9 | T108 | **A shorter trophy cabinet on phones (ארון קצר בנייד).** A way past the endless scroll: today every cup (126 in basketball) comes before the most titled players and the other cabinets; mockups first. Phones only. | product | should | S | open |
+| 9 | T108 | **A shorter trophy cabinet on phones (ארון קצר בנייד).** A way past the endless scroll: today every cup (126 in basketball) comes before the most titled players; mockups first. Phones only. | product | should | S | open |
+| 10 | T112 | **Trophy pages in a light look (עמודי התארים בבהיר).** The three cabinets are dark while the whole site is light: mockups of a light version beside today's, the owner picks. | product | should | S | open |
+| 11 | T113 | **Doubles and three-title seasons (דאבלים ושלושה תארים בעונה).** Two sections on each trophy page, as in the wiki's "מאחורי המספרים": the seasons with league and State Cup, and those with three titles or more, each linking to its season; mockups first. No export. | product | should | S | open |
+| 12 | T114 | **Photo tiles on the players portal, one look for tabs (כרטיסי שחקנים עם תמונה ועיצוב אחיד ללשוניות).** The current squad's tiles get the player's photo and a corner number; "כל השחקנים" becomes tiles instead of a table; every tab of the site takes the portal tabs' look. Drawn 2026-12-28; the owner answers three questions first. | product | should | M | open |
 
 ## Done
 

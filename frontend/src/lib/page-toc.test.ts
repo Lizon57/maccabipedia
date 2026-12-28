@@ -41,6 +41,10 @@ describe("markedEntry", () => {
     expect(markedEntry(at(-500, null, 60, null), 800, true)).toBe("e2");
   });
 
+  it("marks the first of two sections that stand side by side", () => {
+    expect(markedEntry(at(-900, 100, 100, 700), 800, false)).toBe("e1");
+  });
+
   it("marks nothing when no place is on the page", () => {
     expect(markedEntry([], 800, false)).toBeNull();
     expect(markedEntry(at(null, null), 800, true)).toBeNull();

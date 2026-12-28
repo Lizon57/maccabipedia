@@ -6,6 +6,10 @@
 
 .icon {
   display: inline-block;
-  margin-inline-start: var(--space-1);
   vertical-align: -2px;
+}
+
+/* The hard space and no wrap keep the arrow on the last word's line. */
+.with-icon {
+  white-space: nowrap;
 }

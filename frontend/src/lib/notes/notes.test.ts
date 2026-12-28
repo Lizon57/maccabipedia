@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { marginLines, marginNumbers, noteView, numberNotes } from "./notes";
+import { marginNumbers, noteView, numberNotes } from "./notes";
 import { gameNotes, seasonNotes } from "./placeholder";
 
 describe("numberNotes", () => {
@@ -46,13 +46,11 @@ describe("noteView", () => {
   });
 });
 
-it("gives each note fewer lines the more of them there are", () => {
-  expect([1, 2, 3, 4, 9].map(marginLines)).toEqual([6, 3, 2, 1, 1]);
-});
-
 it("keeps five notes in the margin, the new ones always among them", () => {
   expect(marginNumbers([1, 2, 3], [2])).toEqual([1, 2, 3]);
   expect(marginNumbers([1, 2, 3, 4, 5, 6, 7], [1])).toEqual([1, 4, 5, 6, 7]);
+  // the pressed one always shows, or the press would do nothing
+  expect(marginNumbers([1, 2, 3, 4, 5, 6, 7], [3, 4, 5, 6, 7], 2)).toEqual([2, 4, 5, 6, 7]);
 });
 
 describe("the sample notes", () => {

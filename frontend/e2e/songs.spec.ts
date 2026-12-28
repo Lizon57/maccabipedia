@@ -52,15 +52,22 @@ test.describe("the portal", () => {
     await expect(page.locator("#results")).toHaveCount(0);
   });
 
-  test("a season's songs, as linked from its page, have no season badge; other lists keep it", async ({
+  test("a list of one season, branch or organisation has no badge that says it; the others stay", async ({
     page,
   }) => {
-    const badges = cards(page).locator("bdi");
-    await open(page, "/songs?sport=football&season=1976-77");
-    await expect(cards(page).first()).toBeVisible();
-    await expect(badges).toHaveCount(0);
+    const badge = (text: string) => cards(page).getByText(text, { exact: true });
     await open(page, "/songs?kind=stands");
-    await expect(badges.first()).toBeVisible();
+    for (const text of ["1976/77", "כדורגל", ORG]) await expect(badge(text).first()).toBeVisible();
+
+    for (const [query, gone, kept] of [
+      ["season=1976-77", "1976/77", "כדורגל"],
+      ["sport=football", "כדורגל", "1976/77"],
+      [`org=${encodeURIComponent(ORG)}`, ORG, "כדורגל"],
+    ] as const) {
+      await open(page, `/songs?${query}`);
+      await expect(badge(kept).first(), query).toBeVisible();
+      await expect(badge(gone), query).toHaveCount(0);
+    }
   });
 
   test("the lists, the search and the address work together, and Back undoes a choice", async ({
@@ -414,6 +421,26 @@ test.describe("the tile row", () => {
     if (box === null) throw new Error("the first card has a box");
     await first.click({ position: { x: box.width - 3, y: box.height / 2 } });
     await expect(page).toHaveURL(/\/songs\/\d+$/);
+  });
+
+  test("on a phone the last tile stops at the page's gutter, not at the window's edge", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page, "/songs");
+    const bar = await page
+      .getByRole("heading", { level: 2, name: LONG })
+      .locator("..")
+      .boundingBox();
+    const tile = rowOf(page, LONG).locator("li").last();
+    await tile.evaluate((element) => {
+      const row = element.parentElement?.parentElement;
+      row?.scrollTo({ left: -row.scrollWidth, behavior: "instant" });
+    });
+    // Within a pixel: the cards' width is a share of the row, so it may end between two pixels.
+    await expect
+      .poll(async () => Math.abs(((await tile.boundingBox())?.x ?? 0) - (bar?.x ?? 0)))
+      .toBeLessThan(1);
   });
 
   test("a short row has no arrows, and there are none under 48rem even with a mouse", async ({

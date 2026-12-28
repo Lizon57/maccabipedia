@@ -10,6 +10,9 @@
   --content-max-width: 1200px;
   /* The margin beside the content column and its gutters: what stands there takes this width. */
   --free-margin: max(0px, calc((100% - var(--content-max-width)) / 2 + var(--page-gutter)));
+  /* The notes in that margin, and the least width of the contents' lines over them (from 96rem): the
+     same start edge for both. A percentage of the margin, no wider than reads well. */
+  --notes-size: min(calc(100% - 2 * var(--space-5) - var(--space-2)), 14rem);
   --page-gutter: 16px;
 }
 

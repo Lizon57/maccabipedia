@@ -75,11 +75,12 @@ export function markedEntry(
   if (first === undefined) return null;
   if (atEnd) return shown[shown.length - 1]?.id ?? first.id;
   const line = markLine(viewportHeight);
-  let marked = first.id;
+  let marked = first;
   for (const place of shown) {
-    if (place.top !== null && place.top <= line) marked = place.id;
+    // Two sections side by side: the first of them is marked.
+    if (place.top !== null && place.top <= line && place.top !== marked.top) marked = place;
   }
-  return marked;
+  return marked.id;
 }
 
 /** Whether the reader is at the page's end. It needs a scroll: with both sections closed a tall

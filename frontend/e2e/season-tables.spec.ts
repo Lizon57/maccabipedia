@@ -69,13 +69,20 @@ test.describe("the season tables", () => {
     await expect(page.locator(`${SECTION} button:visible`, { hasText: "הצג" })).toHaveCount(0);
   });
 
-  test("the league's last seven rows end at Maccabi, with 'ירדו ליגה' above the last two", async ({
+  test("the league's last seven rows end at Maccabi, with a red line above the last two that a screen reader is told as 'ירדו ליגה'", async ({
     page,
   }) => {
     await open(page, BASKETBALL);
     await expect(page.locator(`${SECTION} table:visible tbody th[scope=row]`)).toHaveCount(7);
     await expect(shown(page).last().locator("th")).toContainText("מכבי תל אביב");
-    await expect(page.locator(`${SECTION} table:visible`)).toContainText("ירדו ליגה");
+    const line = page.locator(`${SECTION} table:visible th[scope=rowgroup]`, {
+      hasText: "ירדו ליגה",
+    });
+    await expect(line).toHaveCSS("border-top-width", "2px");
+    expect((await line.boundingBox())?.height).toBe(2);
+    await expect(page.locator(`${SECTION} table:visible tbody`).last().locator("tr")).toHaveCount(
+      3,
+    );
   });
 
   test("a Euroleague table in the middle starts with the heading of its group", async ({
@@ -124,6 +131,24 @@ test.describe("the season tables", () => {
     await expect(button).toBeInViewport();
     expect(await rows.allTextContents()).toEqual(closed);
     await expect(headings).toHaveCount(2);
+  });
+
+  test("no column moves when the whole table opens", async ({ page }) => {
+    const heads = () =>
+      page.locator(`${SECTION} table thead tr:last-child th`).evaluateAll((all) =>
+        all.map((head) => {
+          const { left, width } = head.getBoundingClientRect();
+          return [Math.round(left), Math.round(width)];
+        }),
+      );
+    for (const width of [390, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, FOOTBALL);
+      const closed = await heads();
+      await page.locator(`${SECTION} button`, { hasText: "הצג הכל" }).click();
+      await expect(page.locator(`${SECTION} table tbody th[scope=row]`)).toHaveCount(14);
+      expect(await heads(), `at ${width}`).toEqual(closed);
+    }
   });
 
   test("each table is opened by itself, and Back keeps it open", async ({ page }) => {

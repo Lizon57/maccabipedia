@@ -20,10 +20,10 @@ The reader sees a banner of team photos, the `<h1>`, three branch buttons (footb
 
 ## Leaders
 
-- On top, "שיאני התארים", the same block as in the trophy cabinet (`titles.md`); the cards' competition choice does not touch it.
+- On top, "שיאני התארים", the same block as in the trophy cabinet (`titles.md`); the competition tabs do not touch it.
 - All time, official games. Football: goals, appearances, assists, yellow cards; basketball: points, appearances, assists, rebounds; volleyball: points, appearances.
 - **By the player page's rules** (`Totals`, the half rule, "–", `*`), not the season page's: the season rule would rank 277 basketball players for assists, the page's knows 271. A number here equals the one on his page.
-- Each card has its own הכול / ליגה / גביע / בינלאומי (a super cup counts in "הכול" only), kept for Back; without scripts "הכול" shows. 7 rows, then "הצג הכל". The `*` footnote shows only while a `*` is on screen.
+- **The cards are the season's and the opponent's block** (`ui/leaders/leader-tabs`; owner, 2026-12-28: one block for one thing, only the data differs): one row of competition tabs for all the cards, a row to swipe on a phone, four beside each other on the desktop. `lib/players/leaders.ts` turns the API's lists into its model. A super cup counts in "כל הרשמיים" only; a kind with no players has no tab. The `*` footnote shows only while a `*` is on screen.
 
 ## All players
 

@@ -250,7 +250,6 @@ export type Cabinet = {
   /** Second-tier leagues won: shown in one line, in no count. */
   promotions: { label: string; href: string }[];
   promotionsText: string;
-  others: { sport: Sport; label: string; href: string }[];
 };
 
 /** The words before the promotions: "ועוד 4 עליות ליגה, שאינן נספרות בתארים:". */
@@ -288,10 +287,5 @@ export function cabinetModel(page: TitlesPage, sport: Sport): Cabinet {
       href: paths.season(sport, win.slug),
     })),
     promotionsText: promotionsText(entry.promotions.length),
-    others: SPORTS.filter((other) => other !== sport).map((other) => ({
-      sport: other,
-      label: SPORT_LABEL[other],
-      href: paths.cabinet(other),
-    })),
   };
 }

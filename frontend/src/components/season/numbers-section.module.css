@@ -1,7 +1,7 @@
 /* "מספרים עונתיים" (T79): a balance card, cards of two bars, a box with the rest, the notes. The
    block is the container, because the page's column is narrower than the window: cards stand side
-   by side from 36rem of its own width (three from 56rem), the box is one row from 40rem. Football's
-   short box is the third card from 56rem. */
+   by side from 36rem of its own width (three from 56rem), the box is one row from 40rem and
+   the third card, three cells to a row, from 56rem. */
 .block {
   display: flex;
   flex-direction: column;
@@ -135,8 +135,8 @@
   font-size: var(--text-small);
 }
 
-/* ---- One bar shared by for and against, with a mark at its exact middle: the part that crosses it
-   is the larger. The mark's edge keeps it apart from both colours. */
+/* ---- A bar with a mark at its exact middle (football's goals, the others' results): the part that
+   crosses it is the larger. The mark's edge keeps it apart from both colours. */
 .split {
   position: relative;
 }
@@ -215,10 +215,7 @@
   border-radius: var(--radius-md);
   background: var(--color-bg-surface);
   list-style: none;
-}
-
-/* Football's box is in the cards' grid: a row of its own until three stand side by side. */
-.cards > .box {
+  /* In the cards' grid it is a row of its own until three stand side by side. */
   grid-column: 1 / -1;
   align-content: center;
 }
@@ -285,7 +282,8 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .cards > .box {
+  .box {
     grid-column: auto;
+    grid-template-columns: repeat(var(--cells-narrow), minmax(0, 1fr));
   }
 }

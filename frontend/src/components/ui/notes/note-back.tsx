@@ -6,9 +6,14 @@ import { noteBackLabel } from "@/lib/labels";
 import { noteRefId } from "@/lib/notes/notes";
 import styles from "./notes-section.module.css";
 
-/** Opens what hides an element, the way the reader would: its folded section, its tab. */
+/** Opens what hides an element, the way the reader would: its folded section, its tab, the period
+ * of the career its season is in. */
 function reveal(element: Element) {
   element.closest("section[data-closed]")?.querySelector<HTMLElement>("[data-fold]")?.click();
+  const away = element.closest<HTMLElement>("[data-away]")?.dataset.in;
+  if (away !== undefined) {
+    document.querySelector<HTMLElement>(`[data-opens="${CSS.escape(away)}"]`)?.click();
+  }
   const panel = element.closest('[role="tabpanel"][hidden]');
   if (panel !== null) {
     document

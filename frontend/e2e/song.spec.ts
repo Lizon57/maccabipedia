@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { songPage, songPath } from "./sample";
-import { open } from "./sound";
+import { axeViolations, open } from "./sound";
 
 // The sample's songs (wiki pages 900001 to 900006, invented words): see `backend/tests/sample.py`.
 const FULL = 900001; // chords, tabs, notes, sources, extras, a YouTube video
@@ -85,17 +85,34 @@ test.describe("a tab line", () => {
 });
 
 test.describe("notes", () => {
-  test("a number on a line leads to its note, and back", async ({ page }) => {
+  test("the lines' notes and the sources are the page's footnotes, with their links", async ({
+    page,
+  }) => {
     const song = await songPage(FULL);
-    const number = song.stanzas.flat().flatMap((line) => line.notes)[0];
-    expect(number, "the sample's first song has a note on a line").toBeDefined();
+    const source = song.line_notes.length + 1;
+    const link = song.sources[0]?.find((run) => run.url !== null);
+    expect(link, "the sample's first song has a source with a link").toBeDefined();
+    await page.setViewportSize({ width: 1600, height: 900 });
     await open(page, await songPath(FULL));
-    await page.locator(`#note-ref-${number}`).click();
-    await expect(page).toHaveURL(new RegExp(`#note-${number}$`));
-    await expect(page.locator(`#note-${number}`)).toBeInViewport();
-    await page.locator(`#note-${number} a[href="#note-ref-${number}"]`).click();
-    await expect(page).toHaveURL(new RegExp(`#note-ref-${number}$`));
-    await expect(page.locator(`#note-ref-${number}`)).toBeInViewport();
+
+    const notes = page.locator('section[aria-labelledby="notes-heading"] li');
+    await expect(notes).toHaveCount(song.line_notes.length + song.sources.length);
+    // A note on words the song does not have stands in the list with no way back.
+    const placed = new Set(song.stanzas.flat().flatMap((line) => line.notes));
+    const lost = song.line_notes.find((note) => !placed.has(note.number));
+    expect(lost, "the sample's first song has a note with no line").toBeDefined();
+    await expect(page.locator(`#note-${lost?.number} a[href^="#note-ref-"]`)).toHaveCount(0);
+
+    // The source is told in the margin beside its number, and its link works there with a mouse.
+    await page.locator(`#note-ref-${source}`).scrollIntoViewIfNeeded();
+    const told = page.locator("main ul[aria-hidden='true'] > li", { hasText: link?.text ?? "" });
+    await expect(told.locator("a")).toHaveAttribute("href", link?.url ?? "");
+    await expect(told.locator("a")).toHaveAttribute("tabindex", "-1");
+    expect(await axeViolations(page)).toEqual([]);
+
+    await page.locator(`#note-${source} a[href="#note-ref-${source}"]`).click();
+    await expect(page.locator(`#note-ref-${source}`)).toBeFocused();
+    await expect(page.locator(`#note-ref-${source}`)).toBeInViewport();
   });
 });
 

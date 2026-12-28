@@ -64,7 +64,6 @@ Set in `next.config.ts`, not for `/api/*`.
 
 - **Filtering runs in the web server** from the address (`lib/songs/filters.ts` and `lib/players/address.ts` alone know the parameter names); the API answers whole lists, kept (D132), so a filtered list works with the API down (D135). The typed text is keyed by `lib/search-key.ts`, the twin of `match_key`.
 - **The two lists' filters:** typing replaces the address, Enter and a choice push, Back refills the box; "more" keeps the place and focuses the first new item.
-- **`LeaderCard`'s `kinds` row** stays one node as its list changes, to keep the focus.
 - **`pictureUrl(path)` (`lib/pictures.ts`) is the one source of picture addresses**; T53 changes that file only. WebP (D160).
 - **Player photos (T86, D166):** `public/players/photos/<person id>.webp`, listed by hand in `lib/player/photos.json` (`position` only when a face is cut; default `50% 0%`); read on the server only (`lib/player/photos.ts`), so the list never reaches the browser. To add one: WebP, at most 40 KB (a test checks), add the line; a changed photo gets a new name.
 
@@ -97,7 +96,7 @@ Set in `next.config.ts`, not for `/api/*`.
 ## Toast and footnotes (T103)
 
 - **`ui/toast`** says something is worth a look without stopping the reader; it can be missed, so never for what must be answered.
-- **A page gets notes:** `numberNotes` in reading order (place names: `lib/notes/places.ts`), `PageNotes` round the page, `NotesFrame` (or `PageToc`'s `below`, with `NotesMargin`), `NotesSection` last. `placeholder.ts` is sample text and goes with real notes.
+- **A page gets notes:** `numberNotes` in reading order, `PageNotes` round the page, `NotesFrame` (or `PageToc`'s `below`, with `NotesMargin`), `NotesSection` last. `placeholder.ts` is sample text; song notes are real (`lib/song/notes.ts`).
 - **Trap:** give a note only to what is on the page as it opens (or the other team's tab), not behind a fold or "show all".
 
 ## Rules

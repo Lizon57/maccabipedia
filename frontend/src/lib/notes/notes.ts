@@ -2,8 +2,18 @@
 // screen, and all of them in a list at the page's end. Knows nothing about seasons or players: a
 // page names the places that have a note, in reading order, and the shared block
 // (`components/ui/notes/`) shows them.
+import type { ReactNode } from "react";
 
-export type Note = { number: number; text: string };
+export type Note = {
+  number: number;
+  /** The whole note in plain words. */
+  text: string;
+  /** The note with its links, where it has any. The margin is hidden from the keyboard and screen
+   * readers, so its copy of the links takes no focus. */
+  rich?: { page: ReactNode; margin: ReactNode };
+  /** No number in the page leads to it: it stands in the list only. */
+  unplaced?: boolean;
+};
 
 /** The number of the note at each place that has one (`player-123`: 2); the sections look it up. */
 export type NoteNumbers = Readonly<Record<string, number>>;
@@ -21,21 +31,18 @@ export function numberNotes(places: readonly { place: string; text: string }[]):
 export const noteId = (number: number): string => `note-${number}`;
 export const noteRefId = (number: number): string => `note-ref-${number}`;
 
-/** How many lines of text each note gets in the margin: fewer notes, more words. */
-export function marginLines(count: number): number {
-  if (count <= 1) return 6;
-  if (count === 2) return 3;
-  return count === 3 ? 2 : 1;
-}
-
 /** The most notes the margin holds at once. */
 export const MARGIN_MAX = 5;
 
-/** The notes the margin tells when more are on the screen than it holds: the new ones first, then
- * the last of the others; in order. */
-export function marginNumbers(view: readonly number[], fresh: readonly number[]): number[] {
-  const rest = view.filter((number) => !fresh.includes(number));
-  const kept = [...rest, ...fresh].slice(-MARGIN_MAX);
+/** The notes the margin tells when more are on the screen than it holds: the one the reader pressed,
+ * the new ones, then the last of the others; in order. */
+export function marginNumbers(
+  view: readonly number[],
+  fresh: readonly number[],
+  picked: number | null = null,
+): number[] {
+  const rank = (number: number) => (number === picked ? 2 : fresh.includes(number) ? 1 : 0);
+  const kept = [...view].sort((a, b) => rank(a) - rank(b)).slice(-MARGIN_MAX);
   return kept.sort((a, b) => a - b);
 }
 

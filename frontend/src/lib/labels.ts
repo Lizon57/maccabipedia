@@ -394,6 +394,13 @@ export const SCROLL_HINT = "אפשר לגלול את הטבלה הצידה ול�
 export function seasonOpenerName(season: string): string {
   return `פירוט לפי מסגרת: ${season}`;
 }
+/** The plus / minus of a kind of competition, and of a period. */
+export function kindOpenerName(kind: string): string {
+  return `פירוט המפעלים: ${kind}`;
+}
+export function periodOpenerName(period: string): string {
+  return `פירוט לפי עונה: ${period}`;
+}
 
 /** Under the by-opponent table when he has more opponents than the table lists. */
 export function opponentsNoteText(shown: number, all: number): string {
@@ -732,30 +739,12 @@ export function ageText(age: number): string {
   return `בן ${age}`;
 }
 
-/** The titles of the all-time leader cards; a sport has some of them only. */
-export const PLAYERS_LEADER_TITLE: Partial<Record<LeaderStatName, string>> = {
-  appearances: "שיאני הופעות",
-  goals: "שיאני כיבושים",
-  assists: "שיאני בישולים",
-  yellow: "שיאני מוצהבים",
-  points: "שיאני נקודות",
-  rebounds: "שיאני ריבאונדים",
-};
-export const PLAYERS_BASKETBALL_ASSISTS_TITLE = "שיאני אסיסטים";
-export const PLAYERS_KIND_ALL_LABEL = "הכול";
-export const PLAYERS_KINDS_LABEL = "מסגרת";
-export const PLAYERS_NO_LEADERS = "אין נתונים";
+/** What the "*" after an all-time leader's number means. */
 export const PLAYERS_LEADERS_NOTE = "* בחלק מהמשחקים הנתון חסר";
-
-/** "417 שחקנים שונים": how many are in a list. */
-export function differentPlayersText(count: number): string {
-  return count === 1 ? "שחקן אחד" : `${formatNumber(count)} שחקנים שונים`;
-}
 
 // ---- The most titled players (T93) ----
 
 export const TITLED_TITLE = "שיאני התארים";
-export const TITLED_NOTE = "כל תואר רשמי של עונה שבה השחקן שיחק לפחות משחק רשמי אחד.";
 const CUP_NAME: Record<Exclude<CupName, "super_cup">, string> = {
   plate: "אליפות",
   state_cup: "גביע המדינה",

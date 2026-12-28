@@ -60,7 +60,6 @@
 
 .line-part {
   color: var(--color-fg-strong);
-  font-weight: var(--weight-bold);
 }
 
 .line-part::before {
@@ -88,10 +87,7 @@
 }
 
 .line[aria-current="location"] .name {
-  padding: 1px var(--space-3);
-  border-radius: var(--radius-pill);
-  background: var(--color-bg-accent);
-  color: var(--color-fg-on-accent);
+  color: var(--color-fg-brand);
   font-weight: var(--weight-bold);
 }
 
@@ -112,12 +108,12 @@
   }
 
   /* In a short window the lines come closer, always and not only while a note is there, so nothing
-     moves when one comes: 200px is the room of the notes at their most. */
+     moves when one comes: 300px is the room of five notes of two lines. */
   .stick[data-below] {
     --line-block: clamp(
       18px,
       calc(
-        (100dvh - var(--header-stuck) - var(--space-5) - 200px - var(--toc-gaps) * var(--space-3)) /
+        (100dvh - var(--header-stuck) - var(--space-5) - 300px - var(--toc-gaps) * var(--space-3)) /
         var(--toc-lines)
       ),
       26px
@@ -158,8 +154,24 @@
     --names-gap: var(--space-5);
   }
 
-  .list {
+  /* One start edge for the lines and the notes under them, away from the content: the box is as wide
+     as the notes, or as the longest name. */
+  .stick {
+    --notes-inline: 0;
+    /* The box's width without having a say in it: a long note must not widen it. */
+    --notes-inline-size: 0;
+    --notes-min: min(100%, 14rem);
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    inline-size: fit-content;
+    min-inline-size: var(--notes-size);
     margin-inline: auto var(--names-gap);
+  }
+
+  .list {
+    margin-inline: 0;
     padding: 0;
   }
 
@@ -178,11 +190,10 @@
     box-shadow: none;
   }
 
-  /* The marked name's pill and longer line hang over the gap: they never widen the list, so the
-     lines stay put. */
+  /* The marked line is 24px longer than the others: it hangs over the gap and never widens the list,
+     so the lines stay put. */
   .line[aria-current="location"] .name {
-    /* 24px: the marked line, 42px, less 18px */
-    margin-inline-end: calc(-2 * var(--space-3) - var(--space-5));
+    margin-inline-end: calc(-1 * var(--space-5));
   }
 
   .line-part[aria-current="location"]::before {
@@ -190,8 +201,7 @@
   }
 
   .line-part[aria-current="location"] .name {
-    margin-inline-end: calc(-2 * var(--space-2));
-    padding-inline: var(--space-2);
+    margin-inline-end: 0;
   }
 
   .line[aria-current="location"] .name,

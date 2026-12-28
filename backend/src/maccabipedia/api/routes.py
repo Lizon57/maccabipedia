@@ -156,7 +156,7 @@ def get_player_leaders_full(
 
 @router.get("/sports/{sport}/players/titles", response_model=PlayerTitles, responses=NOT_FOUND)
 def get_player_titles(sport: Sport, store: StoreDep) -> PlayerTitles:
-    """The first 7, for the players portal and the trophy cabinet (T93)."""
+    """The first 5, for the players portal and the trophy cabinet (T93)."""
     return store.player_titles(sport, everyone=False)
 
 

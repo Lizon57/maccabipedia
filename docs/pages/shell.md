@@ -16,31 +16,33 @@ A header only; the footer returns in T16. Build details: `frontend.md`.
 
 ## Table of contents (D107)
 
-A shared block (`components/ui/page-toc/`) that knows nothing about seasons; the season page only for now (the game page: owner, 2026-12-23).
+A shared block (`components/ui/page-toc/`) on season and opponent pages (`lib/opponent/toc.ts`: the chosen name's sections). The phone bar reads "תוכן עניינים: סגל · הגנה", the title semi-bold, the place (section and sub-section) yellow. Of two sections side by side the first is marked.
 
-- **Two designs, one `<nav>` with both lists, CSS shows one** (owner chose C and D, 2026-12-23). Lines in the page's free margin from 80rem on a device with a mouse, names in a pill from 96rem; everywhere else a sticky bar under the header (D120). The margin belongs to the window, not a box (no container query); only hover reads the lines' names, so touch gets the bar.
+- **Two designs, one `<nav>` with both lists, CSS shows one** (owner chose C and D, 2026-12-23). Lines in the page's free margin from 80rem on a device with a mouse (from 96rem the current place's name shows too, bold blue, no pill; owner, 2026-12-28); everywhere else a sticky bar under the header (D120). Only hover reads the lines' names, so touch gets the bar.
+- **From 96rem the lines and the margin notes share one start edge,** so the lines stand farther from the content on a wide screen; a page with no notes uses the same place.
 - **Reading progress (yellow line, D191):** on the phone header (under 75rem, tablets too), while the contents bar shows, it runs along the window's top edge, over the menu, and a thin line parts the menu from the bar (both blue). Before the bar shows, and on pages without one, the full yellow line stays under the menu. On the desktop header (75rem and up) it is under the menu row.
-- **The list comes from the finished squad and games models** (`lib/season/toc.ts`), so names and counts cannot drift. It is `null` unless both parts exist and there are at least 3 places.
+- **On a season page the list comes from the finished squad and games models** (`lib/season/toc.ts`), so names and counts cannot drift. It is `null` there unless both parts exist and there are at least 3 places.
 - **The marked entry** is the last heading above a mark line near the top of the window; at the top the first, at the end the last. The open games tab is read from its panel's `hidden`, a folded part from `data-closed`, never from scrolling. A closed part is one place. After a click the mark is held until the reader scrolls.
 - **A click never writes the address**, so Back keeps the reader's place by itself. An entry of a closed section clicks that section's button first. A games entry clicks its tab, then scrolls to the games heading. A games link pasted into the already open page does nothing until a reload.
-- **The last part is at least a screen tall**, so a jump to a short last part puts its heading at the top, at the cost of empty background under a short tab.
+- **No filler under the page** (D165): a jump to a short last part stops at the page's end.
 - **Known limits:** on a phone the bar is drawn only once stuck, so a page that cannot scroll (every long section closed) has none. Back to a season opened by a `#` link lands on that section, not on the card (the browser does it).
 
 ## Footnotes (T103, D190)
 
-On season, player and game pages; **sample text** until the wiki's `<ref>`s are brought in.
+On season, player and game pages (**sample text** until the wiki's `<ref>`s are brought in) and song pages (real notes, `song.md`).
 
 - **The number:** plain muted raised text, no ground, so it never meets a border (owner).
 - **The notes on the screen are told beside the page;** a new number and its note pop.
 
 | Window | What the reader gets |
 |---|---|
-| From 96rem, mouse | The notes' text in the margin: under the contents' lines, or at its top on a page with no contents |
-| 80 to 96rem, mouse | The numbers only; the whole note under the mouse |
+| From 96rem, mouse | The notes' text in the margin, whole where there is room: under the contents' lines, or at its top on a page with no contents |
+| 80 to 96rem, mouse | The numbers only; under the mouse the card opens round its number |
 | Elsewhere | A toast: a floating button, the newest note's words for a moment; a press opens them all |
 
-- **The margin holds 5 at most,** the new ones first; fewer notes get more lines each.
-- **"הערות" at the page's end** lists them all, each leading back (opening a closed section or tab). It serves paper, screen readers and no scripts.
+- **One card per note** opens in place under the mouse: down, moving the ones under it, or up at the window's end, never past the mouse (owner, 2026-12-28).
+- **The margin holds 5 at most,** the new ones first. All are whole when the window has room, else cut alike, one line only where two do not fit (owner, 2026-12-28).
+- **"הערות" at the page's end** lists them all, each with a way back to its place (opening a closed section, tab or period). It serves paper, screen readers and no scripts. From 48rem two columns, read down then across; small text and close rows at every width (owner).
 - **Pressing a number** shows the note in place; Enter goes to the list.
 
 ## Waiting and failing (T61)

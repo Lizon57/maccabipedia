@@ -46,21 +46,6 @@
   text-underline-offset: 3px;
 }
 
-.ref {
-  font-size: var(--text-small);
-  line-height: 0; /* type-ok: a mark that adds no height */
-}
-
-.ref a {
-  position: relative;
-  display: inline-block;
-  padding-inline: var(--space-1);
-  line-height: 1; /* type-ok: a mark */
-  color: var(--color-fg-brand);
-  font-weight: var(--weight-bold);
-  text-decoration: none;
-}
-
 /* A word with its chord: only when the chords show. Then the chord stands over the word's start
    and the pair wraps as one. */
 .chord {
@@ -235,12 +220,4 @@
   .switch {
     display: none;
   }
-}
-
-/* The number is small; the link around it is a finger tall (44px) and as wide as its number, so that neighbours do not overlap. */
-.ref a::after {
-  content: "";
-  position: absolute;
-  inset-block: -16px;
-  inset-inline: 0;
 }

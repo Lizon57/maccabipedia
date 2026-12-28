@@ -25,6 +25,9 @@ import { tablePanelId } from "./section-ids";
 /** The minus sign is U+2212, as everywhere else in the site. */
 const MINUS = "\u2212";
 
+/** A space that never breaks the line, on both sides of the colon in "1,586 : 1,728". */
+const GAP = "\u00a0";
+
 export type TableColumnModel = TableColumnWords & {
   key: TableColumnName;
   /** The column the phone drops (the goals, baskets or small points ratio). */
@@ -45,6 +48,8 @@ export type TableGroupModel = {
   start: number;
   /** The heading above the rows; null: the rows before the first heading. */
   heading: string | null;
+  /** The teams going down: a red line stands for the heading, which only a screen reader is told. */
+  relegated?: true;
   rows: TableRowData[];
 };
 
@@ -90,17 +95,19 @@ function signed(value: number | null): string | null {
 }
 
 /** "86:36": a tally, not a game's result, so each side gets the thousands comma. */
-function ratio(left: number | null, right: number | null): string | null {
-  return left === null || right === null ? null : `${formatNumber(left)}:${formatNumber(right)}`;
+function ratio(left: number | null, right: number | null, gap = ""): string | null {
+  if (left === null || right === null) return null;
+  return `${formatNumber(left)}${gap}:${gap}${formatNumber(right)}`;
 }
 
-const VALUE: Record<TableColumnName, (row: TableRow) => string | null> = {
+const VALUE: Record<TableColumnName, (row: TableRow, sport: Sport) => string | null> = {
   played: (row) => plain(row.played),
   won: (row) => plain(row.won),
   drawn: (row) => plain(row.drawn),
   lost: (row) => plain(row.lost),
   sets: (row) => ratio(row.sets_won, row.sets_lost),
-  scored: (row) => ratio(row.scored, row.conceded),
+  // Baskets and small points run to four digits a side: the colon gets air, in every row alike.
+  scored: (row, sport) => ratio(row.scored, row.conceded, sport === "football" ? "" : GAP),
   difference: (row) => signed(row.difference),
   points: (row) => plain(row.points),
 };
@@ -155,16 +162,18 @@ export function tablesModel(data: SeasonGames): TablesModel | null {
       ...tableColumnWords(key, data.sport),
       phoneHidden: key === "scored",
     }));
-    const headings = new Map(table.groups.map((g) => [g.row, headingText(g, table.finished)]));
+    const given = new Map(table.groups.map((g) => [g.row, g]));
     const groups: TableGroupModel[] = [];
     table.rows.forEach((row, at) => {
-      const heading = headings.get(at) ?? null;
+      const starts = given.get(at);
       let group = groups.at(-1);
-      if (group === undefined || heading !== null) {
+      if (group === undefined || starts !== undefined) {
+        const heading = starts === undefined ? null : headingText(starts, table.finished);
         group = { start: at, heading, rows: [] };
+        if (starts?.kind === "relegated") group.relegated = true;
         groups.push(group);
       }
-      const cells = columns.map(({ key }) => VALUE[key](row));
+      const cells = columns.map(({ key }) => VALUE[key](row, data.sport));
       group.rows.push([row.place, row.name, row.opponent_id, cells]);
     });
     return {

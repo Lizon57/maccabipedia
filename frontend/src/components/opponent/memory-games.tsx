@@ -3,6 +3,7 @@
 import { GameCard } from "@/components/ui/game-card";
 import { SectionCard } from "@/components/ui/section-card";
 import { MEMORY_TITLE } from "@/lib/labels";
+import { MEMORY_HEADING } from "@/lib/opponent/section-ids";
 import styles from "./memory-games.module.css";
 import { useOpponent } from "./opponent-scope";
 
@@ -12,7 +13,7 @@ export function MemoryGames() {
   const { view } = useOpponent();
   if (view.memory === null || view.memory.length === 0) return null;
   return (
-    <SectionCard id="opponent-memory" title={MEMORY_TITLE}>
+    <SectionCard id={MEMORY_HEADING} title={MEMORY_TITLE}>
       <ul className={styles.grid}>
         {view.memory.map((item) => (
           <li key={item.key} className={styles.item}>

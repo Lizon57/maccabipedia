@@ -7,6 +7,8 @@
   min-inline-size: 0;
   /* A tighter cell, so seven columns and a name fit 360px; from 48rem the table's own padding. */
   --cell-pad: var(--space-1);
+  /* The number columns' part of the table, shared equally (`--columns`: how many, per table). */
+  --numbers-share: 50%;
 }
 
 /* The strip: the stage on the start side, the place pill on the end side. */
@@ -41,9 +43,15 @@
   white-space: nowrap;
 }
 
+/* No column is sized by the rows showing, or "הצג הכל" would move them all: the place has room for
+   two digits, the numbers have their share and the team takes the rest. */
 .place {
-  inline-size: 1%;
+  inline-size: calc(2.5ch + 2 * var(--cell-pad));
   color: var(--color-fg-muted);
+}
+
+.number {
+  inline-size: calc(var(--numbers-share) / var(--columns));
 }
 
 .team a {
@@ -60,6 +68,14 @@
   color: var(--color-fg-brand);
   font-size: var(--text-small);
   font-weight: var(--weight-bold);
+}
+
+/* The line above the teams going down: the row is the line, its words are for screen readers. A
+   border, not a background, so it prints. Red by the owner's wish (`no-red.test.ts`). */
+.block .relegation {
+  padding: 0;
+  border-block-start: 2px solid var(--color-border-relegation);
+  border-block-end: 0;
 }
 
 /* Every cell is a plain `th` or `td`. The numbers are centred and read left to right (a sign and a
@@ -134,6 +150,7 @@
 @media (min-width: 48rem) {
   .block {
     --cell-pad: var(--space-3);
+    --numbers-share: 66%;
   }
 
   .short {

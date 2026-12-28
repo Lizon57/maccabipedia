@@ -3,9 +3,9 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 // Owner rule (T08): no red anywhere in the UI. Scans every .css and .tsx under src/ for colour
-// literals and fails on a red hue. One exception (T15, owner 2026-12-21, D77): the red card icon.
-// Exactly one red literal is allowed, the `--card-red` palette value, and the role built on it
-// is read in one stylesheet only.
+// literals and fails on a red hue. Two exceptions, both the owner's (D77): the red card icon
+// (2026-12-21) and the relegation line of the season tables (2026-12-28). Exactly one red literal is
+// allowed, the `--card-red` palette value, and each of the two roles built on it is read by one rule.
 
 const SRC = path.join(import.meta.dirname, "..");
 
@@ -120,8 +120,9 @@ function sourceFiles(dir: string): string[] {
 const CARD_RED_FILE = "styles/tokens/palette.css";
 const CARD_RED_DECL = /(--card-red\s*:\s*)(#[0-9a-fA-F]{6})\s*;/;
 const CARD_RED_ROLE_USER = "components/ui/event-icons.module.css";
+const RELEGATION_USER = "components/season/tables-section.module.css";
 
-/** The custom properties whose value is the palette red: there must be exactly one (the role). */
+/** The custom properties whose value is the palette red: there must be exactly two (the roles). */
 function cardRedRoles(files: Record<string, string>): string[] {
   const roles: string[] = [];
   for (const text of Object.values(files)) {
@@ -214,18 +215,21 @@ describe("no red anywhere", () => {
     expect(all).toHaveLength(1);
   });
 
-  it("reads --card-red in exactly one role, and that role only in the .red-card rule", () => {
+  it("reads --card-red in two roles, each by one rule: the red card and the relegation line", () => {
     const files = Object.fromEntries(
       sourceFiles(SRC).map((file) => [
         path.relative(SRC, file).replaceAll("\\", "/"),
         readFileSync(file, "utf8"),
       ]),
     );
-    expect(cardRedRoles(files)).toEqual(["--color-card-red"]);
+    expect(cardRedRoles(files)).toEqual(["--color-border-relegation", "--color-card-red"]);
     expect(rulesReading("--color-card-red", files)).toEqual([`${CARD_RED_ROLE_USER}: .red-card`]);
+    expect(rulesReading("--color-border-relegation", files)).toEqual([
+      `${RELEGATION_USER}: .block .relegation`,
+    ]);
   });
 
-  it("the card-red check fails on a second role or on the red in another rule", () => {
+  it("the card-red check sees one more role on the red, and the red in another rule", () => {
     const base = {
       "styles/tokens/colors.css": ":root { --color-card-red: var(--card-red); }",
       [CARD_RED_ROLE_USER]: ".red-card { fill: var(--color-card-red); }",
