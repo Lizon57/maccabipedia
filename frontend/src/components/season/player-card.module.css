@@ -59,7 +59,7 @@
 }
 
 .head > .name {
-  flex: 1;
+  flex: 0 1 auto;
   min-inline-size: 0;
 }
 
@@ -73,6 +73,7 @@
 
 .height {
   flex: none;
+  margin-inline-start: auto;
   color: var(--color-fg-secondary);
   font-size: var(--text-small);
   line-height: var(--line-normal);

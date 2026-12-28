@@ -1,11 +1,14 @@
 import { DataTable, Td, Th, Tr } from "@/components/ui/data-table";
 import { type LegendGroup, LegendSwatch } from "@/components/ui/legend";
 import { NameLink } from "@/components/ui/name-link";
+import { NoteRef } from "@/components/ui/notes/note-ref";
 import { SectionCard } from "@/components/ui/section-card";
 import { Tabs } from "@/components/ui/tabs";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
 import type { BasketballModel, BasketballSide, StatColumn } from "@/lib/game/basketball";
 import { UNKNOWN } from "@/lib/labels";
+import type { NoteNumbers } from "@/lib/notes/notes";
+import { sideCoachPlace, sideRowPlace } from "@/lib/notes/places";
 import styles from "./basketball-stats.module.css";
 import { TeamHeading, TeamTabLabel } from "./team-heading";
 
@@ -28,7 +31,7 @@ function stuck(column: StatColumn | undefined) {
   return column?.strong ? { sticky: true, className: styles["points-column"] } : {};
 }
 
-function SideTable({ side }: { side: BasketballSide }) {
+function SideTable({ side, at }: { side: BasketballSide; at: NoteNumbers }) {
   const nameClass = side.showNumbers ? styles["name-second"] : styles["name-first"];
   return (
     <DataTable
@@ -72,6 +75,7 @@ function SideTable({ side }: { side: BasketballSide }) {
                   ) : (
                     <NameLink href={row.href}>{row.name}</NameLink>
                   )}
+                  <NoteRef number={at[sideRowPlace(side.side, row.line)]} />
                 </span>
               </span>
             </Th>
@@ -128,7 +132,7 @@ function SideNotes({ side }: { side: BasketballSide }) {
 /** "סטטיסטיקה" of a basketball game: a stats table per team, each under its name. Phones pick
  * the team with the pills; from 48rem both show, one under the other (13 columns need the width).
  * The title opens the legend: the bench tint. The short column names are `abbr`s with their full words. */
-export function BasketballStats({ model }: { model: BasketballModel }) {
+export function BasketballStats({ model, at = {} }: { model: BasketballModel; at?: NoteNumbers }) {
   const single = model.sides.length === 1;
   const tabs = model.sides.map((side) => ({
     key: side.side,
@@ -136,8 +140,13 @@ export function BasketballStats({ model }: { model: BasketballModel }) {
     name: side.teamName,
     content: (
       <div className={side.showNumbers ? `${styles.team} ${styles.numbered}` : styles.team}>
-        <TeamHeading name={side.teamName} coach={side.coach} single={single} />
-        <SideTable side={side} />
+        <TeamHeading
+          name={side.teamName}
+          coach={side.coach}
+          single={single}
+          note={at[sideCoachPlace(side.side)]}
+        />
+        <SideTable side={side} at={at} />
         <SideNotes side={side} />
       </div>
     ),

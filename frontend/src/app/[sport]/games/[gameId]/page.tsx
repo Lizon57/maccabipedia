@@ -47,9 +47,7 @@ export default async function GamePage(props: PageProps<"/[sport]/games/[gameId]
         topEnd={hasAdjacent ? adjacent("hero") : undefined}
       />
       {hasAdjacent && <PageColumn>{adjacent("row")}</PageColumn>}
-      <PageColumn>
-        <Boxscore game={game} sport={sport} />
-      </PageColumn>
+      <Boxscore game={game} sport={sport} />
     </>
   );
 }

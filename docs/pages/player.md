@@ -16,3 +16,7 @@ The reader sees a hero, details, a titles card and the career table by season, k
 - **Football "בהרכב" and clean sheets** are "–" (left out of the strip) when no lineup of the row says who started; known in only some games, the number stays, unmarked.
 - **Back keeps** the open tab and seasons, and the table's scroll.
 - **Known limit:** in development a big player page's first render takes 3.5 to 5 s, past the header's 5 s limit.
+
+## Footnotes (T103)
+
+Sample notes: two season rows of the career, the newest and the third (`shell.md`).

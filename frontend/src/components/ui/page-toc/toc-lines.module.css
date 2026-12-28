@@ -41,7 +41,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-block-size: 26px;
+  min-block-size: var(--line-block, 26px);
   border-radius: var(--radius-sm);
   color: var(--color-fg-secondary);
   font-size: var(--text-body);
@@ -102,10 +102,33 @@
     padding-block-start: var(--space-6);
   }
 
-  .list {
+  /* The lines and what the page puts under them (its notes, T103) stick together. */
+  .stick {
+    --notes-start: var(--space-5);
+
     position: sticky;
     inset-block-start: calc(var(--header-stuck) + var(--space-5));
     transition: inset-block-start 0.2s ease-out; /* with the header */
+  }
+
+  /* In a short window the lines come closer, always and not only while a note is there, so nothing
+     moves when one comes: 200px is the room of the notes at their most. */
+  .stick[data-below] {
+    --line-block: clamp(
+      18px,
+      calc(
+        (100dvh - var(--header-stuck) - var(--space-5) - 200px - var(--toc-gaps) * var(--space-3)) /
+        var(--toc-lines)
+      ),
+      26px
+    );
+  }
+
+  .stick[data-below] .name {
+    line-height: var(--line-tight);
+  }
+
+  .list {
     inline-size: max-content;
     margin-inline: var(--space-1) auto;
     padding: var(--space-3) var(--space-2);

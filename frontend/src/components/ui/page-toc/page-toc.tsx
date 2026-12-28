@@ -12,14 +12,23 @@ import { usePageToc } from "./use-page-toc";
  * window with a mouse, a bar at the top everywhere else (CSS picks one). One navigation holds
  * both. Rendered on the server too, so every link is in the HTML; the reader's place is marked
  * only once the page is running. Knows nothing about what the sections are. */
-export function PageToc({ parts, children }: { parts: TocPart[]; children: ReactNode }) {
+export function PageToc({
+  parts,
+  below,
+  children,
+}: {
+  parts: TocPart[];
+  /** What stands under the lines in the margin (the page's notes, T103); not in the bar. */
+  below?: ReactNode;
+  children: ReactNode;
+}) {
   const wrap = useRef<HTMLDivElement>(null);
   const nav = useRef<HTMLElement>(null);
   const { current, stuck, onJump, onTop } = usePageToc(parts, wrap, nav);
   return (
     <div ref={wrap} className={styles.wrap}>
       <nav ref={nav} className={styles.nav} aria-label={TOC_LABEL} data-stuck={stuck || undefined}>
-        <TocLines parts={parts} current={current} onJump={onJump} />
+        <TocLines parts={parts} current={current} onJump={onJump} below={below} />
         <TocBar parts={parts} current={current} onJump={onJump} onTop={onTop} />
       </nav>
       {children}

@@ -4,7 +4,7 @@
 
 - **Priority:** 1 = next, agreed by the tech lead and product manager. **Owner:** product or tech. **Need:** must / should / nice. **Effort:** S (a day) / M (a few days) / L (a week+).
 - **Parked:** `roadmap-parked.md`, in order; the first return at the next refill.
-- **Health review** every 3 finished tasks. Last: T82, 2026-12-27; 1 finished since.
+- **Health review** every 3 finished tasks. Last: T82, 2026-12-27; 2 finished since.
   - Dropped, to revisit: `roadmap-notes.md`, end.
   - Open owner decisions: O3, is the API public (if not, let through only the paths our pages ask for: today the full leaders lists, opponents' and players'); with T67.
 
@@ -22,12 +22,12 @@
 | 8 | T81 | **The season's story (סיכום העונה).** The opening of the wiki's own season summary on the season page, for the 58 seasons that have one; the rest settled in mockups; no photos (T53, D27). | product | should | M | open |
 | 9 | T45 | **What the header info bar shows (פס הנתונים).** Agree with the owner which facts, per page and sport, then build; not the song page. | product | should | S | open |
 | 10 | T70 | **Tab icon and link preview (סמל הלשונית).** Our icon in tabs and on a phone's home screen; title, line and picture when a page is shared. The owner picks the icon. | product | should | S | open |
+| 11 | T104 | **Reading progress above the menu, on a phone (פס ההתקדמות).** Check the page's yellow progress line at the very top, over the menu, instead of under it; pictures of both for the owner first. | product | nice | S | open |
 
 ## Done
 
 | ID | Task | Done on |
 |---|---|---|
-| T94 | Pages that wake up faster | 2026-12-27 |
 | T91 | Room for new wiki data | 2026-12-27 |
 | T95 | One button, one focus outline | 2026-12-27 |
 | T88 | Large text on every page | 2026-12-27 |
@@ -37,5 +37,6 @@
 | T44 | Players portal | 2026-12-27 |
 | T82 | Player height and table links | 2026-12-27 |
 | T102 | Faster, safer agent workflow | 2026-12-27 |
+| T103 | Footnotes | 2026-12-27 |
 
 Earlier tasks: git history; each decision row names its task.

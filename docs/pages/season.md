@@ -60,3 +60,7 @@ After the tables: a card per stat, tabs by kind, official games only; shared wit
 - **Ties share a place;** every row in place 1 is yellow.
 - **7 rows, then "הצג הכל"** (D182): a scroll inside the card, which keeps its size. Back keeps it open and in place; closing forgets the place.
 - **Not enough data (D153):** a list recorded in under 80% of the kind's games is not ranked; a muted line names it ("אין מספיק נתונים לדירוג"). Not the player page's rule (half, D115).
+
+## Footnotes (T103)
+
+Sample notes: the coach, two players, the table's Maccabi row, the games' first competition (`shell.md`).

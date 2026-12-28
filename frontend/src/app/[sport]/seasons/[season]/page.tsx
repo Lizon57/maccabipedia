@@ -9,6 +9,8 @@ import { SeasonGames } from "@/components/season/season-games";
 import { SeasonHero } from "@/components/season/season-hero";
 import { SquadSection } from "@/components/season/squad-section";
 import { TablesSection } from "@/components/season/tables-section";
+import { NotesSection } from "@/components/ui/notes/notes-section";
+import { NotesFrame, NotesMargin, PageNotes } from "@/components/ui/notes/page-notes";
 import { PageColumn } from "@/components/ui/page-column";
 import { PageSections } from "@/components/ui/page-sections";
 import { PageToc } from "@/components/ui/page-toc/page-toc";
@@ -16,6 +18,7 @@ import { getSeasonGames } from "@/lib/api/client";
 import type { SeasonGames as SeasonGamesData, Sport } from "@/lib/api/types";
 import { collectItems } from "@/lib/collect";
 import { leadersModel } from "@/lib/leaders";
+import { seasonNotes } from "@/lib/notes/placeholder";
 import { parseSeasonSlug, parseSport } from "@/lib/params";
 import { links } from "@/lib/routes";
 import { seasonGamesModel } from "@/lib/season/games";
@@ -70,15 +73,17 @@ export default async function SeasonPage(props: PageProps<"/[sport]/seasons/[sea
     data.song_count > 0 ? links.songs({ sport, season: seasonValue(data.season.label) }) : null;
   const songs = songsHref === null ? undefined : { count: data.song_count, href: songsHref };
   const toc = seasonToc(squad, kinds, leaders, collect, tables, numbers);
+  const { notes, at } = seasonNotes(squad, tables, kinds);
   const sections = (
     <PageColumn>
       <PageSections className={styles.sections}>
         {collect && <CollectSection items={collectItems(data.collectibles)} songs={songs} />}
         {numbers !== null && <NumbersSection model={numbers} />}
-        {squad !== null && <SquadSection model={squad} />}
-        {tables !== null && <TablesSection model={tables} />}
+        {squad !== null && <SquadSection model={squad} notes={at} />}
+        {tables !== null && <TablesSection model={tables} notes={at} />}
         {leaders !== null && <LeadersSection model={leaders} />}
-        <SeasonGames kinds={kinds} sport={sport} noGames={data.games.length === 0} />
+        <SeasonGames kinds={kinds} sport={sport} noGames={data.games.length === 0} notes={at} />
+        <NotesSection notes={notes} />
       </PageSections>
     </PageColumn>
   );
@@ -90,7 +95,15 @@ export default async function SeasonPage(props: PageProps<"/[sport]/seasons/[sea
         topEnd={hasAdjacent ? adjacent("hero") : undefined}
       />
       {hasAdjacent && <PageColumn>{adjacent("row")}</PageColumn>}
-      {toc === null ? sections : <PageToc parts={toc}>{sections}</PageToc>}
+      <PageNotes notes={notes}>
+        {toc === null ? (
+          <NotesFrame notes={notes}>{sections}</NotesFrame>
+        ) : (
+          <PageToc parts={toc} below={<NotesMargin notes={notes} />}>
+            {sections}
+          </PageToc>
+        )}
+      </PageNotes>
     </>
   );
 }

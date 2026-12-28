@@ -1,10 +1,13 @@
 import type { CSSProperties } from "react";
 import { DataTable, Td, Th } from "@/components/ui/data-table";
 import { NameLink } from "@/components/ui/name-link";
+import { NoteRef } from "@/components/ui/notes/note-ref";
 import { SectionCard } from "@/components/ui/section-card";
 import { Tabs } from "@/components/ui/tabs";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
 import type { VolleyballModel, VolleyballSide } from "@/lib/game/volleyball";
+import type { NoteNumbers } from "@/lib/notes/notes";
+import { sideCoachPlace, sideRowPlace } from "@/lib/notes/places";
 import { TeamHeading, TeamTabLabel } from "./team-heading";
 import styles from "./volleyball-points.module.css";
 
@@ -45,7 +48,7 @@ function Points({
   );
 }
 
-function SideTable({ side }: { side: VolleyballSide }) {
+function SideTable({ side, at }: { side: VolleyballSide; at: NoteNumbers }) {
   const footer = side.footer;
   const lead = side.showNumbers ? <Td /> : null;
   return (
@@ -78,6 +81,7 @@ function SideTable({ side }: { side: VolleyballSide }) {
             ) : null}
             <Th scope="row">
               <Name name={row.name} placeholder={row.placeholder} href={row.href} />
+              <NoteRef number={at[sideRowPlace(side.side, row.line)]} />
             </Th>
             {side.hasPoints ? (
               <Td>
@@ -139,7 +143,7 @@ function SideNotes({ side }: { side: VolleyballSide }) {
 
 /** "שחקנים" of a volleyball game: a table per team with each player's points and a bar scaled to
  * the top scorer. Phones pick the team with the pills; from 48rem both show side by side. */
-export function VolleyballPoints({ model }: { model: VolleyballModel }) {
+export function VolleyballPoints({ model, at = {} }: { model: VolleyballModel; at?: NoteNumbers }) {
   const single = model.sides.length === 1;
   const tabs = model.sides.map((side) => ({
     key: side.side,
@@ -147,8 +151,13 @@ export function VolleyballPoints({ model }: { model: VolleyballModel }) {
     name: side.teamName,
     content: (
       <div className={styles.team}>
-        <TeamHeading name={side.teamName} coach={side.coach} single={single} />
-        <SideTable side={side} />
+        <TeamHeading
+          name={side.teamName}
+          coach={side.coach}
+          single={single}
+          note={at[sideCoachPlace(side.side)]}
+        />
+        <SideTable side={side} at={at} />
         <SideNotes side={side} />
       </div>
     ),

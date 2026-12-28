@@ -1,0 +1,53 @@
+/* A note's number in the page (T103): plain raised text in a lighter colour, with no ground of its
+   own, so it never meets a border or a badge beside it (owner). It never makes its line taller. */
+.ref {
+  /* Raised by its place, not by `vertical-align`, which does nothing in a flex row. */
+  position: relative;
+  inset-block-start: -0.45em;
+  vertical-align: baseline;
+  margin-inline-start: 3px; /* px-ok: optical, a raised number close to its word */
+  line-height: 0; /* type-ok: the number never makes its line taller */
+  white-space: nowrap;
+}
+
+.mark {
+  position: relative;
+  display: inline-block;
+  color: var(--color-fg-muted);
+  font-size: 0.6875rem; /* type-ok: a raised number, drawn like the armband's letter */
+  font-weight: var(--weight-strong);
+  line-height: 1rem; /* type-ok: the drawn height of the number */
+  text-decoration: none;
+}
+
+/* More room for a finger, past the end of the word and never over it. No wider than the page's
+   gutter, or a number at a line's end would make a phone scroll sideways; the toast tells the note
+   without a press anyway. */
+.mark::before {
+  content: "";
+  position: absolute;
+  inset-block: -14px;
+  inset-inline: -3px -16px;
+}
+
+.mark:hover {
+  color: var(--color-fg-brand);
+}
+
+.mark[data-fresh] {
+  animation: note-pop 0.5s ease-out;
+}
+
+.mark:focus-visible {
+  outline: var(--focus-outline-dark);
+  box-shadow: none;
+}
+
+@keyframes note-pop {
+  0% {
+    transform: scale(0.3);
+  }
+  55% {
+    transform: scale(1.4);
+  }
+}

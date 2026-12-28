@@ -1,4 +1,5 @@
 import { NameLink } from "@/components/ui/name-link";
+import { NoteRef } from "@/components/ui/notes/note-ref";
 import { PlayerIcon } from "@/components/ui/player-icons";
 import { cx } from "@/lib/cx";
 import type { PlayerCard as PlayerCardModel } from "@/lib/season/squad";
@@ -10,9 +11,12 @@ import { WordsText } from "./words";
 export function PlayerCard({
   card,
   topScorerLabel,
+  note,
 }: {
   card: PlayerCardModel;
   topScorerLabel: string;
+  /** The number of the note about him, if the page has one. */
+  note?: number;
 }) {
   const nameClass = cx(styles.name, card.number === null && styles["no-number"]);
   return (
@@ -21,6 +25,7 @@ export function PlayerCard({
       {card.height === null ? (
         <span className={nameClass}>
           <NameLink href={card.href}>{card.name}</NameLink>
+          <NoteRef number={note} />
         </span>
       ) : (
         <span className={styles.head}>
@@ -32,6 +37,7 @@ export function PlayerCard({
               <NameLink href={card.href}>{card.name}</NameLink>
             )}
           </span>
+          <NoteRef number={note} />
           <span className={styles.height}>
             <bdi>{card.height.value}</bdi> {card.height.unit}
           </span>

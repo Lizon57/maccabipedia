@@ -67,6 +67,9 @@ Only the owner edits the wiki; a fix arrives with the next export.
 - **Shown today:** `lib/season/hero.ts` (per sport, official games), `lib/game/hero.ts` (the same in all three), `lib/player/model.ts` (per sport; a goalkeeper has his own), `lib/opponent/model.ts` (follows the chosen name; basketball and volleyball show draws only if any).
 - A goalkeeper's bar leaves out "בהרכב" and "רשתות נקיות" when no lineup says who started (D165).
 
+## T104 Reading progress above the menu
+- Asked by the owner on 2026-12-27. Today the line is the header's own bottom border, on pages with a contents list only (`--page-read`, `site-header.module.css`, `use-page-toc.ts`).
+
 ## T70 Tab icon
 
 The full logo is unreadable at tab size: show the owner its star (needs a third place in D78) or a yellow "מ" on blue. Then drop the favicon exceptions of `e2e/sound.ts` and `page-check.mjs`.

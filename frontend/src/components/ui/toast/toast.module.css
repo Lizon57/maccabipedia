@@ -1,0 +1,146 @@
+/* The toast (T103): fixed over the page's bottom corner, at the inline end. Under the contents bar
+   and the header, so an open list or the phone's menu covers it. */
+.button,
+.panel {
+  position: fixed;
+  z-index: var(--z-toast);
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  inset-block-end: calc(var(--space-4) + env(safe-area-inset-bottom));
+  inset-inline-end: var(--space-4);
+  max-inline-size: calc(100% - 2 * var(--space-4));
+  padding: var(--space-1-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-inverse);
+  box-shadow: var(--shadow-disc);
+  color: var(--color-fg-inverse);
+  cursor: pointer;
+}
+
+.button[hidden] {
+  display: none;
+}
+
+.badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 50%;
+  background: var(--color-bg-accent);
+  color: var(--color-fg-on-accent);
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
+  line-height: 1; /* type-ok: centres the sign in its circle */
+}
+
+.badge[data-fresh] {
+  animation: toast-pop 0.5s ease-out;
+}
+
+.words {
+  min-inline-size: 0;
+  max-inline-size: 17rem;
+  padding-inline: var(--space-3);
+  overflow: hidden;
+  font-size: var(--text-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: toast-words 0.35s ease-out;
+}
+
+.panel {
+  inset-block-end: 0;
+  inset-inline: 0;
+  max-block-size: 60dvh;
+  padding: var(--space-2) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-start-start-radius: var(--radius-md);
+  border-start-end-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-panel-up);
+  animation: toast-up 0.3s ease-out;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-fg-strong);
+  font-size: var(--text-title);
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  inline-size: var(--touch-target);
+  block-size: var(--touch-target);
+  margin-inline-end: calc(-1 * var(--space-3));
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-fg-strong);
+  cursor: pointer;
+}
+
+.close svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.close:focus-visible {
+  outline: var(--focus-outline-dark);
+  outline-offset: -4px;
+  box-shadow: none;
+}
+
+/* From a tablet's width: a card in the corner, not a sheet across the window. */
+@media (min-width: 48rem) {
+  .panel {
+    inset-block-end: var(--space-4);
+    inset-inline: auto var(--space-4);
+    inline-size: 24rem;
+    border-radius: var(--radius-md);
+  }
+}
+
+@media print {
+  .toast {
+    display: none;
+  }
+}
+
+@keyframes toast-pop {
+  0% {
+    transform: scale(0.3);
+  }
+  55% {
+    transform: scale(1.3);
+  }
+}
+
+@keyframes toast-words {
+  from {
+    max-inline-size: 0;
+    padding-inline: 0;
+  }
+}
+
+@keyframes toast-up {
+  from {
+    transform: translateY(100%);
+  }
+}

@@ -1,0 +1,200 @@
+/*
+ * The notes on the screen (T103). A wide window with a mouse (the lines of the contents show in the
+ * same widths, D107): in the page's free margin, under the lines or alone at its top. Everywhere
+ * else: in a toast.
+ */
+
+/* -- The margin --------------------------------------------------------------------------- */
+
+.frame {
+  position: relative;
+}
+
+.side,
+.margin {
+  display: none;
+}
+
+@media (min-width: 80rem) and (hover: hover) and (pointer: fine) {
+  .side {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: var(--z-toc);
+    display: block;
+    inline-size: var(--free-margin);
+    padding-block-start: var(--space-6);
+    pointer-events: none;
+  }
+
+  .stick {
+    position: sticky;
+    inset-block-start: calc(var(--header-stuck) + var(--space-5));
+    transition: inset-block-start 0.2s ease-out; /* with the header */
+  }
+
+  .margin {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+    margin: var(--notes-start, 0) 0 0;
+    padding: 0;
+    padding-inline-start: var(--space-3);
+    list-style: none;
+    pointer-events: auto;
+    inline-size: max-content;
+  }
+
+  .toast {
+    display: none;
+  }
+}
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.number {
+  flex: none;
+  /* Room for the mouse where the number stands alone. */
+  min-inline-size: 22px;
+  color: var(--color-fg-muted);
+  font-size: var(--text-small);
+  font-weight: var(--weight-strong);
+  line-height: var(--line-normal);
+}
+
+.item[data-fresh] {
+  animation: note-in 0.35s ease-out;
+}
+
+.item[data-fresh] > .number {
+  animation: note-number 0.5s ease-out;
+}
+
+.text {
+  display: none;
+}
+
+/* All of one note, over the page's edge. Under the contents it opens upwards, over the lines, so the
+   window's end never cuts it; alone at the margin's top it opens downwards, clear of the header. */
+.whole {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  z-index: var(--z-raised);
+  display: none;
+  gap: var(--space-2);
+  align-items: flex-start;
+  inline-size: 17rem;
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-panel);
+  color: var(--color-fg);
+  font-size: var(--text-small);
+  line-height: var(--line-normal);
+}
+
+.frame .whole {
+  inset-block: 0 auto;
+}
+
+.item:hover .whole,
+.item[data-picked] .whole {
+  display: flex;
+}
+
+@media (min-width: 96rem) {
+  .margin {
+    align-items: stretch;
+    gap: var(--space-1-5);
+    /* Beside the content column, as the lines are, and no wider than reads well. */
+    inline-size: min(calc(100% - 2 * var(--space-5) - var(--space-2)), 14rem);
+    margin-inline: auto var(--space-5);
+    padding: 0;
+  }
+
+  .item {
+    padding: var(--space-1-5) var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-surface);
+  }
+
+  .item .number {
+    min-inline-size: 0;
+  }
+
+  .item[data-fresh] {
+    animation:
+      note-in 0.35s ease-out,
+      note-glow 1.6s ease-out;
+  }
+
+  .text {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--note-lines);
+    color: var(--color-fg);
+    font-size: var(--text-small);
+    line-height: var(--line-normal);
+    overflow-wrap: anywhere;
+  }
+}
+
+/* -- The toast's panel ---------------------------------------------------------------------- */
+
+.told {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: var(--space-3) var(--space-2);
+  border-block-start: 1px solid var(--color-border-soft);
+  font-size: var(--text-body);
+  line-height: var(--line-normal);
+}
+
+.line[data-picked] {
+  background: var(--color-bg-leader-row);
+}
+
+@media print {
+  .side {
+    display: none;
+  }
+}
+
+@keyframes note-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes note-number {
+  0% {
+    transform: scale(0.3);
+  }
+  55% {
+    transform: scale(1.35);
+  }
+}
+
+@keyframes note-glow {
+  0%,
+  45% {
+    background: var(--color-bg-leader-row);
+  }
+}

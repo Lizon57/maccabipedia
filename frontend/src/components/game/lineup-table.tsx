@@ -1,8 +1,11 @@
 import { DataTable, Td, Th, Tr } from "@/components/ui/data-table";
 import { EventIcon } from "@/components/ui/event-icons";
 import { NameLink } from "@/components/ui/name-link";
+import { NoteRef } from "@/components/ui/notes/note-ref";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
 import type { LineupRow, LineupSide } from "@/lib/game/lineups";
+import type { NoteNumbers } from "@/lib/notes/notes";
+import { sideRowPlace } from "@/lib/notes/places";
 import styles from "./lineup-table.module.css";
 
 function Badges({ row }: { row: LineupRow }) {
@@ -24,7 +27,7 @@ function Name({ row }: { row: LineupRow }) {
 
 /** One team's table: number (when the team has numbers), name, events. Glove and armband follow
  * the number, or the name when there is no number column. */
-export function LineupTable({ side }: { side: LineupSide }) {
+export function LineupTable({ side, at = {} }: { side: LineupSide; at?: NoteNumbers }) {
   return (
     <DataTable caption={`הרכב ${side.teamName}`}>
       <thead>
@@ -53,7 +56,10 @@ export function LineupTable({ side }: { side: LineupSide }) {
             ) : null}
             <Th scope="row">
               <span className={styles["name-cell"]}>
-                <Name row={row} />
+                <span>
+                  <Name row={row} />
+                  <NoteRef number={at[sideRowPlace(side.side, row.line)]} />
+                </span>
                 {side.showNumbers ? null : <Badges row={row} />}
               </span>
             </Th>

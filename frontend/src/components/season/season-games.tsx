@@ -1,6 +1,7 @@
 import { SectionCard } from "@/components/ui/section-card";
 import type { Sport } from "@/lib/api/types";
 import { GAMES_TITLE, gamesText, NO_GAMES_TEXT } from "@/lib/labels";
+import type { NoteNumbers } from "@/lib/notes/notes";
 import { gamesCount, type KindTab } from "@/lib/season/games";
 import { packGames } from "@/lib/season/games-data";
 import { GAMES_HEADING } from "@/lib/season/section-ids";
@@ -16,10 +17,12 @@ export function SeasonGames({
   kinds,
   sport,
   noGames = false,
+  notes = {},
 }: {
   kinds: KindTab[];
   sport: Sport;
   noGames?: boolean;
+  notes?: NoteNumbers;
 }) {
   const [first] = kinds;
   if (first === undefined) {
@@ -37,7 +40,7 @@ export function SeasonGames({
       fold={{ count: gamesText(gamesCount(kinds)) }}
     >
       <div className={styles.panels}>
-        <GamesPanels kinds={packGames(kinds, gamesText)} sport={sport} />
+        <GamesPanels kinds={packGames(kinds, gamesText)} sport={sport} notes={notes} />
       </div>
     </SectionCard>
   );

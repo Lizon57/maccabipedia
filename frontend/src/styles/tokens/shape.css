@@ -6,6 +6,7 @@
 
   --shadow-disc: 0 4px 14px color-mix(in srgb, var(--color-shadow) 35%, transparent);
   --shadow-panel: 0 12px 28px color-mix(in srgb, var(--color-shadow) 22%, transparent);
+  --shadow-panel-up: 0 -12px 28px color-mix(in srgb, var(--color-shadow) 22%, transparent);
 
   --focus-outline: 3px solid var(--color-focus);
   /* The blue outline, for a light ground. */

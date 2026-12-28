@@ -1,0 +1,47 @@
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  font-size: var(--text-body);
+  line-height: var(--line-reading);
+}
+
+.note:target,
+.note:focus {
+  background: var(--color-bg-leader-row);
+}
+
+.note:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+/* The number is the way back: the whole height of a tap target. */
+.back {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--touch-target);
+  min-block-size: var(--touch-target);
+  color: var(--color-fg-brand);
+  font-weight: var(--weight-bold);
+}
+
+.back:focus-visible {
+  outline: var(--focus-outline-dark);
+  outline-offset: -4px;
+  box-shadow: none;
+}
+
+@media print {
+  .back {
+    min-block-size: 0;
+  }
+}

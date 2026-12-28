@@ -1,0 +1,205 @@
+"use client";
+
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Toast } from "@/components/ui/toast/toast";
+import { NOTES_ON_SCREEN, notesButtonLabel } from "@/lib/labels";
+import {
+  marginLines,
+  marginNumbers,
+  type Note,
+  type NoteView,
+  noteRefId,
+  noteView,
+} from "@/lib/notes/notes";
+import { NotesProvider, type NotesState, useNotes } from "./notes-context";
+import styles from "./page-notes.module.css";
+
+/** The notes are told once the numbers have stood still this long: a fast scroll past ten of them
+ * shows nothing. */
+const SETTLE_MS = 150;
+
+/** The strip at the window's top the header and the contents bar cover: the root's scroll padding,
+ * which every page keeps for its jumps. */
+function coveredTop(): number {
+  return Math.round(
+    Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockStart) || 0,
+  );
+}
+
+/** Round a page that has footnotes (T103): watches their numbers and tells the ones on the screen,
+ * in the free margin of a wide window (`NotesMargin`) and in a toast everywhere else. CSS picks
+ * one. With no notes it is only its children. */
+export function PageNotes({ notes, children }: { notes: Note[]; children: ReactNode }) {
+  const [shown, setShown] = useState<NoteView>({ view: [], fresh: [] });
+  const [picked, setPicked] = useState<number | null>(null);
+  const [open, setOpen] = useState(false);
+  const toast = useRef<HTMLDivElement>(null);
+  const elements = useRef(new Map<Element, number>());
+  const observer = useRef<IntersectionObserver | null>(null);
+
+  useEffect(() => {
+    const watched = new Map<number, boolean>();
+    let timer = 0;
+    let top = -1;
+
+    function tell() {
+      setShown((previous) => {
+        const next = noteView(previous, watched);
+        return next.view.join() === previous.view.join() ? previous : next;
+      });
+      if (![...watched.values()].includes(true)) setOpen(false);
+    }
+
+    function start() {
+      const covered = coveredTop();
+      if (covered === top) return;
+      top = covered;
+      observer.current?.disconnect();
+      observer.current = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            const number = elements.current.get(entry.target);
+            if (number !== undefined) watched.set(number, entry.isIntersecting);
+          }
+          window.clearTimeout(timer);
+          timer = window.setTimeout(tell, SETTLE_MS);
+        },
+        { rootMargin: `-${covered}px 0px 0px 0px` },
+      );
+      for (const element of elements.current.keys()) observer.current.observe(element);
+    }
+
+    start();
+    window.addEventListener("resize", start, { passive: true });
+    return () => {
+      window.removeEventListener("resize", start);
+      window.clearTimeout(timer);
+      observer.current?.disconnect();
+      observer.current = null;
+    };
+  }, []);
+
+  const watch = useCallback((number: number, element: Element) => {
+    elements.current.set(element, number);
+    observer.current?.observe(element);
+    return () => {
+      elements.current.delete(element);
+      observer.current?.unobserve(element);
+    };
+  }, []);
+
+  const pick = useCallback((number: number) => {
+    setPicked(number);
+    // The toast is there only where the margin is not.
+    if ((toast.current?.getClientRects().length ?? 0) > 0) setOpen(true);
+  }, []);
+
+  // The next press anywhere lets the pressed number go.
+  useEffect(() => {
+    if (picked === null) return;
+    const clear = () => setPicked(null);
+    document.addEventListener("pointerdown", clear);
+    return () => document.removeEventListener("pointerdown", clear);
+  }, [picked]);
+
+  const state = useMemo<NotesState>(
+    () => ({ ...shown, picked, pick, watch }),
+    [shown, picked, pick, watch],
+  );
+
+  // The note the toast tells: the newest, else the last one still on the screen.
+  const leadNumber = shown.fresh.at(-1) ?? shown.view.at(-1);
+  // Its number in the page, the element and not its id: another page has the same ids.
+  const lastMark = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (leadNumber !== undefined) lastMark.current = document.getElementById(noteRefId(leadNumber));
+  }, [leadNumber]);
+
+  if (notes.length === 0) return children;
+  const told = notes.filter((note) => shown.view.includes(note.number));
+  const lead = notes.find((note) => note.number === leadNumber);
+  return (
+    <NotesProvider value={state}>
+      {children}
+      {/* Always there, so a press can ask whether it shows. */}
+      <div ref={toast} className={styles.toast}>
+        {lead !== undefined && (
+          <Toast
+            badge={lead.number}
+            words={lead.text}
+            topic={lead.number}
+            fresh={shown.fresh.includes(lead.number)}
+            label={notesButtonLabel(told.map((note) => note.number))}
+            title={NOTES_ON_SCREEN}
+            open={open}
+            onOpenChange={setOpen}
+            home={() => lastMark.current}
+          >
+            <ul className={styles.told}>
+              {told.map((note) => (
+                <li
+                  key={note.number}
+                  className={styles.line}
+                  data-picked={picked === note.number || undefined}
+                >
+                  <span className={styles.number}>{note.number}</span>
+                  <span>{note.text}</span>
+                </li>
+              ))}
+            </ul>
+          </Toast>
+        )}
+      </div>
+    </NotesProvider>
+  );
+}
+
+/** The notes on the screen, in the margin beside the page: from 96rem their text, cut to a few
+ * lines; from 80rem only their numbers. Pointing at one, or pressing its number in the page, opens
+ * all of it over the page's edge. For the eye and the mouse only: a reader without them has the
+ * links and the list. */
+export function NotesMargin({ notes }: { notes: Note[] }) {
+  const state = useNotes();
+  if (state === null || state.view.length === 0) return null;
+  const numbers = marginNumbers(state.view, state.fresh);
+  const told = notes.filter((note) => numbers.includes(note.number));
+  return (
+    <ul
+      className={styles.margin}
+      aria-hidden="true"
+      style={{ "--note-lines": marginLines(told.length) } as React.CSSProperties}
+    >
+      {told.map((note) => (
+        <li
+          key={note.number}
+          className={styles.item}
+          data-fresh={state.fresh.includes(note.number) || undefined}
+          data-picked={state.picked === note.number || undefined}
+        >
+          <span className={styles.number}>{note.number}</span>
+          <span className={styles.text}>{note.text}</span>
+          <span className={styles.whole}>
+            <span className={styles.number}>{note.number}</span>
+            {note.text}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The margin of a page with no table of contents: the notes stand alone at its top. With a table of
+ * contents they go under its lines (`PageToc`, `below`). */
+export function NotesFrame({ notes, children }: { notes: Note[]; children: ReactNode }) {
+  if (notes.length === 0) return children;
+  return (
+    <div className={styles.frame}>
+      <div className={styles.side}>
+        <div className={styles.stick}>
+          <NotesMargin notes={notes} />
+        </div>
+      </div>
+      {children}
+    </div>
+  );
+}

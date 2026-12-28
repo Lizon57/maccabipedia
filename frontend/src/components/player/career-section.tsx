@@ -4,6 +4,7 @@ import { KindIcon } from "@/components/ui/kind-icon";
 import { iconLegend } from "@/components/ui/legend";
 import { MaybeLink } from "@/components/ui/maybe-link";
 import { NameLink } from "@/components/ui/name-link";
+import { NoteRef } from "@/components/ui/notes/note-ref";
 import { PlayerIcon } from "@/components/ui/player-icons";
 import { SectionCard } from "@/components/ui/section-card";
 import { Tabs } from "@/components/ui/tabs";
@@ -15,6 +16,7 @@ import {
   seasonOpenerName,
   TOTAL_ROW_LABEL,
 } from "@/lib/labels";
+import type { NoteNumbers } from "@/lib/notes/notes";
 import type { Cell, ColumnDef } from "@/lib/player/columns";
 import type {
   PeriodRow,
@@ -107,9 +109,11 @@ function PeriodRowView({ columns, item }: { columns: readonly ColumnDef[]; item:
 function SeasonGroupView({
   columns,
   item,
+  note,
 }: {
   columns: readonly ColumnDef[];
   item: SeasonGroupModel;
+  note: number | undefined;
 }) {
   return (
     <SeasonGroup
@@ -118,9 +122,12 @@ function SeasonGroupView({
       openerName={seasonOpenerName(item.label)}
       head={
         <>
-          <MaybeLink href={item.href} className={styles.link}>
-            {item.label}
-          </MaybeLink>
+          <span>
+            <MaybeLink href={item.href} className={styles.link}>
+              {item.label}
+            </MaybeLink>
+            <NoteRef number={note} />
+          </span>
           {item.captain ? (
             <span className={styles.captain}>
               <PlayerIcon kind="captain" />
@@ -142,7 +149,7 @@ function ViewTitle({ children }: { children: ReactNode }) {
 
 /** "קריירה במכבי": a blue bar, three views of one table (by season, competition, opponent) and, in
  * the wide layouts, the titles card beside or above it. */
-export function CareerSection({ model }: { model: PlayerModel }) {
+export function CareerSection({ model, at }: { model: PlayerModel; at: NoteNumbers }) {
   const { columns } = model;
   const season = (
     <>
@@ -158,7 +165,7 @@ export function CareerSection({ model }: { model: PlayerModel }) {
           item.type === "period" ? (
             <PeriodRowView key={item.key} columns={columns} item={item} />
           ) : (
-            <SeasonGroupView key={item.key} columns={columns} item={item} />
+            <SeasonGroupView key={item.key} columns={columns} item={item} note={at[item.key]} />
           ),
         )}
         <Foot columns={columns} cells={model.total} />

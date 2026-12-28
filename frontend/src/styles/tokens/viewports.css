@@ -8,6 +8,8 @@
   --viewport-margin-wide: 96rem;
 
   --content-max-width: 1200px;
+  /* The margin beside the content column and its gutters: what stands there takes this width. */
+  --free-margin: max(0px, calc((100% - var(--content-max-width)) / 2 + var(--page-gutter)));
   --page-gutter: 16px;
 }
 

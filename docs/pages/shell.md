@@ -25,6 +25,23 @@ A shared block (`components/ui/page-toc/`) that knows nothing about seasons; the
 - **The last part is at least a screen tall**, so a jump to a short last part puts its heading at the top, at the cost of empty background under a short tab.
 - **Known limits:** on a phone the bar is drawn only once stuck, so a page that cannot scroll (every long section closed) has none. Back to a season opened by a `#` link lands on that section, not on the card (the browser does it).
 
+## Footnotes (T103, D190)
+
+On season, player and game pages; **sample text** until the wiki's `<ref>`s are brought in.
+
+- **The number:** plain muted raised text, no ground, so it never meets a border (owner).
+- **The notes on the screen are told beside the page;** a new number and its note pop.
+
+| Window | What the reader gets |
+|---|---|
+| From 96rem, mouse | The notes' text in the margin: under the contents' lines, or at its top on a page with no contents |
+| 80 to 96rem, mouse | The numbers only; the whole note under the mouse |
+| Elsewhere | A toast: a floating button, the newest note's words for a moment; a press opens them all |
+
+- **The margin holds 5 at most,** the new ones first; fewer notes get more lines each.
+- **"הערות" at the page's end** lists them all, each leading back (opening a closed section or tab). It serves paper, screen readers and no scripts.
+- **Pressing a number** shows the note in place; Enter goes to the list.
+
 ## Waiting and failing (T61)
 
 - **Page loader:** after 250 ms of a click, grey shapes of a page, the logo filling right to left and "טוענים את העמוד…", under the header. No yellow line. Reduced motion: a still logo.

@@ -32,8 +32,7 @@
     position: absolute;
     inset-block: 0;
     inset-inline-start: 0;
-    /* The free margin beside the content column and its gutters. */
-    inline-size: max(0px, calc((100% - var(--content-max-width)) / 2 + var(--page-gutter)));
+    inline-size: var(--free-margin);
     block-size: auto;
     pointer-events: none;
   }

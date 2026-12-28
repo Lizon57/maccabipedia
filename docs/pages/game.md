@@ -22,3 +22,7 @@ The reader sees a navy hero (breadcrumb, competition line, the two teams with th
 - **Basketball:** a stat the game did not record is dropped (the wiki stores it as 0, D96; rule: `api.md`, D154). On phones the number, name and points stay in view while the table scrolls sideways (D122).
 - **Volleyball:** the golden set never changes the sets count; its cell says who won (D96). "מטעויות היריבה" is `total_points` minus the players' points, hidden below 0 or with points missing.
 - **Coaches card ("מאמנים", T64):** a game with no lineup still has its known coach and periods in the API. After the other parts the card lists, for each team with a known coach and no table drawn on the page, team and coach (plain text; an unknown or placeholder coach has no line, none at all no card). It asks which tables the sport's own model drew, not the player count: basketball draws none when no stat is known. Where a table shows, the coach stays in its heading.
+
+## Footnotes (T103)
+
+Sample notes: each team's coach and second named player (`shell.md`).

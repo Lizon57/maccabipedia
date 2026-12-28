@@ -1,5 +1,8 @@
+import { NoteRef } from "@/components/ui/notes/note-ref";
 import { CoachSilhouette } from "@/components/ui/player-icons";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
+import type { NoteNumbers } from "@/lib/notes/notes";
+import { COACH_PLACE } from "@/lib/notes/places";
 import { STAFF_HEADING } from "@/lib/season/section-ids";
 import type { StaffCardModel } from "@/lib/season/squad";
 import styles from "./staff-card.module.css";
@@ -7,7 +10,7 @@ import { WordsText } from "./words";
 
 /** "הצוות המקצועי": a row per head coach (round silhouette, name, role and dates, record), then
  * the other roles. The form (one coach, several, with roles) only changes the layout. */
-export function StaffCard({ model }: { model: StaffCardModel }) {
+export function StaffCard({ model, notes }: { model: StaffCardModel; notes: NoteNumbers }) {
   return (
     <section className={`${styles.card} ${styles[model.form]}`} aria-labelledby={STAFF_HEADING}>
       <h3 id={STAFF_HEADING} className={styles.title}>
@@ -16,13 +19,14 @@ export function StaffCard({ model }: { model: StaffCardModel }) {
       <div className={styles.body}>
         {model.coaches.length > 0 && (
           <ul className={styles.coaches}>
-            {model.coaches.map((coach) => (
+            {model.coaches.map((coach, index) => (
               <li key={coach.key} className={styles.coach}>
                 <CoachSilhouette />
                 <div className={styles.text}>
                   <div className={styles.head}>
                     <strong className={styles.name}>
                       <ValueOrUnknown value={coach.name} />
+                      {index === 0 && <NoteRef number={notes[COACH_PLACE]} />}
                     </strong>
                     <span className={styles.role}>
                       <WordsText words={coach.role} />

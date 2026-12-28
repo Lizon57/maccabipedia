@@ -1,5 +1,7 @@
 import { Fragment } from "react";
 import { NameLink } from "@/components/ui/name-link";
+import type { NoteNumbers } from "@/lib/notes/notes";
+import { playerPlace } from "@/lib/notes/places";
 import { positionHeadingId } from "@/lib/season/section-ids";
 import type { PositionRow as PositionRowModel } from "@/lib/season/squad";
 import { PlayerCard } from "./player-card";
@@ -10,9 +12,11 @@ import { WordsText } from "./words";
 export function PositionRow({
   row,
   topScorerLabel,
+  notes,
 }: {
   row: PositionRowModel;
   topScorerLabel: string;
+  notes: NoteNumbers;
 }) {
   const headingId = positionHeadingId(row.key);
   return (
@@ -27,7 +31,12 @@ export function PositionRow({
         {row.cards.length > 0 && (
           <ul className={styles.cards}>
             {row.cards.map((card) => (
-              <PlayerCard key={card.id} card={card} topScorerLabel={topScorerLabel} />
+              <PlayerCard
+                key={card.id}
+                card={card}
+                topScorerLabel={topScorerLabel}
+                note={notes[playerPlace(card.id)]}
+              />
             ))}
           </ul>
         )}

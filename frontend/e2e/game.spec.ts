@@ -204,7 +204,7 @@ for (const width of [390, 900]) {
 
 // The game page's section titles are the blue bars of the other pages, 40px high; the timeline, the
 // period strip and the coaches stand in a card 12px under their bar, the other sections have none.
-const CARD_TITLES = /^(מהלך המשחק|מאמן|מאמנים)$/;
+const CARD_TITLES = /^(מהלך המשחק|מאמן|מאמנים|הערות)$/;
 
 for (const width of [390, 1280]) {
   test(`a game's section titles are 40px bars with the card under them at ${width}`, async ({

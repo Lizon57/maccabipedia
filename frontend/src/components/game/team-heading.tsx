@@ -1,3 +1,4 @@
+import { NoteRef } from "@/components/ui/notes/note-ref";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
 import styles from "./team-heading.module.css";
 
@@ -12,17 +13,21 @@ export function TeamHeading({
   name,
   coach,
   single,
+  note,
 }: {
   name: string;
   /** null shows "לא ידוע". */
   coach: string | null;
   single: boolean;
+  /** The number of the note about the coach, if the page has one. */
+  note?: number;
 }) {
   return (
     <div className={styles.heading}>
       <h3 className={single ? styles.name : `${styles.name} ${styles.tabbed}`}>{name}</h3>
       <p className={styles.coach}>
         מאמן: <ValueOrUnknown value={coach} />
+        <NoteRef number={note} />
       </p>
     </div>
   );

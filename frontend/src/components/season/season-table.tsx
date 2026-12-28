@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { DataTable } from "@/components/ui/data-table";
+import { NoteRef } from "@/components/ui/notes/note-ref";
 import { ShowAll } from "@/components/ui/show-all";
 import { useVisitState } from "@/components/ui/use-visit-state";
 import { cx } from "@/lib/cx";
@@ -48,10 +49,12 @@ function Row({
   row: [place, name, opponentId, cells],
   maccabi,
   table,
+  note,
 }: {
   row: TableRowData;
   maccabi: boolean;
   table: TableModel;
+  note: number | undefined;
 }) {
   const href = opponentId === null ? null : links.opponent(table.sport, opponentId);
   return (
@@ -59,6 +62,7 @@ function Row({
       <td className={styles.place}>{place}</td>
       <th scope="row" className={styles.team}>
         {href === null ? name : <Link href={href}>{name}</Link>}
+        <NoteRef number={note} />
       </th>
       {table.columns.map((column, i) => (
         <td key={column.key} className={column.phoneHidden ? styles["phone-hidden"] : undefined}>
@@ -71,8 +75,8 @@ function Row({
 
 /** One table: a navy strip (the stage and the place pill) over the column heads, then the rows
  * in groups, a heading above each. Closed it draws the window of rows round Maccabi; "הצג הכל"
- * draws them all. Open or not is kept for the visit (Back). */
-export function SeasonTable({ table }: { table: TableModel }) {
+ * draws them all. Open or not is kept for the visit (Back). `note`: of Maccabi's row. */
+export function SeasonTable({ table, note }: { table: TableModel; note?: number }) {
   const [open, setOpen] = useVisitState<boolean>(`table-open|${table.panelId}`, false);
   const [start, stop] = table.window;
   const total = table.groups.reduce((sum, group) => sum + group.rows.length, 0);
@@ -139,6 +143,7 @@ export function SeasonTable({ table }: { table: TableModel }) {
                 row={row}
                 maccabi={group.from + i === table.maccabi}
                 table={table}
+                note={group.from + i === table.maccabi ? note : undefined}
               />
             ))}
           </tbody>

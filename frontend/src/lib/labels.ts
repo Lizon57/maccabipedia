@@ -247,6 +247,15 @@ export const KIND_ORDER: readonly CompetitionKind[] = ["league", "cup", "interna
 
 export const TOC_LABEL = "תוכן עניינים";
 export const TOP_LABEL = "לראש העמוד";
+
+// Footnotes (T103).
+export const CLOSE_LABEL = "סגירה";
+export const NOTES_TITLE = "הערות";
+export const NOTES_ON_SCREEN = "הערות במסך";
+export const noteRefLabel = (number: number): string => `הערה ${number}`;
+export const noteBackLabel = (number: number): string => `חזרה למקום של הערה ${number} בעמוד`;
+export const notesButtonLabel = (numbers: readonly number[]): string =>
+  numbers.length === 1 ? `הערה ${numbers[0]} במסך` : `הערות ${numbers.join(", ")} במסך`;
 /** The staff's entry: shorter than its heading ("הצוות המקצועי"). */
 export const TOC_STAFF_LABEL = "צוות מקצועי";
 /** The parts' names in the bar. */
