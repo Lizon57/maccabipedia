@@ -14,7 +14,7 @@ Status: current. The wiki sources that come from `api.php` or a category, not fr
 - **Export:** the song pages' wikitext, not Cargo columns, which lack "על השיר", the original song's link, the win season, the performer, the source link and the extras. Cargo `Songs` (`BranchId` 1001 / 1002 / 1003) gives only the page IDs; wikitext comes by `pageids`, 50 a request. It stops when the lists miss `COUNT(*)` or a page.
 - **Parser** (`text/wikitext.py`): a whitelist, no HTML ever. Anything else (unknown parameter or tag, a note whose quote is not in the words, a malformed video link) is a build warning, never a refusal. A video ID is fixed where clear (`?si=` tails), else dropped.
 - **Static:** `<sport>/songs.json`; IDs `song:wiki:<_pageID>`. Links stay wiki titles (`api.md`).
-- **Lyrics are in `data/` (D127):** copyright text; the repo is private; the owner decides before it goes public.
+- **Lyrics are in `data/` (D127):** copyright text, public with the repo (owner, 2026-12-28).
 - **Chord files (D129):** `data/chords/<wiki page id>.cho`, by hand: the song's whole words, one line each, an empty line between stanzas, with `[Am]` before the word it stands over; Also `{define: Am x02210}` (a chord shape) and `{start_of_tab}` ... `{end_of_tab}`. With the marks removed the words must equal the wiki's, else the build warns and the song has no chords (never chords over the wrong words); an unknown `{directive}` is the same.
 
 ## Season tables (T78, D161)

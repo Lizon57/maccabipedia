@@ -8,6 +8,26 @@
   - Dropped, to revisit: `roadmap-notes.md`, end.
   - Open owner decisions: O3, is the API public (if not, let through only the paths our pages ask for: today the full leaders lists, opponents' and players'); with T67.
 
+## First: the review of 2026-12-28
+
+Agreed with the owner, in this order, before the open list (which is not refilled meanwhile). After T127 the owner looks at the results before T128. Findings and plan: `docs/reviews/2026-12-28/` (not in git).
+
+| ID | Task | Effort | Status |
+|---|---|---|---|
+| T121 | Public repo check: docs, secrets in the history, every browser test on a push | S | done 2026-12-28 |
+| T122 | Docs, first half: agents' reading lists, one notes file per task, finished task files aside | S | open |
+| T123 | Docs, second half: decisions archive, rules loaded by path, `api.md` trimmed, stale lines, four guards | M | open |
+| T124 | Faster, lighter API: finished answers kept, less memory, cache headers | M | open |
+| T125 | Lighter pages: no prefetch on content links, banner sizes, CSS split; the speed check sees layout shift (takes T100 in) | M | open |
+| T126 | Reader fixes that need no design | M | open |
+| T127 | Reader changes the owner picks from pictures | M | open |
+| T128 | Browser tests: one "sound page" module, one page list, fewer double runs | M | open |
+| T129 | Front-end structure: one model per page, one team table, folders in `ui/` | L | open |
+| T130 | Closed parts of a page sent as data, measured first | M | open |
+| T131 | Back-end structure: read model outside the store, table registry, no fake store | L | open |
+| T132 | New data without a restart; needs T131 | M | open |
+| T133 | Name index for search; repo tools in a root `scripts/` | M | open |
+
 ## Open
 
 | Priority | ID | Task | Owner | Need | Effort | Status |

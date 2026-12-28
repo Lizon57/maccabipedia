@@ -17,7 +17,7 @@ Status: current. How to run and check the site: dev loop, browser tests, page ch
 
 ## Browser tests (T17, D124, D125)
 
-`pnpm dev --sample --then e2e` (repo root) is the one command, on the sample, not `data/` (D111). In CI a push and Windows run only `@smoke` (`e2e:smoke`, D192); Windows is there for the dev loop's processes (D86).
+`pnpm dev --sample --then e2e` (repo root) is the one command, on the sample, not `data/` (D111). CI runs them all in two halves (`e2e:1of2`, `e2e:2of2`, D192); Windows runs only `@smoke` (`e2e:smoke`) and is there for the dev loop's processes (D86).
 
 - **One spec** against running servers: `pnpm dev --sample --low-memory`, then `pnpm e2e <spec>` from `frontend/` (`WEB_URL`: `127.0.0.1:3000`, `localhost` for `next dev`). `global-setup.mjs` stops the run unless the API behind the web is the sample, on this checkout's contract (D85).
 - **`outage.spec.ts`** (production build, else skipped): a second `next start` behind a stand-in API; waits out the gate's 1 s and 5 s memories.
@@ -34,7 +34,7 @@ Status: current. How to run and check the site: dev loop, browser tests, page ch
 ## Speed check and weight (T76, D158, D159)
 
 - **`pnpm dev --then speed`** (repo root): production build, pages of the committed data (`page-limits.mjs`) on a simulated slow phone (CPU 4x, 1.6 Mbps, 150 ms; pixel ratio 1, so a `srcset` always loads the 800-wide photo), first and repeat visit; 2 minutes, **run alone**. Limits (`page-limits.mjs`): KB and requests only.
-- **`e2e/weight.spec.ts`** (gate, nightly): script and style KB, picture header.
+- **`e2e/weight.spec.ts`** (gate, CI): script and style KB, picture header.
 - **Picture cache:** 30 days plus `stale-while-revalidate`, only root files and `songs|players|titles/<folder>/<file>`. **Trap:** a rule by ending alone also kept a missing `/songs/x.webp` (404) 30 days.
 
 ## Page size (T84, D167, D169)

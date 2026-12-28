@@ -1,8 +1,7 @@
 name: season-size
 
 # Every season page of the committed data stays under its KB limit (T84). It starts on a push of
-# data, where an export alone can pass the limit; code pushes are checked by the speed run
-# (`/task-finish`), not here (billed minutes, D126).
+# data, where an export alone can pass the limit; code pushes are checked by the gate's speed run.
 on:
   push:
     branches: [main]

@@ -1,8 +1,8 @@
 name: e2e-windows
 
 # The dev loop's process handling differs on Windows (D86), so this leg runs only when the loop's own
-# scripts change, weekly, and by hand; a Windows minute is billed as two (D192). A change of the
-# dependencies runs it on a pull request only: a push of ours had the gate on Windows already.
+# scripts change, weekly, and by hand (D192). A change of
+# the dependencies runs it on a pull request only: a push of ours had the gate on Windows already.
 on:
   push:
     branches: [main]
