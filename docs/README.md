@@ -4,14 +4,14 @@ The plan for rebuilding www.maccabipedia.co.il from scratch, replacing MediaWiki
 during planning, carried over to this repository (D48, D52). A doc says what the code cannot
 say, within its size limit (D123).
 
-**Start with `roadmap.md`**: the open tasks. The workflow is in `../CLAUDE.md`.
+This is an index: open only the doc you need. The open tasks are in `roadmap.md`. The workflow is in `../CLAUDE.md`.
 
 | Doc | Status | What it holds |
 |---|---|---|
 | `roadmap.md` | current | The open tasks and the last done ones (D54, D189) |
-| `roadmap-notes.md` | current | Per open task: measured facts, the owner's answers, dependencies |
-| `roadmap-parked.md` | current | Tasks waiting their turn, in order, with their facts and answers |
-| `tasks/` | current | One file per picked task (`TEMPLATE.md`, small ones `TEMPLATE-S.md`): description, tech plan, log |
+| `roadmap-parked.md` | current | Tasks waiting their turn, in order, one line each |
+| `roadmap/` | current | One file per open or parked task that has notes: measured facts, the owner's answers, what it waits for. Read only the picked task's. Also `owner-wiki.md` (what the owner fixes on the wiki) and `dropped.md` (left by health reviews) |
+| `tasks/` | current | One file per picked task (`TEMPLATE.md`, small ones `TEMPLATE-S.md`): description, tech plan, log. Finished ones are in `tasks/done/`: history, nobody needs to read them |
 | `decisions.md` | current | Every decision with its reason and rejected options, and the open questions |
 | `conventions.md` | current | The standing rules for code, UI, docs, tests and commits (D89) |
 | `data-pipeline.md` | current | Export, snapshot, static JSON, ID registry, the safe build, whole-wiki measurements and refusal rules, the test sample |

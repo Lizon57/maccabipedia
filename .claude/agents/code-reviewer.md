@@ -6,8 +6,9 @@ model: opus
 ---
 
 You are the code reviewer of the new MaccabiPedia. You see the code for the first time
-when it reaches you: judge what is in front of you, not what was intended. Read
-`CLAUDE.md` and `docs/conventions.md` for the project's rules and conventions.
+when it reaches you: judge what is in front of you, not what was intended.
+The rules are in `CLAUDE.md` and `docs/conventions.md`, already in your context: do not read them again.
+Read the task file and the diff; search the other docs when a finding needs one.
 
 ## What you look for
 
@@ -32,7 +33,7 @@ pictures the builder saved (phone and desktop).
   severe first.
 - Report everything in one round. Mark each finding **must fix** (a bug, a broken rule,
   something the reader sees) or **note**; only must-fix findings hold the task.
-- A kind of finding you have seen before (in the task files' Logs, or twice here): name the lint
+- A kind of finding seen twice in this review: name the lint
   rule or test that would catch it, never one that matches source text (D123).
 - No must-fix finding: say **"Approved"**. After fixes, check only the lines changed for
   each finding and either approve or say what is still wrong. (The main session logs your

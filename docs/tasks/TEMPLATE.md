@@ -1,6 +1,6 @@
 # T<nn> — <title>
 
-> A task file stays at about 100 lines, plan included: bullets, not prose; one line per pitfall (T23 is the model).
+> A task file stays at about 100 lines, plan included, and under 8 KB (`pnpm docs-size`): bullets, not prose; one line per pitfall. Every agent of the task reads all of it.
 
 Owner: product | tech · Need: must | should | nice · Effort: M | L (S: `TEMPLATE-S.md`)
 Status: described

@@ -25,7 +25,8 @@ the work (a junior through the tech lead, docs through the docs maintainer).
 
 - `docs/tasks/T<nn>-*.md`: status `documented`; every definition-of-done box ticked; the
   Log has the approval of every reviewer the task's team has (`CLAUDE.md`, D117) and the docs
-  update. Add a Log row: `task finished (user approved)`, and fill "what slowed us" in one line.
+  update. Add a Log row: `task finished (user approved)`, and add "what slowed us" in one line to
+  `docs/tasks/slowed.md`. Then move the task file to `docs/tasks/done/`.
 - `docs/roadmap.md`: the task is under **Done** with its date, and not under Open.
 - Notes left for later in the task's Log (by the tech lead, reviewer or owner) are either
   on the roadmap as a task, recorded as a decision, or explicitly dropped. Bring any that
@@ -45,7 +46,7 @@ the work (a junior through the tech lead, docs through the docs maintainer).
   commands tables match the tree; new docs the user wants tracked are in `.gitignore`'s
   allow-list (ask if unsure).
 - **Doc sizes:** `pnpm docs-size`; over a limit or over 95% goes to the docs maintainer. Delete the
-  finished task's section from `roadmap-notes.md`, and keep Done at the last 10 tasks.
+  finished task's notes, `docs/roadmap/T<nn>.md` (what still matters is in the docs), and keep Done at the last 10 tasks.
 - **Agents:** no task agent is still running; stop only those this session started.
 
 ## 3. Health review (every 3 finished tasks)
@@ -58,7 +59,7 @@ the whole code base, not just this task:
 - **Design system:** tokens, shared components and CSS conventions: duplication,
   missing tokens, components that should be shared.
 - **Scale:** is the code ready for the next tasks and for the whole wiki and Postgres?
-- **Workflow:** what "what slowed us" says in the last three task files: which rule or tool changes?
+- **Workflow:** what the lines of `docs/tasks/slowed.md` since the last review say: which rule or tool changes?
 
 Each finding becomes a tech task proposal for step 4, a decision, or is dropped with a
 reason; nothing is fixed outside a task. Update the roadmap's health review line to this task's ID and date.
@@ -67,7 +68,7 @@ reason; nothing is fixed outside a task. Update the roadmap's health review line
 
 The roadmap holds 7 to 12 open tasks. With **8 or more open** after this task moved to Done, skip
 this step: renumber the priorities, and put a health review's or a leftover's task under Parked in
-`docs/roadmap-parked.md` (or in Open when it cannot wait and there is room). With **7 or fewer**,
+`docs/roadmap-parked.md`, one line, its facts in `docs/roadmap/T<nn>.md` (or in Open when it cannot wait and there is room). With **7 or fewer**,
 bring it to **12**:
 
 1. **Proposals, in parallel.** Ask the `tech-lead` and the `product-manager` (resume them
@@ -81,7 +82,7 @@ bring it to **12**:
    specific changes they want and why (the tech lead on effort, dependencies and
    feasibility, and may push back; the product manager on reader value). At most two
    rounds. Whatever they still disagree on goes to the user as one short question.
-3. **Write it.** The tech lead writes `docs/roadmap.md` (a task's notes go in `docs/roadmap-notes.md`): Open table sorted by priority with a
+3. **Write it.** The tech lead writes `docs/roadmap.md` (a task's notes: `docs/roadmap/T<nn>.md`): Open table sorted by priority with a
    `Priority` column (1 = next), every row with owner, need, effort, status `open`. Fix
    any row that is out of date with what the finished task changed.
 

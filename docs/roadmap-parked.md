@@ -1,77 +1,39 @@
 # Parked tasks
 
-Candidates outside the open list of `roadmap.md`, in order: the first return when `/task-finish` refills it. In brackets: owner, need, effort. Under each: measured facts, the owner's answers and what it waits for; they move to `roadmap-notes.md` with the task.
+Candidates outside the open list of `roadmap.md`, in order: the first return when `/task-finish` refills it. In brackets: owner, need, effort. A task's measured facts, the owner's answers and what it waits for are in `roadmap/T<nn>.md`, when it has any.
 
 1. **T115 A pressed note number blinks yellow (הבהוב מספר ההערה)** (product, should, S): pressing a footnote's number blinks yellow at once on every place that number stands: in the text, at the side and in the list at the page's end.
-   - The owner's request (2026-12-28), on every page with notes, songs included. "Side" is the margin, and on phones the toast's panel. A second mark of one source (`NoteAgain`) blinks too; a press again blinks again.
-   - The number's "pop" is written three times (`note-ref`, `page-notes`, `toast`; T55 makes it one): build the blink once, beside it. Reduced motion: a still yellow for a moment. Yellow alone is weak on white, so it is a ground behind the number.
 2. **T116 Opponent games in two steps ("כל המשחקים" בשני שלבים)** (tech, should, M): an opponent page loads with 10 games, and "הצג הכל" brings the rest, so the page is lighter.
-   - The owner's request (2026-12-28). **Measured:** the biggest clubs (football 595, basketball 533, volleyball 632; 202 to 244 games) answer 9.4 to 12.1 KB gzipped, and 4.2 to 5.6 with 10 games; the pages are 33 to 39 KB in dev. A club with few games gains nothing.
-   - The games also feed the balance rows' filter and the memory cards: the first press of a row must bring the rest too, and the cards need their games sent. An API address of its own, asked once, kept for the visit (as the leaders' full list, `ui/full-list`): waiting, failing and Back are solved there. Without scripts only 10 show: settle a way to the rest.
-3. **T117 Every full-width section folds (כל אזור ברוחב מלא מתקפל)** (product, should, S): a section alone in its row, with no box beside it, gets the plus and minus; two side by side do not. Notes: `roadmap-notes.md`.
-4. **T118 Long lists come in pieces (רשימות ארוכות נטענות בחלקים)** (tech, should, M): "הצג הכל" brings only the next rows, and scrolling down in the box asks for more, so a page and each answer carry only what is needed. Notes: `roadmap-notes.md`.
-5. **T119 A contents list by rule (תוכן עניינים לפי כלל)** (product, should, S): a page with more than 3 section titles gets the table of contents; the rule goes in `conventions.md`. Notes: `roadmap-notes.md`.
-6. **T120 Wide tables on phones (טבלאות רחבות בנייד)** (product, should, M): decide with the owner, table by table, what a phone shows and what it drops, so a reader scrolls sideways less. Notes: `roadmap-notes.md`.
-7. **T100 Lighter portal banners** (tech, should, S): the shared banner loads only the slide on screen and the next (`/players`: five photos, 535 KB, 1,150 KB on a sharp phone); the API prepares each branch's players list at its start.
-   - `ui/banner/banner.tsx`: `loaded` lets every slide's photo in at once. Before or with T67.
-8. **T107 A second dev server** (tech, should, S): on ports of its own, `pnpm dev` uses its own build folder, so agents see a change at once beside the owner's site, without a rebuild (T104 lost time to it).
-   - Next's lock sits in the build folder: read in its code, not tried, so prove it first. Touches `next.config.ts`, `tsconfig.json` and the Biome and git ignores.
-9. **T67 Test site on a server (staging)** (tech, should, M): on its server (D18, D24), behind a login, updated from `main`. Waits for the owner's Hetzner and Cloudflare accounts.
-   - The API holds about 570 MB just after loading (T44), before any request: leave room. Its start takes 10 s on the owner's computer, so a deploy waits for it to answer before sending traffic. Decides where logs are kept, how long, and their rotation; collect stderr too (Next's own errors, crashes; D148). Sends HSTS where TLS ends (Caddy or Cloudflare), short `max-age` first; starts the API without `--docs` (T52). Pages hold nothing personal: measure a short cache, and Brotli (Next's server gives gzip only; before T73 and T84 basketball 2011/12 was 39.8 KB in gzip, 33.8 in Brotli 4, 30.5 in Brotli 5: measure again).
-10. **T105 Real footnotes (הערות מהוויקי)** (product, should, M): the wiki's own `<ref>`s in place of the sample notes on season, player and game pages.
-   - Not fetched today and not counted: measure first how many pages have them, and where on the page each belongs. `lib/notes/placeholder.ts` goes with it, and must not outlive the launch.
-   - Song pages already show the wiki's notes in `ui/notes`. Still to do: share the "open the fold or tab" code of `note-back.tsx` and `use-page-toc.ts`.
-11. **T80 External articles (כתבות חיצוניות)** (product, should, S): links to articles on the season page: 63 basketball seasons, already in the raw data, none in volleyball; football comes with T81's export.
-   - read only the parameters `כתבה1` to `כתבה4`: 63 of 75 basketball pages, none in volleyball. Outside links in the prose are no articles. 92 of 97 links go to web.archive.org; that each opens an article is unchecked. Basketball 2011/12 (37.1 KB of 40) has one: room is there.
-12. **T89 Collectibles on the game page (פריטי אספנות בעמוד המשחק)** (product, should, S): how many posters, tickets, programmes and scarves that game has, only the kinds it has. No export, pictures or links.
-   - `static/<sport>/items.json` holds the game IDs of each item: one API field with counts.
-     - **Ask the owner first:** (1) where on the page it sits; (2) a tile or a short line: nearly every such game has one ticket, so most tiles would say 1.
-     - **Ask again:** the season section "פריטי אספנות" also holds the songs tile; does he want another title? Asked in T51, no answer.
-13. **T09 All seasons (כל העונות)** (product, should, S): `/seasons`, each sport's seasons with records and titles, and the menu's "עונות". Waits for the owner's yes.
-   - The owner said "not yet" on 2026-12-21 and again on 2026-12-26 (T74). 234 seasons, 55 to 104 a sport.
-   - **S:** `/api/sports/<sport>/seasons` already gives every season with its official record. Add its won titles (`season_shelf`) to `SeasonSummary`; `SportRows` holds them since T75. Mockups first.
-   - **Menu (T74):** T09 points the name "עונות" (grey today; `paths.sportsSeasons`) and its balls (each on its branch's newest season) at the portal. A season board, shown but not judged: version 2 of https://claude.ai/artifact/LqcP5koFEpbuJVB2hnKdiX.
-   - Needs a rule for `/seasons` in `page-exists.ts` (T18). Ten start years have two labels (`1955`, `1955/56`): keep the API's order.
-14. **T13 Game search (חיפוש משחקים)** (product, should, M): T31's cards, filtered by branch, season, competition, opponent, home / away, result, official, with count and record; the menu's "חיפוש משחק". A paged endpoint.
-   - uses the shared card (`ui/game-card`); as its third user, `GAME_TITLE_LABEL` and `TITLE_LABEL` get one label helper. Filters in the URL; a cursor-paged endpoint; home / away has בית / חוץ / נייטרלי / רדיוס; technical results filter too. One page for all branches or `/<sport>/games`: T44 chose one page with a branch parameter and no all-branches view (the second needs a sport check in `page-exists.ts`, T18).
-15. **T54 Richer tiles (כרטיסים עשירים)** (product, should, M): richer variants of the song tile for the other portals; mockups first. After T55.
-   - today's tile (`ui/song-card`: picture, badges, name, one line) fits songs only; `ui/tile-row` already takes any tile. First list what each portal must show. The tile takes plain data, mapped by each page (today it reads `lib/songs/`, `lib/song/`). The loader's grey cards (`ui/skeleton`, T61) follow its shape. `player/song-tile` (T51) repeats the "still or clef" picture: one shared block.
-16. **T83 Found a mistake? (מצאתם טעות?)** (product, should, S): a link at every page's foot to the wiki's contact form, naming the page. After T67.
-17. **T85 What is missing (מה חסר לנו)** (product, nice, M): a page per branch listing the seasons and games with no lineup, scorers or points, each linking to its game, for editors.
-18. **T71 Numbers that open their list (מספר שפותח רשימה)** (product, should, M): a count (wins, draws, clean sheets) opens exactly those games. After T13.
-   - the counts are official games only (T13's filter); a player's wins and clean sheets need filters of their own, built here. Season and opponent pages hold all their games: first check if a count can filter in place.
-19. **T63 Site usage and errors report (דוח שימוש ותקלות)** (product, should, M): a private dashboard of pages, searches, clicks, errors; the owner picks which. After T67.
-   - the owner asked for "events report and dashboard"; visitors' use and errors is our reading: ask first. Takes Sentry's free tier and the Telegram uptime alert (D25); consent first. The logs (D148) give server errors by request ID; request lines are not page views (prefetches count), and searches, clicks and lost connections (T61) are not in them.
-20. **T20 Icons (סמלים)** (product, should, S): one set, the owner's choice; first in the game page's facts strip, in place of words. After T45.
-   - the branch icons already share one map (`ui/branch-icons.tsx`). In the facts strip screen readers still hear the words. Merges the icon files, the song page's icons and the fold's plus / minus. The owner picks: an icon library or our own SVGs in one registry.
-21. **T40 Media icons on the match cards (אייקוני מדיה)** (product, should, M): an icon per kind of media the wiki has; version 1 has no links. Uses T57's stored items.
-   - the rights question stays out (T34); the card stays one link. The owner first confirms version 1 without links; each icon has a Hebrew name for screen readers.
-     - Posters, tickets, programmes and scarves are measured (T57). Still to measure: video, photos and press (not in `items.json`). A type with no reliable match to its game waits.
-     - **Matching:** T57 stored the game IDs per item (`static/<sport>/items.json`), so no new export; a ticket for two games has both.
-22. **Competition and venue pages (מפעלים ומגרשים)** (product, should, M): Maccabi's games, record and seasons there (a competition: titles too), linked from games.
-   - one page per group of names (D140); a rule in `page-exists.ts` (T18). The menu's "מפעלים" and "מתקנים" need a list page each.
-23. **Coach page (עמוד מאמן)** (product, should, M): a head coach's games, record, seasons, titles; the owner decides one page or two for a player-coach.
-   - names link to it from the staff card and the game page (`TeamHeading`, `CoachesCard`); no export; needs a rule in `page-exists.ts` (T18). The menu's "אנשי צוות" (football and volleyball only) needs a list page. Give the sample a coach with a page: the coach link's 44px on `/players` has no browser test (T44).
-24. **T53 Picture storage** (tech, should, M): outside storage for pictures (R2, D21), songs first.
-   - Cloudflare R2 on our own domain (D21, `stack.md`); the owner opens the account. Moves `public/players/photos/` (T86) and the song stills (about 1.6 MB), banner photos and CD cover (D130) out of `frontend/public/songs/`, and `public/titles/banner/` (about 670 KB, T75) and `public/players/banner/` (about 1.7 MB, T44). Every address comes from `pictureUrl` (`lib/pictures.ts`, T50); a changed picture needs a new name (D158); a script uploads only what is missing. Tests and local sites work without it.
-25. **T111 Richer banners on the trophy pages (באנרים עשירים לעמודי התארים)** (product, should, S): more detailed banners on the titles portal and the three cabinets. After T53.
-   - The owner writes the content and picks the pictures (2026-12-28): ask for both first. Today one photo a branch (the basketball one only 740 px wide) and a fixed text; the blocks are `ui/banner` and its `photo-band`.
-26. **T87 All player photos (תמונות שחקנים)** (product, should, M): the other 659 player photos in the T86 card; after T53.
-   - `ProfilePicture` is in `data/raw/cargo/lookups/{f,b,v}_profiles.json`: "ללא תמונה.png" means none, 49 name a file the wiki lacks, 43 wide photos need a face `position`. Originals 153 MB, small about 17 MB. Rights: not settled; the repo is public (D27). The players portal's squad cards (T44) are a second place for them.
-27. **T69 Collectible item pages (עמודי הפריטים)** (product, should, M): what a tile opens, for 100+ items; mockups first. After T54, T53 and the rights answer (T34, D27).
-   - the links of the sticker and photo tiles on the player page (T51) belong here too. The owner first agrees how items open; pictures from T53's storage. Then T57's tiles get their addresses from the stored rows (files, names), no new export; stickers and photos need one, as `albums.json` holds only counts. In `collect-tiles.module.css` three pairs of tiles repeat their colours: name the three grounds once. Originals: tickets 1.2 GB, programmes 180 MB, posters 114 MB (sizes T53 too). With a list page per kind it turns on the menu's "כרטיסים ומנויים", "כרזות", "קלפים ומדבקות".
-28. **T34 Coach and team photos** (product, should, M): on the season page; needs T53, and first settles the rights (D27).
-   - as T30's canvas: the coach's photo replaces the silhouette, the team photo sits beside the staff card (under it on phones); no photo, no change. 66 of 103 coaches (8.8 MB) and 123 of 231 seasons (138 MB) have a photo, as originals, no licence or credit in the files checked.
-29. **T28 People: names, renames and the cross-sport merge** (tech, should, S): several names join by wiki page, a person in two sports gets one ID (D36).
-   - the page name in `profiles.json` becomes the display name. 2 names appear in two sports (`אורי כהן`, `נוימן`). A retired ID's `/players/<id>` answers 301 to the kept one, so the gate must know retired IDs (today: 404); a merged person needs one page with a section per sport (`features.md`; with one ID in two sports, `RecordStore.player()` shows only the last in `Sport` order). Two keys on one ID (D57) is built here: `IdRegistry` refuses it today, and it takes the highest ID in use plus one, so a retired ID stays recorded, or the highest is handed out again; write through `output.write_registry` / `publish_registry` (D109). The spelling tie rule is D156's.
-30. **Postgres store** (tech, should, L): along `docs/schema/`, passing the store contract tests (D65, D134); waits until something needs it (D101).
-   - `schema/` first follows D95's departures. `SportPlayers` (`api/players.py`) is one object feeding all five players answers, the whole sport's games included: narrow it. The season and player rows still carry whole-sport lookups (`boxes`, `profiles`, `found`) and `song_index()` returns every song in memory: narrow them when the store is built. The menu and the sport counts read every game of a sport (`api/site.py`): give them a small query. Add a store contract test: `found` holds every official game with player rows, in the season, opponent and player rows (a missing one reads as nobody played, with no error; `api.md`, D183).
-31. **T14 Old wiki URL resolver (`/api/resolve`)** (tech, should, S): a wiki page title to the new URL, for one 301 per old page (D16); near launch.
-   - today's season slug already fits all 234 seasons; titles such as `משחק:…`, `עונת 1976/77`, `עונת 1937`, `עונת 1966/68`, `שיר:…` (some with a space after the colon, one song with none), normalised once (D45). Each song keeps its wiki page name and ID.
-32. **T16 Site footer (פוטר)** (product, nice, S): the footer approved in T06 (`tasks/T06-site-shell.md`).
-33. **Sports filter** (product, nice, M): header chips as toggles that shape the menus. Owner: drop it (D157)?
-34. **Site search** (product, should, L): turns on the header search.
-   - a browser test for the header's search row on focus (T17's hand list).
-35. **Shell emphasis font** (product, nice, S): for the header and menu, the owner's choice (D73).
-36. **T109 A title added to or taken from one player (תיקון תואר לשחקן)** (product, should, S): an editor corrects who won a title. Waits for content editing on the new site.
-   - The owner's request (T93, 2026-12-28). Today a player has every official title of a season he played an official game in, counted and never stored (`shelf.won_competitions`): the correction is a stored exception by player, season and competition, read by the player page, the players portal and the cabinet alike.
+3. **T117 Every full-width section folds (כל אזור ברוחב מלא מתקפל)** (product, should, S): a section alone in its row, with no box beside it, gets the plus and minus; two side by side do not.
+4. **T118 Long lists come in pieces (רשימות ארוכות נטענות בחלקים)** (tech, should, M): "הצג הכל" brings only the next rows, and scrolling down in the box asks for more, so a page and each answer carry only what is needed.
+5. **T119 A contents list by rule (תוכן עניינים לפי כלל)** (product, should, S): a page with more than 3 section titles gets the table of contents; the rule goes in `conventions.md`.
+6. **T120 Wide tables on phones (טבלאות רחבות בנייד)** (product, should, M): decide with the owner, table by table, what a phone shows and what it drops, so a reader scrolls sideways less.
+7. **T107 A second dev server** (tech, should, S): on ports of its own, `pnpm dev` uses its own build folder, so agents see a change at once beside the owner's site, without a rebuild (T104 lost time to it).
+8. **T67 Test site on a server (staging)** (tech, should, M): on its server (D18, D24), behind a login, updated from `main`. Waits for the owner's Hetzner and Cloudflare accounts.
+9. **T105 Real footnotes (הערות מהוויקי)** (product, should, M): the wiki's own `<ref>`s in place of the sample notes on season, player and game pages.
+10. **T80 External articles (כתבות חיצוניות)** (product, should, S): links to articles on the season page: 63 basketball seasons, already in the raw data, none in volleyball; football comes with T81's export.
+11. **T89 Collectibles on the game page (פריטי אספנות בעמוד המשחק)** (product, should, S): how many posters, tickets, programmes and scarves that game has, only the kinds it has. No export, pictures or links.
+12. **T09 All seasons (כל העונות)** (product, should, S): `/seasons`, each sport's seasons with records and titles, and the menu's "עונות". Waits for the owner's yes.
+13. **T13 Game search (חיפוש משחקים)** (product, should, M): T31's cards, filtered by branch, season, competition, opponent, home / away, result, official, with count and record; the menu's "חיפוש משחק". A paged endpoint.
+14. **T54 Richer tiles (כרטיסים עשירים)** (product, should, M): richer variants of the song tile for the other portals; mockups first. After T55.
+15. **T83 Found a mistake? (מצאתם טעות?)** (product, should, S): a link at every page's foot to the wiki's contact form, naming the page. After T67.
+16. **T85 What is missing (מה חסר לנו)** (product, nice, M): a page per branch listing the seasons and games with no lineup, scorers or points, each linking to its game, for editors.
+17. **T71 Numbers that open their list (מספר שפותח רשימה)** (product, should, M): a count (wins, draws, clean sheets) opens exactly those games. After T13.
+18. **T63 Site usage and errors report (דוח שימוש ותקלות)** (product, should, M): a private dashboard of pages, searches, clicks, errors; the owner picks which. After T67.
+19. **T20 Icons (סמלים)** (product, should, S): one set, the owner's choice; first in the game page's facts strip, in place of words. After T45.
+20. **T40 Media icons on the match cards (אייקוני מדיה)** (product, should, M): an icon per kind of media the wiki has; version 1 has no links. Uses T57's stored items.
+21. **T134 Competition and venue pages (מפעלים ומגרשים)** (product, should, M): Maccabi's games, record and seasons there (a competition: titles too), linked from games.
+22. **T135 Coach page (עמוד מאמן)** (product, should, M): a head coach's games, record, seasons, titles; the owner decides one page or two for a player-coach.
+23. **T53 Picture storage** (tech, should, M): outside storage for pictures (R2, D21), songs first.
+24. **T111 Richer banners on the trophy pages (באנרים עשירים לעמודי התארים)** (product, should, S): more detailed banners on the titles portal and the three cabinets. After T53.
+25. **T87 All player photos (תמונות שחקנים)** (product, should, M): the other 659 player photos in the T86 card; after T53.
+26. **T69 Collectible item pages (עמודי הפריטים)** (product, should, M): what a tile opens, for 100+ items; mockups first. After T54, T53 and the rights answer (T34, D27).
+27. **T34 Coach and team photos** (product, should, M): on the season page; needs T53, and first settles the rights (D27).
+28. **T28 People: names, renames and the cross-sport merge** (tech, should, S): several names join by wiki page, a person in two sports gets one ID (D36).
+29. **T136 Postgres store** (tech, should, L): along `docs/schema/`, passing the store contract tests (D65, D134); waits until something needs it (D101).
+30. **T14 Old wiki URL resolver (`/api/resolve`)** (tech, should, S): a wiki page title to the new URL, for one 301 per old page (D16); near launch.
+31. **T16 Site footer (פוטר)** (product, nice, S): the footer approved in T06 (`tasks/done/T06-site-shell.md`).
+32. **T137 Sports filter** (product, nice, M): header chips as toggles that shape the menus. Owner: drop it (D157)?
+33. **T138 Site search** (product, should, L): turns on the header search.
+34. **T139 Shell emphasis font** (product, nice, S): for the header and menu, the owner's choice (D73).
+35. **T109 A title added to or taken from one player (תיקון תואר לשחקן)** (product, should, S): an editor corrects who won a title. Waits for content editing on the new site.

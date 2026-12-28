@@ -1,5 +1,5 @@
-// The size limits of the docs (D123), in one place: how big each limited doc is, the room left,
-// and the longest decision row. Usage (repo root): pnpm docs-size
+// The size limits of the docs (D123), in one place: the docs over 80% of their limit with the room
+// left (the others only counted: an agent reads this output), and the longest decision row. Usage (repo root): pnpm docs-size
 // Exit 1 when a doc or a row is over its limit, or a limited doc is missing.
 // A doc over 95% is trimmed by the task that finds it.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -7,16 +7,18 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+const SHOW_AT = 0.8;
 const WARN_AT = 0.95;
 
-/** Limits in KB (1,024 bytes) under `docs/`; `pages/` is the limit of each file in it. */
+/** Limits in KB (1,024 bytes) under `docs/`; a name ending in `/` is the limit of each `.md` file in it. */
 export const LIMITS_KB = {
   "frontend.md": 11,
   "frontend-checks.md": 4,
   "pages/": 6,
   "roadmap.md": 8,
-  "roadmap-notes.md": 18,
-  "roadmap-parked.md": 18,
+  "roadmap-parked.md": 8,
+  "roadmap/": 2,
+  "tasks/": 8,
   "data-pipeline.md": 20,
   "data-sources.md": 8,
 };
@@ -58,6 +60,7 @@ export function longestRow(text) {
 export function report(sizes, row) {
   const lines = [];
   let over = false;
+  let roomy = 0;
   const note = (part, limit) => {
     if (part > limit) {
       over = true;
@@ -71,11 +74,16 @@ export function report(sizes, row) {
       over = true;
       continue;
     }
+    if (bytes <= limit * SHOW_AT) {
+      roomy += 1;
+      continue;
+    }
     const percent = `${((100 * bytes) / limit).toFixed(1)}%`;
     lines.push(
       `${file.padEnd(28)} ${String(bytes).padStart(6)} bytes  room ${String(limit - bytes).padStart(6)}  ${percent.padStart(6)}${note(bytes, limit)}`,
     );
   }
+  if (roomy > 0) lines.push(`${roomy} more docs under ${SHOW_AT * 100}% of their limit`);
   if (row) {
     lines.push(
       `longest decision row: ${row.id}, ${row.length} of ${ROW_LIMIT} characters${row.length > ROW_LIMIT ? "  OVER" : ""}`,

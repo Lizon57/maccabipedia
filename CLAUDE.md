@@ -1,8 +1,9 @@
 # New MaccabiPedia — Claude Code guide
 
 The from-scratch rebuild of www.maccabipedia.co.il (replacing MediaWiki), built one task
-at a time. Read `docs/README.md` first, then `docs/roadmap.md` (the tasks to pick from).
-Every decision and its reason is in `docs/decisions.md`.
+at a time. To pick a task, read `docs/roadmap.md`. To work on one, read its notes, when it has
+any (`docs/roadmap/T<nn>.md`), and the docs it touches (`docs/README.md` is the index); an agent reads what
+its own file says. Search the rest, `docs/decisions.md` included (a decision is the row `| D<n> |`), never whole.
 
 ## Workflow (D54, D189)
 
@@ -141,7 +142,7 @@ From `frontend/` (pnpm; `docs/frontend.md`):
 | Command | Does |
 |---|---|
 | `pnpm gate [--force]` (from the **repo root**) | The final checks: both quality gates, browser tests, speed check, on ports 8100 and 3100; about 10 minutes; skips when nothing but docs changed since it last passed (`docs/frontend-checks.md`) |
-| `pnpm docs-size` (from the **repo root**) | Bytes and room of each doc with a limit, and the longest decision row; fails over a limit, warns over 95% |
+| `pnpm docs-size` (from the **repo root**) | The docs over 80% of their size limit, and the longest decision row; fails over a limit, warns over 95% |
 | `pnpm dev` / `pnpm build` / `pnpm start` | Next on port 3000 (the build needs no API) |
 | `pnpm dev [--api-port N] [--web-port N] [--low-memory] [--sample] [--then <script>]` (from the **repo root**) | Dev loop: API and web together, held ports named, Ctrl+C stops both; `--sample` serves the test sample (`docs/frontend-checks.md`) |
 | `pnpm dev --sample --then e2e` (from the **repo root**) | Browser tests (Playwright, installed Chrome) on the sample: the one command, locally and in CI; `e2e:smoke` runs only the `@smoke` subset (CI on Windows) |

@@ -4,7 +4,7 @@
 
 A header only; the footer returns in T16. Build details: `frontend.md`.
 
-- **Sports chips** are a static placeholder, not focusable and hidden from screen readers; the sports filter task makes them work. **Search** is off, "החיפוש יהיה זמין בקרוב" (site search task).
+- **Sports chips** are a static placeholder, not focusable and hidden from screen readers; T137 makes them work. **Search** is off, "החיפוש יהיה זמין בקרוב" (T138).
 - **Slim header (D120):** once scrolled, a phone keeps logo, search and menu; desktop keeps the menu row. A short scroll up brings the whole header back. An open desktop menu dims the page.
 
 ## Menu (T74, D157)

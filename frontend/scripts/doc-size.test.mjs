@@ -7,7 +7,7 @@ import { docSizes, longestRow, report } from "./doc-size.mjs";
 let docs;
 beforeAll(() => {
   docs = mkdtempSync(path.join(os.tmpdir(), "mp-docs-"));
-  mkdirSync(path.join(docs, "pages"));
+  for (const folder of ["pages", "roadmap", "tasks"]) mkdirSync(path.join(docs, folder));
   writeFileSync(path.join(docs, "pages", "b.md"), "x".repeat(10));
   writeFileSync(path.join(docs, "pages", "a.md"), "x".repeat(20));
   // Hebrew is 2 bytes a letter: the limit is in bytes, as `wc -c` counts.
@@ -44,6 +44,15 @@ describe("report", () => {
     expect(report(doc(950), null).lines[0]).not.toContain("trim");
     expect(report(doc(951), null).lines[0]).toContain("over 95%");
     expect(report(doc(1000), null).code).toBe(0);
+  });
+
+  it("only counts the docs with room", () => {
+    const sizes = [...doc(800), ...doc(801), ...doc(1)];
+    const { lines, code } = report(sizes, null);
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toContain("801 bytes");
+    expect(lines[1]).toContain("2 more docs");
+    expect(code).toBe(0);
   });
 
   it("fails for a missing doc", () => {
