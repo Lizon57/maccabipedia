@@ -821,6 +821,24 @@ def test_every_row_and_leader_of_the_players_portal_is_the_player_pages(walk: Wa
                         assert total_of.basketball and total_of.basketball.partial, who
 
 
+def test_the_most_titled_players_have_the_titles_of_their_pages(walk: Walk) -> None:
+    for sport in Sport:
+        expected = {}
+        for page in walk.players:
+            if page.sport is sport:
+                won = sum(len(g.seasons) for g in page.titles if g.title != "promotion")
+                if won:
+                    expected[page.person.id] = won
+        found = walk.store.player_titles(sport, everyone=True)
+        assert {p.id: p.titles for p in found.players} == expected, sport.value
+        assert found.count == len(found.players), sport.value
+        assert walk.store.player_titles(sport, everyone=False).players == found.players[:7]
+        counts = [p.titles for p in found.players]
+        assert counts == sorted(counts, reverse=True), sport.value
+        for player in found.players:
+            assert sum(c.count for c in player.cups) == player.titles, player.name
+
+
 def test_every_name_of_the_wikis_squad_lists_is_in_the_squad(walk: Walk) -> None:
     raw = repo_data_dir() / "raw/cargo/lookups/current_squads.json"
     listed = {

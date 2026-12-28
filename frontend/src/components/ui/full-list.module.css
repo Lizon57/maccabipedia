@@ -1,0 +1,24 @@
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-3);
+}
+
+.status:empty {
+  position: absolute; /* a flex item that takes no room, and still a live region */
+}
+
+/* The colour is the "הצג הכל" button's own (`show-all.module.css`). */
+.retry {
+  min-block-size: var(--touch-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--show-all-color, var(--color-fg-brand));
+  font: inherit;
+  font-size: var(--text-body);
+  font-weight: var(--weight-strong);
+  text-decoration: underline;
+  cursor: pointer;
+}

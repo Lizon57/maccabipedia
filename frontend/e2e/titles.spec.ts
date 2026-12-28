@@ -11,6 +11,8 @@ import { axeViolations, open } from "./sound";
 // football tote cup, 22 August 2021, 1:1 and won on penalties.
 
 const BANNER = "section[aria-label='באנר התארים']";
+const CABINET = "section[aria-labelledby='cabinet-title']";
+const titled = (page: Page) => page.getByRole("region", { name: "שיאני התארים" }).first();
 const current = (page: Page) => page.locator(`${BANNER} [role=group]:not([inert])`);
 
 test.describe("the portal", () => {
@@ -38,7 +40,7 @@ test.describe("the portal", () => {
       );
       expect(sum).toBe(total);
       await page.goto(paths.cabinet(sport));
-      await expect(page.locator("main section > h2 small")).toHaveText(
+      await expect(page.locator(`${CABINET} > h2 small`)).toHaveText(
         total === 1 ? "תואר אחד" : `${total} תארים`,
       );
       await page.goto("/titles");
@@ -224,7 +226,7 @@ test.describe("a cabinet", () => {
     for (const width of [390, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       await open(page, paths.cabinet("basketball"));
-      const rows = await page.locator("main ul").evaluateAll((lists) =>
+      const rows = await page.locator(`${CABINET} ul`).evaluateAll((lists) =>
         lists.map((list) => {
           const items = [...list.querySelectorAll("li")];
           const box = items.map((item) => item.getBoundingClientRect());
@@ -252,7 +254,7 @@ test.describe("a cabinet", () => {
   }) => {
     await open(page, paths.cabinet("volleyball"));
     // one title, one cup: the promotion is no cup and no count
-    await expect(page.locator("main ul li")).toHaveCount(1);
+    await expect(page.locator(`${CABINET} ul li`)).toHaveCount(1);
     const line = page.getByText("ועוד עליית ליגה אחת, שאינה נספרת בתארים:");
     await expect(line).toBeVisible();
     await expect(line.getByRole("link", { name: "1972/73" })).toHaveAttribute(
@@ -261,6 +263,85 @@ test.describe("a cabinet", () => {
     );
     await open(page, paths.cabinet("football"));
     await expect(page.getByText("שאינן נספרות")).toHaveCount(0);
+  });
+
+  test("the most titled players: the leader on the stage, the rest under him, everyone at a press", async ({
+    page,
+  }) => {
+    await open(page, paths.cabinet("football"));
+    const block = titled(page);
+    // the forward: the league and the cup of 1976/77 and the tote cup of 2021/22; the keeper: two
+    await expect(block).toContainText("35 שחקנים זכו בתואר");
+    await expect(block.getByText("3 תארים", { exact: true })).toBeVisible();
+    await expect(block.getByRole("link").first()).toHaveText("חלוץ");
+    await expect(block).toContainText("1976–היום");
+    await expect(block).toContainText("1 אליפות");
+    const rows = block.locator("ol > li");
+    await expect(rows).toHaveCount(6);
+    await expect(rows.first()).toHaveText(
+      /^2 תארים\s*שוער\s*1976–1977\s*1 אליפות\s*1 גביע המדינה$/,
+    );
+    const closed = (await rows.first().locator("..").boundingBox())?.height ?? 0;
+    await block.getByRole("button", { name: "הצג הכל, שיאני התארים" }).click();
+    await expect(rows).toHaveCount(34);
+    const box = block.getByRole("region", { name: "שיאני התארים" });
+    // it opens in the room it had: only the scroll is new
+    expect(Math.abs(((await box.boundingBox())?.height ?? 0) - closed)).toBeLessThan(2.5);
+    await rows.last().getByRole("link").click();
+    await expect(page).toHaveURL(/\/players\/\d+$/);
+    await page.goBack();
+    await expect(rows).toHaveCount(34);
+    await block.getByRole("button", { name: "הצג פחות, שיאני התארים" }).click();
+    await expect(rows).toHaveCount(6);
+  });
+
+  test("the most titled players: opening keeps the height at every width, and a press on the stage opens the leader", async ({
+    page,
+  }) => {
+    for (const width of [320, 360, 390, 768]) {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, paths.cabinet("football"));
+      const block = titled(page);
+      const height = async () => (await block.boundingBox())?.height ?? 0;
+      const closed = await height();
+      await block.getByRole("button", { name: "הצג הכל, שיאני התארים" }).click();
+      await expect(block.locator("ol > li")).toHaveCount(34);
+      expect(Math.abs((await height()) - closed), `at ${width}`).toBeLessThan(2.5);
+    }
+    // the leader's link covers the stage: a press anywhere on it, here on his cups' names
+    const cups = titled(page).getByText("1 אליפות").first();
+    await cups.scrollIntoViewIfNeeded();
+    const at = await cups.boundingBox();
+    if (at === null) throw new Error("no cups on the stage");
+    await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2);
+    await expect(page).toHaveURL(/\/players\/\d+$/);
+  });
+
+  test("the most titled players: a long name on the stage stays on one line from 768", async ({
+    page,
+  }) => {
+    for (const width of [768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, paths.cabinet("football"));
+      const name = titled(page).getByRole("link").first();
+      const lines = await name.evaluate((link) => {
+        link.textContent = "אלכסנדר ברקוביץ'";
+        return link.getClientRects().length;
+      });
+      expect(lines, `at ${width}`).toBe(1);
+    }
+  });
+
+  test("the most titled players: no promotion counts, and the title says what each cup is", async ({
+    page,
+  }) => {
+    await open(page, paths.cabinet("volleyball"));
+    const block = titled(page);
+    await expect(block).toContainText("שחקן אחד זכה בתואר");
+    await expect(block.locator("ol")).toHaveCount(0);
+    await expect(block.getByRole("button", { name: /הצג/ })).toHaveCount(0);
+    await block.getByRole("button", { name: "שיאני התארים" }).click();
+    await expect(page.getByRole("dialog").locator("li")).toHaveText(["אליפות"]);
   });
 
   test("links to the other cabinets, the portal and no handball", async ({ page }) => {

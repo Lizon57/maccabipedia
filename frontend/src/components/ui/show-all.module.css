@@ -3,7 +3,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--color-fg-brand);
+  color: var(--show-all-color, var(--color-fg-brand));
   font: inherit;
   font-size: var(--text-body);
   font-weight: var(--weight-strong);

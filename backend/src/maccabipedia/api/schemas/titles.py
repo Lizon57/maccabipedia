@@ -10,6 +10,11 @@ from maccabipedia.domain.enums import Sport
 CupName = Literal["plate", "state_cup", "super_cup", "international", "other"]
 
 
+class CupCount(Model):
+    cup: CupName
+    count: int = Field(description="Above 0.")
+
+
 class TitleWin(Model):
     """One title (or one promotion) as a season page shows it."""
 

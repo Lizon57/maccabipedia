@@ -54,7 +54,7 @@ One shape for both servers: `architecture.md`. `lib/log.ts` is the only `console
 
 ## Security headers (T52, D149)
 
-Set in `next.config.ts` for pages, 404, 503 and files.
+Set in `next.config.ts`, not for `/api/*`.
 
 - **The referrer policy must keep a referrer** (`strict-origin-when-cross-origin`): YouTube embeds fail without one.
 - **`Permissions-Policy` never names** what the video frame is given (autoplay, encrypted-media, picture-in-picture, fullscreen), nor `browsing-topics` (a console error in some browsers).
@@ -76,22 +76,23 @@ Set in `next.config.ts` for pages, 404, 503 and files.
 
 ## Opponent page blocks (T19)
 
-- **`shell/hash-entries.tsx`:** Next ignores `popstate` on an entry with no state, which a plain `#` link makes; one layout listener gives it the page's state, so `#` links stay plain (the skip link works without scripts).
+- **`shell/hash-entries.tsx`:** Next ignores `popstate` on a plain `#` link's entry (no state); one layout listener gives it the page's, so `#` links stay plain (the skip link works without scripts).
 
 ## Show all and browser calls (T96, T97)
 
-- **`ui/show-all`** is the one "הצג הכל" / "הצג פחות" button, the same element in both states so focus stays; hidden without scripts.
-- **Only what a press asks for** is fetched by the browser: `lib/api/browser.ts`, through the `/api/*` rewrite (D32), no new Next route. The gate does not run there, so an API that is down is just a failed load; the browser logs nothing.
+- **`ui/show-all`** is the one "הצג הכל" / "הצג פחות" button, one element in both states (focus stays); hidden without scripts.
+- **`ui/full-list`** is the state of a list the page sent short (asked once, retry, kept for Back): use it, never a copy.
+- **The browser fetches only what a press asks for** (`lib/api/browser.ts`), through the `/api/*` rewrite (D32), no new Next route. No gate runs there: an API that is down is a failed load, not logged.
 - **Pass a client block data, not drawn rows**, or each row travels twice.
 - **Long lists set `prefetch={false}`** past the first rows: Next asks for the page of every link that comes into view.
 
 ## Tall tables and hydration
 
 - **`DataTable deferred`** (with `tall`, many rows): a long table is laid out only when near the screen, the opponent page's cost. `content-visibility: auto` sits on a **wrapper round the scroll region, never on the scroller**: a skipped scroller forgets its place. The wrapper stays when the row count crosses the limit (`deferred={false}`), so React keeps the region and its place.
-- **`fitsFrom16rem`** hides the hint from the first paint in a box of 16rem or more; only for a table that never needs more (the season's tables, measured). Else the table moves when scripts run.
+- **`fitsFrom16rem`** hides the hint from the first paint in a box of 16rem or more; only for a table that never needs more (the season's, measured). Else the table moves when scripts run.
 - Trap: a full-page capture shows a deferred table empty. A deferred table is measured only when it nears the screen, so print hides its scroll hint (`.wrap > .hint`).
 - **Never read `scrollWidth` / `clientWidth` in an effect while a page hydrates** (T94, D175): that forces a layout (about 160 ms on opponent pages). `use-fits.ts` waits for the `ResizeObserver`'s first callback, which the browser makes after its own layout.
-- **What the script is made of:** React and Next are about 130 of the 150 KB on every page, our code 12 KB plus 0.3 to 9 KB of the page's own, so lazy imports gain a few KB at most. `content-visibility` on page sections was tried and did not help (season page 177 to 307 ms).
+- **What the script is made of:** React and Next are about 130 of the 150 KB on every page, our code 12 KB plus 0.3 to 9 KB of the page's own, so lazy imports gain little. `content-visibility` on page sections did not help (season page 177 to 307 ms).
 
 ## Toast and footnotes (T103)
 

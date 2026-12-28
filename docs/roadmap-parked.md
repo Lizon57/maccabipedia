@@ -61,3 +61,5 @@ Candidates outside the open list of `roadmap.md`, in order: the first return whe
 27. **Site search** (product, should, L): turns on the header search.
    - a browser test for the header's search row on focus (T17's hand list).
 28. **Shell emphasis font** (product, nice, S): for the header and menu, the owner's choice (D73).
+29. **T109 A title added to or taken from one player (תיקון תואר לשחקן)** (product, should, S): an editor corrects who won a title. Waits for content editing on the new site.
+   - The owner's request (T93, 2026-12-28). Today a player has every official title of a season he played an official game in, counted and never stored (`shelf.won_competitions`): the correction is a stored exception by player, season and competition, read by the player page, the players portal and the cabinet alike.

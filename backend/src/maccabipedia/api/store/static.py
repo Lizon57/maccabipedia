@@ -281,7 +281,9 @@ class StaticStore(RecordStore):
                 opponents=opponents,
                 albums=albums,
                 careers=careers,
-                sums=players.sport_sums(sport, careers.games, found, refs, careers.pages),
+                sums=players.sport_sums(
+                    sport, careers.games, found, refs, careers.pages, achievements
+                ),
                 squad=_read(folder / "current_squad.json", SquadListEntry),
                 view=player.SportView(
                     refs=refs,

@@ -244,6 +244,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sports/{sport}/players/titles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Player Titles
+         * @description The first 7, for the players portal and the trophy cabinet (T93).
+         */
+        get: operations["get_player_titles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sports/{sport}/players/titles/all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Player Titles All */
+        get: operations["get_player_titles_all"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/players/{player_id}": {
         parameters: {
             query?: never;
@@ -494,6 +531,19 @@ export interface components {
         CompetitionTotals: {
             competition: components["schemas"]["CompetitionRef"];
             total: components["schemas"]["CareerTotals"];
+        };
+        /** CupCount */
+        CupCount: {
+            /**
+             * Cup
+             * @enum {string}
+             */
+            cup: "plate" | "state_cup" | "super_cup" | "international" | "other";
+            /**
+             * Count
+             * @description Above 0.
+             */
+            count: number;
         };
         /** CurrentSquad */
         CurrentSquad: {
@@ -1475,6 +1525,28 @@ export interface components {
             current: boolean;
         };
         /**
+         * PlayerTitles
+         * @description The sport's most titled players: the first 7, or everyone.
+         */
+        PlayerTitles: {
+            sport: components["schemas"]["Sport"];
+            /**
+             * Count
+             * @description Everyone with a title.
+             */
+            count: number;
+            /**
+             * Cups
+             * @description The kinds of cup anyone has, in a fixed order.
+             */
+            cups: ("plate" | "state_cup" | "super_cup" | "international" | "other")[];
+            /**
+             * Players
+             * @description Most titles first, a tie by more games, then name.
+             */
+            players: components["schemas"]["TitledPlayer"][];
+        };
+        /**
          * Record
          * @description A record over **official** games only, as the wiki counts it (D82): a season's, or Maccabi's
          *     against one club.
@@ -2280,6 +2352,38 @@ export interface components {
              */
             slug: string;
         };
+        /** TitledPlayer */
+        TitledPlayer: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /**
+             * First Year
+             * @description The year of his first official game.
+             */
+            first_year: number;
+            /**
+             * Last Year
+             * @description The year of his last one.
+             */
+            last_year: number;
+            /**
+             * Current
+             * @description He played in the sport's newest known season.
+             */
+            current: boolean;
+            /**
+             * Titles
+             * @description Every official title of a season he took part in, as on his player page; promotions are not counted, as in the trophy cabinet.
+             */
+            titles: number;
+            /**
+             * Cups
+             * @description The same titles by the cup drawn, in a fixed order.
+             */
+            cups: components["schemas"]["CupCount"][];
+        };
         /** TitlesPage */
         TitlesPage: {
             /**
@@ -2733,6 +2837,68 @@ export interface operations {
             };
         };
     };
+    get_player_titles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sport: components["schemas"]["Sport"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayerTitles"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_player_titles_all: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sport: components["schemas"]["Sport"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayerTitles"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     get_player: {
         parameters: {
             query?: never;
@@ -2818,4 +2984,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "762a1b6b6ebba6e3b294c8959a94264b425ddc5e40d34e80f4c748033bbdb1f5";
+export const OPENAPI_SHA256 = "21276eb05b47b8ee2c8646a8220b1ad2d1a5de286d6738d48236ff3b4dffbeb9";

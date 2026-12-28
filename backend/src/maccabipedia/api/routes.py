@@ -14,6 +14,7 @@ from maccabipedia.api.schemas.players import (
     PlayerLeaders,
     PlayerLeadersFull,
     PlayerList,
+    PlayerTitles,
 )
 from maccabipedia.api.schemas.season import SeasonGames, SeasonSummary
 from maccabipedia.api.schemas.site import ErrorResponse, Health, Menu, PageList, SportSummary
@@ -151,6 +152,17 @@ def get_player_leaders_full(
     if found is None:
         raise HTTPException(status_code=404, detail="Not Found")
     return found
+
+
+@router.get("/sports/{sport}/players/titles", response_model=PlayerTitles, responses=NOT_FOUND)
+def get_player_titles(sport: Sport, store: StoreDep) -> PlayerTitles:
+    """The first 7, for the players portal and the trophy cabinet (T93)."""
+    return store.player_titles(sport, everyone=False)
+
+
+@router.get("/sports/{sport}/players/titles/all", response_model=PlayerTitles, responses=NOT_FOUND)
+def get_player_titles_all(sport: Sport, store: StoreDep) -> PlayerTitles:
+    return store.player_titles(sport, everyone=True)
 
 
 @router.get("/players/{player_id}", response_model=PlayerPage, responses=NOT_FOUND)

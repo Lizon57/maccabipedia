@@ -1,6 +1,6 @@
 # Titles: `/titles` and `/<sport>/titles` (T75)
 
-Owner's choice, version 3 of the mockups (2026-12-27, D173). One answer, `GET /api/titles`, feeds the portal and the three cabinets, so a number is the same everywhere (`api.md`). The menu's name "תארים" opens the portal, each ball its branch's cabinet; handball is grey, there is no data (`shell.md`). An unknown sport is a 404.
+Owner's choice, version 3 of the mockups (2026-12-27, D173). One answer, `GET /api/titles`, feeds the portal and the three cabinets' shelves, so a number is the same everywhere (`api.md`). The menu's name "תארים" opens the portal, each ball its branch's cabinet; handball is grey, there is no data (`shell.md`). An unknown sport is a 404.
 
 ## Portal, `/titles`
 
@@ -16,7 +16,16 @@ Owner's choice, version 3 of the mockups (2026-12-27, D173). One answer, `GET /a
 - A low banner (that branch's photo, built from the same `photo-band` block), then a dark blue cabinet: a shelf per competition, one cup per title, newest first, the season under it, each cup linking to its season page.
 - **Five drawn cups** by kind: plate (championship), two-handled silver cup (State Cup), silver bowl (super cup), big-eared gold cup (international), small gold cup (anything else, so a new competition needs no work). Each cup is drawn once and reused, or the 58 basketball championships push the page over 40 KB.
 - **Promotions are not counted** here: the wiki's own numbers (football 73, basketball 126, volleyball 29) hold (D174). The season and player pages count them (D151). Volleyball's four are one line under the cups, linked, "ועוד 4 עליות ליגה, שאינן נספרות בתארים"; none, no line.
-- At the foot "עוד ארונות:" links the other branches.
+- Under the case "שיאני התארים" (below); at the foot "עוד ארונות:" links the other branches. On a phone every cup comes before both (T108).
+
+## "שיאני התארים" (T93, D193)
+
+The players with the most titles in the branch: one block, on the cabinet and on top of the players portal's "שיאנים", dark blue on both (the owner's design C).
+
+- The first stands big on a stage, the next six under him, each with his years and his titles by the cup; the title's legend names the cups. "הצג הכל" scrolls everyone in the six rows' room, the leader stays; without scripts, the seven only.
+- **One official game in a season earns all its titles**, as on the player page; a note in the block says so. A five-game minimum would drop early players whose lineups are partial (שייע גלזר, 12 titles).
+- **Promotions are not counted**, as on the shelves, so the number is the player page's less promotions (no player of the wiki has one today).
+- A tie goes to who played more, then name; only one stands on the stage (no branch has a tie at the top today). Nobody with a title: no block.
 
 ## Rules and traps
 

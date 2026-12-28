@@ -3,7 +3,7 @@ import { Banner } from "@/components/ui/banner/banner";
 import { BRANCH_ICON } from "@/components/ui/branch-icons";
 import { PageColumn } from "@/components/ui/page-column";
 import { pill } from "@/components/ui/pill";
-import type { CurrentSquad, PlayerLeaders, PlayerList } from "@/lib/api/types";
+import type { CurrentSquad, PlayerLeaders, PlayerList, PlayerTitles } from "@/lib/api/types";
 import type { CrumbItem } from "@/lib/crumbs";
 import { cx } from "@/lib/cx";
 import {
@@ -30,7 +30,7 @@ const CRUMBS: CrumbItem[] = [
 /** The open tab's answer. */
 export type PlayersContent =
   | { tab: "squad"; squad: CurrentSquad; today: string }
-  | { tab: "leaders"; leaders: PlayerLeaders }
+  | { tab: "leaders"; leaders: PlayerLeaders; titles: PlayerTitles }
   | { tab: "all"; list: PlayerList };
 
 type Props = { filters: PlayersFilters; content: PlayersContent };
@@ -80,7 +80,9 @@ export function PlayersPage({ filters, content }: Props) {
           ))}
         </nav>
         {content.tab === "squad" && <SquadView squad={content.squad} today={content.today} />}
-        {content.tab === "leaders" && <LeadersView leaders={content.leaders} />}
+        {content.tab === "leaders" && (
+          <LeadersView leaders={content.leaders} titles={content.titles} />
+        )}
         {content.tab === "all" && <ListView rows={content.list.players} filters={filters} />}
       </PageColumn>
     </>

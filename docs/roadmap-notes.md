@@ -37,13 +37,6 @@ Only the owner edits the wiki; a fix arrives with the next export.
 - **How:** a list by sport beside `SAME_VENUE` (`tables/groups.py`), applied where `club_label` is called: a name takes the other name's label (it may have a `CanonicalName`). `SAME_CLUB` moves beside it; its lines keep one name, and the "met that season" rule can probably go (D188). Then `mp-data build`; no table may link two rows to one club.
 - **Address:** a joined club's page is the group's lowest ID (`גליל עליון`: 33135 to 525); the old one may be a 404 before launch. The shown name is the latest game's (D140).
 
-## T93 Most titled players
-
-- **One number:** as on his player page, every official title of a season he took part in (`api/player.py`). Move that rule to one place; count in `sport_sums` (`api/players.py`; `PlayerSums.seasons` already holds each player's seasons); who took part in a season comes from `found` (D183).
-- **Promotions** count on the player page but not in the cabinet (D151, D174): one rule, or a line to explain.
-- **Ask the owner:** is one game in the season enough?
-- **Measure first:** title seasons with no lineups undercount early players.
-
 ## T92 First and last games
 
 - The wiki's profile has "אירועים בולטים": debut, first win, first goal, last game. Official games only; a current player has a latest game, not a last one.
@@ -77,13 +70,18 @@ The full logo is unreadable at tab size: show the owner its star (needs a third 
 - **Buttons** start from `ui/pill`'s tones: only `tint` (the titles cards, turns yellow) and `navy` (the other cabinets, a yellow edge) have a hover. Ask for one side padding too: 24px, but 16px on the titles stage and the cabinet links.
 - **An open leaders card has no sign that it scrolls** where scrollbars are hidden (phone, Mac): show the owner live a soft shadow at the bottom edge, gone at the end of the list, against no sign; his choice.
 - **One "selected" look:** the yellow line under a chosen tab is written twice (`players/leaders-view`, `players/players-page`), and `ui/tabs` has two other looks: settle them with the hovers.
-- The text-button style is written twice (`ui/show-all`, `.retry` in `leader-card.module.css`): make it one. The notes' "pop" is written three times (`note-ref`, `page-notes`, `toast`): one too.
+- The text-button style is written twice (`ui/show-all`, `.retry` in `ui/full-list`): make it one. The notes' "pop" is written three times (`note-ref`, `page-notes`, `toast`): one too.
 
 ## T58 Opponents list
 
 - Rows are the clubs that have a page (`club_index`, `api/opponent.py`; 286 in football): not friendlies-only, not `לא ידוע`. The endpoint gives every name and `official_record`, counted at the API's start; turns on the breadcrumb's "יריבות". **Not in the menu** (the wiki's has no such item, D157): the plan settles the way in (the opponent page's breadcrumb is one). **Address:** one page with `?sport=`, as `/players` (T44), or `/<sport>/opponents`, which needs a sport check in `page-exists.ts` (T18).
 - **After T101**, which joins the clubs that have two pages. Only 40 of 262 basketball teams have a country: no sort by country there unless filled.
 - **Second user of T44's list, so move to `ui/`, never copy:** the row table (`players/list-view`: a table, two lines a row on a phone) and, with `?sport=`, the branch row of `players-page.tsx`. Third user of the search box: share `filter-box` (its CSS, the search field and the labelled lists) with the songs. An `error.tsx` of its own in a route group.
+
+## T108 A shorter trophy cabinet on phones
+
+- The owner's request (T93, 2026-12-28): the players' block stays under the shelves, so the shelves must get shorter.
+- Ideas to draw: each shelf shows its newest rows and "הצג הכל" (`ui/show-all`); shelves that fold; a shelf that slides sideways. A cup of every title stays reachable, and the page works without scripts.
 
 ## Dropped by health reviews, to revisit
 

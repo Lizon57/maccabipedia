@@ -7,7 +7,6 @@ import {
   gameWord,
   mostScoredText,
   NO_POSITION_LABEL,
-  PERIOD_UNTIL_NOW,
   PLAYERS_ALL_POSITIONS,
   PLAYERS_ALL_YEARS,
   PLAYERS_SORT_LABELS,
@@ -18,6 +17,7 @@ import {
 } from "../labels";
 import { links } from "../routes";
 import { searchKey } from "../search-key";
+import { type Years, yearsOf } from "../years";
 import { type PlayersFilters, type PlayersSort, SHOWN_STEP, SORTS } from "./address";
 
 const hebrew = new Intl.Collator("he");
@@ -78,9 +78,6 @@ export function sortOptions(sport: Sport): Option[] {
   return SORTS.map((value) => ({ value, label: words[value] }));
 }
 
-/** `ltr`: all digits, read left to right; "2019–היום" is not. */
-export type Years = { text: string; ltr: boolean };
-
 export type PlayerRowView = {
   id: number;
   name: string;
@@ -96,11 +93,6 @@ export type PlayerRowView = {
   oneScored: boolean;
 };
 
-function years(first: number, last: number, current: boolean): Years {
-  if (current) return { text: `${first}–${PERIOD_UNTIL_NOW}`, ltr: false };
-  return { text: first === last ? String(first) : `${first}–${last}`, ltr: true };
-}
-
 export function rowView(row: PlayerRow): PlayerRowView {
   const long = row.spells.length > 2;
   const first = row.spells[0];
@@ -114,7 +106,7 @@ export function rowView(row: PlayerRow): PlayerRowView {
     name: row.name,
     href: links.player(row.id),
     position: row.position === null ? "" : POSITION_ONE_LABEL[row.position],
-    years: spells.map((spell) => years(spell.first_year, spell.last_year, spell.current)),
+    years: spells.map((spell) => yearsOf(spell.first_year, spell.last_year, spell.current)),
     seasonsNote: long ? `(${seasonsCountText(row.seasons)})` : null,
     games: formatNumber(row.games),
     gamesWord: gameWord(row.games),

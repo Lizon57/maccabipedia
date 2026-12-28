@@ -116,3 +116,6 @@ export type CurrentSquad = components["schemas"]["CurrentSquad"];
 export type SquadMember = components["schemas"]["SquadMember"];
 export type PlayerLeaders = components["schemas"]["PlayerLeaders"];
 export type PlayerLeadersFull = components["schemas"]["PlayerLeadersFull"];
+
+// The most titled players of a sport (T93): the first seven, or everyone.
+export type PlayerTitles = components["schemas"]["PlayerTitles"];

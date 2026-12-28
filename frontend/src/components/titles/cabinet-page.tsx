@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { PhotoBand } from "@/components/ui/banner/photo-band";
 import { BRANCH_ICON } from "@/components/ui/branch-icons";
+import { Cup, CupDefs } from "@/components/ui/cup";
 import { PageColumn } from "@/components/ui/page-column";
 import { pill } from "@/components/ui/pill";
+import { TitledPlayers } from "@/components/ui/titled-players/titled-players";
 import type { CrumbItem } from "@/lib/crumbs";
 import { cx } from "@/lib/cx";
 import { paths } from "@/lib/routes";
+import type { TitledModel } from "@/lib/titled-players";
 import type { Cabinet, CabinetShelf } from "@/lib/titles/model";
 import styles from "./cabinet-page.module.css";
-import { Cup, CupDefs } from "./cup";
 
 function crumbsOf(cabinet: Cabinet): CrumbItem[] {
   return [
@@ -44,9 +46,9 @@ function ShelfCase({ shelf }: { shelf: CabinetShelf }) {
 }
 
 /** A branch's trophy cabinet (T75): the low photo banner, then a dark blue case with a shelf per
- * competition, one cup per title, newest first, each opening its season. Nothing here needs a
- * script. */
-export function CabinetPage({ cabinet }: { cabinet: Cabinet }) {
+ * competition, one cup per title, newest first, each opening its season; then the players with the
+ * most titles (T93). */
+export function CabinetPage({ cabinet, titled }: { cabinet: Cabinet; titled: TitledModel | null }) {
   const Ball = BRANCH_ICON[cabinet.sport];
   return (
     <>
@@ -56,7 +58,12 @@ export function CabinetPage({ cabinet }: { cabinet: Cabinet }) {
       </PhotoBand>
       <div className={styles.page}>
         <PageColumn>
-          <CupDefs kinds={cabinet.shelves.map((shelf) => shelf.cup)} />
+          <CupDefs
+            kinds={[
+              ...cabinet.shelves.map((shelf) => shelf.cup),
+              ...(titled?.cups.map(({ cup }) => cup) ?? []),
+            ]}
+          />
           <section className={styles.cabinet} aria-labelledby="cabinet-title">
             <h2 id="cabinet-title" className={styles.bar}>
               <Ball size={20} />
@@ -82,6 +89,11 @@ export function CabinetPage({ cabinet }: { cabinet: Cabinet }) {
               </p>
             )}
           </section>
+          {titled !== null && (
+            <div className={styles.titled}>
+              <TitledPlayers model={titled} level={2} />
+            </div>
+          )}
           <nav className={styles.others} aria-label="ארונות של ענפים אחרים">
             <span>עוד ארונות:</span>
             {cabinet.others.map((other) => {

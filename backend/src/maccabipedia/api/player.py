@@ -240,10 +240,11 @@ def build_player(
     won: list[tuple[str, Competition]] = []
     titles_of: dict[str, int] = defaultdict(int)
     for label, season_id in season_ids.items():
-        for entry in shelf.season_shelf(view.shelves.get(season_id, ()), refs.competitions):
-            if shelf.is_won(entry.result):
-                won.append((label, refs.competitions[entry.competition_id]))
-                titles_of[label] += 1
+        for competition in shelf.won_competitions(
+            view.shelves.get(season_id, ()), refs.competitions
+        ):
+            won.append((label, competition))
+            titles_of[label] += 1
     season_key = {label: season_years(label) for label in leaves}
 
     def season_page(label: str) -> PlayerSeason:

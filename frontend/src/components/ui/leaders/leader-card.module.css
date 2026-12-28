@@ -139,30 +139,6 @@
   margin-inline-start: auto; /* at the end of the foot, also when alone */
 }
 
-.status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: var(--space-3);
-}
-
-.status:empty {
-  position: absolute; /* a flex item that takes no room, and still a live region */
-}
-
-.retry {
-  min-block-size: var(--touch-target);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-fg-brand);
-  font: inherit;
-  font-size: var(--text-body);
-  font-weight: var(--weight-strong);
-  text-decoration: underline;
-  cursor: pointer;
-}
-
 .notes {
   padding-block: var(--space-1);
 }

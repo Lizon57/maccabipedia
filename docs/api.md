@@ -27,6 +27,8 @@ Status: current. Code in `backend/src/maccabipedia/api/`; the contract is the co
 | `/api/sports/{sport}/players/squad` | The wiki's current squad, in page order |
 | `/api/sports/{sport}/players/leaders` | All-time leaders: the first 7 rows of each list and kind |
 | `/api/sports/{sport}/players/leaders/{kind}/{stat}` | One list whole, asked on a press; 404 for a stat the sport has no list of |
+| `/api/sports/{sport}/players/titles` | The 7 most titled players, for the players portal and the cabinet (T93) |
+| `/api/sports/{sport}/players/titles/all` | Everyone with a title, asked on a press |
 | `/api/songs` | Every song as a small row for the portal (T50): `id`, `name`, `sport`, `kind`, `season`, `organisation`, `youtube_id` (first video), `has_premiere_game`, `search` (`match_key` of names, tune and performer; never the words). Newest first, unknown season last; no parameters, the web server filters (D135) |
 | `/api/titles` | Every official title of the three sports and the newest seven, for the titles portal and the three cabinets (T75): one kept answer |
 | `/api/songs/{song_id}` | One song's whole page (any sport) |
@@ -77,6 +79,7 @@ Conventions (enums, paths, versioning): `conventions.md`, API.
   - **Starters (D165):** football `starts` and `clean_sheets` are null when no lineup of the row says who started (`known.starters_known`); known in only some games, the number stays, unmarked.
   - Shirt numbers over 99 are dropped by the build (a warning), not here.
 - **Players portal (T44, D185).** `api/players.py` (pure). Each player's official games are added up once, at start (`sport_sums`, over `Found`), so every number is the player page's own (`Totals`, the half rule); `api/leaders.py` is not used, its rules are a season's. A test on the whole wiki compares every row and leader with that player's page. Ages are not sent (the birth date is; D116). `PlayerRow.search` is `match_key` of the Hebrew and foreign names; the web server filters and sorts.
+- **Most titled players (T93, D193).** Counted once at start with the portal's sums (`PlayerSums.cups`). What a season's players won is `shelf.won_competitions`, shared with the player page; a player exception (T109) goes there. Promotions are dropped. `cups` names every kind anyone has, not only the first 7's, so drawings and legend cover the full list.
 - **Song page (T49, D127-D128).** `GET /api/songs/{song_id}` returns `SongPage`: one request per page, never other songs' words; `{song_id}` is the registry ID (`song:wiki:<_pageID>`), unknown is a 404. Built by `api/song.py`.
   - **Structured text, never HTML (D128):** words, "על השיר", notes and extras are lists of `TextRun` / `LyricRun` (text, bold, outside `url`, optional `link`, a chord, a `source` number), so the front end draws them without parsing.
   - **Links are resolved by the store at start:** `static/` keeps wiki titles (`עונת`, `משחק:`, `שיר:`, a person), the store turns each into a `PageLink` only when we hold the page (a person with `has_page`, the sport's prefix `כדורסל:` / `כדורעף:`); T32 turns more on with no change here. No `link` means plain text.

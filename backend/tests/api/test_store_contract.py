@@ -651,6 +651,7 @@ def test_no_page_works_out_the_appearances_again_after_the_start(
             sample_store.current_squad(sport),
             sample_store.player_leaders(sport),
             sample_store.player_leaders_full(sport, "all", "appearances"),
+            sample_store.player_titles(sport, everyone=True),
         ]
     club = next(iter(sample_store.sport_rows(Sport.FOOTBALL).opponents))
     asked.append(sample_store.opponent_leaders(Sport.FOOTBALL, club, "all", "appearances", None))

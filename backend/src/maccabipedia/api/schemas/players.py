@@ -7,6 +7,7 @@ from pydantic import Field
 
 from maccabipedia.api.schemas.common import Model, PersonRef, PositionName, SeasonRef
 from maccabipedia.api.schemas.leaders import LeaderKindName, LeaderStatName
+from maccabipedia.api.schemas.titles import CupCount, CupName
 from maccabipedia.domain.enums import Sport
 
 
@@ -105,3 +106,27 @@ class PlayerLeadersFull(Model):
     stat: LeaderStatName
     count: int
     rows: list[PlayerLeaderRow] = Field(description="Everyone above 0, best first.")
+
+
+class TitledPlayer(Model):
+    id: int
+    name: str
+    first_year: int = Field(description="The year of his first official game.")
+    last_year: int = Field(description="The year of his last one.")
+    current: bool = Field(description="He played in the sport's newest known season.")
+    titles: int = Field(
+        description="Every official title of a season he took part in, as on his player page; "
+        "promotions are not counted, as in the trophy cabinet."
+    )
+    cups: list[CupCount] = Field(description="The same titles by the cup drawn, in a fixed order.")
+
+
+class PlayerTitles(Model):
+    """The sport's most titled players: the first 7, or everyone."""
+
+    sport: Sport
+    count: int = Field(description="Everyone with a title.")
+    cups: list[CupName] = Field(description="The kinds of cup anyone has, in a fixed order.")
+    players: list[TitledPlayer] = Field(
+        description="Most titles first, a tie by more games, then name."
+    )

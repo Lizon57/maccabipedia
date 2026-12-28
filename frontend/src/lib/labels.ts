@@ -1,6 +1,7 @@
 import type {
   AwardedName,
   CompetitionRef,
+  CupName,
   FootName,
   HomeAwayName,
   LeaderStatName,
@@ -749,6 +750,30 @@ export const PLAYERS_LEADERS_NOTE = "* בחלק מהמשחקים הנתון חס
 /** "417 שחקנים שונים": how many are in a list. */
 export function differentPlayersText(count: number): string {
   return count === 1 ? "שחקן אחד" : `${formatNumber(count)} שחקנים שונים`;
+}
+
+// ---- The most titled players (T93) ----
+
+export const TITLED_TITLE = "שיאני התארים";
+export const TITLED_NOTE = "כל תואר רשמי של עונה שבה השחקן שיחק לפחות משחק רשמי אחד.";
+const CUP_NAME: Record<Exclude<CupName, "super_cup">, string> = {
+  plate: "אליפות",
+  state_cup: "גביע המדינה",
+  international: "בינלאומי",
+  other: "גביעים נוספים",
+};
+
+/** What a drawn cup stands for, after its number when one is given ("1 גביע נוסף"): the super cup
+ * has another name in each branch. */
+export function cupName(sport: Sport, cup: CupName, count?: number): string {
+  if (cup === "other" && count === 1) return "גביע נוסף";
+  if (cup === "super_cup") return sport === "football" ? "אלוף האלופים" : "סופרקאפ";
+  return CUP_NAME[cup];
+}
+
+/** "409 שחקנים זכו בתואר". */
+export function wonTitleText(count: number): string {
+  return count === 1 ? "שחקן אחד זכה בתואר" : `${formatNumber(count)} שחקנים זכו בתואר`;
 }
 
 export const PLAYERS_SEARCH_LABEL = "חיפוש לפי שם";

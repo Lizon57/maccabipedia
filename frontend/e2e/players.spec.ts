@@ -120,6 +120,7 @@ test.describe("the leaders", () => {
   }) => {
     await open(page, "/players?tab=leaders");
     await expect(page.locator("h3")).toHaveText([
+      "שיאני התארים",
       "שיאני כיבושים",
       "שיאני הופעות",
       "שיאני בישולים",

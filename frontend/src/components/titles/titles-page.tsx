@@ -1,10 +1,10 @@
 import { Banner } from "@/components/ui/banner/banner";
+import { CupDefs } from "@/components/ui/cup";
 import { PageColumn } from "@/components/ui/page-column";
 import { PageSections } from "@/components/ui/page-sections";
 import type { TitlesPage as TitlesAnswer } from "@/lib/api/types";
 import type { CrumbItem } from "@/lib/crumbs";
 import { bannerSlides, latestModel, sportCards } from "@/lib/titles/model";
-import { CupDefs } from "./cup";
 import { HowMany } from "./how-many";
 import { LatestSection } from "./latest-section";
 import styles from "./titles-page.module.css";

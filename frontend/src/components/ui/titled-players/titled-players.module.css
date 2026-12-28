@@ -1,0 +1,252 @@
+/* The most titled players (T93): the look of the trophy cabinet, on every page that shows them. */
+.block {
+  --show-all-color: var(--color-fg-inverse-accent);
+  --legend-line: var(--color-fg-inverse-accent);
+  overflow: hidden;
+  border: 1px solid var(--color-border-inverse-soft);
+  border-radius: var(--radius-md);
+  background: linear-gradient(var(--color-cabinet-back), var(--color-cabinet-back-deep));
+  box-shadow: var(--shadow-panel);
+  color: var(--color-fg-inverse);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-block-end: 4px solid var(--color-border-accent);
+  background: var(--color-bg-brand);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-section);
+  font-weight: var(--weight-bold);
+}
+
+.count {
+  color: var(--color-fg-inverse-secondary);
+  font-size: var(--text-body);
+}
+
+.legend-cup {
+  --cup-size: 30px; /* px-ok: a drawn size */
+}
+
+/* The leader. On a phone his cups are under him, from 48rem at the row's end. */
+.stage {
+  --cup-size: 46px; /* px-ok: a drawn size */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-4);
+  border-block-end: 1px solid var(--color-border-inverse-soft);
+}
+
+.total {
+  flex: none;
+  min-inline-size: 2.75rem;
+  color: var(--color-fg-inverse-accent);
+  font-size: var(--text-section);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--line-tight);
+  text-align: center;
+}
+
+.stage .total {
+  font-size: var(--text-number-xl);
+}
+
+.who {
+  display: flex;
+  flex: 1 1 5rem;
+  flex-direction: column;
+  align-items: flex-start;
+  min-inline-size: 0;
+}
+
+.name {
+  overflow-wrap: anywhere;
+  font-size: var(--text-body);
+  font-weight: var(--weight-strong);
+  line-height: var(--line-normal);
+}
+
+.stage .name {
+  font-size: var(--text-number-s);
+  font-weight: var(--weight-bold);
+  line-height: var(--line-tight);
+}
+
+.years {
+  color: var(--color-fg-inverse-secondary);
+  font-size: var(--text-small);
+}
+
+.won {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+}
+
+.kind {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-body);
+}
+
+.kind b {
+  color: var(--color-fg-inverse-accent);
+  font-size: var(--text-section);
+  font-weight: var(--weight-bold);
+}
+
+.ranks {
+  container-type: inline-size;
+}
+
+.rows,
+.box {
+  --row: 4.125rem;
+}
+
+.rows {
+  display: grid;
+  gap: 1px; /* px-ok: the line between two rows */
+  margin: 0;
+  padding: 0;
+  background: var(--color-border-inverse-soft);
+  list-style: none;
+}
+
+/* The whole row opens the player, and so does the stage: his link covers it. */
+.stage,
+.row {
+  position: relative;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-block-size: var(--row);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-cabinet-back);
+}
+
+.name > a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.row:hover {
+  background: var(--color-cabinet-back-deep);
+}
+
+.cups {
+  --cup-size: 22px; /* px-ok: a drawn size */
+  --cup-shadow-x: 1px;
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+}
+
+.cup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-inline-size: 1.25rem;
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Too narrow for five cups beside a name (a small phone, or a larger browser font): the cups go
+   under the name in every row, so all the rows are of one height and the box knows it. */
+@container (width < 20.25rem) {
+  .rows,
+  .box {
+    --row: 6.25rem;
+  }
+
+  .cups {
+    flex-basis: 100%;
+  }
+}
+
+/* Open: the room of the six rows it had closed, so opening only turns the scroll on. */
+.box {
+  max-block-size: calc((var(--row) + 1px) * 6);
+  overflow-y: auto;
+}
+
+.box:focus-visible {
+  outline-offset: -3px; /* px-ok: the block clips, so the ring is inside it */
+  box-shadow: none;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: var(--space-4);
+  padding-inline: var(--space-4);
+  border-block-start: 1px solid var(--color-border-inverse-soft);
+  font-size: var(--text-small);
+}
+
+.note {
+  margin: 0;
+  padding: var(--space-2) var(--space-4) var(--space-4);
+  color: var(--color-fg-inverse-secondary);
+  font-size: var(--text-small);
+  line-height: var(--line-reading);
+}
+
+@media (min-width: 48rem) {
+  .stage {
+    padding-inline: var(--space-6);
+  }
+
+  .stage .total {
+    font-size: var(--text-number-2xl);
+  }
+
+  /* The name keeps one line: cups that have no room beside it go under it. */
+  .stage .who {
+    flex-basis: auto;
+  }
+
+  .won {
+    flex: 0 1 auto;
+    justify-content: flex-end;
+  }
+
+  .rows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .row:last-child:nth-child(odd) {
+    grid-column: 1 / -1; /* one left over has the row, not an empty cell beside it */
+  }
+
+  .box {
+    max-block-size: calc((var(--row) + 1px) * 3);
+  }
+}
+
+@media print {
+  .box {
+    max-block-size: none;
+    overflow: visible;
+  }
+}

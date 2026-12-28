@@ -46,6 +46,8 @@ const LIGHT = ["color-bg-page", "color-bg-surface"];
 const TINT = ["color-bg-tint", "color-bg-goal-label", "color-bg-won-set", "color-bg-track"];
 const PALE = ["color-bg-tile-pale"];
 const NAVY = ["color-bg-inverse", "color-bg-inverse-raised"];
+// The trophy cabinet and the most titled players (T93).
+const CABINET = ["color-cabinet-back", "color-cabinet-back-deep"];
 
 const text: [string, string[]][] = [
   ["color-fg", LIGHT],
@@ -57,14 +59,14 @@ const text: [string, string[]][] = [
   // On the accent: the squad's top scorer.
   ["color-fg-brand", [...LIGHT, "color-bg-track", "color-bg-accent"]],
   ["color-fg-on-accent", ["color-bg-accent"]],
-  ["color-fg-inverse", ["color-bg-brand", ...NAVY]],
-  ["color-fg-inverse-secondary", ["color-bg-brand", ...NAVY]],
+  ["color-fg-inverse", ["color-bg-brand", ...NAVY, ...CABINET]],
+  ["color-fg-inverse-secondary", ["color-bg-brand", ...NAVY, ...CABINET]],
   ["color-fg-inverse-muted", NAVY],
   // The collectible tiles (T66): the name, the number and "(בקרוב)" on each ground.
   ["color-fg-strong", PALE],
   ["color-fg-brand", PALE],
   ["color-fg-secondary", [...PALE, "color-bg-accent"]],
-  ["color-fg-inverse-accent", NAVY],
+  ["color-fg-inverse-accent", [...NAVY, ...CABINET]],
   // The table of contents' bar (the section) and the squad's shirt numbers: yellow on the brand blue.
   ["color-fg-inverse-accent", ["color-bg-brand"]],
   ["result-winner-fg", ["result-winner-bg"]],

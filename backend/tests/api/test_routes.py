@@ -192,10 +192,18 @@ def test_docs_flag_does_not_change_the_spec() -> None:
 
 def test_the_players_routes_answer_and_refuse_what_is_unknown() -> None:
     with TestClient(create_app(FakeStore)) as client:
-        for path in ("", "/squad", "/leaders", "/leaders/cup/appearances"):
+        for path in (
+            "",
+            "/squad",
+            "/leaders",
+            "/leaders/cup/appearances",
+            "/titles",
+            "/titles/all",
+        ):
             assert client.get(f"/api/sports/football/players{path}").status_code == 200, path
         assert client.get("/api/sports/football/players/leaders/all/goals").status_code == 404
         for path in ("leaders/every/goals", "leaders/all/saves"):
             found = client.get(f"/api/sports/football/players/{path}")
             assert found.status_code == 404, path
-        assert client.get("/api/sports/handball/players").status_code == 404
+        for path in ("", "/titles", "/titles/all"):
+            assert client.get(f"/api/sports/handball/players{path}").status_code == 404, path

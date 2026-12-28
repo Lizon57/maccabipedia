@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { type PlayersContent, PlayersPage } from "@/components/players/players-page";
-import { getCurrentSquad, getPlayerLeaders, getPlayerList } from "@/lib/api/client";
+import {
+  getCurrentSquad,
+  getPlayerLeaders,
+  getPlayerList,
+  getPlayerTitles,
+} from "@/lib/api/client";
 import { type PlayersFilters, parsePlayersAddress } from "@/lib/players/address";
 import { israelToday } from "@/lib/today";
 
@@ -13,7 +18,10 @@ export const metadata: Metadata = {
 /** Only the open tab's data is asked for, and so sent. */
 async function contentOf(filters: PlayersFilters): Promise<PlayersContent> {
   const { sport, tab } = filters;
-  if (tab === "leaders") return { tab, leaders: await getPlayerLeaders(sport) };
+  if (tab === "leaders") {
+    const [leaders, titles] = await Promise.all([getPlayerLeaders(sport), getPlayerTitles(sport)]);
+    return { tab, leaders, titles };
+  }
   if (tab === "all") return { tab, list: await getPlayerList(sport) };
   return { tab, squad: await getCurrentSquad(sport), today: israelToday() };
 }

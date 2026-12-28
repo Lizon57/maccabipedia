@@ -126,3 +126,38 @@ def test_a_full_list_has_everyone_and_only_the_sports_own_stats(sample_store: St
     assert sample_store.player_leaders_full(Sport.BASKETBALL, "all", "blocks") is None
     empty = sample_store.player_leaders_full(Sport.VOLLEYBALL, "cup", "points")
     assert empty is not None and (empty.count, empty.rows) == (0, [])
+
+
+def test_the_most_titled_have_every_official_title_of_a_season_they_played_in(
+    sample_store: StaticStore,
+) -> None:
+    found = sample_store.player_titles(Sport.FOOTBALL, everyone=False)
+    # 1976/77 is a league and a State Cup: the striker and the keeper. 2021/22 is a tote cup: the
+    # striker and the 33 substitutes, one game each, by name.
+    assert found.count == 35
+    assert found.cups == ["plate", "state_cup", "other"]
+    assert [(p.name, p.titles) for p in found.players] == [
+        (STRIKER, 3),
+        (KEEPER, 2),
+        *((f"מחליף 0{number}", 1) for number in range(1, 6)),
+    ]
+    striker = found.players[0]
+    assert [(c.cup, c.count) for c in striker.cups] == [
+        ("plate", 1),
+        ("state_cup", 1),
+        ("other", 1),
+    ]
+    assert (striker.first_year, striker.last_year, striker.current) == (1976, 2021, True)
+    everyone = sample_store.player_titles(Sport.FOOTBALL, everyone=True)
+    assert (everyone.count, len(everyone.players)) == (35, 35)
+    assert everyone.players[:7] == found.players
+
+
+def test_a_promotion_is_on_the_player_page_and_not_among_the_most_titled(
+    sample_store: StaticStore,
+) -> None:
+    everyone = sample_store.player_titles(Sport.VOLLEYBALL, everyone=True).players
+    assert [(p.name, p.titles) for p in everyone] == [("א א", 1)]
+    promoted = rows(sample_store, Sport.VOLLEYBALL)["עולה"]
+    page = sample_store.player(promoted.id)
+    assert page is not None and [group.title for group in page.titles] == ["promotion"]

@@ -1,10 +1,12 @@
-"""The players portal (T44): all players, the current squad and the all-time leaders of a sport.
+"""The players portal (T44): all players, the current squad and the all-time leaders of a sport,
+and its most titled players (T93), shown on the portal and in the trophy cabinet.
 
 Store-agnostic and pure (D65). Every number is the player page's own (`Totals`, the half rule):
 `sport_sums` adds each player's official games up once, at load, and the answers read them. So
 the leaders here are not `api/leaders.py`'s, which counts a season's recorded games.
 """
 
+from collections import Counter
 from collections.abc import Container, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
@@ -23,12 +25,23 @@ from maccabipedia.api.schemas.players import (
     PlayerList,
     PlayerRow,
     PlayerSpell,
+    PlayerTitles,
     SquadMember,
+    TitledPlayer,
 )
-from maccabipedia.domain import career, squad
+from maccabipedia.api.schemas.titles import CupCount
+from maccabipedia.domain import career, shelf, squad, titles
 from maccabipedia.domain.appearances import Found, Totals
 from maccabipedia.domain.enums import Position, Sport
-from maccabipedia.domain.models import Game, Official, Person, Profile, Season, SquadListEntry
+from maccabipedia.domain.models import (
+    Achievement,
+    Game,
+    Official,
+    Person,
+    Profile,
+    Season,
+    SquadListEntry,
+)
 from maccabipedia.domain.season_slug import season_years
 from maccabipedia.text.names import match_key
 
@@ -43,11 +56,13 @@ TOP = 7  # the rows a card shows before "הצג הכל"
 
 @dataclass
 class PlayerSums:
-    """One player's official games added up: by kind of competition, and his seasons."""
+    """One player's official games added up: by kind of competition, his seasons and titles."""
 
     totals: dict[LeaderKindName, Totals] = field(default_factory=dict)
     # season -> the dates of his first and last game in it
     seasons: dict[career.SeasonKey, tuple[date, date]] = field(default_factory=dict)
+    # his titles as his page counts them, less the promotions: no cup is drawn for one (D174)
+    cups: Counter[titles.Cup] = field(default_factory=Counter)
 
 
 def sport_sums(
@@ -56,13 +71,24 @@ def sport_sums(
     found: Found,
     refs: Refs,
     pages: Container[int],
+    shelves: Mapping[int, Sequence[Achievement]],
 ) -> dict[int, PlayerSums]:
-    """``games``: each person's official games in date order (`Careers.games`)."""
+    """``games``: each person's official games in date order (`Careers.games`); ``shelves``:
+    season id -> its achievement rows."""
+    won = {
+        season_id: Counter(
+            titles.cup_of(each)
+            for each in shelf.won_competitions(rows, refs.competitions)
+            if shelf.won_kind(each) is not shelf.TitleKind.PROMOTION
+        )
+        for season_id, rows in shelves.items()
+    }
     sums: dict[int, PlayerSums] = {}
     for person_id, his_games in games.items():
         if person_id not in pages:
             continue
         mine = sums[person_id] = PlayerSums()
+        season_ids: set[int] = set()
         for game in his_games:
             appearance = found[game.id][person_id]
             if not appearance.took_part:
@@ -76,6 +102,9 @@ def sport_sums(
             season = season_years(refs.seasons[game.season_id].label)
             first = mine.seasons.get(season, (game.played_on, game.played_on))[0]
             mine.seasons[season] = (first, game.played_on)
+            season_ids.add(game.season_id)
+        for season_id in season_ids:
+            mine.cups.update(won.get(season_id, {}))
     return sums
 
 
@@ -265,4 +294,42 @@ def build_leaders_full(
         stat=stat,
         count=len(everyone),
         rows=everyone,
+    )
+
+
+def build_titles(rows: SportPlayers, *, everyone: bool) -> PlayerTitles:
+    """Everyone with a title: the most first, a tie by more games, then name. The first ``TOP``,
+    or all of them."""
+    ranked = sorted(
+        (
+            (-mine.cups.total(), -mine.totals[ALL].games, rows.people[person_id].name, person_id)
+            for person_id, mine in rows.sums.items()
+            if mine.cups
+        ),
+    )
+    players = []
+    for count, _, name, person_id in ranked if everyone else ranked[:TOP]:
+        mine = rows.sums[person_id]
+        last_season = max(mine.seasons)
+        players.append(
+            TitledPlayer(
+                id=person_id,
+                name=name,
+                first_year=min(first for first, _ in mine.seasons.values()).year,
+                last_year=max(last for _, last in mine.seasons.values()).year,
+                current=career.is_current(last_season, rows.known_seasons),
+                titles=-count,
+                cups=[
+                    CupCount(cup=cup.value, count=mine.cups[cup])
+                    for cup in titles.Cup
+                    if mine.cups[cup]
+                ],
+            )
+        )
+    drawn = {cup for mine in rows.sums.values() for cup in mine.cups}
+    return PlayerTitles(
+        sport=rows.sport,
+        count=len(ranked),
+        cups=[cup.value for cup in titles.Cup if cup in drawn],
+        players=players,
     )

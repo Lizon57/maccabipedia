@@ -581,6 +581,83 @@
         }
       }
     },
+    "/api/sports/{sport}/players/titles": {
+      "get": {
+        "summary": "Get Player Titles",
+        "description": "The first 7, for the players portal and the trophy cabinet (T93).",
+        "operationId": "get_player_titles",
+        "parameters": [
+          {
+            "name": "sport",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Sport"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerTitles"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/sports/{sport}/players/titles/all": {
+      "get": {
+        "summary": "Get Player Titles All",
+        "operationId": "get_player_titles_all",
+        "parameters": [
+          {
+            "name": "sport",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Sport"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerTitles"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/players/{player_id}": {
       "get": {
         "summary": "Get Player",
@@ -1281,6 +1358,33 @@
           "total"
         ],
         "title": "CompetitionTotals"
+      },
+      "CupCount": {
+        "properties": {
+          "cup": {
+            "type": "string",
+            "enum": [
+              "plate",
+              "state_cup",
+              "super_cup",
+              "international",
+              "other"
+            ],
+            "title": "Cup"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count",
+            "description": "Above 0."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cup",
+          "count"
+        ],
+        "title": "CupCount"
       },
       "CurrentSquad": {
         "properties": {
@@ -3818,6 +3922,51 @@
         "title": "PlayerSpell",
         "description": "One period at Maccabi, as the player page splits them."
       },
+      "PlayerTitles": {
+        "properties": {
+          "sport": {
+            "$ref": "#/components/schemas/Sport"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count",
+            "description": "Everyone with a title."
+          },
+          "cups": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "plate",
+                "state_cup",
+                "super_cup",
+                "international",
+                "other"
+              ]
+            },
+            "type": "array",
+            "title": "Cups",
+            "description": "The kinds of cup anyone has, in a fixed order."
+          },
+          "players": {
+            "items": {
+              "$ref": "#/components/schemas/TitledPlayer"
+            },
+            "type": "array",
+            "title": "Players",
+            "description": "Most titles first, a tie by more games, then name."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sport",
+          "count",
+          "cups",
+          "players"
+        ],
+        "title": "PlayerTitles",
+        "description": "The sport's most titled players: the first 7, or everyone."
+      },
       "Record": {
         "properties": {
           "games": {
@@ -5885,6 +6034,58 @@
         ],
         "title": "TitleWin",
         "description": "One title (or one promotion) as a season page shows it."
+      },
+      "TitledPlayer": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "first_year": {
+            "type": "integer",
+            "title": "First Year",
+            "description": "The year of his first official game."
+          },
+          "last_year": {
+            "type": "integer",
+            "title": "Last Year",
+            "description": "The year of his last one."
+          },
+          "current": {
+            "type": "boolean",
+            "title": "Current",
+            "description": "He played in the sport's newest known season."
+          },
+          "titles": {
+            "type": "integer",
+            "title": "Titles",
+            "description": "Every official title of a season he took part in, as on his player page; promotions are not counted, as in the trophy cabinet."
+          },
+          "cups": {
+            "items": {
+              "$ref": "#/components/schemas/CupCount"
+            },
+            "type": "array",
+            "title": "Cups",
+            "description": "The same titles by the cup drawn, in a fixed order."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "first_year",
+          "last_year",
+          "current",
+          "titles",
+          "cups"
+        ],
+        "title": "TitledPlayer"
       },
       "TitlesPage": {
         "properties": {

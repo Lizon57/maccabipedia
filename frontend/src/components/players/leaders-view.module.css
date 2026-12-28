@@ -1,3 +1,7 @@
+.titled {
+  margin-block-end: var(--space-4);
+}
+
 /* The all-time leaders (T44): two cards a row from 48rem. */
 .cards {
   display: grid;

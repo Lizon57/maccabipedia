@@ -26,6 +26,7 @@ from maccabipedia.api.schemas.players import (
     PlayerLeaders,
     PlayerLeadersFull,
     PlayerList,
+    PlayerTitles,
 )
 from maccabipedia.api.schemas.season import (
     Achievement,
@@ -347,6 +348,9 @@ class FakeStore:
 
     def player_leaders(self, sport: Sport) -> PlayerLeaders:
         return PlayerLeaders(sport=sport, people=[], lists=[])
+
+    def player_titles(self, sport: Sport, *, everyone: bool) -> PlayerTitles:
+        return PlayerTitles(sport=sport, count=0, cups=[], players=[])
 
     def player_leaders_full(
         self, sport: Sport, kind: LeaderKindName, stat: LeaderStatName

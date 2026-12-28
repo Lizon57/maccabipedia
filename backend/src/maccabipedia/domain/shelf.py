@@ -190,6 +190,18 @@ def season_shelf(
     )
 
 
+def won_competitions(
+    rows: Iterable[Achievement], competitions: Mapping[int, Competition]
+) -> list[Competition]:
+    """What a season's players won (T29, T93): the won official entries of its shelf, promotions
+    too. A player has every one of them once he took part in one official game of the season."""
+    return [
+        competitions[row.competition_id]
+        for row in season_shelf(rows, competitions)
+        if is_won(row.result)
+    ]
+
+
 def _rank_key(competition: Competition) -> tuple[bool, int]:
     rank = competition.shelf_rank
     return (rank is None, rank or 0)

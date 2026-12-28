@@ -24,6 +24,7 @@ from maccabipedia.api.schemas.players import (
     PlayerLeaders,
     PlayerLeadersFull,
     PlayerList,
+    PlayerTitles,
 )
 from maccabipedia.api.schemas.season import SeasonGames, SeasonSummary
 from maccabipedia.api.schemas.site import Menu, PageList, SportSummary
@@ -78,6 +79,8 @@ class Store(Protocol):
     def player_leaders_full(
         self, sport: Sport, kind: LeaderKindName, stat: LeaderStatName
     ) -> PlayerLeadersFull | None: ...
+
+    def player_titles(self, sport: Sport, *, everyone: bool) -> PlayerTitles: ...
 
     def song(self, song_id: int) -> SongPage | None: ...
 
@@ -179,6 +182,9 @@ class RecordStore(ABC):
         self, sport: Sport, kind: LeaderKindName, stat: LeaderStatName
     ) -> PlayerLeadersFull | None:
         return players.build_leaders_full(self.sport_players(sport), kind, stat)
+
+    def player_titles(self, sport: Sport, *, everyone: bool) -> PlayerTitles:
+        return players.build_titles(self.sport_players(sport), everyone=everyone)
 
     def song(self, song_id: int) -> SongPage | None:
         return self.song_index().page(song_id)

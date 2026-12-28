@@ -14,6 +14,7 @@ import type {
   PlayerLeaders,
   PlayerList,
   PlayerPage,
+  PlayerTitles,
   SeasonGames,
   SongList,
   SongPage,
@@ -170,7 +171,10 @@ export async function getMenu(): Promise<Menu> {
 
 /** The players portal's three answers (T44), one a tab. The sport must be validated by the caller;
  * the API has every sport, so a 404 is a failure. */
-async function getPlayers<T>(sport: Sport, rest: "" | "/squad" | "/leaders"): Promise<T> {
+async function getPlayers<T>(
+  sport: Sport,
+  rest: "" | "/squad" | "/leaders" | "/titles",
+): Promise<T> {
   const path = `/api/sports/${encodeURIComponent(sport)}/players${rest}`;
   const body = await getJson<T>(path);
   if (body === null)
@@ -184,6 +188,10 @@ export const getCurrentSquad = (sport: Sport): Promise<CurrentSquad> => getPlaye
 
 export const getPlayerLeaders = (sport: Sport): Promise<PlayerLeaders> =>
   getPlayers(sport, "/leaders");
+
+/** The seven most titled players (T93), for the leaders' tab and the branch's cabinet. */
+export const getPlayerTitles = (sport: Sport): Promise<PlayerTitles> =>
+  getPlayers(sport, "/titles");
 
 /** The ID must be validated by the caller (`parsePlayerId`). 404 gives null: no such person, or
  * one with no page (never in an official game). */

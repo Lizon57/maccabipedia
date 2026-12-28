@@ -166,6 +166,10 @@
   color: var(--color-fg-inverse-accent);
 }
 
+.titled {
+  margin-block-start: var(--space-5);
+}
+
 .others {
   display: flex;
   flex-wrap: wrap;
