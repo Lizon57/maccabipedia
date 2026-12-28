@@ -3,8 +3,19 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { gateEnv, isProductionSite, isStamped, takeLock, treeStamp } from "./gate.mjs";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import {
+  gateEnv,
+  isProductionSite,
+  isStamped,
+  keepStamp,
+  runStamped,
+  SKIPS,
+  STEPS,
+  stepsToRun,
+  takeLock,
+  treeStamps,
+} from "./gate.mjs";
 
 let root;
 const write = (file, text) => {
@@ -26,7 +37,15 @@ beforeAll(() => {
 });
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 
-describe("treeStamp", () => {
+/** The step that reads every file. */
+const treeStamp = async (dir) => (await treeStamps(dir)).frontend;
+
+describe("treeStamps", () => {
+  it("can be taken twice at the same moment", async () => {
+    const [one, two] = await Promise.all([treeStamps(root), treeStamps(root)]);
+    expect(one).toEqual(two);
+  }, 60_000);
+
   it("changes with a source, data or untracked file, not with a doc, a commit or a staging", async () => {
     const first = await treeStamp(root);
     write("docs/roadmap.md", "x");
@@ -55,6 +74,89 @@ describe("treeStamp", () => {
     rmSync(path.join(root, "src", "new.py"));
     expect(await treeStamp(root)).not.toBe(untracked);
   }, 60_000);
+});
+
+describe("the steps", () => {
+  it.each([
+    ["frontend/e2e/tabs.spec.ts", ["frontend", "e2e"]],
+    ["frontend/src/lib/cx.test.ts", ["frontend"]],
+    ["frontend/src/lib/cx.ts", ["frontend", "speed", "e2e"]],
+    ["frontend/scripts/page-limits.mjs", ["frontend", "speed", "e2e"]],
+    ["frontend/pnpm-lock.yaml", ["frontend", "speed", "e2e"]],
+    ["backend/tests/api/test_cache.py", ["backend", "frontend"]],
+    ["backend/tests/sample_songs.py", ["backend", "frontend", "e2e"]],
+    ["backend/tests/dataset/helpers.py", ["backend", "frontend", "e2e"]],
+    ["backend/src/maccabipedia/paths.py", STEPS],
+    ["backend/openapi.json", STEPS],
+    ["data/static/people.json", ["backend", "frontend", "speed"]],
+    [".github/workflows/frontend.yml", ["frontend"]],
+    // The commands of every step, and a file nobody thought of.
+    ["frontend/scripts/gate.mjs", STEPS],
+    ["package.json", STEPS],
+    ["new/file.txt", STEPS],
+  ])("%s is read by %j", (file, steps) => {
+    expect(STEPS.filter((step) => !SKIPS[step](file))).toEqual(steps);
+  });
+
+  it("run again only when a file they read changed, or their last run did not pass", async () => {
+    const workDir = path.join(root, ".gate");
+    const passAll = async () => {
+      const stamps = await treeStamps(root);
+      for (const step of STEPS) keepStamp(workDir, step, stamps[step]);
+    };
+    const todo = async () => stepsToRun(await treeStamps(root), workDir);
+    expect(await todo()).toEqual(STEPS);
+    await passAll();
+    expect(await todo()).toEqual([]);
+
+    write("frontend/e2e/a.spec.ts", "1");
+    expect(await todo()).toEqual(["frontend", "e2e"]);
+    await passAll();
+    write("backend/src/x.py", "1");
+    expect(await todo()).toEqual(STEPS);
+
+    await passAll();
+    keepStamp(workDir, "speed", null);
+    expect(await todo()).toEqual(["speed"]);
+  }, 60_000);
+});
+
+describe("runStamped", () => {
+  const workDir = () => path.join(root, ".gate");
+  /** Is the step still to run on the files `now`, after it ran and answered `passed`? */
+  const leftAfter = async (passed, takeStamps, now = "a") => {
+    keepStamp(workDir(), "speed", "a"); // an older pass of the same files
+    const answer = await runStamped("speed", workDir(), takeStamps, async () => {
+      expect(stepsToRun({ speed: "a" }, workDir())).toContain("speed"); // forgotten at the start
+      return passed;
+    });
+    expect(answer).toBe(passed);
+    return stepsToRun({ speed: now }, workDir()).includes("speed");
+  };
+
+  it("stamps a pass, and nothing that did not pass", async () => {
+    expect(await leftAfter(true, async () => ({ speed: "a" }))).toBe(false);
+    expect(await leftAfter(false, async () => ({ speed: "a" }))).toBe(true);
+  });
+
+  it("gives no stamp when the files changed under it", async () => {
+    const seen = ["a", "b"];
+    const takeStamps = async () => ({ speed: seen.shift() });
+    expect(await leftAfter(true, takeStamps, "a")).toBe(true);
+    expect(stepsToRun({ speed: "b" }, workDir())).toContain("speed");
+  });
+
+  it("gives no stamp and does not throw when the files cannot be read", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const locked = async () => {
+      throw new Error("Permission denied");
+    };
+    expect(await leftAfter(true, locked)).toBe(true);
+    let calls = 0;
+    const lockedLater = async () => (calls++ === 0 ? { speed: "a" } : locked());
+    expect(await leftAfter(true, lockedLater)).toBe(true);
+    expect(error).toHaveBeenCalled();
+  });
 });
 
 describe("isStamped", () => {

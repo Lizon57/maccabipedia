@@ -1,9 +1,10 @@
-// The whole quality gate in one command (T102): the back end beside `pnpm check`, then the browser
-// tests, then the speed check alone. Usage (repo root): pnpm gate [--force]
-// A pass leaves a stamp of the checked tree in `.gate/`; the same tree is not checked again.
+// The whole quality gate in one command (T102): the back end beside `pnpm check`, then the speed
+// check alone, then the browser tests. Usage (repo root): pnpm gate [--force]
+// A step that passes leaves a stamp of the files it reads in `.gate/`; until one of them changes it
+// is not run again (T140).
 // It serves on 8100 and 3100, never the owner's ports, and stops only what it started.
 import { execFile } from "node:child_process";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import {
   copyFileSync,
   createWriteStream,
@@ -33,18 +34,44 @@ export function isStamped(file) {
   return !/^[^/]+\.md$|\/CLAUDE\.md$/.test(file);
 }
 
+const isTest = (file) =>
+  /\.test\.[a-z]+$/.test(file) || /^backend\/tests\/.*\btest_\w+\.py$/.test(file);
+
+/**
+ * The steps in their order, and the files each does NOT read. Only what is known not to matter is
+ * listed: a file nobody thought of runs every step. `frontend` reads them all (its test of the
+ * decision numbers goes over the back end too).
+ */
+export const SKIPS = {
+  // Its commands are in this file.
+  backend: (file) =>
+    (file.startsWith("frontend/") && file !== "frontend/scripts/gate.mjs") ||
+    file.startsWith(".github/"),
+  frontend: () => false,
+  // The site on the committed data: the sample's code is not in it.
+  speed: (file) =>
+    isTest(file) ||
+    file.startsWith("frontend/e2e/") ||
+    file.startsWith("backend/tests/") ||
+    file.startsWith(".github/"),
+  // The site on the sample, which `backend/tests/` builds without reading `data/`.
+  e2e: (file) => isTest(file) || file.startsWith("data/") || file.startsWith(".github/"),
+};
+export const STEPS = Object.keys(SKIPS);
+
 const run = promisify(execFile);
 
 /**
- * A hash of every file of the working tree that the gate checks, untracked ones included. Taken
+ * Per step, a hash of the files of the working tree that it reads, untracked ones included. Taken
  * from a throwaway copy of the index, so the real one is untouched and a commit changes nothing.
  */
-export async function treeStamp(root, workDir = path.join(root, ".gate")) {
+export async function treeStamps(root, workDir = path.join(root, ".gate")) {
   mkdirSync(workDir, { recursive: true });
   const git = async (args, env = process.env) =>
     (await run("git", args, { cwd: root, env, maxBuffer: 1 << 28 })).stdout;
   const real = path.resolve(root, (await git(["rev-parse", "--git-path", "index"])).trim());
-  const copy = path.join(workDir, `index-${process.pid}`);
+  // A name per call: the two halves of the gate take their stamps at the same moment.
+  const copy = path.join(workDir, `index-${process.pid}-${randomUUID()}`);
   try {
     copyFileSync(real, copy);
     // Git trusts a file's cached stat only if the index is newer than the file: the copy must not
@@ -58,13 +85,60 @@ export async function treeStamp(root, workDir = path.join(root, ".gate")) {
     const env = { ...process.env, GIT_INDEX_FILE: copy };
     await git(["add", "-A"], env);
     const listed = await git(["ls-files", "-s", "-z"], env);
-    const kept = listed
+    const files = listed
       .split("\0")
-      .filter((entry) => entry !== "" && isStamped(entry.slice(entry.indexOf("\t") + 1)));
-    return createHash("sha256").update(kept.join("\n")).digest("hex");
+      .filter((entry) => entry !== "")
+      .map((entry) => ({ entry, file: entry.slice(entry.indexOf("\t") + 1) }))
+      .filter(({ file }) => isStamped(file));
+    return Object.fromEntries(
+      STEPS.map((step) => {
+        const read = files.filter(({ file }) => !SKIPS[step](file)).map(({ entry }) => entry);
+        return [step, createHash("sha256").update(read.join("\n")).digest("hex")];
+      }),
+    );
   } finally {
     rmSync(copy, { force: true });
   }
+}
+
+const stampFile = (workDir, step) => path.join(workDir, `stamp-${step}`);
+
+/** The steps whose last pass was on other files than `stamps`, in their order. */
+export function stepsToRun(stamps, workDir) {
+  return STEPS.filter((step) => {
+    try {
+      return readFileSync(stampFile(workDir, step), "utf8").trim() !== stamps[step];
+    } catch {
+      return true; // no pass yet
+    }
+  });
+}
+
+/** Keep the pass of a step, or with `null` forget it: a step that starts has not passed. */
+export function keepStamp(workDir, step, stamp) {
+  if (stamp === null) rmSync(stampFile(workDir, step), { force: true });
+  else writeFileSync(stampFile(workDir, step), `${stamp}\n`, "utf8");
+}
+
+/**
+ * Runs one step (`runStep` answers whether it passed) and stamps it at once when it passed, so a
+ * run that fails later does not repeat it. No stamp when its files changed under it, or when they
+ * could not be read: that never throws, for the other half of the gate may still be running.
+ */
+export async function runStamped(step, workDir, takeStamps, runStep) {
+  const stamp = async () => {
+    try {
+      return (await takeStamps())[step];
+    } catch (error) {
+      console.error(`${step}: its files could not be read, so no stamp: ${error.message}`);
+      return null;
+    }
+  };
+  keepStamp(workDir, step, null);
+  const before = await stamp();
+  const passed = await runStep();
+  if (passed && before !== null && (await stamp()) === before) keepStamp(workDir, step, before);
+  return passed;
 }
 
 function isAlive(pid) {
@@ -173,7 +247,13 @@ async function main(argv) {
   }
 
   const results = [];
-  const step = async (name, commands) => {
+  let todo = STEPS;
+  const takeStamps = () => treeStamps(REPO_ROOT, workDir);
+  const step = async (name, commands) =>
+    // Its files passed already.
+    !todo.includes(name) ||
+    runStamped(name, workDir, takeStamps, () => runCommands(name, commands));
+  const runCommands = async (name, commands) => {
     const log = path.join(workDir, `${name}.log`);
     const out = createWriteStream(log);
     const started = Date.now();
@@ -218,25 +298,22 @@ async function main(argv) {
   ];
 
   try {
-    const stampFile = path.join(workDir, "stamp");
-    const before = await treeStamp(REPO_ROOT, workDir);
-    let stamped = null;
-    try {
-      stamped = readFileSync(stampFile, "utf8").trim();
-    } catch {
-      // no pass yet
-    }
-    if (stamped === before && !args.includes("--force")) {
+    todo = args.includes("--force") ? STEPS : stepsToRun(await takeStamps(), workDir);
+    if (todo.length === 0) {
       console.log("gate: this tree has already passed; nothing to run (`--force` runs it anyway).");
       return 0;
+    }
+    const skipped = STEPS.filter((name) => !todo.includes(name));
+    if (skipped.length > 0) {
+      console.log(`passed before, and no file of theirs changed: ${skipped.join(", ")}`);
     }
     const refused = await refusal();
     if (refused) {
       console.error(refused);
       return 1;
     }
-    // A run that fails must not leave an older pass of this tree standing; a refused start keeps it.
-    rmSync(stampFile, { force: true });
+    // Also those a failure would keep from starting: `--force` leaves no older pass standing.
+    for (const name of todo) keepStamp(workDir, name, null);
 
     // Each half finishes even if the other fails.
     const halves = await Promise.all([
@@ -251,10 +328,11 @@ async function main(argv) {
     ]);
     let passed = halves.every(Boolean);
     for (const [name, loopArgs] of [
-      ["e2e", ["--sample", "--then", "e2e"]],
       ["speed", ["--then", "speed"]],
+      ["e2e", ["--sample", "--then", "e2e"]],
     ]) {
       if (!passed) break;
+      if (!todo.includes(name)) continue;
       // Asked again: the owner's site or another server may have started meanwhile.
       const late = await refusal();
       if (late) {
@@ -266,12 +344,12 @@ async function main(argv) {
     }
 
     console.log("\ngate summary");
-    for (const name of ["backend", "frontend", "e2e", "speed"]) {
+    for (const name of STEPS) {
       const result = results.find((entry) => entry.name === name);
       console.log(
         result
           ? `  ${name.padEnd(9)} ${result.passed ? "passed" : "FAILED"}  ${result.seconds} s`
-          : `  ${name.padEnd(9)} not run`,
+          : `  ${name.padEnd(9)} ${todo.includes(name) ? "not run" : "passed before"}`,
       );
     }
     for (const failed of results.filter((entry) => !entry.passed)) {
@@ -279,13 +357,13 @@ async function main(argv) {
       console.log(`\nlast lines of ${path.relative(REPO_ROOT, failed.log)}\n${tail.join("\n")}`);
     }
     if (!passed || interrupted) return 1;
-    if ((await treeStamp(REPO_ROOT, workDir)) !== before) {
+    const changed = stepsToRun(await takeStamps(), workDir);
+    if (changed.length > 0) {
       console.error(
-        "the tree changed during the run: what is there now is not checked. Run it again.",
+        `every step passed, but files changed during the run (or could not be read), so there is no stamp for: ${changed.join(", ")}. Run it again.`,
       );
       return 1;
     }
-    writeFileSync(stampFile, `${before}\n`, "utf8");
     console.log("passed; this tree is stamped.");
     return 0;
   } finally {

@@ -44,7 +44,7 @@ The user picks from `docs/roadmap.md`; the main session then runs the `task` ski
 | `.claude/` | `agents/` the team, `rules/`, `skills/` |
 | `.github/workflows/` | CI, one file per job by path (`docs/architecture.md`) |
 
-From the root: `pnpm gate` (every final check, 12 to 15 minutes, skips when only docs changed), `pnpm dev`, `pnpm docs-size`.
+From the root: `pnpm gate` (every final check, 12 to 15 minutes, skips each step whose files already passed), `pnpm dev`, `pnpm docs-size`.
 
 ## The rules, by the file you touch
 

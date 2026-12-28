@@ -10,9 +10,9 @@ How the site is built: `frontend.md`.
 
 ## Gate (T102)
 
-`pnpm gate` (repo root): back end beside `pnpm check`, then browser tests, then the speed check; the last two only if all before passed. Ports 8100 / 3100; logs in `.gate/`.
+`pnpm gate` (repo root): back end beside `pnpm check`, then the speed check, then browser tests; each only if all before passed. Ports 8100 / 3100; logs in `.gate/`.
 
-- **Skips** a tree that already passed (`docs/`, `.claude/`, every `CLAUDE.md` and root `*.md` do not count); `--force` runs it. A tree changed during the run gets no stamp and exits 1.
+- **Skips each step whose files already passed** (`SKIPS` in `gate.mjs`; docs and rules never count). `--force` runs all. Files changed during a run: exit 1.
 - **Refuses** while another gate runs, 8100 or 3100 is held, or a production site runs on :3000 (its builds would replace that site's files).
 
 ## Browser tests (T17, D124, D125)
