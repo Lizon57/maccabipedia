@@ -128,7 +128,8 @@ export function Banner({ slides, crumbs, label }: Props) {
             >
               <PhotoBand photo={fetched.includes(index) ? slide.photo : null} first={index === 0}>
                 <div className={styles.say}>
-                  <h2 className={styles.title}>{slide.title}</h2>
+                  {/* No heading: the page's `<h1>` comes first in the list of headings. */}
+                  <p className={styles.title}>{slide.title}</p>
                   <p className={styles.text}>{slide.text}</p>
                   <SiteLink href={slide.href} className={pill("accent")}>
                     {slide.button}

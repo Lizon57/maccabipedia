@@ -18,6 +18,11 @@
   border-color: var(--color-border-top-scorer);
 }
 
+/* A card with a link is the link: its border answers the mouse, as `/players`'s cards do. */
+.linked:hover {
+  border-color: var(--color-border-hover);
+}
+
 .number {
   position: absolute;
   inset-block-start: -6px;

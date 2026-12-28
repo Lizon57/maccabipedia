@@ -16,7 +16,7 @@ import { PageSections } from "@/components/ui/page-sections";
 import { PageToc } from "@/components/ui/page-toc/page-toc";
 import { getSeasonGames } from "@/lib/api/client";
 import type { SeasonGames as SeasonGamesData, Sport } from "@/lib/api/types";
-import { collectItems } from "@/lib/collect";
+import { collectItems, hasNumber } from "@/lib/collect";
 import { leadersModel } from "@/lib/leaders";
 import { seasonNotes } from "@/lib/notes/placeholder";
 import { parseSeasonSlug, parseSport } from "@/lib/params";
@@ -66,8 +66,9 @@ export default async function SeasonPage(props: PageProps<"/[sport]/seasons/[sea
   const kinds = seasonGamesModel(data);
   const leaders = leadersModel(data.leaders, sport, LEADERS_PREFIX);
   const numbers = numbersModel(data.numbers, sport, NUMBERS_PREFIX);
-  // Items belong to games: a season with none has no tiles.
-  const collect = data.games.length > 0;
+  // Items belong to games: a season with none has no tiles, nor one with no number on any tile.
+  const items = collectItems(data.collectibles);
+  const collect = data.games.length > 0 && hasNumber(items, data.song_count);
   // The songs tile opens the songs page filtered to this sport and season, with the same number.
   const songsHref =
     data.song_count > 0 ? links.songs({ sport, season: seasonValue(data.season.label) }) : null;
@@ -77,7 +78,7 @@ export default async function SeasonPage(props: PageProps<"/[sport]/seasons/[sea
   const sections = (
     <PageColumn>
       <PageSections className={styles.sections}>
-        {collect && <CollectSection items={collectItems(data.collectibles)} songs={songs} />}
+        {collect && <CollectSection items={items} songs={songs} />}
         {numbers !== null && <NumbersSection model={numbers} />}
         {squad !== null && <SquadSection model={squad} notes={at} />}
         {tables !== null && <TablesSection model={tables} notes={at} />}

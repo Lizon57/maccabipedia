@@ -107,14 +107,14 @@ describe("the season page's folding bars", () => {
   const contentStart = out.search(/<div class="[^"]*content[^"]*">/);
   it("gives the squad and the games a folding bar each, open", () => {
     expect(out).not.toContain("data-closed");
-    for (const id of ["squad-heading", "games-heading"]) {
-      // The server form of the bar: the heading holds the face span, then the content wrapper.
-      expect(out, id).toMatch(
-        new RegExp(
-          `<h2 id="${id}"[^>]*><span class="[^"]*fold[^"]*">.*?</h2><div class="[^"]*content[^"]*">`,
-        ),
-      );
-    }
+    // The server form of the bar: the heading holds the face span, then the content wrapper.
+    expect(out).toMatch(
+      /<h2 id="squad-heading"[^>]*><span class="[^"]*fold[^"]*">.*?<\/h2><div class="[^"]*content[^"]*">/,
+    );
+    // The games' title opens its legend, so the face stands beside the heading (`LegendBar`).
+    expect(out).toMatch(
+      /<h2 id="games-heading"[^>]*><button[^>]*>.*?<\/h2><span class="[^"]*fold[^"]*">/,
+    );
     expect(out.match(/<div class="[^"]*content[^"]*">/g)).toHaveLength(2);
   });
   it("keeps the squad's first line first inside its content when partial", () => {

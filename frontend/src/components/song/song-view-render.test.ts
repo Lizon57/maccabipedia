@@ -89,3 +89,27 @@ describe("SongView, a song with words only", () => {
     expect(out).not.toContain("<dl");
   });
 });
+
+describe("the first video's picture", () => {
+  const withVideos = (ids: string[]) => {
+    const page = fullSong();
+    return html({
+      ...page,
+      videos: ids.map((youtube_id) => ({
+        site: "youtube" as const,
+        youtube_id,
+        url: `https://www.youtube.com/watch?v=${youtube_id}`,
+      })),
+    });
+  };
+  const stills = (out: string) => out.match(/<img [^>]*\/songs\/stills\/[^>]*>/g) ?? [];
+
+  it("is the song's still when we hold it, and only the first video has one", () => {
+    const out = withVideos(["-HCDXtVNd_g", "-S4_ImEBhk8"]);
+    expect(stills(out)).toHaveLength(1);
+    expect(stills(out)[0]).toContain("-HCDXtVNd_g.jpg");
+  });
+  it("is our drawing when we hold none", () => {
+    expect(stills(withVideos(["AAAAAAAAAAA"]))).toEqual([]);
+  });
+});

@@ -173,3 +173,29 @@ describe("SeasonGames", () => {
     expect(card).not.toContain("aria-label");
   });
 });
+
+describe("a card with no round", () => {
+  it("has no row for it", () => {
+    expect(onlyCard({})).toMatch(/_stage_/);
+    expect(onlyCard({ fixture: null })).not.toMatch(/_stage_/);
+  });
+});
+
+describe("the legend of the games' bottom lines", () => {
+  const signs = (games: GameSummary[]) =>
+    [...render(games).matchAll(/_sign-(win|draw|loss)_/g)].map((m) => m[1]);
+  const draw = () => game({ result: "draw", score: { maccabi: 1, opponent: 1 } });
+  const loss = () => game({ result: "loss", score: { maccabi: 0, opponent: 1 } });
+
+  it("opens from the title and lists only the results on the page, in one order", () => {
+    const out = render([loss(), game(), draw()]);
+    expect(out).toContain('popoverTarget="games-heading-legend"');
+    expect(signs([loss(), game(), draw()])).toEqual(["win", "draw", "loss"]);
+    expect(signs([game()])).toEqual(["win"]);
+  });
+  it("calls no game without a result a draw, and then there is no legend", () => {
+    const none = game({ result: null, score: null });
+    expect(signs([none])).toEqual([]);
+    expect(render([none])).not.toContain("popover");
+  });
+});

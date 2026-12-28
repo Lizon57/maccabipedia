@@ -5,7 +5,7 @@ import { onScreen, open, settled } from "./sound";
 
 const SEASON = paths.season("football", "1976-77");
 const SQUAD = 'section[aria-labelledby="squad-heading"] [data-fold]';
-const GAMES = "#games-heading button";
+const GAMES = 'section[aria-labelledby="games-heading"] [data-fold]';
 
 const closedParts = (page: Page) => page.locator("section[data-closed]");
 

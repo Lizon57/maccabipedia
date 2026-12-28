@@ -54,10 +54,14 @@ test.describe("the portal", () => {
     await page.locator("section[aria-labelledby='how-volleyball'] h3").getByRole("link").click();
     await expect(page).toHaveURL(paths.cabinet("volleyball"));
     await page.goBack();
-    await page.getByRole("link", { name: "לארון התארים בכדורסל" }).click();
+    // The slide's button says the same words, so the card's is asked for in its section.
+    await page
+      .locator("section[aria-labelledby='how-basketball']")
+      .getByRole("link", { name: "לארון התארים בכדורסל" })
+      .click();
     await expect(page).toHaveURL(paths.cabinet("basketball"));
     await page.goBack();
-    await current(page).getByRole("link", { name: "קח אותי לשם" }).click();
+    await current(page).getByRole("link", { name: "לארון התארים בכדורגל" }).click();
     await expect(page).toHaveURL(paths.cabinet("football"));
   });
 
@@ -188,12 +192,12 @@ test.describe("the banner", () => {
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await open(page, "/titles");
-    await expect(current(page).getByRole("heading")).toHaveText("הכוכב החמישי כבר כאן!");
+    await expect(current(page).locator("p").first()).toHaveText("הכוכב החמישי כבר כאן!");
     await page.getByRole("button", { name: "הבאנר הבא" }).focus();
     await page.keyboard.press("Enter");
-    await expect(current(page).getByRole("heading")).toHaveText("הכדורסל חוגגים 4 תארים");
+    await expect(current(page).locator("p").first()).toHaveText("הכדורסל חוגגים 4 תארים");
     await page.keyboard.press("Enter");
-    await expect(current(page).getByRole("heading")).toHaveText("עושים כבוד לכדורעף");
+    await expect(current(page).locator("p").first()).toHaveText("עושים כבוד לכדורעף");
     await expect(page.getByRole("button", { name: "החלפה אוטומטית" })).toBeVisible();
     expect(await page.locator(`${BANNER} [role=group]`).count()).toBe(3);
     for (const control of await page.locator(`${BANNER} button`).all()) {
@@ -207,14 +211,14 @@ test.describe("the banner", () => {
     await open(page, "/titles");
     await expect(page.getByRole("button", { name: "עצירת ההחלפה" })).toBeVisible();
     await page.clock.runFor(6100);
-    await expect(current(page).getByRole("heading")).toHaveText("הכדורסל חוגגים 4 תארים");
+    await expect(current(page).locator("p").first()).toHaveText("הכדורסל חוגגים 4 תארים");
     await page.getByRole("button", { name: "הבאנר הבא" }).hover();
     await page.clock.runFor(20000);
-    await expect(current(page).getByRole("heading")).toHaveText("הכדורסל חוגגים 4 תארים");
+    await expect(current(page).locator("p").first()).toHaveText("הכדורסל חוגגים 4 תארים");
     await page.mouse.move(0, 0);
     await page.getByRole("button", { name: "עצירת ההחלפה" }).focus();
     await page.clock.runFor(20000);
-    await expect(current(page).getByRole("heading")).toHaveText("הכדורסל חוגגים 4 תארים");
+    await expect(current(page).locator("p").first()).toHaveText("הכדורסל חוגגים 4 תארים");
   });
 
   test("reduced motion starts it stopped", async ({ page }) => {
@@ -229,9 +233,9 @@ test.describe("the banner", () => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto("/titles");
-    await expect(
-      page.locator(`${BANNER} [role=group]:not([inert])`).getByRole("heading"),
-    ).toHaveText("הכוכב החמישי כבר כאן!");
+    await expect(page.locator(`${BANNER} [role=group]:not([inert]) p`).first()).toHaveText(
+      "הכוכב החמישי כבר כאן!",
+    );
     await expect(page.locator(`${BANNER} button`).first()).toBeHidden();
     await page.locator(`${BANNER} [role=group]`).first().getByRole("link").click();
     await expect(page).toHaveURL(paths.cabinet("football"));
@@ -449,7 +453,7 @@ test.describe("a cabinet", () => {
     for (const address of ["/handball/titles", "/tennis/titles"]) {
       const response = await page.goto(address);
       expect(response?.status(), address).toBe(404);
-      await expect(page.getByRole("heading", { name: "הדף לא נמצא" }), address).toBeVisible();
+      await expect(page.getByRole("heading", { name: "העמוד לא נמצא" }), address).toBeVisible();
     }
   });
 

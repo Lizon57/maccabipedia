@@ -26,7 +26,7 @@ export type GameCardModel = {
   /** The game page; null when it is not built (the card shows with no link). */
   href: string | null;
   date: string; // 29 באוגוסט 2021
-  /** null when the wiki has no stage: the line stays, empty. */
+  /** null when the wiki has no stage: the card has no line for it. */
   stage: string | null;
   /** Top, then bottom: the home team on top; Maccabi on top for neutral, radius and unknown. */
   rows: [GameCardRow, GameCardRow];

@@ -210,6 +210,8 @@ test.describe("all the players", () => {
     await open(page, "/players?tab=all");
     await searchBox(page).fill("ותיק");
     await expect(rows(page)).toHaveCount(2);
+    // The bar's count is of what the search and the filters left.
+    await expect(page.locator("#results")).toContainText("2 שחקנים");
     await page.evaluate(() => window.scrollTo(0, 0));
     await searchBox(page).press("Enter");
     await expect(page.locator("#results")).toBeInViewport();
@@ -255,7 +257,7 @@ test.describe("without scripts", () => {
 
 test.describe("the banner", () => {
   const BANNER = "section[aria-label='באנר השחקנים']";
-  const heading = (page: Page) => page.locator(`${BANNER} [role=group]:not([inert]) h2`);
+  const heading = (page: Page) => page.locator(`${BANNER} [role=group]:not([inert]) p`).first();
   test.use({ hasTouch: true, viewport: { width: 390, height: 800 } });
 
   test("has five slides, and a finger swipe turns them and stops them", async ({ page }) => {

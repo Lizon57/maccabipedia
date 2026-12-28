@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { SeasonRef } from "./api/types";
-import { type Branch, buildMenu, type LatestSeasons, type Menu, sectionForPath } from "./nav";
+import {
+  type Branch,
+  buildMenu,
+  type LatestSeasons,
+  type Menu,
+  sectionForPath,
+  wayOnLinks,
+} from "./nav";
 import { SPORTS } from "./params";
 import { links } from "./routes";
 
@@ -100,9 +107,9 @@ describe("buildMenu", () => {
     });
   });
 
-  it("opens the newest season of a branch from its עונות ball, the name stays grey until T09", () => {
+  it("opens the newest season of a branch from its עונות ball, football's from the name", () => {
     const seasons = entry(buildMenu(LATEST), "עונות");
-    expect(seasons.href).toBeNull();
+    expect(seasons.href).toBe(links.season("football", "2021-22"));
     expect(seasons.branches).toEqual([
       { branch: "football", href: links.season("football", "2021-22") },
       { branch: "basketball", href: links.season("basketball", "2025-26") },
@@ -113,6 +120,7 @@ describe("buildMenu", () => {
   it("greys every season ball when the seasons list could not be loaded", () => {
     const seasons = entry(buildMenu(EMPTY), "עונות");
     expect(seasons.branches.map((ball) => ball.href)).toEqual([null, null, null]);
+    expect(seasons.href).toBeNull();
     // The rest of the menu is whole.
     expect(entry(buildMenu(EMPTY), "שירים").href).toBe(links.songs());
   });
@@ -241,5 +249,26 @@ describe("sectionForPath", () => {
     ]) {
       expect(sectionForPath(p), p).toBeNull();
     }
+  });
+});
+
+describe("wayOnLinks (the 404)", () => {
+  it("has the three portals, then each branch's newest season", () => {
+    const rows = wayOnLinks(LATEST).map((row) => row.map((link) => [link.label, link.href]));
+    expect(rows).toEqual([
+      [
+        ["שחקנים", "/players"],
+        ["שירים", "/songs"],
+        ["תארים", "/titles"],
+      ],
+      [
+        ["עונת 2021/22 בכדורגל", "/football/seasons/2021-22"],
+        ["עונת 2025/26 בכדורסל", "/basketball/seasons/2025-26"],
+      ],
+    ]);
+  });
+  it("has the portals alone when the seasons could not be had", () => {
+    const rows = wayOnLinks(EMPTY).map((row) => row.map((link) => link.href));
+    expect(rows).toEqual([["/players", "/songs", "/titles"]]);
   });
 });

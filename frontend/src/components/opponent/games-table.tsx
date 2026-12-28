@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { DataTable, Td, Th, Tr, WIDE_TABLE } from "@/components/ui/data-table";
+import { NameLink } from "@/components/ui/name-link";
 import { SectionCard } from "@/components/ui/section-card";
 import { SiteLink } from "@/components/ui/site-link";
 import { keepVisit } from "@/components/ui/use-visit-state";
@@ -68,7 +69,15 @@ function GameRow({ game, hasNames }: { game: GameRowModel; hasNames: boolean }) 
           <bdi>{game.name}</bdi>
         </Td>
       )}
-      <Td numeric>{game.season}</Td>
+      <Td numeric className={styles["season-cell"]}>
+        <NameLink href={game.seasonHref} cover>
+          {game.seasonHref === null ? (
+            game.season
+          ) : (
+            <span className={styles.season}>{game.season}</span>
+          )}
+        </NameLink>
+      </Td>
     </Tr>
   );
 }

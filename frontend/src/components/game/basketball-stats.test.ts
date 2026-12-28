@@ -73,3 +73,16 @@ describe("BasketballStats: tint, unknown, single team", () => {
     expect(out).toMatch(/<h3[^>]*>מכבי תל אביב<\/h3><p[^>]*>מאמן: /);
   });
 });
+
+describe("the whole name cell is the link", () => {
+  it("covers the sticky name cell with the player's link, not the line under the table", () => {
+    const model = buildBasketball(basketballGame());
+    if (!model) throw new Error("the fixture has no statistics");
+    for (const side of model.sides) {
+      for (const row of [...side.rows, ...side.notPlayed]) row.href = "/players/1";
+    }
+    const out = renderToStaticMarkup(createElement(BasketballStats, { model }));
+    expect(out).toMatch(/<th [^>]*_sticky_[^>]*>.*?<a [^>]*_cover_/);
+    expect(out.match(/<p [\s\S]*?<\/p>/g)?.join("")).not.toMatch(/_cover_/);
+  });
+});

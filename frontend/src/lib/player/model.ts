@@ -1,14 +1,7 @@
 // What the player page shows, as data (T29, D91). The API sends seasons, periods and title years
 // oldest first; the page turns them round. Hebrew words come from `labels.ts`; strings only, no
 // `Date`. `today` is Israel's date, asked for once by the page.
-import type {
-  CareerTotals,
-  PlayerPage,
-  PlayerPeriod,
-  PlayerSeason,
-  Sport,
-  TitleGroup,
-} from "../api/types";
+import type { CareerTotals, PlayerPage, PlayerPeriod, PlayerSeason, Sport } from "../api/types";
 import type { CrumbItem } from "../crumbs";
 import { formatNumber, hebrewDate, monthSpan, monthYear, percent } from "../format";
 import { heightView } from "../height";
@@ -93,7 +86,9 @@ export type KindRow = {
   rows: SubRow[];
 };
 
-export type TitleRow = { key: string; count: number | null; name: string; seasons: string };
+/** `href` null: a season that is not one of his periods' (none today), plain text. */
+export type TitleSeason = { label: string; href: string | null };
+export type TitleRow = { key: string; count: number | null; name: string; seasons: TitleSeason[] };
 
 export type PlayerModel = {
   pageTitle: string;
@@ -266,12 +261,21 @@ function stripOf(page: PlayerPage, titles: number): Stat[] {
   ];
 }
 
-function titleRowsOf(groups: TitleGroup[]): TitleRow[] {
-  return groups.map((group) => ({
+/** A title's seasons come as labels; each is one of the seasons he played, which has the slug. */
+function titleRowsOf(page: PlayerPage): TitleRow[] {
+  const slugs = new Map(
+    page.periods.flatMap((period) =>
+      period.seasons.map(({ season }) => [season.label, season.slug] as const),
+    ),
+  );
+  return page.titles.map((group) => ({
     key: `${group.title}|${group.name}`,
     count: group.seasons.length > 1 ? group.seasons.length : null,
     name: group.name,
-    seasons: group.seasons.join(", "),
+    seasons: group.seasons.map((label) => {
+      const slug = slugs.get(label);
+      return { label, href: slug === undefined ? null : links.season(page.sport, slug) };
+    }),
   }));
 }
 
@@ -424,9 +428,7 @@ export function playerModel(page: PlayerPage, today: string): PlayerModel {
     details: detailsOf(page, today),
     periods: periodsOf(page.periods),
     titles:
-      titleCount === 0
-        ? null
-        : { heading: titlesCountText(titleCount), rows: titleRowsOf(page.titles) },
+      titleCount === 0 ? null : { heading: titlesCountText(titleCount), rows: titleRowsOf(page) },
     columns,
     total,
     periodSeasons,

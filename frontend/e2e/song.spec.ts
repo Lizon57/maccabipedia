@@ -121,8 +121,14 @@ test.describe("the performances", () => {
     page,
   }) => {
     const asked: string[] = [];
+    // YouTube answers only when the test says so: the player is there before its page is.
+    let answer = () => {};
+    const held = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
     await page.route(/youtube(-nocookie)?\.com|ytimg\.com|google/, async (route) => {
       asked.push(route.request().url());
+      await held;
       await route.fulfill({ contentType: "text/html", body: "<title>player</title>" });
     });
     await open(page, await songPath(FULL));
@@ -131,6 +137,9 @@ test.describe("the performances", () => {
 
     const video = page.locator("#videos-heading").locator("xpath=..").getByRole("link").first();
     await expect(video).toHaveAttribute("target", "_blank");
+    const loaded = page.waitForEvent("requestfinished", (request) =>
+      request.url().includes("youtube-nocookie.com/embed/"),
+    );
     await video.click();
     const player = page.locator("iframe");
     await expect(player).toHaveCount(1);
@@ -139,6 +148,11 @@ test.describe("the performances", () => {
       /^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]{11}/,
     );
     await expect(player).toHaveAttribute("title", /.+/);
+    await expect(player).toBeFocused();
+    // The focus is lost as the frame loads (nothing else takes it): the player takes it again.
+    await player.evaluate((frame) => frame.blur());
+    answer();
+    await loaded;
     await expect(player).toBeFocused();
     expect(page.url()).not.toContain("youtube");
   });

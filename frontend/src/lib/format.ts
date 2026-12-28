@@ -148,16 +148,24 @@ export function fixed2(num: number, den: number): string | null {
 export function fixed1(num: number, den: number): string | null {
   if (den <= 0) return null;
   if (num < 0) throw new RangeError(`fixed1 needs a non-negative numerator: ${num}`);
-  const tenths = Math.floor((num * 20 + den) / (2 * den));
-  return `${Math.floor(tenths / 10)}.${tenths % 10}`;
+  return oneDecimal(tenths(num, den));
 }
 
-/** Like `fixed2`, with the sign kept: "+18.45", "−3.10" (U+2212), "0.00". */
-export function signedFixed2(num: number, den: number): string | null {
+// num / den in tenths, by integers, half rounded away from zero.
+function tenths(num: number, den: number): number {
+  return Math.floor((Math.abs(num) * 20 + den) / (2 * den));
+}
+
+function oneDecimal(tenthsValue: number): string {
+  return `${Math.floor(tenthsValue / 10)}.${tenthsValue % 10}`;
+}
+
+/** Like `fixed1`, with the sign kept: "+18.5", "−3.1" (U+2212), "0.0". */
+export function signedFixed1(num: number, den: number): string | null {
   if (den <= 0) return null;
-  const value = hundredths(num, den);
-  if (value === 0) return "0.00";
-  return `${num < 0 ? "\u2212" : "+"}${twoDecimals(value)}`;
+  const value = tenths(num, den);
+  if (value === 0) return "0.0";
+  return `${num < 0 ? "\u2212" : "+"}${oneDecimal(value)}`;
 }
 
 /** "2021-07-22" -> "07.2021": a coach's dates on a phone. */

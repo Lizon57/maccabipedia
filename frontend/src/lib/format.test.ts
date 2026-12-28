@@ -11,7 +11,7 @@ import {
   percent,
   scoreText,
   shortDate,
-  signedFixed2,
+  signedFixed1,
 } from "./format";
 
 describe("hebrewDate", () => {
@@ -177,22 +177,22 @@ describe("fixed1", () => {
   });
 });
 
-describe("signedFixed2", () => {
+describe("signedFixed1", () => {
   it("keeps the sign, with a real minus", () => {
-    expect(signedFixed2(775, 42)).toBe("+18.45");
-    expect(signedFixed2(-31, 10)).toBe("\u22123.10");
-    expect(signedFixed2(-31, 10)).not.toContain("-");
+    expect(signedFixed1(775, 42)).toBe("+18.5");
+    expect(signedFixed1(-31, 10)).toBe("\u22123.1");
+    expect(signedFixed1(-31, 10)).not.toContain("-");
   });
   it("rounds half away from zero on both sides", () => {
-    expect(signedFixed2(1, 8)).toBe("+0.13");
-    expect(signedFixed2(-1, 8)).toBe("\u22120.13");
+    expect(signedFixed1(1, 8)).toBe("+0.1");
+    expect(signedFixed1(-1, 8)).toBe("\u22120.1");
   });
-  it("is plain 0.00 when it rounds to nothing", () => {
-    expect(signedFixed2(0, 7)).toBe("0.00");
-    expect(signedFixed2(-1, 1000)).toBe("0.00");
+  it("is plain 0.0 when it rounds to nothing", () => {
+    expect(signedFixed1(0, 7)).toBe("0.0");
+    expect(signedFixed1(-1, 1000)).toBe("0.0");
   });
   it("is null with a zero denominator", () => {
-    expect(signedFixed2(3, 0)).toBeNull();
+    expect(signedFixed1(3, 0)).toBeNull();
   });
 });
 

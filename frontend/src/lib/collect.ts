@@ -13,3 +13,9 @@ export function collectItems(counts: Collectibles): CollectItems {
   }
   return items;
 }
+
+/** Whether a season's section has anything to say: some tile with a number, the songs tile
+ * included. All "(בקרוב)" (the oldest seasons) is no section. */
+export function hasNumber(items: CollectItems, songs: number): boolean {
+  return Object.keys(items).length > 0 || songs > 0;
+}

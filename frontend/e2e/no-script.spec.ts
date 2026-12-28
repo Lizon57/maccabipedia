@@ -102,9 +102,13 @@ test.describe("with scripts off", () => {
     ]) {
       const response = await page.goto(address);
       expect(response?.status(), address).toBe(404);
-      await expect(page.getByRole("heading", { name: "הדף לא נמצא" }), address).toBeVisible();
+      await expect(page.getByRole("heading", { name: "העמוד לא נמצא" }), address).toBeVisible();
       await expect(page.getByRole("navigation", { name: "תפריט ראשי" }), address).toBeAttached();
-      await expect(page.getByRole("link", { name: "חזרה לדף הבית" }), address).toBeVisible();
+      const main = page.locator("#main-content");
+      for (const href of ["/players", "/songs", "/titles", "/football/seasons/2021-22"]) {
+        await expect(main.locator(`a[href="${href}"]`), address).toBeVisible();
+      }
+      await expect(main.getByText("נסו שוב"), address).toHaveCount(0);
     }
   });
 

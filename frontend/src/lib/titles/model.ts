@@ -92,7 +92,7 @@ export function bannerSlides(page: TitlesPage): TitlesSlide[] {
   return SPORTS.map((sport) => ({
     key: sport,
     ...words[sport],
-    button: "קח אותי לשם",
+    button: `לארון התארים ב${SPORT_LABEL[sport]}`,
     href: paths.cabinet(sport),
     photo: photoOf(sport),
     credit: null,

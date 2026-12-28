@@ -55,12 +55,14 @@ type Props = {
   title: string;
   /** The main video of the page: larger. */
   main?: boolean;
+  /** Our copy of the video's picture (`stillOf`); null: the drawn one. */
+  still?: string | null;
 };
 
-/** One performance. YouTube: our drawn picture in a link to the video; with scripts a press plays
+/** One performance. YouTube: its still, or our drawn picture, in a link to the video; with scripts a press plays
  * it inside the page (a `youtube-nocookie.com` player, which only then loads) and moves focus to
  * it. Facebook and SoundCloud: a card naming the site, which opens there. */
-export function VideoCard({ video, title, main = false }: Props) {
+export function VideoCard({ video, title, main = false, still = null }: Props) {
   const [playing, setPlaying] = useState(false);
   const player = useRef<HTMLIFrameElement>(null);
   // The server's words say the link opens a new tab; once scripts run a press plays in the page.
@@ -70,6 +72,13 @@ export function VideoCard({ video, title, main = false }: Props) {
   useEffect(() => {
     if (playing) player.current?.focus();
   }, [playing]);
+
+  // The player is another site's page: its frame can be swapped as it loads, and the focus given
+  // at once is then lost. Take it again only if nothing else has it: the reader may have moved on.
+  function focusAgain() {
+    const active = document.activeElement;
+    if (active === null || active === document.body) player.current?.focus({ preventScroll: true });
+  }
 
   const card = cx(styles.card, !main && styles.small);
   if (video.site !== "youtube" || video.youtube_id === null) {
@@ -97,6 +106,7 @@ export function VideoCard({ video, title, main = false }: Props) {
             src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.youtube_id)}?autoplay=1&rel=0`}
             allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
             allowFullScreen
+            onLoad={focusAgain}
           />
         </div>
         <p className={styles.title}>{title}</p>
@@ -118,7 +128,12 @@ export function VideoCard({ video, title, main = false }: Props) {
         }}
       >
         <span className={styles.pic} aria-hidden="true">
-          <Scene />
+          {still === null ? (
+            <Scene />
+          ) : (
+            // biome-ignore lint/performance/noImgElement: our own small files in public/, through `pictureUrl`; D21
+            <img className={styles.still} src={still} alt="" width={320} height={180} />
+          )}
           <span className={styles.play}>
             <PlayIcon />
           </span>

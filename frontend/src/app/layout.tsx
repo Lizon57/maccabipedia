@@ -8,7 +8,7 @@ import { ApiError, getMenu } from "@/lib/api/client";
 import { NOT_FOUND_HEADER, STATE_HEADER, UNAVAILABLE_HEADER } from "@/lib/api/gate";
 import { currentRequestId } from "@/lib/api/request-id";
 import { cleanPath, log } from "@/lib/log";
-import { buildMenu, type LatestSeasons } from "@/lib/nav";
+import { buildMenu, type LatestSeasons, latestSeasonsOf, NO_SEASONS } from "@/lib/nav";
 import { siteFont } from "./font";
 import "./globals.css";
 import styles from "./layout.module.css";
@@ -17,17 +17,12 @@ export const metadata: Metadata = {
   title: { default: "מכביפדיה", template: "%s | מכביפדיה" },
 };
 
-const NO_SEASONS: LatestSeasons = { football: [], basketball: [], volleyball: [] };
-
 /** One small answer of the API, kept in memory. The shell does not fail when it cannot be had,
  * unless `strict`: the API is not good, so the menu is a kept answer or nothing, and nothing
  * means this server cannot draw the page (the gate answers 503). */
 async function loadLatestSeasons(strict: boolean): Promise<LatestSeasons> {
   try {
-    const menu = await getMenu();
-    const latest: { -readonly [S in keyof LatestSeasons]: LatestSeasons[S] } = { ...NO_SEASONS };
-    for (const entry of menu.sports) latest[entry.sport] = entry.seasons;
-    return latest;
+    return latestSeasonsOf(await getMenu());
   } catch (error) {
     if (strict || !(error instanceof ApiError)) throw error;
     // The API path and the start of its body say what went wrong (T62); never the query.

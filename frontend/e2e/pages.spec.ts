@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { gameDetail, gamePath, opponentPath, playerPath, songPath } from "./sample";
 import {
   axeViolations,
@@ -6,6 +6,7 @@ import {
   onScreen,
   open,
   problems,
+  UNBUILT_ENTRIES,
   WIDTHS,
   watchErrors,
 } from "./sound";
@@ -339,4 +340,122 @@ test("a song with a long name wraps its title across the header's disc, so the d
   } finally {
     await close();
   }
+});
+
+test.describe("the whole card or cell is the name's link", () => {
+  /** A press near the far bottom corner of a box, well away from the name. */
+  const corner = async (target: Locator) => {
+    await target.scrollIntoViewIfNeeded();
+    const box = await target.boundingBox();
+    if (box === null) throw new Error("not drawn");
+    await target.page().mouse.click(box.x + 6, box.y + box.height - 6);
+  };
+  /** What a press at the middle of each footnote's number inside `scope` would land on: itself. */
+  const notesOnTop = (scope: Locator) =>
+    scope.locator('[id^="note-ref-"]').evaluateAll((marks) =>
+      marks.map((mark) => {
+        mark.scrollIntoView({ block: "center", behavior: "instant" });
+        const box = mark.getBoundingClientRect();
+        const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+        return hit === mark;
+      }),
+    );
+
+  test("a squad card opens its player's page from any point of it; a note's number stays pressable", async ({
+    page,
+  }) => {
+    await open(page, "/football/seasons/1976-77");
+    const squad = page.locator("section[aria-labelledby=squad-heading]");
+    const notes = await notesOnTop(squad);
+    expect(notes.length).toBeGreaterThan(0);
+    expect(notes).not.toContain(false);
+    await corner(squad.locator('li:has(a[href^="/players/"])').first());
+    await expect(page).toHaveURL(/\/players\/\d+$/);
+  });
+
+  test("a lineup's name cell opens the player's page from its edge", async ({ page }) => {
+    await open(page, await gamePath("football", 8254));
+    const cell = page.locator('tbody th[scope="row"]:has(a[href^="/players/"])').first();
+    await corner(cell);
+    await expect(page).toHaveURL(/\/players\/\d+$/);
+  });
+});
+
+test.describe("season links", () => {
+  test("a titles card's seasons have room for a finger (44px) or a mouse (24px), none over another", async ({
+    page,
+  }) => {
+    for (const [width, least] of [
+      [390, 44],
+      [1280, 24],
+    ] as const) {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, await playerPath("football", 8254, "חלוץ"));
+      const links = page.locator('p[class*="seasons"] a').filter({
+        visible: true,
+      });
+      const boxes = await links.evaluateAll((all) =>
+        all.map((link) => link.getBoundingClientRect().toJSON()),
+      );
+      expect(boxes.length, `at ${width}`).toBeGreaterThan(0);
+      for (const [at, box] of boxes.entries()) {
+        expect(Math.min(box.width, box.height), `at ${width}`).toBeGreaterThanOrEqual(least);
+        for (const other of boxes.slice(at + 1)) {
+          const apart =
+            box.right <= other.left + 0.5 ||
+            other.right <= box.left + 0.5 ||
+            box.bottom <= other.top + 0.5 ||
+            other.bottom <= box.top + 0.5;
+          expect(apart, `at ${width}`).toBe(true);
+        }
+      }
+    }
+  });
+
+  test("an opponent's games table: the whole season cell opens the season", async ({ page }) => {
+    await open(page, await opponentPath("football", 8255));
+    const cell = page.locator("td:has(a[href*='/seasons/'])").first();
+    await cell.scrollIntoViewIfNeeded();
+    const box = await cell.boundingBox();
+    if (box === null) throw new Error("not drawn");
+    await page.mouse.click(box.x + 4, box.y + box.height - 4);
+    await expect(page).toHaveURL(/\/seasons\//);
+  });
+});
+
+test.describe("the boxes of a season's hero", () => {
+  test("a box opens the games section, though closed, on its competition's tab", async ({
+    page,
+  }) => {
+    await open(page, "/football/seasons/2021-22");
+    const games = page.locator("section[aria-labelledby=games-heading]");
+    await games.locator("[data-fold]").click();
+    await expect(games).toHaveAttribute("data-closed", "");
+    const box = page
+      .getByRole("list", { name: "הישגי העונה" })
+      .locator('a[href="#games-other"]')
+      .first();
+    await box.click();
+    await expect(games).not.toHaveAttribute("data-closed", "");
+    await expect(page.locator("#games-other")).toBeVisible();
+    await expect(page.locator("#games-heading")).toBeFocused();
+    // The address is left alone, so Back does not stop on the page.
+    expect(page.url()).not.toContain("#");
+    expect(await axeViolations(page, UNBUILT_ENTRIES)).toEqual([]);
+  });
+
+  test("six boxes never leave one alone on a row", async ({ page }) => {
+    for (const width of [768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, "/football/seasons/2021-22");
+      const shelf = page.getByRole("list", { name: "הישגי העונה" });
+      // The sample has no season of six competitions: boxes are copied up to six.
+      const rows = await shelf.evaluate((list) => {
+        while (list.children.length < 6) list.append(list.children[0]?.cloneNode(true) as Node);
+        const tops = [...list.children].map((item) => item.getBoundingClientRect().top);
+        return [...new Set(tops)].map((top) => tops.filter((other) => other === top).length);
+      });
+      expect(rows, `at ${width}`).toEqual([3, 3]);
+    }
+  });
 });

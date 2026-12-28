@@ -52,6 +52,19 @@ test.describe("the portal", () => {
     await expect(page.locator("#results")).toHaveCount(0);
   });
 
+  test("a chip at 0 cannot be pressed; the chosen one still clears", async ({ page }) => {
+    await open(page, `/songs?q=${encodeURIComponent("אין שיר כזה")}&kind=stands`);
+    const box = page.getByRole("search", { name: "חיפוש וסינון" });
+    await expect(box).toContainText("כדורסל 0");
+    await expect(box.getByRole("link", { name: /^כדורסל/ })).toHaveCount(0);
+    await expect(box.getByRole("link", { name: /^שחקן/ })).toHaveCount(0);
+    await box.getByRole("link", { name: /^יציע 0/ }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page).not.toHaveURL(/kind=/);
+    // No longer a link, and the focus stays on it.
+    await expect(box.locator(":focus")).toHaveText("יציע 0");
+  });
+
   test("a list of one season, branch or organisation has no badge that says it; the others stay", async ({
     page,
   }) => {
@@ -255,16 +268,16 @@ test.describe("the banner", () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await open(page, "/songs");
     const current = page.locator("section[aria-label='באנר השירים'] [role=group]:not([inert])");
-    await expect(current.getByRole("heading")).toHaveText("אוסף השירים");
+    await expect(current.locator("p").first()).toHaveText("אוסף השירים");
     const next = page.getByRole("button", { name: "הבאנר הבא" });
     await next.focus();
     await page.keyboard.press("Enter");
-    await expect(current.getByRole("heading")).toHaveText("התקף געגועים?");
+    await expect(current.locator("p").first()).toHaveText("התקף געגועים?");
     await expect(current).toContainText("צילום");
     await page.keyboard.press("Enter");
-    await expect(current.getByRole("heading")).toHaveText("אגדות נרקמות בלילות");
+    await expect(current.locator("p").first()).toHaveText("אגדות נרקמות בלילות");
     await page.getByRole("button", { name: "הבאנר הקודם" }).click();
-    await expect(current.getByRole("heading")).toHaveText("התקף געגועים?");
+    await expect(current.locator("p").first()).toHaveText("התקף געגועים?");
     // stopped: the pause button now offers to start
     await expect(page.getByRole("button", { name: "החלפה אוטומטית" })).toBeVisible();
     expect(await slide(page).count()).toBe(3);
@@ -293,11 +306,11 @@ test.describe("the banner", () => {
     };
     await swipe(30, 0);
     await swipe(60, 120);
-    await expect(current.getByRole("heading")).toHaveText("אוסף השירים");
+    await expect(current.locator("p").first()).toHaveText("אוסף השירים");
     await swipe(120, 10);
-    await expect(current.getByRole("heading")).toHaveText("התקף געגועים?");
+    await expect(current.locator("p").first()).toHaveText("התקף געגועים?");
     await swipe(-120, 10);
-    await expect(current.getByRole("heading")).toHaveText("אוסף השירים");
+    await expect(current.locator("p").first()).toHaveText("אוסף השירים");
     await close();
   });
 
@@ -309,14 +322,14 @@ test.describe("the banner", () => {
     const current = page.locator("section[aria-label='באנר השירים'] [role=group]:not([inert])");
     await expect(page.getByRole("button", { name: "עצירת ההחלפה" })).toBeVisible();
     await page.clock.runFor(6100);
-    await expect(current.getByRole("heading")).toHaveText("התקף געגועים?");
+    await expect(current.locator("p").first()).toHaveText("התקף געגועים?");
     await page.getByRole("button", { name: "הבאנר הבא" }).hover();
     await page.clock.runFor(20000);
-    await expect(current.getByRole("heading")).toHaveText("התקף געגועים?");
+    await expect(current.locator("p").first()).toHaveText("התקף געגועים?");
     await page.getByRole("button", { name: "עצירת ההחלפה" }).click();
     await page.mouse.move(0, 0);
     await page.clock.runFor(20000);
-    await expect(current.getByRole("heading")).toHaveText("התקף געגועים?");
+    await expect(current.locator("p").first()).toHaveText("התקף געגועים?");
   });
 
   test("keeps waiting while a control has the focus, even after the mouse has passed", async ({
@@ -325,13 +338,13 @@ test.describe("the banner", () => {
     await page.clock.install();
     await open(page, "/songs");
     const current = page.locator("section[aria-label='באנר השירים'] [role=group]:not([inert])");
-    const first = await current.getByRole("heading").textContent();
+    const first = await current.locator("p").first().textContent();
     const pause = page.getByRole("button", { name: "עצירת ההחלפה" });
     await pause.focus();
     await page.getByRole("button", { name: "הבאנר הבא" }).hover();
     await page.mouse.move(0, 0);
     await page.clock.runFor(20000);
-    await expect(current.getByRole("heading")).toHaveText(first ?? "");
+    await expect(current.locator("p").first()).toHaveText(first ?? "");
     await expect(pause).toBeFocused();
   });
 
@@ -518,7 +531,7 @@ test.describe("with scripts off", () => {
 
   test("the first photo, the shelves, the chips and the search button work", async ({ page }) => {
     await page.goto("/songs");
-    await expect(page.getByRole("heading", { level: 2, name: "אוסף השירים" })).toBeVisible();
+    await expect(page.getByText("אוסף השירים", { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "הבאנר הבא" })).toBeHidden();
     await expect(page.getByRole("heading", { level: 2, name: "שירי יציע" })).toBeVisible();
     await page.getByRole("link", { name: /^שחקן/ }).click();

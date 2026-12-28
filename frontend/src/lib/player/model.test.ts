@@ -188,9 +188,18 @@ describe("playerModel titles and legend", () => {
         key: "championship|אליפות",
         count: 3,
         name: "אליפות",
-        seasons: "2013/14, 2015/16, 2023/24",
+        seasons: [
+          { label: "2013/14", href: "/football/seasons/2013-14" },
+          { label: "2015/16", href: "/football/seasons/2015-16" },
+          { label: "2023/24", href: "/football/seasons/2023-24" },
+        ],
       },
-      { key: "trophy|גביע המדינה", count: null, name: "גביע המדינה", seasons: "2014/15" },
+      {
+        key: "trophy|גביע המדינה",
+        count: null,
+        name: "גביע המדינה",
+        seasons: [{ label: "2014/15", href: null }],
+      },
     ]);
   });
   it("has no titles card without titles", () => {

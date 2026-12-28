@@ -21,6 +21,11 @@
   white-space: nowrap;
 }
 
+/* The name's link covers its whole cell. */
+.name-th {
+  position: relative;
+}
+
 .number-cell,
 .name-cell {
   display: inline-flex;

@@ -1,6 +1,6 @@
 "use client";
 
-import { GameCard } from "@/components/ui/game-card";
+import { edgeLegend, GameCard } from "@/components/ui/game-card";
 import { SectionCard } from "@/components/ui/section-card";
 import { MEMORY_TITLE } from "@/lib/labels";
 import { MEMORY_HEADING } from "@/lib/opponent/section-ids";
@@ -13,7 +13,11 @@ export function MemoryGames() {
   const { view } = useOpponent();
   if (view.memory === null || view.memory.length === 0) return null;
   return (
-    <SectionCard id={MEMORY_HEADING} title={MEMORY_TITLE}>
+    <SectionCard
+      id={MEMORY_HEADING}
+      title={MEMORY_TITLE}
+      legend={edgeLegend(view.memory.map((item) => item.card))}
+    >
       <ul className={styles.grid}>
         {view.memory.map((item) => (
           <li key={item.key} className={styles.item}>

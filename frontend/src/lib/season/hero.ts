@@ -3,12 +3,20 @@
 // order, with `title` set for a won entry, so the front end only puts words on it.
 import type { Achievement, SeasonGames, SeasonRecord, SeasonRef, Sport } from "../api/types";
 import type { CrumbItem } from "../crumbs";
-import { fixed2, formatNumber, monthSpan, percent, signedFixed2 } from "../format";
+import { fixed1, fixed2, formatNumber, monthSpan, percent, signedFixed1 } from "../format";
 import { officialGamesText, SPORT_LABEL, TITLE_LABEL, titlesWord } from "../labels";
 import { links } from "../routes";
+import { kindPanelId } from "./section-ids";
 
-/** `text` null: the stage is unknown, shown as "לא ידוע" in the muted colour. */
-export type ShelfCard = { key: string; name: string; text: string | null; won: boolean };
+/** `text` null: the stage is unknown, shown as "לא ידוע" in the muted colour. `href`: the `#` of the
+ * games tab of the competition's kind; null when the games have no tab for it. */
+export type ShelfCard = {
+  key: string;
+  name: string;
+  text: string | null;
+  won: boolean;
+  href: string | null;
+};
 export type SeasonFact = { label: string; value: string };
 
 export type SeasonHeroModel = {
@@ -58,8 +66,8 @@ const SEASON_FACTS: Record<Sport, (r: SeasonRecord) => SeasonFact[]> = {
     // Per-game figures are of the games with a score: an official game with no score
     // (`no_result`) is in `games` and the win percent, but not in the averages.
     const scoredGames = r.games - r.no_result;
-    const scored = fixed2(r.scored, scoredGames);
-    const conceded = fixed2(r.conceded, scoredGames);
+    const scored = fixed1(r.scored, scoredGames);
+    const conceded = fixed1(r.conceded, scoredGames);
     return [
       winsFact(r),
       { label: "הפסדים", value: formatNumber(r.losses) },
@@ -67,7 +75,7 @@ const SEASON_FACTS: Record<Sport, (r: SeasonRecord) => SeasonFact[]> = {
         label: "נקודות למשחק",
         value: scored === null || conceded === null ? DASH : `${scored}:${conceded}`,
       },
-      { label: "הפרש למשחק", value: orDash(signedFixed2(r.scored - r.conceded, scoredGames)) },
+      { label: "הפרש למשחק", value: orDash(signedFixed1(r.scored - r.conceded, scoredGames)) },
     ];
   },
   volleyball: (r) => [
@@ -78,9 +86,21 @@ const SEASON_FACTS: Record<Sport, (r: SeasonRecord) => SeasonFact[]> = {
   ],
 };
 
+/** The kinds the games list has a tab for: those of its official games, none with only one (a single
+ * kind has no tab list, `GamesPanels`). */
+function tabKinds(data: SeasonGames): ReadonlySet<string> {
+  const official = data.games.filter((game) => game.competition.official);
+  const kinds = new Set(official.map((game) => game.competition.kind));
+  return kinds.size > 1 ? kinds : new Set();
+}
+
 /** `place` is in the key: one competition can be on the shelf twice (a cup of two editions). */
-function shelfCard(entry: Achievement, place: number): ShelfCard {
+function shelfCard(entry: Achievement, place: number, tabs: ReadonlySet<string>): ShelfCard {
   const won = entry.title !== null;
+  const { kind } = entry.competition;
+  // The wiki's "*" after a stage points at a reason that already stands under the league table
+  // (2024/25, the cancelled final): on the box it is a star with no note.
+  const stage = entry.stage?.replace(/\s*\*+$/, "") ?? null;
   return {
     key: `${place}|${entry.competition.id}`,
     // A cup played twice in a season is told apart by its year: "גביע המדינה 1966/67".
@@ -88,8 +108,9 @@ function shelfCard(entry: Achievement, place: number): ShelfCard {
       entry.edition === null
         ? entry.competition.name
         : `${entry.competition.name} ${entry.edition}`,
-    text: entry.title !== null ? TITLE_LABEL[entry.title] : entry.stage,
+    text: entry.title !== null ? TITLE_LABEL[entry.title] : stage,
     won,
+    href: tabs.has(kind) ? `#${kindPanelId(kind)}` : null,
   };
 }
 
@@ -113,6 +134,7 @@ export function seasonHeroModel(
   const sport = SPORT_LABEL[data.sport];
   const h1 = `עונת ${data.season.label}`;
   const won = data.achievements.filter((entry) => entry.title !== null).length;
+  const tabs = tabKinds(data);
   return {
     h1,
     h1Sport: ` · ${sport}`,
@@ -124,7 +146,7 @@ export function seasonHeroModel(
     span: seasonSpan(data),
     gamesCount: data.games.length === 0 ? null : officialGamesText(data.record.games),
     titles: won > 0 ? { count: won, word: titlesWord(won) } : null,
-    shelf: data.achievements.map((entry, place) => shelfCard(entry, place)),
+    shelf: data.achievements.map((entry, place) => shelfCard(entry, place, tabs)),
     facts: data.record.games > 0 ? SEASON_FACTS[data.sport](data.record) : null,
     previous: adjacent.previous,
     next: adjacent.next,

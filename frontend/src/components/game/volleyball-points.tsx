@@ -18,12 +18,19 @@ function Name({
   name,
   placeholder,
   href,
+  cover = false,
 }: {
   name: string;
   placeholder: boolean;
   href: string | null;
+  cover?: boolean;
 }) {
-  return placeholder ? <ValueOrUnknown value={null} /> : <NameLink href={href}>{name}</NameLink>;
+  if (placeholder) return <ValueOrUnknown value={null} />;
+  return (
+    <NameLink href={href} cover={cover}>
+      {name}
+    </NameLink>
+  );
 }
 
 function Points({
@@ -80,8 +87,8 @@ function SideTable({ side, at }: { side: VolleyballSide; at: NoteNumbers }) {
                 {row.number === null ? <span className="sr-only">מספר לא ידוע</span> : row.number}
               </Td>
             ) : null}
-            <Th scope="row">
-              <Name name={row.name} placeholder={row.placeholder} href={row.href} />
+            <Th scope="row" className={styles["name-cell"]}>
+              <Name name={row.name} placeholder={row.placeholder} href={row.href} cover />
               <NoteRef number={at[sideRowPlace(side.side, row.line)]} />
             </Th>
             {side.hasPoints ? (

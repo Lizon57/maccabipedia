@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { PICK_HINT } from "@/lib/labels";
 import { opponentModel } from "@/lib/opponent/model";
 import { game, oneName, twoNames } from "@/lib/opponent/opponent.fixtures";
 import { OpponentView } from "./opponent-view";
@@ -88,5 +89,26 @@ describe("the games table drawn only near the screen (T77)", () => {
   it("is not so at 20 rows, and is from 21", () => {
     expect(withGames(20)).not.toMatch(/_deferred_/);
     expect(withGames(21)).toMatch(/_deferred_/);
+  });
+});
+
+describe("the games to remember", () => {
+  it("have the legend of their bottom lines on the title", () => {
+    expect(render()).toContain('popoverTarget="opponent-memory-legend"');
+  });
+});
+
+describe("the line that the balance rows can be chosen", () => {
+  it("stands above the table", () => {
+    const out = render();
+    const section = out.slice(out.indexOf('id="opponent-balance"'));
+    expect(section.indexOf(PICK_HINT)).toBeGreaterThan(0);
+    expect(section.indexOf(PICK_HINT)).toBeLessThan(section.indexOf("<table"));
+  });
+});
+
+describe("the season column of the games", () => {
+  it("links to the season", () => {
+    expect(render()).toMatch(/<a [^>]*href="\/football\/seasons\/[^"]+"/);
   });
 });

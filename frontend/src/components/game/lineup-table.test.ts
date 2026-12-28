@@ -56,3 +56,14 @@ describe("LineupTable badges and numbers", () => {
     expect(zeroOut).toContain(">0<");
   });
 });
+
+describe("the whole name cell is the link", () => {
+  it("covers the name's cell with the player's link", () => {
+    const built = side(true);
+    const out = html({
+      ...built,
+      rows: built.rows.map((row) => ({ ...row, href: "/players/1" })),
+    });
+    expect(out).toMatch(/<th [^>]*_name-th_[^>]*>[\s\S]*?<a [^>]*_cover_/);
+  });
+});

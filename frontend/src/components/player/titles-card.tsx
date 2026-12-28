@@ -1,3 +1,4 @@
+import { SiteLink } from "@/components/ui/site-link";
 import { TrophyDisc } from "@/components/ui/trophy-disc";
 import type { PlayerModel } from "@/lib/player/model";
 import styles from "./titles-card.module.css";
@@ -29,7 +30,21 @@ export function TitlesCard({
                 {row.count === null ? null : `${row.count} · `}
                 {row.name}
               </b>
-              <p className={styles.seasons}>{row.seasons}</p>
+              <p className={styles.seasons}>
+                {row.seasons.map((season, at) => (
+                  // The comma stays with its season, so no line starts with one.
+                  <span key={season.label} className={styles.when}>
+                    {season.href === null ? (
+                      season.label
+                    ) : (
+                      <SiteLink href={season.href} className={styles.season}>
+                        {season.label}
+                      </SiteLink>
+                    )}
+                    {at < row.seasons.length - 1 && ","}
+                  </span>
+                ))}
+              </p>
             </div>
           </li>
         ))}

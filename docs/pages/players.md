@@ -27,7 +27,7 @@ The reader sees a banner of team photos, the `<h1>`, three branch buttons (footb
 
 ## All players
 
-- Search covers the Hebrew and the foreign name. Position has "ללא עמדה". A decade keeps those who played a season that began in it. Sort: most games, name, newest (last game), goals or points. 50 at a time.
+- Search covers the Hebrew and the foreign name. Position has "ללא עמדה". A decade keeps those who played a season that began in it. Sort: most games, name, newest (last game), goals or points. 50 at a time; the count is of the filtered list.
 - Unknown is "–", never 0, and last in its sort; ties go to more games, then name.
 - Years: up to two spells are listed; more become first to last with "(N עונות)".
 - Number 0 is a real shirt in basketball, unknown in football.

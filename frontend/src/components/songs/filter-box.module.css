@@ -146,6 +146,17 @@
   color: var(--color-fg-inverse-secondary);
 }
 
+/* A chip at 0: muted text, not a button. */
+.off {
+  color: var(--color-fg-muted);
+  background: var(--color-bg-page);
+  font-weight: var(--weight-regular);
+}
+
+.off::after {
+  content: none;
+}
+
 .sep {
   display: none;
 }

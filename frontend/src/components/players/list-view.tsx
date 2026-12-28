@@ -41,7 +41,7 @@ export function ListView({ rows, filters }: Props) {
       <SectionCard
         id="list-heading"
         title={PLAYERS_TAB_LABEL.all}
-        action={<span className={styles.total}>{playersCountText(rows.length)}</span>}
+        action={<span className={styles.total}>{playersCountText(view.found)}</span>}
       >
         <FilterBox key={filters.sport} filters={filters} decades={decadeOptions(rows)} />
         <p className="sr-only" role="status">

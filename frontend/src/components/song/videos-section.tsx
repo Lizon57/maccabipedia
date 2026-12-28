@@ -1,5 +1,6 @@
 import { SectionCard } from "@/components/ui/section-card";
 import type { SongVideo } from "@/lib/api/types";
+import { stillOf } from "@/lib/songs/stills";
 import { VideoCard } from "./video-card";
 import styles from "./videos.module.css";
 
@@ -26,7 +27,13 @@ export function VideoList({
   if (first === undefined) return null;
   return (
     <div className={styles.list}>
-      <VideoCard video={first} title={videoTitle(songName, 0)} main={firstIsMain} />
+      {/* The page's first video shows the song's still, as its card on the portal does. */}
+      <VideoCard
+        video={first}
+        title={videoTitle(songName, 0)}
+        main={firstIsMain}
+        still={firstIsMain ? stillOf(first.youtube_id) : null}
+      />
       {rest.length > 0 && (
         <div className={styles.more}>
           {rest.map((video, index) => (

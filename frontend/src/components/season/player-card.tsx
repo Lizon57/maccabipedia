@@ -20,11 +20,15 @@ export function PlayerCard({
 }) {
   const nameClass = cx(styles.name, card.number === null && styles["no-number"]);
   return (
-    <li className={cx(styles.card, card.topScorer && styles.top)}>
+    <li
+      className={cx(styles.card, card.topScorer && styles.top, card.href !== null && styles.linked)}
+    >
       {card.number !== null && <span className={styles.number}>{card.number}</span>}
       {card.height === null ? (
         <span className={nameClass}>
-          <NameLink href={card.href}>{card.name}</NameLink>
+          <NameLink href={card.href} cover>
+            {card.name}
+          </NameLink>
           <NoteRef number={note} />
         </span>
       ) : (
@@ -34,7 +38,9 @@ export function PlayerCard({
             {card.href === null ? (
               <span>{card.name}</span>
             ) : (
-              <NameLink href={card.href}>{card.name}</NameLink>
+              <NameLink href={card.href} cover>
+                {card.name}
+              </NameLink>
             )}
           </span>
           <NoteRef number={note} />

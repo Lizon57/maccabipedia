@@ -89,6 +89,7 @@ export type GameRowModel = {
   /** null: unknown ground. */
   venue: string | null;
   season: string;
+  seasonHref: string | null;
 };
 
 export type OpponentModel = {
@@ -166,6 +167,7 @@ function gameRow(game: OpponentGame, sport: Sport): GameRowModel {
     placeLabel: homeAwayLabel(game.home_away),
     venue: game.venue?.name ?? null,
     season: game.season.label,
+    seasonHref: links.season(sport, game.season.slug),
   };
 }
 

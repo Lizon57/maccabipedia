@@ -40,6 +40,10 @@ test.describe("on a phone", () => {
       // The words come and go outside the button: its box stays, so nothing shifts (T125).
       await expect(bubble(page)).toHaveAccessibleName(/במסך: ./);
       const withWords = await bubble(page).boundingBox();
+      // axe over the open words too: only the toast, as they stay 3.5 s (T125).
+      const toast = 'button[aria-haspopup="dialog"][aria-expanded]';
+      expect(await axeViolations(page, [], toast)).toEqual([]);
+      await expect(bubble(page)).toHaveAccessibleName(/במסך: ./); // they were still out
       await expect(bubble(page)).toHaveAccessibleName(/במסך:$/);
       expect(await bubble(page).boundingBox()).toEqual(withWords);
       expect(await axeViolations(page, UNBUILT_ENTRIES)).toEqual([]);

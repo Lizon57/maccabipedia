@@ -18,7 +18,7 @@ const BUILD = path.join(FRONTEND, ".next");
 const HAS_BUILD = existsSync(path.join(BUILD, "BUILD_ID"));
 const WEB = (process.env.WEB_URL ?? "http://127.0.0.1:3000").replace(/\/$/, "");
 const UNAVAILABLE = "העמוד לא נטען";
-const NOT_FOUND = "הדף לא נמצא";
+const NOT_FOUND = "העמוד לא נמצא";
 // The memories of the gate are in time, so a test waits them out: that is the rule, not a delay.
 const MEMORY_MS = FRESH_MS + 200;
 const HUNG_MEMORY_MS = HUNG_MS + 200;

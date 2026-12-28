@@ -21,7 +21,9 @@ function Name({ row }: { row: LineupRow }) {
   return row.placeholder ? (
     <ValueOrUnknown value={null} />
   ) : (
-    <NameLink href={row.href}>{row.name}</NameLink>
+    <NameLink href={row.href} cover>
+      {row.name}
+    </NameLink>
   );
 }
 
@@ -54,7 +56,7 @@ export function LineupTable({ side, at = {} }: { side: LineupSide; at?: NoteNumb
                 </span>
               </Td>
             ) : null}
-            <Th scope="row">
+            <Th scope="row" className={styles["name-th"]}>
               <span className={styles["name-cell"]}>
                 <span>
                   <Name row={row} />

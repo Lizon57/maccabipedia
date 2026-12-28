@@ -4,24 +4,25 @@ The hero's titles box shows only with a title won. Footnotes are sample text (`s
 
 - **Official games only (D82).** Basketball per-game figures average over scored games; a ratio with a 0 denominator shows `–`.
 - **The shelf is the API's `achievements`**, no front-end rule. A second-tier win reads "עליית ליגה" and counts in the box (D151); a cup played twice shows its year ("גביע המדינה 1966/67").
-- **Not built yet:** the breadcrumb's sport and "כל העונות"; shelf card links.
+- **Not built yet:** the breadcrumb's sport and "כל העונות".
+- **A shelf card opens its kind's games tab**; with no games of that kind, or one kind only, it is plain. The wiki's `*` after a stage (one season) is dropped: its reason stands under the table.
 - **Previous / next:** by position in the sport's list, never label arithmetic.
 - **Titles and no games:** the shelf, the muted line "אין משחקים ידועים לעונה זו", no count, span, facts or collectibles.
 
 ## Games list (D105)
 
 - **Tabs by kind**, only the season's; a panel's `#` opens its tab.
-- **Card:** the whole card links to the game. Home team on top; Maccabi on top when neutral, radius or unknown (D120). The winner is bold, "(ט׳)" / "(בפנ׳)" after a technical or penalties win.
+- **Card:** the whole card links to the game; no round, no row for it. The title's legend says what the line under a card means, only for the results shown. Home team on top; Maccabi on top when neutral, radius or unknown (D120). The winner is bold, "(ט׳)" / "(בפנ׳)" after a technical or penalties win.
 - **Title game:** the trophy before Maccabi's name (owner, 2026-12-24, D119).
 - **Folds (D110):** a button inside the `<h2>`; closed, the games' count. Closed state and open tab are kept per visit, restored only by Back and forward.
 
 ## Collectibles, "פריטי אספנות" (T68, D150)
 
-Under the shelf, only with games: the opponent page's four tiles (`pages/opponent.md`; T57, D168), then "שירי העונה" (`song_count`, to the songs page filtered by sport and season; left out at 0). Folds; the closed bar shows the sum shown. First in the contents.
+Under the shelf, only with games and a number to show: the opponent page's four tiles (`pages/opponent.md`; T57, D168), then "שירי העונה" (`song_count`, to the songs page filtered by sport and season; left out at 0). Folds; the closed bar shows the sum shown. First in the contents.
 
 ## Numbers, "מספרים עונתיים" (T79, D162)
 
-After the collectibles; folds. No games, no section. Tabs as in leaders; other official games count only in "all".
+After the collectibles; folds. Under 3 official games, no section. Tabs as in leaders; other official games count only in "all".
 
 - **Cards:** results (draws: football always, basketball only when the season has one, volleyball never), for / against, one box of the rest, on a wide block the third card of the row. Middle mark: football's one shared for / against bar, basketball's and volleyball's results bar (owner, 2026-12-28).
 - **Unknown (per tab):** all games recorded: plain; half or more: total with `*`, average over recorded games; under: "–". A stat at half in no tab is left out of all; a tab whose box would be all "–" has no box, one note. Football before 1971/72: no cards.

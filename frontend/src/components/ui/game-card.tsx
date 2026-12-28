@@ -1,8 +1,10 @@
+import type { LegendGroup } from "@/components/ui/legend";
 import { MaybeLink } from "@/components/ui/maybe-link";
 import { TrophyDisc } from "@/components/ui/trophy-disc";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
 import { cx } from "@/lib/cx";
 import type { GameCardEdge, GameCardModel, GameCardRow } from "@/lib/game-card";
+import { RESULT_LABEL } from "@/lib/labels";
 import styles from "./game-card.module.css";
 
 const EDGE: Record<GameCardEdge, string | undefined> = {
@@ -10,6 +12,25 @@ const EDGE: Record<GameCardEdge, string | undefined> = {
   loss: styles.loss,
   plain: "",
 };
+
+const RESULTS = ["win", "draw", "loss"] as const;
+
+/** What the line under a card says: a plain edge with a score is a draw; with none it is no result. */
+function edgeResult(card: GameCardModel): (typeof RESULTS)[number] | null {
+  if (card.edge !== "plain") return card.edge;
+  return card.rows[0].score === null ? null : "draw";
+}
+
+/** The legend of a list of cards: the colours of their bottom lines, only those on the page. */
+export function edgeLegend(cards: readonly GameCardModel[]): LegendGroup[] {
+  const shown = new Set(cards.map(edgeResult));
+  const entries = RESULTS.filter((result) => shown.has(result)).map((result) => ({
+    key: result,
+    sign: <span className={cx(styles.sign, styles[`sign-${result}`])} aria-hidden="true" />,
+    label: RESULT_LABEL[result],
+  }));
+  return entries.length === 0 ? [] : [{ key: "edge", entries }];
+}
 
 function TeamRow({ row }: { row: GameCardRow }) {
   return (
@@ -35,7 +56,7 @@ export function GameCard({ card }: { card: GameCardModel }) {
   return (
     <MaybeLink href={card.href} className={cx(styles.card, EDGE[card.edge])}>
       <span className={styles.date}>{card.date}</span>
-      <span className={styles.stage}>{card.stage}</span>
+      {card.stage !== null && <span className={styles.stage}>{card.stage}</span>}
       <TeamRow row={card.rows[0]} />
       <TeamRow row={card.rows[1]} />
       {card.title !== null && <span className="sr-only">{card.title}</span>}

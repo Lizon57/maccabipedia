@@ -36,7 +36,8 @@ export function HowMany({ cards }: { cards: SportCard[] }) {
               </ul>
               <SiteLink href={card.href} className={cx(pill("tint"), styles.button)}>
                 {card.button}
-                <span aria-hidden="true">‹</span>
+                {/* Mirrored in right-to-left text: drawn pointing left. */}
+                <span aria-hidden="true">›</span>
               </SiteLink>
             </section>
           );

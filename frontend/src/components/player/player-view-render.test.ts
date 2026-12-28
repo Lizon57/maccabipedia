@@ -102,3 +102,10 @@ describe("PlayerView", () => {
     expect(count(out, "<img")).toBe(0);
   });
 });
+
+describe("the titles card's seasons", () => {
+  it("are links to the seasons", () => {
+    const card = html().match(/4 תארים<[\s\S]*?<\/ul>/)?.[0] ?? "";
+    expect(card).toMatch(/<a [^>]*href="\/football\/seasons\/2013-14"[^>]*>2013\/14<\/a>/);
+  });
+});

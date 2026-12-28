@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { stickBar } from "./contents";
 import { gamePath, paths } from "./sample";
-import { expectSound, open, settled, wheel } from "./sound";
+import { axeViolations, expectSound, open, settled, UNBUILT_ENTRIES, wheel } from "./sound";
 
 const HEADER = "header";
 const PHONE = { width: 390, height: 844 };
@@ -35,7 +35,8 @@ test.describe("the frame of every page", () => {
 
   test("an unknown address is a 404 with the same shell @smoke", async ({ page }) => {
     expect(await open(page, "/nope")).toBe(404);
-    await expect(page.getByText("הדף לא נמצא")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "העמוד לא נמצא" })).toBeVisible();
+    expect(await axeViolations(page, UNBUILT_ENTRIES)).toEqual([]);
     await expect(page.getByRole("navigation", { name: "תפריט ראשי" })).toBeAttached();
     await expect(page.locator('img[src="/maccabi-symbol.svg"]')).toBeAttached();
     await expect(page.locator('a[href="#"]')).toHaveCount(0);
@@ -52,11 +53,16 @@ test.describe("the frame of every page", () => {
       ["basketball", "2025-26", "כדורסל"],
       ["volleyball", "2022-23", "כדורעף"],
     ] as const) {
-      const ball = nav.locator(`a[href="${paths.season(sport, slug)}"]`);
+      // The balls only: the name "עונות" leads to football's newest season too.
+      const ball = nav.locator(`a[aria-label][href="${paths.season(sport, slug)}"]`);
       await expect(ball).toHaveCount(1);
       await expect(ball).toHaveAttribute("aria-label", `עונות, ${branch}`);
       await expect(ball).toHaveAttribute("title", `עונות, ${branch}`);
     }
+    await expect(nav.locator("a:not([aria-label])", { hasText: /^עונות$/ })).toHaveAttribute(
+      "href",
+      paths.season("football", "2021-22"),
+    );
     // An older season has no link in the menu (the seasons portal is T09).
     await expect(nav.locator(`a[href="${paths.season("football", "1993-94")}"]`)).toHaveCount(0);
     await expect(page.locator('a[href="#"]')).toHaveCount(0);

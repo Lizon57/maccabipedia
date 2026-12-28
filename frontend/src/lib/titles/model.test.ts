@@ -19,7 +19,11 @@ describe("bannerSlides", () => {
       ["basketball", "/basketball/titles"],
       ["volleyball", "/volleyball/titles"],
     ]);
-    expect(slides.every((slide) => slide.button === "קח אותי לשם")).toBe(true);
+    expect(slides.map((slide) => slide.button)).toEqual([
+      "לארון התארים בכדורגל",
+      "לארון התארים בכדורסל",
+      "לארון התארים בכדורעף",
+    ]);
   });
 
   it("counts every number from the answer", () => {

@@ -2,10 +2,10 @@
 // The items are the live wiki's, in its order and words; the balls say which branches an item
 // covers there. A link whose page does not exist yet has href null and renders as grey text,
 // never an <a>. When a page is built, its entry becomes a link here.
-import type { SeasonRef, Sport } from "./api/types";
+import type { Menu as MenuAnswer, SeasonRef, Sport } from "./api/types";
 import { SPORT_LABEL } from "./labels";
 import { SPORTS } from "./params";
-import { links } from "./routes";
+import { links, paths } from "./routes";
 
 /** A branch (ענף) the wiki covers. Handball is not a `Sport` (D40): it has no pages here, so it
  * exists only in the menu. */
@@ -40,6 +40,15 @@ export type Menu = { beforeSymbol: readonly MenuItem[]; afterSymbol: readonly Me
 
 /** The latest seasons of each sport, newest first (from the seasons list; empty if it failed). */
 export type LatestSeasons = Readonly<Record<Sport, readonly SeasonRef[]>>;
+
+export const NO_SEASONS: LatestSeasons = { football: [], basketball: [], volleyball: [] };
+
+/** The menu's answer as each sport's seasons. */
+export function latestSeasonsOf(menu: MenuAnswer): LatestSeasons {
+  const latest: { -readonly [S in keyof LatestSeasons]: LatestSeasons[S] } = { ...NO_SEASONS };
+  for (const entry of menu.sports) latest[entry.sport] = entry.seasons;
+  return latest;
+}
 
 const LETTERS: Readonly<Record<string, Branch>> = {
   f: "football",
@@ -84,8 +93,8 @@ function panel(id: SectionId, label: string, specs: readonly Spec[]): MenuItem {
 }
 
 export function buildMenu(latest: LatestSeasons): Menu {
-  // Until the seasons portal (T09) a season ball opens the newest season of its branch (empty
-  // list when the menu failed to load: the ball is grey).
+  // Until the seasons portal (T09) a season ball opens the newest season of its branch, and the
+  // name football's (empty list when the menu failed to load: grey).
   const newestSeason = (branch: Branch): string | null => {
     if (branch === "handball") return null;
     const newest = latest[branch][0];
@@ -99,7 +108,7 @@ export function buildMenu(latest: LatestSeasons): Menu {
 
   const maccabi = panel("maccabi", "מכבי תל אביב", [
     { label: "ההיסטוריה", branches: "f" },
-    { label: "עונות", branches: "fbv", branchHref: newestSeason },
+    { label: "עונות", branches: "fbv", href: newestSeason("football"), branchHref: newestSeason },
     { label: "מתקנים", branches: "fv" },
     { label: "מפעלים", branches: "fbv" },
     { label: "מדים", branches: "fbvh" },
@@ -149,4 +158,23 @@ const SECTION_PATHS: readonly (readonly [RegExp, SectionId])[] = [
 /** The menu section of a page (marked current in the menu), or null. */
 export function sectionForPath(pathname: string): SectionId | null {
   return SECTION_PATHS.find(([pattern]) => pattern.test(pathname))?.[1] ?? null;
+}
+
+export type PageLink = { href: string; label: string };
+
+/** Where a reader of the 404 page can go on, a row each: the three portals, then each branch's
+ * newest season (no such row when the seasons could not be had). */
+export function wayOnLinks(latest: LatestSeasons): PageLink[][] {
+  const seasons = SPORTS.flatMap((sport) => {
+    const newest = latest[sport][0];
+    if (newest === undefined) return [];
+    const label = `עונת ${newest.label} ב${SPORT_LABEL[sport]}`;
+    return [{ href: paths.season(sport, newest.slug), label }];
+  });
+  const portals = [
+    { href: paths.players(), label: "שחקנים" },
+    { href: paths.songs(), label: "שירים" },
+    { href: paths.titles(), label: "תארים" },
+  ];
+  return seasons.length === 0 ? [portals] : [portals, seasons];
 }

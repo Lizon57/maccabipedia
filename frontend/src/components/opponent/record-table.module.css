@@ -51,7 +51,7 @@
   font-weight: var(--weight-bold);
 }
 
-/* The hint under the table and the link to the games. */
+/* The hint above the table; under it the choice and the link to the games. */
 .tip {
   display: flex;
   flex-wrap: wrap;

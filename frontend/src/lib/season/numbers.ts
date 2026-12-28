@@ -90,6 +90,8 @@ export type NumbersModel = {
 };
 
 const NO_BOX = new Set(["score", "points"]);
+/** Under this many official games a season's numbers say nothing (one defeat: "0%" and a bar). */
+const MIN_GAMES = 3;
 
 /** An average from the API (a float) as one decimal, half rounded up: through whole millionths, so
  * `fixed1`'s integers do the rounding and 38.25 reads 38.3. */
@@ -253,14 +255,15 @@ function kindModel(
   };
 }
 
-/** The numbers to show, or null when the season has no official game (no section then). ``prefix``
+/** The numbers to show, or null when the season has under `MIN_GAMES` official games (no section and
+ * no entry in the contents then; the first of the API's kinds counts them all). ``prefix``
  * starts the ids of the panels. */
 export function numbersModel(
   data: SeasonNumbers | null,
   sport: Sport,
   prefix: string,
 ): NumbersModel | null {
-  if (data === null || data.kinds.length === 0) return null;
+  if (data === null || (data.kinds[0]?.games ?? 0) < MIN_GAMES) return null;
   const kinds = data.kinds.map((kind) => kindModel(data, kind, sport, prefix));
   const [all] = kinds;
   if (all === undefined) return null;

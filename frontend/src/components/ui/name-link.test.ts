@@ -15,4 +15,15 @@ describe("NameLink", () => {
   it("is a link with an address", () => {
     expect(html("/players/9")).toMatch(/^<a [^>]*href="\/players\/9"[^>]*>דן כהן<\/a>$/);
   });
+  it("covers its cell or card only when asked", () => {
+    const covering = renderToStaticMarkup(
+      createElement(
+        NameLink,
+        { href: "/players/9", cover: true } as Parameters<typeof NameLink>[0],
+        "דן",
+      ),
+    );
+    expect(covering).toMatch(/_cover_/);
+    expect(html("/players/9")).not.toMatch(/_cover_/);
+  });
 });

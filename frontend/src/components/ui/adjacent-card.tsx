@@ -68,7 +68,8 @@ export function AdjacentCard({ variant, direction, word, item }: Props) {
           <span className={styles.name}>{item.rowTitle}</span>
           {item.rowMeta !== null && (
             <>
-              <span className={styles.meta}> · </span>
+              {" "}
+              {/* The dot before it is the CSS's: none when the date wraps to its own line. */}
               <span className={styles.date}>{item.rowMeta}</span>
             </>
           )}

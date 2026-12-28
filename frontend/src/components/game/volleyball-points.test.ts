@@ -63,3 +63,16 @@ describe("VolleyballPoints: shirt 0 and a single team", () => {
     expect(out).toMatch(/<h3[^>]*>מכבי תל אביב<\/h3><p[^>]*>מאמן: /);
   });
 });
+
+describe("the whole name cell is the link", () => {
+  it("covers the name's cell with the player's link, not the line under the table", () => {
+    const model = buildVolleyball(volleyballGame());
+    if (!model) throw new Error("the fixture has no points");
+    for (const side of model.sides) {
+      for (const row of [...side.rows, ...side.notPlayed]) row.href = "/players/1";
+    }
+    const out = renderToStaticMarkup(createElement(VolleyballPoints, { model }));
+    expect(out).toMatch(/<th [^>]*_name-cell_[^>]*><a [^>]*_cover_/);
+    expect(out.match(/<p [\s\S]*?<\/p>/g)?.join("")).not.toMatch(/_cover_/);
+  });
+});

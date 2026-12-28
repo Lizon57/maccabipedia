@@ -16,6 +16,19 @@ export function scrollToHeading(id: string) {
   heading.focus({ preventScroll: true });
 }
 
+/** Opens a folded section the way the reader would, by its own button; nothing when it is open. */
+export function openFold(section: Element | null) {
+  if (!section?.hasAttribute("data-closed")) return;
+  section.querySelector<HTMLElement>("[data-fold]")?.click();
+}
+
+/** Picks the tab of a panel the way the reader would. */
+export function pressTab(panelId: string) {
+  document
+    .querySelector<HTMLElement>(`[role="tab"][aria-controls="${CSS.escape(panelId)}"]`)
+    ?.click();
+}
+
 /** A link to a heading of the same page, as a click handler: scrolls and focuses the heading and
  * leaves the address alone, so Back does not stop at a `#` entry. A modified click is the
  * browser's. */

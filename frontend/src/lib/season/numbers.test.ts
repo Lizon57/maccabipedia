@@ -254,3 +254,14 @@ describe("the tabs", () => {
     expect(numbersModel(null, "football", "numbers")).toBeNull();
   });
 });
+
+describe("a season of under 3 official games", () => {
+  const SCORE = num("score", 2, 4, 2, 1, 0.5);
+  const at = (games: number) =>
+    numbersModel(season([kind({ games, numbers: [SCORE] })]), "football", "numbers");
+  it("has no numbers, so no section and no entry in the contents", () => {
+    expect(at(1)).toBeNull();
+    expect(at(2)).toBeNull();
+    expect(at(3)).not.toBeNull();
+  });
+});

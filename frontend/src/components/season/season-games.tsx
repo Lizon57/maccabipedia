@@ -1,3 +1,4 @@
+import { edgeLegend } from "@/components/ui/game-card";
 import { SectionCard } from "@/components/ui/section-card";
 import type { Sport } from "@/lib/api/types";
 import { GAMES_TITLE, gamesText, NO_GAMES_TEXT } from "@/lib/labels";
@@ -37,6 +38,7 @@ export function SeasonGames({
     <SectionCard
       id={GAMES_HEADING}
       title={GAMES_TITLE}
+      legend={edgeLegend(kinds.flatMap((kind) => kind.groups.flatMap((group) => group.cards)))}
       fold={{ count: gamesText(gamesCount(kinds)) }}
     >
       <div className={styles.panels}>

@@ -96,3 +96,18 @@ describe("SquadSection", () => {
     expect(out).not.toContain("<script");
   });
 });
+
+describe("the whole squad card is the link", () => {
+  const page = (has_page: boolean) => ({
+    person: { id: 4, name: "דן", placeholder: false, has_page },
+  });
+  it("covers the card with the name's link; a card with no page has none", () => {
+    expect(cardHtml(page(true))).toMatch(/<a [^>]*_cover_/);
+    expect(cardHtml({ ...page(true), height_cm: 198 }, "basketball")).toMatch(/<a [^>]*_cover_/);
+    expect(cardHtml(page(false))).not.toContain("<a ");
+  });
+  it("answers the mouse only when the card is the link", () => {
+    expect(cardHtml(page(true))).toContain("_linked_");
+    expect(cardHtml(page(false))).not.toContain("_linked_");
+  });
+});

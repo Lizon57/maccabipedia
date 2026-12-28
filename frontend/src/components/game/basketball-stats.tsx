@@ -74,7 +74,9 @@ function SideTable({ side, at }: { side: BasketballSide; at: NoteNumbers }) {
                   {row.placeholder ? (
                     <ValueOrUnknown value={null} />
                   ) : (
-                    <NameLink href={row.href}>{row.name}</NameLink>
+                    <NameLink href={row.href} cover>
+                      {row.name}
+                    </NameLink>
                   )}
                   <NoteRef number={at[sideRowPlace(side.side, row.line)]} />
                 </span>

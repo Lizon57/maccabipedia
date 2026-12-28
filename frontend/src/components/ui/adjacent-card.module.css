@@ -65,13 +65,37 @@
   font-size: var(--text-small);
 }
 
-/* Line 2: the opponent and the date in one row; the date stays together, the name may wrap. */
+/* Line 2: the opponent and the date in one row; the date stays together, the name may wrap. The dot
+   stands in the gap before the date: at a line's start it falls outside the line and is clipped. */
 .row .line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-3);
+  overflow: clip;
   line-height: var(--line-normal);
 }
 
 .row .line .date {
+  position: relative;
   white-space: nowrap;
+}
+
+.row .line .date::before {
+  content: "·" / "";
+  position: absolute;
+  inset-inline-end: 100%;
+  margin-inline-end: var(--space-1);
+}
+
+/* The next card's line ends at its end side. The name takes almost all the free room, so it stays
+   by the date; a date alone on its line takes it all, and its start is still the line's. */
+.next.row .line .name {
+  flex: 1000 1 auto;
+}
+
+.next.row .line .date {
+  flex: 1 0 auto;
 }
 
 .row:hover {

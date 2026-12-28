@@ -169,7 +169,11 @@ test.describe("the page loader", () => {
     await ready(page);
     await freeze(page);
     const release = await hold(page);
-    await page.locator("main a[href^='/football/seasons/']").first().click();
+    await page
+      .locator("main a[href^='/football/seasons/']")
+      .filter({ visible: true })
+      .first()
+      .click();
     await page.clock.runFor(250);
     await expect(pageLoader(page)).toBeVisible();
     release();

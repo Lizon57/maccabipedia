@@ -24,6 +24,25 @@
   border-block-end-color: var(--color-bg-inverse-raised);
 }
 
+/* The legend's signs: a stretch of the line, in the card's own colours. */
+.sign {
+  display: inline-block;
+  inline-size: 24px;
+  block-size: 4px;
+}
+
+.sign-win {
+  background: var(--color-bg-accent);
+}
+
+.sign-draw {
+  background: var(--color-border);
+}
+
+.sign-loss {
+  background: var(--color-bg-inverse-raised);
+}
+
 .date {
   display: block;
   padding: var(--space-1) var(--space-2);
@@ -32,11 +51,9 @@
   font-size: var(--text-small);
 }
 
-/* An empty stage keeps its line. */
+/* A card with no stage has no row for it. */
 .stage {
   display: block;
-  box-sizing: content-box; /* a line high, plus the padding and border (borders snap at 125%) */
-  min-block-size: 1lh;
   padding: 2px var(--space-2);
   border-block-end: 1px solid var(--color-border-soft);
   font-size: var(--text-small);
@@ -51,6 +68,7 @@
   padding: 2px var(--space-2);
 }
 
+.date + .team,
 .stage + .team {
   padding-block-start: var(--space-1);
 }

@@ -122,11 +122,14 @@ export const UNBUILT_ENTRIES = ["<bdi>מכבימדיה</bdi>"].map((htmlIncludes
 }));
 
 /** axe, WCAG 2.1 A and AA, on the page as it is open now, once it is still: a line per violated rule. */
-export async function axeViolations(page: Page, known: KnownFinding[] = []): Promise<string[]> {
+export async function axeViolations(
+  page: Page,
+  known: KnownFinding[] = [],
+  only?: string,
+): Promise<string[]> {
   await stillPage(page);
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-    .analyze();
+  const builder = new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]);
+  const { violations } = await (only === undefined ? builder : builder.include(only)).analyze();
   const lines: string[] = [];
   for (const v of violations) {
     const skip = known.filter((finding) => finding.rule === v.id);

@@ -75,6 +75,8 @@ export function RecordTable() {
   ];
   return (
     <SectionCard id={BALANCE_HEADING} title={BALANCE_TITLE}>
+      {/* Above the rows, where it is read before them; always there, so choosing does not move the table. */}
+      <p className={styles.tip}>{PICK_HINT}</p>
       <DataTable caption={BALANCE_TITLE}>
         <thead>
           <tr>
@@ -139,22 +141,18 @@ export function RecordTable() {
           </Tr>
         </tfoot>
       </DataTable>
-      <p className={styles.tip}>
-        {none ? (
-          PICK_HINT
-        ) : (
-          <>
-            <span>
-              נבחר: <b>{text}</b>
-            </span>
-            {shown.length > 0 && (
-              <a href={`#${GAMES_HEADING}`} onClick={jumpTo(GAMES_HEADING)}>
-                {toGamesText(shown.length)}
-              </a>
-            )}
-          </>
-        )}
-      </p>
+      {!none && (
+        <p className={styles.tip}>
+          <span>
+            נבחר: <b>{text}</b>
+          </span>
+          {shown.length > 0 && (
+            <a href={`#${GAMES_HEADING}`} onClick={jumpTo(GAMES_HEADING)}>
+              {toGamesText(shown.length)}
+            </a>
+          )}
+        </p>
+      )}
       {view.noResult !== null && <p className={styles.note}>{view.noResult}</p>}
     </SectionCard>
   );

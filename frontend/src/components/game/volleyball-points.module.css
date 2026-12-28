@@ -17,6 +17,11 @@
   inline-size: 38%;
 }
 
+/* The name's link covers its whole cell. */
+.name-cell {
+  position: relative;
+}
+
 .number {
   color: var(--color-fg-secondary);
   font-weight: var(--weight-bold);

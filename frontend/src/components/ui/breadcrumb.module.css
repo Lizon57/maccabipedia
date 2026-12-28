@@ -35,6 +35,7 @@ a.crumb-link {
 }
 
 @media (min-width: 48rem) {
+  /* "›" is a mirrored character: right-to-left text draws it pointing left. */
   .crumbs li + li::before {
     content: "›" / "";
   }

@@ -19,6 +19,16 @@
   overflow-wrap: break-word;
 }
 
+/* A card that is a link: the link is the card, and fills its place in the row. */
+.item {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.link {
+  text-decoration: none;
+}
+
 .name {
   font-size: var(--text-body);
   font-weight: var(--weight-bold);
@@ -28,6 +38,11 @@
 .text {
   font-size: var(--text-small);
   line-height: var(--line-normal);
+}
+
+.link:hover .name,
+.link:focus-visible .name {
+  text-decoration: underline;
 }
 
 .plain {
@@ -66,5 +81,10 @@
   .shelf {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: var(--space-3);
+  }
+
+  /* Six boxes stand three and three: five across would leave the sixth alone on a row. */
+  .shelf:has(> :nth-child(6):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

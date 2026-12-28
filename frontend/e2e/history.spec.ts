@@ -103,7 +103,11 @@ test("a player's chosen view is still chosen after a menu link and Back", async 
   // Away by a link of the menu (a new visit), then Back.
   const season = paths.season("football", "2021-22");
   await page.locator("header summary", { hasText: "מכבי תל אביב" }).first().click();
-  await page.getByRole("navigation", { name: "תפריט ראשי" }).locator(`a[href="${season}"]`).click();
+  await page
+    .getByRole("navigation", { name: "תפריט ראשי" })
+    .locator(`a[href="${season}"]`)
+    .first()
+    .click();
   await expect(page).toHaveURL(new RegExp(`${season}$`));
   await page.goBack();
   await ready(page);
@@ -133,7 +137,11 @@ test("the career's second view keeps the place of its table after Back (T77)", a
   await settled(page);
   const season = paths.season("football", "2021-22");
   await page.locator("header summary", { hasText: "מכבי תל אביב" }).first().click();
-  await page.getByRole("navigation", { name: "תפריט ראשי" }).locator(`a[href="${season}"]`).click();
+  await page
+    .getByRole("navigation", { name: "תפריט ראשי" })
+    .locator(`a[href="${season}"]`)
+    .first()
+    .click();
   await expect(page).toHaveURL(new RegExp(`${season}$`));
   await page.goBack();
   await ready(page);
@@ -208,6 +216,7 @@ test.describe("Back after a link to a place on the page", () => {
     await page
       .getByRole("navigation", { name: "תפריט ראשי" })
       .locator(`a[href="${other}"]`)
+      .first()
       .click();
     await expect(page).toHaveURL(new RegExp(`${other}$`));
     await expect(page.getByRole("heading", { level: 1 })).toContainText("2021");

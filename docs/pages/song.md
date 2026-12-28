@@ -8,7 +8,7 @@ The reader sees a hero (one music drawing for every sport, the kind line, the pa
 - **Words** as the wiki has them, bad language included.
 - **Footnotes** are the site's shared ones (`shell.md`), with the wiki's own text: the notes on lines of the words, then the sources of "על השיר", numbered on from them in one list, "הערות", at the page's end. A note's links work wherever it is shown (in the margin with the mouse only, no focus). A second mark of one source is a plain link to the list; a note on words the song lacks is listed with no way back.
 - **Chords and tabs:** a switch on the words' bar, off at first; no chords, no switch. Without scripts they show. Chords wrap with their word; only a tab line scrolls sideways, in its box. Files: `data-sources.md`.
-- **Performances:** the first video is large. A YouTube video is our own picture with nothing asked of YouTube; a press plays it in the page. Titles are ours ("ביצוע נוסף 1"). Facebook and SoundCloud are a card that opens there.
+- **Performances:** the first video is large, with the still we keep for the portal's card when there is one; any other is our drawing. Nothing is asked of YouTube before a press, which plays it in the page. Titles are ours ("ביצוע נוסף 1"). Facebook and SoundCloud are a card that opens there.
 - **Extras** after the song's template (4 pages: a video and a line, a link, a chapter, the CD cover of 1995/96) each have their own bar; no empty bar or box.
 - **Layout:** desktop, the words beside the rest (full width when there is no rest); phone, one column in that order.
 

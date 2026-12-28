@@ -99,8 +99,8 @@ describe("football 1976/77: two titles", () => {
   });
   it("shows אליפות for the league and זכייה for the cup", () => {
     expect(m.shelf.map(({ key: _key, ...card }) => card)).toEqual([
-      { name: "ליגה לאומית", text: "אליפות", won: true },
-      { name: "גביע המדינה", text: "זכייה", won: true },
+      { name: "ליגה לאומית", text: "אליפות", won: true, href: null },
+      { name: "גביע המדינה", text: "זכייה", won: true, href: null },
     ]);
   });
   it("has the five football facts", () => {
@@ -144,8 +144,8 @@ describe("football 2021/22: no title", () => {
     expect(m.titles).toBeNull();
     expect(m.gamesCount).toBe("57 משחקים רשמיים");
     expect(m.shelf.map(({ key: _key, ...card }) => card)).toEqual([
-      { name: "ליגת העל", text: "מקום 3", won: false },
-      { name: "גביע המדינה", text: "שמינית גמר", won: false },
+      { name: "ליגת העל", text: "מקום 3", won: false, href: null },
+      { name: "גביע המדינה", text: "שמינית גמר", won: false, href: null },
     ]);
   });
   it("has the football facts", () => {
@@ -195,8 +195,8 @@ describe("basketball 1976/77", () => {
     expect(facts(m)).toEqual([
       ["ניצחונות", "35 (83%)"],
       ["הפסדים", "7"],
-      ["נקודות למשחק", "94.95:76.50"],
-      ["הפרש למשחק", "+18.45"],
+      ["נקודות למשחק", "95.0:76.5"],
+      ["הפרש למשחק", "+18.5"],
     ]);
   });
 });
@@ -242,8 +242,8 @@ describe("basketball per-game figures", () => {
   it("average over the games with a score only", () => {
     const f = bball({ games: 2, wins: 1, no_result: 1, scored: 80, conceded: 70 });
     expect(f?.[0]?.value).toBe("1 (50%)"); // the win percent stays over all official games
-    expect(f?.[2]?.value).toBe("80.00:70.00");
-    expect(f?.[3]?.value).toBe("+10.00");
+    expect(f?.[2]?.value).toBe("80.0:70.0");
+    expect(f?.[3]?.value).toBe("+10.0");
   });
   it("shows a dash when no official game has a score", () => {
     const f = bball({ games: 2, no_result: 2 });
@@ -263,7 +263,7 @@ describe("edge cases", () => {
       ),
       NONE,
     );
-    expect(m.facts?.[3]).toEqual({ label: "הפרש למשחק", value: "\u22123.00" });
+    expect(m.facts?.[3]).toEqual({ label: "הפרש למשחק", value: "\u22123.0" });
   });
   it("shows a dash for a ratio with no sets conceded", () => {
     const m = seasonHeroModel(
@@ -278,7 +278,7 @@ describe("edge cases", () => {
       NONE,
     );
     expect(m.shelf.map(({ key: _key, ...card }) => card)).toEqual([
-      { name: "גביע המדינה", text: null, won: false },
+      { name: "גביע המדינה", text: null, won: false, href: null },
     ]);
   });
   it("has no facts and the span of all games when no game is official", () => {
@@ -352,5 +352,54 @@ describe("T32: promotion and a cup of two editions", () => {
     ]);
     // the two cups are the same competition: the keys differ by place
     expect(new Set(m.shelf.map((c) => c.key)).size).toBe(3);
+  });
+});
+
+describe("the wiki's star after a stage", () => {
+  it("is not shown on the box", () => {
+    const m = seasonHeroModel(
+      season("basketball", "2024/25", record({}), [entry("ליגת העל", "גמר*")]),
+      NONE,
+    );
+    expect(m.shelf[0]?.text).toBe("גמר");
+  });
+});
+
+describe("a box opens its tab of the games", () => {
+  const competition = (kind: "league" | "cup" | "international", id: number) => ({
+    id,
+    name: kind,
+    official: true,
+    kind,
+  });
+  const of = (kind: "league" | "cup" | "international", id: number) => ({
+    ...entry(kind, null),
+    competition: competition(kind, id),
+  });
+  const played = (kind: "league" | "cup", id: number) => ({
+    ...game("1976-09-18"),
+    competition: competition(kind, id),
+  });
+  const hrefs = (games: GameSummary[]) =>
+    seasonHeroModel(
+      season(
+        "football",
+        "1976/77",
+        record({}),
+        [of("league", 1), of("cup", 2), of("international", 3)],
+        games,
+      ),
+      NONE,
+    ).shelf.map((card) => card.href);
+
+  it("by its kind, and stays plain with no games of the kind", () => {
+    expect(hrefs([played("league", 1), played("cup", 2)])).toEqual([
+      "#games-league",
+      "#games-cup",
+      null,
+    ]);
+  });
+  it("stays plain when the games have no tabs", () => {
+    expect(hrefs([played("league", 1)])).toEqual([null, null, null]);
   });
 });
