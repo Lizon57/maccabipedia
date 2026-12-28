@@ -205,8 +205,10 @@ test.describe("the API stopped, hung, on another contract, or with new data", ()
   });
 
   test("with the API hung, the pages seen answer, one check is made per 5 s, and the API is not asked for a page", async () => {
-    await setMode("hung");
+    // Counted from the moment it hangs: a late request of the test before may make the one check
+    // during the wait, and it is then believed for 5 s (T124).
     standIn.resetCalls();
+    await setMode("hung");
     const [season, game, unseen] = await Promise.all([
       get(seen.season),
       get(seen.game),

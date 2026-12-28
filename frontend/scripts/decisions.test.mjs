@@ -1,6 +1,7 @@
 // Decision numbers stay findable (T123): a `D<n>` cited in the code, the docs or the rules has a
 // row in `docs/decisions.md` or its archive, and no number has two rows.
 import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { DECISION_FILES, REPO_ROOT } from "./doc-size.mjs";
@@ -23,6 +24,8 @@ const CITED_IN = [
 const TEXT = /\.(md|mjs|ts|tsx|css|py|yml)$/;
 const HISTORY = /^docs\/(tasks|reviews|planning)\//;
 const SELF = "decisions.test.mjs";
+// It reads about a thousand files: under a second alone, 8 s beside the back end's tests (T124).
+const READ_ALL_MS = 60_000;
 
 /** The numbers with a row, in order, with repeats. */
 const rowIds = (text) => [...text.matchAll(/^\|\s*(D\d+)\s*\|/gm)].map((m) => m[1]);
@@ -52,13 +55,15 @@ describe("decision numbers", () => {
     expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
   });
 
-  it("has a row for every number cited", () => {
+  it("has a row for every number cited", { timeout: READ_ALL_MS }, async () => {
     const known = new Set(ids);
-    const missing = CITED_IN.flatMap(files).flatMap((file) =>
-      cited(readFileSync(path.join(REPO_ROOT, file), "utf8"))
-        .filter((id) => !known.has(id))
-        .map((id) => `${file}: ${id}`),
+    const missing = await Promise.all(
+      CITED_IN.flatMap(files).map(async (file) =>
+        cited(await readFile(path.join(REPO_ROOT, file), "utf8"))
+          .filter((id) => !known.has(id))
+          .map((id) => `${file}: ${id}`),
+      ),
     );
-    expect(missing).toEqual([]);
+    expect(missing.flat()).toEqual([]);
   });
 });

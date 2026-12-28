@@ -1,4 +1,5 @@
-"""The FastAPI app: wiring only (store loading, routes, the 404 for bad path values)."""
+"""The FastAPI app: wiring only (store loading, kept answers, routes, the 404 for bad path
+values)."""
 
 import hashlib
 import json
@@ -12,6 +13,7 @@ from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 
+from maccabipedia.api.answers import Answers, KeptAnswers
 from maccabipedia.api.logs import RequestLog
 from maccabipedia.api.routes import get_store, router
 from maccabipedia.api.store.base import Store
@@ -65,6 +67,7 @@ def create_app(load_store: Callable[[], Store], *, docs: bool = False) -> FastAP
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.store = load_store()
+        app.state.answers = Answers()  # of this store's data: replaced together
         app.state.openapi_sha256 = hashlib.sha256(spec_text(app).encode("utf-8")).hexdigest()
         yield
 
@@ -76,6 +79,8 @@ def create_app(load_store: Callable[[], Store], *, docs: bool = False) -> FastAP
         openapi_url="/openapi.json" if docs else None,
         generate_unique_id_function=lambda route: route.name,
     )
+    # The last added is the outermost: a kept answer still has its request ID and its log line.
+    app.add_middleware(KeptAnswers)
     app.add_middleware(RequestLog)
     app.add_exception_handler(RequestValidationError, _path_errors_are_404)
     app.include_router(router)

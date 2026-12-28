@@ -1,8 +1,10 @@
 """``mp-api``: serve the read API, or write / check ``backend/openapi.json``."""
 
 import argparse
+import gc
 import sys
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from pathlib import Path
 
 import uvicorn
@@ -67,6 +69,20 @@ def _openapi(check: bool, path: Path) -> int:
     return 0
 
 
+@contextmanager
+def _loaded_once() -> Iterator[None]:
+    """Around the one load of the data: no memory clean-up during it, and what it made is then
+    frozen, left out of every later one. It stays until the process ends, and a full clean-up
+    walks its 1.5 million objects and stops the API for half a second."""
+    gc.disable()
+    try:
+        yield
+    finally:
+        gc.collect()
+        gc.freeze()
+        gc.enable()
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     use_utf8_output()
     args = make_parser().parse_args(argv)
@@ -74,7 +90,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "serve":
             data_dir: Path = args.data_dir if args.data_dir is not None else default_data_dir()
             configure_logging()
-            store = StaticStore.load(data_dir)
+            with _loaded_once():
+                store = StaticStore.load(data_dir)
             uvicorn.run(
                 create_app(lambda: store, docs=args.docs),
                 host=args.host,

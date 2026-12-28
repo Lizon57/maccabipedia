@@ -1,11 +1,18 @@
 """mp-api argument parsing and `openapi` / `openapi --check` (on temp files only)."""
 
+import gc
 from pathlib import Path
 from typing import Any
 
 import pytest
 
 from maccabipedia.api.cli import KEEP_ALIVE_S, main, make_parser, openapi_text
+
+
+@pytest.fixture(autouse=True)
+def _no_freeze(monkeypatch: pytest.MonkeyPatch) -> None:
+    """``serve`` freezes what was loaded: not the test process's own objects."""
+    monkeypatch.setattr("gc.freeze", lambda: None)
 
 
 def test_serve_defaults() -> None:
@@ -72,3 +79,19 @@ def test_serve_docs_flag_reaches_the_app(monkeypatch: pytest.MonkeyPatch, tmp_pa
     assert main(["serve", "--data-dir", str(tmp_path)]) == 0
     assert main(["serve", "--data-dir", str(tmp_path), "--docs"]) == 0
     assert made == [False, True]
+
+
+def test_a_failed_load_leaves_the_memory_clean_up_on(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    during: list[bool] = []
+
+    def load(_data_dir: Path) -> object:
+        during.append(gc.isenabled())
+        raise ValueError("bad data")
+
+    monkeypatch.setattr("maccabipedia.api.cli.StaticStore.load", load)
+    monkeypatch.setattr("maccabipedia.api.cli.configure_logging", lambda: None)
+    assert main(["serve", "--data-dir", str(tmp_path)]) == 1
+    assert during == [False]
+    assert gc.isenabled()

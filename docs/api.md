@@ -1,10 +1,10 @@
 # Read API
 
-Code in `backend/src/maccabipedia/api/`. The contract is the committed `backend/openapi.json`: **what a field means is said there**, by its name (`grep`), and not here. The rules of one page's answer are in that page's doc, "Data rules". Commands: `backend/CLAUDE.md`. Not built: writes, auth, paging, caching tags.
+Code in `backend/src/maccabipedia/api/`. The contract is the committed `backend/openapi.json`: **what a field means is said there**, by its name (`grep`), and not here. The rules of one page's answer are in that page's doc, "Data rules". Commands: `backend/CLAUDE.md`. Not built: writes, auth, paging.
 
 ## Run
 
-- `mp-api serve` loads the data folder after `check_files` (manifest, format version, hashes; not the row rules, D112), then works out each official game's appearances (D183). Start about 10 s, memory about 563 MB (whole wiki, 2026-12-27); both grow with the games.
+- `mp-api serve` loads the data folder after `check_files` (manifest, format version, hashes; not the row rules, D112), then works out each official game's appearances (D183). Start about 12 s, memory about 310 MB (whole wiki, 2026-12-28), and up to 64 MB of kept answers; both grow with the games. What was loaded is frozen (`gc.freeze`), or a full memory clean-up stops the API for half a second.
 - A changed or missing file, one that does not fit its model, or a missing `static/` stops the start, one line per problem naming the file.
 - `/docs`, `/redoc` and `/openapi.json` are 404 unless `--docs` (a flag, so no setting leaks in; the dev loop passes it; the contract hash is the same both ways). The API sends `nosniff` and no `server` header itself (D149).
 - **After a schema change** (a model or route edit): `uv run mp-api openapi` in `backend/`, then `pnpm api:types` in `frontend/`. Until then the site's gate shows the 503 page. A test fails on drift (D12).
@@ -30,7 +30,7 @@ One request per page (D65). `<sport>` below stands for `/api/sports/{sport}`.
 
 - IDs are registry IDs, one space for all (D57): another sport's game, or a team's ID, is a 404. A person of two sports has one page per ID (T28 merges them).
 - `{season}` is the label with `-` for `/` (`1976-77`, `1999-00`); a single year is its own slug (`1937`). A label of another shape stops the build, not the start (D112).
-- Any bad or unknown path value is 404 `{"detail": "Not Found"}`; the spec lists no 422.
+- **One answer has one address:** an ID is plain digits with no leading zero. Any other, a bad or unknown path value, an unknown query name or one given twice, is 404 `{"detail": "Not Found"}`; the spec lists a 422 only for the one route with a query, which never sends it.
 - **A season with titles and no games** (football 1937/38 and 1943, volleyball 1972/73 and 1985/86) is listed and answers 200 with a zero record and empty lists. With neither it is a 404.
 
 ## Rules that cross pages
@@ -45,6 +45,13 @@ One request per page (D65). `<sport>` below stands for `/api/sports/{sport}`.
 - **A long list** is sent whole and filtered by the web server up to about 1,000 light rows (songs, a sport's players); a longer one (8.7k games, T13) gets an endpoint that filters and pages in the API (D137).
 - **Answer sizes** are held by `test_real_data.py`; the largest player page is 34,000 characters.
 - `wiki_page_name` is the wiki's exact title, for later redirects.
+
+## Kept answers and cache headers (T124, D196)
+
+- Every 200 under `/api/` is kept as finished bytes by its address (`answers.py`, 64 MB, least recently used out): a second ask reaches neither route nor store. **Not kept:** health, and games (2 ms each, 8,729 of them would push out the slow ones).
+- **Kept as long as the process:** the data cannot change while it runs. Whoever swaps the store (T132) replaces `app.state.answers` with it.
+- **`ETag`** is a hash of the bytes, not `data_version`: the same data under changed code is another answer. Browsers and a CDN may keep an answer 60 s, then ask with `If-None-Match` (304). Health and every error are `no-store`.
+- `HEAD` answers as `GET` without the body (uptime monitors).
 
 ## Request ID and logs (T62, D148)
 

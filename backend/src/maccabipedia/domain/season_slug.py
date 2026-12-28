@@ -2,6 +2,7 @@
 
 import re
 from datetime import date
+from functools import cache
 
 # A season label as text: one year (`1937`) or two (`1976/77`, `1966/68`).
 LABEL_PATTERN = r"\d{4}(?:/\d{2})?"
@@ -32,6 +33,7 @@ def season_label(slug: str) -> str:
     return slug.replace("-", "/")
 
 
+@cache  # the labels of our own data only, a few hundred, asked about 90,000 times at start
 def season_years(label: str) -> tuple[int, int]:
     """The first and last year of a label: `1937` -> (1937, 1937), `1976/77` -> (1976, 1977),
     `1966/68` -> (1966, 1968). Raises ``ValueError`` for any other shape."""

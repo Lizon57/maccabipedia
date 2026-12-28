@@ -81,10 +81,11 @@ def _newest_first(label: str) -> tuple[tuple[int, int], str]:
 
 def _sport(order: int, rows: SportRows) -> tuple[SportTitles, list[_Win]]:
     wins = wins_of(order, rows)
-    counted = [
-        win for win in wins if shelf.won_kind(win.competition) is not shelf.TitleKind.PROMOTION
-    ]
-    promoted = [win for win in wins if win not in counted]
+    counted: list[_Win] = []
+    promoted: list[_Win] = []
+    for win in wins:
+        promotion = shelf.won_kind(win.competition) is shelf.TitleKind.PROMOTION
+        (promoted if promotion else counted).append(win)
     by_group: dict[titles.GroupKey, list[_Win]] = defaultdict(list)
     place: dict[titles.GroupKey, titles.GroupSort] = {}
     for win in counted:

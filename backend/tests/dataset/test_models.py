@@ -10,6 +10,7 @@ from maccabipedia.dataset.tables.game_rows import SPORT_COLUMNS, decode_games
 from maccabipedia.domain import models
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import Game, Row, Team
+from maccabipedia.static_files import read_rows
 
 FIXTURES = Path(__file__).parent / "fixtures" / "data" / "raw" / "cargo"
 
@@ -34,6 +35,8 @@ GAME = {
     "wiki_page_id": 8979,
     "wiki_page_name": "משחק",
 }
+
+TEAM = {"id": 1, "name": "x", "country": None, "wiki_group": None, "group_id": 1, "group_name": "x"}
 
 
 def test_game_field_order_is_the_file_order() -> None:
@@ -79,6 +82,18 @@ def test_no_row_model_has_a_default() -> None:
         for name, field in model.model_fields.items():
             assert field.default is PydanticUndefined, f"{model.__name__}.{name} has a default"
             assert field.default_factory is None, f"{model.__name__}.{name} has a default"
+
+
+def test_read_rows_share_one_fields_given_set(tmp_path: Path) -> None:
+    """It rests on a pydantic name (``__pydantic_fields_set__``) and on no row having a default."""
+    path = tmp_path / "teams.json"
+    path.write_text(json.dumps([TEAM, {**TEAM, "id": 2}]), encoding="utf-8")
+    first, second = read_rows(path, Team)
+    assert first.model_fields_set is second.model_fields_set
+    assert first.model_fields_set == set(Team.model_fields)
+    changed = first.model_copy(update={"id": 3, "added": True})
+    assert changed.model_fields_set is not first.model_fields_set
+    assert second.model_fields_set == set(Team.model_fields)
 
 
 def test_fixture_games_decode_for_every_sport() -> None:

@@ -205,6 +205,9 @@ class RequestLog:
 
     @staticmethod
     async def _answer_500(scope: Scope, receive: Receive, send: Send) -> None:
-        await JSONResponse(status_code=500, content={"detail": "Internal Server Error"})(
-            scope, receive, send
+        answer = JSONResponse(
+            status_code=500,
+            content={"detail": "Internal Server Error"},
+            headers={"cache-control": "no-store"},
         )
+        await answer(scope, receive, send)

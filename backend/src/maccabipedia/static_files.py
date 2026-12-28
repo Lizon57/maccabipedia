@@ -30,9 +30,24 @@ def _adapter[M: BaseModel](model: type[M]) -> TypeAdapter[list[M]]:
     return TypeAdapter(list[model])  # type: ignore[valid-type]
 
 
+@cache
+def _all_fields(model: type[BaseModel]) -> set[str]:
+    """One "fields given" set per model, shared by its rows: nothing may change it."""
+    return set(model.model_fields)
+
+
 def read_rows[M: BaseModel](path: Path, model: type[M]) -> list[M]:
-    """The one parser of a static file (raises ``ValidationError``); field order is the hash's."""
-    return _adapter(model).validate_json(path.read_bytes())
+    """The one parser of a static file (raises ``ValidationError``); field order is the hash's.
+
+    Each row gets its model's one shared "fields given" set: pydantic gives every row its own,
+    266 MB on the whole wiki (T124). A row model has no defaults (a test holds that),
+    so a row's set is always all the fields and nothing is lost.
+    """
+    rows = _adapter(model).validate_json(path.read_bytes())
+    given = _all_fields(model)
+    for row in rows:
+        object.__setattr__(row, "__pydantic_fields_set__", given)  # the rows are frozen
+    return rows
 
 
 def _check_file_hashes(static: Path, expected: dict[str, str], problems: list[str]) -> None:

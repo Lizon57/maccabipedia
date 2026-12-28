@@ -16,9 +16,9 @@ Next.js site (127.0.0.1:3000)   proxy.ts (gate) -> pages, drawn per request, API
 ```
 
 - **The data** is committed: the whole wiki, 8,729 games (D101). A new build is picked up by restarting the API.
-- **The API** is read only and in memory; it adds up what every page needs at start, so no request does (`api.md`, Structure).
+- **The API** is read only and in memory; it adds up what every page needs at start, and keeps each finished answer (`api.md`).
 - **The gate** (D108, D132) asks `/api/health` before every page: a missing address is a full 404, a broken API is a 503 "העמוד לא נטען", unless the answers are kept (`frontend.md`).
-- **Caching** (D132): only the web server's memory, by `data_version`, 10 minutes; each web server keeps its own. Finished pages are the CDN's job later.
+- **Caching:** the API keeps its finished answers (D196); each web server keeps those it asked for, by `data_version`, 10 minutes, and uses them when the API is down (D132). Finished pages are the CDN's job later.
 - **The contract** is `backend/openapi.json`: TypeScript types come from it, and its hash is compared at run time (D85).
 
 ## Logs (T62, D148)

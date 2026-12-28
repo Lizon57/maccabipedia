@@ -76,13 +76,13 @@ def _requests(capture: Capture) -> list[dict[str, Any]]:
 
 def test_a_request_line_has_the_fields(client: TestClient, capture: Capture) -> None:
     path = f"/api/sports/football/games/{FOOTBALL_GAME_ID}"
-    assert client.get(f"{path}?q={SECRET}").status_code == 200
+    assert client.get(f"{path}?q={SECRET}").status_code == 404  # an unknown query (T124)
     (line,) = _requests(capture)
     assert list(line)[:5] == ["time", "level", "service", "event", "message"]
     assert list(line)[5:] == ["request_id", "method", "path", "status", "ms"]
     assert line["time"].endswith("Z") and line["time"][10] == "T"
     assert (line["level"], line["service"], line["event"]) == ("info", "api", "request")
-    assert (line["method"], line["path"], line["status"]) == ("GET", path, 200)
+    assert (line["method"], line["path"], line["status"]) == ("GET", path, 404)
     assert isinstance(line["ms"], int)
     assert uuid.UUID(line["request_id"]).version == 4
     assert SECRET not in "".join(capture.lines())
@@ -126,6 +126,7 @@ def test_an_exception_is_logged_once_with_its_stack_and_answers_500(
     assert response.status_code == 500
     assert response.json() == {"detail": "Internal Server Error"}
     assert response.headers["x-request-id"] == GIVEN
+    assert response.headers["cache-control"] == "no-store"
     error, request = capture.json()
     assert (error["level"], error["event"], error["request_id"]) == ("error", "error", GIVEN)
     assert error["error"]["type"] == "RuntimeError"

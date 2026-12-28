@@ -248,11 +248,13 @@ def _value(stat: LeaderStatName, totals: Totals) -> tuple[int | None, bool]:
     return totals.sum_of(stat), totals.known[stat] < games
 
 
-def _ranked(
-    rows: SportPlayers, kind: LeaderKindName, stat: LeaderStatName
-) -> list[PlayerLeaderRow]:
+#: (-value, -games of the kind, name, person ID, partial): sorts as the list does.
+type _Rank = tuple[int, int, str, int, bool]
+
+
+def _ranked(rows: SportPlayers, kind: LeaderKindName, stat: LeaderStatName) -> list[_Rank]:
     """Everyone above 0: the best first, a tie by more games (of the kind), then name."""
-    ranked: list[tuple[tuple[int, int, str, int], PlayerLeaderRow]] = []
+    ranked: list[_Rank] = []
     for person_id, mine in rows.sums.items():
         totals = mine.totals.get(kind)
         if totals is None:
@@ -260,9 +262,17 @@ def _ranked(
         value, partial = _value(stat, totals)
         if value is None or value <= 0:
             continue
-        key = (-value, -totals.games, rows.people[person_id].name, person_id)
-        ranked.append((key, PlayerLeaderRow(person_id=person_id, value=value, partial=partial)))
-    return [row for _, row in sorted(ranked, key=lambda item: item[0])]
+        ranked.append((-value, -totals.games, rows.people[person_id].name, person_id, partial))
+    ranked.sort()  # the ID is unique, so ``partial`` never decides
+    return ranked
+
+
+def _leader_rows(ranked: list[_Rank]) -> list[PlayerLeaderRow]:
+    """Built only for the ranks that are sent: thousands of players, 16 lists a request."""
+    return [
+        PlayerLeaderRow(person_id=person_id, value=-negated, partial=partial)
+        for negated, _, _, person_id, partial in ranked
+    ]
 
 
 def _people(rows: SportPlayers, shown: set[int]) -> list[PersonRef]:
@@ -276,8 +286,9 @@ def build_leaders(rows: SportPlayers) -> PlayerLeaders:
         kinds: list[PlayerLeaderKind] = []
         for kind in ORDER:
             everyone = _ranked(rows, kind, stat)
-            shown.update(row.person_id for row in everyone[:TOP])
-            kinds.append(PlayerLeaderKind(kind=kind, count=len(everyone), rows=everyone[:TOP]))
+            top = _leader_rows(everyone[:TOP])
+            shown.update(row.person_id for row in top)
+            kinds.append(PlayerLeaderKind(kind=kind, count=len(everyone), rows=top))
         lists.append(PlayerLeaderList(stat=stat, kinds=kinds))
     return PlayerLeaders(sport=rows.sport, people=_people(rows, shown), lists=lists)
 
@@ -288,7 +299,7 @@ def build_leaders_full(
     """``None`` when the sport has no list of the stat."""
     if stat not in STATS[rows.sport]:
         return None
-    everyone = _ranked(rows, kind, stat)
+    everyone = _leader_rows(_ranked(rows, kind, stat))
     return PlayerLeadersFull(
         people=_people(rows, {row.person_id for row in everyone}),
         kind=kind,

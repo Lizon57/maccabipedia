@@ -1,5 +1,6 @@
 """The read endpoints: thin, one store call each; `None` becomes a 404 (no logic here)."""
 
+import re
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Request
@@ -23,7 +24,24 @@ from maccabipedia.api.schemas.titles import TitlesPage
 from maccabipedia.api.store.base import Store
 from maccabipedia.domain.enums import Sport
 
-router = APIRouter(prefix="/api")
+_ID = re.compile(r"0|[1-9][0-9]*")
+
+
+def _one_address(request: Request) -> None:
+    """One answer has one address (T124), else junk addresses fill the kept answers: a 404, as for
+    an unknown path value, for a query name the route does not declare or one given twice, and for
+    an ID spelled any other way than its plain digits (`0593`, `+593`, `593.0`)."""
+    declared = {param.alias for param in request.scope["route"].dependant.query_params}
+    names = [name for name, _ in request.query_params.multi_items()]
+    other_spelling = any(
+        name.endswith("_id") and _ID.fullmatch(value) is None
+        for name, value in request.path_params.items()
+    )
+    if other_spelling or len(set(names)) != len(names) or not declared.issuperset(names):
+        raise HTTPException(status_code=404, detail="Not Found")
+
+
+router = APIRouter(prefix="/api", dependencies=[Depends(_one_address)])
 
 
 def get_store(request: Request) -> Store:
