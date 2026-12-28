@@ -53,7 +53,9 @@ or changes the API contract for several pages).
 
 **Checks are as big as the change (D117).**
 - While building and fixing, run only the tests of the files you changed; the gate is step 7's.
-- A fix is proved where it changed: that test, or that page at the widths it touches.
+- A fix is proved where it changed: that test, or that page at the widths it touches. A fix to a
+  width, a wrap or a height is looked at on four widths before the recheck:
+  `page-check.mjs --widths=320,390,768,1280`.
 - A check of over 5 minutes, the gate apart, must be in the approved plan; if one turns out to
   be needed later, ask first.
 - Pages are checked by the browser tests of their spec file and, on the committed data, with
