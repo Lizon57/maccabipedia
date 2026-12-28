@@ -1,9 +1,79 @@
 # The new MaccabiPedia
 
-The from-scratch rebuild of [www.maccabipedia.co.il](https://www.maccabipedia.co.il),
-replacing MediaWiki. Built one task at a time, starting from the wiki's data
-hosted as static JSON, then the back end and front end on top of it.
+The from-scratch rebuild of [www.maccabipedia.co.il](https://www.maccabipedia.co.il), the fans'
+encyclopedia of Maccabi Tel Aviv, which runs on MediaWiki today. It covers football, basketball
+and volleyball: games, seasons, players, opponents, titles and songs. The site's text is Hebrew
+(right to left); code and docs are English.
 
-- `CLAUDE.md` — how the work is done: the workflow, the team, the rules.
-- `.claude/agents/` — the team: product manager, tech lead, two junior developers, code
-  reviewer, docs maintainer.
+It is not launched yet, and there is no home page yet. The live wiki is only read, never written.
+
+## How it works
+
+```
+the live wiki  ->  mp-data  ->  data/  ->  mp-api  ->  the site
+                   (export, build)         (read API)  (Next.js)
+```
+
+| Folder | What is in it |
+|---|---|
+| `backend/` | Python: `mp-data`, which copies the wiki's data and builds the site's files from it, and `mp-api`, the read API |
+| `frontend/` | The site: Next.js, React and TypeScript, and the scripts that run and check it |
+| `data/` | The data itself, committed: the raw copy and the built files. No export is needed to start |
+| `docs/` | Why things are as they are: decisions, architecture, what each page shows, the roadmap |
+| `.claude/` | The AI team that builds the site, task by task |
+
+More in [docs/architecture.md](docs/architecture.md).
+
+## Run it
+
+You need [Node 24](https://nodejs.org) (not a newer one), [pnpm](https://pnpm.io/installation) and
+[uv](https://docs.astral.sh/uv/) (it brings its own Python). Once, after cloning:
+
+```
+cd backend
+uv sync
+cd ../frontend
+pnpm install
+cd ..
+```
+
+Then, always from the repository's root:
+
+```
+pnpm dev
+```
+
+This starts the API and the site together; Ctrl+C stops both. When a line says `ready`, open for
+example:
+
+- <http://localhost:3000/players>: the players
+- <http://localhost:3000/titles>: the titles
+- <http://localhost:3000/songs>: the songs
+- <http://localhost:3000/football/seasons/2024-25>: a season
+
+The API is on port 8000, with its own docs at <http://localhost:8000/docs>. If a port is taken,
+`pnpm dev` says so; choose others with `--web-port` and `--api-port`.
+
+## Check it
+
+| Command | Where | Does |
+|---|---|---|
+| `pnpm gate` | root | Everything: both sides' checks, browser tests, speed. About 10 minutes; needs Chrome |
+| `pnpm check` | `frontend/` | Lint, types and unit tests of the site |
+| `uv run pytest -n 6 --dist loadgroup` | `backend/` | The Python tests (the lint and type checks beside them: `CLAUDE.md`) |
+
+GitHub runs part of these on a push to `main` and on pull requests, and all the browser tests every
+night; only `pnpm gate` runs everything. Every other command, the data ones included, is in
+[CLAUDE.md](CLAUDE.md).
+
+## Where to read on
+
+| You want to | Read |
+|---|---|
+| Find any document | [docs/README.md](docs/README.md) |
+| See what is being built next | [docs/roadmap.md](docs/roadmap.md) |
+| Change code | [CLAUDE.md](CLAUDE.md) (how the work is done) and [docs/conventions.md](docs/conventions.md) (the rules) |
+| Know why something is so | [docs/decisions.md](docs/decisions.md) |
+| Know what a page shows | [docs/pages/](docs/pages/README.md) |
+| Work on the site | [docs/frontend.md](docs/frontend.md) and [docs/frontend-checks.md](docs/frontend-checks.md) |
+| Work on the API or the data | [docs/api.md](docs/api.md), [docs/data-pipeline.md](docs/data-pipeline.md) and [docs/games.md](docs/games.md) |

@@ -25,10 +25,6 @@ Only the owner edits the wiki; a fix arrives with the next export.
 - **Album categories** (T51; `mp-data build` lists them all): misspelled names ("ארהם גרנט", "אוסאמה חליאלה", "שחקן2=אבי כהן") match nobody, so those files are not counted.
 - **שייע גלזר:** the profile gives main position defence, with 208 goals.
 
-## T98 Update `README.md`
-
-- Owner, 2026-12-27. Today it names only `CLAUDE.md` and the agents: no `frontend/`, `backend/`, `data/`, nor how to start (`pnpm dev`). Point to the docs, never copy them (`architecture.md`, `docs/README.md`).
-
 ## T101 One page per club
 
 - **Why:** clubs are grouped only by the wiki's `CanonicalName`, which 222 of 262 basketball names lack (football 23, volleyball 9).
@@ -52,7 +48,10 @@ Only the owner edits the wiki; a fix arrives with the next export.
 
 ## T33 Home page
 
-"On this day" covers all three sports; every item links to a page that exists. No sync yet (D51), so "last games" go stale: show their dates and lead with "on this day", which changes by itself at midnight Israel time (pages are drawn per view, D132). The endpoint takes the day from the caller (`israelToday()`, D116) in its **path**: an answer to a query is not kept. Plan for the API being down just after midnight (nothing kept yet), or home is the 503. Days with few games need a designed state (24 have under 5, none zero). The latest seasons (`/api/menu` has 4 per sport) matter more since T74: the menu links only the newest. **Ask the owner before drawing** a way to every season ("not yet" to T09, which it would absorb).
+"On this day" covers all three sports; every item links to a page that exists. No sync yet (D51), so "last games" go stale: show their dates and lead with "on this day", which changes by itself at midnight Israel time (pages are drawn per view, D132). The endpoint takes the day from the caller (`israelToday()`, D116) in its **path**: an answer to a query is not kept. Plan for the API being down just after midnight (nothing kept yet), or home is the 503. Days with few games need a designed state (24 have under 5, none zero). The latest seasons (`/api/menu` has 4 per sport) matter more since T74: the menu links only the newest. **Ask the owner before drawing** a way to every season ("not yet" to T09, which it would absorb). `README.md` says there is no home page yet: change it.
+
+- **First,** in `test_openapi_up_to_date.py`: `test_operation_ids_are_route_names` compares with the names of `router.routes` (as a sorted list, so a repeated name fails too), not a hand-kept list.
+- **The day in tests:** the sample has 48 games, so most days are empty, and the server's day cannot be set today. `israelToday()` reads an optional environment variable that only the sample's dev loop sets, to a day the sample has games on; the empty and "few games" states are tested on the model. The speed limit of `/` is set again, with room for a full day.
 
 ## T45 Info bar
 
@@ -85,4 +84,4 @@ The full logo is unreadable at tab size: show the owner its star (needs a third 
 
 ## Dropped by health reviews, to revisit
 
-build problems as records (at sync); a season page by competition (T21, owner); `data/` growing with every re-export (8 MB packed, T12); relaxing the no-`Date` rule; search-engine basics (launch phase); back-end naming polish, one breadcrumb type, per-page labels and `nav.ts` using `params.ts` (when next touched); subfolders in `components/game/` at a second user; one shared state for the contents list, folds and tabs; the 503 page's words in `labels.ts`; splitting `labels.ts` (still readable); Back onto a `#` entry: one typed by hand shows the wrong page, and from another page it lands at the target, not at the reader's place (T59); a refresh while offline (needs a service worker, T61); one retry helper for `page-wait` and `list-wait` at a third user (T66); the scroll hint, twice in CSS, at a third user; the heroes' same rows, with the coach or competition page; `DataTable`'s ten options, at the next one; `value_of` (`domain/leaders.py`) gives goals for a football list it does not know: name `goals` and raise on the rest, when a football list is added (T99).
+build problems as records (at sync); a season page by competition (T21, owner); `data/` growing with every re-export (8 MB packed, T12); relaxing the no-`Date` rule; search-engine basics (launch phase); back-end naming polish, one breadcrumb type, per-page labels and `nav.ts` using `params.ts` (when next touched); subfolders in `components/game/` at a second user; one shared state for the contents list, folds and tabs; the 503 page's words in `labels.ts`; splitting `labels.ts` (still readable); Back onto a `#` entry: one typed by hand shows the wrong page, and from another page it lands at the target, not at the reader's place (T59); a refresh while offline (needs a service worker, T61); one retry helper for `page-wait` and `list-wait` at a third user (T66); the scroll hint, twice in CSS, at a third user; the heroes' same rows, with the coach or competition page; `DataTable`'s ten options, at the next one; `value_of` (`domain/leaders.py`) gives goals for a football list it does not know: name `goals` and raise on the rest, when a football list is added (T99); the dark cabinet frame, twice in CSS (`cabinet-page.module.css`, `titled-players.module.css`), at a third user (T33 or T108 may be it).
