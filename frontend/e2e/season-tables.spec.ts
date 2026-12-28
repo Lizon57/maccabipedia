@@ -3,19 +3,25 @@
 // Euroleague, Maccabi 12th of 18). Closed, a table shows seven rows; "הצג הכל" shows it whole (T96).
 // tests/sample_tables.py has the numbers worked out by hand.
 import { expect, type Page, test } from "@playwright/test";
-import { axeViolations, open, UNBUILT_ENTRIES } from "./sound";
+import { SAMPLE } from "./sample";
+import {
+  axeViolations,
+  DESKTOP,
+  open,
+  PHONE,
+  screenOptions,
+  sideways,
+  UNBUILT_ENTRIES,
+} from "./sound";
 
-const FOOTBALL = "/football/seasons/1976-77";
-const BASKETBALL = "/basketball/seasons/1976-77";
+const FOOTBALL = SAMPLE.double;
+const BASKETBALL = SAMPLE.manyTables;
 const EUROLEAGUE = "/basketball/seasons/2025-26";
 const SECTION = 'section[aria-labelledby="tables-heading"]';
 /** The rows of the table showing now: the places and the headings among them. */
 const shown = (page: Page) => page.locator(`${SECTION} table:visible tbody tr`);
 const tab = (page: Page, name: string) =>
   page.getByRole("tablist", { name: "בחירת טבלה" }).getByRole("tab", { name });
-const sidewaysOverflow = (page: Page) =>
-  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-
 test.describe("the season tables", () => {
   test("a single table has no tabs and shows seven rows round Maccabi @smoke", async ({ page }) => {
     await open(page, FOOTBALL);
@@ -235,11 +241,7 @@ test.describe("the season tables", () => {
   test("a larger browser font: each table fits its box, or its box scrolls", async ({
     browser,
   }) => {
-    const context = await browser.newContext({
-      viewport: { width: 360, height: 844 },
-      isMobile: true,
-      hasTouch: true,
-    });
+    const context = await browser.newContext(screenOptions(360));
     const page = await context.newPage();
     const cdp = await context.newCDPSession(page);
     await cdp.send("Page.enable");
@@ -259,7 +261,7 @@ test.describe("the season tables", () => {
           };
         });
         expect(fact.wider ? fact.scrolls : true, `${path} tab ${i}`).toBe(true);
-        expect(await sidewaysOverflow(page), `${path} tab ${i}`).toBe(0);
+        expect(await sideways(page), `${path} tab ${i}`).toBe(0);
       }
     }
     await context.close();
@@ -274,7 +276,9 @@ test.describe("the season tables", () => {
         .locator(`${SECTION} table`)
         .evaluate((table) => Math.round(table.getBoundingClientRect().top + scrollY));
     for (const width of [360, 390, 412]) {
-      const page = await (await browser.newContext({ viewport: { width, height: 844 } })).newPage();
+      const page = await (
+        await browser.newContext({ viewport: { width, height: PHONE.height } })
+      ).newPage();
       // The scripts are held back: the page as the server sent it, then woken.
       let wake = () => {};
       const held = new Promise<void>((resolve) => {
@@ -300,9 +304,7 @@ test.describe("the season tables", () => {
     browser,
   }) => {
     const context = await browser.newContext({
-      viewport: { width: 360, height: 844 },
-      isMobile: true,
-      hasTouch: true,
+      ...screenOptions(360),
       javaScriptEnabled: false,
     });
     const page = await context.newPage();
@@ -323,11 +325,11 @@ test.describe("the season tables", () => {
         const count = await tabs.count();
         for (let i = 0; i < Math.max(count, 1); i++) {
           if (count > 0) await tabs.nth(i).click();
-          expect(await sidewaysOverflow(page), `${path} tab ${i}`).toBe(0);
+          expect(await sideways(page), `${path} tab ${i}`).toBe(0);
           const more = page.locator(`${SECTION} button:visible`, { hasText: "הצג הכל" });
           if ((await more.count()) > 0) {
             await more.click();
-            expect(await sidewaysOverflow(page), `${path} tab ${i} open`).toBe(0);
+            expect(await sideways(page), `${path} tab ${i} open`).toBe(0);
           }
           for (const tab of await page.locator(`${SECTION} [role=tab]`).all()) {
             expect((await tab.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
@@ -340,14 +342,14 @@ test.describe("the season tables", () => {
   test("the phone drops the ratio column and says the short words; from 48rem all", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 390, height: 900 });
+    await page.setViewportSize(PHONE);
     await open(page, FOOTBALL);
     const heads = page.locator(`${SECTION} thead tr:nth-child(2) th`);
     // Place, team and six numbers: the ratio column is not drawn
     await expect(heads.locator("visible=true")).toHaveCount(8);
     await expect(page.locator(`${SECTION} thead`).getByText("שערים")).toBeHidden();
     await expect(page.locator(`${SECTION} thead`).getByText("מש׳")).toBeVisible();
-    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.setViewportSize(DESKTOP);
     await expect(
       page.locator(`${SECTION} thead`).getByText("שערים", { exact: true }),
     ).toBeVisible();
@@ -358,7 +360,7 @@ test.describe("the season tables", () => {
 
   test("an unknown number is a dash, read as 'לא ידוע'", async ({ page }) => {
     // Volleyball 1976/77: the last team has its name only, so all its cells are unknown.
-    await open(page, "/volleyball/seasons/1976-77");
+    await open(page, SAMPLE.unknownNumbers);
     const unknown = page.locator(`${SECTION} table td .sr-only`, { hasText: "לא ידוע" });
     expect(await unknown.count()).toBeGreaterThan(0);
     for (const cell of await unknown.all()) {

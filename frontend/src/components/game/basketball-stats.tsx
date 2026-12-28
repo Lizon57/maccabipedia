@@ -1,6 +1,7 @@
 import { DataTable, Td, Th, Tr } from "@/components/ui/data-table";
 import { type LegendGroup, LegendSwatch } from "@/components/ui/legend";
 import { NameLink } from "@/components/ui/name-link";
+import { NamesLine } from "@/components/ui/names-line";
 import { NoteRef } from "@/components/ui/notes/note-ref";
 import { SectionCard } from "@/components/ui/section-card";
 import { Tabs } from "@/components/ui/tabs";
@@ -115,20 +116,13 @@ function SideTable({ side, at }: { side: BasketballSide; at: NoteNumbers }) {
 function SideNotes({ side }: { side: BasketballSide }) {
   if (side.notPlayed.length === 0) return null;
   return (
-    <p className={styles.note}>
-      לא שיחקו:{" "}
-      {side.notPlayed.map((p, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: the same name can repeat; the list never reorders
-        <span key={i}>
-          {i > 0 ? ", " : null}
-          {p.placeholder ? (
-            <ValueOrUnknown value={null} />
-          ) : (
-            <NameLink href={p.href}>{p.name}</NameLink>
-          )}
-        </span>
-      ))}
-    </p>
+    <NamesLine
+      label="לא שיחקו"
+      items={side.notPlayed.map((p) => ({
+        name: p.placeholder ? <ValueOrUnknown value={null} /> : p.name,
+        href: p.placeholder ? null : p.href,
+      }))}
+    />
   );
 }
 

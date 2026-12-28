@@ -1,11 +1,19 @@
 import { expect, test } from "@playwright/test";
 import { stickBar } from "./contents";
-import { gamePath, paths } from "./sample";
-import { axeViolations, expectSound, open, settled, UNBUILT_ENTRIES, wheel } from "./sound";
+import { paths, SAMPLE } from "./sample";
+import {
+  axeViolations,
+  DESKTOP,
+  expectSound,
+  open,
+  screenOptions,
+  settled,
+  sideways,
+  UNBUILT_ENTRIES,
+  wheel,
+} from "./sound";
 
 const HEADER = "header";
-const PHONE = { width: 390, height: 844 };
-const LAPTOP = { width: 1280, height: 800 };
 
 test.describe("the frame of every page", () => {
   test("home has the shell @smoke", async ({ page }) => {
@@ -61,17 +69,17 @@ test.describe("the frame of every page", () => {
     }
     await expect(nav.locator("a:not([aria-label])", { hasText: /^עונות$/ })).toHaveAttribute(
       "href",
-      paths.season("football", "2021-22"),
+      SAMPLE.newest,
     );
     // An older season has no link in the menu (the seasons portal is T09).
-    await expect(nav.locator(`a[href="${paths.season("football", "1993-94")}"]`)).toHaveCount(0);
+    await expect(nav.locator(`a[href="${SAMPLE.older}"]`)).toHaveCount(0);
     await expect(page.locator('a[href="#"]')).toHaveCount(0);
   });
 
   test("a game of another sport, a bad ID and an unknown ID or season are 404", async ({
     page,
   }) => {
-    const football = await gamePath("football", 8254);
+    const football = await SAMPLE.fullGame();
     const id = football.split("/").pop();
     for (const path of [
       `/basketball/games/${id}`,
@@ -114,10 +122,10 @@ test("a page, a 404 and a file carry the four security headers, and no sign of t
 });
 
 test.describe("the header on a laptop", () => {
-  test.use({ viewport: LAPTOP });
+  test.use({ viewport: DESKTOP });
 
   test("goes slim by scrolling down and whole again on the way up", async ({ page }) => {
-    await open(page, paths.season("football", "1976-77"));
+    await open(page, SAMPLE.double);
     const header = page.locator(HEADER);
     const top = () => header.evaluate((element) => element.getBoundingClientRect().top);
     expect(await top()).toBe(0);
@@ -137,7 +145,7 @@ test.describe("the header on a laptop", () => {
   });
 
   test("its own links and buttons do not scroll the page on focus", async ({ page }) => {
-    await open(page, paths.season("football", "1976-77"));
+    await open(page, SAMPLE.double);
     await wheel(page, 900);
     const y = await page.evaluate(() => window.scrollY);
     expect(y).toBeGreaterThan(100);
@@ -164,7 +172,7 @@ test.describe("the header on a laptop", () => {
   test("a panel hangs under its heading, away from the disc, with 44px balls in fixed columns", async ({
     page,
   }) => {
-    await open(page, paths.season("football", "2021-22"));
+    await open(page, SAMPLE.newest);
     // A season page marks the Maccabi heading.
     await expect(page.locator("#site-nav [aria-current]")).toHaveText("מכבי תל אביב");
     const box = async (selector: string) => {
@@ -207,7 +215,7 @@ test.describe("the header on a laptop", () => {
   });
 
   test("an open menu holds the page still", async ({ page }) => {
-    await open(page, paths.season("football", "1976-77"));
+    await open(page, SAMPLE.double);
     await wheel(page, 500);
     const y = await page.evaluate(() => window.scrollY);
     await page.locator("header summary", { hasText: "מכבי תל אביב" }).first().click();
@@ -226,7 +234,7 @@ test.describe("the header on a laptop", () => {
   test("a contents jump by a 100 ms mouse press, with the whole header showing", async ({
     page,
   }) => {
-    await open(page, paths.season("football", "1976-77"));
+    await open(page, SAMPLE.double);
     await wheel(page, 900);
     await wheel(page, -150);
     await expect(page.locator(HEADER)).toHaveAttribute("data-up", "");
@@ -253,10 +261,10 @@ test.describe("the header on a laptop", () => {
 });
 
 test.describe("the header on a phone", () => {
-  test.use({ viewport: PHONE, hasTouch: true, isMobile: true });
+  test.use(screenOptions(390));
 
   test("goes slim by scrolling: the chips row and the site's name leave", async ({ page }) => {
-    await open(page, paths.season("football", "1976-77"));
+    await open(page, SAMPLE.double);
     const header = page.locator(HEADER);
     await expect(header).not.toHaveAttribute("data-slim", "");
     await expect(page.getByText("מכביפדיה", { exact: true })).toBeVisible();
@@ -268,7 +276,7 @@ test.describe("the header on a phone", () => {
   test("the reading progress runs along the window's top, over the menu, while the contents bar shows", async ({
     page,
   }) => {
-    await open(page, paths.season("football", "1976-77"));
+    await open(page, SAMPLE.double);
     // The yellow line is the first layer of the header's ground: where it is drawn, and the logo.
     const drawn = () =>
       page.locator(HEADER).evaluate((header) => ({
@@ -291,17 +299,14 @@ test.describe("the header on a phone", () => {
     page,
   }) => {
     for (const [address, section] of [
-      [paths.season("football", "2021-22"), "maccabi"],
-      [await gamePath("football", 8254), "games"],
+      [SAMPLE.newest, "maccabi"],
+      [await SAMPLE.fullGame(), "games"],
       ["/", "maccabi"],
     ] as const) {
       await open(page, address);
       await page.getByRole("button", { name: "פתיחת התפריט" }).click();
       await expect(page.locator("header details[open]")).toHaveAttribute("data-section", section);
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
-        address,
-      ).toBe(true);
+      expect(await sideways(page), address).toBe(0);
       await page.keyboard.press("Escape");
     }
   });
@@ -309,7 +314,7 @@ test.describe("the header on a phone", () => {
   test("Tab and Shift+Tab stay in the open menu, never reaching the page behind", async ({
     page,
   }) => {
-    await open(page, paths.season("football", "1976-77"));
+    await open(page, SAMPLE.double);
     await page.getByRole("button", { name: "פתיחת התפריט" }).click();
     await expect(page.getByRole("button", { name: "סגירת התפריט" })).toBeVisible();
     const behind = () =>

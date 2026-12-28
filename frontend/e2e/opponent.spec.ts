@@ -1,9 +1,11 @@
 import { expect, type Page, test } from "@playwright/test";
 import { entries, jump, landing, toc } from "./contents";
-import { gamePath, memberOpponentPath, opponentPath } from "./sample";
+import { gamePath, memberOpponentPath, opponentPath, SAMPLE } from "./sample";
 import {
   axeViolations,
+  DESKTOP,
   frames,
+  onScreen,
   open,
   problems,
   ready,
@@ -17,8 +19,8 @@ const OLD = "הפועל יהוד";
 const NEW = "יהוד החדשה";
 const LEAGUE = "ליגה לאומית";
 const CUP = "גביע המדינה";
-const TWO_NAMES = () => opponentPath("football", 8255);
-const ONE_NAME = () => opponentPath("football", 8254);
+const TWO_NAMES = SAMPLE.twoNameClub;
+const ONE_NAME = SAMPLE.oneNameClub;
 
 const GAMES = "section[aria-label='כל המשחקים'] tbody tr";
 
@@ -62,185 +64,223 @@ test("the contents list the sections of the chosen name, and lead to them", asyn
 
 const clearButton = (page: Page) => page.getByRole("button", { name: /הסרת הסינון/ });
 
+// State alone, the same at every width: once.
+test.describe("the opponent page's choices", () => {
+  test("the name toggle changes the box, the facts, the tables and the memory games, not the title @smoke", async ({
+    page,
+  }) => {
+    await open(page, await TWO_NAMES());
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(NEW);
+    await expect(toggle(page).getByRole("button")).toHaveText([
+      /^כל השמות\s*7$/,
+      new RegExp(`^${NEW}\\s*2$`),
+      new RegExp(`^${OLD}\\s*5$`),
+    ]);
+    await expect(toggle(page).getByRole("button", { name: /^כל השמות/ })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(hero(page).locator("p").filter({ hasText: "משחקים" }).first()).toContainText("7");
+    await expect(page.locator(GAMES)).toHaveCount(7);
+    await expect(page.getByRole("heading", { name: "משחקים לזכור" })).toBeVisible();
+
+    await toggle(page)
+      .getByRole("button", { name: new RegExp(`^${OLD}`) })
+      .click();
+    await expect(toggle(page).getByRole("button", { name: new RegExp(`^${OLD}`) })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(hero(page)).toContainText("5");
+    await expect(page.locator(GAMES)).toHaveCount(5);
+    // five games or fewer: no memory games; this name never met in a cup
+    await expect(page.getByRole("heading", { name: "משחקים לזכור" })).toHaveCount(0);
+    await expect(row(page, CUP)).toHaveCount(0);
+    // what the name does not change
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(NEW);
+    await expect(page.getByRole("heading", { name: "פריטי אספנות" })).toBeVisible();
+    // the name column tells the names apart
+    await expect(page.locator("section[aria-label='כל המשחקים'] tbody td:nth-child(7)")).toHaveText(
+      Array(5).fill(OLD),
+    );
+
+    await toggle(page)
+      .getByRole("button", { name: /^כל השמות/ })
+      .click();
+    await expect(page.locator(GAMES)).toHaveCount(7);
+    await expect(page.getByRole("heading", { name: "משחקים לזכור" })).toBeVisible();
+  });
+
+  test("two rows of a kind add up, the two kinds narrow, the total and × clear, a second press lets go", async ({
+    page,
+  }) => {
+    await open(page, await TWO_NAMES());
+    const games = page.locator("#opponent-games");
+    await expect(row(page, "סך הכול")).toHaveAttribute("aria-pressed", "true");
+
+    await row(page, LEAGUE).click();
+    await expect(row(page, "סך הכול")).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator(GAMES)).toHaveCount(6);
+    await expect(games).toContainText("6");
+    await expect(balance(page)).toContainText(`נבחר: ${LEAGUE}`);
+    await expect(balance(page).getByRole("link", { name: "ל־6 המשחקים ברשימה" })).toBeVisible();
+
+    await row(page, CUP).click(); // of the same kind: games of either
+    await expect(page.locator(GAMES)).toHaveCount(7);
+    await expect(balance(page)).toContainText(`נבחר: ${LEAGUE}, ${CUP}`);
+
+    await row(page, "בית").click(); // the other kind: narrows. Home games are 8255 8261 8267 8953
+    await expect(page.locator(GAMES)).toHaveCount(4);
+    await row(page, "חוץ").click(); // of the same kind as home: home or away, both leagues' and cup
+    await expect(page.locator(GAMES)).toHaveCount(7);
+    await row(page, "חוץ").click(); // a second press lets go
+    await expect(row(page, "חוץ")).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator(GAMES)).toHaveCount(4);
+
+    // The numbers of the table, the facts and the memory games never move with the choice.
+    await expect(balance(page).locator("tfoot td").first()).toHaveText("7");
+    await expect(page.getByRole("heading", { name: "משחקים לזכור" })).toBeVisible();
+
+    await row(page, LEAGUE).click();
+    await row(page, CUP).click();
+    await row(page, "בית").click();
+    await row(page, "חוץ").click();
+    await expect(page.locator(GAMES)).toHaveCount(3); // away games: 8256, 8273, 8935
+    await row(page, "בית").click();
+    await expect(page.locator(GAMES)).toHaveCount(7);
+
+    // The "×" button names the choice (in the table's order); it clears it, and focus goes to
+    // the games title.
+    await expect(clearButton(page)).toContainText("בית, חוץ");
+    await clearButton(page).click();
+    await expect(clearButton(page)).toHaveCount(0);
+    await expect(page.locator(GAMES)).toHaveCount(7);
+    await expect(page.locator("#opponent-games-focus")).toBeFocused();
+    await expect(row(page, "סך הכול")).toHaveAttribute("aria-pressed", "true");
+    await expect(balance(page)).toContainText("אפשר לבחור שורה אחת או יותר");
+
+    // A choice that fits no game says so, and the total clears it too.
+    await row(page, CUP).click();
+    await row(page, "בית").click(); // the only cup game was away
+    await expect(page.getByText("אין משחקים שמתאימים לבחירה")).toBeVisible();
+    await expect(page.locator(GAMES)).toHaveCount(0);
+    await expect(clearButton(page)).toBeVisible();
+    await expect(balance(page).getByRole("link")).toHaveCount(0);
+    await row(page, "סך הכול").click();
+    await expect(page.locator(GAMES)).toHaveCount(7);
+    await expect(row(page, "סך הכול")).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("changing the name keeps the chosen rows that name has and drops the rest", async ({
+    page,
+  }) => {
+    await open(page, await TWO_NAMES());
+    await row(page, LEAGUE).click();
+    await row(page, CUP).click();
+    await row(page, "בית").click();
+    await toggle(page)
+      .getByRole("button", { name: new RegExp(`^${OLD}`) })
+      .click();
+    // the old name has the league and home, no cup: league + home of the old name is 8255 8261 8267
+    await expect(row(page, LEAGUE)).toHaveAttribute("aria-pressed", "true");
+    await expect(row(page, "בית")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(GAMES)).toHaveCount(3);
+    await expect(clearButton(page)).toContainText(`${LEAGUE}, בית`);
+    await toggle(page)
+      .getByRole("button", { name: /^כל השמות/ })
+      .click();
+    // the cup was dropped and does not come back
+    await expect(row(page, CUP)).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator(GAMES)).toHaveCount(4); // league + home
+  });
+
+  test("the chosen name and rows survive opening a game and Back, not a reload @smoke", async ({
+    page,
+  }) => {
+    const address = await TWO_NAMES();
+    await open(page, address);
+    await toggle(page)
+      .getByRole("button", { name: new RegExp(`^${OLD}`) })
+      .click();
+    await row(page, LEAGUE).click();
+    await row(page, "חוץ").click();
+    await expect(page.locator(GAMES)).toHaveCount(2); // 8256 and 8935
+    await page.locator(`${GAMES} a[href^="/football/games/"]`).first().click();
+    await expect(page).toHaveURL(/\/football\/games\/\d+$/);
+    await page.goBack();
+    await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+    await expect(toggle(page).getByRole("button", { name: new RegExp(`^${OLD}`) })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(row(page, LEAGUE)).toHaveAttribute("aria-pressed", "true");
+    await expect(row(page, "חוץ")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(GAMES)).toHaveCount(2);
+
+    await page.reload();
+    await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+    await expect(page.locator(GAMES)).toHaveCount(7);
+    await expect(row(page, "סך הכול")).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("the link to the games scrolls and focuses the title, and Back from a game still works", async ({
+    page,
+  }) => {
+    await open(page, await TWO_NAMES());
+    await row(page, "בית").click();
+    const before = page.url();
+    await balance(page)
+      .getByRole("link", { name: /המשחקים ברשימה/ })
+      .click();
+    await expect(page.locator("h2#opponent-games")).toBeFocused();
+    expect(page.url()).toBe(before); // no `#` entry in the history
+    await page.locator(`${GAMES} a[href^="/football/games/"]`).first().click();
+    await expect(page).toHaveURL(/\/football\/games\/\d+$/);
+    await page.goBack();
+    await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+    expect(page.url()).toBe(before);
+    await expect(row(page, "בית")).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("the keyboard chooses a name and rows and reaches the table", async ({ page }) => {
+    await open(page, await TWO_NAMES());
+    const name = toggle(page).getByRole("button", { name: new RegExp(`^${OLD}`) });
+    await name.focus();
+    await page.keyboard.press("Enter");
+    await expect(name).toHaveAttribute("aria-pressed", "true");
+    const league = row(page, LEAGUE);
+    await league.focus();
+    await page.keyboard.press("Space");
+    await expect(league).toHaveAttribute("aria-pressed", "true");
+    await page.keyboard.press("Enter");
+    await expect(league).toHaveAttribute("aria-pressed", "false");
+    // the row's button shows a focus ring on its row
+    await league.focus();
+    const outline = await league.evaluate(
+      (button) => getComputedStyle(button.closest("tr") as Element).outlineStyle,
+    );
+    expect(outline).toBe("solid");
+    // the games table is one tab stop, named, that scrolls
+    const region = page.locator("section[aria-label='כל המשחקים']");
+    await region.focus();
+    await expect(region).toBeFocused();
+  });
+
+  test("a club of one name has no toggle; one of 5 games or fewer has no memory games", async ({
+    page,
+  }) => {
+    await open(page, await ONE_NAME());
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("מכבי חיפה");
+    await expect(page.getByRole("group", { name: "סטטיסטיקה לפי שם הקבוצה" })).toHaveCount(0);
+    await expect(page.locator(GAMES)).toHaveCount(2);
+    await expect(page.getByRole("heading", { name: "משחקים לזכור" })).toHaveCount(0);
+    await expect(page.locator("section[aria-label='כל המשחקים'] thead th")).toHaveCount(8 - 1);
+  });
+});
+
 for (const width of [390, 1280]) {
   test.describe(`the opponent page at ${width}`, () => {
     test.use({ viewport: { width, height: 900 } });
-
-    test("the name toggle changes the box, the facts, the tables and the memory games, not the title @smoke", async ({
-      page,
-    }) => {
-      await open(page, await TWO_NAMES());
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(NEW);
-      await expect(toggle(page).getByRole("button")).toHaveText([
-        /^כל השמות\s*7$/,
-        new RegExp(`^${NEW}\\s*2$`),
-        new RegExp(`^${OLD}\\s*5$`),
-      ]);
-      await expect(toggle(page).getByRole("button", { name: /^כל השמות/ })).toHaveAttribute(
-        "aria-pressed",
-        "true",
-      );
-      await expect(hero(page).locator("p").filter({ hasText: "משחקים" }).first()).toContainText(
-        "7",
-      );
-      await expect(page.locator(GAMES)).toHaveCount(7);
-      await expect(page.getByRole("heading", { name: "משחקים לזכור" })).toBeVisible();
-
-      await toggle(page)
-        .getByRole("button", { name: new RegExp(`^${OLD}`) })
-        .click();
-      await expect(
-        toggle(page).getByRole("button", { name: new RegExp(`^${OLD}`) }),
-      ).toHaveAttribute("aria-pressed", "true");
-      await expect(hero(page)).toContainText("5");
-      await expect(page.locator(GAMES)).toHaveCount(5);
-      // five games or fewer: no memory games; this name never met in a cup
-      await expect(page.getByRole("heading", { name: "משחקים לזכור" })).toHaveCount(0);
-      await expect(row(page, CUP)).toHaveCount(0);
-      // what the name does not change
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(NEW);
-      await expect(page.getByRole("heading", { name: "פריטי אספנות" })).toBeVisible();
-      // the name column tells the names apart
-      await expect(
-        page.locator("section[aria-label='כל המשחקים'] tbody td:nth-child(7)"),
-      ).toHaveText(Array(5).fill(OLD));
-
-      await toggle(page)
-        .getByRole("button", { name: /^כל השמות/ })
-        .click();
-      await expect(page.locator(GAMES)).toHaveCount(7);
-      await expect(page.getByRole("heading", { name: "משחקים לזכור" })).toBeVisible();
-    });
-
-    test("two rows of a kind add up, the two kinds narrow, the total and × clear, a second press lets go", async ({
-      page,
-    }) => {
-      await open(page, await TWO_NAMES());
-      const games = page.locator("#opponent-games");
-      await expect(row(page, "סך הכול")).toHaveAttribute("aria-pressed", "true");
-
-      await row(page, LEAGUE).click();
-      await expect(row(page, "סך הכול")).toHaveAttribute("aria-pressed", "false");
-      await expect(page.locator(GAMES)).toHaveCount(6);
-      await expect(games).toContainText("6");
-      await expect(balance(page)).toContainText(`נבחר: ${LEAGUE}`);
-      await expect(balance(page).getByRole("link", { name: "ל־6 המשחקים ברשימה" })).toBeVisible();
-
-      await row(page, CUP).click(); // of the same kind: games of either
-      await expect(page.locator(GAMES)).toHaveCount(7);
-      await expect(balance(page)).toContainText(`נבחר: ${LEAGUE}, ${CUP}`);
-
-      await row(page, "בית").click(); // the other kind: narrows. Home games are 8255 8261 8267 8953
-      await expect(page.locator(GAMES)).toHaveCount(4);
-      await row(page, "חוץ").click(); // of the same kind as home: home or away, both leagues' and cup
-      await expect(page.locator(GAMES)).toHaveCount(7);
-      await row(page, "חוץ").click(); // a second press lets go
-      await expect(row(page, "חוץ")).toHaveAttribute("aria-pressed", "false");
-      await expect(page.locator(GAMES)).toHaveCount(4);
-
-      // The numbers of the table, the facts and the memory games never move with the choice.
-      await expect(balance(page).locator("tfoot td").first()).toHaveText("7");
-      await expect(page.getByRole("heading", { name: "משחקים לזכור" })).toBeVisible();
-
-      await row(page, LEAGUE).click();
-      await row(page, CUP).click();
-      await row(page, "בית").click();
-      await row(page, "חוץ").click();
-      await expect(page.locator(GAMES)).toHaveCount(3); // away games: 8256, 8273, 8935
-      await row(page, "בית").click();
-      await expect(page.locator(GAMES)).toHaveCount(7);
-
-      // The "×" button names the choice (in the table's order); it clears it, and focus goes to
-      // the games title.
-      await expect(clearButton(page)).toContainText("בית, חוץ");
-      await clearButton(page).click();
-      await expect(clearButton(page)).toHaveCount(0);
-      await expect(page.locator(GAMES)).toHaveCount(7);
-      await expect(page.locator("#opponent-games-focus")).toBeFocused();
-      await expect(row(page, "סך הכול")).toHaveAttribute("aria-pressed", "true");
-      await expect(balance(page)).toContainText("אפשר לבחור שורה אחת או יותר");
-
-      // A choice that fits no game says so, and the total clears it too.
-      await row(page, CUP).click();
-      await row(page, "בית").click(); // the only cup game was away
-      await expect(page.getByText("אין משחקים שמתאימים לבחירה")).toBeVisible();
-      await expect(page.locator(GAMES)).toHaveCount(0);
-      await expect(clearButton(page)).toBeVisible();
-      await expect(balance(page).getByRole("link")).toHaveCount(0);
-      await row(page, "סך הכול").click();
-      await expect(page.locator(GAMES)).toHaveCount(7);
-      await expect(row(page, "סך הכול")).toHaveAttribute("aria-pressed", "true");
-    });
-
-    test("changing the name keeps the chosen rows that name has and drops the rest", async ({
-      page,
-    }) => {
-      await open(page, await TWO_NAMES());
-      await row(page, LEAGUE).click();
-      await row(page, CUP).click();
-      await row(page, "בית").click();
-      await toggle(page)
-        .getByRole("button", { name: new RegExp(`^${OLD}`) })
-        .click();
-      // the old name has the league and home, no cup: league + home of the old name is 8255 8261 8267
-      await expect(row(page, LEAGUE)).toHaveAttribute("aria-pressed", "true");
-      await expect(row(page, "בית")).toHaveAttribute("aria-pressed", "true");
-      await expect(page.locator(GAMES)).toHaveCount(3);
-      await expect(clearButton(page)).toContainText(`${LEAGUE}, בית`);
-      await toggle(page)
-        .getByRole("button", { name: /^כל השמות/ })
-        .click();
-      // the cup was dropped and does not come back
-      await expect(row(page, CUP)).toHaveAttribute("aria-pressed", "false");
-      await expect(page.locator(GAMES)).toHaveCount(4); // league + home
-    });
-
-    test("the chosen name and rows survive opening a game and Back, not a reload @smoke", async ({
-      page,
-    }) => {
-      const address = await TWO_NAMES();
-      await open(page, address);
-      await toggle(page)
-        .getByRole("button", { name: new RegExp(`^${OLD}`) })
-        .click();
-      await row(page, LEAGUE).click();
-      await row(page, "חוץ").click();
-      await expect(page.locator(GAMES)).toHaveCount(2); // 8256 and 8935
-      await page.locator(`${GAMES} a[href^="/football/games/"]`).first().click();
-      await expect(page).toHaveURL(/\/football\/games\/\d+$/);
-      await page.goBack();
-      await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
-      await expect(
-        toggle(page).getByRole("button", { name: new RegExp(`^${OLD}`) }),
-      ).toHaveAttribute("aria-pressed", "true");
-      await expect(row(page, LEAGUE)).toHaveAttribute("aria-pressed", "true");
-      await expect(row(page, "חוץ")).toHaveAttribute("aria-pressed", "true");
-      await expect(page.locator(GAMES)).toHaveCount(2);
-
-      await page.reload();
-      await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
-      await expect(page.locator(GAMES)).toHaveCount(7);
-      await expect(row(page, "סך הכול")).toHaveAttribute("aria-pressed", "true");
-    });
-
-    test("the link to the games scrolls and focuses the title, and Back from a game still works", async ({
-      page,
-    }) => {
-      await open(page, await TWO_NAMES());
-      await row(page, "בית").click();
-      const before = page.url();
-      await balance(page)
-        .getByRole("link", { name: /המשחקים ברשימה/ })
-        .click();
-      await expect(page.locator("h2#opponent-games")).toBeFocused();
-      expect(page.url()).toBe(before); // no `#` entry in the history
-      await page.locator(`${GAMES} a[href^="/football/games/"]`).first().click();
-      await expect(page).toHaveURL(/\/football\/games\/\d+$/);
-      await page.goBack();
-      await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
-      expect(page.url()).toBe(before);
-      await expect(row(page, "בית")).toHaveAttribute("aria-pressed", "true");
-    });
 
     test("a row is 44px high", async ({ page }) => {
       await open(page, await TWO_NAMES());
@@ -265,12 +305,7 @@ for (const width of [390, 1280]) {
       });
       expect(await region.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
       // two frames, so the place is kept for Back
-      await page.evaluate(
-        () =>
-          new Promise<void>((done) =>
-            requestAnimationFrame(() => requestAnimationFrame(() => done())),
-          ),
-      );
+      await frames(page);
       await row(page, "בית").click(); // the cup game was away: no games
       await expect(page.getByText("אין משחקים שמתאימים לבחירה")).toBeVisible();
       await row(page, "סך הכול").click();
@@ -296,20 +331,13 @@ for (const width of [390, 1280]) {
       });
       const region = page.locator("section[aria-label='כל המשחקים']");
       const place = () => region.evaluate((el) => el.scrollTop);
-      const frames = () =>
-        page.evaluate(
-          () =>
-            new Promise<void>((done) =>
-              requestAnimationFrame(() => requestAnimationFrame(() => done())),
-            ),
-        );
       const see = async () => {
         await region.scrollIntoViewIfNeeded();
-        await frames();
+        await frames(page);
       };
       const up = async () => {
         await page.evaluate(() => window.scrollTo(0, 0));
-        await frames();
+        await frames(page);
       };
 
       // 1. A new list opens at the top, though the table was skipped when the choice was made.
@@ -317,7 +345,7 @@ for (const width of [390, 1280]) {
       await region.evaluate((el) => {
         el.scrollTop = 200;
       });
-      await frames();
+      await frames(page);
       expect(await place()).toBeGreaterThan(0);
       await up();
       await row(page, "בית").click();
@@ -330,7 +358,7 @@ for (const width of [390, 1280]) {
       await region.evaluate((el) => {
         el.scrollTop = 200;
       });
-      await frames();
+      await frames(page);
       const kept = await place();
       expect(kept).toBeGreaterThan(0);
       await up();
@@ -358,37 +386,13 @@ for (const width of [390, 1280]) {
       });
       const last = region.locator("a[href]").last();
       await last.focus();
-      await frames();
+      await frames(page);
       const inside = await last.evaluate((link) => {
         const box = (link.closest("section") as HTMLElement).getBoundingClientRect();
         const at = link.getBoundingClientRect();
         return at.top >= box.top - 1 && at.bottom <= box.bottom + 1;
       });
       expect(inside).toBe(true);
-    });
-
-    test("the keyboard chooses a name and rows and reaches the table", async ({ page }) => {
-      await open(page, await TWO_NAMES());
-      const name = toggle(page).getByRole("button", { name: new RegExp(`^${OLD}`) });
-      await name.focus();
-      await page.keyboard.press("Enter");
-      await expect(name).toHaveAttribute("aria-pressed", "true");
-      const league = row(page, LEAGUE);
-      await league.focus();
-      await page.keyboard.press("Space");
-      await expect(league).toHaveAttribute("aria-pressed", "true");
-      await page.keyboard.press("Enter");
-      await expect(league).toHaveAttribute("aria-pressed", "false");
-      // the row's button shows a focus ring on its row
-      await league.focus();
-      const outline = await league.evaluate(
-        (button) => getComputedStyle(button.closest("tr") as Element).outlineStyle,
-      );
-      expect(outline).toBe("solid");
-      // the games table is one tab stop, named, that scrolls
-      const region = page.locator("section[aria-label='כל המשחקים']");
-      await region.focus();
-      await expect(region).toBeFocused();
     });
 
     test("is sound, axe clean, and never scrolls sideways, in every state @smoke", async ({
@@ -415,20 +419,6 @@ for (const width of [390, 1280]) {
       expect(await problems(page, errors)).toEqual([]);
       expect(await axeAtTop(page)).toEqual([]);
     });
-
-    test("a club of one name has no toggle; one of 5 games or fewer has no memory games", async ({
-      page,
-    }) => {
-      const errors = watchErrors(page);
-      await open(page, await ONE_NAME());
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText("מכבי חיפה");
-      await expect(page.getByRole("group", { name: "סטטיסטיקה לפי שם הקבוצה" })).toHaveCount(0);
-      await expect(page.locator(GAMES)).toHaveCount(2);
-      await expect(page.getByRole("heading", { name: "משחקים לזכור" })).toHaveCount(0);
-      await expect(page.locator("section[aria-label='כל המשחקים'] thead th")).toHaveCount(8 - 1);
-      expect(await problems(page, errors)).toEqual([]);
-      expect(await axeAtTop(page)).toEqual([]);
-    });
   });
 }
 
@@ -436,12 +426,8 @@ test.describe("the sizes of the page", () => {
   test("a phone leaves out the goals column and scrolls the games table sideways, date kept", async ({
     browser,
   }) => {
-    const phone = await browser.newContext({
-      viewport: { width: 390, height: 900 },
-      hasTouch: true,
-    });
+    const { page, close } = await onScreen(browser, 390);
     try {
-      const page = await phone.newPage();
       await open(page, await TWO_NAMES());
       await expect(balance(page).getByRole("columnheader", { name: "שערים" })).toBeHidden();
       await expect(page.getByText("אפשר לגלול את הטבלה הצידה")).toBeVisible();
@@ -459,14 +445,14 @@ test.describe("the sizes of the page", () => {
       });
       expect(kept, "the date column stays in view").toBe(true);
     } finally {
-      await phone.close();
+      await close();
     }
   });
 
   test("a desktop shows the goals column, no hint and the balance beside the memory games", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.setViewportSize(DESKTOP);
     await open(page, await TWO_NAMES());
     await expect(balance(page).getByRole("columnheader", { name: "שערים" })).toBeVisible();
     await expect(page.getByText("אפשר לגלול את הטבלה הצידה")).toBeHidden();
@@ -527,7 +513,7 @@ for (const width of [390, 768, 1280]) {
   test.describe(`the leaders on the opponent page at ${width}`, () => {
     test.use({ viewport: { width, height: 900 } });
 
-    test("stands under the collectible tiles and above the balance, and the page does not scroll sideways @smoke", async ({
+    test("stands under the collectible tiles and above the balance, on a sound page @smoke", async ({
       page,
     }) => {
       const errors = watchErrors(page);
@@ -539,6 +525,7 @@ for (const width of [390, 768, 1280]) {
       const record = await top(balance(page));
       expect(tiles).toBeLessThan(block);
       expect(block).toBeLessThan(record);
+      // Again here for the Windows subset: `pages.spec.ts` has this page outside it.
       expect(await problems(page, errors)).toEqual([]);
     });
   });
@@ -796,9 +783,6 @@ for (const width of [320, 390, 768, 1280]) {
       await expect(page.locator("section:has(#opponent-collect)").first()).toContainText(
         "3 פריטים",
       );
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
-      ).toBe(true);
     });
   });
 }

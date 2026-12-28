@@ -6,7 +6,7 @@ import { expect, test } from "@playwright/test";
 import { stopTree } from "../scripts/process-tree.mjs";
 import { FRESH_MS, HUNG_MS } from "../src/lib/api/site-state";
 import { type Mode, NEW_LABEL, StandIn } from "./outage-api";
-import { gameDetail, paths } from "./sample";
+import { gameDetail, paths, SAMPLE } from "./sample";
 import { ready } from "./sound";
 
 // What the site does when its API is stopped, hung, on another contract or has new data (T18, D108).
@@ -110,7 +110,7 @@ test.describe("the API stopped, hung, on another contract, or with new data", ()
       label: game.season.label,
       opponent: game.opponent.name,
     };
-    unseenSeason = paths.season("football", "2021-22");
+    unseenSeason = SAMPLE.newest;
     expect(unseenSeason).not.toBe(seen.season);
     standIn = new StandIn(WEB);
     await standIn.listen();
@@ -173,7 +173,7 @@ test.describe("the API stopped, hung, on another contract, or with new data", ()
     await expectPage("/songs", "אוסף השירים");
     await expectPage("/songs?kind=player", "4 שירים");
     await expectPage(`/songs?q=${encodeURIComponent("רשימה א")}`, "שיר אחד");
-    await expect503(paths.season("football", "1993-94"));
+    await expect503(SAMPLE.older);
     // An address with no route has the full 404, not a 503.
     const nope = await get("/nope");
     expect(nope.status).toBe(404);
@@ -212,7 +212,7 @@ test.describe("the API stopped, hung, on another contract, or with new data", ()
     const [season, game, unseen] = await Promise.all([
       get(seen.season),
       get(seen.game),
-      get(paths.season("football", "1993-94")),
+      get(SAMPLE.older),
     ]);
     expect([season.status, game.status, unseen.status]).toEqual([200, 200, 503]);
     expect(season.html).toContain(seen.label);
@@ -228,7 +228,7 @@ test.describe("the API stopped, hung, on another contract, or with new data", ()
     standIn.resetCalls();
     await expectPage(seen.season, seen.label);
     await expectPage(seen.game, seen.opponent);
-    await expect503(paths.season("football", "1993-94"));
+    await expect503(SAMPLE.older);
     expect(standIn.otherCalls).toEqual([]);
   });
 
@@ -252,7 +252,7 @@ test.describe("the API stopped, hung, on another contract, or with new data", ()
     browser,
   }) => {
     await setMode("up", MEMORY_MS);
-    const unseen = paths.season("football", "1993-94");
+    const unseen = SAMPLE.older;
     const context = await browser.newContext();
     try {
       // The menu has no link to an older season: the way there is the season page's own link to
@@ -295,7 +295,7 @@ test.describe("a web server that starts while the API is down", () => {
   });
 
   test("has kept nothing, so a page is the 503, and a malformed address is the full 404", async () => {
-    for (const address of ["/", "/football/seasons/1976-77", "/nope"]) {
+    for (const address of ["/", SAMPLE.double, "/nope"]) {
       const response = await fetch(`${web}${address}`);
       const html = await response.text();
       expect(response.status, address).toBe(503);

@@ -21,6 +21,6 @@ From `frontend/`:
 | `pnpm lint` / `format` / `typecheck` / `test` | Its parts; Biome fails on warnings too, so a warning is fixed, never left |
 | `pnpm e2e [<spec>]` | Browser tests against servers already running on the sample |
 | `pnpm api:types` / `api:types:check` | Regenerate / verify the TS types from `backend/openapi.json` |
-| `node scripts/page-check.mjs [--widths=390,1280] [--out=<folder>] [--max-kb=N] <page>...` | Pages of a running site in Chrome (`WEB_URL`, default `http://localhost:3000`): status, errors, sideways scroll, axe, pictures, size; the way to look at the committed data |
+| `node scripts/page-check.mjs [--widths=390,1280] [--out=<folder>] [--max-kb=N] <page>...` | Pages of a running site in Chrome (`WEB_URL`, default `http://localhost:3000`): status, sound (`scripts/sound-page.mjs`), axe, pictures, size; the way to look at the committed data |
 | `node scripts/song-stills.mjs` | By hand after an export, never in CI or a build: fetches each song's first-video still into `public/songs/stills/` and rewrites the list of those held |
 | `pnpm build` / `pnpm start` | Next on port 3000 (the build needs no API) |

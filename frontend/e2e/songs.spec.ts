@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { onScreen, open, ready } from "./sound";
+import { DESKTOP, frames, onScreen, open, PHONE, ready, sideways } from "./sound";
 
 // The songs portal on the sample's 26 songs (`backend/tests/sample_songs.py`, counted by hand
 // there): kinds 17 / 4 / 2 / 3, sports 23 / 2 / 1, season 1990/91 4 songs, 6 with none, the
@@ -144,7 +144,7 @@ test.describe("the portal", () => {
   test("the box follows the address again after a request that led back to it", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.setViewportSize(DESKTOP);
     await open(page, "/songs");
     await page.route(/_rsc=/, async (route) => {
       await new Promise((done) => setTimeout(done, 1000));
@@ -194,7 +194,8 @@ test.describe("the portal", () => {
   test("Enter brings the results into view, also once the typing has already shown them", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 390, height: 700 });
+    // Shorter than a phone, so the results start under the fold.
+    await page.setViewportSize({ width: PHONE.width, height: 700 });
     await open(page, "/songs");
     const box = page.getByRole("searchbox", { name: "חיפוש שיר" });
     await box.fill("זמר דוגמה");
@@ -238,7 +239,7 @@ test.describe("the portal", () => {
   });
 
   test("a banner button opens its list with the results in view", async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.setViewportSize(DESKTOP);
     await open(page, "/songs");
     await page.getByRole("link", { name: "לשירי היציע" }).click();
     await expect(page).toHaveURL(/kind=stands#results$/);
@@ -265,7 +266,7 @@ test.describe("the banner", () => {
   test("moves by its controls from the keyboard and stops for good once one is used", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.setViewportSize(DESKTOP);
     await open(page, "/songs");
     const current = page.locator("section[aria-label='באנר השירים'] [role=group]:not([inert])");
     await expect(current.locator("p").first()).toHaveText("אוסף השירים");
@@ -375,7 +376,7 @@ const inView = (row: ReturnType<typeof rowOf>) =>
 
 test.describe("the tile row", () => {
   test("shows five whole tiles at 1280, and the arrows move five at a time", async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.setViewportSize(DESKTOP);
     await open(page, "/songs");
     const row = rowOf(page, LONG);
     expect(await inView(row)).toEqual({ whole: [0, 1, 2, 3, 4], count: 10 });
@@ -439,7 +440,7 @@ test.describe("the tile row", () => {
   test("on a phone the last tile stops at the page's gutter, not at the window's edge", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setViewportSize(PHONE);
     await open(page, "/songs");
     const bar = await page
       .getByRole("heading", { level: 2, name: LONG })
@@ -488,7 +489,7 @@ test.describe("the tile row", () => {
 
   test("with reduced motion an arrow moves at once", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.setViewportSize(DESKTOP);
     await open(page, "/songs");
     await arrow(page, "הבאים").click();
     const at = await rowOf(page, LONG).evaluate((region) => Math.abs(region.scrollLeft));
@@ -497,21 +498,22 @@ test.describe("the tile row", () => {
 });
 
 test.describe("what the page asks for", () => {
-  test("asks nothing of YouTube or the wiki, and has no sideways scroll", async ({ page }) => {
+  // The portal as it opens is `pages.spec.ts`'s; here the two states it does not open.
+  test("asks nothing of YouTube or the wiki, and a filtered or empty list has no sideways scroll", async ({
+    page,
+  }) => {
     const outside: string[] = [];
     page.on("request", (request) => {
       const url = new URL(request.url());
       if (!["localhost", "127.0.0.1"].includes(url.hostname)) outside.push(request.url());
     });
-    for (const width of [320, 390, 768, 1024, 1280]) {
-      await page.setViewportSize({ width, height: 900 });
-      for (const address of ["/songs", "/songs?kind=player", "/songs?q=zzz"]) {
-        await open(page, address);
-        const root = page.locator("html");
-        expect(
-          await root.evaluate((el) => el.scrollWidth <= el.clientWidth),
-          `${address} ${width}`,
-        ).toBe(true);
+    await open(page, "/songs");
+    for (const address of ["/songs?kind=player", "/songs?q=zzz"]) {
+      await open(page, address);
+      for (const width of [320, 390, 768, 1024, 1280]) {
+        await page.setViewportSize({ width, height: 900 });
+        await frames(page);
+        expect(await sideways(page), `${address} ${width}`).toBe(0);
       }
     }
     expect(outside).toEqual([]);
@@ -547,7 +549,7 @@ test.describe("with scripts off", () => {
   });
 
   test("a shelf has no arrows and scrolls on its own", async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.setViewportSize(DESKTOP);
     await page.goto("/songs");
     await expect(arrow(page, "הבאים")).toHaveCount(0);
     expect(await rowOf(page, LONG).evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);

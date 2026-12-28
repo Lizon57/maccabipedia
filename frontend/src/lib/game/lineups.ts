@@ -36,7 +36,7 @@ export type LineupRow = {
 };
 
 /** A bench player: the linked name, then what follows it ("(שוער)", "(בישול 30′)"). */
-export type BenchItem = { name: string; rest: string; href: string | null };
+export type BenchItem = { name: string; after: string | null; href: string | null };
 
 export type LineupSide = {
   side: TeamSide;
@@ -44,7 +44,7 @@ export type LineupSide = {
   /** False when nobody on the team has a known shirt number: no מס׳ column. */
   showNumbers: boolean;
   rows: LineupRow[];
-  /** The bench line as parts ("בלטקסה", then " (שוער)"), so a name can be a link; empty with nobody on the bench. */
+  /** The bench line as parts ("בלטקסה", then "(שוער)"), so a name can be a link; empty with nobody on the bench. */
   benchItems: BenchItem[];
   /** The coach's name; null shows "לא ידוע". */
   coach: string | null;
@@ -153,7 +153,7 @@ function lineupSide(
     const notes = [...(p.goalkeeper ? ["שוער"] : []), ...shown];
     return {
       name,
-      rest: notes.length ? ` (${notes.join(", ")})` : "",
+      after: notes.length ? `(${notes.join(", ")})` : null,
       href: p.person.placeholder ? null : playerHref(p.person),
     };
   });

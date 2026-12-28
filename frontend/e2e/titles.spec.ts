@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
-import { paths } from "./sample";
-import { axeViolations, open } from "./sound";
+import { paths, SAMPLE } from "./sample";
+import { DESKTOP, open, PHONE } from "./sound";
 
 // The titles pages on the sample (`backend/tests/sample.py`, counted by hand there). Official titles:
 // football 5 (the league of 1976/77; the State Cup of 1937/38, 1966/67 (edition of the page
@@ -89,7 +89,7 @@ test.describe("the portal", () => {
     // the ball is silent, so the link itself says the branch and the season
     await expect(
       toto.getByRole("link", { name: /^גביע הטוטו בכדורגל, עונת 2021\/22$/ }),
-    ).toHaveAttribute("href", paths.season("football", "2021-22"));
+    ).toHaveAttribute("href", SAMPLE.newest);
     // a title with no game shows its season where the date goes, and no result line
     const noGame = rows.filter({ hasText: "2022/23" });
     await expect(noGame).toHaveCount(1);
@@ -101,6 +101,7 @@ test.describe("the portal", () => {
     browser,
   }) => {
     const block = (of: Page) => of.locator("section[aria-labelledby='latest'] article + ol");
+    // Not `onScreen`: 1024 is a tablet here, touch at a desktop's width.
     for (const width of [390, 1024]) {
       const context = await browser.newContext({
         hasTouch: true,
@@ -139,7 +140,7 @@ test.describe("the portal", () => {
   test("on a phone the newest title is low, and the four before it stand two in a row", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setViewportSize(PHONE);
     await open(page, "/titles");
     const latest = page.locator("section[aria-labelledby='latest']");
     // It was 437px, with the cup over the words (owner: half of it).
@@ -190,7 +191,7 @@ test.describe("the banner", () => {
   test("moves by its controls from the keyboard and stops for good once one is used", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.setViewportSize(DESKTOP);
     await open(page, "/titles");
     await expect(current(page).locator("p").first()).toHaveText("הכוכב החמישי כבר כאן!");
     await page.getByRole("button", { name: "הבאנר הבא" }).focus();
@@ -265,7 +266,7 @@ test.describe("a cabinet", () => {
       ["1976/77", "1966/67", "1937/38"].map((s) => new RegExp(s)),
     );
     await cup.getByRole("link", { name: /1966\/67/ }).click();
-    await expect(page).toHaveURL(paths.season("football", "1966-68"));
+    await expect(page).toHaveURL(SAMPLE.twoYears);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("1966");
   });
 
@@ -273,7 +274,7 @@ test.describe("a cabinet", () => {
     await open(page, paths.cabinet("basketball"));
     await expect(page.getByRole("link", { name: "אליפות המדינה 1976/77" })).toHaveAttribute(
       "href",
-      paths.season("basketball", "1976-77"),
+      SAMPLE.manyTables,
     );
     await expect(page.getByRole("link", { name: "גביע המדינה 2025/26" })).toBeVisible();
   });
@@ -315,7 +316,7 @@ test.describe("a cabinet", () => {
     await expect(line).toBeVisible();
     await expect(line.getByRole("link", { name: "1972/73" })).toHaveAttribute(
       "href",
-      paths.season("volleyball", "1972-73"),
+      SAMPLE.promotion,
     );
     await open(page, paths.cabinet("football"));
     await expect(page.getByText("שאינן נספרות")).toHaveCount(0);
@@ -377,7 +378,7 @@ test.describe("a cabinet", () => {
     page,
   }) => {
     for (const width of [320, 390]) {
-      await page.setViewportSize({ width, height: 844 });
+      await page.setViewportSize({ width, height: PHONE.height });
       await open(page, paths.cabinet("football"));
       // Each kind of cup: the picture with its number and name.
       const boxes = await titled(page)
@@ -456,34 +457,6 @@ test.describe("a cabinet", () => {
       await expect(page.getByRole("heading", { name: "העמוד לא נמצא" }), address).toBeVisible();
     }
   });
-
-  test("has no sideways scroll at 320, 390, 768 and 1280", async ({ page }) => {
-    for (const address of ["/titles", paths.cabinet("basketball")]) {
-      for (const width of [320, 390, 768, 1280]) {
-        await page.setViewportSize({ width, height: 800 });
-        await open(page, address);
-        const over = await page.evaluate(
-          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        );
-        expect(over, `${address} at ${width}`).toBeLessThanOrEqual(0);
-      }
-    }
-  });
-});
-
-test.describe("sound", () => {
-  for (const [name, address] of [
-    ["the portal", "/titles"],
-    ["a cabinet", paths.cabinet("basketball")],
-  ] as const) {
-    for (const width of [390, 1280]) {
-      test(`${name} has no axe violation at ${width}`, async ({ page }) => {
-        await page.setViewportSize({ width, height: 900 });
-        await open(page, address);
-        expect(await axeViolations(page)).toEqual([]);
-      });
-    }
-  }
 });
 
 test.describe("the menu", () => {
@@ -506,7 +479,7 @@ test.describe("the menu", () => {
   });
 
   test("the phone menu has them too", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 800 });
+    await page.setViewportSize(PHONE);
     await open(page, "/");
     await page.getByRole("button", { name: "פתיחת התפריט" }).click();
     const nav = page.getByRole("navigation", { name: "תפריט ראשי" });

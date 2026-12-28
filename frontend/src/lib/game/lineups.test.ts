@@ -4,7 +4,9 @@ import { buildLineups, type LineupSide } from "./lineups";
 
 /** The bench line as one text, or null with nobody on the bench. */
 const benchLine = (side: LineupSide | undefined) =>
-  side?.benchItems.length ? side.benchItems.map((i) => `${i.name}${i.rest}`).join(", ") : null;
+  side?.benchItems.length
+    ? side.benchItems.map((i) => `${i.name}${i.after ? ` ${i.after}` : ""}`).join(", ")
+    : null;
 
 describe("derby lineups", () => {
   const [mac, opp] = buildLineups(derby());

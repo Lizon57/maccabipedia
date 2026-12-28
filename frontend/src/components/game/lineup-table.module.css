@@ -47,10 +47,3 @@
 .event-note {
   font-weight: var(--weight-strong);
 }
-
-.note {
-  margin: 0;
-  color: var(--color-fg-secondary);
-  font-size: var(--text-small);
-  line-height: var(--line-reading);
-}

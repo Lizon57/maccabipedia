@@ -1,11 +1,19 @@
 import { type Browser, expect, type Locator, type Page, test } from "@playwright/test";
-import { paths } from "./sample";
-import { axeViolations, open, ready, settled, UNBUILT_ENTRIES } from "./sound";
+import { SAMPLE } from "./sample";
+import {
+  axeViolations,
+  open,
+  ready,
+  screenOptions,
+  settled,
+  sideways,
+  UNBUILT_ENTRIES,
+} from "./sound";
 
 // The loaders and the failure cards of a move (T61). A slow answer is held by `page.route` until
 // the test lets it go, and a lost connection is `context.setOffline`; the 250 ms of the delay are
 // the page's own clock (`page.clock`), moved by the test, so nothing here waits for time to pass.
-const SEASON = paths.season("football", "1976-77");
+const SEASON = SAMPLE.double;
 const LOADING = "טוענים את העמוד…";
 const FILTERING = "מסננים את השירים…";
 const WIDTHS = [390, 1280] as const;
@@ -14,13 +22,10 @@ const WIDTHS = [390, 1280] as const;
 const pageLoader = (page: Page) => page.getByRole("status").filter({ hasText: LOADING });
 const listLoader = (page: Page) => page.getByRole("status").filter({ hasText: FILTERING });
 
-/** A window of its own at a width: a phone below 768. Close the returned context when done. */
+/** A window of its own at a width, as `onScreen`, with the reader's motion setting. */
 async function screenOf(browser: Browser, width: number, reducedMotion = false) {
-  const phone = width < 768;
   const context = await browser.newContext({
-    viewport: { width, height: phone ? 844 : 900 },
-    hasTouch: phone,
-    isMobile: phone,
+    ...screenOptions(width),
     reducedMotion: reducedMotion ? "reduce" : "no-preference",
   });
   return { page: await context.newPage(), close: () => context.close() };
@@ -46,10 +51,6 @@ async function freeze(page: Page): Promise<void> {
   await page.clock.install({ time: now });
   await page.clock.pauseAt(now + 1000);
 }
-
-/** True while the page has no sideways scroll to either side. */
-const noSidewaysScroll = (page: Page) =>
-  page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
 const stillHere = (page: Page, address: string) =>
   expect(page).toHaveURL(new RegExp(`${address.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`));
@@ -88,7 +89,7 @@ test.describe("the page loader", () => {
           })
           .toBe(true);
         await expect(page.locator("#main-content")).toHaveAttribute("inert", "");
-        expect(await noSidewaysScroll(page)).toBe(true);
+        expect(await sideways(page)).toBe(0);
 
         release();
         await expect(page).toHaveURL(/\/songs\/\d+$/);
@@ -259,7 +260,7 @@ test.describe("the list loader", () => {
         // A list wait is not the page's.
         await expect(pageLoader(page)).toBeHidden();
         await expect(page.locator("#main-content")).not.toHaveAttribute("inert", "");
-        expect(await noSidewaysScroll(page)).toBe(true);
+        expect(await sideways(page)).toBe(0);
         // The results are hidden but keep their room; the box answers while they wait.
         await expect(page.locator("#results ul a").first()).toBeHidden();
         await box(page).getByRole("searchbox").fill("רשימה");
@@ -353,7 +354,7 @@ test.describe("the failure cards, with the connection lost", () => {
         await page.locator("main a[href^='/songs/']").first().click();
         const card = page.getByRole("heading", { level: 1, name: "העמוד לא נטען" });
         await expect(card).toBeVisible();
-        expect(await noSidewaysScroll(page)).toBe(true);
+        expect(await sideways(page)).toBe(0);
         await stillHere(page, "/songs");
 
         // "נסו שוב" shows the loader for a second, then the card again while still offline.
@@ -389,7 +390,7 @@ test.describe("the failure cards, with the connection lost", () => {
           page.getByRole("search", { name: "חיפוש וסינון" }).getByRole("searchbox"),
         ).toBeEnabled();
         await expect(pageLoader(page)).toBeHidden();
-        expect(await noSidewaysScroll(page)).toBe(true);
+        expect(await sideways(page)).toBe(0);
 
         await page.context().setOffline(false);
         await expect(page.locator("#results-title")).toHaveText("4 שירים");
@@ -433,6 +434,7 @@ test.describe("fixes of the review", () => {
   const retryButton = (page: Page) => page.getByRole("button", { name: "נסו שוב" });
 
   test("the page card can be reached on a phone held sideways", async ({ browser }) => {
+    // A size of its own: a phone on its side, wider than 768 and very short.
     const context = await browser.newContext({
       viewport: { width: 844, height: 390 },
       hasTouch: true,

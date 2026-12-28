@@ -1,10 +1,10 @@
 // Footnotes (T103) on the sample: a number in the page, its note told beside the page while the
 // number is on the screen (the margin of a wide window, a toast elsewhere), and the list at the end.
 import { expect, type Page, test } from "@playwright/test";
-import { gamePath, paths, playerPath } from "./sample";
+import { SAMPLE } from "./sample";
 import { axeViolations, onScreen, open, UNBUILT_ENTRIES } from "./sound";
 
-const SEASON = paths.season("football", "1976-77");
+const SEASON = SAMPLE.double;
 const LIST = 'section[aria-labelledby="notes-heading"]';
 const mark = (page: Page, number: number) => page.locator(`#note-ref-${number}`);
 const bubble = (page: Page) => page.getByRole("button", { name: /^הער(ה|ות) .* במסך:/ });
@@ -87,8 +87,8 @@ test.describe("on a phone", () => {
 
 for (const [name, path] of [
   ["a season page, under the contents", async () => SEASON],
-  ["a game page, at the top of the margin", () => gamePath("football", 8254)],
-  ["a player page, at the top of the margin", () => playerPath("football", 8254, "חלוץ")],
+  ["a game page, at the top of the margin", () => SAMPLE.fullGame()],
+  ["a player page, at the top of the margin", () => SAMPLE.striker()],
 ] as const) {
   test(`the margin of ${name}, tells the notes on the screen`, async ({ browser }) => {
     const { page, close } = await onScreen(browser, 1536);
@@ -163,7 +163,7 @@ test("in a narrow margin the note opens round its number: down, clear of the hea
     const note = margin(page).filter({ hasText: /^1/ });
     const number = note.locator("> span").first();
     const text = note.locator("> span").last();
-    await open(page, await gamePath("football", 8254));
+    await open(page, await SAMPLE.fullGame());
     await show(page, 1);
     await arrived(page);
     const before = await number.boundingBox();

@@ -1,6 +1,6 @@
 import { type Browser, expect, type Page, test } from "@playwright/test";
-import { gamePath, opponentPath, paths, playerPath, songPath } from "./sample";
-import { open, problems, watchErrors } from "./sound";
+import { open, problems, screenOptions, watchErrors } from "./sound";
+import { TARGETS as PAGES } from "./targets";
 
 // A reader who raised the browser's own font size (T27): the text grows everywhere, the header
 // rows and the hero keep their boxes, and nothing scrolls sideways. The setting is the browser's
@@ -13,30 +13,11 @@ const WIDTHS = [390, 1280] as const;
 // At 32px the phone layout holds up to 1536px (48rem), so the normal size to compare with is the phone's.
 const PHONE = 390;
 
-const TARGETS = [
-  { name: "home", path: async () => "/" },
-  { name: "season", path: async () => paths.season("football", "2021-22") },
-  // 105:103, a three-digit score in the hero's boxes.
-  { name: "three-digit score", path: () => gamePath("basketball", 55558), titled: false },
-  { name: "player", path: () => playerPath("football", 8254, "חלוץ") },
-  { name: "song", path: () => songPath(900001) },
-  { name: "songs portal", path: async () => paths.songs() },
-  // A club of two names.
-  { name: "opponent", path: () => opponentPath("football", 8255) },
-  { name: "football game", path: () => gamePath("football", 23940), titled: false },
-  { name: "volleyball game", path: () => gamePath("volleyball", 36517), titled: false },
-  { name: "titles portal", path: async () => paths.titles() },
-  { name: "trophy cabinet", path: async () => paths.cabinet("basketball") },
-];
+const TARGETS = PAGES.filter((target) => target.largeText !== undefined);
 
-/** A page of its own at a width with the browser's font size set, as a phone below 768. */
+/** A page of its own at a width with the browser's font size set. */
 async function onPage(browser: Browser, width: number, font: number) {
-  const phone = width < 768;
-  const context = await browser.newContext({
-    viewport: { width, height: phone ? 844 : 900 },
-    isMobile: phone,
-    hasTouch: phone,
-  });
+  const context = await browser.newContext(screenOptions(width));
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
   await cdp.send("Page.enable");
@@ -155,7 +136,7 @@ for (const width of WIDTHS) {
         expect(await large.page.evaluate(cutOff)).toEqual([]);
         expect(await large.page.evaluate(headerFits)).toEqual([]);
         // The game's `<h1>` is read aloud only; its visible title is the team names and the score.
-        if (target.titled === false) {
+        if (target.largeText === "score") {
           const after = await large.page.evaluate(gameSizes);
           expect(after.names).toBeGreaterThanOrEqual(beforeGame.names * 1.5);
           expect(after.score).toBeGreaterThanOrEqual(beforeGame.score * 1.5);

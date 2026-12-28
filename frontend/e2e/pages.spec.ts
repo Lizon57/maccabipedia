@@ -1,58 +1,18 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { gameDetail, gamePath, opponentPath, playerPath, songPath } from "./sample";
+import { gameDetail, SAMPLE, songPath } from "./sample";
 import {
   axeViolations,
-  type KnownFinding,
+  DESKTOP,
+  frames,
   onScreen,
   open,
+  PHONE,
   problems,
   UNBUILT_ENTRIES,
   WIDTHS,
   watchErrors,
 } from "./sound";
-
-// `axeSkip`: a known finding of the site (a rule, on the nodes it names only).
-type Target = {
-  name: string;
-  path: () => Promise<string>;
-  season?: boolean;
-  axeSkip?: KnownFinding[];
-  /** The Windows subset (`@smoke`) runs the sound tests of these only. */
-  smoke?: boolean;
-};
-
-// `closed`: a season page whose axe check also runs with every section closed (one per sport).
-const season = (sport: string, slug: string, closed = false): Target => ({
-  name: `${sport} season ${slug}`,
-  path: async () => `/${sport}/seasons/${slug}`,
-  season: closed,
-});
-
-const TARGETS: Target[] = [
-  {
-    name: "football game 8254",
-    path: () => gamePath("football", 8254),
-    smoke: true,
-  },
-  { name: "football game 23940", path: () => gamePath("football", 23940) },
-  { name: "basketball game 55558", path: () => gamePath("basketball", 55558) },
-  { name: "volleyball game 36517", path: () => gamePath("volleyball", 36517) },
-  season("football", "1976-77", true),
-  season("football", "1993-94"),
-  { ...season("football", "2021-22"), smoke: true },
-  season("basketball", "1976-77", true),
-  season("volleyball", "2022-23", true),
-  {
-    name: "football player",
-    path: () => playerPath("football", 8254, "חלוץ"),
-    smoke: true,
-  },
-  { name: "basketball player", path: () => playerPath("basketball", 52229, "שחקן 2") },
-  { name: "football opponent of two names", path: () => opponentPath("football", 8255) },
-  { name: "football opponent of one name", path: () => opponentPath("football", 8254) },
-  { name: "football song 900001", path: () => songPath(900001) },
-  { name: "basketball song 900004", path: () => songPath(900004) },
-];
+import { TARGETS } from "./targets";
 
 const SIZE_20 = "html { font-size: 20px !important; }";
 
@@ -72,6 +32,8 @@ function underTheDisc(): string[] {
       ["img", "svg", "button", "input"].includes(element.localName);
     if (!draws) continue;
     const box = element.getBoundingClientRect();
+    // A portal's banner photo (a wide picture that says nothing) runs under the disc by design.
+    if (element.getAttribute("alt") === "" && box.width > window.innerWidth / 2) continue;
     const overlaps =
       box.width > 0 &&
       box.left < hole.right &&
@@ -90,10 +52,7 @@ const DISC_WIDTHS = [1200, 1280, 1440];
 async function resize(page: Page, width: number): Promise<void> {
   const { height } = page.viewportSize() ?? { height: 900 };
   await page.setViewportSize({ width, height });
-  await page.evaluate(
-    () =>
-      new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))),
-  );
+  await frames(page);
 }
 
 /** A 20px root font on the open page; `undo()` takes it away again. */
@@ -150,7 +109,7 @@ for (const target of TARGETS) {
       }
     });
 
-    test(`on a desktop: sound at 768, 1024, 1280, 1440, at 768 with a 20px root font, nothing under the disc at 1200 to 1440, axe at 1280${target.season === true ? ", also with every section closed" : ""}${smoke}`, async ({
+    test(`on a desktop: sound at 768, 1024, 1280, 1440, at 768 with a 20px root font, nothing under the disc at 1200 to 1440, axe at 1280${target.closes === true ? ", also with every section closed" : ""}${smoke}`, async ({
       browser,
     }) => {
       const { page, close } = await onScreen(browser, 768);
@@ -173,7 +132,7 @@ for (const target of TARGETS) {
         await resize(page, 1280);
         const axe = await axeViolations(page, target.axeSkip);
         if (axe.length > 0) found["axe at 1280"] = axe;
-        if (target.season === true) {
+        if (target.closes === true) {
           const bars = page.locator('[data-fold][aria-expanded="true"]');
           expect(await bars.count(), "bars to close").toBeGreaterThan(0);
           while ((await bars.count()) > 0) await bars.first().click();
@@ -195,19 +154,19 @@ test.describe("what the pages carry, on the sample", () => {
     page,
   }) => {
     const detail = await gameDetail("football", 8254);
-    await open(page, await gamePath("football", 8254));
+    await open(page, await SAMPLE.fullGame());
     await expect(page.getByRole("navigation", { name: "נתיב ניווט" })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "משחקים סמוכים" })).toBeVisible();
     expect(detail.next).not.toBeNull();
     await expect(page.locator(`a[href="/football/games/${detail.next?.id}"]`)).not.toHaveCount(0);
-    await expect(page.locator('a[href="/football/seasons/1976-77"]')).not.toHaveCount(0);
+    await expect(page.locator(`a[href="${SAMPLE.double}"]`)).not.toHaveCount(0);
   });
 
   test("a season: hero, shelf, neighbours, the titles of the year @smoke", async ({ page }) => {
-    await open(page, "/football/seasons/1976-77");
+    await open(page, SAMPLE.double);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("עונת 1976/77");
     await expect(page.getByRole("navigation", { name: "עונות סמוכות" }).first()).toBeVisible();
-    await expect(page.locator('a[href="/football/seasons/1993-94"]')).not.toHaveCount(0);
+    await expect(page.locator(`a[href="${SAMPLE.older}"]`)).not.toHaveCount(0);
     await expect(page.getByText("9 משחקים רשמיים")).toBeVisible();
     await expect(page.getByRole("list", { name: "הישגי העונה" })).toBeVisible();
     // 1976/77 won the league: its mark is on the page, in words.
@@ -218,29 +177,29 @@ test.describe("what the pages carry, on the sample", () => {
   test("a season's shelf: a repeated cup shows its year, a second-tier win reads עליית ליגה, old goals show a star", async ({
     page,
   }) => {
-    await open(page, "/football/seasons/1966-68");
+    await open(page, SAMPLE.twoYears);
     const shelf = page.getByRole("list", { name: "הישגי העונה" });
     await expect(shelf.getByText("גביע המדינה 1966/67")).toBeVisible();
     await expect(shelf.getByText("גביע המדינה 1967/68")).toBeVisible();
-    await open(page, "/volleyball/seasons/1972-73");
+    await open(page, SAMPLE.promotion);
     await expect(
       page.getByRole("list", { name: "הישגי העונה" }).getByText("עליית ליגה"),
     ).toBeVisible();
     // 1947/48: goals known in 2 of 4 games: a star on a count, and no top scorer
-    await open(page, "/football/seasons/1947-48");
+    await open(page, SAMPLE.fewFacts);
     await expect(page.getByText("אין מספיק נתונים כדי לקבוע את מלך השערים.")).toBeVisible();
     await expect(page.getByText("3 שערים*")).toBeVisible();
   });
 
   test("an unofficial entry of a season stays off its page", async ({ page }) => {
     // 1993/94 won the Leibowitz cup, which is not official: no card, no games, no title.
-    await open(page, "/football/seasons/1993-94");
+    await open(page, SAMPLE.older);
     await expect(page.getByText("גביע לייבו")).toHaveCount(0);
     await expect(page.getByRole("list", { name: "הישגי העונה" })).toBeAttached();
   });
 
   test("a season's squad: staff card, positions, icons, contents", async ({ page }) => {
-    await open(page, "/football/seasons/2021-22");
+    await open(page, SAMPLE.newest);
     await expect(page.getByRole("heading", { name: "הצוות המקצועי" })).toBeVisible();
     await expect(page.getByRole("heading", { name: /^התקפה/ })).toBeVisible();
     await expect(page.getByLabel("מתאזרח").first()).toBeAttached();
@@ -252,7 +211,7 @@ test.describe("what the pages carry, on the sample", () => {
     page,
   }) => {
     // Sample: football 1976/77 has 10 songs (basketball's 900004 is not counted), 2021/22 none.
-    await open(page, "/football/seasons/1976-77");
+    await open(page, SAMPLE.double);
     const tiles = page.locator("section[aria-labelledby=collect-heading] li");
     await expect(tiles).toHaveCount(5);
     const tile = tiles.last().locator("a");
@@ -260,14 +219,14 @@ test.describe("what the pages carry, on the sample", () => {
     await expect(tile).toHaveAttribute("href", /\/songs\?.*season=1976-77.*#results/);
     await tile.click();
     await expect(page.locator("#results-title")).toHaveText("10 שירים");
-    await open(page, "/football/seasons/2021-22");
+    await open(page, SAMPLE.newest);
     await expect(page.locator("section[aria-labelledby=collect-heading] li")).toHaveCount(4);
   });
 
   test("a season's collectible tiles end above the squad, and are the contents' first place", async ({
     page,
   }) => {
-    await open(page, "/football/seasons/2021-22");
+    await open(page, SAMPLE.newest);
     const collect = page.locator("section[aria-labelledby=collect-heading]");
     await expect(collect.locator("li")).toHaveCount(4);
     // Sample 2021/22: one poster and two tickets, no programme or scarf: 3 items.
@@ -301,10 +260,10 @@ test("a page answers with its own request ID, a new one on the next view, never 
   request,
 }) => {
   const sent = "3f9c2a1b-5d4e-4f60-8a7b-9c0d1e2f3a4b";
-  const first = await request.get("/football/seasons/1976-77", {
+  const first = await request.get(SAMPLE.double, {
     headers: { "x-request-id": sent },
   });
-  const second = await request.get("/football/seasons/1976-77");
+  const second = await request.get(SAMPLE.double);
   const ids = [first, second].map((response) => response.headers()["x-request-id"]);
   for (const id of ids) expect(id).toMatch(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/);
   expect(ids[0]).not.toBe(sent);
@@ -316,7 +275,7 @@ test("a song with a long name wraps its title across the header's disc, so the d
 }) => {
   const { page, close } = await onScreen(browser, 1280);
   try {
-    await open(page, await songPath(900004));
+    await open(page, await songPath(SAMPLE.wordsSongId));
     const found = await page.evaluate(() => {
       const disc = [...document.querySelectorAll("header a")].find(
         (link) =>
@@ -364,7 +323,7 @@ test.describe("the whole card or cell is the name's link", () => {
   test("a squad card opens its player's page from any point of it; a note's number stays pressable", async ({
     page,
   }) => {
-    await open(page, "/football/seasons/1976-77");
+    await open(page, SAMPLE.double);
     const squad = page.locator("section[aria-labelledby=squad-heading]");
     const notes = await notesOnTop(squad);
     expect(notes.length).toBeGreaterThan(0);
@@ -374,7 +333,7 @@ test.describe("the whole card or cell is the name's link", () => {
   });
 
   test("a lineup's name cell opens the player's page from its edge", async ({ page }) => {
-    await open(page, await gamePath("football", 8254));
+    await open(page, await SAMPLE.fullGame());
     const cell = page.locator('tbody th[scope="row"]:has(a[href^="/players/"])').first();
     await corner(cell);
     await expect(page).toHaveURL(/\/players\/\d+$/);
@@ -385,12 +344,13 @@ test.describe("season links", () => {
   test("a titles card's seasons have room for a finger (44px) or a mouse (24px), none over another", async ({
     page,
   }) => {
-    for (const [width, least] of [
-      [390, 44],
-      [1280, 24],
+    for (const [screen, least] of [
+      [PHONE, 44],
+      [DESKTOP, 24],
     ] as const) {
-      await page.setViewportSize({ width, height: 900 });
-      await open(page, await playerPath("football", 8254, "חלוץ"));
+      const { width } = screen;
+      await page.setViewportSize(screen);
+      await open(page, await SAMPLE.striker());
       const links = page.locator('p[class*="seasons"] a').filter({
         visible: true,
       });
@@ -413,7 +373,7 @@ test.describe("season links", () => {
   });
 
   test("an opponent's games table: the whole season cell opens the season", async ({ page }) => {
-    await open(page, await opponentPath("football", 8255));
+    await open(page, await SAMPLE.twoNameClub());
     const cell = page.locator("td:has(a[href*='/seasons/'])").first();
     await cell.scrollIntoViewIfNeeded();
     const box = await cell.boundingBox();
@@ -427,7 +387,7 @@ test.describe("the boxes of a season's hero", () => {
   test("a box opens the games section, though closed, on its competition's tab", async ({
     page,
   }) => {
-    await open(page, "/football/seasons/2021-22");
+    await open(page, SAMPLE.newest);
     const games = page.locator("section[aria-labelledby=games-heading]");
     await games.locator("[data-fold]").click();
     await expect(games).toHaveAttribute("data-closed", "");
@@ -447,7 +407,7 @@ test.describe("the boxes of a season's hero", () => {
   test("six boxes never leave one alone on a row", async ({ page }) => {
     for (const width of [768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
-      await open(page, "/football/seasons/2021-22");
+      await open(page, SAMPLE.newest);
       const shelf = page.getByRole("list", { name: "הישגי העונה" });
       // The sample has no season of six competitions: boxes are copied up to six.
       const rows = await shelf.evaluate((list) => {

@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { paths, playerPath } from "./sample";
+import { SAMPLE } from "./sample";
 import { onScreen, open, wheel } from "./sound";
 
-const SEASON = paths.season("football", "1976-77");
+const SEASON = SAMPLE.double;
 
 test.describe("on paper", () => {
   test("the header is whole, not slim, though the page was scrolled", async ({ browser }) => {
@@ -52,7 +52,7 @@ test.describe("on paper", () => {
   test("a table that scrolls inside prints at its full height", async ({ browser }) => {
     const { page, close } = await onScreen(browser, 390);
     try {
-      await open(page, await playerPath("football", 8254, "חלוץ"));
+      await open(page, await SAMPLE.striker());
       const region = page.locator('section[aria-label="לפי עונה"]');
       // The sample's table is short. On screen only, it is given a small maximum height, so that
       // it scrolls inside as a long career does; the rule for paper must lift that.
@@ -76,7 +76,7 @@ test.describe("on paper", () => {
   test("a closed season of the career prints with its competitions", async ({ browser }) => {
     const { page, close } = await onScreen(browser, 1280);
     try {
-      await open(page, await playerPath("football", 8254, "חלוץ"));
+      await open(page, await SAMPLE.striker());
       const closed = page.locator('tbody[data-open="false"]');
       await expect(closed.first()).toBeAttached();
       const rows = closed.first().locator("tr:not(:first-child)");

@@ -1,14 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
-import { paths, playerPath } from "./sample";
-import {
-  axeViolations,
-  onScreen,
-  open,
-  problems,
-  ready,
-  UNBUILT_ENTRIES,
-  watchErrors,
-} from "./sound";
+import { paths, SAMPLE } from "./sample";
+import { onScreen, open, PHONE, ready, screenOptions } from "./sound";
 
 // The players portal on the sample (`backend/tests/sample.py`). The squad lists: football שוער,
 // חדש (a profile, no game), חלוץ, ספסל and ידידותי (no official game) and אין כזה (nobody);
@@ -104,7 +96,7 @@ test.describe("the branches and the tabs", () => {
     for (const sport of ["basketball", "volleyball"]) {
       await expect(page.locator(`#site-nav a[href='/players?sport=${sport}']`)).toHaveCount(1);
     }
-    await open(page, await playerPath("football", 8254, "חלוץ"));
+    await open(page, await SAMPLE.striker());
     await expect(
       page.getByRole("navigation", { name: "נתיב ניווט" }).getByRole("link", {
         name: "כל השחקנים",
@@ -152,7 +144,7 @@ test.describe("the leaders", () => {
   });
 
   test("on a phone the cards are one row to swipe", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setViewportSize(PHONE);
     await open(page, "/players?tab=leaders");
     const tops = await shown(page)
       .locator("ul > li")
@@ -206,7 +198,8 @@ test.describe("all the players", () => {
   });
 
   test("Enter brings the results into view", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 700 });
+    // Shorter than a phone, so the results start under the fold.
+    await page.setViewportSize({ width: PHONE.width, height: 700 });
     await open(page, "/players?tab=all");
     await searchBox(page).fill("ותיק");
     await expect(rows(page)).toHaveCount(2);
@@ -258,7 +251,7 @@ test.describe("without scripts", () => {
 test.describe("the banner", () => {
   const BANNER = "section[aria-label='באנר השחקנים']";
   const heading = (page: Page) => page.locator(`${BANNER} [role=group]:not([inert]) p`).first();
-  test.use({ hasTouch: true, viewport: { width: 390, height: 800 } });
+  test.use(screenOptions(390));
 
   test("has five slides, and a finger swipe turns them and stops them", async ({ page }) => {
     await open(page, "/players");
@@ -287,22 +280,13 @@ test.describe("the banner", () => {
   });
 });
 
-test.describe("every tab", () => {
-  test("is sound at each width and passes axe", async ({ browser }) => {
-    for (const width of [320, 768, 1280]) {
-      const { page, close } = await onScreen(browser, width);
-      for (const address of ["/players", "/players?tab=leaders", "/players?tab=all"]) {
-        // Leaving a page cancels what it still loads: before the watch, or the next page is blamed.
-        await page.goto("about:blank");
-        const errors = watchErrors(page);
-        expect(await open(page, address)).toBe(200);
-        expect(await problems(page, errors), `${address} at ${width}`).toEqual([]);
-        for (const link of await tabs(page).getByRole("link").all()) {
-          expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
-        }
-        expect(await axeViolations(page, UNBUILT_ENTRIES), `${address} at ${width}`).toEqual([]);
-      }
-      await close();
+// Each tab's sound and axe checks are `pages.spec.ts`'s; this rule is the tabs' own.
+test("the tabs are 44px high at every width", async ({ page }) => {
+  for (const width of [320, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await open(page, "/players");
+    for (const link of await tabs(page).getByRole("link").all()) {
+      expect((await link.boundingBox())?.height, `at ${width}`).toBeGreaterThanOrEqual(44);
     }
-  });
+  }
 });

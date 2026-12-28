@@ -1,6 +1,7 @@
 // Driving the page's table of contents (T38): lines in the page's margin with a mouse on a wide
 // window, a bar under the header everywhere else. Both are one `<nav>`; the CSS shows one.
 import { expect, type Locator, type Page } from "@playwright/test";
+import { frames } from "./sound";
 
 export const toc = (page: Page): Locator => page.getByRole("navigation", { name: "תוכן עניינים" });
 
@@ -13,9 +14,7 @@ export async function press(page: Page, target: Locator, touch = false): Promise
     .poll(
       async () => {
         const first = await target.boundingBox();
-        await page.evaluate(
-          () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
-        );
+        await frames(page);
         const box = await target.boundingBox();
         if (box === null || first === null || box.x !== first.x || box.y !== first.y) return false;
         at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };

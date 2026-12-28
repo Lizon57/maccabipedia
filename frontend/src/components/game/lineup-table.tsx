@@ -1,6 +1,7 @@
 import { DataTable, Td, Th, Tr } from "@/components/ui/data-table";
 import { EventIcon } from "@/components/ui/event-icons";
 import { NameLink } from "@/components/ui/name-link";
+import { NamesLine } from "@/components/ui/names-line";
 import { NoteRef } from "@/components/ui/notes/note-ref";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
 import type { LineupRow, LineupSide } from "@/lib/game/lineups";
@@ -84,17 +85,5 @@ export function LineupTable({ side, at = {} }: { side: LineupSide; at?: NoteNumb
 /** The bench line under one table. */
 export function LineupNotes({ side }: { side: LineupSide }) {
   if (side.benchItems.length === 0) return null;
-  return (
-    <p className={styles.note}>
-      על הספסל:{" "}
-      {side.benchItems.map((item, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: the same name can repeat; the list never reorders
-        <span key={i}>
-          {i > 0 ? ", " : null}
-          <NameLink href={item.href}>{item.name}</NameLink>
-          {item.rest}
-        </span>
-      ))}
-    </p>
-  );
+  return <NamesLine label="על הספסל" items={side.benchItems} />;
 }

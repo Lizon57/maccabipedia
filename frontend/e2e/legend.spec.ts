@@ -1,10 +1,10 @@
 import { expect, type Page, test } from "@playwright/test";
-import { gamePath, paths, playerPath } from "./sample";
+import { SAMPLE } from "./sample";
 import { axeViolations, onScreen, open, UNBUILT_ENTRIES } from "./sound";
 
 // A section's title opens the legend of its signs (T46): a sheet on a phone, a window under the
 // title on a desktop. The browser's popover does the opening; these check what we built on it.
-const SQUAD = paths.season("football", "2021-22");
+const SQUAD = SAMPLE.newest;
 
 const titleOf = (page: Page, id: string) => page.locator(`#${id}-heading button[popovertarget]`);
 const legendOf = (page: Page, id: string) => page.locator(`#${id}-heading-legend`);
@@ -182,7 +182,7 @@ test("the rest of a folding bar still folds, and its button is named by the titl
 });
 
 test("each page's sections open the legends of what they show", async ({ page }) => {
-  await open(page, await gamePath("football", 8254));
+  await open(page, await SAMPLE.fullGame());
   await page.getByRole("button", { name: "מהלך המשחק" }).click();
   const flow = page.getByRole("dialog", { name: "מקרא: מהלך המשחק" });
   await expect(flow).toContainText("כרטיס צהוב");
@@ -192,11 +192,11 @@ test("each page's sections open the legends of what they show", async ({ page })
   await expect(flow).toBeHidden();
 
   // A section with nothing to explain has a plain title.
-  await open(page, await gamePath("basketball", 55558));
+  await open(page, await SAMPLE.threeDigitGame());
   await expect(page.locator("#flow-title")).toBeVisible();
   await expect(page.locator("#flow-title button")).toHaveCount(0);
 
-  await open(page, await playerPath("football", 8254, "חלוץ"));
+  await open(page, await SAMPLE.striker());
   await titleOf(page, "career").click();
   await expect(legendOf(page, "career").getByText("מתאזרח")).toBeVisible();
 });

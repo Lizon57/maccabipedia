@@ -107,3 +107,44 @@ export async function songPage(wikiPageId: number): Promise<SongPage> {
   const address = await songPath(wikiPageId);
   return api<SongPage>(address);
 }
+
+/** The places of the sample that more than one spec uses, by why a test wants them. A game, a
+ * player or a club is found when asked (its ID is the API's). */
+export const SAMPLE = {
+  /** Football's double season: games of two kinds, notes, tables, collectibles and songs. */
+  double: paths.season("football", "1976-77"),
+  /** Football's newest season: a long squad with its staff, and international games. */
+  newest: paths.season("football", "2021-22"),
+  /** An older season, which the menu does not link. */
+  older: paths.season("football", "1993-94"),
+  /** A season whose goals are known in too few games, and no card in any. */
+  fewFacts: paths.season("football", "1947-48"),
+  /** A season of two years, with the same cup won twice. */
+  twoYears: paths.season("football", "1966-68"),
+  /** A season with several tables. */
+  manyTables: paths.season("basketball", "1976-77"),
+  /** A basketball season whose leaders and numbers have lists of every kind. */
+  statsSeason: paths.season("basketball", "2011-12"),
+  /** A volleyball season that ends in a promotion. */
+  promotion: paths.season("volleyball", "1972-73"),
+  /** A volleyball season with a table row of unknown numbers. */
+  unknownNumbers: paths.season("volleyball", "1976-77"),
+  /** The football game with everything: lineups, coaches, a timeline with six goals. */
+  fullGame: () => gamePath("football", 8254),
+  /** A game whose club has more players than the leaders send at once. */
+  longListGame: () => gamePath("football", 23940),
+  /** A basketball game of a three-digit score, with full statistics. */
+  threeDigitGame: () => gamePath("basketball", 55558),
+  volleyballGame: () => gamePath("volleyball", 36517),
+  /** The player with everything: a career, songs, an album and notes. */
+  striker: () => playerPath("football", 8254, "חלוץ"),
+  /** A basketball player with a number to him and nothing else: no song, no album. */
+  barePlayer: () => playerPath("basketball", 52229, "שחקן 2"),
+  /** A club that changed its name. */
+  twoNameClub: () => opponentPath("football", 8255),
+  oneNameClub: () => opponentPath("football", 8254),
+  /** The song with everything: chords, tabs, notes, sources and a video. */
+  fullSongId: 900001,
+  /** A song of words only, one line very long. */
+  wordsSongId: 900004,
+};

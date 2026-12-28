@@ -1,11 +1,11 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { gamePath, paths, playerPath } from "./sample";
+import { SAMPLE } from "./sample";
 import { onScreen, open } from "./sound";
 
-const SEASON = paths.season("football", "1976-77");
+const SEASON = SAMPLE.double;
 // The season also has the leaders, whose tabs carry the same words: these tests are the games'.
 const games = (page: Page) => page.locator('section[aria-labelledby="games-heading"]');
-const GAME = () => gamePath("football", 8254);
+const GAME = SAMPLE.fullGame;
 
 test.describe("tabs", () => {
   test("a click switches the panel @smoke", async ({ page }) => {
@@ -37,7 +37,7 @@ test.describe("tabs", () => {
   });
 
   test("a click switches a player's view", async ({ page }) => {
-    await open(page, await playerPath("football", 8254, "חלוץ"));
+    await open(page, await SAMPLE.striker());
     const byCompetition = page.getByRole("tab", { name: "לפי מסגרת" });
     await byCompetition.click();
     await expect(byCompetition).toHaveAttribute("aria-selected", "true");

@@ -1,11 +1,11 @@
 import { expect, type Page, test } from "@playwright/test";
-import { songPage, songPath } from "./sample";
-import { axeViolations, open } from "./sound";
+import { SAMPLE, songPage, songPath } from "./sample";
+import { axeViolations, DESKTOP, open, PHONE, sideways } from "./sound";
 
 // The sample's songs (wiki pages 900001 to 900006, invented words): see `backend/tests/sample.py`.
-const FULL = 900001; // chords, tabs, notes, sources, extras, a YouTube video
+const FULL = SAMPLE.fullSongId; // chords, tabs, notes, sources, extras, a YouTube video
 const FACEBOOK = 900002;
-const WORDS_ONLY = 900004; // basketball, no chords, one very long line
+const WORDS_ONLY = SAMPLE.wordsSongId; // basketball, no chords, one very long line
 const SOUNDCLOUD = 900005; // a title song
 
 const SWITCH = "אקורדים וטאבים";
@@ -42,14 +42,11 @@ test.describe("the chords and tabs switch", () => {
     await expect(toggle).toHaveAttribute("aria-checked", "false");
   });
 
-  test("is 44px tall, and a chord wraps with its word at 320", async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 800 });
+  test("is 44px tall", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: PHONE.height });
     await open(page, await songPath(FULL));
     const toggle = page.getByRole("switch", { name: SWITCH });
     expect((await toggle.boundingBox())?.height).toBeGreaterThanOrEqual(44);
-    await toggle.click();
-    const root = page.locator("html");
-    expect(await root.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   });
 
   test("is absent on a song without chords", async ({ page }) => {
@@ -71,12 +68,13 @@ test.describe("on a touch screen", () => {
 });
 
 test.describe("a tab line", () => {
-  test("scrolls inside its own box, never the page", async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 800 });
+  test("scrolls inside its own box, never the page, and chords wrap with their words", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: PHONE.height });
     await open(page, await songPath(FULL));
     await page.getByRole("switch", { name: SWITCH }).click();
-    const root = page.locator("html");
-    expect(await root.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(await sideways(page)).toBe(0);
     const region = page.getByRole("region", { name: "שורות טאבים" });
     await expect(region).toHaveCount(1);
     await expect(region).toBeVisible();
@@ -175,17 +173,9 @@ test.describe("the performances", () => {
 });
 
 test.describe("a song with words only", () => {
-  test("has no empty bar and no sideways scroll, though its one line is very long", async ({
-    page,
-  }) => {
-    for (const width of [320, 390, 1280]) {
-      await page.setViewportSize({ width, height: 900 });
-      await open(page, await songPath(WORDS_ONLY));
-      const root = page.locator("html");
-      expect(await root.evaluate((el) => el.scrollWidth <= el.clientWidth), `at ${width}`).toBe(
-        true,
-      );
-    }
+  // Its long line and no sideways scroll are `pages.spec.ts`'s (the basketball song).
+  test("has no empty bar", async ({ page }) => {
+    await open(page, await songPath(WORDS_ONLY));
     for (const bar of await page.locator("main h2").all()) {
       const section = bar.locator("xpath=ancestor::section[1]");
       expect((await section.innerText()).trim().length, await bar.innerText()).toBeGreaterThan(
@@ -220,7 +210,7 @@ test.describe("the bars", () => {
   test("the words' bar with the switch is as tall as the others, though the switch is 44px", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.setViewportSize(DESKTOP);
     await open(page, await songPath(FULL));
     const heights = await page
       .locator("#words-heading, #videos-heading, #about-heading")

@@ -67,7 +67,8 @@ it("writes an axe violation as one line with its first place", () => {
 });
 
 describe("problems", () => {
-  const facts = { scrollWidth: 390, clientWidth: 390, headings: 1, repeatedIds: [], widest: "" };
+  // The lines a page's facts give are `sound-page.test.mjs`'s; here, what this check adds.
+  const facts = { over: 0, widest: "", headings: 1, repeatedIds: [], deadLinks: 0 };
   const good = { status: 200, expected: 200, errors: [], facts, axe: [], kb: 20, maxKb: null };
 
   it("has none for a good page", () => {
@@ -78,23 +79,15 @@ describe("problems", () => {
     const bad = {
       status: 500,
       expected: 200,
-      errors: ["boom", "boom"],
-      facts: {
-        ...facts,
-        scrollWidth: 412,
-        widest: "div.wide",
-        headings: 2,
-        repeatedIds: ["a", "b"],
-      },
+      errors: ["error: boom", "error: boom"],
+      facts: { ...facts, headings: 2 },
       axe: ["axe label: 1 place(s), first input"],
       kb: 30.5,
       maxKb: 25,
     };
     expect(problems(bad)).toEqual([
       "status 500, expected 200",
-      "scrolls sideways by 22px: div.wide",
-      "2 h1 headings, expected 1",
-      "repeated ids: a, b",
+      "2 visible h1, expected 1",
       "axe label: 1 place(s), first input",
       "HTML is 30.5 KB gzipped, over --max-kb=25",
       "error: boom",

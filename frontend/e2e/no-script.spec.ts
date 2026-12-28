@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { gamePath, opponentPath, paths, playerPath, songPath } from "./sample";
+import { SAMPLE, songPath } from "./sample";
 
 const games = (page: Page) => page.locator('section[aria-labelledby="games-heading"]');
 
@@ -8,7 +8,7 @@ test.use({ javaScriptEnabled: false });
 
 test.describe("with scripts off", () => {
   test("the skip link takes the reader to the content @smoke", async ({ page }) => {
-    await page.goto(paths.season("football", "1976-77"));
+    await page.goto(SAMPLE.double);
     await page.keyboard.press("Tab");
     await expect(page.locator("a.skip-link")).toBeFocused();
     await page.keyboard.press("Enter");
@@ -16,7 +16,7 @@ test.describe("with scripts off", () => {
   });
 
   test("a player's three views and every row of them show @smoke", async ({ page }) => {
-    await page.goto(await playerPath("football", 8254, "חלוץ"));
+    await page.goto(await SAMPLE.striker());
     await expect(page.getByRole("tablist")).toBeHidden();
     const views = page.locator('[role="tabpanel"]');
     await expect(views).toHaveCount(3);
@@ -32,7 +32,7 @@ test.describe("with scripts off", () => {
   test("an opponent's page shows the whole club's numbers and every game, with no toggle or hint", async ({
     page,
   }) => {
-    await page.goto(await opponentPath("football", 8255));
+    await page.goto(await SAMPLE.twoNameClub());
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     // the toggle, the hint under the balance table and the games' scroll hint do nothing: hidden
     await expect(page.getByRole("group", { name: "סטטיסטיקה לפי שם הקבוצה" })).toBeHidden();
@@ -48,7 +48,7 @@ test.describe("with scripts off", () => {
   test("a boxscore shows both teams' lineups, at any width @smoke", async ({ page }) => {
     for (const width of [390, 1280]) {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto(await gamePath("football", 8254));
+      await page.goto(await SAMPLE.fullGame());
       await expect(page.getByRole("tablist", { name: "בחירת קבוצה" })).toBeHidden();
       await expect(page.getByRole("tabpanel", { name: "מכבי תל אביב" })).toBeVisible();
       await expect(page.getByRole("tabpanel", { name: "מכבי חיפה" })).toBeVisible();
@@ -56,7 +56,7 @@ test.describe("with scripts off", () => {
   });
 
   test("the fold sign is hidden, and the sections stay open", async ({ page, browser }) => {
-    await page.goto(paths.season("football", "1976-77"));
+    await page.goto(SAMPLE.double);
     await expect(
       page.locator('section[aria-labelledby="squad-heading"] > :first-child svg'),
     ).toBeHidden();
@@ -73,7 +73,7 @@ test.describe("with scripts off", () => {
     const context = await browser.newContext({ javaScriptEnabled: true });
     try {
       const scripted = await context.newPage();
-      await scripted.goto(paths.season("football", "1976-77"));
+      await scripted.goto(SAMPLE.double);
       await expect(
         scripted.locator('section[aria-labelledby="squad-heading"] > :first-child svg'),
       ).toBeVisible();
@@ -105,7 +105,7 @@ test.describe("with scripts off", () => {
       await expect(page.getByRole("heading", { name: "העמוד לא נמצא" }), address).toBeVisible();
       await expect(page.getByRole("navigation", { name: "תפריט ראשי" }), address).toBeAttached();
       const main = page.locator("#main-content");
-      for (const href of ["/players", "/songs", "/titles", "/football/seasons/2021-22"]) {
+      for (const href of ["/players", "/songs", "/titles", SAMPLE.newest]) {
         await expect(main.locator(`a[href="${href}"]`), address).toBeVisible();
       }
       await expect(main.getByText("נסו שוב"), address).toHaveCount(0);
@@ -116,7 +116,7 @@ test.describe("with scripts off", () => {
     page,
     browser,
   }) => {
-    await page.goto(await songPath(900001));
+    await page.goto(await songPath(SAMPLE.fullSongId));
     await expect(page.getByRole("switch")).toBeHidden();
     await expect(
       page.locator("#words-heading").locator("xpath=../..").locator("b[dir=ltr]").first(),
@@ -130,7 +130,7 @@ test.describe("with scripts off", () => {
     const context = await browser.newContext({ javaScriptEnabled: true });
     try {
       const scripted = await context.newPage();
-      await scripted.goto(await songPath(900001));
+      await scripted.goto(await songPath(SAMPLE.fullSongId));
       await expect(scripted.getByRole("switch")).toBeVisible();
     } finally {
       await context.close();

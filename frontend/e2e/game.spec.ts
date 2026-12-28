@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { gamePath } from "./sample";
-import { onScreen, open } from "./sound";
+import { gamePath, SAMPLE } from "./sample";
+import { onScreen, open, sideways } from "./sound";
 
 // The football timeline of game 8254: six goals. Each event is a button; its card is drawn
 // only while open (press) or hovered, and is moved so that it is whole inside the strip.
@@ -44,7 +44,7 @@ for (const [width, touch] of [
     }) => {
       const { page, close } = await onScreen(browser, width);
       try {
-        await open(page, await gamePath("football", 8254));
+        await open(page, await SAMPLE.fullGame());
         const buttons = page.locator(BUTTONS);
         const count = await buttons.count();
         expect(count).toBe(6);
@@ -90,35 +90,35 @@ for (const [width, touch] of [
         await close();
       }
     });
-
-    test("Tab moves to the next event and closes the card it leaves", async ({ browser }) => {
-      const { page, close } = await onScreen(browser, width);
-      try {
-        await open(page, await gamePath("football", 8254));
-        const buttons = page.locator(BUTTONS);
-        const first = buttons.first();
-        await first.scrollIntoViewIfNeeded();
-        if (touch) await first.tap();
-        else await first.click();
-        await expect(first.locator("xpath=..")).toHaveAttribute("data-open", "");
-        await page.keyboard.press("Tab");
-        await expect(first.locator("xpath=..")).not.toHaveAttribute("data-open", "");
-        await expect(buttons.nth(1)).toBeFocused();
-        await page.keyboard.press("Enter");
-        await expect(buttons.nth(1).locator("xpath=..")).toHaveAttribute("data-open", "");
-        await page.keyboard.press("Enter");
-        await expect(buttons.nth(1).locator("xpath=..")).not.toHaveAttribute("data-open", "");
-      } finally {
-        await close();
-      }
-    });
   });
 }
+
+// The keyboard moves between events the same at every width: once.
+test("Tab moves to the next event and closes the card it leaves", async ({ browser }) => {
+  const { page, close } = await onScreen(browser, 900);
+  try {
+    await open(page, await SAMPLE.fullGame());
+    const buttons = page.locator(BUTTONS);
+    const first = buttons.first();
+    await first.scrollIntoViewIfNeeded();
+    await first.click();
+    await expect(first.locator("xpath=..")).toHaveAttribute("data-open", "");
+    await page.keyboard.press("Tab");
+    await expect(first.locator("xpath=..")).not.toHaveAttribute("data-open", "");
+    await expect(buttons.nth(1)).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(buttons.nth(1).locator("xpath=..")).toHaveAttribute("data-open", "");
+    await page.keyboard.press("Enter");
+    await expect(buttons.nth(1).locator("xpath=..")).not.toHaveAttribute("data-open", "");
+  } finally {
+    await close();
+  }
+});
 
 test("a press elsewhere closes an open card", async ({ browser }) => {
   const { page, close } = await onScreen(browser, 900);
   try {
-    await open(page, await gamePath("football", 8254));
+    await open(page, await SAMPLE.fullGame());
     const button = page.locator(BUTTONS).first();
     await button.scrollIntoViewIfNeeded();
     await button.click();
@@ -191,10 +191,7 @@ for (const width of [390, 900]) {
         } else {
           await expect(page.getByText("אין עדיין נתוני הרכב")).toBeVisible();
         }
-        const sideways = await page.evaluate(
-          () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
-        );
-        expect(sideways, `${sport} ${wikiPage}: no sideways scroll`).toBe(false);
+        expect(await sideways(page), `${sport} ${wikiPage}: no sideways scroll`).toBe(0);
       }
     } finally {
       await close();

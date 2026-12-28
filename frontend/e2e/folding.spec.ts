@@ -1,9 +1,9 @@
 import { expect, type Page, test } from "@playwright/test";
 import { entries, jump, landing, press, stickBar, toc } from "./contents";
-import { paths } from "./sample";
+import { SAMPLE } from "./sample";
 import { onScreen, open, settled } from "./sound";
 
-const SEASON = paths.season("football", "1976-77");
+const SEASON = SAMPLE.double;
 const SQUAD = 'section[aria-labelledby="squad-heading"] [data-fold]';
 const GAMES = 'section[aria-labelledby="games-heading"] [data-fold]';
 

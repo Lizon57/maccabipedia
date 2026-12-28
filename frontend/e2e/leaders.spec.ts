@@ -3,10 +3,10 @@
 // its 10 official games (the 80% a season page needs to rank a list, T32). Football 2021/22 has 34
 // players who appeared, for the box of a long open list (T97).
 import { expect, type Page, test } from "@playwright/test";
-import { paths } from "./sample";
-import { axeViolations, frames, onScreen, open, UNBUILT_ENTRIES } from "./sound";
+import { SAMPLE } from "./sample";
+import { axeViolations, frames, onScreen, open, PHONE, sideways, UNBUILT_ENTRIES } from "./sound";
 
-const SEASON = paths.season("basketball", "2011-12");
+const SEASON = SAMPLE.statsSeason;
 const BLOCK = 'section[aria-labelledby="leaders-heading"]';
 const tab = (page: Page, name: string) =>
   page.getByRole("tablist", { name: "מסגרות השיאנים" }).getByRole("tab", { name });
@@ -34,7 +34,7 @@ test.describe("the season leaders", () => {
   test("on a phone the last card stops at the page's gutter, not at the window's edge", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setViewportSize(PHONE);
     await open(page, SEASON);
     const panel = page.locator(`${BLOCK} [role="tabpanel"]:not([hidden])`);
     const bar = await page.locator(BLOCK).boundingBox();
@@ -77,7 +77,7 @@ test.describe("the season leaders", () => {
   }) => {
     for (const width of [390, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
-      await open(page, paths.season("football", "2021-22"));
+      await open(page, SAMPLE.newest);
       const appearances = card(page, "הופעות");
       const rows = appearances.locator("ol > li");
       await expect(rows).toHaveCount(7);
@@ -116,7 +116,7 @@ test.describe("the season leaders", () => {
     page.on("request", (request) => {
       if (request.url().includes("/api/")) asked.push(request.url());
     });
-    await open(page, paths.season("football", "2021-22"));
+    await open(page, SAMPLE.newest);
     const appearances = card(page, "הופעות");
     await appearances.getByRole("button", { name: /^הצג הכל/ }).click();
     await expect(appearances.locator("ol > li")).toHaveCount(34);
@@ -161,14 +161,11 @@ test.describe("the season leaders", () => {
   for (const width of [360, 390, 1280]) {
     test(`an open card makes no sideways scroll at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await open(page, paths.season("football", "2021-22"));
+      await open(page, SAMPLE.newest);
       await card(page, "הופעות")
         .getByRole("button", { name: /^הצג הכל/ })
         .click();
-      const over = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      );
-      expect(over).toBe(0);
+      expect(await sideways(page)).toBe(0);
     });
   }
 
@@ -197,10 +194,7 @@ test.describe("the season leaders", () => {
       });
       expect(scrolls).toBe(true);
       expect(crosses).toBe(true);
-      const page_ = await page.evaluate(
-        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
-      );
-      expect(page_).toBe(true);
+      expect(await sideways(page)).toBe(0);
     } finally {
       await close();
     }
@@ -228,7 +222,7 @@ test.describe("the season leaders", () => {
 
   test("a list recorded in too few games is not ranked, and says so", async ({ page }) => {
     // Sample football 1947/48: goals are known in 2 of 4 games, under 80%.
-    await open(page, paths.season("football", "1947-48"));
+    await open(page, SAMPLE.fewFacts);
     await expect(page.getByText("אין מספיק נתונים לדירוג")).toBeVisible();
   });
 

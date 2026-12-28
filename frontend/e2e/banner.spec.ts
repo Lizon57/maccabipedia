@@ -1,13 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { frames, open } from "./sound";
+import { frames, open, screenOptions } from "./sound";
 
 // The photos of the three portals' banner (T125), on a sharp phone; reduced motion, so the banner
 // starts stopped and only a press moves it.
 test.use({
-  viewport: { width: 390, height: 800 },
+  ...screenOptions(390),
   deviceScaleFactor: 3,
-  hasTouch: true,
-  isMobile: true,
   reducedMotion: "reduce",
 });
 

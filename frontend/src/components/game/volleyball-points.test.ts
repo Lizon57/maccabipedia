@@ -30,7 +30,7 @@ describe("VolleyballPoints", () => {
 
   it("lists who did not play with the number, and the coach", () => {
     const out = html();
-    expect(out).toContain("יגור מוטורני (4)");
+    expect(out.replace(/<[^>]+>/g, "")).toContain("לא שיחקו: יגור מוטורני (4), גיא כהן");
     expect(out).toContain("גיא כהן");
     expect(out).toContain("גל גלילי");
   });

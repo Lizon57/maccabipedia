@@ -7,8 +7,8 @@
 //   env: WEB_URL (default http://localhost:3000; not 127.0.0.1, where `next dev` blocks its scripts)
 //   e.g. node scripts/page-check.mjs --out=C:/tmp/shots home football/seasons/2021-22 players/12
 //   ("home" is /; no first slash, because Git Bash turns "/x" into a Windows path)
-// Per page and width: HTTP status, errors in the page, sideways scroll, one h1, repeated ids, axe (WCAG 2.1
-// A and AA). `--max-kb=N` also fails a page whose HTML is over N KB gzipped (T18's page budget).
+// Per page and width: HTTP status, axe, and the rules of `sound-page.mjs` (errors and failed requests,
+// sideways scroll, one visible h1, repeated ids, links to "#"). `--max-kb=N` also fails a page whose HTML is over N KB gzipped (T18's page budget).
 // It looks at any running site (the owner's committed data); the browser tests (`pnpm e2e`) are
 // the guard on the sample. Runs in the installed Chrome through Playwright, never a download.
 // Exit code: 0 all pass, 1 a check failed, 2 wrong usage.
@@ -20,15 +20,13 @@ import { chromium } from "@playwright/test";
 import { PAGES } from "./page-limits.mjs";
 import { gzipKb, runSpeed } from "./page-speed.mjs";
 import { runSeasonSize } from "./season-size.mjs";
+import { AXE_TAGS, factLines, readFacts, screenOptions, watchErrors } from "./sound-page.mjs";
 
 export { gzipKb };
 
 const DEFAULT_WIDTHS = [390, 1280];
 /** Pages open at once: the dev server renders each request, so more is not faster. */
 const AT_ONCE = 4;
-/** Below this width a page is opened as on a phone (the content's switch, D80). */
-const PHONE_BELOW = 768;
-const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
 export function parseArgs(args) {
   const options = {
@@ -82,69 +80,21 @@ export function axeLine(violation) {
 export function problems({ status, expected, errors, facts, axe, kb, maxKb }) {
   const lines = [];
   if (status !== expected) lines.push(`status ${status}, expected ${expected}`);
-  if (facts.scrollWidth > facts.clientWidth) {
-    const by = facts.scrollWidth - facts.clientWidth;
-    lines.push(`scrolls sideways by ${by}px${facts.widest ? `: ${facts.widest}` : ""}`);
-  }
-  if (facts.headings !== 1) lines.push(`${facts.headings} h1 headings, expected 1`);
-  if (facts.repeatedIds.length > 0) lines.push(`repeated ids: ${facts.repeatedIds.join(", ")}`);
+  lines.push(...factLines(facts));
   for (const line of axe) lines.push(line);
   if (maxKb !== null && kb > maxKb) lines.push(`HTML is ${kb} KB gzipped, over --max-kb=${maxKb}`);
-  for (const error of new Set(errors)) lines.push(`error: ${error.slice(0, 300)}`);
+  lines.push(...new Set(errors));
   return lines;
 }
 
-/** Runs in the page. Sideways scroll in RTL goes to the left, so both sides count. */
-function readFacts() {
-  const root = document.documentElement;
-  const ids = [...document.querySelectorAll("[id]")].map((element) => element.id);
-  const visible = [...document.querySelectorAll("h1")].filter((h1) => h1.checkVisibility());
-  let widest = "";
-  if (root.scrollWidth > root.clientWidth) {
-    let most = 0;
-    for (const element of document.querySelectorAll("body *")) {
-      const box = element.getBoundingClientRect();
-      const over = Math.max(-box.left, box.right - root.clientWidth);
-      if (box.width > 0 && over > most) {
-        most = over;
-        widest = `${element.localName}.${element.getAttribute("class") ?? ""}`;
-      }
-    }
-  }
-  return {
-    scrollWidth: root.scrollWidth,
-    clientWidth: root.clientWidth,
-    headings: visible.length,
-    repeatedIds: [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))],
-    widest,
-  };
-}
-
 async function checkPage(browser, web, options, { pagePath, width }) {
-  const phone = width < PHONE_BELOW;
   const context = await browser.newContext({
-    viewport: { width, height: phone ? 844 : 900 },
+    ...screenOptions(width),
     deviceScaleFactor: options.scale,
-    isMobile: phone,
-    hasTouch: phone,
   });
   const page = await context.newPage();
-  const errors = [];
-  page.on("pageerror", (error) => errors.push(error.message.split("\n")[0]));
-  page.on("console", (message) => {
-    // A failed load is reported by its response below, with the address.
-    if (message.type() === "error" && !message.text().startsWith("Failed to load resource")) {
-      errors.push(message.text());
-    }
-  });
-  page.on("response", (response) => {
-    if (response.status() >= 400) {
-      // The page asked for a 404 or 503: its own address is not an error.
-      if (response.request().resourceType() !== "document") {
-        errors.push(`${response.status()} ${response.url()}`);
-      }
-    }
-  });
+  // The page may be asked for as a 404 or 503 (`--status`): its own answer is not an error.
+  const errors = watchErrors(page, { ownStatus: true });
   try {
     const response = await page.goto(new URL(pagePath, web).href, { timeout: 30_000 });
     await page.evaluate(() => document.fonts.ready);
@@ -164,7 +114,7 @@ async function checkPage(browser, web, options, { pagePath, width }) {
     return problems({
       status: response?.status() ?? 0,
       expected: options.status,
-      errors,
+      errors: errors(),
       facts,
       axe: violations.map(axeLine),
       kb,

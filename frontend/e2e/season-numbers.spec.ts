@@ -2,14 +2,13 @@
 // 1947/48 (one kind, no card ever recorded), basketball 2011/12 (a kind with no box) and 1976/77
 // (every stat left out, four kinds). tests/api/test_sample_app.py has the numbers by hand.
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { axeViolations, open, ready } from "./sound";
+import { SAMPLE } from "./sample";
+import { axeViolations, open, PHONE, ready, sideways } from "./sound";
 
 const SECTION = 'section[aria-labelledby="numbers-heading"]';
 const tab = (page: Page, name: string) =>
   page.getByRole("tablist", { name: "מסגרות המספרים" }).getByRole("tab", { name });
 const panel = (page: Page) => page.locator(`${SECTION} [role="tabpanel"]:not([hidden])`);
-const sideways = (page: Page) =>
-  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 /** How far a bar's mark is from the bar's middle (px). */
 const markOffCentre = (split: Locator) =>
   split.evaluate((element) => {
@@ -23,7 +22,7 @@ const markOffCentre = (split: Locator) =>
 
 test.describe("the season numbers", () => {
   test("stand under the collectibles and above the squad @smoke", async ({ page }) => {
-    await open(page, "/football/seasons/1976-77");
+    await open(page, SAMPLE.double);
     const ids = await page.evaluate(() =>
       [...document.querySelectorAll("main section[aria-labelledby]")].map((s) =>
         s.getAttribute("aria-labelledby"),
@@ -38,7 +37,7 @@ test.describe("the season numbers", () => {
   test("tabs change the cards, the cup shows its cards, the league has too few", async ({
     page,
   }) => {
-    await open(page, "/football/seasons/1976-77");
+    await open(page, SAMPLE.double);
     await expect(tab(page, "כל הרשמיים")).toHaveAttribute("aria-selected", "true");
     await expect(panel(page)).toContainText("9 משחקים");
     // Cards are known in 3 of 9 games: a dash and the note
@@ -49,7 +48,7 @@ test.describe("the season numbers", () => {
   });
 
   test("Back keeps the tab that was open", async ({ page }) => {
-    await open(page, "/football/seasons/1976-77");
+    await open(page, SAMPLE.double);
     await tab(page, "גביע").click();
     const game = page.locator('a[href^="/football/games/"]').first();
     await game.evaluate((link) => (link as HTMLAnchorElement).click());
@@ -60,14 +59,14 @@ test.describe("the season numbers", () => {
   });
 
   test("a season with one kind has no tabs and says no card was recorded", async ({ page }) => {
-    await open(page, "/football/seasons/1947-48");
+    await open(page, SAMPLE.fewFacts);
     await expect(page.getByRole("tablist", { name: "מסגרות המספרים" })).toHaveCount(0);
     await expect(page.locator(SECTION)).toContainText("כרטיסים לא נרשמו העונה");
     await expect(page.locator(SECTION)).toContainText("4 משחקים");
   });
 
   test("a kind with no stats of its own has no box, only a note", async ({ page }) => {
-    await open(page, "/basketball/seasons/2011-12");
+    await open(page, SAMPLE.statsSeason);
     await expect(panel(page)).toContainText("* אסיסטים, ריבאונדים");
     await tab(page, "בינלאומי").click();
     await expect(panel(page)).toContainText("אין מספיק נתונים:");
@@ -77,8 +76,8 @@ test.describe("the season numbers", () => {
   test("a season that left every stat out shows only the cards, with no sideways scroll at 360", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 360, height: 800 });
-    await open(page, "/basketball/seasons/1976-77");
+    await page.setViewportSize({ width: 360, height: PHONE.height });
+    await open(page, SAMPLE.manyTables);
     await expect(
       page.getByRole("tablist", { name: "מסגרות המספרים" }).getByRole("tab"),
     ).toHaveCount(4);
@@ -94,7 +93,7 @@ test.describe("the season numbers", () => {
   test("football is one row on a desktop, its ratio one bar with a mark in the middle", async ({
     page,
   }) => {
-    await open(page, "/football/seasons/1976-77");
+    await open(page, SAMPLE.double);
     await tab(page, "גביע").click();
     const card = panel(page).locator("h3", { hasText: "מאזן" }).locator("xpath=../..");
     const box = panel(page).locator("ul", { hasText: "צהובים" });
@@ -114,7 +113,7 @@ test.describe("the season numbers", () => {
   test("basketball is one row on a desktop too, its box three numbers to a line", async ({
     page,
   }) => {
-    await open(page, "/basketball/seasons/2011-12");
+    await open(page, SAMPLE.statsSeason);
     const top = async (of: Locator) => (await of.boundingBox())?.y ?? Number.NaN;
     const card = panel(page).locator("h3", { hasText: "מאזן" }).locator("xpath=../..");
     const box = panel(page).locator("ul", { hasText: "ריבאונדים" });
@@ -141,14 +140,14 @@ test.describe("the season numbers", () => {
       page
         .locator(`${SECTION} h3:visible`, { hasText: "מאזן" })
         .locator("xpath=../following-sibling::div[1]");
-    await open(page, "/volleyball/seasons/1976-77");
+    await open(page, SAMPLE.unknownNumbers);
     expect(await markOffCentre(bar())).toBeLessThan(1);
-    await open(page, "/football/seasons/1976-77");
+    await open(page, SAMPLE.double);
     await expect(bar().locator("> span")).toHaveCount(0);
   });
 
   test("have no accessibility finding", async ({ page }) => {
-    await open(page, "/football/seasons/1976-77");
+    await open(page, SAMPLE.double);
     expect(await axeViolations(page)).toEqual([]);
   });
 });

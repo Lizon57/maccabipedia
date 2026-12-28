@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { playerPath } from "./sample";
+import { playerPath, SAMPLE } from "./sample";
 import { open } from "./sound";
 
 // The sample's players (`backend/tests/sample.py`, `sample_albums.py`, `sample_songs.py`): `חלוץ` has
@@ -20,14 +20,11 @@ async function tiles(page: Page) {
   return boxes;
 }
 
-const noScroll = (page: Page) =>
-  page.locator("html").evaluate((root) => root.scrollWidth <= root.clientWidth);
-
 test.describe("the song and album tiles", () => {
   test("the title says what the row holds, and the song tile opens the song page", async ({
     page,
   }) => {
-    await open(page, await playerPath("football", STRIKER_GAME, "חלוץ"));
+    await open(page, await SAMPLE.striker());
     await expect(page.locator(STRIPE)).toHaveText("מהיציע והאלבום");
     const link = page.getByRole("link", { name: /שיר השחקן · 1 מתוך 2/ });
     await expect(link).toHaveCount(1);
@@ -37,11 +34,9 @@ test.describe("the song and album tiles", () => {
   });
 
   for (const width of [320, 390, 768, 1280]) {
-    test(`song, stickers and photos in order, no overlap and no sideways scroll at ${width}`, async ({
-      page,
-    }) => {
+    test(`song, stickers and photos in order, no overlap at ${width}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await open(page, await playerPath("football", STRIKER_GAME, "חלוץ"));
+      await open(page, await SAMPLE.striker());
       const [song, stickers, photos] = await tiles(page);
       if (song === undefined || stickers === undefined || photos === undefined) {
         throw new Error("three tiles are expected");
@@ -59,7 +54,6 @@ test.describe("the song and album tiles", () => {
       }
       expect(stickers.x).toBeGreaterThan(photos.x); // RTL: stickers first, on the right
       expect(Math.abs(stickers.height - photos.height)).toBeLessThan(2);
-      expect(await noScroll(page)).toBe(true);
     });
   }
 
@@ -90,7 +84,7 @@ test.describe("the song and album tiles", () => {
   });
 
   test("a player with nothing has no section", async ({ page }) => {
-    await open(page, await playerPath("basketball", 52229, "שחקן 2"));
+    await open(page, await SAMPLE.barePlayer());
     await expect(page.locator(STRIPE)).toHaveCount(0);
   });
 });
@@ -122,7 +116,7 @@ test.describe("the career", () => {
   });
 
   test("a kind of competition starts closed and opens its competitions", async ({ page }) => {
-    await open(page, await playerPath("football", STRIKER_GAME, "חלוץ"));
+    await open(page, await SAMPLE.striker());
     await page.getByRole("tab", { name: "לפי מסגרת" }).click();
     const rows = view(page).locator("tbody tr").filter({ visible: true });
     const openers = view(page).getByRole("button", { name: /^פירוט המפעלים/ });
@@ -137,7 +131,7 @@ test.describe("the career", () => {
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 });
-      await open(page, await playerPath("football", STRIKER_GAME, "חלוץ"));
+      await open(page, await SAMPLE.striker());
       for (const tab of ["לפי עונה", "לפי מסגרת", "לפי יריבה"]) {
         await page.getByRole("tab", { name: tab }).click();
         const over = await view(page)

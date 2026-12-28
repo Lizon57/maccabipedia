@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { DataTable, Td, Th } from "@/components/ui/data-table";
 import { NameLink } from "@/components/ui/name-link";
+import { NamesLine } from "@/components/ui/names-line";
 import { NoteRef } from "@/components/ui/notes/note-ref";
 import { SectionCard } from "@/components/ui/section-card";
 import { Tabs } from "@/components/ui/tabs";
@@ -135,17 +136,14 @@ function SideTable({ side, at }: { side: VolleyballSide; at: NoteNumbers }) {
 function SideNotes({ side }: { side: VolleyballSide }) {
   if (side.notPlayed.length === 0) return null;
   return (
-    <p className={styles.note}>
-      לא שיחקו:{" "}
-      {side.notPlayed.map((p, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: the same name can repeat; the list never reorders
-        <span key={i}>
-          {i > 0 ? ", " : null}
-          <Name name={p.name} placeholder={p.placeholder} href={p.href} />
-          {p.number === null ? null : ` (${p.number})`}
-        </span>
-      ))}
-    </p>
+    <NamesLine
+      label="לא שיחקו"
+      items={side.notPlayed.map((p) => ({
+        name: p.placeholder ? <ValueOrUnknown value={null} /> : p.name,
+        href: p.placeholder ? null : p.href,
+        after: p.number === null ? null : `(${p.number})`,
+      }))}
+    />
   );
 }
 

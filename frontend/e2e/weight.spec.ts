@@ -3,7 +3,7 @@ import path from "node:path";
 import { gzipSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
 import { WEIGHT_KB } from "../scripts/page-limits.mjs";
-import { gamePath, opponentPath, playerPath, songPath } from "./sample";
+import { SAMPLE, songPath } from "./sample";
 import { frames, open } from "./sound";
 
 // What a page weighs and how long the browser keeps its pictures (T76), and that its links ask for
@@ -34,13 +34,13 @@ const PAGES: Record<string, () => Promise<string>> = {
   songs: async () => "/songs",
   titles: async () => "/titles",
   cabinet: async () => "/basketball/titles",
-  song: () => songPath(900001),
-  season: async () => "/football/seasons/2021-22",
+  song: () => songPath(SAMPLE.fullSongId),
+  season: async () => SAMPLE.newest,
   players: async () => "/players?tab=all",
   playersLeaders: async () => "/players?tab=leaders",
-  game: () => gamePath("football", 8254),
-  opponent: () => opponentPath("football", 8254),
-  player: () => playerPath("football", 8254, "חלוץ"),
+  game: SAMPLE.fullGame,
+  opponent: SAMPLE.oneNameClub,
+  player: SAMPLE.striker,
 };
 
 test.describe("scripts and styles of a page", () => {
@@ -114,7 +114,7 @@ test.describe("pictures are kept by the browser", () => {
   test("pages, answers and a missing picture are not kept as pictures", async ({ baseURL }) => {
     for (const address of [
       "/songs",
-      await songPath(900001),
+      await songPath(SAMPLE.fullSongId),
       "/api/sports",
       "/songs/banner/nothing-here.webp",
       "/songs/nothing-here.webp",

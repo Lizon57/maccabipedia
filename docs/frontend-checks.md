@@ -1,6 +1,6 @@
 # Front-end checks
 
-Running and checking the site. How it is built: `frontend.md`.
+How the site is built: `frontend.md`.
 
 ## Dev loop (D84)
 
@@ -21,18 +21,19 @@ Running and checking the site. How it is built: `frontend.md`.
 
 - **One spec** against running servers: `pnpm dev --sample --low-memory`, then `pnpm e2e <spec>` from `frontend/` (`WEB_URL`: `127.0.0.1:3000`, `localhost` for `next dev`). `global-setup.mjs` stops the run unless the API behind the web is the sample, on this checkout's contract (D85).
 - **`outage.spec.ts`** (production build, else skipped): a second `next start` behind a stand-in API; waits out the gate's 1 s and 5 s memories.
-- **`large-text.spec.ts`:** font set by CDP `Page.setFontSizes`; `html { font-size }` does not move `@media`. A new page type adds a line to its `TARGETS`.
+- **`large-text.spec.ts`:** font set by CDP `Page.setFontSizes`; `html { font-size }` does not move `@media`.
+- **`e2e/targets.ts`** is the one list of pages: a new page type adds its line.
 
 **Not guarded:** a real phone, screen reader, non-Chrome, text geometry.
 
 ## Page check (D118, D125)
 
-`node scripts/page-check.mjs --out=C:/tmp/shots home players/12` looks at **any** running site, the committed data included: per page and width status, errors, scroll, one `h1`, axe.
+`node scripts/page-check.mjs --out=C:/tmp/shots home players/12` looks at **any** running site: status, axe and the rules of `scripts/sound-page.mjs`, which the browser tests share; a new rule goes there.
 
 ## Speed check and weight (T76, D158, D159)
 
 - **`pnpm dev --then speed`** (repo root): production build, pages of the committed data (`page-limits.mjs`) on a simulated slow phone (CPU 4x, 1.6 Mbps, 150 ms; pixel ratio 3, as nearly every phone), first and repeat visit; 2 minutes, **run alone**. Limits: `page-limits.mjs`. Layout shift is seen without scrolling only; times are printed, not limited (they jump 2 to 3 times between runs), but an LCP that is late twice.
-- **Tried and left out (T125):** `experimental.cssChunking: graph` (4 to 12 KB less CSS, 3 to 6 more files, first paint no better); song stills as WebP (15%).
+- **Tried and left out (T125):** `experimental.cssChunking: graph` (first paint no better); song stills as WebP (15%).
 - **`e2e/weight.spec.ts`** (gate, CI): script and style KB, picture header.
 - **Picture cache:** 30 days plus `stale-while-revalidate`, only root files and `songs|players|titles/<folder>/<file>`. **Trap:** a rule by ending alone also kept a missing `/songs/x.webp` (404) 30 days.
 

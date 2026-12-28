@@ -1,8 +1,8 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { paths, playerPath, songPage, songPath } from "./sample";
-import { open, ready, settled, wheel } from "./sound";
+import { SAMPLE, songPage, songPath } from "./sample";
+import { DESKTOP, open, ready, settled, wheel } from "./sound";
 
-const SEASON = paths.season("football", "1976-77");
+const SEASON = SAMPLE.double;
 // The season also has the leaders, whose tabs carry the same words.
 const games = (page: Page) => page.locator('section[aria-labelledby="games-heading"]');
 
@@ -63,7 +63,7 @@ test.describe("Back and Forward", () => {
   }
 
   test("from a player's season row keep the open seasons and the place", async ({ page }) => {
-    await open(page, await playerPath("football", 8254, "חלוץ"));
+    await open(page, await SAMPLE.striker());
     const openers = page.getByRole("button", { name: /^פירוט לפי מסגרת/ });
     const first = openers.first();
     const second = openers.nth(1);
@@ -95,13 +95,13 @@ test.describe("Back and Forward", () => {
 });
 
 test("a player's chosen view is still chosen after a menu link and Back", async ({ page }) => {
-  const player = await playerPath("football", 8254, "חלוץ");
+  const player = await SAMPLE.striker();
   await open(page, player);
   const byCompetition = page.getByRole("tab", { name: "לפי מסגרת" });
   await byCompetition.click();
   await expect(byCompetition).toHaveAttribute("aria-selected", "true");
   // Away by a link of the menu (a new visit), then Back.
-  const season = paths.season("football", "2021-22");
+  const season = SAMPLE.newest;
   await page.locator("header summary", { hasText: "מכבי תל אביב" }).first().click();
   await page
     .getByRole("navigation", { name: "תפריט ראשי" })
@@ -120,7 +120,7 @@ test("a player's chosen view is still chosen after a menu link and Back", async 
 });
 
 test("the career's second view keeps the place of its table after Back (T77)", async ({ page }) => {
-  const player = await playerPath("football", 8254, "חלוץ");
+  const player = await SAMPLE.striker();
   const shrink = () =>
     page.addStyleTag({
       content: "section[aria-label='לפי מסגרת'] { max-block-size: 70px !important; }",
@@ -135,7 +135,7 @@ test("the career's second view keeps the place of its table after Back (T77)", a
   const kept = await region.evaluate((el) => el.scrollTop);
   expect(kept).toBeGreaterThan(0);
   await settled(page);
-  const season = paths.season("football", "2021-22");
+  const season = SAMPLE.newest;
   await page.locator("header summary", { hasText: "מכבי תל אביב" }).first().click();
   await page
     .getByRole("navigation", { name: "תפריט ראשי" })
@@ -191,7 +191,7 @@ test.describe("a new visit and a reload start open", () => {
       .getByRole("link")
       .last()
       .click();
-    await expect(page).toHaveURL(/1993-94$/);
+    await expect(page).toHaveURL(new RegExp(`${SAMPLE.older}$`));
     // The old page's `data-hydrated` stays through a link: wait for the new season's heading.
     await expect(page.getByRole("heading", { level: 1 })).toContainText("עונת 1993/94");
     await page
@@ -211,7 +211,7 @@ test.describe("a new visit and a reload start open", () => {
 test.describe("Back after a link to a place on the page", () => {
   /** Away by a link of the menu (a router link, a new visit), to a page with another h1. */
   async function leaveBySiteLink(page: Page): Promise<void> {
-    const other = paths.season("football", "2021-22");
+    const other = SAMPLE.newest;
     await page.locator("header summary", { hasText: "מכבי תל אביב" }).first().click();
     await page
       .getByRole("navigation", { name: "תפריט ראשי" })
@@ -225,7 +225,7 @@ test.describe("Back after a link to a place on the page", () => {
   test("the skip link: Back brings the season page back, not only its address", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.setViewportSize(DESKTOP);
     await open(page, SEASON);
     const title = await page.getByRole("heading", { level: 1 }).innerText();
     await page.keyboard.press("Tab");
@@ -249,11 +249,11 @@ test.describe("Back after a link to a place on the page", () => {
   test("a song opened at one of its notes: Back brings the song back at the note", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
-    const song = await songPage(900001);
+    await page.setViewportSize(DESKTOP);
+    const song = await songPage(SAMPLE.fullSongId);
     const note = song.line_notes[0]?.number;
     expect(note, "the sample's first song has a note").toBeDefined();
-    const address = `${await songPath(900001)}#note-${note}`;
+    const address = `${await songPath(SAMPLE.fullSongId)}#note-${note}`;
     await open(page, address);
     const title = await page.getByRole("heading", { level: 1 }).innerText();
     await expect(page.locator(`#note-${note}`)).toBeInViewport();

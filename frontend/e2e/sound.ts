@@ -1,7 +1,24 @@
-// What every page of the site must be, whatever it shows (T17): answers 200, no error and no
-// failed request, no sideways scroll to either side, one visible h1, no dead `#` link.
+// What every page of the site must be, whatever it shows (T17): answers 200 and is sound by the
+// rules of `scripts/sound-page.mjs`, which `page-check.mjs` checks too.
 import AxeBuilder from "@axe-core/playwright";
 import { type Browser, expect, type Page } from "@playwright/test";
+import {
+  AXE_TAGS,
+  factLines,
+  readFacts,
+  screenOptions,
+  sidewaysOverflow,
+  watchErrors,
+} from "../scripts/sound-page.mjs";
+
+export { screenOptions, watchErrors };
+
+/** The two screens of a test with no reason for a size of its own. */
+export const PHONE = screenOptions(390).viewport;
+export const DESKTOP = screenOptions(1280).viewport;
+
+/** By how many pixels the page scrolls sideways, as it is now (0: it does not). */
+export const sideways = (page: Page): Promise<number> => page.evaluate(sidewaysOverflow);
 
 /** Wait until the page's scripts run (`data-hydrated`, set by the header): a click before that
  * does nothing. Then wait for the fonts, so boxes are measured after the text has its shape. */
@@ -25,63 +42,10 @@ export async function open(page: Page, path: string): Promise<number> {
   return response?.status() ?? 0;
 }
 
-/** Runs in the page. Sideways overflow in RTL goes to the left: both sides count. */
-function readFacts() {
-  const root = document.documentElement;
-  const visibleH1 = [...document.querySelectorAll("h1")].filter((h1) => h1.checkVisibility());
-  let widest = "";
-  if (root.scrollWidth > root.clientWidth) {
-    let most = 0;
-    for (const element of document.querySelectorAll("body *")) {
-      const box = element.getBoundingClientRect();
-      const over = Math.max(-box.left, box.right - root.clientWidth);
-      if (box.width > 0 && over > most) {
-        most = over;
-        widest = `${element.localName}.${element.getAttribute("class") ?? ""}`;
-      }
-    }
-  }
-  return {
-    scrollWidth: root.scrollWidth,
-    clientWidth: root.clientWidth,
-    headings: visibleH1.length,
-    deadLinks: document.querySelectorAll('a[href="#"]').length,
-    widest,
-  };
-}
-
-/** Collects the page's errors from now on; call before `goto`. */
-export function watchErrors(page: Page): () => string[] {
-  const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(`error: ${error.message}`));
-  page.on("console", (message) => {
-    // A failed load is reported below with its address, which this line lacks.
-    if (message.type() === "error" && !message.text().startsWith("Failed to load resource")) {
-      errors.push(`console: ${message.text()}`);
-    }
-  });
-  page.on("requestfailed", (request) =>
-    errors.push(`failed: ${request.url()} ${request.failure()?.errorText}`),
-  );
-  page.on("response", (response) => {
-    if (response.status() >= 400) {
-      errors.push(`${response.status()} ${response.url()}`);
-    }
-  });
-  return () => errors;
-}
-
 /** The problems of the page as it is open now, as lines; none is a sound page. */
 export async function problems(page: Page, errors: () => string[]): Promise<string[]> {
   const facts = await page.evaluate(readFacts);
-  const lines = [...errors()];
-  if (facts.scrollWidth > facts.clientWidth) {
-    const by = facts.scrollWidth - facts.clientWidth;
-    lines.push(`scrolls sideways by ${by}px: ${facts.widest}`);
-  }
-  if (facts.headings !== 1) lines.push(`${facts.headings} visible h1, expected 1`);
-  if (facts.deadLinks > 0) lines.push(`${facts.deadLinks} links to "#"`);
-  return lines;
+  return [...errors(), ...factLines(facts)];
 }
 
 /** Open a page and expect it sound. `viewport` and the like are the test's own business. */
@@ -128,7 +92,7 @@ export async function axeViolations(
   only?: string,
 ): Promise<string[]> {
   await stillPage(page);
-  const builder = new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]);
+  const builder = new AxeBuilder({ page }).withTags(AXE_TAGS);
   const { violations } = await (only === undefined ? builder : builder.include(only)).analyze();
   const lines: string[] = [];
   for (const v of violations) {
@@ -169,19 +133,12 @@ export async function wheel(page: Page, deltaY: number): Promise<void> {
 
 /** The widths the site is checked at; under 768 a page is opened as on a phone (D80). */
 export const WIDTHS = [320, 390, 768, 1024, 1280, 1440] as const;
-const PHONE_BELOW = 768;
 
-/** A page of its own at a width: a phone below 768 (touch, no scrollbar taking room). Close the
- * returned context when done. */
+/** A page of its own at a width, as `screenOptions` says. Close the returned context when done. */
 export async function onScreen(
   browser: Browser,
   width: number,
 ): Promise<{ page: Page; close: () => Promise<void> }> {
-  const phone = width < PHONE_BELOW;
-  const context = await browser.newContext({
-    viewport: { width, height: phone ? 844 : 900 },
-    hasTouch: phone,
-    isMobile: phone,
-  });
+  const context = await browser.newContext(screenOptions(width));
   return { page: await context.newPage(), close: () => context.close() };
 }
