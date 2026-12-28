@@ -39,6 +39,7 @@
   --color-border-top-scorer: var(--yellow-600);
   --color-border-inverse: var(--blue-500);
   --color-border-inverse-soft: var(--blue-700);
+  --color-border-on-brand: var(--blue-400); /* a thin line on the brand blue */
   --color-border-inverse-strong: var(--white);
 
   --color-focus: var(--yellow-500);

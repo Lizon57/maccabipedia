@@ -22,8 +22,8 @@
   --disc-size: var(--disc-size-phone);
   --disc-border: var(--disc-border-phone);
   --symbol-size: var(--symbol-size-header-phone);
-  /* The yellow line. On a page with a table of contents its bar stands right under the header: the
-     line is then the reader's progress (--page-read, 0 to 1, set by use-page-toc.ts). */
+  /* The yellow line. While the bar of a table of contents stands right under the header, the line is
+     the reader's progress (--page-read, 0 to 1, and data-reading, set by use-page-toc.ts). */
   --line: linear-gradient(
     to left,
     var(--color-border-accent) calc(var(--page-read, 1) * 100%),
@@ -32,6 +32,9 @@
   /* What turns slim (the rule below): the line under row 1, how much of the bottom is cut, and
      which parts show. */
   --row-1-line: none;
+  --row-1-line-at: calc(var(--row-1) - var(--header-line));
+  --row-1-edge: none;
+  --logo-at: 0px;
   --cut: -100lvh; /* nothing cut: the open menu hangs under the header */
   --full-visibility: visible;
   --full-opacity: 1;
@@ -50,7 +53,8 @@
   column-gap: var(--space-1);
   /* Row 1 blue, row 2 (the chips) navy, as in mockup E phone. */
   background:
-    var(--row-1-line) 0 calc(var(--row-1) - var(--header-line)) / 100% var(--header-line) no-repeat,
+    var(--row-1-line) 0 var(--row-1-line-at) / 100% var(--header-line) no-repeat,
+    var(--row-1-edge) 0 calc(var(--row-1) - 1px) / 100% 1px no-repeat,
     linear-gradient(
       to bottom,
       var(--color-bg-brand) var(--row-1),
@@ -74,9 +78,20 @@
   --disc-transform: scale(0.6);
 }
 
+/* The progress runs along the window's top edge, over the menu (T104): the logo keeps clear of it,
+   and a thin line parts the menu from the contents bar, both blue. The desktop header draws its
+   line under the menu row and is not touched by this. */
+@media screen {
+  .header[data-slim][data-reading]:not(:has(nav[data-open="true"])) {
+    --row-1-line-at: 0px;
+    --row-1-edge: linear-gradient(var(--color-border-on-brand) 0 0);
+    --logo-at: var(--header-line);
+  }
+}
+
 .logo {
   position: absolute;
-  inset-block-start: 0;
+  inset-block-start: var(--logo-at);
   inset-inline-start: var(--space-3);
   display: flex;
   align-items: center;

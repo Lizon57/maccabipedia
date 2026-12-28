@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { stickBar } from "./contents";
 import { gamePath, paths } from "./sample";
 import { expectSound, open, settled, wheel } from "./sound";
 
@@ -241,6 +242,28 @@ test.describe("the header on a phone", () => {
     await page.evaluate(() => window.scrollTo(0, 900));
     await expect(header).toHaveAttribute("data-slim", "");
     await expect(page.getByText("מכביפדיה", { exact: true })).toBeHidden();
+  });
+
+  test("the reading progress runs along the window's top, over the menu, while the contents bar shows", async ({
+    page,
+  }) => {
+    await open(page, paths.season("football", "1976-77"));
+    // The yellow line is the first layer of the header's ground: where it is drawn, and the logo.
+    const drawn = () =>
+      page.locator(HEADER).evaluate((header) => ({
+        line: getComputedStyle(header).backgroundPosition.split(",")[0]?.trim(),
+        logo: header.querySelector("img")?.closest("a")?.getBoundingClientRect().top ?? -1,
+      }));
+    await page.evaluate(() => window.scrollTo(0, 60));
+    await expect(page.locator(HEADER)).toHaveAttribute("data-slim", "");
+    expect((await drawn()).line).toBe("0px 50px");
+
+    await stickBar(page);
+    await expect.poll(async () => (await drawn()).line).toBe("0px 0px");
+    expect((await drawn()).logo).toBeGreaterThanOrEqual(4);
+
+    await page.evaluate(() => window.scrollTo(0, 60));
+    await expect.poll(async () => (await drawn()).line).toBe("0px 50px");
   });
 
   test("the drawer opens the current section, else the first, with no sideways scroll", async ({

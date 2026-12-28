@@ -9,7 +9,8 @@ const REST_MS = 150;
 /** The `<header>` element. It stays at the top of the window, and says by `data-slim` that the
  * reader has left the page's top and by `data-up` that they are scrolling back up; what changes, and
  * how, is all in the CSS. The header keeps its full room in the page either way, so nothing below it
- * moves. `data-read-line`: the table of contents draws the reader's progress in its yellow line. */
+ * moves. `data-read-line`: the table of contents draws the reader's progress in its yellow line, and
+ * says by `data-reading` that it does. */
 export function HeaderFrame({ className, children }: { className?: string; children: ReactNode }) {
   const [state, setState] = useState({ slim: false, up: false });
   useEffect(() => {

@@ -17,7 +17,7 @@ type Props = {
  * page. Native `<details>` all through, so without scripts the bar reads "תוכן עניינים", opens the
  * full list, and every link works. With scripts the open state is held here: the click is taken
  * over, so a choice, a tap outside or Escape can close it. The reader's progress is
- * the header's yellow line, right above the bar. */
+ * the header's yellow line, at the window's top edge. */
 export function TocBar({ parts, current, onJump, onTop }: Props) {
   const [open, setOpen] = useState(false);
   // Which parts are open: fixed when the list opens (to the current part), then changed only by the

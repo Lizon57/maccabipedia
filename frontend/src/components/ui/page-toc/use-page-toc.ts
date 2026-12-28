@@ -93,6 +93,7 @@ export function usePageToc(
         const range = Math.max(1, box.height - window.innerHeight);
         const progress = Math.min(1, Math.max(0, -box.top / range));
         // The header's yellow line shows it, only while the bar stands under the header.
+        line?.toggleAttribute("data-reading", isStuck);
         if (isStuck) line?.style.setProperty("--page-read", progress.toFixed(4));
         else line?.style.removeProperty("--page-read");
       }
@@ -158,6 +159,7 @@ export function usePageToc(
     schedule();
     return () => {
       cancelAnimationFrame(frame);
+      line?.removeAttribute("data-reading");
       line?.style.removeProperty("--page-read");
       observer.disconnect();
       document.removeEventListener("click", onTabInput, true);

@@ -107,6 +107,7 @@ const decorative: [string, string, number][] = [
   ["result-plain-border-inverse", "color-bg-inverse", 2.4],
   ["color-border-inverse-soft", "color-bg-inverse", 1.5],
   ["color-border-inverse-soft", "color-bg-inverse-raised", 1.4],
+  ["color-border-on-brand", "color-bg-brand", 1.5],
   ["color-border-goal-label", "color-bg-goal-label", 1.5],
   ["color-border-top-scorer", "color-bg-surface", 1.5],
   ["color-bg-level", "color-bg-surface", 1.6],

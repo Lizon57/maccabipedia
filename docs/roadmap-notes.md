@@ -67,12 +67,14 @@ Only the owner edits the wiki; a fix arrives with the next export.
 - **Shown today:** `lib/season/hero.ts` (per sport, official games), `lib/game/hero.ts` (the same in all three), `lib/player/model.ts` (per sport; a goalkeeper has his own), `lib/opponent/model.ts` (follows the chosen name; basketball and volleyball show draws only if any).
 - A goalkeeper's bar leaves out "בהרכב" and "רשתות נקיות" when no lineup says who started (D165).
 
-## T104 Reading progress above the menu
-- Asked by the owner on 2026-12-27. Today the line is the header's own bottom border, on pages with a contents list only (`--page-read`, `site-header.module.css`, `use-page-toc.ts`).
-
 ## T70 Tab icon
 
 The full logo is unreadable at tab size: show the owner its star (needs a third place in D78) or a yellow "מ" on blue. Then drop the favicon exceptions of `e2e/sound.ts` and `page-check.mjs`.
+
+## T106 Cheaper browser tests on GitHub
+
+- Health review, 2026-12-28: D126 allows 3 minutes a job, the last run took 6:00 and 4:31. About 205 billed minutes a day on 26 and 27 December, some 80% of them `e2e` and `e2e-windows` (Windows counts double). The repository is private, so minutes count; the account's plan and use are unchecked: **ask the owner to look first**.
+- `e2e-windows.yml` starts on all of `frontend/scripts/**`. Try more than 4 local workers too (`playwright.config.ts`): the browser tests are half of the gate.
 
 ## T55 Hovers and transitions
 
@@ -80,7 +82,7 @@ The full logo is unreadable at tab size: show the owner its star (needs a third 
 - **Buttons** start from `ui/pill`'s tones: only `tint` (the titles cards, turns yellow) and `navy` (the other cabinets, a yellow edge) have a hover. Ask for one side padding too: 24px, but 16px on the titles stage and the cabinet links.
 - **An open leaders card has no sign that it scrolls** where scrollbars are hidden (phone, Mac): show the owner live a soft shadow at the bottom edge, gone at the end of the list, against no sign; his choice.
 - **One "selected" look:** the yellow line under a chosen tab is written twice (`players/leaders-view`, `players/players-page`), and `ui/tabs` has two other looks: settle them with the hovers.
-- The text-button style is written twice (`ui/show-all`, `.retry` in `leader-card.module.css`): make it one.
+- The text-button style is written twice (`ui/show-all`, `.retry` in `leader-card.module.css`): make it one. The notes' "pop" is written three times (`note-ref`, `page-notes`, `toast`): one too.
 
 ## T58 Opponents list
 

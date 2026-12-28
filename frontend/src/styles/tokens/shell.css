@@ -1,7 +1,7 @@
 :root {
   --header-row-1-desktop: 76px;
   --header-row-2-desktop: 52px;
-  --header-line: 4px; /* the yellow line under the desktop menu row and a scrolled phone's header */
+  --header-line: 4px; /* the yellow line under the desktop menu row and a scrolled phone's header (over it: the reading progress) */
   --header-row-1-phone: 54px;
   --header-row-2-phone: 42px;
   --disc-size-desktop: 152px;
