@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { EventIcon } from "@/components/ui/event-icons";
-import { KindTabs } from "@/components/ui/kind-tabs";
 import { SectionCard } from "@/components/ui/section-card";
+import { KindTabs } from "@/components/ui/tabs/kind-tabs";
 import { cx } from "@/lib/cx";
 import { formatNumber } from "@/lib/format";
 import { gamesText, NUMBERS_TABS_LABEL, UNKNOWN } from "@/lib/labels";

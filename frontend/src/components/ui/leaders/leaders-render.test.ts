@@ -1,9 +1,9 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { keepVisit } from "@/components/ui/hooks/use-visit-state";
 import type { Leaders } from "@/lib/api/types";
 import { leadersModel } from "@/lib/leaders";
-import { keepVisit } from "../use-visit-state";
 import { LeaderCard } from "./leader-card";
 import { LeaderTabs } from "./leader-tabs";
 
@@ -84,7 +84,7 @@ describe("LeaderTabs", () => {
 
   it("draws an opened card whole, in a named box", () => {
     // The open state is kept per visit and card id: ids of their own.
-    keepVisit(1, "leaders-open|open-long-all-appearances", true);
+    keepVisit(1, "full-list|open|open-long-all-appearances", true);
     const long = render(data(12, 1), "open-long");
     expect(long).toContain("הצג פחות");
     expect(long.split("<li class=").length - 1).toBe(1 + 12);

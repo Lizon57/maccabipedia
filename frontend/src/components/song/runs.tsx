@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { ExternalLink } from "@/components/ui/external-link";
+import { ExternalLink } from "@/components/song/external-link";
+import { SiteLink } from "@/components/ui/links/site-link";
 import { NoteAgain, NoteRef } from "@/components/ui/notes/note-ref";
-import { SiteLink } from "@/components/ui/site-link";
 import type { TextRun } from "@/lib/api/types";
 import { linkHref } from "@/lib/song/model";
 import type { SongNotes } from "@/lib/song/notes";

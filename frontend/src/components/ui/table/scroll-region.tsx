@@ -2,10 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
-import { useFits } from "./use-fits";
-import { keepVisit, readVisit } from "./use-visit-state";
+import { useFits } from "@/components/ui/hooks/use-fits";
+import { keepVisit, readVisit } from "@/components/ui/hooks/use-visit-state";
 
 type Place = { top: number; left: number };
+
+/** The key a region's place is kept under for the visit, from its `scrollKey`: what another block
+ * writes to when it moves the region. */
+export const scrollVisitKey = (scrollKey: string) => `scroll|${scrollKey}`;
 
 /** Less than this under the box is the end of the list (px): a zoomed page has half pixels. */
 const MORE_FROM = 4;
@@ -36,10 +40,11 @@ export function ScrollRegion({ scrollKey, className, label, resetKey, children }
   const element = useRef<HTMLElement>(null);
   const frame = useRef(0);
   const placed = useRef(markMore);
+  const visitKey = scrollVisitKey(scrollKey);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: restores once, as the page is drawn
   useLayoutEffect(() => {
-    const place = readVisit<Place | null>(bfcacheId, scrollKey, null);
+    const place = readVisit<Place | null>(bfcacheId, visitKey, null);
     if (place !== null && element.current !== null) {
       element.current.scrollTop = place.top;
       element.current.scrollLeft = place.left;
@@ -55,8 +60,8 @@ export function ScrollRegion({ scrollKey, className, label, resetKey, children }
     if (el === null) return;
     el.scrollTop = 0;
     // A region already at the top fires no scroll event: keep the top for Back here.
-    keepVisit(bfcacheId, scrollKey, { top: 0, left: el.scrollLeft });
-  }, [resetKey, bfcacheId, scrollKey]);
+    keepVisit(bfcacheId, visitKey, { top: 0, left: el.scrollLeft });
+  }, [resetKey, bfcacheId, visitKey]);
 
   // `data-fits` while there is nothing to scroll: the table's CSS hides its scroll hint then.
   useFits(element, placed);
@@ -66,7 +71,7 @@ export function ScrollRegion({ scrollKey, className, label, resetKey, children }
     frame.current = requestAnimationFrame(() => {
       const el = element.current;
       if (el === null) return;
-      keepVisit(bfcacheId, scrollKey, { top: el.scrollTop, left: el.scrollLeft });
+      keepVisit(bfcacheId, visitKey, { top: el.scrollTop, left: el.scrollLeft });
       markMore(el);
     });
   }

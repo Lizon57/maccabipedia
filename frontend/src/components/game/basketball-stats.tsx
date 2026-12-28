@@ -1,18 +1,14 @@
-import { DataTable, Td, Th, Tr } from "@/components/ui/data-table";
 import { type LegendGroup, LegendSwatch } from "@/components/ui/legend";
-import { NameLink } from "@/components/ui/name-link";
-import { NamesLine } from "@/components/ui/names-line";
 import { NoteRef } from "@/components/ui/notes/note-ref";
-import { SectionCard } from "@/components/ui/section-card";
-import { Tabs } from "@/components/ui/tabs";
-import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
+import { DataTable, Td, Th, Tr } from "@/components/ui/table/data-table";
 import { cx } from "@/lib/cx";
 import type { BasketballModel, BasketballSide, StatColumn } from "@/lib/game/basketball";
-import { UNKNOWN } from "@/lib/labels";
+import { SIDE_SCROLL_HINT, UNKNOWN } from "@/lib/labels";
 import type { NoteNumbers } from "@/lib/notes/notes";
-import { sideCoachPlace, sideRowPlace } from "@/lib/notes/places";
+import { sideRowPlace } from "@/lib/notes/places";
 import styles from "./basketball-stats.module.css";
-import { TeamHeading, TeamTabLabel } from "./team-heading";
+import { PlayerName, ShirtNumber } from "./player-name";
+import { PeopleLine, TeamTables } from "./team-tables";
 
 const TITLE_ID = "stats-title";
 
@@ -23,11 +19,6 @@ const BENCH: LegendGroup[] = [
   },
 ];
 
-function NumberCell({ number }: { number: number | null }) {
-  // A shirt number 0 is a number: test for null, never for truthiness.
-  return number === null ? <span className="sr-only">מספר לא ידוע</span> : number;
-}
-
 /** The points stay in view beside the name while a phone scrolls the table. */
 function stuck(column: StatColumn | undefined) {
   return column?.strong ? { sticky: true, className: styles["points-column"] } : {};
@@ -36,11 +27,7 @@ function stuck(column: StatColumn | undefined) {
 function SideTable({ side, at }: { side: BasketballSide; at: NoteNumbers }) {
   const nameClass = side.showNumbers ? styles["name-second"] : styles["name-first"];
   return (
-    <DataTable
-      caption={`סטטיסטיקה ${side.teamName}`}
-      hint="גללו את הטבלה הצידה לכל הנתונים"
-      minWidth="820px"
-    >
+    <DataTable caption={`סטטיסטיקה ${side.teamName}`} hint={SIDE_SCROLL_HINT} minWidth="820px">
       <thead>
         <tr>
           {side.showNumbers ? (
@@ -65,20 +52,14 @@ function SideTable({ side, at }: { side: BasketballSide; at: NoteNumbers }) {
           <Tr key={row.line} tint={row.substitute}>
             {side.showNumbers ? (
               <Td sticky className={cx(styles.number, styles["number-cell"])}>
-                <NumberCell number={row.number} />
+                <ShirtNumber number={row.number} />
               </Td>
             ) : null}
             <Th scope="row" sticky className={nameClass}>
               {/* The name twice: the hidden one (CSS) keeps the column as wide as the longest name. */}
               <span className={styles["name-box"]} data-name={row.placeholder ? UNKNOWN : row.name}>
                 <span className={styles["name-text"]}>
-                  {row.placeholder ? (
-                    <ValueOrUnknown value={null} />
-                  ) : (
-                    <NameLink href={row.href} cover>
-                      {row.name}
-                    </NameLink>
-                  )}
+                  <PlayerName person={row} />
                   <NoteRef number={at[sideRowPlace(side.side, row.line)]} />
                 </span>
               </span>
@@ -113,48 +94,21 @@ function SideTable({ side, at }: { side: BasketballSide; at: NoteNumbers }) {
   );
 }
 
-function SideNotes({ side }: { side: BasketballSide }) {
-  if (side.notPlayed.length === 0) return null;
-  return (
-    <NamesLine
-      label="לא שיחקו"
-      items={side.notPlayed.map((p) => ({
-        name: p.placeholder ? <ValueOrUnknown value={null} /> : p.name,
-        href: p.placeholder ? null : p.href,
-      }))}
-    />
-  );
-}
-
 /** "סטטיסטיקה" of a basketball game: a stats table per team, each under its name. Phones pick
  * the team with the pills; from 48rem both show, one under the other (13 columns need the width).
  * The title opens the legend: the bench tint. The short column names are `abbr`s with their full words. */
 export function BasketballStats({ model, at = {} }: { model: BasketballModel; at?: NoteNumbers }) {
-  const single = model.sides.length === 1;
-  const tabs = model.sides.map((side) => ({
-    key: side.side,
-    label: <TeamTabLabel name={side.teamName} />,
-    name: side.teamName,
-    content: (
-      <div className={cx(styles.team, side.showNumbers && styles.numbered)}>
-        <TeamHeading
-          name={side.teamName}
-          coach={side.coach}
-          single={single}
-          note={at[sideCoachPlace(side.side)]}
-        />
-        <SideTable side={side} at={at} />
-        <SideNotes side={side} />
-      </div>
-    ),
-  }));
   return (
-    <SectionCard id={TITLE_ID} title="סטטיסטיקה" legend={model.hasBench ? BENCH : undefined}>
-      {single ? (
-        <div>{tabs[0]?.content}</div>
-      ) : (
-        <Tabs label="בחירת קבוצה" tabs={tabs} wide="stacked" />
-      )}
-    </SectionCard>
+    <TeamTables
+      id={TITLE_ID}
+      title="סטטיסטיקה"
+      legend={model.hasBench ? BENCH : undefined}
+      wide="stacked"
+      sides={model.sides}
+      at={at}
+      teamClass={(side) => cx(styles.team, side.showNumbers && styles.numbered)}
+      table={(side) => <SideTable side={side} at={at} />}
+      under={(side) => <PeopleLine label="לא שיחקו" people={side.notPlayed} />}
+    />
   );
 }

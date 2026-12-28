@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { KindIcon } from "@/components/ui/kind-icon";
-import { Tabs } from "@/components/ui/tabs";
+import { Tabs } from "@/components/ui/tabs/tabs";
 import type { TabKind } from "@/lib/kinds";
 import styles from "./kind-tabs.module.css";
 

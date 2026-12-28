@@ -8,7 +8,7 @@ export const SHELF_SIZE = 10;
 /** A season counts as "new at the stands" once it has this many songs. */
 export const NEW_SEASON_MIN = 5;
 
-export type Shelf = {
+export type ShelfModel = {
   key: string;
   title: string;
   songs: SongRow[];
@@ -58,8 +58,8 @@ const KIND_SHELVES: readonly { kind: SongKindName; title: string }[] = [
 export function buildShelves(
   rows: readonly SongRow[],
   hasPicture: (row: SongRow) => boolean,
-): Shelf[] {
-  const shelves: Shelf[] = [];
+): ShelfModel[] {
+  const shelves: ShelfModel[] = [];
   const season = newestFullSeason(rows);
   const fresh = season === null ? [] : rows.filter((row) => row.season?.label === season);
   if (season !== null) {

@@ -1,16 +1,9 @@
 // The volleyball players tables "שחקנים" as data (T15): per team each player's points with a bar,
 // the footer (player points, the opponent's errors, the total), the players who did not play.
-import type { Boxscore, BoxscoreSide, PlayerLine, TeamSide } from "../api/types";
-import { playerHref } from "../routes";
+import type { Boxscore, BoxscoreSide, PlayerLine } from "../api/types";
+import { type GamePlayerRow, type GameSide, type LinePerson, personName, sideHead } from "./side";
 
-export type VolleyballRow = {
-  line: number;
-  name: string;
-  /** His player page, or null (off, or he has none): the name stays plain text. */
-  href: string | null;
-  /** The wiki's stand-in for an unknown player: show "לא ידוע", muted. */
-  placeholder: boolean;
-  number: number | null;
+export type VolleyballRow = GamePlayerRow & {
   points: number | null;
   /** Bar length, 0-100, scaled to the highest scorer of either team; 0 for no points. */
   share: number;
@@ -27,18 +20,12 @@ export type VolleyballFooter = {
   totalPoints: number | null;
 };
 
-export type VolleyballSide = {
-  side: TeamSide;
-  teamName: string;
-  /** False when nobody on the team has a known shirt number: no מס׳ column. */
-  showNumbers: boolean;
+export type VolleyballSide = GameSide<VolleyballRow> & {
   /** False for a team with no recorded player points (the names-only seasons): no points column. */
   hasPoints: boolean;
-  rows: VolleyballRow[];
   footer: VolleyballFooter | null;
-  /** "גיא כהן (8)": who did not play, with the number when known. */
-  notPlayed: { name: string; placeholder: boolean; href: string | null; number: number | null }[];
-  coach: string | null;
+  /** Players who did not play, each with his shirt number after the name. */
+  notPlayed: LinePerson[];
 };
 
 export type VolleyballModel = {
@@ -62,9 +49,7 @@ function sideModel(side: BoxscoreSide, max: number): VolleyballSide {
     const value = points ?? 0;
     return {
       line: l.line,
-      name: l.person.name,
-      href: playerHref(l.person),
-      placeholder: l.person.placeholder,
+      ...personName(l.person),
       number: l.number,
       points,
       share: max > 0 && value > 0 ? Math.round((value / max) * 1000) / 10 : 0,
@@ -74,9 +59,7 @@ function sideModel(side: BoxscoreSide, max: number): VolleyballSide {
   const playerPoints = rows.reduce((sum, r) => sum + (r.points ?? 0), 0);
   const errors = side.total_points === null ? null : side.total_points - playerPoints;
   return {
-    side: side.side,
-    teamName: side.team_name,
-    showNumbers: lines.some((l) => l.number !== null),
+    ...sideHead(side, lines),
     hasPoints,
     rows,
     footer: hasPoints
@@ -88,13 +71,7 @@ function sideModel(side: BoxscoreSide, max: number): VolleyballSide {
       : null,
     notPlayed: side.players
       .filter((p) => p.played === false)
-      .map((p) => ({
-        name: p.person.name,
-        placeholder: p.person.placeholder,
-        href: playerHref(p.person),
-        number: p.number,
-      })),
-    coach: side.coach?.name ?? null,
+      .map((p) => ({ ...personName(p.person), after: p.number === null ? null : `(${p.number})` })),
   };
 }
 

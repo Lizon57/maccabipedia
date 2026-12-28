@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode, type UIEvent, useRef } from "react";
-import { useFits } from "./use-fits";
+import { useFits } from "@/components/ui/hooks/use-fits";
 
 /** Less than this is a finger resting, not a scroll (px). */
 const SCROLLED_FROM = 4;

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { TitlesPage } from "@/components/titles/titles-page";
+import { TitlesView } from "@/components/titles/titles-view";
 import { getTitles } from "@/lib/api/client";
+import { titlesModel } from "@/lib/titles/model";
 
 export const metadata: Metadata = {
   title: "תארים",
@@ -8,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default async function TitlesRoute() {
-  return <TitlesPage page={await getTitles()} />;
+  return <TitlesView model={titlesModel(await getTitles())} />;
 }

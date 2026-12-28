@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { SiteLink } from "@/components/ui/site-link";
+import { SiteLink } from "@/components/ui/links/site-link";
 import { cx } from "@/lib/cx";
 import styles from "./adjacent-card.module.css";
 

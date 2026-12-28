@@ -1,5 +1,5 @@
+import { SiteLink } from "@/components/ui/links/site-link";
 import { SectionCard } from "@/components/ui/section-card";
-import { SiteLink } from "@/components/ui/site-link";
 import type { CollectItems } from "@/lib/collect";
 import { cx } from "@/lib/cx";
 import { formatNumber } from "@/lib/format";

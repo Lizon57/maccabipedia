@@ -8,11 +8,11 @@ import {
   useRef,
   useSyncExternalStore,
 } from "react";
+import { useVisitState } from "@/components/ui/hooks/use-visit-state";
 import { cx } from "@/lib/cx";
 import { hashId } from "@/lib/hash";
 import { tabStrip } from "./tab-strip";
 import styles from "./tabs.module.css";
-import { useVisitState } from "./use-visit-state";
 
 export type Tab = {
   /** Stable key, also the suffix of the DOM ids. */

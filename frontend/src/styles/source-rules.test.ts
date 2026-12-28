@@ -8,6 +8,17 @@ import { walk } from "./source-files";
 
 const SRC = path.join(import.meta.dirname, "..");
 
+/** Every whole answer of the API: what the functions that fetch one return. */
+const ANSWERS = ["client", "browser"]
+  .flatMap((name) =>
+    [
+      ...readFileSync(path.join(SRC, `lib/api/${name}.ts`), "utf8").matchAll(
+        /\bPromise<([^<>]+)>/g,
+      ),
+    ].flatMap((match) => (match[1] ?? "").split("|").map((type) => type.trim())),
+  )
+  .filter((type) => /^[A-Z]\w+$/.test(type));
+
 type Rule = {
   name: string;
   pattern: RegExp;
@@ -38,6 +49,27 @@ const RULES: readonly Rule[] = [
     instead: "move what is shared into lib/ (D91)",
   },
   {
+    name: "a whole answer in a component",
+    pattern: new RegExp(
+      `\\bimport\\b[^;]*?\\{[^}]*\\b(?:${ANSWERS.join("|")})\\b[^}]*\\}\\s*from\\s*["'][^"']*lib/api/types["']`,
+      "g",
+    ),
+    only: "components/",
+    instead: "the route calls the page's xModel() and the view draws it (T129)",
+  },
+  {
+    name: "all the API's types in a component",
+    pattern: /\bimport\b[^;{]*?\*\s*as\b[^;]*?lib\/api\/types["']/g,
+    only: "components/",
+    instead: "import the small types by name (T129)",
+  },
+  {
+    name: "a model built in a component",
+    pattern: /(?<!\bfunction\s+)\b[a-z]\w*Model\(/g,
+    only: "components/",
+    instead: "build it in lib/ and take it as a prop (T129)",
+  },
+  {
     name: "next/image",
     pattern: /["']next\/(?:legacy\/)?image["']/g,
     instead: "use a plain <img> (D21)",
@@ -45,8 +77,8 @@ const RULES: readonly Rule[] = [
   {
     name: "next/link",
     pattern: /["']next\/link["']/g,
-    allowed: ["components/ui/site-link.tsx"],
-    instead: "use SiteLink (components/ui/site-link.tsx): it never prefetches (T125)",
+    allowed: ["components/ui/links/site-link.tsx"],
+    instead: "use SiteLink (components/ui/links/site-link.tsx): it never prefetches (T125)",
   },
   {
     name: "class template",
@@ -87,6 +119,22 @@ describe("breaks", () => {
     ["lib imports components", "lib/x.ts", 'import { A } from "@/components/ui/a";'],
     ["lib imports components", "lib/a/x.ts", 'import type { A } from "../../components/a";'],
     ["lib imports components", "lib/x.ts", 'const a = await import("@/components/a");'],
+    [
+      "a whole answer in a component",
+      "components/a.tsx",
+      'import type { Sport, SongPage } from "@/lib/api/types";',
+    ],
+    [
+      "a whole answer in a component",
+      "components/a.tsx",
+      'import { type LeaderFull } from "../lib/api/types";',
+    ],
+    [
+      "all the API's types in a component",
+      "components/a.tsx",
+      'import type * as Api from "@/lib/api/types";',
+    ],
+    ["a model built in a component", "components/a.tsx", "const m = songModel(song);"],
     ["next/image", "components/a.tsx", 'import Image from "next/image";'],
     ["next/link", "components/a.tsx", 'import Link from "next/link";'],
     // biome-ignore lint/suspicious/noTemplateCurlyInString: the source a rule reads
@@ -110,6 +158,10 @@ describe("breaks", () => {
     );
     expect(breaks("components/a.tsx", 'import { B } from "@/components/b";')).toEqual([]);
     expect(breaks("lib/a/x.ts", 'import { c } from "./components";')).toEqual([]);
+    expect(breaks("components/a.tsx", 'import type { SongRow } from "@/lib/api/types";')).toEqual(
+      [],
+    );
+    expect(breaks("lib/x.ts", 'import type { SongPage } from "@/lib/api/types";')).toEqual([]);
     // biome-ignore lint/suspicious/noTemplateCurlyInString: the source a rule reads
     expect(breaks("components/a.tsx", "<p className={cx(a, b)} id={`x-${y}`} />")).toEqual([]);
   });
@@ -126,6 +178,11 @@ describe("breaks", () => {
 });
 
 describe("source rules", () => {
+  it("know the API's whole answers", () => {
+    expect(ANSWERS).toEqual(expect.arrayContaining(["GameDetail", "SongList", "LeaderFull"]));
+    expect(ANSWERS).not.toContain("T");
+  });
+
   it("hold in every file of src", () => {
     const files = walk(SRC, /\.tsx?$/).filter((file) => !/\.test\.tsx?$/.test(file));
     expect(files.length).toBeGreaterThan(100); // the scan found the sources

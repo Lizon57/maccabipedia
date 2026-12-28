@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { UNAVAILABLE_TITLE, Unavailable } from "@/components/ui/unavailable";
+import { UNAVAILABLE_TITLE, Unavailable } from "@/components/ui/waiting/unavailable";
 import { developerNote, UNAVAILABLE_HEADER, unavailableState } from "@/lib/api/gate";
 
 export const metadata: Metadata = { title: UNAVAILABLE_TITLE };

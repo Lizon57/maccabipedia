@@ -1,4 +1,4 @@
-import { SiteLink } from "@/components/ui/site-link";
+import { SiteLink } from "@/components/ui/links/site-link";
 import type { SongRow } from "@/lib/api/types";
 import { paths } from "@/lib/routes";
 import { cardFacts } from "@/lib/songs/card";

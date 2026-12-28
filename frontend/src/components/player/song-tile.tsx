@@ -1,6 +1,6 @@
 import { ClefArt } from "@/components/ui/clef-art";
-import { SiteLink } from "@/components/ui/site-link";
-import type { SongTile as SongTileModel } from "@/lib/player/album";
+import { SiteLink } from "@/components/ui/links/site-link";
+import type { SongTileModel } from "@/lib/player/album";
 import styles from "./song-tile.module.css";
 
 /** The muted line under the name: the tune, its performer and the season. A name may be Latin, so

@@ -1,4 +1,4 @@
-import { SiteLink } from "@/components/ui/site-link";
+import { SiteLink } from "@/components/ui/links/site-link";
 import { TrophyDisc } from "@/components/ui/trophy-disc";
 import type { PlayerModel } from "@/lib/player/model";
 import styles from "./titles-card.module.css";

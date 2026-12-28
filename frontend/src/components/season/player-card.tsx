@@ -1,8 +1,8 @@
-import { NameLink } from "@/components/ui/name-link";
+import { NameLink } from "@/components/ui/links/name-link";
 import { NoteRef } from "@/components/ui/notes/note-ref";
 import { PlayerIcon } from "@/components/ui/player-icons";
 import { cx } from "@/lib/cx";
-import type { PlayerCard as PlayerCardModel } from "@/lib/season/squad";
+import type { PlayerCardModel } from "@/lib/season/squad";
 import styles from "./player-card.module.css";
 import { WordsText } from "./words";
 

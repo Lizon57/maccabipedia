@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { NotFoundCard } from "@/components/ui/not-found-card";
+import { NotFoundCard } from "@/components/ui/waiting/not-found-card";
 import { ApiError, getMenu } from "@/lib/api/client";
 import { UNAVAILABLE_HEADER } from "@/lib/api/gate";
 import { type LatestSeasons, latestSeasonsOf, NO_SEASONS, wayOnLinks } from "@/lib/nav";

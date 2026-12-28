@@ -2,8 +2,9 @@
 
 import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
-import { FailCard } from "@/components/ui/fail-card";
 import { PageColumn } from "@/components/ui/page-column";
+import { FailCard } from "@/components/ui/waiting/fail-card";
+import { FAIL_FILTERED_TEXT, FAIL_TEXT, SONGS_FAIL_TITLE } from "@/lib/labels";
 import { isFiltered, parseFilters } from "@/lib/songs/filters";
 
 /** The songs portal when one of its answers failed (T61): the list's card in place of the whole portal,
@@ -15,14 +16,11 @@ export default function PortalError() {
     parseFilters(Object.fromEntries([...query.keys()].map((name) => [name, query.getAll(name)]))),
   );
   useEffect(() => {
-    document.title = "השירים לא נטענו | מכביפדיה";
+    document.title = `${SONGS_FAIL_TITLE} | מכביפדיה`;
   }, []);
   return (
     <PageColumn clearDisc>
-      <FailCard
-        title="השירים לא נטענו"
-        text={filtered ? "הסינון שבחרתם נשמר. אפשר לנסות שוב." : "אפשר לנסות שוב."}
-      />
+      <FailCard title={SONGS_FAIL_TITLE} text={filtered ? FAIL_FILTERED_TEXT : FAIL_TEXT} />
     </PageColumn>
   );
 }

@@ -1,8 +1,8 @@
 "use client";
 
 import { createContext, type ReactNode, useContext } from "react";
-import { Th } from "@/components/ui/data-table";
-import { useVisitState } from "@/components/ui/use-visit-state";
+import { useVisitState } from "@/components/ui/hooks/use-visit-state";
+import { Th } from "@/components/ui/table/data-table";
 import styles from "./career-table.module.css";
 
 type Props = {

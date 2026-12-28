@@ -2,7 +2,7 @@
 // real places, so the design can be judged. The text says that it is a sample; it never states a
 // fact. When real notes come, this file goes and the pages take their places from the API.
 import type { TeamSide } from "../api/types";
-import type { PlayerModel } from "../player/model";
+import type { PeriodSeasons } from "../player/model";
 import type { KindTab } from "../season/games";
 import type { SquadModel } from "../season/squad";
 import type { TablesModel } from "../season/tables";
@@ -50,8 +50,8 @@ export function seasonNotes(
 }
 
 /** Two of the seasons of his career: the newest and the third. */
-export function playerNotes(model: PlayerModel): PageNotesModel {
-  const seasons = model.periodSeasons.flatMap((group) => group.seasons);
+export function playerNotes(periods: readonly PeriodSeasons[]): PageNotesModel {
+  const seasons = periods.flatMap((group) => group.seasons);
   return sample([seasons[0]?.key, seasons[2]?.key]);
 }
 

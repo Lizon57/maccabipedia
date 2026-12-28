@@ -1,8 +1,8 @@
 "use client";
 
 import { GameCard } from "@/components/ui/game-card";
-import { KindTabs } from "@/components/ui/kind-tabs";
 import { NoteRef } from "@/components/ui/notes/note-ref";
+import { KindTabs } from "@/components/ui/tabs/kind-tabs";
 import type { Sport } from "@/lib/api/types";
 import { KIND_TABS_LABEL } from "@/lib/labels";
 import type { NoteNumbers } from "@/lib/notes/notes";

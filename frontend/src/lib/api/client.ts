@@ -161,26 +161,21 @@ export function getOpponent(sport: Sport, id: number): Promise<OpponentPage | nu
   );
 }
 
-/** What the menu needs: each sport's newest seasons. The API always has it, so a 404 is a failure. */
-export async function getMenu(): Promise<Menu> {
-  const body = await getJson<Menu>("/api/menu");
+/** An answer the API always has (a whole list, the menu), so a 404 is a failure too. */
+async function getAlways<T>(path: string): Promise<T> {
+  const body = await getJson<T>(path);
   if (body === null)
-    throw new ApiError("API returned 404 for the menu", 404, `${API_BASE_URL}/api/menu`, "");
+    throw new ApiError(`API returned 404 for ${path}`, 404, `${API_BASE_URL}${path}`, "");
   return body;
 }
 
-/** The players portal's three answers (T44), one a tab. The sport must be validated by the caller;
- * the API has every sport, so a 404 is a failure. */
-async function getPlayers<T>(
-  sport: Sport,
-  rest: "" | "/squad" | "/leaders" | "/titles",
-): Promise<T> {
-  const path = `/api/sports/${encodeURIComponent(sport)}/players${rest}`;
-  const body = await getJson<T>(path);
-  if (body === null)
-    throw new ApiError("API returned 404 for the players", 404, `${API_BASE_URL}${path}`, "");
-  return body;
-}
+/** What the menu needs: each sport's newest seasons. */
+export const getMenu = (): Promise<Menu> => getAlways("/api/menu");
+
+/** The players portal's answers (T44), one a tab. The sport must be validated by the caller; the
+ * API has every sport. */
+const getPlayers = <T>(sport: Sport, rest: "" | "/squad" | "/leaders" | "/titles"): Promise<T> =>
+  getAlways(`/api/sports/${encodeURIComponent(sport)}/players${rest}`);
 
 export const getPlayerList = (sport: Sport): Promise<PlayerList> => getPlayers(sport, "");
 
@@ -205,18 +200,8 @@ export function getSong(id: number): Promise<SongPage | null> {
 }
 
 /** Every song as a light row (T50), newest first: the whole answer, kept like the menu, so a
- * filtered list still works with the API stopped. The API always has it, so a 404 is a failure. */
-export async function getSongs(): Promise<SongList> {
-  const body = await getJson<SongList>("/api/songs");
-  if (body === null)
-    throw new ApiError("API returned 404 for the songs", 404, `${API_BASE_URL}/api/songs`, "");
-  return body;
-}
+ * filtered list still works with the API stopped. */
+export const getSongs = (): Promise<SongList> => getAlways("/api/songs");
 
-/** What every titles page shows (T75), kept like the menu. The API always has it, so a 404 is a failure. */
-export async function getTitles(): Promise<TitlesPage> {
-  const body = await getJson<TitlesPage>("/api/titles");
-  if (body === null)
-    throw new ApiError("API returned 404 for the titles", 404, `${API_BASE_URL}/api/titles`, "");
-  return body;
-}
+/** What every titles page shows (T75), kept like the menu. */
+export const getTitles = (): Promise<TitlesPage> => getAlways("/api/titles");

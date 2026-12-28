@@ -1,8 +1,8 @@
 "use client";
 
+import { PageColumn } from "@/components/ui/page-column";
 import type { PageLink } from "@/lib/nav";
 import { FailCard } from "./fail-card";
-import { PageColumn } from "./page-column";
 import styles from "./unavailable.module.css";
 
 export const NOT_FOUND_TITLE = "העמוד לא נמצא";

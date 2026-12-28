@@ -12,7 +12,7 @@ The reader sees "us against them": a hero, a table of contents (T38's block; the
 - **Without scripts** the whole-club numbers and every game show; the toggle, the hint and the clear button are hidden.
 - **The games table is drawn only when near the screen** (D164): until then a full-page capture shows it empty, and its height is the same.
 - **Back keeps** the chosen name and rows (`useVisitState`, not the address, so a new link starts clean) and the table's place. An empty choice scrolls the games table back to the top (`ScrollRegion`'s `resetKey`; never on the first draw).
-- **The link "ל־N המשחקים ברשימה" is not an `#` link**: `ui/jump.ts` scrolls and focuses the title and leaves the address alone, because a `#` entry made Back stop on the page. `use-page-toc` uses it too.
+- **The link "ל־N המשחקים ברשימה" is not an `#` link**: `ui/links/jump.ts` scrolls and focuses the title and leaves the address alone, because a `#` entry made Back stop on the page. `use-page-toc` uses it too.
 - **Phones:** the facts are three columns, the goals column is left out, the toggle scrolls sideways (the second name is cut at the edge on purpose, it shows there is more), the games table also scrolls sideways with its date column fixed.
 - **Scale:** the biggest club has 247 games: one page, no paging until T116.
 

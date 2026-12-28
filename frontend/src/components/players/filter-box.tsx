@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useAddressFilters } from "@/components/ui/hooks/use-address-filters";
 import { pill } from "@/components/ui/pill";
-import { useAddressFilters } from "@/components/ui/use-address-filters";
 import { cx } from "@/lib/cx";
 import {
   PLAYERS_DECADE_LABEL,

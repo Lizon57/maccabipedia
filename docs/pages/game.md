@@ -9,7 +9,7 @@ The reader sees a navy hero (breadcrumb, competition line, the two teams with th
 
 ## Boxscore (D94-D99)
 
-`components/game/boxscore.tsx`, from `GameDetail.boxscore`. Football: a timeline, then lineups. Basketball: a strip of quarters, then a stat table per team. Volleyball: a strip of sets, then a points table. Legends (incl. "* דקה לא ידועה", volleyball "מערכה שמכבי ניצחה") open from the section's title (D131). Awarded games show nothing; a game with no boxscore, or with no table or strip drawn, shows one muted line.
+Built in `lib/game/model.ts`, drawn by `components/game/boxscore.tsx`. The team tables of every sport are one `TeamTables`; who is named, linked or unknown is `lib/game/side.ts` (T129). Football: a timeline, then lineups. Basketball: a strip of quarters, then a stat table per team. Volleyball: a strip of sets, then a points table. Legends (incl. "* דקה לא ידועה", volleyball "מערכה שמכבי ניצחה") open from the section's title (D131). Awarded games show nothing; a game with no boxscore, or with no table or strip drawn, shows one muted line.
 
 - **Timeline layout is computed once, on the server, at 820px with conservative label widths (D97).** The bar never renders narrower. No browser measuring, no label overlap. Minute order beats even spacing: marks are never spread past a neighbour. Placement prefers the later goal on top (owner, 2026-12-24).
 - **An assist is shown only when one goal and one assist of that team share the minute**, because the wiki does not tie them. 11 of 10,044 goals are ambiguous and show none; never on an own goal (D122).

@@ -1,7 +1,7 @@
 import { BRANCH_ICON } from "@/components/ui/branch-icons";
 import { Cup } from "@/components/ui/cup";
+import { SiteLink } from "@/components/ui/links/site-link";
 import { SectionCard } from "@/components/ui/section-card";
-import { SiteLink } from "@/components/ui/site-link";
 import type { LatestEntry, ResultLine } from "@/lib/titles/model";
 import styles from "./latest-section.module.css";
 

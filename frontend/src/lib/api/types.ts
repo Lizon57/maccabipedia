@@ -27,10 +27,8 @@ export type Collectibles = components["schemas"]["Collectibles"];
 export type OpponentPage = components["schemas"]["OpponentPage"];
 export type OpponentView = components["schemas"]["OpponentView"];
 export type OpponentGame = components["schemas"]["OpponentGame"];
-export type OpponentMemory = components["schemas"]["MemoryGames"];
 export type CompetitionRecord = components["schemas"]["CompetitionRecord"];
 export type PlaceRecord = components["schemas"]["PlaceRecord"];
-export type PlaceName = PlaceRecord["place"];
 
 // The game boxscore (T15): lineups, football events, period scores.
 export type Boxscore = components["schemas"]["Boxscore"];
@@ -91,7 +89,6 @@ export type LeaderFull = components["schemas"]["LeaderFull"];
 export type SeasonNumbers = components["schemas"]["SeasonNumbers"];
 export type NumbersKind = components["schemas"]["NumbersKind"];
 export type SeasonNumber = components["schemas"]["SeasonNumber"];
-export type NumberName = SeasonNumber["name"];
 
 // The season's tables (T78, T96): whole, with the window of rows shown closed.
 export type SeasonTable = components["schemas"]["SeasonTable"];

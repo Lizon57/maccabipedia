@@ -1,8 +1,8 @@
 // The football lineup tables "הרכבים" as data (T15): per team the starters, the substitutes who
 // came on (tinted), the bench line and the coach, with each player's events.
-import type { Boxscore, BoxscoreSide, FootballEvent, PlayerLine, TeamSide } from "../api/types";
-import { playerHref } from "../routes";
-import { shortNames, spaceBeforeParen, surname } from "./names";
+import type { Boxscore, BoxscoreSide, FootballEvent, PlayerLine } from "../api/types";
+import { shortNames, surname } from "./names";
+import { type GamePlayerRow, type GameSide, type LinePerson, personName, sideHead } from "./side";
 
 export type LineupEventKind =
   "goal" | "assist" | "yellow-card" | "second-yellow" | "red-card" | "sub-out" | "sub-in";
@@ -20,14 +20,7 @@ export type LineupEvent = {
   suffix: string | null;
 };
 
-export type LineupRow = {
-  line: number;
-  name: string;
-  /** His player page, or null (off, or he has none): the name stays plain text. */
-  href: string | null;
-  /** The wiki's stand-in for an unknown player: show "לא ידוע", muted. */
-  placeholder: boolean;
-  number: number | null;
+export type LineupRow = GamePlayerRow & {
   goalkeeper: boolean;
   captain: boolean;
   /** Came on from the bench (tinted). */
@@ -35,19 +28,9 @@ export type LineupRow = {
   events: LineupEvent[];
 };
 
-/** A bench player: the linked name, then what follows it ("(שוער)", "(בישול 30′)"). */
-export type BenchItem = { name: string; after: string | null; href: string | null };
-
-export type LineupSide = {
-  side: TeamSide;
-  teamName: string;
-  /** False when nobody on the team has a known shirt number: no מס׳ column. */
-  showNumbers: boolean;
-  rows: LineupRow[];
-  /** The bench line as parts ("בלטקסה", then "(שוער)"), so a name can be a link; empty with nobody on the bench. */
-  benchItems: BenchItem[];
-  /** The coach's name; null shows "לא ידוע". */
-  coach: string | null;
+export type LineupSide = GameSide<LineupRow> & {
+  /** The bench line: short names, each with what follows it ("(שוער)", "(בישול 30′)"). */
+  bench: LinePerson[];
   hasUnknownMinute: boolean;
 };
 
@@ -111,7 +94,7 @@ function lineupSide(
   const eventsOf = (p: PlayerLine) =>
     byMinute(mine.filter((x) => x.e.line === p.line).map((x) => eventOf(x.e, x.i)));
 
-  const bench: PlayerLine[] = [];
+  const onBench: PlayerLine[] = [];
   const starters: LineupRow[] = [];
   const unflagged: LineupRow[] = [];
   const subs: LineupRow[] = [];
@@ -119,9 +102,7 @@ function lineupSide(
     const evs = eventsOf(p);
     const row: LineupRow = {
       line: p.line,
-      name: p.person.placeholder ? "" : spaceBeforeParen(p.person.name),
-      href: playerHref(p.person),
-      placeholder: p.person.placeholder,
+      ...personName(p.person),
       number: p.number,
       goalkeeper: p.goalkeeper === true,
       captain: p.captain,
@@ -132,7 +113,7 @@ function lineupSide(
     // shown untinted with his events; the bench line is the players flagged false who did not come on.
     const cameOn = evs.some((e) => e.kind === "sub-in");
     if (p.starter !== true && cameOn) subs.push({ ...row, substitute: true });
-    else if (p.starter === false) bench.push(p);
+    else if (p.starter === false) onBench.push(p);
     else if (p.starter === true) starters.push(row);
     else unflagged.push(row);
   }
@@ -145,26 +126,21 @@ function lineupSide(
 
   // A bench player who never came on but has a goal, an assist or a card has it, with its minute,
   // after his name, so everything the timeline shows is also here as text.
-  const benchItems = bench.map((p): BenchItem => {
-    const name = p.person.placeholder ? "לא ידוע" : shortOf(p.person.name);
+  const bench = onBench.map((p): LinePerson => {
     const shown = eventsOf(p)
       .filter((e) => e.kind !== "sub-in" && e.kind !== "sub-out")
       .map((e) => `${e.label} ${e.minuteText}${e.suffix ? ` ${e.suffix}` : ""}`);
     const notes = [...(p.goalkeeper ? ["שוער"] : []), ...shown];
     return {
-      name,
+      ...personName({ ...p.person, name: shortOf(p.person.name) }),
       after: notes.length ? `(${notes.join(", ")})` : null,
-      href: p.person.placeholder ? null : playerHref(p.person),
     };
   });
 
   return {
-    side: side.side,
-    teamName: side.team_name,
-    showNumbers: side.players.some((p) => p.number !== null),
+    ...sideHead(side, side.players),
     rows,
-    benchItems,
-    coach: side.coach && !side.coach.placeholder ? side.coach.name : null,
+    bench,
     hasUnknownMinute: rows.some((r) => r.events.some((e) => e.minute === null)),
   };
 }

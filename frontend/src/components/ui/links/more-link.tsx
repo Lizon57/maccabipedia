@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import type { MouseEvent, ReactNode } from "react";
-import { SiteLink } from "@/components/ui/site-link";
+import { isModified } from "@/components/ui/links/jump";
+import { SiteLink } from "@/components/ui/links/site-link";
 
 const WAIT_MS = 4000;
 
@@ -41,8 +42,7 @@ export function MoreLink({
   const router = useRouter();
   function press(event: MouseEvent<HTMLAnchorElement>) {
     // A new tab, a download or a modified click is the browser's.
-    if (event.defaultPrevented || event.button !== 0) return;
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (event.defaultPrevented || isModified(event)) return;
     event.preventDefault();
     router.push(href, { scroll: false });
     focusWhenDrawn(focusId);

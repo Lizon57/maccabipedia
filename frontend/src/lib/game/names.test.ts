@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shortNames, spaceBeforeParen, stripDisambiguator, surname } from "./names";
+import { shortNames, stripDisambiguator, surname } from "./names";
 
 describe("surname", () => {
   it("is the last word", () => {
@@ -45,21 +45,5 @@ describe("shortNames", () => {
 
   it("compares apostrophe look-alikes as one", () => {
     expect(shortNames(["אבי כהן׳", "דן כהן'"])).toEqual(["אבי כהן׳", "דן כהן'"]);
-  });
-});
-
-describe("spaceBeforeParen", () => {
-  it("adds the missing space, and only that", () => {
-    expect(spaceBeforeParen("אלי כהן(החיפאי)")).toBe("אלי כהן (החיפאי)");
-    expect(spaceBeforeParen("אלי כהן (החיפאי)")).toBe("אלי כהן (החיפאי)");
-    expect(spaceBeforeParen("דן גלזר")).toBe("דן גלזר");
-    expect(surname("אלי כהן(החיפאי)")).toBe("כהן");
-  });
-
-  it("is used for a full name shown because two players share a surname", () => {
-    expect(shortNames(["שלומי אזולאי", "שלומי אזולאי(החלוץ)"])).toEqual([
-      "שלומי אזולאי",
-      "שלומי אזולאי (החלוץ)",
-    ]);
   });
 });

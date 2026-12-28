@@ -1,14 +1,13 @@
-import { NameLink } from "@/components/ui/name-link";
+import { NameLink } from "@/components/ui/links/name-link";
+import { SiteLink } from "@/components/ui/links/site-link";
 import { PlayerIcon } from "@/components/ui/player-icons";
 import { SectionCard } from "@/components/ui/section-card";
-import { SiteLink } from "@/components/ui/site-link";
-import type { CurrentSquad } from "@/lib/api/types";
 import { ICON_LABEL, PLAYERS_COACH_LABEL, PLAYERS_TAB_LABEL } from "@/lib/labels";
-import { type SquadCardView, squadView } from "@/lib/players/squad";
+import type { SquadCardModel, SquadModel } from "@/lib/players/squad";
 import styles from "./squad-view.module.css";
 import { PlayersWait } from "./wait";
 
-function Card({ card }: { card: SquadCardView }) {
+function Card({ card }: { card: SquadCardModel }) {
   const body = (
     <>
       <span className={styles.number}>{card.number}</span>
@@ -38,8 +37,7 @@ function Card({ card }: { card: SquadCardView }) {
 }
 
 /** "הסגל הנוכחי": the icons' legend and the coach, then the cards by position. */
-export function SquadView({ squad, today }: { squad: CurrentSquad; today: string }) {
-  const view = squadView(squad, today);
+export function SquadView({ model: view }: { model: SquadModel }) {
   return (
     <PlayersWait>
       <SectionCard

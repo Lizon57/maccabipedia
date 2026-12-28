@@ -10,10 +10,10 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { FailCard } from "@/components/ui/fail-card";
-import { LogoLoader } from "@/components/ui/logo-loader";
-import { PageSkeleton } from "@/components/ui/skeleton";
-import { UNAVAILABLE_TEXT, UNAVAILABLE_TITLE } from "@/components/ui/unavailable";
+import { FailCard } from "@/components/ui/waiting/fail-card";
+import { LogoLoader } from "@/components/ui/waiting/logo-loader";
+import { PageSkeleton } from "@/components/ui/waiting/skeleton";
+import { UNAVAILABLE_TEXT, UNAVAILABLE_TITLE } from "@/components/ui/waiting/unavailable";
 import { cx } from "@/lib/cx";
 import {
   clearWait,

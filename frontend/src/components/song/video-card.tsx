@@ -1,7 +1,8 @@
 "use client";
 
-import { type MouseEvent, useEffect, useRef, useState } from "react";
-import { ExternalLink } from "@/components/ui/external-link";
+import { useEffect, useRef, useState } from "react";
+import { ExternalLink } from "@/components/song/external-link";
+import { isModified } from "@/components/ui/links/jump";
 import type { SongVideo } from "@/lib/api/types";
 import { cx } from "@/lib/cx";
 import styles from "./video-card.module.css";
@@ -42,11 +43,6 @@ function PlayIcon() {
       <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
     </svg>
   );
-}
-
-/** A plain press (no key held, left button) is ours; anything else opens the link as a link does. */
-function isPlainPress(event: MouseEvent): boolean {
-  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 }
 
 type Props = {
@@ -122,7 +118,8 @@ export function VideoCard({ video, title, main = false, still = null }: Props) {
         target="_blank"
         rel="noopener noreferrer"
         onClick={(event) => {
-          if (!isPlainPress(event)) return;
+          // A modified click opens the link as a link does.
+          if (isModified(event)) return;
           event.preventDefault();
           setPlaying(true);
         }}

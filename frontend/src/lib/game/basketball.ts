@@ -1,9 +1,9 @@
 // The basketball statistics tables "סטטיסטיקה" as data (T15): per team the columns the game
 // has, the players who played (starters then bench, each by minutes), the totals row and the lines
 // under it.
-import type { Boxscore, BoxscoreSide, PlayerLine, TeamSide } from "../api/types";
+import type { Boxscore, BoxscoreSide, PlayerLine } from "../api/types";
 import { percent } from "../format";
-import { playerHref } from "../routes";
+import { type GamePlayerRow, type GameSide, type PersonName, personName, sideHead } from "./side";
 
 type Stats = NonNullable<PlayerLine["basketball"]>;
 type StatKey = keyof Stats;
@@ -57,32 +57,19 @@ export type StatCell = {
   percentText: string | null;
 };
 
-export type BasketballRow = {
-  line: number;
-  name: string;
-  /** His player page, or null (off, or he has none): the name stays plain text. */
-  href: string | null;
-  /** The wiki's stand-in for an unknown player: show "לא ידוע", muted. */
-  placeholder: boolean;
-  number: number | null;
+export type BasketballRow = GamePlayerRow & {
   /** Came off the bench (tinted); only on a team whose starters the wiki flags. */
   substitute: boolean;
   cells: StatCell[];
 };
 
-export type BasketballSide = {
-  side: TeamSide;
-  teamName: string;
-  /** False when nobody on the team has a known shirt number: no מס׳ column. */
-  showNumbers: boolean;
+/** Its rows are the players who played: starters, then the bench; each by minutes, points, shirt
+ * number. */
+export type BasketballSide = GameSide<BasketballRow> & {
   columns: StatColumn[];
-  /** Players who played: starters, then the bench; each by minutes, points, shirt number. */
-  rows: BasketballRow[];
   totals: StatCell[];
   /** Names (a stand-in shows "לא ידוע"), in the wiki's order. */
-  notPlayed: { name: string; placeholder: boolean; href: string | null }[];
-  /** The coach's name; null shows "לא ידוע". */
-  coach: string | null;
+  notPlayed: PersonName[];
 };
 
 export type BasketballModel = {
@@ -170,28 +157,17 @@ function sideModel(side: BoxscoreSide, columns: StatColumn[]): BasketballSide {
   const lines = played(side);
   const hasStarters = side.players.some((p) => p.starter === true);
   return {
-    side: side.side,
-    teamName: side.team_name,
-    showNumbers: lines.some((l) => l.number !== null),
+    ...sideHead(side, lines),
     columns,
     rows: ordered(lines, hasStarters).map((l) => ({
       line: l.line,
-      name: l.person.name,
-      href: playerHref(l.person),
-      placeholder: l.person.placeholder,
+      ...personName(l.person),
       number: l.number,
       substitute: hasStarters && l.starter === false,
       cells: columns.map((c) => cellOf(l.basketball as Stats, c)),
     })),
     totals: columns.map((c) => totalOf(lines, c)),
-    notPlayed: side.players
-      .filter((p) => p.played === false)
-      .map((p) => ({
-        name: p.person.name,
-        placeholder: p.person.placeholder,
-        href: playerHref(p.person),
-      })),
-    coach: side.coach?.name ?? null,
+    notPlayed: side.players.filter((p) => p.played === false).map((p) => personName(p.person)),
   };
 }
 

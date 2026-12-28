@@ -1,4 +1,4 @@
-import { CornerBadge, cornerCard } from "@/components/ui/corner-badge";
+import { CornerBadge, cornerCard } from "@/components/season/corner-badge";
 import { TrophyIcon } from "@/components/ui/trophy-icon";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
 import { cx } from "@/lib/cx";

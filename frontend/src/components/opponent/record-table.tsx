@@ -1,8 +1,8 @@
 "use client";
 
-import { DataTable, Td, Th, Tr } from "@/components/ui/data-table";
-import { jumpTo } from "@/components/ui/jump";
+import { jumpTo } from "@/components/ui/links/jump";
 import { SectionCard } from "@/components/ui/section-card";
+import { DataTable, Td, Th, Tr } from "@/components/ui/table/data-table";
 import { cx } from "@/lib/cx";
 import { BALANCE_COLUMNS, BALANCE_TITLE, PICK_HINT, toGamesText } from "@/lib/labels";
 import { choiceText } from "@/lib/opponent/choice";

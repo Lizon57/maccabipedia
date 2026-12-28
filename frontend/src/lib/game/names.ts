@@ -6,12 +6,6 @@ export function stripDisambiguator(name: string): string {
   return name.replace(/\s*\([^()]*\)\s*$/, "").trim();
 }
 
-/** A shown name with its disambiguator set off by a space: "אלי כהן(החיפאי)" is shown
- * "אלי כהן (החיפאי)". Display only; the data keeps the wiki's spelling. */
-export function spaceBeforeParen(name: string): string {
-  return name.replace(/(\S)\(/g, "$1 (");
-}
-
 /** The surname: the last word of the name without its disambiguator. */
 export function surname(name: string): string {
   const words = stripDisambiguator(name).split(/\s+/).filter(Boolean);
@@ -40,6 +34,6 @@ export function shortNames(names: string[]): string[] {
   }
   return names.map((name) => {
     const shared = (fullBySurname.get(surnameKey(name))?.size ?? 0) > 1;
-    return shared ? spaceBeforeParen(name.trim()) : surname(name);
+    return shared ? name.trim() : surname(name);
   });
 }

@@ -2,10 +2,12 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { SongPage } from "@/lib/api/types";
+import { songModel } from "@/lib/song/model";
 import { fullSong, plainSong } from "@/lib/song/song.fixtures";
 import { SongView } from "./song-view";
 
-const html = (page: SongPage) => renderToStaticMarkup(createElement(SongView, { page }));
+const html = (page: SongPage) =>
+  renderToStaticMarkup(createElement(SongView, { model: songModel(page) }));
 const count = (text: string, part: string) => text.split(part).length - 1;
 
 describe("SongView, a song with everything", () => {

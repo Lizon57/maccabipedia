@@ -2,11 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { DataTable, Td, Th, Tr, WIDE_TABLE } from "@/components/ui/data-table";
-import { NameLink } from "@/components/ui/name-link";
+import { keepVisit } from "@/components/ui/hooks/use-visit-state";
+import { NameLink } from "@/components/ui/links/name-link";
+import { SiteLink } from "@/components/ui/links/site-link";
 import { SectionCard } from "@/components/ui/section-card";
-import { SiteLink } from "@/components/ui/site-link";
-import { keepVisit } from "@/components/ui/use-visit-state";
+import { DataTable, Td, Th, Tr, WIDE_TABLE } from "@/components/ui/table/data-table";
+import { scrollVisitKey } from "@/components/ui/table/scroll-region";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
 import { cx } from "@/lib/cx";
 import { formatNumber } from "@/lib/format";
@@ -92,7 +93,7 @@ export function GamesTable() {
   // the next choice would open at the old place. The place is put back to the top here.
   const empty = shown.length === 0;
   useEffect(() => {
-    if (empty) keepVisit(bfcacheId, SCROLL_KEY, { top: 0, left: 0 });
+    if (empty) keepVisit(bfcacheId, scrollVisitKey(SCROLL_KEY), { top: 0, left: 0 });
   }, [empty, bfcacheId]);
 
   function clear() {

@@ -6,7 +6,7 @@ import { cupName, titlesWord, wonTitleText } from "./labels";
 import { links } from "./routes";
 import { type Years, yearsOf } from "./years";
 
-export type CupCountView = { cup: CupName; name: string; count: string };
+export type CupCountModel = { cup: CupName; name: string; count: string };
 
 export type TitledRow = {
   id: number;
@@ -16,7 +16,7 @@ export type TitledRow = {
   titles: string;
   /** "תואר" or "תארים", after the number. */
   word: string;
-  cups: CupCountView[];
+  cups: CupCountModel[];
 };
 
 export type TitledModel = {

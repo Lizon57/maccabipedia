@@ -1,5 +1,5 @@
-import { FailCard } from "@/components/ui/fail-card";
 import { PageColumn } from "@/components/ui/page-column";
+import { FailCard } from "@/components/ui/waiting/fail-card";
 import styles from "./unavailable.module.css";
 
 export const UNAVAILABLE_TITLE = "העמוד לא נטען";

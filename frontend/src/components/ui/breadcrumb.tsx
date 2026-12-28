@@ -1,6 +1,6 @@
 import type { CrumbItem } from "@/lib/crumbs";
 import styles from "./breadcrumb.module.css";
-import { MaybeLink } from "./maybe-link";
+import { MaybeLink } from "./links/maybe-link";
 
 /** A page's breadcrumb, light text for a dark background (the hero band, the songs banner). A step
  * with no address is muted text with a screen-reader "(בקרוב)"; a step the page's accent line

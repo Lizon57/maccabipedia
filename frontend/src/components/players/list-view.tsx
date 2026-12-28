@@ -1,8 +1,7 @@
-import { MoreLink } from "@/components/ui/more-link";
+import { MoreLink } from "@/components/ui/links/more-link";
+import { SiteLink } from "@/components/ui/links/site-link";
 import { pill } from "@/components/ui/pill";
 import { SectionCard } from "@/components/ui/section-card";
-import { SiteLink } from "@/components/ui/site-link";
-import type { PlayerRow } from "@/lib/api/types";
 import { cx } from "@/lib/cx";
 import {
   morePlayersText,
@@ -15,8 +14,9 @@ import {
   playersFoundText,
   shownOfText,
 } from "@/lib/labels";
-import { isListFiltered, type PlayersFilters, SHOWN_STEP } from "@/lib/players/address";
-import { decadeOptions, listView, scoredUnit } from "@/lib/players/select";
+import { type PlayersFilters, SHOWN_STEP } from "@/lib/players/address";
+import type { PlayersContentModel } from "@/lib/players/model";
+import { scoredUnit } from "@/lib/players/select";
 import { paths } from "@/lib/routes";
 import { FilterBox } from "./filter-box";
 import styles from "./list-view.module.css";
@@ -25,17 +25,16 @@ import { PlayersWait } from "./wait";
 /** The id of a row's link, which the focus after "עוד שחקנים" looks for. */
 const linkId = (id: number) => `player-${id}`;
 
-type Props = { rows: readonly PlayerRow[]; filters: PlayersFilters };
+type Props = {
+  filters: PlayersFilters;
+  content: Extract<PlayersContentModel, { tab: "all" }>;
+};
 
 /** "כל השחקנים": the search box over the list. The server picks and sorts, so only the rows on
  * screen are sent. A table on a desktop, two lines a player on a phone. */
-export function ListView({ rows, filters }: Props) {
-  const view = listView(rows, filters);
-  const filtered = isListFiltered(filters);
+export function ListView({ filters, content }: Props) {
+  const { list: view, decades, filtered } = content;
   const unit = scoredUnit(filters.sport);
-  const next = view.rows.length;
-  const nextRow = view.more > 0 ? listView(rows, { ...filters, show: next + view.more }) : null;
-  const focus = nextRow?.rows[next];
   return (
     <div id="results" className={styles.results}>
       <SectionCard
@@ -43,7 +42,7 @@ export function ListView({ rows, filters }: Props) {
         title={PLAYERS_TAB_LABEL.all}
         action={<span className={styles.total}>{playersCountText(view.found)}</span>}
       >
-        <FilterBox key={filters.sport} filters={filters} decades={decadeOptions(rows)} />
+        <FilterBox key={filters.sport} filters={filters} decades={decades} />
         <p className="sr-only" role="status">
           {filtered ? playersFoundText(view.found) : ""}
         </p>
@@ -102,10 +101,10 @@ export function ListView({ rows, filters }: Props) {
                     ))}
                   </tbody>
                 </table>
-                {view.more > 0 && focus !== undefined && (
+                {view.more > 0 && view.nextId !== null && (
                   <MoreLink
                     href={paths.players({ ...filters, show: filters.show + SHOWN_STEP })}
-                    focusId={linkId(focus.id)}
+                    focusId={linkId(view.nextId)}
                     className={cx(pill("navy"), styles.more)}
                   >
                     {morePlayersText(view.more)}

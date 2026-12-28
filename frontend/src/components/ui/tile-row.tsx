@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { SideScroll } from "./side-scroll";
+import { SideScroll } from "./table/side-scroll";
 import styles from "./tile-row.module.css";
 
 /** Less than this from an end counts as at it (px). */

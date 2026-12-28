@@ -5,6 +5,8 @@ never matched to a person. Both are per sport for now (a cross-sport person is a
 T11). The wiki's disambiguator stays in the name (`טל בן חיים (החלוץ)`).
 """
 
+import re
+
 from maccabipedia.dataset.ids import IdRegistry, person_key, stub_key
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import Person
@@ -18,6 +20,15 @@ def key_of(sport: Sport, side: str, name: str) -> str:
 
 def _quotes(name: str) -> int:
     return name.count("'") + name.count('"')
+
+
+# `כהן(השוער)`: the wiki leaves out the space before a disambiguator in a few lineups.
+_STUCK_BRACKET = re.compile(r"(?<=[^\s(])\(")
+
+
+def shown(name: str) -> str:
+    """The name as readers see it. Its key keeps the wiki's spelling, so no ID moves."""
+    return _STUCK_BRACKET.sub(" (", name)
 
 
 class People:
@@ -45,7 +56,9 @@ class People:
     def rows(self, registry: IdRegistry) -> list[Person]:
         return sorted(
             (
-                Person(id=registry.id_of(key), name=name, is_stub=is_stub, stub_sport=stub_sport)
+                Person(
+                    id=registry.id_of(key), name=shown(name), is_stub=is_stub, stub_sport=stub_sport
+                )
                 for key, (name, is_stub, stub_sport) in self._names.items()
             ),
             key=lambda person: person.id,

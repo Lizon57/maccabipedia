@@ -62,7 +62,7 @@ export function hebrewDate(isoDate: string): string {
 }
 
 /** "1977-06-01" -> "יום רביעי" (integer weekday formula, no `Date`). */
-export function hebrewWeekday(isoDate: string): string {
+function hebrewWeekday(isoDate: string): string {
   const { year, month, day } = parse(isoDate);
   const y = month < 3 ? year - 1 : year;
   const weekday =

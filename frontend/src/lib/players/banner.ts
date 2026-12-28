@@ -1,6 +1,6 @@
 // The players portal's banner (T44): every slide's words, photo and button in this one place. The
 // photos are the wiki's team photos, resized (`public/players/banner/`); the words are the chosen
-// design's, its numbers written by hand, so check them again after a new export.
+// design's, its numbers written by hand and counted again by `banner-numbers.test.ts`.
 import type { Sport } from "../api/types";
 import { BANNER_WIDTHS, pictureSet, playersBannerUrl } from "../pictures";
 import { paths } from "../routes";

@@ -1,9 +1,10 @@
 "use client";
 
 import { type MouseEvent, useRef, useState } from "react";
+import { useAddressFilters } from "@/components/ui/hooks/use-address-filters";
+import { isModified } from "@/components/ui/links/jump";
+import { SiteLink } from "@/components/ui/links/site-link";
 import { pill } from "@/components/ui/pill";
-import { SiteLink } from "@/components/ui/site-link";
-import { useAddressFilters } from "@/components/ui/use-address-filters";
 import type { SongKindName, Sport } from "@/lib/api/types";
 import { cx } from "@/lib/cx";
 import { SPORT_LABEL } from "@/lib/labels";
@@ -110,8 +111,7 @@ export function FilterBox({ filters, counts, seasons, organisations }: Props) {
   }
   // A plain click is taken here, from what was asked last; a new tab or a modified click keeps the link.
   function press(event: MouseEvent, change: Partial<Filters>): boolean {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
-      return false;
+    if (isModified(event)) return false;
     event.preventDefault();
     choose(change);
     return true;

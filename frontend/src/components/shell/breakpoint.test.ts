@@ -16,9 +16,9 @@ describe("shell breakpoint", () => {
     expect(new Set(nav)).toEqual(new Set(header));
   });
 
-  it("matches DESKTOP_QUERY in site-nav.tsx", () => {
+  it("matches DESKTOP_QUERY in desktop-query.ts", () => {
     const [width] = minWidths("./site-header.module.css");
-    const source = readFileSync(new URL("./site-nav.tsx", import.meta.url), "utf8");
+    const source = readFileSync(new URL("./desktop-query.ts", import.meta.url), "utf8");
     expect(source).toContain(`"(min-width: ${width})"`);
   });
 });

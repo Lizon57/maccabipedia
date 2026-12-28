@@ -1,15 +1,15 @@
+import { SiteLink } from "@/components/ui/links/site-link";
 import { SectionCard } from "@/components/ui/section-card";
-import { SiteLink } from "@/components/ui/site-link";
 import { SongCard } from "@/components/ui/song-card";
 import { TileRow, TileRowArrows, TileRowScope } from "@/components/ui/tile-row";
 import type { SongRow } from "@/lib/api/types";
 import { formatNumber } from "@/lib/format";
 import { paths } from "@/lib/routes";
-import type { Shelf } from "@/lib/songs/shelves";
+import type { ShelfModel } from "@/lib/songs/shelves";
 import styles from "./shelf.module.css";
 
 type Props = {
-  shelf: Shelf;
+  shelf: ShelfModel;
   pictureOf: (song: SongRow) => string | null;
 };
 

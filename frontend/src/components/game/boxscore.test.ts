@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { GameDetail } from "@/lib/api/types";
 import { derby, mkBoxscore } from "@/lib/game/boxscore.fixtures";
+import { gameModel } from "@/lib/game/model";
 import { basketballGame, volleyballGame } from "@/lib/game/period-stats.fixtures";
 import { Boxscore } from "./boxscore";
 
@@ -38,7 +39,7 @@ function game(over: Partial<GameDetail> = {}): GameDetail {
 }
 
 const html = (g: GameDetail, sport: "football" | "basketball" | "volleyball" = "football") =>
-  renderToStaticMarkup(createElement(Boxscore, { game: g, sport }));
+  renderToStaticMarkup(createElement(Boxscore, { model: gameModel({ ...g, sport }).boxscore }));
 
 describe("Boxscore", () => {
   it("draws the timeline and the lineups of a game with a boxscore", () => {

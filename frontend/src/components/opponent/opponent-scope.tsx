@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, type ReactNode, useCallback, useContext, useMemo } from "react";
-import { useVisitState } from "@/components/ui/use-visit-state";
+import { useVisitState } from "@/components/ui/hooks/use-visit-state";
 import { keepRows, matches, type RowKey, toggleRow } from "@/lib/opponent/choice";
 import type { GameRowModel, OpponentModel, ViewModel } from "@/lib/opponent/model";
 

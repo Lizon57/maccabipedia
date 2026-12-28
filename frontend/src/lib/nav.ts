@@ -2,7 +2,7 @@
 // The items are the live wiki's, in its order and words; the balls say which branches an item
 // covers there. A link whose page does not exist yet has href null and renders as grey text,
 // never an <a>. When a page is built, its entry becomes a link here.
-import type { Menu as MenuAnswer, SeasonRef, Sport } from "./api/types";
+import type { Menu, SeasonRef, Sport } from "./api/types";
 import { SPORT_LABEL } from "./labels";
 import { SPORTS } from "./params";
 import { links, paths } from "./routes";
@@ -36,7 +36,7 @@ export type MenuItem =
       columns: readonly Branch[];
     }
   | { kind: "plain"; id: SectionId; label: string; href: string | null };
-export type Menu = { beforeSymbol: readonly MenuItem[]; afterSymbol: readonly MenuItem[] };
+export type MenuModel = { beforeSymbol: readonly MenuItem[]; afterSymbol: readonly MenuItem[] };
 
 /** The latest seasons of each sport, newest first (from the seasons list; empty if it failed). */
 export type LatestSeasons = Readonly<Record<Sport, readonly SeasonRef[]>>;
@@ -44,7 +44,7 @@ export type LatestSeasons = Readonly<Record<Sport, readonly SeasonRef[]>>;
 export const NO_SEASONS: LatestSeasons = { football: [], basketball: [], volleyball: [] };
 
 /** The menu's answer as each sport's seasons. */
-export function latestSeasonsOf(menu: MenuAnswer): LatestSeasons {
+export function latestSeasonsOf(menu: Menu): LatestSeasons {
   const latest: { -readonly [S in keyof LatestSeasons]: LatestSeasons[S] } = { ...NO_SEASONS };
   for (const entry of menu.sports) latest[entry.sport] = entry.seasons;
   return latest;
@@ -92,7 +92,7 @@ function panel(id: SectionId, label: string, specs: readonly Spec[]): MenuItem {
   return { kind: "panel", id, label, entries, columns };
 }
 
-export function buildMenu(latest: LatestSeasons): Menu {
+export function buildMenu(latest: LatestSeasons): MenuModel {
   // Until the seasons portal (T09) a season ball opens the newest season of its branch, and the
   // name football's (empty list when the menu failed to load: grey).
   const newestSeason = (branch: Branch): string | null => {

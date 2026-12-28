@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { buildBasketball } from "@/lib/game/basketball";
 import { basketballGame } from "@/lib/game/period-stats.fixtures";
+import { SIDE_SCROLL_HINT } from "@/lib/labels";
 import { BasketballStats } from "./basketball-stats";
 
 const html = (game = basketballGame()) => {
@@ -45,7 +46,7 @@ describe("BasketballStats", () => {
 
   it("scrolls sideways on a phone: a focusable region with the hint", () => {
     const out = html();
-    expect(out).toContain("גללו את הטבלה הצידה לכל הנתונים");
+    expect(out).toContain(SIDE_SCROLL_HINT);
     expect(out).toContain('tabindex="0"');
   });
 });

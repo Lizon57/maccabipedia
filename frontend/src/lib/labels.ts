@@ -790,8 +790,11 @@ export const PLAYERS_NONE_TEXT = 'נסו שם אחר, או בחרו "כל העמ
 export const PLAYERS_LIST_NOTE = "* חלק מהמשחקים בלי נתון · קו (–) מסמן נתון שלא ידוע";
 export const PLAYERS_WAIT = "טוענים את השחקנים…";
 export const PLAYERS_FAIL_TITLE = "השחקנים לא נטענו";
-export const PLAYERS_FAIL_TEXT = "אפשר לנסות שוב.";
-export const PLAYERS_FAIL_FILTERED_TEXT = "הסינון שבחרתם נשמר. אפשר לנסות שוב.";
+
+/** Under the title of a portal's list that did not come; the second when a filter is chosen. */
+export const FAIL_TEXT = "אפשר לנסות שוב.";
+export const FAIL_FILTERED_TEXT = "הסינון שבחרתם נשמר. אפשר לנסות שוב.";
+export const SONGS_FAIL_TITLE = "השירים לא נטענו";
 
 /** "הכי הרבה שערים" / "הכי הרבה נקודות". */
 export function mostScoredText(unit: string): string {

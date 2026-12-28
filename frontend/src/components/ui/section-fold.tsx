@@ -2,8 +2,8 @@
 
 import { type ReactNode, type Ref, useEffect, useRef, useSyncExternalStore } from "react";
 import { cx } from "@/lib/cx";
+import { useVisitState } from "./hooks/use-visit-state";
 import styles from "./section-card.module.css";
-import { useVisitState } from "./use-visit-state";
 
 type Props = {
   /** The heading's id; the section is labelled by it and the visit state is kept under it. */
@@ -180,7 +180,7 @@ export function FoldView({
  * open; the button replaces it when scripts run, so nothing jumps. The state comes back on Back
  * and forward (`useVisitState`). */
 export function SectionFold(props: Props) {
-  const [closed, setClosed] = useVisitState(props.id, false);
+  const [closed, setClosed] = useVisitState(`fold|${props.id}`, false);
   const hydrated = useSyncExternalStore(
     subscribe,
     () => true,

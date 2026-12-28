@@ -2,9 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
-import { LEADERS_FAILED, LEADERS_LOADING, RETRY } from "@/lib/labels";
+import { keepVisit, useVisitState } from "@/components/ui/hooks/use-visit-state";
+import { scrollVisitKey } from "@/components/ui/table/scroll-region";
+import { RETRY } from "@/lib/labels";
 import styles from "./full-list.module.css";
-import { keepVisit, useVisitState } from "./use-visit-state";
 
 export type FullList<Full> = {
   open: boolean;
@@ -15,7 +16,7 @@ export type FullList<Full> = {
   toggle: RefObject<HTMLButtonElement | null>;
   onToggle: () => void;
   retry: () => void;
-  /** The key of the scroll box's place. */
+  /** The `scrollKey` of the box that scrolls the whole list. */
   boxKey: string;
 };
 
@@ -29,12 +30,12 @@ export function useFullList<Full>(
   read: (address: string) => Promise<Full>,
 ): FullList<Full> {
   const { bfcacheId } = useRouter();
-  const [open, setOpen] = useVisitState<boolean>(`leaders-open|${id}`, false);
-  const [full, setFull] = useVisitState<Full | null>(`leaders-full|${id}`, null);
+  const [open, setOpen] = useVisitState<boolean>(`full-list|open|${id}`, false);
+  const [full, setFull] = useVisitState<Full | null>(`full-list|full|${id}`, null);
   const [load, setLoad] = useState<"idle" | "loading" | "failed">("idle");
   const asking = useRef(false);
   const toggle = useRef<HTMLButtonElement>(null);
-  const boxKey = `leaders-box|${id}`;
+  const boxKey = `full-list|box|${id}`;
 
   const ask = useCallback(async () => {
     if (address === null || asking.current) return;
@@ -63,7 +64,7 @@ export function useFullList<Full>(
     toggle,
     boxKey,
     onToggle() {
-      if (open) keepVisit(bfcacheId, boxKey, null); // the next opening starts at the top
+      if (open) keepVisit(bfcacheId, scrollVisitKey(boxKey), null); // the next opening starts at the top
       setOpen(!open);
     },
     retry() {
@@ -75,14 +76,23 @@ export function useFullList<Full>(
 
 /** What a screen reader hears while the list comes, and the retry button after a failure. Always in
  * the page of a list that has more to ask for, so what appears in it is heard. */
-export function FullListStatus({ list }: { list: FullList<unknown> }) {
+export function FullListStatus({
+  list,
+  loading,
+  failed,
+}: {
+  list: FullList<unknown>;
+  /** What the foot says while the list comes, and when it did not. */
+  loading: string;
+  failed: string;
+}) {
   const waiting = list.open && list.full === null;
   return (
     <span role="status" className={styles.status}>
-      {waiting && list.load === "loading" && LEADERS_LOADING}
+      {waiting && list.load === "loading" && loading}
       {waiting && list.load === "failed" && (
         <>
-          {LEADERS_FAILED}
+          {failed}
           <button type="button" className={styles.retry} onClick={list.retry}>
             {RETRY}
           </button>

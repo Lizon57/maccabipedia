@@ -1,6 +1,7 @@
 // What the player page shows, as data (T29, D91). The API sends seasons, periods and title years
 // oldest first; the page turns them round. Hebrew words come from `labels.ts`; strings only, no
 // `Date`. `today` is Israel's date, asked for once by the page.
+
 import type { CareerTotals, PlayerPage, PlayerPeriod, PlayerSeason, Sport } from "../api/types";
 import type { CrumbItem } from "../crumbs";
 import { formatNumber, hebrewDate, monthSpan, monthYear, percent } from "../format";
@@ -31,6 +32,8 @@ import {
   titlesCountText,
 } from "../labels";
 import { ICON_ORDER, type IconKind, type LegendItem } from "../legend";
+import type { PageNotesModel } from "../notes/notes";
+import { playerNotes } from "../notes/placeholder";
 import { links, opponentHref } from "../routes";
 import { ageOn } from "../today";
 import { type AlbumModel, albumModel } from "./album";
@@ -44,6 +47,8 @@ import {
   scoredCell,
   UNKNOWN_CELL,
 } from "./columns";
+import type { PlayerPhoto } from "./photo";
+import { photoOf } from "./photos";
 
 /** A fact of the strip or the details; one with a null value is not known, and does not show. */
 export type Stat = { label: string; value: Cell | null };
@@ -92,6 +97,8 @@ export type TitleRow = { key: string; count: number | null; name: string; season
 
 export type PlayerModel = {
   pageTitle: string;
+  /** null when we hold no photo of him. */
+  photo: PlayerPhoto | null;
   /** The song and album tiles (T51); null when he has none. */
   album: AlbumModel | null;
   sport: Sport;
@@ -119,6 +126,8 @@ export type PlayerModel = {
   /** The footnotes under the table, only those that apply. */
   notes: string[];
   firstColumn: typeof CAREER_FIRST_COLUMN;
+  /** The numbered notes (T103), and where each number stands. */
+  pageNotes: PageNotesModel;
 };
 
 const WRITTEN_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -406,7 +415,9 @@ export function playerModel(page: PlayerPage, today: string): PlayerModel {
   const sportLabel = SPORT_LABEL[page.sport];
   return {
     pageTitle: `${page.person.name} · ${sportLabel}`,
+    photo: photoOf(page.person.id),
     album: albumModel(page),
+    pageNotes: playerNotes(periodSeasons),
     sport: page.sport,
     hero: {
       crumbs: [

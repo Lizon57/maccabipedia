@@ -1,12 +1,12 @@
 "use client";
 
 import { Cup } from "@/components/ui/cup";
-import { FullListStatus, useFullList } from "@/components/ui/full-list";
-import { NameLink } from "@/components/ui/name-link";
-import { ScrollRegion } from "@/components/ui/scroll-region";
-import { ShowAll } from "@/components/ui/show-all";
+import { NameLink } from "@/components/ui/links/name-link";
+import { FullListStatus, useFullList } from "@/components/ui/lists/full-list";
+import { ShowAll } from "@/components/ui/lists/show-all";
+import { ScrollRegion } from "@/components/ui/table/scroll-region";
 import { getTitledPlayers } from "@/lib/api/browser";
-import { TITLED_TITLE } from "@/lib/labels";
+import { LEADERS_FAILED, LEADERS_LOADING, TITLED_TITLE } from "@/lib/labels";
 import { type TitledModel, type TitledRow, titledRows } from "@/lib/titled-players";
 import styles from "./titled-players.module.css";
 
@@ -96,7 +96,7 @@ export function TitledList({ model }: { model: TitledModel }) {
       )}
       {model.fullList !== null && (
         <div className={styles.foot}>
-          <FullListStatus list={list} />
+          <FullListStatus list={list} loading={LEADERS_LOADING} failed={LEADERS_FAILED} />
           <ShowAll ref={list.toggle} open={open} onToggle={list.onToggle} name={TITLED_TITLE} />
         </div>
       )}

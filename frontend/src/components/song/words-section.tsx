@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
 import { ClefArt } from "@/components/ui/clef-art";
+import { SiteLink } from "@/components/ui/links/site-link";
 import { NoteRef } from "@/components/ui/notes/note-ref";
 import { SectionCard } from "@/components/ui/section-card";
-import { SiteLink } from "@/components/ui/site-link";
-import type { SongPage } from "@/lib/api/types";
-import { type WordLine, type WordPart, wordLines } from "@/lib/song/model";
+import type { WordLine, WordPart, WordsModel } from "@/lib/song/model";
 import { ChordShape } from "./chord-shape";
 import styles from "./words.module.css";
 import { ChordsSwitch, WordsFrame } from "./words-frame";
@@ -45,7 +44,7 @@ function Line({ line }: { line: WordLine }) {
   );
 }
 
-function Guitar({ chords }: { chords: NonNullable<SongPage["chords"]> }) {
+function Guitar({ chords }: { chords: NonNullable<WordsModel["chords"]> }) {
   return (
     <section className={styles.guitar} aria-labelledby="guitar-heading">
       <h3 id="guitar-heading" className={styles["guitar-title"]}>
@@ -78,9 +77,8 @@ function Guitar({ chords }: { chords: NonNullable<SongPage["chords"]> }) {
 
 /** "מילים": the stanzas with a faint treble clef behind, a line's notes as footnote numbers. A song with chords has the switch on the bar, and the chords above their words and the
  * guitar tabs under the words follow it. */
-export function WordsSection({ page }: { page: SongPage }) {
-  const stanzas = wordLines(page.stanzas);
-  const chords = page.chords;
+export function WordsSection({ words }: { words: WordsModel }) {
+  const { stanzas, chords } = words;
   const body = (
     <SectionCard
       id={WORDS_ID}

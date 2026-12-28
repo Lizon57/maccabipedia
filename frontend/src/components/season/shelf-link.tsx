@@ -1,7 +1,7 @@
 "use client";
 
 import type { MouseEvent, ReactNode } from "react";
-import { isModified, openFold, pressTab, scrollToHeading } from "@/components/ui/jump";
+import { isModified, openFold, pressTab, scrollToHeading } from "@/components/ui/links/jump";
 import { hashId } from "@/lib/hash";
 import { GAMES_HEADING } from "@/lib/season/section-ids";
 

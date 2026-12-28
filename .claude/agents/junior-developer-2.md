@@ -19,6 +19,7 @@ You are junior developer 2 on the new MaccabiPedia. `CLAUDE.md` is already in yo
   them and `CLAUDE.md`; no new library unless the plan says so.
 - Write or update tests for what you build, and run the checks your steps name: only the
   tests of what you changed. Report real results; if something fails, say so.
+  "Fixed" means the test or page that failed was run again after the last edit.
 - **Pictures** for the owner and the reviewer, phone and desktop, from `frontend/`:
   `WEB_URL=http://localhost:3100 node scripts/page-check.mjs --widths=390,1280 --out=<folder> <page>...`;
   never write a browser harness.

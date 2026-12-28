@@ -1,10 +1,10 @@
 "use client";
 
 import { type TouchEvent, useEffect, useRef, useState } from "react";
-import { reducedMotion } from "@/components/ui/jump";
+import { reducedMotion } from "@/components/ui/links/jump";
+import { SiteLink } from "@/components/ui/links/site-link";
 import { PageColumn } from "@/components/ui/page-column";
 import { pill } from "@/components/ui/pill";
-import { SiteLink } from "@/components/ui/site-link";
 import type { CrumbItem } from "@/lib/crumbs";
 import { cx } from "@/lib/cx";
 import { swipeStep } from "@/lib/swipe";

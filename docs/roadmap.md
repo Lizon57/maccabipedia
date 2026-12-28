@@ -4,7 +4,7 @@
 
 - **Priority:** 1 = next, agreed by the tech lead and product manager. **Owner:** product or tech. **Need:** must / should / nice. **Effort:** S (a day) / M (a few days) / L (a week+).
 - **Parked:** `roadmap-parked.md`, in order; the first return at the next refill.
-- **Health review** every 3 finished tasks. Last: the whole-repo review of 2026-12-28, from which T121 to T133 come; the next one after T127.
+- **Health review** every 3 finished tasks. Last: with T129, 2026-12-28 (before it the whole-repo review, from which T121 to T133 come); the next one after T132.
   - Left open and dropped, to revisit: `roadmap/dropped.md`.
   - Open owner decisions: O3, is the API public (if not, let through only the paths our pages ask for: today the full leaders lists, opponents' and players'); with T67.
 
@@ -22,7 +22,8 @@ Agreed with the owner, in this order, before the open list (which is not refille
 | T126 | Reader fixes that need no design | M | done 2026-12-28 |
 | T127 | Reader changes the owner picks from pictures | S | done 2026-12-28 |
 | T128 | Browser tests: one "sound page" module, one page list, fewer double runs | M | done 2026-12-28 |
-| T129 | Front-end structure: one model per page, one team table, folders in `ui/` | L | in progress |
+| T129 | Front-end structure: one model per page, one team table, folders in `ui/` | L | done 2026-12-28 |
+| T140 | A gate that repeats only what changed (from the health review) | S | in progress |
 | T130 | Closed parts of a page sent as data, measured first | M | open |
 | T131 | Back-end structure: read model outside the store, table registry, no fake store | L | open |
 | T132 | New data without a restart; needs T131 | M | open |

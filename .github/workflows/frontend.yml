@@ -6,6 +6,9 @@ on:
     paths:
       - "frontend/**"
       - "backend/openapi.json"
+      # Read by tests of the front end: the banner's numbers and the search key.
+      - "data/static/**"
+      - "backend/tests/text/match_key_cases.json"
       - ".gitattributes"
       - ".github/workflows/frontend.yml"
   pull_request:
@@ -13,6 +16,9 @@ on:
     paths:
       - "frontend/**"
       - "backend/openapi.json"
+      # Read by tests of the front end: the banner's numbers and the search key.
+      - "data/static/**"
+      - "backend/tests/text/match_key_cases.json"
       - ".gitattributes"
       - ".github/workflows/frontend.yml"
   workflow_dispatch:

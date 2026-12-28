@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import type { PlayerTitles, Sport, TitlesPage } from "@/lib/api/types";
 import {
   bannerSlides,
   cabinetModel,
@@ -142,9 +143,13 @@ describe("latestModel", () => {
   });
 });
 
+/** A branch where nobody has a title: the cabinet's tests are of the shelves. */
+const noTitled = (sport: Sport): PlayerTitles => ({ sport, count: 0, players: [], cups: [] });
+const cabinetOf = (page: TitlesPage, sport: Sport) => cabinetModel(page, sport, noTitled(sport));
+
 describe("cabinetModel", () => {
   it("has a shelf a competition with its cups newest first, each opening its season", () => {
-    const cabinet = cabinetModel(titlesPage(), "football");
+    const cabinet = cabinetOf(titlesPage(), "football");
     expect(cabinet.lead).toBe("5 תארים רשמיים בכדורגל, גביע לכל זכייה.");
     expect(cabinet.shelves.map((shelf) => [shelf.name, shelf.count, shelf.cup])).toEqual([
       ["אליפות המדינה", "3", "plate"],
@@ -159,7 +164,7 @@ describe("cabinetModel", () => {
   });
 
   it("lists the promotions apart, linked", () => {
-    const cabinet = cabinetModel(titlesPage(), "volleyball");
+    const cabinet = cabinetOf(titlesPage(), "volleyball");
     expect(cabinet.total).toBe("4");
     expect(cabinet.promotions.map((win) => win.href)).toEqual([
       "/volleyball/seasons/2008-09",
@@ -188,13 +193,13 @@ describe("a count of one", () => {
     volleyball.groups = [group];
     const [, , slide] = bannerSlides(page);
     expect(slide?.text).toContain("עם אליפות אחת ו־0 גביעי מדינה");
-    const cabinet = cabinetModel(page, "volleyball");
+    const cabinet = cabinetOf(page, "volleyball");
     expect(cabinet.totalText).toBe("תואר אחד");
     expect(cabinet.lead).toBe("תואר רשמי אחד בכדורעף, גביע לכל זכייה.");
   });
 
   it("gives every shelf an id of its place and every title a key of its edition", () => {
-    const cabinet = cabinetModel(titlesPage(), "football");
+    const cabinet = cabinetOf(titlesPage(), "football");
     expect(cabinet.shelves.map((shelf) => shelf.id)).toEqual(["shelf-0", "shelf-1"]);
     const keys = latestModel(
       titlesPage({ latest: [latest({ label: "1966/67" }), latest({ label: "1967/68" })] }),

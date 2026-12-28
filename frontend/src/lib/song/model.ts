@@ -4,10 +4,12 @@ import type {
   LyricLine,
   LyricRun,
   PageLink,
+  SongExtra,
   SongKindName,
   SongPage,
   SongRef,
   SongSeason,
+  SongVideo,
   Sport,
   TextRun,
 } from "@/lib/api/types";
@@ -15,8 +17,11 @@ import type { CrumbItem } from "@/lib/crumbs";
 import { hebrewDate } from "@/lib/format";
 import { SPORT_LABEL } from "@/lib/labels";
 import { links } from "@/lib/routes";
+import { stillOf } from "@/lib/songs/stills";
+import { type SongNotes, songNotes } from "./notes";
+import { type SongPicture, songPicture } from "./pictures";
 
-export const KIND_LABEL: Record<SongKindName, string> = {
+export const SONG_KIND_LABEL: Record<SongKindName, string> = {
   stands: "שיר יציע",
   player: "שיר שחקן",
   studio: "שיר אולפן",
@@ -234,4 +239,108 @@ export function shapeDraw(frets: string): ShapeDraw | null {
   const top = Math.max(0, ...pressed);
   const base = top > 4 ? Math.min(...pressed) : 1;
   return { strings, base };
+}
+
+// --- The page ---
+
+export type VideoModel = {
+  video: SongVideo;
+  title: string;
+  /** The main video of the page: larger. */
+  main: boolean;
+  /** Our copy of its picture; null: the drawn one. */
+  still: string | null;
+};
+
+/** The titles of a list of performances: the first is named by the song, the others "ביצוע נוסף N"
+ * (YouTube's own titles and channels are not ours to show). */
+export function videoTitle(songName: string, index: number): string {
+  return index === 0 ? songName : `ביצוע נוסף ${index}`;
+}
+
+/** The first of a list is the main one, unless the list is an extra's. The page's first video shows
+ * the song's still, as its card on the portal does. */
+export function videoModels(
+  videos: readonly SongVideo[],
+  songName: string,
+  firstIsMain: boolean,
+): VideoModel[] {
+  return videos.map((video, index) => {
+    const main = firstIsMain && index === 0;
+    return {
+      video,
+      title: videoTitle(songName, index),
+      main,
+      still: main ? stillOf(video.youtube_id) : null,
+    };
+  });
+}
+
+export type WordsModel = {
+  stanzas: WordLine[][];
+  chords: SongPage["chords"];
+};
+
+export type ExtraModel = {
+  /** The heading's id, by the extra's place on the wiki page. */
+  id: string;
+  title: string;
+  picture: SongPicture | null;
+  paragraphs: TextRun[][];
+  videos: VideoModel[];
+};
+
+/** The parts some pages have after the song's template. One with nothing to show (its picture is
+ * not one we hold, and no text or video) is left out. */
+function extraModels(extras: readonly SongExtra[], songName: string): ExtraModel[] {
+  return extras.flatMap((extra, index) => {
+    const picture = songPicture(extra.image);
+    if (picture === null && extra.paragraphs.length === 0 && extra.videos.length === 0) return [];
+    return [
+      {
+        id: `extra-${index + 1}-heading`,
+        title: extra.title,
+        picture,
+        paragraphs: extra.paragraphs,
+        videos: videoModels(extra.videos, songName, false),
+      },
+    ];
+  });
+}
+
+export type SongModel = {
+  pageTitle: string;
+  description: string;
+  sport: Sport;
+  crumbs: CrumbItem[];
+  kind: string;
+  name: { main: string; sub: string | null };
+  facts: Fact[];
+  sameTune: { label: string; items: Piece[] } | null;
+  notes: SongNotes;
+  words: WordsModel | null;
+  videos: VideoModel[];
+  /** "על השיר"; null when it has nothing to show. */
+  about: { paragraphs: TextRun[][]; source: TextRun[] } | null;
+  extras: ExtraModel[];
+};
+
+export function songModel(page: SongPage): SongModel {
+  const hasAbout = page.about.length > 0 || page.source_link.length > 0;
+  return {
+    pageTitle: pageTitle(page),
+    description: pageDescription(page),
+    sport: page.sport,
+    crumbs: songCrumbs(page),
+    kind: SONG_KIND_LABEL[page.kind],
+    name: splitName(page.name),
+    facts: songFacts(page),
+    sameTune: sameTune(page),
+    notes: songNotes(page),
+    words:
+      page.stanzas.length > 0 ? { stanzas: wordLines(page.stanzas), chords: page.chords } : null,
+    videos: videoModels(page.videos, page.name, true),
+    about: hasAbout ? { paragraphs: page.about, source: page.source_link } : null,
+    extras: extraModels(page.extras, page.name),
+  };
 }

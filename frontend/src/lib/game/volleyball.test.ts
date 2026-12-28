@@ -16,8 +16,8 @@ describe("volleyball players", () => {
 
   it("lists who did not play with the number when known", () => {
     expect(mac?.notPlayed).toEqual([
-      { name: "יגור מוטורני", placeholder: false, href: null, number: 4 },
-      { name: "גיא כהן", placeholder: false, href: null, number: null },
+      { name: "יגור מוטורני", placeholder: false, href: null, after: "(4)" },
+      { name: "גיא כהן", placeholder: false, href: null, after: null },
     ]);
     expect(mac?.coach).toBe("גל גלילי");
   });

@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
-import { DataTable, Td, Th, Tr } from "@/components/ui/data-table";
 import { KindIcon } from "@/components/ui/kind-icon";
 import { iconLegend } from "@/components/ui/legend";
-import { MaybeLink } from "@/components/ui/maybe-link";
-import { NameLink } from "@/components/ui/name-link";
+import { MaybeLink } from "@/components/ui/links/maybe-link";
+import { NameLink } from "@/components/ui/links/name-link";
 import { NoteRef } from "@/components/ui/notes/note-ref";
 import { PlayerIcon } from "@/components/ui/player-icons";
 import { SectionCard } from "@/components/ui/section-card";
-import { Tabs } from "@/components/ui/tabs";
+import { DataTable, Td, Th, Tr } from "@/components/ui/table/data-table";
+import { Tabs } from "@/components/ui/tabs/tabs";
 import { cx } from "@/lib/cx";
 import {
   CAREER_TITLE,

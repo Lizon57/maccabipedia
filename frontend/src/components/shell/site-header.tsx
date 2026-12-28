@@ -1,5 +1,5 @@
-import { SiteLink } from "@/components/ui/site-link";
-import type { Menu } from "@/lib/nav";
+import { SiteLink } from "@/components/ui/links/site-link";
+import type { MenuModel } from "@/lib/nav";
 import { HeaderFrame } from "./header-frame";
 import { SearchButton, SearchForm } from "./search-box";
 import styles from "./site-header.module.css";
@@ -9,7 +9,7 @@ import { SportChips } from "./sport-chips";
 
 /** One DOM for both layouts: the grid in the CSS places every part. On a scrolled phone the logo
  * takes the place of the symbol, the site's name and the chips; one of the two links always shows. */
-export function SiteHeader({ menu }: { menu: Menu }) {
+export function SiteHeader({ menu }: { menu: MenuModel }) {
   return (
     <HeaderFrame className={styles.header}>
       <SiteLink href="/" aria-label="מכביפדיה, לעמוד הראשי" className={styles.disc}>

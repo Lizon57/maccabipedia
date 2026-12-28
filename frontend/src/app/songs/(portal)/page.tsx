@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { SongsPage } from "@/components/songs/songs-page";
+import { SongsView } from "@/components/songs/songs-view";
 import { getSongs } from "@/lib/api/client";
 import { parseFilters } from "@/lib/songs/filters";
+import { songsModel } from "@/lib/songs/model";
 
 export const metadata: Metadata = {
   title: "פורטל השירים",
@@ -12,5 +13,5 @@ export const metadata: Metadata = {
 export default async function SongsRoute(props: PageProps<"/songs">) {
   const filters = parseFilters(await props.searchParams);
   const { songs } = await getSongs();
-  return <SongsPage rows={songs} filters={filters} />;
+  return <SongsView model={songsModel(songs, filters)} />;
 }

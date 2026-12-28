@@ -1,7 +1,7 @@
 import { BRANCH_ICON } from "@/components/ui/branch-icons";
+import { SiteLink } from "@/components/ui/links/site-link";
 import { pill } from "@/components/ui/pill";
 import { SectionCard } from "@/components/ui/section-card";
-import { SiteLink } from "@/components/ui/site-link";
 import { cx } from "@/lib/cx";
 import type { SportCard } from "@/lib/titles/model";
 import styles from "./how-many.module.css";

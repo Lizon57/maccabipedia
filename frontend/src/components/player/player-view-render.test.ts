@@ -8,7 +8,7 @@ import { PlayerView } from "./player-view";
 
 const html = (page = striker(), photo: PlayerPhoto | null = null) =>
   renderToStaticMarkup(
-    createElement(PlayerView, { model: playerModel(page, "2026-12-24"), photo }),
+    createElement(PlayerView, { model: { ...playerModel(page, "2026-12-24"), photo } }),
   );
 const count = (text: string, part: string) => text.split(part).length - 1;
 

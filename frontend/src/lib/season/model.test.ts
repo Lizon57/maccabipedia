@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+import { links } from "../routes";
+import { seasonModel } from "./model";
+import { seasonWith } from "./squad.fixtures";
+
+const tickets = { poster: 0, ticket: 2, program: 0, scarf: 0 };
+const game = {
+  id: 1,
+  played_on: "2021-09-01",
+  kickoff: null,
+  venue: null,
+  competition: { id: 1, name: "ליגה", official: false, kind: "league" as const },
+  opponent: { id: 7, name: "הפועל תל אביב" },
+  home_away: "home" as const,
+  score: null,
+  result: null,
+  fixture: null,
+  awarded: null,
+  penalties: null,
+  title: null,
+};
+
+describe("seasonModel collectible tiles", () => {
+  const data = seasonWith("football", {});
+
+  it("has none for a season with no game, whatever the counts", () => {
+    const model = seasonModel({ ...data, collectibles: tickets, song_count: 3 });
+    expect(model.collect).toBeNull();
+    expect(model.noGames).toBe(true);
+  });
+
+  it("has none when no tile has a number", () => {
+    expect(seasonModel({ ...data, games: [game] }).collect).toBeNull();
+  });
+
+  it("opens the songs page filtered to the season, with the same number", () => {
+    const model = seasonModel({ ...data, games: [game], song_count: 3 });
+    expect(model.collect?.songs).toEqual({
+      count: 3,
+      href: links.songs({ sport: "football", season: "2021-22" }),
+    });
+    expect(seasonModel({ ...data, games: [game], collectibles: tickets }).collect).toMatchObject({
+      songs: undefined,
+    });
+  });
+});

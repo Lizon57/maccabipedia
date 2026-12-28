@@ -78,7 +78,7 @@ export function sortOptions(sport: Sport): Option[] {
   return SORTS.map((value) => ({ value, label: words[value] }));
 }
 
-export type PlayerRowView = {
+export type PlayerRowModel = {
   id: number;
   name: string;
   href: string | null;
@@ -93,7 +93,7 @@ export type PlayerRowView = {
   oneScored: boolean;
 };
 
-export function rowView(row: PlayerRow): PlayerRowView {
+export function rowModel(row: PlayerRow): PlayerRowModel {
   const long = row.spells.length > 2;
   const first = row.spells[0];
   const last = row.spells.at(-1);
@@ -116,23 +116,26 @@ export function rowView(row: PlayerRow): PlayerRowView {
   };
 }
 
-export type ListView = {
+export type ListModel = {
   /** Everyone the filters pick. */
   found: number;
-  rows: PlayerRowView[];
+  rows: PlayerRowModel[];
   /** How many the next press adds; 0 when all are shown. */
   more: number;
   /** A "–" or a "*" is on screen, so the footnote says what it means. */
   note: boolean;
+  /** The first player of the next press, which the focus moves to; null when all are shown. */
+  nextId: number | null;
 };
 
-export function listView(rows: readonly PlayerRow[], filters: PlayersFilters): ListView {
+export function listModel(rows: readonly PlayerRow[], filters: PlayersFilters): ListModel {
   const found = selectPlayers(rows, filters);
   const shown = found.slice(0, filters.show);
   return {
     found: found.length,
-    rows: shown.map(rowView),
+    rows: shown.map(rowModel),
     more: Math.min(SHOWN_STEP, found.length - shown.length),
     note: shown.some((row) => row.scored === null || row.scored_partial),
+    nextId: found[shown.length]?.id ?? null,
   };
 }

@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import { FactsList } from "@/components/ui/facts-list";
 import { HeroBand } from "@/components/ui/hero-band";
-import { NameLink } from "@/components/ui/name-link";
+import { NameLink } from "@/components/ui/links/name-link";
 import { TrophyIcon } from "@/components/ui/trophy-icon";
 import type { Sport } from "@/lib/api/types";
 import type { CrumbItem } from "@/lib/crumbs";

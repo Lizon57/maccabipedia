@@ -1,7 +1,7 @@
 "use client";
 
 import type { MouseEvent } from "react";
-import { isModified, reducedMotion } from "@/components/ui/jump";
+import { isModified, reducedMotion } from "@/components/ui/links/jump";
 import { noteBackLabel } from "@/lib/labels";
 import { noteRefId } from "@/lib/notes/notes";
 import styles from "./notes-section.module.css";

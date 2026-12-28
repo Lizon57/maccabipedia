@@ -1,11 +1,11 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { DataTable } from "@/components/ui/data-table";
+import { useVisitState } from "@/components/ui/hooks/use-visit-state";
+import { SiteLink } from "@/components/ui/links/site-link";
+import { ShowAll } from "@/components/ui/lists/show-all";
 import { NoteRef } from "@/components/ui/notes/note-ref";
-import { ShowAll } from "@/components/ui/show-all";
-import { SiteLink } from "@/components/ui/site-link";
-import { useVisitState } from "@/components/ui/use-visit-state";
+import { DataTable } from "@/components/ui/table/data-table";
 import { cx } from "@/lib/cx";
 import {
   SIDE_SCROLL_HINT,

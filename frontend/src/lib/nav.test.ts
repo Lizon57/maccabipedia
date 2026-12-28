@@ -4,7 +4,7 @@ import {
   type Branch,
   buildMenu,
   type LatestSeasons,
-  type Menu,
+  type MenuModel,
   sectionForPath,
   wayOnLinks,
 } from "./nav";
@@ -22,16 +22,17 @@ const LATEST: LatestSeasons = {
   volleyball: [],
 };
 
-const items = (menu: Menu) => [...menu.beforeSymbol, ...menu.afterSymbol];
-const panels = (menu: Menu) => items(menu).flatMap((item) => (item.kind === "panel" ? [item] : []));
-const entry = (menu: Menu, label: string) => {
+const items = (menu: MenuModel) => [...menu.beforeSymbol, ...menu.afterSymbol];
+const panels = (menu: MenuModel) =>
+  items(menu).flatMap((item) => (item.kind === "panel" ? [item] : []));
+const entry = (menu: MenuModel, label: string) => {
   const found = panels(menu)
     .flatMap((panel) => panel.entries)
     .find((candidate) => candidate.label === label);
   if (found === undefined) throw new Error(`no entry ${label}`);
   return found;
 };
-const branchesOf = (menu: Menu, label: string): Branch[] =>
+const branchesOf = (menu: MenuModel, label: string): Branch[] =>
   entry(menu, label).branches.map((ball) => ball.branch);
 
 describe("buildMenu", () => {

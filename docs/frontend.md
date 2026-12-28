@@ -79,10 +79,10 @@ Set in `next.config.ts`, not for `/api/*`.
 
 ## Show all and browser calls (T96, T97)
 
-- **`ui/show-all`** is the one "הצג הכל" / "הצג פחות" button, one element in both states (focus stays); hidden without scripts.
-- **`ui/full-list`** is the state of a list the page sent short (asked once, retry, kept for Back): use it, never a copy.
+- **`ui/lists/show-all`** is the one "הצג הכל" / "הצג פחות" button, one element in both states (focus stays); hidden without scripts.
+- **`ui/lists/full-list`** is the state of a list the page sent short (asked once, retry, kept for Back): use it, never a copy.
 - **The browser fetches only what a press asks for** (`lib/api/browser.ts`), through the `/api/*` rewrite (D32), no new Next route. No gate runs there: an API that is down is a failed load, not logged.
-- **No link fetches ahead** (T125): every link is `ui/site-link`. Next's prefetch brings only a title and a shape of our pages, for a whole page build; a press is one request either way.
+- **No link fetches ahead** (T125): every link is `ui/links/site-link`. Next's prefetch brings only a title and a shape of our pages, for a whole page build; a press is one request either way.
 
 ## Tall tables and hydration
 

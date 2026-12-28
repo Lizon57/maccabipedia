@@ -1,6 +1,14 @@
 "use client";
 
 import { type MouseEvent, type RefObject, useCallback, useEffect, useRef, useState } from "react";
+import { useVisitState } from "@/components/ui/hooks/use-visit-state";
+import {
+  isModified,
+  openFold,
+  pressTab,
+  reducedMotion,
+  scrollToHeading,
+} from "@/components/ui/links/jump";
 import { hashId } from "@/lib/hash";
 import {
   atPageEnd,
@@ -14,8 +22,6 @@ import {
   type TocEntry,
   type TocPart,
 } from "@/lib/page-toc";
-import { isModified, openFold, pressTab, reducedMotion, scrollToHeading } from "../jump";
-import { useVisitState } from "../use-visit-state";
 
 type Hold = { id: string; lastScrollAt: number };
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { searchKey } from "../search-key";
 import { parsePlayersAddress } from "./address";
 import { playerRow } from "./players.fixtures";
-import { decadeOptions, listView, rowView, scoredUnit, selectPlayers } from "./select";
+import { decadeOptions, listModel, rowModel, scoredUnit, selectPlayers } from "./select";
 
 const filters = (params: Record<string, string> = {}) =>
   parsePlayersAddress({ tab: "all", ...params });
@@ -48,7 +48,7 @@ describe("selectPlayers", () => {
   });
 });
 
-describe("rowView", () => {
+describe("rowModel", () => {
   const spell = (first_year: number, last_year: number, current = false) => ({
     first_year,
     last_year,
@@ -56,7 +56,7 @@ describe("rowView", () => {
   });
 
   it("lists up to two spells", () => {
-    const view = rowView(playerRow({ spells: [spell(1990, 1990), spell(1995, 2026, true)] }));
+    const view = rowModel(playerRow({ spells: [spell(1990, 1990), spell(1995, 2026, true)] }));
     expect(view.years).toEqual([
       { text: "1990", ltr: true },
       { text: "1995–היום", ltr: false },
@@ -65,7 +65,7 @@ describe("rowView", () => {
   });
 
   it("gives more spells as first to last with the seasons", () => {
-    const view = rowView(
+    const view = rowModel(
       playerRow({ seasons: 7, spells: [spell(1974, 1975), spell(1977, 1978), spell(1980, 1983)] }),
     );
     expect(view.years).toEqual([{ text: "1974–1983", ltr: true }]);
@@ -73,7 +73,7 @@ describe("rowView", () => {
   });
 
   it("writes one goal or point in the singular", () => {
-    expect(rowView(playerRow({ scored: 1 })).oneScored).toBe(true);
+    expect(rowModel(playerRow({ scored: 1 })).oneScored).toBe(true);
     expect([scoredUnit("football", true), scoredUnit("basketball", true)]).toEqual([
       "שער",
       "נקודה",
@@ -81,24 +81,27 @@ describe("rowView", () => {
   });
 
   it("says unknown with a dash and a partial number with a star", () => {
-    expect(rowView(playerRow({ scored: null })).scored).toBe("–");
-    expect(rowView(playerRow({ scored: 1200, scored_partial: true })).scored).toBe("1,200*");
+    expect(rowModel(playerRow({ scored: null })).scored).toBe("–");
+    expect(rowModel(playerRow({ scored: 1200, scored_partial: true })).scored).toBe("1,200*");
   });
 });
 
-describe("listView", () => {
+describe("listModel", () => {
   const many = Array.from({ length: 60 }, (_, at) => playerRow({ games: 100 - at }));
 
   it("shows 50 and offers the rest", () => {
-    const view = listView(many, filters());
+    const view = listModel(many, filters());
     expect([view.found, view.rows.length, view.more]).toEqual([60, 50, 10]);
-    expect(listView(many, filters({ show: "100" })).more).toBe(0);
+    const all = listModel(many, filters({ show: "100" }));
+    expect([all.more, all.nextId]).toEqual([0, null]);
+    // The focus after the press: the first of the rows it adds.
+    expect(view.nextId).toBe(all.rows[50]?.id);
   });
 
   it("has the footnote only when a mark is on screen", () => {
     const hidden = [...many, playerRow({ games: 1, scored: null })];
-    expect(listView(hidden, filters()).note).toBe(false);
-    expect(listView(hidden, filters({ show: "100" })).note).toBe(true);
+    expect(listModel(hidden, filters()).note).toBe(false);
+    expect(listModel(hidden, filters({ show: "100" })).note).toBe(true);
   });
 });
 

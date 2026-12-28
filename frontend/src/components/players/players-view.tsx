@@ -1,10 +1,9 @@
 import { Banner } from "@/components/ui/banner/banner";
 import { BRANCH_ICON } from "@/components/ui/branch-icons";
+import { SiteLink } from "@/components/ui/links/site-link";
 import { PageColumn } from "@/components/ui/page-column";
 import { pill } from "@/components/ui/pill";
-import { SiteLink } from "@/components/ui/site-link";
-import { tabStrip } from "@/components/ui/tab-strip";
-import type { CurrentSquad, PlayerLeaders, PlayerList, PlayerTitles } from "@/lib/api/types";
+import { tabStrip } from "@/components/ui/tabs/tab-strip";
 import type { CrumbItem } from "@/lib/crumbs";
 import { cx } from "@/lib/cx";
 import {
@@ -15,12 +14,12 @@ import {
   SPORT_LABEL,
 } from "@/lib/labels";
 import { SPORTS } from "@/lib/params";
-import { type PlayersFilters, TABS } from "@/lib/players/address";
-import { playersSlides } from "@/lib/players/banner";
+import { TABS } from "@/lib/players/address";
+import type { PlayersModel } from "@/lib/players/model";
 import { paths } from "@/lib/routes";
 import { LeadersView } from "./leaders-view";
 import { ListView } from "./list-view";
-import styles from "./players-page.module.css";
+import styles from "./players-view.module.css";
 import { SquadView } from "./squad-view";
 
 const CRUMBS: CrumbItem[] = [
@@ -28,23 +27,16 @@ const CRUMBS: CrumbItem[] = [
   { key: "players", label: PLAYERS_TITLE, href: null, plain: true },
 ];
 
-/** The open tab's answer. */
-export type PlayersContent =
-  | { tab: "squad"; squad: CurrentSquad; today: string }
-  | { tab: "leaders"; leaders: PlayerLeaders; titles: PlayerTitles }
-  | { tab: "all"; list: PlayerList };
-
-type Props = { filters: PlayersFilters; content: PlayersContent };
-
 /** The players portal under the header (T44): the banner, the three branches, the tabs and the open
  * tab. The branches and the tabs are links, so Back, sharing and a page without scripts work. A
  * branch change keeps the tab and drops the filters. */
-export function PlayersPage({ filters, content }: Props) {
+export function PlayersView({ model }: { model: PlayersModel }) {
+  const { filters, content } = model;
   const { sport, tab } = filters;
   return (
     <>
       <div className={styles.banner}>
-        <Banner slides={playersSlides()} crumbs={CRUMBS} label="באנר השחקנים" />
+        <Banner slides={model.slides} crumbs={CRUMBS} label="באנר השחקנים" />
       </div>
       <PageColumn className={styles.page}>
         <div className={styles.top}>
@@ -80,11 +72,9 @@ export function PlayersPage({ filters, content }: Props) {
             </SiteLink>
           ))}
         </nav>
-        {content.tab === "squad" && <SquadView squad={content.squad} today={content.today} />}
-        {content.tab === "leaders" && (
-          <LeadersView leaders={content.leaders} titles={content.titles} />
-        )}
-        {content.tab === "all" && <ListView rows={content.list.players} filters={filters} />}
+        {content.tab === "squad" && <SquadView model={content.squad} />}
+        {content.tab === "leaders" && <LeadersView sport={sport} content={content} />}
+        {content.tab === "all" && <ListView filters={filters} content={content} />}
       </PageColumn>
     </>
   );

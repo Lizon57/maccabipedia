@@ -1,7 +1,7 @@
 "use client";
 
 import { type MouseEvent, useEffect, useRef } from "react";
-import { isModified, scrollToHeading } from "@/components/ui/jump";
+import { isModified, scrollToHeading } from "@/components/ui/links/jump";
 import { noteRefLabel } from "@/lib/labels";
 import { noteId, noteRefId } from "@/lib/notes/notes";
 import styles from "./note-ref.module.css";

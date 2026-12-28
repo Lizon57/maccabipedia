@@ -5,7 +5,6 @@ import {
   formatNumber,
   hebrewDate,
   hebrewFullDate,
-  hebrewWeekday,
   monthSpan,
   monthYear,
   percent,
@@ -48,21 +47,24 @@ describe("hebrewDate", () => {
   });
 });
 
-describe("hebrewWeekday", () => {
+// The weekday is the first word pair of the full date.
+const weekdayOf = (iso: string) => hebrewFullDate(iso).split(",")[0];
+
+describe("the weekday of hebrewFullDate", () => {
   it("matches known dates", () => {
-    expect(hebrewWeekday("1977-06-01")).toBe("יום רביעי");
-    expect(hebrewWeekday("1900-01-01")).toBe("יום שני");
-    expect(hebrewWeekday("2000-01-01")).toBe("יום שבת");
-    expect(hebrewWeekday("2026-12-20")).toBe("יום ראשון");
-    expect(hebrewWeekday("1993-12-25")).toBe("יום שבת");
+    expect(weekdayOf("1977-06-01")).toBe("יום רביעי");
+    expect(weekdayOf("1900-01-01")).toBe("יום שני");
+    expect(weekdayOf("2000-01-01")).toBe("יום שבת");
+    expect(weekdayOf("2026-12-20")).toBe("יום ראשון");
+    expect(weekdayOf("1993-12-25")).toBe("יום שבת");
   });
 
   it("handles leap days and the 1900 non-leap year", () => {
-    expect(hebrewWeekday("2000-02-29")).toBe("יום שלישי");
-    expect(hebrewWeekday("2000-03-01")).toBe("יום רביעי");
-    expect(hebrewWeekday("1900-02-28")).toBe("יום רביעי");
-    expect(hebrewWeekday("1900-03-01")).toBe("יום חמישי");
-    expect(hebrewWeekday("1976-02-29")).toBe("יום ראשון");
+    expect(weekdayOf("2000-02-29")).toBe("יום שלישי");
+    expect(weekdayOf("2000-03-01")).toBe("יום רביעי");
+    expect(weekdayOf("1900-02-28")).toBe("יום רביעי");
+    expect(weekdayOf("1900-03-01")).toBe("יום חמישי");
+    expect(weekdayOf("1976-02-29")).toBe("יום ראשון");
   });
 
   it("agrees with Date over every day of 1900 to 2030 (UTC)", () => {
@@ -72,8 +74,7 @@ describe("hebrewWeekday", () => {
       const d = new Date(t);
       const iso = d.toISOString().slice(0, 10);
       const want = `יום ${names[d.getUTCDay()]}`;
-      if (hebrewWeekday(iso) !== want)
-        wrong.push(`${iso}: ${hebrewWeekday(iso)} instead of ${want}`);
+      if (weekdayOf(iso) !== want) wrong.push(`${iso}: ${weekdayOf(iso)} instead of ${want}`);
     }
     expect(wrong).toEqual([]);
   });

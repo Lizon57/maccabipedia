@@ -5,8 +5,12 @@ import { describe, expect, it, vi } from "vitest";
 // the page has hydrated, and refs and effects do nothing.
 const setClosed = vi.fn();
 let closedNow = false;
-vi.mock("./use-visit-state", () => ({
-  useVisitState: () => [closedNow, setClosed],
+let keptUnder = "";
+vi.mock("./hooks/use-visit-state", () => ({
+  useVisitState: (key: string) => {
+    keptUnder = key;
+    return [closedNow, setClosed];
+  },
 }));
 vi.mock("react", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react")>()),
@@ -34,6 +38,8 @@ describe("SectionFold", () => {
       asButton: boolean;
       onToggle: () => void;
     }>;
+    // Its own prefix: a scroll region or a tab set with the same id is another thing.
+    expect(keptUnder).toBe("fold|x");
     expect(view.type).toBe(FoldView);
     expect(view.props.asButton).toBe(true);
     expect(view.props.closed).toBe(false);

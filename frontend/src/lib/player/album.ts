@@ -18,7 +18,7 @@ import { stillOf } from "../songs/stills";
  * and the season reads left to right. */
 export type LinePart = { kind: "text" | "name" | "quoted" | "season"; text: string };
 
-export type SongTile = {
+export type SongTileModel = {
   href: string;
   /** "שיר השחקן", or "שיר השחקן · 1 מתוך 3". */
   label: string;
@@ -31,7 +31,7 @@ export type SongTile = {
 
 export type AlbumTile = { kind: "sticker" | "photo"; name: string; count: number };
 
-export type AlbumModel = { title: string; song: SongTile | null; tiles: AlbumTile[] };
+export type AlbumModel = { title: string; song: SongTileModel | null; tiles: AlbumTile[] };
 
 const SEPARATOR: LinePart = { kind: "text", text: " · " };
 const text = (value: string): LinePart => ({ kind: "text", text: value });
@@ -57,11 +57,6 @@ export function songLine(song: NonNullable<PlayerPage["song"]>): LinePart[] | nu
   const known = parts.filter((part) => part.length > 0);
   if (known.length === 0) return null;
   return known.flatMap((part, i) => (i === 0 ? part : [SEPARATOR, ...part]));
-}
-
-/** The words of a line without its marks, as a reader hears them. */
-export function lineText(line: LinePart[]): string {
-  return line.map((part) => (part.kind === "quoted" ? `״${part.text}״` : part.text)).join("");
 }
 
 function titleOf(hasSong: boolean, hasTiles: boolean): string {

@@ -1,38 +1,15 @@
 import type { CSSProperties } from "react";
-import { DataTable, Td, Th } from "@/components/ui/data-table";
-import { NameLink } from "@/components/ui/name-link";
-import { NamesLine } from "@/components/ui/names-line";
 import { NoteRef } from "@/components/ui/notes/note-ref";
-import { SectionCard } from "@/components/ui/section-card";
-import { Tabs } from "@/components/ui/tabs";
-import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
+import { DataTable, Td, Th } from "@/components/ui/table/data-table";
 import { cx } from "@/lib/cx";
 import type { VolleyballModel, VolleyballSide } from "@/lib/game/volleyball";
 import type { NoteNumbers } from "@/lib/notes/notes";
-import { sideCoachPlace, sideRowPlace } from "@/lib/notes/places";
-import { TeamHeading, TeamTabLabel } from "./team-heading";
+import { sideRowPlace } from "@/lib/notes/places";
+import { PlayerName, ShirtNumber } from "./player-name";
+import { PeopleLine, TeamTables } from "./team-tables";
 import styles from "./volleyball-points.module.css";
 
 const TITLE_ID = "players-title";
-
-function Name({
-  name,
-  placeholder,
-  href,
-  cover = false,
-}: {
-  name: string;
-  placeholder: boolean;
-  href: string | null;
-  cover?: boolean;
-}) {
-  if (placeholder) return <ValueOrUnknown value={null} />;
-  return (
-    <NameLink href={href} cover={cover}>
-      {name}
-    </NameLink>
-  );
-}
 
 function Points({
   points,
@@ -84,12 +61,11 @@ function SideTable({ side, at }: { side: VolleyballSide; at: NoteNumbers }) {
           <tr key={row.line}>
             {side.showNumbers ? (
               <Td className={styles.number}>
-                {/* A shirt number 0 is a number: test for null, never for truthiness. */}
-                {row.number === null ? <span className="sr-only">מספר לא ידוע</span> : row.number}
+                <ShirtNumber number={row.number} />
               </Td>
             ) : null}
             <Th scope="row" className={styles["name-cell"]}>
-              <Name name={row.name} placeholder={row.placeholder} href={row.href} cover />
+              <PlayerName person={row} />
               <NoteRef number={at[sideRowPlace(side.side, row.line)]} />
             </Th>
             {side.hasPoints ? (
@@ -133,48 +109,19 @@ function SideTable({ side, at }: { side: VolleyballSide; at: NoteNumbers }) {
   );
 }
 
-function SideNotes({ side }: { side: VolleyballSide }) {
-  if (side.notPlayed.length === 0) return null;
-  return (
-    <NamesLine
-      label="לא שיחקו"
-      items={side.notPlayed.map((p) => ({
-        name: p.placeholder ? <ValueOrUnknown value={null} /> : p.name,
-        href: p.placeholder ? null : p.href,
-        after: p.number === null ? null : `(${p.number})`,
-      }))}
-    />
-  );
-}
-
 /** "שחקנים" of a volleyball game: a table per team with each player's points and a bar scaled to
  * the top scorer. Phones pick the team with the pills; from 48rem both show side by side. */
 export function VolleyballPoints({ model, at = {} }: { model: VolleyballModel; at?: NoteNumbers }) {
-  const single = model.sides.length === 1;
-  const tabs = model.sides.map((side) => ({
-    key: side.side,
-    label: <TeamTabLabel name={side.teamName} />,
-    name: side.teamName,
-    content: (
-      <div className={styles.team}>
-        <TeamHeading
-          name={side.teamName}
-          coach={side.coach}
-          single={single}
-          note={at[sideCoachPlace(side.side)]}
-        />
-        <SideTable side={side} at={at} />
-        <SideNotes side={side} />
-      </div>
-    ),
-  }));
   return (
-    <SectionCard id={TITLE_ID} title="שחקנים">
-      {single ? (
-        <div>{tabs[0]?.content}</div>
-      ) : (
-        <Tabs label="בחירת קבוצה" tabs={tabs} wide="columns" />
-      )}
-    </SectionCard>
+    <TeamTables
+      id={TITLE_ID}
+      title="שחקנים"
+      wide="columns"
+      sides={model.sides}
+      at={at}
+      teamClass={() => styles.team}
+      table={(side) => <SideTable side={side} at={at} />}
+      under={(side) => <PeopleLine label="לא שיחקו" people={side.notPlayed} />}
+    />
   );
 }

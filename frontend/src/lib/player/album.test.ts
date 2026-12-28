@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PlayerPage } from "../api/types";
 import held from "../songs/stills.json";
-import { albumModel, lineText, songLine } from "./album";
+import { albumModel, type LinePart, songLine } from "./album";
 
 type Song = NonNullable<PlayerPage["song"]>;
 const STILL = held[0] as string; // a video ID we hold a still of
@@ -17,6 +17,11 @@ const song = (over: Partial<Song> = {}): Song => ({
   ...over,
 });
 const album = (stickers = 0, photos = 0) => ({ stickers, photos });
+
+/** The words of a line without its marks, as a reader hears them. */
+function lineText(line: LinePart[]): string {
+  return line.map((part) => (part.kind === "quoted" ? `״${part.text}״` : part.text)).join("");
+}
 
 describe("the title", () => {
   it("is 'from the stand and the album' with a song and an album tile", () => {

@@ -1,5 +1,5 @@
 import { SectionCard } from "@/components/ui/section-card";
-import { Tabs } from "@/components/ui/tabs";
+import { Tabs } from "@/components/ui/tabs/tabs";
 import { TABLES_TABS_LABEL } from "@/lib/labels";
 import type { NoteNumbers } from "@/lib/notes/notes";
 import { TABLE_PLACE } from "@/lib/notes/places";

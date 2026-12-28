@@ -1,13 +1,14 @@
 "use client";
 
-import { FullListStatus, useFullList } from "@/components/ui/full-list";
-import { NameLink } from "@/components/ui/name-link";
+import { NameLink } from "@/components/ui/links/name-link";
+import { FullListStatus, useFullList } from "@/components/ui/lists/full-list";
+import { ShowAll } from "@/components/ui/lists/show-all";
 import { ChevronIcon } from "@/components/ui/page-toc/icons";
-import { ScrollRegion } from "@/components/ui/scroll-region";
-import { ShowAll } from "@/components/ui/show-all";
+import { ScrollRegion } from "@/components/ui/table/scroll-region";
 import { getLeaderList } from "@/lib/api/browser";
 import { cx } from "@/lib/cx";
 import { formatNumber } from "@/lib/format";
+import { LEADERS_FAILED, LEADERS_LOADING } from "@/lib/labels";
 import { FIRST_ROWS, fullRows, type LeaderCardModel, rowsOf } from "@/lib/leaders";
 import styles from "./leader-card.module.css";
 
@@ -72,7 +73,9 @@ function Rows({ card, headingId }: { card: LeaderCardModel; headingId: string })
       {(more || card.partial !== null) && (
         <div className={styles.foot}>
           {card.partial !== null && <span className={styles.notes}>{card.partial}</span>}
-          {card.fullList !== null && <FullListStatus list={list} />}
+          {card.fullList !== null && (
+            <FullListStatus list={list} loading={LEADERS_LOADING} failed={LEADERS_FAILED} />
+          )}
           {more && (
             <span className={styles.actions}>
               <ShowAll ref={list.toggle} open={open} onToggle={list.onToggle} name={card.title} />

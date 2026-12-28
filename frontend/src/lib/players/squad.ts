@@ -7,7 +7,7 @@ import type { IconKind } from "../legend";
 import { links, playerHref } from "../routes";
 import { ageOn } from "../today";
 
-export type SquadCardView = {
+export type SquadCardModel = {
   key: string;
   name: string;
   /** Null: no page (no official game): the card is not a link. */
@@ -19,12 +19,12 @@ export type SquadCardView = {
   icon: IconKind | null;
 };
 
-export type SquadView = {
+export type SquadModel = {
   season: string;
   coach: { name: string; href: string | null } | null;
   /** The icons on screen, in the legend's order. */
   icons: IconKind[];
-  groups: { key: string; title: string; cards: SquadCardView[] }[];
+  groups: { key: string; title: string; cards: SquadCardModel[] }[];
 };
 
 /** One icon a card: home, else naturalized, else foreign. */
@@ -34,7 +34,7 @@ function iconOf(member: SquadMember): IconKind | null {
   return member.foreign ? "foreign" : null;
 }
 
-function cardOf(member: SquadMember, at: number, today: string): SquadCardView {
+function cardOf(member: SquadMember, at: number, today: string): SquadCardModel {
   const age = member.birth_date === null ? null : ageOn(member.birth_date, today);
   return {
     key: member.player_id === null ? `${at}.${member.name}` : String(member.player_id),
@@ -47,7 +47,7 @@ function cardOf(member: SquadMember, at: number, today: string): SquadCardView {
   };
 }
 
-export function squadView(squad: CurrentSquad, today: string): SquadView {
+export function squadModel(squad: CurrentSquad, today: string): SquadModel {
   const cards = squad.players.map((member, at) => ({
     position: member.position,
     card: cardOf(member, at, today),

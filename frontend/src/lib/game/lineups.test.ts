@@ -4,8 +4,8 @@ import { buildLineups, type LineupSide } from "./lineups";
 
 /** The bench line as one text, or null with nobody on the bench. */
 const benchLine = (side: LineupSide | undefined) =>
-  side?.benchItems.length
-    ? side.benchItems.map((i) => `${i.name}${i.after ? ` ${i.after}` : ""}`).join(", ")
+  side?.bench.length
+    ? side.bench.map((i) => `${i.name}${i.after ? ` ${i.after}` : ""}`).join(", ")
     : null;
 
 describe("derby lineups", () => {
@@ -202,15 +202,6 @@ describe("row order", () => {
       "ע ע",
       "ס ס",
     ]);
-  });
-
-  it("shows a name with the missing space before its disambiguator", () => {
-    const box = mkBoxscore({
-      maccabi: [{ name: "אלי כהן(החיפאי)", starter: true }],
-      opponent: [],
-      events: [],
-    });
-    expect(buildLineups(box)[0]?.rows[0]?.name).toBe("אלי כהן (החיפאי)");
   });
 });
 

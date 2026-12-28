@@ -1,7 +1,7 @@
 // What a song card says (T50, T51 reuses it): the badges on the picture, and the line under the name.
 import type { SongRow } from "@/lib/api/types";
 import { SPORT_LABEL } from "@/lib/labels";
-import { KIND_LABEL } from "@/lib/song/model";
+import { SONG_KIND_LABEL } from "@/lib/song/model";
 
 export const UNKNOWN_SEASON_LABEL = "עונה לא ידועה";
 
@@ -19,6 +19,6 @@ export function cardFacts(song: SongRow): CardFacts {
     season: song.season?.label ?? null,
     sport: SPORT_LABEL[song.sport],
     organisation: song.organisation || null,
-    kind: KIND_LABEL[song.kind],
+    kind: SONG_KIND_LABEL[song.kind],
   };
 }

@@ -1,7 +1,7 @@
 import type { MouseEvent } from "react";
 
 /** A click that the browser should handle itself: a new tab, a download, a middle click. */
-export function isModified(event: MouseEvent<HTMLAnchorElement>): boolean {
+export function isModified(event: MouseEvent<Element>): boolean {
   return event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
 }
 

@@ -3,9 +3,7 @@ import { NotesFrame, PageNotes } from "@/components/ui/notes/page-notes";
 import { PageColumn } from "@/components/ui/page-column";
 import { PageSections } from "@/components/ui/page-sections";
 import { DETAILS_TITLE } from "@/lib/labels";
-import { playerNotes } from "@/lib/notes/placeholder";
 import type { PlayerModel } from "@/lib/player/model";
-import type { PlayerPhoto } from "@/lib/player/photo";
 import { AlbumSection } from "./album-section";
 import { CareerSection } from "./career-section";
 import { DetailsPanel } from "./details-panel";
@@ -19,11 +17,11 @@ const PHONE_TITLES_ID = "titles-heading";
 /** The whole player page under the header: the hero, then (on phones) the details and the titles
  * as cards, then the song and album tiles when he has any, then the career section. From 48rem the details live in the hero and the titles in
  * the career section, so the phone cards are hidden. */
-export function PlayerView({ model, photo }: { model: PlayerModel; photo: PlayerPhoto | null }) {
-  const { notes, at } = playerNotes(model);
+export function PlayerView({ model }: { model: PlayerModel }) {
+  const { notes, at } = model.pageNotes;
   return (
     <PageNotes notes={notes}>
-      <PlayerHero model={model} photo={photo} />
+      <PlayerHero model={model} photo={model.photo} />
       <NotesFrame notes={notes}>
         <PageColumn>
           <PageSections className={styles.sections}>

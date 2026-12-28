@@ -43,7 +43,7 @@ export type Words = { full: string; short: string };
 /** A players-with-few-games line is for positions where at least two players have this few. */
 export const FEW_GAMES_MAX = 3;
 
-export type PlayerCard = {
+export type PlayerCardModel = {
   id: number;
   name: string;
   /** His player page, or null (the page is off, or he has none: the name stays plain text). */
@@ -71,11 +71,11 @@ export type FewGamesLine = {
   }[];
 };
 
-export type PositionRow = {
+export type PositionRowModel = {
   key: string;
   title: string;
   count: Words;
-  cards: PlayerCard[];
+  cards: PlayerCardModel[];
   few: FewGamesLine | null;
 };
 
@@ -102,7 +102,7 @@ export type SquadModel = {
   /** "לפי ההרכבים הידועים" when some official game has no or a short lineup; else null. */
   partialNote: string | null;
   staff: StaffCardModel | null;
-  rows: PositionRow[];
+  rows: PositionRowModel[];
   /** "43 שחקנים", the sum of the position counts, shown on the closed bar; null with no player
    * (staff only). */
   countText: string | null;
@@ -131,7 +131,7 @@ function scoredText(sport: Sport, value: number | null, partial: boolean): strin
   return partial ? `${text}*` : text;
 }
 
-function cardOf(sport: Sport, player: SquadPlayer): PlayerCard {
+function cardOf(sport: Sport, player: SquadPlayer): PlayerCardModel {
   const played = player.games > 0;
   return {
     id: player.person.id,
@@ -177,7 +177,7 @@ function fewLine(sport: Sport, few: SquadPlayer[]): FewGamesLine {
   };
 }
 
-function rowOf(sport: Sport, key: string, title: string, players: SquadPlayer[]): PositionRow {
+function rowOf(sport: Sport, key: string, title: string, players: SquadPlayer[]): PositionRowModel {
   const { cards, few } = splitFew(players);
   const total = playersCountText(players.length);
   return {
@@ -191,11 +191,11 @@ function rowOf(sport: Sport, key: string, title: string, players: SquadPlayer[])
 
 /** A row per position in the sport's order, "ללא עמדה" last; one row "שחקנים" when no player has
  * a position. A position with no player has no row. */
-function positionRows(sport: Sport, players: SquadPlayer[]): PositionRow[] {
+function positionRows(sport: Sport, players: SquadPlayer[]): PositionRowModel[] {
   if (players.every((p) => p.position === null)) {
     return players.length > 0 ? [rowOf(sport, "all", PLAYERS_LABEL, players)] : [];
   }
-  const rows: PositionRow[] = [];
+  const rows: PositionRowModel[] = [];
   for (const position of POSITIONS_BY_SPORT[sport]) {
     const inRow = players.filter((p) => p.position === position);
     if (inRow.length > 0) rows.push(rowOf(sport, position, POSITION_LABEL[position], inRow));
@@ -261,7 +261,7 @@ function staffCard(
   };
 }
 
-function legendOf(sport: Sport, rows: PositionRow[]): LegendItem[] {
+function legendOf(sport: Sport, rows: PositionRowModel[]): LegendItem[] {
   const seen = new Set<IconKind>();
   let top = false;
   for (const row of rows) {

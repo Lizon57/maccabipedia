@@ -2,12 +2,21 @@
 // latest titles, and a branch's cabinet. Every number is counted from the one answer
 // (`/api/titles`), so the banner, the cards and the cabinets always agree. The words of the
 // banner are the live wiki's; only the numbers in them are ours.
-import type { CupName, GameSummary, LatestTitle, Sport, TitlesPage } from "@/lib/api/types";
+import type {
+  CupName,
+  GameSummary,
+  LatestTitle,
+  PlayerTitles,
+  Sport,
+  TitlesPage,
+} from "@/lib/api/types";
+import type { CrumbItem } from "@/lib/crumbs";
 import { formatNumber, hebrewDate, scoreText, shortDate } from "@/lib/format";
 import { resultText, SPORT_LABEL, titlesCountText, UNKNOWN } from "@/lib/labels";
 import { SPORTS } from "@/lib/params";
 import { BANNER_WIDTHS, pictureSet, titlesPhotoUrl } from "@/lib/pictures";
 import { paths } from "@/lib/routes";
+import { type TitledModel, titledModel } from "@/lib/titled-players";
 import { cabinetShelves, type PlacedShelf } from "./layout";
 
 export type Photo = { src: string; srcSet: string; focus: string };
@@ -20,7 +29,7 @@ const PHOTOS: Readonly<Record<Sport, { file: string; widths: readonly number[]; 
     volleyball: { file: "volleyball", widths: BANNER_WIDTHS, focus: "center 40%" },
   };
 
-export function photoOf(sport: Sport): Photo {
+export function branchPhoto(sport: Sport): Photo {
   const { file, widths, focus } = PHOTOS[sport];
   return { ...pictureSet(titlesPhotoUrl, file, widths), focus };
 }
@@ -94,7 +103,7 @@ export function bannerSlides(page: TitlesPage): TitlesSlide[] {
     ...words[sport],
     button: `לארון התארים ב${SPORT_LABEL[sport]}`,
     href: paths.cabinet(sport),
-    photo: photoOf(sport),
+    photo: branchPhoto(sport),
     credit: null,
   }));
 }
@@ -220,6 +229,28 @@ export function latestModel(page: TitlesPage): {
   return { stage: first ?? null, before: rest };
 }
 
+// --- The portal ---
+
+export type TitlesModel = {
+  slides: TitlesSlide[];
+  /** The kinds of cup the latest titles draw. */
+  cups: CupName[];
+  cards: SportCard[];
+  stage: LatestEntry | null;
+  before: LatestEntry[];
+};
+
+export function titlesModel(page: TitlesPage): TitlesModel {
+  const { stage, before } = latestModel(page);
+  return {
+    slides: bannerSlides(page),
+    cups: [stage, ...before].flatMap((entry) => (entry === null ? [] : [entry.cup])),
+    cards: sportCards(page),
+    stage,
+    before,
+  };
+}
+
 // --- A cabinet ---
 
 export type CabinetWin = { key: string; label: string; href: string; spoken: string };
@@ -232,7 +263,10 @@ export type CabinetShelf = PlacedShelf & {
   cup: CupName;
   wins: CabinetWin[];
 };
-export type Cabinet = {
+export type CabinetModel = {
+  pageTitle: string;
+  description: string;
+  crumbs: CrumbItem[];
   sport: Sport;
   label: string;
   total: string;
@@ -244,6 +278,10 @@ export type Cabinet = {
   /** Second-tier leagues won: shown in one line, in no count. */
   promotions: { label: string; href: string }[];
   promotionsText: string;
+  /** The most titled players; null when nobody of the branch has a title. */
+  titled: TitledModel | null;
+  /** The kinds of cup the page draws. */
+  cups: CupName[];
 };
 
 /** The words before the promotions: "ועוד 4 עליות ליגה, שאינן נספרות בתארים:". */
@@ -252,16 +290,29 @@ export function promotionsText(count: number): string {
   return `ועוד ${formatNumber(count)} עליות ליגה, שאינן נספרות בתארים:`;
 }
 
-export function cabinetModel(page: TitlesPage, sport: Sport): Cabinet {
+export function cabinetModel(page: TitlesPage, sport: Sport, players: PlayerTitles): CabinetModel {
   const entry = sportOf(page, sport);
   const placed = cabinetShelves(entry.groups.map((group) => group.wins.length));
+  const titled = titledModel(players);
   return {
+    pageTitle: `ארון התארים: ${SPORT_LABEL[sport]}`,
+    description: `כל התארים הרשמיים של מכבי תל אביב ב${SPORT_LABEL[sport]}, גביע לכל זכייה`,
+    crumbs: [
+      { key: "maccabi", label: "מכבי תל אביב", href: null, plain: true },
+      { key: "titles", label: "תארים", href: paths.titles() },
+      { key: "sport", label: SPORT_LABEL[sport], href: null, plain: true },
+    ],
+    titled,
+    cups: [
+      ...entry.groups.map((group) => group.cup),
+      ...(titled?.cups.map(({ cup }) => cup) ?? []),
+    ],
     sport,
     label: SPORT_LABEL[sport],
     total: formatNumber(entry.count),
     totalText: titlesCountText(entry.count),
     lead: `${entry.count === 1 ? "תואר רשמי אחד" : `${formatNumber(entry.count)} תארים רשמיים`} ב${SPORT_LABEL[sport]}, גביע לכל זכייה.`,
-    photo: photoOf(sport),
+    photo: branchPhoto(sport),
     shelves: entry.groups.map((group, index) => ({
       ...(placed[index] ?? { span: 12, half: false }),
       id: `shelf-${index}`,

@@ -3,11 +3,11 @@ import { NotesSection } from "@/components/ui/notes/notes-section";
 import { NotesFrame, PageNotes } from "@/components/ui/notes/page-notes";
 import { PageColumn } from "@/components/ui/page-column";
 import { PageSections } from "@/components/ui/page-sections";
-import type { SongPage } from "@/lib/api/types";
 import type { Note } from "@/lib/notes/notes";
-import { type SongNotes, songNotes } from "@/lib/song/notes";
-import { AboutSection, hasAbout } from "./about-section";
-import { ExtraSection, extraShows } from "./extras-section";
+import type { SongModel } from "@/lib/song/model";
+import type { SongNotes } from "@/lib/song/notes";
+import { AboutSection } from "./about-section";
+import { ExtraSection } from "./extras-section";
 import { Runs } from "./runs";
 import { SongHero } from "./song-hero";
 import styles from "./song-view.module.css";
@@ -30,32 +30,25 @@ function footnotes(all: SongNotes): Note[] {
 /** The whole song page under the header: the hero, the wiki's disclaimer, then the words beside a
  * column of the rest (on phones one after the other: words, performances, about, extras). With
  * nothing for the second column the words take the full width. The notes come last. */
-export function SongView({ page }: { page: SongPage }) {
-  const hasWords = page.stanzas.length > 0;
-  const hasSide = page.videos.length > 0 || hasAbout(page) || page.extras.some(extraShows);
-  const numbered = songNotes(page);
-  const notes = footnotes(numbered);
+export function SongView({ model }: { model: SongModel }) {
+  const { words, videos, about, extras } = model;
+  const hasSide = videos.length > 0 || about !== null || extras.length > 0;
+  const notes = footnotes(model.notes);
   return (
     <PageNotes notes={notes}>
-      <SongHero page={page} />
+      <SongHero model={model} />
       <NotesFrame notes={notes}>
         <PageColumn>
           <PageSections className={styles.body}>
             <Disclaimer />
-            <div className={hasWords && hasSide ? styles.duo : styles.solo}>
-              {hasWords && <WordsSection page={page} />}
+            <div className={words !== null && hasSide ? styles.duo : styles.solo}>
+              {words !== null && <WordsSection words={words} />}
               {hasSide && (
                 <div className={styles.side}>
-                  <VideosSection videos={page.videos} songName={page.name} />
-                  {hasAbout(page) && <AboutSection page={page} notes={numbered} />}
-                  {page.extras.map((extra, index) => (
-                    <ExtraSection
-                      // biome-ignore lint/suspicious/noArrayIndexKey: extras are a fixed list, titles may repeat
-                      key={index}
-                      extra={extra}
-                      index={index}
-                      songName={page.name}
-                    />
+                  <VideosSection videos={videos} />
+                  {about !== null && <AboutSection about={about} notes={model.notes} />}
+                  {extras.map((extra) => (
+                    <ExtraSection key={extra.id} extra={extra} />
                   ))}
                 </div>
               )}

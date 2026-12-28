@@ -1,5 +1,5 @@
 import type { LegendGroup } from "@/components/ui/legend";
-import { MaybeLink } from "@/components/ui/maybe-link";
+import { MaybeLink } from "@/components/ui/links/maybe-link";
 import { TrophyDisc } from "@/components/ui/trophy-disc";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
 import { cx } from "@/lib/cx";

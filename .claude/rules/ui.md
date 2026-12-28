@@ -13,7 +13,7 @@ paths:
 - **No opponent symbols:** team names only (D78). The Maccabi symbol is only in the header disc, the slim phone header and the tab icon (`app/icon.svg` and `favicon.ico` are drawn from `public/maccabi-symbol.svg`: a new symbol remakes both).
 - **One block for one thing:** shared blocks live in `components/ui/`, page-only ones in `components/<page>/`; only the data differs, never a per-page copy (D75).
 - Pages are full-bleed and put content in `PageColumn` (1200px), not a column in `<main>` (D75).
-- **A name that links is blue, underlined on hover only** (`ui/name-link`; owner, 2026-12-28); a name with no page is dark. On a dark ground it keeps the colour round it (`--name-link-color`). Names in a line of words go through `ui/names-line` (a list): in a sentence, colour alone does not mark a link (WCAG 1.4.1).
+- **A name that links is blue, underlined on hover only** (`ui/links/name-link`; owner, 2026-12-28); a name with no page is dark. On a dark ground it keeps the colour round it (`--name-link-color`). Names in a line of words go through `ui/links/names-line` (a list): in a sentence, colour alone does not mark a link (WCAG 1.4.1).
 - Pages take every URL from `routes.ts` (`paths`, `links`); an unbuilt page is muted "(בקרוב)" text, never `href="#"` (D71, D74).
 - A section whose signs or colours need explaining passes `legend` to `SectionCard`; never a legend row in the page (D131; one exception, the players squad: D186).
 - Unknown values show "לא ידוע" in the muted role, via `ValueOrUnknown`; in a list of facts (`FactsList`) an unknown one is left out and the others share its room (owner, 2026-12-24).

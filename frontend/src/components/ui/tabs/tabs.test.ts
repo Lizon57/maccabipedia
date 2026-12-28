@@ -1,8 +1,8 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { keepVisit } from "@/components/ui/hooks/use-visit-state";
 import { nextTab, type Tab, Tabs, tabForHash, tabsVisitKey } from "./tabs";
-import { keepVisit } from "./use-visit-state";
 
 const tabs = [
   { key: "a", label: "מכבי", name: "מכבי", content: createElement("p", null, "תוכן א") },

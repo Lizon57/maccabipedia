@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CurrentSquad } from "../api/types";
 import { squadMember } from "./players.fixtures";
-import { squadView } from "./squad";
+import { squadModel } from "./squad";
 
 const squad = (players: CurrentSquad["players"]): CurrentSquad => ({
   sport: "football",
@@ -10,9 +10,9 @@ const squad = (players: CurrentSquad["players"]): CurrentSquad => ({
   players,
 });
 
-describe("squadView", () => {
+describe("squadModel", () => {
   it("groups by position in the sport's order, the unplaced last", () => {
-    const view = squadView(
+    const view = squadModel(
       squad([
         squadMember({ position: null }),
         squadMember({ position: "attacker" }),
@@ -25,7 +25,7 @@ describe("squadView", () => {
 
   it("counts the age on the given day, and none from a year alone", () => {
     const [known, year] =
-      squadView(
+      squadModel(
         squad([
           squadMember({ birth_date: "2000-12-28" }),
           squadMember({ birth_date: "2000", player_id: 8 }),
@@ -38,7 +38,7 @@ describe("squadView", () => {
   });
 
   it("gives one icon, and the legend the ones on screen", () => {
-    const view = squadView(
+    const view = squadModel(
       squad([
         squadMember({ home_player: true, foreign: true }),
         squadMember({ foreign: true, player_id: 8 }),
@@ -50,7 +50,7 @@ describe("squadView", () => {
   });
 
   it("keeps a name with no page and no number as it is, with no link", () => {
-    const card = squadView(
+    const card = squadModel(
       squad([squadMember({ player_id: null, number: null, name: "עידן טראו" })]),
       "2026-12-27",
     ).groups[0]?.cards[0];

@@ -1,0 +1,55 @@
+import { NotesSection } from "@/components/ui/notes/notes-section";
+import { NotesFrame, NotesMargin, PageNotes } from "@/components/ui/notes/page-notes";
+import { PageColumn } from "@/components/ui/page-column";
+import { PageSections } from "@/components/ui/page-sections";
+import { PageToc } from "@/components/ui/page-toc/page-toc";
+import type { SeasonModel } from "@/lib/season/model";
+import { AdjacentSeasons } from "./adjacent-seasons";
+import { CollectSection } from "./collect-section";
+import { LeadersSection } from "./leaders-section";
+import { NumbersSection } from "./numbers-section";
+import { SeasonGames } from "./season-games";
+import { SeasonHero } from "./season-hero";
+import styles from "./season-view.module.css";
+import { SquadSection } from "./squad-section";
+import { TablesSection } from "./tables-section";
+
+/** The season page: the hero with the previous and next seasons, then the sections, with a table
+ * of contents round them when there are enough places. */
+export function SeasonView({ model }: { model: SeasonModel }) {
+  const { sport, hero, collect, numbers, squad, tables, leaders, toc } = model;
+  const { previous, next } = hero;
+  const adjacent = (variant: "hero" | "row") => (
+    <AdjacentSeasons variant={variant} sport={sport} previous={previous} next={next} />
+  );
+  const hasAdjacent = previous !== null || next !== null;
+  const { notes, at } = model.notes;
+  const sections = (
+    <PageColumn>
+      <PageSections className={styles.sections}>
+        {collect !== null && <CollectSection items={collect.items} songs={collect.songs} />}
+        {numbers !== null && <NumbersSection model={numbers} />}
+        {squad !== null && <SquadSection model={squad} notes={at} />}
+        {tables !== null && <TablesSection model={tables} notes={at} />}
+        {leaders !== null && <LeadersSection model={leaders} />}
+        <SeasonGames kinds={model.kinds} sport={sport} noGames={model.noGames} notes={at} />
+        <NotesSection notes={notes} />
+      </PageSections>
+    </PageColumn>
+  );
+  return (
+    <>
+      <SeasonHero model={hero} sport={sport} topEnd={hasAdjacent ? adjacent("hero") : undefined} />
+      {hasAdjacent && <PageColumn>{adjacent("row")}</PageColumn>}
+      <PageNotes notes={notes}>
+        {toc === null ? (
+          <NotesFrame notes={notes}>{sections}</NotesFrame>
+        ) : (
+          <PageToc parts={toc} below={<NotesMargin notes={notes} />}>
+            {sections}
+          </PageToc>
+        )}
+      </PageNotes>
+    </>
+  );
+}

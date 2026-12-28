@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { type PlayersContent, PlayersPage } from "@/components/players/players-page";
+import { PlayersView } from "@/components/players/players-view";
 import {
   getCurrentSquad,
   getPlayerLeaders,
@@ -7,6 +7,7 @@ import {
   getPlayerTitles,
 } from "@/lib/api/client";
 import { type PlayersFilters, parsePlayersAddress } from "@/lib/players/address";
+import { type PlayersAnswers, playersModel } from "@/lib/players/model";
 import { israelToday } from "@/lib/today";
 
 export const metadata: Metadata = {
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 /** Only the open tab's data is asked for, and so sent. */
-async function contentOf(filters: PlayersFilters): Promise<PlayersContent> {
+async function answersOf(filters: PlayersFilters): Promise<PlayersAnswers> {
   const { sport, tab } = filters;
   if (tab === "leaders") {
     const [leaders, titles] = await Promise.all([getPlayerLeaders(sport), getPlayerTitles(sport)]);
@@ -28,5 +29,5 @@ async function contentOf(filters: PlayersFilters): Promise<PlayersContent> {
 
 export default async function PlayersRoute(props: PageProps<"/players">) {
   const filters = parsePlayersAddress(await props.searchParams);
-  return <PlayersPage filters={filters} content={await contentOf(filters)} />;
+  return <PlayersView model={playersModel(filters, await answersOf(filters))} />;
 }

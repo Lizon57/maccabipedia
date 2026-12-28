@@ -1,8 +1,8 @@
-import { NamesLine } from "@/components/ui/names-line";
+import { NamesLine } from "@/components/ui/links/names-line";
 import type { NoteNumbers } from "@/lib/notes/notes";
 import { playerPlace } from "@/lib/notes/places";
 import { positionHeadingId } from "@/lib/season/section-ids";
-import type { PositionRow as PositionRowModel } from "@/lib/season/squad";
+import type { PositionRowModel } from "@/lib/season/squad";
 import { PlayerCard } from "./player-card";
 import styles from "./position-row.module.css";
 import { WordsText } from "./words";

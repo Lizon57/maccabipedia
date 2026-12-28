@@ -1,5 +1,5 @@
-import { KindTabs } from "@/components/ui/kind-tabs";
-import { SideScroll } from "@/components/ui/side-scroll";
+import { SideScroll } from "@/components/ui/table/side-scroll";
+import { KindTabs } from "@/components/ui/tabs/kind-tabs";
 import { cx } from "@/lib/cx";
 import { LEADERS_CARDS_LABEL, LEADERS_TABS_LABEL } from "@/lib/labels";
 import type { LeaderKindModel, LeadersModel } from "@/lib/leaders";

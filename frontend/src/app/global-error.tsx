@@ -1,6 +1,6 @@
 "use client";
 
-import { UNAVAILABLE_TITLE, Unavailable } from "@/components/ui/unavailable";
+import { UNAVAILABLE_TITLE, Unavailable } from "@/components/ui/waiting/unavailable";
 import { siteFont } from "./font";
 import "./globals.css";
 
