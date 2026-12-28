@@ -1,5 +1,5 @@
 -- MaccabiPedia — initial schema (migration 0001), part 1: shared core.
--- PostgreSQL 18. Started as the reviewed draft in docs/schema (2026-11-06/09);
+-- PostgreSQL 18. Started as the reviewed draft in docs/planning/schema (2026-11-06/09);
 -- from M1 on these files are the source of truth. Later changes are new migrations.
 --
 -- Rule: every addressable thing (person, team, game, song, poster...) gets one row

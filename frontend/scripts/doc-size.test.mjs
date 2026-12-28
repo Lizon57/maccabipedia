@@ -2,29 +2,31 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { docSizes, longestRow, report } from "./doc-size.mjs";
+import { docSizes, LIMITS_KB, longestRow, report } from "./doc-size.mjs";
 
-let docs;
+let root;
 beforeAll(() => {
-  docs = mkdtempSync(path.join(os.tmpdir(), "mp-docs-"));
-  for (const folder of ["pages", "roadmap", "tasks"]) mkdirSync(path.join(docs, folder));
-  writeFileSync(path.join(docs, "pages", "b.md"), "x".repeat(10));
-  writeFileSync(path.join(docs, "pages", "a.md"), "x".repeat(20));
+  root = mkdtempSync(path.join(os.tmpdir(), "mp-docs-"));
+  for (const name of Object.keys(LIMITS_KB)) {
+    if (name.endsWith("/")) mkdirSync(path.join(root, name), { recursive: true });
+  }
+  writeFileSync(path.join(root, "docs", "pages", "b.md"), "x".repeat(10));
+  writeFileSync(path.join(root, "docs", "pages", "a.md"), "x".repeat(20));
   // Hebrew is 2 bytes a letter: the limit is in bytes, as `wc -c` counts.
-  writeFileSync(path.join(docs, "frontend.md"), "א".repeat(5));
+  writeFileSync(path.join(root, "docs", "frontend.md"), "א".repeat(5));
 });
-afterAll(() => rmSync(docs, { recursive: true, force: true }));
+afterAll(() => rmSync(root, { recursive: true, force: true }));
 
 describe("docSizes", () => {
   it("counts bytes, lists each page and marks a missing doc", () => {
-    const sizes = docSizes(docs);
+    const sizes = docSizes(root);
     const of = (file) => sizes.find((entry) => entry.file === file);
-    expect(of("frontend.md")).toMatchObject({ bytes: 10, limit: 11 * 1024 });
-    expect(sizes.filter((e) => e.file.startsWith("pages/")).map((e) => e.file)).toEqual([
-      "pages/a.md",
-      "pages/b.md",
+    expect(of("docs/frontend.md")).toMatchObject({ bytes: 10, limit: 11 * 1024 });
+    expect(sizes.filter((e) => e.file.startsWith("docs/pages/")).map((e) => e.file)).toEqual([
+      "docs/pages/a.md",
+      "docs/pages/b.md",
     ]);
-    expect(of("roadmap.md").bytes).toBeNull();
+    expect(of("docs/roadmap.md").bytes).toBeNull();
   });
 });
 

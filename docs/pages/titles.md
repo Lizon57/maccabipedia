@@ -1,6 +1,6 @@
 # Titles: `/titles` and `/<sport>/titles` (T75)
 
-Owner's choice, version 3 of the mockups (2026-12-27, D173). One answer, `GET /api/titles`, feeds the portal and the three cabinets' shelves, so a number is the same everywhere (`api.md`). The menu's name "תארים" opens the portal, each ball its branch's cabinet; handball is grey, there is no data (`shell.md`). An unknown sport is a 404.
+Owner's choice, version 3 of the mockups (2026-12-27, D173). One answer, `GET /api/titles`, feeds the portal and the three cabinets' shelves, so a number is the same everywhere. The menu's name "תארים" opens the portal, each ball its branch's cabinet; handball is grey, there is no data (`shell.md`). An unknown sport is a 404.
 
 ## Portal, `/titles`
 
@@ -37,3 +37,9 @@ The players with the most titles in the branch: one block, on the cabinet and on
 - **Left out:** runners-up, doubles (T113), top players, unofficial titles, and the wiki's 7 hand-typed handball titles (D173).
 - **Shelf rows:** the line under the cups is a repeating background of exactly one row's height, so it holds at 200% text and under a short last row.
 - **Limits:** the basketball photo is 740 px wide, a bit soft on a wide screen (accepted). Photos are in the repo until T53 (`public/titles/banner/`; the cache rule in `frontend-checks.md`).
+
+## Data rules
+
+- Grouping is the player page's (`domain/titles.py`: kind, name, order); only the championship's name differs ("אליפות" there).
+- Two renamed football leagues match their winning game only by the group; of two marked games, the later.
+- The most titled are counted once at the API's start; what a season's players won is `shelf.won_competitions`, shared with the player page: an exception for one player (T109) goes there. `cups` names every kind anyone has, so the legend covers the full list.

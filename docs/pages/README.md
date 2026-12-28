@@ -1,6 +1,6 @@
 # Pages
 
-What each page shows and why. How the app is built: `frontend.md`, run and checked: `frontend-checks.md`; the data behind a page: `api.md`, `games.md`. Rules every page follows (no red, tokens, URLs, unknown values): `conventions.md`. Owner's choices carry their date; `decisions.md` has the rows.
+What each page shows and why. How the app is built: `frontend.md`, run and checked: `frontend-checks.md`; what every answer follows: `api.md`, `games.md`. Rules every page follows (no red, text roles, URLs, unknown values): `.claude/rules/ui.md`. Owner's choices carry their date.
 
 On a phone the hero's facts bar has three columns (four facts: two and two; the song page: two) (owner, 2026-12-27).
 

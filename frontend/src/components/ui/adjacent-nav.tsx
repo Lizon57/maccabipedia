@@ -1,3 +1,4 @@
+import { cx } from "@/lib/cx";
 import { AdjacentCard, type AdjacentItem } from "./adjacent-card";
 import styles from "./adjacent-nav.module.css";
 
@@ -18,7 +19,7 @@ type Props = {
 export function AdjacentNav({ label, variant, words, previous, next }: Props) {
   if (previous === null && next === null) return null;
   return (
-    <nav aria-label={label} className={`${styles.nav} ${styles[variant]}`}>
+    <nav aria-label={label} className={cx(styles.nav, styles[variant])}>
       {previous !== null && (
         <div className={next === null ? styles["previous-alone"] : styles.previous}>
           <AdjacentCard

@@ -147,10 +147,7 @@ export function Tr({
 type CellExtras = { sticky?: boolean; numeric?: boolean };
 
 function cellClass({ sticky, numeric }: CellExtras, extra?: string): string | undefined {
-  const names = [sticky ? styles.sticky : "", numeric ? styles.numeric : "", extra ?? ""].filter(
-    Boolean,
-  );
-  return names.length ? names.join(" ") : undefined;
+  return cx(sticky && styles.sticky, numeric && styles.numeric, extra) || undefined;
 }
 
 export function Th({

@@ -1,0 +1,13 @@
+---
+paths:
+  - "frontend/**/*.test.*"
+  - "frontend/e2e/**"
+---
+
+# Front-end test rules
+
+- A rule is tested once, where it lives; a higher layer (render, page, browser) tests only what it adds, so a change breaks one test, not five (D123).
+- No test matches the text of a source file outside `styles/`, except a guard that keeps two files in agreement (the breakpoint in CSS and in `DESKTOP_QUERY`): a text match passes when the page is broken and fails on a harmless rewrite (D123).
+- Vitest files share their workers (`isolate: false`, less than half the time): globals, env and spies are put back by the config and `vitest.setup.ts`, and loaded modules are cleared before each file, so a test needs no `afterEach` for them. Still a test's own job: fake timers, and anything else it changes (the DOM, `process`, the clock).
+- **Browser tests** (`frontend/e2e/`, D125): each page task adds its own spec file, on the sample. Wait for `data-hydrated`, never a fixed sleep or `networkidle`; find a game by wiki page, never by ID; assert rules (boxes, scroll, visibility), never picture comparisons, because fonts differ per OS.
+- Do not write another harness: pages on the committed data are checked with `page-check.mjs`; a one-off browser script imports `chromium` from `@playwright/test`. More: `docs/frontend-checks.md`.

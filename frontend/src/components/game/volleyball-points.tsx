@@ -5,6 +5,7 @@ import { NoteRef } from "@/components/ui/notes/note-ref";
 import { SectionCard } from "@/components/ui/section-card";
 import { Tabs } from "@/components/ui/tabs";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
+import { cx } from "@/lib/cx";
 import type { VolleyballModel, VolleyballSide } from "@/lib/game/volleyball";
 import type { NoteNumbers } from "@/lib/notes/notes";
 import { sideCoachPlace, sideRowPlace } from "@/lib/notes/places";
@@ -40,9 +41,9 @@ function Points({
   const style = { "--share": `${share}%` } as CSSProperties;
   return (
     <span className={styles["points-cell"]}>
-      <span className={muted ? `${styles.value} ${styles.zero}` : styles.value}>{points}</span>
+      <span className={cx(styles.value, muted && styles.zero)}>{points}</span>
       <span className={styles.room} aria-hidden="true">
-        {share > 0 ? <span className={`${styles.bar} ${styles[team]}`} style={style} /> : null}
+        {share > 0 ? <span className={cx(styles.bar, styles[team])} style={style} /> : null}
       </span>
     </span>
   );

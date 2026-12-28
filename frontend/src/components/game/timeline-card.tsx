@@ -1,5 +1,6 @@
 import { EventIcon } from "@/components/ui/event-icons";
 import type { TeamSide } from "@/lib/api/types";
+import { cx } from "@/lib/cx";
 import type { EventCard } from "@/lib/game/timeline-layout";
 import styles from "./timeline-card.module.css";
 
@@ -9,7 +10,7 @@ import styles from "./timeline-card.module.css";
  * other. Screen readers have the same words as the event button's name. */
 export function TimelineCard({ card, side }: { card: EventCard; side: TeamSide }) {
   return (
-    <span className={`${styles.card} ${styles[side]}`} data-event-card="" aria-hidden="true">
+    <span className={cx(styles.card, styles[side])} data-event-card="" aria-hidden="true">
       <span className={styles.head}>
         {card.minuteText === "*" ? "דקה לא ידועה" : <span dir="ltr">{card.minuteText}</span>}
         {card.score !== null ? (

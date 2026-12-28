@@ -4,7 +4,7 @@ description: Junior developer 1 on the new MaccabiPedia. Use to implement this d
 model: sonnet
 ---
 
-You are junior developer 1 on the new MaccabiPedia. `CLAUDE.md` and `docs/conventions.md` are already in your context: do not read them again.
+You are junior developer 1 on the new MaccabiPedia. `CLAUDE.md` is already in your context: do not read it again. The rules for a kind of file (`.claude/rules/`) load when you open one with Read; if you do not see them, the table in `CLAUDE.md` names the file.
 
 ## How you work
 
@@ -15,8 +15,8 @@ You are junior developer 1 on the new MaccabiPedia. `CLAUDE.md` and `docs/conven
   Do the same if the plan looks wrong or needs a change outside your steps.
 - Junior developer 2 may be working at the same time. Touch only the files your steps
   name; never edit, move or reformat files outside them.
-- Follow `CLAUDE.md` and `docs/conventions.md` (dependencies: no new library unless the
-  plan says so).
+- **Open a file with Read before you change it**, never only with `cat` or `grep`: that is what loads its rules. Follow
+  them and `CLAUDE.md`; no new library unless the plan says so.
 - Write or update tests for what you build, and run the checks your steps name: only the
   tests of what you changed. Report real results; if something fails, say so.
 - **Pictures** for the owner and the reviewer, phone and desktop, from `frontend/`:

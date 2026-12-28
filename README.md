@@ -58,13 +58,13 @@ The API is on port 8000, with its own docs at <http://localhost:8000/docs>. If a
 
 | Command | Where | Does |
 |---|---|---|
-| `pnpm gate` | root | Everything: both sides' checks, browser tests, speed. About 10 minutes; needs Chrome |
+| `pnpm gate` | root | Everything: both sides' checks, browser tests, speed. 12 to 15 minutes; needs Chrome |
 | `pnpm check` | `frontend/` | Lint, types and unit tests of the site |
-| `uv run pytest -n 6 --dist loadgroup` | `backend/` | The Python tests (the lint and type checks beside them: `CLAUDE.md`) |
+| `uv run pytest -n 6 --dist loadgroup` | `backend/` | The Python tests (the lint and type checks beside them: `backend/CLAUDE.md`) |
 
-GitHub runs part of these on a push to `main` and on pull requests, and all the browser tests every
-night; only `pnpm gate` runs everything. Every other command, the data ones included, is in
-[CLAUDE.md](CLAUDE.md).
+GitHub runs these on a push to `main` and on pull requests, each only when its files changed; the
+speed check runs only in `pnpm gate`. Every other command is in
+[frontend/CLAUDE.md](frontend/CLAUDE.md) and [backend/CLAUDE.md](backend/CLAUDE.md).
 
 ## Where to read on
 
@@ -72,7 +72,7 @@ night; only `pnpm gate` runs everything. Every other command, the data ones incl
 |---|---|
 | Find any document | [docs/README.md](docs/README.md) |
 | See what is being built next | [docs/roadmap.md](docs/roadmap.md) |
-| Change code | [CLAUDE.md](CLAUDE.md) (how the work is done) and [docs/conventions.md](docs/conventions.md) (the rules) |
+| Change code | [CLAUDE.md](CLAUDE.md) (how the work is done) and [docs/conventions.md](docs/conventions.md) (where the rules are) |
 | Know why something is so | [docs/decisions.md](docs/decisions.md) |
 | Know what a page shows | [docs/pages/](docs/pages/README.md) |
 | Work on the site | [docs/frontend.md](docs/frontend.md) and [docs/frontend-checks.md](docs/frontend-checks.md) |

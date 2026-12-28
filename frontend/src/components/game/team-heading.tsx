@@ -1,5 +1,6 @@
 import { NoteRef } from "@/components/ui/notes/note-ref";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
+import { cx } from "@/lib/cx";
 import styles from "./team-heading.module.css";
 
 /** A team's name on its tab: a word wider than the tab breaks instead of widening the page. */
@@ -24,7 +25,7 @@ export function TeamHeading({
 }) {
   return (
     <div className={styles.heading}>
-      <h3 className={single ? styles.name : `${styles.name} ${styles.tabbed}`}>{name}</h3>
+      <h3 className={cx(styles.name, !single && styles.tabbed)}>{name}</h3>
       <p className={styles.coach}>
         מאמן: <ValueOrUnknown value={coach} />
         <NoteRef number={note} />

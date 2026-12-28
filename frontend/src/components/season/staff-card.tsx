@@ -1,6 +1,7 @@
 import { NoteRef } from "@/components/ui/notes/note-ref";
 import { CoachSilhouette } from "@/components/ui/player-icons";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
+import { cx } from "@/lib/cx";
 import type { NoteNumbers } from "@/lib/notes/notes";
 import { COACH_PLACE } from "@/lib/notes/places";
 import { STAFF_HEADING } from "@/lib/season/section-ids";
@@ -12,7 +13,7 @@ import { WordsText } from "./words";
  * the other roles. The form (one coach, several, with roles) only changes the layout. */
 export function StaffCard({ model, notes }: { model: StaffCardModel; notes: NoteNumbers }) {
   return (
-    <section className={`${styles.card} ${styles[model.form]}`} aria-labelledby={STAFF_HEADING}>
+    <section className={cx(styles.card, styles[model.form])} aria-labelledby={STAFF_HEADING}>
       <h3 id={STAFF_HEADING} className={styles.title}>
         {model.title}
       </h3>

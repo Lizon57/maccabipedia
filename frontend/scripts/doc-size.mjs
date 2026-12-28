@@ -1,43 +1,60 @@
-// The size limits of the docs (D123), in one place: the docs over 80% of their limit with the room
-// left (the others only counted: an agent reads this output), and the longest decision row. Usage (repo root): pnpm docs-size
+// The size limits of the docs and of what agents are given to read (D123, D195), in one place: those
+// over 80% of their limit with the room left (the others only counted: an agent reads this output),
+// and the longest decision row. Usage (repo root): pnpm docs-size
 // Exit 1 when a doc or a row is over its limit, or a limited doc is missing.
 // A doc over 95% is trimmed by the task that finds it.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SHOW_AT = 0.8;
 const WARN_AT = 0.95;
 
-/** Limits in KB (1,024 bytes) under `docs/`; a name ending in `/` is the limit of each `.md` file in it. */
+/** Limits in KB (1,024 bytes) by path from the repo root; one ending in `/` is the limit of each `.md` file in it. */
 export const LIMITS_KB = {
-  "frontend.md": 11,
-  "frontend-checks.md": 4,
-  "pages/": 6,
-  "roadmap.md": 8,
-  "roadmap-parked.md": 8,
-  "roadmap/": 2,
-  "tasks/": 8,
-  "data-pipeline.md": 20,
-  "data-sources.md": 8,
+  // Loaded for every agent, or with the kind of file it opens: each KB is paid again and again.
+  "CLAUDE.md": 6,
+  "frontend/CLAUDE.md": 3,
+  "backend/CLAUDE.md": 3,
+  ".claude/rules/": 3,
+  ".claude/agents/": 5,
+  ".claude/skills/task/SKILL.md": 6,
+  "docs/README.md": 4,
+  "docs/conventions.md": 2,
+  "docs/decisions.md": 8,
+  "docs/api.md": 10,
+  "docs/games.md": 7,
+  "docs/architecture.md": 4,
+  "docs/stack.md": 4,
+  "docs/frontend.md": 11,
+  "docs/frontend-checks.md": 4,
+  "docs/pages/": 8,
+  "docs/roadmap.md": 8,
+  "docs/roadmap-parked.md": 8,
+  "docs/roadmap/": 2,
+  "docs/tasks/": 8,
+  "docs/data-pipeline.md": 20,
+  "docs/data-sources.md": 8,
 };
 
-/** `decisions.md` has no total: a limit of characters per row. */
+/** A decision row, in characters, in `decisions.md` and in the archive (which has no total). */
 export const ROW_LIMIT = 500;
 
+export const DECISION_FILES = ["docs/decisions.md", "docs/decisions-archive.md"];
+
 /** One entry per limited file; a file that is named but missing has `bytes: null`. */
-export function docSizes(docsDir) {
+export function docSizes(root) {
   const entries = [];
   for (const [name, kb] of Object.entries(LIMITS_KB)) {
     const files = name.endsWith("/")
-      ? readdirSync(path.join(docsDir, name))
+      ? readdirSync(path.join(root, name))
           .filter((file) => file.endsWith(".md"))
           .sort()
           .map((file) => name + file)
       : [name];
     for (const file of files) {
-      const full = path.join(docsDir, file);
+      const full = path.join(root, file);
       const bytes = existsSync(full) ? statSync(full).size : null;
       entries.push({ file, bytes, limit: kb * 1024 });
     }
@@ -70,7 +87,7 @@ export function report(sizes, row) {
   };
   for (const { file, bytes, limit } of sizes) {
     if (bytes === null) {
-      lines.push(`${file.padEnd(28)} MISSING`);
+      lines.push(`${file.padEnd(36)} MISSING`);
       over = true;
       continue;
     }
@@ -80,7 +97,7 @@ export function report(sizes, row) {
     }
     const percent = `${((100 * bytes) / limit).toFixed(1)}%`;
     lines.push(
-      `${file.padEnd(28)} ${String(bytes).padStart(6)} bytes  room ${String(limit - bytes).padStart(6)}  ${percent.padStart(6)}${note(bytes, limit)}`,
+      `${file.padEnd(36)} ${String(bytes).padStart(6)} bytes  room ${String(limit - bytes).padStart(6)}  ${percent.padStart(6)}${note(bytes, limit)}`,
     );
   }
   if (roomy > 0) lines.push(`${roomy} more docs under ${SHOW_AT * 100}% of their limit`);
@@ -94,11 +111,8 @@ export function report(sizes, row) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const docs = path.join(REPO_ROOT, "docs");
-  const { lines, code } = report(
-    docSizes(docs),
-    longestRow(readFileSync(path.join(docs, "decisions.md"), "utf8")),
-  );
+  const rows = DECISION_FILES.map((file) => readFileSync(path.join(REPO_ROOT, file), "utf8"));
+  const { lines, code } = report(docSizes(REPO_ROOT), longestRow(rows.join("\n")));
   console.log(lines.join("\n"));
   process.exit(code);
 }

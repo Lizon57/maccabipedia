@@ -22,3 +22,15 @@ The reader sees a hero, details, a titles card and the career table by season, k
 ## Footnotes (T103)
 
 Sample notes: two season rows of the career, the newest and the third (`shell.md`).
+
+## Data rules
+
+What the API's fields mean: `openapi.json`; rules of every page: `api.md`.
+
+- **Who has a page:** a Maccabi person who took part (`season.md`) in an official game, with no placeholder name: 798 football, 417 basketball, 268 volleyball (2026-12-27).
+- **Periods (D114):** split only where he missed a *known* season, one with an official game of a full Maccabi lineup; `current` when no known season follows his last. 117 football, 44 basketball and 43 volleyball players have several.
+- **Titles (D113):** won official entries of the seasons he took part in; a league is one `championship` row, the rest by the competition's current name (`shelf.TITLE_GROUP_NAMES` renames two), in shelf order. Basketball equals the wiki's own count for 362 of 403 players; the other 41 are ours on purpose (25 are seasons not yet counted there, 14 from 1953-1966 where the wiki misses cups, 2 count fewer seasons than the lineups show).
+- **Goals known in a football game (D152):** it has Maccabi lines and the goal events reach Maccabi's score (0 needs none; an awarded game with a lineup is known). Assists from the season 1972/73, cards from 1971/72: by season, never by date.
+- **A row can be "–" where its parts have numbers,** so a stat's rows can add up to less than the total, never more. Eight basketball careers with a drawn game have wins plus losses one short of the games (accepted).
+- **Opponents:** cut to 15 after joining a club's names. Seasons, periods and title years come oldest first; the page turns them round.
+- **Song (D171):** a name two people share gives none.

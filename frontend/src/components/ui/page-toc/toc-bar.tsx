@@ -1,6 +1,7 @@
 "use client";
 
 import { type MouseEvent, useEffect, useRef, useState } from "react";
+import { cx } from "@/lib/cx";
 import { TOC_LABEL, TOP_LABEL } from "@/lib/labels";
 import type { TocCurrent, TocEntry, TocPart } from "@/lib/page-toc";
 import { ArrowUpIcon, ChevronIcon, ListIcon } from "./icons";
@@ -93,7 +94,7 @@ export function TocBar({ parts, current, onJump, onTop }: Props) {
                   // A part with nothing inside (one kind of games): its heading is the only place.
                   <a
                     href={`#${p.id}`}
-                    className={`${styles["group-summary"]} ${styles["group-link"]}`}
+                    className={cx(styles["group-summary"], styles["group-link"])}
                     aria-current={current.part === p.id ? "location" : undefined}
                     onClick={(event) => {
                       onJump({ id: p.id, label: p.label, count: null }, event);

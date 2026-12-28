@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { cx } from "@/lib/cx";
 import { ICON_LABEL } from "@/lib/labels";
 import type { IconKind } from "@/lib/legend";
 import styles from "./player-icons.module.css";
@@ -57,7 +58,7 @@ export function PlayerIcon({
   const label = ICON_LABEL[kind];
   return (
     <svg
-      className={className ? `${styles.disc} ${className}` : styles.disc}
+      className={cx(styles.disc, className)}
       viewBox="0 0 20 20"
       role={named ? "img" : undefined}
       aria-label={named ? label : undefined}
@@ -74,7 +75,7 @@ export function PlayerIcon({
 export function CoachSilhouette({ className }: { className?: string }) {
   return (
     <svg
-      className={className ? `${styles.silhouette} ${className}` : styles.silhouette}
+      className={cx(styles.silhouette, className)}
       viewBox="0 0 56 56"
       aria-hidden="true"
       focusable="false"

@@ -1,19 +1,18 @@
 # Front end (`frontend/`)
 
-Status: current. A standalone pnpm project (D67). Pages: `pages/`. Rules: `conventions.md`. Running and checking: `frontend-checks.md`.
+Status: current. A standalone pnpm project (D67). Pages: `pages/`. Rules: `.claude/rules/`. Running and checking: `frontend-checks.md`.
 
 ## Where things are
 
-- `layout.tsx` owns the skip link, header and one full-width `<main>`: pages add no `<main>`, content goes in `PageColumn`.
+- `layout.tsx` owns the skip link, header and the one `<main>`: pages add none.
 - `lib/api/`: `schema.gen.ts` is generated, never edited; `client.ts` is the one server-side `no-store` client (D68).
-- **After an API schema change** `pnpm dev` regenerates the contract and types itself (`frontend-checks.md`); else `uv run mp-api openapi`, then `pnpm api:types`, or the site answers 503.
 
 ## Design tokens (D87)
 
 - `palette.css` holds the hex ramps; `colors.css` the **roles**, and only it reads the palette, so a dark theme would redefine it alone.
 - **The palette stays hex:** `no-red.test.ts` cannot parse `oklch()` (D98).
 - **Viewports:** custom properties do not work in `@media`: write the rem value, a test checks it equals a `--viewport-*` token (D107).
-- **Text is rem:** `@media` follows the browser's font, so at 200% a 1280px window gets the phone layout.
+- **`@media` follows the browser's font,** so at 200% a 1280px window gets the phone layout.
 
 ## Site shell (D71, D73)
 
@@ -65,12 +64,14 @@ Set in `next.config.ts`, not for `/api/*`.
 - **Filtering runs in the web server** from the address (`lib/songs/filters.ts` and `lib/players/address.ts` alone know the parameter names); the API answers whole lists, kept (D132), so a filtered list works with the API down (D135). The typed text is keyed by `lib/search-key.ts`, the twin of `match_key`.
 - **The two lists' filters:** typing replaces the address, Enter and a choice push, Back refills the box; "more" keeps the place and focuses the first new item.
 - **`pictureUrl(path)` (`lib/pictures.ts`) is the one source of picture addresses**; T53 changes that file only. WebP (D160).
+- **Song stills** (`public/songs/stills/`, D136): the first YouTube video's picture, made by `scripts/song-stills.mjs`. `lib/songs/same-stills.json` is by eye: videos that share one picture, the crowd photos per organisation, weak ones hidden (`null`). Nothing is asked of YouTube at page load (D130).
 - **Player photos (T86, D166):** `public/players/photos/<person id>.webp`, listed by hand in `lib/player/photos.json` (`position` only when a face is cut; default `50% 0%`); read on the server only (`lib/player/photos.ts`), so the list never reaches the browser. To add one: WebP, at most 40 KB (a test checks), add the line; a changed photo gets a new name.
 
 ## Shared banner and pill (T88, T95, T44)
 
 - **Banner shade from 48rem:** the portals keep it dense to the end of the words' column (`--band-*-wide`, `banner.module.css`); the stops are lengths that equal the percentages again at 1280. The cabinets keep the band's own. A portal with a narrower column sets `--banner-say-wide`, `--banner-soft-wide`, `--banner-clear-wide`.
 - **Photo focus:** `focus`, and `focusWide` from 48rem (`photo-band`). **Swipe** (`lib/swipe.ts`): `touch-action: pan-y pinch-zoom` on the banner leaves scrolling and zoom to the browser.
+- **Hero art (D88):** one drawing per sport for every hero, shown whole (`meet`, never cropped); landscape or portrait by the art box's own shape (container query), so the court stays readable in a short phone hero.
 - `ui/fail-card`'s blue button is not `ui/pill`, on purpose.
 
 ## Opponent page blocks (T19)
@@ -90,12 +91,11 @@ Set in `next.config.ts`, not for `/api/*`.
 - **`DataTable deferred`** (with `tall`, many rows): a long table is laid out only when near the screen, the opponent page's cost. `content-visibility: auto` sits on a **wrapper round the scroll region, never on the scroller**: a skipped scroller forgets its place. The wrapper stays when the row count crosses the limit (`deferred={false}`), so React keeps the region and its place.
 - **`fitsFrom16rem`** hides the hint from the first paint in a box of 16rem or more; only for a table that never needs more (the season's, measured). Else the table moves when scripts run.
 - Trap: a full-page capture shows a deferred table empty. A deferred table is measured only when it nears the screen, so print hides its scroll hint (`.wrap > .hint`).
-- **Never read `scrollWidth` / `clientWidth` in an effect while a page hydrates** (T94, D175): that forces a layout (about 160 ms on opponent pages). `use-fits.ts` waits for the `ResizeObserver`'s first callback, which the browser makes after its own layout.
-- **What the script is made of:** React and Next are about 130 of the 150 KB on every page, our code 12 KB plus 0.3 to 9 KB of the page's own, so lazy imports gain little. `content-visibility` on page sections did not help (season page 177 to 307 ms).
+- **Reading `scrollWidth` in an effect while a page hydrates** forces a layout, about 160 ms on opponent pages (T94, D175): `use-fits.ts` waits for the `ResizeObserver`'s first callback instead.
+- **The script:** React and Next are about 130 of the 150 KB on every page, our code 12 KB plus 0.3 to 9 of the page's own. `content-visibility` on page sections did not help (season page 177 to 307 ms).
 
 ## Toast and footnotes (T103)
 
-- **`ui/toast`** says something is worth a look without stopping the reader; it can be missed, so never for what must be answered.
 - **A page gets notes:** `numberNotes` in reading order, `PageNotes` round the page, `NotesFrame` (or `PageToc`'s `below`, with `NotesMargin`), `NotesSection` last. `placeholder.ts` is sample text; song notes are real (`lib/song/notes.ts`).
 - **Trap:** give a note only to what is on the page as it opens (or the other team's tab), not behind a fold or "show all".
 

@@ -1,6 +1,7 @@
 import { CornerBadge, cornerCard } from "@/components/ui/corner-badge";
 import { TrophyIcon } from "@/components/ui/trophy-icon";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
+import { cx } from "@/lib/cx";
 import type { ShelfCard } from "@/lib/season/hero";
 import styles from "./title-shelf.module.css";
 
@@ -13,7 +14,7 @@ export function TitleShelf({ cards }: { cards: readonly ShelfCard[] }) {
       {cards.map((card) => (
         <li
           key={card.key}
-          className={`${styles.card} ${card.won ? `${styles.won} ${cornerCard}` : styles.plain}`}
+          className={cx(styles.card, card.won ? cx(styles.won, cornerCard) : styles.plain)}
         >
           {card.won && (
             <CornerBadge className={styles.cup}>

@@ -1,6 +1,7 @@
 import { MaybeLink } from "@/components/ui/maybe-link";
 import { TrophyDisc } from "@/components/ui/trophy-disc";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
+import { cx } from "@/lib/cx";
 import type { GameCardEdge, GameCardModel, GameCardRow } from "@/lib/game-card";
 import styles from "./game-card.module.css";
 
@@ -12,7 +13,7 @@ const EDGE: Record<GameCardEdge, string | undefined> = {
 
 function TeamRow({ row }: { row: GameCardRow }) {
   return (
-    <span className={row.winner ? `${styles.team} ${styles.winner}` : styles.team}>
+    <span className={cx(styles.team, row.winner && styles.winner)}>
       {row.trophy && <TrophyDisc className={styles.trophy} />}
       <span className={styles.name}>
         <ValueOrUnknown value={row.unknown ? null : <bdi>{row.name}</bdi>} />
@@ -32,7 +33,7 @@ function TeamRow({ row }: { row: GameCardRow }) {
  * title words (the trophy says it to the eye) and the result in words. The card fills its grid cell. */
 export function GameCard({ card }: { card: GameCardModel }) {
   return (
-    <MaybeLink href={card.href} className={`${styles.card} ${EDGE[card.edge]}`}>
+    <MaybeLink href={card.href} className={cx(styles.card, EDGE[card.edge])}>
       <span className={styles.date}>{card.date}</span>
       <span className={styles.stage}>{card.stage}</span>
       <TeamRow row={card.rows[0]} />

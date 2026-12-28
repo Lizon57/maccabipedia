@@ -22,3 +22,11 @@ Under "פריטי אספנות", above the balance table: T42's block (`pages/se
 
 - **Over 30 players:** the page holds 30; "הצג הכל" shows them at once and loads the rest, once. Meanwhile the foot says "טוענים את כל השחקנים…"; on failure (offline too) "הרשימה המלאה לא נטענה" and "נסו שוב", the 30 stay. Closing does not cancel the load. The full list is kept for the visit: opening again and Back ask nothing.
 - **Scale:** the longest list is 492 players, about 6.5 KB gzipped: plain rows, no virtual list.
+
+## Data rules
+
+What the API's fields mean: `openapi.json`; rules of every page: `api.md`.
+
+- **Counting is done once per view, in Python** (D134), not in the browser. `games` are shared by all views; `opponent.name` on a game is the toggle's key.
+- **The full leaders list** is uncut, over the same view's games. The name is a query so no Hebrew stands in a path, and queries are not logged (D148; one leak: `frontend.md`, Logs).
+- **Collectibles** (`api/collectibles.py`, D168) are once on the page, not per view; a friendly's club counts only if it has a page.

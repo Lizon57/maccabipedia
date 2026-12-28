@@ -1,8 +1,9 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { walk } from "./source-files";
 
-// CSS class names are kebab-case (docs/conventions.md, T25). Three checks: every class selector in
+// CSS class names are kebab-case (.claude/rules/css.md, T25). Three checks: every class selector in
 // src/**/*.css is kebab-case; every literal key of `styles` in a .tsx is a class of the module it
 // imports (a missed rename is `undefined`, with no type error); every literal className="..." is a
 // class in globals.css.
@@ -12,16 +13,6 @@ const KEBAB = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 
 const read = (file: string) => readFileSync(file, "utf8");
 const rel = (file: string) => path.relative(SRC, file).replaceAll("\\", "/");
-
-function walk(dir: string, ext: RegExp): string[] {
-  const out: string[] = [];
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...walk(full, ext));
-    else if (ext.test(entry.name)) out.push(full);
-  }
-  return out;
-}
 
 const stripBlockComments = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, "");
 

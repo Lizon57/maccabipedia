@@ -1,3 +1,4 @@
+import { cx } from "@/lib/cx";
 import type { LeadChipModel } from "@/lib/game/periods";
 import styles from "./lead-chip.module.css";
 
@@ -9,7 +10,7 @@ export function LeadChip({ lead }: { lead: LeadChipModel }) {
   return (
     <span className={styles.lead}>
       {lead.scoreText === null ? null : (
-        <span className={`${styles.chip} ${styles[lead.tone]}`} dir="ltr">
+        <span className={cx(styles.chip, styles[lead.tone])} dir="ltr">
           {lead.scoreText}
         </span>
       )}

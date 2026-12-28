@@ -1,37 +1,35 @@
-# New MaccabiPedia — planning docs
+# Docs
 
-The plan for rebuilding www.maccabipedia.co.il from scratch, replacing MediaWiki. Written
-during planning, carried over to this repository (D48, D52). A doc says what the code cannot
-say, within its size limit (D123).
+The index: open only the doc you need. The rules for writing one: `.claude/rules/docs.md`.
 
-This is an index: open only the doc you need. The open tasks are in `roadmap.md`. The workflow is in `../CLAUDE.md`.
+**For a task**
 
-| Doc | Status | What it holds |
-|---|---|---|
-| `roadmap.md` | current | The open tasks and the last done ones (D54, D189) |
-| `roadmap-parked.md` | current | Tasks waiting their turn, in order, one line each |
-| `roadmap/` | current | One file per open or parked task that has notes: measured facts, the owner's answers, what it waits for. Read only the picked task's. Also `owner-wiki.md` (what the owner fixes on the wiki) and `dropped.md` (left by health reviews) |
-| `tasks/` | current | One file per picked task (`TEMPLATE.md`, small ones `TEMPLATE-S.md`): description, tech plan, log. Finished ones are in `tasks/done/`: history, nobody needs to read them |
-| `decisions.md` | current | Every decision with its reason and rejected options, and the open questions |
-| `conventions.md` | current | The standing rules for code, UI, docs, tests and commits (D89) |
-| `data-pipeline.md` | current | Export, snapshot, static JSON, ID registry, the safe build, whole-wiki measurements and refusal rules, the test sample |
-| `data-sources.md` | current | The `api.php` sources: title games, songs and chord files, season tables, collectible items, stickers and photos, current squads; how to add a source |
-| `games.md` | current | The game record, enums, derived result, sport rules, data traps |
-| `api.md` | current | The read API: endpoints, health identity, rules, contracts |
-| `frontend.md` | current | The Next.js app: how it is built, tokens, shell, the gate and error pages, the tall-table and hydration traps, known limits |
-| `frontend-checks.md` | current | Dev loop, browser tests and what they leave out, page check, speed check, page size |
-| `pages/` | current | What each page shows and why, a file per page: game, season, player, opponent, song, songs portal, titles, players portal, and the shell with the contents list |
-| `architecture.md` | current | What runs today on one page: pipeline, data folder, API, site, dev loop and CI |
-| `stack.md` | reviewed | The chosen stack (Next.js, FastAPI, PostgreSQL, Docker) and why |
-| `schema/` | target design | The data model, its SQL draft and Cargo mapping; its README lists the differences since |
-| `features.md` | first version | Phase 1 inventory of every MediaWiki feature and page type: keep / replace / drop |
-| `launch-phases.md` | reference | The planned phases to launch, definitions of done, risks |
+| Doc | What it holds |
+|---|---|
+| `roadmap.md` | The open tasks and the last done ones |
+| `roadmap-parked.md` | Tasks waiting their turn, in order, one line each |
+| `roadmap/T<nn>.md` | A task's notes: measured facts, the owner's answers, what it waits for. Read only the picked task's. Also `owner-wiki.md` (what the owner fixes on the wiki) and `dropped.md` (left by health reviews) |
+| `tasks/` | The open task files and the templates; `slowed.md`, a line per finished task. `tasks/done/` is history |
+| `pages/` | What each page shows and why, and its data rules, a file per page |
 
-## Principles agreed so far
+**How it works**
 
-- **Few dependencies.** A library only when building it ourselves would be large
-  and risky (framework, block editor, charts, test tools). Small things are ours.
-- **Build, don't buy the CMS.** Payload CMS was considered and declined.
-- **One big launch.** Every sport, portal and old URL on day one.
-- **Python backend, TypeScript front end**, one source of truth for the data shape.
-- **Keep every old URL** (200 or 301).
+| Doc | What it holds |
+|---|---|
+| `architecture.md` | What runs today on one page; logs; CI |
+| `frontend.md` | How the app is built: tokens, the gate and error pages, waits, lists, hydration traps, known limits |
+| `frontend-checks.md` | Dev loop, gate, browser tests, page check, speed check, page size |
+| `api.md` | The read API: endpoints, rules that cross pages, logs, structure |
+| `data-pipeline.md` | Export, snapshot, static JSON, IDs, the safe build, refusal rules |
+| `data-sources.md` | The `api.php` sources: title games, songs, season tables, items, photos, squads; how to add one |
+| `games.md` | The game record, what is worked out from it, the traps in the wiki's data |
+| `stack.md` | The stack used today and the dependency policy |
+
+**Rules and choices**
+
+| Doc | What it holds |
+|---|---|
+| `conventions.md` | Which file in `.claude/rules/` holds which rules |
+| `decisions.md` | Choices from D195 on, what earns a row, the open questions |
+| `decisions-archive.md` | D1 to D194: found by number, never read whole |
+| `planning/` | The plan of 2026-11, **not kept current**: the target stack and data model, and on the owner's computer the inventory of wiki features and the launch phases |

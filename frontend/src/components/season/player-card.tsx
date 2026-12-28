@@ -20,7 +20,7 @@ export function PlayerCard({
 }) {
   const nameClass = cx(styles.name, card.number === null && styles["no-number"]);
   return (
-    <li className={card.topScorer ? `${styles.card} ${styles.top}` : styles.card}>
+    <li className={cx(styles.card, card.topScorer && styles.top)}>
       {card.number !== null && <span className={styles.number}>{card.number}</span>}
       {card.height === null ? (
         <span className={nameClass}>

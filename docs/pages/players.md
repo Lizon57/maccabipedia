@@ -41,3 +41,8 @@ The reader sees a banner of team photos, the `<h1>`, three branch buttons (footb
 ## Not here
 
 More photos (T87), clean sheets in the list.
+
+## Data rules
+
+- Each player's official games are added up once at the API's start (`sport_sums`), so every number is the player page's own; `api/leaders.py` is not used, its rules are a season's. A test on the whole wiki compares every row and leader with that player's page.
+- The birth date is sent, never an age (D116). `search` is `match_key` of both names; the web server filters and sorts.

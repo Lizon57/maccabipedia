@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { cx } from "@/lib/cx";
 import styles from "./corner-badge.module.css";
 
 // The corner is drawn in units where the badge is 24 across; the CSS scales it to the badge.
@@ -45,7 +46,7 @@ export function CornerBadge({ className, children }: { className?: string; child
         <path className={styles.fill} d={`${EDGE_PATH}H${BOX}Z`} />
         <path className={styles.edge} d={EDGE_PATH} />
       </svg>
-      <span className={className ? `${styles.badge} ${className}` : styles.badge}>{children}</span>
+      <span className={cx(styles.badge, className)}>{children}</span>
     </span>
   );
 }

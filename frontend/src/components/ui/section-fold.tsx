@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, type Ref, useEffect, useRef, useSyncExternalStore } from "react";
+import { cx } from "@/lib/cx";
 import styles from "./section-card.module.css";
 import { useVisitState } from "./use-visit-state";
 
@@ -80,7 +81,7 @@ function LegendBar({
     </>
   );
   return (
-    <div className={`${titleClass} ${styles["legend-bar"]}`}>
+    <div className={cx(titleClass, styles["legend-bar"])}>
       <h2 id={id} className={styles["legend-heading"]}>
         {title}
       </h2>
@@ -88,7 +89,7 @@ function LegendBar({
         <button
           ref={buttonRef}
           type="button"
-          className={`${styles.fold} ${styles["fold-button"]}`}
+          className={cx(styles.fold, styles["fold-button"])}
           aria-expanded={!closed}
           aria-labelledby={`${id} ${countId}`}
           data-fold=""
@@ -150,12 +151,12 @@ export function FoldView({
   }
   return (
     <section className={sectionClass} aria-labelledby={id} data-closed={closed ? "" : undefined}>
-      <h2 id={id} className={`${titleClass} ${styles.folded}`}>
+      <h2 id={id} className={cx(titleClass, styles.folded)}>
         {asButton ? (
           <button
             ref={buttonRef}
             type="button"
-            className={`${styles.fold} ${styles["fold-button"]}`}
+            className={cx(styles.fold, styles["fold-button"])}
             aria-expanded={!closed}
             data-fold=""
             onClick={onToggle}

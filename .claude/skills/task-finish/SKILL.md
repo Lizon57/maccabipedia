@@ -9,8 +9,7 @@ disable-model-invocation: true
 
 The user has approved the task. Bring the project to **point zero**: the task closed with
 nothing left behind, the roadmap in priority order, and the working tree holding
-only what the user is about to commit. The main session runs every step (`CLAUDE.md`,
-Workflow); agents never talk to each other directly.
+only what the user is about to commit. The main session runs every step; agents never talk to each other directly.
 
 Arguments, both optional, in any order:
 
@@ -41,9 +40,9 @@ the work (a junior through the tech lead, docs through the docs maintainer).
   the task. No temp files, scratch scripts, stray folders, caches outside `.gitignore`, or
   files written outside the repo by the task's runs. Remove what the session itself
   created; ask the user before removing anything else.
-- **Docs are current:** search `docs/`, `CLAUDE.md`, `README.md` and `.claude/agents/`
-  for names, paths or files the task renamed or retired; the `CLAUDE.md` Layout and
-  commands tables match the tree; new docs the user wants tracked are in `.gitignore`'s
+- **Docs are current:** search `docs/`, `CLAUDE.md`, `README.md` and `.claude/`
+  for names, paths or files the task renamed or retired; the tables of the three `CLAUDE.md` files
+  (root, `frontend/`, `backend/`) match the tree; new docs the user wants tracked are in `.gitignore`'s
   allow-list (ask if unsure).
 - **Doc sizes:** `pnpm docs-size`; over a limit or over 95% goes to the docs maintainer. Delete the
   finished task's notes, `docs/roadmap/T<nn>.md` (what still matters is in the docs), and keep Done at the last 10 tasks.

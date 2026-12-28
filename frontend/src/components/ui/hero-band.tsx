@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Sport } from "@/lib/api/types";
 import type { CrumbItem } from "@/lib/crumbs";
+import { cx } from "@/lib/cx";
 import { Breadcrumb } from "./breadcrumb";
 import styles from "./hero-band.module.css";
 import { SPORT_ART } from "./hero-sport-art";
@@ -62,9 +63,7 @@ export function HeroBand({
             <div className={styles["top-start"]}>
               <Breadcrumb items={crumbs} />
               {accent ? (
-                <p
-                  className={`${styles.accent} ${accentTone === "white" ? styles["accent-white"] : ""}`}
-                >
+                <p className={cx(styles.accent, accentTone === "white" && styles["accent-white"])}>
                   {accent}
                 </p>
               ) : null}

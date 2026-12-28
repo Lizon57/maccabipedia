@@ -8,6 +8,7 @@ import { NoteRef } from "@/components/ui/notes/note-ref";
 import { PlayerIcon } from "@/components/ui/player-icons";
 import { SectionCard } from "@/components/ui/section-card";
 import { Tabs } from "@/components/ui/tabs";
+import { cx } from "@/lib/cx";
 import {
   CAREER_TITLE,
   CAREER_VIEW_LABEL,
@@ -229,9 +230,7 @@ export function CareerSection({ model, at }: { model: PlayerModel; at: NoteNumbe
   return (
     <SectionCard id={CAREER_HEADING} title={CAREER_TITLE} legend={iconLegend(model.legend)}>
       <div className={styles.career}>
-        <div
-          className={model.titles === null ? styles.grid : `${styles.grid} ${styles["with-side"]}`}
-        >
+        <div className={cx(styles.grid, model.titles !== null && styles["with-side"])}>
           <div className={styles.main}>
             <div className={styles.views}>
               <Tabs

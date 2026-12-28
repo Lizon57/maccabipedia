@@ -5,6 +5,7 @@ import { NameLink } from "@/components/ui/name-link";
 import { TrophyIcon } from "@/components/ui/trophy-icon";
 import type { Sport } from "@/lib/api/types";
 import type { CrumbItem } from "@/lib/crumbs";
+import { cx } from "@/lib/cx";
 import type { BreadcrumbItem, GameHeroModel, HeroSide } from "@/lib/game/hero";
 import { nameParts } from "@/lib/name-parts";
 import styles from "./game-hero.module.css";
@@ -29,7 +30,7 @@ function toCrumb(item: BreadcrumbItem): CrumbItem {
 const TITLE_ID = "game-title";
 
 function ScoreBox({ side, hasScore }: { side: HeroSide; hasScore: boolean }) {
-  const cls = side.winner ? `${styles.box} ${styles.winner}` : styles.box;
+  const cls = cx(styles.box, side.winner && styles.winner);
   return (
     <span className={cls} dir="ltr">
       {hasScore ? side.score : "–"}
@@ -39,7 +40,7 @@ function ScoreBox({ side, hasScore }: { side: HeroSide; hasScore: boolean }) {
 
 function Team({ side, area }: { side: HeroSide; area: string }) {
   return (
-    <div className={`${styles.team} ${side.title !== null ? styles.titled : ""} ${area}`}>
+    <div className={cx(styles.team, side.title !== null && styles.titled, area)}>
       <p className={styles.name}>
         <NameLink href={side.href}>
           {nameParts(side.name).map((part, i) => (
@@ -79,7 +80,7 @@ export function GameHero({ model, sport, topEnd }: Props) {
       <div className={styles.row}>
         <Team side={model.home} area={styles.home ?? ""} />
         <div className={styles["score-area"]}>
-          <p className={`${styles.score} ${model.longScore ? styles.long : ""}`} aria-hidden="true">
+          <p className={cx(styles.score, model.longScore && styles.long)} aria-hidden="true">
             <ScoreBox side={model.home} hasScore={hasScore} />
             <span className={styles.colon}>:</span>
             <ScoreBox side={model.away} hasScore={hasScore} />

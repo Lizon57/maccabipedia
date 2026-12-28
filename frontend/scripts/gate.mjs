@@ -27,9 +27,10 @@ const WEB_PORT = 3100;
 const OWNER_WEB = "http://127.0.0.1:3000";
 const TAIL_LINES = 30;
 
-/** Docs, the agents' rules and the root `*.md` may change beside a run without spoiling it. */
+/** Docs, the agents' rules, every `CLAUDE.md` and the root `*.md` may change beside a run. */
 export function isStamped(file) {
-  return !file.startsWith("docs/") && !file.startsWith(".claude/") && !/^[^/]+\.md$/.test(file);
+  if (file.startsWith("docs/") || file.startsWith(".claude/")) return false;
+  return !/^[^/]+\.md$|\/CLAUDE\.md$/.test(file);
 }
 
 const run = promisify(execFile);

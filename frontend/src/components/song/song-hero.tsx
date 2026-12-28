@@ -55,7 +55,7 @@ export function SongHero({ page }: { page: SongPage }) {
               <FactsList items={items} tone="navy" columns={{ phone: 2, wide: 6 }} spread="wide" />
             )}
             {same !== null && (
-              <p className={`${styles.same} ${hasFacts ? styles["same-rule"] : ""}`}>
+              <p className={cx(styles.same, hasFacts && styles["same-rule"])}>
                 <span className={styles["same-label"]}>{same.label}</span>{" "}
                 <PieceList items={same.items} />
               </p>

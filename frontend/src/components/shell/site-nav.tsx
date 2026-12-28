@@ -291,7 +291,7 @@ export function SiteNav({
         className={cx(styles.nav, navClassName)}
         data-open={drawerOpen}
       >
-        <ul className={`${styles.side} ${styles.before}`}>{renderItems(menu.beforeSymbol)}</ul>
+        <ul className={cx(styles.side, styles.before)}>{renderItems(menu.beforeSymbol)}</ul>
         <div className={styles.gap} aria-hidden="true" />
         <ul className={styles.side}>{renderItems(menu.afterSymbol)}</ul>
       </nav>

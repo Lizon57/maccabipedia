@@ -58,8 +58,9 @@ describe("treeStamp", () => {
 });
 
 describe("isStamped", () => {
-  it("leaves out docs, .claude and root markdown only", () => {
-    expect(["docs/a.md", ".claude/x", "README.md"].filter(isStamped)).toEqual([]);
+  it("leaves out docs, .claude, each CLAUDE.md and root markdown only", () => {
+    const docs = ["docs/a.md", ".claude/x", "README.md", "frontend/CLAUDE.md"];
+    expect(docs.filter(isStamped)).toEqual([]);
     const checked = ["frontend/AGENTS.md", "backend/tests/x.py", ".gitignore"];
     expect(checked.filter(isStamped)).toEqual(checked);
   });

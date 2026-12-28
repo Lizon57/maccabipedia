@@ -11,7 +11,7 @@ The hero's titles box shows only with a title won. Footnotes are sample text (`s
 ## Games list (D105)
 
 - **Tabs by kind**, only the season's; a panel's `#` opens its tab.
-- **Card:** the whole card links to the game. Home team on top (`conventions.md`); Maccabi on top when neutral, radius or unknown (D120). The winner is bold, "(ט׳)" / "(בפנ׳)" after a technical or penalties win.
+- **Card:** the whole card links to the game. Home team on top; Maccabi on top when neutral, radius or unknown (D120). The winner is bold, "(ט׳)" / "(בפנ׳)" after a technical or penalties win.
 - **Title game:** the trophy before Maccabi's name (owner, 2026-12-24, D119).
 - **Folds (D110):** a button inside the `<h2>`; closed, the games' count. Closed state and open tab are kept per visit, restored only by Back and forward.
 
@@ -45,7 +45,7 @@ Official games only. Folds (closed: the player count); position rows do not.
 
 After the squad; folds, no count. No table: no section; a season with no games still shows it.
 
-- **7 rows until "הצג הכל"** (D181; window: `api.md`); no link on 7 or fewer. Open: every row, no inner scroll; kept for Back. Maccabi's row is yellow and bold; other teams link to their opponent page when we have one.
+- **7 rows until "הצג הכל"** (D181); no link on 7 or fewer. Open: every row, no inner scroll; kept for Back. Maccabi's row is yellow and bold; other teams link to their opponent page when we have one.
 - **Tabs** by competition, league first. The pill "מקום 2 מתוך 8" drops "מתוך" when the table starts above place 1.
 - **Columns never move on "הצג הכל":** none is sized by the rows showing.
 - **Phone:** columns are dropped, never sideways scroll.
@@ -60,3 +60,18 @@ After the tables: a card per stat, tabs by kind, official games only; shared wit
 - **Ties share a place;** every row in place 1 is yellow.
 - **7 rows, then "הצג הכל"** (D182): a scroll inside the card, which keeps its size. Back keeps it open and in place; closing forgets the place. A fade with an arrow over the last row says there is more, gone at the end.
 - **Not enough data (D153):** a list recorded in under 80% of the kind's games is not ranked; a muted line names it ("אין מספיק נתונים לדירוג"). Not the player page's rule (half, D115).
+
+## Data rules
+
+What the API's fields mean: `openapi.json`; rules of every page: `api.md`.
+
+- **Took part:** football, started, came on, or has a goal or assist (69 old lines have no starter flag); basketball and volleyball, `played`. A person counts once a game. `לא ידוע` is not a player.
+- **Number:** worn in most games, a tie to the earliest.
+- **Captains:** the season page's (basketball, volleyball) and anyone captain in more than 5 games (the wiki's `שליפת קפטנים`); football has only the second.
+- **Top scorer:** most goals or points, above 0; a tie marks all.
+- **Clean sheets** go to the goalkeeper who started, at a shown 0; an own goal is nobody's.
+- **Coaches:** from `officials`; each result by the site's rule, so the records add up to the hero's. A head-coach role in the season page's staff text is dropped.
+- **Short lineups:** a game with a result, not awarded, with under 11 / 5 / 6 Maccabi lines.
+- **`song_count`** must equal what the songs page lists for that filter (`test_real_data.py`).
+- **Tables:** `window` is Maccabi with 3 above and 3 below, the first 7 in places 1 to 3, the last 7 near the bottom (`domain/league_table.py`); `place` is the row's position, never sorted again.
+- **Numbers:** totals add every stored value, so "all" equals the hero's record and a team's total is never below its players'.

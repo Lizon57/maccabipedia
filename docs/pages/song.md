@@ -11,3 +11,9 @@ The reader sees a hero (one music drawing for every sport, the kind line, the pa
 - **Performances:** the first video is large. A YouTube video is our own picture with nothing asked of YouTube; a press plays it in the page. Titles are ours ("ביצוע נוסף 1"). Facebook and SoundCloud are a card that opens there.
 - **Extras** after the song's template (4 pages: a video and a line, a link, a chapter, the CD cover of 1995/96) each have their own bar; no empty bar or box.
 - **Layout:** desktop, the words beside the rest (full width when there is no rest); phone, one column in that order.
+
+## Data rules
+
+- **Structured text, never HTML (D128):** words, "על השיר", notes and extras are lists of runs (text, bold, outside `url`, our `link`, a chord, a source number), so the page draws them without parsing.
+- **Links are resolved at the API's start:** `static/` keeps wiki titles, and one becomes a link only when we hold the page. No link means plain text.
+- Worked out at start over all sports, never stored: songs with the same tune, a player's other songs (his sport), an organisation's.

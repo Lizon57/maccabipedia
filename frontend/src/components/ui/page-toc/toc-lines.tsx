@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { cx } from "@/lib/cx";
 import type { TocCurrent, TocEntry, TocPart } from "@/lib/page-toc";
 import styles from "./toc-lines.module.css";
 
@@ -75,7 +76,7 @@ export function TocLines({ parts, current, onJump, below }: Props) {
             <li key={part.id}>
               <a
                 href={`#${part.id}`}
-                className={`${styles.line} ${styles["line-part"]}`}
+                className={cx(styles.line, styles["line-part"])}
                 // The part is the marked place when it stands alone or is closed (T39: its bar is
                 // then the one place); blue only when the marked place is an entry inside it.
                 data-reading={

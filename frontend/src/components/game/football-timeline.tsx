@@ -35,7 +35,11 @@ function tickClass(tick: Tick): string {
 function GoalLabel({ label }: { label: TimelineLabel }) {
   return (
     <TimelineEvent
-      className={`${styles.anchor} ${styles[label.side === "maccabi" ? "up" : "down"]} ${HANG_CLASS[label.hang]}`}
+      className={cx(
+        styles.anchor,
+        styles[label.side === "maccabi" ? "up" : "down"],
+        HANG_CLASS[label.hang],
+      )}
       buttonClassName={styles.label}
       style={vars({
         "--at": label.at,
@@ -168,7 +172,7 @@ export function FootballTimeline({ model }: Props) {
             {model.segments.map((s) => (
               <span
                 key={s.at}
-                className={`${styles.segment} ${styles[s.tone]}`}
+                className={cx(styles.segment, styles[s.tone])}
                 style={vars({ "--from": s.at, "--length": s.length })}
               />
             ))}
@@ -192,11 +196,7 @@ export function FootballTimeline({ model }: Props) {
   );
   return (
     <SectionCard id={TITLE_ID} title="מהלך המשחק" card legend={legendOf(model)}>
-      <div
-        className={
-          model.overflow === 0 ? `${styles["timeline-box"]} ${styles.fits}` : styles["timeline-box"]
-        }
-      >
+      <div className={cx(styles["timeline-box"], model.overflow === 0 && styles.fits)}>
         <p className={styles.sides}>
           מעל הפס: <strong>{model.maccabiName}</strong> · מתחת:{" "}
           <strong>{model.opponentName}</strong>
@@ -219,7 +219,7 @@ export function FootballTimeline({ model }: Props) {
               {model.maccabiName}
             </p>
             <p
-              className={`${styles["team-name"]} ${styles["team-opponent"]}`}
+              className={cx(styles["team-name"], styles["team-opponent"])}
               style={vars({ "--top": model.opponentNameTop })}
             >
               {model.opponentName}

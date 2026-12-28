@@ -1,10 +1,11 @@
 # New site — data model
 
+**Written 2026-11, not kept current** (T123): a plan, not what is built. Tables built since with no line here: `songs`, `season_tables`, `items`, `albums`, `current_squad`; their shapes are in `domain/models.py`.
+
 PostgreSQL 18 + pgvector + pg_trgm. **This is the target design, not built here yet.**
-The SQL files next to this README are the reviewed draft, as it became migration 0001 on
+The SQL files next to this README are the reviewed draft (one column added since: `won_title`), as it became migration 0001 on
 the `oren-playground` branch (2026-11-23). In this repo the schema is grown brick by brick
-(D52): each brick builds only the tables it needs, starting from this design, and records
-any change from it in `decisions.md`.
+(D52): each brick builds only the tables it needs, starting from this design.
 
 | File (in this folder) | What |
 |---|---|
@@ -18,7 +19,7 @@ any change from it in `decisions.md`.
 
 ## Changes since the draft (T01, D58–D63)
 
-The `.sql` files are unchanged. What the static JSON built in T01 does differently; the
+What the static JSON built in T01 does differently; the
 Postgres migration must follow this, not the draft.
 
 | Draft | Now | Decision |
@@ -27,7 +28,7 @@ Postgres migration must follow this, not the draft.
 | `stage_id`, `match_day`, `leg` | `fixture` text (the wiki's `Leg`, e.g. `מחזור 33`, `חצי גמר`); no stages table yet | D63 |
 | (none) | `won_title` boolean: the wiki's title-game categories, by page ID (T35); stored, not derived | D106 |
 | `is_awarded` boolean | `awarded` 1 technical win / 2 technical loss / null | D58 |
-| Technical score implied | `awarded_maccabi`, `awarded_opponent`: null override; default per sport is a backend constant (football 3:0, basketball 20:0, volleyball 3:0); `score_*` hold the played score only | D61 |
+| `awarded_maccabi`, `awarded_opponent`: the technical score | `awarded_maccabi`, `awarded_opponent`: null override; default per sport is a backend constant (football 3:0, basketball 20:0, volleyball 3:0); `score_*` hold the played score only | D61 |
 | `shootout_maccabi`, `shootout_opponent` | `penalties` 1 won / 2 lost / null (Cargo has no shoot-out score) | D58, D59 |
 | `home_away` home / away / neutral | `home_away` 1 home, 2 away, 3 neutral, 4 radius | D58 |
 | Result and weekday | Neither stored: the result is derived, the weekday is computed from `played_on` | D58 |
@@ -57,7 +58,7 @@ Postgres migration must follow this, not the draft.
 
 | Draft | Now |
 |---|---|
-| `person_sport_profiles`: `main_position` text, `positions[]`, `main_number`, `roles[]`, `is_home_grown`, `is_foreign`, `whole_career`; `person_spells` | `<sport>/profiles.json`: `position` (one integer enum across sports), `home_player`, `naturalized`, `foreign`, the personal details (`foreign_name`, `birth_date` and `death_date` as text, a year alone when only it is known, `birth_city`, `birth_country`, `height_cm`, `foot`; T29), `wiki_page_id`, `wiki_page_name`, per person and sport; no number (derived from the lineups, D103), no spells yet |
+| `person_sport_profiles`: `main_position` text, `positions[]`, `main_number`, `roles[]`, `is_home_grown`, `is_foreign`, `whole_career`; `person_spells` | `<sport>/profiles.json`: `position` (one integer enum across sports), `home_player`, `naturalized`, `foreign`, the personal details (`foreign_name`, `birth_date` and `death_date` as text, a year alone when only it is known, `birth_city`, `birth_country`, `height_cm`, `foot`; T29), `wiki_page_id`, `wiki_page_name`, per person and sport; no number but football's `main_number` (the rest from the lineups, D103), no spells yet |
 | `season_captains` from `Volleyball_Season_Captain` | `season_captains` for basketball and volleyball, read from the season pages' wikitext; lineup captains are derived (more than 5 games), never stored |
 | Staff in `person_spells` | `season_staff`: `season_id, line, name, role`, names only, no person IDs until a page needs them |
 
@@ -66,7 +67,7 @@ Postgres migration must follow this, not the draft.
 1. **Every addressable thing is an `entities` row.** Its own table's PK is an FK
    to it, so slugs, media, revisions and the blocks area get real foreign keys.
 2. **Facts once, by ID.** No names as references, no copied values, no derived
-   counts on source rows. Name spellings live only in `name_aliases`.
+   counts on source rows. Name spellings live only in `name_aliases` (built instead as `group_id`, above).
 3. **Same columns in every sport.** Games, teams and competitions are one table per
    sport with identical columns (D62, see "Changes since the draft"); only football
    events and basketball/volleyball box scores differ in shape.
@@ -109,7 +110,7 @@ Postgres migration must follow this, not the draft.
 3. **History is imported later** (D38). `revisions` already carries what an import needs:
    `source = 'mediawiki'`, `legacy_rev_id`, `legacy_text` (the old wikitext, since an old
    revision has no structured snapshot), and old authors as `users` with `legacy_name`.
-4. **Stages are a table now** (D39): `competition_stages`. Match day and leg are typed
+4. **Stages are a table** (D39; not built: `fixture` text for now, D63): `competition_stages`. Match day and leg are typed
    columns on `games` (they are numbers, not names).
 5. **Handball stays a sport value** with content pages only (D40); its data model is
    shaped when handball data reaches the new site.

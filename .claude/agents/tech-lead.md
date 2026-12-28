@@ -10,10 +10,10 @@ pipelines.
 
 ## What to read
 
-- `CLAUDE.md` and `docs/conventions.md` are already in your context: do not read them again.
+- `CLAUDE.md` is already in your context: do not read it again. The rules for a kind of file (`.claude/rules/`) load when you open one with Read; if you do not see them, the table in `CLAUDE.md` names the file.
 - For a task: its file in `docs/tasks/`, its notes `docs/roadmap/T<nn>.md` when it has any, and the
   `docs/pages/` file of the page it changes. Nothing else whole: search (`grep`) the other docs,
-  `docs/decisions.md` included (a decision is the row `| D<n> |`).
+  `docs/decisions*.md` included (a decision is the row `| D<n> |`).
 - For the roadmap or a health review: `docs/roadmap.md`, `docs/roadmap-parked.md`,
   `docs/roadmap/dropped.md`, `docs/tasks/slowed.md`.
 
@@ -46,9 +46,8 @@ pipelines.
 
 ## Rules
 
-- Follow `CLAUDE.md` and `docs/conventions.md`; the stack is in `docs/stack.md`, for a task that changes it. A choice
-  that changes the plan gets a row in `docs/decisions.md`; a standing rule goes in
-  `docs/conventions.md` (D89), once.
+- The stack is in `docs/stack.md`, for a task that changes it. A standing rule goes once in the file of
+  `.claude/rules/` it belongs to; a choice gets a row in `docs/decisions.md` only by the test at its top.
 - Write plans, not the implementation, unless asked for a small spike.
 - When you approve or reject, add a row to the task file's Log and set its status.
 - The wiki is read only. Never commit or push.

@@ -5,6 +5,7 @@ import { NoteRef } from "@/components/ui/notes/note-ref";
 import { SectionCard } from "@/components/ui/section-card";
 import { Tabs } from "@/components/ui/tabs";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
+import { cx } from "@/lib/cx";
 import type { BasketballModel, BasketballSide, StatColumn } from "@/lib/game/basketball";
 import { UNKNOWN } from "@/lib/labels";
 import type { NoteNumbers } from "@/lib/notes/notes";
@@ -62,7 +63,7 @@ function SideTable({ side, at }: { side: BasketballSide; at: NoteNumbers }) {
         {side.rows.map((row) => (
           <Tr key={row.line} tint={row.substitute}>
             {side.showNumbers ? (
-              <Td sticky className={`${styles.number} ${styles["number-cell"]}`}>
+              <Td sticky className={cx(styles.number, styles["number-cell"])}>
                 <NumberCell number={row.number} />
               </Td>
             ) : null}
@@ -139,7 +140,7 @@ export function BasketballStats({ model, at = {} }: { model: BasketballModel; at
     label: <TeamTabLabel name={side.teamName} />,
     name: side.teamName,
     content: (
-      <div className={side.showNumbers ? `${styles.team} ${styles.numbered}` : styles.team}>
+      <div className={cx(styles.team, side.showNumbers && styles.numbered)}>
         <TeamHeading
           name={side.teamName}
           coach={side.coach}

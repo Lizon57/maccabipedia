@@ -13,19 +13,19 @@ data/
     games/ achievements/ players/  {f,b,v}_<table>/<1976-77>.json
     lookups/                     {f,b,v}_opponents, stadiums, competitions, profiles, title_games, songs; season_tables, albums, current_squads (one file each, no sport)
     season_pages/, items/        {b,v}_season_pages.json; ticket, poster, program, scarf
-  chords/                        hand-written <wiki page id>.cho (`data-sources.md`)
+  chords/                        hand-written <wiki page id>.cho (`data-sources.md`); none yet
   ids.json                       the ID registry
   static/                        manifest.json, seasons.json, venues.json, people.json (shared), <sport>/... (below)
 ```
 
-Everything else in `data/` is committed. Commands: `CLAUDE.md`, Layout. `--data-dir` defaults to `$MP_DATA_DIR` (empty counts as unset), else `<repo>/data`; `mp-api serve` reads the same variable. `refuse_inside_repo` always uses the checkout, never the variable.
+Everything else in `data/` is committed. Commands: `backend/CLAUDE.md`. `--data-dir` defaults to `$MP_DATA_DIR` (empty counts as unset), else `<repo>/data`; `mp-api serve` reads the same variable. `refuse_inside_repo` always uses the checkout, never the variable.
 
 ## Safe build (D109)
 
 - **Order:** write `static.new/` and `ids.json.new` (never into the live `ids.json`), check `static.new/`, swap `static` to `static.old` and `static.new` to `static`, replace `ids.json` in one atomic step (a failure undoes the swap), delete `static.old/`. A build that fails before the swap changes nothing; a dry run swaps even after a failed check, since that is its purpose.
 - **Crashes:** the next build runs `recover` first (puts `static.old/` back if `static/` is missing, deletes leftovers). After a crash between the swap and the registry replace the data is new and the registry old; the same raw files give the same IDs, and the static up-to-date test stops that state being committed.
 - **Windows:** a held folder cannot be renamed: retried 2 s, then the old one is put back.
-- **Fall check (T72, D163):** new `row_counts` against the `static/manifest.json` being replaced, one error listing every fall, before the swap: games per sport and season, any loss; lineups per sport and season, under 90% (a raw manifest can list games but no players and build silently); seasons with a captain, with staff, and season tables, under half. `--accept-fall` lets all through; a dry run only warns in `refusals.txt`; an unreadable old manifest is a warning. The comparison is `falls.py`, shared with the export.
+- **Fall check (T72, D163):** new `row_counts` against the `static/manifest.json` being replaced, one error listing every fall, before the swap: games per sport and season, any loss; lineups per sport and season, under 90% (a raw manifest can list games but no players and build silently); seasons with a captain, with staff, and season tables, under half; items and albums per kind, under 90% (a kind of under 10 items: only all of it). `--accept-fall` lets all through; a dry run only warns in `refusals.txt`; an unreadable old manifest is a warning. The comparison is `falls.py`, shared with the export.
 
 ## The whole wiki (D100, D101)
 
@@ -35,7 +35,7 @@ Everything else in `data/` is committed. Commands: `CLAUDE.md`, Layout. `--data-
 - **Measured:** 8,729 games, 0 refusals, 294 warnings; build about 27 s.
 - **Dry run:** strict and dry-run builds run **one path** and list the same problems; each stage leaves out the refused row and what hangs on it. The strict build writes nothing on a problem; the dry run goes on, writes `static/`, runs the check, writes every refusal and warning to `<dir>/refusals.txt` and exits 1 if any refusal.
 - **Refusal rules (D100):**
-  - Digits-only text arrives as a number: read through `numeric_text` (`conventions.md`).
+  - Digits-only text arrives as a number: read through `numeric_text`.
   - Blank `HomeAway` is null (22 football games, 1923-1943); any other unknown value is refused.
   - Hour typos (`21"00`, `2000`) are read as meant, with a warning. A game date over a year outside its season's years is refused; within a year, a warning. Seasons sort by first year, then last (`1955` before `1955/56`).
   - A volleyball player row with no name, number or points is dropped with a warning; nameless with a value is refused. Goals of type 13 (disallowed) are not stored, like type 8.
@@ -74,6 +74,8 @@ The row shapes are the Pydantic models in `domain/models.py`. What the code cann
 | venue | `venue:<match_key>` |
 | team | `team:<sport>:<match_key>` |
 | competition | `competition:<sport>:<match_key>` |
+| person | `person:<sport>:<match_key>`; an opponent's player `stub:<sport>:<match_key>` |
+| song | `song:wiki:<_pageID>` |
 
 - One ID space for all kinds and sports, so an ID alone names a record (URLs, the future `entities.id`). The registry returns an existing ID; new keys get the next IDs in sorted key order, so the result does not depend on file order.
 - IDs are never changed or reused. Commit `ids.json` with the data.

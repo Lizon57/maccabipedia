@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { cx } from "@/lib/cx";
 import styles from "./event-icons.module.css";
 
 // The boxscore's inline SVGs (T15; T20 decides a shared icon registry). Drawn in the designs'
@@ -28,10 +29,10 @@ const redCard = (
 );
 
 const arrowUp = (x: number) => (
-  <path className={`${styles.arrow} ${styles["arrow-in"]}`} d={`M${x} 14V3M${x - 4} 7l4-4 4 4`} />
+  <path className={cx(styles.arrow, styles["arrow-in"])} d={`M${x} 14V3M${x - 4} 7l4-4 4 4`} />
 );
 const arrowDown = (x: number) => (
-  <path className={`${styles.arrow} ${styles["arrow-out"]}`} d={`M${x} 2v11M${x - 4} 9l4 4 4-4`} />
+  <path className={cx(styles.arrow, styles["arrow-out"])} d={`M${x} 2v11M${x - 4} 9l4 4 4-4`} />
 );
 
 const DRAWINGS: Record<Exclude<EventIconKind, "second-yellow">, Drawing> = {
@@ -68,8 +69,8 @@ const DRAWINGS: Record<Exclude<EventIconKind, "second-yellow">, Drawing> = {
     viewBox: "0 0 18 18",
     body: (
       <>
-        <path className={`${styles.arrow} ${styles["arrow-in"]}`} d="M5 15V4M2 7l3-3 3 3" />
-        <path className={`${styles.arrow} ${styles["arrow-out"]}`} d="M13 3v11M10 11l3 3 3-3" />
+        <path className={cx(styles.arrow, styles["arrow-in"])} d="M5 15V4M2 7l3-3 3 3" />
+        <path className={cx(styles.arrow, styles["arrow-out"])} d="M13 3v11M10 11l3 3 3-3" />
       </>
     ),
   },

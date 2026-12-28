@@ -4,7 +4,7 @@
 
 - **Priority:** 1 = next, agreed by the tech lead and product manager. **Owner:** product or tech. **Need:** must / should / nice. **Effort:** S (a day) / M (a few days) / L (a week+).
 - **Parked:** `roadmap-parked.md`, in order; the first return at the next refill.
-- **Health review** every 3 finished tasks. Last: T98, 2026-12-28; 1 finished since.
+- **Health review** every 3 finished tasks. Last: the whole-repo review of 2026-12-28, from which T121 to T133 come; the next one after T127.
   - Left open and dropped, to revisit: `roadmap/dropped.md`.
   - Open owner decisions: O3, is the API public (if not, let through only the paths our pages ask for: today the full leaders lists, opponents' and players'); with T67.
 
@@ -16,8 +16,8 @@ Agreed with the owner, in this order, before the open list (which is not refille
 |---|---|---|---|
 | T121 | Public repo check: docs, secrets in the history, every browser test on a push | S | done 2026-12-28 |
 | T122 | Docs, first half: agents' reading lists, one notes file per task, finished task files aside | S | done 2026-12-28 |
-| T123 | Docs, second half: decisions archive, rules loaded by path, `api.md` trimmed, stale lines, four guards | M | open |
-| T124 | Faster, lighter API: finished answers kept, less memory, cache headers | M | open |
+| T123 | Docs, second half: decisions archive, rules loaded by path, `api.md` trimmed, stale lines, four guards | M | done 2026-12-28 |
+| T124 | Faster, lighter API: finished answers kept, less memory, cache headers | M | in progress |
 | T125 | Lighter pages: no prefetch on content links, banner sizes, CSS split; the speed check sees layout shift (takes T100 in) | M | open |
 | T126 | Reader fixes that need no design | M | open |
 | T127 | Reader changes the owner picks from pictures | M | open |

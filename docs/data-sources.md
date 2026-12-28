@@ -27,7 +27,7 @@ Status: current. The wiki sources that come from `api.php` or a category, not fr
 
 ## Collectible items (T57, D168)
 
-- **Export:** `export --only items` (64 requests, about 83 s), always fetched again: an edited tag shows in no count. `api.php` `allpages` in the file namespace by name prefix; raw files `raw/cargo/items/`. Cargo's ticket table keeps 6 old names and misses a file, so files are read, not Cargo.
+- **Export:** `export --only items` (about 65 requests, 83 s), always fetched again: an edited tag shows in no count. `api.php` `allpages` in the file namespace by name prefix; raw files `raw/cargo/items/`. Cargo's ticket table keeps 6 old names and misses a file, so files are read, not Cargo.
 - **Static:** `<sport>/items.json`, a row per item: kind, season IDs, game IDs, files. A file's own tag beats the media tag. A football ticket has no tag: its game is the one on its exact date. Equal `sha1` in one kind is one item; a programme is one booklet, not its pages. Season cards (`מנוי`) and handball are left out.
 - **Date to season** (`domain/item_season.py`): our games that day; else the season whose span holds it; else the neighbour whose label has the year. None: not counted, warned.
 - **Warns:** one line a sport and kind for files with no game (142 football posters), one a file left unplaced; a missing kind stops the build.

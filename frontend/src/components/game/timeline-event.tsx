@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import type { TeamSide } from "@/lib/api/types";
+import { cx } from "@/lib/cx";
 import type { EventCard } from "@/lib/game/timeline-layout";
 import { type Box, placeCard } from "@/lib/game/timeline-place";
 import { TimelineCard } from "./timeline-card";
@@ -100,7 +101,7 @@ export function TimelineEvent({
   return (
     <span
       ref={spot}
-      className={`${className} ${styles.event}`}
+      className={cx(className, styles.event)}
       style={style}
       data-open={open ? "" : undefined}
       data-hushed={hushed ? "" : undefined}
@@ -116,7 +117,7 @@ export function TimelineEvent({
     >
       <button
         type="button"
-        className={`${styles.button} ${buttonClassName}`}
+        className={cx(styles.button, buttonClassName)}
         aria-label={spoken}
         onClick={() => setOpen(!open)}
         onBlur={() => setOpen(false)}

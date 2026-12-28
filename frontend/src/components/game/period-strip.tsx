@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { type LegendGroup, LegendSwatch } from "@/components/ui/legend";
 import { SectionCard } from "@/components/ui/section-card";
+import { cx } from "@/lib/cx";
 import type { PeriodCard, PeriodsModel } from "@/lib/game/periods";
 import { LeadChip } from "./lead-chip";
 import styles from "./period-strip.module.css";
@@ -36,7 +37,7 @@ function Bar({
     <div className={styles["bar-row"]}>
       {name === null ? null : <span className={styles["bar-name"]}>{name}</span>}
       <span className={styles.track}>
-        <span className={`${styles.fill} ${styles[team]}`} style={shareStyle(share)} />
+        <span className={cx(styles.fill, styles[team])} style={shareStyle(share)} />
       </span>
       <strong className={styles["bar-value"]}>{value}</strong>
     </div>
@@ -51,7 +52,7 @@ function Card({
   names: { maccabi: string; opponent: string } | null;
 }) {
   return (
-    <li className={card.won ? `${styles.card} ${styles.won}` : styles.card}>
+    <li className={cx(styles.card, card.won && styles.won)}>
       <p className={styles.label}>{card.label}</p>
       {/* A quarter's score is the numbers beside its bars, which are hidden from screen readers. */}
       <p className={names === null ? styles.score : "sr-only"} dir="ltr">

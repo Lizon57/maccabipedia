@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { cx } from "@/lib/cx";
 import { LEGEND_CLOSE, LEGEND_TITLE } from "@/lib/labels";
 import type { LegendItem } from "@/lib/legend";
 import styles from "./legend.module.css";
@@ -18,7 +19,7 @@ export function LegendSwatch({
 }: {
   kind: "maccabi" | "level" | "opponent" | "bench" | "won-set" | "top-scorer";
 }) {
-  return <span className={`${styles.swatch} ${styles[kind]}`} aria-hidden="true" />;
+  return <span className={cx(styles.swatch, styles[kind])} aria-hidden="true" />;
 }
 
 function signOf(item: LegendItem): ReactNode {

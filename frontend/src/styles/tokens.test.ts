@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { walk } from "./source-files";
 
 // Design-token rules (T23) as tests: the index, the palette, roles only in components, every var()
 // defined, and media widths equal to the viewport tokens.
@@ -20,16 +21,6 @@ const ORDER = [
 
 const stripComments = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, "");
 const read = (file: string) => readFileSync(file, "utf8");
-
-function walk(dir: string, exts: RegExp): string[] {
-  const out: string[] = [];
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...walk(full, exts));
-    else if (exts.test(entry.name)) out.push(full);
-  }
-  return out;
-}
 
 const cssFiles = walk(SRC, /\.css$/);
 const codeFiles = walk(SRC, /\.tsx?$/).filter((f) => !/\.test\.tsx?$/.test(f));
