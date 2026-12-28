@@ -1,40 +1,34 @@
 name: e2e-windows
 
-# The dev loop's process handling differs on Windows (D86), so this leg runs only when the
-# loop, its dependencies or the workflows change, weekly, and by hand.
+# The dev loop's process handling differs on Windows (D86), so this leg runs only when the loop's own
+# scripts change, weekly, and by hand; a Windows minute is billed as two (D192). A change of the
+# dependencies runs it on a pull request only: a push of ours had the gate on Windows already.
 on:
   push:
     branches: [main]
     paths:
-      - "frontend/scripts/**"
+      - "frontend/scripts/dev-loop.mjs"
+      - "frontend/scripts/process-tree.mjs"
+      - "frontend/scripts/api-restart.mjs"
+      - "frontend/scripts/health.mjs"
       - "package.json"
-      - "frontend/package.json"
-      - "frontend/pnpm-workspace.yaml"
-      - "frontend/pnpm-lock.yaml"
-      - "backend/pyproject.toml"
-      - "backend/uv.lock"
       - "backend/src/maccabipedia/api/cli.py"
-      - "backend/tests/sample.py"
-      - "backend/tests/sample_songs.py"
-      - ".gitattributes"
-      - ".github/workflows/**"
-      - "!frontend/scripts/*.test.mjs"
+      - ".github/workflows/e2e-windows.yml"
   pull_request:
     branches: [main]
     paths:
-      - "frontend/scripts/**"
+      - "frontend/scripts/dev-loop.mjs"
+      - "frontend/scripts/process-tree.mjs"
+      - "frontend/scripts/api-restart.mjs"
+      - "frontend/scripts/health.mjs"
       - "package.json"
+      - "backend/src/maccabipedia/api/cli.py"
       - "frontend/package.json"
       - "frontend/pnpm-workspace.yaml"
       - "frontend/pnpm-lock.yaml"
       - "backend/pyproject.toml"
       - "backend/uv.lock"
-      - "backend/src/maccabipedia/api/cli.py"
-      - "backend/tests/sample.py"
-      - "backend/tests/sample_songs.py"
-      - ".gitattributes"
-      - ".github/workflows/**"
-      - "!frontend/scripts/*.test.mjs"
+      - ".github/workflows/e2e-windows.yml"
   schedule:
     - cron: "0 4 * * 1" # Monday 04:00 UTC
   workflow_dispatch:

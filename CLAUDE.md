@@ -35,7 +35,8 @@ or changes the API contract for several pages).
    built before the user approves it**.
 4. **Build.** When back end and front end both change, the API field is agreed and generated
    first, then both are built at once. A data task runs `mp-data build` and
-   `tests/test_real_data.py` right after its back-end part.
+   `tests/test_real_data.py` right after its back-end part. **A visible change is shown to the
+   user before the review starts:** pictures at 390 and 1280; what they ask to change is built first.
 5. **One joint review:** all reviewers at once, on the same code and pictures, merged into
    **one list**. The brief is only the task ID, changed files, pictures folder and
    definition of done, never the builder's reasoning. On an L task, or an M task with both
@@ -115,7 +116,7 @@ Never edit that repository from here.
 | `docs/conventions.md` | The standing rules, imported above |
 | `frontend/` | The Next.js app (pnpm): site shell, game, season, player, players portal, opponent, song and titles pages, shared UI blocks, generated API types, RTL and no-red checks, browser tests in `e2e/` (`docs/frontend.md`, `docs/frontend-checks.md`; what each page shows: `docs/pages/`, a file per page) |
 | `backend/` | The Python project (uv): `mp-data` pipeline and the read API `mp-api` (`docs/data-pipeline.md`, `docs/data-sources.md` for the `api.php` sources and how to add one, `docs/api.md`) |
-| `.github/workflows/` | CI, one file per job by path: `backend.yml`, `frontend.yml`, `e2e.yml`, `e2e-windows.yml` (also weekly), `season-size.yml` (data pushes); a docs-only push starts nothing (D86, D123) |
+| `.github/workflows/` | CI, one file per job by path: `backend.yml`, `frontend.yml`, `e2e.yml` (also nightly), `e2e-windows.yml` (also weekly), `season-size.yml` (data pushes); a docs-only push starts nothing (D86, D123, D192) |
 | `.github/dependabot.yml` | Dependabot: weekly dependency PRs for `frontend`, `backend` and the workflows (D92) |
 | `data/` | Committed raw Cargo snapshot, ID registry (`ids.json`) and static JSON: the whole wiki, 8,729 games. After a change in `backend/.../dataset/` run `mp-data build` and commit the result (`docs/data-pipeline.md`) |
 
@@ -141,7 +142,7 @@ From `frontend/` (pnpm; `docs/frontend.md`):
 | `pnpm docs-size` (from the **repo root**) | Bytes and room of each doc with a limit, and the longest decision row; fails over a limit, warns over 95% |
 | `pnpm dev` / `pnpm build` / `pnpm start` | Next on port 3000 (the build needs no API) |
 | `pnpm dev [--api-port N] [--web-port N] [--low-memory] [--sample] [--then <script>]` (from the **repo root**) | Dev loop: API and web together, held ports named, Ctrl+C stops both; `--sample` serves the test sample (`docs/frontend-checks.md`) |
-| `pnpm dev --sample --then e2e` (from the **repo root**) | Browser tests (Playwright, installed Chrome) on the sample: the one command, locally and in CI; `e2e:smoke` runs only the `@smoke` subset (Windows CI) |
+| `pnpm dev --sample --then e2e` (from the **repo root**) | Browser tests (Playwright, installed Chrome) on the sample: the one command, locally and in CI; `e2e:smoke` runs only the `@smoke` subset (CI on a push, Windows) |
 | `pnpm e2e [<spec>]` | The browser tests against servers already running on the sample (`docs/frontend-checks.md`, Browser tests) |
 | `pnpm check` | Quality gate: Biome + RTL lint, `api:types:check`, typecheck, Vitest |
 | `pnpm lint` / `pnpm format` / `pnpm typecheck` / `pnpm test` | The parts of the gate |
@@ -165,5 +166,5 @@ loads them. Stack: `docs/stack.md`.
 
 **The main session commits and pushes only when the owner says push** (also as
 `/task-finish push`), for that work only,
-straight to `main`; agents never do. Afterwards it reads the GitHub runs (`gh run list`) and
-reports any failure. `docs/` is partly git-ignored; `.gitignore` lists the tracked docs (the owner decides what to track).
+straight to `main`; agents never do. Afterwards it reads the GitHub runs (`gh run list`), the last
+nightly `e2e` too (the only full one, D192), and reports any failure. `docs/` is partly git-ignored; `.gitignore` lists the tracked docs (the owner decides what to track).

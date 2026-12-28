@@ -71,11 +71,6 @@ Only the owner edits the wiki; a fix arrives with the next export.
 
 The full logo is unreadable at tab size: show the owner its star (needs a third place in D78) or a yellow "מ" on blue. Then drop the favicon exceptions of `e2e/sound.ts` and `page-check.mjs`.
 
-## T106 Cheaper browser tests on GitHub
-
-- Health review, 2026-12-28: D126 allows 3 minutes a job, the last run took 6:00 and 4:31. About 205 billed minutes a day on 26 and 27 December, some 80% of them `e2e` and `e2e-windows` (Windows counts double). The repository is private, so minutes count; the account's plan and use are unchecked: **ask the owner to look first**.
-- `e2e-windows.yml` starts on all of `frontend/scripts/**`. Try more than 4 local workers too (`playwright.config.ts`): the browser tests are half of the gate.
-
 ## T55 Hovers and transitions
 
 - 26 CSS files have hovers, each with its own effect and time (0.14 to 0.6 s). Show the options live in a mock-up; then times and curves become tokens and a rule in `conventions.md`. Reduced motion stays off, no hover on touch. T61's loader times (logo 2.4 s, grey shapes 1.6 s) are the owner's choice; only its 0.15 s fade-in may take a token.

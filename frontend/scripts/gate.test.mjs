@@ -109,7 +109,7 @@ describe("isProductionSite", () => {
 });
 
 describe("gateEnv", () => {
-  it("drops what would shard the tests or move the data", () => {
-    expect(gateEnv({ PATH: "x", E2E_SHARD: "1/2", MP_DATA_DIR: "d" })).toEqual({ PATH: "x" });
+  it("drops what would move the data", () => {
+    expect(gateEnv({ PATH: "x", MP_DATA_DIR: "d" })).toEqual({ PATH: "x" });
   });
 });

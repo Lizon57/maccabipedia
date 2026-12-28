@@ -110,7 +110,7 @@ export async function isProductionSite(baseUrl, timeoutMs = 60_000) {
 
 /** The environment of the steps: nothing from the caller may shrink or redirect a check. */
 export function gateEnv(env) {
-  const { E2E_SHARD, MP_DATA_DIR, ...kept } = env;
+  const { MP_DATA_DIR, ...kept } = env;
   return kept;
 }
 

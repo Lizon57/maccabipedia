@@ -1,5 +1,9 @@
 name: e2e
 
+# The account's minutes are limited (D192). A push to main runs only the `@smoke` tests: `pnpm gate`
+# ran every test on the same code before it. The full set runs nightly, when main moved since the last
+# good night, on a pull request (nobody ran the gate on Dependabot's), and by hand.
+#
 # `!` patterns come last: they cut files out of the patterns above them. A change that only
 # touches tests runs no e2e (the backend and frontend workflows run those tests), except the
 # files that build the sample the browser tests serve (D111, D125): the plain patterns after the
@@ -35,27 +39,50 @@ on:
       - "backend/tests/sample_songs.py"
       - "backend/tests/dataset/helpers.py"
       - "backend/tests/dataset/fixtures/**"
+  schedule:
+    - cron: "17 1 * * *" # 01:17 UTC, off the busy full hour
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# The event is in the name, so a push never cancels the nightly run.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
   NEXT_TELEMETRY_DISABLED: "1"
 
 jobs:
-  e2e:
-    # Two halves of the tests, each with its own servers (T56, D126); one failing does not cancel the other.
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2]
+  # Nightly only: has main moved since the last night that passed? A night skipped here passes too, on
+  # a commit already tested, so the comparison holds; a failed night runs again until it is fixed.
+  moved:
+    if: github.event_name == 'schedule'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      moved: ${{ steps.compare.outputs.moved }}
+    steps:
+      - id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          last=$(gh run list --workflow e2e.yml --branch main --event schedule --status success --limit 1 --json headSha --jq '.[0].headSha // ""')
+          echo "last good night: ${last:-none}, now: $GITHUB_SHA"
+          if [ "$last" = "$GITHUB_SHA" ]; then moved=false; else moved=true; fi
+          echo "moved=$moved" >> "$GITHUB_OUTPUT"
+
+  e2e:
+    needs: moved
+    # `moved` is skipped on every other event; if it fails, the tests run.
+    if: ${{ !cancelled() && needs.moved.outputs.moved != 'false' }}
+    runs-on: ubuntu-24.04
+    # One job, not two halves: the second set-up is billed too, and nobody waits for the night.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Chrome's first start from a cold disk took 9 s before the first page (T56): start it now,
@@ -84,15 +111,13 @@ jobs:
         working-directory: frontend
         run: pnpm install --frozen-lockfile
       # The installed Chrome of the runner image (158 on ubuntu-24.04), no browser download.
-      - name: pnpm dev --sample --then e2e (half ${{ matrix.shard }} of 2)
-        env:
-          E2E_SHARD: ${{ matrix.shard }}/2
-        run: pnpm dev --sample --then e2e
+      - name: pnpm dev --sample --then e2e (on a push, e2e:smoke)
+        run: pnpm dev --sample --then ${{ github.event_name == 'push' && 'e2e:smoke' || 'e2e' }}
       - name: Upload the browser tests' report
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report-${{ matrix.shard }}
+          name: playwright-report
           path: frontend/playwright-report/
           retention-days: 7
           if-no-files-found: ignore
