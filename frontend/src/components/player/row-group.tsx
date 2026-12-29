@@ -61,7 +61,7 @@ function Opener({
 }
 
 /** One season or kind of competition of the career table: a `<tbody>` with its row and its
- * competitions' rows. Only the button is a client part; the rows are in the HTML either way (CSS
+ * competitions' rows. The rows are in the HTML either way (CSS
  * hides them while it is closed, and `scripting: none` shows them all). Several can be open. */
 export function RowGroup({ id, defaultOpen, openerName, head, cells, children }: Props) {
   const [open, setOpen] = useVisitState<boolean>(`player-row|${id}`, defaultOpen);

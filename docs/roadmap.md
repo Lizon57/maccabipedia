@@ -24,8 +24,8 @@ Agreed with the owner, in this order, before the open list (which is not refille
 | T128 | Browser tests: one "sound page" module, one page list, fewer double runs | M | done 2026-12-28 |
 | T129 | Front-end structure: one model per page, one team table, folders in `ui/` | L | done 2026-12-28 |
 | T140 | A gate that repeats only what changed (from the health review) | S | done 2026-12-28 |
-| T130 | Closed parts of a page sent as data, measured first | M | in progress |
-| T131 | Back-end structure: read model outside the store, table registry, no fake store | L | open |
+| T130 | Closed parts of a page sent as data, measured first | M | done 2026-12-29 |
+| T131 | Back-end structure: read model outside the store, table registry, no fake store | L | in progress |
 | T132 | New data without a restart; needs T131 | M | open |
 | T133 | Name index for search; repo tools in a root `scripts/` | M | open |
 

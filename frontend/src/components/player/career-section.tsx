@@ -6,7 +6,7 @@ import { NameLink } from "@/components/ui/links/name-link";
 import { NoteRef } from "@/components/ui/notes/note-ref";
 import { PlayerIcon } from "@/components/ui/player-icons";
 import { SectionCard } from "@/components/ui/section-card";
-import { DataTable, Td, Th, Tr } from "@/components/ui/table/data-table";
+import { DataTable, Th } from "@/components/ui/table/data-table";
 import { Tabs } from "@/components/ui/tabs/tabs";
 import { cx } from "@/lib/cx";
 import {
@@ -20,10 +20,11 @@ import {
   TOTAL_ROW_LABEL,
 } from "@/lib/labels";
 import type { NoteNumbers } from "@/lib/notes/notes";
-import type { Cell, ColumnDef } from "@/lib/player/columns";
-import type { PeriodRow, PlayerModel, SeasonGroup, SubRow } from "@/lib/player/model";
+import type { ColumnDef } from "@/lib/player/columns";
+import type { PeriodRow, PlayerModel, SeasonGroup } from "@/lib/player/model";
+import { type PackedCells, packCells, packRows } from "@/lib/player/packed-rows";
+import { Cells, SubRows } from "./career-rows";
 import styles from "./career-table.module.css";
-import { CellText } from "./cell-text";
 import { PeriodGroup, RowGroup } from "./row-group";
 import { TitlesCard } from "./titles-card";
 import { TrophyMarks } from "./trophy-marks";
@@ -31,19 +32,6 @@ import { TrophyMarks } from "./trophy-marks";
 export const CAREER_HEADING = "career-heading";
 
 const VIEW_IDS = { season: "career-season", kind: "career-kind", opponent: "career-opponent" };
-
-/** The number cells of a row, the main one bold. */
-function Cells({ columns, cells }: { columns: readonly ColumnDef[]; cells: Cell[] }) {
-  return (
-    <>
-      {columns.map((column, i) => (
-        <Td key={column.key} numeric className={column.strong ? styles.strong : undefined}>
-          {cells[i] === undefined ? null : <CellText cell={cells[i]} />}
-        </Td>
-      ))}
-    </>
-  );
-}
 
 function Head({ columns, first }: { columns: readonly ColumnDef[]; first: string }) {
   return (
@@ -64,28 +52,17 @@ function Head({ columns, first }: { columns: readonly ColumnDef[]; first: string
   );
 }
 
-function Foot({ columns, cells }: { columns: readonly ColumnDef[]; cells: Cell[] }) {
+function Foot({ cells, strong }: { cells: PackedCells; strong: number }) {
   return (
     <tfoot>
       <tr>
         <Th scope="row" sticky>
           {TOTAL_ROW_LABEL}
         </Th>
-        <Cells columns={columns} cells={cells} />
+        <Cells cells={cells} strong={strong} />
       </tr>
     </tfoot>
   );
-}
-
-function SubRows({ columns, rows }: { columns: readonly ColumnDef[]; rows: SubRow[] }) {
-  return rows.map((row) => (
-    <Tr key={row.key} tint className={styles.sub}>
-      <Th scope="row" sticky>
-        <span className={styles["sub-label"]}>{row.label}</span>
-      </Th>
-      <Cells columns={columns} cells={row.cells} />
-    </Tr>
-  ));
 }
 
 function PeriodHead({ item }: { item: PeriodRow }) {
@@ -98,11 +75,11 @@ function PeriodHead({ item }: { item: PeriodRow }) {
 }
 
 function SeasonGroupView({
-  columns,
+  strong,
   item,
   note,
 }: {
-  columns: readonly ColumnDef[];
+  strong: number;
   item: SeasonGroup;
   note: number | undefined;
 }) {
@@ -127,9 +104,9 @@ function SeasonGroupView({
           <TrophyMarks count={item.titles} id={item.key} />
         </>
       }
-      cells={<Cells columns={columns} cells={item.cells} />}
+      cells={<Cells cells={packCells(item.cells)} strong={strong} />}
     >
-      <SubRows columns={columns} rows={item.rows} />
+      <SubRows rows={packRows(item.rows)} strong={strong} />
     </RowGroup>
   );
 }
@@ -142,6 +119,7 @@ function ViewTitle({ children }: { children: ReactNode }) {
  * the wide layouts, the titles card beside or above it. */
 export function CareerSection({ model, at }: { model: PlayerModel; at: NoteNumbers }) {
   const { columns } = model;
+  const strong = columns.findIndex((column) => column.strong);
   const season = (
     <>
       <ViewTitle>{CAREER_VIEW_LABEL.season}</ViewTitle>
@@ -154,7 +132,7 @@ export function CareerSection({ model, at }: { model: PlayerModel; at: NoteNumbe
         <Head columns={columns} first={model.firstColumn.season} />
         {model.periodSeasons.map(({ period, seasons }) => {
           const rows = seasons.map((item) => (
-            <SeasonGroupView key={item.key} columns={columns} item={item} note={at[item.key]} />
+            <SeasonGroupView key={item.key} strong={strong} item={item} note={at[item.key]} />
           ));
           return period === null ? (
             rows
@@ -165,13 +143,13 @@ export function CareerSection({ model, at }: { model: PlayerModel; at: NoteNumbe
               defaultOpen
               openerName={periodOpenerName(period.label)}
               head={<PeriodHead item={period} />}
-              cells={<Cells columns={columns} cells={period.cells} />}
+              cells={<Cells cells={packCells(period.cells)} strong={strong} />}
             >
               {rows}
             </PeriodGroup>
           );
         })}
-        <Foot columns={columns} cells={model.total} />
+        <Foot cells={packCells(model.total)} strong={strong} />
       </DataTable>
     </>
   );
@@ -192,12 +170,12 @@ export function CareerSection({ model, at }: { model: PlayerModel; at: NoteNumbe
                 {row.label}
               </span>
             }
-            cells={<Cells columns={columns} cells={row.cells} />}
+            cells={<Cells cells={packCells(row.cells)} strong={strong} />}
           >
-            <SubRows columns={columns} rows={row.rows} />
+            <SubRows rows={packRows(row.rows)} strong={strong} />
           </RowGroup>
         ))}
-        <Foot columns={columns} cells={model.total} />
+        <Foot cells={packCells(model.total)} strong={strong} />
       </DataTable>
     </>
   );
@@ -219,7 +197,7 @@ export function CareerSection({ model, at }: { model: PlayerModel; at: NoteNumbe
                   <NameLink href={row.href}>{row.label}</NameLink>
                 </span>
               </Th>
-              <Cells columns={columns} cells={row.cells} />
+              <Cells cells={packCells(row.cells)} strong={strong} />
             </tr>
           ))}
         </tbody>
