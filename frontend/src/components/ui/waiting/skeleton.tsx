@@ -25,15 +25,17 @@ export function SkeletonCards({ count = 10, className }: { count?: number; class
   );
 }
 
-/** The grey rows of a table that is being filtered (the players list, T44). */
-export function SkeletonRows({ count = 10 }: { count?: number }) {
+/** The grey tiles of the players list that is being filtered (T114), as many a row as the list has. */
+export function SkeletonTiles({ count = 12 }: { count?: number }) {
   return (
-    <ul className={styles.rows} aria-hidden="true">
-      {Array.from({ length: count }, (_, at) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: ten identical shapes that never change
-        <li key={at} className={cx(styles.shape, styles.row)} />
-      ))}
-    </ul>
+    <div className={styles["tiles-box"]} aria-hidden="true">
+      <ul className={styles.tiles}>
+        {Array.from({ length: count }, (_, at) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: twelve identical shapes that never change
+          <li key={at} className={cx(styles.shape, styles.tile)} />
+        ))}
+      </ul>
+    </div>
   );
 }
 

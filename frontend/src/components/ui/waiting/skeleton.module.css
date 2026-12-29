@@ -67,17 +67,21 @@
   margin: 0 auto var(--space-6);
 }
 
-.rows {
+.tiles-box {
+  container-type: inline-size;
+}
+
+.tiles {
   display: grid;
-  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.row {
-  block-size: 3.25rem; /* a row of the list: two lines on a phone */
+.tile {
+  block-size: 84px; /* px-ok: the height of a player's tile */
 }
 
 .card-picture {
@@ -101,5 +105,27 @@
 @media (min-width: 48rem) {
   .cards {
     grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .tile {
+    block-size: 99px; /* px-ok: the same, its numbers over their words */
+  }
+}
+
+/* The steps of `players/list-view.module.css`. */
+@container (min-width: 48rem) {
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 64rem) {
+  .tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }

@@ -1,5 +1,5 @@
-/* "הסגל הנוכחי" (T44): a card is the number on navy beside the name and the facts. Two cards a
-   row on a phone, three from 48rem, four where the box has room. */
+/* "הסגל הנוכחי" (T44): a tile is the photo beside the name and the facts, the number a badge off
+   its corner. Two tiles a row on a phone, three from 48rem, four where the box has room. */
 .season {
   color: var(--color-fg-inverse-secondary);
   font-size: var(--text-small);
@@ -44,9 +44,12 @@
 }
 
 .cards {
+  --tile-photo: 62px;
+  --tile-height: 84px;
+
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
+  gap: var(--space-4) var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -57,49 +60,12 @@
   min-inline-size: 0;
 }
 
-.card {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  min-block-size: 66px; /* px-ok: a drawn card: two lines */
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg-surface);
-  color: var(--color-fg);
-  text-decoration: none;
-}
-
-a.card:hover {
-  border-color: var(--color-border-hover);
-}
-
-.number {
-  display: grid;
-  place-items: center;
-  background: var(--color-bg-inverse);
-  color: var(--color-fg-inverse-accent);
-  font-size: var(--text-section);
-  font-weight: var(--weight-bold);
-  font-variant-numeric: tabular-nums;
-}
-
 .about {
   display: grid;
   align-content: center;
   gap: var(--space-1);
   min-inline-size: 0;
   padding: var(--space-1-5) var(--space-2);
-}
-
-.name {
-  font-weight: var(--weight-bold);
-  line-height: var(--line-tight);
-  overflow-wrap: anywhere;
-}
-
-/* Blue only when the card leads somewhere. */
-a.card .name {
-  color: var(--color-fg-brand);
 }
 
 .facts {
@@ -112,22 +78,55 @@ a.card .name {
   font-size: var(--text-small);
 }
 
+/* On a phone the age and the height are a line each, never one that wraps. */
+.measures {
+  display: grid;
+  white-space: nowrap;
+}
+
+.dot {
+  display: none;
+}
+
 .icon {
   flex: none;
 }
 
-@media (min-width: 48rem) {
+/* The narrowest phones: less for the photo, so a name keeps its words. */
+@container (max-width: 20rem) {
   .cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-2-5);
+    --tile-photo: 48px;
+
+    column-gap: var(--space-2);
   }
 
-  .card {
-    grid-template-columns: 56px minmax(0, 1fr);
+  .about {
+    padding-inline: var(--space-1-5);
+  }
+
+  .facts {
+    gap: var(--space-1);
+  }
+}
+
+@media (min-width: 48rem) {
+  .cards {
+    --tile-photo: 76px;
+    --tile-height: 92px;
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .about {
     padding-inline: var(--space-3);
+  }
+
+  .measures {
+    display: block;
+  }
+
+  .dot {
+    display: inline;
   }
 }
 

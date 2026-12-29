@@ -1,5 +1,6 @@
 import { NameLink } from "@/components/ui/links/name-link";
 import { NoteRef } from "@/components/ui/notes/note-ref";
+import { NumberBadge } from "@/components/ui/number-badge";
 import { PlayerIcon } from "@/components/ui/player-icons";
 import { cx } from "@/lib/cx";
 import type { PlayerCardModel } from "@/lib/season/squad";
@@ -23,7 +24,7 @@ export function PlayerCard({
     <li
       className={cx(styles.card, card.topScorer && styles.top, card.href !== null && styles.linked)}
     >
-      {card.number !== null && <span className={styles.number}>{card.number}</span>}
+      {card.number !== null && <NumberBadge number={card.number} />}
       {card.height === null ? (
         <span className={nameClass}>
           <NameLink href={card.href} cover>

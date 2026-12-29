@@ -213,7 +213,6 @@ export function CareerSection({ model, at }: { model: PlayerModel; at: NoteNumbe
             <div className={styles.views}>
               <Tabs
                 label={CAREER_VIEWS_LABEL}
-                look="strip"
                 tabs={[
                   {
                     key: "season",

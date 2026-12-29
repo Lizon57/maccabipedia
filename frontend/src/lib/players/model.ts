@@ -10,6 +10,7 @@ import type {
 } from "../api/types";
 import type { LeadersModel } from "../leaders";
 import { SPORTS } from "../params";
+import { photoOf } from "../player/photos";
 import { paths } from "../routes";
 import { type TitledModel, titledModel } from "../titled-players";
 import { isListFiltered, type PlayersFilters } from "./address";
@@ -52,7 +53,7 @@ function contentModel(filters: PlayersFilters, answers: PlayersAnswers): Players
       const rows = answers.list.players;
       return {
         tab: "all",
-        list: listModel(rows, filters),
+        list: listModel(rows, filters, photoOf),
         decades: decadeOptions(rows),
         filtered: isListFiltered(filters),
       };

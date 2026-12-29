@@ -1,38 +1,34 @@
 import { NameLink } from "@/components/ui/links/name-link";
-import { SiteLink } from "@/components/ui/links/site-link";
+import { NumberBadge } from "@/components/ui/number-badge";
 import { PlayerIcon } from "@/components/ui/player-icons";
 import { SectionCard } from "@/components/ui/section-card";
 import { ICON_LABEL, PLAYERS_COACH_LABEL, PLAYERS_TAB_LABEL } from "@/lib/labels";
 import type { SquadCardModel, SquadModel } from "@/lib/players/squad";
+import { PlayerTile, tileName } from "./player-tile";
 import styles from "./squad-view.module.css";
 import { PlayersWait } from "./wait";
 
 function Card({ card }: { card: SquadCardModel }) {
-  const body = (
-    <>
-      <span className={styles.number}>{card.number}</span>
+  return (
+    <PlayerTile href={card.href} photo={card.photo}>
       <span className={styles.about}>
-        <strong className={styles.name}>{card.name}</strong>
+        <strong className={tileName}>{card.name}</strong>
         <span className={styles.facts}>
-          <span>
-            {card.age}
-            {card.age !== null && card.height !== null && " · "}
+          <span className={styles.measures}>
+            {card.age !== null && <span>{card.age}</span>}
+            {card.age !== null && card.height !== null && <span className={styles.dot}> · </span>}
             {card.height !== null && (
-              <>
+              <span>
                 <bdi>{card.height.value}</bdi> {card.height.unit}
-              </>
+              </span>
             )}
           </span>
           {card.icon !== null && <PlayerIcon kind={card.icon} className={styles.icon} />}
         </span>
       </span>
-    </>
-  );
-  if (card.href === null) return <div className={styles.card}>{body}</div>;
-  return (
-    <SiteLink href={card.href} className={styles.card}>
-      {body}
-    </SiteLink>
+      {/* Last, so a screen reader says the name first. */}
+      {card.number !== null && <NumberBadge number={card.number} />}
+    </PlayerTile>
   );
 }
 

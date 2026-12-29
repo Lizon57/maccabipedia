@@ -28,6 +28,7 @@ Player and squad photos come by `/sync-live-wiki`, which only the owner starts (
 - **The lists:** `lib/player/photos.json` and `lib/season/squad-photos.json`, written by `send`; by hand only a `position`, when a face is cut (default `50% 0%`), or removing an entry. Read on the server only.
 - **A photo gone from the wiki:** ours stays and `check` reports it, until the owner says otherwise.
 - **A person we do not have yet** waits for the next export.
+- **Player photos** are drawn in the player page's hero and the players portal's tiles.
 - **Squad photos** are drawn in the players and opponents portals' banners and on the seasons page (banner and cards); the season page is T34. A card asks for 800, the Worker's smallest of one: a 480 needs a Worker deploy and the owner's yes.
 - **A banner's focus** is set by eye per photo (`lib/season/squad-photo.ts`), else a default: look at a new one on the seasons banner, for cut heads.
 
@@ -62,4 +63,5 @@ Player and squad photos come by `/sync-live-wiki`, which only the owner starts (
 ## Measured (2026-12-29)
 
 - `/songs`, largest paint: 3.0 s to 2.3 s. The stills have `content-visibility: auto` (`ui/song-card`): the pictures' host sends all it is asked at once, so lazy loading alone fetched two shelves beside the banner's photo.
+- Lazy loading alone, slow phone, largest paint: `/players` 2.4 s to 3.8 s with the tiles' photos; the basketball seasons album 4.0 to 4.2 s (over the limit), 2.0 s with `ui/late-photo`.
 - The 1080 width has a lower WebP quality (55; the others 75): at 75 it was up to a quarter heavier than our old file.

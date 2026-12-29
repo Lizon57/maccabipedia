@@ -15,32 +15,15 @@
 }
 
 .top {
+  --badge-bg: var(--color-bg-accent);
+  --badge-fg: var(--color-fg-brand);
+
   border-color: var(--color-border-top-scorer);
 }
 
 /* A card with a link is the link: its border answers the mouse, as `/players`'s cards do. */
 .linked:hover {
   border-color: var(--color-border-hover);
-}
-
-.number {
-  position: absolute;
-  inset-block-start: -6px;
-  inset-inline-start: -5px;
-  min-inline-size: 27px;
-  padding-inline: var(--space-1);
-  border-radius: var(--radius-xs);
-  background: var(--color-bg-brand);
-  color: var(--color-fg-inverse-accent);
-  font-size: var(--text-body);
-  font-weight: var(--weight-regular);
-  line-height: 1.3125rem; /* type-ok: centres the number in its badge */
-  text-align: center;
-}
-
-.top .number {
-  background: var(--color-bg-accent);
-  color: var(--color-fg-brand);
 }
 
 .name {
@@ -126,13 +109,6 @@
   .card {
     min-block-size: 56px;
     padding: var(--space-2) var(--space-3);
-  }
-
-  .number {
-    inset-block-start: -8px;
-    inset-inline-start: -7px;
-    min-inline-size: 32px;
-    line-height: 1.5625rem; /* type-ok: centres the number in its badge */
   }
 
   .icons > svg {

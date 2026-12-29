@@ -6,11 +6,12 @@ import { FAIL_FILTERED_TEXT, FAIL_TEXT, PLAYERS_FAIL_TITLE, PLAYERS_WAIT } from 
  * address's query only. "עוד שחקנים" (`show`) keeps the rows on screen. */
 export function PlayersWait({
   filtered = false,
-  rows = false,
+  tiles = false,
   children,
 }: {
   filtered?: boolean;
-  rows?: boolean;
+  /** The list's tiles, as the grey shapes over it. */
+  tiles?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -21,7 +22,7 @@ export function PlayersWait({
         text: filtered ? FAIL_FILTERED_TEXT : FAIL_TEXT,
       }}
       keep={["show"]}
-      shapes={rows ? "rows" : "cards"}
+      shapes={tiles ? "tiles" : "cards"}
     >
       {children}
     </ListWait>

@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { paths, SAMPLE } from "./sample";
 import { onScreen, open, PHONE, ready, screenOptions } from "./sound";
 
@@ -7,11 +7,18 @@ import { onScreen, open, PHONE, ready, screenOptions } from "./sound";
 // basketball שחקן 2 (no number), אפס (number 0), שחקן 1, אין כזה; volleyball א א, ג ג (no game),
 // אין כזה. A name with no official game has a card and no link.
 const squadCards = (page: Page) => page.locator("section[aria-labelledby='squad-heading'] li");
-const rows = (page: Page) => page.locator("#results tbody tr");
-const names = (page: Page) => page.locator("#results tbody th");
+const rows = (page: Page) => page.locator("#results li");
+const names = (page: Page) => page.locator("#results li strong");
 const tabs = (page: Page) => page.getByRole("navigation", { name: "תצוגות השחקנים" });
 const branches = (page: Page) => page.getByRole("navigation", { name: "ענף" });
 const searchBox = (page: Page) => page.getByRole("searchbox", { name: "חיפוש לפי שם" });
+/** How many of the items stand in the first one's row. */
+const inFirstRow = async (items: Locator) => {
+  const tops = await items.evaluateAll((each) =>
+    each.map((one) => one.getBoundingClientRect().top),
+  );
+  return tops.filter((top) => top === tops[0]).length;
+};
 
 test.describe("the current squad", () => {
   test("holds every name of each list, by position, and links only who has a page", async ({
@@ -48,15 +55,14 @@ test.describe("the current squad", () => {
   test("shows 0 as a number and a dash for none, in the other branches", async ({ page }) => {
     await open(page, "/players?sport=basketball");
     await expect(squadCards(page)).toHaveCount(4);
-    const numberOf = (name: string) =>
-      squadCards(page)
-        .filter({ hasText: name })
-        .locator("a, div")
-        .first()
-        .locator("> span")
-        .first();
-    await expect(numberOf("אפס")).toHaveText("0");
-    await expect(numberOf("שחקן 2")).toHaveText("–");
+    // A tile's spans: the photo, what is said of him and, only when we know it, the number.
+    const spansOf = (name: string) =>
+      squadCards(page).filter({ hasText: name }).locator("> * > span");
+    await expect(spansOf("אפס")).toHaveCount(3);
+    await expect(spansOf("אפס").last()).toHaveText("0");
+    await expect(spansOf("שחקן 2")).toHaveCount(2);
+    // No photo in the sample: every tile has the silhouette.
+    await expect(squadCards(page).locator("> * > span:first-child > svg")).toHaveCount(4);
     await open(page, "/players?sport=volleyball");
     await expect(squadCards(page).locator("strong")).toHaveText(["א א", "ג ג", "אין כזה"]);
     await expect(squadCards(page).locator("a strong")).toHaveText(["א א"]);
@@ -210,25 +216,36 @@ test.describe("all the players", () => {
     await expect(page.locator("#results")).toBeInViewport();
   });
 
-  test("is two lines a player on a phone and a table with heads on a desktop", async ({
-    browser,
-  }) => {
-    for (const width of [390, 1280]) {
+  test("is a tile a player, one a row on a phone and four on a desktop", async ({ browser }) => {
+    for (const [width, across] of [
+      [390, 1],
+      [768, 2],
+      [1280, 4],
+    ] as const) {
       const { page, close } = await onScreen(browser, width);
       await open(page, "/players?tab=all");
-      const row = rows(page).first();
-      const top = async (cell: string) => (await row.locator(cell).boundingBox())?.y ?? 0;
-      const name = await row.locator("th").boundingBox();
-      const years = await top("td >> nth=1");
-      const heads = (await page.locator("#results thead").boundingBox())?.height ?? 0;
-      if (width < 768) {
-        expect(years).toBeGreaterThanOrEqual((name?.y ?? 0) + (name?.height ?? 0) - 1);
-        expect(heads).toBeLessThanOrEqual(1);
-      } else {
-        expect(years).toBeLessThan((name?.y ?? 0) + (name?.height ?? 0));
-        expect(heads).toBeGreaterThan(20);
-      }
-      expect((await row.getByRole("link").boundingBox())?.height).toBeGreaterThanOrEqual(44);
+      await expect(page.getByRole("list", { name: "כל השחקנים" })).toBeVisible();
+      expect(await inFirstRow(rows(page)), `at ${width}`).toBe(across);
+      expect((await rows(page).first().getByRole("link").boundingBox())?.height).toBeGreaterThan(
+        44,
+      );
+      await close();
+    }
+  });
+
+  test("the squad is two tiles a row on a phone and four on a desktop", async ({ browser }) => {
+    for (const [width, across] of [
+      [320, 2],
+      [1280, 4],
+    ] as const) {
+      const { page, close } = await onScreen(browser, width);
+      await open(page, "/players?sport=basketball");
+      // the sample's largest position has one tile or more: count the columns of its grid
+      const columns = await page
+        .locator("section[aria-labelledby='squad-heading'] ul")
+        .first()
+        .evaluate((list) => getComputedStyle(list).gridTemplateColumns.split(" ").length);
+      expect(columns, `at ${width}`).toBe(across);
       await close();
     }
   });

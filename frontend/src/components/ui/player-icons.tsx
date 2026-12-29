@@ -4,7 +4,7 @@ import { ICON_LABEL } from "@/lib/labels";
 import type { IconKind } from "@/lib/legend";
 import styles from "./player-icons.module.css";
 
-// The squad's four profile icons and the no-photo silhouette (T30), drawn here as inline SVG
+// The squad's four profile icons and the no-photo silhouettes (T30), drawn here as inline SVG
 // (the wiki's PNGs have no known source; T20 merges the icon sets later). Colours are role
 // classes in player-icons.module.css. An icon always has its name: the legend and the card
 // read it, so colour and shape are never the only sign.
@@ -71,6 +71,17 @@ export function PlayerIcon({
   );
 }
 
+/** A head and shoulders, drawn round the point (28, 28): the one shape of every silhouette. */
+const PERSON = (
+  <>
+    <circle className={styles["silhouette-shape"]} cx="28" cy="22" r="9.5" />
+    <path
+      className={styles["silhouette-shape"]}
+      d="M9.5 46c2.5-9 10-13 18.5-13s16 4 18.5 13a28 28 0 0 1-37 0z"
+    />
+  </>
+);
+
 /** The round no-photo silhouette of a coach; its size is the CSS's (40, 56 or 96px). */
 export function CoachSilhouette({ className }: { className?: string }) {
   return (
@@ -81,11 +92,22 @@ export function CoachSilhouette({ className }: { className?: string }) {
       focusable="false"
     >
       <circle className={styles["silhouette-bg"]} cx="28" cy="28" r="28" />
-      <circle className={styles["silhouette-shape"]} cx="28" cy="22" r="9.5" />
-      <path
-        className={styles["silhouette-shape"]}
-        d="M9.5 46c2.5-9 10-13 18.5-13s16 4 18.5 13a28 28 0 0 1-37 0z"
-      />
+      {PERSON}
+    </svg>
+  );
+}
+
+/** The same person with no disc, cut flat at the shoulders: it stands on the foot of a photo's
+ * box (the players portal). */
+export function PlayerSilhouette({ className }: { className?: string }) {
+  return (
+    <svg
+      className={cx(styles.silhouette, className)}
+      viewBox="-4 10 64 36"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {PERSON}
     </svg>
   );
 }

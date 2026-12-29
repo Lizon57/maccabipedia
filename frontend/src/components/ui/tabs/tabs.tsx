@@ -34,15 +34,11 @@ type Props = {
   /** From 48rem: stay tabs (the default), or drop the tab list and show every panel, side by side
    * ("columns") or one under the other ("stacked"). */
   wide?: "tabs" | "columns" | "stacked";
-  /** "pills": a rounded track with the selected tab filled. "bar": flat tabs sharing the row.
-   * "strip": the players portal's framed strip, the selected tab blue over a yellow line. */
-  look?: "pills" | "bar" | "strip";
   /** The tab that is open on a first visit (default the first); an address or a tab kept from this
    * visit wins over it. The server renders it open, so nothing jumps. */
   first?: number;
 };
 
-const LOOK = { pills: styles["look-pills"], bar: styles["look-bar"], strip: "" };
 const WIDE_LAYOUT = { tabs: "", columns: styles["wide-columns"], stacked: styles["wide-stacked"] };
 
 // 48rem is the content breakpoint (D80); JS needs it only to give the panels their ARIA role.
@@ -95,9 +91,8 @@ export function nextTab(key: string, index: number, count: number, rtl: boolean)
  * The server renders that state already (the `first` tab selected, the first by default, the other panels `hidden`), so
  * nothing jumps at hydration. When scripting is off (`@media (scripting: none)`), and from 48rem
  * unless `wide` is "tabs", CSS hides the tab list and shows every panel. */
-export function Tabs({ label, tabs, wide = "tabs", look = "pills", first = 0 }: Props) {
+export function Tabs({ label, tabs, wide = "tabs", first = 0 }: Props) {
   const base = useId();
-  const strip = look === "strip";
   const isWide = useWide();
   // Tabs with ids keep the open one on Back and forward; the games tab of a season stays as left.
   const [kept, setSelected] = useVisitState<number | null>(tabsVisitKey(tabs), null);
@@ -132,8 +127,8 @@ export function Tabs({ label, tabs, wide = "tabs", look = "pills", first = 0 }: 
   }
 
   return (
-    <div className={cx(styles.tabs, LOOK[look], WIDE_LAYOUT[wide])}>
-      <div className={cx(styles.list, strip && tabStrip.list)} role="tablist" aria-label={label}>
+    <div className={cx(styles.tabs, WIDE_LAYOUT[wide])}>
+      <div className={cx(styles.list, tabStrip.list)} role="tablist" aria-label={label}>
         {tabs.map((tab, i) => (
           <button
             key={tab.key}
@@ -146,7 +141,7 @@ export function Tabs({ label, tabs, wide = "tabs", look = "pills", first = 0 }: 
             aria-selected={i === selected}
             aria-controls={idOf("panel", tab)}
             tabIndex={i === selected ? 0 : -1}
-            className={cx(styles.tab, strip && tabStrip.tab)}
+            className={cx(styles.tab, tabStrip.tab)}
             onClick={() => setSelected(i)}
             onKeyDown={(e) => onKeyDown(e, i)}
           >

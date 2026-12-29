@@ -979,12 +979,6 @@ export const PLAYERS_SORT_LABELS = {
   name: "שם (א-ת)",
   newest: "מהחדש לישן",
 } as const;
-export const PLAYERS_HEAD = {
-  name: "שם",
-  position: "עמדה",
-  years: "שנים במכבי",
-  games: "משחקים",
-} as const;
 export const PLAYERS_NONE_TITLE = "לא נמצאו שחקנים";
 export const PLAYERS_NONE_TEXT = 'נסו שם אחר, או בחרו "כל העמדות" ו"כל השנים"';
 export const PLAYERS_LIST_NOTE = "* חלק מהמשחקים בלי נתון · קו (–) מסמן נתון שלא ידוע";

@@ -1,9 +1,11 @@
-// "הסגל הנוכחי" (T44) as data: the wiki's hand-kept names by position, each with its number, age,
-// height and one icon. The age is counted here from the birth date, on the page's one "today".
+// "הסגל הנוכחי" (T44) as data: the wiki's hand-kept names by position, each with its photo, number,
+// age, height and one icon. The age is counted here from the birth date, on the page's one "today".
 import type { CurrentSquad, SquadMember } from "../api/types";
 import { type HeightView, heightView } from "../height";
 import { ageText, NO_POSITION_LABEL, POSITION_LABEL, POSITIONS_BY_SPORT } from "../labels";
 import type { IconKind } from "../legend";
+import type { PlayerPhoto } from "../player/photo";
+import { photoOf } from "../player/photos";
 import { links, playerHref } from "../routes";
 import { ageOn } from "../today";
 
@@ -12,7 +14,10 @@ export type SquadCardModel = {
   name: string;
   /** Null: no page (no official game): the card is not a link. */
   href: string | null;
-  number: string;
+  /** Null: unknown, so no badge. */
+  number: string | null;
+  /** Null: we hold none, and a silhouette is drawn. */
+  photo: PlayerPhoto | null;
   age: string | null;
   /** "1.80", read left to right, and its unit. */
   height: HeightView | null;
@@ -40,7 +45,8 @@ function cardOf(member: SquadMember, at: number, today: string): SquadCardModel 
     key: member.player_id === null ? `${at}.${member.name}` : String(member.player_id),
     name: member.name,
     href: member.player_id === null ? null : links.player(member.player_id),
-    number: member.number === null ? "–" : String(member.number),
+    number: member.number === null ? null : String(member.number),
+    photo: member.player_id === null ? null : photoOf(member.player_id),
     age: age === null ? null : ageText(age),
     height: heightView(member.height_cm),
     icon: iconOf(member),

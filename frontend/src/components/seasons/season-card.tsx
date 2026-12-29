@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import { Cup } from "@/components/ui/cup";
+import { LatePhoto } from "@/components/ui/late-photo";
 import { NameLink } from "@/components/ui/links/name-link";
 import { ResultBar } from "@/components/ui/result-bar";
 import type { SeasonCardModel } from "@/lib/seasons/model";
@@ -12,8 +13,7 @@ export function SeasonCard({ card }: { card: SeasonCardModel }) {
     <li className={styles.card}>
       <div className={styles.picture}>
         {card.photo !== null ? (
-          // biome-ignore lint/performance/noImgElement: our own sized files, through `lib/pictures.ts`; D21
-          <img className={styles.photo} src={card.photo} alt="" loading="lazy" decoding="async" />
+          <LatePhoto className={styles.photo} src={card.photo} />
         ) : (
           <span className={styles.stripes} aria-hidden="true">
             {card.short}

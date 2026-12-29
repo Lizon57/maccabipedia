@@ -46,8 +46,8 @@ describe("PlayerCard", () => {
     const out = cardHtml({ number: 0, captain: true, foreign: true });
     expect(out).toContain('aria-label="קפטן"');
     expect(out).toContain('aria-label="שחקן זר"');
-    expect(out).toMatch(/_number_\w+">0</);
-    expect(cardHtml({ number: null })).not.toMatch(/_number_/);
+    expect(out).toMatch(/_badge_\w+">0</);
+    expect(cardHtml({ number: null })).not.toMatch(/_badge_/);
   });
 });
 

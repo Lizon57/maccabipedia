@@ -13,7 +13,7 @@ export type KindTabItem = {
   content: ReactNode;
 };
 
-/** A tab per kind of competition, an icon and a word each, as flat bars sharing the row: the one
+/** A tab per kind of competition, an icon and a word each, the one
  * tab list of the season's games, "שיאנים" and the season numbers. With scripts off the tab list
  * is hidden and every panel shows, so each opens with its kind's name. */
 export function KindTabs({
@@ -29,7 +29,6 @@ export function KindTabs({
   return (
     <Tabs
       label={label}
-      look="bar"
       first={first}
       tabs={tabs.map(({ kind, id, label: word, content }) => ({
         key: kind,

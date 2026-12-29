@@ -13,9 +13,9 @@ The reader sees a banner of team photos, the `<h1>`, three branch buttons (footb
 - **Exactly the names of the wiki's hand-kept templates**, `תבנית:שחקני סגל נוכחי בכדורגל` / `בכדורסל` / `בכדורעף`, never worked out from games. So it is as current as the template and the last export.
 - **To update it:** edit the template on the wiki (the owner), `uv run mp-data export --only squads` (1 request), `uv run mp-data build`, commit the data.
 - A name never vanishes: one who matches nobody is shown by name alone, and the build warns, naming him. Names match by `match_key`, so a wiki suffix such as `(החלוץ)` must be in the template too.
-- One with no official game has a card and **no link**.
+- One with no official game has a tile and **no link**.
 - Order: position, then shirt number (none last), then the template's order. The number is the one he was listed with most this season, as on the season page (owner, 2026-12-28); football falls back to the profile's `MainNumber` before his first game.
-- One icon a card: home, else naturalized, else foreign. A legend row above the cards names the icons on screen, with the coach of the latest official game: an exception to D131 (D186). The season shown is the sport's newest listed.
+- One icon a tile: home, else naturalized, else foreign. A legend row above the tiles names the icons on screen, with the coach of the latest official game: an exception to D131 (D186). The season shown is the sport's newest listed.
 - Age is counted on the page from the birth date (`israelToday()`); a birth year alone shows none.
 
 ## Leaders
@@ -27,6 +27,7 @@ The reader sees a banner of team photos, the `<h1>`, three branch buttons (footb
 
 ## All players
 
+- Photo tiles at every width, as the current squad's (T114): no table. A player with no photo has a grey silhouette (most of basketball's).
 - Search covers the Hebrew and the foreign name. Position has "ללא עמדה". A decade keeps those who played a season that began in it. Sort: most games, name, newest (last game), goals or points. 50 at a time; the count is of the filtered list.
 - Unknown is "–", never 0, and last in its sort; ties go to more games, then name.
 - Years: up to two spells are listed; more become first to last with "(N עונות)".
@@ -36,11 +37,11 @@ The reader sees a banner of team photos, the `<h1>`, three branch buttons (footb
 
 - The shared block with `/songs`, `/titles` and `/seasons`: five slides, each button opening that season. **A finger swipe turns the slides and stops them, on every portal**: over 40px and more sideways than down; to the right goes on (D187).
 - **The words are written by hand** in `lib/players/banner.ts`, numbers included: check them after a new export.
-- Photos are the wiki's squad photos, synced (`pictures.md`). From 48rem the shade covers the right side, so each slide has a second focus point. Accepted: on a phone slide 4 loses the staff at the ends.
+- Banner photos are the wiki's squad photos, synced (`pictures.md`). From 48rem the shade covers the right side, so each slide has a second focus point. Accepted: on a phone slide 4 loses the staff at the ends.
 
 ## Not here
 
-More photos (T141), clean sheets in the list.
+Clean sheets in the list.
 
 ## Data rules
 

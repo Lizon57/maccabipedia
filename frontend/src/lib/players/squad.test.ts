@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CurrentSquad } from "../api/types";
+import { photoOf } from "../player/photos";
+import photos from "../player/photos.json";
 import { squadMember } from "./players.fixtures";
 import { squadModel } from "./squad";
 
@@ -54,6 +56,21 @@ describe("squadModel", () => {
       squad([squadMember({ player_id: null, number: null, name: "עידן טראו" })]),
       "2026-12-27",
     ).groups[0]?.cards[0];
-    expect([card?.name, card?.href, card?.number]).toEqual(["עידן טראו", null, "–"]);
+    expect([card?.name, card?.href, card?.number, card?.photo]).toEqual([
+      "עידן טראו",
+      null,
+      null,
+      null,
+    ]);
+  });
+
+  it("gives the photo we hold, and none for a player with no photo", () => {
+    const held = Number(Object.keys(photos)[0]);
+    const cards = squadModel(
+      squad([squadMember({ player_id: held }), squadMember({ player_id: 7 })]),
+      "2026-12-27",
+    ).groups[0]?.cards;
+    expect(cards?.map((card) => card.photo)).toEqual([photoOf(held), null]);
+    expect(cards?.[0]?.photo?.src).toContain("/players/profiles/");
   });
 });

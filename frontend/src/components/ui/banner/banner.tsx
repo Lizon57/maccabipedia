@@ -1,6 +1,7 @@
 "use client";
 
 import { type TouchEvent, useEffect, useRef, useState } from "react";
+import { usePageLoaded } from "@/components/ui/hooks/use-page-loaded";
 import { reducedMotion } from "@/components/ui/links/jump";
 import { SiteLink } from "@/components/ui/links/site-link";
 import { PageColumn } from "@/components/ui/page-column";
@@ -49,18 +50,11 @@ export function Banner({ slides, crumbs, label }: Props) {
   const [said, setSaid] = useState("");
   // Only the first photo is fetched until the page has loaded; then the one on screen and the next,
   // and a photo once fetched stays.
-  const [loaded, setLoaded] = useState(false);
+  const loaded = usePageLoaded();
   const [fetched, setFetched] = useState<readonly number[]>([0]);
 
   useEffect(() => {
     if (reducedMotion()) setMoving(false);
-    if (document.readyState === "complete") {
-      setLoaded(true);
-      return;
-    }
-    const done = () => setLoaded(true);
-    window.addEventListener("load", done, { once: true });
-    return () => window.removeEventListener("load", done);
   }, []);
 
   const count = slides.length;

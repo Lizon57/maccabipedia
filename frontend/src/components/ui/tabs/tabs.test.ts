@@ -49,10 +49,11 @@ describe("Tabs server markup", () => {
     expect(out).toContain("תוכן ב");
   });
 
-  it("is pills that stay tabs by default; look and wide add their classes", () => {
-    expect(rootClass(out)).toContain("look-pills");
+  it("has the site's one tab look, and stays tabs unless wide says", () => {
+    expect(out).toMatch(/role="tablist"/);
+    expect(out).toMatch(/class="[^"]*_list_[^"]*" role="tablist"/);
+    expect(out.match(/<button[^>]*class="[^"]*_tab_/g)).toHaveLength(2);
     expect(rootClass(out)).not.toContain("wide-");
-    expect(rootClass(render({ look: "bar" }))).toContain("look-bar");
     expect(rootClass(render({ wide: "columns" }))).toContain("wide-columns");
     expect(rootClass(render({ wide: "stacked" }))).toContain("wide-stacked");
   });

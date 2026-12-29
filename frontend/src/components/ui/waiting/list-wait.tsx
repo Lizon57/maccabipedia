@@ -8,7 +8,7 @@ import { getServerWait, getWait, markRetry, sameExcept, subscribe } from "@/lib/
 import { FailCard } from "./fail-card";
 import styles from "./list-wait.module.css";
 import { LogoLoader } from "./logo-loader";
-import { SkeletonCards, SkeletonRows } from "./skeleton";
+import { SkeletonCards, SkeletonTiles } from "./skeleton";
 
 type Props = {
   children: ReactNode;
@@ -18,8 +18,8 @@ type Props = {
   failure: { title: string; text: string };
   /** Query parameters whose change only shows more of the same list: it keeps its cards. */
   keep?: readonly string[];
-  /** The grey shapes over the old list: cards (the usual) or the rows of a table. */
-  shapes?: "cards" | "rows";
+  /** The grey shapes over the old list: cards (the usual) or the players' low tiles. */
+  shapes?: "cards" | "tiles";
 };
 
 /** Wraps the part of a page that a filter changes (T61): the results, or what stands in their
@@ -67,7 +67,7 @@ export function ListWait({ children, text, failure, keep = [], shapes = "cards" 
             card
           ) : (
             <>
-              {shapes === "rows" ? <SkeletonRows /> : <SkeletonCards />}
+              {shapes === "tiles" ? <SkeletonTiles /> : <SkeletonCards />}
               <div className={styles.float} role="status">
                 <div className={styles.logo}>
                   <LogoLoader />

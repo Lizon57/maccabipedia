@@ -15,6 +15,7 @@ import {
   POSITIONS_BY_SPORT,
   seasonsCountText,
 } from "../labels";
+import type { PlayerPhoto } from "../player/photo";
 import { links } from "../routes";
 import { searchKey } from "../search-key";
 import { type Years, yearsOf } from "../years";
@@ -82,6 +83,7 @@ export type PlayerRowModel = {
   id: number;
   name: string;
   href: string | null;
+  photo: PlayerPhoto | null;
   position: string;
   /** One or two spells; more are first to last with the number of seasons. */
   years: Years[];
@@ -93,7 +95,7 @@ export type PlayerRowModel = {
   oneScored: boolean;
 };
 
-export function rowModel(row: PlayerRow): PlayerRowModel {
+export function rowModel(row: PlayerRow, photo: PlayerPhoto | null): PlayerRowModel {
   const long = row.spells.length > 2;
   const first = row.spells[0];
   const last = row.spells.at(-1);
@@ -105,6 +107,7 @@ export function rowModel(row: PlayerRow): PlayerRowModel {
     id: row.id,
     name: row.name,
     href: links.player(row.id),
+    photo,
     position: row.position === null ? "" : POSITION_ONE_LABEL[row.position],
     years: spells.map((spell) => yearsOf(spell.first_year, spell.last_year, spell.current)),
     seasonsNote: long ? `(${seasonsCountText(row.seasons)})` : null,
@@ -128,12 +131,18 @@ export type ListModel = {
   nextId: number | null;
 };
 
-export function listModel(rows: readonly PlayerRow[], filters: PlayersFilters): ListModel {
+/** `photoOf` is handed in: it is read on the server only, and the filter box imports this file in the
+ * browser. */
+export function listModel(
+  rows: readonly PlayerRow[],
+  filters: PlayersFilters,
+  photoOf: (id: number) => PlayerPhoto | null,
+): ListModel {
   const found = selectPlayers(rows, filters);
   const shown = found.slice(0, filters.show);
   return {
     found: found.length,
-    rows: shown.map(rowModel),
+    rows: shown.map((row) => rowModel(row, photoOf(row.id))),
     more: Math.min(SHOWN_STEP, found.length - shown.length),
     note: shown.some((row) => row.scored === null || row.scored_partial),
     nextId: found[shown.length]?.id ?? null,

@@ -1,0 +1,62 @@
+/* A player of the portal as a tile: the photo at its start, what is said beside it. The squad and
+   "כל השחקנים" size it with `--tile-photo` and `--tile-height`. It does not clip: the number badge
+   stands off its corner. */
+.tile {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--tile-photo) minmax(0, 1fr);
+  min-inline-size: 0;
+  min-block-size: var(--tile-height);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+  color: var(--color-fg);
+  text-decoration: none;
+}
+
+a.tile:hover {
+  border-color: var(--color-border-hover);
+}
+
+/* A fixed box, so a photo that arrives late moves nothing. */
+.photo {
+  position: relative;
+  display: grid;
+  align-items: end;
+  overflow: hidden;
+  border-start-start-radius: var(--radius-sm);
+  border-end-start-radius: var(--radius-sm);
+  background: var(--color-bg-tint);
+}
+
+.photo img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* A photo that did not arrive: the ground over the browser's broken-picture icon, as in the banner. */
+.photo img::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-bg-tint);
+}
+
+.silhouette {
+  inline-size: 100%;
+  opacity: 0.5;
+}
+
+.name {
+  font-weight: var(--weight-bold);
+  line-height: var(--line-tight);
+  overflow-wrap: anywhere;
+}
+
+/* Blue only when the tile leads somewhere. */
+a.tile .name {
+  color: var(--color-fg-brand);
+}

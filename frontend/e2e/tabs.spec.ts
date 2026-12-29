@@ -80,6 +80,64 @@ test.describe("tabs", () => {
     expect(await lists(1280)).toEqual({ teams: false, kinds: true });
   });
 
+  test("every tab list is a framed strip on a phone and flat from 48rem", async ({ browser }) => {
+    const lookOf = (tab: Locator) =>
+      tab.evaluate((element) => {
+        const list = element.parentElement as Element;
+        return {
+          frame: getComputedStyle(list).borderTopWidth,
+          line: getComputedStyle(element).boxShadow !== "none",
+        };
+      });
+    for (const [width, strip] of [
+      [767, true],
+      [768, false],
+    ] as const) {
+      const { page, close } = await onScreen(browser, width);
+      try {
+        const expected = { frame: strip ? "1px" : "0px", line: strip };
+        await open(page, SEASON);
+        const kinds = games(page).getByRole("tab", { name: "ליגה" });
+        expect(await lookOf(kinds), `season games at ${width}`).toEqual(expected);
+        await open(page, await SAMPLE.striker());
+        const career = page.getByRole("tab", { name: "לפי עונה" });
+        expect(await lookOf(career), `career at ${width}`).toEqual(expected);
+        await open(page, "/players");
+        const views = page.getByRole("navigation", { name: "תצוגות השחקנים" });
+        const current = views.locator("[aria-current]");
+        expect(await lookOf(current), `players at ${width}`).toEqual(expected);
+      } finally {
+        await close();
+      }
+    }
+  });
+
+  test("the open tab reached by an arrow key has a ring that shows on its grey", async ({
+    browser,
+  }) => {
+    const { page, close } = await onScreen(browser, 1024);
+    try {
+      await open(page, SEASON);
+      await games(page).getByRole("tab", { name: "ליגה" }).focus();
+      await page.keyboard.press("ArrowLeft");
+      const cup = games(page).getByRole("tab", { name: "גביע" });
+      await expect(cup).toBeFocused();
+      const [ring, yellow] = await cup.evaluate((element) => {
+        const probe = document.createElement("i");
+        probe.style.color = "var(--color-bg-accent)";
+        element.append(probe);
+        const accent = getComputedStyle(probe).color;
+        probe.remove();
+        const { outlineStyle, outlineColor } = getComputedStyle(element);
+        return [`${outlineStyle} ${outlineColor}`, accent];
+      });
+      expect(ring).toMatch(/^solid /);
+      expect(ring).not.toContain(yellow);
+    } finally {
+      await close();
+    }
+  });
+
   /** Where a tab's icon and word are, to say how they sit. */
   async function layout(tab: Locator) {
     return await tab.evaluate((element) => {
@@ -105,9 +163,7 @@ test.describe("tabs", () => {
     });
   }
 
-  test("bar tabs put the icon over the word on a phone, beside it from 48rem", async ({
-    browser,
-  }) => {
+  test("tabs put the icon over the word on a phone, beside it from 48rem", async ({ browser }) => {
     const phone = await onScreen(browser, 390);
     try {
       await open(phone.page, SEASON);

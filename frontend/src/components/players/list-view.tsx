@@ -1,11 +1,10 @@
 import { MoreLink } from "@/components/ui/links/more-link";
-import { SiteLink } from "@/components/ui/links/site-link";
 import { pill } from "@/components/ui/pill";
 import { SectionCard } from "@/components/ui/section-card";
+import type { Sport } from "@/lib/api/types";
 import { cx } from "@/lib/cx";
 import {
   morePlayersText,
-  PLAYERS_HEAD,
   PLAYERS_LIST_NOTE,
   PLAYERS_NONE_TEXT,
   PLAYERS_NONE_TITLE,
@@ -16,14 +15,45 @@ import {
 } from "@/lib/labels";
 import { type PlayersFilters, SHOWN_STEP } from "@/lib/players/address";
 import type { PlayersContentModel } from "@/lib/players/model";
-import { scoredUnit } from "@/lib/players/select";
+import { type PlayerRowModel, scoredUnit } from "@/lib/players/select";
 import { paths } from "@/lib/routes";
 import { FilterBox } from "./filter-box";
 import styles from "./list-view.module.css";
+import { PlayerTile, tileName } from "./player-tile";
 import { PlayersWait } from "./wait";
 
 /** The id of a row's link, which the focus after "עוד שחקנים" looks for. */
 const linkId = (id: number) => `player-${id}`;
+
+function Tile({ row, sport }: { row: PlayerRowModel; sport: Sport }) {
+  return (
+    <PlayerTile id={linkId(row.id)} href={row.href} photo={row.photo}>
+      <span className={styles.about}>
+        <span>
+          <strong className={tileName}>{row.name}</strong>
+          <span className={styles.facts}>
+            {row.position !== "" && `${row.position} · `}
+            {row.years.map((years, index) => (
+              <span key={years.text}>
+                {index > 0 && ", "}
+                <bdi dir={years.ltr ? "ltr" : "rtl"}>{years.text}</bdi>
+              </span>
+            ))}
+            {row.seasonsNote !== null && ` ${row.seasonsNote}`}
+          </span>
+        </span>
+        <span className={styles.numbers}>
+          <span className={styles.number}>
+            <b>{row.games}</b> <small>{row.gamesWord}</small>
+          </span>
+          <span className={styles.number}>
+            <b>{row.scored}</b> <small>{scoredUnit(sport, row.oneScored)}</small>
+          </span>
+        </span>
+      </span>
+    </PlayerTile>
+  );
+}
 
 type Props = {
   filters: PlayersFilters;
@@ -31,10 +61,9 @@ type Props = {
 };
 
 /** "כל השחקנים": the search box over the list. The server picks and sorts, so only the rows on
- * screen are sent. A table on a desktop, two lines a player on a phone. */
+ * screen are sent. A tile a player. */
 export function ListView({ filters, content }: Props) {
   const { list: view, decades, filtered } = content;
-  const unit = scoredUnit(filters.sport);
   return (
     <div id="results" className={styles.results}>
       <SectionCard
@@ -46,7 +75,7 @@ export function ListView({ filters, content }: Props) {
         <p className="sr-only" role="status">
           {filtered ? playersFoundText(view.found) : ""}
         </p>
-        <PlayersWait filtered={filtered} rows>
+        <PlayersWait filtered={filtered} tiles>
           <div className={styles.list}>
             {view.found === 0 ? (
               <p className={styles.none}>
@@ -56,51 +85,13 @@ export function ListView({ filters, content }: Props) {
               </p>
             ) : (
               <>
-                <table className={styles.table}>
-                  <caption className="sr-only">{PLAYERS_TAB_LABEL.all}</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">{PLAYERS_HEAD.name}</th>
-                      <th scope="col">{PLAYERS_HEAD.position}</th>
-                      <th scope="col">{PLAYERS_HEAD.years}</th>
-                      <th scope="col">{PLAYERS_HEAD.games}</th>
-                      <th scope="col">{unit}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {view.rows.map((row) => (
-                      <tr key={row.id}>
-                        <th scope="row" className={styles.name}>
-                          {row.href === null ? (
-                            row.name
-                          ) : (
-                            <SiteLink id={linkId(row.id)} href={row.href}>
-                              {row.name}
-                            </SiteLink>
-                          )}
-                        </th>
-                        <td className={styles.position}>{row.position}</td>
-                        <td className={styles.years}>
-                          {row.years.map((years, index) => (
-                            <span key={years.text}>
-                              {index > 0 && ", "}
-                              <bdi dir={years.ltr ? "ltr" : "rtl"}>{years.text}</bdi>
-                            </span>
-                          ))}
-                          {row.seasonsNote !== null && ` ${row.seasonsNote}`}
-                        </td>
-                        <td className={styles.games}>
-                          {row.games}
-                          <small> {row.gamesWord}</small>
-                        </td>
-                        <td className={styles.scored}>
-                          {row.scored}
-                          <small> {scoredUnit(filters.sport, row.oneScored)}</small>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                <ul className={styles.cards} aria-label={PLAYERS_TAB_LABEL.all}>
+                  {view.rows.map((row) => (
+                    <li key={row.id}>
+                      <Tile row={row} sport={filters.sport} />
+                    </li>
+                  ))}
+                </ul>
                 {view.more > 0 && view.nextId !== null && (
                   <MoreLink
                     href={paths.players({ ...filters, show: filters.show + SHOWN_STEP })}
