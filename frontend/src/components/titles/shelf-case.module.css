@@ -1,0 +1,119 @@
+/* A phone: a closed line of the cup, the name over its newest season, the count and the sign; the
+   button lies over all of it. */
+.case {
+  min-inline-size: 0;
+  background: var(--color-bg-surface);
+}
+
+.head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 4rem;
+  padding: var(--space-2) var(--space-4);
+}
+
+.cup {
+  --cup-size: min(2.5rem, 12.5vw); /* large text on a narrow phone leaves the room to the name */
+  --cup-shadow-x: 2px;
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: min(2.25rem, 11.25vw);
+}
+
+.title {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  margin: 0;
+  padding-inline-end: calc(22px + var(--space-3)); /* px-ok: the sign's own width */
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
+  line-height: var(--line-normal);
+}
+
+.title > span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.title b {
+  flex: none;
+  color: var(--color-fg-brand);
+  font-size: var(--text-section);
+}
+
+.last {
+  display: block;
+  color: var(--color-fg-muted);
+  font-size: var(--text-small);
+  font-weight: var(--weight-regular);
+}
+
+.fold {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 var(--space-4);
+  border: 0;
+  background: none;
+  color: var(--color-fg-brand);
+  cursor: pointer;
+}
+
+.fold:focus-visible {
+  outline: var(--focus-outline-dark);
+  outline-offset: -3px; /* px-ok: inside the line, not cut by the cabinet */
+  box-shadow: none;
+}
+
+.case[data-closed] > .shelf {
+  display: none;
+}
+
+/* Nothing opens without scripts or on paper (narrower than 48rem), so every shelf is there. */
+@media (scripting: none), print {
+  .fold {
+    display: none;
+  }
+
+  .title {
+    padding-inline-end: 0;
+  }
+
+  .case[data-closed] > .shelf {
+    display: block;
+  }
+}
+
+@media (min-width: 48rem) {
+  .head {
+    display: block;
+    min-block-size: 0;
+    padding: var(--space-4) var(--space-4) 0;
+  }
+
+  .cup,
+  .last,
+  .fold {
+    display: none;
+  }
+
+  .title {
+    align-items: baseline;
+    justify-content: flex-start;
+    padding: 0;
+    line-height: inherit;
+  }
+
+  .case[data-closed] > .shelf {
+    display: block;
+  }
+}

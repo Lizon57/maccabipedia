@@ -69,7 +69,7 @@ export function ListView({ filters, content }: Props) {
       <SectionCard
         id="list-heading"
         title={PLAYERS_TAB_LABEL.all}
-        action={<span className={styles.total}>{playersCountText(view.found)}</span>}
+        note={playersCountText(view.found)}
       >
         <FilterBox key={filters.sport} filters={filters} decades={decades} />
         <p className="sr-only" role="status">

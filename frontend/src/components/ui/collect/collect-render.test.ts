@@ -84,7 +84,7 @@ describe("the collectible tiles", () => {
       createElement(CollectTiles, { id: "collect-heading", fold: true, items: four }),
     );
     expect(out).toContain('id="collect-heading"');
-    expect(out).toContain("sign-upright"); // the fold's plus and minus
+    expect(out).toContain("_upright_"); // the fold's plus and minus
     expect(out).not.toContain("175"); // the total shows on the folded bar only (client state)
   });
 

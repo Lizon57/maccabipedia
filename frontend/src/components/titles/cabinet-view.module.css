@@ -24,70 +24,26 @@
   line-height: var(--line-reading);
 }
 
-.page {
-  padding-block: var(--space-5) var(--space-7);
-}
-
-.cabinet {
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-surface);
-}
-
-.bar {
-  display: flex;
+.branch {
+  display: inline-flex;
   align-items: center;
   gap: var(--space-2-5);
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border-block-end: 4px solid var(--color-border-accent);
-  background: var(--color-bg-brand);
-  color: var(--color-fg-inverse);
-  font-size: var(--text-section);
-  font-weight: var(--weight-bold);
 }
 
-.bar small {
-  margin-inline-start: auto;
-  color: var(--color-fg-inverse-secondary);
-  font-size: var(--text-body);
-  font-weight: var(--weight-regular);
-}
-
-/* Phones: one column, the small shelves in pairs. From 48rem 12 columns, a shelf spans 12, 6 or 4. */
+/* Phones: a line under a line, each opening its shelf. From 48rem 12 columns, a shelf spans 12, 6 or 4. */
 .cases {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1px; /* px-ok: the line between two cases */
   background: var(--color-border);
 }
 
-.case {
+/* The case fills its cell, so beside a taller one its white reaches the line. */
+.place {
   --shelf-column: 3.625rem;
   --shelf-row: 5.625rem;
-  grid-column: 1 / -1;
+  display: grid;
   min-inline-size: 0;
-  background: var(--color-bg-surface);
-}
-
-.half {
-  grid-column: span 1;
-}
-
-.case-title {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  margin: 0;
-  padding: var(--space-4) var(--space-4) 0;
-  font-size: var(--text-title);
-  font-weight: var(--weight-bold);
-}
-
-.case-title b {
-  color: var(--color-fg-brand);
-  font-size: var(--text-section);
+  background: var(--color-bg-surface); /* also where a page of paper splits it */
 }
 
 /* One row is `--shelf-row` high: the cup, then the shelf's two lines, then the season. The same
@@ -165,16 +121,12 @@
   color: var(--color-fg-strong);
 }
 
-.titled {
-  margin-block-start: var(--space-5);
-}
-
 @media (min-width: 48rem) {
   .cases {
     grid-template-columns: repeat(12, minmax(0, 1fr));
   }
 
-  .case {
+  .place {
     --shelf-column: 4.75rem;
     --shelf-row: 6.5rem;
   }

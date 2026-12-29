@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { SAMPLE } from "./sample";
+import { paths, SAMPLE } from "./sample";
 import { onScreen, open, wheel } from "./sound";
 
 const SEASON = SAMPLE.double;
@@ -89,6 +89,26 @@ test.describe("on paper", () => {
       await expect(rows.first()).toBeVisible();
       // The plus / minus button is no use on paper.
       await expect(opener).toBeHidden();
+    } finally {
+      await close();
+    }
+  });
+
+  test("a trophy cabinet prints every cup and season, though paper is as narrow as a phone's lines", async ({
+    browser,
+  }) => {
+    const { page, close } = await onScreen(browser, 718);
+    try {
+      await open(page, paths.cabinet("basketball"));
+      const links = page.locator("main section[data-closed] li a");
+      const all = await links.count();
+      expect(all).toBeGreaterThan(3);
+      await expect(links.filter({ visible: true })).toHaveCount(0);
+      const line = page.getByRole("button", { name: "דאבלים 1" });
+      await expect(line).toBeVisible();
+      await page.emulateMedia({ media: "print" });
+      await expect(links.filter({ visible: true })).toHaveCount(all);
+      await expect(line).toBeHidden();
     } finally {
       await close();
     }

@@ -37,7 +37,7 @@ export function PortalView({ model, children }: { model: PortalModel; children?:
             id="all"
             title={words.list}
             legend={cards.length === 0 ? [] : [resultLegend(model)]}
-            action={<span className={styles.total}>{model.total}</span>}
+            note={model.total}
           >
             <FilterPanel key={model.sport} model={panel}>
               <ListHead

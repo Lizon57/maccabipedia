@@ -23,6 +23,13 @@
   background: var(--color-bg-surface);
 }
 
+/* Rows that reach the card's edges, which cut them at its corners. */
+.flush {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
 .title,
 .bar-row {
   --bar-height: 40px;
@@ -50,6 +57,21 @@
   margin: 0;
   font-size: var(--text-section);
   font-weight: var(--weight-bold);
+}
+
+/* A note goes under the title when large text leaves no room beside it. */
+.bar-row:has(> .note) {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.bar-title:has(+ .note) {
+  flex-basis: auto;
+}
+
+.note {
+  color: var(--color-fg-inverse-secondary);
+  font-size: var(--text-small);
 }
 
 /* A folding section (T39): the padding moves from the heading to the button, so all of the bar is
@@ -141,24 +163,8 @@
   white-space: nowrap;
 }
 
-.sign {
-  display: block;
-  flex: none;
+.fold > svg {
   color: var(--color-fg-inverse-accent);
-  transition: transform 0.16s ease-out;
-}
-
-.sign-upright {
-  transform-origin: 12px 12px;
-  transition: transform 0.16s ease-out;
-}
-
-.section:not([data-closed]) .sign-upright {
-  transform: scaleY(0);
-}
-
-.fold-button:hover .sign {
-  transform: scale(1.2);
 }
 
 /* The content wrapper is flex like the section; its `hidden` needs this to win. */
@@ -171,17 +177,4 @@
 
 .content[hidden] {
   display: none;
-}
-
-/* No scripts: the bar is plain, with no sign that does nothing. Print: as on screen, no signs. */
-@media (scripting: none) {
-  .sign {
-    display: none;
-  }
-}
-
-@media print {
-  .sign {
-    display: none;
-  }
 }

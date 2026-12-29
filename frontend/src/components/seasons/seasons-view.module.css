@@ -8,11 +8,6 @@
   padding-block: var(--space-4) var(--space-7);
 }
 
-.count {
-  color: var(--color-fg-inverse-secondary);
-  font-size: var(--text-small);
-}
-
 /* One row to swipe on a phone, to the window's edges; the open one starts in view. */
 .row {
   display: flex;

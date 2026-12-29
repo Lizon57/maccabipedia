@@ -2,6 +2,7 @@
 
 import { type ReactNode, type Ref, useEffect, useRef, useSyncExternalStore } from "react";
 import { cx } from "@/lib/cx";
+import { FoldSign } from "./fold-sign";
 import { useVisitState } from "./hooks/use-visit-state";
 import styles from "./section-card.module.css";
 
@@ -22,39 +23,26 @@ type Props = {
 
 const subscribe = () => () => {};
 
-/** The plus (closed) or minus (open): the upright stroke scales to 0 when open. Silent. */
-function Sign() {
-  return (
-    <svg
-      className={styles.sign}
-      viewBox="0 0 24 24"
-      width="22"
-      height="22"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M5 12h14" />
-      <path className={styles["sign-upright"]} d="M12 5v14" />
-    </svg>
-  );
-}
-
 function Count({ count }: { count: string }) {
   return <span className={styles["fold-count"]}>{count}</span>;
 }
 
-function Face({ title, count }: { title: ReactNode; count: string | null }) {
+function Face({
+  title,
+  count,
+  closed,
+}: {
+  title: ReactNode;
+  count: string | null;
+  closed: boolean;
+}) {
   return (
     <>
       <span className={styles["fold-text"]}>
         <span>{title}</span>
         {count !== null && <Count count={count} />}
       </span>
-      <Sign />
+      <FoldSign open={!closed} />
     </>
   );
 }
@@ -77,7 +65,7 @@ function LegendBar({
       <span className={styles["fold-text"]} id={countId}>
         {count !== null && <Count count={count} />}
       </span>
-      <Sign />
+      <FoldSign open={!closed} />
     </>
   );
   return (
@@ -161,11 +149,11 @@ export function FoldView({
             data-fold=""
             onClick={onToggle}
           >
-            <Face title={title} count={shown} />
+            <Face title={title} count={shown} closed={closed} />
           </button>
         ) : (
           <span className={styles.fold}>
-            <Face title={title} count={shown} />
+            <Face title={title} count={shown} closed={closed} />
           </span>
         )}
       </h2>

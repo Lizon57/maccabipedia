@@ -1,10 +1,5 @@
 /* "הסגל הנוכחי" (T44): a tile is the photo beside the name and the facts, the number a badge off
    its corner. Two tiles a row on a phone, three from 48rem, four where the box has room. */
-.season {
-  color: var(--color-fg-inverse-secondary);
-  font-size: var(--text-small);
-}
-
 .key {
   display: flex;
   flex-wrap: wrap;

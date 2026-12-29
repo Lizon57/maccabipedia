@@ -8,6 +8,7 @@ import type {
   LatestTitle,
   PlayerTitles,
   Sport,
+  SportTitles,
   TitlesPage,
 } from "@/lib/api/types";
 import type { CrumbItem } from "@/lib/crumbs";
@@ -17,7 +18,7 @@ import { SPORTS } from "@/lib/params";
 import { bannerPicture } from "@/lib/pictures";
 import { paths } from "@/lib/routes";
 import { type TitledModel, titledModel } from "@/lib/titled-players";
-import { cabinetShelves, type PlacedShelf } from "./layout";
+import { type ShelfSpan, shelfSpans } from "./layout";
 
 export type Photo = { src: string; srcSet: string; focus: string };
 
@@ -255,15 +256,22 @@ export function titlesModel(page: TitlesPage): TitlesModel {
 // --- A cabinet ---
 
 export type CabinetWin = { key: string; label: string; href: string; spoken: string };
-export type CabinetShelf = PlacedShelf & {
+export type CabinetShelf = {
+  span: ShelfSpan;
   /** The heading's id: by place, since a name has spaces and Hebrew. */
   id: string;
   key: string;
   name: string;
   count: string;
+  /** Its newest title, on a phone's closed line: "האחרון: 2025/26", or the season of an only one. */
+  last: string;
   cup: CupName;
   wins: CabinetWin[];
 };
+/** A season of several titles: the drawn cups say which, and `names` says it to a screen reader. */
+export type SeasonOfTitles = { label: string; href: string; cups: CupName[]; names: string };
+export type SeasonsOfTitles = { count: string; last: string; seasons: SeasonOfTitles[] };
+
 export type CabinetModel = {
   pageTitle: string;
   description: string;
@@ -279,6 +287,10 @@ export type CabinetModel = {
   /** Second-tier leagues won: shown in one line, in no count. */
   promotions: { label: string; href: string }[];
   promotionsText: string;
+  /** The seasons of a league and a State Cup, and those of three titles or more (T113); each null
+   * when the branch has none. A season may be in both. */
+  doubles: SeasonsOfTitles | null;
+  trebles: SeasonsOfTitles | null;
   /** The most titled players; null when nobody of the branch has a title. */
   titled: TitledModel | null;
   /** The kinds of cup the page draws. */
@@ -291,10 +303,46 @@ export function promotionsText(count: number): string {
   return `ועוד ${formatNumber(count)} עליות ליגה, שאינן נספרות בתארים:`;
 }
 
+/** The newest of a shelf's seasons, which stand newest first. */
+function lastWin(seasons: readonly string[]): string {
+  const newest = seasons[0] ?? "";
+  return seasons.length > 1 ? `האחרון: ${newest}` : newest;
+}
+
+const TREBLE = 3;
+
+/** The titles by the season they were won in, newest first. By the title's own season and not by its
+ * page: football's page 1966/68 holds a league title and the cup of 1966/67, which are no double. */
+function titlesBySeason(sport: Sport, groups: SportTitles["groups"]): SeasonOfTitles[] {
+  const seasons = new Map<string, { slug: string; won: SportTitles["groups"] }>();
+  for (const group of groups) {
+    for (const { label, slug } of group.wins) {
+      const season = seasons.get(label) ?? { slug, won: [] };
+      season.won.push(group);
+      seasons.set(label, season);
+    }
+  }
+  return [...seasons]
+    .sort(([a], [b]) => (a < b ? 1 : -1))
+    .map(([label, { slug, won }]) => ({
+      label,
+      href: paths.season(sport, slug),
+      cups: won.map((group) => group.cup),
+      names: won.map((group) => group.name).join(", "),
+    }));
+}
+
+function seasonsOfTitles(seasons: SeasonOfTitles[]): SeasonsOfTitles | null {
+  if (seasons.length === 0) return null;
+  const last = lastWin(seasons.map((season) => season.label));
+  return { count: formatNumber(seasons.length), last, seasons };
+}
+
 export function cabinetModel(page: TitlesPage, sport: Sport, players: PlayerTitles): CabinetModel {
   const entry = sportOf(page, sport);
-  const placed = cabinetShelves(entry.groups.map((group) => group.wins.length));
+  const spans = shelfSpans(entry.groups.length);
   const titled = titledModel(players);
+  const seasons = titlesBySeason(sport, entry.groups);
   return {
     pageTitle: `ארון התארים: ${SPORT_LABEL[sport]}`,
     description: `כל התארים הרשמיים של מכבי תל אביב ב${SPORT_LABEL[sport]}, גביע לכל זכייה`,
@@ -304,6 +352,10 @@ export function cabinetModel(page: TitlesPage, sport: Sport, players: PlayerTitl
       { key: "sport", label: SPORT_LABEL[sport], href: null, plain: true },
     ],
     titled,
+    doubles: seasonsOfTitles(
+      seasons.filter(({ cups }) => cups.includes("plate") && cups.includes("state_cup")),
+    ),
+    trebles: seasonsOfTitles(seasons.filter(({ cups }) => cups.length >= TREBLE)),
     cups: [
       ...entry.groups.map((group) => group.cup),
       ...(titled?.cups.map(({ cup }) => cup) ?? []),
@@ -315,11 +367,12 @@ export function cabinetModel(page: TitlesPage, sport: Sport, players: PlayerTitl
     lead: `${entry.count === 1 ? "תואר רשמי אחד" : `${formatNumber(entry.count)} תארים רשמיים`} ב${SPORT_LABEL[sport]}, גביע לכל זכייה.`,
     photo: branchPhoto(sport),
     shelves: entry.groups.map((group, index) => ({
-      ...(placed[index] ?? { span: 12, half: false }),
+      span: spans[index] ?? 12,
       id: `shelf-${index}`,
       key: group.name,
       name: group.name,
       count: formatNumber(group.wins.length),
+      last: lastWin(group.wins.map((win) => win.label)),
       cup: group.cup,
       wins: group.wins.map((win) => ({
         key: `${win.slug}-${win.label}`,

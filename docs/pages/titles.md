@@ -15,14 +15,24 @@ Owner's choice, version 3 of the mockups (2026-12-27, D173). One answer, `GET /a
 
 ## Cabinet, `/<sport>/titles`
 
-- A low banner (that branch's photo, built from the same `photo-band` block), then a white cabinet with blue shelves (D202): a shelf per competition, one cup per title, newest first, the season under it, each cup linking to its season page.
+- A low banner (that branch's photo, built from the same `photo-band` block), then three sections under the site's section bar (D203): the case, "שיאני התארים", "מאחורי המספרים" (both below).
+- **The case** is white with blue shelves (D202): a shelf per competition, one cup per title, newest first, the season under it, each cup linking to its season page.
+- **On a phone** (under 48rem) each shelf is a closed line (cup, name, its latest season, the count) that opens it; from 48rem nothing folds. Back and forward keep what was opened (T108).
+  - Without scripts and on paper every shelf is open with no sign: the closing is CSS alone, so nothing jumps as scripts start.
+  - **Trap:** paper is as narrow as a phone, so try on paper whatever folds by width.
 - **Five drawn cups** by kind: plate (championship), two-handled silver cup (State Cup), silver bowl (super cup), big-eared gold cup (international), small gold cup (anything else, so a new competition needs no work). Each cup is drawn once and reused, or the 58 basketball championships push the page over 40 KB.
 - **Promotions are not counted** here: the wiki's own numbers (football 73, basketball 126, volleyball 29) hold (D174). The season and player pages count them (D151). Volleyball's four are one line under the cups, linked, "ועוד 4 עליות ליגה, שאינן נספרות בתארים"; none, no line.
-- Under the case "שיאני התארים" (below); no links to the other cabinets (owner, 2026-12-28): the menu and the portal lead there. On a phone every cup comes before it (T108).
+- No links to the other cabinets (owner, 2026-12-28): the menu and the portal lead there.
+
+## "מאחורי המספרים" (T113)
+
+- Two lines, folding as the shelves: the doubles (a league and a State Cup in one season) and the seasons of three titles or more. A season may be in both; a line with none is left out.
+- **Counted by the title's own season, not its page:** football's page 1966/68 is no double (below).
+- The three-title seasons show cup icons and no names (D203); the names are for screen readers.
 
 ## "שיאני התארים" (T93, D193, D202)
 
-The players with the most titles in the branch: one block, on the cabinet and on top of the players portal's "שיאנים", the same light card on both (the owner's design C, light since D202).
+The players with the most titles in the branch: one block, on the cabinet and on top of the players portal's "שיאנים", the same section on both (the owner's design C, light since D202).
 
 - The first stands big on a stage, the next under him (four, owner, 2026-12-28), each with his years and his titles by the cup; the title's legend names the cups. "הצג הכל" scrolls everyone in those rows' room, the leader stays; without scripts, only these.
 - **One official game in a season earns all its titles**, as on the player page; the page does not say so (owner, 2026-12-28). A five-game minimum would drop early players whose lineups are partial (שייע גלזר, 12 titles).
@@ -34,7 +44,7 @@ The players with the most titles in the branch: one block, on the cabinet and on
 - **Names:** shelves group by the competition's current name, as the player page does; leagues are "אליפות המדינה". A single win in "התואר האחרון" keeps its competition's own name.
 - **Season 1966/68** holds a league title and a cup of edition 1966/67: the label is the edition, the link is the page. A season may be one year ("1937") or a range ("1958/60").
 - **No game is marked** for many older titles (most basketball leagues before 2025/26): never dropped, never given a date. Two won editions in one season get no game, never a guess.
-- **Left out:** runners-up, doubles (T113), top players, unofficial titles, and the wiki's 7 hand-typed handball titles (D173).
+- **Left out:** runners-up, top players, unofficial titles, and the wiki's 7 hand-typed handball titles (D173).
 - **The cups' colours are shared** (seasons page and legends too): silver must stand on white and on the dark grounds left (the latest title's stage, which has its own shadow, a season card's cup strip, a chosen pill).
 - **Shelf rows:** the line under the cups is a repeating background of exactly one row's height, so it holds at 200% text and under a short last row.
 - **Limits:** the basketball photo is 740 px wide, a bit soft on a wide screen (accepted). Photos: `pictures.md`.

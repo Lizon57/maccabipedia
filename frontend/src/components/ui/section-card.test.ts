@@ -140,6 +140,14 @@ describe("SectionCard with an action", () => {
   });
 });
 
+describe("SectionCard with a note", () => {
+  it("ends the bar with the words, over a card of rows, at the level asked for", () => {
+    const out = render({ note: "26 תארים", card: "flush", level: 3 });
+    expect(out).toMatch(/<h3 id="x-heading"[^>]*>כותרת<\/h3><span [^>]*>26 תארים<\/span><\/div>/);
+    expect(out).toMatch(/<div class="[^"]*panel[^"]*flush[^"]*"><p>/);
+  });
+});
+
 describe("SectionCard with a legend", () => {
   const legend = [{ key: "g", entries: [{ key: "a", sign: "*", label: "דקה לא ידועה" }] }];
 

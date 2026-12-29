@@ -49,7 +49,7 @@ export function SeasonsView({ model }: { model: SeasonsModel }) {
           id="all-seasons"
           title={SEASONS_LIST_TITLE}
           legend={legendOf(model)}
-          action={<span className={styles.count}>{model.count}</span>}
+          note={model.count}
         >
           {model.titles.length > 0 && (
             <nav aria-label={SEASONS_TITLES_LABEL} className={styles.row}>

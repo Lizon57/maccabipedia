@@ -161,6 +161,48 @@ describe("cabinetModel", () => {
     expect(cabinet.promotions).toEqual([]);
   });
 
+  it("says each shelf's newest season, in words only when there are older ones", () => {
+    const lasts = (sport: Sport) =>
+      cabinetOf(titlesPage(), sport).shelves.map((shelf) => [shelf.count, shelf.last]);
+    expect(lasts("football")[0]).toEqual(["3", "האחרון: 2025/26"]);
+    expect(lasts("volleyball").filter(([count]) => count === "1")).not.toEqual([]);
+    for (const [count, last] of lasts("volleyball")) {
+      expect(last?.startsWith("האחרון: ")).toBe(count !== "1");
+    }
+  });
+
+  it("finds the doubles and the seasons of three titles, newest first", () => {
+    // the fixture's groups all start at 2025/26 and go back
+    const { doubles, trebles } = cabinetOf(titlesPage(), "football");
+    expect(doubles).toMatchObject({ count: "2", last: "האחרון: 2025/26" });
+    expect(doubles?.seasons.map((season) => season.href)).toEqual([
+      "/football/seasons/2025-26",
+      "/football/seasons/2024-25",
+    ]);
+    expect(trebles).toBeNull();
+    expect(cabinetOf(titlesPage(), "basketball").trebles).toEqual({
+      count: "1",
+      last: "2025/26",
+      seasons: [
+        {
+          label: "2025/26",
+          href: "/basketball/seasons/2025-26",
+          cups: ["plate", "state_cup", "other"],
+          names: "אליפות המדינה, גביע המדינה, גביע ווינר והליגה",
+        },
+      ],
+    });
+  });
+
+  it("counts by the title's season, not by the page it is on", () => {
+    const page = titlesPage();
+    const [league, cup] = page.sports.find((entry) => entry.sport === "football")?.groups ?? [];
+    if (league === undefined || cup === undefined) throw new Error("no football");
+    league.wins = [{ label: "1966/68", slug: "1966-68" }];
+    cup.wins = [{ label: "1966/67", slug: "1966-68" }];
+    expect(cabinetOf(page, "football").doubles).toBeNull();
+  });
+
   it("lists the promotions apart, linked", () => {
     const cabinet = cabinetOf(titlesPage(), "volleyball");
     expect(cabinet.total).toBe("4");

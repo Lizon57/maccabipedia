@@ -40,7 +40,7 @@ test.describe("the portal", () => {
       );
       expect(sum).toBe(total);
       await page.goto(paths.cabinet(sport));
-      await expect(page.locator(`${CABINET} > h2 small`)).toHaveText(
+      await expect(page.locator(`${CABINET} h2 + span`)).toHaveText(
         total === 1 ? "תואר אחד" : `${total} תארים`,
       );
       await page.goto("/titles");
@@ -283,6 +283,9 @@ test.describe("a cabinet", () => {
     for (const width of [390, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       await open(page, paths.cabinet("basketball"));
+      if (width === PHONE.width) {
+        for (const line of await page.locator(`${CABINET} h3 + button`).all()) await line.click();
+      }
       const rows = await page.locator(`${CABINET} ul`).evaluateAll((lists) =>
         lists.map((list) => {
           const items = [...list.querySelectorAll("li")];
@@ -304,6 +307,125 @@ test.describe("a cabinet", () => {
         expect(Math.abs(shelf.height - shelf.padding - shelf.lines * shelf.row)).toBeLessThan(1.5);
       }
     }
+  });
+
+  test("on a phone each competition is a line that opens its cups, by press and by keyboard", async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    await open(page, paths.cabinet("football"));
+    const shelf = page.getByRole("region", { name: "גביע המדינה 3" });
+    const line = shelf.getByRole("button", { name: "גביע המדינה 3" });
+    await expect(page.locator(`${CABINET} h3 + button[aria-expanded=false]`)).toHaveCount(3);
+    await expect(page.locator(`${CABINET} ul`).filter({ visible: true })).toHaveCount(0);
+    await expect(shelf.getByText("האחרון: 1976/77")).toBeVisible();
+
+    // the whole line is the button, and nothing in it is cut
+    const head = await line.locator("xpath=..").boundingBox();
+    expect(await line.boundingBox()).toEqual(head);
+    expect(head?.height).toBeGreaterThanOrEqual(44);
+
+    await line.click();
+    await expect(line).toHaveAttribute("aria-expanded", "true");
+    await expect(shelf.getByRole("link")).toHaveCount(3);
+    await expect(page.locator(`${CABINET} ul`).filter({ visible: true })).toHaveCount(1);
+
+    // Back finds it as it was left
+    await shelf.getByRole("link", { name: /1937\/38/ }).click();
+    await expect(page).not.toHaveURL(paths.cabinet("football"));
+    await page.goBack();
+    await expect(line).toHaveAttribute("aria-expanded", "true");
+
+    await line.focus();
+    await page.keyboard.press("Enter");
+    await expect(line).toHaveAttribute("aria-expanded", "false");
+    await expect(shelf.getByRole("link")).toHaveCount(0);
+  });
+
+  test("with large text on a narrow phone nothing on a line or a bar runs into its neighbour", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: PHONE.height });
+    await open(page, paths.cabinet("basketball"));
+    await page.addStyleTag({ content: "html { font-size: 32px !important; }" });
+    // from the start (the right) to the end: the cups, the name, the count, the sign; the title, the note
+    const gaps = await page.locator("main section").evaluateAll((sections) => {
+      const text = (node: Element) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return range.getBoundingClientRect();
+      };
+      const between = (parts: DOMRect[]) =>
+        parts.slice(1).map((part, index) => (parts[index]?.left ?? Number.NaN) - part.right);
+      return sections.flatMap((section) => {
+        const line = section.querySelector(":scope > div > h3");
+        const button = line?.nextElementSibling;
+        if (line && button) {
+          const cups = [...(line.previousElementSibling?.querySelectorAll("svg") ?? [])];
+          const sign = button.querySelector("svg");
+          const [name, count] = [line.querySelector("span"), line.querySelector("b")];
+          const cup = cups.at(-1);
+          if (!cup || !name || !count || !sign) return [Number.NaN];
+          return between([
+            cup.getBoundingClientRect(),
+            text(name),
+            text(count),
+            sign.getBoundingClientRect(),
+          ]);
+        }
+        const title = section.querySelector(":scope > div > h2");
+        const note = title?.nextElementSibling;
+        if (!title || !note) return [];
+        const [one, other] = [text(title), text(note)];
+        // beside each other, or one under the other
+        return [Math.max(one.left - other.right, other.top - one.bottom)];
+      });
+    });
+    expect(gaps.length).toBeGreaterThan(10);
+    for (const gap of gaps) expect(gap).toBeGreaterThanOrEqual(0);
+  });
+
+  test("from 768, and without scripts on a phone, every cup is there and nothing folds", async ({
+    page,
+    browser,
+  }) => {
+    await page.setViewportSize({ width: 768, height: 900 });
+    await open(page, paths.cabinet("football"));
+    await expect(page.locator(`${CABINET} li`).filter({ visible: true })).toHaveCount(5);
+    await expect(page.locator(`${CABINET} button`).filter({ visible: true })).toHaveCount(0);
+
+    const context = await browser.newContext({ javaScriptEnabled: false, viewport: PHONE });
+    const plain = await context.newPage();
+    await plain.goto(paths.cabinet("football"));
+    await expect(plain.locator(`${CABINET} li`).filter({ visible: true })).toHaveCount(5);
+    await expect(plain.locator(`${CABINET} button`).filter({ visible: true })).toHaveCount(0);
+    await context.close();
+  });
+
+  test("the seasons of several titles: a league and a State Cup, and three or more with their cups", async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    await open(page, paths.cabinet("basketball"));
+    // 1976/77: the league, the State Cup and Europe
+    const behind = page.getByRole("region", { name: "מאחורי המספרים" });
+    await expect(behind.getByRole("link")).toHaveCount(0);
+    await behind.getByRole("button", { name: "דאבלים 1" }).click();
+    await expect(behind.getByRole("link", { name: "1976/77" })).toHaveAttribute(
+      "href",
+      SAMPLE.manyTables,
+    );
+    await behind.getByRole("button", { name: "שלושה תארים ויותר בעונה 1" }).click();
+    const season = page.getByRole("region", { name: "שלושה תארים" }).getByRole("link");
+    // the cups say which titles, in the order of the shelves; the words are for a screen reader only
+    await expect(season).toHaveAccessibleName(
+      /^1976\/77\s*: גביע המדינה, אליפות המדינה, גביע אירופה$/,
+    );
+    await expect(season.locator("svg")).toHaveCount(3);
+
+    // no such season, no section
+    await open(page, paths.cabinet("volleyball"));
+    await expect(page.getByRole("heading", { name: "מאחורי המספרים" })).toHaveCount(0);
   });
 
   test("lists the promotions of volleyball in one line, linked, and counts them nowhere", async ({

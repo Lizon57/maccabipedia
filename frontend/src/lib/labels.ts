@@ -946,6 +946,11 @@ export const PLAYERS_LEADERS_NOTE = "* בחלק מהמשחקים הנתון חס
 // ---- The most titled players (T93) ----
 
 export const TITLED_TITLE = "שיאני התארים";
+/** The seasons of several titles on a cabinet (T113), named as in the live wiki. */
+export const BEHIND_TITLE = "מאחורי המספרים";
+export const DOUBLES_TITLE = "דאבלים";
+export const DOUBLES_LEAD = "אליפות וגביע המדינה באותה עונה";
+export const TREBLES_TITLE = "שלושה תארים ויותר בעונה";
 const CUP_NAME: Record<Exclude<CupName, "super_cup">, string> = {
   plate: "אליפות",
   state_cup: "גביע המדינה",

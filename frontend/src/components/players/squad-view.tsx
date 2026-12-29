@@ -36,11 +36,7 @@ function Card({ card }: { card: SquadCardModel }) {
 export function SquadView({ model: view }: { model: SquadModel }) {
   return (
     <PlayersWait>
-      <SectionCard
-        id="squad-heading"
-        title={PLAYERS_TAB_LABEL.squad}
-        action={<span className={styles.season}>{view.season}</span>}
-      >
+      <SectionCard id="squad-heading" title={PLAYERS_TAB_LABEL.squad} note={view.season}>
         <div className={styles.key}>
           {view.icons.map((icon) => (
             <span key={icon} className={styles.entry}>

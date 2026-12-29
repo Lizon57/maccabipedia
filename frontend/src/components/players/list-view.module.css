@@ -4,11 +4,6 @@
   scroll-margin-block-start: var(--space-3);
 }
 
-.total {
-  color: var(--color-fg-inverse-secondary);
-  font-size: var(--text-small);
-}
-
 .list {
   display: grid;
   gap: var(--space-3);

@@ -39,7 +39,7 @@ describe("the album section", () => {
   it("is one titled bar that folds, and three tiles: the song, the stickers, the photos", () => {
     expect(all).toMatch(/<h2[^>]*>[\s\S]*?מהיציע והאלבום/);
     expect(all).toContain('id="album-heading"');
-    expect(all).toContain("sign-upright"); // the fold's plus and minus
+    expect(all).toContain("_upright_"); // the fold's plus and minus
     expect(items(all)).toHaveLength(3);
     expect(words(items(all)[1] as string)).toBe("מדבקות וקלפים 32 פריטים");
     expect(words(items(all)[2] as string)).toBe("תמונות 54 תמונות");
