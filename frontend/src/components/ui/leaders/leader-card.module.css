@@ -130,6 +130,7 @@
 
 /* The card clips, so the focus ring of the box is drawn inside it. */
 .box:focus-visible {
+  outline: var(--focus-outline-dark);
   outline-offset: -3px;
   box-shadow: none;
 }

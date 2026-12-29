@@ -12,7 +12,7 @@ export function cupLegend(cups: readonly { cup: CupName; name: string }[]): Lege
     entries: cups.map(({ cup, name }) => ({
       key: cup,
       sign: (
-        <span className={styles.tile}>
+        <span className={styles.sign}>
           <Cup kind={cup} />
         </span>
       ),

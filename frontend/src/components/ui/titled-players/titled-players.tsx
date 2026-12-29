@@ -6,8 +6,8 @@ import { TitledList } from "./titled-list";
 import styles from "./titled-players.module.css";
 
 /** "שיאני התארים" (T93): the player with the most titles on a stage, the next few under him, each
- * with his titles by the cup, and everyone at a press. The dark blue of the trophy cabinet, on the
- * players portal too (the owner's choice, D193). The page draws the `CupDefs` of `model.cups`. */
+ * with his titles by the cup, and everyone at a press. The same light card in the trophy cabinet and
+ * on the players portal (T112). The page draws the `CupDefs` of `model.cups`. */
 export function TitledPlayers({ model, level }: { model: TitledModel; level: 2 | 3 }) {
   const Heading = `h${level}` as const;
   return (

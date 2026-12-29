@@ -1,4 +1,4 @@
-/* A branch's trophy cabinet (T75): a low photo band, then a dark blue case. Sizes of a shelf are in
+/* A branch's trophy cabinet (T75): a low photo band, then a white case (T112). Sizes of a shelf are in
    rem, so a reader's larger text grows the rows and the lines drawn under the cups with them. */
 .band {
   --band-min: 22.5rem;
@@ -26,16 +26,13 @@
 
 .page {
   padding-block: var(--space-5) var(--space-7);
-  background: var(--color-bg-inverse);
-  color: var(--color-fg-inverse);
 }
 
 .cabinet {
   overflow: hidden;
-  border: 1px solid var(--color-border-inverse-soft);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--color-bg-inverse-raised);
-  box-shadow: var(--shadow-panel);
+  background: var(--color-bg-surface);
 }
 
 .bar {
@@ -46,6 +43,7 @@
   padding: var(--space-3) var(--space-4);
   border-block-end: 4px solid var(--color-border-accent);
   background: var(--color-bg-brand);
+  color: var(--color-fg-inverse);
   font-size: var(--text-section);
   font-weight: var(--weight-bold);
 }
@@ -62,7 +60,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1px; /* px-ok: the line between two cases */
-  background: var(--color-border-inverse-soft);
+  background: var(--color-border);
 }
 
 .case {
@@ -70,7 +68,7 @@
   --shelf-row: 5.625rem;
   grid-column: 1 / -1;
   min-inline-size: 0;
-  background: linear-gradient(var(--color-cabinet-back), var(--color-cabinet-back-deep));
+  background: var(--color-bg-surface);
 }
 
 .half {
@@ -88,7 +86,7 @@
 }
 
 .case-title b {
-  color: var(--color-fg-inverse-accent);
+  color: var(--color-fg-brand);
   font-size: var(--text-section);
 }
 
@@ -117,7 +115,7 @@
   justify-content: flex-end;
   block-size: var(--shelf-row);
   border-radius: var(--radius-xs);
-  color: var(--color-fg-inverse-secondary);
+  color: var(--color-fg-secondary);
   font-size: var(--text-small);
   font-weight: var(--weight-strong);
   line-height: 1.1875rem; /* type-ok: the label is as tall as the gap under the shelf line, in rem */
@@ -126,12 +124,13 @@
 }
 
 .win:hover {
-  color: var(--color-fg-inverse-accent);
+  color: var(--color-fg-brand);
 }
 
 .win:focus-visible {
-  outline: var(--focus-outline);
+  outline: var(--focus-outline-dark);
   outline-offset: -3px; /* px-ok: inside the row, not cut by the case */
+  box-shadow: none;
 }
 
 .cup {
@@ -147,8 +146,8 @@
 .promotions {
   margin: 0;
   padding: var(--space-3) var(--space-4);
-  border-block-start: 1px solid var(--color-border-inverse-soft);
-  color: var(--color-fg-inverse-secondary);
+  border-block-start: 1px solid var(--color-border);
+  color: var(--color-fg-secondary);
   font-size: var(--text-body);
   line-height: var(--line-reading);
 }
@@ -157,13 +156,13 @@
   display: inline-flex;
   align-items: center;
   min-block-size: var(--touch-target);
-  color: var(--color-fg-inverse);
+  color: var(--color-fg-brand);
   text-decoration: underline;
   text-underline-offset: 3px; /* px-ok: an underline offset */
 }
 
 .promotion-link:hover {
-  color: var(--color-fg-inverse-accent);
+  color: var(--color-fg-strong);
 }
 
 .titled {

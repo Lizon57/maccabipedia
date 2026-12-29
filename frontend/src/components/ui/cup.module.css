@@ -1,6 +1,7 @@
 /* The five drawn cups of the titles pages (T75). Gradients and parts take their colours from the
    `--color-cup-*` roles, so the defs and every use agree. A cup is sized by `--cup-size` (its
-   height) and its shadow by `--cup-shadow-x` / `--cup-shadow-y` (`--cup-filter: none`: no shadow), set by whoever draws it. */
+   height) and its shadow by `--cup-shadow-x` / `--cup-shadow-y` / `--cup-shadow-color`
+   (`--cup-filter: none`: no shadow), set by whoever draws it. */
 .defs {
   position: absolute; /* not display: none, which kills gradients */
   inline-size: 0;
@@ -14,7 +15,10 @@
   aspect-ratio: 60 / 76;
   filter: var(
     --cup-filter,
-    drop-shadow(var(--cup-shadow-x, 3px) var(--cup-shadow-y, 1px) 0 var(--color-cup-shadow))
+    drop-shadow(
+      var(--cup-shadow-x, 3px) var(--cup-shadow-y, 1px) 0
+        var(--cup-shadow-color, var(--color-cup-shadow))
+    )
   );
 }
 

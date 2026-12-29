@@ -33,7 +33,7 @@ function ShelfCase({ shelf }: { shelf: CabinetShelf }) {
   );
 }
 
-/** A branch's trophy cabinet (T75): the low photo banner, then a dark blue case with a shelf per
+/** A branch's trophy cabinet (T75): the low photo banner, then a white case with a shelf per
  * competition, one cup per title, newest first, each opening its season; then the players with the
  * most titles (T93). */
 export function CabinetView({ model }: { model: CabinetModel }) {

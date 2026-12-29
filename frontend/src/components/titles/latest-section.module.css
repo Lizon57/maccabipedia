@@ -12,6 +12,7 @@
   --cup-size: 130px; /* px-ok: the cup beside the words, in the low stage */
   --cup-shadow-x: 8px;
   --cup-shadow-y: 4px;
+  --cup-shadow-color: var(--color-cup-shadow-inverse);
   display: grid;
   grid-template-columns: auto auto;
   place-content: center;
