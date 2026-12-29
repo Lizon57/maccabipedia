@@ -1,21 +1,29 @@
 // The Worker that serves our pictures from their private bucket (T53). `pictures.mjs deploy` sends
 // this file as it is, so it imports nothing.
 //
-//   /<name>                     the picture as stored
-//   /w800|w1080|w1280/<name>    a banner photo at that width, made by Cloudflare Images
+//   /<name>                                    the picture as stored
+//   /w800|w1080|w1280/<a banner or squad>      at that width, made by Cloudflare Images
+//   /w320/players/profiles/<file>              a player's photo at its one width
+//   /face320/players/profiles/<file>           a square cut round the face, of a wide photo
 //
-// Only our widths, and only a picture that is in the bucket, reach a resize: each new pair of the two
+// A synced picture (`players/profiles/`, `seasons/squads/`, T141) keeps its name when the wiki's
+// photo changes (D158), so each of its addresses ends with `?v=<first 8 of its sha1>`; a missing or
+// old `v` is sent on to the right one, before any resize.
+//
+// Only our sizes, and only a picture that is in the bucket, reach a resize: each new pair of the two
 // counts against the 5,000 free ones of a month. And each has one address, written exactly so: any
-// other spelling of it, or a query, is a 404, so nobody runs the resizer again by asking differently.
+// other spelling of it, or another query, is a 404, so nobody runs the resizer again by asking
+// differently.
 
-/** Our widths, each with the WebP quality that keeps a banner photo no heavier than the file we had of
- * it in `public/` (measured 2026-12-29: at 75 Cloudflare's 1080 was up to a quarter heavier). */
-const QUALITY = new Map([
+/** Our widths of a banner or squad photo, each with the WebP quality that keeps it no heavier than
+ * the file we had in `public/` (measured 2026-12-29: at 75 Cloudflare's 1080 was up to a quarter
+ * heavier). */
+const WIDE = new Map([
   [800, 75],
   [1080, 55],
   [1280, 75],
 ]);
-/** D158: a changed picture gets a new name. */
+const PROFILE = new Map([[320, 80]]);
 const KEPT = "public, max-age=2592000, stale-while-revalidate=31536000";
 /** A failed resize gives the stored picture, and is soon asked again. */
 const KEPT_BRIEFLY = "public, max-age=300";
@@ -30,19 +38,38 @@ function picture(body, type, cache) {
   });
 }
 
-/** `/<name>` or `/w<width>/<name>`, nothing encoded: our names need no encoding. */
-const ADDRESS = /^\/(?:w([1-9]\d*)\/)?((?:[\w-]+\/)*[\w-]+\.\w+)$/;
+/** `/<name>`, `/w<width>/<name>` or `/face<side>/<name>`, nothing encoded: our names need none. */
+const ADDRESS = /^\/(?:(w|face)([1-9]\d*)\/)?((?:[\w-]+\/)*[\w-]+\.\w+)$/;
+const VERSION = /^(?:\?v=[\w-]*)?$/;
 
-/** The name and width an address asks for, or null when it is none of ours. */
+/** The transform an address of a resized picture asks for, or null when it is none of ours. */
+function sizeOf(kind, size, name) {
+  const profile = name.startsWith("players/profiles/");
+  if (kind === "face") {
+    const quality = profile ? PROFILE.get(size) : undefined;
+    return (
+      quality && { quality, options: { width: size, height: size, fit: "cover", gravity: "face" } }
+    );
+  }
+  const wide = name.includes("/banner/") || name.startsWith("seasons/squads/");
+  const quality = (profile ? PROFILE : wide ? WIDE : null)?.get(size);
+  return quality && { quality, options: { width: size, fit: "scale-down" } };
+}
+
+/** What an address asks for, or null when it is none of ours. */
 function asked(url) {
-  const { origin, pathname } = new URL(url);
-  // Anything the address holds beyond its path (a query, even an empty one) is another spelling.
-  const found = url === origin + pathname && ADDRESS.exec(pathname);
+  const { origin, pathname, search } = new URL(url);
+  // Anything written otherwise than the URL reads it back (an empty query, say) is another spelling.
+  const found =
+    url === origin + pathname + search && VERSION.test(search) && ADDRESS.exec(pathname);
   if (!found) return null;
-  const [, sized, name] = found;
-  if (sized === undefined) return /^w\d+\//.test(name) ? null : { name, width: null };
-  const width = Number(sized);
-  return QUALITY.has(width) && name.includes("/banner/") ? { name, width } : null;
+  const [, kind, digits, name] = found;
+  const versioned = /^(players\/profiles|seasons\/squads)\//.test(name);
+  if (search && !versioned) return null;
+  const wanted = { name, versioned, search, path: origin + pathname, size: null };
+  if (kind === undefined) return /^(w|face)\d+\//.test(name) ? null : wanted;
+  wanted.size = sizeOf(kind, Number(digits), name);
+  return wanted.size ? wanted : null;
 }
 
 const worker = {
@@ -51,12 +78,23 @@ const worker = {
     const wanted = asked(request.url);
     const object = wanted && (await env.BUCKET.get(wanted.name));
     if (!object) return notFound();
+    if (wanted.versioned) {
+      const sha1 = object.customMetadata?.sha1;
+      if (!sha1) return notFound();
+      const right = `?v=${sha1.slice(0, 8)}`;
+      if (wanted.search !== right) {
+        return new Response(null, {
+          status: 302,
+          headers: { Location: wanted.path + right, "Cache-Control": "no-store" },
+        });
+      }
+    }
     const type = object.httpMetadata?.contentType ?? "application/octet-stream";
-    if (wanted.width === null) return picture(object.body, type, KEPT);
+    if (wanted.size === null) return picture(object.body, type, KEPT);
     try {
       const output = await env.IMAGES.input(object.body)
-        .transform({ width: wanted.width, fit: "scale-down" })
-        .output({ format: "image/webp", quality: QUALITY.get(wanted.width) });
+        .transform(wanted.size.options)
+        .output({ format: "image/webp", quality: wanted.size.quality });
       const resized = output.response();
       if (!resized.ok) throw new Error(`status ${resized.status}`);
       return picture(resized.body, "image/webp", KEPT);

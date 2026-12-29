@@ -1,6 +1,6 @@
 # Pictures
 
-Our pictures are in outside storage (T53, D198): a private Cloudflare R2 bucket holds each once, and a small Worker (`scripts/pictures-worker.mjs`) serves it and makes the banner widths. Only the logo and the symbol stay in `frontend/public/`. The Cloudflare account is a temporary one for the proof of concept: a move changes settings only, never code.
+Our pictures are in outside storage (T53, D198): a private Cloudflare R2 bucket holds each once, and a small Worker (`scripts/pictures-worker.mjs`) serves and resizes them. Only the logo and the symbol stay in `frontend/public/`. The Cloudflare account is a temporary one for the proof of concept: a move changes settings only, never code.
 
 ## Where things are
 
@@ -9,29 +9,53 @@ Our pictures are in outside storage (T53, D198): a private Cloudflare R2 bucket 
 | The addresses | `frontend/src/lib/pictures.ts`, the only file that knows them; with no `PICTURES_URL`, pages draw what they draw for a picture we do not hold |
 | `PICTURES_URL` | The Worker's address: `frontend/.env.local` (git-ignored) or the host's environment |
 | Account, keys, bucket, API token | `~/.maccabipedia/r2.env`; never in the repo, a doc or a log |
-| What the bucket holds | `frontend/src/lib/pictures-held.json`, name to bytes, written by the upload; the tests read it |
+| What the bucket holds | `frontend/src/lib/pictures-held.json`, name to bytes, written by the upload and the sync; the tests read it |
 | `pictures/` (root, git-ignored) | Only a passing folder for files on their way; no copy is kept in the repo or on the computer |
 
-## Commands (repo root)
+## Photos from the wiki (T141, D199)
+
+Player and squad photos come by `/sync-live-wiki`, which only the owner starts (the skill holds the steps). Behind it, `pnpm sync-wiki` (repo root):
+
+| Command | Does |
+|---|---|
+| `check` | Asks the live wiki and shows what is new, changed, gone, without a usable name or waiting for a choice; sends nothing |
+| `send --plan <code>` | Sends the plan that `check` showed, refused if it is another by now; stopped, it goes on |
+| `clean [--send]` | Shows the player and squad pictures that no list names; `--send` deletes them, after a yes of its own |
+
+- **No picture file is written to the computer:** each goes from the wiki through memory to the bucket, at its original size.
+- **Names:** `players/profiles/<name>-profile` (the English name) and `seasons/squads/<sport>-<season>-squad`, with the file's real ending. Two people of one name get our person ID in it. A name without its ending never changes, so an address survives a new photo or a corrected English name.
+- **By hand:** `scripts/sync/choices.json` keeps the English names the wiki lacks, which of a player's two photos, and which season a squad file is (or "not this one"). A season is one our data has, so 1939 and 1958-60 are and 1938-39 is not.
+- **The lists:** `lib/player/photos.json` and `lib/season/squad-photos.json`, written by `send`; by hand only a `position`, when a face is cut (default `50% 0%`), or removing an entry. Read on the server only.
+- **A photo gone from the wiki:** ours stays and `check` reports it, until the owner says otherwise.
+- **A person we do not have yet** waits for the next export.
+- **Squad photos** are drawn only in the players portal's banner; the season page is T34.
+
+## Our other pictures
 
 | Command | Does |
 |---|---|
 | `pnpm pictures upload [--send] [--from <folder>]` | Shows what the bucket lacks; `--send` sends it. Never deletes or overwrites |
-| `pnpm pictures get [--from <folder>]` | Fills the folder from the bucket |
+| `pnpm pictures get [--from <folder>]` | Fills the folder with the whole bucket: hundreds of megabytes with the wiki's originals |
 | `pnpm pictures deploy` | Sends the Worker and prints its address |
 
-- **A new picture:** put it in `pictures/` under its name in the bucket (`players/photos/<person id>.webp`), upload, add the code's list line, commit `pictures-held.json`.
-- **Player photos (T86, D166):** WebP, at most 40 KB (a test checks), listed by hand in `lib/player/photos.json` (`position` only when a face is cut; default `50% 0%`); read on the server only, so the list never reaches the browser.
+- **A new picture that is not from the wiki:** put it in `pictures/` under its name in the bucket, upload, add the code's list line, commit `pictures-held.json`.
 - **Song stills (D136):** the first YouTube video's picture, made by `frontend/scripts/song-stills.mjs` (`pnpm pictures get` first, upload after). `lib/songs/same-stills.json` is by eye: videos that share one picture, the crowd photos per organisation, weak ones hidden (`null`). Nothing is asked of YouTube at page load.
-- **A new computer:** `frontend/.env.local` to see pictures; `r2.env` to upload, get or deploy.
+- **A new computer:** `frontend/.env.local` to see pictures; `r2.env` to upload, get, sync or deploy.
 - **A new account:** `get` with the old settings; then the new `r2.env`, `upload --send`, `deploy`, the new `PICTURES_URL`. Once by hand: the account's Workers address name, Images' free plan, an API token (Workers Scripts: Edit) for the deploy, deleted after.
+
+## Sizes
+
+| Folder | Widths the Worker makes |
+|---|---|
+| Banner photos and squads | 800, 1080, 1280 |
+| Player profiles | 320 only; a wide photo instead as a 320 square cut round the face (`fit: "cover"`, `gravity: "face"`), since the card's top crop would miss it; `crop` is no good, as it never enlarges and gave a photo under 320 high as 320x281, not a square |
 
 ## Rules
 
 - **The bucket is private** and only the Worker reads it (its public development URL stays off).
-- **Only our widths (800, 1080, 1280, banner photos) and exact addresses;** anything else is a 404. Each new picture and width counts against 5,000 free resizes a month, which a stranger must not use up. A failed resize, or over the limit, sends the stored picture (up to 3.5 MB), kept 5 minutes.
+- **Only our sizes and exact addresses;** anything else is a 404. Each new picture and size counts against 5,000 free resizes a month, which a stranger must not use up. A failed resize, or over the limit, sends the stored picture (a wiki original may be up to 20 MB), kept 5 minutes.
 - **100,000 requests a day are free;** above it pictures fail until the next day, with no charge.
-- **A changed picture gets a new name** (D158): browsers keep it 30 days, and the upload refuses other bytes under a held name.
+- **A changed picture gets a new name** (D158): browsers keep it 30 days, and the upload refuses other bytes under a held name. **Synced photos are the exception** (D199): the name stays and the address carries `?v=<first 8 of its sha1>`; a missing or old `v` is redirected to the right one before any resize.
 - **Tests and the gate never reach the network:** the gate sets an empty address; the sample's site gets a local one, where the browser tests run the real Worker over a fake bucket.
 
 ## Measured (2026-12-29)

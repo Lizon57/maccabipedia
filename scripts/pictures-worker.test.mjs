@@ -5,9 +5,17 @@ import worker from "./pictures-worker.mjs";
 const KEPT = "public, max-age=2592000, stale-while-revalidate=31536000";
 const PHOTO = "players/banner/a.jpg";
 const STILL = "songs/stills/b.jpg";
+const PROFILE = "players/profiles/a-profile.jpg";
+const SQUAD = "seasons/squads/football-1976-77-squad.jpg";
+const SHA1 = "0123456789abcdef0123456789abcdef01234567";
+const V = "?v=01234567";
 
 /** A bucket of two pictures, and a resize that answers with its width, or fails. */
-function storage({ fails = false, names = [PHOTO, STILL] } = {}) {
+function storage({
+  fails = false,
+  names = [PHOTO, STILL, PROFILE, SQUAD],
+  sha1 = () => SHA1,
+} = {}) {
   const asked = [];
   const looked = [];
   const env = {
@@ -15,7 +23,11 @@ function storage({ fails = false, names = [PHOTO, STILL] } = {}) {
       get: async (name) => {
         looked.push(name);
         return names.includes(name)
-          ? { body: `stored ${name}`, httpMetadata: { contentType: "image/jpeg" } }
+          ? {
+              body: `stored ${name}`,
+              httpMetadata: { contentType: "image/jpeg" },
+              customMetadata: { sha1: sha1(name) },
+            }
           : null;
       },
     },
@@ -66,12 +78,65 @@ describe("the pictures' Worker", () => {
     expect(asked.map((ask) => ask.quality)).toEqual([75, 55, 75]);
   });
 
+  it("makes a squad photo at the banner's widths and a player's at 320, or square round the face", async () => {
+    const { asked, get } = storage();
+    for (const address of [`/w800/${SQUAD}`, `/w320/${PROFILE}`, `/face320/${PROFILE}`]) {
+      expect((await get(address + V)).status, address).toBe(200);
+    }
+    expect(asked).toEqual([
+      { width: 800, fit: "scale-down", format: "image/webp", quality: 75 },
+      { width: 320, fit: "scale-down", format: "image/webp", quality: 80 },
+      { width: 320, height: 320, fit: "cover", gravity: "face", format: "image/webp", quality: 80 },
+    ]);
+  });
+
+  it("sends a missing or old v of a synced picture to the right one, before any resize", async () => {
+    const { asked, get } = storage();
+    for (const path of [
+      `/${PROFILE}`,
+      `/w320/${PROFILE}`,
+      `/face320/${PROFILE}`,
+      `/w1280/${SQUAD}`,
+    ]) {
+      for (const query of ["", "?v=89abcdef", "?v=", "?v=0123456789"]) {
+        const response = await get(path + query);
+        expect(response.status, path + query).toBe(302);
+        expect(headers(response)).toEqual({
+          location: `http://pictures.test${path}${V}`,
+          "cache-control": "no-store",
+        });
+      }
+    }
+    expect(asked).toEqual([]);
+  });
+
+  it("serves a changed picture at the same name under its new v, and no longer under the old", async () => {
+    let stored = SHA1;
+    const { get } = storage({ sha1: () => stored });
+    expect((await get(`/${PROFILE}${V}`)).status).toBe(200);
+    stored = "89abcdef0000000000000000000000000000000a";
+    expect((await get(`/${PROFILE}?v=89abcdef`)).status).toBe(200);
+    const old = await get(`/${PROFILE}${V}`);
+    expect(old.headers.get("location")).toBe(`http://pictures.test/${PROFILE}?v=89abcdef`);
+  });
+
+  it("gives no synced picture that was stored without its sha1", async () => {
+    const { get } = storage({ sha1: () => undefined });
+    expect((await get(`/${PROFILE}`)).status).toBe(404);
+  });
+
   it("answers 404, not kept, and resizes nothing, for what is none of ours", async () => {
     const { asked, get } = storage();
     for (const address of [
       `/w999/${PHOTO}`,
       `/w801/${PHOTO}`,
       `/w800/${STILL}`, // no banner photo
+      `/w320/${PHOTO}${V}`, // a width of another folder
+      `/w320/${SQUAD}${V}`,
+      `/w800/${PROFILE}${V}`,
+      `/face800/${SQUAD}${V}`,
+      `/face320/${PHOTO}`,
+      "/face320/songs/stills/b.jpg",
       "/w800/players/banner/none.jpg",
       "/players/banner/none.jpg",
       "/",
@@ -98,6 +163,9 @@ describe("the pictures' Worker", () => {
       `/w800/${PHOTO}?x=1`,
       `/w800/${PHOTO}?`,
       `/${PHOTO}?v=2`,
+      `/${PROFILE}${V}&x=1`,
+      `/${PROFILE}?x=1`,
+      `/face0320/${PROFILE}`,
       `/w800/%70layers/banner/a.jpg`,
       `/w800%2F${PHOTO}`,
       `/w800//${PHOTO}`,
@@ -119,7 +187,10 @@ describe("the pictures' Worker", () => {
     );
     const { get } = storage({ names: held });
     expect(held.length).toBeGreaterThan(0);
-    for (const name of held) expect((await get(`/${name}`)).status, name).toBe(200);
+    for (const name of held) {
+      const synced = /^(players\/profiles|seasons\/squads)\//.test(name);
+      expect((await get(`/${name}${synced ? V : ""}`)).status, name).toBe(200);
+    }
   });
 
   it("gives the stored picture for 5 minutes only when a resize fails", async () => {

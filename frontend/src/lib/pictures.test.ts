@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { bannerPicture, pictureUrl } from "./pictures";
+import { bannerPicture, pictureUrl, profilePicture } from "./pictures";
 import { PICTURES } from "./pictures.fixtures";
 import { photoOf } from "./player/photos";
 import { playersSlides } from "./players/banner";
@@ -14,6 +14,21 @@ describe("pictureUrl", () => {
     expect(pictureUrl("songs/stills/abc.jpg")).toBe(`${PICTURES}/songs/stills/abc.jpg`);
     vi.stubEnv("PICTURES_URL", `${PICTURES}/`);
     expect(pictureUrl("a.jpg")).toBe(`${PICTURES}/a.jpg`);
+  });
+});
+
+describe("a synced picture", () => {
+  it("carries the start of its sha1, a wide player photo cut round the face", () => {
+    const sha1 = "0123456789abcdef";
+    expect(profilePicture("a.jpg", sha1, false)).toBe(
+      `${PICTURES}/w320/players/profiles/a.jpg?v=01234567`,
+    );
+    expect(profilePicture("a.jpg", sha1, true)).toBe(
+      `${PICTURES}/face320/players/profiles/a.jpg?v=01234567`,
+    );
+    expect(bannerPicture("seasons/squads/a.jpg", 900, sha1)?.srcSet).toBe(
+      `${PICTURES}/w800/seasons/squads/a.jpg?v=01234567 800w, ${PICTURES}/seasons/squads/a.jpg?v=01234567 900w`,
+    );
   });
 });
 
@@ -45,6 +60,7 @@ describe("with no address of the pictures", () => {
     vi.stubEnv("PICTURES_URL", "");
     expect(pictureUrl("a.jpg")).toBeNull();
     expect(bannerPicture("x/banner/a.jpg")).toBeNull();
+    expect(profilePicture("a.jpg", "01234567", true)).toBeNull();
     expect(stillOf(held[0] ?? null)).toBeNull(); // the clef
     expect(photoOf(13458)).toBeNull(); // the number box
     expect(songPicture(Object.keys(SONG_PICTURES)[0] ?? null)).toBeNull(); // the CD's text

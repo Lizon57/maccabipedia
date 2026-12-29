@@ -4,11 +4,12 @@ paths:
   - "backend/src/maccabipedia/dataset/**"
   - "backend/src/maccabipedia/text/**"
   - "backend/tests/cargo/**"
+  - "scripts/sync/**"
 ---
 
 # Reading the live wiki and its data
 
-- **Read, never written:** only Cargo and `api.php`, only `GET`.
+- **Read, never written:** only Cargo, `api.php` and, for the picture sync (`scripts/sync/`), the files themselves; only `GET`.
 - Endpoint: `https://www.maccabipedia.co.il/index.php?title=Special:CargoExport&format=json` (flat JSON, allows `_pageName`, `_pageID`). Field lists: `api.php?action=cargofields&table=<table>&format=json`.
 - **Check every response**: status 200 and `application/json`; Cargo returns an HTML error page on failure. Log the raw body when it fails.
 - **Values come back HTML-escaped** (`בית&quot;ר`): decode them once, in one place.

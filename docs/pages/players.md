@@ -36,7 +36,7 @@ The reader sees a banner of team photos, the `<h1>`, three branch buttons (footb
 
 - The shared block with `/songs` and `/titles`: five slides, each button opening that season. **A finger swipe turns the slides and stops them, on all three portals**: over 40px and more sideways than down; to the right goes on (D187).
 - **The words are written by hand** in `lib/players/banner.ts`, numbers included: check them after a new export.
-- Photos are the wiki's team photos (`pictures.md`). From 48rem the shade covers the right side, so each slide has a second focus point. Accepted: on a phone slide 4 loses the staff at the ends.
+- Photos are the wiki's squad photos, synced (`pictures.md`). From 48rem the shade covers the right side, so each slide has a second focus point. Accepted: on a phone slide 4 loses the staff at the ends.
 
 ## Not here
 

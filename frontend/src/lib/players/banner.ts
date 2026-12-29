@@ -1,9 +1,10 @@
 // The players portal's banner (T44): every slide's words, photo and button in this one place. The
-// photos are the wiki's team photos (`players/banner/` of `pictures.ts`); the words are the chosen
+// photos are the wiki's squad photos (`lib/season/squad-photos.json`, T141); the words are the chosen
 // design's, its numbers written by hand and counted again by `banner-numbers.test.ts`.
 import type { Sport } from "../api/types";
 import { bannerPicture } from "../pictures";
 import { paths } from "../routes";
+import squadPhotos from "../season/squad-photos.json";
 
 export type PlayersSlide = {
   key: string;
@@ -75,11 +76,20 @@ const SPECS: readonly Spec[] = [
   },
 ];
 
+const SQUADS: Record<string, { file: string; sha1: string }> = squadPhotos;
+
+/** The season's squad photo, or null when the list has none. */
+function photoOfSeason(key: string) {
+  const squad = SQUADS[key];
+  return squad ? bannerPicture(`seasons/squads/${squad.file}`, undefined, squad.sha1) : null;
+}
+
 export function playersSlides(): PlayersSlide[] {
   return SPECS.map(({ sport, season, focus, focusWide, ...words }) => {
-    const files = bannerPicture(`players/banner/${sport}-${season}.jpg`);
+    const key = `${sport}-${season}`;
+    const files = photoOfSeason(key);
     return {
-      key: `${sport}-${season}`,
+      key,
       ...words,
       href: paths.season(sport, season),
       photo: files === null ? null : { ...files, focus, focusWide },

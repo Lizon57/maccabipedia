@@ -19,14 +19,34 @@ const TINY = Buffer.from(
   "base64",
 );
 
+const LIB = path.join(REPO_ROOT, "frontend", "src", "lib");
+const readLib = (file) => JSON.parse(readFileSync(path.join(LIB, file), "utf8"));
+
+/** The sha1 the bucket keeps with each synced picture (T141), from the lists. */
+function sha1s() {
+  const listed = (folder, list) =>
+    Object.values(readLib(list)).map(({ file, sha1 }) => [folder + file, sha1]);
+  return new Map([
+    ...listed("players/profiles/", "player/photos.json"),
+    ...listed("seasons/squads/", "season/squad-photos.json"),
+  ]);
+}
+
 /** The real Worker (T53) on a local port: its bucket has the names we hold, and a resize gives the
  * picture back. */
 async function servePictures(address) {
   const held = new Set(Object.keys(JSON.parse(readFileSync(HELD_FILE, "utf8"))));
+  const stored = sha1s();
   const env = {
     BUCKET: {
       get: async (name) =>
-        held.has(name) ? { body: TINY, httpMetadata: { contentType: "image/webp" } } : null,
+        held.has(name)
+          ? {
+              body: TINY,
+              httpMetadata: { contentType: "image/webp" },
+              customMetadata: { sha1: stored.get(name) },
+            }
+          : null,
     },
     IMAGES: {
       input: (body) => ({

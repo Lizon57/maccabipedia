@@ -8,6 +8,7 @@
     "gate": "node scripts/gate.mjs",
     "docs-size": "node scripts/doc-size.mjs",
     "same": "node scripts/same-answers.mjs",
-    "pictures": "node scripts/pictures.mjs"
+    "pictures": "node scripts/pictures.mjs",
+    "sync-wiki": "node scripts/sync-live-wiki.mjs"
   }
 }

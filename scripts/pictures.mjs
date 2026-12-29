@@ -13,7 +13,14 @@
 // is ever written anywhere, so every error is printed through `hidden`.
 
 import { createHash, createHmac } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -28,17 +35,18 @@ const TYPES = {
   ".png": "image/png",
   ".webp": "image/webp",
 };
-const SETTINGS = [
+/** What reading and writing the bucket needs; the API token is only for `deploy`. */
+export const BUCKET_SETTINGS = [
   "R2_ACCOUNT_ID",
   "R2_ACCESS_KEY_ID",
   "R2_SECRET_ACCESS_KEY",
   "R2_BUCKET",
-  "CF_API_TOKEN",
 ];
+const SETTINGS = [...BUCKET_SETTINGS, "CF_API_TOKEN"];
 
-export function loadSettings() {
+export function loadSettings(needed = SETTINGS) {
   process.loadEnvFile(path.join(os.homedir(), ".maccabipedia", "r2.env"));
-  const missing = SETTINGS.filter((name) => !process.env[name]);
+  const missing = needed.filter((name) => !process.env[name]);
   if (missing.length) throw new Error(`r2.env lacks ${missing.join(", ")}`);
 }
 
@@ -50,6 +58,7 @@ export function hidden(text) {
   );
 }
 
+const sha1Of = (data) => createHash("sha1").update(data).digest("hex");
 const sha256 = (data) => createHash("sha256").update(data).digest("hex");
 const hmac = (key, data) => createHmac("sha256", key).update(data).digest();
 /** RFC 3986, as AWS signs it: `encodeURIComponent` leaves `!'()*` alone. */
@@ -132,7 +141,7 @@ async function s3(method, key, { query = {}, headers = {}, body } = {}) {
 }
 
 /** Every object of the bucket: name to `{ bytes, md5 }`. */
-async function bucketObjects() {
+export async function bucketObjects() {
   const found = new Map();
   let token;
   do {
@@ -149,6 +158,19 @@ async function bucketObjects() {
     token = /<NextContinuationToken>(.*?)<\/NextContinuationToken>/.exec(xml)?.[1];
   } while (token);
   return found;
+}
+
+/** Stores one picture with its sha1, which the Worker reads. Without `replace` it never writes over
+ * a name: only the sync replaces, and only a name in its own lists. */
+export async function putPicture(name, body, { type, sha1, replace = false }) {
+  const headers = { "content-type": type, "x-amz-meta-sha1": sha1 };
+  if (!replace) headers["if-none-match"] = "*";
+  await s3("PUT", name, { body, headers });
+}
+
+/** Deletes one object: only `sync-wiki clean` does. */
+export async function removePicture(name) {
+  await s3("DELETE", name);
 }
 
 /** The pictures under `folder`, by the name each has in the bucket. */
@@ -181,8 +203,8 @@ export async function upload({ folder, send, heldFile = HELD_FILE }) {
   const missing = local.filter(({ name }) => !held.has(name));
   for (const { name, file, type } of missing) {
     const body = readFileSync(file);
-    if (send)
-      await s3("PUT", name, { body, headers: { "content-type": type, "if-none-match": "*" } });
+    // With its sha1, which the Worker asks of a synced picture: so it survives a move of accounts.
+    if (send) await putPicture(name, body, { type, sha1: sha1Of(body) });
     console.log(`${send ? "sent" : "missing"} ${name} (${body.length} bytes)`);
   }
   const localNames = new Set(local.map((p) => p.name));
@@ -198,10 +220,15 @@ export async function upload({ folder, send, heldFile = HELD_FILE }) {
   );
 }
 
+/** A list of the repo, written beside itself and renamed over: never half a file. */
+export function writeJson(file, value) {
+  writeFileSync(`${file}.tmp`, `${JSON.stringify(value, null, 2)}\n`);
+  renameSync(`${file}.tmp`, file);
+}
+
 /** The list of what the bucket holds, name to bytes, in the order of the names. */
 export function writeHeld(bytes, file = HELD_FILE) {
-  const sorted = Object.fromEntries([...bytes].sort(([a], [b]) => (a < b ? -1 : 1)));
-  writeFileSync(file, `${JSON.stringify(sorted, null, 2)}\n`);
+  writeJson(file, Object.fromEntries([...bytes].sort(([a], [b]) => (a < b ? -1 : 1))));
 }
 
 /** Downloads what the folder lacks. It never writes over a file. */

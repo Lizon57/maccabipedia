@@ -16,7 +16,8 @@ for (const address of ["/players", "/songs", "/titles"]) {
     const asked = new Set<string>();
     page.on("request", (request) => {
       const { pathname } = new URL(request.url());
-      if (pathname.includes("/banner/")) asked.add(pathname);
+      // The players portal's are squad photos (T141).
+      if (/\/(banner|squads)\//.test(pathname)) asked.add(pathname);
     });
     await open(page, address);
     await page.waitForLoadState("load");

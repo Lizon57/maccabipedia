@@ -89,9 +89,9 @@ describe("PlayerView", () => {
   });
 
   it("shows the photo card, with an empty alt and the count as one text, when there is a photo", () => {
-    const photo = { src: "/players/photos/13458.webp", position: "54% 10%" };
+    const photo = { src: "/eran-zahavi-profile.png", position: "54% 10%" };
     const withPhoto = html(striker(), photo);
-    expect(withPhoto).toContain('src="/players/photos/13458.webp"');
+    expect(withPhoto).toContain('src="/eran-zahavi-profile.png"');
     expect(withPhoto).toContain('alt=""');
     expect(withPhoto).toContain("--photo-position:54% 10%");
     expect(withPhoto).toMatch(

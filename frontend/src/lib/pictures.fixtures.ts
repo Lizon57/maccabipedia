@@ -7,7 +7,10 @@ export const HELD: Readonly<Record<string, number>> = held;
 /** The name in the bucket that a picture's address asks for, or the whole address when it is none of
  * the storage's. */
 export function nameOf(address: string): string {
-  return address.replace(`${PICTURES}/`, "").replace(/^w\d+\//, "");
+  return address
+    .replace(`${PICTURES}/`, "")
+    .replace(/^(w|face)\d+\//, "")
+    .replace(/\?v=\w+$/, "");
 }
 
 /** The addresses of a photo: its `src` and each of its `srcSet`. */

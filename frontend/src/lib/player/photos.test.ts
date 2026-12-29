@@ -3,35 +3,31 @@ import { HELD, PICTURES } from "../pictures.fixtures";
 import { photoOf } from "./photos";
 import photos from "./photos.json";
 
-const entries = Object.entries(photos as Record<string, { file: string }>);
+// `send` rewrites the list, so a test names its entries from the list and not by hand.
+const entries = Object.entries(
+  photos as Record<string, { file: string; sha1: string; wide: boolean; position?: string }>,
+);
 
 describe("photoOf", () => {
-  it("gives the address and the position of a listed player", () => {
-    expect(photoOf(12526)).toEqual({
-      src: `${PICTURES}/players/photos/12526.webp`,
-      position: "54% 10%",
-    });
-  });
-
-  it("uses the top-centre position when the list gives none", () => {
-    expect(photoOf(13458)).toEqual({
-      src: `${PICTURES}/players/photos/13458.webp`,
-      position: "50% 0%",
-    });
+  it("gives each listed player its address and its position", () => {
+    for (const [id, { file, sha1, wide, position }] of entries) {
+      const size = wide ? "face320" : "w320";
+      expect(photoOf(Number(id)), id).toEqual({
+        src: `${PICTURES}/${size}/players/profiles/${file}?v=${sha1.slice(0, 8)}`,
+        position: position ?? "50% 0%",
+      });
+    }
   });
 
   it("gives null for a player with no photo", () => {
-    expect(photoOf(12481)).toBeNull();
     expect(photoOf(7)).toBeNull();
   });
 });
 
 describe("the photo list and the storage", () => {
-  it("lists only photos the storage holds, each at most 40 KB", () => {
+  it("lists only photos the storage holds", () => {
     for (const [, { file }] of entries) {
-      const bytes = HELD[`players/photos/${file}`];
-      expect(bytes, file).toBeDefined();
-      expect(bytes).toBeLessThanOrEqual(40 * 1024);
+      expect(HELD[`players/profiles/${file}`], file).toBeDefined();
     }
   });
 

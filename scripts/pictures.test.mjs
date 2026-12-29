@@ -3,9 +3,19 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { deploy, get, hidden, main, signed, upload } from "./pictures.mjs";
+import {
+  deploy,
+  get,
+  hidden,
+  main,
+  putPicture,
+  removePicture,
+  signed,
+  upload,
+} from "./pictures.mjs";
 
 const md5 = (text) => createHash("md5").update(text).digest("hex");
+const sha1 = (text) => createHash("sha1").update(text).digest("hex");
 
 let root;
 beforeAll(() => {
@@ -43,7 +53,12 @@ function bucket(objects) {
     const name = decodeURIComponent(url.pathname.split("/").slice(2).join("/"));
     expect(headers.authorization).toContain("Credential=the-key/");
     if (method === "PUT") {
-      sent.push({ name, type: headers["content-type"], once: headers["if-none-match"] });
+      sent.push({
+        name,
+        type: headers["content-type"],
+        once: headers["if-none-match"],
+        sha1: headers["x-amz-meta-sha1"],
+      });
       objects[name] = String(body);
       return new Response("");
     }
@@ -93,8 +108,8 @@ describe("upload", () => {
     const heldFile = path.join(root, "held.json");
     await upload({ folder: dir, send: true, heldFile });
     expect(sent).toEqual([
-      { name: "a/one.jpg", type: "image/jpeg", once: "*" },
-      { name: "two.webp", type: "image/webp", once: "*" },
+      { name: "a/one.jpg", type: "image/jpeg", once: "*", sha1: sha1("first") },
+      { name: "two.webp", type: "image/webp", once: "*", sha1: sha1("second") },
     ]);
     expect(console.log).toHaveBeenCalledWith("only in the bucket: old.png");
     expect(JSON.parse(readFileSync(heldFile, "utf8"))).toEqual({
@@ -110,6 +125,28 @@ describe("upload", () => {
     const sent = bucket({ "two.webp": "other" });
     await expect(upload({ folder: folder(files), send: true })).rejects.toThrow("two.webp");
     expect(sent).toEqual([]);
+  });
+});
+
+describe("a synced picture", () => {
+  it("is stored with its sha1, over a name only when asked, and can be deleted", async () => {
+    const calls = [];
+    vi.stubGlobal("fetch", async (url, { method, headers }) => {
+      calls.push({ method, path: url.pathname, headers });
+      return new Response("");
+    });
+    const picture = { type: "image/jpeg", sha1: "abc" };
+    await putPicture("a/b.jpg", "bytes", picture);
+    await putPicture("a/b.jpg", "bytes", { ...picture, replace: true });
+    await removePicture("a/b.jpg");
+    expect(calls.map((call) => `${call.method} ${call.path}`)).toEqual([
+      "PUT /the-bucket/a/b.jpg",
+      "PUT /the-bucket/a/b.jpg",
+      "DELETE /the-bucket/a/b.jpg",
+    ]);
+    expect(calls[0].headers).toMatchObject({ "x-amz-meta-sha1": "abc", "if-none-match": "*" });
+    expect(calls[0].headers.authorization).toContain("x-amz-meta-sha1");
+    expect(calls[1].headers).not.toHaveProperty(["if-none-match"]);
   });
 });
 

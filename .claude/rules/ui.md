@@ -17,4 +17,4 @@ paths:
 - Pages take every URL from `routes.ts` (`paths`, `links`); an unbuilt page is muted "(בקרוב)" text, never `href="#"` (D71, D74).
 - A section whose signs or colours need explaining passes `legend` to `SectionCard`; never a legend row in the page (D131; one exception, the players squad: D186).
 - Unknown values show "לא ידוע" in the muted role, via `ValueOrUnknown`; in a list of facts (`FactsList`) an unknown one is left out and the others share its room (owner, 2026-12-24).
-- **A changed picture gets a new file name** (D158). Pictures go to outside storage, not `public/` (`docs/pictures.md`).
+- **A changed picture gets a new file name** (D158; synced photos: D199). Pictures go to outside storage, not `public/` (`docs/pictures.md`).

@@ -5,7 +5,7 @@ The from-scratch rebuild of www.maccabipedia.co.il (Maccabi Tel Aviv's history w
 ## Ground rules
 
 - **The wiki is read, never written.** Nothing in this repo edits www.maccabipedia.co.il or the bot repository `C:\dev\maccabipedia github\maccabipedia`.
-- **No sync yet** (D51): exports are re-runnable snapshots; every record keeps the wiki's `_pageName` and `_pageID`.
+- **No data sync yet** (D51; photos: `/sync-live-wiki`, D199): exports are re-runnable snapshots; every record keeps the wiki's `_pageName` and `_pageID`.
 - **Grow the schema** (D52): build only what the current task needs; the target design is `docs/planning/schema/`.
 - **Few dependencies:** a library only when building it ourselves would be large and risky; pinned exactly, 3 days old at least (`docs/stack.md`).
 
@@ -45,7 +45,7 @@ The user picks from `docs/roadmap.md`; the main session then runs the `task` ski
 | `.claude/` | `agents/` the team, `rules/`, `skills/` |
 | `.github/workflows/` | CI, one file per job by path (`docs/architecture.md`) |
 
-From the root: `pnpm gate` (every final check, 12 to 15 minutes, skips each step whose files already passed), `pnpm dev`, `pnpm docs-size`, `pnpm same save <folder>` and `compare <a> <b>` (every API answer, before and after a change that must change none).
+From the root: `pnpm gate` (every final check, 12 to 15 minutes, skips each step whose files already passed), `pnpm dev`, `pnpm docs-size`, `pnpm sync-wiki check` (what the wiki's photos changed; `docs/pictures.md`), `pnpm same save <folder>` and `compare <a> <b>` (every API answer, before and after a change that must change none).
 
 ## The rules, by the file you touch
 
@@ -59,7 +59,7 @@ They load by themselves when you **open or write** such a file with Read, Edit o
 | A front-end test, a test in `scripts/`, `frontend/e2e/` | `.claude/rules/frontend-tests.md` |
 | Python | `.claude/rules/backend.md` |
 | A back-end test | `.claude/rules/backend-tests.md` |
-| The export and the build (`cargo/`, `dataset/`, `text/`), the live wiki | `.claude/rules/cargo.md` |
+| The export and the build (`cargo/`, `dataset/`, `text/`), the picture sync (`scripts/sync/`), the live wiki | `.claude/rules/cargo.md` |
 | `docs/` | `.claude/rules/docs.md` |
 
 `D<n>` is a decision: `grep -n "| D<n> |" docs/decisions*.md`. Never read the archive whole.
