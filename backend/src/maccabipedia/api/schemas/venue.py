@@ -20,6 +20,9 @@ class VenueRow(GamesRow):
         description="In how many seasons it was Maccabi's home for the whole season: 3 in 4 or "
         "more of the league home games whose place is known. The newest season is not counted."
     )
+    home_games: int = Field(
+        description="Official games there as the home team, in every competition and season."
+    )
 
 
 class VenueList(Model):

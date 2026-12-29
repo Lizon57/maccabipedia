@@ -136,6 +136,7 @@ export function striker(over: Over<PlayerPage> = {}): PlayerPage {
     opponent_count: 41,
     song: null,
     album: { stickers: 0, photos: 0 },
+    moments: [],
     ...over,
   };
 }

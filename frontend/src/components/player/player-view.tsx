@@ -7,6 +7,7 @@ import type { PlayerModel } from "@/lib/player/model";
 import { AlbumSection } from "./album-section";
 import { CareerSection } from "./career-section";
 import { DetailsPanel } from "./details-panel";
+import { MomentsSection } from "./moments-section";
 import { PlayerHero } from "./player-hero";
 import styles from "./player-view.module.css";
 import { TitlesCard } from "./titles-card";
@@ -15,7 +16,7 @@ const DETAILS_ID = "details-heading";
 const PHONE_TITLES_ID = "titles-heading";
 
 /** The whole player page under the header: the hero, then (on phones) the details and the titles
- * as cards, then the song and album tiles when he has any, then the career section. From 48rem the details live in the hero and the titles in
+ * as cards, then the song and album tiles when he has any, his high points, then the career section. From 48rem the details live in the hero and the titles in
  * the career section, so the phone cards are hidden. */
 export function PlayerView({ model }: { model: PlayerModel }) {
   const { notes, at } = model.pageNotes;
@@ -37,6 +38,7 @@ export function PlayerView({ model }: { model: PlayerModel }) {
               </section>
             )}
             {model.album !== null && <AlbumSection model={model.album} />}
+            {model.moments !== null && <MomentsSection model={model.moments} />}
             <CareerSection model={model} at={at} />
             <NotesSection notes={notes} />
           </PageSections>

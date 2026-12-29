@@ -49,6 +49,21 @@ def page_of(store: Store, sport: Sport, slug: str, name: str) -> PlayerPage:
     return found
 
 
+def test_the_high_points_are_games_of_his_with_the_keepers_clean_sheet(
+    sample_store: Store,
+) -> None:
+    # His two games (below): 8254 is the debut; 8273, the last, is his first clean sheet.
+    page = page_of(sample_store, Sport.FOOTBALL, "1976-77", KEEPER)
+    assert [[e.kind for e in s.events] for s in page.moments] == [
+        ["debut"],
+        ["first_clean_sheet", "last"],
+    ]
+    assert [(s.game_number, s.game.score and s.game.score.opponent) for s in page.moments] == [
+        (1, 2),
+        (2, 0),
+    ]
+
+
 def test_the_goalkeeper(sample_store: Store) -> None:
     page = page_of(sample_store, Sport.FOOTBALL, "1976-77", KEEPER)
     assert (page.sport, page.person.name, page.person.has_page) == (Sport.FOOTBALL, KEEPER, True)

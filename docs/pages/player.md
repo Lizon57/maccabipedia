@@ -1,13 +1,12 @@
 # Player page: `/players/<id>`
 
-The reader sees a hero, details, a titles card and the career table by season, kind or opponent. Official games only; one request (`api.md`). The breadcrumb's "כל השחקנים" opens his branch's list (`players.md`); its sport crumb is grey. A person with no page is a 404. The whole wiki is in (T32).
+The reader sees a hero, details, a titles card, his high points and the career table by season, kind or opponent. Official games only; one request (`api.md`). The breadcrumb's "כל השחקנים" opens his branch's list (`players.md`); its sport crumb is grey. A person with no page is a 404. The whole wiki is in (T32).
 
-- **Names lead here** (links on since 2026-12-24, the owner's choice): `NameLink` in the squad, the few-games line, lineups, bench and stat tables. Not the timeline's labels, not coaches. A person with no page is plain text, never muted and never "(בקרוב)".
+- **Names lead here** (links on since 2026-12-24, the owner's choice): `NameLink` in the squad, the few-games line, lineups, bench and stat tables. Not the game timeline's labels, not coaches. A person with no page is plain text, never muted and never "(בקרוב)".
 - **The number of appearances** (never the shirt number) is the yellow box, or, when we hold the player's photo (T86, D166), the foot of a photo card with a yellow frame; the screen reader hears it once. Goalkeepers: clean sheets instead of goals.
 - **A missing detail has no line**, never "לא ידוע"; no age when a death date is known or the age is over 100 (`israelToday()` once per page, D116).
 - **"מהיציע והאלבום" (T51, D172):** a folding card before the career (phone: after details and titles; desktop: first under the hero) with up to three tiles: the song (blue, one link to the song page; muted line "לפי ״X״ של Y · season", unknown parts left out), stickers and cards, photos. Numbers come from the wiki's categories (D171). A tile with nothing is left out, never 0 or "(בקרוב)"; no tiles, no section; title "מהאלבום" with only album tiles, "מהיציע" with only a song. Several songs: the one named as the player, else the lowest wiki page ID, labelled "1 מתוך N". The sticker and photo tiles are not links yet (T69).
-- **Tile widths:** from 48rem the song is twice as wide as another tile and a lone tile takes half the row; on a phone the song and a lone tile take the full row, two number tiles share the one under the song.
-- **Career** is one plain bar (no fold, no contents list). Its tabs are the players portal's strip (`ui/tabs/tab-strip`); they have ids, so Back keeps the open view; all three views are in the HTML, closed rows too (print, no scripts). Its numbers go to the browser as data (`career-rows.tsx`, T130), which halved React's copy of a long career; the whole table as data was tried, and made a short career's first visit 1.2 KB heavier.
+- **Career** is one plain bar (no fold, no contents list). Its tabs are the players portal's strip (`ui/tabs/tab-strip`); all three views are in the HTML, closed rows too (print, no scripts). Its numbers go to the browser as data (T130): it halved React's copy of a long career; the whole table as data made a short career's first visit 1.2 KB heavier.
 - **Titles card:** each season is a link; 44px for a finger, close together with a mouse.
 - **By season:** newest first, a button opens one tinted row per competition; the newest starts open, and without scripts every row shows. With several periods each has a grey row that folds its seasons (all start open): closed, the periods stand one under the other to compare.
 - **By competition:** the kinds start closed; a button opens a kind's competitions.
@@ -19,6 +18,24 @@ The reader sees a hero, details, a titles card and the career table by season, k
 - **Football "בהרכב" and clean sheets** are "–" (left out of the strip) when no lineup of the row says who started; known in only some games, the number stays, unmarked.
 - **Back keeps** the open tab, periods, seasons and kinds, and the table's scroll.
 - **Known limit:** in development a big player page's first render takes 3.5 to 5 s, past the header's 5 s limit.
+
+## "אירועים בולטים" (T92)
+
+After "מהיציע והאלבום", before the career: up to four of his official games on a line by date, each stop one link to the game. Mockup (2): https://claude.ai/artifact/1ALtpAggjoKANuxjDWh4tH
+
+- **Owner's choice (2026-12-29):** a timeline with four fixed places; one game, one stop. The first win of the wiki's profile is left out (nearly always the debut).
+- **Under 4 games:** as many stops as games, the other places stay empty (from 48rem always quarters, from the right; a phone's line stands). One game is one stop, "המשחק היחיד" (a current player: "משחק הבכורה"), with what he scored under it.
+- **Order of choice** (`domain/moments.py`), until the places are full:
+  1. debut and last game;
+  2. football: first goal (a goalkeeper, by position: first clean sheet), then best game; basketball and volleyball: a title game, then best game;
+  3. football: a title game (international cup, championship, State Cup, other; the earliest of the best kind; never a promotion);
+  4. first derby, first international game, biggest win;
+  5. a round game number, the largest that is free.
+- **Joining:** debut, first goal or clean sheet, best and last share a stop when they are one game. Any other choice whose game is already on the line is skipped, and the place goes to the next in the order, never to another title.
+- **Best game that is the chosen title game** (basketball, volleyball): named after the record, the title under it.
+- **Data rules:** a best game needs 2 or more goals or points, known in at least half his games (the earliest on a tie); a first goal or clean sheet needs the data of every earlier game (D152).
+- **The star:** a record with some games unknown carries `*`, explained in one line under the card.
+- **Never "first title":** the wiki misses title games (no basketball championship game after 1977), and he may have missed the deciding one.
 
 ## Footnotes (T103)
 

@@ -2583,6 +2583,45 @@
         ],
         "title": "MenuSport"
       },
+      "MomentEvent": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "debut",
+              "first_goal",
+              "first_clean_sheet",
+              "best",
+              "last",
+              "title",
+              "derby",
+              "international",
+              "biggest_win",
+              "game_number"
+            ],
+            "title": "Kind"
+          },
+          "number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number",
+            "description": "`best`: his goals (football) or points in the game; `game_number`: the game's number (100, 50, ...); null for the others."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "number"
+        ],
+        "title": "MomentEvent"
+      },
       "NumbersKind": {
         "properties": {
           "kind": {
@@ -3586,6 +3625,60 @@
         ],
         "title": "PlayerList"
       },
+      "PlayerMoment": {
+        "properties": {
+          "game": {
+            "$ref": "#/components/schemas/GameSummary"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/MomentEvent"
+            },
+            "type": "array",
+            "title": "Events",
+            "description": "One, or `debut`, `first_goal` / `first_clean_sheet`, `best` and `last` of the same game, in that order."
+          },
+          "game_number": {
+            "type": "integer",
+            "title": "Game Number",
+            "description": "Which of his games it was, from 1."
+          },
+          "scored": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scored",
+            "description": "His goals (football) or points in the game; null when not known."
+          },
+          "more_like_best": {
+            "type": "integer",
+            "title": "More Like Best",
+            "description": "On the `best` stop: his other games with the same number; else 0."
+          },
+          "best_partial": {
+            "type": "boolean",
+            "title": "Best Partial",
+            "description": "On the `best` stop: the number is unknown in some of his games, so the record is of the others."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "game",
+          "events",
+          "game_number",
+          "scored",
+          "more_like_best",
+          "best_partial"
+        ],
+        "title": "PlayerMoment",
+        "description": "One stop of the player's high points (T92): a game and why it is there."
+      },
       "PlayerPage": {
         "properties": {
           "sport": {
@@ -3782,6 +3875,14 @@
           },
           "album": {
             "$ref": "#/components/schemas/PlayerAlbumCounts"
+          },
+          "moments": {
+            "items": {
+              "$ref": "#/components/schemas/PlayerMoment"
+            },
+            "type": "array",
+            "title": "Moments",
+            "description": "Up to four of his games, one for each high point, by date: as many as his games when he has under four."
           }
         },
         "additionalProperties": false,
@@ -3809,7 +3910,8 @@
           "opponents",
           "opponent_count",
           "song",
-          "album"
+          "album",
+          "moments"
         ],
         "title": "PlayerPage"
       },
@@ -6551,6 +6653,11 @@
             "type": "integer",
             "title": "Home Seasons",
             "description": "In how many seasons it was Maccabi's home for the whole season: 3 in 4 or more of the league home games whose place is known. The newest season is not counted."
+          },
+          "home_games": {
+            "type": "integer",
+            "title": "Home Games",
+            "description": "Official games there as the home team, in every competition and season."
           }
         },
         "additionalProperties": false,
@@ -6570,7 +6677,8 @@
           "opened",
           "seats",
           "places",
-          "home_seasons"
+          "home_seasons",
+          "home_games"
         ],
         "title": "VenueRow",
         "description": "A place in the list, under its one shown name. Official games of this sport only."

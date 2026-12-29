@@ -26,7 +26,7 @@ from maccabipedia.domain.models import (
     Lineup,
     VolleyballLine,
 )
-from tests.dataset.helpers import make_game
+from tests.dataset.helpers import appearance, make_game
 
 PLAYER, OTHER, KEEPER = 1, 2, 3
 
@@ -329,25 +329,6 @@ def test_volleyball_points_are_known_per_line() -> None:
     )
     got = appearances(Sport.VOLLEYBALL, game, rows)
     assert (got[PLAYER].points, got[OTHER].points) == (0, None)
-
-
-def appearance(**fields: Any) -> Appearance:
-    values: dict[str, Any] = {
-        "took_part": True,
-        "started": False,
-        "captain": False,
-        "clean_sheet": False,
-        "numbers": (),
-        "goals": 0,
-        "penalties": 0,
-        "assists": 0,
-        "yellow": 0,
-        "red": 0,
-        "points": None,
-        "stats": dict.fromkeys(PAGE_STATS, 0),
-        "recorded": frozenset(),
-    }
-    return Appearance(**{**values, **fields})
 
 
 def test_totals_count_results_by_the_sites_rule_and_sum_known_points_only() -> None:

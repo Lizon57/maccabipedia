@@ -14,5 +14,5 @@ The opponents portal (`opponents.md`) for places: the same banner, filter panel 
 - Official games only: a place with none is not listed. One card per place, however many names it has.
 - A card says the city (the country only abroad, or when no city is known), then the opening year and seats, each only when known (`data-pipeline.md`, "Venue details").
 - The filter "איפה" is home, away or neutral: what Maccabi played there.
-- **A home** is a place that was the home court for a whole season, by the league only (D200). The tiles are ordered by the number of such seasons, which is not shown: it would be too low.
+- **A home** is a place that was the home court for a whole season, by the league only (D200). A tile says how many official games Maccabi played there as the home team ("867 משחקי בית"), and the tiles are ordered by it. No years (owner, 2026-12-29: a place was the home on and off), and not the number of home seasons: it would be too low.
 - The country filter has the opponents portal's share rule, so basketball has none.

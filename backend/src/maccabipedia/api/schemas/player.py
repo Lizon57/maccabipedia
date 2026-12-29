@@ -9,6 +9,7 @@ from pydantic import Field
 from maccabipedia.api.schemas.common import (
     CompetitionKindName,
     CompetitionRef,
+    GameSummary,
     Model,
     PersonRef,
     PositionName,
@@ -19,6 +20,18 @@ from maccabipedia.api.schemas.common import (
 from maccabipedia.domain.enums import Sport
 
 FootName = Literal["right", "left", "both"]
+MomentKindName = Literal[
+    "debut",
+    "first_goal",
+    "first_clean_sheet",
+    "best",
+    "last",
+    "title",
+    "derby",
+    "international",
+    "biggest_win",
+    "game_number",
+]
 
 
 # Seasons, periods and title years come oldest first; the page turns them round.
@@ -160,6 +173,35 @@ class PlayerAlbumCounts(Model):
     photos: int
 
 
+class MomentEvent(Model):
+    kind: MomentKindName
+    number: int | None = Field(
+        description="`best`: his goals (football) or points in the game; `game_number`: the "
+        "game's number (100, 50, ...); null for the others."
+    )
+
+
+class PlayerMoment(Model):
+    """One stop of the player's high points (T92): a game and why it is there."""
+
+    game: GameSummary
+    events: list[MomentEvent] = Field(
+        description="One, or `debut`, `first_goal` / `first_clean_sheet`, `best` and `last` "
+        "of the same game, in that order."
+    )
+    game_number: int = Field(description="Which of his games it was, from 1.")
+    scored: int | None = Field(
+        description="His goals (football) or points in the game; null when not known."
+    )
+    more_like_best: int = Field(
+        description="On the `best` stop: his other games with the same number; else 0."
+    )
+    best_partial: bool = Field(
+        description="On the `best` stop: the number is unknown in some of his games, so "
+        "the record is of the others."
+    )
+
+
 class PlayerPage(Model):
     sport: Sport
     person: PersonRef
@@ -196,3 +238,7 @@ class PlayerPage(Model):
         "player's (the song could be the other's)."
     )
     album: PlayerAlbumCounts
+    moments: list[PlayerMoment] = Field(
+        description="Up to four of his games, one for each high point, by date: as many as "
+        "his games when he has under four."
+    )

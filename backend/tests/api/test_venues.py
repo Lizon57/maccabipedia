@@ -48,20 +48,21 @@ def test_the_hall_is_shown_by_the_owners_name_and_found_by_every_name(sample_sto
 
 # The sample's league home games with a place, by hand: 1947/48 all 4 at בלומפילד (a home season);
 # 1976/77 3 of 5 at בלומפילד and 2 at ימק"א (60%: nobody's); 1993/94 the only one at רמת גן.
+# Home games, of every competition: all 8 at בלומפילד; 1 of 3 at רמת גן, 2 of 3 at ימק"א.
 @pytest.mark.parametrize(
-    ("name", "places", "home_seasons"),
+    ("name", "places", "home_seasons", "home_games"),
     [
-        ("אצטדיון בלומפילד", ["home"], 1),
-        ("אצטדיון רמת גן", ["home", "neutral"], 1),
-        ('אצטדיון ימק"א', ["home", "away"], 0),
-        ("אצטדיון הקופסה", ["away"], 0),
+        ("אצטדיון בלומפילד", ["home"], 1, 8),
+        ("אצטדיון רמת גן", ["home", "neutral"], 1, 1),
+        ('אצטדיון ימק"א', ["home", "away"], 0, 2),
+        ("אצטדיון הקופסה", ["away"], 0, 0),
     ],
 )
 def test_what_was_played_there_and_the_seasons_it_was_home(
-    sample_store: Store, name: str, places: list[str], home_seasons: int
+    sample_store: Store, name: str, places: list[str], home_seasons: int, home_games: int
 ) -> None:
     row = _row(sample_store, Sport.FOOTBALL, name)
-    assert (row.places, row.home_seasons) == (places, home_seasons)
+    assert (row.places, row.home_seasons, row.home_games) == (places, home_seasons, home_games)
 
 
 def test_the_route_answers_for_a_sport_and_refuses_another(sample_store: Store) -> None:

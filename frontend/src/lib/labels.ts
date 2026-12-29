@@ -491,6 +491,48 @@ export function photosWord(count: number): string {
   return count === 1 ? "תמונה" : "תמונות";
 }
 
+// ---- Player page: high points (T92) ----
+
+export const MOMENTS_TITLE = "אירועים בולטים";
+export const MOMENT_LABEL = {
+  debut: "משחק הבכורה",
+  first_goal: "השער הראשון",
+  first_clean_sheet: "הרשת הנקייה הראשונה",
+  derby: "הדרבי הראשון",
+  international: "הבכורה הבינלאומית",
+  biggest_win: "הניצחון הגדול",
+} as const;
+export const LAST_GAME_LABEL = "המשחק האחרון";
+export const LAST_GAME_SO_FAR_LABEL = "המשחק האחרון עד כה";
+export const ONLY_GAME_LABEL = "המשחק היחיד";
+/** The record game's label: "השיא במשחק" alone or first, "השיא" after another. */
+export const BEST_LABEL = { alone: "השיא במשחק", joined: "השיא" } as const;
+/** "ו" before the last of the labels of one stop, a comma between the others. */
+export const AND_PREFIX = "ו";
+
+const ORDINALS: Record<number, string> = { 2: "השני", 3: "השלישי" };
+/** "השלישי", "ה־100". */
+function ordinal(number: number): string {
+  return ORDINALS[number] ?? `ה־${formatNumber(number)}`;
+}
+/** "המשחק ה־100", "המשחק השלישי". */
+export function nthGameLabel(number: number): string {
+  return `המשחק ${ordinal(number)}`;
+}
+/** "במשחק השלישי": when the first goal came. */
+export function inNthGameText(number: number): string {
+  return `במשחק ${ordinal(number)}`;
+}
+export function moreLikeThisText(count: number): string {
+  return count === 1 ? "ועוד משחק כזה" : `ועוד ${formatNumber(count)} משחקים כאלה`;
+}
+/** "נגד מכבי חיפה"; an opponent nobody wrote down is told as such. */
+export function againstText(opponent: string): string {
+  return opponent === UNKNOWN ? "נגד יריבה לא ידועה" : `נגד ${opponent}`;
+}
+export const BEST_GOALS_NOTE = "* לפי המשחקים שבהם הכובשים ידועים";
+export const BEST_POINTS_NOTE = "* לפי המשחקים שבהם הנקודות ידועות";
+
 // ---- Opponent page (T19) ----
 
 export const ALL_NAMES_LABEL = "כל השמות";
@@ -855,6 +897,10 @@ export const portalMoreText = (words: PortalWords, left: string): string =>
   `עוד ${words.many} (${left})`;
 
 export const HOMES_TITLE = "הבתים של מכבי";
+
+/** What a home tile counts: "1,012 משחקי בית", "משחק בית אחד". */
+export const homeGamesText = (count: number): string =>
+  count === 1 ? "משחק בית אחד" : `${formatNumber(count)} משחקי בית`;
 
 /** "נפתח ב־1962". */
 export const openedText = (year: number): string => `נפתח ב־${year}`;

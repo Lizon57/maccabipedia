@@ -974,6 +974,19 @@ export interface components {
              */
             seasons: components["schemas"]["SeasonRef"][];
         };
+        /** MomentEvent */
+        MomentEvent: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "debut" | "first_goal" | "first_clean_sheet" | "best" | "last" | "title" | "derby" | "international" | "biggest_win" | "game_number";
+            /**
+             * Number
+             * @description `best`: his goals (football) or points in the game; `game_number`: the game's number (100, 50, ...); null for the others.
+             */
+            number: number | null;
+        };
         /** NumbersKind */
         NumbersKind: {
             /**
@@ -1384,6 +1397,38 @@ export interface components {
              */
             players: components["schemas"]["PlayerRow"][];
         };
+        /**
+         * PlayerMoment
+         * @description One stop of the player's high points (T92): a game and why it is there.
+         */
+        PlayerMoment: {
+            game: components["schemas"]["GameSummary"];
+            /**
+             * Events
+             * @description One, or `debut`, `first_goal` / `first_clean_sheet`, `best` and `last` of the same game, in that order.
+             */
+            events: components["schemas"]["MomentEvent"][];
+            /**
+             * Game Number
+             * @description Which of his games it was, from 1.
+             */
+            game_number: number;
+            /**
+             * Scored
+             * @description His goals (football) or points in the game; null when not known.
+             */
+            scored: number | null;
+            /**
+             * More Like Best
+             * @description On the `best` stop: his other games with the same number; else 0.
+             */
+            more_like_best: number;
+            /**
+             * Best Partial
+             * @description On the `best` stop: the number is unknown in some of his games, so the record is of the others.
+             */
+            best_partial: boolean;
+        };
         /** PlayerPage */
         PlayerPage: {
             sport: components["schemas"]["Sport"];
@@ -1458,6 +1503,11 @@ export interface components {
             /** @description His song; null when there is none, or when his name is also another player's (the song could be the other's). */
             song: components["schemas"]["PlayerSong"] | null;
             album: components["schemas"]["PlayerAlbumCounts"];
+            /**
+             * Moments
+             * @description Up to four of his games, one for each high point, by date: as many as his games when he has under four.
+             */
+            moments: components["schemas"]["PlayerMoment"][];
         };
         /** PlayerPeriod */
         PlayerPeriod: {
@@ -2608,6 +2658,11 @@ export interface components {
              * @description In how many seasons it was Maccabi's home for the whole season: 3 in 4 or more of the league home games whose place is known. The newest season is not counted.
              */
             home_seasons: number;
+            /**
+             * Home Games
+             * @description Official games there as the home team, in every competition and season.
+             */
+            home_games: number;
         };
         /** VolleyballTotals */
         VolleyballTotals: {
@@ -3238,4 +3293,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "944289be92bad867f23e1f1b0c9175d1f499cf9729f6bb5e80b830aaa1a21de2";
+export const OPENAPI_SHA256 = "1b003aa242b7d66dae885c611687b71b26ea4b47b6153963c494e07a33d7154d";

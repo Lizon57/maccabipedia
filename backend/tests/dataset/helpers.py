@@ -8,9 +8,9 @@ from pathlib import Path
 from typing import Any
 
 from maccabipedia.dataset.tables.common import Lookup
-from maccabipedia.domain.appearances import Found, appearances
+from maccabipedia.domain.appearances import Appearance, Found, appearances
 from maccabipedia.domain.enums import Sport
-from maccabipedia.domain.known import BoxscoreRows
+from maccabipedia.domain.known import PAGE_STATS, BoxscoreRows
 from maccabipedia.domain.models import Game
 
 FIXTURE_DATA = Path(__file__).parent / "fixtures" / "data"
@@ -230,6 +230,26 @@ def make_game(**overrides: object) -> Game:
     }
     fields.update(overrides)
     return Game.model_validate_json(json.dumps(fields))
+
+
+def appearance(**fields: Any) -> Appearance:
+    """An ``Appearance`` of a man who only took part, any field overridden by keyword."""
+    values: dict[str, Any] = {
+        "took_part": True,
+        "started": False,
+        "captain": False,
+        "clean_sheet": False,
+        "numbers": (),
+        "goals": 0,
+        "penalties": 0,
+        "assists": 0,
+        "yellow": 0,
+        "red": 0,
+        "points": None,
+        "stats": dict.fromkeys(PAGE_STATS, 0),
+        "recorded": frozenset(),
+    }
+    return Appearance(**{**values, **fields})
 
 
 def competition_lookup(*names: str, official: int = 1) -> Lookup:

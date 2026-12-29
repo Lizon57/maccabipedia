@@ -1,20 +1,20 @@
 // The venues portal (T146): what differs from the other portals (`lib/portal-model.ts`), and the
 // places that were Maccabi's home.
 import type { Sport, VenueList, VenueRow } from "../api/types";
-import { gamesText, openedText, seatsText, VENUES_WORDS } from "../labels";
+import { homeGamesText, openedText, seatsText, VENUES_WORDS } from "../labels";
 import type { PortalFilters } from "../portal-address";
-import { type Portal, type PortalModel, portalModel, rowYears } from "../portal-model";
+import { type Portal, type PortalModel, portalModel } from "../portal-model";
 import { paths } from "../routes";
-import type { Years } from "../years";
 
 /** The places of each branch, most games first, as the API lists them. */
 export type VenueLists = Readonly<Record<Sport, VenueList>>;
 
-export type HomeModel = { id: number; name: string; games: string; years: Years };
+/** `games`: those there as the home team (the owner: no years on the tile). */
+export type HomeModel = { id: number; name: string; games: string };
 
 export type VenuesModel = PortalModel & {
-  /** The places that were home for a whole season, most seasons first. The number itself is not
-   * shown: half of basketball's seasons have no known places, so it would be too low. */
+  /** The places that were home for a whole season, most home games first. The number of seasons is
+   * not shown: half of basketball's have no known places, so it would be too low. */
   homes: HomeModel[];
 };
 
@@ -46,12 +46,11 @@ const VENUES: Portal<VenueRow> = {
 function homesOf(rows: readonly VenueRow[]): HomeModel[] {
   return rows
     .filter((row) => row.home_seasons > 0)
-    .toSorted((a, b) => b.home_seasons - a.home_seasons || b.record.games - a.record.games)
+    .toSorted((a, b) => b.home_games - a.home_games || a.name.localeCompare(b.name, "he"))
     .map((row) => ({
       id: row.id,
       name: row.name,
-      games: gamesText(row.record.games),
-      years: rowYears(row),
+      games: homeGamesText(row.home_games),
     }));
 }
 

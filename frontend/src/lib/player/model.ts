@@ -47,6 +47,7 @@ import {
   scoredCell,
   UNKNOWN_CELL,
 } from "./columns";
+import { type MomentsModel, momentsModel } from "./moments";
 import type { PlayerPhoto } from "./photo";
 import { photoOf } from "./photos";
 
@@ -101,6 +102,8 @@ export type PlayerModel = {
   photo: PlayerPhoto | null;
   /** The song and album tiles (T51); null when he has none. */
   album: AlbumModel | null;
+  /** His high points (T92); null when there is none. */
+  moments: MomentsModel | null;
   sport: Sport;
   hero: {
     crumbs: CrumbItem[];
@@ -417,6 +420,7 @@ export function playerModel(page: PlayerPage, today: string): PlayerModel {
     pageTitle: `${page.person.name} · ${sportLabel}`,
     photo: photoOf(page.person.id),
     album: albumModel(page),
+    moments: momentsModel(page),
     pageNotes: playerNotes(periodSeasons),
     sport: page.sport,
     hero: {

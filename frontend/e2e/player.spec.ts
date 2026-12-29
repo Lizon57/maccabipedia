@@ -89,6 +89,49 @@ test.describe("the song and album tiles", () => {
   });
 });
 
+test.describe("the high points", () => {
+  const section = (page: Page) => page.locator("section[aria-labelledby='moments-heading']");
+
+  test("stand between the album and the career, and a stop opens its game", async ({ page }) => {
+    await open(page, await SAMPLE.striker());
+    const ids = await page
+      .locator("section[aria-labelledby]")
+      .evaluateAll((found) => found.map((each) => each.getAttribute("aria-labelledby")));
+    const at = ids.indexOf("moments-heading");
+    expect(ids.indexOf("album-heading")).toBeLessThan(at);
+    expect(ids.indexOf("career-heading")).toBeGreaterThan(at);
+    await section(page).getByRole("link").first().click();
+    await expect(page).toHaveURL(/\/football\/games\/\d+$/);
+  });
+
+  for (const width of [320, 390, 768, 1280]) {
+    test(`the stops stand on a line without overlap at ${width}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, await SAMPLE.striker());
+      const boxes = [];
+      for (const stop of await section(page).getByRole("listitem").all()) {
+        const box = await stop.boundingBox();
+        if (box === null) throw new Error("a stop has no box");
+        boxes.push(box);
+      }
+      expect(boxes.length).toBeGreaterThan(1);
+      for (const [i, box] of boxes.entries()) {
+        const next = boxes[i + 1];
+        if (next === undefined) break;
+        if (width < 768) expect(next.y).toBeGreaterThanOrEqual(box.y + box.height);
+        else expect(next.x + next.width).toBeLessThanOrEqual(box.x); // RTL: from the right
+      }
+      // the line runs to the next stop, never past the last
+      const lines = await section(page)
+        .getByRole("listitem")
+        .evaluateAll((items) => items.map((item) => getComputedStyle(item, "::after").content));
+      expect(lines.map((content) => content !== "none")).toEqual(
+        boxes.map((_, i) => i < boxes.length - 1),
+      );
+    });
+  }
+});
+
 test.describe("the career", () => {
   const view = (page: Page) => page.getByRole("tabpanel");
 

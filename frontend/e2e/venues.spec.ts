@@ -14,6 +14,9 @@ test("the homes over every place of the branch, with what is known of each", asy
   await expect(page.getByRole("heading", { level: 1, name: "מתקנים" })).toBeVisible();
   await expect(page.locator("#site-nav [aria-current]")).toContainText("מכבי תל אביב");
   await expect(homes(page)).toHaveText(["אצטדיון בלומפילד", "אצטדיון רמת גן"]);
+  // a home tile counts the games as the home team: 1 of the 3 at רמת גן
+  const tiles = page.getByRole("region", { name: "הבתים של מכבי" }).getByRole("listitem");
+  await expect(tiles.last()).toContainText("משחק בית אחד");
   await expect(names(page)).toHaveCount(7);
   const card = page.locator("#filter-results li:has(h3)").first();
   await expect(card).toContainText("תל אביב-יפו · ");

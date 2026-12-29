@@ -10,6 +10,7 @@ from maccabipedia.api.parts.assemble import PLACE_ORDER, PLACES
 from maccabipedia.api.parts.facts import SportFacts
 from maccabipedia.api.parts.games_row import games_row
 from maccabipedia.api.schemas.venue import VenueList, VenueRow
+from maccabipedia.domain.enums import HomeAway
 from maccabipedia.domain.models import Game, Venue
 
 
@@ -42,6 +43,7 @@ def _row(rows: VenueRows) -> VenueRow:
         seats=place.seats,
         places=[each for each in PLACE_ORDER if each in kinds],
         home_seasons=rows.home_seasons,
+        home_games=sum(game.home_away is HomeAway.HOME for game in rows.official_games),
     )
 
 

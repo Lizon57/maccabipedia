@@ -1,0 +1,123 @@
+/* The player's high points (T92): a white card, up to four stops on a line. */
+.card {
+  padding: var(--card-padding);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+}
+
+.stops {
+  --dot: 26px; /* the stop's circle */
+  --track: 4px; /* the line between two */
+  --stop-gap: var(--space-4);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--stop-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stop {
+  position: relative;
+  min-inline-size: 0;
+}
+
+/* The line runs from a circle to the next, never past the last. On a phone it stands. */
+.stop:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc((var(--dot) - var(--track)) / 2);
+  inset-block-start: var(--dot);
+  inset-block-end: calc(-1 * var(--stop-gap));
+  inline-size: var(--track);
+  background: var(--color-bg-brand);
+}
+
+.link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-block-size: var(--touch-target);
+  padding-inline-start: calc(var(--dot) + var(--space-3));
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.link::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: var(--dot);
+  block-size: var(--dot);
+  border: 5px solid var(--color-bg-brand);
+  border-radius: 50%;
+  background: var(--color-bg-accent);
+}
+
+.year {
+  color: var(--color-fg-brand);
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
+  line-height: var(--dot); /* type-ok: the year is as tall as its circle */
+}
+
+.label {
+  color: var(--color-fg-strong);
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
+  line-height: var(--line-tight);
+}
+
+.link:hover .label {
+  text-decoration: underline;
+}
+
+.score {
+  font-weight: var(--weight-bold);
+}
+
+.meta {
+  color: var(--color-fg-muted);
+  font-size: var(--text-small);
+}
+
+.note {
+  margin: 0;
+  color: var(--color-fg-muted);
+  font-size: var(--text-small);
+}
+
+/* Always quarters, from the right, however many stops there are. */
+@media (min-width: 48rem) {
+  .stops {
+    --stop-gap: var(--space-5);
+
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .stop:not(:last-child)::after {
+    inset-inline: var(--dot) calc(-1 * var(--stop-gap));
+    inset-block: calc((var(--dot) - var(--track)) / 2) auto;
+    inline-size: auto;
+    block-size: var(--track);
+  }
+
+  .link {
+    padding-inline-start: 0;
+  }
+
+  /* The year stands on the line, beside its circle. */
+  .year {
+    position: relative;
+    z-index: var(--z-raised);
+    align-self: flex-start;
+    margin-block-end: var(--space-2);
+    margin-inline-start: var(--dot);
+    padding-inline: var(--space-3) var(--space-2);
+    background: var(--color-bg-surface);
+  }
+}

@@ -264,7 +264,7 @@ function cardOf<Row extends GamesRow>(
 }
 
 /** "1962–2026": from the first game to the last. */
-export const rowYears = (row: GamesRow): Years =>
+const rowYears = (row: GamesRow): Years =>
   yearsOf(row.first_year, Number(row.last_game.slice(0, 4)), false);
 
 /** The panel's groups. An option's number is what it would leave with the other filters as they are. */

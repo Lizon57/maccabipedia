@@ -19,9 +19,7 @@ export function Homes({ homes, sport }: { homes: readonly HomeModel[]; sport: Sp
                 {SPORT_ART[sport]?.landscape}
               </span>
               <h3 className={styles.name}>{home.name}</h3>
-              <p className={styles.games}>
-                {home.games} · <bdi dir={home.years.ltr ? "ltr" : "rtl"}>{home.years.text}</bdi>
-              </p>
+              <p className={styles.games}>{home.games}</p>
             </li>
           ))}
         </TileRow>

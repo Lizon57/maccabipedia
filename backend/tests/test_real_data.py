@@ -469,6 +469,19 @@ def test_every_player_page_is_in_order(walk: Walk) -> None:
         assert (page.foot is None) or page.sport is Sport.FOOTBALL, where
 
 
+def test_every_player_has_up_to_four_high_points_in_date_order(walk: Walk) -> None:
+    for page in walk.players:
+        where = f"{page.sport.value} {page.person.name}"
+        stops = page.moments
+        assert len(stops) == min(4, page.total.games), where
+        assert len({s.game.id for s in stops}) == len(stops), f"{where}: a game twice"
+        order = [(s.game.played_on, s.game.id) for s in stops]
+        assert order == sorted(order), where
+        numbers = [s.game_number for s in stops]
+        assert numbers[0] == 1 and numbers[-1] == page.total.games, where
+        assert all(s.game.competition.official and s.events for s in stops), where
+
+
 def test_has_page_is_exactly_who_has_a_page(walk: Walk) -> None:
     has_page = {page.person.id for page in walk.players}  # a page per person, built once
     for sport, games in walk.details.items():

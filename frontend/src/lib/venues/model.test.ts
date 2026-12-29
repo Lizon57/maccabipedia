@@ -32,6 +32,7 @@ function place(name: string, wins: number, changes: Partial<VenueRow> = {}): Ven
     seats: null,
     places: [],
     home_seasons: 0,
+    home_games: 0,
     ...changes,
   };
 }
@@ -47,10 +48,16 @@ const LISTS: VenueLists = {
         seats: 29400,
         places: ["home", "away", "neutral"],
         home_seasons: 42,
+        home_games: 1012,
         this_season: true,
       }),
-      place("רמת גן", 362, { country: "ישראל", places: ["home", "away"], home_seasons: 12 }),
-      place("המכביה", 223, { seats: 5000, places: ["home"], home_seasons: 16 }),
+      place("רמת גן", 362, {
+        country: "ישראל",
+        places: ["home", "away"],
+        home_seasons: 12,
+        home_games: 1,
+      }),
+      place("המכביה", 223, { seats: 5000, places: ["home"], home_seasons: 16, home_games: 223 }),
       place("קרייסקאקי", 3, { city: "פיראוס", country: "יוון", places: ["away"], opened: 1895 }),
       place("טדי", 1, { city: "ירושלים", places: ["neutral"] }),
     ],
@@ -105,14 +112,13 @@ describe("the places' own filter", () => {
 });
 
 describe("Maccabi's homes", () => {
-  it("are the places of a whole season, most seasons first, whatever is chosen", () => {
+  it("are the places of a whole season, most home games first, whatever is chosen", () => {
     const { homes } = modelOf({ place: "away" });
     expect(homes.map(({ name, games }) => [name, games])).toEqual([
-      ["בלומפילד", "1,064 משחקים"],
-      ["המכביה", "223 משחקים"],
-      ["רמת גן", "362 משחקים"],
+      ["בלומפילד", "1,012 משחקי בית"],
+      ["המכביה", "223 משחקי בית"],
+      ["רמת גן", "משחק בית אחד"],
     ]);
-    expect(homes[0]?.years.text).toBe("2019–2025");
   });
 
   it("are none where no place was one", () => {
