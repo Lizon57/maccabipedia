@@ -3,10 +3,16 @@
 // layout shift, KB over the wire and requests; per page, how long the server takes unthrottled. A
 // first visit over its KB or request limit fails, and either visit over the shift limit. Times are
 // only printed, because they jump between runs and machines, but a largest paint so late that a
-// second measurement says so too. Started by `page-check.mjs --speed`.
-import { gzipSync } from "node:zlib";
+// second measurement says so too.
+// Usage: node scripts/page-speed.mjs [<path>...]   (`pnpm speed`); no names = the list of
+//          page-limits.mjs, then season-size.mjs (every season page under its KB)
+//   env: WEB_URL (default http://localhost:3000)
+// Exit code: 0 all within limits, 1 a limit is passed, 2 wrong usage.
+import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
-import { LCP_LIMIT_MS, SHIFT_LIMIT } from "./page-limits.mjs";
+import { LCP_LIMIT_MS, PAGES, SHIFT_LIMIT } from "./page-limits.mjs";
+import { gzipKb, pagePath } from "./page-text.mjs";
+import { runSeasonSize } from "./season-size.mjs";
 
 /** A slow phone: Chrome's own throttling through the DevTools protocol, one page at a time. */
 export const PHONE = {
@@ -25,11 +31,6 @@ const QUIET_MS = 800;
 const VISIT_LIMIT_MS = 25_000;
 /** A task over this long blocks the page; only the part above it is counted. */
 const LONG_TASK_MS = 50;
-
-/** The size of a page's HTML once gzipped, in KB (1 KB = 1024 bytes), to one decimal. */
-export function gzipKb(html) {
-  return Math.round((gzipSync(Buffer.from(html, "utf8")).length / 1024) * 10) / 10;
-}
 
 /** Next's own prefetch of a linked page asks for its flight data with `_rsc`: not the page's load. */
 export function isPrefetch(url) {
@@ -291,4 +292,31 @@ export async function runSpeed({ web, pages }) {
     `${pages.length - failed} of ${pages.length} pages within limits, ${Math.round((Date.now() - started) / 1000)} s (${web})`,
   );
   return failed > 0 ? 1 : 0;
+}
+
+/** The pages to measure: those named (with their limits, when listed), else the whole list. */
+export function speedPages(paths) {
+  if (paths.length === 0) return PAGES;
+  return paths.map(
+    (path) => PAGES.find((page) => page.path === path) ?? { path, kb: null, requests: null },
+  );
+}
+
+async function main(args) {
+  let paths;
+  try {
+    paths = args.map(pagePath);
+  } catch (error) {
+    console.error(error.message);
+    return 2;
+  }
+  const web = process.env.WEB_URL ?? "http://localhost:3000";
+  const speed = await runSpeed({ web, pages: speedPages(paths) });
+  // The full run (no page named) ends with the size of every season page (T84).
+  if (paths.length > 0) return speed;
+  return (await runSeasonSize(web)) === 0 ? speed : 1;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  process.exitCode = await main(process.argv.slice(2));
 }

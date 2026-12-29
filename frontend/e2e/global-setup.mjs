@@ -3,7 +3,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { classify, describeApi, expectedIdentity, probeHealth } from "../scripts/health.mjs";
+import { classify, describeApi, expectedIdentity, probeHealth } from "../../scripts/health.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SAMPLE_DATA = path.join(REPO_ROOT, "backend", ".sample", "data");

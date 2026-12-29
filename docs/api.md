@@ -61,12 +61,13 @@ One request per page (D65). `<sport>` below stands for `/api/sports/{sport}`.
 
 ## Structure
 
-- `routes.py` (thin, one `Store` call each) -> `store/store.py` (`Store`: one method per endpoint, a row method and one builder) -> `store/read_model.py` (`ReadModel`: all that is worked out from the rows, once, at the load) -> `store/records.py` (`Records`: the plain rows). The builders are `pages/` (one file a page: its rules and its answer) and `parts/` (what pages share); the answers are `schemas/` (one module per page, no re-exports).
+- `routes.py` (thin, one `Store` call each) -> `store/store.py` (`Store`: one method per endpoint) -> `store/read_model.py` (`ReadModel`: all that is worked out from the rows, once) -> `store/records.py` (`Records`: the plain rows). The builders are `pages/` (one file a page) and `parts/` (what pages share); the answers are `schemas/`.
 - `store/static.py` only reads the files into `Records`. **Another store (Postgres) fills `Records` and repeats nothing**; `Store` is one class, not an interface: the API swaps data, not code.
 - `SportFacts` (`parts/facts.py`) is a sport's rows and what is known of the whole sport; every page's rows and shared builder takes it. A list already cut to the official games is called `official_games` (`rules.official_games`, D82).
-- Which seasons, players and clubs have a page: `parts/existence.py`, once, at the load. A builder never asks again.
-- `parts/` never imports `pages/`; page files never import a store, `dataset/` or each other.
-- **A new kind of page** touches: its file in `pages/`, its schema, a method of `ReadModel` and of `Store`, the route, and, when not all of its kind have a page, `existence.py`, `SportFacts` and `/api/pages`.
-- Rows' models and every rule live in `maccabipedia/domain/`, which imports nothing from `dataset/` or `api/`. `official_record` in `assemble.py` is the one official-only count.
-- **Appearances (`Found`, D183):** worked out once per official game with player rows and passed in the rows; no request calls `appearances()` (a test). They are shared by all requests: never changed. **Trap for a store that sends fewer rows:** `found` must hold every such game of the rows it returns; the squad and the leaders read a missing one as a game nobody played, so their lists are wrong with no error.
+- Which seasons, players and clubs have a page: `domain/existence.py`, once, at the load; the build's "pages gone" asks it too.
+- **Name index** (`parts/name_index.py`, T133): `one` gives the only holder of an exact name (the song links, `parts/links.py`), `find` every name with the text in it, as the lists' search boxes do (T13, T138).
+- `parts/` never imports `pages/`; page files never import a store, `dataset/` or each other. `tests/test_imports.py` holds who imports whom.
+- **A new kind of page** touches: its file in `pages/`, its schema, a method of `ReadModel` and of `Store`, the route, and, when not all of its kind have a page, `existence.py`, `SportFacts` and `/api/pages`; also `site_pages` (`dataset/pages.py`) and the name index.
+- Rows' models and every rule live in `maccabipedia/domain/`. `official_record` in `assemble.py` is the one official-only count.
+- **Appearances (`Found`, D183):** worked out once per official game with player rows and passed in the rows; no request calls `appearances()` (a test). Shared by all requests: never changed. **Trap for a store that sends fewer rows:** `found` must hold every such game of them; the squad and the leaders read a missing one as a game nobody played, with no error.
 - Sync routes (D33). No CORS: Next forwards `/api/*` (D32).

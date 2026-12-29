@@ -4,8 +4,9 @@
     "node": ">=24 <25"
   },
   "scripts": {
-    "dev": "node frontend/scripts/dev-loop.mjs",
-    "gate": "node frontend/scripts/gate.mjs",
-    "docs-size": "node frontend/scripts/doc-size.mjs"
+    "dev": "node scripts/dev-loop.mjs",
+    "gate": "node scripts/gate.mjs",
+    "docs-size": "node scripts/doc-size.mjs",
+    "same": "node scripts/same-answers.mjs"
   }
 }

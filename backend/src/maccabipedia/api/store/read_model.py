@@ -4,30 +4,29 @@ It answers with rows only: the page files turn them into answers, and `Store` ca
 is built it is read-only, so it is safe to share across FastAPI's thread pool.
 """
 
-from collections import defaultdict
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass
 
-from maccabipedia.api.pages import player, players, song
+from maccabipedia.api.pages import player, players
 from maccabipedia.api.pages.game import GameRows
 from maccabipedia.api.pages.opponent import OpponentRows
 from maccabipedia.api.pages.player import PlayerRows
 from maccabipedia.api.pages.players import SportPlayers
 from maccabipedia.api.pages.season import SeasonRows
 from maccabipedia.api.pages.song import SongIndex
-from maccabipedia.api.parts import collectibles, existence
+from maccabipedia.api.parts import collectibles
 from maccabipedia.api.parts.facts import Refs, SportFacts
+from maccabipedia.api.parts.links import Links
+from maccabipedia.api.parts.name_index import NameIndex, build_name_index
 from maccabipedia.api.schemas.common import Collectibles
 from maccabipedia.api.store.records import Records, SportRecords
-from maccabipedia.domain import rules
-from maccabipedia.domain.appearances import appearances
+from maccabipedia.domain import existence, rules
+from maccabipedia.domain.appearances import found_by_game
 from maccabipedia.domain.enums import Sport
-from maccabipedia.domain.known import BoxscoreRows
+from maccabipedia.domain.known import BoxscoreRows, boxes_by_game, grouped
 from maccabipedia.domain.models import (
     Achievement,
     Game,
-    Official,
-    Period,
     Person,
     PlayerAlbum,
     Season,
@@ -37,40 +36,6 @@ from maccabipedia.domain.models import (
     Venue,
 )
 from maccabipedia.domain.season_slug import season_slug
-
-
-def _grouped[T](rows: Iterable[T], key: Callable[[T], int]) -> dict[int, list[T]]:
-    """The rows by ``key``, each group in the rows' order."""
-    groups: dict[int, list[T]] = defaultdict(list)
-    for row in rows:
-        groups[key(row)].append(row)
-    return dict(groups)
-
-
-def _boxes(
-    sport: Sport,
-    records: SportRecords,
-    officials: Mapping[int, list[Official]],
-    periods: Mapping[int, list[Period]],
-    season_start: Mapping[int, int],
-) -> dict[int, BoxscoreRows]:
-    """One `BoxscoreRows` per game that has player rows (rows keep their order), with what it
-    works out already worked out. ``season_start``: game ID -> the start year of its season."""
-    events = _grouped(records.events, lambda row: row.game_id)
-    basketball = _grouped(records.basketball_lines, lambda row: row.game_id)
-    volleyball = _grouped(records.volleyball_lines, lambda row: row.game_id)
-    return {
-        game_id: BoxscoreRows(
-            lineups=rows,
-            events=events.get(game_id, []),
-            basketball={stat.line: stat for stat in basketball.get(game_id, ())},
-            volleyball={points.line: points for points in volleyball.get(game_id, ())},
-            periods=periods.get(game_id, []),
-            officials=officials.get(game_id, []),
-            season_start=season_start.get(game_id),
-        ).filled(sport)
-        for game_id, rows in _grouped(records.lineups, lambda row: row.game_id).items()
-    }
 
 
 @dataclass(frozen=True)
@@ -104,19 +69,26 @@ def _sport_data(
         venues=venues,
     )
     games = sorted(records.games, key=lambda game: (game.played_on, game.id))
-    achievements = _grouped(records.achievements, lambda row: row.season_id)
-    officials = _grouped(records.officials, lambda row: row.game_id)
-    periods = _grouped(records.periods, lambda row: row.game_id)
+    achievements = grouped(records.achievements, lambda row: row.season_id)
+    officials = grouped(records.officials, lambda row: row.game_id)
+    periods = grouped(records.periods, lambda row: row.game_id)
     captains = {
         season_id: {captain.person_id for captain in rows}
-        for season_id, rows in _grouped(records.season_captains, lambda row: row.season_id).items()
+        for season_id, rows in grouped(records.season_captains, lambda row: row.season_id).items()
     }
     season_start = {game.id: seasons[game.season_id].start_year for game in games}
-    boxes = _boxes(sport, records, officials, periods, season_start)
+    boxes = boxes_by_game(
+        sport,
+        records.lineups,
+        records.events,
+        season_start,
+        basketball=records.basketball_lines,
+        volleyball=records.volleyball_lines,
+        periods=periods,
+        officials=officials,
+    )
     official = rules.official_games(games, refs.competitions)
-    found = {
-        game.id: appearances(sport, game, boxes[game.id]) for game in official if game.id in boxes
-    }
+    found = found_by_game(sport, official, boxes)
     clubs = existence.club_games(official, refs.teams)
     listed = existence.listed_seasons(
         seasons.values(), games, records.achievements, refs.competitions
@@ -138,15 +110,15 @@ def _sport_data(
     )
     careers = player.sport_careers(facts, official)
     club_items = collectibles.by_club(records.items, {game.id: game for game in games}, refs)
-    club_teams = _grouped(records.teams, lambda row: row.group_id)
+    club_teams = grouped(records.teams, lambda row: row.group_id)
     return _SportData(
         facts=facts,
         position={game.id: index for index, game in enumerate(games)},
-        by_season=_grouped(games, lambda game: game.season_id),
+        by_season=grouped(games, lambda game: game.season_id),
         achievements=achievements,
         captains=captains,
-        staff=_grouped(records.season_staff, lambda row: row.season_id),
-        tables=_grouped(records.season_tables, lambda row: row.season_id),
+        staff=grouped(records.season_staff, lambda row: row.season_id),
+        tables=grouped(records.season_tables, lambda row: row.season_id),
         collectibles=collectibles.by_season(records.items),
         opponents={
             group_id: OpponentRows(
@@ -176,15 +148,10 @@ class ReadModel:
             sport: _sport_data(sport, records.sports[sport], seasons, venues, people)
             for sport in Sport
         }
-        self._songs = song.build_index(
-            {sport: records.sports[sport].songs for sport in Sport},
-            {sport: data.facts.seasons for sport, data in self._data.items()},
-            {sport: data.facts.games for sport, data in self._data.items()},
-            {
-                sport: [people[person_id] for person_id in data.facts.pages]
-                for sport, data in self._data.items()
-            },
-        )
+        songs = {sport: records.sports[sport].songs for sport in Sport}
+        self._names = build_name_index([data.facts for data in self._data.values()], songs)
+        games = {sport: data.facts.games for sport, data in self._data.items()}
+        self._songs = SongIndex(songs, Links(songs, games, self._names))
 
     def data_version(self) -> str:
         """An opaque marker of the loaded data: compare for equality only."""
@@ -247,7 +214,7 @@ class ReadModel:
             known_seasons=data.careers.known_seasons,
             shelves=data.achievements,
             captains=data.captains,
-            songs=self._songs.player_songs(sport, player_id),
+            songs=self._songs.player_songs(sport, facts.people[player_id]),
             album=data.albums.get(player_id),
         )
 
@@ -264,3 +231,6 @@ class ReadModel:
 
     def song_index(self) -> SongIndex:
         return self._songs
+
+    def name_index(self) -> NameIndex:
+        return self._names

@@ -2,6 +2,7 @@
 paths:
   - "frontend/**/*.test.*"
   - "frontend/e2e/**"
+  - "scripts/**/*.test.mjs"
 ---
 
 # Front-end test rules

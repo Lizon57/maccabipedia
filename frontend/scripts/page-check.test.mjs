@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { axeLine, gzipKb, parseArgs, problems, shotName } from "./page-check.mjs";
+import { axeLine, parseArgs, problems, shotName } from "./page-check.mjs";
+import { gzipKb } from "./page-text.mjs";
 
 describe("parseArgs", () => {
   it("reads every option and several pages", () => {
@@ -18,14 +19,11 @@ describe("parseArgs", () => {
       scale: 2,
       status: 404,
       maxKb: 25,
-      speed: false,
       paths: ["/", "/nope"],
     });
   });
 
-  it("reads --speed, which needs no page names", () => {
-    expect(parseArgs(["--speed"])).toMatchObject({ speed: true, paths: [] });
-    expect(parseArgs(["--speed", "songs"]).paths).toEqual(["/songs"]);
+  it("needs a page", () => {
     expect(() => parseArgs(["--widths=390"])).toThrow("name at least one page");
   });
 

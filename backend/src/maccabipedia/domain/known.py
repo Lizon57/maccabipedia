@@ -15,9 +15,10 @@ else the sum of those games. A row is *partial* (the page's `*`) when it has a g
 """
 
 from collections import defaultdict
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import cached_property
+from types import MappingProxyType
 
 from maccabipedia.domain import rules
 from maccabipedia.domain.enums import Sport
@@ -112,6 +113,44 @@ class BoxscoreRows:
             and rules.goal_counts_for(side_of[event.line], event.how) == "maccabi"
         )
         return "maccabi" in side_of.values(), counted
+
+
+def grouped[T](rows: Iterable[T], key: Callable[[T], int]) -> dict[int, list[T]]:
+    """The rows by ``key``, each group in the rows' order."""
+    groups: dict[int, list[T]] = defaultdict(list)
+    for row in rows:
+        groups[key(row)].append(row)
+    return dict(groups)
+
+
+def boxes_by_game(
+    sport: Sport,
+    lineups: Iterable[Lineup],
+    events: Iterable[FootballEventRow],
+    season_start: Mapping[int, int],
+    basketball: Iterable[BasketballLineRow] = (),
+    volleyball: Iterable[VolleyballLineRow] = (),
+    periods: Mapping[int, Sequence[PeriodRow]] = MappingProxyType({}),
+    officials: Mapping[int, Sequence[Official]] = MappingProxyType({}),
+) -> dict[int, BoxscoreRows]:
+    """One `BoxscoreRows` per game that has player rows (rows keep their order), with what it
+    works out already worked out. ``season_start``: game ID -> the start year of its season.
+    Who took part needs only the lineups and the events; the rest is for a game's answers."""
+    by_game = grouped(events, lambda row: row.game_id)
+    basketball_lines = grouped(basketball, lambda row: row.game_id)
+    volleyball_lines = grouped(volleyball, lambda row: row.game_id)
+    return {
+        game_id: BoxscoreRows(
+            lineups=rows,
+            events=by_game.get(game_id, []),
+            basketball={stat.line: stat for stat in basketball_lines.get(game_id, ())},
+            volleyball={points.line: points for points in volleyball_lines.get(game_id, ())},
+            periods=periods.get(game_id, []),
+            officials=officials.get(game_id, []),
+            season_start=season_start.get(game_id),
+        ).filled(sport)
+        for game_id, rows in grouped(lineups, lambda row: row.game_id).items()
+    }
 
 
 def _recorded_names(stat_rows: Iterable[_StatRow], names: Iterable[str]) -> set[str]:

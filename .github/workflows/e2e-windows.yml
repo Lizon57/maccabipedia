@@ -7,20 +7,24 @@ on:
   push:
     branches: [main]
     paths:
-      - "frontend/scripts/dev-loop.mjs"
-      - "frontend/scripts/process-tree.mjs"
-      - "frontend/scripts/api-restart.mjs"
-      - "frontend/scripts/health.mjs"
+      - "scripts/dev-loop.mjs"
+      - "scripts/preflight.mjs"
+      - "scripts/services.mjs"
+      - "scripts/process-tree.mjs"
+      - "scripts/api-restart.mjs"
+      - "scripts/health.mjs"
       - "package.json"
       - "backend/src/maccabipedia/api/cli.py"
       - ".github/workflows/e2e-windows.yml"
   pull_request:
     branches: [main]
     paths:
-      - "frontend/scripts/dev-loop.mjs"
-      - "frontend/scripts/process-tree.mjs"
-      - "frontend/scripts/api-restart.mjs"
-      - "frontend/scripts/health.mjs"
+      - "scripts/dev-loop.mjs"
+      - "scripts/preflight.mjs"
+      - "scripts/services.mjs"
+      - "scripts/process-tree.mjs"
+      - "scripts/api-restart.mjs"
+      - "scripts/health.mjs"
       - "package.json"
       - "backend/src/maccabipedia/api/cli.py"
       - "frontend/package.json"

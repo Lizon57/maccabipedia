@@ -20,6 +20,7 @@ const CITED_IN = [
   "frontend/src",
   "frontend/e2e",
   "frontend/scripts",
+  "scripts",
 ];
 const TEXT = /\.(md|mjs|ts|tsx|css|py|yml)$/;
 const HISTORY = /^docs\/(tasks|reviews|planning)\//;

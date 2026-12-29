@@ -4,30 +4,9 @@
 
 - **Priority:** 1 = next, agreed by the tech lead and product manager. **Owner:** product or tech. **Need:** must / should / nice. **Effort:** S (a day) / M (a few days) / L (a week+).
 - **Parked:** `roadmap-parked.md`, in order; the first return at the next refill.
-- **Health review** every 3 finished tasks. Last: with T132, 2026-12-29 (its findings: T133, T92, T67); T121 to T133 come from the whole-repo review of 2026-12-28. The next one after the third task from here.
+- **Health review** every 3 finished tasks. Last: with T132, 2026-12-29; T133 is the first task since. The whole-repo review of 2026-12-28 is done (T121 to T133, T140); its findings: `docs/reviews/2026-12-28/` (not in git).
   - Left open and dropped, to revisit: `roadmap/dropped.md`.
   - Open owner decisions: O3, is the API public (if not, let through only the paths our pages ask for: today the full leaders lists, opponents' and players'); with T67.
-
-## First: the review of 2026-12-28
-
-Agreed with the owner, in this order, before the open list (which is not refilled meanwhile). After T127 the owner looks at the results before T128. Findings and plan: `docs/reviews/2026-12-28/` (not in git).
-
-| ID | Task | Effort | Status |
-|---|---|---|---|
-| T121 | Public repo check: docs, secrets in the history, every browser test on a push | S | done 2026-12-28 |
-| T122 | Docs, first half: agents' reading lists, one notes file per task, finished task files aside | S | done 2026-12-28 |
-| T123 | Docs, second half: decisions archive, rules loaded by path, `api.md` trimmed, stale lines, four guards | M | done 2026-12-28 |
-| T124 | Faster, lighter API: finished answers kept, less memory, cache headers | M | done 2026-12-28 |
-| T125 | Lighter pages: no prefetch on content links, banner sizes, CSS split; the speed check sees layout shift (takes T100 in) | M | done 2026-12-28 |
-| T126 | Reader fixes that need no design | M | done 2026-12-28 |
-| T127 | Reader changes the owner picks from pictures | S | done 2026-12-28 |
-| T128 | Browser tests: one "sound page" module, one page list, fewer double runs | M | done 2026-12-28 |
-| T129 | Front-end structure: one model per page, one team table, folders in `ui/` | L | done 2026-12-28 |
-| T140 | A gate that repeats only what changed (from the health review) | S | done 2026-12-28 |
-| T130 | Closed parts of a page sent as data, measured first | M | done 2026-12-29 |
-| T131 | Back-end structure: read model outside the store, table registry, no fake store | L | done 2026-12-29 |
-| T132 | New data without a restart; needs T131 | M | done 2026-12-29 |
-| T133 | Name index for search; repo tools in a root `scripts/` | M | in progress |
 
 ## Open
 
@@ -50,15 +29,15 @@ Agreed with the owner, in this order, before the open list (which is not refille
 
 | ID | Task | Done on |
 |---|---|---|
-| T99 | Faster opponent pages | 2026-12-27 |
-| T44 | Players portal | 2026-12-27 |
-| T82 | Player height and table links | 2026-12-27 |
-| T102 | Faster, safer agent workflow | 2026-12-27 |
-| T103 | Footnotes | 2026-12-27 |
-| T104 | Reading progress above the menu | 2026-12-28 |
-| T106 | Cheaper browser tests on GitHub | 2026-12-28 |
-| T93 | Most titled players | 2026-12-28 |
-| T98 | An up-to-date README | 2026-12-28 |
-| T70 | Tab icon | 2026-12-28 |
+| T125 | Lighter pages | 2026-12-28 |
+| T126 | Reader fixes that need no design | 2026-12-28 |
+| T127 | Reader changes picked from pictures | 2026-12-28 |
+| T128 | One "sound page" module for the browser tests | 2026-12-28 |
+| T129 | Front-end structure: one model per page | 2026-12-28 |
+| T140 | A gate that repeats only what changed | 2026-12-28 |
+| T130 | Closed parts of a page sent as data | 2026-12-29 |
+| T131 | Back-end structure: the read model | 2026-12-29 |
+| T132 | New data without a restart | 2026-12-29 |
+| T133 | Name index; repo tools in `scripts/` | 2026-12-29 |
 
 Earlier tasks: git history; each decision row names its task.

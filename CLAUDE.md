@@ -40,11 +40,12 @@ The user picks from `docs/roadmap.md`; the main session then runs the `task` ski
 | `frontend/` | The Next.js app; commands in its `CLAUDE.md` |
 | `backend/` | The data pipeline and the read API; commands in its `CLAUDE.md` |
 | `data/` | The committed wiki snapshot, ID registry and static JSON |
+| `scripts/` | The repo's own tools: gate, dev loop, docs size, `same-answers`; page checks are in `frontend/scripts/` |
 | `docs/` | `README.md` is the index: open only the doc you need |
 | `.claude/` | `agents/` the team, `rules/`, `skills/` |
 | `.github/workflows/` | CI, one file per job by path (`docs/architecture.md`) |
 
-From the root: `pnpm gate` (every final check, 12 to 15 minutes, skips each step whose files already passed), `pnpm dev`, `pnpm docs-size`.
+From the root: `pnpm gate` (every final check, 12 to 15 minutes, skips each step whose files already passed), `pnpm dev`, `pnpm docs-size`, `pnpm same save <folder>` and `compare <a> <b>` (every API answer, before and after a change that must change none).
 
 ## The rules, by the file you touch
 
@@ -55,7 +56,7 @@ They load by themselves when you **open or write** such a file with Read, Edit o
 | CSS | `.claude/rules/css.md` |
 | A component or a page | `.claude/rules/ui.md`, `react.md` |
 | Other TypeScript | `.claude/rules/react.md` |
-| A front-end test, `frontend/e2e/` | `.claude/rules/frontend-tests.md` |
+| A front-end test, a test in `scripts/`, `frontend/e2e/` | `.claude/rules/frontend-tests.md` |
 | Python | `.claude/rules/backend.md` |
 | A back-end test | `.claude/rules/backend-tests.md` |
 | The export and the build (`cargo/`, `dataset/`, `text/`), the live wiki | `.claude/rules/cargo.md` |

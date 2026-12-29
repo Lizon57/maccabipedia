@@ -10,14 +10,14 @@ From the **repo root**:
 |---|---|
 | `pnpm dev [--api-port N] [--web-port N] [--low-memory] [--sample] [--then <script>]` | API and web together; `--sample` serves the test sample; Ctrl+C stops both |
 | `pnpm dev --sample --then e2e` | Every browser test (Playwright, installed Chrome); `e2e:smoke` only the `@smoke` ones, `e2e:1of2` / `e2e:2of2` a half |
-| `pnpm dev --then speed` | Production build, about 19 pages on a simulated slow phone; fails over the limits of `scripts/page-limits.mjs`; about 2 minutes, run alone |
+| `pnpm dev --then speed` | Production build, about 19 pages on a simulated slow phone; fails over the limits of `frontend/scripts/page-limits.mjs`; about 2 minutes, run alone |
 | `pnpm dev --then season-size` | Every season page of the committed data under 40 KB gzipped, 6 to 9 s; after `mp-data build` |
 
 From `frontend/`:
 
 | Command | Does |
 |---|---|
-| `pnpm check` | Quality gate: Biome + RTL lint, `api:types:check`, typecheck, Vitest |
+| `pnpm check` | Quality gate, the root `scripts/` too: Biome + RTL lint, `api:types:check`, typecheck, Vitest |
 | `pnpm lint` / `format` / `typecheck` / `test` | Its parts; Biome fails on warnings too, so a warning is fixed, never left |
 | `pnpm e2e [<spec>]` | Browser tests against servers already running on the sample |
 | `pnpm api:types` / `api:types:check` | Regenerate / verify the TS types from `backend/openapi.json` |

@@ -1,28 +1,21 @@
 // Checks pages of the running site in a real browser, at several widths, and saves a picture of each.
 // Usage: node scripts/page-check.mjs [--widths=390,1280] [--out=<folder>] [--scale=1] [--status=200]
 //          [--max-kb=N] <path>...
-//        node scripts/page-check.mjs --speed [<path>...]   the speed check (T76, `pnpm speed`): a slow phone,
-//          first and repeat visit, LCP, blocking time, KB, requests; no names = the list of page-limits.mjs,
-//          then season-size.mjs (every season page under its KB)
 //   env: WEB_URL (default http://localhost:3000; not 127.0.0.1, where `next dev` blocks its scripts)
 //   e.g. node scripts/page-check.mjs --out=C:/tmp/shots home football/seasons/2021-22 players/12
 //   ("home" is /; no first slash, because Git Bash turns "/x" into a Windows path)
 // Per page and width: HTTP status, axe, and the rules of `sound-page.mjs` (errors and failed requests,
 // sideways scroll, one visible h1, repeated ids, links to "#"). `--max-kb=N` also fails a page whose HTML is over N KB gzipped (T18's page budget).
 // It looks at any running site (the owner's committed data); the browser tests (`pnpm e2e`) are
-// the guard on the sample. Runs in the installed Chrome through Playwright, never a download.
+// the guard on the sample. Speed is `page-speed.mjs`. Runs in the installed Chrome through Playwright, never a download.
 // Exit code: 0 all pass, 1 a check failed, 2 wrong usage.
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "@playwright/test";
-import { PAGES } from "./page-limits.mjs";
-import { gzipKb, runSpeed } from "./page-speed.mjs";
-import { runSeasonSize } from "./season-size.mjs";
+import { gzipKb, pagePath } from "./page-text.mjs";
 import { AXE_TAGS, factLines, readFacts, screenOptions, watchErrors } from "./sound-page.mjs";
-
-export { gzipKb };
 
 const DEFAULT_WIDTHS = [390, 1280];
 /** Pages open at once: the dev server renders each request, so more is not faster. */
@@ -35,28 +28,18 @@ export function parseArgs(args) {
     scale: 1,
     status: 200,
     maxKb: null,
-    speed: false,
     paths: [],
   };
   for (const arg of args) {
-    if (arg === "--speed") {
-      options.speed = true;
-      continue;
-    }
     const [, name, value] = arg.match(/^--([a-z-]+)=(.+)$/) ?? [];
     if (name === "widths") options.widths = value.split(",").map(Number);
     else if (name === "out") options.out = value;
     else if (name === "scale") options.scale = Number(value);
     else if (name === "status") options.status = Number(value);
     else if (name === "max-kb") options.maxKb = Number(value);
-    else if (/^(-|[A-Za-z]:)/.test(arg)) {
-      // Git Bash turns "/players/12" into "C:/Program Files/Git/players/12".
-      const hint = arg.startsWith("-") ? "" : " (in Git Bash leave out the first slash)";
-      throw new Error(`not a page path or an option: ${arg}${hint}`);
-    } else options.paths.push(arg === "home" ? "/" : `/${arg.replace(/^\//, "")}`);
+    else options.paths.push(pagePath(arg));
   }
-  if (options.paths.length === 0 && !options.speed)
-    throw new Error("name at least one page, e.g. players/12");
+  if (options.paths.length === 0) throw new Error("name at least one page, e.g. players/12");
   const { widths, scale, status, maxKb } = options;
   if (![...widths, scale, status, ...(maxKb === null ? [] : [maxKb])].every((n) => n > 0)) {
     throw new Error("--widths, --scale, --status and --max-kb take positive numbers");
@@ -127,14 +110,6 @@ async function checkPage(browser, web, options, { pagePath, width }) {
   }
 }
 
-/** The pages of `--speed`: those named (with their limits, when listed), else the whole list. */
-export function speedPages(paths) {
-  if (paths.length === 0) return PAGES;
-  return paths.map(
-    (path) => PAGES.find((page) => page.path === path) ?? { path, kb: null, requests: null },
-  );
-}
-
 async function main() {
   let options;
   try {
@@ -144,12 +119,6 @@ async function main() {
     return 2;
   }
   const web = process.env.WEB_URL ?? "http://localhost:3000";
-  if (options.speed) {
-    const speed = await runSpeed({ web, pages: speedPages(options.paths) });
-    // The full run (no page named) ends with the size of every season page (T84).
-    if (options.paths.length > 0) return speed;
-    return (await runSeasonSize(web)) === 0 ? speed : 1;
-  }
   if (options.out) mkdirSync(options.out, { recursive: true });
   const jobs = options.paths.flatMap((pagePath) =>
     options.widths.map((width) => ({ pagePath, width })),

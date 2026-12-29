@@ -23,6 +23,7 @@ export default defineConfig({
     restoreMocks: true,
     environment: "node",
     setupFiles: ["./vitest.setup.ts"],
-    include: ["src/**/*.test.ts", "scripts/**/*.test.mjs"],
+    // `../scripts` holds the repo's own tools: they have no packages of their own.
+    include: ["src/**/*.test.ts", "scripts/**/*.test.mjs", "../scripts/**/*.test.mjs"],
   },
 });

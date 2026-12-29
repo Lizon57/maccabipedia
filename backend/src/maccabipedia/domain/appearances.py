@@ -9,7 +9,7 @@ What is *known* in a game (unknown points, goals, assists, cards) is `known.py`.
 """
 
 from collections import defaultdict
-from collections.abc import Collection, Mapping
+from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass, field
 from operator import attrgetter
 from types import MappingProxyType
@@ -170,6 +170,11 @@ def appearances(sport: Sport, game: Game, rows: BoxscoreRows) -> dict[int, Appea
             starters_known=known_starters,
         )
     return found
+
+
+def found_by_game(sport: Sport, games: Iterable[Game], boxes: Mapping[int, BoxscoreRows]) -> Found:
+    """The `appearances` of each of ``games`` that has player rows."""
+    return {game.id: appearances(sport, game, boxes[game.id]) for game in games if game.id in boxes}
 
 
 @dataclass

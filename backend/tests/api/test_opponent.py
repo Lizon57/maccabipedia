@@ -20,12 +20,11 @@ from fastapi.testclient import TestClient
 from maccabipedia.api.app import create_app
 from maccabipedia.api.pages import opponent
 from maccabipedia.api.pages.opponent import OpponentRows
-from maccabipedia.api.parts import existence
 from maccabipedia.api.parts.collectibles import NONE
 from maccabipedia.api.parts.facts import Refs
 from maccabipedia.api.schemas.opponent import OpponentPage
 from maccabipedia.api.store.store import Store
-from maccabipedia.domain import rules
+from maccabipedia.domain import existence, rules
 from maccabipedia.domain.enums import Awarded, HomeAway, Penalties, Sport
 from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import Competition, Game, Lineup, Person, Season, Team, Venue

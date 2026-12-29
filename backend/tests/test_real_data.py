@@ -23,6 +23,7 @@ from maccabipedia.api.schemas.song import SongPage
 from maccabipedia.api.store.store import Store, load_store
 from maccabipedia.cargo.config import SPORTS
 from maccabipedia.corrections.same_club import SAME_CLUB
+from maccabipedia.dataset.pages import site_pages
 from maccabipedia.domain import titles
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import ITEM_KINDS, Item, SeasonTable, Team
@@ -483,6 +484,18 @@ def test_has_page_is_exactly_who_has_a_page(walk: Walk) -> None:
                         assert walk.store.player(line.person.id) is None, where
                     if side.side == "opponent" or line.person.placeholder:
                         assert not line.person.has_page, where
+
+
+def test_the_builds_addresses_are_exactly_the_apis(walk: Walk) -> None:
+    listed = walk.store.pages()
+    served = {f"/players/{person}" for person in listed.players}
+    served |= {f"/songs/{song}" for song in listed.songs}
+    for sport in listed.sports:
+        root = f"/{sport.sport.value}"
+        served |= {f"{root}/seasons/{slug}" for slug in sport.seasons}
+        served |= {f"{root}/games/{game}" for game in sport.games}
+        served |= {f"{root}/opponents/{club}" for club in sport.opponents}
+    assert set(site_pages(repo_data_dir() / "static")) == served
 
 
 # --- Games -----------------------------------------------------------------------------------

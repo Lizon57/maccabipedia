@@ -91,7 +91,9 @@ describe("the steps", () => {
     ["data/static/people.json", ["backend", "frontend", "speed"]],
     [".github/workflows/frontend.yml", ["frontend"]],
     // The commands of every step, and a file nobody thought of.
-    ["frontend/scripts/gate.mjs", STEPS],
+    ["scripts/gate.mjs", STEPS],
+    ["scripts/dev-loop.mjs", ["frontend", "speed", "e2e"]],
+    ["scripts/services.test.mjs", ["frontend"]],
     ["package.json", STEPS],
     ["new/file.txt", STEPS],
   ])("%s is read by %j", (file, steps) => {

@@ -3,7 +3,7 @@ import { existsSync, readdirSync } from "node:fs";
 import net from "node:net";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
-import { stopTree } from "../scripts/process-tree.mjs";
+import { stopTree } from "../../scripts/process-tree.mjs";
 import { FRESH_MS, HUNG_MS } from "../src/lib/api/site-state";
 import { type Mode, NEW_LABEL, StandIn } from "./outage-api";
 import { gameDetail, paths, SAMPLE } from "./sample";

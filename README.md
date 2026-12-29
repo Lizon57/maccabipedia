@@ -17,7 +17,8 @@ the live wiki  ->  mp-data  ->  data/  ->  mp-api  ->  the site
 | Folder | What is in it |
 |---|---|
 | `backend/` | Python: `mp-data`, which copies the wiki's data and builds the site's files from it, and `mp-api`, the read API |
-| `frontend/` | The site: Next.js, React and TypeScript, and the scripts that run and check it |
+| `frontend/` | The site: Next.js, React and TypeScript, and the checks of its pages |
+| `scripts/` | The tools that run and check the whole project |
 | `data/` | The data itself, committed: the raw copy and the built files. No export is needed to start |
 | `docs/` | Why things are as they are: decisions, architecture, what each page shows, the roadmap |
 | `.claude/` | The AI team that builds the site, task by task |

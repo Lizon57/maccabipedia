@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "frontend/**"
+      # The repo's own tools: `pnpm check` lints and tests them too.
+      - "scripts/**"
       - "backend/openapi.json"
       # Read by tests of the front end: the banner's numbers and the search key.
       - "data/static/**"
@@ -15,6 +17,8 @@ on:
     branches: [main]
     paths:
       - "frontend/**"
+      # The repo's own tools: `pnpm check` lints and tests them too.
+      - "scripts/**"
       - "backend/openapi.json"
       # Read by tests of the front end: the banner's numbers and the search key.
       - "data/static/**"

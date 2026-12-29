@@ -18,11 +18,11 @@ import {
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
-import { inspectPort, pnpmCommand, portMessage } from "./dev-loop.mjs";
 import { expectedIdentity, isPortHeld } from "./health.mjs";
+import { inspectPort, pnpmCommand, portMessage } from "./preflight.mjs";
 import { startService, stopTree } from "./process-tree.mjs";
 
-const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const API_PORT = 8100;
 const WEB_PORT = 3100;
 const OWNER_WEB = "http://127.0.0.1:3000";
@@ -43,9 +43,10 @@ const isTest = (file) =>
  * decision numbers goes over the back end too).
  */
 export const SKIPS = {
-  // Its commands are in this file.
+  // Its commands are in `scripts/gate.mjs`; no other repo tool is part of it.
   backend: (file) =>
-    (file.startsWith("frontend/") && file !== "frontend/scripts/gate.mjs") ||
+    file.startsWith("frontend/") ||
+    (file.startsWith("scripts/") && file !== "scripts/gate.mjs") ||
     file.startsWith(".github/"),
   frontend: () => false,
   // The site on the committed data: the sample's code is not in it.
@@ -287,7 +288,7 @@ async function main(argv) {
   const devLoop = (...loopArgs) => [
     process.execPath,
     [
-      path.join(REPO_ROOT, "frontend", "scripts", "dev-loop.mjs"),
+      path.join(REPO_ROOT, "scripts", "dev-loop.mjs"),
       "--api-port",
       String(API_PORT),
       "--web-port",

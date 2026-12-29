@@ -1,5 +1,4 @@
 import { expect, it } from "vitest";
-import { speedPages } from "./page-check.mjs";
 import { PAGES } from "./page-limits.mjs";
 import {
   blockingTime,
@@ -9,6 +8,7 @@ import {
   overShift,
   reportLines,
   slowTwice,
+  speedPages,
   toKb,
 } from "./page-speed.mjs";
 
