@@ -8,6 +8,7 @@ import urllib.parse
 import urllib.request
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Any
 
 from maccabipedia.cargo import config
@@ -89,6 +90,11 @@ def _merge_file_page(prefix: str, pages: dict[int, Row], page: Any) -> None:
         ) from None
 
 
+def wiki_timestamp(moment: datetime) -> str:
+    """A moment as the wiki's API writes and reads it: `2026-12-29T10:00:00Z`."""
+    return moment.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 class CargoClient:
     def __init__(
         self,
@@ -141,6 +147,63 @@ class CargoClient:
             except json.JSONDecodeError:
                 last_error = CargoError(f"{url}: not valid JSON, body: {body[:500]}")
         raise last_error
+
+    def _api_query(self, params: Mapping[str, str]) -> tuple[Any, Any]:
+        """One ``action=query`` request: its ``query`` part and the whole answer."""
+        query = urllib.parse.urlencode(
+            {"action": "query", "format": "json", "formatversion": "2", **params}
+        )
+        data = self._get_json(f"{config.API_ENDPOINT}?{query}")
+        part = data.get("query") if isinstance(data, dict) else None
+        if not isinstance(part, dict):
+            raise CargoError(f"{query}: unexpected answer {str(data)[:500]}")
+        return part, data
+
+    def wiki_time(self) -> datetime:
+        """The wiki's own clock."""
+        part, data = self._api_query({"meta": "siteinfo", "siprop": "general"})
+        try:
+            return datetime.fromisoformat(part["general"]["time"])
+        except KeyError, TypeError, ValueError:
+            raise CargoError(f"siteinfo: no time in {str(data)[:500]}") from None
+
+    def _recent_changes(self, params: Mapping[str, str]) -> tuple[list[Row], Any]:
+        part, data = self._api_query({"list": "recentchanges", "rctype": "edit|new|log", **params})
+        found = part.get("recentchanges")
+        if not isinstance(found, list):
+            raise CargoError(f"recentchanges: unexpected answer {str(data)[:500]}")
+        return found, data.get("continue")
+
+    def oldest_change(self) -> datetime:
+        """The time of the oldest change the wiki still lists."""
+        found, _ = self._recent_changes({"rcdir": "newer", "rclimit": "1", "rcprop": "timestamp"})
+        try:
+            return datetime.fromisoformat(found[0]["timestamp"])
+        except IndexError, KeyError, TypeError, ValueError:
+            raise CargoError(f"recentchanges: no oldest entry in {str(found)[:200]}") from None
+
+    def changed_pages(self, since: datetime) -> set[int]:
+        """The IDs of the pages edited, created, moved or deleted (any log entry) since then."""
+        ids: set[int] = set()
+        carry: dict[str, str] = {}
+        while True:
+            found, more = self._recent_changes(
+                {
+                    "rcend": wiki_timestamp(since),  # newest first: the list ends there
+                    "rcprop": "title|ids|timestamp|loginfo",
+                    "rclimit": "500",
+                    **carry,
+                }
+            )
+            try:
+                ids.update(int(change["pageid"]) for change in found if change.get("pageid"))
+            except AttributeError, KeyError, TypeError, ValueError:
+                raise CargoError(f"recentchanges: unexpected entry in {str(found)[:300]}") from None
+            if more is None:
+                return ids
+            if not isinstance(more, dict):
+                raise CargoError(f"recentchanges: unexpected continue {str(more)[:200]}")
+            carry = {str(key): str(value) for key, value in more.items()}
 
     def fields(self, table: str) -> list[str]:
         """Every column name of a Cargo table (``action=cargofields``)."""

@@ -6,7 +6,7 @@ How the site is built: `frontend.md`.
 
 `pnpm dev` from the repo root (no `packageManager` in its `package.json`, or Turbopack picks the root) runs `mp-api serve --docs` and `next dev`; Ctrl+C stops both. Flags: `frontend/CLAUDE.md`.
 
-**The API restarts itself** (plain `pnpm dev`, not `--low-memory` or `--then`) 2 s after `backend/src/**/*.py` or the served `static/manifest.json` changes; a data build is waited for (2 minutes at most). A changed contract first rewrites `openapi.json` and the web's types. **By hand:** `pyproject.toml`, `uv.lock`, the sample's code.
+**The API restarts itself** (plain `pnpm dev`, not `--low-memory` or `--then`) 2 s after `backend/src/**/*.py` changes; new data it loads itself (`api.md`); one that is down is restarted by a build. A changed contract first rewrites `openapi.json` and the web's types. **By hand:** `pyproject.toml`, `uv.lock`, the sample's code.
 
 ## Gate (T102)
 
@@ -40,5 +40,5 @@ How the site is built: `frontend.md`.
 ## Page size (T84, D167, D169)
 
 - **`pnpm dev --then season-size`** (repo root, 6 to 9 s): every season page of the committed data over 40 KB gzipped fails. Opponent and player pages have the same limit (`HTML_KB`, `page-limits.mjs`; the speed check fails over it). Run after `mp-data build`, with the speed check, and by `season-size.yml` on data pushes.
-- **Games, and the career's numbers (T130), are sent once, as small data** to a client block: Next sends each server block twice (HTML and flight data); every tab stays in the HTML. Kept only while the first visit gets no heavier: the season's numbers the same way were **reverted** (HTML 1.3 KB less, first visit 0.6 KB more). A client file imports types only from the model.
+- **Games, and the career's numbers (T130), are sent once, as small data** to a client block: Next sends each server block twice (HTML and flight data); every tab stays in the HTML. Only while no first visit gets heavier, the kind's lightest page too: the season's numbers were **reverted** (first visit 0.6 KB more). A client file imports types only from the model.
 

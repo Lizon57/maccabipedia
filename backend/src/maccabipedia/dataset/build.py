@@ -26,7 +26,7 @@ from pydantic import BaseModel
 
 from maccabipedia.cargo import config as cargo_config
 from maccabipedia.cargo import sources
-from maccabipedia.dataset import output, validate
+from maccabipedia.dataset import output, pages, validate
 from maccabipedia.dataset.ids import (
     IdRegistry,
     competition_key,
@@ -101,6 +101,7 @@ class BuildReport:
     season_lines: list[str] = field(default_factory=list)  # seasons with captains / staff
     check_summary: str = ""  # the check's one line, when it passed
     notes: list[str] = field(default_factory=list)  # lines that are no warning: what was compared
+    page_lines: list[str] = field(default_factory=list)  # pages gone and new IDs, printed last
 
 
 def _sha256(data: bytes) -> str:
@@ -509,6 +510,10 @@ def _write_checked(
             for problem in error.problems:
                 report.refusals.append(Refusal("refusal", "check", "static", None, "", problem))
         _check_falls(static, new, report, dry_run, accept_fall)
+        report.page_lines = [
+            *pages.gone_lines(static, new),
+            *pages.new_id_lines(registry.added),
+        ]
         output.write_registry(data_dir, registry.dumps())
         output.swap(data_dir)
         output.publish_registry(data_dir)
@@ -764,6 +769,8 @@ def run(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> Bui
         print(f"warning: {warning}")
     if report.check_summary:
         print(report.check_summary)
+    for line in report.page_lines:
+        print(line)
     if not dry_run:
         return report
     path = write_refusals(data_dir, report.refusals)

@@ -1,17 +1,16 @@
 """``mp-api``: serve the read API, or write / check ``backend/openapi.json``."""
 
 import argparse
-import gc
 import sys
-from collections.abc import Iterator, Sequence
-from contextlib import contextmanager
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
 import uvicorn
 
 from maccabipedia.api.app import create_app, spec_text
 from maccabipedia.api.logs import configure_logging
-from maccabipedia.api.store.store import load_store
+from maccabipedia.api.reload import loading_once
+from maccabipedia.api.store.store import Store, load_store
 from maccabipedia.console import use_utf8_output
 from maccabipedia.paths import default_data_dir
 from maccabipedia.static_files import CheckError
@@ -69,18 +68,16 @@ def _openapi(check: bool, path: Path) -> int:
     return 0
 
 
-@contextmanager
-def _loaded_once() -> Iterator[None]:
-    """Around the one load of the data: no memory clean-up during it, and what it made is then
-    frozen, left out of every later one. It stays until the process ends, and a full clean-up
-    walks its 1.5 million objects and stops the API for half a second."""
-    gc.disable()
-    try:
-        yield
-    finally:
-        gc.collect()
-        gc.freeze()
-        gc.enable()
+def _loader(data_dir: Path) -> Callable[[], Store]:
+    """Loads at once, so bad data stops the command with its lines; the first call hands that store
+    over and keeps no hold of it, every later call loads again."""
+
+    def load() -> Store:
+        with loading_once():
+            return load_store(data_dir)
+
+    ready = [load()]
+    return lambda: ready.pop() if ready else load()
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -90,10 +87,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "serve":
             data_dir: Path = args.data_dir if args.data_dir is not None else default_data_dir()
             configure_logging()
-            with _loaded_once():
-                store = load_store(data_dir)
             uvicorn.run(
-                create_app(lambda: store, docs=args.docs),
+                create_app(_loader(data_dir), docs=args.docs, watch=data_dir),
                 host=args.host,
                 port=args.port,
                 timeout_keep_alive=KEEP_ALIVE_S,

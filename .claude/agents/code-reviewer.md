@@ -18,6 +18,8 @@ Read the task file and the diff; search the other docs when a finding needs one.
   unhandled errors, security holes, tests that pass without testing anything.
 - **Conventions:** breaks of `.claude/rules/` and `CLAUDE.md`, and of the code base's
   existing patterns: strict types, file layout, test placement.
+- **A refactor:** a comparison of answers is blind to error paths (a missing file, refused data, a
+  404, wrong input): read those first.
 
 Not your job: taste. "I would have done it differently" is not a finding; on an L task the
 tech lead judges the approach, at the same time as you. On an S or M task you are the only

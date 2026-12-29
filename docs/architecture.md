@@ -8,14 +8,14 @@ Cargo (live wiki, read only)
    v
    |  mp-data build         data/static/ + data/ids.json, checked, then swapped in
    v
-mp-api serve  (FastAPI, 127.0.0.1:8000)   reads data/static/ once at start
+mp-api serve  (FastAPI, 127.0.0.1:8000)   reads data/static/ at start and after each new build
    ^
    |  /api/*  (the browser, rewritten by Next)      server components (API_INTERNAL_URL)
    |
 Next.js site (127.0.0.1:3000)   proxy.ts (gate) -> pages, drawn per request, API answers kept in memory
 ```
 
-- **The data** is committed: the whole wiki, 8,729 games (D101). A new build is picked up by restarting the API.
+- **The data** is committed: the whole wiki, 8,729 games (D101). A running API takes a new build by itself (`api.md`).
 - **The API** is read only and in memory; it adds up what every page needs at start, and keeps each finished answer (`api.md`).
 - **The gate** (D108, D132) asks `/api/health` before every page: a missing address is a full 404, a broken API is a 503 "העמוד לא נטען", unless the answers are kept (`frontend.md`).
 - **Caching:** the API keeps its finished answers (D196); each web server keeps those it asked for, by `data_version`, 10 minutes, and uses them when the API is down (D132). Finished pages are the CDN's job later.

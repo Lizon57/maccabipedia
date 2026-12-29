@@ -13,7 +13,8 @@ A new dependency always gets one (`stack.md`). Otherwise it is one line where th
 | ID | Decision | Why | Rejected |
 |---|---|---|---|
 | D195 | **What an agent is given to read** (T123, owner, 2026-12-28): a short `CLAUDE.md` for everyone; rules in `.claude/rules/`, loaded by the path of the file that is opened; the workflow is a skill; D1 to D194 are an archive | 26 KB of rules reached every agent, mostly about code its task does not touch; most new rows were one page's choice | One big rules file; a skill per kind of rule (nobody calls it in the middle of a build); deleting old rows (code cites 53 of them) |
-| D196 | **The API keeps its finished answers in memory** (T124, 2026-12-28): 64 MB of bytes by address, for the life of the process; 16 pages at once 450 to 40 ms | One process builds one answer at a time, and the web server's kept answers (D132) are per server and lost at its restart. D183 stays: an answer cache does not help a first visit | More API processes (310 MB each); a separate cache server (one more thing to run); `data_version` as the `ETag` |
+| D196 | **The API keeps its finished answers in memory** (T124, 2026-12-28): 64 MB of bytes by address, for as long as their data is loaded; 16 pages at once 450 to 40 ms | One process builds one answer at a time, and the web server's kept answers (D132) are per server and lost at its restart. D183 stays: an answer cache does not help a first visit | More API processes (310 MB each); a separate cache server (one more thing to run); `data_version` as the `ETag` |
+| D197 | **Postgres answers with rows, and the Python rules stay the only rules** (T132, 2026-12-29): a Postgres store fills `Records` | A result needs awarded games and shoot-outs, every number counts official games only: `domain/` has these once | SQL views for the read side (`planning/schema/06_read_side.sql`): the same rules written twice and kept equal by hand |
 
 ## Open
 

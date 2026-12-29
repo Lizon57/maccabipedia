@@ -1,11 +1,13 @@
-"""The FastAPI app: wiring only (store loading, kept answers, routes, the 404 for bad path
-values)."""
+"""The FastAPI app: wiring only (store loading, the watch for new data, kept answers, routes, the
+404 for bad path values)."""
 
 import hashlib
 import json
+import threading
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from importlib.metadata import version
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Request
@@ -13,8 +15,9 @@ from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 
-from maccabipedia.api.answers import Answers, KeptAnswers
+from maccabipedia.api.answers import KeptAnswers, Loaded
 from maccabipedia.api.logs import RequestLog
+from maccabipedia.api.reload import DataWatch
 from maccabipedia.api.routes import get_store, router
 from maccabipedia.api.store.store import Store, load_store
 from maccabipedia.paths import default_data_dir
@@ -62,13 +65,30 @@ def spec_text(app: FastAPI) -> str:
     return json.dumps(app.openapi(), ensure_ascii=False, indent=2) + "\n"
 
 
-def create_app(load: Callable[[], Store], *, docs: bool = False) -> FastAPI:
+def create_app(
+    load: Callable[[], Store], *, docs: bool = False, watch: Path | None = None
+) -> FastAPI:
+    """``watch``: the data folder ``load`` reads. It is looked at while the app runs, and ``load``
+    is called again for new data."""
+
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        app.state.store = load()
-        app.state.answers = Answers()  # of this store's data: replaced together
+        app.state.loaded = Loaded(load())
         app.state.openapi_sha256 = hashlib.sha256(spec_text(app).encode("utf-8")).hexdigest()
+        stop = threading.Event()
+        app.state.watcher = None
+        if watch is not None:
+
+            def swap(store: Store) -> None:
+                app.state.loaded = Loaded(store)
+
+            app.state.watcher = DataWatch(
+                watch, load, lambda: app.state.loaded.store.data_version(), swap
+            )
+            # A daemon, not joined: a load under way does not hold back the stop.
+            threading.Thread(target=app.state.watcher.run, args=(stop,), daemon=True).start()
         yield
+        stop.set()
 
     app = FastAPI(
         title="MaccabiPedia API",

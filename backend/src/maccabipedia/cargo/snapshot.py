@@ -1,8 +1,9 @@
 """Config -> raw Cargo files (as Cargo returned them) + ``manifest.json``.
 
 Every season the wiki's games and titles tables list, each file counted against the wiki
-(docs: T12, T32), and the six ``api.php`` sources of ``sources.py`` (season pages, songs, title
-games, then the shared season tables, items and albums, which are asked for again on every run).
+(docs: T12, T32), and the ``api.php`` sources of ``sources.py``. A later run asks the wiki which
+pages changed: a season's file is fetched again when it holds one of them (or its count differs),
+every other file is asked for on every run.
 """
 
 import hashlib
@@ -10,17 +11,23 @@ import json
 import os
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from functools import partial
 from pathlib import Path
 from typing import Any
 
 from maccabipedia.cargo import config, guards, sources
-from maccabipedia.cargo.client import CargoClient, CargoError
+from maccabipedia.cargo.client import CargoClient, CargoError, wiki_timestamp
 from maccabipedia.cargo.sources import Job
 from maccabipedia.domain.season_slug import is_season_label, season_slug
 
 MANIFEST_VERSION = 1
+# Beside the manifest, not in it: a quiet export must leave the manifest's bytes (its hash is in
+# `static/`) as they are.
+LAST_EXPORT = "last_export.json"  # {"changes_from": ...}
+# Cargo writes its rows in a queue after an edit, so the next run asks from a little earlier.
+CARGO_DELAY = timedelta(hours=1)
+NO_CHANGES_FROM = timedelta(days=1)  # before `exported_at`, for a manifest without `changes_from`
 
 
 @dataclass
@@ -154,12 +161,6 @@ def _is_reusable(root: Path, job: Job, entry: dict[str, Any] | None) -> bool:
         return False
     if job.expected_rows is not None and entry["rows"] != job.expected_rows:
         return False
-    if (
-        job.source is not None
-        and job.source.same_query
-        and entry["query"] != _query_text(job, entry["fields"])
-    ):
-        return False  # other seasons, or another category, than last time
     return bool(hashlib.sha256(target.read_bytes()).hexdigest() == entry["sha256"])
 
 
@@ -189,33 +190,49 @@ def _is_exact(job: Job) -> bool:
     return job.expected_rows is not None or (job.source is not None and job.source.exact)
 
 
-def _always_asked(job: Job) -> bool:
-    """A shared source's file is asked for again on every run: an edited page shows in no row
-    count."""
-    return job.source is not None and job.source.shared
-
-
-def _fetch_again(
+def _fetch_file(
     client: CargoClient,
     job: Job,
+    fields: list[str],
     root: Path,
     known: dict[str, dict[str, Any]],
-    accept_fall: bool = False,
+    accept_fall: bool,
 ) -> bool:
-    """Ask for a file of a shared source again and write it only when its hash changed
-    (an edit of a page shows in no row count, so there is nothing cheaper to ask). Returns whether
-    it wrote."""
-    fields = _fields_of(client, job)
+    """Fetch a file, guard it, list it in ``known`` and write it only when its bytes changed.
+    Returns whether it wrote."""
     rows = _fetch(client, job, fields, root)
-    guards.guard_file(root, job, known.get(job.path), len(rows), accept_fall, exact=_is_exact(job))
+    guards.guard_file(  # before it is written
+        root, job, known.get(job.path), len(rows), accept_fall, exact=_is_exact(job)
+    )
     content = _dump(rows)
-    entry = _entry(job, fields, len(rows), content)
-    old, target = known.get(job.path), root / job.path
-    if old == entry and target.exists() and target.read_bytes() == content:
+    known[job.path] = _entry(job, fields, len(rows), content)
+    target = root / job.path
+    if target.exists() and target.read_bytes() == content:
         return False
     _write_atomic(target, content)
-    known[job.path] = entry
     return True
+
+
+def _holds(path: Path, page_ids: set[int]) -> bool:
+    """Whether a raw file has a row of one of these pages (a file that cannot be read is fetched
+    anyway, by its hash)."""
+    try:
+        rows = json.loads(path.read_text(encoding="utf-8"))
+    except OSError, ValueError:
+        return False
+    return any(int(row["_pageID"]) in page_ids for row in rows)
+
+
+def _changed_pages(client: CargoClient, since: str) -> set[int]:
+    """The pages changed since then; refuses a time the wiki's list no longer reaches."""
+    moment = datetime.fromisoformat(since)
+    oldest = client.oldest_change()
+    if moment < oldest:
+        raise CargoError(
+            f"the last export asks for changes since {since}, but the wiki lists them only since "
+            f"{wiki_timestamp(oldest)}: export with --refresh"
+        )
+    return client.changed_pages(moment)
 
 
 def run_only(
@@ -242,7 +259,9 @@ def run_only(
     tail = sources.shared_jobs()  # the order a full run lists them
     tail_paths = {job.path for job in tail}
     for job in chosen:
-        if _fetch_again(client, job, root, known, accept_fall):
+        before = known.get(job.path)
+        written = _fetch_file(client, job, _fields_of(client, job), root, known, accept_fall)
+        if written or known[job.path] != before:
             manifest["files"] = [e for e in manifest["files"] if e["path"] not in tail_paths] + [
                 known[tail_job.path] for tail_job in tail if tail_job.path in known
             ]
@@ -256,16 +275,17 @@ def run_only(
 def run(
     data_dir: Path, refresh: bool, client: CargoClient | None = None, accept_fall: bool = False
 ) -> None:
-    """Fetch missing raw files (all of them with ``refresh``) and write the manifest.
+    """Fetch what is missing or changed (everything with ``refresh``); keep the manifest.
 
-    A file is reused only when it exists, the old manifest lists it and the hash still
-    matches, so a second run fetches no file, it only asks the wiki which seasons it has and how
-    many rows (and a killed run, restarted, fetches only what it had not finished). The manifest
-    is saved after every fetched file (written, then renamed); it keeps the old entries of files
-    not reached yet.
+    A season's file (games, titles, players) is reused when the old manifest lists it, the hash
+    and the wiki's row count still match and none of its pages changed since ``changes_from``.
+    Every other file is asked for on every run: an edit shows in no row count. A file is written
+    only when its bytes changed. The manifest is saved after each file that changes it, so a
+    killed run resumes; it keeps the old entries of files not reached yet. It is written, and its
+    ``exported_at`` moved, only when a file changed, was added or dropped. Only a completed run
+    moves ``changes_from`` (``last_export.json``), to the wiki's clock at its start.
 
-    Takes every season the wiki lists and compares each file's rows with the wiki's
-    ``COUNT(*)``. It may write into the repo's ``data/``.
+    It may write into the repo's ``data/``.
 
     Two guards against a short answer from the wiki (T72), both off with ``accept_fall``: the
     seasons discovery lists against the old manifest's, before any file or the manifest changes
@@ -274,18 +294,42 @@ def run(
     client = client or CargoClient()
     root = data_dir / "raw" / "cargo"
     manifest_path = root / "manifest.json"
+    last_path = root / LAST_EXPORT
     old_files: dict[str, dict[str, Any]] = {}
+    since: str | None = None  # none for a first export: there is nothing to compare with
+    exported_at = datetime.now(UTC).isoformat(timespec="seconds")
     if manifest_path.exists():
         old = json.loads(manifest_path.read_text(encoding="utf-8"))
         old_files = {entry["path"]: entry for entry in old["files"]}
+        # A killed run keeps the old `exported_at`: without `last_export.json` it says what to ask.
+        exported_at = old["exported_at"]
+        if last_path.exists():
+            since = json.loads(last_path.read_text(encoding="utf-8"))["changes_from"]
+        else:
+            since = wiki_timestamp(datetime.fromisoformat(exported_at) - NO_CHANGES_FROM)
 
+    started = wiki_timestamp(client.wiki_time() - CARGO_DELAY)
     plan = discover(client)
     guards.check_plan(old_files, plan, accept_fall)
+    changed = _changed_pages(client, since) if since and not refresh else set()
     all_jobs = jobs(plan)
     known: dict[str, dict[str, Any]] = dict(old_files)  # path -> entry, updated as files finish
 
     job_paths = {job.path for job in all_jobs}
     gone = [path for path in old_files if path not in job_paths]  # seasons the wiki lost
+    players_of = {j.ids_from: j.path for j in all_jobs if j.ids_from}  # games file -> players
+    touched = {
+        job.path
+        for job in all_jobs
+        if changed and job.season is not None and not job.ids_from
+        if _holds(root / job.path, changed)
+    }
+    touched |= {players_of[path] for path in touched if path in players_of}
+    if since and not refresh:
+        print(
+            f"{len(changed)} pages changed since {since}: {len(touched)} season files hold them",
+            flush=True,
+        )
 
     def save(*, completed: bool = False) -> None:
         # The jobs' entries in job order: finished ones, and old ones not reached yet. The files
@@ -294,51 +338,47 @@ def run(
         entries = [known[job.path] for job in all_jobs if job.path in known]
         if not completed:
             entries.extend(old_files[path] for path in gone)
-        _write_atomic(
-            manifest_path,
-            _dump(
-                {
-                    "manifest_version": MANIFEST_VERSION,
-                    "exporter": config.USER_AGENT,
-                    "exported_at": datetime.now(UTC).isoformat(timespec="seconds"),
-                    "files": entries,
-                }
-            ),
+        stamp = exported_at
+        if completed and entries != list(old_files.values()):
+            stamp = datetime.now(UTC).isoformat(timespec="seconds")
+        content = _dump(
+            {
+                "manifest_version": MANIFEST_VERSION,
+                "exporter": config.USER_AGENT,
+                "exported_at": stamp,
+                "files": entries,
+            }
         )
+        if not manifest_path.exists() or manifest_path.read_bytes() != content:
+            _write_atomic(manifest_path, content)
 
     fields_cache: dict[str, list[str]] = {}
-    players_of = {j.ids_from: j.path for j in all_jobs if j.ids_from}  # games file -> players
-    fetched = 0
+    rewritten = 0
     for number, job in enumerate(all_jobs, start=1):
-        if _always_asked(job):  # asked for again, written when it changed
-            if _fetch_again(client, job, root, known, accept_fall):
-                fetched += 1
-                save()
-                print(
-                    f"[{number}/{len(all_jobs)}] {job.path}: {known[job.path]['rows']} rows",
-                    flush=True,
-                )
-            continue
-        if not refresh and _is_reusable(root, job, known.get(job.path)):
+        if (
+            job.season is not None
+            and not refresh
+            and job.path not in touched
+            and _is_reusable(root, job, known.get(job.path))
+        ):
             continue
         if job.table not in fields_cache:
             fields_cache[job.table] = _fields_of(client, job)
-        fields = fields_cache[job.table]
-        rows = _fetch(client, job, fields, root)
-        guards.guard_file(  # before it is written
-            root, job, known.get(job.path), len(rows), accept_fall, exact=_is_exact(job)
-        )
-        content = _dump(rows)
-        _write_atomic(root / job.path, content)
-        fetched += 1
-        known[job.path] = _entry(job, fields, len(rows), content)
+        before = known.get(job.path)
+        written = _fetch_file(client, job, fields_cache[job.table], root, known, accept_fall)
         if job.path in players_of:  # its players file is out of date: unlist it before saving
             known.pop(players_of[job.path], None)
-        save()
-        print(f"[{number}/{len(all_jobs)}] {job.path}: {len(rows)} rows", flush=True)
+        if written or known[job.path] != before:
+            save()
+        if written:
+            rewritten += 1
+            print(
+                f"[{number}/{len(all_jobs)}] {job.path}: {known[job.path]['rows']} rows",
+                flush=True,
+            )
 
-    # Every fetch already saved; a run that fetched nothing leaves an existing manifest alone.
     # The completed run drops the lost seasons (an accepted fall), or the next run would stop on
-    # the same fall again.
-    if gone or (not fetched and not manifest_path.exists()):
-        save(completed=True)
+    # the same fall again, and moves `changes_from`, fetched or not.
+    save(completed=True)
+    _write_atomic(last_path, _dump({"changes_from": started}))
+    print(f"{rewritten} files rewritten, {client.request_count} requests", flush=True)

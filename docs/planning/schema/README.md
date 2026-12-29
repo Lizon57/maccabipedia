@@ -14,7 +14,7 @@ the `oren-playground` branch (2026-11-23). In this repo the schema is grown bric
 | `03_sport_facts.sql` | football events, basketball and volleyball player lines, achievements |
 | `04_collections.sql` | kits, songs, tifos, books, stickers, scarves, memorials |
 | `05_content_media.sql` | slugs (URLs), media files and links, users, revisions, search |
-| `06_read_side.sql` | precomputed stats views, refreshed on every write |
+| `06_read_side.sql` | **dropped (D197)**: precomputed stats views; its results ignore awarded games and shoot-outs |
 | `07_jobs.sql` | the job queue (added in M1) |
 
 ## Changes since the draft (T01, D58–D63)

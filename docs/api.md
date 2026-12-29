@@ -5,7 +5,8 @@ Code in `backend/src/maccabipedia/api/`. The contract is the committed `backend/
 ## Run
 
 - `mp-api serve` loads the data folder after `check_files` (manifest, format version, hashes, and that every table has its files; not the row rules, D112), then works out each official game's appearances (D183). Start about 12 s, memory about 310 MB (whole wiki, 2026-12-28), and up to 64 MB of kept answers; both grow with the games. What was loaded is frozen (`gc.freeze`), or a full memory clean-up stops the API for half a second.
-- A changed or missing file, one that does not fit its model, or a missing `static/` stops the start, one line per problem naming the file.
+- **New data while it runs** (T132, `api/reload.py`): `mp-api serve` looks at `static/manifest.json` every 3 s and, when it changed and stayed so for two looks, loads it in a thread and swaps: 12 s from the build to the site. The web server then drops its own kept answers by the new `data_version`. Refused data is one error line and the old stays up, until the manifest changes again; a file that could not be read is tried again. **Cost:** memory goes to about 570 MB and stays there (room for two loads); during a load the slowest answer takes 0.3 to 0.6 s, and one stop of up to 0.8 s follows the swap.
+- At the start, a changed or missing file, one that does not fit its model, or a missing `static/` stops the start, one line per problem naming the file.
 - `/docs`, `/redoc` and `/openapi.json` are 404 unless `--docs` (a flag, so no setting leaks in; the dev loop passes it; the contract hash is the same both ways). The API sends `nosniff` and no `server` header itself (D149).
 - **After a schema change** (a model or route edit): `uv run mp-api openapi` in `backend/`, then `pnpm api:types` in `frontend/`. Until then the site's gate shows the 503 page. A test fails on drift (D12).
 - Importing `maccabipedia.api.cli` loads neither `maccabipedia.cli`, `cargo` nor anything of `dataset` (a test).
@@ -49,7 +50,7 @@ One request per page (D65). `<sport>` below stands for `/api/sports/{sport}`.
 ## Kept answers and cache headers (T124, D196)
 
 - Every 200 under `/api/` is kept as finished bytes by its address (`answers.py`, 64 MB, least recently used out): a second ask reaches neither route nor store. **Not kept:** health, and games (2 ms each, 8,729 of them would push out the slow ones).
-- **Kept as long as the process:** the data cannot change while it runs. Whoever swaps the store (T132) replaces `app.state.answers` with it.
+- **Kept as long as their data:** the store and its kept answers are one object (`Loaded`), taken once a request and replaced whole.
 - **`ETag`** is a hash of the bytes, not `data_version`: the same data under changed code is another answer. Browsers and a CDN may keep an answer 60 s, then ask with `If-None-Match` (304). Health and every error are `no-store`.
 - `HEAD` answers as `GET` without the body (uptime monitors).
 

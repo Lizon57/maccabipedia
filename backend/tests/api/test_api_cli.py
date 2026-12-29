@@ -1,12 +1,14 @@
 """mp-api argument parsing and `openapi` / `openapi --check` (on temp files only)."""
 
 import gc
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 import pytest
 
 from maccabipedia.api.cli import KEEP_ALIVE_S, main, make_parser, openapi_text
+from maccabipedia.api.store.store import Store
 
 
 @pytest.fixture(autouse=True)
@@ -43,7 +45,7 @@ def test_serve_keeps_idle_connections_for_an_hour(
 ) -> None:
     calls: list[dict[str, Any]] = []
     monkeypatch.setattr("maccabipedia.api.cli.load_store", lambda _data_dir: object())
-    monkeypatch.setattr("maccabipedia.api.cli.create_app", lambda _store, *, docs: "app")
+    monkeypatch.setattr("maccabipedia.api.cli.create_app", lambda _load, **_options: "app")
     configured: list[bool] = []
     monkeypatch.setattr("maccabipedia.api.cli.configure_logging", lambda: configured.append(True))
     monkeypatch.setattr("uvicorn.run", lambda app, **kwargs: calls.append({"app": app, **kwargs}))
@@ -69,7 +71,8 @@ def test_serve_docs_flag_reaches_the_app(monkeypatch: pytest.MonkeyPatch, tmp_pa
     made: list[bool] = []
     monkeypatch.setattr("maccabipedia.api.cli.load_store", lambda _data_dir: object())
 
-    def fake_create_app(_store: object, *, docs: bool) -> str:
+    def fake_create_app(_load: object, *, docs: bool, watch: Path) -> str:
+        assert watch == tmp_path
         made.append(docs)
         return "app"
 
@@ -95,3 +98,25 @@ def test_a_failed_load_leaves_the_memory_clean_up_on(
     assert main(["serve", "--data-dir", str(tmp_path)]) == 1
     assert during == [False]
     assert gc.isenabled()
+
+
+def test_serve_hands_the_first_load_over_and_loads_again_after(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    loads: list[object] = []
+
+    def load(_data_dir: Path) -> object:
+        loads.append(object())
+        return loads[-1]
+
+    handed: list[Callable[[], Store]] = []
+    monkeypatch.setattr("maccabipedia.api.cli.load_store", load)
+    monkeypatch.setattr(
+        "maccabipedia.api.cli.create_app", lambda given, **_options: handed.append(given)
+    )
+    monkeypatch.setattr("maccabipedia.api.cli.configure_logging", lambda: None)
+    monkeypatch.setattr("uvicorn.run", lambda app, **kwargs: None)
+    assert main(["serve", "--data-dir", str(tmp_path)]) == 0
+    assert len(loads) == 1  # before the server starts, so bad data stops the command
+    assert handed[0]() is loads[0]
+    assert handed[0]() is loads[1]

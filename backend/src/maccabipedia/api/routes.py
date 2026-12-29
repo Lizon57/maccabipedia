@@ -5,6 +5,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Request
 
+from maccabipedia.api.answers import Loaded
 from maccabipedia.api.schemas.common import SEASON_SLUG_PATTERN
 from maccabipedia.api.schemas.game import GameDetail
 from maccabipedia.api.schemas.leaders import LeaderFull, LeaderKindName
@@ -46,9 +47,9 @@ router = APIRouter(prefix="/api", dependencies=[Depends(_one_address)])
 
 
 def get_store(request: Request) -> Store:
-    """The dependency every route uses; the store is set by the app's lifespan."""
-    store: Store = request.app.state.store
-    return store
+    """The dependency every route uses: the store of the data this request began with."""
+    loaded: Loaded = request.state.loaded
+    return loaded.store
 
 
 StoreDep = Annotated[Store, Depends(get_store)]

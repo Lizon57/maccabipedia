@@ -4,7 +4,7 @@
 
 - **Priority:** 1 = next, agreed by the tech lead and product manager. **Owner:** product or tech. **Need:** must / should / nice. **Effort:** S (a day) / M (a few days) / L (a week+).
 - **Parked:** `roadmap-parked.md`, in order; the first return at the next refill.
-- **Health review** every 3 finished tasks. Last: with T129, 2026-12-28 (before it the whole-repo review, from which T121 to T133 come); the next one after T132.
+- **Health review** every 3 finished tasks. Last: with T132, 2026-12-29 (its findings: T133, T92, T67); T121 to T133 come from the whole-repo review of 2026-12-28. The next one after the third task from here.
   - Left open and dropped, to revisit: `roadmap/dropped.md`.
   - Open owner decisions: O3, is the API public (if not, let through only the paths our pages ask for: today the full leaders lists, opponents' and players'); with T67.
 
@@ -26,8 +26,8 @@ Agreed with the owner, in this order, before the open list (which is not refille
 | T140 | A gate that repeats only what changed (from the health review) | S | done 2026-12-28 |
 | T130 | Closed parts of a page sent as data, measured first | M | done 2026-12-29 |
 | T131 | Back-end structure: read model outside the store, table registry, no fake store | L | done 2026-12-29 |
-| T132 | New data without a restart; needs T131 | M | in progress |
-| T133 | Name index for search; repo tools in a root `scripts/` | M | open |
+| T132 | New data without a restart; needs T131 | M | done 2026-12-29 |
+| T133 | Name index for search; repo tools in a root `scripts/` | M | in progress |
 
 ## Open
 

@@ -5,6 +5,7 @@ import json
 import re
 import urllib.parse
 from collections.abc import Mapping
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -33,6 +34,11 @@ class FakeWiki:
         self.squad_text = "<noinclude>doc</noinclude>א, ב<br />"  # each squad template (T44)
         self._seen: set[str] = set()
         # the template pages of the season tables (T78): three, listed two at a time
+        # its clock, the changes it lists (page ID, time) and the oldest entry it still keeps
+        self.now = "2026-12-29T12:00:00Z"
+        self.changes: list[tuple[int, str]] = []
+        self.seconds_a_request = 0  # how far the clock moves at every request
+        self.oldest = "2026-10-01T00:00:00Z"
         self.table_ids = [6001, 6002, 6003]
         self.table_text = "v1"
         # the file pages of the items (T57): three a prefix, listed two at a time
@@ -67,7 +73,12 @@ class FakeWiki:
                     {"_pageID": str(page_id), "PlayerName": f"p{n}"} for n in range(2)
                 )
             # a titles-only season (no games), and one single-year season sent as a number
-            self._seasons(sport.achievements_table, {"1937": 1, "1976/77": 2, "1943/44": 1})
+            titles = self._seasons(
+                sport.achievements_table, {"1937": 1, "1976/77": 2, "1943/44": 1}
+            )
+            for title in titles:
+                page = str(4000 + config.SPORTS.index(sport))
+                title["_pageID"], title["_pageName"] = page, "season page"
             for table in sport.lookup_tables:
                 self.tables[table] = [{"Name": "a", "_pageID": "1"}, {"Name": "b", "_pageID": "2"}]
             self.tables[sport.profiles_table] = [
@@ -102,6 +113,29 @@ class FakeWiki:
             reply["continue"] = {"gapcontinue": str(start + 2), "continue": "gapcontinue||"}
         return Response(200, "application/json; charset=utf-8", json.dumps(reply).encode())
 
+    def _recent_changes(self, query: dict[str, str]) -> Response:
+        """``list=recentchanges``: newest first down to ``rcend``, two a request."""
+        assert query["rctype"] == "edit|new|log"
+        if query.get("rcdir") == "newer":
+            self.log.append({"kind": "oldest", "table": "changes", "where": ""})
+            found: list[dict[str, Any]] = [{"type": "edit", "timestamp": self.oldest}]
+            reply: dict[str, Any] = {"query": {"recentchanges": found}}
+        else:
+            self.log.append({"kind": "changes", "table": "changes", "where": query["rcend"]})
+            listed = sorted(
+                ((when, page_id) for page_id, when in self.changes if when >= query["rcend"]),
+                reverse=True,
+            )
+            start = int(query.get("rccontinue", "0"))
+            found = [
+                {"type": "edit", "pageid": page_id, "timestamp": when}
+                for when, page_id in listed[start : start + 2]
+            ]
+            reply = {"query": {"recentchanges": found}}
+            if start + 2 < len(listed):
+                reply["continue"] = {"rccontinue": str(start + 2), "continue": "-||"}
+        return Response(200, "application/json; charset=utf-8", json.dumps(reply).encode())
+
     def _seasons(self, table: str, counts: Mapping[str, int]) -> list[dict[str, Any]]:
         rows: list[dict[str, Any]] = []
         for label, count in counts.items():
@@ -116,9 +150,17 @@ class FakeWiki:
 
     def __call__(self, url: str, headers: Mapping[str, str], timeout: float) -> Response:
         self.agents.add(headers["User-Agent"])
+        clock = datetime.fromisoformat(self.now) + timedelta(seconds=self.seconds_a_request)
+        self.now = clock.strftime("%Y-%m-%dT%H:%M:%SZ")
         query = {
             k: v[0] for k, v in urllib.parse.parse_qs(urllib.parse.urlsplit(url).query).items()
         }
+        if query.get("meta") == "siteinfo":  # api.php: the wiki's clock
+            self.log.append({"kind": "clock", "table": "changes", "where": ""})
+            body_of_time = {"query": {"general": {"time": self.now}}}
+            return Response(200, "application/json", json.dumps(body_of_time).encode())
+        if query.get("list") == "recentchanges":
+            return self._recent_changes(query)
         if query.get("list") == "allcategories":  # api.php: every category, in pages of two
             self.log.append({"kind": "categories", "table": "albums", "where": ""})
             assert query["acprop"] == "size" and query["aclimit"] == "500"
@@ -253,6 +295,20 @@ class FakeWiki:
         return rows
 
 
+SEASON_TABLES_OF_A_SEASON = {
+    table
+    for sport in config.SPORTS
+    for table in (sport.games_table, sport.achievements_table, sport.players_table)
+}
+
+
+def season_exports(wiki: FakeWiki) -> list[tuple[str, str]]:
+    """The rows asked of a per-season file: every other file is asked for on every run."""
+    return [
+        (r["table"], r["where"]) for r in wiki.exports() if r["table"] in SEASON_TABLES_OF_A_SEASON
+    ]
+
+
 def client_for(wiki: FakeWiki, sleeps: list[float] | None = None) -> CargoClient:
     record = sleeps if sleeps is not None else []
     return CargoClient(wiki, sleep=record.append)
@@ -330,7 +386,7 @@ def test_refresh_fetches_every_file_again(tmp_path: Path) -> None:
     snapshot.run(tmp_path, False, client_for(first))
     plain = FakeWiki()
     snapshot.run(tmp_path, False, client_for(plain))
-    assert not plain.exports()  # nothing is out of date
+    assert not season_exports(plain)  # nothing is out of date
     forced = FakeWiki()
     snapshot.run(tmp_path, True, client_for(forced))
     again = {(r["table"], r["where"]) for r in forced.exports()}
@@ -398,24 +454,24 @@ def test_the_manifest_is_saved_after_every_file_and_a_restart_does_not_refetch(
     resumed = FakeWiki()
     snapshot.run(tmp_path, False, client_for(resumed))
     fetched_tables = {r["table"] for r in resumed.exports()}
-    assert not fetched_tables & {"Football_Games", "Achievements", "Games_Events", "Opponents"}
+    assert not fetched_tables & {"Football_Games", "Achievements", "Games_Events"}
     assert "Basketball_Games" in fetched_tables
     full = {f["path"] for f in manifest_of(tmp_path)["files"]}
     assert len(full) == 3 * 15 + 2 + 1 + 4 + 1 + 1
     assert finished < full
 
-    again = FakeWiki()  # a third run: only discovery, nothing fetched
+    again = FakeWiki()  # a third run: no season file is fetched
     snapshot.run(tmp_path, False, client_for(again))
-    assert not again.exports()
+    assert not season_exports(again)
 
 
 def test_a_listed_file_with_another_hash_is_fetched_again(tmp_path: Path) -> None:
     snapshot.run(tmp_path, False, client_for(FakeWiki()))
-    damaged = tmp_path / "raw" / "cargo" / "lookups" / "f_opponents.json"
+    damaged = tmp_path / "raw" / "cargo" / "achievements" / "f_achievements" / "1976-77.json"
     damaged.write_text("[]", encoding="utf-8")
     wiki = FakeWiki()
     snapshot.run(tmp_path, False, client_for(wiki))
-    assert [r["table"] for r in wiki.exports()] == ["Opponents"]
+    assert season_exports(wiki) == [("Achievements", "Season='1976/77'")]
     assert len(json.loads(damaged.read_text(encoding="utf-8"))) == 2
 
 
@@ -465,7 +521,7 @@ def test_a_file_the_wiki_has_changed_since_is_fetched_again_with_its_players(
     rows = {f["path"]: f["rows"] for f in manifest_of(tmp_path)["files"]}
     assert rows["games/f_games/1937.json"] == 3
     assert rows["players/f_players/1937.json"] == 5
-    assert not {r["table"] for r in changed.exports()} - {"Football_Games", "Games_Events"}
+    assert {table for table, _ in season_exports(changed)} == {"Football_Games", "Games_Events"}
 
 
 def test_a_games_file_deleted_by_hand_takes_its_players_file_with_it(tmp_path: Path) -> None:
@@ -475,7 +531,7 @@ def test_a_games_file_deleted_by_hand_takes_its_players_file_with_it(tmp_path: P
     snapshot.run(tmp_path, False, client_for(wiki))
     assert [r["where"] for r in wiki.exports("Football_Games")] == ["Season='1937'"]
     assert player_where(wiki) == ["_pageID IN (101,102)"]  # listed, hash fine, still refetched
-    assert {r["table"] for r in wiki.exports()} == {"Football_Games", "Games_Events"}
+    assert {table for table, _ in season_exports(wiki)} == {"Football_Games", "Games_Events"}
 
 
 def test_a_run_killed_between_a_games_file_and_its_players_leaves_the_players_unlisted(
@@ -498,9 +554,7 @@ def test_a_run_killed_between_a_games_file_and_its_players_leaves_the_players_un
     third = FakeWiki()
     third.tables = changed.tables
     snapshot.run(tmp_path, False, client_for(third))
-    assert [(r["table"], r["where"]) for r in third.exports()] == [
-        ("Games_Events", "_pageID IN (101,102,9999)")
-    ]
+    assert season_exports(third) == [("Games_Events", "_pageID IN (101,102,9999)")]
     rows = {f["path"]: f["rows"] for f in manifest_of(tmp_path)["files"]}
     assert rows["players/f_players/1937.json"] == 5
 
@@ -525,7 +579,7 @@ def test_season_pages_are_fetched_for_basketball_and_volleyball_only(tmp_path: P
     assert not any("f_season_pages" in f["path"] for f in manifest["files"])  # football: none
 
 
-def test_title_games_are_one_file_a_sport_and_fetched_again_when_the_category_changes(
+def test_title_games_are_one_file_a_sport_asked_for_on_every_run(
     tmp_path: Path,
 ) -> None:
     wiki = FakeWiki()
@@ -539,25 +593,18 @@ def test_title_games_are_one_file_a_sport_and_fetched_again_when_the_category_ch
     assert [r["where"] for r in wiki.log if r["kind"] == "category"] == [
         f"קטגוריה:משחקי זכייה בתואר ({name})" for name in ("כדורגל", "כדורסל", "כדורעף")
     ]
+    path = tmp_path / "raw" / "cargo" / "lookups" / "v_title_games.json"
+    before = path.stat().st_mtime_ns
     again = FakeWiki()
     snapshot.run(tmp_path, False, client_for(again))
-    assert not [r for r in again.log if r["kind"] == "category"]
-    path = tmp_path / "raw" / "cargo" / "manifest.json"
-    manifest = json.loads(path.read_text(encoding="utf-8"))
-    for item in manifest["files"]:
-        if item["path"] == "lookups/v_title_games.json":
-            item["query"] = "another category"
-    path.write_text(json.dumps(manifest), encoding="utf-8")
-    renamed = FakeWiki()
-    snapshot.run(tmp_path, False, client_for(renamed))
-    assert [r["table"] for r in renamed.log if r["kind"] == "category"] == ["title_games"]
+    assert len([r for r in again.log if r["kind"] == "category"]) == 3
+    assert path.stat().st_mtime_ns == before  # not written: the same bytes
 
 
-def test_season_pages_are_fetched_again_only_when_the_seasons_change(tmp_path: Path) -> None:
+def test_season_pages_are_asked_for_on_every_run_with_the_seasons_of_the_day(
+    tmp_path: Path,
+) -> None:
     snapshot.run(tmp_path, False, client_for(FakeWiki()))
-    same = FakeWiki()
-    snapshot.run(tmp_path, False, client_for(same))
-    assert not [r for r in same.log if r["kind"] == "pages" and r["table"] == "season_pages"]
     grown = FakeWiki()  # the wiki gained a season with games in basketball
     grown.tables["Basketball_Games"].append(
         {"Season": "2000/01", "Opponent": "x", "_pageID": "9999", "_pageName": "new"}
@@ -567,7 +614,7 @@ def test_season_pages_are_fetched_again_only_when_the_seasons_change(tmp_path: P
     )
     snapshot.run(tmp_path, False, client_for(grown))
     pages = [r["where"] for r in grown.log if r["kind"] == "pages" and r["table"] == "season_pages"]
-    assert len(pages) == 1 and "כדורסל:עונת 2000/01" in pages[0]
+    assert len(pages) == 2 and "כדורסל:עונת 2000/01" in pages[0]
 
 
 def test_a_season_page_that_comes_back_under_another_title_stops_the_export(
@@ -1340,3 +1387,168 @@ def test_a_squad_list_that_cannot_be_read_stops_the_export(
     with pytest.raises(CargoError, match=message):
         snapshot.run(tmp_path, False, client_for(wiki))
     assert not (tmp_path / "raw/cargo/lookups/current_squads.json").exists()
+
+
+# --- the pages changed since the last export (T132) ------------------------------------------
+
+
+def rows_of(data_dir: Path, path: str) -> list[dict[str, Any]]:
+    text = (data_dir / "raw" / "cargo" / path).read_text(encoding="utf-8")
+    return json.loads(text)  # type: ignore[no-any-return]
+
+
+def changes_from(data_dir: Path) -> str:
+    path = data_dir / "raw" / "cargo" / "last_export.json"
+    return str(json.loads(path.read_text(encoding="utf-8"))["changes_from"])
+
+
+def test_a_quiet_export_leaves_the_manifest_byte_for_byte_and_moves_only_the_time(
+    tmp_path: Path,
+) -> None:
+    first = FakeWiki()
+    snapshot.run(tmp_path, False, client_for(first))
+    before = raw_tree(tmp_path)
+    quiet = FakeWiki()
+    quiet.now = "2026-12-30T12:00:00Z"
+    # an edit that shows in no row: the games file is fetched, the same bytes, and its players
+    quiet.changes = [(101, "2026-12-30T08:00:00Z")]
+    snapshot.run(tmp_path, False, client_for(quiet))
+    assert season_exports(quiet)
+    after = raw_tree(tmp_path)
+    assert after["manifest.json"] == before["manifest.json"]
+    assert [name for name in after if after[name] != before[name]] == ["last_export.json"]
+    assert changes_from(tmp_path) == "2026-12-30T11:00:00Z"
+
+
+def test_an_edited_game_player_line_and_title_are_found_by_a_plain_export(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    snapshot.run(tmp_path, False, client_for(FakeWiki()))
+    wiki = FakeWiki()
+    wiki.now = "2026-12-30T12:00:00Z"
+    football, basketball = config.SPORTS[0], config.SPORTS[1]
+    game = next(r for r in wiki.tables[football.games_table] if r["Season"] == 1937)
+    game["Opponent"] = "edited"
+    other = next(r for r in wiki.tables[basketball.games_table] if r["Season"] == "1966/68")
+    line = next(
+        r for r in wiki.tables[basketball.players_table] if r["_pageID"] == other["_pageID"]
+    )
+    line["PlayerName"] = "edited"
+    for row in wiki.tables["Volleyball_Achievements"]:
+        if row["Season"] == 1937:
+            row["Opponent"] = "edited"
+    pages = (int(game["_pageID"]), int(other["_pageID"]), 4002, 31337)  # the last: in no file
+    wiki.changes = [(page, "2026-12-30T08:00:00Z") for page in pages]  # three answers of two
+    wiki.changes.append((101 + 1, "2026-12-29T10:59:59Z"))  # before `changes_from`: not listed
+    capsys.readouterr()
+    snapshot.run(tmp_path, False, client_for(wiki))
+
+    assert [r["where"] for r in wiki.log if r["kind"] == "changes"] == ["2026-12-29T11:00:00Z"] * 2
+    out = capsys.readouterr().out
+    # 1 games + 1 players (football), 1 + 1 (basketball), the 3 titles files of the season page
+    assert "4 pages changed since 2026-12-29T11:00:00Z: 7 season files hold them" in out
+    assert {table for table, _ in season_exports(wiki)} == {
+        "Football_Games",
+        "Games_Events",
+        "Basketball_Games",
+        "Basketball_Player_Game_Events_Summary",
+        "Volleyball_Achievements",
+    }
+    assert rows_of(tmp_path, "games/f_games/1937.json")[0]["Opponent"] == "edited"
+    edited = rows_of(tmp_path, "players/b_players/1966-68.json")
+    assert [r["PlayerName"] for r in edited] == ["edited", "p1"]
+    assert rows_of(tmp_path, "achievements/v_achievements/1937.json")[0]["Opponent"] == "edited"
+    assert "3 files rewritten" in out  # an edit that shows in no row rewrites nothing
+    assert changes_from(tmp_path) == "2026-12-30T11:00:00Z"
+
+
+def test_only_a_completed_run_moves_changes_from_and_a_quiet_one_does(tmp_path: Path) -> None:
+    snapshot.run(tmp_path, False, client_for(FakeWiki()))
+    assert changes_from(tmp_path) == "2026-12-29T11:00:00Z"  # an hour before
+
+    killed = FakeWiki()
+    killed.now = "2026-12-30T12:00:00Z"
+    killed.changes = [(101, "2026-12-30T08:00:00Z")]
+    killed.kill_on_table = "Games_Events"
+    with pytest.raises(Killed):
+        snapshot.run(tmp_path, False, client_for(killed))
+    assert changes_from(tmp_path) == "2026-12-29T11:00:00Z"
+
+    quiet = FakeWiki()
+    quiet.now = "2026-12-31T12:00:00Z"
+    snapshot.run(tmp_path, False, client_for(quiet))
+    assert changes_from(tmp_path) == "2026-12-31T11:00:00Z"
+
+
+def test_changes_from_is_an_hour_before_the_start_of_the_run_not_its_end(tmp_path: Path) -> None:
+    wiki = FakeWiki()
+    wiki.seconds_a_request = 60  # the clock is read by the first request: 12:01
+    snapshot.run(tmp_path, False, client_for(wiki))
+    assert wiki.now > "2026-12-29T13:00:00Z"
+    assert changes_from(tmp_path) == "2026-12-29T11:01:00Z"
+
+
+def test_a_refresh_writes_the_time_too(tmp_path: Path) -> None:
+    snapshot.run(tmp_path, False, client_for(FakeWiki()))
+    wiki = FakeWiki()
+    wiki.now = "2026-12-30T12:00:00Z"
+    snapshot.run(tmp_path, True, client_for(wiki))
+    assert changes_from(tmp_path) == "2026-12-30T11:00:00Z"
+
+
+def test_exported_at_moves_after_an_export_that_changed_a_file(tmp_path: Path) -> None:
+    snapshot.run(tmp_path, False, client_for(FakeWiki()))
+    path = tmp_path / "raw/cargo/manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    manifest["exported_at"] = "2026-12-20T10:00:00+00:00"
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    wiki = FakeWiki()
+    wiki.tables["Opponents"][0]["Name"] = "edited"
+    snapshot.run(tmp_path, False, client_for(wiki))
+    assert manifest_of(tmp_path)["exported_at"] > "2026-12-20T10:00:00+00:00"
+
+
+def test_without_the_time_file_the_export_asks_from_a_day_before_and_a_killed_run_keeps_it(
+    tmp_path: Path,
+) -> None:
+    snapshot.run(tmp_path, False, client_for(FakeWiki()))
+    last = tmp_path / "raw/cargo/last_export.json"
+    last.unlink()
+    path = tmp_path / "raw/cargo/manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    manifest["exported_at"] = "2026-12-20T10:00:00+00:00"
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    killed = FakeWiki()
+    killed.changes = [(101, "2026-12-19T10:00:01Z")]
+    killed.tables["Football_Games"][0]["Opponent"] = "edited"  # saved before the kill
+    killed.kill_on_table = "Games_Events"
+    with pytest.raises(Killed):
+        snapshot.run(tmp_path, False, client_for(killed))
+    assert [r["where"] for r in killed.log if r["kind"] == "changes"] == ["2026-12-19T10:00:00Z"]
+    assert not last.exists()
+    assert manifest_of(tmp_path)["exported_at"] == "2026-12-20T10:00:00+00:00"
+
+
+def test_a_time_the_wiki_no_longer_lists_stops_the_export_and_names_refresh(
+    tmp_path: Path,
+) -> None:
+    snapshot.run(tmp_path, False, client_for(FakeWiki()))
+    before = raw_tree(tmp_path)
+    wiki = FakeWiki()
+    wiki.oldest = "2026-12-29T11:00:01Z"
+    with pytest.raises(CargoError, match="--refresh"):
+        snapshot.run(tmp_path, False, client_for(wiki))
+    assert raw_tree(tmp_path) == before
+    wiki.log.clear()
+    snapshot.run(tmp_path, True, client_for(wiki))
+    assert not [r for r in wiki.log if r["kind"] in ("changes", "oldest")]
+
+
+def test_the_changed_pages_skip_log_entries_of_no_page() -> None:
+    def opener(url: str, headers: object, timeout: float) -> Response:
+        entries = [{"type": "log", "pageid": 0}, {"type": "log"}, {"type": "edit", "pageid": 5}]
+        body = {"query": {"recentchanges": entries}}
+        return Response(200, "application/json", json.dumps(body).encode())
+
+    client = CargoClient(opener, sleep=lambda _: None)
+    assert client.changed_pages(datetime(2026, 12, 29, tzinfo=UTC)) == {5}

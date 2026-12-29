@@ -29,7 +29,8 @@ Everything else in `data/` is committed. Commands: `backend/CLAUDE.md`. `--data-
 
 ## The whole wiki (D100, D101)
 
-- **Export:** always every season: each games and titles table is asked for its seasons and counts; a label that is not `YYYY` / `YYYY/YY` stops it. It may write into the repo's `data/`. The manifest is saved after every file, so a killed run resumes; a file whose count differs from `COUNT(*)` is refetched.
+- **Export:** always every season: each games and titles table is asked for its seasons and counts; a label that is not `YYYY` / `YYYY/YY` stops it. It may write into the repo's `data/`. The manifest is saved after every file that changes it, so a killed run resumes.
+- **What a plain export fetches (T132):** a season's file when its count differs from `COUNT(*)` or it holds a page the wiki lists as changed since the last completed export (`recentchanges`, which goes back 90 days; older: `--refresh`), and every other file, written only when its bytes changed. The time is in `raw/cargo/last_export.json`, less an hour, because Cargo writes its rows after the edit. A quiet export changes only that file. **It belongs to the raw data:** commit them together, and whoever throws an export away throws it away too, or the edits between are never asked for. **Blind to an edited template** that changes many pages' rows: `--refresh`. Measured: 3 days with 3,900 changed pages 16 minutes, a quiet one 4.
 - **Export guards (T72, D163):** a short answer (a table being rebuilt) would drop seasons, then their games. Against the old raw manifest: *first guard*, right after discovery and before any file changes, games and titles per sport and season, any loss; *second guard*, per file before it is written (also in `--only season-tables`), games, titles and season tables any loss, other raw files under 90% (a smaller loss is a printed line),. A gain is never a fall; a renamed label is. `export --accept-fall` turns both off for that run. A killed accepted run needs the flag again. First run: nothing to compare. Item files (T57) may lose 10%.
 - **Trial:** `build --dry-run` and a trial export go outside the repo; its IDs are throwaway: never copy them in.
 - **Measured:** 8,729 games, 0 refusals, 294 warnings; build about 27 s.
@@ -79,12 +80,13 @@ The row shapes are the Pydantic models in `domain/models.py`. What the code cann
 
 - One ID space for all kinds and sports, so an ID alone names a record (URLs, the future `entities.id`). The registry returns an existing ID; new keys get the next IDs in sorted key order, so the result does not depend on file order.
 - IDs are never changed or reused. Commit `ids.json` with the data.
+- **One place gives new IDs** (owner, 2026-12-29): the build on the owner's computer that is pushed to `main`. Two builds from different data would give one ID to two records, so any other build's `ids.json` is thrown away. A nightly import, when there is one, takes this role over whole.
 - Names across renames (T11, D140): `teams`, `competitions`, `venues` rows carry `group_id`, teams also `group_name`. Clubs group by the lookups' `CanonicalName`, competitions by `CurrentName` (their `_pageID` is one shared list page), per sport; venues by `SAME_VENUE` (the lookups group none; the bare `בת ים`, `יבנה`, `פתח תקווה`, `רחובות` are volleyball halls, so out). Lookup rows that disagree: no group, a warning. Mergers are grouped as the wiki does.
 
 ## Adding a season
 
-1. `uv run mp-data export` (needs no config: it asks Cargo for every season; fetches only what is missing).
-2. `uv run mp-data build`. It stops, listing by `_pageID`, any unknown enum value, bad hour, contradicting awarded score or `ResultOpt` mismatch; a new value is a decision (`decisions.md`), not a silent null.
+1. `uv run mp-data export` (needs no config: it asks Cargo for every season; fetches what is new or edited).
+2. `uv run mp-data build`. It stops, listing by `_pageID`, any unknown enum value, bad hour, contradicting awarded score or `ResultOpt` mismatch; a new value is a decision (`decisions.md`), not a silent null. **Read its last lines:** the pages that are gone (dead links after launch) and the new IDs.
 3. Run the quality gate and `pnpm dev --then season-size` (D167, `frontend-checks.md`); commit `data/raw/`, `data/static/`, `data/ids.json`. **After a change in `dataset/` run `mp-data build` and commit the result**: the rebuild test runs only in CI (skipped without `CI`), so a stale `data/static/` fails there.
 
 ## Players, events and periods (D94-D96)

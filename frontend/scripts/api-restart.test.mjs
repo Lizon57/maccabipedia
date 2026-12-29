@@ -58,13 +58,21 @@ describe("createChanges", () => {
     expect(changes.look(c, false, 60_000).restart).toBeNull();
   });
 
-  it("says when only the data changed, and reports the dependencies once", () => {
+  it("leaves a change of the data alone to a running API, and restarts one that is down", () => {
     const changes = createChanges(base);
-    changes.look({ ...base, data: "e" }, false, 0);
-    expect(changes.look({ ...base, data: "e" }, false, QUIET_MS).restart).toEqual({
+    const next = { ...base, data: "e" };
+    changes.look(next, false, 0);
+    expect(changes.look(next, false, QUIET_MS).restart).toBeNull();
+    const after = { ...base, data: "f" };
+    changes.look(after, false, 10_000, true);
+    expect(changes.look(after, false, 10_000 + QUIET_MS, true).restart).toEqual({
       codeChanged: false,
     });
-    const deps = { ...base, data: "e", deps: "q" };
+  });
+
+  it("reports the dependencies once", () => {
+    const changes = createChanges(base);
+    const deps = { ...base, deps: "q" };
     expect(changes.look(deps, false, 9000)).toEqual({ deps: true, waiting: false, restart: null });
     expect(changes.look(deps, false, 10_000).deps).toBe(false);
   });
@@ -78,17 +86,19 @@ describe("createChanges", () => {
     // Nothing new: no restart of its own.
     expect(changes.look(broken, false, 5000).restart).toBeNull();
     const data = { ...broken, data: "e" };
-    changes.look(data, false, 6000);
-    expect(changes.look(data, false, 6000 + QUIET_MS).restart).toEqual({ codeChanged: true });
+    changes.look(data, false, 6000, true);
+    expect(changes.look(data, false, 6000 + QUIET_MS, true).restart).toEqual({ codeChanged: true });
     // That one was not kept: a later change of the data alone skips the checks.
     const again = { ...data, data: "f" };
-    changes.look(again, false, 20_000);
-    expect(changes.look(again, false, 20_000 + QUIET_MS).restart).toEqual({ codeChanged: false });
+    changes.look(again, false, 20_000, true);
+    expect(changes.look(again, false, 20_000 + QUIET_MS, true).restart).toEqual({
+      codeChanged: false,
+    });
   });
 
   it("waits for a data build, saying so once, and gives up on a left-over folder", () => {
     const changes = createChanges(base);
-    const next = { ...base, data: "e" };
+    const next = { ...base, code: "b" };
     changes.look(next, true, 0);
     expect(changes.look(next, true, QUIET_MS)).toMatchObject({ waiting: true, restart: null });
     expect(changes.look(next, true, QUIET_MS + 1000)).toMatchObject({

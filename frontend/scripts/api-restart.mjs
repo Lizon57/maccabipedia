@@ -1,4 +1,5 @@
-// Under `pnpm dev`, when the API must restart itself (T102): after its code or its data changed.
+// Under `pnpm dev`, when the API must restart itself (T102): after its code changed. New data it
+// takes by itself (T132), so that restarts only an API that is down, which cannot look.
 // A look once a second, never `fs.watch`: an open folder handle could block the rename that ends a
 // data build on Windows. Only file times and sizes are read.
 import { existsSync, readdirSync, statSync } from "node:fs";
@@ -47,11 +48,11 @@ export function buildRunning(dataDir) {
 }
 
 /**
- * Turns snapshots into what to do. `look(snapshot, building, now)` returns
+ * Turns snapshots into what to do. `look(snapshot, building, now, apiDown)` returns
  * `{deps, waiting, restart}`: `deps` true once per change of the dependencies; `waiting` true when a
  * wait for a data build begins; `restart` null, or `{codeChanged}` after a quiet time.
- * `kept()` says the last restart kept the old API: the code's checks are still owed, so the next
- * restart makes them even if only the data changed.
+ * A change of the data counts only when `apiDown`. `kept()` says the last restart kept the old
+ * API: the code's checks are still owed, so the next restart makes them.
  */
 export function createChanges(first) {
   let last = first;
@@ -62,9 +63,9 @@ export function createChanges(first) {
     kept() {
       codeChanged = true;
     },
-    look(next, building, now) {
+    look(next, building, now, apiDown = false) {
       const result = { deps: next.deps !== last.deps, waiting: false, restart: null };
-      if (next.code !== last.code || next.data !== last.data) {
+      if (next.code !== last.code || (apiDown && next.data !== last.data)) {
         codeChanged ||= next.code !== last.code;
         changedAt = now;
       }

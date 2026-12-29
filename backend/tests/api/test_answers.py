@@ -146,7 +146,7 @@ def test_a_declared_query_still_works_and_is_part_of_the_address(
 
 
 def test_an_id_has_one_spelling(client: TestClient, sample_ids: SampleIds) -> None:
-    answers: Answers = client.app.state.answers  # type: ignore[attr-defined]
+    answers: Answers = client.app.state.loaded.answers  # type: ignore[attr-defined]
     path = "/api/sports/football/opponents"
     assert client.get(f"{path}/{sample_ids.club}").status_code == 200
     number = str(sample_ids.club)
@@ -158,7 +158,7 @@ def test_an_id_has_one_spelling(client: TestClient, sample_ids: SampleIds) -> No
 def test_spellings_of_one_query_share_an_entry(
     client: TestClient, leaders: str, sample_ids: SampleIds
 ) -> None:
-    answers: Answers = client.app.state.answers  # type: ignore[attr-defined]
+    answers: Answers = client.app.state.loaded.answers  # type: ignore[attr-defined]
     for address in (SPORTS, f"{SPORTS}?", f"{SPORTS}?&", f"{SPORTS}?&&&"):
         assert client.get(address).status_code == 200, address
     assert len(answers) == 1

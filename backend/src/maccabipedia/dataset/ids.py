@@ -38,6 +38,7 @@ class IdRegistry:
         if len(set(self._ids.values())) != len(self._ids):
             raise ValueError("ids.json holds the same ID for two keys")
         self._next = max(self._ids.values(), default=0) + 1
+        self.added: dict[str, int] = {}  # the keys `assign` gave a new ID, in ID order
 
     @classmethod
     def load(cls, path: Path) -> IdRegistry:
@@ -52,7 +53,7 @@ class IdRegistry:
     def assign(self, keys: Iterable[str]) -> None:
         """Give the next IDs to the keys not seen before, in sorted key order."""
         for key in sorted(set(keys) - self._ids.keys()):
-            self._ids[key] = self._next
+            self._ids[key] = self.added[key] = self._next
             self._next += 1
 
     def id_of(self, key: str) -> int:

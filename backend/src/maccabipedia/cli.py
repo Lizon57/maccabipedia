@@ -32,7 +32,11 @@ def make_parser() -> argparse.ArgumentParser:
     )
     commands = parser.add_subparsers(dest="command", required=True)
     export = commands.add_parser(
-        "export", help="fetch the raw Cargo snapshot: every season on the wiki"
+        "export",
+        help="fetch the raw Cargo snapshot: every season on the wiki",
+        description="Fetch the raw Cargo snapshot. A later run fetches a season's files again "
+        "only when a page in them changed or its row count did (every other file is always asked "
+        "for). It cannot see an edited template that changes many pages' rows: use --refresh.",
     )
     export.add_argument("--refresh", action="store_true", help="fetch every file again")
     export.add_argument(

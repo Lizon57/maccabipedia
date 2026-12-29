@@ -3,7 +3,7 @@
 A source says what it is called, which files it gives, how to fetch them and what the manifest
 says about them. The export (``snapshot.py``) and the build (``dataset/build.py``) read the one
 list, ``SOURCES``, in manifest order: the per-sport sources sit between each sport's Cargo files,
-the shared ones (the sports together, asked for again on every run) come last. A new source is
+the shared ones (the sports together) come last. A new source is
 one entry here, its parser in ``dataset/tables/`` and one block in ``build()``
 (docs/data-sources.md).
 """
@@ -65,11 +65,10 @@ class Source:
     files: Callable[[config.SportConfig | None, Sequence[str]], list[FileSpec]]  # (sport, seasons)
     fetch: Callable[[CargoClient, Job], Rows]
     query: Callable[[Job], str]  # the manifest's `query`
-    shared: bool = False  # the sports together: asked for again on every run
+    shared: bool = False  # the sports together
     only: str | None = None  # `mp-data export --only <this>` fetches just this source (shared)
     only_help: str = ""
     exact: bool = False  # a file that may lose no row; any other may lose 10%
-    same_query: bool = False  # a file is reused only when its `query` is unchanged
 
     def jobs(self, sport: config.SportConfig | None, seasons: Sequence[str]) -> list[Job]:
         """The files of this source for one sport (None for a shared source). Table, sport and
@@ -323,7 +322,6 @@ SEASON_PAGES = Source(
     _season_pages_files,
     _season_pages_fetch,
     _season_pages_query,
-    same_query=True,  # other seasons than last time
 )
 SONGS = Source(config.SONGS_TABLE, SEASON_PAGE_FIELDS, _songs_files, _songs_fetch, _songs_query)
 TITLE_GAMES = Source(
@@ -332,7 +330,6 @@ TITLE_GAMES = Source(
     _title_games_files,
     _title_games_fetch,
     _title_games_query,
-    same_query=True,  # another category than last time
 )
 SEASON_TABLES = Source(
     config.SEASON_TABLES_TABLE,

@@ -1,21 +1,31 @@
 """Finished answers kept as bytes, and the cache headers (T124).
 
-The data cannot change while the API runs, so the same address always gets the same bytes: the
-second ask needs no store. This is for load; D183 turned a cache down as a cure for a slow first
-ask, which it is not. The kept answers live on `app.state` beside the store, so new data comes
-with an empty set of them.
+One loaded data never changes, so the same address always gets the same bytes: the second ask
+needs no store. This is for load; D183 turned a cache down as a cure for a slow first ask, which
+it is not. The kept answers are part of `Loaded`, beside their store, so new data comes with an
+empty set of them (T132).
 """
 
 import hashlib
 import re
 from collections import OrderedDict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from urllib.parse import parse_qsl
 
 from starlette.datastructures import Headers
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-__all__ = ["CACHE_CONTROL", "ENTRY_BYTES", "KEPT_BYTES", "Answer", "Answers", "KeptAnswers"]
+from maccabipedia.api.store.store import Store
+
+__all__ = [
+    "CACHE_CONTROL",
+    "ENTRY_BYTES",
+    "KEPT_BYTES",
+    "Answer",
+    "Answers",
+    "KeptAnswers",
+    "Loaded",
+]
 
 #: All season answers are about 15 MB and all player answers about 22 MB: what is asked for fits.
 KEPT_BYTES = 64 * 1024 * 1024
@@ -81,6 +91,14 @@ class Answers:
             self.size -= self._cost(gone, dropped)
 
 
+@dataclass(frozen=True)
+class Loaded:
+    """One data: its store and the answers built from it. `app.state.loaded` is replaced whole."""
+
+    store: Store
+    answers: Answers = field(default_factory=Answers)
+
+
 def _matches(if_none_match: list[str], etag: str) -> bool:
     """The weak comparison of `If-None-Match`: any of a comma list, or `*`."""
     for given in ",".join(if_none_match).split(","):
@@ -105,14 +123,17 @@ class KeptAnswers:
         ):
             await self.app(scope, receive, send)
             return
-        answers: Answers = scope["app"].state.answers
+        # Taken once: the route reads this same one, so an answer built from old data is kept
+        # with the old data, also when new data is swapped in meanwhile.
+        loaded: Loaded = scope["app"].state.loaded
+        answers = loaded.answers
         path: str = scope["path"]
         # As Starlette reads a query: `?name=a`, `?name=%61` and `?name=a&` are one.
         query = parse_qsl(scope.get("query_string", b"").decode("latin-1"), keep_blank_values=True)
         key = (path, tuple(sorted(query)))
         answer = answers.get(key)
         if answer is None:
-            status, headers, body = await self._ask(scope, receive)
+            status, headers, body = await self._ask(scope, receive, loaded)
             if status != 200 or path == _HEALTH:
                 headers = (*headers, (b"cache-control", b"no-store"))
                 await self._send(scope, send, status, headers, body)
@@ -127,7 +148,9 @@ class KeptAnswers:
             return
         await self._send(scope, send, 200, (*answer.headers, *cache), answer.body)
 
-    async def _ask(self, scope: Scope, receive: Receive) -> tuple[int, RawHeaders, bytes]:
+    async def _ask(
+        self, scope: Scope, receive: Receive, loaded: Loaded
+    ) -> tuple[int, RawHeaders, bytes]:
         """The inner app's whole answer to a `GET` of this address."""
         status = 0
         headers: RawHeaders = ()
@@ -145,7 +168,11 @@ class KeptAnswers:
             elif message["type"] == "http.response.body":
                 chunks.append(message.get("body", b""))
 
-        await self.app({**scope, "method": "GET"}, receive, collect)
+        # The data goes into a copy, never into the server's own scope: uvicorn's objects of a
+        # connection refer to each other, so what its scope holds is freed only by a clean-up, and
+        # one closed during a load is frozen and keeps the old data for good.
+        state = {**scope.get("state", {}), "loaded": loaded}
+        await self.app({**scope, "method": "GET", "state": state}, receive, collect)
         return status, headers, b"".join(chunks)
 
     @staticmethod

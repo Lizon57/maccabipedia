@@ -26,6 +26,7 @@ Approvals and rejections are logged in the task file, and its status line is kep
 
 - A fix is proved where it changed: that test, or that page at the widths it touches. A fix to a width, a wrap or a height is looked at on four widths before the recheck: `page-check.mjs --widths=320,390,768,1280`.
 - Pages are checked by the browser tests of their spec file and, on the committed data, with `page-check.mjs` (`frontend/CLAUDE.md`).
+- A task that should change nothing saves every API answer, the built `data/` and the HTML of about 80 pages before its first change, and compares after each hand-over.
 - Long commands run in the background; wait for the notice with `Yield`.
 
 ## Git

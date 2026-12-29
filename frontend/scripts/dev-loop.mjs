@@ -1,7 +1,7 @@
 // One command for the whole app: the API and the web, prefixed output, both stopped on Ctrl+C.
 // Usage (repo root): pnpm dev [--api-port N] [--web-port N] [--low-memory] [--sample] [--then <script>]
 // It never shares a port and never touches a server it did not start (D84).
-// Plain `pnpm dev` also restarts its own API when the back end's code or data changes (T102).
+// Plain `pnpm dev` also restarts its own API when the back end's code changes (T102).
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -403,6 +403,7 @@ async function main(argv) {
           snapshot(backendDir, servedDir),
           buildRunning(servedDir),
           Date.now(),
+          !api.isRunning(),
         );
         if (seen.deps) say("the back end's dependencies changed: restart `pnpm dev` by hand");
         if (seen.waiting) say("waiting for the data build to finish");
@@ -478,7 +479,9 @@ async function main(argv) {
     const through = await waitFor("web", web, async () => {
       const probe = await probeHealth(webUrl, 5000);
       if (!probe.ok || probe.body?.status !== "ok") return null;
-      return probe.body.data_version === health.data_version &&
+      // Asked again: the API may have taken new data since it started (T132).
+      const own = await probeHealth(apiUrl);
+      return probe.body.data_version === own.body?.data_version &&
         probe.body.openapi_sha256 === health.openapi_sha256
         ? probe.body
         : null;
@@ -486,7 +489,7 @@ async function main(argv) {
     if (through === null) return;
 
     // 6. Ready.
-    console.log(readyLine({ webPort, apiPort, health }));
+    console.log(readyLine({ webPort, apiPort, health: through }));
 
     // 6b. Restart the API after a change. Not for a built site: it keeps its contract.
     if (!lowMemory) void keepFresh().catch(failed);
