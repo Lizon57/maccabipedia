@@ -62,14 +62,12 @@ Set in `next.config.ts`, not for `/api/*`.
 
 - **Filtering runs in the web server** from the address (`lib/songs/filters.ts` and `lib/players/address.ts` alone know the parameter names); the API answers whole lists, kept (D132), so a filtered list works with the API down (D135). The typed text is keyed by `lib/search-key.ts`, the twin of `match_key`.
 - **The two lists' filters:** typing replaces the address, Enter and a choice push, Back refills the box; "more" keeps the place and focuses the first new item.
-- **`pictureUrl(path)` (`lib/pictures.ts`) is the one source of picture addresses**; T53 changes that file only. WebP (D160).
-- **Song stills** (`public/songs/stills/`, D136): the first YouTube video's picture, made by `scripts/song-stills.mjs`. `lib/songs/same-stills.json` is by eye: videos that share one picture, the crowd photos per organisation, weak ones hidden (`null`). Nothing is asked of YouTube at page load (D130).
-- **Player photos (T86, D166):** `public/players/photos/<person id>.webp`, listed by hand in `lib/player/photos.json` (`position` only when a face is cut; default `50% 0%`); read on the server only (`lib/player/photos.ts`), so the list never reaches the browser. To add one: WebP, at most 40 KB (a test checks), add the line; a changed photo gets a new name.
+- **Pictures** (addresses, song stills, player photos): `pictures.md`. WebP (D160).
 
 ## Shared banner and pill (T88, T95, T44)
 
 - **Banner shade from 48rem:** the portals keep it dense to the end of the words' column (`--band-*-wide`, `banner.module.css`); the stops are lengths that equal the percentages again at 1280. The cabinets keep the band's own. A portal with a narrower column sets `--banner-say-wide`, `--banner-soft-wide`, `--banner-clear-wide`.
-- **Photos (T125):** three widths by `pictureSet`; a phone is told 80vw, so pixel ratio 3 takes the 1080 (WebP quality 75, half the 1280's weight, no difference seen). A banner fetches the photo on screen and, once the page has loaded, the next.
+- **Photos (T125):** three widths by `bannerPicture`; a phone is told 80vw, so pixel ratio 3 takes the 1080 (half the 1280's weight, no difference seen). A banner fetches the photo on screen and, once the page has loaded, the next.
 - **Photo focus:** `focus`, and `focusWide` from 48rem (`photo-band`). **Swipe** (`lib/swipe.ts`): `touch-action: pan-y pinch-zoom` on the banner leaves scrolling and zoom to the browser.
 - **Hero art (D88):** one drawing per sport for every hero, shown whole (`meet`, never cropped); landscape or portrait by the art box's own shape (container query), so the court stays readable in a short phone hero.
 

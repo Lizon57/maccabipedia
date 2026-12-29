@@ -22,6 +22,9 @@ export default defineConfig({
     unstubEnvs: true,
     restoreMocks: true,
     environment: "node",
+    // No test asks for a picture: the address only has to be there, as on a site (T53). A test of
+    // the site with none stubs it empty.
+    env: { PICTURES_URL: "https://pictures.test" },
     setupFiles: ["./vitest.setup.ts"],
     // `../scripts` holds the repo's own tools: they have no packages of their own.
     include: ["src/**/*.test.ts", "scripts/**/*.test.mjs", "../scripts/**/*.test.mjs"],

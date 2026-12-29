@@ -15,6 +15,11 @@
   display: block;
   aspect-ratio: 16 / 9;
   background: var(--color-bg-inverse-raised);
+  /* A picture off the screen is not asked for until it is near: the pictures' host sends all it is
+     asked at once, and the browser's own lazy loading asked for two shelves of stills beside the
+     banner's photo, which then painted 0.9 s later on a slow phone (T53). `aspect-ratio` holds the
+     box. */
+  content-visibility: auto;
 }
 
 .thumb img {

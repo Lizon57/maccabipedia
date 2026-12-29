@@ -10,7 +10,7 @@ type Props = { photo: PlayerPhoto; count: string; word: string };
 export function PhotoCard({ photo, count, word }: Props) {
   return (
     <div className={styles.card}>
-      {/* biome-ignore lint/performance/noImgElement: our own small file in public/, through `playerPhotoUrl`; D21 */}
+      {/* biome-ignore lint/performance/noImgElement: our own small file, through `lib/pictures.ts`; D21 */}
       <img
         className={styles.photo}
         src={photo.src}

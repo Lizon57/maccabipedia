@@ -21,6 +21,8 @@ Next.js site (127.0.0.1:3000)   proxy.ts (gate) -> pages, drawn per request, API
 - **Caching:** the API keeps its finished answers (D196); each web server keeps those it asked for, by `data_version`, 10 minutes, and uses them when the API is down (D132). Finished pages are the CDN's job later.
 - **The contract** is `backend/openapi.json`: TypeScript types come from it, and its hash is compared at run time (D85).
 
+Pictures come to the browser from outside storage (`pictures.md`).
+
 ## Logs (T62, D148)
 
 One JSON line on stdout in both servers (`LOG_FORMAT=json|text`, `LOG_LEVEL`, default `info`: `frontend.md`). To follow one page view, take its ID (the `x-request-id` response header) and search both servers' output.

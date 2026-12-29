@@ -1,22 +1,24 @@
-// Fetches the small picture of each song's first YouTube video into `public/songs/stills/` (T50).
+// Fetches the small picture of each song's first YouTube video into `pictures/songs/stills/` (T50).
 // Run by hand after an export, never by CI or a build:
 //
 //   node scripts/song-stills.mjs [--data-dir <folder with static/>]
 //
-// It reads `data/static/*/songs.json`, skips the pictures we hold, deletes the ones no song uses,
+// It reads `data/static/*/songs.json`, skips the pictures we hold (those `stills.json` lists), drops
+// from the list and the folder the ones no song uses (never from the bucket),
 // asks YouTube for the ready 320x180 picture one at a time (a generic User-Agent, no personal
 // details), and writes `src/lib/songs/stills.json`, the list of the IDs we hold: a song card whose
 // ID is not in the list shows the treble clef, so a new song is never a broken picture. A 404, a
 // grey stand-in or any other size counts as no picture. No image library: the size is read from the
 // JPEG's own header. Videos with the very same picture share one file: `same-stills.json` (by hand)
-// says which, and the script lists identical files it does not know yet. The pictures stay in our repo until outside storage (T53).
+// says which, and the script lists identical files it does not know yet. New pictures then go to
+// outside storage: `pnpm pictures upload --send`, from the root (T53).
 import { createHash } from "node:crypto";
-import { mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const FRONTEND = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const STILLS_DIR = path.join(FRONTEND, "public", "songs", "stills");
+const STILLS_DIR = path.join(FRONTEND, "..", "pictures", "songs", "stills");
 const LIST_FILE = path.join(FRONTEND, "src", "lib", "songs", "stills.json");
 const SAME_FILE = path.join(FRONTEND, "src", "lib", "songs", "same-stills.json");
 const SPORTS = ["football", "basketball", "volleyball"];
@@ -71,6 +73,11 @@ export function isStill(bytes) {
   );
 }
 
+/** The listed stills that `dir` lacks. */
+export function notInFolder(ids, dir) {
+  return ids.filter((id) => !existsSync(path.join(dir, `${id}.jpg`)));
+}
+
 async function fetchStill(id) {
   const response = await fetch(`https://i.ytimg.com/vi/${id}/mqdefault.jpg`, {
     headers: { "User-Agent": USER_AGENT },
@@ -89,11 +96,17 @@ async function main() {
   const videos = stillIds(rows);
   const wanted = picturesOf(videos, JSON.parse(readFileSync(SAME_FILE, "utf8")));
   mkdirSync(STILLS_DIR, { recursive: true });
-  const held = new Set(
-    readdirSync(STILLS_DIR)
-      .filter((f) => f.endsWith(".jpg"))
-      .map((f) => f.slice(0, -4)),
-  );
+  // The list, not the folder: on a new computer the folder is empty, and we hold them all the same.
+  const held = new Set(JSON.parse(readFileSync(LIST_FILE, "utf8")));
+  // All of them must be here all the same: a new still is compared with every one we hold.
+  const lacking = notInFolder([...held], STILLS_DIR);
+  if (lacking.length > 0) {
+    console.error(
+      `${lacking.length} listed stills are not in ${STILLS_DIR}: run \`pnpm pictures get\` first`,
+    );
+    process.exitCode = 1;
+    return;
+  }
   let fetched = 0;
   const missing = [];
   for (const id of wanted) {
@@ -115,7 +128,7 @@ async function main() {
   let removed = 0;
   for (const id of held) {
     if (wanted.includes(id)) continue;
-    unlinkSync(path.join(STILLS_DIR, `${id}.jpg`));
+    rmSync(path.join(STILLS_DIR, `${id}.jpg`), { force: true });
     held.delete(id);
     removed += 1;
   }

@@ -1,6 +1,5 @@
-import { existsSync } from "node:fs";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { addressesOf, HELD, nameOf } from "../pictures.fixtures";
 import { playersSlides } from "./banner";
 
 describe("playersSlides", () => {
@@ -16,11 +15,12 @@ describe("playersSlides", () => {
     ]);
   });
 
-  it("points every address of a photo at a file of public/", () => {
+  it("asks only for pictures the storage holds, a photo under its season", () => {
     for (const slide of slides) {
-      for (const address of slide.photo.srcSet.split(", ").map((part) => part.split(" ")[0])) {
-        const file = path.join(import.meta.dirname, "../../../public", address as string);
-        expect(existsSync(file), address).toBe(true);
+      if (slide.photo === null) throw new Error("no photo");
+      for (const address of addressesOf(slide.photo)) {
+        expect(nameOf(address)).toBe(`players/banner/${slide.key}.jpg`);
+        expect(HELD, address).toHaveProperty([nameOf(address)]);
       }
     }
   });

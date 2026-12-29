@@ -1,8 +1,8 @@
 // The players portal's banner (T44): every slide's words, photo and button in this one place. The
-// photos are the wiki's team photos, resized (`public/players/banner/`); the words are the chosen
+// photos are the wiki's team photos (`players/banner/` of `pictures.ts`); the words are the chosen
 // design's, its numbers written by hand and counted again by `banner-numbers.test.ts`.
 import type { Sport } from "../api/types";
-import { BANNER_WIDTHS, pictureSet, playersBannerUrl } from "../pictures";
+import { bannerPicture } from "../pictures";
 import { paths } from "../routes";
 
 export type PlayersSlide = {
@@ -11,7 +11,7 @@ export type PlayersSlide = {
   text: string;
   button: string;
   href: string;
-  photo: { src: string; srcSet: string; focus: string; focusWide: string };
+  photo: { src: string; srcSet: string; focus: string; focusWide: string } | null;
   credit: null;
 };
 
@@ -77,12 +77,12 @@ const SPECS: readonly Spec[] = [
 
 export function playersSlides(): PlayersSlide[] {
   return SPECS.map(({ sport, season, focus, focusWide, ...words }) => {
-    const files = pictureSet(playersBannerUrl, `${sport}-${season}`, BANNER_WIDTHS);
+    const files = bannerPicture(`players/banner/${sport}-${season}.jpg`);
     return {
       key: `${sport}-${season}`,
       ...words,
       href: paths.season(sport, season),
-      photo: { ...files, focus, focusWide },
+      photo: files === null ? null : { ...files, focus, focusWide },
       credit: null,
     };
   });

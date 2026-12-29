@@ -12,6 +12,7 @@ From the **repo root**:
 | `pnpm dev --sample --then e2e` | Every browser test (Playwright, installed Chrome); `e2e:smoke` only the `@smoke` ones, `e2e:1of2` / `e2e:2of2` a half |
 | `pnpm dev --then speed` | Production build, about 19 pages on a simulated slow phone; fails over the limits of `frontend/scripts/page-limits.mjs`; about 2 minutes, run alone |
 | `pnpm dev --then season-size` | Every season page of the committed data under 40 KB gzipped, 6 to 9 s; after `mp-data build` |
+| `pnpm pictures upload\|get\|deploy` | The pictures' outside storage (`docs/pictures.md`) |
 
 From `frontend/`:
 
@@ -22,5 +23,5 @@ From `frontend/`:
 | `pnpm e2e [<spec>]` | Browser tests against servers already running on the sample |
 | `pnpm api:types` / `api:types:check` | Regenerate / verify the TS types from `backend/openapi.json` |
 | `node scripts/page-check.mjs [--widths=390,1280] [--out=<folder>] [--max-kb=N] <page>...` | Pages of a running site in Chrome (`WEB_URL`, default `http://localhost:3000`): status, sound (`scripts/sound-page.mjs`), axe, pictures, size; the way to look at the committed data |
-| `node scripts/song-stills.mjs` | By hand after an export, never in CI or a build: fetches each song's first-video still into `public/songs/stills/` and rewrites the list of those held |
+| `node scripts/song-stills.mjs` | By hand after an export, never in CI or a build: new first-video stills into `pictures/` (`docs/pictures.md`) |
 | `pnpm build` / `pnpm start` | Next on port 3000 (the build needs no API) |

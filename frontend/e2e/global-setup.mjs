@@ -1,13 +1,57 @@
 // Stops the run before the first test unless the server answers with the sample's data and this
 // checkout's contract (D85, D111): a run against the committed data would fail in confusing ways.
-import { existsSync } from "node:fs";
+// Then it serves the pictures, until the run ends.
+import { existsSync, readFileSync } from "node:fs";
+import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { classify, describeApi, expectedIdentity, probeHealth } from "../../scripts/health.mjs";
+import worker from "../../scripts/pictures-worker.mjs";
+import { samplePicturesUrl } from "../../scripts/sample-pictures.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SAMPLE_DATA = path.join(REPO_ROOT, "backend", ".sample", "data");
 const FIX = "start it with `pnpm dev --sample --then e2e` (from the repo root)";
+const HELD_FILE = path.join(REPO_ROOT, "frontend", "src", "lib", "pictures-held.json");
+/** A tiny WebP, 16x9: every picture of the sample. */
+const TINY = Buffer.from(
+  "UklGRjIAAABXRUJQVlA4ICYAAACQAQCdASoQAAkAAUAmJYgCdLoAA5gA/u4KZ8kj1cx0H4rfUDHoAA==",
+  "base64",
+);
+
+/** The real Worker (T53) on a local port: its bucket has the names we hold, and a resize gives the
+ * picture back. */
+async function servePictures(address) {
+  const held = new Set(Object.keys(JSON.parse(readFileSync(HELD_FILE, "utf8"))));
+  const env = {
+    BUCKET: {
+      get: async (name) =>
+        held.has(name) ? { body: TINY, httpMetadata: { contentType: "image/webp" } } : null,
+    },
+    IMAGES: {
+      input: (body) => ({
+        transform: () => ({ output: async () => ({ response: () => new Response(body) }) }),
+      }),
+    },
+  };
+  const { hostname, port } = new URL(address);
+  const server = http.createServer(async (request, response) => {
+    const answer = await worker.fetch(
+      new Request(new URL(request.url, address), { method: request.method }),
+      env,
+    );
+    response.writeHead(answer.status, Object.fromEntries(answer.headers));
+    response.end(Buffer.from(await answer.arrayBuffer()));
+  });
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(Number(port), hostname, resolve);
+  });
+  return () => {
+    server.closeAllConnections();
+    server.close();
+  };
+}
 
 export default async function globalSetup() {
   const web = (process.env.WEB_URL ?? "http://127.0.0.1:3000").replace(/\/$/, "");
@@ -22,4 +66,5 @@ export default async function globalSetup() {
       `the API behind ${web} does not serve the test sample: ${describeApi(verdict)}. ${FIX}`,
     );
   }
+  return servePictures(samplePicturesUrl(new URL(web).port));
 }

@@ -14,24 +14,25 @@ import type { CrumbItem } from "@/lib/crumbs";
 import { formatNumber, hebrewDate, scoreText, shortDate } from "@/lib/format";
 import { resultText, SPORT_LABEL, titlesCountText, UNKNOWN } from "@/lib/labels";
 import { SPORTS } from "@/lib/params";
-import { BANNER_WIDTHS, pictureSet, titlesPhotoUrl } from "@/lib/pictures";
+import { bannerPicture } from "@/lib/pictures";
 import { paths } from "@/lib/routes";
 import { type TitledModel, titledModel } from "@/lib/titled-players";
 import { cabinetShelves, type PlacedShelf } from "./layout";
 
 export type Photo = { src: string; srcSet: string; focus: string };
 
-/** The three photos of the live wiki's titles banner: the files we hold of each, widths in px. */
-const PHOTOS: Readonly<Record<Sport, { file: string; widths: readonly number[]; focus: string }>> =
-  {
-    football: { file: "football", widths: BANNER_WIDTHS, focus: "center 30%" },
-    basketball: { file: "basketball", widths: [740], focus: "center 30%" },
-    volleyball: { file: "volleyball", widths: BANNER_WIDTHS, focus: "center 40%" },
-  };
+/** The three photos of the live wiki's titles banner. `sourceWidth` only for the one stored narrower
+ * than our widest banner. */
+const PHOTOS: Readonly<Record<Sport, { file: string; sourceWidth?: number; focus: string }>> = {
+  football: { file: "football.jpg", focus: "center 30%" },
+  basketball: { file: "basketball-740.webp", sourceWidth: 740, focus: "center 30%" },
+  volleyball: { file: "volleyball.jpg", focus: "center 40%" },
+};
 
-export function branchPhoto(sport: Sport): Photo {
-  const { file, widths, focus } = PHOTOS[sport];
-  return { ...pictureSet(titlesPhotoUrl, file, widths), focus };
+export function branchPhoto(sport: Sport): Photo | null {
+  const { file, sourceWidth, focus } = PHOTOS[sport];
+  const files = bannerPicture(`titles/banner/${file}`, sourceWidth);
+  return files === null ? null : { ...files, focus };
 }
 
 /** A Hebrew prefix letter on a count: a hyphen only before a digit ("ל־6 זכיות", "לזכייה אחת"). */
@@ -73,7 +74,7 @@ export type TitlesSlide = {
   text: string;
   button: string;
   href: string;
-  photo: Photo;
+  photo: Photo | null;
   credit: null;
 };
 
@@ -273,7 +274,7 @@ export type CabinetModel = {
   /** "126 תארים", "תואר אחד". */
   totalText: string;
   lead: string;
-  photo: Photo;
+  photo: Photo | null;
   shelves: CabinetShelf[];
   /** Second-tier leagues won: shown in one line, in no count. */
   promotions: { label: string; href: string }[];

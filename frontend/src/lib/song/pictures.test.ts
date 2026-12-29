@@ -1,6 +1,5 @@
-import { existsSync } from "node:fs";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { HELD } from "../pictures.fixtures";
 import { SONG_PICTURES, songPicture } from "./pictures";
 
 describe("songPicture", () => {
@@ -10,7 +9,7 @@ describe("songPicture", () => {
     expect(name).toBeDefined();
     const wanted = songPicture(name ?? null);
     expect(wanted).not.toBeNull();
-    expect(songPicture(`קובץ:${(name ?? "").replaceAll(" ", "_")}`)).toBe(wanted);
+    expect(songPicture(`קובץ:${(name ?? "").replaceAll(" ", "_")}`)).toEqual(wanted);
   });
 
   it("leaves out a picture we do not hold", () => {
@@ -20,11 +19,9 @@ describe("songPicture", () => {
 });
 
 describe("SONG_PICTURES", () => {
-  it("points every picture at a file of public/", () => {
+  it("names only pictures the storage holds", () => {
     for (const picture of Object.values(SONG_PICTURES)) {
-      expect(
-        existsSync(path.join(import.meta.dirname, "..", "..", "..", "public", picture.src)),
-      ).toBe(true);
+      expect(HELD).toHaveProperty([picture.name]);
     }
   });
 });

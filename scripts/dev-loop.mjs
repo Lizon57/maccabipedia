@@ -16,6 +16,7 @@ import {
 import { classify, expectedIdentity, isPortHeld, probeHealth } from "./health.mjs";
 import { inspectPort, pidHint, pnpmCommand, portMessage } from "./preflight.mjs";
 import { startService } from "./process-tree.mjs";
+import { samplePicturesUrl } from "./sample-pictures.mjs";
 import { createRunner, Stopping, sleep } from "./services.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -225,7 +226,12 @@ async function serve(runner, options, { frontendDir, backendDir, nextBin, pnpm, 
   const dataDir = sample ? path.join(sampleDir, "data") : undefined;
   const apiUrl = `http://127.0.0.1:${apiPort}`;
   const webUrl = `http://127.0.0.1:${webPort}`;
-  const apiEnv = { API_INTERNAL_URL: apiUrl };
+  // The sample asks no outside network: its pictures come from the browser tests' local server
+  // (T53), whatever `frontend/.env.local` says.
+  const apiEnv = {
+    API_INTERNAL_URL: apiUrl,
+    ...(sample && { PICTURES_URL: samplePicturesUrl(webPort) }),
+  };
   let identity = expected;
 
   // 2b. The sample (D111): rebuilt each start, from the test code, in backend/.sample.

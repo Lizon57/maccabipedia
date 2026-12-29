@@ -21,7 +21,8 @@ export function BandCrumbs({ items }: { items: CrumbItem[] }) {
 }
 
 type Props = {
-  /** Null: the photo is not fetched yet (a banner's other slides wait for the page to load). */
+  /** Null: the photo is not fetched yet (a banner's other slides wait for the page to load), or we
+   * have no address of pictures. */
   photo: BandPhoto | null;
   /** The first photo is the page's biggest picture and is fetched first. */
   first?: boolean;
@@ -37,7 +38,7 @@ export function PhotoBand({ photo, first = true, crumbs, className, children }: 
   return (
     <div className={cx(styles.band, className)}>
       {photo !== null && (
-        // biome-ignore lint/performance/noImgElement: our own files in public/, through `pictureUrl`; D21
+        // biome-ignore lint/performance/noImgElement: our own sized files, through `lib/pictures.ts`; D21
         <img
           className={styles.photo}
           src={photo.src}

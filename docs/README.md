@@ -19,6 +19,7 @@ The index: open only the doc you need. The rules for writing one: `.claude/rules
 | `architecture.md` | What runs today on one page; logs; CI |
 | `frontend.md` | How the app is built: tokens, the gate and error pages, waits, lists, hydration traps, known limits |
 | `frontend-checks.md` | Dev loop, gate, browser tests, page check, speed check, page size |
+| `pictures.md` | Where pictures live, how one is added, the storage's rules and limits |
 | `api.md` | The read API: endpoints, rules that cross pages, logs, structure |
 | `data-pipeline.md` | Export, snapshot, static JSON, IDs, the safe build, refusal rules |
 | `data-sources.md` | The `api.php` sources: title games, songs, season tables, items, photos, squads; how to add one |

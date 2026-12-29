@@ -35,7 +35,7 @@ How the site is built: `frontend.md`.
 - **`pnpm dev --then speed`** (repo root): production build, pages of the committed data (`page-limits.mjs`) on a simulated slow phone (CPU 4x, 1.6 Mbps, 150 ms; pixel ratio 3, as nearly every phone), first and repeat visit; 2 minutes, **run alone**. Limits: `page-limits.mjs`. Layout shift is seen without scrolling only; times are printed, not limited (they jump 2 to 3 times between runs), but an LCP that is late twice.
 - **Tried and left out (T125):** `experimental.cssChunking: graph` (first paint no better); song stills as WebP (15%).
 - **`e2e/weight.spec.ts`** (gate, CI): script and style KB, picture header.
-- **Picture cache:** 30 days plus `stale-while-revalidate`, only root files and `songs|players|titles/<folder>/<file>`. **Trap:** a rule by ending alone also kept a missing `/songs/x.webp` (404) 30 days.
+- **Picture cache:** 30 days plus `stale-while-revalidate`, only the root files of `public/` (the others: `pictures.md`). **Trap:** a rule by ending alone also kept a missing `/songs/x.webp` (404) 30 days.
 
 ## Page size (T84, D167, D169)
 

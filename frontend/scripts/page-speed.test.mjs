@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 import { PAGES } from "./page-limits.mjs";
 import {
   blockingTime,
+  isOutside,
   isPrefetch,
   isSlow,
   overLimits,
@@ -21,6 +22,16 @@ it("tells Next's prefetch of a linked page from a request of the page", () => {
   expect(isPrefetch("http://x/football/games/1?_rsc=abc")).toBe(true);
   expect(isPrefetch("http://x/football/games/1")).toBe(false);
   expect(isPrefetch("http://x/_next/static/chunks/a.js")).toBe(false);
+});
+
+it("holds the limits against our own host: a picture from another one is apart", () => {
+  const page = "http://localhost:3100/songs";
+  expect(isOutside("https://pictures.test/songs/stills/a.jpg", page)).toBe(true);
+  expect(isOutside("http://localhost:3100/_next/static/chunks/a.js", page)).toBe(false);
+  expect(isOutside("data:image/svg+xml,x", page)).toBe(false);
+  const visit = { kb: 250, outsideKb: 310.5, requests: 18, lcp: 900, blocking: 0, quiet: true };
+  const lines = reportLines({ path: "/x" }, { first: { ...visit, html: 1 }, repeat: visit }, []);
+  expect(lines[1]).toContain("250 KB (+310.5 KB pictures), 18 req");
 });
 
 it("writes bytes as KB with one decimal", () => {

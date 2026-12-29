@@ -214,7 +214,10 @@ describe("isProductionSite", () => {
 });
 
 describe("gateEnv", () => {
-  it("drops what would move the data", () => {
-    expect(gateEnv({ PATH: "x", MP_DATA_DIR: "d" })).toEqual({ PATH: "x" });
+  it("drops what would move the data, and gives no address of the pictures", () => {
+    expect(gateEnv({ PATH: "x", MP_DATA_DIR: "d", PICTURES_URL: "u" })).toEqual({
+      PATH: "x",
+      PICTURES_URL: "",
+    });
   });
 });

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PlayerPage } from "../api/types";
+import { PICTURES } from "../pictures.fixtures";
 import held from "../songs/stills.json";
 import { albumModel, type LinePart, songLine } from "./album";
 
@@ -66,7 +67,7 @@ describe("the song tile", () => {
   });
 
   it("has the still of its video when we hold one, else none (the clef)", () => {
-    expect(tile({ youtube_id: STILL })?.still).toBe(`/songs/stills/${STILL}.jpg`);
+    expect(tile({ youtube_id: STILL })?.still).toBe(`${PICTURES}/songs/stills/${STILL}.jpg`);
     expect(tile({ youtube_id: "zzzzzzzzzzz" })?.still).toBeNull();
     expect(tile({ youtube_id: null })?.still).toBeNull();
   });

@@ -1,9 +1,13 @@
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   HEIGHT,
   isStill,
   jpegSize,
   MIN_BYTES,
+  notInFolder,
   picturesOf,
   stillIds,
   WIDTH,
@@ -77,5 +81,15 @@ describe("stillIds", () => {
       { videos: [video("youtube", "ddddddddddd")] },
     ];
     expect(stillIds(rows)).toEqual(["aaaaaaaaaaa", "ddddddddddd"]);
+  });
+});
+
+describe("notInFolder", () => {
+  it("names the listed stills the folder lacks, so the script stops before it compares", () => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), "mp-stills-"));
+    writeFileSync(path.join(dir, "a.jpg"), "");
+    expect(notInFolder(["a", "b"], dir)).toEqual(["b"]);
+    expect(notInFolder(["a"], path.join(dir, "none"))).toEqual(["a"]);
+    rmSync(dir, { recursive: true, force: true });
   });
 });

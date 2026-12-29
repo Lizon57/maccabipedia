@@ -1,7 +1,8 @@
 // The pages of the speed check (`pnpm dev --then speed`, T76) and their limits. Per page type the
 // heaviest page of the committed data (picked by the size of its HTML, so the list does not grow with
 // the wiki); the IDs are written by hand. `kb` and `requests` are limits of the FIRST visit (KB
-// over the wire, requests of the page itself, prefetches apart): the measured number plus 10%, a null is not checked.
+// over the wire and requests, of our own host only, prefetches apart: the pictures come from another
+// one and are only printed, T53): the measured number plus 10%, a null is not checked.
 // All are at pixel ratio 3 since 2026-12-28 (T125). One of the requests is the tab icon (T70).
 // `budgetKb` is the HTML limit (gzipped): a page over it fails (T57), it is `HTML_KB` for season,
 // opponent and player pages.
@@ -21,10 +22,10 @@ export const LCP_LIMIT_MS = 4000;
 
 export const PAGES = [
   { path: "/", kb: 249, requests: 19 },
-  { path: "/songs", kb: 820, requests: 45 },
-  { path: "/titles", budgetKb: HTML_KB, kb: 477, requests: 22 },
-  { path: "/basketball/titles", budgetKb: HTML_KB, kb: 341, requests: 21 }, // the heaviest cabinet: 58 championships
-  { path: "/songs/3849", kb: 284, requests: 22 }, // the CD cover
+  { path: "/songs", kb: 279, requests: 23 },
+  { path: "/titles", budgetKb: HTML_KB, kb: 261, requests: 21 },
+  { path: "/basketball/titles", budgetKb: HTML_KB, kb: 264, requests: 21 }, // the heaviest cabinet: 58 championships
+  { path: "/songs/3849", kb: 272, requests: 22 }, // the CD cover
   { path: "/football/seasons/2025-26", budgetKb: HTML_KB, kb: 307, requests: 23 },
   { path: "/football/games/12217", kb: 282, requests: 23 },
   { path: "/football/opponents/595", budgetKb: HTML_KB, kb: 302, requests: 23 },
@@ -34,11 +35,11 @@ export const PAGES = [
   { path: "/volleyball/seasons/2022-23", budgetKb: HTML_KB, kb: 300, requests: 23 },
   { path: "/volleyball/games/5404", kb: 276, requests: 23 },
   { path: "/volleyball/opponents/632", budgetKb: HTML_KB, kb: 300, requests: 23 },
-  { path: "/players", budgetKb: HTML_KB, kb: 632, requests: 24 }, // the squad
-  { path: "/players?tab=leaders", budgetKb: HTML_KB, kb: 636, requests: 24 },
-  { path: "/players?tab=all", budgetKb: HTML_KB, kb: 635, requests: 24 },
-  { path: "/players/13458", budgetKb: HTML_KB, kb: 320, requests: 25 }, // Zahavi: +1 the song's still (T51)
-  { path: "/players/12526", budgetKb: HTML_KB, kb: 317, requests: 24 }, // Sharp
+  { path: "/players", budgetKb: HTML_KB, kb: 277, requests: 23 }, // the squad
+  { path: "/players?tab=leaders", budgetKb: HTML_KB, kb: 282, requests: 23 },
+  { path: "/players?tab=all", budgetKb: HTML_KB, kb: 280, requests: 23 },
+  { path: "/players/13458", budgetKb: HTML_KB, kb: 290, requests: 24 }, // Zahavi: the song's still (T51)
+  { path: "/players/12526", budgetKb: HTML_KB, kb: 294, requests: 24 }, // Sharp
 ];
 
 // The script and style KB (gzipped) of one page per type on the SAMPLE, checked by

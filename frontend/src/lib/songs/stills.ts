@@ -1,5 +1,5 @@
 // The song pictures we hold (T50): the small still of each song's first YouTube video, in
-// `public/songs/stills/<youtube id>.jpg`, fetched by `scripts/song-stills.mjs`, which also writes
+// `songs/stills/<youtube id>.jpg` of `pictures.ts`, fetched by `scripts/song-stills.mjs`, which also writes
 // `stills.json`, the IDs we hold. A song whose ID is not listed has no picture and its card shows
 // the clef: a song added by a later export is never a broken picture. Many videos show the very same
 // picture; `same-stills.json` (kept by hand) points each of them at the one file we keep.
@@ -17,5 +17,5 @@ export function stillOf(youtubeId: string | null): string | null {
   if (youtubeId === null) return null;
   const kept = SAME.get(youtubeId);
   const id = kept === undefined ? youtubeId : kept;
-  return id !== null && HELD.has(id) ? pictureUrl(`stills/${id}.jpg`) : null;
+  return id !== null && HELD.has(id) ? pictureUrl(`songs/stills/${id}.jpg`) : null;
 }

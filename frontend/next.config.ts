@@ -16,18 +16,14 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
 
-// The files of `public/` are kept by the browser for 30 days, then the old one is shown once while
-// the new one is fetched (T76). Next sets `max-age=0` on them itself, so every visit asked again.
-// Only a file at the root (`/logo.webp`) or one folder below `songs/`, `players/` or `titles/` (`/songs/banner/x.webp`,
-// `/players/photos/x.webp`, `/titles/banner/x.webp`): a missing file whose address a page route matches (`/songs/x.webp`,
-// `/players/x.png`) reaches that route's 404 page, which would keep the header. So a picture
-// directly under one of those folders is not kept: pictures go in a subfolder.
-// `/_next/` (a year already) and `/api/` never match. A changed
-// picture needs a new file name. Production only: under `next dev` a changed picture would look
-// old. Baked in at build.
+// The pictures at the root of `public/` (`/maccabipedia-logo.webp`) are kept by the browser for 30 days,
+// then the old one is shown once while the new one is fetched (T76). Next sets `max-age=0` on them
+// itself, so every visit asked again. All other pictures come from outside storage (`lib/pictures.ts`,
+// T53). Root only: a missing file below a page's folder reaches that route's 404 page, which would keep
+// the header. A changed picture needs a new file name. Production only: under `next dev` a changed
+// picture would look old. Baked in at build.
 const pictureCache = {
-  source:
-    "/:file((?:(?:songs|players|titles)/[^/]+/)?[^/]+\\.(?:svg|png|jpg|jpeg|webp|avif|gif|ico))",
+  source: "/:file([^/]+\\.(?:svg|png|jpg|jpeg|webp|avif|gif|ico))",
   headers: [
     { key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=31536000" },
   ],

@@ -1,6 +1,6 @@
 # Stack
 
-What is used today, and the rule for adding to it. Exact versions are in `frontend/package.json` and `backend/pyproject.toml`. What is planned and not built (Postgres, workers, R2, auth, hosting) and why each was chosen: `planning/stack-target.md`.
+What is used today, and the rule for adding to it. Exact versions are in `frontend/package.json` and `backend/pyproject.toml`. What is planned and not built (Postgres, workers, auth, hosting) and why each was chosen: `planning/stack-target.md`.
 
 | Layer | Used |
 |---|---|
@@ -8,6 +8,7 @@ What is used today, and the rule for adding to it. Exact versions are in `fronte
 | Styling | Plain CSS, CSS Modules, design tokens, right-to-left by logical properties. No Sass, no Tailwind, no styled-components (D4) |
 | Components | Our own: tables, tabs, toasts, banners. No Storybook and no style-guide page (D133) |
 | Back end | **Python**, **FastAPI**, **Pydantic**, **uv**; the data is static JSON read into memory, no database yet |
+| Pictures | A private **Cloudflare R2** bucket behind our Worker, which resizes with Cloudflare Images (`pictures.md`) |
 | API contract | REST and OpenAPI made by FastAPI; `openapi.json` and the TypeScript types are committed, and CI checks that they match |
 | Tests | **pytest**, **Vitest** with Testing Library, **Playwright** with axe on the installed Chrome; no pictures are compared (D124) |
 | Code quality | **ruff** and **mypy**; strict **tsc** and **Biome**; our own check that blocks left / right CSS properties |

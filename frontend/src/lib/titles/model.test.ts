@@ -1,7 +1,6 @@
-import { existsSync } from "node:fs";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
 import type { PlayerTitles, Sport, TitlesPage } from "@/lib/api/types";
+import { addressesOf, HELD, nameOf, PICTURES } from "../pictures.fixtures";
 import {
   bannerSlides,
   cabinetModel,
@@ -37,26 +36,25 @@ describe("bannerSlides", () => {
     expect(volleyball?.text).toContain("בעוד תואר אחד.");
   });
 
-  it("points every address of a photo at a file of public/", () => {
+  it("asks only for pictures the storage holds", () => {
     for (const slide of bannerSlides(titlesPage())) {
-      const addresses = slide.photo.srcSet.split(", ").map((part) => part.split(" ")[0]);
-      for (const address of [slide.photo.src, ...addresses]) {
-        const file = path.join(import.meta.dirname, "../../../public", address ?? "");
-        expect(existsSync(file), address).toBe(true);
+      if (slide.photo === null) throw new Error("no photo");
+      for (const address of addressesOf(slide.photo)) {
+        expect(HELD, address).toHaveProperty([nameOf(address)]);
       }
     }
   });
 
-  it("holds the photos we have: three widths of two, one of the basketball's", () => {
+  it("holds the photos we have: every width of two, the one narrow file of the basketball's", () => {
     const [football, basketball] = bannerSlides(titlesPage());
-    expect(football?.photo.srcSet).toBe(
+    expect(football?.photo?.srcSet).toBe(
       [800, 1080, 1280]
-        .map((width) => `/titles/banner/football-${width}.webp ${width}w`)
+        .map((width) => `${PICTURES}/w${width}/titles/banner/football.jpg ${width}w`)
         .join(", "),
     );
     expect(basketball?.photo).toMatchObject({
-      src: "/titles/banner/basketball-740.webp",
-      srcSet: "/titles/banner/basketball-740.webp 740w",
+      src: `${PICTURES}/titles/banner/basketball-740.webp`,
+      srcSet: `${PICTURES}/titles/banner/basketball-740.webp 740w`,
     });
   });
 });

@@ -128,7 +128,7 @@ export function VideoCard({ video, title, main = false, still = null }: Props) {
           {still === null ? (
             <Scene />
           ) : (
-            // biome-ignore lint/performance/noImgElement: our own small files in public/, through `pictureUrl`; D21
+            // biome-ignore lint/performance/noImgElement: our own small files, through `lib/pictures.ts`; D21
             <img className={styles.still} src={still} alt="" width={320} height={180} />
           )}
           <span className={styles.play}>

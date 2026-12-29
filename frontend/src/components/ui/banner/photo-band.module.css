@@ -31,6 +31,15 @@
   object-position: var(--band-focus);
 }
 
+/* A photo that did not arrive (its host is down, T53): an image draws `::before` only then, here over
+   the browser's broken-picture icon and outline, so the band's ground is all that shows. */
+.photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-bg-inverse);
+}
+
 .shade {
   position: absolute;
   inset: 0;

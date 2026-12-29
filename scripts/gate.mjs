@@ -184,10 +184,12 @@ export async function isProductionSite(baseUrl, timeoutMs = 60_000) {
   }
 }
 
-/** The environment of the steps: nothing from the caller may shrink or redirect a check. */
+/** The environment of the steps: nothing from the caller may shrink or redirect a check. No address
+ * of the pictures, not even the one in `frontend/.env.local`: a check asks no outside network (T53;
+ * the dev loop gives the sample a local one). */
 export function gateEnv(env) {
   const { MP_DATA_DIR, ...kept } = env;
-  return kept;
+  return { ...kept, PICTURES_URL: "" };
 }
 
 async function refusal() {

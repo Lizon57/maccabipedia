@@ -36,7 +36,7 @@ The players with the most titles in the branch: one block, on the cabinet and on
 - **No game is marked** for many older titles (most basketball leagues before 2025/26): never dropped, never given a date. Two won editions in one season get no game, never a guess.
 - **Left out:** runners-up, doubles (T113), top players, unofficial titles, and the wiki's 7 hand-typed handball titles (D173).
 - **Shelf rows:** the line under the cups is a repeating background of exactly one row's height, so it holds at 200% text and under a short last row.
-- **Limits:** the basketball photo is 740 px wide, a bit soft on a wide screen (accepted). Photos are in the repo until T53 (`public/titles/banner/`; the cache rule in `frontend-checks.md`).
+- **Limits:** the basketball photo is 740 px wide, a bit soft on a wide screen (accepted). Photos: `pictures.md`.
 
 ## Data rules
 

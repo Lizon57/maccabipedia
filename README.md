@@ -44,6 +44,9 @@ Then, always from the repository's root:
 pnpm dev
 ```
 
+Pictures come from outside storage: put its address as `PICTURES_URL` in `frontend/.env.local`, or the
+site runs without them ([docs/pictures.md](docs/pictures.md)).
+
 This starts the API and the site together; Ctrl+C stops both. When a line says `ready`, open for
 example:
 

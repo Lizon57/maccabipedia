@@ -1,5 +1,3 @@
-import { readdirSync } from "node:fs";
-import path from "node:path";
 import { gzipSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
 import { WEIGHT_KB } from "../scripts/page-limits.mjs";
@@ -95,21 +93,14 @@ test.describe("links ask for no page ahead", () => {
   }
 });
 
-test.describe("pictures are kept by the browser", () => {
-  const still = readdirSync(path.join(import.meta.dirname, "..", "public", "songs", "stills"))[0];
-
-  for (const address of [
-    "/maccabipedia-logo.webp",
-    "/songs/banner/tifo-2008-800.webp",
-    "/titles/banner/football-800.webp",
-    `/songs/stills/${still}`,
-    "/players/photos/13458.webp",
-    "/players/banner/football-2024-25-800.webp",
-  ]) {
-    test(`${address} is kept 30 days`, async ({ baseURL }) => {
-      expect(await cacheControl(baseURL, address)).toEqual({ status: 200, header: PICTURE_CACHE });
+test.describe("the pictures of public/ are kept by the browser", () => {
+  // The others come from the pictures' Worker, whose headers `pictures-worker.test.mjs` holds.
+  test("/maccabipedia-logo.webp is kept 30 days", async ({ baseURL }) => {
+    expect(await cacheControl(baseURL, "/maccabipedia-logo.webp")).toEqual({
+      status: 200,
+      header: PICTURE_CACHE,
     });
-  }
+  });
 
   test("pages, answers and a missing picture are not kept as pictures", async ({ baseURL }) => {
     for (const address of [

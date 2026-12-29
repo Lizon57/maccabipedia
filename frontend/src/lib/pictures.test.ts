@@ -1,20 +1,56 @@
-import { describe, expect, it } from "vitest";
-import { pictureSet, pictureUrl, playerPhotoUrl, titlesPhotoUrl } from "./pictures";
+import { describe, expect, it, vi } from "vitest";
+import { bannerPicture, pictureUrl } from "./pictures";
+import { PICTURES } from "./pictures.fixtures";
+import { photoOf } from "./player/photos";
+import { playersSlides } from "./players/banner";
+import { SONG_PICTURES, songPicture } from "./song/pictures";
+import { bannerSlides } from "./songs/banner";
+import { stillOf } from "./songs/stills";
+import held from "./songs/stills.json";
+import { branchPhoto } from "./titles/model";
 
 describe("pictureUrl", () => {
-  it("is the one place that says where our pictures are", () => {
-    expect(pictureUrl("stills/abc.jpg")).toBe("/songs/stills/abc.jpg");
-    expect(pictureUrl("banner/a.jpg")).toBe("/songs/banner/a.jpg");
-    expect(playerPhotoUrl("13458.webp")).toBe("/players/photos/13458.webp");
-    expect(titlesPhotoUrl("football-800.webp")).toBe("/titles/banner/football-800.webp");
+  it("is the name at the address of the pictures, with or without its last slash", () => {
+    expect(pictureUrl("songs/stills/abc.jpg")).toBe(`${PICTURES}/songs/stills/abc.jpg`);
+    vi.stubEnv("PICTURES_URL", `${PICTURES}/`);
+    expect(pictureUrl("a.jpg")).toBe(`${PICTURES}/a.jpg`);
   });
 });
 
-describe("pictureSet", () => {
-  it("lists every width held, and gives the widest as `src`", () => {
-    expect(pictureSet(titlesPhotoUrl, "football", [800, 1280])).toEqual({
-      src: "/titles/banner/football-1280.webp",
-      srcSet: "/titles/banner/football-800.webp 800w, /titles/banner/football-1280.webp 1280w",
+describe("bannerPicture", () => {
+  it("asks for each of our widths of a photo stored wider, and gives the widest as `src`", () => {
+    expect(bannerPicture("x/banner/a.jpg")).toEqual({
+      src: `${PICTURES}/w1280/x/banner/a.jpg`,
+      srcSet: [800, 1080, 1280]
+        .map((width) => `${PICTURES}/w${width}/x/banner/a.jpg ${width}w`)
+        .join(", "),
     });
+  });
+
+  it("takes the stored picture itself for a width as wide as it or wider", () => {
+    expect(bannerPicture("x/banner/a.webp", 1280)?.srcSet).toBe(
+      `${PICTURES}/w800/x/banner/a.webp 800w, ${PICTURES}/w1080/x/banner/a.webp 1080w, ${PICTURES}/x/banner/a.webp 1280w`,
+    );
+    for (const width of [800, 740]) {
+      expect(bannerPicture("x/banner/a.webp", width)).toEqual({
+        src: `${PICTURES}/x/banner/a.webp`,
+        srcSet: `${PICTURES}/x/banner/a.webp ${width}w`,
+      });
+    }
+  });
+});
+
+describe("with no address of the pictures", () => {
+  it("gives no picture anywhere, so each block draws what it draws for one we do not hold", () => {
+    vi.stubEnv("PICTURES_URL", "");
+    expect(pictureUrl("a.jpg")).toBeNull();
+    expect(bannerPicture("x/banner/a.jpg")).toBeNull();
+    expect(stillOf(held[0] ?? null)).toBeNull(); // the clef
+    expect(photoOf(13458)).toBeNull(); // the number box
+    expect(songPicture(Object.keys(SONG_PICTURES)[0] ?? null)).toBeNull(); // the CD's text
+    // the blue band of the three portals
+    expect(playersSlides().map((slide) => slide.photo)).toEqual(Array(5).fill(null));
+    expect(bannerSlides([]).map((slide) => slide.photo)).toEqual(Array(3).fill(null));
+    expect(branchPhoto("football")).toBeNull();
   });
 });

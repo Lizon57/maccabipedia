@@ -51,7 +51,7 @@ export function SongTile({ song }: { song: SongTileModel }) {
               <ClefArt />
             </span>
           ) : (
-            // biome-ignore lint/performance/noImgElement: our own small files in public/, through `pictureUrl`; D21
+            // biome-ignore lint/performance/noImgElement: our own small files, through `lib/pictures.ts`; D21
             <img src={song.still} alt="" width={320} height={180} loading="lazy" decoding="async" />
           )}
         </span>

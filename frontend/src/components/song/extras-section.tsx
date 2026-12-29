@@ -12,7 +12,7 @@ export function ExtraSection({ extra }: { extra: ExtraModel }) {
     <SectionCard id={extra.id} title={extra.title}>
       <div className={styles.body}>
         {picture !== null && (
-          // biome-ignore lint/performance/noImgElement: our own small file in public/, sized by its table
+          // biome-ignore lint/performance/noImgElement: our own small file, through `lib/pictures.ts`, sized by its table
           <img
             className={styles.picture}
             src={picture.src}

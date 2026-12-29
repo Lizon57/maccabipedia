@@ -49,6 +49,7 @@ docs/*
 !docs/api.md
 !docs/frontend.md
 !docs/frontend-checks.md
+!docs/pictures.md
 !docs/planning/
 docs/planning/*
 !docs/planning/schema/
@@ -57,3 +58,6 @@ docs/planning/*
 docs/tasks/*
 !docs/tasks/TEMPLATE.md
 !docs/tasks/TEMPLATE-S.md
+
+# The full local copy of our pictures (T53): the bucket holds them
+/pictures/

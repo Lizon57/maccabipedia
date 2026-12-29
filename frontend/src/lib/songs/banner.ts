@@ -6,7 +6,7 @@
 // once): the stands of Maccabi Fanatics against Haifa, 2019-09-21; the 2008-09 opening-game tifo;
 // and the stands against Hapoel Tel Aviv, 2019-12-04. Where they are served from is `pictures.ts`.
 import type { SongRow } from "@/lib/api/types";
-import { BANNER_WIDTHS, pictureSet, pictureUrl } from "@/lib/pictures";
+import { bannerPicture } from "@/lib/pictures";
 import { formatNumber } from "../format";
 import { type SongsAddress, seasonValue } from "./filters";
 
@@ -17,15 +17,16 @@ export type BannerSlide = {
   button: string;
   address: SongsAddress;
   /** The photo's address, and the same photo in each width we hold, for `srcset`. */
-  photo: { src: string; srcSet: string; focus: string };
+  photo: { src: string; srcSet: string; focus: string } | null;
   /** The photographer's credit, when the picture carries one at its bottom edge (hidden by the crop). */
   credit: string | null;
 };
 
-const photo = (name: string, focus: string, widths: readonly number[] = BANNER_WIDTHS) => ({
-  ...pictureSet(pictureUrl, `banner/${name}`, widths),
-  focus,
-});
+/** `sourceWidth` is the stored picture's: none of these is wider than our widest banner. */
+const photo = (file: string, focus: string, sourceWidth: number) => {
+  const files = bannerPicture(`songs/banner/${file}`, sourceWidth);
+  return files === null ? null : { ...files, focus };
+};
 
 /** The oldest season of any song (the last that has one: the rows are newest first), or null. */
 function oldestSeason(rows: readonly SongRow[]): string | null {
@@ -50,7 +51,7 @@ export function bannerSlides(rows: readonly SongRow[]): BannerSlide[] {
       text: `מהלהיט החדש "המדים הצהובים" ועד "מה טוב להיות במכבי"${sinceThen}. מהיציע ועד לאולפן, ${formatNumber(rows.length)} שירים והרבה מאוד קצב. אז יאללה, תרימו ת'ידיים!`,
       button: "לשירי היציע",
       address: { kind: "stands" },
-      photo: photo("stands-2019", "center 35%"),
+      photo: photo("stands-2019.webp", "center 35%", 1280),
       credit: null,
     },
     {
@@ -60,7 +61,7 @@ export function bannerSlides(rows: readonly SongRow[]): BannerSlide[] {
       button: `לשירים של ${NOSTALGIA_SEASON}`,
       address: { season: seasonValue(NOSTALGIA_SEASON) },
       // The wiki holds this photo at 800 only: it is soft on a wide screen.
-      photo: photo("tifo-2008", "center 40%", [800]),
+      photo: photo("tifo-2008-800.webp", "center 40%", 800),
       credit: "צילום: Amos Barkan, 12p.co.il",
     },
     {
@@ -69,7 +70,7 @@ export function bannerSlides(rows: readonly SongRow[]): BannerSlide[] {
       text: 'יותר מעשרה שירים נכתבו על מנגינות של זוהר ארגוב. "אלינור" לבדה הפכה לשיר של שישה שחקנים שונים.',
       button: "לשירים על מנגינות ארגוב",
       address: { q: ARGOV_SEARCH },
-      photo: photo("flags-2019", "center 60%"),
+      photo: photo("flags-2019.webp", "center 60%", 1280),
       credit: null,
     },
   ];

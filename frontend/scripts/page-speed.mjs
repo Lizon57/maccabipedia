@@ -3,7 +3,8 @@
 // layout shift, KB over the wire and requests; per page, how long the server takes unthrottled. A
 // first visit over its KB or request limit fails, and either visit over the shift limit. Times are
 // only printed, because they jump between runs and machines, but a largest paint so late that a
-// second measurement says so too.
+// second measurement says so too. The KB and request limits are of our own host: what comes from
+// another one (the pictures, T53) is printed beside them, so the limits hold with and without it.
 // Usage: node scripts/page-speed.mjs [<path>...]   (`pnpm speed`); no names = the list of
 //          page-limits.mjs, then season-size.mjs (every season page under its KB)
 //   env: WEB_URL (default http://localhost:3000)
@@ -35,6 +36,11 @@ const LONG_TASK_MS = 50;
 /** Next's own prefetch of a linked page asks for its flight data with `_rsc`: not the page's load. */
 export function isPrefetch(url) {
   return /[?&]_rsc=/.test(url);
+}
+
+/** True for a request to another host than the page's: the pictures' storage (T53). */
+export function isOutside(url, pageUrl) {
+  return /^https?:/.test(url) && new URL(url).origin !== new URL(pageUrl).origin;
 }
 
 /** Bytes to KB, one decimal. */
@@ -135,7 +141,9 @@ async function visit(page, cdp, url) {
     paint: Math.round(performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? 0),
   }));
   const requests = [...seen.values()];
-  const own = requests.filter((request) => !request.prefetch);
+  const loaded = requests.filter((request) => !request.prefetch);
+  const own = loaded.filter((request) => !isOutside(request.url, url));
+  const outside = loaded.filter((request) => isOutside(request.url, url));
   const prefetched = requests.filter((request) => request.prefetch);
   return {
     status: response?.status() ?? 0,
@@ -148,6 +156,7 @@ async function visit(page, cdp, url) {
     shift: Math.round(found.shift * 1000) / 1000,
     kb: toKb(own.reduce((sum, request) => sum + request.bytes, 0)),
     requests: own.filter((request) => !request.cached).length,
+    outsideKb: toKb(outside.reduce((sum, request) => sum + request.bytes, 0)),
     prefetches: prefetched.length,
     prefetchKb: toKb(prefetched.reduce((sum, request) => sum + request.bytes, 0)),
     html,
@@ -232,12 +241,13 @@ const cell = (value, unit = "") => (value === null ? "-" : `${value}${unit}`);
 function visitText(visitResult) {
   const { lcp, blocking, shift, kb, requests, prefetches, quiet, lcpElement, byte, paint } =
     visitResult;
+  const pictures = visitResult.outsideKb > 0 ? ` (+${visitResult.outsideKb} KB pictures)` : "";
   const extra = prefetches > 0 ? ` (+${prefetches} prefetch)` : "";
   const busy = quiet ? "" : " NOT QUIET (cut at the limit)";
   const timing =
     byte === undefined ? "" : ` [byte ${byte} ms, paint ${paint} ms, largest ${lcpElement ?? "-"}]`;
   const moved = shift === undefined ? "" : ` shift ${shift.toFixed(3)},`;
-  return `LCP ${cell(lcp, " ms")}, block ${blocking} ms,${moved} ${kb} KB, ${requests} req${extra}${timing}${busy}`;
+  return `LCP ${cell(lcp, " ms")}, block ${blocking} ms,${moved} ${kb} KB${pictures}, ${requests} req${extra}${timing}${busy}`;
 }
 
 /** The report of one page, as lines. */

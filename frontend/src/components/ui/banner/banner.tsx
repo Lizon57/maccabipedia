@@ -21,7 +21,8 @@ export type SlideView = {
   button: string;
   /** Where the button goes: an address, made by `paths`. */
   href: string;
-  photo: BandPhoto;
+  /** Null: we have no address of pictures, and the band keeps its ground. */
+  photo: BandPhoto | null;
   credit: string | null;
 };
 

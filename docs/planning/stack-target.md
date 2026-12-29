@@ -13,7 +13,7 @@ Written 2026-11-07, reviewed by a tech lead, **not kept current**. What is used 
 | Libraries still allowed | **Tiptap** (block editor only: content is stored in our own block format), **Apache ECharts** (tree-shaken) |
 | Database | **PostgreSQL 18** with **pg_trgm** (typo-tolerant names) and **pgvector** (after launch); full-text search in the same database; **SQLAlchemy** + **Alembic**; tests on a real Postgres. The design: `schema/` |
 | Background jobs | A **`worker`** container: Postgres job queue (`SKIP LOCKED` + `NOTIFY`) for page refresh, Cloudflare purge, thumbnails, sitemaps |
-| Images | Fixed widths made ahead with **Pillow** in the worker, served from **R2** on our own domain (T53) |
+| Images | Built differently (D198, `../pictures.md`): a private **R2** bucket and a Worker that resizes |
 | Auth | Sessions owned by **FastAPI**, stored in Postgres (opaque cookie, CSRF / Origin checks); editors log in by **email magic link** via **Resend**; bots use hashed API tokens |
 | Chatbot | **Anthropic Python SDK**, Claude with tool use over our own API and full-text search; not launch-blocking; hard monthly spend cap |
 | Monitoring | **Sentry** free tier (web and api), an uptime check alerting to Telegram, `pg_stat_statements` |

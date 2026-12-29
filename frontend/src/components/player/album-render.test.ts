@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { PlayerPage } from "@/lib/api/types";
+import { PICTURES } from "@/lib/pictures.fixtures";
 import { albumModel } from "@/lib/player/album";
 import held from "@/lib/songs/stills.json";
 import { AlbumSection } from "./album-section";
@@ -48,7 +49,7 @@ describe("the album section", () => {
     const [first] = items(all);
     expect(first?.match(/<a /g)).toHaveLength(1);
     expect(first).toContain('href="/songs/3841"');
-    expect(first).toContain(`src="/songs/stills/${held[0]}.jpg"`);
+    expect(first).toContain(`src="${PICTURES}/songs/stills/${held[0]}.jpg"`);
     expect(first).toContain('alt=""');
     expect(first).toContain('loading="lazy"');
     expect(words(first as string)).toBe("שיר השחקן ערן זהבי לפי ״רקדי״ של ישי לוי · 2012/13");

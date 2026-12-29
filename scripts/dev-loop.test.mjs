@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseCli, readyLine } from "./dev-loop.mjs";
 
@@ -40,5 +41,26 @@ describe("readyLine", () => {
     expect(readyLine({ webPort: 3100, apiPort: 8100, health: { status: "ok" } })).toContain(
       "data none  openapi none",
     );
+  });
+});
+
+/** The files of `scripts/` that this one imports, and those they import. */
+function imported(file, found = new Set()) {
+  const source = readFileSync(new URL(file, import.meta.url), "utf8");
+  for (const [, next] of source.matchAll(/from "\.\/([\w-]+\.mjs)"/g)) {
+    if (!found.has(next)) imported(`./${next}`, found.add(next));
+  }
+  return found;
+}
+
+describe("the Windows workflow", () => {
+  it("runs on a push and on a pull request of every file the dev loop is made of", () => {
+    const workflow = readFileSync(
+      new URL("../.github/workflows/e2e-windows.yml", import.meta.url),
+      "utf8",
+    );
+    for (const file of ["dev-loop.mjs", ...imported("./dev-loop.mjs")]) {
+      expect(workflow.split(`- "scripts/${file}"`), file).toHaveLength(3);
+    }
   });
 });

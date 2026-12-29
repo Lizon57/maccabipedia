@@ -23,7 +23,11 @@ for (const address of ["/players", "/songs", "/titles"]) {
     const first = page.locator("section[aria-roledescription] [role=group] img").first();
     await expect
       .poll(() => first.evaluate((image: HTMLImageElement) => image.currentSrc))
-      .toMatch(/-1080\.webp$/);
+      .toMatch(/\/w1080\//);
+    // It arrived: the run's server of the pictures is up (`global-setup.mjs`).
+    await expect
+      .poll(() => first.evaluate((image: HTMLImageElement) => image.naturalWidth))
+      .toBeGreaterThan(0);
     await expect.poll(() => asked.size).toBe(2);
     await frames(page);
     expect(asked.size).toBe(2);

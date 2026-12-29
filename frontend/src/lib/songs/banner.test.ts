@@ -1,6 +1,5 @@
-import { existsSync } from "node:fs";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { addressesOf, HELD, nameOf, PICTURES } from "../pictures.fixtures";
 import { bannerSlides } from "./banner";
 import { row } from "./songs.fixtures";
 
@@ -41,26 +40,21 @@ describe("bannerSlides", () => {
     ]);
   });
 
-  it("points every address of a photo, in `src` and `srcSet`, at a file of public/", () => {
+  it("asks only for pictures the storage holds", () => {
     for (const slide of slides) {
-      const addresses = [
-        slide.photo.src,
-        ...slide.photo.srcSet.split(", ").map((part) => part.split(" ")[0]),
-      ];
-      expect(addresses.length).toBeGreaterThan(1);
-      for (const address of addresses) {
-        const file = path.join(import.meta.dirname, "..", "..", "..", "public", address ?? "");
-        expect(existsSync(file), address).toBe(true);
+      if (slide.photo === null) throw new Error("no photo");
+      for (const address of addressesOf(slide.photo)) {
+        expect(HELD, address).toHaveProperty([nameOf(address)]);
       }
     }
   });
 
   it("serves each photo through the picture address, and credits the one that needs it", () => {
     for (const slide of slides) {
-      expect(slide.photo.src.startsWith("/songs/banner/")).toBe(true);
-      expect(slide.photo.srcSet).toContain("800w");
+      expect(slide.photo?.src.startsWith(`${PICTURES}/`)).toBe(true);
+      expect(slide.photo?.srcSet).toContain("800w");
     }
-    expect(slides[1]?.photo.srcSet).not.toContain("1280w"); // the wiki holds it at 800 only
+    expect(slides[1]?.photo?.srcSet).not.toContain("1280w"); // the wiki holds it at 800 only
     expect(slides.map((slide) => slide.credit !== null)).toEqual([false, true, false]);
   });
 });
