@@ -3,6 +3,7 @@
 // `paths` always gives the path (tests, later redirects). When a page lands, flip its BUILT flag.
 import type { Sport } from "./api/types";
 import { UNKNOWN } from "./labels";
+import { type OpponentsAddress, opponentsPath } from "./opponents/address";
 import { opensAtResults, type PlayersAddress, playersQuery } from "./players/address";
 import { type SeasonsAddress, seasonsQuery } from "./seasons/address";
 import { type SongsAddress, songsQuery } from "./songs/filters";
@@ -13,6 +14,7 @@ export type PageKind =
   | "season"
   | "gamesSearch"
   | "opponent"
+  | "opponents"
   | "sportsSeasons"
   | "sport"
   | "competition"
@@ -29,6 +31,7 @@ export const BUILT: Readonly<Record<PageKind, boolean>> = {
   season: true, // T07
   gamesSearch: false, // T13
   opponent: true, // T19
+  opponents: true, // T58
   sportsSeasons: true, // T09
   sport: false, // reserved, no page planned
   competition: false, // reserved, no page planned
@@ -48,6 +51,8 @@ export const paths = {
   season: (sport: Sport, slug: string): string => `/${seg(sport)}/seasons/${seg(slug)}`,
   gamesSearch: (sport: Sport): string => `/${seg(sport)}/games`,
   opponent: (sport: Sport, id: number): string => `/${seg(sport)}/opponents/${seg(String(id))}`,
+  /** The opponents portal (T58); with a filter chosen its address ends in `#results`. */
+  opponents: (address: OpponentsAddress = {}): string => opponentsPath(address),
   /** The seasons portal (T09). */
   sportsSeasons: (address: SeasonsAddress = {}): string => {
     const query = seasonsQuery(address);
@@ -87,6 +92,7 @@ export const links = {
   season: gated("season", paths.season),
   gamesSearch: gated("gamesSearch", paths.gamesSearch),
   opponent: gated("opponent", paths.opponent),
+  opponents: gated("opponents", paths.opponents),
   sportsSeasons: gated("sportsSeasons", paths.sportsSeasons),
   sport: gated("sport", paths.sport),
   competition: gated("competition", paths.competition),

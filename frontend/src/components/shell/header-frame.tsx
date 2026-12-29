@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useState } from "react";
-import { AT_TOP, headerAt } from "@/lib/header-scroll";
+import { AT_TOP, headerAt, JUMP_EVENT } from "@/lib/header-scroll";
 
 /** A jump's own scrolling is over once the page has rested this long (ms). */
 const REST_MS = 150;
@@ -29,10 +29,12 @@ export function HeaderFrame({ className, children }: { className?: string; child
     // The page is about to move by itself: a link to a place in it, or focus going out of view.
     const onJump = (event: Event) => {
       const target = event.target instanceof Element ? event.target : null;
-      if (event.type === "focusin" || target?.closest('a[href^="#"]')) jumpedAt = performance.now();
+      const own = event.type === JUMP_EVENT;
+      const link = event.type === "click" && target?.closest('a[href^="#"]');
+      if (own || link || event.type === "focusin") jumpedAt = performance.now();
       // The whole header showing (`up`) would give the jump its big padding: drop it before the
       // scroll starts, not at the first scroll event.
-      if (event.type === "click" && target?.closest('a[href^="#"]')) {
+      if (own || link) {
         scroll = headerAt(scroll, window.scrollY, true);
         setState((prev) => (prev.up === false ? prev : { slim: scroll.slim, up: false }));
       }
@@ -41,10 +43,12 @@ export function HeaderFrame({ className, children }: { className?: string; child
     window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("click", onJump, true);
     document.addEventListener("focusin", onJump);
+    document.addEventListener(JUMP_EVENT, onJump);
     return () => {
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("click", onJump, true);
       document.removeEventListener("focusin", onJump);
+      document.removeEventListener(JUMP_EVENT, onJump);
     };
   }, []);
   return (

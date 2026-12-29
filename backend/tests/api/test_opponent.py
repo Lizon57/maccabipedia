@@ -28,7 +28,7 @@ from maccabipedia.domain import existence, rules
 from maccabipedia.domain.enums import Awarded, HomeAway, Penalties, Sport
 from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import Competition, Game, Lineup, Person, Season, Team, Venue
-from maccabipedia.text.names import UNKNOWN
+from maccabipedia.text.names import UNKNOWN, match_key
 from tests.api.facts import facts_of
 from tests.dataset.helpers import found_of
 from tests.sample import (
@@ -412,6 +412,44 @@ def test_the_other_sports_answer_for_their_listed_clubs(sample_store: Store, spo
         assert page is not None and page.sport is sport and page.id == club
         view = page.views[0]
         assert sum(c.record.games for c in view.competitions) == view.record.games
+
+
+# --- The list of every club (T58) ---------------------------------------------------------------
+
+
+@pytest.mark.parametrize("sport", list(Sport))
+def test_the_list_has_every_club_with_a_page_and_its_own_numbers(
+    sample_store: Store, sport: Sport
+) -> None:
+    listed = sample_store.opponents(sport)
+    pages = next(s for s in sample_store.pages().sports if s.sport is sport).opponents
+    assert listed.sport is sport and sorted(row.id for row in listed.opponents) == pages
+    assert [row.record.games for row in listed.opponents] == sorted(
+        (row.record.games for row in listed.opponents), reverse=True
+    )
+    for row in listed.opponents:
+        page = sample_store.opponent(sport, row.id)
+        assert page is not None
+        assert (row.name, row.country, row.record) == (
+            page.name,
+            page.country,
+            page.views[0].record,
+        )
+        assert row.first_year == page.games[-1].played_on.year
+        assert row.last_game == page.games[0].played_on
+        assert set(row.kinds) == {game.competition.kind for game in page.games}
+        assert row.decades == sorted({g.season.start_year // 10 * 10 for g in page.games})
+        newest = sample_store.seasons(sport)[-1].season.id
+        assert row.this_season == any(game.season.id == newest for game in page.games)
+
+
+def test_the_club_of_two_names_is_one_row_found_by_both(sample_store: Store) -> None:
+    rows = sample_store.opponents(Sport.FOOTBALL).opponents
+    club = next(row for row in rows if row.id == _group_of(sample_store, 8255))
+    assert club.name == NEW_NAME and club.kinds == ["league", "cup"]
+    assert club.search == f"{match_key(NEW_NAME)} {match_key(OLD_NAME)}"
+    assert _group_of(sample_store, 23837) not in {row.id for row in rows}  # a friendly only
+    assert any(row.this_season for row in rows) and not all(row.this_season for row in rows)
 
 
 # The full list of a card (T97): the sample's club of the one game 23940, where 33 Maccabi players

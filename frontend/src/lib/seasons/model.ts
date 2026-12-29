@@ -4,10 +4,8 @@ import { formatNumber } from "../format";
 import {
   cupName,
   decadeTitlesText,
-  drawsText,
   inGamesText,
   LEAGUE_CHAMPION,
-  lossesText,
   NO_GAMES_LISTED,
   SEASONS_ALL_YEARS,
   SEASONS_ANY_TITLE,
@@ -19,6 +17,7 @@ import {
   winsText,
 } from "../labels";
 import { SPORTS } from "../params";
+import { type ResultPart, resultParts } from "../result-parts";
 import { links, paths } from "../routes";
 import { hasSquadPhoto, squadBand, squadCard } from "../season/squad-photo";
 import { leagueStageText } from "../season/stage";
@@ -47,7 +46,7 @@ export type SeasonCardModel = {
   short: string;
   cups: { name: string; cup: CupName }[];
   /** The bar's parts, as wide as their games; `unknown` is its empty track. */
-  parts: { key: "win" | "draw" | "loss"; grow: number }[];
+  parts: ResultPart[];
   unknown: number;
   /** "34 ניצחונות", "9 תיקו", "12 הפסדים"; one text when no game is listed. */
   record: string[];
@@ -124,11 +123,7 @@ function placeOf({ titles, league_stage, promoted }: SeasonSummary): string | nu
 
 function cardOf(sport: Sport, summary: SeasonSummary): SeasonCardModel {
   const { season, record } = summary;
-  const parts = [
-    { key: "win" as const, grow: record.wins, text: winsText(record.wins) },
-    { key: "draw" as const, grow: record.draws, text: drawsText(record.draws) },
-    { key: "loss" as const, grow: record.losses, text: lossesText(record.losses) },
-  ];
+  const { parts, words } = resultParts(record);
   return {
     key: season.slug,
     label: season.label,
@@ -137,12 +132,9 @@ function cardOf(sport: Sport, summary: SeasonSummary): SeasonCardModel {
     // "1937" stays whole
     short: season.label.length > 5 ? season.label.slice(2) : season.label,
     cups: summary.titles,
-    parts: parts.flatMap(({ key, grow }) => (grow > 0 ? [{ key, grow }] : [])),
+    parts,
     unknown: record.no_result,
-    record:
-      record.games === 0
-        ? [NO_GAMES_LISTED]
-        : parts.filter(({ key, grow }) => key !== "draw" || grow > 0).map(({ text }) => text),
+    record: record.games === 0 ? [NO_GAMES_LISTED] : words,
     place: placeOf(summary),
   };
 }

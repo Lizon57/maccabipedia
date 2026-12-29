@@ -7,7 +7,7 @@ from maccabipedia.api.pages import game, opponent, player, players, season, site
 from maccabipedia.api.parts.facts import SportFacts
 from maccabipedia.api.schemas.game import GameDetail
 from maccabipedia.api.schemas.leaders import LeaderFull, LeaderKindName
-from maccabipedia.api.schemas.opponent import OpponentPage
+from maccabipedia.api.schemas.opponent import OpponentList, OpponentPage
 from maccabipedia.api.schemas.player import PlayerPage
 from maccabipedia.api.schemas.players import (
     CurrentSquad,
@@ -58,6 +58,9 @@ class Store:
     def game(self, sport: Sport, game_id: int) -> GameDetail | None:
         rows = self.model.game_rows(sport, game_id)
         return None if rows is None else game.build_game(rows)
+
+    def opponents(self, sport: Sport) -> OpponentList:
+        return opponent.build_list(self.model.facts(sport), self.model.sport_opponents(sport))
 
     def opponent(self, sport: Sport, opponent_id: int) -> OpponentPage | None:
         rows = self.model.opponent_rows(sport, opponent_id)

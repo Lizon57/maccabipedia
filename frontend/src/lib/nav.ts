@@ -1,5 +1,5 @@
 // The one menu definition: drives the header panels and the phone drawer (D71).
-// The items are the live wiki's, in its order and words; the balls say which branches an item
+// The items are the live wiki's, in its order and words, and "יריבות"; the balls say which branches an item
 // covers there. A link whose page does not exist yet has href null and renders as grey text,
 // never an <a>. When a page is built, its entry becomes a link here.
 import type { Menu, SeasonRef, Sport } from "./api/types";
@@ -101,11 +101,16 @@ export function buildMenu(): MenuModel {
   const playersOf = (branch: Branch): string | null =>
     branch === "handball" ? null : links.players({ sport: branch });
 
+  const opponentsOf = (branch: Branch): string | null =>
+    branch === "handball" ? null : links.opponents({ sport: branch });
+
   const maccabi = panel("maccabi", "מכבי תל אביב", [
     { label: "ההיסטוריה", branches: "f" },
     { label: "עונות", branches: "fbv", href: links.sportsSeasons(), branchHref: seasonsOf },
     { label: "מתקנים", branches: "fv" },
     { label: "מפעלים", branches: "fbv" },
+    // The one item that is not the wiki's (the owner, T58).
+    { label: "יריבות", branches: "fbv", href: links.opponents(), branchHref: opponentsOf },
     { label: "מדים", branches: "fbvh" },
     {
       label: "תארים",
@@ -142,6 +147,8 @@ const SECTION_PATHS: readonly (readonly [RegExp, SectionId])[] = [
   [new RegExp(`^/(${SPORTS.join("|")})/games/[1-9]\\d*$`), "games"],
   // The seasons portal and a season page: /seasons, /<sport>/seasons/<slug> (under the Maccabi heading).
   [new RegExp(`^/(seasons|(${SPORTS.join("|")})/seasons/\\d{4}(-\\d{2})?)$`), "maccabi"],
+  // The opponents portal and an opponent page: /opponents, /<sport>/opponents/<id> (under the Maccabi heading).
+  [new RegExp(`^/(opponents|(${SPORTS.join("|")})/opponents/[1-9]\\d*)$`), "maccabi"],
   // The players portal and a player page: /players, /players/<id>.
   [/^\/players(\/[1-9]\d*)?$/, "people"],
   // The titles portal and a branch's cabinet: /titles, /<sport>/titles (under the Maccabi heading).
@@ -168,6 +175,7 @@ export function wayOnLinks(latest: LatestSeasons): PageLink[][] {
   });
   const portals = [
     { href: paths.sportsSeasons(), label: "עונות" },
+    { href: paths.opponents(), label: "יריבות" },
     { href: paths.players(), label: "שחקנים" },
     { href: paths.songs(), label: "שירים" },
     { href: paths.titles(), label: "תארים" },

@@ -36,7 +36,7 @@ const branchesOf = (menu: MenuModel, label: string): Branch[] =>
   entry(menu, label).branches.map((ball) => ball.branch);
 
 describe("buildMenu", () => {
-  it("is the live wiki's menu: five headings, 18 items, its words and order", () => {
+  it("is the live wiki's menu, its words and order: five headings, 18 items, and the opponents (T58)", () => {
     const menu = buildMenu();
     expect(menu.beforeSymbol.map((i) => i.label)).toEqual([
       "מכבי תל אביב",
@@ -45,7 +45,7 @@ describe("buildMenu", () => {
     ]);
     expect(menu.afterSymbol.map((i) => i.label)).toEqual(["משחקים", "מכבימדיה"]);
     expect(panels(menu).map((p) => p.entries.map((e) => e.label))).toEqual([
-      ["ההיסטוריה", "עונות", "מתקנים", "מפעלים", "מדים", "תארים"],
+      ["ההיסטוריה", "עונות", "מתקנים", "מפעלים", "יריבות", "מדים", "תארים"],
       ["שחקנים", "אנשי צוות"],
       [
         "שירים",
@@ -59,7 +59,7 @@ describe("buildMenu", () => {
       ],
       ["חיפוש משחק", "סטטיסטיקות"],
     ]);
-    expect(panels(menu).flatMap((p) => p.entries)).toHaveLength(18);
+    expect(panels(menu).flatMap((p) => p.entries)).toHaveLength(19);
     const media = menu.afterSymbol[1];
     expect(media).toEqual({ kind: "plain", id: "media", label: "מכבימדיה", href: null });
   });
@@ -71,6 +71,7 @@ describe("buildMenu", () => {
       עונות: "fbv",
       מתקנים: "fv",
       מפעלים: "fbv",
+      יריבות: "fbv",
       מדים: "fbvh",
       תארים: "fbvh",
       שחקנים: "fbv",
@@ -136,6 +137,16 @@ describe("buildMenu", () => {
     ]);
   });
 
+  it("opens the opponents portal from the name and a branch of it from a ball (T58)", () => {
+    const opponents = entry(buildMenu(), "יריבות");
+    expect(opponents.href).toBe("/opponents");
+    expect(opponents.branches.map((ball) => ball.href)).toEqual([
+      "/opponents",
+      "/opponents?sport=basketball",
+      "/opponents?sport=volleyball",
+    ]);
+  });
+
   it("opens the titles portal from the name and a branch's cabinet from a ball, handball grey (T75)", () => {
     const titles = entry(buildMenu(), "תארים");
     expect(titles.href).toBe(links.titles());
@@ -149,7 +160,7 @@ describe("buildMenu", () => {
     const menu = buildMenu();
     for (const panel of panels(menu)) {
       for (const e of panel.entries) {
-        if (["עונות", "שירים", "תארים", "שחקנים"].includes(e.label)) continue;
+        if (["עונות", "יריבות", "שירים", "תארים", "שחקנים"].includes(e.label)) continue;
         expect(e.href, e.label).toBeNull();
         expect(
           e.branches.map((ball) => ball.href),
@@ -200,6 +211,14 @@ describe("sectionForPath", () => {
     }
     expect(sectionForPath("/football/seasons/1937")).toBe("maccabi");
     expect(sectionForPath("/seasons")).toBe("maccabi");
+  });
+  it("marks the opponents portal and a club's page as the Maccabi section (T58)", () => {
+    for (const p of ["/opponents", "/football/opponents/31", "/volleyball/opponents/2"]) {
+      expect(sectionForPath(p), p).toBe("maccabi");
+    }
+    for (const p of ["/football/opponents", "/opponents/31", "/football/opponents/01"]) {
+      expect(sectionForPath(p), p).toBeNull();
+    }
   });
   it("marks a player page as the people section", () => {
     expect(sectionForPath("/players/12974")).toBe("people");
@@ -252,6 +271,7 @@ describe("wayOnLinks (the 404)", () => {
     expect(rows).toEqual([
       [
         ["עונות", "/seasons"],
+        ["יריבות", "/opponents"],
         ["שחקנים", "/players"],
         ["שירים", "/songs"],
         ["תארים", "/titles"],
@@ -264,6 +284,6 @@ describe("wayOnLinks (the 404)", () => {
   });
   it("has the portals alone when the seasons could not be had", () => {
     const rows = wayOnLinks(EMPTY).map((row) => row.map((link) => link.href));
-    expect(rows).toEqual([["/seasons", "/players", "/songs", "/titles"]]);
+    expect(rows).toEqual([["/seasons", "/opponents", "/players", "/songs", "/titles"]]);
   });
 });

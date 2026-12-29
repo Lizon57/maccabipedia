@@ -236,6 +236,44 @@
         }
       }
     },
+    "/api/sports/{sport}/opponents": {
+      "get": {
+        "summary": "List Opponents",
+        "operationId": "list_opponents",
+        "parameters": [
+          {
+            "name": "sport",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Sport"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpponentList"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/sports/{sport}/opponents/{opponent_id}": {
       "get": {
         "summary": "Get Opponent",
@@ -2741,6 +2779,28 @@
         ],
         "title": "OpponentGame"
       },
+      "OpponentList": {
+        "properties": {
+          "sport": {
+            "$ref": "#/components/schemas/Sport"
+          },
+          "opponents": {
+            "items": {
+              "$ref": "#/components/schemas/OpponentRow"
+            },
+            "type": "array",
+            "title": "Opponents",
+            "description": "Most games first, then by name."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sport",
+          "opponents"
+        ],
+        "title": "OpponentList"
+      },
       "OpponentPage": {
         "properties": {
           "sport": {
@@ -2800,6 +2860,91 @@
           "games"
         ],
         "title": "OpponentPage"
+      },
+      "OpponentRow": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "`GET /api/sports/{sport}/opponents/{id}` answers for it."
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "search": {
+            "type": "string",
+            "title": "Search",
+            "description": "Every name it had as keys for matching, joined by a space, the latest first."
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "record": {
+            "$ref": "#/components/schemas/Record"
+          },
+          "kinds": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "league",
+                "cup",
+                "international",
+                "other"
+              ]
+            },
+            "type": "array",
+            "title": "Kinds",
+            "description": "The kinds of competition of its games, in a fixed order."
+          },
+          "decades": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Decades",
+            "description": "The decades (`1990`) in which a season of its games began, oldest first."
+          },
+          "first_year": {
+            "type": "integer",
+            "title": "First Year",
+            "description": "The year of the first game."
+          },
+          "last_game": {
+            "type": "string",
+            "format": "date",
+            "title": "Last Game"
+          },
+          "this_season": {
+            "type": "boolean",
+            "title": "This Season",
+            "description": "Met in the sport's newest listed season."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "search",
+          "country",
+          "record",
+          "kinds",
+          "decades",
+          "first_year",
+          "last_game",
+          "this_season"
+        ],
+        "title": "OpponentRow",
+        "description": "A club in the list: its page's numbers and what the list is filtered by. Official games."
       },
       "OpponentTotals": {
         "properties": {

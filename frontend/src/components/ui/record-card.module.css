@@ -1,0 +1,81 @@
+/* A card of a list (T58): the name and the number of games over the bar of results. */
+.card {
+  --result-bar-size: 10px; /* px-ok: a drawn size */
+  position: relative; /* the link covers it */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto 1fr auto;
+  column-gap: var(--space-3);
+  min-inline-size: 0;
+  padding: var(--space-3) var(--card-padding);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+}
+
+.card:hover {
+  border-color: var(--color-border-hover);
+}
+
+/* The card is what is pressed: the outline is round it, not round the word. */
+.card:has(:focus-visible) {
+  outline: var(--focus-outline-dark);
+  outline-offset: 2px;
+}
+
+.name {
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
+  line-height: var(--line-tight);
+  overflow-wrap: anywhere;
+}
+
+.name:focus,
+.name a:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.about,
+.record {
+  margin: 0;
+  color: var(--color-fg-muted);
+  font-size: var(--text-small);
+}
+
+.games {
+  display: grid;
+  grid-row: 1 / 3;
+  grid-column: 2;
+  align-content: center;
+  justify-items: center;
+  margin: 0;
+  color: var(--color-fg-strong);
+  line-height: var(--line-tight);
+}
+
+.games b {
+  font-size: var(--text-section);
+  font-variant-numeric: tabular-nums;
+}
+
+.games small {
+  color: var(--color-fg-muted);
+  font-size: var(--text-small);
+}
+
+.bar {
+  grid-column: 1 / -1;
+  align-self: end;
+  margin-block: var(--space-2) var(--space-1-5);
+}
+
+.record {
+  grid-column: 1 / -1;
+}
+
+/* A number stays with its word. */
+.part {
+  white-space: nowrap;
+}

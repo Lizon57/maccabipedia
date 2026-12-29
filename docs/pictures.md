@@ -28,7 +28,7 @@ Player and squad photos come by `/sync-live-wiki`, which only the owner starts (
 - **The lists:** `lib/player/photos.json` and `lib/season/squad-photos.json`, written by `send`; by hand only a `position`, when a face is cut (default `50% 0%`), or removing an entry. Read on the server only.
 - **A photo gone from the wiki:** ours stays and `check` reports it, until the owner says otherwise.
 - **A person we do not have yet** waits for the next export.
-- **Squad photos** are drawn in the players portal's banner and on the seasons page (banner and cards); the season page is T34. A card asks for 800, the Worker's smallest of one: a 480 needs a Worker deploy and the owner's yes.
+- **Squad photos** are drawn in the players and opponents portals' banners and on the seasons page (banner and cards); the season page is T34. A card asks for 800, the Worker's smallest of one: a 480 needs a Worker deploy and the owner's yes.
 - **A banner's focus** is set by eye per photo (`lib/season/squad-photo.ts`), else a default: look at a new one on the seasons banner, for cut heads.
 
 ## Our other pictures

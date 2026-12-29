@@ -6,17 +6,13 @@ import type { LegendGroup } from "@/components/ui/legend";
 import { SiteLink } from "@/components/ui/links/site-link";
 import { PageColumn } from "@/components/ui/page-column";
 import { pill } from "@/components/ui/pill";
-import { ResultSwatch } from "@/components/ui/result-bar";
+import { resultLegend } from "@/components/ui/result-legend";
 import { SectionCard } from "@/components/ui/section-card";
 import { ListWait } from "@/components/ui/waiting/list-wait";
 import type { CrumbItem } from "@/lib/crumbs";
 import { cx } from "@/lib/cx";
 import {
   FAIL_TEXT,
-  NO_RESULT,
-  NUMBERS_DRAWS,
-  NUMBERS_LOSSES,
-  NUMBERS_WINS,
   SEASONS_DECADES_LABEL,
   SEASONS_FAIL_TITLE,
   SEASONS_LIST_TITLE,
@@ -34,18 +30,7 @@ const CRUMBS: CrumbItem[] = [
 ];
 
 function legendOf({ cups, draws, unknown }: SeasonsModel): LegendGroup[] {
-  const results: LegendGroup = {
-    key: "results",
-    name: "משחקים",
-    entries: [
-      { key: "win", sign: <ResultSwatch kind="win" />, label: NUMBERS_WINS },
-      ...(draws ? [{ key: "draw", sign: <ResultSwatch kind="draw" />, label: NUMBERS_DRAWS }] : []),
-      { key: "loss", sign: <ResultSwatch kind="loss" />, label: NUMBERS_LOSSES },
-      ...(unknown
-        ? [{ key: "unknown", sign: <ResultSwatch kind="unknown" />, label: NO_RESULT }]
-        : []),
-    ],
-  };
+  const results = resultLegend({ draws, unknown });
   return cups.length > 0 ? [cupLegend(cups), results] : [results];
 }
 

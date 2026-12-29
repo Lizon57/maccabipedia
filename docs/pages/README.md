@@ -13,6 +13,7 @@ Every page is server-rendered, works without JavaScript, and per sport changes o
 | `seasons.md` | Seasons page: the album of every season |
 | `player.md` | Player page |
 | `opponent.md` | Opponent page |
+| `opponents.md` | Opponents portal; the filter panel later portals take |
 | `song.md` | Song page |
 | `songs-portal.md` | Songs portal |
 | `titles.md` | Titles portal and a cabinet per branch |

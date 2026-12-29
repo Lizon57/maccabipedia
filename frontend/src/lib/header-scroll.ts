@@ -29,3 +29,6 @@ export function headerAt(prev: HeaderScroll, y: number, jump: boolean): HeaderSc
   if (prev.turn - y > TURN_UP) return { slim, up: true, turn: y };
   return { slim, up: false, turn: Math.max(prev.turn, y) };
 }
+
+/** Sent on the document before our code scrolls the page by itself: not the reader's own scroll. */
+export const JUMP_EVENT = "maccabipedia:jump";

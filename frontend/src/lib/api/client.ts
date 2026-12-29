@@ -10,6 +10,7 @@ import type {
   CurrentSquad,
   GameDetail,
   Menu,
+  OpponentList,
   OpponentPage,
   PlayerLeaders,
   PlayerList,
@@ -176,6 +177,10 @@ export const getMenu = (): Promise<Menu> => getAlways("/api/menu");
 /** A sport's seasons, oldest first, each with its record and titles (T09). */
 export const getSeasons = (sport: Sport): Promise<SeasonSummary[]> =>
   getAlways(`/api/sports/${encodeURIComponent(sport)}/seasons`);
+
+/** Every club of the sport with a page, most games first (T58). */
+export const getOpponents = (sport: Sport): Promise<OpponentList> =>
+  getAlways(`/api/sports/${encodeURIComponent(sport)}/opponents`);
 
 /** The players portal's answers (T44), one a tab. The sport must be validated by the caller; the
  * API has every sport. */

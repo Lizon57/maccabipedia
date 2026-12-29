@@ -1,10 +1,19 @@
-"""Response models of the opponent page (T19): one club, its record and its official games."""
+"""Response models of the opponent page (T19), one club, its record and its official games, and of
+the list of every club (T58)."""
 
+from datetime import date
 from typing import Literal
 
 from pydantic import Field
 
-from maccabipedia.api.schemas.common import Collectibles, GameSummary, Model, Record, SeasonRef
+from maccabipedia.api.schemas.common import (
+    Collectibles,
+    CompetitionKindName,
+    GameSummary,
+    Model,
+    Record,
+    SeasonRef,
+)
 from maccabipedia.api.schemas.leaders import Leaders
 from maccabipedia.domain.enums import Sport
 
@@ -76,3 +85,29 @@ class OpponentPage(Model):
     )
     views: list[OpponentView]
     games: list[OpponentGame] = Field(description="Official games, newest first.")
+
+
+class OpponentRow(Model):
+    """A club in the list: its page's numbers and what the list is filtered by. Official games."""
+
+    id: int = Field(description="`GET /api/sports/{sport}/opponents/{id}` answers for it.")
+    name: str
+    search: str = Field(
+        description="Every name it had as keys for matching, joined by a space, the latest first."
+    )
+    country: str | None
+    record: Record
+    kinds: list[CompetitionKindName] = Field(
+        description="The kinds of competition of its games, in a fixed order."
+    )
+    decades: list[int] = Field(
+        description="The decades (`1990`) in which a season of its games began, oldest first."
+    )
+    first_year: int = Field(description="The year of the first game.")
+    last_game: date
+    this_season: bool = Field(description="Met in the sport's newest listed season.")
+
+
+class OpponentList(Model):
+    sport: Sport
+    opponents: list[OpponentRow] = Field(description="Most games first, then by name.")

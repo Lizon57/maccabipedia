@@ -138,6 +138,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sports/{sport}/opponents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Opponents */
+        get: operations["list_opponents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sports/{sport}/opponents/{opponent_id}": {
         parameters: {
             query?: never;
@@ -1010,6 +1027,15 @@ export interface components {
             /** Competition Group Id */
             competition_group_id: number;
         };
+        /** OpponentList */
+        OpponentList: {
+            sport: components["schemas"]["Sport"];
+            /**
+             * Opponents
+             * @description Most games first, then by name.
+             */
+            opponents: components["schemas"]["OpponentRow"][];
+        };
         /** OpponentPage */
         OpponentPage: {
             sport: components["schemas"]["Sport"];
@@ -1037,6 +1063,52 @@ export interface components {
              * @description Official games, newest first.
              */
             games: components["schemas"]["OpponentGame"][];
+        };
+        /**
+         * OpponentRow
+         * @description A club in the list: its page's numbers and what the list is filtered by. Official games.
+         */
+        OpponentRow: {
+            /**
+             * Id
+             * @description `GET /api/sports/{sport}/opponents/{id}` answers for it.
+             */
+            id: number;
+            /** Name */
+            name: string;
+            /**
+             * Search
+             * @description Every name it had as keys for matching, joined by a space, the latest first.
+             */
+            search: string;
+            /** Country */
+            country: string | null;
+            record: components["schemas"]["Record"];
+            /**
+             * Kinds
+             * @description The kinds of competition of its games, in a fixed order.
+             */
+            kinds: ("league" | "cup" | "international" | "other")[];
+            /**
+             * Decades
+             * @description The decades (`1990`) in which a season of its games began, oldest first.
+             */
+            decades: number[];
+            /**
+             * First Year
+             * @description The year of the first game.
+             */
+            first_year: number;
+            /**
+             * Last Game
+             * Format: date
+             */
+            last_game: string;
+            /**
+             * This Season
+             * @description Met in the sport's newest listed season.
+             */
+            this_season: boolean;
         };
         /** OpponentTotals */
         OpponentTotals: {
@@ -2668,6 +2740,37 @@ export interface operations {
             };
         };
     };
+    list_opponents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sport: components["schemas"]["Sport"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpponentList"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     get_opponent: {
         parameters: {
             query?: never;
@@ -3018,4 +3121,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "3150f1d8b1e12441bd70031e4a3a1f4672337c6c9446d4be942b66c38b8003d7";
+export const OPENAPI_SHA256 = "18ee794659b66f8262783b921cdabc41a7647294af33d0edd9bf6974fe1a108d";

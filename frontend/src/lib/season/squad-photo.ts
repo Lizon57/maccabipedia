@@ -31,6 +31,13 @@ export function squadBand(sport: Sport, slug: string) {
   return files === null ? null : { ...files, focus, focusWide };
 }
 
+/** The branch's newest squad photo, as a banner's slide draws it; null as above. */
+export function latestSquadBand(sport: Sport) {
+  const slugs = Object.keys(SQUADS).filter((key) => key.startsWith(`${sport}-`));
+  const newest = slugs.sort().at(-1);
+  return newest === undefined ? null : squadBand(sport, newest.slice(sport.length + 1));
+}
+
 /** The photo at a card's size; null as above. */
 export function squadCard(sport: Sport, slug: string): string | null {
   const squad = SQUADS[keyOf(sport, slug)];

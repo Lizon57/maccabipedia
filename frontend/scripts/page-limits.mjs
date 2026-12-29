@@ -50,6 +50,7 @@ export const WEIGHT_KB = {
   home: 189,
   songs: 196,
   seasons: 202,
+  opponents: 202,
   titles: 186,
   cabinet: 182,
   song: 192,

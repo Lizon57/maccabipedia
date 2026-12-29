@@ -1,0 +1,355 @@
+/* A portal's list with its search and filters (T58). Where the list has room beside them they are one
+   column that stays under the header; else a row that stays there, whose button opens the filters
+   over the whole screen (`popover`). */
+.frame {
+  container-type: inline-size;
+}
+
+.split {
+  --field-size: 46px;
+  /* What the row takes under the header: jumps and the list's loader keep clear of it. */
+  --filter-row: calc(var(--field-size) + 2 * var(--space-2) + 1px);
+  --page-stuck: calc(var(--header-stuck) + var(--filter-row));
+}
+
+.side,
+.form {
+  display: contents;
+}
+
+.find {
+  position: sticky;
+  inset-block-start: var(--header-stuck);
+  z-index: var(--z-raised-group);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  margin-inline: calc(-1 * var(--page-gutter));
+  margin-block-end: var(--space-3);
+  padding: var(--space-2) var(--page-gutter);
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-bg-page);
+}
+
+/* It is always in view: focus in it must not scroll the page to clear the root's padding. */
+.find :is(input, button) {
+  scroll-margin-block-start: -12rem;
+}
+
+.field {
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: var(--field-size);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+  color: var(--color-fg);
+  font: inherit;
+  font-size: var(--text-control);
+}
+
+.field::placeholder {
+  color: var(--color-fg-muted);
+  opacity: 1;
+}
+
+.on {
+  border-color: var(--color-bg-brand);
+  background: var(--color-bg-tint);
+  font-weight: var(--weight-strong);
+}
+
+.open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-inline-size: 104px;
+  block-size: var(--field-size);
+  padding-inline: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-brand);
+  color: var(--color-fg-inverse);
+  font: inherit;
+  font-size: var(--text-control);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+
+.number {
+  min-inline-size: 24px;
+  padding-inline: var(--space-1-5);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-accent);
+  color: var(--color-fg-on-accent);
+}
+
+/* The open screen; its size and place undo the browser's own popover box. */
+.panel {
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: var(--space-2) var(--page-gutter) 0;
+  border: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-bg-surface);
+  color: var(--color-fg);
+}
+
+html:has(.panel:popover-open) {
+  overflow: hidden;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--touch-target);
+}
+
+.title {
+  margin: 0;
+  margin-inline-end: auto;
+  color: var(--color-fg-strong);
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
+}
+
+.title:focus {
+  outline: none;
+}
+
+.clear {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--touch-target);
+  padding-inline: var(--space-2);
+  color: var(--color-fg-brand);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+
+.clear:hover {
+  text-decoration: underline;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  inline-size: var(--touch-target);
+  block-size: var(--touch-target);
+  margin-inline-end: calc(-1 * var(--space-2-5));
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-fg-strong);
+  cursor: pointer;
+}
+
+.group {
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--space-1-5) 0;
+  border: 0;
+  border-block-start: 1px solid var(--color-border-soft);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-2) var(--space-2-5);
+}
+
+/* A `<legend>` stands on its box's edge; as a float it is the first line inside. */
+.name {
+  float: inline-start;
+  inline-size: 100%;
+  padding: 0;
+  color: var(--color-fg-strong);
+  font-size: var(--text-body);
+  font-weight: var(--weight-bold);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  clear: both;
+  min-block-size: var(--touch-target);
+  padding-inline: var(--space-1-5);
+  border-radius: var(--radius-xs);
+  color: var(--color-fg);
+  text-decoration: none;
+}
+
+.option::before {
+  content: "";
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-xs);
+}
+
+.option small {
+  margin-inline-start: auto;
+  color: var(--color-fg-muted);
+  font-size: var(--text-small);
+}
+
+.option:hover {
+  background: var(--color-bg-tint);
+}
+
+.option[aria-current] {
+  background: var(--color-bg-tint);
+  color: var(--color-fg-strong);
+  font-weight: var(--weight-bold);
+}
+
+.option[aria-current]::before {
+  border-color: var(--color-fg-strong);
+  background:
+    linear-gradient(var(--color-fg-strong) 0 0) center / 10px 4px no-repeat var(--color-bg-accent);
+}
+
+.option[aria-disabled] {
+  background: none;
+  color: var(--color-fg-muted);
+  cursor: default;
+}
+
+.option[aria-disabled]::before {
+  border-color: var(--color-border);
+}
+
+.foot {
+  position: sticky;
+  inset-block-end: 0;
+  display: grid;
+  padding-block: var(--space-2) calc(var(--space-4) + env(safe-area-inset-bottom));
+  background: var(--color-bg-surface);
+}
+
+.done {
+  font-size: var(--text-control);
+  cursor: pointer;
+}
+
+/* Only for a reader without scripts: with them every choice acts at once. */
+.submit {
+  --pill-display: none;
+  cursor: pointer;
+}
+
+@media (scripting: none) {
+  .done {
+    --pill-display: none;
+  }
+
+  .submit {
+    --pill-display: inline-flex;
+  }
+}
+
+.results {
+  scroll-margin-block-start: var(--filter-row);
+}
+
+/* Tab back up the list stops clear of the row. */
+.results :is(a, button, select) {
+  scroll-margin-block-start: var(--filter-row);
+}
+
+/* Room for the column and two cards beside it. */
+@container (min-width: 56rem) {
+  .split {
+    --filter-row: 0px;
+    --side-gap: var(--space-3);
+
+    display: grid;
+    grid-template-columns: 17rem minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-5);
+  }
+
+  .side {
+    position: sticky;
+    inset-block-start: calc(var(--header-stuck) + var(--side-gap));
+    display: flex;
+    max-block-size: calc(100dvh - var(--header-stuck) - 2 * var(--side-gap));
+    transition: inset-block-start 0.2s ease-out;
+  }
+
+  .form {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-inline-size: 0;
+  }
+
+  .find {
+    position: static;
+    flex: none;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .open,
+  .close {
+    display: none;
+  }
+
+  .panel {
+    position: static;
+    display: block;
+    flex: 0 1 auto;
+    block-size: auto;
+    min-block-size: 0;
+    overscroll-behavior: auto; /* the wheel over the column moves the page too */
+    padding: var(--space-1) var(--space-3) var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  /* A mouse needs less than a finger, and the whole panel is in view on a laptop. */
+  @media (hover: hover) and (pointer: fine) {
+    .option {
+      min-block-size: 34px;
+    }
+  }
+
+  .foot {
+    position: static;
+    padding: 0;
+  }
+
+  .done {
+    --pill-display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side {
+    transition: none;
+  }
+}
+
+@media print {
+  .side {
+    display: none;
+  }
+
+  .find {
+    display: none;
+  }
+}

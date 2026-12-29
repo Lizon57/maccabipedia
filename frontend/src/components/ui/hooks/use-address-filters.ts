@@ -9,6 +9,7 @@ import {
   useState,
   useTransition,
 } from "react";
+import { isModifiedClick, scrollToList } from "@/components/ui/links/jump";
 
 /** How long after the last typed letter the address follows the text (ms). */
 const TYPING_MS = 250;
@@ -24,6 +25,8 @@ type Options<F extends { q: string }> = {
   onArrive: (filters: F) => void;
   /** The id of the results, which a search brings into view. */
   resultsId: string;
+  /** What the box asked for is on screen. */
+  onLand?: () => void;
 };
 
 /** The behaviour of a search box over a list that is filtered through the address (the songs',
@@ -35,6 +38,7 @@ export function useAddressFilters<F extends { q: string }>({
   changed,
   onArrive,
   resultsId,
+  onLand,
 }: Options<F>) {
   const router = useRouter();
 
@@ -43,6 +47,7 @@ export function useAddressFilters<F extends { q: string }>({
   const requested = useRef<F>(filters);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toResults = useRef(false);
+  const asked = useRef(false);
   // True while a request of the box is on its way: the box is left alone until it has landed.
   const [running, start] = useTransition();
   const [text, setText] = useState(filters.q);
@@ -53,7 +58,11 @@ export function useAddressFilters<F extends { q: string }>({
     if (running) return;
     if (toResults.current) {
       toResults.current = false;
-      document.getElementById(resultsId)?.scrollIntoView();
+      scrollToList(resultsId);
+    }
+    if (asked.current) {
+      asked.current = false;
+      onLand?.();
     }
     // Text still being typed, or our own answer: nothing to follow.
     if (timer.current !== null || arrived === hrefOf(requested.current)) return;
@@ -69,6 +78,20 @@ export function useAddressFilters<F extends { q: string }>({
     [],
   );
 
+  // Back to an address that ends in `#` is taken by Chrome to that place, not to where the reader
+  // was: the entry he leaves by a link lets go of it. An address he copies keeps it.
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      const { hash, pathname, search } = window.location;
+      if (hash === "" || isModifiedClick(event)) return;
+      const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+      if (!(link instanceof HTMLAnchorElement) || link.pathname === pathname) return;
+      window.history.replaceState(window.history.state, "", pathname + search);
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, []);
+
   /** One request from the box, on top of the last one: true when it changed the address. */
   function ask(change: Partial<F>, how: "push" | "replace", scroll: boolean): boolean {
     if (timer.current !== null) clearTimeout(timer.current);
@@ -77,6 +100,7 @@ export function useAddressFilters<F extends { q: string }>({
     const href = hrefOf(next);
     if (href === hrefOf(requested.current)) return false;
     requested.current = next;
+    asked.current = true;
     start(() => {
       if (how === "push") router.push(href, { scroll });
       else router.replace(href, { scroll });
@@ -98,11 +122,13 @@ export function useAddressFilters<F extends { q: string }>({
     const moved = ask(typedQ(text.trim()), "push", true);
     // Enter always brings the results into view: at once if nothing is on its way, else on landing.
     if (moved || running) toResults.current = true;
-    else document.getElementById(resultsId)?.scrollIntoView();
+    else scrollToList(resultsId);
   }
 
-  /** A list or a chip: the typed text goes along, the typing timer is dropped. */
+  /** A list or a chip: the typed text goes along (unless the change has its own), the typing timer
+   * is dropped. */
   function choose(change: Partial<F>) {
+    if (change.q !== undefined) setText(change.q);
     ask({ ...typedQ(text.trim()), ...change }, "push", false);
   }
 

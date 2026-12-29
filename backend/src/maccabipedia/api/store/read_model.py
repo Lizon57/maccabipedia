@@ -201,6 +201,10 @@ class ReadModel:
         """``None`` when no club of this sport has that group ID with a page."""
         return self._data[sport].opponents.get(opponent_id)
 
+    def sport_opponents(self, sport: Sport) -> list[OpponentRows]:
+        """Every club of the sport that has a page."""
+        return list(self._data[sport].opponents.values())
+
     def player_rows(self, sport: Sport, player_id: int) -> PlayerRows | None:
         """``None`` when he has no player page in this sport."""
         data = self._data[sport]

@@ -28,7 +28,7 @@
 
 .float {
   position: sticky;
-  inset-block-start: calc(var(--header-stuck) + var(--space-5));
+  inset-block-start: calc(var(--page-stuck, var(--header-stuck)) + var(--space-5));
   align-self: start;
   justify-self: center;
   z-index: var(--z-raised);

@@ -9,8 +9,8 @@ describe("opponentModel: the page", () => {
     expect(model.pageTitle).toBe(`${NEW} · כדורגל`);
     expect(model.country).toBe("ישראל");
     expect(model.breadcrumb.map((crumb) => crumb.label)).toEqual(["כדורגל", "יריבות", NEW]);
-    // the sport and the list of opponents are not built: muted text, never a link
-    expect(model.breadcrumb.map((crumb) => crumb.href)).toEqual([null, null, null]);
+    // the sport's page is not built: muted text, never a link
+    expect(model.breadcrumb.map((crumb) => crumb.href)).toEqual([null, "/opponents", null]);
   });
 
   it("passes the tiles' numbers, leaving out a group with none", () => {

@@ -60,8 +60,10 @@ Set in `next.config.ts`, not for `/api/*`.
 
 ## Portal blocks (T50, T44)
 
-- **Filtering runs in the web server** from the address (`lib/songs/filters.ts` and `lib/players/address.ts` alone know the parameter names); the API answers whole lists, kept (D132), so a filtered list works with the API down (D135). The typed text is keyed by `lib/search-key.ts`, the twin of `match_key`.
-- **The two lists' filters:** typing replaces the address, Enter and a choice push, Back refills the box; "more" keeps the place and focuses the first new item.
+- **Filtering runs in the web server** from the address (one file a portal knows the parameter names: `lib/<portal>/address.ts`, the songs' `filters.ts`); the API answers whole lists, kept (D132), so a filtered list works with the API down (D135). The typed text is keyed by `lib/search-key.ts`, the twin of `match_key`.
+- **The lists' filters** (`use-address-filters.ts`): typing replaces the address, Enter and a choice push, Back refills the box; "more" keeps the place and focuses the first new item. The panel for later portals: `pages/opponents.md`.
+- **Trap:** Chrome takes Back to an address ending in `#` to that place, not to the reader's place, so the hook drops the hash from the entry he leaves by a link.
+- **Trap:** our own scroll up brings the whole desktop header back over the list's start: `scrollToList` tells the header first (`JUMP_EVENT`).
 - **Pictures** (addresses, song stills, player photos): `pictures.md`. WebP (D160).
 
 ## Shared banner and pill (T88, T95, T44)

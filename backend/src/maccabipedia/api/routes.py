@@ -9,7 +9,7 @@ from maccabipedia.api.answers import Loaded
 from maccabipedia.api.schemas.common import SEASON_SLUG_PATTERN
 from maccabipedia.api.schemas.game import GameDetail
 from maccabipedia.api.schemas.leaders import LeaderFull, LeaderKindName
-from maccabipedia.api.schemas.opponent import OpponentPage
+from maccabipedia.api.schemas.opponent import OpponentList, OpponentPage
 from maccabipedia.api.schemas.player import PlayerPage
 from maccabipedia.api.schemas.players import (
     CurrentSquad,
@@ -112,6 +112,11 @@ def get_game(sport: Sport, game_id: int, store: StoreDep) -> GameDetail:
     if found is None:
         raise HTTPException(status_code=404, detail="Not Found")
     return found
+
+
+@router.get("/sports/{sport}/opponents", response_model=OpponentList, responses=NOT_FOUND)
+def list_opponents(sport: Sport, store: StoreDep) -> OpponentList:
+    return store.opponents(sport)
 
 
 @router.get(

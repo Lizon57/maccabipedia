@@ -30,6 +30,10 @@ export type OpponentGame = components["schemas"]["OpponentGame"];
 export type CompetitionRecord = components["schemas"]["CompetitionRecord"];
 export type PlaceRecord = components["schemas"]["PlaceRecord"];
 
+// The opponents portal (T58): one row a club.
+export type OpponentList = components["schemas"]["OpponentList"];
+export type OpponentRow = components["schemas"]["OpponentRow"];
+
 // The game boxscore (T15): lineups, football events, period scores.
 export type Boxscore = components["schemas"]["Boxscore"];
 export type BoxscoreSide = components["schemas"]["Side"];

@@ -43,6 +43,14 @@ describe("paths", () => {
     );
   });
 
+  it("gives the opponents portal a branch's and a filter's address, which opens at the list (T58)", () => {
+    expect(paths.opponents({ sport: "football", sort: "games" })).toBe("/opponents");
+    expect(paths.opponents({ sport: "volleyball" })).toBe("/opponents?sport=volleyball");
+    expect(paths.opponents({ country: "יוון", show: 60 })).toBe(
+      `/opponents?country=${encodeURIComponent("יוון")}&show=60#results`,
+    );
+  });
+
   it("encodes each segment", () => {
     expect(paths.season("football", "a/b c")).toBe("/football/seasons/a%2Fb%20c");
   });
@@ -56,6 +64,7 @@ describe("links", () => {
       season: links.season("football", "1976-77"),
       gamesSearch: links.gamesSearch("football"),
       opponent: links.opponent("football", 1),
+      opponents: links.opponents(),
       sportsSeasons: links.sportsSeasons(),
       sport: links.sport("football"),
       competition: links.competition("football", 1),

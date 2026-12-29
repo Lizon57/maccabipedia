@@ -1,0 +1,92 @@
+/* Over a filtered list (T58): the count and the order in one line, the chosen filters under it. */
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a long order never widens the page */
+  gap: var(--space-2);
+  margin-block-end: var(--space-3);
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.found {
+  margin: 0;
+  color: var(--color-fg-strong);
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
+}
+
+.found:focus {
+  outline: none;
+}
+
+.sort {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  color: var(--color-fg-secondary);
+  font-size: var(--text-small);
+}
+
+.sort select {
+  min-inline-size: 0;
+  max-inline-size: 14rem;
+  block-size: var(--touch-target);
+  padding-inline: var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+  color: var(--color-fg);
+  font: inherit;
+  font-size: var(--text-control);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chips li {
+  min-inline-size: 0;
+}
+
+.chip span {
+  overflow-wrap: anywhere;
+}
+
+.chip,
+.clear {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--touch-target);
+  text-decoration: none;
+}
+
+.chip {
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-inverse);
+  color: var(--color-fg-inverse);
+  font-weight: var(--weight-strong);
+}
+
+.clear {
+  padding-inline: var(--space-2);
+  color: var(--color-fg-brand);
+  font-weight: var(--weight-bold);
+}
+
+.chip:hover,
+.clear:hover {
+  text-decoration: underline;
+}

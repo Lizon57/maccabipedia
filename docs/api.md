@@ -23,6 +23,7 @@ One request per page (D65). `<sport>` below stands for `/api/sports/{sport}`.
 | `/api/pages` | Every address that has a page; the gate answers 404 for any other. **A new kind of page is added here and in `lib/page-exists.ts`**, or its addresses pass the gate unchecked |
 | `<sport>/seasons/{season}` | Season page |
 | `<sport>/games/{game_id}` | Game page |
+| `<sport>/opponents` | Opponents portal: every club with a page, whole |
 | `<sport>/opponents/{opponent_id}` | Opponent page; `/leaders/{kind}/{stat}` one list whole, on a press; `?name=` one of the club's names |
 | `/api/players/{player_id}` | Player page |
 | `<sport>/players` | Players portal: a small row per player; `/squad`, `/leaders`, `/titles` its tabs and block; `/leaders/{kind}/{stat}` and `/titles/all` whole, on a press |
@@ -43,8 +44,8 @@ One request per page (D65). `<sport>` below stands for `/api/sports/{sport}`.
 - **A club is its group (D140):** `TeamRef.id` is the `group_id` everywhere, `name` the name of the time. A renamed league is one row the same way.
 - **Known numbers:** one rule per stat, in `domain/known.py`. A basketball stat is recorded in a game when 2 or more Maccabi lines have it, or when the game's rebounds are recorded and any line of either side has it (D154: the bare rule blanked blocks in 470 of 1,810 games since 2000); shots go by their attempts. The page's shares: half of a player's games (D115), half of a season's (D162), 80% to name a leader (D153).
 - **Who has a page:** `has_page` and `opponent_has_page` say so, so a link never leads to a 404.
-- **A long list** is sent whole and filtered by the web server up to about 1,000 light rows (songs, a sport's players); a longer one (8.7k games, T13) gets an endpoint that filters and pages in the API (D137).
-- **Answer sizes** are held by `test_real_data.py`; the largest player page is 34,000 characters.
+- **A long list** is sent whole and filtered by the web server up to about 1,000 light rows (songs, a sport's players and clubs); a longer one (8.7k games, T13) gets an endpoint that filters and pages in the API (D137).
+- **Answer sizes** are held by `test_real_data.py`.
 - `wiki_page_name` is the wiki's exact title, for later redirects.
 
 ## Kept answers and cache headers (T124, D196)
@@ -61,9 +62,9 @@ One request per page (D65). `<sport>` below stands for `/api/sports/{sport}`.
 
 ## Structure
 
-- `routes.py` (thin, one `Store` call each) -> `store/store.py` (`Store`: one method per endpoint) -> `store/read_model.py` (`ReadModel`: all that is worked out from the rows, once) -> `store/records.py` (`Records`: the plain rows). The builders are `pages/` (one file a page) and `parts/` (what pages share); the answers are `schemas/`.
+- `routes.py` (thin, one `Store` call each) -> `store/store.py` (`Store`: one method per endpoint) -> `store/read_model.py` (`ReadModel`: all that is worked out from the rows, once) -> `store/records.py` (`Records`: the plain rows). Builders: `pages/`, `parts/`; answers: `schemas/`.
 - `store/static.py` only reads the files into `Records`. **Another store (Postgres) fills `Records` and repeats nothing**; `Store` is one class, not an interface: the API swaps data, not code.
-- `SportFacts` (`parts/facts.py`) is a sport's rows and what is known of the whole sport; every page's rows and shared builder takes it. A list already cut to the official games is called `official_games` (`rules.official_games`, D82).
+- `SportFacts` (`parts/facts.py`) is a sport's rows and what is known of the whole sport; every page's rows and shared builder takes it. A list cut to the official games is named `official_games`.
 - Which seasons, players and clubs have a page: `domain/existence.py`, once, at the load; the build's "pages gone" asks it too.
 - **Name index** (`parts/name_index.py`, T133): `one` gives the only holder of an exact name (the song links, `parts/links.py`), `find` every name with the text in it, as the lists' search boxes do (T13, T138).
 - `parts/` never imports `pages/`; page files never import a store, `dataset/` or each other. `tests/test_imports.py` holds who imports whom.

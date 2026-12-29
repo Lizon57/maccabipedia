@@ -493,7 +493,6 @@ export function photosWord(count: number): string {
 
 // ---- Opponent page (T19) ----
 
-export const OPPONENTS_CRUMB = "יריבות";
 export const ALL_NAMES_LABEL = "כל השמות";
 export const NAMES_GROUP_LABEL = "סטטיסטיקה לפי שם הקבוצה";
 
@@ -756,6 +755,79 @@ export function squadPhotosText(count: number): string {
 export function decadeTitlesText(count: number): string {
   return count === 0 ? "בלי תארים" : titlesCountText(count);
 }
+
+// ---- Opponents portal (T58) ----
+
+export const OPPONENTS_TITLE = "יריבות";
+export const OPPONENTS_LIST_TITLE = "כל היריבות";
+export const OPPONENTS_SEARCH = "חיפוש יריבה";
+export const OPPONENTS_THIS_SEASON = "יריבות העונה";
+export const OPPONENTS_KIND = "מפעל";
+export const OPPONENTS_KIND_LABEL = {
+  league: "ליגה",
+  cups: "גביעים",
+  international: "בינלאומי",
+} as const;
+export const OPPONENTS_COUNTRY = "מדינה";
+export const OPPONENTS_ABROAD = "כל חוץ לארץ";
+export const OPPONENTS_RECORD = "מאזן";
+export const OPPONENTS_RECORD_LABEL = {
+  ahead: "יותר ניצחונות",
+  behind: "יותר הפסדים",
+  even: "מאוזן",
+  winless: "בלי ניצחון",
+} as const;
+export const OPPONENTS_DECADE = "עשור";
+export const OPPONENTS_SORT_LABEL = {
+  games: "הכי הרבה משחקים",
+  name: "לפי א״ב",
+  last: "המשחק האחרון",
+  percent: "אחוז ניצחונות (מ־5 משחקים)",
+} as const;
+export const OPPONENTS_NONE_TITLE = "לא נמצאו יריבות";
+export const OPPONENTS_NONE_TEXT = "נסו שם אחר, או הסירו חלק מהסינון.";
+export const OPPONENTS_WAIT = "מסננים את היריבות…";
+export const OPPONENTS_FAIL_TITLE = "היריבות לא נטענו";
+
+/** "221 יריבות", "יריבה אחת". */
+export function opponentsCountText(count: number): string {
+  if (count === 0) return OPPONENTS_NONE_TITLE;
+  return count === 1 ? "יריבה אחת" : `${formatNumber(count)} יריבות`;
+}
+
+/** "221 יריבות בכדורגל". */
+export const opponentsInText = (count: number, sport: Sport): string =>
+  `${opponentsCountText(count)} ב${SPORT_LABEL[sport]}`;
+
+/** "כל היריבות בכדורגל". */
+export const opponentsAllText = (sport: Sport): string =>
+  `${OPPONENTS_LIST_TITLE} ב${SPORT_LABEL[sport]}`;
+
+/** "הכי הרבה פגשנו את הפועל תל אביב". */
+export const mostMetText = (name: string): string => `הכי הרבה פגשנו את ${name}`;
+
+/** "הצגת 12 יריבות": the button that closes the filters on a phone. */
+export const opponentsShowText = (count: number): string =>
+  count === 0 ? OPPONENTS_NONE_TITLE : `הצגת ${opponentsCountText(count)}`;
+
+/** "עוד יריבות (191)". */
+export const moreOpponentsText = (left: string): string => `עוד יריבות (${left})`;
+
+// ---- The filter panel (T58) ----
+
+export const FILTER_TITLE = "סינון";
+export const FILTER_REGION = "חיפוש וסינון";
+export const FILTER_CLEAR = "ניקוי";
+export const FILTER_CLEAR_ALL = "ניקוי הכול";
+export const FILTER_CLOSE = "סגירת הסינון";
+export const FILTER_ALL = "הכול";
+export const FILTER_SORT = "סדר";
+export const FILTER_SUBMIT = "חיפוש";
+export const FILTER_CHOSEN = "הסינון שנבחר";
+/** "הסרת הסינון: ישראל". */
+export const filterOffText = (label: string): string => `הסרת הסינון: ${label}`;
+/** After the number of filters that are on: "2 פעילים". */
+export const filtersOnText = (on: number): string => (on === 1 ? "פעיל" : "פעילים");
 
 // ---- Players portal (T44) ----
 
