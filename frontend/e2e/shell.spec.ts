@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { stickBar } from "./contents";
-import { paths, SAMPLE } from "./sample";
+import { SAMPLE } from "./sample";
 import {
   axeViolations,
   DESKTOP,
@@ -51,28 +51,26 @@ test.describe("the frame of every page", () => {
     await expect(page.locator("#main-content")).toBeAttached();
   });
 
-  test("the menu opens the newest season of each branch, by a ball named for both @smoke", async ({
+  test("the menu opens the seasons portal from the name and a branch of it from a ball @smoke", async ({
     page,
   }) => {
     await open(page, "/");
     const nav = page.getByRole("navigation", { name: "תפריט ראשי" });
-    for (const [sport, slug, branch] of [
-      ["football", "2021-22", "כדורגל"],
-      ["basketball", "2025-26", "כדורסל"],
-      ["volleyball", "2022-23", "כדורעף"],
+    for (const [address, branch] of [
+      ["/seasons", "כדורגל"],
+      ["/seasons?sport=basketball", "כדורסל"],
+      ["/seasons?sport=volleyball", "כדורעף"],
     ] as const) {
-      // The balls only: the name "עונות" leads to football's newest season too.
-      const ball = nav.locator(`a[aria-label][href="${paths.season(sport, slug)}"]`);
+      // The balls only: the name "עונות" has football's address too.
+      const ball = nav.locator(`a[aria-label][href="${address}"]`);
       await expect(ball).toHaveCount(1);
       await expect(ball).toHaveAttribute("aria-label", `עונות, ${branch}`);
       await expect(ball).toHaveAttribute("title", `עונות, ${branch}`);
     }
     await expect(nav.locator("a:not([aria-label])", { hasText: /^עונות$/ })).toHaveAttribute(
       "href",
-      SAMPLE.newest,
+      "/seasons",
     );
-    // An older season has no link in the menu (the seasons portal is T09).
-    await expect(nav.locator(`a[href="${SAMPLE.older}"]`)).toHaveCount(0);
     await expect(page.locator('a[href="#"]')).toHaveCount(0);
   });
 

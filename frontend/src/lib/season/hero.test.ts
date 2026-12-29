@@ -113,12 +113,12 @@ describe("football 1976/77: two titles", () => {
       ["רשתות נקיות", "15"],
     ]);
   });
-  it("has the season links and a muted two-item breadcrumb", () => {
+  it("has the season links and a two-item breadcrumb, the seasons of its decade", () => {
     expect(m.previous).toBeNull();
     expect(m.next?.slug).toBe("1993-94");
     expect(m.breadcrumb).toEqual([
       { key: "sport", label: "כדורגל", href: null },
-      { key: "seasons", label: "כל העונות", href: null },
+      { key: "seasons", label: "כל העונות", href: "/seasons?decade=1970" },
     ]);
   });
 });

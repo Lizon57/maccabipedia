@@ -4,7 +4,7 @@
 
 - **Priority:** 1 = next, agreed by the tech lead and product manager. **Owner:** product or tech. **Need:** must / should / nice. **Effort:** S (a day) / M (a few days) / L (a week+).
 - **Parked:** `roadmap-parked.md`, in order; the first return at the next refill.
-- **Health review** every 3 finished tasks. Last: with T141, 2026-12-29. The whole-repo review of 2026-12-28 is done (T121 to T133, T140); its findings: `docs/reviews/2026-12-28/` (not in git).
+- **Health review** every 3 finished tasks. Last: with T141, 2026-12-29; T09 is finished since. The whole-repo review of 2026-12-28 is done (T121 to T133, T140); its findings: `docs/reviews/2026-12-28/` (not in git).
   - Left open and dropped, to revisit: `roadmap/dropped.md`.
   - Open owner decisions: O3, is the API public (if not, let through only the paths our pages ask for: today the full leaders lists, opponents' and players'); with T67.
 
@@ -28,7 +28,6 @@
 
 | ID | Task | Done on |
 |---|---|---|
-| T127 | Reader changes picked from pictures | 2026-12-28 |
 | T128 | One "sound page" module for the browser tests | 2026-12-28 |
 | T129 | Front-end structure: one model per page | 2026-12-28 |
 | T140 | A gate that repeats only what changed | 2026-12-28 |
@@ -38,5 +37,6 @@
 | T133 | Name index; repo tools in `scripts/` | 2026-12-29 |
 | T53 | Picture storage on Cloudflare | 2026-12-29 |
 | T141 | Sync of player and squad photos from the live wiki | 2026-12-29 |
+| T09 | Seasons page, an album with a title filter | 2026-12-29 |
 
 Earlier tasks: git history; each decision row names its task.

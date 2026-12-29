@@ -130,10 +130,10 @@ test.describe("the API stopped, hung, on another contract, or with new data", ()
     expect(baked).toEqual(["_global-error.html"]);
   });
 
-  test("the menu is one small answer, a season page makes one call of its own, a second view only asks health", async () => {
-    // The first view of the whole site (the home page): health, the list of pages and the menu.
+  test("the home page asks for one small answer, a season page makes one call of its own, a second view only asks health", async () => {
+    // The first view of the whole site (the home page): health, the list of pages and the newest
+    // seasons, for the 404 page, which Next draws beside every page.
     expect([...firstView.keys()].sort()).toEqual(["/api/health", "/api/menu", "/api/pages"]);
-    expect(firstView.get("/api/menu")).toBe(1);
     standIn.resetCalls();
     await expectPage(unseenSeason, "2021/22");
     expect(standIn.otherCalls).toEqual(["/api/sports/football/seasons/2021-22"]);
@@ -255,7 +255,7 @@ test.describe("the API stopped, hung, on another contract, or with new data", ()
     const unseen = SAMPLE.older;
     const context = await browser.newContext();
     try {
-      // The menu has no link to an older season: the way there is the season page's own link to
+      // The way to an older season is the season page's own link to
       // its neighbour.
       const page = await context.newPage();
       await page.goto(`${web}${seen.season}`);
@@ -295,7 +295,9 @@ test.describe("a web server that starts while the API is down", () => {
   });
 
   test("has kept nothing, so a page is the 503, and a malformed address is the full 404", async () => {
-    for (const address of ["/", SAMPLE.double, "/nope"]) {
+    // The home page needs no answer: the menu has none (T09), and a 404 page does without.
+    expect((await fetch(`${web}/`)).status).toBe(200);
+    for (const address of ["/seasons", SAMPLE.double, "/nope"]) {
       const response = await fetch(`${web}${address}`);
       const html = await response.text();
       expect(response.status, address).toBe(503);

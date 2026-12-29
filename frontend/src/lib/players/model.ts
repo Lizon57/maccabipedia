@@ -1,7 +1,16 @@
 // The players portal's view-model (T44): the banner and the open tab, from the address and that
 // tab's answer. Pure.
-import type { CupName, CurrentSquad, PlayerLeaders, PlayerList, PlayerTitles } from "../api/types";
+import type {
+  CupName,
+  CurrentSquad,
+  PlayerLeaders,
+  PlayerList,
+  PlayerTitles,
+  Sport,
+} from "../api/types";
 import type { LeadersModel } from "../leaders";
+import { SPORTS } from "../params";
+import { paths } from "../routes";
 import { type TitledModel, titledModel } from "../titled-players";
 import { isListFiltered, type PlayersFilters } from "./address";
 import { type PlayersSlide, playersSlides } from "./banner";
@@ -22,6 +31,8 @@ export type PlayersContentModel =
 
 export type PlayersModel = {
   filters: PlayersFilters;
+  /** Each branch's address: it keeps the tab and drops the filters. */
+  branchHrefs: Readonly<Record<Sport, string>>;
   slides: PlayersSlide[];
   content: PlayersContentModel;
 };
@@ -50,5 +61,8 @@ function contentModel(filters: PlayersFilters, answers: PlayersAnswers): Players
 }
 
 export function playersModel(filters: PlayersFilters, answers: PlayersAnswers): PlayersModel {
-  return { filters, slides: playersSlides(), content: contentModel(filters, answers) };
+  const branchHrefs = Object.fromEntries(
+    SPORTS.map((sport) => [sport, paths.players({ sport, tab: filters.tab })]),
+  ) as Record<Sport, string>;
+  return { filters, slides: playersSlides(), branchHrefs, content: contentModel(filters, answers) };
 }

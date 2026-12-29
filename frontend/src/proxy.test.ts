@@ -1,7 +1,6 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  NOT_FOUND_HEADER,
   NOT_FOUND_PATH,
   PROBE_HEADER,
   STATE_HEADER,
@@ -183,7 +182,6 @@ describe("proxy, the API not good", () => {
     const response = await proxy(request("/football/games/abc"));
     expect(response.status).toBe(404);
     expect(rewrittenTo(response)).toBe(`http://localhost:3000${NOT_FOUND_PATH}`);
-    expect(forwarded(response, NOT_FOUND_HEADER)).toBe("1");
     expect(probes).toHaveLength(0);
   });
 

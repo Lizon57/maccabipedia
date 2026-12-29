@@ -36,6 +36,13 @@ describe("paths", () => {
     expect(paths.players({ tab: "all", sort: "name" })).toBe("/players?tab=all&sort=name#results");
   });
 
+  it("gives the seasons portal a branch's and a decade's address (T09)", () => {
+    expect(paths.sportsSeasons({ sport: "football", decade: null })).toBe("/seasons");
+    expect(paths.sportsSeasons({ sport: "basketball", decade: 1990 })).toBe(
+      "/seasons?sport=basketball&decade=1990",
+    );
+  });
+
   it("encodes each segment", () => {
     expect(paths.season("football", "a/b c")).toBe("/football/seasons/a%2Fb%20c");
   });

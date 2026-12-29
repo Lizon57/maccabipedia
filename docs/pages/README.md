@@ -10,6 +10,7 @@ Every page is server-rendered, works without JavaScript, and per sport changes o
 |---|---|
 | `game.md` | Game page and its boxscore |
 | `season.md` | Season page: hero, games list, squad |
+| `seasons.md` | Seasons page: the album of every season |
 | `player.md` | Player page |
 | `opponent.md` | Opponent page |
 | `song.md` | Song page |

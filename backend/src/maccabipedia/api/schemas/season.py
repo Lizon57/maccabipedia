@@ -18,12 +18,30 @@ from maccabipedia.api.schemas.common import (
 )
 from maccabipedia.api.schemas.leaders import Leaders
 from maccabipedia.api.schemas.numbers import SeasonNumbers
+from maccabipedia.api.schemas.titles import CupName
 from maccabipedia.domain.enums import Sport
 
 
+class SeasonTitle(Model):
+    """One official title of a season, as the titles pages name and draw it."""
+
+    name: str = Field(description="A league is `אליפות המדינה`.")
+    cup: CupName
+
+
 class SeasonSummary(Model):
+    """A season in the seasons portal (T09)."""
+
     season: SeasonRef
     record: Record
+    titles: list[SeasonTitle] = Field(
+        description="Won official competitions, the championship first; a promotion is not one."
+    )
+    league_stage: str | None = Field(
+        description="Where the league ended, as the wiki writes it (`מקום 3`, `גמר`); null when "
+        "it was won, or unknown."
+    )
+    promoted: bool = Field(description="Won a second-tier league.")
 
 
 class Achievement(Model):

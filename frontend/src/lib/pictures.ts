@@ -26,6 +26,11 @@ export function profilePicture(file: string, sha1: string, wide: boolean): strin
   return pictureUrl(`${size}/players/profiles/${file}${version(sha1)}`);
 }
 
+/** A season's squad photo on a card: the smallest width the Worker makes of one. */
+export function squadPicture(file: string, sha1: string): string | null {
+  return pictureUrl(`w${BANNER_WIDTHS[0]}/seasons/squads/${file}${version(sha1)}`);
+}
+
 /** A banner photo in each width, for `<img src srcSet>`; `src` is the widest. A width as wide as
  * the stored picture or wider is the stored picture itself: it is never enlarged, nor compressed
  * again for nothing. `sourceWidth` is given only for a stored picture no wider than our widest, and

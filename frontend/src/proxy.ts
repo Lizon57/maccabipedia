@@ -1,6 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
 import {
-  NOT_FOUND_HEADER,
   NOT_FOUND_PATH,
   PROBE_HEADER,
   STATE_HEADER,
@@ -40,13 +39,7 @@ export async function proxy(request: NextRequest) {
   const headers = new Headers(request.headers);
   headers.set(REQUEST_ID_HEADER, requestId);
   const answer = { [REQUEST_ID_HEADER]: requestId };
-  for (const name of [
-    UNAVAILABLE_HEADER,
-    STATE_HEADER,
-    VERSION_HEADER,
-    PROBE_HEADER,
-    NOT_FOUND_HEADER,
-  ]) {
+  for (const name of [UNAVAILABLE_HEADER, STATE_HEADER, VERSION_HEADER, PROBE_HEADER]) {
     headers.delete(name);
   }
   const health = await siteHealth();
@@ -55,7 +48,6 @@ export async function proxy(request: NextRequest) {
 
   const pages = await knownPages(health);
   if (!pageExists(request.nextUrl.pathname, pages)) {
-    headers.set(NOT_FOUND_HEADER, "1");
     return NextResponse.rewrite(new URL(NOT_FOUND_PATH, request.url), {
       status: 404,
       headers: answer,

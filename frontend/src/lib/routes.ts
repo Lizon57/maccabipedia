@@ -4,6 +4,7 @@
 import type { Sport } from "./api/types";
 import { UNKNOWN } from "./labels";
 import { opensAtResults, type PlayersAddress, playersQuery } from "./players/address";
+import { type SeasonsAddress, seasonsQuery } from "./seasons/address";
 import { type SongsAddress, songsQuery } from "./songs/filters";
 
 export type PageKind =
@@ -28,7 +29,7 @@ export const BUILT: Readonly<Record<PageKind, boolean>> = {
   season: true, // T07
   gamesSearch: false, // T13
   opponent: true, // T19
-  sportsSeasons: false, // T09
+  sportsSeasons: true, // T09
   sport: false, // reserved, no page planned
   competition: false, // reserved, no page planned
   player: true, // T29
@@ -47,7 +48,11 @@ export const paths = {
   season: (sport: Sport, slug: string): string => `/${seg(sport)}/seasons/${seg(slug)}`,
   gamesSearch: (sport: Sport): string => `/${seg(sport)}/games`,
   opponent: (sport: Sport, id: number): string => `/${seg(sport)}/opponents/${seg(String(id))}`,
-  sportsSeasons: (): string => "/seasons",
+  /** The seasons portal (T09). */
+  sportsSeasons: (address: SeasonsAddress = {}): string => {
+    const query = seasonsQuery(address);
+    return query === "" ? "/seasons" : `/seasons?${query}`;
+  },
   sport: (sport: Sport): string => `/${seg(sport)}`,
   competition: (sport: Sport, id: number): string =>
     `/${seg(sport)}/competitions/${seg(String(id))}`,

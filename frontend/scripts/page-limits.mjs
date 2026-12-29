@@ -23,6 +23,7 @@ export const LCP_LIMIT_MS = 4000;
 export const PAGES = [
   { path: "/", kb: 249, requests: 19 },
   { path: "/songs", kb: 279, requests: 23 },
+  { path: "/seasons?sport=basketball&title=any", budgetKb: HTML_KB, kb: 280, requests: 22 },
   { path: "/titles", budgetKb: HTML_KB, kb: 261, requests: 21 },
   { path: "/basketball/titles", budgetKb: HTML_KB, kb: 264, requests: 21 }, // the heaviest cabinet: 58 championships
   { path: "/songs/3849", kb: 272, requests: 22 }, // the CD cover
@@ -48,10 +49,11 @@ export const PAGES = [
 export const WEIGHT_KB = {
   home: 189,
   songs: 196,
+  seasons: 202,
   titles: 186,
   cabinet: 182,
   song: 192,
-  season: 196,
+  season: 200,
   game: 194,
   opponent: 199,
   player: 193,

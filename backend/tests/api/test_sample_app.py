@@ -124,6 +124,33 @@ def test_official_records_as_the_wiki(client: TestClient) -> None:
     assert (vball["scored"], vball["conceded"]) == (8, 7)
 
 
+def test_season_list_has_each_season_s_titles_and_league_place(client: TestClient) -> None:
+    """The same titles, names and cups as `/api/titles`, which counts them by hand there."""
+    page = client.get("/api/titles").json()
+    for entry in page["sports"]:
+        listed = client.get(f"/api/sports/{entry['sport']}/seasons").json()
+        from_list = sorted(
+            (s["season"]["slug"], title["name"], title["cup"])
+            for s in listed
+            for title in s["titles"]
+        )
+        from_shelves = sorted(
+            (win["slug"], group["name"], group["cup"])
+            for group in entry["groups"]
+            for win in group["wins"]
+        )
+        assert from_list == from_shelves
+        assert [s["season"]["slug"] for s in listed if s["promoted"]] == [
+            win["slug"] for win in reversed(entry["promotions"])
+        ]
+    football = {s["season"]["slug"]: s for s in client.get("/api/sports/football/seasons").json()}
+    # the championship first, and a won league has no place
+    assert [t["cup"] for t in football["1976-77"]["titles"]] == ["plate", "state_cup"]
+    assert football["1976-77"]["league_stage"] is None
+    assert football["1993-94"]["league_stage"] == "מקום 2"
+    assert football["1993-94"]["titles"] == []
+
+
 def test_season_list_records_are_official_only(client: TestClient) -> None:
     by_slug = {
         s["season"]["slug"]: s["record"]["games"]

@@ -42,10 +42,6 @@ export const VERSION_HEADER = "x-site-version";
  * who forges it only gets a page that may fail. */
 export const PROBE_HEADER = "x-site-probe";
 
-/** Set on the rewrite to `NOT_FOUND_PATH`: the 404 page needs no kept answer, so with the API
- * not good it is drawn with whatever menu there is (none is no failure). */
-export const NOT_FOUND_HEADER = "x-site-not-found";
-
 /** An address no route has: the gate rewrites an unknown page to it, and the page of
  * `not-found.tsx` answers with status 404 and the whole site around it. */
 export const NOT_FOUND_PATH = "/page-not-found";

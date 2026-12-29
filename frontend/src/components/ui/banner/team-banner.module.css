@@ -1,0 +1,13 @@
+/* Team photos: from 48rem they take 72% of the banner beside the words, as in the design, so
+   no head is cut. The words' column is narrower than the other banners' and the shade leaves the
+   photo sooner; at the column's far end (432px with the gutter) it is still 85%, so the words
+   keep their contrast on any photo. */
+.team {
+  --band-photo-wide: 72%;
+  --band-shade-from: var(--color-bg-inverse);
+  --band-solid-wide: 28%;
+  --banner-say-wide: 400px; /* px-ok: the words' column, as drawn */
+  --banner-soft-wide: max(37%, 432px); /* px-ok: the gutter and the words' column */
+  --banner-clear-wide: max(62%, 580px); /* px-ok: as drawn, never a hard edge after the words */
+  --banner-title-wrap: balance;
+}

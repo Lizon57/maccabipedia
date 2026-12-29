@@ -105,7 +105,7 @@ test.describe("with scripts off", () => {
       await expect(page.getByRole("heading", { name: "העמוד לא נמצא" }), address).toBeVisible();
       await expect(page.getByRole("navigation", { name: "תפריט ראשי" }), address).toBeAttached();
       const main = page.locator("#main-content");
-      for (const href of ["/players", "/songs", "/titles", SAMPLE.newest]) {
+      for (const href of ["/seasons", "/players", "/songs", "/titles", SAMPLE.newest]) {
         await expect(main.locator(`a[href="${href}"]`), address).toBeVisible();
       }
       await expect(main.getByText("נסו שוב"), address).toHaveCount(0);

@@ -30,6 +30,7 @@ test.beforeAll(async ({ baseURL }) => {
 const PAGES: Record<string, () => Promise<string>> = {
   home: async () => "/",
   songs: async () => "/songs",
+  seasons: async () => "/seasons",
   titles: async () => "/titles",
   cabinet: async () => "/basketball/titles",
   song: () => songPath(SAMPLE.fullSongId),

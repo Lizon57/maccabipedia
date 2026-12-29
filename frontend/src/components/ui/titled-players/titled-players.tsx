@@ -1,4 +1,4 @@
-import { Cup } from "@/components/ui/cup";
+import { cupLegend } from "@/components/ui/cup-legend";
 import { LegendPanel, LegendTitle } from "@/components/ui/legend";
 import { TITLED_TITLE } from "@/lib/labels";
 import type { TitledModel } from "@/lib/titled-players";
@@ -10,15 +10,6 @@ import styles from "./titled-players.module.css";
  * players portal too (the owner's choice, D193). The page draws the `CupDefs` of `model.cups`. */
 export function TitledPlayers({ model, level }: { model: TitledModel; level: 2 | 3 }) {
   const Heading = `h${level}` as const;
-  const signs = model.cups.map(({ cup, name }) => ({
-    key: cup,
-    sign: (
-      <span className={styles["legend-cup"]}>
-        <Cup kind={cup} />
-      </span>
-    ),
-    label: name,
-  }));
   return (
     <section className={styles.block} aria-labelledby={model.id}>
       <div className={styles.bar}>
@@ -27,7 +18,7 @@ export function TitledPlayers({ model, level }: { model: TitledModel; level: 2 |
         </Heading>
         <span className={styles.count}>{model.countText}</span>
       </div>
-      <LegendPanel id={model.id} title={TITLED_TITLE} groups={[{ key: "cups", entries: signs }]} />
+      <LegendPanel id={model.id} title={TITLED_TITLE} groups={[cupLegend(model.cups)]} />
       <TitledList key={model.id} model={model} />
     </section>
   );

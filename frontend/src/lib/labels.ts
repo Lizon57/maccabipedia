@@ -64,7 +64,7 @@ type ResultFields = {
 
 /** "ניצחון", "הפסד טכני", "ניצחון בפנדלים"; "תוצאה לא ידועה" when the game has no result. */
 export function resultText({ result, awarded, penalties }: ResultFields): string {
-  if (result === null) return "תוצאה לא ידועה";
+  if (result === null) return NO_RESULT;
   let text = RESULT_LABEL[result];
   if (awarded !== null) text += AWARDED_SUFFIX[awarded];
   if (penalties !== null) text += PENALTIES_SUFFIX[penalties];
@@ -104,6 +104,13 @@ export function officialGamesText(count: number): string {
 export function gamesText(count: number): string {
   return count === 1 ? "משחק אחד" : `${formatNumber(count)} משחקים`;
 }
+
+/** "ב־55 משחקים", "במשחק אחד". */
+export const inGamesText = (count: number): string =>
+  count === 1 ? "במשחק אחד" : `ב־${gamesText(count)}`;
+
+/** "תוצאה לא ידועה": a game whose result nobody wrote. */
+export const NO_RESULT = "תוצאה לא ידועה";
 
 /** The word under the titles number: "תואר" for one, "תארים" otherwise. */
 export function titlesWord(count: number): string {
@@ -720,13 +727,39 @@ export function numbersSparseNote(names: readonly string[]): string {
 
 /** "תוצאה לא ידועה: 2 משחקים". */
 export function numbersUnknownResultNote(games: number): string {
-  return `תוצאה לא ידועה: ${gamesText(games)}`;
+  return `${NO_RESULT}: ${gamesText(games)}`;
+}
+
+/** The name of a portal's three branch links. */
+export const BRANCHES_LABEL = "ענף";
+
+// ---- Seasons portal (T09) ----
+
+export const SEASONS_TITLE = "עונות";
+export const SEASONS_LIST_TITLE = "כל העונות";
+export const SEASONS_TITLES_LABEL = "סינון לפי תואר";
+export const SEASONS_ANY_TITLE = "עם תואר";
+export const SEASONS_DECADES_LABEL = "עשור";
+export const SEASONS_ALL_YEARS = "כל השנים";
+export const SEASONS_WAIT = "מסדרים את העונות…";
+export const SEASONS_FAIL_TITLE = "העונות לא נטענו";
+/** On a season's card, in place of its place in the league. */
+export const LEAGUE_CHAMPION = "אלופת המדינה";
+export const NO_GAMES_LISTED = "אין משחקים רשומים";
+
+/** "53 תמונות קבוצתיות". */
+export function squadPhotosText(count: number): string {
+  return count === 1 ? "תמונה קבוצתית אחת" : `${formatNumber(count)} תמונות קבוצתיות`;
+}
+
+/** Under a decade: "7 תארים", "בלי תארים". */
+export function decadeTitlesText(count: number): string {
+  return count === 0 ? "בלי תארים" : titlesCountText(count);
 }
 
 // ---- Players portal (T44) ----
 
 export const PLAYERS_TITLE = "שחקנים";
-export const PLAYERS_BRANCHES_LABEL = "ענף";
 export const PLAYERS_TABS_LABEL = "תצוגות השחקנים";
 export const PLAYERS_TAB_LABEL = {
   squad: "הסגל הנוכחי",

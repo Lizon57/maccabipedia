@@ -922,7 +922,7 @@ export interface components {
         };
         /**
          * Menu
-         * @description What the site's menu needs: one small answer instead of the three season lists.
+         * @description Each sport's newest seasons, which the 404 page links: one small answer, not three lists.
          */
         Menu: {
             /**
@@ -1691,10 +1691,28 @@ export interface components {
             /** Start Year */
             start_year: number;
         };
-        /** SeasonSummary */
+        /**
+         * SeasonSummary
+         * @description A season in the seasons portal (T09).
+         */
         SeasonSummary: {
             season: components["schemas"]["SeasonRef"];
             record: components["schemas"]["Record"];
+            /**
+             * Titles
+             * @description Won official competitions, the championship first; a promotion is not one.
+             */
+            titles: components["schemas"]["SeasonTitle"][];
+            /**
+             * League Stage
+             * @description Where the league ended, as the wiki writes it (`מקום 3`, `גמר`); null when it was won, or unknown.
+             */
+            league_stage: string | null;
+            /**
+             * Promoted
+             * @description Won a second-tier league.
+             */
+            promoted: boolean;
         };
         /**
          * SeasonTable
@@ -1740,6 +1758,22 @@ export interface components {
              * @description All the table's notes.
              */
             notes: string[];
+        };
+        /**
+         * SeasonTitle
+         * @description One official title of a season, as the titles pages name and draw it.
+         */
+        SeasonTitle: {
+            /**
+             * Name
+             * @description A league is `אליפות המדינה`.
+             */
+            name: string;
+            /**
+             * Cup
+             * @enum {string}
+             */
+            cup: "plate" | "state_cup" | "super_cup" | "international" | "other";
         };
         /** Side */
         Side: {
@@ -2984,4 +3018,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "5815d64f90a134b375283d5031ffca5bb8a102ebd3cd0822ad964815b54a4656";
+export const OPENAPI_SHA256 = "3150f1d8b1e12441bd70031e4a3a1f4672337c6c9446d4be942b66c38b8003d7";

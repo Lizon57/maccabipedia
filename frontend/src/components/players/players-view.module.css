@@ -1,60 +1,6 @@
 /* The players portal under the banner (T44): the title with the branches, the tabs, the open tab. */
-/* Team photos: from 48rem they take 72% of the banner beside the words, as in the design, so
-   no head is cut. The words' column is narrower than the other banners' and the shade leaves the
-   photo sooner; at the column's far end (432px with the gutter) it is still 85%, so the words
-   keep their contrast on any photo. */
-.banner {
-  --band-photo-wide: 72%;
-  --band-shade-from: var(--color-bg-inverse);
-  --band-solid-wide: 28%;
-  --banner-say-wide: 400px; /* px-ok: the words' column, as drawn */
-  --banner-soft-wide: max(37%, 432px); /* px-ok: the gutter and the words' column */
-  --banner-clear-wide: max(62%, 580px); /* px-ok: as drawn, never a hard edge after the words */
-  --banner-title-wrap: balance;
-}
-
 .page {
   display: grid;
   gap: var(--space-4);
   padding-block: var(--space-4) var(--space-7);
-}
-
-.top {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.title {
-  margin: 0;
-  color: var(--color-fg-brand);
-  font-size: var(--text-page);
-  font-weight: var(--weight-bold);
-  line-height: var(--line-tight);
-}
-
-.branches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-/* A branch is the shared pill; here only its place, gap and room. */
-.branch {
-  --pill-gap: var(--space-2);
-  --pill-padding: var(--space-1) var(--space-3);
-  flex: 1;
-}
-
-@media (min-width: 48rem) {
-  .top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .branch {
-    --pill-padding: var(--space-1) var(--space-5);
-    flex: none;
-  }
 }

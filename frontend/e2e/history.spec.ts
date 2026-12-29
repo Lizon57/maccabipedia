@@ -20,6 +20,18 @@ async function pressLink(link: Locator): Promise<void> {
   await expect(link.page()).toHaveURL(new RegExp(`${href}$`));
 }
 
+/** Away by a link of the menu (a router link, a new visit), to a page with another h1: the seasons page. */
+async function leaveByMenu(page: Page): Promise<void> {
+  await page.locator("header summary", { hasText: "מכבי תל אביב" }).first().click();
+  await page
+    .getByRole("navigation", { name: "תפריט ראשי" })
+    .locator('a[href="/seasons"]')
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/seasons$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("עונות");
+}
+
 test.describe("Back and Forward", () => {
   for (const [kind, tab, card] of [
     ["a league game", "ליגה", 4],
@@ -101,14 +113,7 @@ test("a player's chosen view is still chosen after a menu link and Back", async 
   await byCompetition.click();
   await expect(byCompetition).toHaveAttribute("aria-selected", "true");
   // Away by a link of the menu (a new visit), then Back.
-  const season = SAMPLE.newest;
-  await page.locator("header summary", { hasText: "מכבי תל אביב" }).first().click();
-  await page
-    .getByRole("navigation", { name: "תפריט ראשי" })
-    .locator(`a[href="${season}"]`)
-    .first()
-    .click();
-  await expect(page).toHaveURL(new RegExp(`${season}$`));
+  await leaveByMenu(page);
   await page.goBack();
   await ready(page);
   await expect(page).toHaveURL(new RegExp(`${player}$`));
@@ -135,14 +140,7 @@ test("the career's second view keeps the place of its table after Back (T77)", a
   const kept = await region.evaluate((el) => el.scrollTop);
   expect(kept).toBeGreaterThan(0);
   await settled(page);
-  const season = SAMPLE.newest;
-  await page.locator("header summary", { hasText: "מכבי תל אביב" }).first().click();
-  await page
-    .getByRole("navigation", { name: "תפריט ראשי" })
-    .locator(`a[href="${season}"]`)
-    .first()
-    .click();
-  await expect(page).toHaveURL(new RegExp(`${season}$`));
+  await leaveByMenu(page);
   await page.goBack();
   await ready(page);
   await shrink();
@@ -209,19 +207,6 @@ test.describe("a new visit and a reload start open", () => {
 // Back after a link to a place on the same page (`#`): such a link makes a history entry of its own,
 // and Back onto it must bring the page back, not only the address.
 test.describe("Back after a link to a place on the page", () => {
-  /** Away by a link of the menu (a router link, a new visit), to a page with another h1. */
-  async function leaveBySiteLink(page: Page): Promise<void> {
-    const other = SAMPLE.newest;
-    await page.locator("header summary", { hasText: "מכבי תל אביב" }).first().click();
-    await page
-      .getByRole("navigation", { name: "תפריט ראשי" })
-      .locator(`a[href="${other}"]`)
-      .first()
-      .click();
-    await expect(page).toHaveURL(new RegExp(`${other}$`));
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("2021");
-  }
-
   test("the skip link: Back brings the season page back, not only its address", async ({
     page,
   }) => {
@@ -239,7 +224,7 @@ test.describe("Back after a link to a place on the page", () => {
     await page.keyboard.press("Enter");
     await expect(page.locator("main")).toBeFocused();
 
-    await leaveBySiteLink(page);
+    await leaveByMenu(page);
     await page.goBack();
     await ready(page);
     await expect(page).toHaveURL(new RegExp(`${SEASON}#main-content$`));
@@ -258,7 +243,7 @@ test.describe("Back after a link to a place on the page", () => {
     const title = await page.getByRole("heading", { level: 1 }).innerText();
     await expect(page.locator(`#note-${note}`)).toBeInViewport();
 
-    await leaveBySiteLink(page);
+    await leaveByMenu(page);
     await page.goBack();
     await ready(page);
     await expect(page).toHaveURL(new RegExp(`${address}$`));

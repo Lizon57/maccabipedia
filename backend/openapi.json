@@ -2483,7 +2483,7 @@
           "sports"
         ],
         "title": "Menu",
-        "description": "What the site's menu needs: one small answer instead of the three season lists."
+        "description": "Each sport's newest seasons, which the 404 page links: one small answer, not three lists."
       },
       "MenuSport": {
         "properties": {
@@ -4336,15 +4336,44 @@
           },
           "record": {
             "$ref": "#/components/schemas/Record"
+          },
+          "titles": {
+            "items": {
+              "$ref": "#/components/schemas/SeasonTitle"
+            },
+            "type": "array",
+            "title": "Titles",
+            "description": "Won official competitions, the championship first; a promotion is not one."
+          },
+          "league_stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "League Stage",
+            "description": "Where the league ended, as the wiki writes it (`מקום 3`, `גמר`); null when it was won, or unknown."
+          },
+          "promoted": {
+            "type": "boolean",
+            "title": "Promoted",
+            "description": "Won a second-tier league."
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "season",
-          "record"
+          "record",
+          "titles",
+          "league_stage",
+          "promoted"
         ],
-        "title": "SeasonSummary"
+        "title": "SeasonSummary",
+        "description": "A season in the seasons portal (T09)."
       },
       "SeasonTable": {
         "properties": {
@@ -4446,6 +4475,34 @@
         ],
         "title": "SeasonTable",
         "description": "One whole league table of the season."
+      },
+      "SeasonTitle": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "A league is `אליפות המדינה`."
+          },
+          "cup": {
+            "type": "string",
+            "enum": [
+              "plate",
+              "state_cup",
+              "super_cup",
+              "international",
+              "other"
+            ],
+            "title": "Cup"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "cup"
+        ],
+        "title": "SeasonTitle",
+        "description": "One official title of a season, as the titles pages name and draw it."
       },
       "Side": {
         "properties": {

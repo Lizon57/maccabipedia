@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { EventIcon } from "@/components/ui/event-icons";
+import { ResultBar, ResultSwatch } from "@/components/ui/result-bar";
 import { SectionCard } from "@/components/ui/section-card";
 import { KindTabs } from "@/components/ui/tabs/kind-tabs";
 import { cx } from "@/lib/cx";
@@ -37,28 +38,14 @@ function Balance({ model }: { model: BalanceModel }) {
         <GamesCount games={model.games} />
       </div>
       <div className={styles.split} aria-hidden="true">
-        <div className={styles.bar}>
-          {drawn.map((part) => (
-            <span
-              key={part.key}
-              className={cx(styles.part, styles[`part-${part.key}`])}
-              style={{ flexGrow: part.grow }}
-            />
-          ))}
-          {model.unknown > 0 && (
-            <span
-              className={cx(styles.part, styles["part-unknown"])}
-              style={{ flexGrow: model.unknown }}
-            />
-          )}
-        </div>
+        <ResultBar parts={drawn} unknown={model.unknown} />
         {model.half && <span className={styles.middle} />}
       </div>
       <ul className={styles.counts}>
         {model.parts.map((part) => (
           <li key={part.key} className={styles.count}>
             <span className={styles["count-label"]}>
-              <span className={cx(styles.swatch, styles[`part-${part.key}`])} aria-hidden="true" />
+              <ResultSwatch kind={part.key} />
               {part.label}
             </span>
             <span className={styles["count-line"]}>
@@ -119,31 +106,25 @@ function Ratio({ model }: { model: RatioModel }) {
 /** Football's ratio: one bar shared by the goals and the conceded, a mark at its middle, and the
  * words under it as in the balance card. The bar says nothing to a screen reader. */
 function Split({ model }: { model: RatioModel }) {
-  const parts = model.lines.map((line, index) => ({ ...line, part: index === 0 ? "win" : "loss" }));
-  const drawn = parts.filter((line) => line.fill !== null);
+  const parts = model.lines.map((line, index) => ({
+    ...line,
+    part: index === 0 ? ("win" as const) : ("loss" as const),
+  }));
+  const drawn = parts.flatMap(({ part, fill }) =>
+    fill === null ? [] : [{ key: part, grow: fill }],
+  );
   return (
     <div className={styles.card}>
       <h3 className={styles["card-title"]}>{model.title}</h3>
       <div className={styles.split} aria-hidden="true">
-        <div className={styles.bar}>
-          {drawn.map((line) => (
-            <span
-              key={line.part}
-              className={cx(styles.part, styles[`part-${line.part}`])}
-              style={{ flexGrow: line.fill ?? 0 }}
-            />
-          ))}
-          {drawn.length === 0 && (
-            <span className={cx(styles.part, styles["part-unknown"])} style={{ flexGrow: 1 }} />
-          )}
-        </div>
+        <ResultBar parts={drawn} unknown={drawn.length === 0 ? 1 : 0} />
         <span className={styles.middle} />
       </div>
       <ul className={styles.counts}>
         {parts.map((line) => (
           <li key={line.part} className={styles.count}>
             <span className={styles["count-label"]}>
-              <span className={cx(styles.swatch, styles[`part-${line.part}`])} aria-hidden="true" />
+              <ResultSwatch kind={line.part} />
               {line.label}
             </span>
             <span className={styles["count-line"]}>

@@ -11,8 +11,8 @@ A header only; the footer returns in T16. Build details: `frontend.md`.
 
 - **The live wiki's items**, its words and order: 5 headings, 18 items. A heading with a panel opens a small drop-down under it (accordion on a phone); מכבימדיה has no panel.
 - **Name = all branches, ball = one branch** (football, basketball, volleyball, handball), in fixed columns so a missing one leaves a gap. No branch titles above the columns (owner, 2026-12-26); each ball is named for screen readers and the mouse ("שירים, כדורסל"). An item the wiki does not split has no balls.
-- **Built:** שירים (name: the portal; ball: filtered by branch), תארים (name: the portal; ball: that branch's cabinet; handball grey, no data), שחקנים (name: the portal; ball: its branch; handball grey) and עונות (each ball: that branch's newest season, as the older ones are reached from it; name: football's, until T09). Everything else is grey.
-- A season page, the titles portal and a cabinet mark the "מכבי תל אביב" heading; the players portal and a player page mark "שחקנים וצוות".
+- **Built:** שירים (name: the portal; ball: filtered by branch), תארים (name: the portal; ball: that branch's cabinet; handball grey, no data), שחקנים (name: the portal; ball: its branch; handball grey) and עונות (name: the seasons page, `seasons.md`; ball: its branch). Everything else is grey.
+- The seasons page, a season page, the titles portal and a cabinet mark the "מכבי תל אביב" heading; the players portal and a player page mark "שחקנים וצוות".
 
 ## Table of contents (D107)
 
@@ -48,4 +48,4 @@ On season, player and game pages (**sample text** until the wiki's `<ref>`s are 
 ## Waiting and failing (T61)
 
 - **Page loader:** after 250 ms of a click, grey shapes of a page, the logo filling right to left and "טוענים את העמוד…", under the header. No yellow line. Reduced motion: a still logo.
-- **One failure card** for the 503 and 500 pages and for a lost connection: pale logo, "העמוד לא נטען", "נסו שוב", "לעמוד הראשי". The 404 has its look with "העמוד לא נמצא" and, in place of a retry, links to the three portals and each branch's newest season (from the menu's kept answer, so they stay with the API down; with nothing kept, only the portals).
+- **One failure card** for the 503 and 500 pages and for a lost connection: pale logo, "העמוד לא נטען", "נסו שוב", "לעמוד הראשי". The 404 has its look with "העמוד לא נמצא" and, in place of a retry, links to the portals and each branch's newest season (from a kept `/api/menu` answer, so they stay with the API down; with nothing kept, only the portals).

@@ -18,7 +18,7 @@ Status: current. A standalone pnpm project (D67). Pages: `pages/`. Rules: `.clau
 `pages/shell.md`. One DOM serves both layouts.
 
 - **Menu:** only in `lib/nav.ts`; `href: null` is a page not built, grey and never an `<a>` (screen readers hear "(בקרוב)" on a name; a grey ball is hidden from them).
-- **Seasons in the menu:** the "עונות" balls open each sport's newest season from `/api/menu` (a kept answer; T09 replaces it). A failed load greys them; the layout reads `headers()`, so pages are per request and the build needs no API.
+- **The menu asks the API for nothing** (T09). The 404 page does (`/api/menu`, a kept answer), and Next draws it beside every page, so each page still makes that call. The layout reads `headers()`, so pages are per request and the build needs no API.
 - **Sticky header (D120):** keeps its full room; `--header-stuck` feeds `scroll-padding`; 0 without scripts.
 
 ## The gate and the error pages (D108, D132)
@@ -28,7 +28,7 @@ Status: current. A standalone pnpm project (D67). Pages: `pages/`. Rules: `.clau
   2. API good: the page.
   3. API down, hung or on another contract (`contract`: health `ok` with another `openapi_sha256`): the page with 200 when this server can draw it, which the gate finds by asking itself (`127.0.0.1:$PORT`, marker header, 5 s; under 500, and not 404 while no list is loaded). Else a rewrite to `/unavailable`: 503, `Retry-After: 60`, header `x-site-unavailable: down | contract`.
 - **Kept answers** (D132): `getJson` keeps each good answer in memory, by path with its `data_version` (64 MB, least recently used out). Used while the version is the gate's and under 10 min (that covers a rule fixed in the API's code, same data); when the API fails or is not good, any kept answer. Never kept: errors, 404s, an address with a query.
-- **`/unavailable`** is a 404 without the header; `layout.tsx` skips the menu there (no second timeout).
+- **`/unavailable`** asked directly is a 404; drawing it asks the API for nothing (no second timeout).
 - **`error.tsx` / `global-error.tsx`** show the same card when one endpoint fails while health is fine: 500, blank until scripts run.
 
 ## Waits and lost connection (T61, D146)

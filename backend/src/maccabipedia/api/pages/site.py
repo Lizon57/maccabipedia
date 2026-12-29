@@ -9,9 +9,10 @@ from collections.abc import Iterable, Sequence
 
 from maccabipedia.api.parts import assemble
 from maccabipedia.api.parts.facts import SportFacts
-from maccabipedia.api.schemas.season import SeasonSummary
+from maccabipedia.api.schemas.season import SeasonSummary, SeasonTitle
 from maccabipedia.api.schemas.site import Menu, MenuSport, PageList, SportPages, SportSummary
-from maccabipedia.domain.models import Game
+from maccabipedia.domain import shelf, titles
+from maccabipedia.domain.models import Achievement, Game, Season
 from maccabipedia.domain.season_slug import season_slug
 
 MENU_SEASONS = 4  # the newest seasons the menu lists per sport
@@ -56,15 +57,49 @@ def build_pages(sports: Sequence[SportFacts], songs: Iterable[int]) -> PageList:
     )
 
 
+def _season_titles(facts: SportFacts, entries: Sequence[Achievement]) -> list[SeasonTitle]:
+    """The season's titles in the order of the titles pages, named and drawn as there."""
+    won = []
+    for competition in shelf.won_competitions(entries, facts.refs.competitions):
+        if shelf.won_kind(competition) is shelf.TitleKind.PROMOTION:
+            continue
+        key = titles.group_key(competition, titles.CHAMPIONSHIP_NAME)
+        title = SeasonTitle(name=key[1], cup=titles.cup_of(competition).value)
+        won.append((titles.group_sort(competition, key), title))
+    return [title for _, title in sorted(won, key=lambda pair: pair[0])]
+
+
+def _season(
+    facts: SportFacts, season: Season, games: Sequence[Game], entries: Sequence[Achievement]
+) -> SeasonSummary:
+    competitions = facts.refs.competitions
+    league = [
+        row
+        for row in shelf.season_shelf(entries, competitions)
+        if competitions[row.competition_id].is_league
+    ]
+    return SeasonSummary(
+        season=assemble.season_ref(season),
+        record=assemble.official_record(games, facts.sport, facts.refs),
+        titles=_season_titles(facts, entries),
+        league_stage=next((row.result for row in league if not shelf.is_won(row.result)), None),
+        promoted=any(
+            shelf.title_kind(row.result, competitions[row.competition_id])
+            is shelf.TitleKind.PROMOTION
+            for row in league
+        ),
+    )
+
+
 def build_seasons(facts: SportFacts) -> list[SeasonSummary]:
-    """Every listed season with its record, one pass over the sport's games."""
+    """Every listed season with its record and titles, one pass over the sport's rows."""
     games: dict[int, list[Game]] = defaultdict(list)
     for game in facts.games:
         games[game.season_id].append(game)
+    entries: dict[int, list[Achievement]] = defaultdict(list)
+    for entry in facts.achievements:
+        entries[entry.season_id].append(entry)
     return [
-        SeasonSummary(
-            season=assemble.season_ref(season),
-            record=assemble.official_record(games.get(season.id, []), facts.sport, facts.refs),
-        )
+        _season(facts, season, games.get(season.id, []), entries.get(season.id, []))
         for season in facts.seasons
     ]

@@ -62,7 +62,15 @@ export function spread(list, count) {
 export function samplePages(pages) {
   const some = (list) => spread(list, SAMPLE_SIZE);
   return [
-    ...["/", "/songs", "/titles", "/players", "/players?tab=leaders", "/players?tab=all"],
+    ...[
+      "/",
+      "/seasons",
+      "/songs",
+      "/titles",
+      "/players",
+      "/players?tab=leaders",
+      "/players?tab=all",
+    ],
     ...pages.sports.flatMap(({ sport, seasons, games, opponents }) => [
       `/${sport}/titles`,
       ...some(seasons).map((season) => `/${sport}/seasons/${season}`),

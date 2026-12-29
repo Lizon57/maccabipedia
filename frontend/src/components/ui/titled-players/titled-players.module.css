@@ -34,19 +34,6 @@
   font-size: var(--text-body);
 }
 
-/* The legend's window is white, where silver fades: each cup stands on a tile of the cabinet's blue,
-   with no shadow (at this size it only blurs the drawing). */
-.legend-cup {
-  --cup-size: 34px; /* px-ok: a drawn size */
-  --cup-filter: none;
-  display: grid;
-  place-items: center;
-  inline-size: 44px;
-  block-size: 44px;
-  border-radius: var(--radius-sm);
-  background: var(--color-cabinet-back);
-}
-
 /* The leader. On a phone his cups are under him, from 48rem at the row's end. */
 .stage {
   --cup-size: 46px; /* px-ok: a drawn size */

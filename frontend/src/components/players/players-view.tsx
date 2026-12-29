@@ -1,19 +1,10 @@
-import { Banner } from "@/components/ui/banner/banner";
-import { BRANCH_ICON } from "@/components/ui/branch-icons";
+import { TeamBanner } from "@/components/ui/banner/team-banner";
+import { BranchHead } from "@/components/ui/branch-head";
 import { SiteLink } from "@/components/ui/links/site-link";
 import { PageColumn } from "@/components/ui/page-column";
-import { pill } from "@/components/ui/pill";
 import { tabStrip } from "@/components/ui/tabs/tab-strip";
 import type { CrumbItem } from "@/lib/crumbs";
-import { cx } from "@/lib/cx";
-import {
-  PLAYERS_BRANCHES_LABEL,
-  PLAYERS_TAB_LABEL,
-  PLAYERS_TABS_LABEL,
-  PLAYERS_TITLE,
-  SPORT_LABEL,
-} from "@/lib/labels";
-import { SPORTS } from "@/lib/params";
+import { PLAYERS_TAB_LABEL, PLAYERS_TABS_LABEL, PLAYERS_TITLE } from "@/lib/labels";
 import { TABS } from "@/lib/players/address";
 import type { PlayersModel } from "@/lib/players/model";
 import { paths } from "@/lib/routes";
@@ -35,30 +26,9 @@ export function PlayersView({ model }: { model: PlayersModel }) {
   const { sport, tab } = filters;
   return (
     <>
-      <div className={styles.banner}>
-        <Banner slides={model.slides} crumbs={CRUMBS} label="באנר השחקנים" />
-      </div>
+      <TeamBanner slides={model.slides} crumbs={CRUMBS} label="באנר השחקנים" />
       <PageColumn className={styles.page}>
-        <div className={styles.top}>
-          <h1 className={styles.title}>{PLAYERS_TITLE}</h1>
-          <nav aria-label={PLAYERS_BRANCHES_LABEL} className={styles.branches}>
-            {SPORTS.map((branch) => {
-              const Ball = BRANCH_ICON[branch];
-              return (
-                <SiteLink
-                  key={branch}
-                  href={paths.players({ sport: branch, tab })}
-                  scroll={false}
-                  aria-current={branch === sport ? "page" : undefined}
-                  className={cx(pill(branch === sport ? "accent-framed" : "white"), styles.branch)}
-                >
-                  <Ball size={19} />
-                  {SPORT_LABEL[branch]}
-                </SiteLink>
-              );
-            })}
-          </nav>
-        </div>
+        <BranchHead title={PLAYERS_TITLE} sport={sport} hrefs={model.branchHrefs} />
         <nav aria-label={PLAYERS_TABS_LABEL} className={tabStrip.list}>
           {TABS.map((each) => (
             <SiteLink

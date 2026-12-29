@@ -18,8 +18,8 @@ One request per page (D65). `<sport>` below stands for `/api/sports/{sport}`.
 | Path | Returns |
 |---|---|
 | `/api/health` | `data_version` (opaque: SHA-256 of `manifest.json`) and `openapi_sha256`, the running app's spec. The dev loop, the browser tests' setup and the gate compare it with the checkout's (D85, D108) |
-| `/api/sports`, `<sport>/seasons` | Counts, and every season with its record. The site no longer calls the second; tests and later pages do |
-| `/api/menu` | The menu's one small answer: 4 newest seasons per sport (T18) |
+| `/api/sports`, `<sport>/seasons` | Counts; a sport's seasons with record, titles and league place (`pages/seasons.md`) |
+| `/api/menu` | 4 newest seasons per sport, for the 404 page (`frontend.md`) |
 | `/api/pages` | Every address that has a page; the gate answers 404 for any other. **A new kind of page is added here and in `lib/page-exists.ts`**, or its addresses pass the gate unchecked |
 | `<sport>/seasons/{season}` | Season page |
 | `<sport>/games/{game_id}` | Game page |

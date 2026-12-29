@@ -4,9 +4,17 @@
 import type { Achievement, SeasonGames, SeasonRecord, SeasonRef, Sport } from "../api/types";
 import type { CrumbItem } from "../crumbs";
 import { fixed1, fixed2, formatNumber, monthSpan, percent, signedFixed1 } from "../format";
-import { officialGamesText, SPORT_LABEL, TITLE_LABEL, titlesWord } from "../labels";
+import {
+  officialGamesText,
+  SEASONS_LIST_TITLE,
+  SPORT_LABEL,
+  TITLE_LABEL,
+  titlesWord,
+} from "../labels";
 import { links } from "../routes";
+import { decadeOf } from "../seasons/address";
 import { kindPanelId } from "./section-ids";
+import { plainStage } from "./stage";
 
 /** `text` null: the stage is unknown, shown as "לא ידוע" in the muted colour. `href`: the `#` of the
  * games tab of the competition's kind; null when the games have no tab for it. */
@@ -102,7 +110,7 @@ function shelfCard(entry: Achievement, place: number, tabs: ReadonlySet<string>)
   const { kind } = entry.competition;
   // The wiki's "*" after a stage points at a reason that already stands under the league table
   // (2024/25, the cancelled final): on the box it is a star with no note.
-  const stage = entry.stage?.replace(/\s*\*+$/, "") ?? null;
+  const stage = entry.stage === null ? null : plainStage(entry.stage);
   return {
     key: `${place}|${entry.competition.id}`,
     // A cup played twice in a season is told apart by its year: "גביע המדינה 1966/67".
@@ -143,7 +151,11 @@ export function seasonHeroModel(
     pageTitle: `${h1} · ${sport}`,
     breadcrumb: [
       { key: "sport", label: sport, href: links.sport(data.sport) },
-      { key: "seasons", label: "כל העונות", href: links.sportsSeasons() },
+      {
+        key: "seasons",
+        label: SEASONS_LIST_TITLE,
+        href: links.sportsSeasons({ sport: data.sport, decade: decadeOf(data.season.start_year) }),
+      },
     ],
     span: seasonSpan(data),
     gamesCount: data.games.length === 0 ? null : officialGamesText(data.record.games),

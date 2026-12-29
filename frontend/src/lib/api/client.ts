@@ -16,6 +16,7 @@ import type {
   PlayerPage,
   PlayerTitles,
   SeasonGames,
+  SeasonSummary,
   SongList,
   SongPage,
   Sport,
@@ -161,7 +162,7 @@ export function getOpponent(sport: Sport, id: number): Promise<OpponentPage | nu
   );
 }
 
-/** An answer the API always has (a whole list, the menu), so a 404 is a failure too. */
+/** An answer the API always has (a whole list), so a 404 is a failure too. */
 async function getAlways<T>(path: string): Promise<T> {
   const body = await getJson<T>(path);
   if (body === null)
@@ -169,8 +170,12 @@ async function getAlways<T>(path: string): Promise<T> {
   return body;
 }
 
-/** What the menu needs: each sport's newest seasons. */
+/** Each sport's newest seasons, which the 404 page links. */
 export const getMenu = (): Promise<Menu> => getAlways("/api/menu");
+
+/** A sport's seasons, oldest first, each with its record and titles (T09). */
+export const getSeasons = (sport: Sport): Promise<SeasonSummary[]> =>
+  getAlways(`/api/sports/${encodeURIComponent(sport)}/seasons`);
 
 /** The players portal's answers (T44), one a tab. The sport must be validated by the caller; the
  * API has every sport. */
@@ -199,9 +204,9 @@ export function getSong(id: number): Promise<SongPage | null> {
   return getJson<SongPage>(`/api/songs/${encodeURIComponent(String(id))}`);
 }
 
-/** Every song as a light row (T50), newest first: the whole answer, kept like the menu, so a
+/** Every song as a light row (T50), newest first: the whole answer, kept, so a
  * filtered list still works with the API stopped. */
 export const getSongs = (): Promise<SongList> => getAlways("/api/songs");
 
-/** What every titles page shows (T75), kept like the menu. */
+/** What every titles page shows (T75), kept too. */
 export const getTitles = (): Promise<TitlesPage> => getAlways("/api/titles");

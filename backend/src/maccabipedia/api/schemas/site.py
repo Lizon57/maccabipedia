@@ -30,7 +30,7 @@ class MenuSport(Model):
 
 
 class Menu(Model):
-    """What the site's menu needs: one small answer instead of the three season lists."""
+    """Each sport's newest seasons, which the 404 page links: one small answer, not three lists."""
 
     sports: list[MenuSport] = Field(description="Every sport, in the order of `/api/sports`.")
 
