@@ -3,7 +3,7 @@ per rule."""
 
 from pathlib import Path
 
-from maccabipedia.api.song import SongIndex, build_index
+from maccabipedia.api.pages.song import SongIndex, build_index
 from maccabipedia.domain.enums import SongKind, Sport
 from maccabipedia.domain.models import Person, Song
 from maccabipedia.static_files import read_rows

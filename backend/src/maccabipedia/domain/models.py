@@ -67,9 +67,10 @@ class Competition(Row):
     is_international: bool
     is_official: bool
     # A league below the top tier (volleyball `ליגה א`, `ליגה ב`, `ליגה ארצית`): winning it is a
-    # promotion, not a championship (T32). False for every wiki row; set by `OWN_ROWS` only.
+    # promotion, not a championship (T32). False for every wiki row; only `corrections/own_rows.py`
+    # sets it.
     is_second_tier: bool
-    # Place on the season shelf (D83, ``shelf.SHELF_ORDER``); null when on no shelf.
+    # Place on the season shelf (D83, ``corrections/shelf_order.py``); null when on no shelf.
     shelf_rank: int | None
     # The lowest ID among the rows of the same competition under several names (T11).
     group_id: int

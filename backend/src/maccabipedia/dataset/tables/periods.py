@@ -7,7 +7,7 @@ when the game has no quarter at all (1976/77 and a few 2011/12 games).
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import cast, get_args
+from typing import get_args
 
 from maccabipedia.dataset.tables.common import Row
 from maccabipedia.domain.models import Period, PeriodKind
@@ -21,7 +21,7 @@ KIND_ORDER = {kind: place for place, kind in enumerate(get_args(PeriodKind))}
 @dataclass(frozen=True)
 class PeriodDraft:
     page_id: int
-    kind: str
+    kind: PeriodKind
     number: int
     maccabi: int
     opponent: int
@@ -50,6 +50,7 @@ def basketball(page_id: int, row: Row) -> tuple[list[PeriodDraft], str | None]:
     overtimes = _known(row, [f"{n}Overtime" for n in (*BASKETBALL_ORDINALS,)])
     if quarters is None or overtimes is None:
         return [], f"{page_id}: periods with a gap, not written"
+    kind: PeriodKind
     if len(quarters) == len(BASKETBALL_ORDINALS):
         base, kind = quarters, "quarter"
     elif not quarters and halves is not None and len(halves) == 2:
@@ -103,7 +104,7 @@ def rows(drafts: Sequence[PeriodDraft], game_id: Callable[[int], int]) -> list[P
     found = [
         Period(
             game_id=game_id(d.page_id),
-            kind=cast(PeriodKind, d.kind),
+            kind=d.kind,
             number=d.number,
             maccabi=d.maccabi,
             opponent=d.opponent,

@@ -6,20 +6,9 @@ from typing import Literal
 from pydantic import Field
 
 from maccabipedia.api.schemas.common import Model, PersonRef
+from maccabipedia.domain.leaders import LeaderStatName
 
 LeaderKindName = Literal["all", "league", "cup", "international"]
-LeaderStatName = Literal[
-    "appearances",
-    "goals",
-    "assists",
-    "yellow",
-    "points",
-    "rebounds",
-    "blocks",
-    "steals",
-    "turnovers",
-    "fouls",
-]
 
 
 class LeaderRow(Model):

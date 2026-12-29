@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 
 from maccabipedia.api.app import default_app
 from maccabipedia.api.schemas.player import PlayerPage
-from maccabipedia.api.store.static import StaticStore
+from maccabipedia.api.store.store import Store
 from maccabipedia.domain.enums import Sport
 from maccabipedia.paths import DATA_DIR_VARIABLE
 from tests.sample import (
@@ -36,20 +36,20 @@ def client(sample: Path) -> Iterator[TestClient]:
             yield test_client
 
 
-def person_id(store: StaticStore, sport: Sport, slug: str, name: str) -> int:
+def person_id(store: Store, sport: Sport, slug: str, name: str) -> int:
     """The ID of a player named in a season's squad."""
     page = store.season_games(sport, slug)
     assert page is not None
     return next(p.person.id for p in page.squad.players if p.person.name == name)
 
 
-def page_of(store: StaticStore, sport: Sport, slug: str, name: str) -> PlayerPage:
+def page_of(store: Store, sport: Sport, slug: str, name: str) -> PlayerPage:
     found = store.player(person_id(store, sport, slug, name))
     assert found is not None
     return found
 
 
-def test_the_goalkeeper(sample_store: StaticStore) -> None:
+def test_the_goalkeeper(sample_store: Store) -> None:
     page = page_of(sample_store, Sport.FOOTBALL, "1976-77", KEEPER)
     assert (page.sport, page.person.name, page.person.has_page) == (Sport.FOOTBALL, KEEPER, True)
     # His profile row (sample.py): goalkeeper, a home player, the facts of the page.
@@ -90,7 +90,7 @@ def test_the_goalkeeper(sample_store: StaticStore) -> None:
 
 
 def test_the_striker_has_one_period_because_no_football_season_is_known(
-    sample_store: StaticStore,
+    sample_store: Store,
 ) -> None:
     page = page_of(sample_store, Sport.FOOTBALL, "1976-77", STRIKER)
     assert (page.position, page.naturalized, page.foot) == ("attacker", True, "left")
@@ -122,7 +122,7 @@ def test_the_striker_has_one_period_because_no_football_season_is_known(
 
 
 def test_a_basketball_player_who_skips_a_known_season_has_two_periods(
-    sample_store: StaticStore,
+    sample_store: Store,
 ) -> None:
     page = page_of(sample_store, Sport.BASKETBALL, "1976-77", "שחקן 1")
     # Five official games of 1976/77, 10 points each and all won, then 56169 of 2025/26: a loss
@@ -173,7 +173,7 @@ def test_a_basketball_player_who_skips_a_known_season_has_two_periods(
 
 
 def test_a_club_met_under_two_names_is_one_row_under_its_latest_name(
-    sample_store: StaticStore,
+    sample_store: Store,
 ) -> None:
     page = page_of(sample_store, Sport.FOOTBALL, "1976-77", STRIKER)
     # He plays 8254 against `מכבי חיפה` (4:2), 8255 against `הפועל יהוד` (1:1, one goal), 8273
@@ -189,9 +189,9 @@ def test_a_club_met_under_two_names_is_one_row_under_its_latest_name(
 
 
 def test_game_pages_keep_the_name_of_their_time_and_link_to_the_club(
-    sample_store: StaticStore,
+    sample_store: Store,
 ) -> None:
-    football = sample_store._data[Sport.FOOTBALL]
+    football = sample_store.model.facts(Sport.FOOTBALL)
     details = {
         game.wiki_page_id: sample_store.game(Sport.FOOTBALL, game.id)
         for game in football.games
@@ -205,7 +205,7 @@ def test_game_pages_keep_the_name_of_their_time_and_link_to_the_club(
     assert new.opponent.id in {o.opponent.id for o in page.opponents}
 
 
-def test_basketball_stats_nobody_recorded_are_null_and_partial(sample_store: StaticStore) -> None:
+def test_basketball_stats_nobody_recorded_are_null_and_partial(sample_store: Store) -> None:
     page = page_of(sample_store, Sport.BASKETBALL, "2025-26", BASKETBALL_ZERO)
     assert page.numbers == [0]  # 0 is a real basketball number
     basketball = page.total.basketball
@@ -216,7 +216,7 @@ def test_basketball_stats_nobody_recorded_are_null_and_partial(sample_store: Sta
     assert page.total.scored is None  # its one Maccabi line is not a record of points (T32)
 
 
-def test_volleyball_points_known_in_one_game_of_two(sample_store: StaticStore) -> None:
+def test_volleyball_points_known_in_one_game_of_two(sample_store: Store) -> None:
     page = page_of(sample_store, Sport.VOLLEYBALL, "2022-23", "א א")
     total = page.total
     # 40218 (1976/77) has no points, 36517 (2022/23) 20: two games, one known.
@@ -229,21 +229,21 @@ def test_volleyball_points_known_in_one_game_of_two(sample_store: StaticStore) -
     assert page.captain  # the 2022/23 season page
 
 
-def test_only_someone_who_played_has_a_page(sample_store: StaticStore) -> None:
+def test_only_someone_who_played_has_a_page(sample_store: Store) -> None:
     # The stand-in name of 8254, the opponent's player, the scorer of an unofficial game, a
     # player listed on the bench who never played and a head coach are people of the data, none
     # of them has a page.
     no_page = {STAND_IN, FOREIGNER, FRIENDLY_SCORER, BENCH, "יעקב גרונדמן"}
-    people = [p for p in sample_store._people.values() if p.name in no_page]
+    football = sample_store.model.facts(Sport.FOOTBALL)
+    people = [p for p in football.people.values() if p.name in no_page]
     assert {p.name for p in people} == no_page
     for person in people:
         assert sample_store.player(person.id) is None, person.name
-    football = sample_store._data[Sport.FOOTBALL]
     assert sample_store.player(999_999) is None
     assert sample_store.player(next(iter(football.refs.teams))) is None  # a team's ID
 
 
-def test_has_page_marks_the_squad_and_the_boxscore(sample_store: StaticStore) -> None:
+def test_has_page_marks_the_squad_and_the_boxscore(sample_store: Store) -> None:
     squad = sample_store.season_games(Sport.FOOTBALL, "1976-77")
     assert squad is not None
     assert [(p.person.name, p.person.has_page) for p in squad.squad.players] == [
@@ -252,7 +252,7 @@ def test_has_page_marks_the_squad_and_the_boxscore(sample_store: StaticStore) ->
     ]
     assert not any(c.person.has_page for c in squad.squad.coaches)  # a coach who never played
     # 8254 lists the keeper, the striker, the stand-in name and the opponent's player.
-    game = next(g for g in sample_store._data[Sport.FOOTBALL].games if g.wiki_page_id == 8254)
+    game = next(g for g in sample_store.model.facts(Sport.FOOTBALL).games if g.wiki_page_id == 8254)
     detail = sample_store.game(Sport.FOOTBALL, game.id)
     assert detail is not None and detail.boxscore is not None
     assert {
@@ -267,7 +267,7 @@ def test_has_page_marks_the_squad_and_the_boxscore(sample_store: StaticStore) ->
     }
 
 
-def test_the_route_answers_and_404s(client: TestClient, sample_store: StaticStore) -> None:
+def test_the_route_answers_and_404s(client: TestClient, sample_store: Store) -> None:
     keeper = person_id(sample_store, Sport.FOOTBALL, "1976-77", KEEPER)
     response = client.get(f"/api/players/{keeper}")
     assert response.status_code == 200
@@ -280,7 +280,7 @@ def test_the_route_answers_and_404s(client: TestClient, sample_store: StaticStor
 
 
 def test_old_football_goals_are_a_floor_unknown_and_assists_and_cards_are_not_known(
-    sample_store: StaticStore,
+    sample_store: Store,
 ) -> None:
     first = page_of(sample_store, Sport.FOOTBALL, "1947-48", "ותיק א").total
     # 3 goals (2 in the 2:0, 1 of the 3:1), known in 2 of 4 games: shown, with `*` on the page
@@ -295,7 +295,7 @@ def test_old_football_goals_are_a_floor_unknown_and_assists_and_cards_are_not_kn
 
 
 def test_a_second_tier_title_is_one_promotion_row_after_the_others(
-    sample_store: StaticStore,
+    sample_store: Store,
 ) -> None:
     page = page_of(sample_store, Sport.VOLLEYBALL, "1972-73", "עולה")
     assert [(t.title, t.name, t.seasons) for t in page.titles] == [
@@ -307,7 +307,7 @@ def test_a_second_tier_title_is_one_promotion_row_after_the_others(
 
 
 def test_the_strikers_song_is_the_one_named_as_he_is_with_the_count_of_both(
-    sample_store: StaticStore,
+    sample_store: Store,
 ) -> None:
     # `חלוץ` has two player songs: 900002 (page `שיר:חלוץ`, a Facebook video first) and 900003 (page
     # `שיר:חלוץ 2`); both are of 1976/77 and sung to the same invented tune.
@@ -321,7 +321,7 @@ def test_the_strikers_song_is_the_one_named_as_he_is_with_the_count_of_both(
     assert (page.album.stickers, page.album.photos) == (12, 30)
 
 
-def test_a_player_with_only_stickers_has_no_song_and_no_photos(sample_store: StaticStore) -> None:
+def test_a_player_with_only_stickers_has_no_song_and_no_photos(sample_store: Store) -> None:
     page = page_of(sample_store, Sport.FOOTBALL, "1976-77", KEEPER)
     assert page.song is None
     assert (page.album.stickers, page.album.photos) == (3, 0)
@@ -338,7 +338,7 @@ def test_a_player_with_only_stickers_has_no_song_and_no_photos(sample_store: Sta
     ],
 )
 def test_the_other_sports_albums_and_a_player_with_nothing(
-    sample_store: StaticStore, sport: Sport, slug: str, name: str, numbers: tuple[int, int]
+    sample_store: Store, sport: Sport, slug: str, name: str, numbers: tuple[int, int]
 ) -> None:
     page = page_of(sample_store, sport, slug, name)
     assert (page.album.stickers, page.album.photos) == numbers
@@ -346,7 +346,7 @@ def test_the_other_sports_albums_and_a_player_with_nothing(
 
 
 def test_the_page_answers_with_the_song_and_the_album(
-    client: TestClient, sample_store: StaticStore
+    client: TestClient, sample_store: Store
 ) -> None:
     striker = person_id(sample_store, Sport.FOOTBALL, "1976-77", STRIKER)
     body = client.get(f"/api/players/{striker}").json()

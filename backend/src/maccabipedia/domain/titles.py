@@ -8,6 +8,7 @@ the name of the championship row (`אליפות` on a player, `אליפות המ
 from datetime import date
 from enum import StrEnum
 
+from maccabipedia.corrections.title_group_names import TITLE_GROUP_NAMES
 from maccabipedia.domain import rules, shelf
 from maccabipedia.domain.enums import CompetitionKind
 from maccabipedia.domain.models import Competition
@@ -53,7 +54,7 @@ def group_key(competition: Competition, championship_name: str) -> GroupKey:
     if kind is shelf.TitleKind.PROMOTION:
         return kind, PROMOTION_NAME
     name = competition.current_name or competition.name
-    return kind, shelf.TITLE_GROUP_NAMES.get(name, name)
+    return kind, TITLE_GROUP_NAMES.get(name, name)
 
 
 def group_sort(competition: Competition, key: GroupKey) -> GroupSort:

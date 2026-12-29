@@ -1,7 +1,6 @@
 """The season shelf rules, in one place (D83): what is on it, in what order, what counts as won.
 
-- ``SHELF_ORDER``: the agreed importance order of the competitions that have title entries
-  on the wiki (structure knowledge §8b), per sport. A competition's position is its rank.
+- ``shelf_rank``: a competition's place in ``corrections/shelf_order.py``.
 - ``clean_result`` / ``is_won`` / ``title_kind`` / ``won_kind``: the wiki's result text, and
   what it means (a title is a championship, a promotion or a trophy).
 - ``season_shelf``: the one filter (official only) and order (by rank) of a season's shelf.
@@ -12,8 +11,10 @@
 from collections.abc import Iterable, Mapping
 from enum import StrEnum
 
+from maccabipedia.corrections.shelf_order import SHELF_ORDER
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import Achievement, Competition
+from maccabipedia.domain.rules import official_only
 from maccabipedia.text.names import UNKNOWN, canonical_text, match_key
 
 WON_RESULT = "זכיה"  # the only won word on the wiki (measured on all three sports)
@@ -28,89 +29,6 @@ class TitleKind(StrEnum):
     CHAMPIONSHIP = "championship"  # a top-tier league won (shown `אליפות`)
     PROMOTION = "promotion"  # a second-tier league won (shown `עליית ליגה`, T32)
     TROPHY = "trophy"  # any other competition won (shown `זכייה`)
-
-
-# Names as the wiki writes them, matched with ``match_key``. Official competitions only:
-# the unofficial ones (football גביע לייבו, מגן שמשון, גביע יד לעשרה, גביע העשור, גביע הכה,
-# הליגה המחוזית; volleyball טורניר הסתיו, מגן ההתאחדות) are never on a shelf and need no rank.
-SHELF_ORDER: dict[Sport, tuple[str, ...]] = {
-    Sport.FOOTBALL: (
-        # league
-        "ליגת העל",
-        "ליגה לאומית",
-        "הליגה הארצית",
-        "ליגה א",
-        # State Cup (Mandate era: Eretz Israel Cup)
-        "גביע המדינה",
-        "הגביע הארץ ישראלי",
-        "גביע המלחמה",
-        # league cup
-        "גביע הטוטו",
-        # Super Cup
-        "אלוף האלופים",
-        # other domestic cups
-        "גביע ליליאן",
-        # Europe, by tier
-        "ליגת האלופות",
-        "גביע אירופה למחזיקות גביע",
-        "גביע אופא",
-        "הליגה האירופית",
-        "הליגה האזורית",
-        "גביע האינטרטוטו",
-        # other international
-        "גביע אסיה לאלופות",
-    ),
-    Sport.BASKETBALL: (
-        # league
-        "ליגת העל",
-        "הליגה הלאומית",
-        "ליגה לאומית א",
-        "הליגה הארצית",
-        # State Cup
-        "גביע המדינה",
-        # league cup
-        "גביע ווינר סל",
-        "גביע צ'אנס",
-        "גביע הליגה",
-        # Super Cup
-        "הסופרקאפ הישראלי",
-        # Europe, by tier (הליגה האירופית is the 1990s FIBA top tier: CurrentName יורוליג)
-        "יורוליג",
-        "גביע אירופה לאלופות",
-        "פיבא יורוליג",
-        "סופרוליג",
-        "הליגה האירופית",
-        "גביע אירופה למחזיקות",
-        "גביע קוראץ'",
-        "יורוקאפ",
-        # other international
-        "הגביע הבין יבשתי",
-        "הליגה האדריאטית",
-    ),
-    Sport.VOLLEYBALL: (
-        # league (ליגה ארצית, ליגה א, ליגה ב have no wiki row: ``OWN_ROWS`` gives them, as second
-        # tier leagues, T32)
-        "ליגת העל",
-        "הליגה הלאומית",
-        "ליגה ארצית",
-        "ליגה א",
-        "ליגה ב",
-        # State Cup
-        "גביע המדינה",
-        # league cup
-        "גביע אטקין",
-        # Europe, by tier
-        "ליגת האלופות",
-        "גביע המחזיקות",
-        "CEV Cup",
-        "גביע האתגר",
-    ),
-}
-
-
-# The player page (T29) names a title row by the competition's current name; these two read
-# better as the fans say them (the Euroleague's old name; the Winner Cup, which is also the league).
-TITLE_GROUP_NAMES = {"יורוליג": "גביע אירופה", "גביע ווינר סל": "גביע ווינר והליגה"}
 
 
 def _ranks() -> dict[Sport, dict[str, int]]:
@@ -183,7 +101,7 @@ def season_shelf(
     competition goes last; the build refuses that case, so it only guards the order. A
     competition twice in a season (two editions) keeps its rows next to each other, by edition.
     """
-    official = [row for row in rows if competitions[row.competition_id].is_official]
+    official = official_only(rows, competitions)
     return sorted(
         official,
         key=lambda row: (*_rank_key(competitions[row.competition_id]), row.edition or ""),

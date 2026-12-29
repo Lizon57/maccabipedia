@@ -10,7 +10,7 @@ from datetime import date
 
 from maccabipedia.domain import rules
 from maccabipedia.domain.enums import Position, Result, Sport
-from maccabipedia.domain.models import Game
+from maccabipedia.domain.models import Game, Official
 
 # The wiki's `MainPosition` codes, per sport (cargo-declarations: Volleyball_Players_Positions).
 POSITION_OF_CODE: dict[Sport, dict[int, Position]] = {
@@ -94,6 +94,11 @@ def top_scorers(scored: Mapping[int, int | None], named: bool) -> set[int]:
     if best <= 0:
         return set()
     return {person for person, value in scored.items() if value == best}
+
+
+def maccabi_head_coaches(officials: Iterable[Official]) -> list[int]:
+    """The person IDs of Maccabi's head coaches among one game's officials."""
+    return [o.person_id for o in officials if o.side == "maccabi" and o.role == "head_coach"]
 
 
 def needs_lineup(game: Game) -> bool:

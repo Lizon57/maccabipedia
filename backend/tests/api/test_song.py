@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 from maccabipedia.api.app import create_app
 from maccabipedia.api.schemas.song import SongPage, SongRow, SongSeason
-from maccabipedia.api.store.static import StaticStore
+from maccabipedia.api.store.store import Store, load_store
 from tests.sample_songs import TAB_LINES
 
 ORGANISATION = "ארגון הדוגמה"
@@ -22,17 +22,17 @@ def ids(sample: Path) -> dict[int, int]:
     return {page: registry[f"song:wiki:{page}"] for page in range(900001, 900007)}
 
 
-def song(store: StaticStore, ids: dict[int, int], page: int) -> SongPage:
+def song(store: Store, ids: dict[int, int], page: int) -> SongPage:
     found = store.song(ids[page])
     assert found is not None
     return found
 
 
-def test_an_unknown_song_is_none(sample_store: StaticStore) -> None:
+def test_an_unknown_song_is_none(sample_store: Store) -> None:
     assert sample_store.song(999_999) is None
 
 
-def test_the_first_song_has_every_fact(sample_store: StaticStore, ids: dict[int, int]) -> None:
+def test_the_first_song_has_every_fact(sample_store: Store, ids: dict[int, int]) -> None:
     page = song(sample_store, ids, 900001)
     assert (page.name, page.kind, page.sport.value) == ("דוגמה ראשונה", "stands", "football")
     assert (page.wiki_page_id, page.wiki_page_name) == (900001, "שיר:דוגמה ראשונה")
@@ -63,9 +63,7 @@ def test_the_first_song_has_every_fact(sample_store: StaticStore, ids: dict[int,
     assert page.extras[2].image == "עטיפה לדוגמה.jpg"
 
 
-def test_the_words_hold_links_notes_and_chords(
-    sample_store: StaticStore, ids: dict[int, int]
-) -> None:
+def test_the_words_hold_links_notes_and_chords(sample_store: Store, ids: dict[int, int]) -> None:
     page = song(sample_store, ids, 900001)
     assert [len(stanza) for stanza in page.stanzas] == [2, 2]
     first = page.stanzas[0][0]
@@ -84,9 +82,7 @@ def test_the_words_hold_links_notes_and_chords(
     )
 
 
-def test_the_notes_the_sources_and_the_about_text(
-    sample_store: StaticStore, ids: dict[int, int]
-) -> None:
+def test_the_notes_the_sources_and_the_about_text(sample_store: Store, ids: dict[int, int]) -> None:
     page = song(sample_store, ids, 900001)
     # 4 notes: the fourth quote is not in the words, so it is no line's and keeps its quote
     assert [n.number for n in page.line_notes] == [1, 2, 3, 4]
@@ -100,7 +96,7 @@ def test_the_notes_the_sources_and_the_about_text(
 
 
 def test_songs_on_the_same_tune_need_both_the_name_and_the_performer(
-    sample_store: StaticStore, ids: dict[int, int]
+    sample_store: Store, ids: dict[int, int]
 ) -> None:
     refs = song(sample_store, ids, 900001).same_tune
     assert [(r.id, r.name) for r in refs] == [(ids[900002], "חלוץ"), (ids[900003], "חלוץ 2")]
@@ -110,7 +106,7 @@ def test_songs_on_the_same_tune_need_both_the_name_and_the_performer(
 
 
 def test_the_organisations_other_songs_count_every_kind(
-    sample_store: StaticStore, ids: dict[int, int]
+    sample_store: Store, ids: dict[int, int]
 ) -> None:
     # four songs carry the organisation (a title song among them): three others each
     for number in (900001, 900002, 900003, 900005):
@@ -121,7 +117,7 @@ def test_the_organisations_other_songs_count_every_kind(
 
 
 def test_a_title_with_a_space_after_the_colon_and_a_basketball_game_are_links(
-    sample_store: StaticStore, ids: dict[int, int]
+    sample_store: Store, ids: dict[int, int]
 ) -> None:
     runs = song(sample_store, ids, 900001).about[1]
     song_link = next(r.link for r in runs if r.text == "שיר: חלוץ")
@@ -133,7 +129,7 @@ def test_a_title_with_a_space_after_the_colon_and_a_basketball_game_are_links(
 
 
 def test_a_player_song_names_the_player_and_his_other_songs(
-    sample_store: StaticStore, ids: dict[int, int]
+    sample_store: Store, ids: dict[int, int]
 ) -> None:
     page = song(sample_store, ids, 900002)
     assert (page.name, page.kind) == ("חלוץ", "player")
@@ -149,7 +145,7 @@ def test_a_player_song_names_the_player_and_his_other_songs(
 
 
 def test_a_facebook_song_a_soundcloud_song_and_a_song_with_no_video(
-    sample_store: StaticStore, ids: dict[int, int]
+    sample_store: Store, ids: dict[int, int]
 ) -> None:
     assert [v.site for v in song(sample_store, ids, 900002).videos] == ["facebook"]
     assert song(sample_store, ids, 900002).videos[0].youtube_id is None
@@ -161,7 +157,7 @@ def test_a_facebook_song_a_soundcloud_song_and_a_song_with_no_video(
 
 
 def test_basketball_words_only_with_one_very_long_line(
-    sample_store: StaticStore, ids: dict[int, int]
+    sample_store: Store, ids: dict[int, int]
 ) -> None:
     page = song(sample_store, ids, 900004)
     assert page.sport.value == "basketball"
@@ -171,7 +167,7 @@ def test_basketball_words_only_with_one_very_long_line(
 
 
 def test_a_page_we_do_not_hold_is_plain_text_never_a_link(
-    sample_store: StaticStore, ids: dict[int, int]
+    sample_store: Store, ids: dict[int, int]
 ) -> None:
     page = song(sample_store, ids, 900006)
     assert page.season is not None and page.season.slug is None  # no season page for 1950/51
@@ -184,7 +180,7 @@ def test_a_page_we_do_not_hold_is_plain_text_never_a_link(
 def test_the_route_serves_a_song_and_a_missing_one_is_404(
     sample: Path, ids: dict[int, int]
 ) -> None:
-    with TestClient(create_app(lambda: StaticStore.load(sample))) as client:
+    with TestClient(create_app(lambda: load_store(sample))) as client:
         body = client.get(f"/api/songs/{ids[900001]}").json()
         assert body["name"] == "דוגמה ראשונה" and body["kind"] == "stands"
         assert client.get("/api/songs/999999").status_code == 404
@@ -194,7 +190,7 @@ def test_the_route_serves_a_song_and_a_missing_one_is_404(
 
 
 @pytest.fixture(scope="module")
-def listed(sample_store: StaticStore, sample: Path) -> tuple[list[SongRow], dict[int, SongRow]]:
+def listed(sample_store: Store, sample: Path) -> tuple[list[SongRow], dict[int, SongRow]]:
     """The list, and its rows by wiki page ID."""
     registry = json.loads((sample / "ids.json").read_text(encoding="utf-8"))
     by_id = {row.id: row for row in sample_store.songs().songs}

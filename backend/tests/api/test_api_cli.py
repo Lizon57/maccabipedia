@@ -42,7 +42,7 @@ def test_serve_keeps_idle_connections_for_an_hour(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     calls: list[dict[str, Any]] = []
-    monkeypatch.setattr("maccabipedia.api.cli.StaticStore.load", lambda _data_dir: object())
+    monkeypatch.setattr("maccabipedia.api.cli.load_store", lambda _data_dir: object())
     monkeypatch.setattr("maccabipedia.api.cli.create_app", lambda _store, *, docs: "app")
     configured: list[bool] = []
     monkeypatch.setattr("maccabipedia.api.cli.configure_logging", lambda: configured.append(True))
@@ -67,7 +67,7 @@ def test_serve_keeps_idle_connections_for_an_hour(
 
 def test_serve_docs_flag_reaches_the_app(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     made: list[bool] = []
-    monkeypatch.setattr("maccabipedia.api.cli.StaticStore.load", lambda _data_dir: object())
+    monkeypatch.setattr("maccabipedia.api.cli.load_store", lambda _data_dir: object())
 
     def fake_create_app(_store: object, *, docs: bool) -> str:
         made.append(docs)
@@ -90,7 +90,7 @@ def test_a_failed_load_leaves_the_memory_clean_up_on(
         during.append(gc.isenabled())
         raise ValueError("bad data")
 
-    monkeypatch.setattr("maccabipedia.api.cli.StaticStore.load", load)
+    monkeypatch.setattr("maccabipedia.api.cli.load_store", load)
     monkeypatch.setattr("maccabipedia.api.cli.configure_logging", lambda: None)
     assert main(["serve", "--data-dir", str(tmp_path)]) == 1
     assert during == [False]

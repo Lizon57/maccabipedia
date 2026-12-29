@@ -17,17 +17,20 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from maccabipedia.api import opponent
 from maccabipedia.api.app import create_app
-from maccabipedia.api.assemble import Refs
-from maccabipedia.api.collectibles import NONE
-from maccabipedia.api.opponent import OpponentRows
+from maccabipedia.api.pages import opponent
+from maccabipedia.api.pages.opponent import OpponentRows
+from maccabipedia.api.parts import existence
+from maccabipedia.api.parts.collectibles import NONE
+from maccabipedia.api.parts.facts import Refs
 from maccabipedia.api.schemas.opponent import OpponentPage
-from maccabipedia.api.store.static import StaticStore
+from maccabipedia.api.store.store import Store
+from maccabipedia.domain import rules
 from maccabipedia.domain.enums import Awarded, HomeAway, Penalties, Sport
 from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import Competition, Game, Lineup, Person, Season, Team, Venue
 from maccabipedia.text.names import UNKNOWN
+from tests.api.facts import facts_of
 from tests.dataset.helpers import found_of
 from tests.sample import (
     LONG_LIST_GAME,
@@ -118,21 +121,15 @@ def _page(
     boxes: dict[int, BoxscoreRows] | None = None,
     people: dict[int, Person] | None = None,
 ) -> OpponentPage:
-    rows = OpponentRows(
+    facts = facts_of(
         sport,
-        REFS,
-        1,
-        list(REFS.teams.values()),
-        games,
-        boxes or {},
-        found_of(sport, games, boxes or {}),
-        people or {},
-        frozenset(),
-        NONE,
+        refs=REFS,
+        boxes=boxes or {},
+        found=found_of(sport, games, boxes or {}),
+        people=people or {},
     )
-    page = opponent.build_opponent(rows)
-    assert page is not None
-    return page
+    rows = OpponentRows(facts, 1, list(REFS.teams.values()), games, NONE)
+    return opponent.build_opponent(rows)
 
 
 def test_a_club_with_one_name_has_only_the_view_of_all_names() -> None:
@@ -148,25 +145,22 @@ def test_each_name_has_a_view_latest_game_first_and_the_country_follows_the_late
     assert page.country == "ישראל"  # the row with the latest name has none: any row's
 
 
-def test_no_game_or_an_unknown_name_has_no_page() -> None:
-    assert (
-        opponent.build_opponent(
-            OpponentRows(Sport.FOOTBALL, REFS, 1, [], [], {}, {}, {}, frozenset(), NONE)
-        )
-        is None
-    )
+def test_a_club_with_no_game_or_an_unknown_name_has_no_page() -> None:
+    assert existence.club_games([], REFS.teams) == {}
     unknown = Team(id=3, name="x", country=None, wiki_group=None, group_id=3, group_name=UNKNOWN)
     refs = Refs(REFS.seasons, {3: unknown}, REFS.competitions, REFS.venues)
     games = [_game(1, 1, (1, 0), team=3)]
-    assert opponent.club_index(Sport.FOOTBALL, refs, games, {}, {}, {}, frozenset(), {}) == {}
+    assert existence.club_games(games, refs.teams) == {}
 
 
 def test_the_index_has_official_games_only_and_no_page_for_friendlies_only() -> None:
     games = [_game(1, 1, (1, 0), competition=22), _game(2, 2, (1, 0), team=2)]
-    index = opponent.club_index(Sport.FOOTBALL, REFS, games, {}, {}, {}, frozenset(), {})
-    assert list(index) == [1]  # both teams are group 1 here
-    assert [game.id for game in index[1].games] == [2]
-    assert opponent.club_index(Sport.FOOTBALL, REFS, games[:1], {}, {}, {}, frozenset(), {}) == {}
+    official = rules.official_games(games, REFS.competitions)
+    clubs = existence.club_games(official, REFS.teams)
+    assert list(clubs) == [1]  # both teams are group 1 here
+    assert [game.id for game in clubs[1]] == [2]
+    friendlies = rules.official_games(games[:1], REFS.competitions)
+    assert existence.club_games(friendlies, REFS.teams) == {}
 
 
 def _box(game_id: int, *people: int) -> BoxscoreRows:
@@ -303,13 +297,13 @@ def test_the_games_are_newest_first_with_the_season_and_the_competition_group() 
 # --- The pages, on the sample ------------------------------------------------------------------
 
 
-def _group_of(store: StaticStore, wiki_page: int) -> int:
-    rows = store.sport_rows(Sport.FOOTBALL)
-    game = next(g for g in rows.games if g.wiki_page_id == wiki_page)
-    return rows.refs.teams[game.opponent_id].group_id
+def _group_of(store: Store, wiki_page: int) -> int:
+    facts = store.model.facts(Sport.FOOTBALL)
+    game = next(g for g in facts.games if g.wiki_page_id == wiki_page)
+    return facts.refs.teams[game.opponent_id].group_id
 
 
-def _club(store: StaticStore) -> OpponentPage:
+def _club(store: Store) -> OpponentPage:
     page = store.opponent(Sport.FOOTBALL, _group_of(store, 8255))
     assert page is not None
     return page
@@ -323,7 +317,7 @@ def _numbers(view: object) -> tuple[int, int, int, int, int, int]:
     return r.games, r.wins, r.draws, r.losses, r.scored, r.conceded
 
 
-def test_the_club_of_two_names_has_its_seven_games(sample_store: StaticStore) -> None:
+def test_the_club_of_two_names_has_its_seven_games(sample_store: Store) -> None:
     page = _club(sample_store)
     assert page.name == NEW_NAME and page.country == "ישראל"
     assert [view.name for view in page.views] == [None, NEW_NAME, OLD_NAME]
@@ -336,7 +330,7 @@ def test_the_club_of_two_names_has_its_seven_games(sample_store: StaticStore) ->
     assert len(OLD_NAME_GAMES) + len(NEW_NAME_GAMES) == len(page.games) == 7
 
 
-def test_the_competitions_and_places_of_the_club(sample_store: StaticStore) -> None:
+def test_the_competitions_and_places_of_the_club(sample_store: Store) -> None:
     view = _club(sample_store).views[0]
     # League 6 games (3 wins, 2 draws, 1 loss), the State Cup 1 (a win).
     assert [(c.name, c.record.games, c.record.wins) for c in view.competitions] == [
@@ -350,7 +344,7 @@ def test_the_competitions_and_places_of_the_club(sample_store: StaticStore) -> N
     ]
 
 
-def test_the_memory_games_of_the_club(sample_store: StaticStore) -> None:
+def test_the_memory_games_of_the_club(sample_store: Store) -> None:
     page = _club(sample_store)
     by_page = {g.id: g for g in page.games}
     memory = page.views[0].memory
@@ -369,7 +363,7 @@ def test_the_memory_games_of_the_club(sample_store: StaticStore) -> None:
     assert page.views[2].memory is None  # the old name has 5 games
 
 
-def test_the_games_are_all_official_and_newest_first(sample_store: StaticStore) -> None:
+def test_the_games_are_all_official_and_newest_first(sample_store: Store) -> None:
     page = _club(sample_store)
     assert [game.played_on for game in page.games] == sorted(
         (game.played_on for game in page.games), reverse=True
@@ -377,14 +371,14 @@ def test_the_games_are_all_official_and_newest_first(sample_store: StaticStore) 
     assert all(game.competition.official for game in page.games)
 
 
-def test_a_radius_game_is_a_neutral_place(sample_store: StaticStore) -> None:
+def test_a_radius_game_is_a_neutral_place(sample_store: Store) -> None:
     page = sample_store.opponent(Sport.FOOTBALL, _group_of(sample_store, 8963))
     assert page is not None and page.views[0].record.games == 1
     assert [(p.place, p.record.games) for p in page.views[0].places] == [("neutral", 1)]
 
 
 def test_a_member_id_is_no_page_and_nor_are_friendlies_unknown_or_other_sports(
-    sample_store: StaticStore, sample: Path
+    sample_store: Store, sample: Path
 ) -> None:
     store = sample_store
     teams = json.loads((sample / "static" / "football" / "teams.json").read_text("utf-8"))
@@ -398,22 +392,20 @@ def test_a_member_id_is_no_page_and_nor_are_friendlies_unknown_or_other_sports(
     assert store.opponent(Sport.VOLLEYBALL, 10**9) is None
 
 
-def test_the_page_list_and_the_game_say_who_has_a_page(sample_store: StaticStore) -> None:
+def test_the_page_list_and_the_game_say_who_has_a_page(sample_store: Store) -> None:
     club = _group_of(sample_store, 8255)
     football = next(s for s in sample_store.pages().sports if s.sport is Sport.FOOTBALL)
     assert club in football.opponents
     assert _group_of(sample_store, 23837) not in football.opponents
     assert football.opponents == sorted(football.opponents)
-    rows = sample_store.sport_rows(Sport.FOOTBALL)
-    flags = {g.wiki_page_id: sample_store.game(Sport.FOOTBALL, g.id) for g in rows.games}
+    games = sample_store.model.facts(Sport.FOOTBALL).games
+    flags = {g.wiki_page_id: sample_store.game(Sport.FOOTBALL, g.id) for g in games}
     assert flags[8273] is not None and flags[8273].opponent_has_page
     assert flags[23837] is not None and not flags[23837].opponent_has_page
 
 
 @pytest.mark.parametrize("sport", [Sport.BASKETBALL, Sport.VOLLEYBALL])
-def test_the_other_sports_answer_for_their_listed_clubs(
-    sample_store: StaticStore, sport: Sport
-) -> None:
+def test_the_other_sports_answer_for_their_listed_clubs(sample_store: Store, sport: Sport) -> None:
     listed = next(s for s in sample_store.pages().sports if s.sport is sport).opponents
     assert listed
     for club in listed:
@@ -425,12 +417,12 @@ def test_the_other_sports_answer_for_their_listed_clubs(
 
 # The full list of a card (T97): the sample's club of the one game 23940, where 33 Maccabi players
 # have one appearance each (`sample.LONG_LIST_PLAYERS`).
-def _long_list_path(store: StaticStore) -> str:
+def _long_list_path(store: Store) -> str:
     return f"/api/sports/football/opponents/{_group_of(store, LONG_LIST_GAME)}/leaders"
 
 
 def test_the_full_list_is_everyone_and_starts_with_the_pages_rows(
-    sample_store: StaticStore,
+    sample_store: Store,
 ) -> None:
     club = _group_of(sample_store, LONG_LIST_GAME)
     page = sample_store.opponent(Sport.FOOTBALL, club)
@@ -448,7 +440,7 @@ def test_the_full_list_is_everyone_and_starts_with_the_pages_rows(
     assert [names[row.person_id] for row in full.list.rows] == list(LONG_LIST_PLAYERS)
 
 
-def test_the_full_list_of_one_name_is_of_its_games_only(sample_store: StaticStore) -> None:
+def test_the_full_list_of_one_name_is_of_its_games_only(sample_store: Store) -> None:
     club = _group_of(sample_store, 8255)
     every = sample_store.opponent_leaders(Sport.FOOTBALL, club, "all", "goals", None)
     old = sample_store.opponent_leaders(Sport.FOOTBALL, club, "all", "goals", OLD_NAME)
@@ -457,7 +449,7 @@ def test_the_full_list_of_one_name_is_of_its_games_only(sample_store: StaticStor
     assert [row.value for row in old.list.rows] == [1]
 
 
-def test_the_full_list_route_answers_and_refuses(sample_store: StaticStore) -> None:
+def test_the_full_list_route_answers_and_refuses(sample_store: Store) -> None:
     path = _long_list_path(sample_store)
     with TestClient(create_app(lambda: sample_store)) as client:
         good = client.get(f"{path}/all/appearances")

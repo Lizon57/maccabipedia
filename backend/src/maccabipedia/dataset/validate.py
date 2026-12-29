@@ -17,13 +17,11 @@ from maccabipedia.domain.models import (
     Competition,
     FootballEvent,
     Game,
-    Item,
     Lineup,
     Official,
     Period,
     PeriodKind,
     Person,
-    PlayerAlbum,
     Season,
     SeasonTable,
     Song,
@@ -40,6 +38,30 @@ from maccabipedia.domain.season_slug import (
     season_years,
 )
 from maccabipedia.static_files import CheckError, check_manifest, read_rows
+from maccabipedia.tables import (
+    ACHIEVEMENTS,
+    ALBUMS,
+    BASKETBALL_LINES,
+    COMPETITIONS,
+    EVENTS,
+    GAMES,
+    ITEMS,
+    LINEUPS,
+    OFFICIALS,
+    PEOPLE,
+    PERIODS,
+    SEASON_TABLES,
+    SEASONS,
+    SONGS,
+    TEAMS,
+    VENUES,
+    VOLLEYBALL_LINES,
+    Table,
+    check_files,
+    file_name,
+    season_paths,
+    table_path,
+)
 from maccabipedia.text.names import MACCABI_NAME, fixture_text
 
 
@@ -89,24 +111,26 @@ def check(data_dir: Path, static: Path | None = None) -> dict[str, int]:
     page_ids: Counter[int] = Counter()
     song_pages: Counter[int] = Counter()
 
-    def record(
-        relative: str, rows: Sequence[Season | Venue | Person | Team | Competition | Game]
-    ) -> None:
-        counts[relative] = len(rows)
+    def load_path[M: BaseModel](path: Path, model: type[M]) -> list[M]:
+        rows = _load(path, model, static, problems)
+        counts[path.relative_to(static).as_posix()] = len(rows)
+        return rows
+
+    def load[M: BaseModel](table: Table[M], sport: Sport | None = None) -> list[M]:
+        return load_path(table_path(static, table, sport), table.model)
+
+    def record(rows: Sequence[Season | Venue | Person | Team | Competition | Game | Song]) -> None:
         all_ids.update(row.id for row in rows)
 
-    def load_here[M: BaseModel](path: Path, model: type[M]) -> list[M]:
-        return _load(path, model, static, problems)
-
-    seasons = _load(static / "seasons.json", Season, static, problems)
-    venues = _load(static / "venues.json", Venue, static, problems)
-    record("seasons.json", seasons)
-    record("venues.json", venues)
-    people = _load(static / "people.json", Person, static, problems)
-    record("people.json", people)
+    seasons = load(SEASONS)
+    venues = load(VENUES)
+    record(seasons)
+    record(venues)
+    people = load(PEOPLE)
+    record(people)
     season_by_id = {season.id: season for season in seasons}
     venue_ids = {venue.id for venue in venues}
-    validate_groups.check("venues.json", venues, problems)
+    validate_groups.check(file_name(VENUES), venues, problems)
     for season in seasons:
         if _years(season.label) is None:
             problems.append(f"season {season.id}: label {season.label!r} has an unknown shape")
@@ -114,22 +138,19 @@ def check(data_dir: Path, static: Path | None = None) -> dict[str, int]:
             problems.append(f"season {season.id}: start_year does not match {season.label!r}")
 
     for sport in Sport:
-        folder = static / sport.value
-        teams = _load(folder / "teams.json", Team, static, problems)
-        competitions = _load(folder / "competitions.json", Competition, static, problems)
-        record(f"{sport.value}/teams.json", teams)
-        record(f"{sport.value}/competitions.json", competitions)
-        validate_groups.check(f"{sport.value}/teams.json", teams, problems)
-        validate_groups.check(f"{sport.value}/competitions.json", competitions, problems)
+        teams = load(TEAMS, sport)
+        competitions = load(COMPETITIONS, sport)
+        record(teams)
+        record(competitions)
+        validate_groups.check(file_name(TEAMS, sport), teams, problems)
+        validate_groups.check(file_name(COMPETITIONS, sport), competitions, problems)
         team_ids = {team.id for team in teams}
         competition_ids = {competition.id for competition in competitions}
-        games_dir = folder / "games"
-        files = sorted(games_dir.glob("*.json")) if games_dir.exists() else []
         game_file: dict[int, str] = {}  # game id -> its season file's stem
         game_season: dict[int, int] = {}  # game id -> its season id
-        for path in files:
-            games = _load(path, Game, static, problems)
-            record(path.relative_to(static).as_posix(), games)
+        for path in season_paths(static, GAMES, sport):
+            games = load_path(path, GAMES.model)
+            record(games)
             game_file.update({game.id: path.stem for game in games})
             game_season.update({game.id: game.season_id for game in games})
             for game in games:
@@ -141,43 +162,28 @@ def check(data_dir: Path, static: Path | None = None) -> dict[str, int]:
             if keys != sorted(keys):
                 problems.append(f"{path.name}: games are not sorted by date and id")
         lineup_people: dict[str, set[int]] = {}
-        found = _check_boxscores(sport, folder, static, game_file, people, problems, lineup_people)
+        found = _check_boxscores(sport, static, game_file, people, problems, lineup_people)
         for relative, count in found.items():
             counts[relative] = count
-        counts.update(
-            validate_squad.check(
-                sport,
-                folder,
-                load_here,
-                people,
-                season_by_id,
-                lineup_people,
-                problems,
-            )
-        )
-        songs = _load(folder / "songs.json", Song, static, problems)
-        counts[f"{sport.value}/songs.json"] = len(songs)
-        all_ids.update(song.id for song in songs)
+        validate_squad.check(sport, load, people, season_by_id, lineup_people, problems)
+        songs = load(SONGS, sport)
+        record(songs)
         song_pages.update(song.wiki_page_id for song in songs)
         _check_songs(sport, songs, problems)
-        tables = _load(folder / "season_tables.json", SeasonTable, static, problems)
-        counts[f"{sport.value}/season_tables.json"] = len(tables)
+        tables = load(SEASON_TABLES, sport)
         _check_season_tables(sport, tables, season_by_id, competition_ids, team_ids, problems)
-        found_items = _load(folder / "items.json", Item, static, problems)
-        counts[f"{sport.value}/items.json"] = len(found_items)
+        found_items = load(ITEMS, sport)
         validate_items.check(
-            f"{sport.value}/items.json", found_items, set(season_by_id), game_season, problems
+            file_name(ITEMS, sport), found_items, set(season_by_id), game_season, problems
         )
-        found_albums = _load(folder / "albums.json", PlayerAlbum, static, problems)
-        counts[f"{sport.value}/albums.json"] = len(found_albums)
+        found_albums = load(ALBUMS, sport)
         validate_albums.check(
-            f"{sport.value}/albums.json",
+            file_name(ALBUMS, sport),
             found_albums,
             {person.id for person in people if not person.is_stub},
             problems,
         )
-        entries = _load(folder / "achievements.json", Achievement, static, problems)
-        counts[f"{sport.value}/achievements.json"] = len(entries)
+        entries = load(ACHIEVEMENTS, sport)
         _check_achievements(sport, entries, competitions, season_by_id, problems)
 
     problems += [f"id {i} is used {n} times" for i, n in sorted(all_ids.items()) if n > 1]
@@ -205,7 +211,7 @@ def _check_season_tables(
 ) -> None:
     """The rules every season table obeys (T78): references resolve, Maccabi is in it once, the
     headings fall inside it, and the tables of a season are numbered 1, 2, 3 in file order."""
-    name = f"{sport.value}/season_tables.json"
+    name = file_name(SEASON_TABLES, sport)
     keys = [(table.season_id, table.order) for table in tables]
     if keys != sorted(keys):
         problems.append(f"{name}: tables are not sorted by season and order")
@@ -295,7 +301,6 @@ def _is_multi_year(label: str) -> bool:
 
 def _check_boxscores(
     sport: Sport,
-    folder: Path,
     static: Path,
     game_file: dict[int, str],
     people: Sequence[Person],
@@ -310,10 +315,10 @@ def _check_boxscores(
     counts: dict[str, int] = {}
 
     def files[M: Lineup | Official | FootballEvent | BasketballLine | VolleyballLine | Period](
-        name: str, model: type[M]
+        table: Table[M],
     ) -> list[tuple[Path, list[M]]]:
-        found = sorted((folder / name).glob("*.json")) if (folder / name).exists() else []
-        loaded = [(path, _load(path, model, static, problems)) for path in found]
+        found = season_paths(static, table, sport)
+        loaded = [(path, _load(path, table.model, static, problems)) for path in found]
         for path, rows in loaded:
             counts[path.relative_to(static).as_posix()] = len(rows)
             for row in rows:
@@ -341,7 +346,7 @@ def _check_boxscores(
             problems.append(f"{where}: stub {person_id} belongs to {person.stub_sport}")
 
     lines: dict[tuple[int, int], Lineup] = {}
-    for path, rows in files("lineups", Lineup):
+    for path, rows in files(LINEUPS):
         sorted_by(path, rows, lambda r: (r.game_id, r.line))
         for row in rows:
             where = f"{sport.value} {path.name} game {row.game_id} line {row.line}"
@@ -357,7 +362,7 @@ def _check_boxscores(
             if (row.goalkeeper is not None) != football or (row.played is None) != football:
                 problems.append(f"{where}: goalkeeper / played do not fit {sport.value}")
 
-    for path, coach_rows in files("officials", Official):
+    for path, coach_rows in files(OFFICIALS):
         sorted_by(path, coach_rows, lambda r: (r.game_id, r.side != "maccabi"))
         seen: set[tuple[int, str]] = set()
         for coach in coach_rows:
@@ -379,7 +384,7 @@ def _check_boxscores(
         sorted_by(path, rows, lambda r: (r.game_id, r.line))
 
     if sport is Sport.FOOTBALL:
-        for path, event_rows in files("events", FootballEvent):
+        for path, event_rows in files(EVENTS):
             sorted_by(path, event_rows, lambda r: r.game_id)
             for event in event_rows:
                 if (event.game_id, event.line) not in lines:
@@ -391,13 +396,13 @@ def _check_boxscores(
                 if event.how is not None and event.event != "goal":
                     problems.append(f"{sport.value} {path.name}: only a goal has a `how`")
     elif sport is Sport.BASKETBALL:
-        for path, stat_rows in files("player_lines", BasketballLine):
+        for path, stat_rows in files(BASKETBALL_LINES):
             points_to_line(path, stat_rows)
     else:
-        for path, point_rows in files("player_lines", VolleyballLine):
+        for path, point_rows in files(VOLLEYBALL_LINES):
             points_to_line(path, point_rows)
     if sport is not Sport.FOOTBALL:
-        _check_periods(sport, files("periods", Period), sorted_by, problems)
+        _check_periods(sport, files(PERIODS), sorted_by, problems)
     return counts
 
 
@@ -535,5 +540,8 @@ def summary(counts: dict[str, int]) -> str:
 
 
 def run(data_dir: Path) -> None:
-    """``mp-data check``."""
-    print(summary(check(data_dir)))
+    """``mp-data check``: the files' rules, then what the API start refuses (not inside ``check``,
+    which also runs on test data with no lineups or player lines)."""
+    counts = check(data_dir)
+    check_files(data_dir)
+    print(summary(counts))

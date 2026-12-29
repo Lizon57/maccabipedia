@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Path, Request
 
 from maccabipedia.api.schemas.common import SEASON_SLUG_PATTERN
 from maccabipedia.api.schemas.game import GameDetail
-from maccabipedia.api.schemas.leaders import LeaderFull, LeaderKindName, LeaderStatName
+from maccabipedia.api.schemas.leaders import LeaderFull, LeaderKindName
 from maccabipedia.api.schemas.opponent import OpponentPage
 from maccabipedia.api.schemas.player import PlayerPage
 from maccabipedia.api.schemas.players import (
@@ -21,8 +21,9 @@ from maccabipedia.api.schemas.season import SeasonGames, SeasonSummary
 from maccabipedia.api.schemas.site import ErrorResponse, Health, Menu, PageList, SportSummary
 from maccabipedia.api.schemas.song import SongList, SongPage
 from maccabipedia.api.schemas.titles import TitlesPage
-from maccabipedia.api.store.base import Store
+from maccabipedia.api.store.store import Store
 from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.leaders import LeaderStatName
 
 _ID = re.compile(r"0|[1-9][0-9]*")
 

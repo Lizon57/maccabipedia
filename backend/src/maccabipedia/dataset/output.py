@@ -32,6 +32,15 @@ from pathlib import Path
 from pydantic import BaseModel
 
 from maccabipedia.domain.enums import Sport
+from maccabipedia.tables import (
+    ALBUMS,
+    ITEMS,
+    SEASON_CAPTAINS,
+    SEASON_STAFF,
+    SEASON_TABLES,
+    Table,
+    table_path,
+)
 
 STATIC = "static"
 NEW = "static.new"
@@ -43,10 +52,10 @@ RETRY_SECONDS = 2.0
 RETRY_PAUSE = 0.1
 
 # The season page tables whose counts the build compares with the last build (T36 bug 5).
-SEASON_TABLES: dict[str, str] = {
-    "captains": "season_captains.json",
-    "staff": "season_staff.json",
-    "tables": "season_tables.json",  # T78: a renamed renderer would empty them without a word
+COUNTED_PER_SEASON: dict[str, Table[BaseModel]] = {
+    "captains": SEASON_CAPTAINS,
+    "staff": SEASON_STAFF,
+    "tables": SEASON_TABLES,  # T78: a renamed renderer would empty them without a word
 }
 
 
@@ -224,12 +233,12 @@ def season_counts(static: Path) -> dict[str, int]:
     """Seasons with a captain / with staff per sport, read from the season page tables, e.g.
     ``{"basketball captains": 3, "volleyball staff": 2}``. A sport with neither file is left out."""
     counts: dict[str, int] = {}
-    for sport_folder in sorted(path for path in static.iterdir() if path.is_dir()):
-        for name, file_name in SEASON_TABLES.items():
-            path = sport_folder / file_name
+    for name, table in COUNTED_PER_SEASON.items():
+        for sport in table.sports:
+            path = table_path(static, table, sport)
             if path.exists():
                 rows = json.loads(path.read_text(encoding="utf-8"))
-                counts[f"{sport_folder.name} {name}"] = len({row["season_id"] for row in rows})
+                counts[f"{sport.value} {name}"] = len({row["season_id"] for row in rows})
     return counts
 
 
@@ -251,7 +260,7 @@ def item_counts(folder: Path) -> dict[str, int]:
     counts: dict[str, int] = {}
     for sport in Sport:
         try:
-            rows = json.loads((folder / sport.value / "items.json").read_text(encoding="utf-8"))
+            rows = json.loads(table_path(folder, ITEMS, sport).read_text(encoding="utf-8"))
         except OSError, ValueError:
             continue
         if not isinstance(rows, list):
@@ -274,7 +283,7 @@ def album_counts(folder: Path) -> dict[str, int]:
     }
     for sport in Sport:
         try:
-            rows = json.loads((folder / sport.value / "albums.json").read_text(encoding="utf-8"))
+            rows = json.loads(table_path(folder, ALBUMS, sport).read_text(encoding="utf-8"))
         except OSError, ValueError:
             continue
         if not isinstance(rows, list):

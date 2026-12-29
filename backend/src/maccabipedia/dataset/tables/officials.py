@@ -8,16 +8,19 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from maccabipedia.dataset.tables.common import Row
-from maccabipedia.domain.models import Official
+from maccabipedia.domain.models import Official, SideName
 from maccabipedia.text.names import UNKNOWN, canonical_text
 
-COACH_COLUMNS = (("maccabi", "CoachMaccabi"), ("opponent", "CoachOpponent"))
+COACH_COLUMNS: tuple[tuple[SideName, str], ...] = (
+    ("maccabi", "CoachMaccabi"),
+    ("opponent", "CoachOpponent"),
+)
 
 
 @dataclass(frozen=True)
 class CoachDraft:
     page_id: int
-    side: str
+    side: SideName
     name: str
 
 
@@ -35,14 +38,14 @@ def coaches(page_id: int, raw_game: Row) -> list[CoachDraft]:
 def rows(
     drafts: Sequence[CoachDraft],
     game_id: Callable[[int], int],
-    person_id: Callable[[str, str], int],
+    person_id: Callable[[SideName, str], int],
 ) -> list[Official]:
     found = [
         Official(
             game_id=game_id(d.page_id),
             person_id=person_id(d.side, d.name),
             role="head_coach",
-            side="maccabi" if d.side == "maccabi" else "opponent",
+            side=d.side,
         )
         for d in drafts
     ]

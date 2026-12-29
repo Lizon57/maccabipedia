@@ -1,7 +1,7 @@
 """A season's squad (T30): rows of its **official** games -> the `Squad` response model.
 
-Store-agnostic and pure (D65): a store passes the season's official games, their boxscore rows
-and head coaches, the profiles, the captains and staff the season page names. Every rule is in
+Store-agnostic and pure (D65): it takes the sport's facts, the season's official games and the
+captains and staff the season page names. Every rule is in
 `domain/squad.py`; nothing is stored beyond the dataset's tables.
 """
 
@@ -10,7 +10,8 @@ from collections.abc import Collection, Container, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 
-from maccabipedia.api.assemble import POSITION_NAMES, person_ref
+from maccabipedia.api.parts.assemble import person_ref, profile_marks
+from maccabipedia.api.parts.facts import SportFacts
 from maccabipedia.api.schemas.season import (
     Squad,
     SquadCoach,
@@ -21,7 +22,7 @@ from maccabipedia.domain import known, leaders, squad
 from maccabipedia.domain.appearances import Found, Totals
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.known import BoxscoreRows
-from maccabipedia.domain.models import Game, Official, Person, Profile, SeasonStaff
+from maccabipedia.domain.models import Game, Official, Person, SeasonStaff
 from maccabipedia.text.names import canonical_text, is_placeholder_name
 
 
@@ -35,9 +36,9 @@ class _Tally:
     worn: list[tuple[date, int, int | None]] = field(default_factory=list)
 
 
-def _tallies(sport: Sport, games: Sequence[Game], found: Found) -> dict[int, _Tally]:
+def _tallies(sport: Sport, official_games: Sequence[Game], found: Found) -> dict[int, _Tally]:
     tallies: dict[int, _Tally] = defaultdict(lambda: _Tally(Totals(sport)))
-    for game in games:
+    for game in official_games:
         for person_id, appearance in found.get(game.id, {}).items():
             tally = tallies[person_id]
             tally.clean_sheets += appearance.clean_sheet
@@ -48,11 +49,13 @@ def _tallies(sport: Sport, games: Sequence[Game], found: Found) -> dict[int, _Ta
     return tallies
 
 
-def _recorded_games(sport: Sport, games: Sequence[Game], boxes: Mapping[int, BoxscoreRows]) -> int:
+def _recorded_games(
+    sport: Sport, official_games: Sequence[Game], boxes: Mapping[int, BoxscoreRows]
+) -> int:
     """The official games whose goals (football) or points are recorded: what the top scorer is
     named from."""
     count = 0
-    for game in games:
+    for game in official_games:
         rows = boxes.get(game.id)
         if rows is None:
             continue
@@ -64,16 +67,15 @@ def _recorded_games(sport: Sport, games: Sequence[Game], boxes: Mapping[int, Box
 
 
 def _coaches(
-    games: Sequence[Game],
+    official_games: Sequence[Game],
     officials: Mapping[int, Sequence[Official]],
     people: Mapping[int, Person],
     pages: Container[int],
 ) -> list[SquadCoach]:
     coached = [
-        (game, official.person_id)
-        for game in games
-        for official in officials.get(game.id, ())
-        if official.side == "maccabi" and official.role == "head_coach"
+        (game, person_id)
+        for game in official_games
+        for person_id in squad.maccabi_head_coaches(officials.get(game.id, ()))
     ]
     tallies = squad.tally_coaches(coached)
     ordered = sorted(tallies, key=lambda person: (tallies[person].first_game, people[person].name))
@@ -102,20 +104,15 @@ def _staff(rows: Sequence[SeasonStaff]) -> list[SquadStaff]:
 
 
 def build_squad(
-    sport: Sport,
-    games: Sequence[Game],
-    boxes: Mapping[int, BoxscoreRows],
-    found: Found,
-    officials: Mapping[int, Sequence[Official]],
-    profiles: Mapping[int, Profile],
+    facts: SportFacts,
+    official_games: Sequence[Game],
     stored_captains: Collection[int],
     staff: Sequence[SeasonStaff],
-    people: Mapping[int, Person],
-    pages: Container[int],
 ) -> Squad:
-    """The squad of one season. ``games`` are its official games, in date order; ``found``: their
-    appearances, by game ID."""
-    tallies = _tallies(sport, games, found)
+    """The squad of one season. ``official_games`` are its own, in date order."""
+    sport, people, pages, boxes = facts.sport, facts.people, facts.pages, facts.boxes
+    profiles, found = facts.profiles, facts.found
+    tallies = _tallies(sport, official_games, found)
     # Goals (football: known in at least half of his games, D115) or the points of the games he
     # played whose points are recorded: the player page's own rule (T73).
     scored = {
@@ -123,7 +120,7 @@ def build_squad(
         for person, tally in tallies.items()
         if not is_placeholder_name(people[person].name)
     }
-    ranked = leaders.is_named(_recorded_games(sport, games, boxes), len(games))
+    ranked = leaders.is_named(_recorded_games(sport, official_games, boxes), len(official_games))
     top = squad.top_scorers(scored, named=ranked)
     captains = squad.season_captains(
         stored_captains, {person: tally.captain_games for person, tally in tallies.items()}
@@ -133,18 +130,19 @@ def build_squad(
         tally = tallies[person_id]
         profile = profiles.get(person_id)
         position = None if profile is None else profile.position
+        marks = profile_marks(profile)
         player = SquadPlayer(
             person=person_ref(people[person_id], pages),
             number=squad.main_number(sport, tally.worn),
-            position=None if position is None else POSITION_NAMES[position],
+            position=marks.position,
             games=tally.totals.games,
             scored=scored[person_id],
             scored_partial=tally.totals.scored_games < tally.totals.games,
             clean_sheets=tally.clean_sheets,
             captain=person_id in captains,
-            home_player=profile is not None and profile.home_player,
-            naturalized=profile is not None and profile.naturalized,
-            foreign=profile is not None and profile.foreign,
+            home_player=marks.home_player,
+            naturalized=marks.naturalized,
+            foreign=marks.foreign,
             top_scorer=person_id in top,
             height_cm=None if profile is None else profile.height_cm,
         )
@@ -160,10 +158,10 @@ def build_squad(
             if game.id in boxes
             else 0,
         )
-        for game in games
+        for game in official_games
     )
     return Squad(
-        coaches=_coaches(games, officials, people, pages),
+        coaches=_coaches(official_games, facts.officials, people, pages),
         staff=_staff(staff),
         players=[player for _, player in sorted(players, key=lambda item: item[0])],
         scorers_ranked=ranked,

@@ -18,19 +18,40 @@ its average per game, and (a pair) the opponent's side. The rules, once:
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from typing import Literal
 
 from maccabipedia.domain import known, rules
 from maccabipedia.domain.enums import Result, Sport
 from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import FootballEvent, Game, Period
 
-SCORE = "score"  # goals, points or sets: the pair of the sport's score
-CLEAN_SHEETS = "clean_sheets"
-POINTS = "points"  # volleyball: the small points of the sets, a pair
-BASKETBALL_NAMES = ("assists", "rebounds", "blocks", "steals", "turnovers", "fouls")
+NumberName = Literal[
+    "score",
+    "clean_sheets",
+    "yellow",
+    "red",
+    "assists",
+    "rebounds",
+    "blocks",
+    "steals",
+    "turnovers",
+    "fouls",
+    "points",
+]
+SCORE: NumberName = "score"  # goals, points or sets: the pair of the sport's score
+CLEAN_SHEETS: NumberName = "clean_sheets"
+POINTS: NumberName = "points"  # volleyball: the small points of the sets, a pair
+BASKETBALL_NAMES: tuple[NumberName, ...] = (
+    "assists",
+    "rebounds",
+    "blocks",
+    "steals",
+    "turnovers",
+    "fouls",
+)
 
 # Every number of a sport, in the order the answer lists them.
-NAMES: Mapping[Sport, tuple[str, ...]] = {
+NAMES: Mapping[Sport, tuple[NumberName, ...]] = {
     Sport.FOOTBALL: (SCORE, CLEAN_SHEETS, "yellow", "red"),
     Sport.BASKETBALL: (SCORE, *BASKETBALL_NAMES),
     Sport.VOLLEYBALL: (SCORE, POINTS),
@@ -51,7 +72,7 @@ class Fact:
 
 @dataclass(frozen=True)
 class Number:
-    name: str
+    name: NumberName
     recorded: int  # games that record it
     total: int | None  # null: recorded in too few games to show
     average: float | None  # per recorded game; null when the total is null
@@ -75,11 +96,11 @@ def _basketball_sum(rows: BoxscoreRows, name: str) -> int:
 
 def game_facts(
     sport: Sport, game: Game, rows: BoxscoreRows | None, periods: Sequence[Period]
-) -> dict[str, Fact]:
+) -> dict[NumberName, Fact]:
     """What one official game says of each of the sport's numbers. ``periods``: its stored
     quarters or sets (volleyball reads them for the points)."""
     shown = rules.shown_score(game, sport)
-    facts: dict[str, Fact] = {
+    facts: dict[NumberName, Fact] = {
         SCORE: Fact(True, *shown) if shown else Fact(False),
     }
     if sport is Sport.FOOTBALL:
@@ -101,7 +122,7 @@ def game_facts(
     return facts
 
 
-def _number(name: str, games: int, facts: Sequence[Mapping[str, Fact]]) -> Number:
+def _number(name: NumberName, games: int, facts: Sequence[Mapping[NumberName, Fact]]) -> Number:
     mine = [fact for found in facts if (fact := found.get(name)) is not None]
     recorded_facts = [fact for fact in mine if fact.recorded]
     recorded = len(recorded_facts)
@@ -120,17 +141,21 @@ def _number(name: str, games: int, facts: Sequence[Mapping[str, Fact]]) -> Numbe
     return Number(name, recorded, total, average, against, against_average)
 
 
-def numbers_of(sport: Sport, games: int, facts: Sequence[Mapping[str, Fact]]) -> dict[str, Number]:
+def numbers_of(
+    sport: Sport, games: int, facts: Sequence[Mapping[NumberName, Fact]]
+) -> dict[NumberName, Number]:
     """Every number of the sport over the ``games`` of one tab, ``facts`` being those games'
     facts (a game with none of a stat is simply not recorded in it)."""
     return {name: _number(name, games, facts) for name in NAMES[sport]}
 
 
-def left_out(sport: Sport, tabs: Mapping[str, Mapping[str, Number]]) -> tuple[list[str], list[str]]:
+def left_out(
+    sport: Sport, tabs: Mapping[str, Mapping[NumberName, Number]]
+) -> tuple[list[NumberName], list[NumberName]]:
     """``(unrecorded, sparse)``: the names recorded in no game of the season, and those recorded
     in some but in half of the games of no tab. Result numbers are never left out."""
-    unrecorded: list[str] = []
-    sparse: list[str] = []
+    unrecorded: list[NumberName] = []
+    sparse: list[NumberName] = []
     for name in NAMES[sport]:
         if name in RESULT_NAMES:
             continue

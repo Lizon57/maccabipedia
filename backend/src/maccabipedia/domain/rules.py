@@ -3,10 +3,11 @@
 Everything here is the same for every sport; the only per-sport input is ``AWARDED_DEFAULT``.
 """
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from typing import Protocol
 
 from maccabipedia.domain.enums import Awarded, CompetitionKind, Penalties, Result, Sport
+from maccabipedia.domain.models import Competition, EventHow, Game, SideName
 
 # The score of an awarded game as (winner, loser): football 3:0, basketball 20:0 (FIBA
 # forfeit), volleyball 3:0 in sets. Older eras are handled by per-game overrides.
@@ -52,13 +53,18 @@ def awarded_score(game: _Scored, sport: Sport) -> tuple[int, int] | None:
     return default_awarded_score(sport, game.awarded)
 
 
+def played_score(game: _Scored) -> tuple[int, int] | None:
+    """(Maccabi, opponent) as played, whatever was awarded; null unless both are known."""
+    if game.score_maccabi is None or game.score_opponent is None:
+        return None
+    return game.score_maccabi, game.score_opponent
+
+
 def shown_score(game: _Scored, sport: Sport) -> tuple[int, int] | None:
     """The score to show: the awarded score when awarded, otherwise the played score."""
     if game.awarded is not None:
         return awarded_score(game, sport)
-    if game.score_maccabi is None or game.score_opponent is None:
-        return None
-    return game.score_maccabi, game.score_opponent
+    return played_score(game)
 
 
 def is_clean_sheet(game: _Scored, sport: Sport) -> bool:
@@ -130,20 +136,37 @@ def competition_kind(competition: _Flagged) -> CompetitionKind:
     return CompetitionKind.OTHER
 
 
+class _InCompetition(Protocol):
+    @property
+    def competition_id(self) -> int: ...
+
+
+def official_only[R: _InCompetition](
+    rows: Iterable[R], competitions: Mapping[int, Competition]
+) -> list[R]:
+    """The rows of official competitions (D82), in their order: games, or title entries."""
+    return [row for row in rows if competitions[row.competition_id].is_official]
+
+
+def official_games(games: Iterable[Game], competitions: Mapping[int, Competition]) -> list[Game]:
+    """The games every number counts (D82)."""
+    return official_only(games, competitions)
+
+
 # --- Boxscore rules (T15) ---------------------------------------------------------------
 
 
-def other_side(side: str) -> str:
+def other_side(side: SideName) -> SideName:
     return "opponent" if side == "maccabi" else "maccabi"
 
 
-def goal_counts_for(side: str, how: str | None) -> str:
+def goal_counts_for(side: SideName, how: EventHow | None) -> SideName:
     """The side a goal counts for: an own goal counts for the other side."""
     return other_side(side) if how == "own_goal" else side
 
 
 def running_scores(
-    goals: Sequence[tuple[str, int | None]], played: tuple[int, int] | None
+    goals: Sequence[tuple[SideName, int | None]], played: tuple[int, int] | None
 ) -> list[tuple[int, int]] | None:
     """The score after each goal, as (Maccabi, opponent), in the order of ``goals``.
 

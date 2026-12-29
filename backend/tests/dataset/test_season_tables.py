@@ -7,10 +7,11 @@ from collections.abc import Mapping
 
 import pytest
 
+from maccabipedia.corrections.same_club import SAME_CLUB
+from maccabipedia.dataset.tables import season_table_page as page_text
 from maccabipedia.dataset.tables import season_tables as st
 from maccabipedia.dataset.tables.common import Lookup
 from maccabipedia.dataset.tables.competitions import CompetitionDraft
-from maccabipedia.dataset.tables.same_club import SAME_CLUB
 from maccabipedia.dataset.tables.teams import TeamDraft
 from maccabipedia.domain.enums import Sport
 from maccabipedia.text.names import match_key
@@ -26,12 +27,12 @@ def call(renderer: str, table: str, **named: str) -> str:
     return "{{" + renderer + parameters + "\n|טבלה=" + table + "\n}}"
 
 
-def parse(text: str) -> tuple[st.ParsedPage | None, list[str]]:
+def parse(text: str) -> tuple[page_text.ParsedPage | None, list[str]]:
     warnings: list[str] = []
-    return st.parse_page(7, "תבנית:טבלה", text, warnings.append), warnings
+    return page_text.parse_page(7, "תבנית:טבלה", text, warnings.append), warnings
 
 
-def rows_of(renderer: str, table: str, **named: str) -> list[st.RowDraft]:
+def rows_of(renderer: str, table: str, **named: str) -> list[page_text.RowDraft]:
     page, _ = parse(call(renderer, table, עונה="2000/01", מפעל="x", **named))
     assert page is not None
     return list(page.rows)
@@ -185,16 +186,16 @@ def test_the_renderer_names_the_sport(renderer: str, sport: Sport, row: str) -> 
 def test_the_stage_is_the_title_without_the_competition_brackets_and_table_word(
     title: str | None, competition: str, stage: str | None
 ) -> None:
-    assert st.stage_of(title, competition) == stage
+    assert page_text.stage_of(title, competition) == stage
 
 
 def test_the_notes_are_split_by_line_star_and_caret_and_links_become_text() -> None:
-    notes = st.parse_notes(
+    notes = page_text.parse_notes(
         "<nowiki> </nowiki>\n* [[כדורעף: הפועל ירושלים|הפועל ירושלים]] נשרה."
         "\n*שורה שנייה^שלישית\n\n"
     )
     assert notes == ("הפועל ירושלים נשרה.", "שורה שנייה", "שלישית")
-    assert st.parse_notes(None) == ()
+    assert page_text.parse_notes(None) == ()
 
 
 def test_playoffs_have_their_name_and_start_and_a_blank_name_is_the_plain_playoff() -> None:
@@ -260,16 +261,17 @@ def collect(
         {"_pageID": i, "_pageName": name, "wikitext": text} for i, (name, text) in pages.items()
     ]
     problems: list[str] = []
-    parts = st.collect(
-        rows,
-        {sport: (seasons if seasons is not None else {"2000/01"}) for sport in Sport},
-        {sport: competitions or {match_key("ליגת העל"): draft()} for sport in Sport},
-        {sport: played or {match_key("ליגת העל"): {"2000/01"}} for sport in Sport},
-        {sport: teams or dict([team("א"), team("ב")]) for sport in Sport},
-        {sport: Lookup(lookup or []) for sport in Sport},
-        {sport: met or {} for sport in Sport},
-        problems,
+    lookups = st.TableLookups(
+        seasons={sport: (seasons if seasons is not None else {"2000/01"}) for sport in Sport},
+        competitions={sport: competitions or {match_key("ליגת העל"): draft()} for sport in Sport},
+        competition_seasons={
+            sport: played or {match_key("ליגת העל"): {"2000/01"}} for sport in Sport
+        },
+        teams={sport: teams or dict([team("א"), team("ב")]) for sport in Sport},
+        opponents={sport: Lookup(lookup or []) for sport in Sport},
+        met={sport: met or {} for sport in Sport},
     )
+    parts = st.collect(rows, lookups, problems)
     return parts, problems
 
 

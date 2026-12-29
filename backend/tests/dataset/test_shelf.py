@@ -1,5 +1,6 @@
 import pytest
 
+from maccabipedia.corrections.shelf_order import SHELF_ORDER
 from maccabipedia.domain import shelf
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import Achievement, Competition
@@ -43,7 +44,7 @@ def entry(competition_id: int, result: str | None = None) -> Achievement:
 
 @pytest.mark.parametrize("sport", list(Sport))
 def test_every_sport_has_an_order_with_unique_names(sport: Sport) -> None:
-    names = shelf.SHELF_ORDER[sport]
+    names = SHELF_ORDER[sport]
     assert names
     assert len({match_key(name) for name in names}) == len(names)
 

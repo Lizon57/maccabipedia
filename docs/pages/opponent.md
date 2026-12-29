@@ -29,4 +29,4 @@ What the API's fields mean: `openapi.json`; rules of every page: `api.md`.
 
 - **Counting is done once per view, in Python** (D134), not in the browser. `games` are shared by all views; `opponent.name` on a game is the toggle's key.
 - **The full leaders list** is uncut, over the same view's games. The name is a query so no Hebrew stands in a path, and queries are not logged (D148; one leak: `frontend.md`, Logs).
-- **Collectibles** (`api/collectibles.py`, D168) are once on the page, not per view; a friendly's club counts only if it has a page.
+- **Collectibles** (`parts/collectibles.py`, D168) are once on the page, not per view; a friendly's club counts only if it has a page.

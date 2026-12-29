@@ -1,6 +1,6 @@
 import pytest
 
-from maccabipedia.dataset.tables.games import RESULT_OPT_DIFFERS
+from maccabipedia.corrections.result_opt_differs import RESULT_OPT_DIFFERS
 from maccabipedia.domain.enums import Awarded, CompetitionKind, Penalties, Result, Sport
 from maccabipedia.domain.models import Competition
 from maccabipedia.domain.rules import (
@@ -11,6 +11,7 @@ from maccabipedia.domain.rules import (
     default_awarded_score,
     derive_result,
     is_clean_sheet,
+    official_games,
     shown_score,
 )
 from tests.dataset.helpers import make_game
@@ -132,3 +133,23 @@ def test_competition_kind(
         group_id=1,
     )
     assert competition_kind(competition) is kind
+
+
+def test_official_games_keeps_the_official_ones_in_their_order() -> None:
+    official, friendly = (
+        Competition(
+            id=id,
+            name="x",
+            current_name=None,
+            is_league=True,
+            is_cup=False,
+            is_international=False,
+            is_official=is_official,
+            is_second_tier=False,
+            shelf_rank=None,
+            group_id=id,
+        )
+        for id, is_official in ((1, True), (2, False))
+    )
+    games = [make_game(id=i, competition_id=c) for i, c in ((5, 1), (6, 2), (7, 1))]
+    assert [g.id for g in official_games(games, {1: official, 2: friendly})] == [5, 7]

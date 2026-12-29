@@ -18,7 +18,6 @@ from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import cached_property
-from typing import Any
 
 from maccabipedia.domain import rules
 from maccabipedia.domain.enums import Sport
@@ -27,6 +26,8 @@ from maccabipedia.domain.models import FootballEvent as FootballEventRow
 from maccabipedia.domain.models import Game, Lineup, Official
 from maccabipedia.domain.models import Period as PeriodRow
 from maccabipedia.domain.models import VolleyballLine as VolleyballLineRow
+
+type _StatRow = BasketballLineRow | VolleyballLineRow
 
 # The stat columns of a basketball line.
 BASKETBALL_STATS = tuple(
@@ -72,10 +73,21 @@ class BoxscoreRows:
     # known.
     season_start: int | None = None
 
+    def filled(self, sport: Sport) -> BoxscoreRows:
+        """These rows with what the sport's answers read worked out now: a store's rows are
+        shared by all requests and must not change under them."""
+        _ = self.events_by_line
+        if sport is Sport.FOOTBALL:
+            _ = self.maccabi_goals
+        elif sport is Sport.BASKETBALL:
+            _ = self.recorded_stats
+        return self
+
     @cached_property
     def recorded_stats(self) -> frozenset[str]:
-        """`recorded_stats(rows)`, worked out once on first use and kept: the rows are frozen
-        and nobody changes the lists and dicts they hold after the store builds them (T76)."""
+        """`recorded_stats(rows)`, worked out once and kept (for a store's rows `filled` does
+        it at load): the rows are frozen and nobody changes the lists and dicts they hold after
+        the store builds them (T76)."""
         return _recorded_stats(self)
 
     @cached_property
@@ -102,7 +114,7 @@ class BoxscoreRows:
         return "maccabi" in side_of.values(), counted
 
 
-def _recorded_names(stat_rows: Iterable[Any], names: Iterable[str]) -> set[str]:
+def _recorded_names(stat_rows: Iterable[_StatRow], names: Iterable[str]) -> set[str]:
     """The ``names`` that at least `MIN_RECORDED_LINES` of the rows have a non-zero value in: the
     one rule of "recorded", so one stray value is not a record."""
     counts = dict.fromkeys(names, 0)
@@ -112,9 +124,11 @@ def _recorded_names(stat_rows: Iterable[Any], names: Iterable[str]) -> set[str]:
     return {name for name, count in counts.items() if count >= MIN_RECORDED_LINES}
 
 
-def _played_stat_rows(sport: Sport, rows: BoxscoreRows) -> list[Any]:
+def _played_stat_rows(sport: Sport, rows: BoxscoreRows) -> list[_StatRow]:
     """The stat rows of the played Maccabi lines of the game (basketball or volleyball)."""
-    by_line = rows.basketball if sport is Sport.BASKETBALL else rows.volleyball
+    by_line: Mapping[int, _StatRow] = (
+        rows.basketball if sport is Sport.BASKETBALL else rows.volleyball
+    )
     return [
         by_line[line.line]
         for line in rows.lineups
@@ -158,7 +172,7 @@ def _recorded_stats(rows: BoxscoreRows) -> frozenset[str]:
     return frozenset(recorded)
 
 
-def _any_has(stat_rows: Iterable[Any], names: Iterable[str]) -> set[str]:
+def _any_has(stat_rows: Iterable[_StatRow], names: Iterable[str]) -> set[str]:
     """The ``names`` that at least one of the rows has a non-zero value in."""
     return {name for name in names if any(getattr(stat_row, name) for stat_row in stat_rows)}
 

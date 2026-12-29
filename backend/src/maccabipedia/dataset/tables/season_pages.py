@@ -17,6 +17,7 @@ from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import SeasonCaptain, SeasonStaff
 from maccabipedia.domain.season_slug import season_page_label
 from maccabipedia.text.names import canonical_text, is_placeholder_name, match_key
+from maccabipedia.text.wikitext import strip_comments, templates
 
 CAPTAIN_PARAMETERS = ("קפטן", "קפטנים")
 STAFF_PARAMETER = "צוות מקצועי"
@@ -48,48 +49,17 @@ class SeasonTextParts:
 ITEM_SEPARATOR = re.compile(r"[,\n]")  # a line break separates items like a comma
 
 
-def _value_after(rest: str) -> str:
-    """The value that starts at ``rest`` (the text after ``=``), line by line.
-
-    It stops at a line that starts (after blanks) with ``|`` or ``}}``, unless a ``{{`` of the
-    value itself is still open, and at a ``}}`` ending a line that closes the page's template
-    (more ``}}`` than ``{{`` so far): that ``}}`` and what follows are not the value.
-    """
-    taken: list[str] = []
-    depth = 0
-    for index, line in enumerate(rest.split("\n")):
-        if index and depth <= 0 and line.lstrip().startswith(("|", "}}")):
-            break
-        depth += line.count("{{") - line.count("}}")
-        if depth < 0 and line.rstrip().endswith("}}"):
-            taken.append(line.rstrip().removesuffix("}}"))
-            break
-        taken.append(line)
-    return "\n".join(taken).strip()
-
-
-def parameter(wikitext: str, names: Sequence[str]) -> str | None:
-    """The first non-empty value of these template parameters, each starting a line, trimmed.
-
-    A value may take several lines; ``_value_after`` says where it ends.
-
-    A parameter that is empty (or written twice, the first time empty) does not hide a filled
-    one. ``None`` when the page has none of them; ``""`` when all that it has are empty.
-    """
-    found: str | None = None
-    for name in names:
-        start = rf"^\|[ \t]*{re.escape(name)}[ \t]*="
-        for match in re.finditer(start, wikitext, re.MULTILINE):
-            value = _value_after(wikitext[match.end() :])
-            if value:
-                return value
-            found = ""
-    return found
+def parameter(wikitext: str, names: Sequence[str]) -> str:
+    """The first non-empty value of these parameters of the page's templates, in the order of
+    ``names``: an empty one does not hide a filled one of another name. ``""`` when none. A
+    parameter written twice in a template takes the last value, as MediaWiki does."""
+    calls = templates(strip_comments(wikitext))
+    return next((value for name in names for call in calls if (value := call.named.get(name))), "")
 
 
 def parse_captains(wikitext: str) -> list[str]:
     """The captains' names, in the page's order (``קפטנים=א, ב``); stand-ins left out."""
-    value = parameter(wikitext, CAPTAIN_PARAMETERS) or ""
+    value = parameter(wikitext, CAPTAIN_PARAMETERS)
     names = [canonical_text(item) for item in ITEM_SEPARATOR.split(value)]
     return [name for name in names if name and not is_placeholder_name(name)]
 
@@ -97,7 +67,7 @@ def parse_captains(wikitext: str) -> list[str]:
 def parse_staff(wikitext: str) -> list[tuple[str, str | None]]:
     """The staff as (name, role), in the page's order (``name^role, name^role``). An item with
     no ``^`` has no role; an item with no name is skipped."""
-    value = parameter(wikitext, (STAFF_PARAMETER,)) or ""
+    value = parameter(wikitext, (STAFF_PARAMETER,))
     staff: list[tuple[str, str | None]] = []
     for item in ITEM_SEPARATOR.split(value):
         name, _, role = item.partition("^")
@@ -142,6 +112,11 @@ def collect(
             seen.add(label)
             if label not in season_labels[sport]:
                 continue  # a season the wiki has no games for
+            unclosed: list[str] = []
+            templates(strip_comments(text), unclosed.append)
+            parts.warnings.extend(
+                f"{page_id_of(row)}: {sport.value} season page {title}: {why}" for why in unclosed
+            )
             staff = tuple(StaffDraft(i, n, r) for i, (n, r) in enumerate(parse_staff(text), 1))
             captains = parse_captains(text)
             parts.texts[sport].append(SeasonText(label, tuple(captains), staff))

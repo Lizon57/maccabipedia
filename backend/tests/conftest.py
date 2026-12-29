@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from maccabipedia.api.store.static import StaticStore
+from maccabipedia.api.store.store import Store, load_store
 from maccabipedia.dataset import build
 from maccabipedia.paths import DATA_DIR_VARIABLE
 from tests.dataset.helpers import copy_fixture
@@ -86,9 +86,9 @@ def sample(
 
 
 @pytest.fixture(scope="session")
-def sample_store(sample: Path) -> StaticStore:
+def sample_store(sample: Path) -> Store:
     """The static store loaded from the sample (read only)."""
-    return StaticStore.load(sample)
+    return load_store(sample)
 
 
 @pytest.fixture

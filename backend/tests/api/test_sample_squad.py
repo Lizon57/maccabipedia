@@ -8,12 +8,12 @@ from datetime import date
 from typing import Any
 
 from maccabipedia.api.schemas.season import SeasonGames, SquadPlayer
-from maccabipedia.api.store.static import StaticStore
+from maccabipedia.api.store.store import Store
 from maccabipedia.domain.enums import Sport
 from tests.sample import LONG_LIST_PLAYERS, SECOND_COACH
 
 
-def season(store: StaticStore, sport: Sport, slug: str) -> SeasonGames:
+def season(store: Store, sport: Sport, slug: str) -> SeasonGames:
     found = store.season_games(sport, slug)
     assert found is not None
     return found
@@ -23,7 +23,7 @@ def facts(player: SquadPlayer) -> tuple[Any, ...]:
     return (player.person.name, player.number, player.position, player.games, player.scored)
 
 
-def test_football_1976_77_squad(sample_store: StaticStore) -> None:
+def test_football_1976_77_squad(sample_store: Store) -> None:
     page = season(sample_store, Sport.FOOTBALL, "1976-77")
     # The stand-in `לא ידוע` (a lineup line of 8254) and the opponent's players are not here;
     # the owner's order puts the goalkeeper first.
@@ -47,7 +47,7 @@ def test_football_1976_77_squad(sample_store: StaticStore) -> None:
     assert page.squad.staff == []
 
 
-def test_football_1947_48_goals_are_a_floor_or_unknown(sample_store: StaticStore) -> None:
+def test_football_1947_48_goals_are_a_floor_or_unknown(sample_store: Store) -> None:
     page = season(sample_store, Sport.FOOTBALL, "1947-48")
     # Goals known in 2 of the 4 games (9301001 2:0 added up, 9301003 0:0): `ותיק א` plays 4
     # games, known in 2 (half is enough) so the sum shows with `*`: every stored goal counts, the
@@ -60,7 +60,7 @@ def test_football_1947_48_goals_are_a_floor_or_unknown(sample_store: StaticStore
     assert not page.squad.scorers_ranked and not any(p.top_scorer for p in page.squad.players)
 
 
-def test_football_2021_22_leaves_out_the_friendly(sample_store: StaticStore) -> None:
+def test_football_2021_22_leaves_out_the_friendly(sample_store: Store) -> None:
     page = season(sample_store, Sport.FOOTBALL, "2021-22")
     # `ידידותי` scored in the friendly 23838 (unofficial); only 23936's lineup is counted.
     # 23936 has no goal event for its score: his goals are not known, not 0
@@ -75,14 +75,14 @@ def test_football_2021_22_leaves_out_the_friendly(sample_store: StaticStore) -> 
     assert page.squad.coaches[0].games == 2  # 23936 and 23940, not the two friendlies
 
 
-def test_football_1993_94_has_only_a_bench_line(sample_store: StaticStore) -> None:
+def test_football_1993_94_has_only_a_bench_line(sample_store: Store) -> None:
     page = season(sample_store, Sport.FOOTBALL, "1993-94")
     # 8935 lists one player on the bench: in the squad with 0 games, and never on the pitch
     assert [facts(p) for p in page.squad.players] == [("ספסל", None, None, 0, 0)]
     assert not page.squad.players[0].person.has_page
 
 
-def test_basketball_1976_77_squad(sample_store: StaticStore) -> None:
+def test_basketball_1976_77_squad(sample_store: Store) -> None:
     page = season(sample_store, Sport.BASKETBALL, "1976-77")
     # Five Maccabi lines in each of the 5 played official games: player n scores 10 * n in each
     # (50 * n in all), so 50, 100, 150, 200, 250 in 5 games. 64608 was awarded, 9000011/2 are
@@ -100,7 +100,7 @@ def test_basketball_1976_77_squad(sample_store: StaticStore) -> None:
     assert all(p.scored is not None for p in page.squad.players)
 
 
-def test_basketball_2025_26_squad(sample_store: StaticStore) -> None:
+def test_basketball_2025_26_squad(sample_store: Store) -> None:
     page = season(sample_store, Sport.BASKETBALL, "2025-26")
     # 55558 (three overtimes): one Maccabi line, number 0 (real in basketball), 20 points, no
     # profile; the opponent's line is not in the squad. 56169: `שחקן 1`, number 11, 7 points.
@@ -115,7 +115,7 @@ def test_basketball_2025_26_squad(sample_store: StaticStore) -> None:
     assert not any(p.captain for p in page.squad.players)
 
 
-def test_volleyball_1976_77_has_names_only(sample_store: StaticStore) -> None:
+def test_volleyball_1976_77_has_names_only(sample_store: Store) -> None:
     page = season(sample_store, Sport.VOLLEYBALL, "1976-77")
     # 40218 lists two Maccabi players with no points and no numbers: games only.
     assert [facts(p) for p in page.squad.players] == [
@@ -128,7 +128,7 @@ def test_volleyball_1976_77_has_names_only(sample_store: StaticStore) -> None:
     assert page.squad.staff == []
 
 
-def test_volleyball_2022_23_squad_and_staff(sample_store: StaticStore) -> None:
+def test_volleyball_2022_23_squad_and_staff(sample_store: Store) -> None:
     page = season(sample_store, Sport.VOLLEYBALL, "2022-23")
     # 36517: `א א` number 3 with 20 points; `ג ג` is the opponent's.
     assert [facts(p) for p in page.squad.players] == [("א א", 3, None, 1, 20)]
@@ -138,7 +138,7 @@ def test_volleyball_2022_23_squad_and_staff(sample_store: StaticStore) -> None:
     assert [(s.name, s.role) for s in page.squad.staff] == [("ב", "יושב ראש")]
 
 
-def test_the_coaches_in_date_order_with_their_records(sample_store: StaticStore) -> None:
+def test_the_coaches_in_date_order_with_their_records(sample_store: Store) -> None:
     # The sample names a second coach for 8958 (1:1, lost on penalties) and 8963 (2:1).
     coaches = season(sample_store, Sport.FOOTBALL, "1993-94").squad.coaches
     got = [
@@ -152,13 +152,13 @@ def test_the_coaches_in_date_order_with_their_records(sample_store: StaticStore)
 
 
 def test_a_played_game_with_a_score_and_no_lineup_makes_the_lineups_partial(
-    sample_store: StaticStore,
+    sample_store: Store,
 ) -> None:
     # 8256 has a score and no lineup; the size rule itself is in `dataset/test_squad_rules.py`.
     assert season(sample_store, Sport.FOOTBALL, "1976-77").squad.lineups_partial is True
 
 
-def test_song_count_is_the_songs_of_that_sport_and_season(sample_store: StaticStore) -> None:
+def test_song_count_is_the_songs_of_that_sport_and_season(sample_store: Store) -> None:
     # Songs of 1976/77 in the sample (tests/sample_songs.py): 11, only 900004 basketball,
     # so football has 10 and basketball 1; a season no song names has 0.
     assert season(sample_store, Sport.FOOTBALL, "1976-77").song_count == 10

@@ -6,9 +6,10 @@ from datetime import date
 from pydantic import Field
 
 from maccabipedia.api.schemas.common import Model, PersonRef, PositionName, SeasonRef
-from maccabipedia.api.schemas.leaders import LeaderKindName, LeaderStatName
+from maccabipedia.api.schemas.leaders import LeaderKindName
 from maccabipedia.api.schemas.titles import CupCount, CupName
 from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.leaders import LeaderStatName
 
 
 class PlayerSpell(Model):
@@ -25,7 +26,7 @@ class PlayerRow(Model):
     id: int = Field(description="`GET /api/players/{id}` answers for him.")
     name: str
     search: str = Field(
-        description="The name and the foreign name, normalised for matching and joined by `|`."
+        description="The name and the foreign name as keys for matching, joined by a space."
     )
     position: PositionName | None
     spells: list[PlayerSpell] = Field(description="Oldest first.")

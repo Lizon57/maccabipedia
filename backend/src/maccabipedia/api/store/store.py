@@ -1,0 +1,111 @@
+"""`Store`: one method per endpoint (D65, D134). Each is a row method of the `ReadModel` and one
+builder from the page's file. `None` means not found (the route answers 404)."""
+
+from pathlib import Path
+
+from maccabipedia.api.pages import game, opponent, player, players, season, site, titles
+from maccabipedia.api.parts.facts import SportFacts
+from maccabipedia.api.schemas.game import GameDetail
+from maccabipedia.api.schemas.leaders import LeaderFull, LeaderKindName
+from maccabipedia.api.schemas.opponent import OpponentPage
+from maccabipedia.api.schemas.player import PlayerPage
+from maccabipedia.api.schemas.players import (
+    CurrentSquad,
+    PlayerLeaders,
+    PlayerLeadersFull,
+    PlayerList,
+    PlayerTitles,
+)
+from maccabipedia.api.schemas.season import SeasonGames, SeasonSummary
+from maccabipedia.api.schemas.site import Menu, PageList, SportSummary
+from maccabipedia.api.schemas.song import SongList, SongPage
+from maccabipedia.api.schemas.titles import TitlesPage
+from maccabipedia.api.store.read_model import ReadModel
+from maccabipedia.api.store.static import read_records
+from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.leaders import LeaderStatName
+
+
+class Store:
+    def __init__(self, model: ReadModel) -> None:
+        self.model = model
+
+    def data_version(self) -> str:
+        return self.model.data_version()
+
+    def _all_sports(self) -> list[SportFacts]:
+        return [self.model.facts(sport) for sport in Sport]
+
+    def sports(self) -> list[SportSummary]:
+        return site.build_sports(self._all_sports())
+
+    def menu(self) -> Menu:
+        return site.build_menu(self._all_sports())
+
+    def titles(self) -> TitlesPage:
+        return titles.build_titles(self._all_sports())
+
+    def pages(self) -> PageList:
+        return site.build_pages(self._all_sports(), self.model.song_index().ids())
+
+    def seasons(self, sport: Sport) -> list[SeasonSummary]:
+        return site.build_seasons(self.model.facts(sport))
+
+    def season_games(self, sport: Sport, season_slug: str) -> SeasonGames | None:
+        rows = self.model.season_rows(sport, season_slug)
+        return None if rows is None else season.build_season(rows)
+
+    def game(self, sport: Sport, game_id: int) -> GameDetail | None:
+        rows = self.model.game_rows(sport, game_id)
+        return None if rows is None else game.build_game(rows)
+
+    def opponent(self, sport: Sport, opponent_id: int) -> OpponentPage | None:
+        rows = self.model.opponent_rows(sport, opponent_id)
+        return None if rows is None else opponent.build_opponent(rows)
+
+    def opponent_leaders(
+        self,
+        sport: Sport,
+        opponent_id: int,
+        kind: LeaderKindName,
+        stat: LeaderStatName,
+        name: str | None,
+    ) -> LeaderFull | None:
+        rows = self.model.opponent_rows(sport, opponent_id)
+        return None if rows is None else opponent.build_leader_list(rows, kind, stat, name)
+
+    def player(self, player_id: int) -> PlayerPage | None:
+        """A person with a page in two sports is shown in the last of them in `Sport` order."""
+        for sport in reversed(Sport):
+            rows = self.model.player_rows(sport, player_id)
+            if rows is not None:
+                return player.build_page(rows)
+        return None
+
+    def player_list(self, sport: Sport) -> PlayerList:
+        return players.build_list(self.model.sport_players(sport))
+
+    def current_squad(self, sport: Sport) -> CurrentSquad:
+        return players.build_squad(self.model.sport_players(sport))
+
+    def player_leaders(self, sport: Sport) -> PlayerLeaders:
+        return players.build_leaders(self.model.sport_players(sport))
+
+    def player_leaders_full(
+        self, sport: Sport, kind: LeaderKindName, stat: LeaderStatName
+    ) -> PlayerLeadersFull | None:
+        return players.build_leaders_full(self.model.sport_players(sport), kind, stat)
+
+    def player_titles(self, sport: Sport, *, everyone: bool) -> PlayerTitles:
+        return players.build_titles(self.model.sport_players(sport), everyone=everyone)
+
+    def song(self, song_id: int) -> SongPage | None:
+        return self.model.song_index().page(song_id)
+
+    def songs(self) -> SongList:
+        return self.model.song_index().rows()
+
+
+def load_store(data_dir: Path) -> Store:
+    """The store on `data/static/`; a `CheckError` names what stops start-up."""
+    return Store(ReadModel(read_records(data_dir)))

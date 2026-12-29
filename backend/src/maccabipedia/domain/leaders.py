@@ -15,6 +15,7 @@ games (`is_named`); the opponent page keeps its lists with the count of games.
 
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass, field
+from typing import Literal
 
 from maccabipedia.domain import known
 from maccabipedia.domain.appearances import Appearance
@@ -22,8 +23,20 @@ from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import Game
 
+LeaderStatName = Literal[
+    "appearances",
+    "goals",
+    "assists",
+    "yellow",
+    "points",
+    "rebounds",
+    "blocks",
+    "steals",
+    "turnovers",
+    "fouls",
+]
 # The lists of each sport, in the order the page shows them.
-LISTS: Mapping[Sport, tuple[str, ...]] = {
+LISTS: Mapping[Sport, tuple[LeaderStatName, ...]] = {
     Sport.FOOTBALL: ("appearances", "goals", "assists", "yellow"),
     Sport.BASKETBALL: (
         "appearances",
@@ -37,8 +50,13 @@ LISTS: Mapping[Sport, tuple[str, ...]] = {
     ),
     Sport.VOLLEYBALL: ("appearances", "points"),
 }
-_BASKETBALL_LINE_LISTS = frozenset(
-    {"assists", "rebounds", "blocks", "steals", "turnovers", "fouls"}
+_BASKETBALL_LINE_LISTS: tuple[LeaderStatName, ...] = (
+    "assists",
+    "rebounds",
+    "blocks",
+    "steals",
+    "turnovers",
+    "fouls",
 )
 MIN_SHARE_NAMED = 0.8  # a season names a list's leaders when it is recorded in this share of games
 
@@ -49,7 +67,7 @@ def is_named(recorded: int, games: int) -> bool:
     return games > 0 and recorded >= games * MIN_SHARE_NAMED
 
 
-def value_of(sport: Sport, stat: str, appearance: Appearance) -> int:
+def value_of(sport: Sport, stat: LeaderStatName, appearance: Appearance) -> int:
     """One person's number in one list for one game (an unknown number is 0 here)."""
     if stat == "appearances":
         return int(appearance.took_part)
@@ -64,9 +82,11 @@ def value_of(sport: Sport, stat: str, appearance: Appearance) -> int:
     return appearance.stats[stat]
 
 
-def recorded_lists(sport: Sport, game: Game, rows: BoxscoreRows, took_part: bool) -> frozenset[str]:
+def recorded_lists(
+    sport: Sport, game: Game, rows: BoxscoreRows, took_part: bool
+) -> frozenset[LeaderStatName]:
     """The lists the game has data for. ``took_part``: some Maccabi line played."""
-    recorded = {"appearances"} if took_part else set[str]()
+    recorded: set[LeaderStatName] = {"appearances"} if took_part else set()
     if sport is Sport.FOOTBALL:
         if any(line.side == "maccabi" for line in rows.lineups):
             if known.goals_known(game, rows):
@@ -79,7 +99,8 @@ def recorded_lists(sport: Sport, game: Game, rows: BoxscoreRows, took_part: bool
     if known.points_recorded(sport, rows):
         recorded.add("points")
     if sport is Sport.BASKETBALL:
-        recorded.update(known.recorded_stats(rows) & _BASKETBALL_LINE_LISTS)
+        stats = known.recorded_stats(rows)
+        recorded.update(stat for stat in _BASKETBALL_LINE_LISTS if stat in stats)
     return frozenset(recorded)
 
 
@@ -89,8 +110,10 @@ class Tally:
 
     sport: Sport
     games: int = 0
-    recorded: dict[str, int] = field(default_factory=dict)  # list -> games it is recorded in
-    totals: dict[str, dict[int, int]] = field(default_factory=dict)  # list -> person -> sum
+    # list -> games it is recorded in
+    recorded: dict[LeaderStatName, int] = field(default_factory=dict)
+    # list -> person -> sum
+    totals: dict[LeaderStatName, dict[int, int]] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         for stat in LISTS[self.sport]:

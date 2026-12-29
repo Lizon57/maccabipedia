@@ -1,19 +1,19 @@
 """A player's career (T29): the rows of his official games -> the `PlayerPage` response model.
 
-Store-agnostic and pure (D65): a store passes the player's official games (those in which he has
-a Maccabi line) with their appearances, and the lookups. What he did in a game is
-`domain/appearances.py`; periods, titles and the order of rows are `domain/career.py`. Who has
-a page, and which seasons count as known, is `sport_careers`, asked once per sport at load.
+Store-agnostic and pure (D65): it takes the player's official games (those in which he has a
+Maccabi line) and his sport's facts. What he did in a game is `domain/appearances.py`; periods,
+titles and the order of rows are `domain/career.py`.
 """
 
 from collections import defaultdict
-from collections.abc import Collection, Container, Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
 
-from maccabipedia.api import assemble
-from maccabipedia.api.assemble import FOOT_NAMES, POSITION_NAMES, Refs
-from maccabipedia.api.schemas.common import PositionName, TeamRef
+from maccabipedia.api.parts import assemble
+from maccabipedia.api.parts.assemble import FOOT_NAMES
+from maccabipedia.api.parts.facts import SportFacts
+from maccabipedia.api.schemas.common import TeamRef
 from maccabipedia.api.schemas.player import (
     BasketballTotals,
     CareerTotals,
@@ -32,90 +32,59 @@ from maccabipedia.api.schemas.player import (
 from maccabipedia.domain import career, rules, shelf, squad
 from maccabipedia.domain.appearances import Appearance, Found, Totals
 from maccabipedia.domain.enums import CompetitionKind, Sport
-from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import (
     Achievement,
     Competition,
     Game,
     Person,
     PlayerAlbum,
-    Profile,
     Song,
 )
-from maccabipedia.domain.season_slug import season_slug, season_years
-from maccabipedia.text.names import is_placeholder_name
-
-
-@dataclass(frozen=True)
-class SportView:
-    """What a player's page needs from his sport's data (a store fills it)."""
-
-    refs: Refs
-    found: Found  # the appearances of the official games
-    profiles: Mapping[int, Profile]
-    known_seasons: Collection[career.SeasonKey]  # seasons with a full Maccabi lineup somewhere
-    shelves: Mapping[int, Sequence[Achievement]]  # season id -> its achievement rows
-    captains: Mapping[str, Collection[int]]  # season slug -> the season page's captains
-    pages: Container[int]  # the people who have a player page
+from maccabipedia.domain.season_slug import season_years
 
 
 @dataclass(frozen=True)
 class Careers:
-    """What the whole sport says about its players, worked out once at load."""
+    """What the whole sport says about its players' games, worked out once at load."""
 
-    pages: frozenset[int]  # people with a player page: took part in an official game (T29)
-    games: Mapping[int, Sequence[Game]]  # person id -> official games with a Maccabi line of his
-    known_seasons: frozenset[career.SeasonKey]  # official game, full Maccabi lineup (T29)
+    official_games: Mapping[int, Sequence[Game]]  # person id -> those with a Maccabi line of his
+    known_seasons: frozenset[career.SeasonKey]  # official game, full Maccabi lineup
 
 
-def sport_careers(
-    sport: Sport,
-    games: Sequence[Game],
-    boxes: Mapping[int, BoxscoreRows],
-    found: Found,
-    refs: Refs,
-    people: Mapping[int, Person],
-) -> Careers:
-    """Who has a player page, the official games of every Maccabi person (date order), and the
-    sport's known seasons: those with an official game whose Maccabi lineup is full."""
-    took_part: set[int] = set()
+def sport_careers(facts: SportFacts, official_games: Sequence[Game]) -> Careers:
+    """The official games of every Maccabi person (date order), and the sport's known seasons:
+    those with an official game whose Maccabi lineup is full. ``official_games``: the sport's."""
     player_games: dict[int, list[Game]] = defaultdict(list)
     partial: dict[career.SeasonKey, list[bool]] = defaultdict(list)
-    for game in games:
-        if not refs.competitions[game.competition_id].is_official:
-            continue
-        rows = boxes.get(game.id)
+    for game in official_games:
+        rows = facts.boxes.get(game.id)
         lines = [] if rows is None else [line for line in rows.lineups if line.side == "maccabi"]
-        partial[season_years(refs.seasons[game.season_id].label)].append(
-            squad.lineup_is_partial(sport, len(lines))
+        partial[season_years(facts.refs.seasons[game.season_id].label)].append(
+            squad.lineup_is_partial(facts.sport, len(lines))
         )
-        if rows is None:
-            continue
         for person_id in {line.person_id for line in lines}:
             player_games[person_id].append(game)
-        took_part.update(person for person, each in found[game.id].items() if each.took_part)
-    pages = frozenset(
-        person_id for person_id in took_part if not is_placeholder_name(people[person_id].name)
-    )
-    return Careers(pages, dict(player_games), frozenset(career.known_seasons_of(partial)))
+    return Careers(dict(player_games), frozenset(career.known_seasons_of(partial)))
 
 
 @dataclass(frozen=True)
 class PlayerRows:
-    """What one player's page reads: his official games and his sport's data."""
+    """What one player's page reads."""
 
-    sport: Sport
+    facts: SportFacts
     person: Person
-    games: Sequence[Game]  # official games with a Maccabi line of his, in date order
-    view: SportView
-    songs: Sequence[Song]  # his songs, the one to show first first (`SongIndex.player_songs`)
+    official_games: Sequence[Game]  # those with a Maccabi line of his, in date order
+    known_seasons: Collection[career.SeasonKey]  # seasons with a full Maccabi lineup somewhere
+    shelves: Mapping[int, Sequence[Achievement]]  # season id -> its achievement rows
+    captains: Mapping[int, Collection[int]]  # season id -> the season page's captains
+    songs: Sequence[Song]  # his songs, the one to show first first
     album: PlayerAlbum | None  # his sticker and photo numbers; none when the wiki has neither
 
 
-def build_page(rows: PlayerRows) -> PlayerPage | None:
-    """The player's page; ``None`` when he took part in no game (he has no page)."""
-    appeared = player_appearances(rows.person.id, rows.games, rows.view.found)
-    return build_player(rows.sport, rows.person, appeared, rows.view, rows.songs, rows.album)
+def build_page(rows: PlayerRows) -> PlayerPage:
+    """The player's page."""
+    appeared = player_appearances(rows.person.id, rows.official_games, rows.facts.found)
+    return build_player(rows, appeared)
 
 
 def player_song(songs: Sequence[Song]) -> PlayerSong | None:
@@ -194,21 +163,13 @@ def _merged(sport: Sport, parts: Sequence[Totals]) -> Totals:
     return total
 
 
-def build_player(
-    sport: Sport,
-    person: Person,
-    games: Sequence[tuple[Game, Appearance]],
-    view: SportView,
-    songs: Sequence[Song],
-    album: PlayerAlbum | None,
-) -> PlayerPage | None:
-    """The page of one player. ``games``: every official game in which he has a Maccabi line,
-    with what he did, in date order. ``None`` when he took part in none (he has no page)."""
-    refs = view.refs
-    played = [(game, app) for game, app in games if app.took_part]
-    if not played:
-        return None
-    profile = view.profiles.get(person.id)
+def build_player(rows: PlayerRows, official_games: Sequence[tuple[Game, Appearance]]) -> PlayerPage:
+    """The page of one player. ``official_games``: every official game in which he has a Maccabi
+    line, with what he did, in date order."""
+    sport, refs, person = rows.facts.sport, rows.facts.refs, rows.person
+    album = rows.album
+    played = [(game, app) for game, app in official_games if app.took_part]
+    profile = rows.facts.profiles.get(person.id)
 
     def label_of(game: Game) -> str:
         return refs.seasons[game.season_id].label
@@ -225,14 +186,14 @@ def build_player(
         leaf.totals.add(game, app)
         opponent_totals[refs.teams[game.opponent_id].group_id].add(game, app)
     captain_games: dict[str, int] = defaultdict(int)
-    for game, app in games:
+    for game, app in official_games:
         captain_games[label_of(game)] += app.captain
     captain_seasons = {
         label
         for label in leaves
         if person.id
         in squad.season_captains(
-            view.captains.get(season_slug(label), ()), {person.id: captain_games[label]}
+            rows.captains.get(season_ids[label], ()), {person.id: captain_games[label]}
         )
     }
 
@@ -241,7 +202,7 @@ def build_player(
     titles_of: dict[str, int] = defaultdict(int)
     for label, season_id in season_ids.items():
         for competition in shelf.won_competitions(
-            view.shelves.get(season_id, ()), refs.competitions
+            rows.shelves.get(season_id, ()), refs.competitions
         ):
             won.append((label, competition))
             titles_of[label] += 1
@@ -267,7 +228,7 @@ def build_player(
         )
 
     periods: list[PlayerPeriod] = []
-    groups = career.split_periods(season_key.values(), view.known_seasons)
+    groups = career.split_periods(season_key.values(), rows.known_seasons)
     label_of_key = {key: label for label, key in season_key.items()}
     for index, keys in enumerate(groups):
         labels = [label_of_key[key] for key in keys]
@@ -277,7 +238,7 @@ def build_player(
                 first_game=min(dates),
                 last_game=max(dates),
                 current=index == len(groups) - 1
-                and career.is_current(keys[-1], view.known_seasons),
+                and career.is_current(keys[-1], rows.known_seasons),
                 total=career_totals(
                     sport,
                     _merged(
@@ -326,14 +287,12 @@ def build_player(
         for o in top
     ]
 
-    position: PositionName | None = (
-        None if profile is None or profile.position is None else POSITION_NAMES[profile.position]
-    )
+    marks = assemble.profile_marks(profile)
     return PlayerPage(
         sport=sport,
-        person=assemble.person_ref(person, view.pages),
+        person=assemble.person_ref(person, rows.facts.pages),
         foreign_name=None if profile is None else profile.foreign_name,
-        position=position,
+        position=marks.position,
         birth_date=None if profile is None else profile.birth_date,
         death_date=None if profile is None else profile.death_date,
         birth_city=None if profile is None else profile.birth_city,
@@ -345,9 +304,9 @@ def build_player(
             [(game.played_on, game.id, n) for game, app in played for n in app.numbers],
         ),
         captain=bool(captain_seasons),
-        home_player=profile is not None and profile.home_player,
-        naturalized=profile is not None and profile.naturalized,
-        foreign=profile is not None and profile.foreign,
+        home_player=marks.home_player,
+        naturalized=marks.naturalized,
+        foreign=marks.foreign,
         total=career_totals(
             sport, _merged(sport, [leaf.totals for by in leaves.values() for leaf in by.values()])
         ),
@@ -359,7 +318,7 @@ def build_player(
         kinds=kinds,
         opponents=opponents,
         opponent_count=len(opponent_totals),
-        song=player_song(songs),
+        song=player_song(rows.songs),
         album=PlayerAlbumCounts(
             stickers=0 if album is None else album.stickers,
             photos=0 if album is None else album.photos,
@@ -368,7 +327,7 @@ def build_player(
 
 
 def player_appearances(
-    person_id: int, games: Sequence[Game], found: Found
+    person_id: int, official_games: Sequence[Game], found: Found
 ) -> list[tuple[Game, Appearance]]:
     """What the person did in each of the games (all of which have his Maccabi line)."""
-    return [(game, found[game.id][person_id]) for game in games]
+    return [(game, found[game.id][person_id]) for game in official_games]

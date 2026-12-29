@@ -3685,7 +3685,7 @@
           "search": {
             "type": "string",
             "title": "Search",
-            "description": "The name and the foreign name, normalised for matching and joined by `|`."
+            "description": "The name and the foreign name as keys for matching, joined by a space."
           },
           "position": {
             "anyOf": [

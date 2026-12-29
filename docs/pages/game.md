@@ -31,6 +31,6 @@ Sample notes: each team's coach and second named player (`shell.md`).
 
 What the API's fields mean: `openapi.json`; rules of every page: `api.md`.
 
-- One boxscore contract for every sport (D60): a part a sport lacks is `[]` or null. `api/boxscore.py` turns rows into it, the rules are in `domain/rules.py`.
+- One boxscore contract for every sport (D60): a part a sport lacks is `[]` or null. `parts/boxscore.py` turns rows into it, the rules are in `domain/rules.py`.
 - Players come in the wiki's order; the page sorts them (D99).
 - Periods are empty unless every one is known and they add up to the score (D96).

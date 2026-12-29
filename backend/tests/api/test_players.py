@@ -4,14 +4,21 @@ wiki in ``tests/test_real_data.py``."""
 
 from datetime import date
 
-from maccabipedia.api.schemas.leaders import LeaderKindName, LeaderStatName
+from maccabipedia.api.pages.players import SportPlayers, build_squad
+from maccabipedia.api.parts.facts import Refs
+from maccabipedia.api.schemas.leaders import LeaderKindName
 from maccabipedia.api.schemas.players import PlayerLeaders, PlayerRow
-from maccabipedia.api.store.static import StaticStore
+from maccabipedia.api.store.store import Store
 from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.leaders import LeaderStatName
+from maccabipedia.domain.models import Competition, Official, Person, Season
+from maccabipedia.text.names import search_text
+from tests.api.facts import facts_of
+from tests.dataset.helpers import make_game
 from tests.sample import BENCH, FRIENDLY_SCORER, KEEPER, NEWCOMER, NOBODY, STRIKER
 
 
-def rows(store: StaticStore, sport: Sport) -> dict[str, PlayerRow]:
+def rows(store: Store, sport: Sport) -> dict[str, PlayerRow]:
     return {row.name: row for row in store.player_list(sport).players}
 
 
@@ -24,7 +31,7 @@ def top(
     return [(names[row.person_id], row.value, row.partial) for row in one.rows]
 
 
-def test_the_list_holds_exactly_who_has_a_page_most_games_first(sample_store: StaticStore) -> None:
+def test_the_list_holds_exactly_who_has_a_page_most_games_first(sample_store: Store) -> None:
     players = sample_store.player_list(Sport.FOOTBALL).players
     assert all(sample_store.player(row.id) is not None for row in players)
     assert not {BENCH, FRIENDLY_SCORER, NEWCOMER, NOBODY, "לא ידוע"} & {r.name for r in players}
@@ -38,7 +45,7 @@ def test_the_list_holds_exactly_who_has_a_page_most_games_first(sample_store: St
     ]
 
 
-def test_a_row_says_what_the_player_page_says(sample_store: StaticStore) -> None:
+def test_a_row_says_what_the_player_page_says(sample_store: Store) -> None:
     football = rows(sample_store, Sport.FOOTBALL)
     striker = football[STRIKER]
     # 8254 (3 goals), 8255 (1), 8273 (2) and 23936, whose goals are not known: a floor
@@ -47,7 +54,7 @@ def test_a_row_says_what_the_player_page_says(sample_store: StaticStore) -> None
     assert [(s.first_year, s.last_year, s.current) for s in striker.spells] == [(1976, 2021, True)]
     # goals known in neither of his games: unknown, never 0, and nothing to mark
     assert (football["ותיק ב"].scored, football["ותיק ב"].scored_partial) == (None, False)
-    assert football[KEEPER].search == "שוער|danny keeper"
+    assert football[KEEPER].search == "שוער danny keeper"
     assert football[KEEPER].last_game == date(1977, 2, 1)
     # `שחקן 1` left after 1976/77, missed 2011/12 and came back in 2025/26
     back = rows(sample_store, Sport.BASKETBALL)["שחקן 1"]
@@ -58,7 +65,7 @@ def test_a_row_says_what_the_player_page_says(sample_store: StaticStore) -> None
 
 
 def test_the_squad_keeps_every_listed_name_by_position_then_number(
-    sample_store: StaticStore,
+    sample_store: Store,
 ) -> None:
     squad = sample_store.current_squad(Sport.FOOTBALL)
     assert squad.season.slug == "2021-22"  # the newest listed
@@ -77,7 +84,7 @@ def test_the_squad_keeps_every_listed_name_by_position_then_number(
 
 
 def test_basketball_numbers_are_the_newest_seasons_and_0_is_a_number(
-    sample_store: StaticStore,
+    sample_store: Store,
 ) -> None:
     squad = sample_store.current_squad(Sport.BASKETBALL)
     assert squad.season.slug == "2025-26"
@@ -92,7 +99,7 @@ def test_basketball_numbers_are_the_newest_seasons_and_0_is_a_number(
     assert squad.coach is not None and squad.coach.name == "עודד קטש"
 
 
-def test_leaders_are_the_first_seven_with_the_number_of_all(sample_store: StaticStore) -> None:
+def test_leaders_are_the_first_seven_with_the_number_of_all(sample_store: Store) -> None:
     found = sample_store.player_leaders(Sport.FOOTBALL)
     assert [each.stat for each in found.lists] == ["goals", "appearances", "assists", "yellow"]
     assert all(
@@ -118,7 +125,7 @@ def test_leaders_are_the_first_seven_with_the_number_of_all(sample_store: Static
     assert top(basketball, "assists", "league")[2] == ("ישן 1", 28, False)
 
 
-def test_a_full_list_has_everyone_and_only_the_sports_own_stats(sample_store: StaticStore) -> None:
+def test_a_full_list_has_everyone_and_only_the_sports_own_stats(sample_store: Store) -> None:
     full = sample_store.player_leaders_full(Sport.FOOTBALL, "all", "appearances")
     assert full is not None
     assert (full.count, len(full.rows), len(full.people)) == (37, 37, 37)
@@ -129,7 +136,7 @@ def test_a_full_list_has_everyone_and_only_the_sports_own_stats(sample_store: St
 
 
 def test_the_most_titled_have_every_official_title_of_a_season_they_played_in(
-    sample_store: StaticStore,
+    sample_store: Store,
 ) -> None:
     found = sample_store.player_titles(Sport.FOOTBALL, everyone=False)
     # 1976/77 is a league and a State Cup: the striker and the keeper. 2021/22 is a tote cup: the
@@ -154,10 +161,50 @@ def test_the_most_titled_have_every_official_title_of_a_season_they_played_in(
 
 
 def test_a_promotion_is_on_the_player_page_and_not_among_the_most_titled(
-    sample_store: StaticStore,
+    sample_store: Store,
 ) -> None:
     everyone = sample_store.player_titles(Sport.VOLLEYBALL, everyone=True).players
     assert [(p.name, p.titles) for p in everyone] == [("א א", 1)]
     promoted = rows(sample_store, Sport.VOLLEYBALL)["עולה"]
     page = sample_store.player(promoted.id)
     assert page is not None and [group.title for group in page.titles] == ["promotion"]
+
+
+def test_the_search_text_is_the_keys_of_the_names_given_each_once() -> None:
+    assert search_text("Dan", None, "", 'ד"ן', "dan") == "dan דן"
+
+
+def test_the_coach_of_a_friendly_is_not_the_current_coach() -> None:
+    def competition(cid: int, official: bool) -> Competition:
+        return Competition(
+            id=cid,
+            name=str(cid),
+            current_name=None,
+            is_league=False,
+            is_cup=False,
+            is_international=False,
+            is_official=official,
+            is_second_tier=False,
+            shelf_rank=None,
+            group_id=cid,
+        )
+
+    refs = Refs({}, {}, {1: competition(1, True), 2: competition(2, False)}, {})
+    games = [
+        make_game(id=1, competition_id=1, played_on="2021-08-01"),
+        make_game(id=2, competition_id=2, played_on="2021-09-01"),  # a later friendly
+    ]
+    officials = {
+        game: [Official(game_id=game, person_id=game, role="head_coach", side="maccabi")]
+        for game in (1, 2)
+    }
+    people = {n: Person(id=n, name=f"מאמן {n}", is_stub=False, stub_sport=None) for n in (1, 2)}
+    facts = facts_of(
+        refs=refs,
+        games=games,
+        officials=officials,
+        people=people,
+        seasons=[Season(id=1, label="2021/22", start_year=2021)],
+    )
+    found = build_squad(SportPlayers(facts, {}, frozenset(), [], []))
+    assert found.coach is not None and found.coach.id == 1

@@ -13,7 +13,7 @@ from pydantic import BaseModel
 
 from maccabipedia.dataset.ids import IdRegistry, game_key
 from maccabipedia.dataset.tables import events, lineups, officials, periods, player_lines
-from maccabipedia.dataset.tables.common import TABLES, RawFile, Row, page_id_of
+from maccabipedia.dataset.tables.common import WIKI_TABLES, RawFile, Row, page_id_of
 from maccabipedia.dataset.tables.game_rows import DecodedGame
 from maccabipedia.dataset.tables.people import People, key_of
 from maccabipedia.dataset.tables.player_rows import (
@@ -24,7 +24,19 @@ from maccabipedia.dataset.tables.player_rows import (
 )
 from maccabipedia.domain import rules
 from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.models import SideName
 from maccabipedia.domain.season_slug import season_slug
+from maccabipedia.tables import (
+    BASKETBALL_LINES,
+    EVENTS,
+    LINEUPS,
+    OFFICIALS,
+    PEOPLE,
+    PERIODS,
+    VOLLEYBALL_LINES,
+    Table,
+    file_name,
+)
 
 DECODERS = {
     Sport.FOOTBALL: decode_football,
@@ -96,7 +108,7 @@ def collect(
             for raw_file in raw_files
             if raw_file.sport == sport
             and raw_file.season is not None
-            and raw_file.table == TABLES[sport].players_table
+            and raw_file.table == WIKI_TABLES[sport].players_table
             for row in raw_file.rows
         ]
         mine.decoded = _decode_pages(sport, player_rows, page_ids, refused_pages, problems)
@@ -106,7 +118,7 @@ def collect(
             for raw_file in raw_files
             if raw_file.sport == sport
             and raw_file.season is not None
-            and raw_file.table == TABLES[sport].games_table
+            and raw_file.table == WIKI_TABLES[sport].games_table
             for row in raw_file.rows
             if (page_id := page_id_of(row)) in page_ids
         }
@@ -174,7 +186,7 @@ def rows(
     parts: Parts, games: dict[Sport, list[DecodedGame]], registry: IdRegistry
 ) -> dict[str, Sequence[BaseModel]]:
     """Every output file of the boxscore tables: ``people.json`` and the per-season ones."""
-    outputs: dict[str, Sequence[BaseModel]] = {"people.json": parts.people.rows(registry)}
+    outputs: dict[str, Sequence[BaseModel]] = {file_name(PEOPLE): parts.people.rows(registry)}
 
     def game_id(page_id: int) -> int:
         return registry.id_of(game_key(page_id))
@@ -183,22 +195,24 @@ def rows(
         mine = parts.sports[sport]
         season_of = {game.page_id: game.season_label for game in games[sport]}
 
-        def person_id(side: str, name: str, sport: Sport = sport) -> int:
+        def person_id(side: SideName, name: str, sport: Sport = sport) -> int:
             return registry.id_of(key_of(sport, side, name))
 
         def put(
-            folder: str, files: Mapping[str, Sequence[BaseModel]], sport: Sport = sport
+            table: Table[BaseModel],
+            files: Mapping[str, Sequence[BaseModel]],
+            sport: Sport = sport,
         ) -> None:
             for label, found in files.items():
-                outputs[f"{sport.value}/{folder}/{season_slug(label)}.json"] = found
+                outputs[file_name(table, sport, season_slug(label))] = found
 
         players = _by_season(mine.decoded.players, lambda d: d.page_id, season_of)
-        put("lineups", {k: lineups.rows(v, game_id, person_id) for k, v in players.items()})
+        put(LINEUPS, {k: lineups.rows(v, game_id, person_id) for k, v in players.items()})
         coaches = _by_season(mine.coaches, lambda d: d.page_id, season_of)
-        put("officials", {k: officials.rows(v, game_id, person_id) for k, v in coaches.items()})
+        put(OFFICIALS, {k: officials.rows(v, game_id, person_id) for k, v in coaches.items()})
         if sport is Sport.FOOTBALL:
             found_events = _by_season(mine.decoded.events, lambda d: d.page_id, season_of)
-            put("events", {k: events.rows(v, game_id) for k, v in found_events.items()})
+            put(EVENTS, {k: events.rows(v, game_id) for k, v in found_events.items()})
             continue
         stats = _by_season(mine.decoded.stats, lambda d: d.page_id, season_of)
         make = (
@@ -206,7 +220,8 @@ def rows(
             if sport is Sport.BASKETBALL
             else player_lines.volleyball_rows
         )
-        put("player_lines", {k: make(v, game_id) for k, v in stats.items()})
+        lines = BASKETBALL_LINES if sport is Sport.BASKETBALL else VOLLEYBALL_LINES
+        put(lines, {k: make(v, game_id) for k, v in stats.items()})
         found_periods = _by_season(mine.periods, lambda d: d.page_id, season_of)
-        put("periods", {k: periods.rows(v, game_id) for k, v in found_periods.items()})
+        put(PERIODS, {k: periods.rows(v, game_id) for k, v in found_periods.items()})
     return outputs

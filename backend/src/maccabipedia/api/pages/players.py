@@ -3,18 +3,19 @@ and its most titled players (T93), shown on the portal and in the trophy cabinet
 
 Store-agnostic and pure (D65). Every number is the player page's own (`Totals`, the half rule):
 `sport_sums` adds each player's official games up once, at load, and the answers read them. So
-the leaders here are not `api/leaders.py`'s, which counts a season's recorded games.
+the leaders here are not `parts/leaders.py`'s, which counts a season's recorded games.
 """
 
 from collections import Counter
-from collections.abc import Container, Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 
-from maccabipedia.api.assemble import POSITION_NAMES, Refs, person_ref, season_ref
-from maccabipedia.api.kinds import ALL, ORDER, kind_of
-from maccabipedia.api.schemas.common import PersonRef, PositionName
-from maccabipedia.api.schemas.leaders import LeaderKindName, LeaderStatName
+from maccabipedia.api.parts.assemble import person_ref, profile_marks, season_ref
+from maccabipedia.api.parts.facts import SportFacts
+from maccabipedia.api.parts.kinds import ALL, ORDER, kind_of
+from maccabipedia.api.schemas.common import PersonRef
+from maccabipedia.api.schemas.leaders import LeaderKindName
 from maccabipedia.api.schemas.players import (
     CurrentSquad,
     PlayerLeaderKind,
@@ -30,20 +31,17 @@ from maccabipedia.api.schemas.players import (
     TitledPlayer,
 )
 from maccabipedia.api.schemas.titles import CupCount
-from maccabipedia.domain import career, shelf, squad, titles
-from maccabipedia.domain.appearances import Found, Totals
+from maccabipedia.domain import career, rules, shelf, squad, titles
+from maccabipedia.domain.appearances import Totals
 from maccabipedia.domain.enums import Position, Sport
+from maccabipedia.domain.leaders import LeaderStatName
 from maccabipedia.domain.models import (
     Achievement,
     Game,
-    Official,
-    Person,
-    Profile,
-    Season,
     SquadListEntry,
 )
 from maccabipedia.domain.season_slug import season_years
-from maccabipedia.text.names import match_key
+from maccabipedia.text.names import search_text
 
 # The leaders of each sport, in the page's order.
 STATS: Mapping[Sport, tuple[LeaderStatName, ...]] = {
@@ -67,15 +65,13 @@ class PlayerSums:
 
 
 def sport_sums(
-    sport: Sport,
-    games: Mapping[int, Sequence[Game]],
-    found: Found,
-    refs: Refs,
-    pages: Container[int],
+    facts: SportFacts,
+    official_games: Mapping[int, Sequence[Game]],
     shelves: Mapping[int, Sequence[Achievement]],
 ) -> dict[int, PlayerSums]:
-    """``games``: each person's official games in date order (`Careers.games`); ``shelves``:
+    """``official_games``: each person's, in date order (`Careers`); ``shelves``:
     season id -> its achievement rows."""
+    sport, refs, found = facts.sport, facts.refs, facts.found
     won = {
         season_id: Counter(
             titles.cup_of(each)
@@ -85,8 +81,8 @@ def sport_sums(
         for season_id, rows in shelves.items()
     }
     sums: dict[int, PlayerSums] = {}
-    for person_id, his_games in games.items():
-        if person_id not in pages:
+    for person_id, his_games in official_games.items():
+        if person_id not in facts.pages:
             continue
         mine = sums[person_id] = PlayerSums()
         season_ids: set[int] = set()
@@ -113,47 +109,38 @@ def sport_sums(
 class SportPlayers:
     """What the players portal of one sport reads."""
 
-    sport: Sport
-    refs: Refs
-    people: Mapping[int, Person]
-    profiles: Mapping[int, Profile]
-    pages: Container[int]
+    facts: SportFacts
     sums: Mapping[int, PlayerSums]  # one per person with a page
     known_seasons: frozenset[career.SeasonKey]
-    season: Season  # the newest listed
-    games: Sequence[Game]  # the whole sport, by date
-    season_games: Sequence[Game]  # of `season`
-    found: Found
-    officials: Mapping[int, Sequence[Official]]
+    season_games: Sequence[Game]  # of the newest listed season
     squad: Sequence[SquadListEntry]
 
 
-def _position(profile: Profile | None) -> PositionName | None:
-    if profile is None or profile.position is None:
-        return None
-    return POSITION_NAMES[profile.position]
+def _years(
+    seasons: Mapping[career.SeasonKey, tuple[date, date]], keys: Iterable[career.SeasonKey]
+) -> tuple[int, int]:
+    """The years of his first and last game in these seasons."""
+    dates = [seasons[key] for key in keys]
+    return min(first for first, _ in dates).year, max(last for _, last in dates).year
 
 
 def _row(rows: SportPlayers, person_id: int, mine: PlayerSums) -> PlayerRow:
-    name = rows.people[person_id].name
-    profile = rows.profiles.get(person_id)
+    name = rows.facts.people[person_id].name
+    profile = rows.facts.profiles.get(person_id)
     foreign_name = None if profile is None else profile.foreign_name
     totals = mine.totals[ALL]
     groups = career.split_periods(mine.seasons, rows.known_seasons)
-    spells = [
-        PlayerSpell(
-            first_year=min(mine.seasons[key][0] for key in keys).year,
-            last_year=max(mine.seasons[key][1] for key in keys).year,
-            current=index == len(groups) - 1 and career.is_current(keys[-1], rows.known_seasons),
-        )
-        for index, keys in enumerate(groups)
-    ]
+    spells: list[PlayerSpell] = []
+    for index, keys in enumerate(groups):
+        first_year, last_year = _years(mine.seasons, keys)
+        current = index == len(groups) - 1 and career.is_current(keys[-1], rows.known_seasons)
+        spells.append(PlayerSpell(first_year=first_year, last_year=last_year, current=current))
     scored = totals.scored_or_none
     return PlayerRow(
         id=person_id,
         name=name,
-        search="|".join(match_key(each) for each in (name, foreign_name) if each),
-        position=_position(profile),
+        search=search_text(name, foreign_name),
+        position=profile_marks(profile).position,
         spells=spells,
         seasons=len(mine.seasons),
         decades=sorted({first_year // 10 * 10 for first_year, _ in mine.seasons}),
@@ -167,7 +154,7 @@ def _row(rows: SportPlayers, person_id: int, mine: PlayerSums) -> PlayerRow:
 def build_list(rows: SportPlayers) -> PlayerList:
     players = [_row(rows, person_id, mine) for person_id, mine in rows.sums.items()]
     return PlayerList(
-        sport=rows.sport,
+        sport=rows.facts.sport,
         players=sorted(players, key=lambda row: (-row.games, row.name, row.id)),
     )
 
@@ -177,7 +164,7 @@ def _numbers(rows: SportPlayers) -> dict[int, list[tuple[date, int, int | None]]
     page's own rule (`squad._tallies`), so a player has one number on both."""
     worn: dict[int, list[tuple[date, int, int | None]]] = {}
     for game in rows.season_games:
-        for person_id, appearance in rows.found.get(game.id, {}).items():
+        for person_id, appearance in rows.facts.found.get(game.id, {}).items():
             worn.setdefault(person_id, []).extend(
                 (game.played_on, game.id, number) for number in appearance.numbers
             )
@@ -186,40 +173,40 @@ def _numbers(rows: SportPlayers) -> dict[int, list[tuple[date, int, int | None]]
 
 def _coach(rows: SportPlayers) -> PersonRef | None:
     """The head coach of the latest official game."""
-    for game in reversed(rows.games):
-        if not rows.refs.competitions[game.competition_id].is_official:
-            continue
-        for official in rows.officials.get(game.id, ()):
-            if official.side == "maccabi" and official.role == "head_coach":
-                return person_ref(rows.people[official.person_id], rows.pages)
+    facts = rows.facts
+    official = rules.official_games(facts.games, facts.refs.competitions)
+    if not official:
         return None
-    return None
+    coaches = squad.maccabi_head_coaches(facts.officials.get(official[-1].id, ()))
+    return person_ref(facts.people[coaches[0]], facts.pages) if coaches else None
 
 
 def build_squad(rows: SportPlayers) -> CurrentSquad:
     worn = _numbers(rows)
+    facts = rows.facts
     members: list[tuple[tuple[int, int, int], SquadMember]] = []
     for entry in rows.squad:
         person_id = entry.person_id
-        profile = None if person_id is None else rows.profiles.get(person_id)
+        profile = None if person_id is None else facts.profiles.get(person_id)
         # What he wore this season, as the season page shows; before his first game of it, the
         # profile's number (football only: the other sports' profiles have none).
         number = None
         if person_id is not None:
-            number = squad.main_number(rows.sport, worn.get(person_id, []))
+            number = squad.main_number(facts.sport, worn.get(person_id, []))
         if number is None and profile is not None:
             number = profile.main_number
         position = None if profile is None else profile.position
+        marks = profile_marks(profile)
         member = SquadMember(
             name=entry.name,
-            player_id=person_id if person_id in rows.pages else None,
+            player_id=person_id if person_id in facts.pages else None,
             number=number,
-            position=_position(profile),
+            position=marks.position,
             birth_date=None if profile is None else profile.birth_date,
             height_cm=None if profile is None else profile.height_cm,
-            home_player=profile is not None and profile.home_player,
-            naturalized=profile is not None and profile.naturalized,
-            foreign=profile is not None and profile.foreign,
+            home_player=marks.home_player,
+            naturalized=marks.naturalized,
+            foreign=marks.foreign,
         )
         # by position, then number (none last in both); a tie keeps the wiki list's order
         key = (
@@ -229,8 +216,8 @@ def build_squad(rows: SportPlayers) -> CurrentSquad:
         )
         members.append((key, member))
     return CurrentSquad(
-        sport=rows.sport,
-        season=season_ref(rows.season),
+        sport=facts.sport,
+        season=season_ref(facts.seasons[-1]),
         coach=_coach(rows),
         players=[member for _, member in sorted(members, key=lambda item: item[0])],
     )
@@ -264,7 +251,9 @@ def _ranked(rows: SportPlayers, kind: LeaderKindName, stat: LeaderStatName) -> l
         value, partial = _value(stat, totals)
         if value is None or value <= 0:
             continue
-        ranked.append((-value, -totals.games, rows.people[person_id].name, person_id, partial))
+        ranked.append(
+            (-value, -totals.games, rows.facts.people[person_id].name, person_id, partial)
+        )
     ranked.sort()  # the ID is unique, so ``partial`` never decides
     return ranked
 
@@ -278,13 +267,14 @@ def _leader_rows(ranked: list[_Rank]) -> list[PlayerLeaderRow]:
 
 
 def _people(rows: SportPlayers, shown: set[int]) -> list[PersonRef]:
-    return [person_ref(rows.people[person_id], rows.pages) for person_id in sorted(shown)]
+    people, pages = rows.facts.people, rows.facts.pages
+    return [person_ref(people[person_id], pages) for person_id in sorted(shown)]
 
 
 def build_leaders(rows: SportPlayers) -> PlayerLeaders:
     shown: set[int] = set()
     lists: list[PlayerLeaderList] = []
-    for stat in STATS[rows.sport]:
+    for stat in STATS[rows.facts.sport]:
         kinds: list[PlayerLeaderKind] = []
         for kind in ORDER:
             everyone = _ranked(rows, kind, stat)
@@ -292,14 +282,14 @@ def build_leaders(rows: SportPlayers) -> PlayerLeaders:
             shown.update(row.person_id for row in top)
             kinds.append(PlayerLeaderKind(kind=kind, count=len(everyone), rows=top))
         lists.append(PlayerLeaderList(stat=stat, kinds=kinds))
-    return PlayerLeaders(sport=rows.sport, people=_people(rows, shown), lists=lists)
+    return PlayerLeaders(sport=rows.facts.sport, people=_people(rows, shown), lists=lists)
 
 
 def build_leaders_full(
     rows: SportPlayers, kind: LeaderKindName, stat: LeaderStatName
 ) -> PlayerLeadersFull | None:
     """``None`` when the sport has no list of the stat."""
-    if stat not in STATS[rows.sport]:
+    if stat not in STATS[rows.facts.sport]:
         return None
     everyone = _leader_rows(_ranked(rows, kind, stat))
     return PlayerLeadersFull(
@@ -316,7 +306,12 @@ def build_titles(rows: SportPlayers, *, everyone: bool) -> PlayerTitles:
     ``TITLED_TOP``, or all of them."""
     ranked = sorted(
         (
-            (-mine.cups.total(), -mine.totals[ALL].games, rows.people[person_id].name, person_id)
+            (
+                -mine.cups.total(),
+                -mine.totals[ALL].games,
+                rows.facts.people[person_id].name,
+                person_id,
+            )
             for person_id, mine in rows.sums.items()
             if mine.cups
         ),
@@ -324,14 +319,14 @@ def build_titles(rows: SportPlayers, *, everyone: bool) -> PlayerTitles:
     players = []
     for count, _, name, person_id in ranked if everyone else ranked[:TITLED_TOP]:
         mine = rows.sums[person_id]
-        last_season = max(mine.seasons)
+        first_year, last_year = _years(mine.seasons, mine.seasons)
         players.append(
             TitledPlayer(
                 id=person_id,
                 name=name,
-                first_year=min(first for first, _ in mine.seasons.values()).year,
-                last_year=max(last for _, last in mine.seasons.values()).year,
-                current=career.is_current(last_season, rows.known_seasons),
+                first_year=first_year,
+                last_year=last_year,
+                current=career.is_current(max(mine.seasons), rows.known_seasons),
                 titles=-count,
                 cups=[
                     CupCount(cup=cup.value, count=mine.cups[cup])
@@ -342,7 +337,7 @@ def build_titles(rows: SportPlayers, *, everyone: bool) -> PlayerTitles:
         )
     drawn = {cup for mine in rows.sums.values() for cup in mine.cups}
     return PlayerTitles(
-        sport=rows.sport,
+        sport=rows.facts.sport,
         count=len(ranked),
         cups=[cup.value for cup in titles.Cup if cup in drawn],
         players=players,

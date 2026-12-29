@@ -11,7 +11,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 
-from maccabipedia.api import assemble
+from maccabipedia.api.parts import assemble
+from maccabipedia.api.parts.facts import SportFacts
 from maccabipedia.api.schemas.titles import (
     CupName,
     LatestTitle,
@@ -20,8 +21,7 @@ from maccabipedia.api.schemas.titles import (
     TitlesPage,
     TitleWin,
 )
-from maccabipedia.api.site import SportRows
-from maccabipedia.domain import shelf, titles
+from maccabipedia.domain import rules, shelf, titles
 from maccabipedia.domain.models import Competition, Game
 from maccabipedia.domain.season_slug import season_slug, season_years
 
@@ -31,7 +31,7 @@ LATEST = 5  # the titles listed under "התואר האחרון"
 @dataclass(frozen=True)
 class _Win:
     sport_order: int
-    rows: SportRows
+    facts: SportFacts
     competition: Competition
     label: str
     slug: str
@@ -42,30 +42,31 @@ class _Win:
         return self.game.played_on if self.game is not None else titles.season_end(self.label)
 
 
-def wins_of(order: int, rows: SportRows) -> list[_Win]:
+def wins_of(order: int, facts: SportFacts) -> list[_Win]:
     """Every official title of the sport, each with its game."""
+    refs = facts.refs
     won = [
         entry
-        for entry in rows.achievements
-        if rows.refs.competitions[entry.competition_id].is_official and shelf.is_won(entry.result)
+        for entry in rules.official_only(facts.achievements, refs.competitions)
+        if shelf.is_won(entry.result)
     ]
     editions: dict[tuple[int, int], int] = defaultdict(int)
     for entry in won:
-        editions[(entry.season_id, rows.refs.competitions[entry.competition_id].group_id)] += 1
+        editions[(entry.season_id, refs.competitions[entry.competition_id].group_id)] += 1
     marked: dict[tuple[int, int], Game] = {}
-    for game in rows.games:  # by (played_on, id): the later marked game replaces the earlier
+    for game in facts.games:  # by (played_on, id): the later marked game replaces the earlier
         if game.won_title:
-            competition = rows.refs.competitions[game.competition_id]
+            competition = refs.competitions[game.competition_id]
             marked[(game.season_id, competition.group_id)] = game
     wins = []
     for entry in won:
-        competition = rows.refs.competitions[entry.competition_id]
-        season = rows.refs.seasons[entry.season_id]
+        competition = refs.competitions[entry.competition_id]
+        season = refs.seasons[entry.season_id]
         key = (entry.season_id, competition.group_id)
         wins.append(
             _Win(
                 sport_order=order,
-                rows=rows,
+                facts=facts,
                 competition=competition,
                 label=entry.edition or season.label,
                 slug=season_slug(season.label),
@@ -79,8 +80,8 @@ def _newest_first(label: str) -> tuple[tuple[int, int], str]:
     return season_years(label), label
 
 
-def _sport(order: int, rows: SportRows) -> tuple[SportTitles, list[_Win]]:
-    wins = wins_of(order, rows)
+def _sport(order: int, facts: SportFacts) -> tuple[SportTitles, list[_Win]]:
+    wins = wins_of(order, facts)
     counted: list[_Win] = []
     promoted: list[_Win] = []
     for win in wins:
@@ -108,7 +109,7 @@ def _sport(order: int, rows: SportRows) -> tuple[SportTitles, list[_Win]]:
     promotions = sorted(promoted, key=lambda win: _newest_first(win.label), reverse=True)
     return (
         SportTitles(
-            sport=rows.sport,
+            sport=facts.sport,
             count=len(counted),
             groups=groups,
             promotions=[TitleWin(label=win.label, slug=win.slug) for win in promotions],
@@ -122,7 +123,7 @@ def _latest(win: _Win) -> LatestTitle:
     is_championship = shelf.won_kind(competition) is shelf.TitleKind.CHAMPIONSHIP
     cup: CupName = titles.cup_of(competition).value
     return LatestTitle(
-        sport=win.rows.sport,
+        sport=win.facts.sport,
         name=titles.CHAMPIONSHIP_NAME
         if is_championship
         else competition.current_name or competition.name,
@@ -131,15 +132,15 @@ def _latest(win: _Win) -> LatestTitle:
         slug=win.slug,
         game=None
         if win.game is None
-        else assemble.game_summary(win.game, win.rows.sport, win.rows.refs),
+        else assemble.game_summary(win.game, win.facts.sport, win.facts.refs),
     )
 
 
-def build_titles(rows: Sequence[SportRows]) -> TitlesPage:
+def build_titles(sports_facts: Sequence[SportFacts]) -> TitlesPage:
     sports: list[SportTitles] = []
     every: list[_Win] = []
-    for order, sport_rows in enumerate(rows):
-        built, counted = _sport(order, sport_rows)
+    for order, sport_facts in enumerate(sports_facts):
+        built, counted = _sport(order, sport_facts)
         sports.append(built)
         every.extend(counted)
     newest = sorted(

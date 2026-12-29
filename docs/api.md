@@ -4,7 +4,7 @@ Code in `backend/src/maccabipedia/api/`. The contract is the committed `backend/
 
 ## Run
 
-- `mp-api serve` loads the data folder after `check_files` (manifest, format version, hashes; not the row rules, D112), then works out each official game's appearances (D183). Start about 12 s, memory about 310 MB (whole wiki, 2026-12-28), and up to 64 MB of kept answers; both grow with the games. What was loaded is frozen (`gc.freeze`), or a full memory clean-up stops the API for half a second.
+- `mp-api serve` loads the data folder after `check_files` (manifest, format version, hashes, and that every table has its files; not the row rules, D112), then works out each official game's appearances (D183). Start about 12 s, memory about 310 MB (whole wiki, 2026-12-28), and up to 64 MB of kept answers; both grow with the games. What was loaded is frozen (`gc.freeze`), or a full memory clean-up stops the API for half a second.
 - A changed or missing file, one that does not fit its model, or a missing `static/` stops the start, one line per problem naming the file.
 - `/docs`, `/redoc` and `/openapi.json` are 404 unless `--docs` (a flag, so no setting leaks in; the dev loop passes it; the contract hash is the same both ways). The API sends `nosniff` and no `server` header itself (D149).
 - **After a schema change** (a model or route edit): `uv run mp-api openapi` in `backend/`, then `pnpm api:types` in `frontend/`. Until then the site's gate shows the 503 page. A test fails on drift (D12).
@@ -60,9 +60,12 @@ One request per page (D65). `<sport>` below stands for `/api/sports/{sport}`.
 
 ## Structure
 
-- `routes.py` (thin, one `Store` call each) -> `store/base.py` (`Store` protocol; `RecordStore` writes each endpoint once: a row method, then one builder) -> a page's file (its rules and its answer from rows) -> parts pages share (`squad`, `boxscore`, `leaders`, `numbers`, `collectibles`, `kinds`, `assemble`) -> `schemas/` (the contract, one module per page, no re-exports).
-- `store/static.py` only reads files and returns rows; a Postgres store implements the same row methods (D134) and joins `tests/api/test_store_contract.py` as one more `store` parameter.
-- Page files never import a store, `dataset/` or each other. Two exceptions today, for T131: `titles.py` takes `SportRows` from `site.py`, and `store/static.py` takes `Collectibles` from the schemas.
+- `routes.py` (thin, one `Store` call each) -> `store/store.py` (`Store`: one method per endpoint, a row method and one builder) -> `store/read_model.py` (`ReadModel`: all that is worked out from the rows, once, at the load) -> `store/records.py` (`Records`: the plain rows). The builders are `pages/` (one file a page: its rules and its answer) and `parts/` (what pages share); the answers are `schemas/` (one module per page, no re-exports).
+- `store/static.py` only reads the files into `Records`. **Another store (Postgres) fills `Records` and repeats nothing**; `Store` is one class, not an interface: the API swaps data, not code.
+- `SportFacts` (`parts/facts.py`) is a sport's rows and what is known of the whole sport; every page's rows and shared builder takes it. A list already cut to the official games is called `official_games` (`rules.official_games`, D82).
+- Which seasons, players and clubs have a page: `parts/existence.py`, once, at the load. A builder never asks again.
+- `parts/` never imports `pages/`; page files never import a store, `dataset/` or each other.
+- **A new kind of page** touches: its file in `pages/`, its schema, a method of `ReadModel` and of `Store`, the route, and, when not all of its kind have a page, `existence.py`, `SportFacts` and `/api/pages`.
 - Rows' models and every rule live in `maccabipedia/domain/`, which imports nothing from `dataset/` or `api/`. `official_record` in `assemble.py` is the one official-only count.
-- **Appearances (`Found`, D183):** worked out once per official game with player rows and passed in the rows; no request calls `appearances()` (a test). They are shared by all requests: never changed. **Trap for a new store:** `found` must hold every such game of the rows it returns; the squad and the leaders read a missing one as a game nobody played, so their lists are wrong with no error.
+- **Appearances (`Found`, D183):** worked out once per official game with player rows and passed in the rows; no request calls `appearances()` (a test). They are shared by all requests: never changed. **Trap for a store that sends fewer rows:** `found` must hold every such game of the rows it returns; the squad and the leaders read a missing one as a game nobody played, so their lists are wrong with no error.
 - Sync routes (D33). No CORS: Next forwards `/api/*` (D32).

@@ -1,13 +1,14 @@
 """Boxscore rows -> the `Boxscore` response model. Store-agnostic and pure (D65).
 
-A store collects one game's rows into `BoxscoreRows` and calls `boxscore`. The derived facts
+It takes the sport's facts, the game and its `BoxscoreRows`. The derived facts
 (the side an own goal counts for, the running score, extra time, an unknown basketball stat,
 the volleyball points total) come only from `domain/rules.py`.
 """
 
-from collections.abc import Container, Mapping
+from collections.abc import Mapping
 
-from maccabipedia.api.assemble import person_ref
+from maccabipedia.api.parts.assemble import person_ref
+from maccabipedia.api.parts.facts import SportFacts
 from maccabipedia.api.schemas.common import Score
 from maccabipedia.api.schemas.game import (
     BasketballLine,
@@ -20,7 +21,7 @@ from maccabipedia.api.schemas.game import (
 from maccabipedia.domain import rules
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.known import BASKETBALL_STATS, BoxscoreRows, recorded_stats
-from maccabipedia.domain.models import Person, SideName
+from maccabipedia.domain.models import Game, SideName
 from maccabipedia.text.names import MACCABI_NAME
 
 SIDES: tuple[SideName, SideName] = ("maccabi", "opponent")
@@ -62,7 +63,7 @@ def _events(
         counts_for: SideName | None = None
         score_after: Score | None = None
         if event.event == "goal":
-            counts_for = "maccabi" if goals[goal_index][0] == "maccabi" else "opponent"
+            counts_for = goals[goal_index][0]
             if scores is not None:
                 score_after = Score(maccabi=scores[goal_index][0], opponent=scores[goal_index][1])
             goal_index += 1
@@ -80,21 +81,15 @@ def _events(
     return found
 
 
-def boxscore(
-    sport: Sport,
-    rows: BoxscoreRows,
-    opponent_name: str,
-    played: tuple[int, int] | None,
-    people: Mapping[int, Person],
-    pages: Container[int],
-    awarded: bool = False,
-) -> Boxscore | None:
+def boxscore(facts: SportFacts, game: Game, rows: BoxscoreRows) -> Boxscore | None:
     """The game's boxscore; players may be empty (a known coach or period still shows).
 
     Null when the game has nothing at all, or is awarded and has no player rows.
     """
-    if not rows.lineups and (awarded or not (rows.periods or rows.officials)):
+    if not rows.lineups and (game.awarded is not None or not (rows.periods or rows.officials)):
         return None
+    sport, people, pages = facts.sport, facts.people, facts.pages
+    opponent_name = facts.refs.teams[game.opponent_id].name
     side_of: dict[int, SideName] = {line.line: line.side for line in rows.lineups}
     basketball = _basketball_lines(rows) if sport is Sport.BASKETBALL else {}
     coaches = {official.side: official for official in rows.officials}
@@ -140,7 +135,7 @@ def boxscore(
     return Boxscore(
         sides=sides,
         periods=periods,
-        events=_events(rows, side_of, played) if football else [],
+        events=_events(rows, side_of, rules.played_score(game)) if football else [],
         extra_time=(
             rules.has_extra_time(e.minute for e in rows.events)
             if football and rows.lineups

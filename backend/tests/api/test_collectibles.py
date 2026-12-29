@@ -13,10 +13,10 @@ from datetime import date
 
 import pytest
 
-from maccabipedia.api import collectibles
-from maccabipedia.api.assemble import Refs
+from maccabipedia.api.parts import collectibles
+from maccabipedia.api.parts.facts import Refs
 from maccabipedia.api.schemas.common import Collectibles
-from maccabipedia.api.store.static import StaticStore
+from maccabipedia.api.store.store import Store
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import Game, Item, Season, Team, Venue
 from tests.dataset.helpers import make_game
@@ -105,7 +105,7 @@ def numbers(page: Collectibles) -> tuple[int, int, int, int]:
     ],
 )
 def test_the_season_pages_of_the_sample(
-    sample_store: StaticStore,
+    sample_store: Store,
     sport: Sport,
     slug: str,
     poster: int,
@@ -118,10 +118,10 @@ def test_the_season_pages_of_the_sample(
     assert numbers(page.collectibles) == (poster, ticket, program, scarf)
 
 
-def group_of(store: StaticStore, sport: Sport, wiki_page: int) -> int:
-    rows = store.sport_rows(sport)
-    found = next(g for g in rows.games if g.wiki_page_id == wiki_page)
-    return rows.refs.teams[found.opponent_id].group_id
+def group_of(store: Store, sport: Sport, wiki_page: int) -> int:
+    facts = store.model.facts(sport)
+    found = next(g for g in facts.games if g.wiki_page_id == wiki_page)
+    return facts.refs.teams[found.opponent_id].group_id
 
 
 @pytest.mark.parametrize(
@@ -138,7 +138,7 @@ def group_of(store: StaticStore, sport: Sport, wiki_page: int) -> int:
     ],
 )
 def test_the_opponent_pages_of_the_sample(
-    sample_store: StaticStore,
+    sample_store: Store,
     sport: Sport,
     wiki_page: int,
     poster: int,
@@ -152,7 +152,7 @@ def test_the_opponent_pages_of_the_sample(
 
 
 def test_a_club_of_friendlies_only_has_no_page_though_its_ticket_is_counted(
-    sample_store: StaticStore,
+    sample_store: Store,
 ) -> None:
     club_id = group_of(sample_store, Sport.FOOTBALL, 23837)
     assert sample_store.opponent(Sport.FOOTBALL, club_id) is None

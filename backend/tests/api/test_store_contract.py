@@ -1,4 +1,4 @@
-"""Store contract on the sample (``tests/sample.py``); a Postgres param is added later.
+"""Store contract on the sample (``tests/sample.py``): the answers of any store.
 
 The numbers are worked out by hand from the raw fixture rows and the sample's additions; the
 committed ``data/`` is only read by ``tests/test_real_data.py``.
@@ -9,18 +9,22 @@ import itertools
 import json
 import re
 import shutil
+from collections import defaultdict
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from maccabipedia.api import assemble
-from maccabipedia.api import player as player_page
+from maccabipedia.api.pages import player as player_page
+from maccabipedia.api.parts import assemble
+from maccabipedia.api.parts.facts import Refs
 from maccabipedia.api.schemas.common import SEASON_SLUG_PATTERN, Score
 from maccabipedia.api.schemas.game import Boxscore, GameDetail
-from maccabipedia.api.store.base import Store
-from maccabipedia.api.store.static import StaticStore
+from maccabipedia.api.store.read_model import ReadModel
+from maccabipedia.api.store.static import read_records
+from maccabipedia.api.store.store import Store, load_store
 from maccabipedia.dataset import validate
 from maccabipedia.domain import appearances, shelf
 from maccabipedia.domain.enums import Sport
@@ -32,7 +36,7 @@ from tests.sample import SECOND_COACH
 
 
 @pytest.fixture(params=["static"])
-def store(request: pytest.FixtureRequest, sample_store: StaticStore) -> Store:
+def store(request: pytest.FixtureRequest, sample_store: Store) -> Store:
     if request.param == "static":
         return sample_store
     raise ValueError(f"unknown store param: {request.param!r}")
@@ -123,11 +127,11 @@ def test_radius_game(store: Store) -> None:
     assert game.home_away == "radius"
 
 
-def _refs(root: Path, sport: Sport) -> assemble.Refs:
+def _refs(root: Path, sport: Sport) -> Refs:
     """Only `competitions` is read by `official_record`."""
     path = root / sport.value / "competitions.json"
     comps = [Competition.model_validate(raw) for raw in json.loads(path.read_text("utf-8"))]
-    return assemble.Refs(seasons={}, teams={}, competitions={c.id: c for c in comps}, venues={})
+    return Refs(seasons={}, teams={}, competitions={c.id: c for c in comps}, venues={})
 
 
 def test_every_record_adds_up_and_equals_record_of_games(store: Store, root: Path) -> None:
@@ -247,7 +251,7 @@ GAMES_FILE = "football/games/1976-77.json"
 
 def _start_problems(data_copy: Path) -> list[str]:
     with pytest.raises(CheckError) as caught:
-        StaticStore.load(data_copy)
+        load_store(data_copy)
     return caught.value.problems
 
 
@@ -326,7 +330,7 @@ def test_start_up_does_not_run_the_row_rules(data_copy: Path) -> None:
     with pytest.raises(CheckError, match="not sorted by date and id"):
         validate.check(data_copy)
 
-    store = StaticStore.load(data_copy)
+    store = load_store(data_copy)
     assert store.sports()
 
 
@@ -629,30 +633,65 @@ def test_a_season_with_no_table_has_none(store: Store) -> None:
         assert page is not None and page.tables == []
 
 
+def _every_page(store: Store) -> list[object]:
+    """Every page and list the store answers."""
+    asked: list[object] = []
+    for sport in Sport:
+        facts = store.model.facts(sport)
+        asked += [store.opponent(sport, club) for club in facts.clubs]
+        asked += [store.season_games(sport, season_slug(s.label)) for s in facts.seasons]
+        asked += [store.game(sport, game.id) for game in facts.games]
+        for person in facts.pages:
+            found = store.model.player_rows(sport, person)
+            assert found is not None
+            asked.append(player_page.build_page(found))
+        asked += [
+            store.player_list(sport),
+            store.current_squad(sport),
+            store.player_leaders(sport),
+            store.player_leaders_full(sport, "all", "appearances"),
+            store.player_titles(sport, everyone=True),
+        ]
+    club = next(iter(store.model.facts(Sport.FOOTBALL).clubs))
+    asked.append(store.opponent_leaders(Sport.FOOTBALL, club, "all", "appearances", None))
+    asked += [store.song(song_id) for song_id in store.model.song_index().ids()]
+    return [*asked, store.songs(), store.menu(), store.pages(), store.titles()]
+
+
 def test_no_page_works_out_the_appearances_again_after_the_start(
-    sample_store: StaticStore, monkeypatch: pytest.MonkeyPatch
+    sample_store: Store, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     def refuse(**_: object) -> None:
         raise AssertionError("appearances() was called by a request (T99)")
 
     # `appearances()` builds every `Appearance`, however the caller imported it
     monkeypatch.setattr(appearances, "Appearance", refuse)
-    asked: list[object] = []
-    for sport in Sport:
-        rows = sample_store.sport_rows(sport)
-        asked += [sample_store.opponent(sport, club) for club in rows.opponents]
-        asked += [sample_store.season_games(sport, season_slug(s.label)) for s in rows.seasons]
-        for person in rows.pages:
-            found = sample_store.player_rows(sport, person)
-            assert found is not None
-            asked.append(player_page.build_page(found))
-        asked += [
-            sample_store.player_list(sport),
-            sample_store.current_squad(sport),
-            sample_store.player_leaders(sport),
-            sample_store.player_leaders_full(sport, "all", "appearances"),
-            sample_store.player_titles(sport, everyone=True),
-        ]
-    club = next(iter(sample_store.sport_rows(Sport.FOOTBALL).opponents))
-    asked.append(sample_store.opponent_leaders(Sport.FOOTBALL, club, "all", "appearances", None))
+    asked = _every_page(sample_store)
     assert asked and all(answer is not None for answer in asked)
+
+
+def test_no_page_works_anything_out_on_the_shared_boxscore_rows(sample: Path) -> None:
+    # Basketball's games are friendlies here: the start reads no friendly's rows, so only
+    # `filled` works them out before a game page asks.
+    records = read_records(sample)
+    basketball = records.sports[Sport.BASKETBALL]
+    friendlies = [c.model_copy(update={"is_official": False}) for c in basketball.competitions]
+    sports = {**records.sports, Sport.BASKETBALL: replace(basketball, competitions=friendlies)}
+    store = Store(ReadModel(replace(records, sports=sports)))  # fresh: nothing asked yet
+
+    def kept() -> dict[tuple[Sport, int], set[str]]:
+        return {
+            (sport, game_id): set(vars(box))
+            for sport in Sport
+            for game_id, box in store.model.facts(sport).boxes.items()
+        }
+
+    before = kept()
+    _every_page(store)
+    assert before and kept() == before
+
+
+def test_the_song_index_is_built_of_plain_dicts(sample_store: Store) -> None:
+    # Shared by all requests: reading a missing key of a `defaultdict` would add it.
+    held = vars(sample_store.model.song_index()).values()
+    assert not any(isinstance(value, defaultdict) for value in held)

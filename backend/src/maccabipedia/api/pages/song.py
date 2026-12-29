@@ -10,7 +10,7 @@ import re
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 
-from maccabipedia.api.assemble import SONG_KIND_NAMES
+from maccabipedia.api.parts.assemble import SONG_KIND_NAMES
 from maccabipedia.api.schemas.song import (
     LyricLine,
     LyricRun,
@@ -35,7 +35,7 @@ from maccabipedia.domain.enums import SongKind, Sport
 from maccabipedia.domain.models import Game, Person, Season, Song, SongRun
 from maccabipedia.domain.models import SongVideo as VideoRow
 from maccabipedia.domain.season_slug import LABEL_PATTERN, season_slug, season_years
-from maccabipedia.text.names import match_key
+from maccabipedia.text.names import match_key, search_text
 
 SPORT_PREFIX: dict[str, Sport] = {"כדורסל": Sport.BASKETBALL, "כדורעף": Sport.VOLLEYBALL}
 _PREFIX = re.compile(r"(כדורסל|כדורעף)\s*:\s*(.*)", re.DOTALL)
@@ -47,11 +47,15 @@ SONG_PAGE_PREFIX = "שיר:"
 _NAMESPACE_SPACE = re.compile(r"^([^:]{1,12}):\s+")
 
 
-def title_key(title: str) -> str:
-    """A page title as a key: spaces after the namespace colon (`שיר: x`) and underscores do not
-    matter, nor do quotes (`match_key`)."""
+def _page_name(title: str) -> str:
+    """A page title without underscores and without spaces after its namespace colon."""
     name = " ".join(title.replace("_", " ").split()).lstrip(":")
-    return match_key(_NAMESPACE_SPACE.sub(r"\1:", name))
+    return _NAMESPACE_SPACE.sub(r"\1:", name)
+
+
+def title_key(title: str) -> str:
+    """A page title as a key: quotes do not matter either (`match_key`)."""
+    return match_key(_page_name(title))
 
 
 class SongIndex:
@@ -81,7 +85,7 @@ class SongIndex:
         }
         self._song_by_title: dict[str, int] = {}
         self._games: dict[str, tuple[Sport, int] | None] = {}
-        self._sport_games: dict[Sport, dict[str, int]] = defaultdict(dict)
+        self._sport_games: dict[Sport, dict[str, int]] = {sport: {} for sport in Sport}
         for sport, game in games:
             key = title_key(game.wiki_page_name)
             self._sport_games[sport][key] = game.id
@@ -99,6 +103,11 @@ class SongIndex:
                 self._organisation[match_key(song.organisation)].append(song_id)
             if song.kind is SongKind.PLAYER:
                 self._player_songs[(sport, match_key(song.title))].append(song_id)
+        # Plain dicts from here: the index is shared by requests, and reading a missing key of a
+        # `defaultdict` adds it.
+        self._same_tune = dict(self._same_tune)
+        self._organisation = dict(self._organisation)
+        self._player_songs = dict(self._player_songs)
 
     def player_songs(self, sport: Sport, person_id: int) -> list[Song]:
         """The songs of one player, the one to show first: the song named as he is (its page name
@@ -131,8 +140,7 @@ class SongIndex:
         """The link for a wiki page title, when we hold that page; else ``None``."""
         if not title:
             return None
-        name = " ".join(title.replace("_", " ").split()).lstrip(":")
-        name = _NAMESPACE_SPACE.sub(r"\1:", name)
+        name = _page_name(title)
         # Football games are `משחק:...`, the other sports' `כדורסל:...` and `כדורעף:...`: a game
         # title is tried before a player of the same prefix.
         found = self._games.get(title_key(name))
@@ -211,7 +219,7 @@ class SongIndex:
             organisation=song.organisation,
             youtube_id=None if first is None else first.youtube_id,
             has_premiere_game=song.premiere_game is not None,
-            search=" ".join(dict.fromkeys(match_key(word) for word in words if word)),
+            search=search_text(*words),
         )
 
     def page(self, song_id: int) -> SongPage | None:

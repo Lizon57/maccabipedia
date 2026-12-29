@@ -1,13 +1,14 @@
 """Season leaders (T42): games and their boxscore rows -> the `Leaders` answer.
 
-Store-agnostic and pure (D65). Takes any list of games, so the opponent page can reuse it: the
-official ones are counted, by kind of competition. The rules are in `domain/leaders.py`.
+Store-agnostic and pure (D65). Takes any list of official games, so the opponent page can reuse
+it, and counts them by kind of competition. The rules are in `domain/leaders.py`.
 """
 
-from collections.abc import Container, Mapping, Sequence
+from collections.abc import Sequence
 
-from maccabipedia.api.assemble import person_ref
-from maccabipedia.api.kinds import ALL, ORDER, kind_of
+from maccabipedia.api.parts.assemble import person_ref
+from maccabipedia.api.parts.facts import SportFacts
+from maccabipedia.api.parts.kinds import ALL, ORDER, kind_of
 from maccabipedia.api.schemas.leaders import (
     LeaderKind,
     LeaderKindName,
@@ -16,36 +17,26 @@ from maccabipedia.api.schemas.leaders import (
     Leaders,
 )
 from maccabipedia.domain import leaders
-from maccabipedia.domain.appearances import Found
-from maccabipedia.domain.enums import Sport
-from maccabipedia.domain.known import BoxscoreRows
-from maccabipedia.domain.models import Competition, Game, Person
+from maccabipedia.domain.models import Game
 from maccabipedia.text.names import is_placeholder_name
 
 
 def build_leaders(
-    sport: Sport,
-    games: Sequence[Game],
-    competitions: Mapping[int, Competition],
-    boxes: Mapping[int, BoxscoreRows],
-    found: Found,
-    people: Mapping[int, Person],
-    pages: Container[int],
+    facts: SportFacts,
+    official_games: Sequence[Game],
     named_only: bool,
     top: int | None = None,
 ) -> Leaders | None:
-    """The leaders of the official ``games``; ``None`` when no list of any is recorded (so there
+    """The leaders of ``official_games``; ``None`` when no list of any is recorded (so there
     is nothing to show). ``named_only`` (the season page): a list recorded in under
     `MIN_SHARE_NAMED` of the kind's games names nobody (`ranked` false). ``top``: send at most
-    this many rows a list (`count` stays the true number, `people` holds only the rows sent).
-    ``found``: the appearances of the games, by game ID."""
+    this many rows a list (`count` stays the true number, `people` holds only the rows sent)."""
+    sport, people = facts.sport, facts.people
     tallies: dict[LeaderKindName, leaders.Tally] = {ALL: leaders.Tally(sport)}
-    for game in games:
-        competition = competitions[game.competition_id]
-        if not competition.is_official:
-            continue
-        rows = boxes.get(game.id)
-        of_game = found.get(game.id, {})
+    for game in official_games:
+        competition = facts.refs.competitions[game.competition_id]
+        rows = facts.boxes.get(game.id)
+        of_game = facts.found.get(game.id, {})
         took_part = leaders.took_part_in(of_game.values())
         countable = {
             person: appearance
@@ -81,7 +72,7 @@ def build_leaders(
             shown.update(person for person, _ in rows_of)
             lists.append(
                 LeaderList(
-                    stat=stat,  # type: ignore[arg-type]
+                    stat=stat,
                     recorded=recorded,
                     ranked=ranked,
                     count=len(everyone),
@@ -90,6 +81,6 @@ def build_leaders(
             )
         kinds.append(LeaderKind(kind=kind_name, games=of_kind.games, lists=lists))
     return Leaders(
-        people=[person_ref(people[person], pages) for person in sorted(shown)],
+        people=[person_ref(people[person], facts.pages) for person in sorted(shown)],
         kinds=kinds,
     )

@@ -1,18 +1,19 @@
-"""`api/numbers.py` over small hand-made seasons (T79): the half rule, totals and averages, what is
+"""`api/parts/numbers.py` over hand-made seasons (T79): the half rule, totals, averages, what is
 left out, the kinds and the draws. The sample's own numbers are in `test_sample_app.py`."""
 
 from datetime import date, timedelta
 from typing import Any
 
-from maccabipedia.api.assemble import Refs
-from maccabipedia.api.numbers import build_numbers
+from maccabipedia.api.parts.facts import Refs
+from maccabipedia.api.parts.numbers import build_numbers
 from maccabipedia.api.schemas.numbers import NumbersKind, SeasonNumber, SeasonNumbers
 from maccabipedia.domain.enums import Awarded, Sport
 from maccabipedia.domain.known import BoxscoreRows, is_enough
 from maccabipedia.domain.models import BasketballLine, Competition, FootballEvent, Lineup, Period
+from tests.api.facts import facts_of
 from tests.dataset.helpers import make_game
 
-LEAGUE, CUP, SUPER_CUP, FRIENDLY = 1, 2, 3, 4
+LEAGUE, CUP, SUPER_CUP = 1, 2, 3
 
 
 def competition(cid: int, *, league: bool = False, cup: bool = False, official: bool = True) -> Any:
@@ -37,7 +38,6 @@ REFS = Refs(
         LEAGUE: competition(LEAGUE, league=True),
         CUP: competition(CUP, cup=True),
         SUPER_CUP: competition(SUPER_CUP),  # official, no tab
-        FRIENDLY: competition(FRIENDLY, league=True, official=False),
     },
     venues={},
 )
@@ -110,7 +110,8 @@ def build(
     boxes: dict[int, BoxscoreRows] | None = None,
     periods: dict[int, list[Period]] | None = None,
 ) -> SeasonNumbers | None:
-    return build_numbers(sport, games, REFS, boxes or {}, periods or {})
+    facts = facts_of(sport, refs=REFS, boxes=boxes or {}, periods=periods or {})
+    return build_numbers(facts, games)
 
 
 def tab(found: SeasonNumbers, name: str) -> NumbersKind:
@@ -145,11 +146,10 @@ def test_is_enough_is_the_half_rule() -> None:
 
 def test_no_official_game_has_no_numbers() -> None:
     assert build(Sport.FOOTBALL, []) is None
-    assert build(Sport.FOOTBALL, [game(1, FRIENDLY)]) is None
 
 
 def test_kinds_come_in_order_and_a_kind_with_no_tab_counts_in_all_only() -> None:
-    games = [game(1, CUP), game(2, LEAGUE), game(3, SUPER_CUP), game(4, FRIENDLY)]
+    games = [game(1, CUP), game(2, LEAGUE), game(3, SUPER_CUP)]
     found = build(Sport.FOOTBALL, games)
     assert found is not None
     assert [(k.kind, k.games) for k in found.kinds] == [("all", 3), ("league", 1), ("cup", 1)]

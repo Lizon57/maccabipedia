@@ -16,8 +16,7 @@ from fastapi.responses import JSONResponse, Response
 from maccabipedia.api.answers import Answers, KeptAnswers
 from maccabipedia.api.logs import RequestLog
 from maccabipedia.api.routes import get_store, router
-from maccabipedia.api.store.base import Store
-from maccabipedia.api.store.static import StaticStore
+from maccabipedia.api.store.store import Store, load_store
 from maccabipedia.paths import default_data_dir
 
 __all__ = ["create_app", "default_app", "get_store"]
@@ -63,10 +62,10 @@ def spec_text(app: FastAPI) -> str:
     return json.dumps(app.openapi(), ensure_ascii=False, indent=2) + "\n"
 
 
-def create_app(load_store: Callable[[], Store], *, docs: bool = False) -> FastAPI:
+def create_app(load: Callable[[], Store], *, docs: bool = False) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        app.state.store = load_store()
+        app.state.store = load()
         app.state.answers = Answers()  # of this store's data: replaced together
         app.state.openapi_sha256 = hashlib.sha256(spec_text(app).encode("utf-8")).hexdigest()
         yield
@@ -98,4 +97,4 @@ def create_app(load_store: Callable[[], Store], *, docs: bool = False) -> FastAP
 
 def default_app() -> FastAPI:
     """The real app on `data/static/`: `uvicorn maccabipedia.api.app:default_app --factory`."""
-    return create_app(lambda: StaticStore.load(default_data_dir()))
+    return create_app(lambda: load_store(default_data_dir()))

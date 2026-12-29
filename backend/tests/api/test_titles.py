@@ -1,15 +1,15 @@
-"""`api/titles.py` (T75): the titles pages' answer, over the sample and hand-made rows."""
+"""`api/pages/titles.py` (T75): the titles pages' answer, over the sample and hand-made rows."""
 
 from datetime import date
 
-from maccabipedia.api.assemble import Refs
+from maccabipedia.api.pages.titles import LATEST, build_titles
+from maccabipedia.api.parts.facts import Refs, SportFacts
 from maccabipedia.api.schemas.titles import TitlesPage
-from maccabipedia.api.site import SportRows
-from maccabipedia.api.store.static import StaticStore
-from maccabipedia.api.titles import LATEST, build_titles
+from maccabipedia.api.store.store import Store
 from maccabipedia.domain import titles
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import Achievement, Competition, Game, Season, Team, Venue
+from tests.api.facts import facts_of
 from tests.dataset.helpers import make_game
 
 SEASONS = {
@@ -95,19 +95,12 @@ def page(achievements: list[Achievement], games: list[Game]) -> TitlesPage:
         venues={1: Venue(id=1, name="אצטדיון", group_id=1)},
     )
 
-    def rows(sport: Sport) -> SportRows:
+    def facts(sport: Sport) -> SportFacts:
         mine = sport is Sport.FOOTBALL
-        return SportRows(
-            sport=sport,
-            refs=refs,
-            seasons=[],
-            games=sorted(games, key=lambda g: (g.played_on, g.id)) if mine else [],
-            pages=(),
-            opponents=(),
-            achievements=achievements if mine else [],
-        )
+        by_date = sorted(games, key=lambda g: (g.played_on, g.id)) if mine else []
+        return facts_of(sport, refs=refs, games=by_date, achievements=achievements if mine else [])
 
-    return build_titles([rows(sport) for sport in Sport])
+    return build_titles([facts(sport) for sport in Sport])
 
 
 # --- the rules over hand-made rows ---
@@ -227,7 +220,7 @@ def test_only_the_newest_titles_are_listed() -> None:
 # --- the sample ---
 
 
-def test_the_sample_counts_every_sport(sample_store: StaticStore) -> None:
+def test_the_sample_counts_every_sport(sample_store: Store) -> None:
     result = sample_store.titles()
     assert [(s.sport.value, s.count, len(s.promotions)) for s in result.sports] == [
         # football: league 1976/77, State Cup 1937/38, 1966/67 and 1976/77, tote 2021/22 (the
@@ -241,7 +234,7 @@ def test_the_sample_counts_every_sport(sample_store: StaticStore) -> None:
     assert all(sum(len(g.wins) for g in sport.groups) == sport.count for sport in result.sports)
 
 
-def test_the_sample_football_title_won_on_penalties(sample_store: StaticStore) -> None:
+def test_the_sample_football_title_won_on_penalties(sample_store: Store) -> None:
     # Football 23940 (22 August 2021): 1:1, won on penalties, marked as the tote cup's title game.
     latest = sample_store.titles().latest
     toto = next(t for t in latest if t.sport.value == "football" and t.label == "2021/22")
@@ -258,7 +251,7 @@ def test_the_sample_football_title_won_on_penalties(sample_store: StaticStore) -
 
 
 def test_the_sample_state_cup_of_1966_67_links_to_the_page_of_1966_68(
-    sample_store: StaticStore,
+    sample_store: Store,
 ) -> None:
     football = sample_store.titles().sports[0]
     cup = next(g for g in football.groups if g.name == "גביע המדינה")

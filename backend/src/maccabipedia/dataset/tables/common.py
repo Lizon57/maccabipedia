@@ -3,7 +3,7 @@
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, NamedTuple
 
 from maccabipedia.cargo.config import SPORTS, SportConfig
 from maccabipedia.domain.enums import Sport
@@ -12,7 +12,7 @@ from maccabipedia.text.names import canonical_text, decode_entities, match_key
 Row = Mapping[str, Any]
 SPORT_ORDER = list(Sport)
 # The wiki tables and files of each sport: `cargo/config.py` is the one list.
-TABLES: dict[Sport, SportConfig] = {Sport(config.sport): config for config in SPORTS}
+WIKI_TABLES: dict[Sport, SportConfig] = {Sport(config.sport): config for config in SPORTS}
 
 
 def unescape_value(value: Any) -> Any:
@@ -53,6 +53,14 @@ class Lookup:
         """The row for the key when exactly one row matches, else ``None``."""
         rows = self.index.get(key, [])
         return rows[0] if len(rows) == 1 else None
+
+
+class Lookups(NamedTuple):
+    """One sport's three lookup tables."""
+
+    opponents: Lookup
+    venues: Lookup
+    competitions: Lookup
 
 
 def numeric_text(value: object) -> str | None:

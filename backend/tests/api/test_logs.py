@@ -22,7 +22,8 @@ from maccabipedia.api.logs import (
     log_event,
     request_id_var,
 )
-from tests.api.fake_store import FOOTBALL_GAME_ID, FakeStore
+from maccabipedia.api.store.store import Store
+from tests.api.conftest import SampleIds
 
 GIVEN = "3f9c2a1b-5d4e-4f60-8a7b-9c0d1e2f3a4b"
 SECRET = "do-not-log"
@@ -54,8 +55,8 @@ def capture() -> Iterator[Capture]:
     logger.propagate = True
 
 
-def _app() -> FastAPI:
-    app = create_app(FakeStore)
+def _app(store: Store) -> FastAPI:
+    app = create_app(lambda: store)
 
     def boom() -> None:
         raise RuntimeError("it broke")
@@ -65,8 +66,8 @@ def _app() -> FastAPI:
 
 
 @pytest.fixture
-def client() -> Iterator[TestClient]:
-    with TestClient(_app(), raise_server_exceptions=False) as test_client:
+def client(sample_store: Store) -> Iterator[TestClient]:
+    with TestClient(_app(sample_store), raise_server_exceptions=False) as test_client:
         yield test_client
 
 
@@ -74,8 +75,10 @@ def _requests(capture: Capture) -> list[dict[str, Any]]:
     return [line for line in capture.json() if line["event"] == "request"]
 
 
-def test_a_request_line_has_the_fields(client: TestClient, capture: Capture) -> None:
-    path = f"/api/sports/football/games/{FOOTBALL_GAME_ID}"
+def test_a_request_line_has_the_fields(
+    client: TestClient, capture: Capture, sample_ids: SampleIds
+) -> None:
+    path = f"/api/sports/football/games/{sample_ids.football_game}"
     assert client.get(f"{path}?q={SECRET}").status_code == 404  # an unknown query (T124)
     (line,) = _requests(capture)
     assert list(line)[:5] == ["time", "level", "service", "event", "message"]
@@ -190,8 +193,10 @@ class _SilentFailure(Exception):
         raise ValueError("no text")
 
 
-def test_an_exception_whose_text_fails_still_gives_our_line_and_the_500(capture: Capture) -> None:
-    app = create_app(FakeStore)
+def test_an_exception_whose_text_fails_still_gives_our_line_and_the_500(
+    capture: Capture, sample_store: Store
+) -> None:
+    app = create_app(lambda: sample_store)
 
     def boom() -> None:
         raise _SilentFailure
@@ -248,14 +253,16 @@ MARKERS = {
 
 @pytest.mark.parametrize("format_name", ["json", "text"])
 @pytest.mark.parametrize("path", ["/api/sports", "/api/sports/cricket/games/1", "/api/boom"])
-def test_nothing_private_reaches_a_line(path: str, format_name: str) -> None:
+def test_nothing_private_reaches_a_line(sample_store: Store, path: str, format_name: str) -> None:
     captured = Capture(JsonFormatter() if format_name == "json" else TextFormatter())
     logger = logging.getLogger("maccabipedia.api")
     logger.addHandler(captured.handler)
     logger.setLevel(logging.DEBUG)
     logger.propagate = False
     try:
-        with TestClient(_app(), raise_server_exceptions=False, client=("203.0.113.77", 4242)) as c:
+        with TestClient(
+            _app(sample_store), raise_server_exceptions=False, client=("203.0.113.77", 4242)
+        ) as c:
             c.get(
                 f"{path}?q={MARKERS['query']}",
                 headers={

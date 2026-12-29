@@ -3,6 +3,7 @@
 - ``decode_entities``: HTML entities only (for text that must stay the wiki's exact title).
 - ``canonical_text``: the stored and shown form of a name.
 - ``match_key``: the form used only to match names against each other.
+- ``search_text``: the keys a list row is searched by.
 - ``fixture_text``: a game's stage, with one dash before its game number.
 """
 
@@ -71,6 +72,11 @@ def match_key(text: str) -> str:
     text = unicodedata.normalize("NFC", text)
     text = text.replace("'", "").replace('"', "")
     return collapse_whitespace(text).casefold()
+
+
+def search_text(*names: str | None) -> str:
+    """What a list's search box looks in: the key of each name given, a repeat once."""
+    return " ".join(dict.fromkeys(match_key(name) for name in names if name))
 
 
 # What stands between a stage and its game number: a space, or a dash with any spaces.

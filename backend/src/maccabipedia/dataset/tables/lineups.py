@@ -3,19 +3,19 @@
 from collections.abc import Callable, Sequence
 
 from maccabipedia.dataset.tables.player_rows import PlayerDraft
-from maccabipedia.domain.models import Lineup
+from maccabipedia.domain.models import Lineup, SideName
 
 
 def rows(
     drafts: Sequence[PlayerDraft],
     game_id: Callable[[int], int],
-    person_id: Callable[[str, str], int],
+    person_id: Callable[[SideName, str], int],
 ) -> list[Lineup]:
     found = [
         Lineup(
             game_id=game_id(draft.page_id),
             line=draft.line,
-            side="maccabi" if draft.side == "maccabi" else "opponent",
+            side=draft.side,
             person_id=person_id(draft.side, draft.name),
             number=draft.number,
             starter=draft.starter,

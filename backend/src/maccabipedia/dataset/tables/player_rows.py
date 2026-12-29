@@ -11,10 +11,11 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
 from maccabipedia.dataset.tables.common import Row
+from maccabipedia.domain.models import EventHow, EventName, SideName
 from maccabipedia.domain.squad import MAX_SHIRT_NUMBER
 from maccabipedia.text.names import canonical_text, match_key
 
-SIDE_ORDER = {"maccabi": 0, "opponent": 1}
+SIDE_ORDER: dict[SideName, int] = {"maccabi": 0, "opponent": 1}
 
 # Football `Games_Events`: EventType -> the SubTypes the build knows (None = no subtype).
 # Goals 30-39 are one table (the wiki bot's maccabistats parser names 36 bicycle, 37 unknown, 38
@@ -31,7 +32,7 @@ KNOWN_SUBTYPES: dict[int, set[int | None]] = {
     8: {81, 82, 83, 84},
     9: {None},
 }
-GOAL_HOW: dict[int, str | None] = {
+GOAL_HOW: dict[int, EventHow | None] = {
     30: None,
     31: None,
     32: "header",
@@ -44,8 +45,8 @@ GOAL_HOW: dict[int, str | None] = {
     39: None,
 }
 DISALLOWED_GOAL = 13  # EventType 13 (15 rows, subtypes 131-133): no goal, so not stored
-EVENT_OF_TYPE: dict[int, str] = {3: "goal", 4: "assist", 5: "sub_in", 6: "sub_out"}
-CARD_OF_SUBTYPE: dict[int, str] = {71: "yellow", 74: "yellow", 72: "second_yellow", 73: "red"}
+EVENT_OF_TYPE: dict[int, EventName] = {3: "goal", 4: "assist", 5: "sub_in", 6: "sub_out"}
+CARD_OF_SUBTYPE: dict[int, EventName] = {71: "yellow", 74: "yellow", 72: "second_yellow", 73: "red"}
 BASKETBALL_STATS: dict[str, str] = {  # our column -> the wiki's column
     "minutes": "MinutesPlayed",
     "points": "TotalPoints",
@@ -70,7 +71,7 @@ class PlayerDraft:
 
     page_id: int
     line: int  # unique within the game, Maccabi's lines first
-    side: str
+    side: SideName
     name: str
     number: int | None
     starter: bool | None
@@ -83,8 +84,8 @@ class PlayerDraft:
 class EventDraft:
     page_id: int
     line: int
-    event: str
-    how: str | None
+    event: EventName
+    how: EventHow | None
     minute: int | None
 
 
@@ -160,7 +161,7 @@ def _page_id(row: Row, problems: list[str]) -> int | None:
     return page_id
 
 
-def _side(row: Row, opponent_value: int, where: str, problems: list[str]) -> str | None:
+def _side(row: Row, opponent_value: int, where: str, problems: list[str]) -> SideName | None:
     team = row.get("Team")
     if team == 1:
         return "maccabi"
@@ -179,7 +180,7 @@ def _by_page(rows: Sequence[Row], problems: list[str]) -> dict[int, list[Row]]:
     return dict(sorted(pages.items()))
 
 
-def _number_lines(found: list[tuple[str, int]]) -> dict[int, int]:
+def _number_lines(found: list[tuple[SideName, int]]) -> dict[int, int]:
     """Line numbers 1.. for ``(side, first row index)``: Maccabi first, then wiki order."""
     ordered = sorted(found, key=lambda item: (SIDE_ORDER[item[0]], item[1]))
     return {item[1]: number for number, item in enumerate(ordered, start=1)}
@@ -187,7 +188,7 @@ def _number_lines(found: list[tuple[str, int]]) -> dict[int, int]:
 
 @dataclass
 class _Footballer:
-    side: str
+    side: SideName
     first: int
     name: str
     number: int | None = None
@@ -200,8 +201,8 @@ class _Footballer:
 def decode_football(rows: Sequence[Row], problems: list[str]) -> Decoded:
     decoded = Decoded()
     for page_id, page_rows in _by_page(rows, problems).items():
-        people: dict[tuple[str, str], _Footballer] = {}
-        events: list[tuple[tuple[str, str], int, int | None, int | None]] = []
+        people: dict[tuple[SideName, str], _Footballer] = {}
+        events: list[tuple[tuple[SideName, str], int, int | None, int | None]] = []
         for index, row in enumerate(page_rows):
             where = f"{page_id} Games_Events row {index + 1}"
             side = _side(row, 0, where, problems)
@@ -249,6 +250,8 @@ def decode_football(rows: Sequence[Row], problems: list[str]) -> Decoded:
             )
         for key, kind, sub, minute in events:
             assert sub is not None or kind in (5, 6)
+            event: EventName
+            how: EventHow | None
             if kind == 7:
                 event, how = CARD_OF_SUBTYPE[int(sub or 0)], None
             else:
@@ -269,7 +272,7 @@ def _flag(row: Row, column: str, where: str, problems: list[str]) -> bool:
 def decode_basketball(rows: Sequence[Row], problems: list[str]) -> Decoded:
     decoded = Decoded()
     for page_id, page_rows in _by_page(rows, problems).items():
-        parsed: list[tuple[str, int, Row, str]] = []
+        parsed: list[tuple[SideName, int, Row, str]] = []
         starters: dict[int, bool] = {}
         for index, row in enumerate(page_rows):
             where = f"{page_id} Basketball_Player_Game_Events_Summary row {index + 1}"
@@ -323,7 +326,7 @@ def _empty_line(row: Row) -> bool:
 def decode_volleyball(rows: Sequence[Row], problems: list[str]) -> Decoded:
     decoded = Decoded()
     for page_id, page_rows in _by_page(rows, problems).items():
-        parsed: list[tuple[str, int, Row, str, int | None]] = []
+        parsed: list[tuple[SideName, int, Row, str, int | None]] = []
         for index, row in enumerate(page_rows):
             where = f"{page_id} Volleyball_Players_Game_Events row {index + 1}"
             if _empty_line(row):

@@ -1407,7 +1407,7 @@ export interface components {
             name: string;
             /**
              * Search
-             * @description The name and the foreign name, normalised for matching and joined by `|`.
+             * @description The name and the foreign name as keys for matching, joined by a space.
              */
             search: string;
             /** Position */
@@ -2984,4 +2984,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "97438470761ae12623d218a5e8e486c0512197139be86ad2fe9bd5a472575fe1";
+export const OPENAPI_SHA256 = "5815d64f90a134b375283d5031ffca5bb8a102ebd3cd0822ad964815b54a4656";

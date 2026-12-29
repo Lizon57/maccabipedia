@@ -1,5 +1,5 @@
 """The static files as the API start reads them: the manifest, the format version, the hashes and
-the one parser of a row file. No build or check code: the API imports only this (T65)."""
+the one parser of a row file. No build or check code: the API imports it (T65)."""
 
 import hashlib
 import json
@@ -76,11 +76,3 @@ def check_manifest(static: Path, problems: list[str]) -> dict[str, Any]:
         problems.append(f"manifest.json: format_version is not {FORMAT_VERSION}")
     _check_file_hashes(static, manifest.get("file_sha256", {}), problems)
     return manifest
-
-
-def check_files(data_dir: Path) -> None:
-    """The cheap part of ``check``, run at API start: no row is read; raises ``CheckError``."""
-    problems: list[str] = []
-    check_manifest(data_dir / "static", problems)
-    if problems:
-        raise CheckError(problems)

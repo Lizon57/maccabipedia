@@ -1,10 +1,11 @@
-"""`api/boxscore.py`: dataset rows -> the `Boxscore` response (T15)."""
+"""`api/parts/boxscore.py`: dataset rows -> the `Boxscore` response (T15)."""
 
 import pytest
 
-from maccabipedia.api.boxscore import boxscore
+from maccabipedia.api.parts.boxscore import boxscore
+from maccabipedia.api.parts.facts import Refs
 from maccabipedia.api.schemas.game import Boxscore
-from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.enums import Awarded, Sport
 from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import (
     BasketballLine,
@@ -13,8 +14,11 @@ from maccabipedia.domain.models import (
     Official,
     Period,
     Person,
+    Team,
     VolleyballLine,
 )
+from tests.api.facts import facts_of
+from tests.dataset.helpers import make_game
 
 PEOPLE = {
     1: Person(id=1, name="דני כהן", is_stub=False, stub_sport=None),
@@ -50,24 +54,40 @@ FOOTBALL_LINES = [
 ]
 
 
+def box_of(
+    sport: Sport,
+    rows: BoxscoreRows,
+    played: tuple[int, int] | None,
+    opponent: str = "x",
+    awarded: bool = False,
+) -> Boxscore | None:
+    """The boxscore of a game of these rows that ended ``played``."""
+    team = Team(id=1, name=opponent, country=None, wiki_group=None, group_id=1, group_name=opponent)
+    refs = Refs(seasons={}, teams={1: team}, competitions={}, venues={})
+    game = make_game(
+        score_maccabi=None if played is None else played[0],
+        score_opponent=None if played is None else played[1],
+        awarded=Awarded.WIN if awarded else None,
+    )
+    return boxscore(facts_of(sport, refs=refs, people=PEOPLE), game, rows)
+
+
 def football(events: list[FootballEvent], played: tuple[int, int] | None) -> Boxscore:
     rows = BoxscoreRows(lineups=FOOTBALL_LINES, events=events)
-    box = boxscore(Sport.FOOTBALL, rows, "הפועל חולון", played, PEOPLE, frozenset())
+    box = box_of(Sport.FOOTBALL, rows, played, "הפועל חולון")
     assert box is not None
     return box
 
 
 def test_a_game_with_no_player_rows_has_no_boxscore() -> None:
-    assert (
-        boxscore(Sport.FOOTBALL, BoxscoreRows(lineups=[]), "x", (1, 0), PEOPLE, frozenset()) is None
-    )
+    assert box_of(Sport.FOOTBALL, BoxscoreRows(lineups=[]), (1, 0)) is None
 
 
 def test_a_known_coach_alone_makes_a_boxscore_with_empty_sides() -> None:
     rows = BoxscoreRows(
         lineups=[], officials=[Official(game_id=7, person_id=4, role="head_coach", side="maccabi")]
     )
-    box = boxscore(Sport.FOOTBALL, rows, "x", (1, 0), PEOPLE, frozenset())
+    box = box_of(Sport.FOOTBALL, rows, (1, 0))
     assert box is not None
     assert [s.players for s in box.sides] == [[], []]
     assert [s.coach.name if s.coach else None for s in box.sides] == ["מאמן מכבי", None]
@@ -77,7 +97,7 @@ def test_a_known_coach_alone_makes_a_boxscore_with_empty_sides() -> None:
 def test_periods_alone_make_a_boxscore_and_total_the_sets() -> None:
     periods = [Period(game_id=7, kind="set", number=1, maccabi=25, opponent=20)]
     rows = BoxscoreRows(lineups=[], periods=periods)
-    box = boxscore(Sport.VOLLEYBALL, rows, "x", None, PEOPLE, frozenset())
+    box = box_of(Sport.VOLLEYBALL, rows, None)
     assert box is not None and len(box.periods) == 1
     assert [s.total_points for s in box.sides] == [25, 20]
 
@@ -86,7 +106,7 @@ def test_an_awarded_game_with_no_player_rows_has_no_boxscore_even_with_a_coach()
     rows = BoxscoreRows(
         lineups=[], officials=[Official(game_id=7, person_id=4, role="head_coach", side="maccabi")]
     )
-    assert boxscore(Sport.FOOTBALL, rows, "x", (3, 0), PEOPLE, frozenset(), awarded=True) is None
+    assert box_of(Sport.FOOTBALL, rows, (3, 0), awarded=True) is None
 
 
 def test_football_sides_lines_events_and_the_running_score() -> None:
@@ -149,7 +169,7 @@ def basketball_rows(points: tuple[int | None, int | None]) -> BoxscoreRows:
 
 
 def test_a_basketball_stat_the_game_did_not_record_is_null_everywhere() -> None:
-    box = boxscore(Sport.BASKETBALL, basketball_rows((10, 8)), "x", (10, 8), PEOPLE, frozenset())
+    box = box_of(Sport.BASKETBALL, basketball_rows((10, 8)), (10, 8))
     assert box is not None
     stats = [p.basketball for s in box.sides for p in s.players]
     assert all(s is not None and s.assists is None for s in stats)  # 7 on a non-player is ignored
@@ -174,19 +194,17 @@ def test_volleyball_totals_come_from_the_sets_and_points_stay_null_without_them(
             Period(game_id=7, kind="golden_set", number=1, maccabi=15, opponent=12),
         ],
     )
-    box = boxscore(Sport.VOLLEYBALL, rows, "x", (2, 0), PEOPLE, frozenset())
+    box = box_of(Sport.VOLLEYBALL, rows, (2, 0))
     assert box is not None
     assert [s.total_points for s in box.sides] == [40, 32]
     assert [p.points for s in box.sides for p in s.players] == [12, None]
     assert all(p.basketball is None for s in box.sides for p in s.players)
-    bare = boxscore(
-        Sport.VOLLEYBALL, BoxscoreRows(lineups=rows.lineups), "x", None, PEOPLE, frozenset()
-    )
+    bare = box_of(Sport.VOLLEYBALL, BoxscoreRows(lineups=rows.lineups), None)
     assert bare is not None and [s.total_points for s in bare.sides] == [None, None]
 
 
 @pytest.mark.parametrize("sport", [Sport.BASKETBALL, Sport.VOLLEYBALL])
 def test_a_side_is_never_missing_even_with_no_players(sport: Sport) -> None:
     rows = BoxscoreRows(lineups=[lineup(1, "maccabi", 1)])
-    box = boxscore(sport, rows, "x", None, PEOPLE, frozenset())
+    box = box_of(sport, rows, None)
     assert box is not None and [len(s.players) for s in box.sides] == [1, 0]

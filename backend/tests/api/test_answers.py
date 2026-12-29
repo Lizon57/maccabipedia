@@ -4,6 +4,7 @@ import hashlib
 import json
 import logging
 from collections.abc import Iterator
+from urllib.parse import quote
 
 import pytest
 from fastapi.testclient import TestClient
@@ -13,16 +14,17 @@ from maccabipedia.api.app import create_app
 from maccabipedia.api.logs import JsonFormatter
 from maccabipedia.api.schemas.game import GameDetail
 from maccabipedia.api.schemas.site import SportSummary
+from maccabipedia.api.store.read_model import ReadModel
+from maccabipedia.api.store.store import Store
 from maccabipedia.domain.enums import Sport
-from tests.api.fake_store import FOOTBALL_GAME_ID, OPPONENT, FakeStore
+from tests.api.conftest import SampleIds
 
 SPORTS = "/api/sports"
-GAME = f"/api/sports/football/games/{FOOTBALL_GAME_ID}"
 
 
-class CountingStore(FakeStore):
-    def __init__(self) -> None:
-        super().__init__()
+class CountingStore(Store):
+    def __init__(self, model: ReadModel) -> None:
+        super().__init__(model)
         self.asked: list[str] = []
 
     def sports(self) -> list[SportSummary]:
@@ -39,8 +41,18 @@ class CountingStore(FakeStore):
 
 
 @pytest.fixture
-def store() -> CountingStore:
-    return CountingStore()
+def store(sample_store: Store) -> CountingStore:
+    return CountingStore(sample_store.model)
+
+
+@pytest.fixture
+def game(sample_ids: SampleIds) -> str:
+    return f"/api/sports/football/games/{sample_ids.football_game}"
+
+
+@pytest.fixture
+def leaders(sample_ids: SampleIds) -> str:
+    return f"/api/sports/football/opponents/{sample_ids.club}/leaders/all/goals"
 
 
 @pytest.fixture
@@ -62,10 +74,11 @@ def test_a_second_ask_does_not_reach_the_store(client: TestClient, store: Counti
         assert response.headers["cache-control"] == "public, max-age=60"
 
 
-@pytest.mark.parametrize(("path", "asked"), [(GAME, "game"), ("/api/health", "health")])
+@pytest.mark.parametrize(("path", "asked"), [("game", "game"), ("/api/health", "health")])
 def test_games_and_health_are_built_each_time(
-    client: TestClient, store: CountingStore, path: str, asked: str
+    client: TestClient, store: CountingStore, game: str, path: str, asked: str
 ) -> None:
+    path = game if path == "game" else path
     assert client.get(path).status_code == 200
     assert client.get(path).status_code == 200
     assert store.asked == [asked, asked]
@@ -78,8 +91,8 @@ def test_health_and_a_404_are_never_cached(client: TestClient) -> None:
 
 
 @pytest.mark.parametrize("given", ["{etag}", "W/{etag}", '"other", {etag}', "*"])
-def test_the_etag_the_reader_holds_answers_304(client: TestClient, given: str) -> None:
-    for path in (SPORTS, GAME):
+def test_the_etag_the_reader_holds_answers_304(client: TestClient, game: str, given: str) -> None:
+    for path in (SPORTS, game):
         etag = client.get(path).headers["etag"]
         response = client.get(path, headers={"if-none-match": given.format(etag=etag)})
         assert response.status_code == 304
@@ -93,8 +106,9 @@ def test_another_etag_answers_in_full(client: TestClient) -> None:
     assert client.get(SPORTS, headers={"if-none-match": '"other"'}).status_code == 200
 
 
-@pytest.mark.parametrize("path", [SPORTS, GAME, "/api/health", "/api/sports/cricket/seasons"])
-def test_head_is_get_without_the_body(client: TestClient, path: str) -> None:
+@pytest.mark.parametrize("path", [SPORTS, "game", "/api/health", "/api/sports/cricket/seasons"])
+def test_head_is_get_without_the_body(client: TestClient, game: str, path: str) -> None:
+    path = game if path == "game" else path
     head, get = client.head(path), client.get(path)
     assert head.status_code == get.status_code
     assert head.content == b""
@@ -110,42 +124,47 @@ def test_head_is_get_without_the_body(client: TestClient, path: str) -> None:
         "/api/sports?x=1",
         "/api/sports?x",
         "/api/health?t=1",
-        f"{GAME}?name=a",
-        f"/api/sports/football/opponents/{OPPONENT.id}/leaders/all/goals?name=a&name=a",
+        "{game}?name=a",
+        "{leaders}?name=a&name=a",
     ],
 )
-def test_an_unknown_or_repeated_query_is_a_404(client: TestClient, address: str) -> None:
-    response = client.get(address)
+def test_an_unknown_or_repeated_query_is_a_404(
+    client: TestClient, game: str, leaders: str, address: str
+) -> None:
+    response = client.get(address.format(game=game, leaders=leaders))
     assert response.status_code == 404
     assert response.json() == {"detail": "Not Found"}
 
 
-def test_a_declared_query_still_works_and_is_part_of_the_address(client: TestClient) -> None:
-    path = f"/api/sports/football/opponents/{OPPONENT.id}/leaders/all/goals"
-    assert client.get(path).status_code == 200
-    assert client.get(f"{path}?name=a").status_code == 200
-    # The fake store knows no such name: not answered from what was kept for another query.
-    assert client.get(f"{path}?name=%D7%90%D7%99%D7%9F").status_code == 404
+def test_a_declared_query_still_works_and_is_part_of_the_address(
+    client: TestClient, leaders: str, sample_ids: SampleIds
+) -> None:
+    assert client.get(leaders).status_code == 200
+    assert client.get(f"{leaders}?name={quote(sample_ids.club_name)}").status_code == 200
+    # No name of the club: not answered from what was kept for another query.
+    assert client.get(f"{leaders}?name=%D7%90%D7%99%D7%9F").status_code == 404
 
 
-def test_an_id_has_one_spelling(client: TestClient) -> None:
+def test_an_id_has_one_spelling(client: TestClient, sample_ids: SampleIds) -> None:
     answers: Answers = client.app.state.answers  # type: ignore[attr-defined]
     path = "/api/sports/football/opponents"
-    assert client.get(f"{path}/{OPPONENT.id}").status_code == 200
-    number = str(OPPONENT.id)
+    assert client.get(f"{path}/{sample_ids.club}").status_code == 200
+    number = str(sample_ids.club)
     for other in (f"000{number}", f"%2B{number}", f"%20{number}%20", f"{number}.0", "-5"):
         assert client.get(f"{path}/{other}").status_code == 404, other
     assert len(answers) == 1
 
 
-def test_spellings_of_one_query_share_an_entry(client: TestClient) -> None:
+def test_spellings_of_one_query_share_an_entry(
+    client: TestClient, leaders: str, sample_ids: SampleIds
+) -> None:
     answers: Answers = client.app.state.answers  # type: ignore[attr-defined]
     for address in (SPORTS, f"{SPORTS}?", f"{SPORTS}?&", f"{SPORTS}?&&&"):
         assert client.get(address).status_code == 200, address
     assert len(answers) == 1
-    path = f"/api/sports/football/opponents/{OPPONENT.id}/leaders/all/goals"
-    for query in ("name=a", "name=%61", "n%61me=a", "&name=a&"):
-        assert client.get(f"{path}?{query}").status_code == 200, query
+    name = quote(sample_ids.club_name)
+    for query in (f"name={name}", f"name={name.lower()}", f"n%61me={name}", f"&name={name}&"):
+        assert client.get(f"{leaders}?{query}").status_code == 200, query
     assert len(answers) == 2
 
 

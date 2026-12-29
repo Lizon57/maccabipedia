@@ -1,3 +1,4 @@
+from maccabipedia.domain.models import SideName
 from maccabipedia.domain.rules import (
     goal_counts_for,
     has_extra_time,
@@ -16,12 +17,16 @@ def test_an_own_goal_counts_for_the_other_side() -> None:
 
 
 def test_running_scores_follow_the_minutes_not_the_wiki_order() -> None:
-    goals = [("opponent", 70), ("maccabi", 10), ("maccabi", 50)]  # listed by player
+    goals: list[tuple[SideName, int]] = [
+        ("opponent", 70),
+        ("maccabi", 10),
+        ("maccabi", 50),
+    ]  # listed by player
     assert running_scores(goals, (2, 1)) == [(2, 1), (1, 0), (2, 0)]
 
 
 def test_running_scores_keep_the_wiki_order_inside_one_minute() -> None:
-    goals = [("opponent", 30), ("maccabi", 30)]
+    goals: list[tuple[SideName, int]] = [("opponent", 30), ("maccabi", 30)]
     assert running_scores(goals, (1, 1)) == [(0, 1), (1, 1)]
 
 

@@ -11,7 +11,7 @@ import uvicorn
 
 from maccabipedia.api.app import create_app, spec_text
 from maccabipedia.api.logs import configure_logging
-from maccabipedia.api.store.static import StaticStore
+from maccabipedia.api.store.store import load_store
 from maccabipedia.console import use_utf8_output
 from maccabipedia.paths import default_data_dir
 from maccabipedia.static_files import CheckError
@@ -29,7 +29,7 @@ def default_openapi_path() -> Path:
 
 def openapi_text() -> str:
     """The spec as committed: UTF-8 text, indent 2, LF, newline at the end."""
-    return spec_text(create_app(lambda: StaticStore.load(default_data_dir())))
+    return spec_text(create_app(lambda: load_store(default_data_dir())))
 
 
 def make_parser() -> argparse.ArgumentParser:
@@ -91,7 +91,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             data_dir: Path = args.data_dir if args.data_dir is not None else default_data_dir()
             configure_logging()
             with _loaded_once():
-                store = StaticStore.load(data_dir)
+                store = load_store(data_dir)
             uvicorn.run(
                 create_app(lambda: store, docs=args.docs),
                 host=args.host,

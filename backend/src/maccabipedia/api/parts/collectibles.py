@@ -8,7 +8,7 @@ has. A club is counted whether it has a page or not; a page reads only its own n
 from collections import Counter
 from collections.abc import Iterable, Mapping
 
-from maccabipedia.api.assemble import Refs
+from maccabipedia.api.parts.facts import Refs
 from maccabipedia.api.schemas.common import Collectibles
 from maccabipedia.domain.models import Game, Item
 

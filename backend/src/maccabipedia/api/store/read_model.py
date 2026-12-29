@@ -1,0 +1,266 @@
+"""`ReadModel`: everything derived from `Records`, built once, and the rows each page reads.
+
+It answers with rows only: the page files turn them into answers, and `Store` calls them. After it
+is built it is read-only, so it is safe to share across FastAPI's thread pool.
+"""
+
+from collections import defaultdict
+from collections.abc import Callable, Iterable, Mapping
+from dataclasses import dataclass
+
+from maccabipedia.api.pages import player, players, song
+from maccabipedia.api.pages.game import GameRows
+from maccabipedia.api.pages.opponent import OpponentRows
+from maccabipedia.api.pages.player import PlayerRows
+from maccabipedia.api.pages.players import SportPlayers
+from maccabipedia.api.pages.season import SeasonRows
+from maccabipedia.api.pages.song import SongIndex
+from maccabipedia.api.parts import collectibles, existence
+from maccabipedia.api.parts.facts import Refs, SportFacts
+from maccabipedia.api.schemas.common import Collectibles
+from maccabipedia.api.store.records import Records, SportRecords
+from maccabipedia.domain import rules
+from maccabipedia.domain.appearances import appearances
+from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.known import BoxscoreRows
+from maccabipedia.domain.models import (
+    Achievement,
+    Game,
+    Official,
+    Period,
+    Person,
+    PlayerAlbum,
+    Season,
+    SeasonStaff,
+    SeasonTable,
+    SquadListEntry,
+    Venue,
+)
+from maccabipedia.domain.season_slug import season_slug
+
+
+def _grouped[T](rows: Iterable[T], key: Callable[[T], int]) -> dict[int, list[T]]:
+    """The rows by ``key``, each group in the rows' order."""
+    groups: dict[int, list[T]] = defaultdict(list)
+    for row in rows:
+        groups[key(row)].append(row)
+    return dict(groups)
+
+
+def _boxes(
+    sport: Sport,
+    records: SportRecords,
+    officials: Mapping[int, list[Official]],
+    periods: Mapping[int, list[Period]],
+    season_start: Mapping[int, int],
+) -> dict[int, BoxscoreRows]:
+    """One `BoxscoreRows` per game that has player rows (rows keep their order), with what it
+    works out already worked out. ``season_start``: game ID -> the start year of its season."""
+    events = _grouped(records.events, lambda row: row.game_id)
+    basketball = _grouped(records.basketball_lines, lambda row: row.game_id)
+    volleyball = _grouped(records.volleyball_lines, lambda row: row.game_id)
+    return {
+        game_id: BoxscoreRows(
+            lineups=rows,
+            events=events.get(game_id, []),
+            basketball={stat.line: stat for stat in basketball.get(game_id, ())},
+            volleyball={points.line: points for points in volleyball.get(game_id, ())},
+            periods=periods.get(game_id, []),
+            officials=officials.get(game_id, []),
+            season_start=season_start.get(game_id),
+        ).filled(sport)
+        for game_id, rows in _grouped(records.lineups, lambda row: row.game_id).items()
+    }
+
+
+@dataclass(frozen=True)
+class _SportData:
+    facts: SportFacts
+    position: dict[int, int]  # game id -> index in the facts' games
+    by_season: dict[int, list[Game]]  # season id -> games (same order)
+    achievements: dict[int, list[Achievement]]  # season id -> the season page's title rows
+    captains: dict[int, set[int]]  # season id -> the season page's captains (person ids)
+    staff: dict[int, list[SeasonStaff]]  # season id -> the season page's staff
+    tables: dict[int, list[SeasonTable]]  # season id -> its league tables, in `order`
+    collectibles: dict[int, Collectibles]  # season id -> its items; none: no entry
+    opponents: dict[int, OpponentRows]  # group ID -> the club's page rows
+    albums: dict[int, PlayerAlbum]  # person id -> his sticker and photo numbers
+    careers: player.Careers
+    sums: dict[int, players.PlayerSums]  # per player, for the players portal
+    squad: list[SquadListEntry]  # the wiki's current squad
+
+
+def _sport_data(
+    sport: Sport,
+    records: SportRecords,
+    seasons: Mapping[int, Season],
+    venues: Mapping[int, Venue],
+    people: Mapping[int, Person],
+) -> _SportData:
+    refs = Refs(
+        seasons=seasons,
+        teams={team.id: team for team in records.teams},
+        competitions={competition.id: competition for competition in records.competitions},
+        venues=venues,
+    )
+    games = sorted(records.games, key=lambda game: (game.played_on, game.id))
+    achievements = _grouped(records.achievements, lambda row: row.season_id)
+    officials = _grouped(records.officials, lambda row: row.game_id)
+    periods = _grouped(records.periods, lambda row: row.game_id)
+    captains = {
+        season_id: {captain.person_id for captain in rows}
+        for season_id, rows in _grouped(records.season_captains, lambda row: row.season_id).items()
+    }
+    season_start = {game.id: seasons[game.season_id].start_year for game in games}
+    boxes = _boxes(sport, records, officials, periods, season_start)
+    official = rules.official_games(games, refs.competitions)
+    found = {
+        game.id: appearances(sport, game, boxes[game.id]) for game in official if game.id in boxes
+    }
+    clubs = existence.club_games(official, refs.teams)
+    listed = existence.listed_seasons(
+        seasons.values(), games, records.achievements, refs.competitions
+    )
+    facts = SportFacts(
+        sport=sport,
+        refs=refs,
+        games=games,
+        boxes=boxes,
+        found=found,
+        officials=officials,
+        periods=periods,
+        profiles={profile.person_id: profile for profile in records.profiles},
+        people=people,
+        pages=existence.player_pages(found, people),
+        clubs=clubs.keys(),
+        seasons=listed,
+        achievements=records.achievements,
+    )
+    careers = player.sport_careers(facts, official)
+    club_items = collectibles.by_club(records.items, {game.id: game for game in games}, refs)
+    club_teams = _grouped(records.teams, lambda row: row.group_id)
+    return _SportData(
+        facts=facts,
+        position={game.id: index for index, game in enumerate(games)},
+        by_season=_grouped(games, lambda game: game.season_id),
+        achievements=achievements,
+        captains=captains,
+        staff=_grouped(records.season_staff, lambda row: row.season_id),
+        tables=_grouped(records.season_tables, lambda row: row.season_id),
+        collectibles=collectibles.by_season(records.items),
+        opponents={
+            group_id: OpponentRows(
+                facts=facts,
+                group_id=group_id,
+                teams=club_teams[group_id],
+                official_games=of_club,
+                collectibles=club_items.get(group_id, collectibles.NONE),
+            )
+            for group_id, of_club in clubs.items()
+        },
+        albums={album.person_id: album for album in records.albums},
+        careers=careers,
+        sums=players.sport_sums(facts, careers.official_games, achievements),
+        squad=records.current_squad,
+    )
+
+
+class ReadModel:
+    def __init__(self, records: Records) -> None:
+        self._data_version = records.data_version
+        seasons = {season.id: season for season in records.seasons}
+        venues = {venue.id: venue for venue in records.venues}
+        people = {person.id: person for person in records.people}
+        self._by_slug = {season_slug(season.label): season for season in seasons.values()}
+        self._data = {
+            sport: _sport_data(sport, records.sports[sport], seasons, venues, people)
+            for sport in Sport
+        }
+        self._songs = song.build_index(
+            {sport: records.sports[sport].songs for sport in Sport},
+            {sport: data.facts.seasons for sport, data in self._data.items()},
+            {sport: data.facts.games for sport, data in self._data.items()},
+            {
+                sport: [people[person_id] for person_id in data.facts.pages]
+                for sport, data in self._data.items()
+            },
+        )
+
+    def data_version(self) -> str:
+        """An opaque marker of the loaded data: compare for equality only."""
+        return self._data_version
+
+    def facts(self, sport: Sport) -> SportFacts:
+        return self._data[sport].facts
+
+    def season_rows(self, sport: Sport, slug: str) -> SeasonRows | None:
+        """``None`` when the sport lists no season of that slug."""
+        season = self._by_slug.get(slug)
+        data = self._data[sport]
+        if season is None or season not in data.facts.seasons:
+            return None
+        return SeasonRows(
+            facts=data.facts,
+            season=season,
+            games=data.by_season.get(season.id, []),
+            achievements=data.achievements.get(season.id, []),
+            captains=data.captains.get(season.id, set()),
+            staff=data.staff.get(season.id, []),
+            song_count=self._songs.season_count(sport, season.label),
+            tables=data.tables.get(season.id, []),
+            collectibles=data.collectibles.get(season.id, collectibles.NONE),
+        )
+
+    def game_rows(self, sport: Sport, game_id: int) -> GameRows | None:
+        data = self._data[sport]
+        index = data.position.get(game_id)
+        if index is None:
+            return None
+        facts = data.facts
+        return GameRows(
+            facts=facts,
+            game=facts.games[index],
+            previous=facts.games[index - 1] if index > 0 else None,
+            following=facts.games[index + 1] if index + 1 < len(facts.games) else None,
+            box=facts.boxes.get(game_id)
+            or BoxscoreRows(
+                lineups=[],
+                periods=facts.periods.get(game_id, []),
+                officials=facts.officials.get(game_id, []),
+            ),
+        )
+
+    def opponent_rows(self, sport: Sport, opponent_id: int) -> OpponentRows | None:
+        """``None`` when no club of this sport has that group ID with a page."""
+        return self._data[sport].opponents.get(opponent_id)
+
+    def player_rows(self, sport: Sport, player_id: int) -> PlayerRows | None:
+        """``None`` when he has no player page in this sport."""
+        data = self._data[sport]
+        facts = data.facts
+        if player_id not in facts.pages:
+            return None
+        return PlayerRows(
+            facts=facts,
+            person=facts.people[player_id],
+            official_games=data.careers.official_games[player_id],
+            known_seasons=data.careers.known_seasons,
+            shelves=data.achievements,
+            captains=data.captains,
+            songs=self._songs.player_songs(sport, player_id),
+            album=data.albums.get(player_id),
+        )
+
+    def sport_players(self, sport: Sport) -> SportPlayers:
+        data = self._data[sport]
+        season = data.facts.seasons[-1]
+        return SportPlayers(
+            facts=data.facts,
+            sums=data.sums,
+            known_seasons=data.careers.known_seasons,
+            season_games=data.by_season.get(season.id, []),
+            squad=data.squad,
+        )
+
+    def song_index(self) -> SongIndex:
+        return self._songs

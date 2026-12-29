@@ -34,8 +34,9 @@ from maccabipedia.dataset.tables.game_rows import DecodedGame
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.item_season import SeasonCalendar
 from maccabipedia.domain.models import ITEM_KINDS, Item, ItemFile, ItemKind
+from maccabipedia.tables import ITEMS, file_name
 from maccabipedia.text.names import match_key
-from maccabipedia.text.wikitext import strip_comments
+from maccabipedia.text.wikitext import Warn, strip_comments, templates
 
 __all__ = ["ITEMS_TABLE", "ItemDraft", "ItemParts", "collect", "item_date", "rows"]
 
@@ -66,7 +67,6 @@ _NUMERIC_DATE = re.compile(r"(\d{2})[-.](\d{2})[-.](\d{4})")
 _WORD_DATE = re.compile(r"(\d{1,2}) ב(\S+) (\d{4})")
 _SHORT_DATE = re.compile(r"(\d{2})\.(\d{2})\.(\d{2})\b")  # `01.03.98`: always the 1900s on the wiki
 MEDIA_TAG = "תיוג מדיה ממשחק"
-_TAG_GAME = re.compile(r"משחק\s*=\s*([^|}\n]*)")
 
 
 @dataclass(frozen=True)
@@ -124,24 +124,21 @@ def _sport_of(name: str) -> Sport | None:
     return next((sport for word, sport in SPORT_WORDS.items() if word in name), Sport.FOOTBALL)
 
 
-def tag_games(text: str) -> list[str]:
+def tag_games(text: str, warn: Warn | None = None) -> list[str]:
     """The `משחק=` values of a file page's tags, in order, each once. The kind's own tag (any
     template but the media one) wins: a page that also carries the media tag of another game
     (a programme with a clip of a game years earlier) counts only its own; the media tag is the
     fallback for a page with no tag of its own."""
     own: dict[str, None] = {}
     media: dict[str, None] = {}
-    for part in strip_comments(text).split("{{")[1:]:
-        found = _TAG_GAME.search(part)
-        if found is None or not found[1].strip():
-            continue
-        template = re.split(r"[|}\n]", part, maxsplit=1)[0].strip()
-        (media if template == MEDIA_TAG else own).setdefault(found[1].strip())
+    for tag in templates(strip_comments(text), warn):
+        if game := tag.named.get("משחק"):
+            (media if tag.name == MEDIA_TAG else own).setdefault(game)
     return list(own or media)
 
 
 def _read_files(
-    kind: str, raw: Sequence[Row], problems: list[str]
+    kind: str, raw: Sequence[Row], problems: list[str], warnings: list[str]
 ) -> dict[Sport | None, list[_File]]:
     """Every row as a `_File` under its sport (``None``: handball); a row that is no file page of
     the wiki is a problem and left out."""
@@ -168,8 +165,11 @@ def _read_files(
             continue
         seen.add(page_id)
         short = name.removeprefix(FILE_PREFIX)
+        unclosed: list[str] = []
+        tags = tag_games(text, unclosed.append)
+        warnings.extend(f"{page_id}: {name}: {why}" for why in unclosed)
         by_sport.setdefault(_sport_of(short), []).append(
-            _File(page_id, name, sha1, item_date(short), tag_games(text))
+            _File(page_id, name, sha1, item_date(short), tags)
         )
     return by_sport
 
@@ -294,7 +294,7 @@ def collect(
     handball: Counter[str] = Counter()
     for kind_info in RAW_KINDS:
         kind = kind_info.kind
-        by_sport = _read_files(kind, raw.get(kind, []), problems)
+        by_sport = _read_files(kind, raw.get(kind, []), problems, parts.warnings)
         handball[kind] += len(by_sport.pop(None, []))
         for sport in Sport:
             files = sorted(by_sport.get(sport, []), key=lambda file: file.page_id)
@@ -342,7 +342,7 @@ def rows(parts: ItemParts, registry: IdRegistry) -> dict[str, Sequence[Item]]:
         ordered = sorted(
             parts.items[sport], key=lambda item: (ITEM_KINDS.index(item.kind), item.files[0][0])
         )
-        outputs[f"{sport.value}/items.json"] = [
+        outputs[file_name(ITEMS, sport)] = [
             Item(
                 kind=item.kind,
                 season_ids=sorted(registry.id_of(season_key(label)) for label in item.seasons),

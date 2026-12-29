@@ -1,26 +1,11 @@
 """Response models of the season numbers (T79): what a season looked like, per kind of
 competition. Official games only (D82)."""
 
-from typing import Literal
-
 from pydantic import Field
 
 from maccabipedia.api.schemas.common import Model
 from maccabipedia.api.schemas.leaders import LeaderKindName
-
-NumberName = Literal[
-    "score",
-    "clean_sheets",
-    "yellow",
-    "red",
-    "assists",
-    "rebounds",
-    "blocks",
-    "steals",
-    "turnovers",
-    "fouls",
-    "points",
-]
+from maccabipedia.domain.season_numbers import NumberName
 
 
 class SeasonNumber(Model):

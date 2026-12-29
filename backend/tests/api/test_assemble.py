@@ -5,8 +5,8 @@ from typing import get_args
 
 import pytest
 
-from maccabipedia.api import assemble
-from maccabipedia.api.assemble import Refs
+from maccabipedia.api.parts import assemble
+from maccabipedia.api.parts.facts import Refs
 from maccabipedia.api.schemas.common import (
     SEASON_SLUG_PATTERN,
     AwardedName,
@@ -24,6 +24,7 @@ from maccabipedia.domain.enums import Awarded, HomeAway, Penalties, Sport
 from maccabipedia.domain.models import Achievement, Competition, Game, Season, Team, Venue
 from maccabipedia.domain.season_slug import season_label, season_slug
 from maccabipedia.domain.shelf import TitleKind
+from tests.api.facts import facts_of
 
 SPORTS = list(Sport)
 DEFAULT_AWARDED = {
@@ -138,24 +139,24 @@ def test_played_score_and_the_api_strings_of_awarded_and_penalties(sport: Sport)
     """The rules themselves (result, shown and awarded score) are proved in
     ``dataset/test_rules.py``; here only what assembly adds: the strings, the score box and
     ``played_score``, which is null for an awarded game."""
-    detail = assemble.game_detail(make_game(score=(3, 3)), sport, REFS, None, None)
+    detail = assemble.game_detail(facts_of(sport, refs=REFS), make_game(score=(3, 3)), None, None)
     assert detail.played_score == Score(maccabi=3, opponent=3)
     assert detail.score == detail.played_score
     assert (detail.awarded, detail.penalties) == (None, None)
 
     shoot_out = assemble.game_detail(
-        make_game(score=(3, 3), penalties=Penalties.LOST), sport, REFS, None, None
+        facts_of(sport, refs=REFS), make_game(score=(3, 3), penalties=Penalties.LOST), None, None
     )
     assert (shoot_out.penalties, shoot_out.result) == ("lost", "loss")
 
     awarded = assemble.game_detail(
-        make_game(awarded=Awarded.WIN, awarded_score=(2, 1)), sport, REFS, None, None
+        facts_of(sport, refs=REFS), make_game(awarded=Awarded.WIN, awarded_score=(2, 1)), None, None
     )
     assert (awarded.awarded, awarded.result) == ("win", "win")
     assert awarded.score == Score(maccabi=2, opponent=1)
     assert awarded.played_score is None
 
-    unplayed = assemble.game_detail(make_game(), sport, REFS, None, None)
+    unplayed = assemble.game_detail(facts_of(sport, refs=REFS), make_game(), None, None)
     assert (unplayed.score, unplayed.result, unplayed.played_score) == (None, None, None)
 
 
@@ -184,7 +185,9 @@ def test_venue_null(sport: Sport) -> None:
 def test_detail_extras_and_links(sport: Sport) -> None:
     previous = make_game(id=2, season_id=6, played_on=date(1937, 1, 1))
     following = make_game(id=3, played_on=date(1977, 1, 1))
-    detail = assemble.game_detail(make_game(score=(1, 0)), sport, REFS, previous, following)
+    detail = assemble.game_detail(
+        facts_of(sport, refs=REFS), make_game(score=(1, 0)), previous, following
+    )
     assert detail.sport == sport
     assert detail.season == assemble.season_ref(SEASON)
     assert detail.crowd == 1500
@@ -199,7 +202,7 @@ def test_detail_extras_and_links(sport: Sport) -> None:
     assert detail.next is not None
     assert detail.next.season.slug == "1976-77"
 
-    alone = assemble.game_detail(make_game(), sport, REFS, None, None)
+    alone = assemble.game_detail(facts_of(sport, refs=REFS), make_game(), None, None)
     assert alone.previous is None
     assert alone.next is None
 
@@ -305,7 +308,9 @@ def test_a_title_game_has_a_title_whatever_the_result(score: tuple[int, int], re
 def test_a_game_without_the_mark_has_no_title() -> None:
     summary = assemble.game_summary(make_game(score=(2, 1)), Sport.FOOTBALL, REFS)
     assert summary.title is None
-    detail = assemble.game_detail(make_game(won_title=True), Sport.FOOTBALL, REFS, None, None)
+    detail = assemble.game_detail(
+        facts_of(Sport.FOOTBALL, refs=REFS), make_game(won_title=True), None, None
+    )
     assert detail.title == "championship"
 
 

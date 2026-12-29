@@ -13,16 +13,16 @@ from pathlib import Path
 
 import pytest
 
-from maccabipedia.api.players import TITLED_TOP
+from maccabipedia.api.pages.players import TITLED_TOP
+from maccabipedia.api.pages.titles import LATEST, wins_of
 from maccabipedia.api.schemas.common import SEASON_SLUG_PATTERN, GameSummary
 from maccabipedia.api.schemas.game import GameDetail
 from maccabipedia.api.schemas.player import CareerTotals, PlayerPage
 from maccabipedia.api.schemas.season import SeasonGames
 from maccabipedia.api.schemas.song import SongPage
-from maccabipedia.api.store.static import StaticStore
-from maccabipedia.api.titles import LATEST, wins_of
+from maccabipedia.api.store.store import Store, load_store
 from maccabipedia.cargo.config import SPORTS
-from maccabipedia.dataset.tables.same_club import SAME_CLUB
+from maccabipedia.corrections.same_club import SAME_CLUB
 from maccabipedia.domain import titles
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import ITEM_KINDS, Item, SeasonTable, Team
@@ -70,13 +70,13 @@ class Walk:
 
     pages: list[tuple[Sport, SeasonGames]]
     details: dict[Sport, list[GameDetail]]
-    store: StaticStore
+    store: Store
     players: list[PlayerPage]  # every person any squad or boxscore says has a page
 
 
 @pytest.fixture(scope="module")
 def walk() -> Walk:
-    store = StaticStore.load(repo_data_dir())
+    store = load_store(repo_data_dir())
     pages: list[tuple[Sport, SeasonGames]] = []
     details: dict[Sport, list[GameDetail]] = {sport: [] for sport in Sport}
     for sport in Sport:
@@ -680,12 +680,12 @@ def test_every_collectible_count_is_what_the_items_say_and_every_item_season_has
                     got = getattr(page.collectibles, kind)
                     assert got == per_season[(page.season.id, kind)], _where(sport, page)
         # a club's number counts an item once however many of its games the item names
-        rows = walk.store.sport_rows(sport)
-        club = {game.id: rows.refs.teams[game.opponent_id].group_id for game in rows.games}
+        facts = walk.store.model.facts(sport)
+        club = {game.id: facts.refs.teams[game.opponent_id].group_id for game in facts.games}
         per_club = Counter(
             (group, item.kind) for item in items for group in {club[game] for game in item.game_ids}
         )
-        for group in rows.opponents:
+        for group in facts.clubs:
             opponent = walk.store.opponent(sport, group)
             assert opponent is not None
             for kind in ITEM_KINDS:
@@ -705,7 +705,7 @@ def test_every_titles_shelf_adds_up_and_no_two_titles_share_a_game(walk: Walk) -
             (len(g.wins) for g in sport.groups), reverse=True
         ), sport.sport.value
         # every title of the sport, not only the latest: no game won two titles
-        wins = wins_of(order, walk.store.sport_rows(sport.sport))
+        wins = wins_of(order, walk.store.model.facts(sport.sport))
         games = [win.game.id for win in wins if win.game is not None]
         assert len(games) == len(set(games)), f"{sport.sport.value}: two titles share a game"
 
@@ -713,7 +713,7 @@ def test_every_titles_shelf_adds_up_and_no_two_titles_share_a_game(walk: Walk) -
 def test_every_cup_opens_a_season_page_that_holds_that_very_title(walk: Walk) -> None:
     page = walk.store.titles()
     for sport in page.sports:
-        refs = walk.store.sport_rows(sport.sport).refs
+        refs = walk.store.model.facts(sport.sport).refs
         # what each season page says it won: (shelf name, edition or season label)
         held: dict[str, set[tuple[str, str]]] = {}
         for found, season in walk.pages:

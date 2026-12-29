@@ -16,7 +16,7 @@ from datetime import date
 from typing import Any
 
 from maccabipedia.dataset.ids import IdRegistry, person_key
-from maccabipedia.dataset.tables.common import TABLES, RawFile, Row, numeric_text, page_id_of
+from maccabipedia.dataset.tables.common import WIKI_TABLES, RawFile, Row, numeric_text, page_id_of
 from maccabipedia.domain import squad
 from maccabipedia.domain.enums import Foot, Position, Sport
 from maccabipedia.domain.models import Profile
@@ -174,7 +174,7 @@ def page_keys(raw_files: Sequence[RawFile]) -> dict[Sport, set[str]]:
             for raw_file in raw_files
             if raw_file.sport == sport
             and raw_file.season is None
-            and raw_file.table == TABLES[sport].profiles_table
+            and raw_file.table == WIKI_TABLES[sport].profiles_table
             for row in raw_file.rows
         }
         for sport in Sport
@@ -197,7 +197,7 @@ def collect(
             for raw_file in raw_files
             if raw_file.sport == sport
             and raw_file.season is None
-            and raw_file.table == TABLES[sport].profiles_table
+            and raw_file.table == WIKI_TABLES[sport].profiles_table
             for row in raw_file.rows
         ]
         by_page: dict[int, list[Row]] = defaultdict(list)

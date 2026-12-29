@@ -3,28 +3,27 @@ volleyball, ``season_captains.json`` and ``season_staff.json``. Called by ``vali
 
 from collections.abc import Collection, Mapping, Sequence
 from datetime import date
-from pathlib import Path
 from typing import Protocol
 
 from pydantic import BaseModel
 
-from maccabipedia.domain.enums import HAS_SEASON_TEXT, Sport
-from maccabipedia.domain.models import (
-    Person,
-    Profile,
-    Season,
-    SeasonCaptain,
-    SeasonStaff,
-    SquadListEntry,
-)
+from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.models import Person, Season
 from maccabipedia.domain.season_slug import season_slug
 from maccabipedia.domain.squad import MAX_SHIRT_NUMBER, POSITION_OF_CODE
+from maccabipedia.tables import (
+    CURRENT_SQUAD,
+    PROFILES,
+    SEASON_CAPTAINS,
+    SEASON_STAFF,
+    Table,
+)
 
 
 class Loader(Protocol):
-    """Reads one file with its model, reporting problems (``validate._load`` for the static dir)."""
+    """Reads one single-file table of a sport and counts its rows, reporting problems."""
 
-    def __call__[M: BaseModel](self, path: Path, model: type[M]) -> list[M]: ...
+    def __call__[M: BaseModel](self, table: Table[M], sport: Sport) -> list[M]: ...
 
 
 def _is_partial_date(value: str) -> bool:
@@ -39,20 +38,18 @@ def _is_partial_date(value: str) -> bool:
 
 def check(
     sport: Sport,
-    folder: Path,
     load: Loader,
     people: Sequence[Person],
     season_by_id: Mapping[int, Season],
     lineup_people: Mapping[str, Collection[int]],
     problems: list[str],
-) -> dict[str, int]:
-    """Validate the sport's squad tables; returns the row count per file.
+) -> None:
+    """Validate the sport's squad tables.
 
     ``lineup_people``: season file stem (``1976-77``) -> the IDs of the Maccabi people in that
     season's lineups.
     """
     person_by_id = {person.id: person for person in people}
-    counts: dict[str, int] = {}
 
     def person_ok(where: str, person_id: int) -> None:
         person = person_by_id.get(person_id)
@@ -61,8 +58,7 @@ def check(
         elif person.is_stub:
             problems.append(f"{where}: person {person_id} is an opponent's stub")
 
-    profiles: list[Profile] = load(folder / "profiles.json", Profile)
-    counts[f"{sport.value}/profiles.json"] = len(profiles)
+    profiles = load(PROFILES, sport)
     allowed = set(POSITION_OF_CODE[sport].values())
     texts = ("foreign_name", "birth_city", "birth_country")
     seen_people: set[int] = set()
@@ -100,20 +96,18 @@ def check(
     if [p.person_id for p in profiles] != sorted(p.person_id for p in profiles):
         problems.append(f"{sport.value} profiles.json: rows are not sorted by person_id")
 
-    current: list[SquadListEntry] = load(folder / "current_squad.json", SquadListEntry)
-    counts[f"{sport.value}/current_squad.json"] = len(current)
+    current = load(CURRENT_SQUAD, sport)
     if [entry.order for entry in current] != list(range(1, len(current) + 1)):
         problems.append(f"{sport.value} current_squad.json: the order is not 1..n")
     for entry in current:
         if entry.person_id is not None:
             person_ok(f"{sport.value} current_squad.json {entry.order}", entry.person_id)
 
-    if sport not in HAS_SEASON_TEXT:
-        return counts
+    if sport not in SEASON_CAPTAINS.sports:
+        return
 
     stems = {season.id: season_slug(season.label) for season in season_by_id.values()}
-    captains: list[SeasonCaptain] = load(folder / "season_captains.json", SeasonCaptain)
-    counts[f"{sport.value}/season_captains.json"] = len(captains)
+    captains = load(SEASON_CAPTAINS, sport)
     keys = [(c.season_id, c.person_id) for c in captains]
     if keys != sorted(set(keys)):
         problems.append(f"{sport.value} season_captains.json: rows are not sorted and unique")
@@ -126,8 +120,7 @@ def check(
         if captain.person_id not in lineup_people.get(stems[captain.season_id], ()):
             problems.append(f"{where}: person {captain.person_id} is not in the season's lineups")
 
-    staff: list[SeasonStaff] = load(folder / "season_staff.json", SeasonStaff)
-    counts[f"{sport.value}/season_staff.json"] = len(staff)
+    staff = load(SEASON_STAFF, sport)
     lines: dict[int, list[int]] = {}
     for member in staff:
         where = f"{sport.value} season_staff.json season {member.season_id} line {member.line}"
@@ -145,4 +138,3 @@ def check(
     for season_id, numbers in lines.items():
         if numbers != list(range(1, len(numbers) + 1)):
             problems.append(f"{sport.value} season_staff.json season {season_id}: lines not 1..n")
-    return counts

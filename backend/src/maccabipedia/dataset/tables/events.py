@@ -1,10 +1,9 @@
 """The ``football/events/<season>.json`` tables: goals, assists, cards, substitutions."""
 
 from collections.abc import Callable, Sequence
-from typing import cast
 
 from maccabipedia.dataset.tables.player_rows import EventDraft
-from maccabipedia.domain.models import EventHow, EventName, FootballEvent
+from maccabipedia.domain.models import FootballEvent
 
 
 def rows(drafts: Sequence[EventDraft], game_id: Callable[[int], int]) -> list[FootballEvent]:
@@ -13,8 +12,8 @@ def rows(drafts: Sequence[EventDraft], game_id: Callable[[int], int]) -> list[Fo
         FootballEvent(
             game_id=game_id(draft.page_id),
             line=draft.line,
-            event=cast(EventName, draft.event),
-            how=cast(EventHow | None, draft.how),
+            event=draft.event,
+            how=draft.how,
             minute=draft.minute,
         )
         for draft in drafts

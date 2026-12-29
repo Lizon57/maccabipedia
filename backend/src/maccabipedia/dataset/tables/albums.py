@@ -31,6 +31,7 @@ from maccabipedia.dataset.ids import IdRegistry, person_key
 from maccabipedia.dataset.tables.common import Row
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import PlayerAlbum
+from maccabipedia.tables import ALBUMS, file_name
 from maccabipedia.text.names import canonical_text, match_key
 
 __all__ = ["ALBUMS_TABLE", "AlbumDraft", "AlbumParts", "collect", "rows"]
@@ -164,7 +165,7 @@ def _all(parts: AlbumParts) -> list[AlbumDraft]:
 def rows(parts: AlbumParts, registry: IdRegistry) -> dict[str, Sequence[PlayerAlbum]]:
     """``<sport>/albums.json`` of every sport, by person ID; an empty list when it has none."""
     return {
-        f"{sport.value}/albums.json": sorted(
+        file_name(ALBUMS, sport): sorted(
             (
                 PlayerAlbum(
                     person_id=registry.id_of(draft.person_key),

@@ -93,8 +93,9 @@ def _is_key(candidate: str) -> bool:
     return bool(key) and len(key) <= 40 and not re.search(r"[\[\]{}<>/|:]", key)
 
 
-def templates(text: str) -> list[Template]:
-    """Every top-level template of the text, in order. An unclosed ``{{`` ends the list."""
+def templates(text: str, warn: Warn | None = None) -> list[Template]:
+    """Every top-level template of the text, in order. One that never closes (an unbalanced
+    ``{{`` or ``[[``) ends the list, and ``warn`` is told."""
     found: list[Template] = []
     index = 0
     while (start := text.find("{{", index)) != -1:
@@ -123,6 +124,8 @@ def templates(text: str) -> list[Template]:
                 buffer.append(text[position])
                 position += 1
         if end == -1:
+            if warn is not None:
+                warn("an unclosed template, nothing from it on is read")
             break
         positional: list[str] = []
         named: dict[str, str] = {}

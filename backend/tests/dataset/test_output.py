@@ -12,7 +12,7 @@ from typing import Any
 
 import pytest
 
-from maccabipedia.api.store.static import StaticStore
+from maccabipedia.api.store.store import load_store
 from maccabipedia.dataset import build, output, validate
 from maccabipedia.falls import HALF, compare
 from maccabipedia.static_files import CheckError
@@ -152,7 +152,7 @@ def test_a_crash_between_the_renames_leaves_no_static_and_the_next_build_puts_it
     assert calls == ["static", "static.new"]
     assert folders(data_dir) == {"raw", "static.old", "static.new", "ids.json", "ids.json.new"}
     with pytest.raises(CheckError, match=r"missing \(run `mp-data build`\)"):
-        StaticStore.load(data_dir)  # the API refuses to start and says what to run
+        load_store(data_dir)  # the API refuses to start and says what to run
     monkeypatch.undo()
     report = rebuild_reaches_the_reference(data_dir, reference)
     assert any("put back" in warning for warning in report.warnings)
@@ -337,6 +337,18 @@ def test_a_dry_run_lists_a_fall_as_a_warning(
     assert any("season pages fell" in warning for warning in report.warnings)
 
 
+def test_a_season_table_left_with_no_file_stops_the_build(data_dir: Path) -> None:
+    build.build(data_dir)
+    path = data_dir / "static" / "manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    manifest["row_counts"]["volleyball/player_lines/1976-77.json"] = 3  # the last build had them
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    before = tree(data_dir)
+    with pytest.raises(build.BuildError, match="volleyball player_lines: no file at all"):
+        build.build(data_dir)
+    assert tree(data_dir) == before
+
+
 # --- games and lineups against the last build (T72) -----------------------------------------
 
 
@@ -399,7 +411,7 @@ def test_lineups_keep_ninety_percent_and_games_keep_all(tmp_path: Path) -> None:
         "football/lineups/2000-01.json": 20,
         "football/lineups/2001-02.json": 20,
         "football/lineups/2002-03.json": 20,
-        "football/events/2000-01.json": 99,  # not counted here
+        "football/events/2000-01.json": 99,  # its rows are not counted, only that there are files
     }
     (static / "manifest.json").write_text(json.dumps({"row_counts": old}), encoding="utf-8")
     report = build.BuildReport(
@@ -408,6 +420,7 @@ def test_lineups_keep_ninety_percent_and_games_keep_all(tmp_path: Path) -> None:
             "football/lineups/2000-01.json": 18,  # 90%: kept, a note
             "football/lineups/2001-02.json": 17,  # under 90%: a fall
             "football/lineups/2002-03.json": 25,
+            "football/events/2000-01.json": 1,
         }
     )
     assert build._data_falls(static, static, report) == [

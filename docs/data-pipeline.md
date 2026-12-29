@@ -39,7 +39,7 @@ Everything else in `data/` is committed. Commands: `backend/CLAUDE.md`. `--data-
   - Blank `HomeAway` is null (22 football games, 1923-1943); any other unknown value is refused.
   - Hour typos (`21"00`, `2000`) are read as meant, with a warning. A game date over a year outside its season's years is refused; within a year, a warning. Seasons sort by first year, then last (`1955` before `1955/56`).
   - A volleyball player row with no name, number or points is dropped with a warning; nameless with a value is refused. Goals of type 13 (disallowed) are not stored, like type 8.
-  - A competition with no unique wiki row refuses its games and title entries, except `OWN_ROWS` (`tables/competitions.py`, D151): a unique wiki row always wins, two or more are still a refusal. The four flags of **every** lookup row are checked, used or not.
+  - A competition with no unique wiki row refuses its games and title entries, except `OWN_ROWS` (D151): a unique wiki row always wins, two or more are still a refusal. The four flags of **every** lookup row are checked, used or not.
   - Achievements: `edition` (`1966/67`) is the entry's own `Season` when it differs from its page's label; key `(season, competition, edition)`; a repeat without an edition is allowed only on a season page over two years (football 1966/68, basketball 1958/60). A season with titles and no games (football 1937/38, 1943; volleyball 1972/73, 1985/86) is kept.
   - Volleyball's lookup keeps its name in `CurrentName`.
   - Names: invisible direction and zero-width marks are stripped in `canonical_text` and in the web's twin `searchKey` (one person was two); of the spellings of one `match_key` the shown name has the most quotes and geresh (a tie: the first met, T28).
@@ -79,7 +79,7 @@ The row shapes are the Pydantic models in `domain/models.py`. What the code cann
 
 - One ID space for all kinds and sports, so an ID alone names a record (URLs, the future `entities.id`). The registry returns an existing ID; new keys get the next IDs in sorted key order, so the result does not depend on file order.
 - IDs are never changed or reused. Commit `ids.json` with the data.
-- Names across renames (T11, D140): `teams`, `competitions`, `venues` rows carry `group_id`, teams also `group_name`. Clubs group by the lookups' `CanonicalName`, competitions by `CurrentName` (their `_pageID` is one shared list page), per sport; venues by `SAME_VENUE` in `tables/groups.py` (the lookups group none; the bare `בת ים`, `יבנה`, `פתח תקווה`, `רחובות` are volleyball halls, so out). Lookup rows that disagree: no group, a warning. Mergers are grouped as the wiki does.
+- Names across renames (T11, D140): `teams`, `competitions`, `venues` rows carry `group_id`, teams also `group_name`. Clubs group by the lookups' `CanonicalName`, competitions by `CurrentName` (their `_pageID` is one shared list page), per sport; venues by `SAME_VENUE` (the lookups group none; the bare `בת ים`, `יבנה`, `פתח תקווה`, `רחובות` are volleyball halls, so out). Lookup rows that disagree: no group, a warning. Mergers are grouped as the wiki does.
 
 ## Adding a season
 
@@ -107,11 +107,11 @@ The row shapes are the Pydantic models in `domain/models.py`. What the code cann
 
 ## Season titles (D83)
 
-Every shelf rule is in `domain/shelf.py`, the one filter and order for every store (`api.md`). Order is a fact of the competition (`shelf_rank`): it reproduces the written order on all 226 season pages with `|הישגים=`; Cargo row order does not (volleyball 1991/92). Won is the result exactly `זכיה`, the only won word on the wiki; empty and `לא ידוע` are null; a league is the wiki's `League` flag.
+Every shelf rule is in `domain/shelf.py`; the order is the list `corrections/shelf_order.py`. Order is a fact of the competition (`shelf_rank`): it reproduces the written order on all 226 season pages with `|הישגים=`; Cargo row order does not (volleyball 1991/92). Won is the result exactly `זכיה`, the only won word on the wiki; empty and `לא ידוע` are null; a league is the wiki's `League` flag.
 
 - The build **stops**, listing all problems, on: a competition with no unique lookup row (its official flag is unknown, never guessed); an official competition not in `SHELF_ORDER`; a ranked competition that is not official; a result that looks like a title but is not `זכיה` (contains `זכי`, `אליפות`, `אלוף`, or is `מקום 1`); a season that differs from the file's; the same competition twice in a season (unless it has an `edition`, or the page covers over two years: D100).
 
 ## Quality gate
 
 - `build` and `check` run the row rules in `dataset/validate.py`; the files on disk must be exactly the manifest's `file_sha256` keys (an extra file fails). `build` also checks the result against `ResultOpt`. The field order is guarded by the hash and `test_static_up_to_date.py`, not by `check`.
-- **What the API start covers (D112):** `mp-api serve` runs only the manifest part (`static_files.check_files`: manifest, format version, every file's hash) and then parses each file with its model; the row rules are `build`'s and CI's `mp-data check`. A single-file table missing from both disk and manifest is refused; a season file or folder missing from both is not noticed, so adding a table raises `FORMAT_VERSION` (`conventions.md`).
+- **What the API start covers (D112):** `mp-api serve` runs only the manifest part (`tables.check_files`: manifest, format version, every file's hash, every table's files) and then parses each file with its model; the row rules are `build`'s and CI's `mp-data check`. **One season file** missing from both disk and manifest is not noticed; a missing single file, a season table with no file and a file no table names are refused, by `mp-data check` too. Adding a table still raises `FORMAT_VERSION` (`conventions.md`).

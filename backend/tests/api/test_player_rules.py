@@ -1,9 +1,9 @@
-"""`api/player.py` over small hand-made careers (T29): the rules the sample cannot reach."""
+"""`api/pages/player.py` over small hand-made careers (T29): the rules the sample cannot reach."""
 
 from datetime import date, timedelta
 
-from maccabipedia.api.assemble import Refs
-from maccabipedia.api.player import SportView, build_player, player_appearances
+from maccabipedia.api.pages.player import PlayerRows, build_player, player_appearances
+from maccabipedia.api.parts.facts import Refs
 from maccabipedia.domain.appearances import Found
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.known import BoxscoreRows
@@ -18,6 +18,7 @@ from maccabipedia.domain.models import (
     Venue,
 )
 from maccabipedia.domain.season_slug import season_years
+from tests.api.facts import facts_of
 from tests.dataset.helpers import found_of, make_game
 
 PLAYER = 1
@@ -86,11 +87,11 @@ def career(captain_games: dict[int, int]) -> tuple[list[Game], dict[int, Boxscor
     return games, boxes
 
 
-def view(found: Found, stored: dict[str, set[int]]) -> SportView:
-    return SportView(
-        refs=REFS,
-        found=found,
-        profiles={},
+def rows_of(games: list[Game], found: Found, stored: dict[int, set[int]]) -> PlayerRows:
+    return PlayerRows(
+        facts=facts_of(refs=REFS, found=found, pages={PLAYER}),
+        person=PERSON,
+        official_games=games,
         known_seasons={season_years(s.label) for s in SEASONS.values()},
         shelves={
             1: [
@@ -105,23 +106,16 @@ def view(found: Found, stored: dict[str, set[int]]) -> SportView:
             ]
         },
         captains=stored,
-        pages={PLAYER},
+        songs=[],
+        album=None,
     )
 
 
 def test_a_captain_is_the_season_pages_or_a_lineup_captain_in_more_than_five_games() -> None:
     games, boxes = career({1: 6, 2: 5, 3: 0})
-    stored = {"2022-23": {PLAYER}}  # the third season's page names him; the first has 6 games
+    stored = {3: {PLAYER}}  # the third season's page names him; the first has 6 games
     found = found_of(Sport.FOOTBALL, games, boxes)
-    page = build_player(
-        Sport.FOOTBALL,
-        PERSON,
-        player_appearances(PLAYER, games, found),
-        view(found, stored),
-        [],
-        None,
-    )
-    assert page is not None
+    page = build_player(rows_of(games, found, stored), player_appearances(PLAYER, games, found))
     seasons = [s for period in page.periods for s in period.seasons]
     # 6 captain games: yes; 5: no (the rule is "more than 5"); 0 but on the page: yes
     assert [(s.season.label, s.captain) for s in seasons] == [
@@ -137,11 +131,6 @@ def test_a_captain_is_the_season_pages_or_a_lineup_captain_in_more_than_five_gam
     plain_games, plain_boxes = career({1: 5, 2: 5, 3: 0})
     plain = found_of(Sport.FOOTBALL, plain_games, plain_boxes)
     nobody = build_player(
-        Sport.FOOTBALL,
-        PERSON,
-        player_appearances(PLAYER, plain_games, plain),
-        view(plain, {}),
-        [],
-        None,
+        rows_of(plain_games, plain, {}), player_appearances(PLAYER, plain_games, plain)
     )
-    assert nobody is not None and not nobody.captain
+    assert not nobody.captain

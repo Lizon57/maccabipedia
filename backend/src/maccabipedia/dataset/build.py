@@ -54,8 +54,9 @@ from maccabipedia.dataset.tables import (
 )
 from maccabipedia.dataset.tables.common import (
     SPORT_ORDER,
-    TABLES,
+    WIKI_TABLES,
     Lookup,
+    Lookups,
     RawFile,
     Row,
     page_id_of,
@@ -66,6 +67,17 @@ from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.season_slug import season_slug
 from maccabipedia.falls import ANY_LOSS, HALF, NINETY, compare
 from maccabipedia.static_files import FORMAT_VERSION, CheckError
+from maccabipedia.tables import (
+    ACHIEVEMENTS,
+    COMPETITIONS,
+    GAMES,
+    LINEUPS,
+    SEASONS,
+    TABLES,
+    TEAMS,
+    VENUES,
+    file_name,
+)
 from maccabipedia.text.names import match_key
 
 
@@ -206,7 +218,7 @@ class _Drafts:
 def _collect_drafts(
     decoded: dict[Sport, list[DecodedGame]],
     entries: dict[Sport, list[achievements.AchievementDraft]],
-    lookups: Mapping[Sport, tuple[Lookup, Lookup, Lookup]],
+    lookups: Mapping[Sport, Lookups],
     game_seasons: dict[Sport, set[str]],
     problems: list[str],
 ) -> _Drafts:
@@ -338,22 +350,20 @@ def _ids_and_models(
 
     # Phase 3: models, written in a fixed order.
     outputs: dict[str, Sequence[BaseModel]] = {}
-    outputs["seasons.json"] = seasons.rows(season_labels, registry)
-    outputs["venues.json"] = venues.rows(venue_names, registry)
+    outputs[file_name(SEASONS)] = seasons.rows(season_labels, registry)
+    outputs[file_name(VENUES)] = venues.rows(venue_names, registry)
     for sport in SPORT_ORDER:
-        outputs[f"{sport.value}/teams.json"] = teams.rows(
+        outputs[file_name(TEAMS, sport)] = teams.rows(
             sport, team_drafts[sport], registry, decoded[sport]
         )
-        outputs[f"{sport.value}/competitions.json"] = competitions.rows(
+        outputs[file_name(COMPETITIONS, sport)] = competitions.rows(
             sport, competition_drafts[sport], registry
         )
-        outputs[f"{sport.value}/achievements.json"] = achievements.rows(
-            sport, entries[sport], registry
-        )
+        outputs[file_name(ACHIEVEMENTS, sport)] = achievements.rows(sport, entries[sport], registry)
         for label, season_games in games.rows_by_season(
             sport, decoded[sport], registry, stages.title_parts.page_ids[sport]
         ).items():
-            outputs[f"{sport.value}/games/{season_slug(label)}.json"] = sorted(
+            outputs[file_name(GAMES, sport, season_slug(label))] = sorted(
                 season_games, key=lambda g: (g.played_on, g.id)
             )
 
@@ -364,22 +374,20 @@ def _ids_and_models(
     return registry, outputs
 
 
-def _read_lookups(
-    raw_files: Sequence[RawFile], problems: list[str]
-) -> dict[Sport, tuple[Lookup, Lookup, Lookup]]:
+def _read_lookups(raw_files: Sequence[RawFile], problems: list[str]) -> dict[Sport, Lookups]:
     """Each sport's opponents, venues and competitions; a sport with a table missing is left out."""
-    lookups: dict[Sport, tuple[Lookup, Lookup, Lookup]] = {}
-    for sport, config in TABLES.items():
+    lookups: dict[Sport, Lookups] = {}
+    for sport, config in WIKI_TABLES.items():
         opp_table, std_table, comp_table = config.lookup_tables
         by_table = {f.table: f for f in raw_files if f.sport == sport and f.season is None}
         missing = [t for t in (opp_table, std_table, comp_table) if t not in by_table]
         if missing:
             problems.append(f"{sport.value}: lookup tables missing from the manifest: {missing}")
             continue
-        lookups[sport] = (
-            Lookup(by_table[opp_table].rows),
-            venues.lookup(sport, by_table[std_table].rows),
-            Lookup(by_table[comp_table].rows),
+        lookups[sport] = Lookups(
+            opponents=Lookup(by_table[opp_table].rows),
+            venues=venues.lookup(sport, by_table[std_table].rows),
+            competitions=Lookup(by_table[comp_table].rows),
         )
     return lookups
 
@@ -428,7 +436,7 @@ def _game_seasons(raw_files: Sequence[RawFile]) -> dict[Sport, set[str]]:
             if f.rows
             and f.sport == sport
             and f.season is not None
-            and f.table == TABLES[sport].games_table
+            and f.table == WIKI_TABLES[sport].games_table
         }
         for sport in SPORT_ORDER
     }
@@ -439,7 +447,7 @@ def _season_tables(
     decoded: Mapping[Sport, Sequence[DecodedGame]],
     entries: Mapping[Sport, Sequence[achievements.AchievementDraft]],
     drafts: _Drafts,
-    lookups: Mapping[Sport, tuple[Lookup, Lookup, Lookup]],
+    lookups: Mapping[Sport, Lookups],
     problems: list[str],
 ) -> season_tables.TableParts:
     """T78: the season tables, for the seasons that have a page and the competitions that played in
@@ -459,16 +467,18 @@ def _season_tables(
         ]:
             seasons[sport].add(label)
             played_in[sport].setdefault(match_key(name), set()).add(label)
-    parts = season_tables.collect(
-        table_rows,
-        seasons,
-        drafts.competitions,
-        played_in,
-        drafts.teams,
-        {sport: lookups[sport][0] if sport in lookups else Lookup([]) for sport in SPORT_ORDER},
-        met,
-        problems,
+    lookups_of_tables = season_tables.TableLookups(
+        seasons=seasons,
+        competitions=drafts.competitions,
+        competition_seasons=played_in,
+        teams=drafts.teams,
+        opponents={
+            sport: lookups[sport].opponents if sport in lookups else Lookup([])
+            for sport in SPORT_ORDER
+        },
+        met=met,
     )
+    parts = season_tables.collect(table_rows, lookups_of_tables, problems)
     names, rows = season_tables.unmatched_names(parts)
     if rows:
         parts.warnings.append(
@@ -668,8 +678,9 @@ def _album_falls(static: Path, new: Path, report: BuildReport) -> list[str]:
 def _data_falls(static: Path, new: Path, report: BuildReport) -> list[str]:
     """Games and lineups per sport and season against the data being replaced (T72): a game lost
     in any season, or a season's lineups under 90%; a raw manifest that lists a season's games
-    but not its players would build without a word otherwise. Also each sport's items under 90%
-    (T57) and the album numbers (T51)."""
+    but not its players would build without a word otherwise. Also a season table that had files
+    and has none (the API would not start), each sport's items under 90% (T57) and the album
+    numbers (T51)."""
     old, unreadable = output.old_row_counts(static)
     if unreadable:
         report.warnings.append(unreadable)
@@ -678,8 +689,8 @@ def _data_falls(static: Path, new: Path, report: BuildReport) -> list[str]:
         return []
     lines: list[str] = []
     for folder, unit, keep in (
-        ("games", "games", ANY_LOSS),
-        ("lineups", "lineups", NINETY),
+        (GAMES.name, "games", ANY_LOSS),
+        (LINEUPS.name, "lineups", NINETY),
     ):
         before, now = (
             {
@@ -692,6 +703,12 @@ def _data_falls(static: Path, new: Path, report: BuildReport) -> list[str]:
         falls, notes = compare(before, now, keep, unit)
         lines.extend(falls)
         report.notes.extend(f"smaller than the last build: {line}" for line in notes)
+    for table in TABLES:
+        for sport in table.sports if table.per_season else ():
+            prefix = f"{sport.value}/{table.name}/"
+            had = sum(name.startswith(prefix) for name in old)
+            if had and not any(name.startswith(prefix) for name in report.row_counts):
+                lines.append(f"{sport.value} {table.name}: no file at all (was {had})")
     return [*lines, *_item_falls(static, new, report), *_album_falls(static, new, report)]
 
 

@@ -15,6 +15,7 @@ from maccabipedia.dataset.tables.common import Row
 from maccabipedia.dataset.tables.people import People, key_of
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import SquadListEntry
+from maccabipedia.tables import CURRENT_SQUAD, file_name
 from maccabipedia.text.wikitext import name_list
 
 TABLE = CURRENT_SQUADS_TABLE
@@ -79,7 +80,7 @@ def collect(
 def rows(found: SquadLists, registry: IdRegistry) -> dict[str, list[SquadListEntry]]:
     """``<sport>/current_squad.json`` of every sport."""
     return {
-        f"{sport.value}/current_squad.json": [
+        file_name(CURRENT_SQUAD, sport): [
             SquadListEntry(
                 order=order, name=name, person_id=None if key is None else registry.id_of(key)
             )

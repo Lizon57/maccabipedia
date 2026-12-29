@@ -172,6 +172,16 @@ def test_the_tags_of_a_comment_are_not_read() -> None:
     assert found(collect("poster", [row])[0]) == [("poster", ("2001/02",), (), [10])]
 
 
+def test_a_file_page_with_an_unclosed_template_is_a_warning() -> None:
+    row = file_row(10, "כרזת משחק כדורגל 05-12-2001.jpg", "{{תיוג|הערה=[[א|משחק=משחק:2}}")
+    parts, problems = collect("poster", [row])
+    assert not problems
+    assert (
+        "10: קובץ:כרזת משחק כדורגל 05-12-2001.jpg: an unclosed template, nothing from it on is read"
+        in parts.warnings
+    )
+
+
 def test_the_kinds_own_tag_wins_over_the_media_tag_which_is_the_fallback() -> None:
     both = (
         "{{תיוג תוכניית משחק\n|משחק=משחק:A\n}}\n{{תיוג שחקנים\n|שחקן1=x\n}}\n"

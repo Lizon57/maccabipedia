@@ -1,11 +1,11 @@
-"""`api/squad.py` over small hand-made seasons (T30): every rule the season page relies on."""
+"""`api/parts/squad.py` over small hand-made seasons (T30): every rule the season page relies on."""
 
 import json
 from collections.abc import Container, Mapping, Sequence
 from datetime import date, timedelta
 from typing import Any
 
-from maccabipedia.api.squad import build_squad
+from maccabipedia.api.parts.squad import build_squad
 from maccabipedia.domain.enums import Position, Sport
 from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import (
@@ -17,6 +17,7 @@ from maccabipedia.domain.models import (
     Profile,
     SeasonStaff,
 )
+from tests.api.facts import facts_of
 from tests.dataset.helpers import found_of, make_game
 
 KEEPER, STRIKER, DEFENDER, BENCH, UNKNOWN = 1, 2, 3, 4, 5
@@ -73,7 +74,10 @@ def squad_of(
     pages: Container[int] = frozenset(),
 ) -> Any:
     found = found_of(sport, games, boxes)
-    return build_squad(sport, games, boxes, found, {}, profiles or {}, (), staff, PEOPLE, pages)
+    facts = facts_of(
+        sport, boxes=boxes, found=found, profiles=profiles or {}, people=PEOPLE, pages=pages
+    )
+    return build_squad(facts, games, (), staff)
 
 
 def football_season() -> tuple[list[Game], dict[int, BoxscoreRows]]:

@@ -1,15 +1,16 @@
 """Dataset rows + rules -> response models. Store-agnostic and pure (D65).
 
-Every store (static today, Postgres later) fills a `Refs` and calls these functions, so the
+Every store (static today, Postgres later) fills a `facts.Refs` and calls these functions, so the
 derived facts (result, shown score, record) and the enum names are built in one place: every
 table from an enum member to the name the API gives it is here, each from `enums.names`.
 A reference missing from `Refs` raises `KeyError`: the build and CI (`mp-data check`)
 guarantee it cannot happen, the start does not, so it is a bug, not a 404.
 """
 
-from collections.abc import Container, Iterable, Mapping
+from collections.abc import Container, Iterable
 from dataclasses import dataclass
 
+from maccabipedia.api.parts.facts import Refs, SportFacts
 from maccabipedia.api.schemas.common import (
     AwardedName,
     CompetitionRef,
@@ -43,7 +44,7 @@ from maccabipedia.domain.enums import (
     names,
 )
 from maccabipedia.domain.models import Achievement as AchievementRow
-from maccabipedia.domain.models import Competition, Game, Person, Season, Team, Venue
+from maccabipedia.domain.models import Competition, Game, Person, Profile, Season, Team
 from maccabipedia.domain.season_slug import season_slug
 from maccabipedia.text.names import is_placeholder_name
 
@@ -57,13 +58,20 @@ SONG_KIND_NAMES: dict[SongKind, SongKindName] = names(SongKind)
 
 
 @dataclass(frozen=True)
-class Refs:
-    """Lookups any store fills (dicts today, a join later)."""
+class ProfileMarks:
+    """The position and the three flags a profile gives; no profile gives none."""
 
-    seasons: Mapping[int, Season]
-    teams: Mapping[int, Team]  # this sport's
-    competitions: Mapping[int, Competition]  # this sport's
-    venues: Mapping[int, Venue]
+    position: PositionName | None
+    home_player: bool
+    naturalized: bool
+    foreign: bool
+
+
+def profile_marks(profile: Profile | None) -> ProfileMarks:
+    if profile is None:
+        return ProfileMarks(None, False, False, False)
+    position = None if profile.position is None else POSITION_NAMES[profile.position]
+    return ProfileMarks(position, profile.home_player, profile.naturalized, profile.foreign)
 
 
 def person_ref(person: Person, pages: Container[int]) -> PersonRef:
@@ -141,31 +149,25 @@ def game_link(game: Game, refs: Refs) -> GameLink:
 
 
 def game_detail(
+    facts: SportFacts,
     game: Game,
-    sport: Sport,
-    refs: Refs,
     previous: Game | None,
-    next_game: Game | None,
-    boxscore: Boxscore | None = None,
-    opponent_has_page: bool = False,
+    following: Game | None,
+    box: Boxscore | None = None,
 ) -> GameDetail:
-    played = (
-        None
-        if game.score_maccabi is None or game.score_opponent is None
-        else Score(maccabi=game.score_maccabi, opponent=game.score_opponent)
-    )
+    sport, refs = facts.sport, facts.refs
     return GameDetail(
         **dict(game_summary(game, sport, refs)),
         sport=sport,
         season=season_ref(refs.seasons[game.season_id]),
         crowd=game.crowd,
-        played_score=played,
+        played_score=_score(rules.played_score(game)),
         wiki_page_id=game.wiki_page_id,
         wiki_page_name=game.wiki_page_name,
-        opponent_has_page=opponent_has_page,
+        opponent_has_page=refs.teams[game.opponent_id].group_id in facts.clubs,
         previous=None if previous is None else game_link(previous, refs),
-        next=None if next_game is None else game_link(next_game, refs),
-        boxscore=boxscore,
+        next=None if following is None else game_link(following, refs),
+        boxscore=box,
     )
 
 
@@ -187,9 +189,7 @@ def official_record(games: Iterable[Game], sport: Sport, refs: Refs) -> Record:
     with no shown score counts in `games` and `no_result` only; clean sheets follow
     `rules.is_clean_sheet`."""
     total = wins = draws = losses = no_result = scored = conceded = clean_sheets = 0
-    for game in games:
-        if not refs.competitions[game.competition_id].is_official:
-            continue
+    for game in rules.official_games(games, refs.competitions):
         total += 1
         result = rules.derive_result(game)
         if result is None:

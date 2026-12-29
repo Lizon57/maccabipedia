@@ -1,16 +1,20 @@
-"""`api/leaders.py` over small hand-made seasons (T42): kinds, ties, the unknown and the order."""
+"""`api/parts/leaders.py` over hand-made seasons (T42): kinds, ties, the unknown and the order."""
 
 from datetime import date, timedelta
 from typing import Any
 
-from maccabipedia.api.leaders import build_leaders as api_build_leaders
+from maccabipedia.api.parts.facts import Refs
+from maccabipedia.api.parts.leaders import build_leaders as api_build_leaders
 from maccabipedia.api.schemas.leaders import LeaderKind, Leaders
+from maccabipedia.api.store.store import Store
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import BasketballLine, Competition, FootballEvent, Lineup, Person
+from tests.api.facts import facts_of
 from tests.dataset.helpers import found_of, make_game
+from tests.sample import FRIENDLY_SCORER
 
-LEAGUE, CUP, INTERNATIONAL, SUPER_CUP, FRIENDLY = 1, 2, 3, 4, 5
+LEAGUE, CUP, INTERNATIONAL, SUPER_CUP = 1, 2, 3, 4
 NAMES = {1: "אבי", 2: "בני", 3: "גדי", 4: "דני", 5: "לא ידוע"}
 PEOPLE = {pid: Person(id=pid, name=n, is_stub=False, stub_sport=None) for pid, n in NAMES.items()}
 
@@ -37,7 +41,6 @@ COMPETITIONS = {
     CUP: competition(CUP, cup=True),
     INTERNATIONAL: competition(INTERNATIONAL, intl=True),
     SUPER_CUP: competition(SUPER_CUP),  # an official kind with no tab
-    FRIENDLY: competition(FRIENDLY, league=True, official=False),
 }
 
 
@@ -50,10 +53,13 @@ def build_leaders(
     pages: set[int],
     **kwargs: Any,
 ) -> Leaders | None:
-    """The opponent page's way (every list ranked); a test of the season page says `named_only`."""
+    """The opponent page's way (every list ranked); a test of the season page says `named_only`.
+    ``games`` are official ones, as the pages pass them."""
     found = found_of(sport, games, boxes)
     options = {"named_only": False, **kwargs}
-    return api_build_leaders(sport, games, competitions, boxes, found, people, pages, **options)
+    refs = Refs(seasons={}, teams={}, competitions=competitions, venues={})
+    facts = facts_of(sport, refs=refs, boxes=boxes, found=found, people=people, pages=pages)
+    return api_build_leaders(facts, games, **options)
 
 
 def game(game_id: int, competition_id: int) -> Any:
@@ -98,7 +104,7 @@ def rows_of(found: Leaders, kind_name: str, stat: str) -> list[tuple[int, int]]:
 
 
 def football() -> Leaders:
-    games = [game(1, LEAGUE), game(2, LEAGUE), game(3, CUP), game(4, SUPER_CUP), game(5, FRIENDLY)]
+    games = [game(1, LEAGUE), game(2, LEAGUE), game(3, CUP), game(4, SUPER_CUP)]
     boxes = {
         # 1: 1 and 2 start; 1 scores twice (one an own goal, nobody's) -> 1 goal
         1: BoxscoreRows(
@@ -114,20 +120,16 @@ def football() -> Leaders:
         3: BoxscoreRows(season_start=2000, lineups=[lineup(3, 1, 3)], events=[goal(3, 1)]),
         # 4 (super cup): 4 starts and scores: only in "all"
         4: BoxscoreRows(season_start=2000, lineups=[lineup(4, 1, 4)], events=[goal(4, 1)]),
-        # 5 (friendly): 4 scores, counted nowhere
-        5: BoxscoreRows(
-            season_start=2000, lineups=[lineup(5, 1, 4)], events=[goal(5, 1), goal(5, 1)]
-        ),
     }
     found = build_leaders(Sport.FOOTBALL, games, COMPETITIONS, boxes, PEOPLE, {1, 2, 3, 4})
     assert found is not None
     return found
 
 
-def test_kinds_are_all_then_those_with_games_and_the_friendly_is_nowhere() -> None:
+def test_kinds_are_all_then_those_with_games() -> None:
     found = football()
     assert [(k.kind, k.games) for k in found.kinds] == [("all", 4), ("league", 2), ("cup", 1)]
-    # the super cup's game is in "all" only (4 games), the friendly in no kind
+    # the super cup's game is in "all" only (4 games)
     assert rows_of(found, "all", "goals")[-1] == (4, 1)
 
 
@@ -154,15 +156,6 @@ def test_a_placeholder_is_left_out_and_people_are_named_once() -> None:
 def test_no_recorded_list_is_none() -> None:
     games = [game(1, LEAGUE)]
     assert build_leaders(Sport.FOOTBALL, games, COMPETITIONS, {}, PEOPLE, set()) is None
-    only_friendly = build_leaders(
-        Sport.FOOTBALL,
-        [game(5, FRIENDLY)],
-        COMPETITIONS,
-        {5: BoxscoreRows(season_start=2000, lineups=[lineup(5, 1, 1)])},
-        PEOPLE,
-        set(),
-    )
-    assert only_friendly is None
 
 
 def test_a_list_nobody_recorded_is_empty_and_says_so() -> None:
@@ -239,3 +232,21 @@ def test_a_season_names_nobody_in_a_list_recorded_in_under_80_percent_of_the_gam
     kept = build_leaders(Sport.FOOTBALL, games, COMPETITIONS, {1: boxes[1]}, PEOPLE, {1})
     assert kept is not None
     assert next(i for i in kind(kept, "all").lists if i.stat == "appearances").ranked
+
+
+def test_a_friendly_counts_in_no_leaders_and_no_career(sample_store: Store) -> None:
+    # Football 2021/22 of the sample: the friendlies 23837 and 23838 (`ידידותי` scores in them,
+    # his only games) and the official 23936 and 23940.
+    facts = sample_store.model.facts(Sport.FOOTBALL)
+    (scorer,) = [p.id for p in facts.people.values() if p.name == FRIENDLY_SCORER]
+    season = sample_store.season_games(Sport.FOOTBALL, "2021-22")
+    assert season is not None and season.leaders is not None and season.numbers is not None
+    assert len(season.games) == 4
+    assert [(k.kind, k.games) for k in season.leaders.kinds] == [("all", 2), ("international", 1)]
+    everything = season.numbers.kinds[0]
+    assert (everything.kind, everything.games) == ("all", 2)
+    assert [n.recorded for n in everything.numbers if n.name == "score"] == [2]
+    assert scorer not in {person.id for person in season.leaders.people}
+    # `sport_careers` is kept for the pages; a man with no page is in it too
+    careers = sample_store.model._data[Sport.FOOTBALL].careers
+    assert scorer not in careers.official_games

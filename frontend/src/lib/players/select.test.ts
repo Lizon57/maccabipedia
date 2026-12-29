@@ -12,7 +12,7 @@ const rows = [
   playerRow({ name: "א", games: 5, scored: 0, last_game: "1990-01-01", position: null }),
   playerRow({
     name: "ג'ון",
-    search: `${searchKey("ג'ון")}|john smith`,
+    search: `${searchKey("ג'ון")} john smith`,
     games: 9,
     scored: 4,
     decades: [1970, 1980],

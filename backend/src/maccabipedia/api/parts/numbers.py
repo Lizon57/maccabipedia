@@ -5,48 +5,39 @@ are in `domain/season_numbers.py`; the wins and the score come from `assemble.of
 so the "all" kind equals the hero's record.
 """
 
-from collections.abc import Mapping, Sequence
-from typing import cast
+from collections.abc import Sequence
 
-from maccabipedia.api import assemble
-from maccabipedia.api.assemble import Refs
-from maccabipedia.api.kinds import ALL, ORDER, kind_of
-from maccabipedia.api.schemas.numbers import NumberName, NumbersKind, SeasonNumber, SeasonNumbers
+from maccabipedia.api.parts import assemble
+from maccabipedia.api.parts.facts import SportFacts
+from maccabipedia.api.parts.kinds import ALL, ORDER, kind_of
+from maccabipedia.api.schemas.numbers import NumbersKind, SeasonNumber, SeasonNumbers
 from maccabipedia.domain import rules, season_numbers
-from maccabipedia.domain.enums import Sport
-from maccabipedia.domain.known import BoxscoreRows
-from maccabipedia.domain.models import Game, Period
+from maccabipedia.domain.models import Game
 
 
-def build_numbers(
-    sport: Sport,
-    games: Sequence[Game],
-    refs: Refs,
-    boxes: Mapping[int, BoxscoreRows],
-    periods: Mapping[int, Sequence[Period]],
-) -> SeasonNumbers | None:
-    """The numbers of the official ``games``; ``None`` when there is none (so no section)."""
-    official = [g for g in games if refs.competitions[g.competition_id].is_official]
-    if not official:
+def build_numbers(facts: SportFacts, official_games: Sequence[Game]) -> SeasonNumbers | None:
+    """The numbers of ``official_games``; ``None`` when there is none (so no section)."""
+    sport, refs = facts.sport, facts.refs
+    if not official_games:
         return None
-    by_kind: dict[str, list[Game]] = {ALL: official}
-    for game in official:
+    by_kind: dict[str, list[Game]] = {ALL: list(official_games)}
+    for game in official_games:
         kind = kind_of(refs.competitions[game.competition_id])
         if kind is not None:
             by_kind.setdefault(kind, []).append(game)
-    facts = {
+    of_games = {
         game.id: season_numbers.game_facts(
-            sport, game, boxes.get(game.id), periods.get(game.id, ())
+            sport, game, facts.boxes.get(game.id), facts.periods.get(game.id, ())
         )
-        for game in official
+        for game in official_games
     }
     tabs = {
-        kind: season_numbers.numbers_of(sport, len(of_kind), [facts[g.id] for g in of_kind])
+        kind: season_numbers.numbers_of(sport, len(of_kind), [of_games[g.id] for g in of_kind])
         for kind, of_kind in by_kind.items()
     }
     unrecorded, sparse = season_numbers.left_out(sport, tabs)
     hidden = {*unrecorded, *sparse}
-    draws = season_numbers.shows_draws(sport, [rules.derive_result(g) for g in official])
+    draws = season_numbers.shows_draws(sport, [rules.derive_result(g) for g in official_games])
     kinds: list[NumbersKind] = []
     for kind in ORDER:
         of_kind = by_kind.get(kind)
@@ -63,7 +54,7 @@ def build_numbers(
                 no_result=record.no_result,
                 numbers=[
                     SeasonNumber(
-                        name=cast(NumberName, number.name),
+                        name=number.name,
                         recorded=number.recorded,
                         total=number.total,
                         average=number.average,
@@ -77,6 +68,6 @@ def build_numbers(
         )
     return SeasonNumbers(
         kinds=kinds,
-        unrecorded=[cast(NumberName, name) for name in unrecorded],
-        sparse=[cast(NumberName, name) for name in sparse],
+        unrecorded=unrecorded,
+        sparse=sparse,
     )

@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from maccabipedia.dataset.ids import IdRegistry, competition_key, season_key
 from maccabipedia.dataset.tables.common import (
     SPORT_ORDER,
-    TABLES,
+    WIKI_TABLES,
     Lookup,
     RawFile,
     Row,
@@ -54,9 +54,9 @@ def by_sport(
         if raw_file.season is None:
             continue
         sport = raw_file.sport
-        if raw_file.table in (TABLES[sport].games_table, TABLES[sport].players_table):
+        if raw_file.table in (WIKI_TABLES[sport].games_table, WIKI_TABLES[sport].players_table):
             continue
-        if raw_file.table != TABLES[sport].achievements_table:
+        if raw_file.table != WIKI_TABLES[sport].achievements_table:
             problems.append(f"{raw_file.table}: a seasonal table the build does not know")
             continue
         for row in raw_file.rows:
@@ -143,7 +143,9 @@ def check(
                 "(add a lookup row on the wiki, an alias, or an OWN_ROWS row)"
             )
         elif draft.flags[3] and shelf.shelf_rank(sport, draft.name) is None:
-            found.append(f"{place}: official, but not in SHELF_ORDER (rank it in shelf.py)")
+            found.append(
+                f"{place}: official, but not in SHELF_ORDER (rank it in corrections/shelf_order.py)"
+            )
         if found:
             problems.extend(found)
             continue

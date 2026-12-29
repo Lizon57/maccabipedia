@@ -20,6 +20,7 @@ from maccabipedia.dataset.tables.common import SPORT_ORDER, RawFile, Row
 from maccabipedia.dataset.tables.game_rows import DecodedGame
 from maccabipedia.dataset.tables.people import key_of
 from maccabipedia.domain.enums import Sport
+from maccabipedia.tables import PROFILES, SEASON_CAPTAINS, SEASON_STAFF, file_name
 
 
 @dataclass
@@ -78,15 +79,15 @@ def rows(squad_parts: SquadParts, registry: IdRegistry) -> dict[str, Sequence[Ba
     outputs: dict[str, Sequence[BaseModel]] = {}
     season_ids = {label: registry.id_of(season_key(label)) for label in labels(squad_parts)}
     for sport in SPORT_ORDER:
-        outputs[f"{sport.value}/profiles.json"] = profiles.rows(
+        outputs[file_name(PROFILES, sport)] = profiles.rows(
             squad_parts.profiles.drafts[sport], registry
         )
-        if sport is Sport.FOOTBALL:
+        if sport not in SEASON_CAPTAINS.sports:
             continue
-        outputs[f"{sport.value}/season_captains.json"] = season_pages.captain_rows(
+        outputs[file_name(SEASON_CAPTAINS, sport)] = season_pages.captain_rows(
             squad_parts.texts.captains[sport], season_ids, registry
         )
-        outputs[f"{sport.value}/season_staff.json"] = season_pages.staff_rows(
+        outputs[file_name(SEASON_STAFF, sport)] = season_pages.staff_rows(
             squad_parts.texts.texts[sport], season_ids
         )
     outputs.update(current_squads.rows(squad_parts.current, registry))

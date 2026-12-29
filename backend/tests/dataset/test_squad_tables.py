@@ -10,10 +10,11 @@ from maccabipedia.cargo.config import SEASON_PAGES_TABLE
 from maccabipedia.dataset import build, validate, validate_squad
 from maccabipedia.dataset.tables import current_squads, profiles, season_pages
 from maccabipedia.dataset.tables import profiles as profiles_table
-from maccabipedia.dataset.tables.common import TABLES, RawFile
+from maccabipedia.dataset.tables.common import WIKI_TABLES, RawFile
 from maccabipedia.dataset.tables.people import People, key_of
 from maccabipedia.domain.enums import Foot, Position, Sport
 from maccabipedia.domain.models import Person, Profile, Season, SeasonCaptain, SeasonStaff
+from maccabipedia.tables import Table
 from maccabipedia.text.wikitext import name_list
 from tests.dataset.fixtures import boxscores as fx
 from tests.dataset.helpers import (
@@ -30,7 +31,7 @@ KEEPER, STRIKER, SUB = "דני כהן", "יוסי לוי", "אבי דהן"
 
 
 def profile_file(sport: Sport, rows: list[dict[str, Any]]) -> RawFile:
-    return RawFile(TABLES[sport].profiles_table, sport, None, [*rows])
+    return RawFile(WIKI_TABLES[sport].profiles_table, sport, None, [*rows])
 
 
 def known(*names: str, sport: Sport = Sport.FOOTBALL) -> dict[Sport, set[str]]:
@@ -48,7 +49,7 @@ def test_captains_are_read_from_one_or_two_parameters() -> None:
     assert season_pages.parse_captains("{{x\n|קפטנים=\n}}") == []
     assert season_pages.parse_captains("{{x\n|הישגים=א^ב\n}}") == []
     # a stand-in is no captain; stray spaces and a trailing comma do not matter
-    assert season_pages.parse_captains("|קפטן= אמיר גרינברג (המוסר) ,לא ידוע,") == [
+    assert season_pages.parse_captains("{{x|קפטן= אמיר גרינברג (המוסר) ,לא ידוע,}}") == [
         "אמיר גרינברג (המוסר)"
     ]
 
@@ -64,39 +65,8 @@ def test_a_value_on_several_lines_is_read_whole() -> None:
     ]
 
 
-def test_the_templates_closing_braces_are_no_part_of_the_value() -> None:
-    assert season_pages.parse_captains("{{x\n|קפטנים=א א, ב ב}}") == ["א א", "ב ב"]
-    assert season_pages.parse_captains("{{x\n|קפטנים=א א\nב ב\n}}") == ["א א", "ב ב"]
-    # a value with its own template keeps its braces
-    assert season_pages.parameter("|x={{t|1}}\n}}", ["x"]) == "{{t|1}}"
-
-
-def test_a_value_stops_at_the_template_end_even_with_text_after_it() -> None:
-    staff = "{{x\n|צוות מקצועי=אסף^מאמן}}\n[[קטגוריה:עונות]]"
-    assert season_pages.parse_staff(staff) == [("אסף", "מאמן")]
-    assert season_pages.parse_captains("{{x\n|קפטנים=א א, ב ב\n}}\ntext א") == ["א א", "ב ב"]
-    assert season_pages.parameter("{{x|k=v}}\nrest", ["k"]) is None  # not at a line start
-    assert season_pages.parameter("|k=v}}\nrest", ["k"]) == "v"
-
-
-def test_a_value_stops_at_an_indented_parameter_or_closing_braces() -> None:
-    text = "{{x\n|צוות מקצועי=אסף^מאמן\n |סגל=ב^שוער\n}}"
-    assert season_pages.parse_staff(text) == [("אסף", "מאמן")]
-    text = "{{x\n|צוות מקצועי=אסף^מאמן\n }}\nגל^שוער"
-    assert season_pages.parse_staff(text) == [("אסף", "מאמן")]
-
-
-def test_a_value_keeps_its_own_links_and_balanced_templates() -> None:
-    text = "{{x\n|k=[[a|b]] {{t|1}}\n{{u\n|p=2\n}} end\n|n=z\n}}"
-    assert season_pages.parameter(text, ["k"]) == "[[a|b]] {{t|1}}\n{{u\n|p=2\n}} end"
-    assert season_pages.parameter("|k=[[a|b]]}}\nrest", ["k"]) == "[[a|b]]"
-
-
 def test_an_empty_parameter_does_not_reach_into_the_next_line() -> None:
-    text = "{{x\n|צוות מקצועי=\n|סגל=א^ב\n}}"
-    assert season_pages.parse_staff(text) == []
-    assert season_pages.parameter(text, ["צוות מקצועי"]) == ""
-    assert season_pages.parameter("|צוות מקצועי=\n\n\n|סגל=א", ["צוות מקצועי"]) == ""
+    assert season_pages.parse_staff("{{x\n|צוות מקצועי=\n|סגל=א^ב\n}}") == []
 
 
 def test_a_digit_that_is_not_a_decimal_is_a_named_problem_not_a_crash() -> None:
@@ -108,17 +78,13 @@ def test_a_digit_that_is_not_a_decimal_is_a_named_problem_not_a_crash() -> None:
 
 def test_an_empty_parameter_does_not_hide_a_filled_one() -> None:
     # first empty, second filled
-    assert season_pages.parse_captains("|קפטן=\n|קפטנים=א א, ב ב") == ["א א", "ב ב"]
-    assert season_pages.parse_captains("|קפטנים=\n|קפטן=ג ג") == ["ג ג"]
-    # both filled: the first one wins
-    assert season_pages.parse_captains("|קפטן=ג ג\n|קפטנים=א א") == ["ג ג"]
+    assert season_pages.parse_captains("{{x|קפטן=\n|קפטנים=א א, ב ב}}") == ["א א", "ב ב"]
+    assert season_pages.parse_captains("{{x|קפטנים=\n|קפטן=ג ג}}") == ["ג ג"]
+    # both filled: the first name wins
+    assert season_pages.parse_captains("{{x|קפטן=ג ג\n|קפטנים=א א}}") == ["ג ג"]
     # both empty, or none
-    assert season_pages.parse_captains("|קפטן=\n|קפטנים=  \n") == []
-    assert season_pages.parse_captains("|סגל=") == []
-    # the same parameter twice, the first empty
-    assert season_pages.parse_staff("|צוות מקצועי=\n|צוות מקצועי=א^ב") == [("א", "ב")]
-    assert season_pages.parameter("|קפטן=\n", ["קפטן", "קפטנים"]) == ""
-    assert season_pages.parameter("|x=1", ["קפטן"]) is None
+    assert season_pages.parse_captains("{{x|קפטן=\n|קפטנים=  \n}}") == []
+    assert season_pages.parse_captains("{{x|סגל=}}") == []
 
 
 def test_staff_is_name_and_role_in_the_pages_order() -> None:
@@ -138,9 +104,23 @@ def test_staff_is_name_and_role_in_the_pages_order() -> None:
     assert season_pages.parse_staff("{{x\n|סגל=\n}}") == []
 
 
-def test_only_a_parameter_at_the_start_of_a_line_counts() -> None:
-    text = "{{x\n|תיאור=ראה |קפטן=שם אחר\n|קפטן=האמיתי\n}}"
-    assert season_pages.parse_captains(text) == ["האמיתי"]
+def test_a_parameter_written_twice_takes_the_last_value() -> None:
+    assert season_pages.parse_captains("{{x|קפטן=א א|קפטן=ב ב}}") == ["ב ב"]
+
+
+def test_a_season_page_with_an_unclosed_template_is_a_warning() -> None:
+    text = "{{x\n|הערה=[[א\n|קפטן=ב ב\n|צוות מקצועי=ג^מאמן\n}}"
+    row = {"_pageID": 5, "_pageName": "כדורסל:עונת 1976/77", "wikitext": text}
+    parts = season_pages.collect(
+        [RawFile(SEASON_PAGES_TABLE, Sport.BASKETBALL, None, [row])],
+        {sport: {"1976/77"} for sport in Sport},
+        {},
+        [],
+    )
+    assert parts.warnings == [
+        "5: basketball season page כדורסל:עונת 1976/77: an unclosed template, nothing from it "
+        "on is read"
+    ]
 
 
 def pages(sport: Sport, *rows: dict[str, Any]) -> list[RawFile]:
@@ -475,10 +455,10 @@ def run_check(
     seasons = {1: Season(id=1, label="1976/77", start_year=1976)}
     people = [person(1), person(2), person(3, stub=True)]
 
-    def load[M: BaseModel](path: Path, model: type[M]) -> list[M]:
-        return [row for row in tables.get(path.name, []) if isinstance(row, model)]
+    def load[M: BaseModel](table: Table[M], sport: Sport) -> list[M]:
+        return [row for row in tables.get(f"{table.name}.json", []) if isinstance(row, table.model)]
 
-    validate_squad.check(sport, Path("x"), load, people, seasons, lineup_people, problems)
+    validate_squad.check(sport, load, people, seasons, lineup_people, problems)
     return problems
 
 
@@ -549,22 +529,15 @@ def test_the_check_accepts_good_tables_and_finds_each_problem() -> None:
 
 
 def test_football_has_profiles_only() -> None:
-    counts = {"profiles.json": [profile_model(1, Position.DEFENDER, 1)]}
+    read: list[str] = []
     problems: list[str] = []
 
-    def load[M: BaseModel](path: Path, model: type[M]) -> list[M]:
-        return [row for row in counts.get(path.name, []) if isinstance(row, model)]
+    def load[M: BaseModel](table: Table[M], sport: Sport) -> list[M]:
+        read.append(table.name)
+        return []
 
-    result = validate_squad.check(
-        Sport.FOOTBALL,
-        Path("football"),
-        load,
-        [person(1)],
-        {},
-        {},
-        problems,
-    )
-    assert result == {"football/profiles.json": 1, "football/current_squad.json": 0}
+    validate_squad.check(Sport.FOOTBALL, load, [person(1)], {}, {}, problems)
+    assert read == ["profiles", "current_squad"]
     assert not problems
 
 
