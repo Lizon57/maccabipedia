@@ -1,6 +1,6 @@
 # Data pipeline
 
-Status: current. Python project in `backend/` (uv, package `maccabipedia`); the read API shares it (`api.md`). The wiki is only read, never written (D51). Single wiki sources (title games, songs, season tables, items, albums, current squads) and how to add one: `data-sources.md`.
+Status: current. Python project in `backend/` (uv, package `maccabipedia`); the read API shares it (`api.md`). The wiki is only read, never written (D51). Single wiki sources (title games, songs, season tables, items, albums, current squads, venue pages) and how to add one: `data-sources.md`.
 
 ## Folders
 
@@ -11,7 +11,7 @@ backend/src/maccabipedia/
 data/
   raw/cargo/                     manifest.json and the files below
     games/ achievements/ players/  {f,b,v}_<table>/<1976-77>.json
-    lookups/                     {f,b,v}_opponents, stadiums, competitions, profiles, title_games, songs; season_tables, albums, current_squads (one file each, no sport)
+    lookups/                     {f,b,v}_opponents, stadiums, competitions, profiles, title_games, songs; season_tables, albums, current_squads, venue_pages (one file each, no sport)
     season_pages/, items/        {b,v}_season_pages.json; ticket, poster, program, scarf
   chords/                        hand-written <wiki page id>.cho (`data-sources.md`); none yet
   ids.json                       the ID registry
@@ -45,7 +45,7 @@ Everything else in `data/` is committed. Commands: `backend/CLAUDE.md`. `--data-
   - Volleyball's lookup keeps its name in `CurrentName`.
   - Names: invisible direction and zero-width marks are stripped in `canonical_text` and in the web's twin `searchKey` (one person was two); of the spellings of one `match_key` the shown name has the most quotes and geresh (a tie: the first met, T28).
   - A shirt number above 99 is dropped with one warning per game and number.
-  - `validate_groups` also refuses a `group_name` that is no name in its group.
+  - `validate_groups` also refuses a team's `group_name` that is no name in its group, and a venue group whose rows disagree about the place.
 
 ## Raw snapshot
 
@@ -81,7 +81,16 @@ The row shapes are the Pydantic models in `domain/models.py`. What the code cann
 - One ID space for all kinds and sports, so an ID alone names a record (URLs, the future `entities.id`). The registry returns an existing ID; new keys get the next IDs in sorted key order, so the result does not depend on file order.
 - IDs are never changed or reused. Commit `ids.json` with the data.
 - **One place gives new IDs** (owner, 2026-12-29): the build on the owner's computer that is pushed to `main`. Two builds from different data would give one ID to two records, so any other build's `ids.json` is thrown away. A nightly import, when there is one, takes this role over whole.
-- Names across renames (T11, D140): `teams`, `competitions`, `venues` rows carry `group_id`, teams also `group_name`. Clubs group by the lookups' `CanonicalName`, competitions by `CurrentName` (their `_pageID` is one shared list page), per sport; venues by `SAME_VENUE` (the lookups group none; the bare `בת ים`, `יבנה`, `פתח תקווה`, `רחובות` are volleyball halls, so out). Lookup rows that disagree: no group, a warning. Mergers are grouped as the wiki does.
+- Names across renames (T11, D140): `teams`, `competitions`, `venues` rows carry `group_id`, teams and venues also `group_name`. Clubs group by the lookups' `CanonicalName`, competitions by `CurrentName` (their `_pageID` is one shared list page), per sport; venues by `SAME_VENUE` (the lookups group none; the first name of a line is the one shown, the owner's choice, even when no game uses it; the bare `בת ים`, `יבנה`, `פתח תקווה`, `רחובות` are volleyball halls, so out). Lookup rows that disagree: no group, a warning. Mergers are grouped as the wiki does.
+
+## Venue details (T146)
+
+City, country, opening year and seats in `venues.json`, from the venue pages (`data-sources.md`); the parser is `tables/venue_pages.py`.
+
+- **Matching:** the page title without the sport's namespace and a last `(מגרש)` / `(אולם)`; when that fits no venue, its `שם להצגה`, then `שם מלא`, never taking a venue that has a page of its own. Pages of one place (two sports, several names) are read together.
+- **No answer beats a doubtful one**, each with a warning: a detail on which the pages disagree is left out, and so is an opening year later than our first official game there.
+- A location that is not "city, country" is in `corrections/venue_places.py`; one word alone is a country when another page has it as one, else a city.
+- A page with no template is a refusal; pages that fit no venue are one warning.
 
 ## Adding a season
 

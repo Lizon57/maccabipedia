@@ -175,6 +175,15 @@ class FakeWiki:
             return Response(200, "application/json; charset=utf-8", json.dumps(reply).encode())
         if query.get("generator") == "allpages":  # api.php: the file pages of one kind of item
             return self._file_pages(query)
+        if query.get("cmtitle") in {sport.venues_category for sport in config.SPORTS}:
+            self.log.append({"kind": "category", "table": "venue_pages", "where": query["cmtitle"]})
+            first = 5000 + 10 * [s.venues_category for s in config.SPORTS].index(query["cmtitle"])
+            members = [
+                {"pageid": first + n, "ns": 0, "title": f"venue {first + n}", "type": "page"}
+                for n in (2, 1)  # not in `_pageID` order
+            ]
+            reply = {"batchcomplete": True, "query": {"categorymembers": members}}
+            return Response(200, "application/json; charset=utf-8", json.dumps(reply).encode())
         if query.get("list") == "categorymembers":  # api.php: a title games category
             self.log.append({"kind": "category", "table": "title_games", "where": query["cmtitle"]})
             members = [
@@ -201,6 +210,8 @@ class FakeWiki:
             ids = query["pageids"].split("|")
             is_table = int(ids[0]) in self.table_ids
             kind = "season_tables" if is_table else "songs"
+            if int(ids[0]) < 6000:
+                kind = "venue_pages"
             self.log.append({"kind": "pages", "table": kind, "where": query["pageids"]})
             song_pages = [
                 {
@@ -328,8 +339,8 @@ def test_all_takes_every_season_the_wiki_lists(tmp_path: Path) -> None:
     # a profiles table, a title games file, a songs file, and a season pages file for basketball
     # and volleyball
     assert (
-        len(paths) == 3 * (3 + 3 + 3 + 3 + 1 + 1 + 1) + 2 + 1 + 4 + 1 + 1
-    )  # + season tables, 4 item files, albums, squads
+        len(paths) == 3 * (3 + 3 + 3 + 3 + 1 + 1 + 1) + 2 + 1 + 4 + 1 + 1 + 1
+    )  # + season tables, 4 item files, albums, squads, venue pages
     assert "games/f_games/1937.json" in paths
     assert "games/f_games/1966-68.json" in paths
     assert "achievements/f_achievements/1943-44.json" in paths
@@ -391,7 +402,7 @@ def test_refresh_fetches_every_file_again(tmp_path: Path) -> None:
     snapshot.run(tmp_path, True, client_for(forced))
     again = {(r["table"], r["where"]) for r in forced.exports()}
     assert again == {(r["table"], r["where"]) for r in first.exports()}
-    assert len(manifest_of(tmp_path)["files"]) == 3 * 15 + 2 + 1 + 4 + 1 + 1
+    assert len(manifest_of(tmp_path)["files"]) == 3 * 15 + 2 + 1 + 4 + 1 + 1 + 1
 
 
 def test_every_file_is_compared_with_the_wikis_count(tmp_path: Path) -> None:
@@ -457,7 +468,7 @@ def test_the_manifest_is_saved_after_every_file_and_a_restart_does_not_refetch(
     assert not fetched_tables & {"Football_Games", "Achievements", "Games_Events"}
     assert "Basketball_Games" in fetched_tables
     full = {f["path"] for f in manifest_of(tmp_path)["files"]}
-    assert len(full) == 3 * 15 + 2 + 1 + 4 + 1 + 1
+    assert len(full) == 3 * 15 + 2 + 1 + 4 + 1 + 1 + 1
     assert finished < full
 
     again = FakeWiki()  # a third run: no season file is fetched
@@ -590,14 +601,14 @@ def test_title_games_are_one_file_a_sport_asked_for_on_every_run(
     assert entry["fields"] == ["_pageID", "_pageName"] and entry["rows"] == 2
     rows = json.loads((tmp_path / "raw" / "cargo" / entry["path"]).read_text(encoding="utf-8"))
     assert [row["_pageID"] for row in rows] == [7001, 7002]
-    assert [r["where"] for r in wiki.log if r["kind"] == "category"] == [
+    assert [r["where"] for r in wiki.log if r["table"] == "title_games"] == [
         f"קטגוריה:משחקי זכייה בתואר ({name})" for name in ("כדורגל", "כדורסל", "כדורעף")
     ]
     path = tmp_path / "raw" / "cargo" / "lookups" / "v_title_games.json"
     before = path.stat().st_mtime_ns
     again = FakeWiki()
     snapshot.run(tmp_path, False, client_for(again))
-    assert len([r for r in again.log if r["kind"] == "category"]) == 3
+    assert len([r for r in again.log if r["table"] == "title_games"]) == 3
     assert path.stat().st_mtime_ns == before  # not written: the same bytes
 
 
@@ -672,13 +683,14 @@ def test_a_song_list_that_misses_a_row_stops_the_export(tmp_path: Path) -> None:
 
 def tables_entry(data_dir: Path) -> dict[str, Any]:
     files = manifest_of(data_dir)["files"]
-    assert [f["path"] for f in files[-7:]] == [  # like a full run lists them: after every season
+    assert [f["path"] for f in files[-8:]] == [  # like a full run lists them: after every season
         "lookups/season_tables.json",
         *(item.file for item in config.ITEM_KINDS),
         "lookups/albums.json",
         "lookups/current_squads.json",
+        "lookups/venue_pages.json",
     ]
-    return files[-7]  # type: ignore[no-any-return]
+    return files[-8]  # type: ignore[no-any-return]
 
 
 def test_season_tables_are_one_file_of_the_template_pages_for_the_three_sports(
@@ -1083,11 +1095,12 @@ def test_only_items_puts_the_entries_after_the_season_tables_of_an_older_manifes
     for item in config.ITEM_KINDS:
         (tmp_path / "raw/cargo" / item.file).unlink()
     snapshot.run_only(tmp_path, "items", client_for(FakeWiki()))
-    assert [e["path"] for e in manifest_of(tmp_path)["files"][-7:]] == [
+    assert [e["path"] for e in manifest_of(tmp_path)["files"][-8:]] == [
         "lookups/season_tables.json",
         *(item.file for item in config.ITEM_KINDS),
         "lookups/albums.json",
         "lookups/current_squads.json",
+        "lookups/venue_pages.json",
     ]
 
 
@@ -1151,7 +1164,7 @@ def test_the_albums_are_one_file_of_the_two_kinds_of_category_and_nothing_else(
         {"_pageName": "קטגוריה:ב (כדורסל)/תמונות", "files": 3},
         {"_pageName": "קטגוריה:מדבקות וקלפים של א (כדורגל)", "files": 7},
     ]
-    assert [e["path"] for e in manifest_of(tmp_path)["files"]][-2] == "lookups/albums.json"
+    assert [e["path"] for e in manifest_of(tmp_path)["files"]][-3] == "lookups/albums.json"
     assert len([r for r in wiki.log if r["kind"] == "categories"]) == 3  # 6 categories, 2 a request
 
 
@@ -1201,11 +1214,12 @@ def test_only_items_keeps_the_albums_entry_last(tmp_path: Path) -> None:
     wiki.item_text = "v2"
     snapshot.run_only(tmp_path, "items", client_for(wiki))
     paths = [e["path"] for e in manifest_of(tmp_path)["files"]]
-    assert paths[-7:] == [
+    assert paths[-8:] == [
         "lookups/season_tables.json",
         *(item.file for item in config.ITEM_KINDS),
         "lookups/albums.json",
         "lookups/current_squads.json",
+        "lookups/venue_pages.json",
     ]
 
 
@@ -1304,8 +1318,8 @@ def test_a_source_added_to_the_list_is_fetched_and_listed_in_its_place(
     for sport in config.SPORTS:  # after the sport's own title games, before the next sport
         here = paths.index(f"lookups/{sport.prefix}_made_up.json")
         assert paths[here - 1] == sport.title_games_file
-    assert paths[-1] == "lookups/made_up_shared.json"  # after the squads
-    assert paths[-2] == config.CURRENT_SQUADS_FILE
+    assert paths[-1] == "lookups/made_up_shared.json"  # after the venue pages
+    assert paths[-2] == config.VENUE_PAGES_FILE
     entry = next(f for f in manifest_of(tmp_path)["files"] if f["path"] == paths[-1])
     assert (entry["query"], entry["fields"], entry["rows"]) == (
         "made up for lookups/made_up_shared.json",
@@ -1387,6 +1401,21 @@ def test_a_squad_list_that_cannot_be_read_stops_the_export(
     with pytest.raises(CargoError, match=message):
         snapshot.run(tmp_path, False, client_for(wiki))
     assert not (tmp_path / "raw/cargo/lookups/current_squads.json").exists()
+
+
+# --- venue pages (T146) ------------------------------------------------------------------------
+
+
+def test_only_venues_fetches_the_pages_of_the_three_categories(tmp_path: Path) -> None:
+    snapshot.run(tmp_path, False, client_for(FakeWiki()))
+    wiki = FakeWiki()
+    snapshot.run_only(tmp_path, "venues", client_for(wiki))
+    assert [(r["kind"], r["where"]) for r in wiki.log] == [
+        *(("category", sport.venues_category) for sport in config.SPORTS),
+        ("pages", "5001|5002|5011|5012|5021|5022"),
+    ]
+    rows = json.loads((tmp_path / "raw/cargo/lookups/venue_pages.json").read_text("utf-8"))
+    assert [row["_pageID"] for row in rows] == [5001, 5002, 5011, 5012, 5021, 5022]
 
 
 # --- the pages changed since the last export (T132) ------------------------------------------

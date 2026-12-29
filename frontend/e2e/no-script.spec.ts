@@ -108,6 +108,7 @@ test.describe("with scripts off", () => {
       for (const href of [
         "/seasons",
         "/opponents",
+        "/venues",
         "/players",
         "/songs",
         "/titles",

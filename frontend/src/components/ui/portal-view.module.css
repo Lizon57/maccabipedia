@@ -1,4 +1,4 @@
-/* The opponents portal under the banner (T58). */
+/* A portal under the banner: opponents (T58), venues (T146). */
 .page {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

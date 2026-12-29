@@ -27,9 +27,9 @@ from maccabipedia.api.store.store import Store
 from maccabipedia.domain import existence, rules
 from maccabipedia.domain.enums import Awarded, HomeAway, Penalties, Sport
 from maccabipedia.domain.known import BoxscoreRows
-from maccabipedia.domain.models import Competition, Game, Lineup, Person, Season, Team, Venue
+from maccabipedia.domain.models import Competition, Game, Lineup, Person, Season, Team
 from maccabipedia.text.names import UNKNOWN, match_key
-from tests.api.facts import facts_of
+from tests.api.facts import facts_of, venue_of
 from tests.dataset.helpers import found_of
 from tests.sample import (
     LONG_LIST_GAME,
@@ -76,7 +76,7 @@ REFS = Refs(
         22: _competition(22, "ידידות", 22, official=False),
         23: _competition(23, "גביע", 23),
     },
-    venues={30: Venue(id=30, name="בלומפילד", group_id=30)},
+    venues={30: venue_of(30, "בלומפילד")},
 )
 
 

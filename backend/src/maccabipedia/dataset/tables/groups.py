@@ -51,9 +51,14 @@ def competition_label(current_name: str | None, name: str) -> str:
 
 
 def venue_label(name: str) -> str:
-    """The group label of a venue: the full name of a ``SAME_VENUE`` pair, else its own."""
+    """The group label of a venue: the shown name of its ``SAME_VENUE`` line, else its own."""
+    return match_key(venue_name(name))
+
+
+def venue_name(name: str) -> str:
+    """The name to show for a venue: the first of its ``SAME_VENUE`` line, else its own."""
     key = match_key(name)
-    for bare, full in SAME_VENUE:
-        if key == match_key(bare):
-            return match_key(full)
-    return key
+    for names in SAME_VENUE:
+        if key in map(match_key, names):
+            return names[0]
+    return name

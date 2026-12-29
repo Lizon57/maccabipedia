@@ -18,7 +18,8 @@ from maccabipedia.api.parts.facts import Refs
 from maccabipedia.api.schemas.common import Collectibles
 from maccabipedia.api.store.store import Store
 from maccabipedia.domain.enums import Sport
-from maccabipedia.domain.models import Game, Item, Season, Team, Venue
+from maccabipedia.domain.models import Game, Item, Season, Team
+from tests.api.facts import venue_of
 from tests.dataset.helpers import make_game
 
 
@@ -41,7 +42,7 @@ REFS = Refs(
     seasons={1: Season(id=1, label="2000/01", start_year=2000)},
     teams={1: club(1, 1), 2: club(2, 1), 3: club(3, 3)},  # 1 and 2 are one club under two names
     competitions={},
-    venues={9: Venue(id=9, name="v", group_id=9)},
+    venues={9: venue_of(9, "v")},
 )
 
 

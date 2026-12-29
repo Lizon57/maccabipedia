@@ -8,8 +8,10 @@ import styles from "./record-card.module.css";
 export type RecordCardView = {
   name: string;
   href: string | null;
-  /** Before the years: the country. */
+  /** Before the years: the country, the city. */
   place: string | null;
+  /** A second line under the years. */
+  details: string | null;
   years: Years;
   games: string;
   gamesWord: string;
@@ -19,7 +21,7 @@ export type RecordCardView = {
 };
 
 /** A thing with games, in a list (T58): its name, where and when, how many games and how they went.
- * The whole card is the link. `id` is where the focus goes after "עוד". */
+ * The whole card is the link, when it leads anywhere. `id` is where the focus goes after "עוד". */
 export function RecordCard({ id, card }: { id: string; card: RecordCardView }) {
   return (
     <li className={styles.card}>
@@ -31,6 +33,12 @@ export function RecordCard({ id, card }: { id: string; card: RecordCardView }) {
       <p className={styles.about}>
         {card.place !== null && `${card.place} · `}
         <bdi dir={card.years.ltr ? "ltr" : "rtl"}>{card.years.text}</bdi>
+        {card.details !== null && (
+          <>
+            <br />
+            {card.details}
+          </>
+        )}
       </p>
       <p className={styles.games}>
         <b>{card.games}</b> <small>{card.gamesWord}</small>

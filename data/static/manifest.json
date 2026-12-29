@@ -1,6 +1,6 @@
 {
   "format_version": 8,
-  "raw_manifest_sha256": "0580cd32b0db963035d0992d60a820165c6861bc98f3465cfe19fd17e2cf2677",
+  "raw_manifest_sha256": "b1fb91a9175d14c96746a465f5c116d80ecfdfd776f0c951fc05a4a844c8e0c4",
   "row_counts": {
     "basketball/achievements.json": 237,
     "basketball/albums.json": 117,
@@ -1867,7 +1867,7 @@
     "football/teams.json": "9cb687478287e11f020e3724052007be9882cc23da16608fefc05968ec1b5123",
     "people.json": "f71f6db2d822728d3d6a21bc123d07079e2e85aa724b4be3851b36714ffac889",
     "seasons.json": "7bbea4224f8ed558914a5c7384139b645ac066d458b9303ec2928c2663dc7c18",
-    "venues.json": "5e4fe767100aff05acd8e78ac26ed9dfd8bac9a7b348a1b25cc18a87c130313f",
+    "venues.json": "d82b36a300741147b6dbdfb05f6982c33e3dcbf6983ea18d4a9af1cd56c726ee",
     "volleyball/achievements.json": "5c2a7bd6a97f474a257b65a3af72c73739771e42114aab8686d992ebc7d7c5bd",
     "volleyball/albums.json": "feda2dd05813f3a1fcfeb3eceb724a0ee7742b86d0cfbf5e79638fc352318252",
     "volleyball/competitions.json": "6d0e4f0768390c05abed83de261b2ba269cf9dcf5cc20fcf2e02849b0dbd39b0",

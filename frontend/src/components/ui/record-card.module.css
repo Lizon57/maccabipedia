@@ -13,14 +13,14 @@
   background: var(--color-bg-surface);
 }
 
-.card:hover {
-  border-color: var(--color-border-hover);
-}
-
 /* The card is what is pressed: the outline is round it, not round the word. */
 .card:has(:focus-visible) {
   outline: var(--focus-outline-dark);
   outline-offset: 2px;
+}
+
+.card:has(a):hover {
+  border-color: var(--color-border-hover);
 }
 
 .name {

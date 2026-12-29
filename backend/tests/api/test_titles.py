@@ -8,8 +8,8 @@ from maccabipedia.api.schemas.titles import TitlesPage
 from maccabipedia.api.store.store import Store
 from maccabipedia.domain import titles
 from maccabipedia.domain.enums import Sport
-from maccabipedia.domain.models import Achievement, Competition, Game, Season, Team, Venue
-from tests.api.facts import facts_of
+from maccabipedia.domain.models import Achievement, Competition, Game, Season, Team
+from tests.api.facts import facts_of, venue_of
 from tests.dataset.helpers import make_game
 
 SEASONS = {
@@ -92,7 +92,7 @@ def page(achievements: list[Achievement], games: list[Game]) -> TitlesPage:
         seasons=SEASONS,
         teams={TEAM.id: TEAM},
         competitions=COMPETITIONS,
-        venues={1: Venue(id=1, name="אצטדיון", group_id=1)},
+        venues={1: venue_of(1, "אצטדיון")},
     )
 
     def facts(sport: Sport) -> SportFacts:

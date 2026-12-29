@@ -3,7 +3,7 @@
 from collections.abc import Sequence
 
 from maccabipedia.dataset.ids import IdRegistry, venue_key
-from maccabipedia.dataset.tables import groups
+from maccabipedia.dataset.tables import groups, venue_pages
 from maccabipedia.dataset.tables.common import SPORT_ORDER, Lookup, Row, text
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import Venue
@@ -39,13 +39,24 @@ def collect(
         venue_names[venue_key_] = (priority, name)
 
 
-def rows(venue_names: VenueNames, registry: IdRegistry) -> list[Venue]:
+def rows(
+    venue_names: VenueNames, registry: IdRegistry, details: venue_pages.VenueDetails
+) -> list[Venue]:
     ids = {k: registry.id_of(venue_key(k)) for k in venue_names}
     group_of = groups.group_ids({ids[k]: groups.venue_label(k) for k in venue_names})
-    return sorted(
-        (
-            Venue(id=ids[k], name=name, group_id=group_of[ids[k]])
-            for k, (_, name) in venue_names.items()
-        ),
-        key=lambda r: r.id,
-    )
+    found: list[Venue] = []
+    for key, (_, name) in venue_names.items():
+        place = details.of(key)
+        found.append(
+            Venue(
+                id=ids[key],
+                name=name,
+                group_id=group_of[ids[key]],
+                group_name=groups.venue_name(name),
+                city=place.city,
+                country=place.country,
+                opened=place.opened,
+                seats=place.seats,
+            )
+        )
+    return sorted(found, key=lambda r: r.id)

@@ -104,10 +104,14 @@ export function buildMenu(): MenuModel {
   const opponentsOf = (branch: Branch): string | null =>
     branch === "handball" ? null : links.opponents({ sport: branch });
 
+  const venuesOf = (branch: Branch): string | null =>
+    branch === "handball" ? null : links.venues({ sport: branch });
+
   const maccabi = panel("maccabi", "מכבי תל אביב", [
     { label: "ההיסטוריה", branches: "f" },
     { label: "עונות", branches: "fbv", href: links.sportsSeasons(), branchHref: seasonsOf },
-    { label: "מתקנים", branches: "fv" },
+    // The wiki has no basketball tab here; the owner wants all three (T146).
+    { label: "מתקנים", branches: "fbv", href: links.venues(), branchHref: venuesOf },
     { label: "מפעלים", branches: "fbv" },
     // The one item that is not the wiki's (the owner, T58).
     { label: "יריבות", branches: "fbv", href: links.opponents(), branchHref: opponentsOf },
@@ -147,6 +151,8 @@ const SECTION_PATHS: readonly (readonly [RegExp, SectionId])[] = [
   [new RegExp(`^/(${SPORTS.join("|")})/games/[1-9]\\d*$`), "games"],
   // The seasons portal and a season page: /seasons, /<sport>/seasons/<slug> (under the Maccabi heading).
   [new RegExp(`^/(seasons|(${SPORTS.join("|")})/seasons/\\d{4}(-\\d{2})?)$`), "maccabi"],
+  // The venues portal, under the Maccabi heading.
+  [/^\/venues$/, "maccabi"],
   // The opponents portal and an opponent page: /opponents, /<sport>/opponents/<id> (under the Maccabi heading).
   [new RegExp(`^/(opponents|(${SPORTS.join("|")})/opponents/[1-9]\\d*)$`), "maccabi"],
   // The players portal and a player page: /players, /players/<id>.
@@ -176,6 +182,7 @@ export function wayOnLinks(latest: LatestSeasons): PageLink[][] {
   const portals = [
     { href: paths.sportsSeasons(), label: "עונות" },
     { href: paths.opponents(), label: "יריבות" },
+    { href: paths.venues(), label: "מתקנים" },
     { href: paths.players(), label: "שחקנים" },
     { href: paths.songs(), label: "שירים" },
     { href: paths.titles(), label: "תארים" },

@@ -69,7 +69,7 @@ describe("buildMenu", () => {
     const wiki: Record<string, string> = {
       ההיסטוריה: "f",
       עונות: "fbv",
-      מתקנים: "fv",
+      מתקנים: "fbv", // the wiki has no basketball here; the owner does (T146)
       מפעלים: "fbv",
       יריבות: "fbv",
       מדים: "fbvh",
@@ -137,6 +137,16 @@ describe("buildMenu", () => {
     ]);
   });
 
+  it("opens the venues portal from the name and a branch of it from a ball (T146)", () => {
+    const venues = entry(buildMenu(), "מתקנים");
+    expect(venues.href).toBe("/venues");
+    expect(venues.branches.map((ball) => ball.href)).toEqual([
+      "/venues",
+      "/venues?sport=basketball",
+      "/venues?sport=volleyball",
+    ]);
+  });
+
   it("opens the opponents portal from the name and a branch of it from a ball (T58)", () => {
     const opponents = entry(buildMenu(), "יריבות");
     expect(opponents.href).toBe("/opponents");
@@ -160,7 +170,7 @@ describe("buildMenu", () => {
     const menu = buildMenu();
     for (const panel of panels(menu)) {
       for (const e of panel.entries) {
-        if (["עונות", "יריבות", "שירים", "תארים", "שחקנים"].includes(e.label)) continue;
+        if (["עונות", "מתקנים", "יריבות", "שירים", "תארים", "שחקנים"].includes(e.label)) continue;
         expect(e.href, e.label).toBeNull();
         expect(
           e.branches.map((ball) => ball.href),
@@ -213,7 +223,12 @@ describe("sectionForPath", () => {
     expect(sectionForPath("/seasons")).toBe("maccabi");
   });
   it("marks the opponents portal and a club's page as the Maccabi section (T58)", () => {
-    for (const p of ["/opponents", "/football/opponents/31", "/volleyball/opponents/2"]) {
+    for (const p of [
+      "/venues",
+      "/opponents",
+      "/football/opponents/31",
+      "/volleyball/opponents/2",
+    ]) {
       expect(sectionForPath(p), p).toBe("maccabi");
     }
     for (const p of ["/football/opponents", "/opponents/31", "/football/opponents/01"]) {
@@ -272,6 +287,7 @@ describe("wayOnLinks (the 404)", () => {
       [
         ["עונות", "/seasons"],
         ["יריבות", "/opponents"],
+        ["מתקנים", "/venues"],
         ["שחקנים", "/players"],
         ["שירים", "/songs"],
         ["תארים", "/titles"],
@@ -284,6 +300,6 @@ describe("wayOnLinks (the 404)", () => {
   });
   it("has the portals alone when the seasons could not be had", () => {
     const rows = wayOnLinks(EMPTY).map((row) => row.map((link) => link.href));
-    expect(rows).toEqual([["/seasons", "/opponents", "/players", "/songs", "/titles"]]);
+    expect(rows).toEqual([["/seasons", "/opponents", "/venues", "/players", "/songs", "/titles"]]);
   });
 });

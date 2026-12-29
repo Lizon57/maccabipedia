@@ -14,13 +14,14 @@ from maccabipedia.api.pages.player import PlayerRows
 from maccabipedia.api.pages.players import SportPlayers
 from maccabipedia.api.pages.season import SeasonRows
 from maccabipedia.api.pages.song import SongIndex
+from maccabipedia.api.pages.venue import VenueRows
 from maccabipedia.api.parts import collectibles
 from maccabipedia.api.parts.facts import Refs, SportFacts
 from maccabipedia.api.parts.links import Links
 from maccabipedia.api.parts.name_index import NameIndex, build_name_index
 from maccabipedia.api.schemas.common import Collectibles
 from maccabipedia.api.store.records import Records, SportRecords
-from maccabipedia.domain import existence, rules
+from maccabipedia.domain import existence, homes, rules
 from maccabipedia.domain.appearances import found_by_game
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.known import BoxscoreRows, boxes_by_game, grouped
@@ -49,6 +50,7 @@ class _SportData:
     tables: dict[int, list[SeasonTable]]  # season id -> its league tables, in `order`
     collectibles: dict[int, Collectibles]  # season id -> its items; none: no entry
     opponents: dict[int, OpponentRows]  # group ID -> the club's page rows
+    venues: list[VenueRows]  # the places of its official games
     albums: dict[int, PlayerAlbum]  # person id -> his sticker and photo numbers
     careers: player.Careers
     sums: dict[int, players.PlayerSums]  # per player, for the players portal
@@ -111,6 +113,10 @@ def _sport_data(
     careers = player.sport_careers(facts, official)
     club_items = collectibles.by_club(records.items, {game.id: game for game in games}, refs)
     club_teams = grouped(records.teams, lambda row: row.group_id)
+    venue_names = grouped(venues.values(), lambda row: row.group_id)
+    home_seasons = homes.home_seasons(
+        official, refs.competitions, venues, listed[-1].id if listed else None
+    )
     return _SportData(
         facts=facts,
         position={game.id: index for index, game in enumerate(games)},
@@ -130,6 +136,16 @@ def _sport_data(
             )
             for group_id, of_club in clubs.items()
         },
+        venues=[
+            VenueRows(
+                facts=facts,
+                group_id=group_id,
+                venues=venue_names[group_id],
+                official_games=of_venue,
+                home_seasons=home_seasons.get(group_id, 0),
+            )
+            for group_id, of_venue in existence.venue_games(official, venues).items()
+        ],
         albums={album.person_id: album for album in records.albums},
         careers=careers,
         sums=players.sport_sums(facts, careers.official_games, achievements),
@@ -204,6 +220,9 @@ class ReadModel:
     def sport_opponents(self, sport: Sport) -> list[OpponentRows]:
         """Every club of the sport that has a page."""
         return list(self._data[sport].opponents.values())
+
+    def sport_venues(self, sport: Sport) -> list[VenueRows]:
+        return self._data[sport].venues
 
     def player_rows(self, sport: Sport, player_id: int) -> PlayerRows | None:
         """``None`` when he has no player page in this sport."""

@@ -22,6 +22,7 @@ from maccabipedia.api.schemas.season import SeasonGames, SeasonSummary
 from maccabipedia.api.schemas.site import ErrorResponse, Health, Menu, PageList, SportSummary
 from maccabipedia.api.schemas.song import SongList, SongPage
 from maccabipedia.api.schemas.titles import TitlesPage
+from maccabipedia.api.schemas.venue import VenueList
 from maccabipedia.api.store.store import Store
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.leaders import LeaderStatName
@@ -148,6 +149,11 @@ def get_opponent_leaders(
     if found is None:
         raise HTTPException(status_code=404, detail="Not Found")
     return found
+
+
+@router.get("/sports/{sport}/venues", response_model=VenueList, responses=NOT_FOUND)
+def list_venues(sport: Sport, store: StoreDep) -> VenueList:
+    return store.venues(sport)
 
 
 @router.get("/sports/{sport}/players", response_model=PlayerList, responses=NOT_FOUND)

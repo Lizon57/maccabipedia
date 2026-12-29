@@ -15,10 +15,9 @@ from maccabipedia.domain.models import (
     Person,
     Season,
     Team,
-    Venue,
 )
 from maccabipedia.domain.season_slug import season_years
-from tests.api.facts import facts_of
+from tests.api.facts import facts_of, venue_of
 from tests.dataset.helpers import found_of, make_game
 
 PLAYER = 1
@@ -45,7 +44,7 @@ REFS = Refs(
         1: Team(id=1, name="יריבה", country=None, wiki_group=None, group_id=1, group_name="יריבה")
     },
     competitions={1: LEAGUE},
-    venues={1: Venue(id=1, name="אצטדיון", group_id=1)},
+    venues={1: venue_of(1, "אצטדיון")},
 )
 PERSON = Person(id=PLAYER, name="שחקן", is_stub=False, stub_sport=None)
 

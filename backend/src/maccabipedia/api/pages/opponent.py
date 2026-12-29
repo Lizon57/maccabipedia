@@ -10,8 +10,10 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 
 from maccabipedia.api.parts import assemble, leaders
+from maccabipedia.api.parts.assemble import PLACE_ORDER, PLACES
 from maccabipedia.api.parts.facts import SportFacts
-from maccabipedia.api.schemas.common import Collectibles
+from maccabipedia.api.parts.games_row import games_row
+from maccabipedia.api.schemas.common import Collectibles, PlaceName
 from maccabipedia.api.schemas.leaders import LeaderFull, LeaderKindName
 from maccabipedia.api.schemas.opponent import (
     CompetitionRecord,
@@ -21,25 +23,15 @@ from maccabipedia.api.schemas.opponent import (
     OpponentPage,
     OpponentRow,
     OpponentView,
-    PlaceName,
     PlaceRecord,
 )
 from maccabipedia.domain import rules
-from maccabipedia.domain.enums import CompetitionKind, HomeAway, Sport
+from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.leaders import LeaderStatName
 from maccabipedia.domain.models import Game, Team
-from maccabipedia.text.names import search_text
 
 MEMORY_AFTER = 5  # a view with this many games or fewer has no memory games
 LEADER_ROWS = 30  # rows a leaders list sends: a club's lists run to hundreds of players (T60)
-
-PLACES: dict[HomeAway, PlaceName] = {
-    HomeAway.HOME: "home",
-    HomeAway.AWAY: "away",
-    HomeAway.NEUTRAL: "neutral",
-    HomeAway.RADIUS: "neutral",
-}
-PLACE_ORDER: tuple[PlaceName, ...] = ("home", "away", "neutral")
 
 
 @dataclass(frozen=True)
@@ -139,29 +131,22 @@ def _by_name(rows: OpponentRows) -> dict[str, list[Game]]:
     )
 
 
-def _row(rows: OpponentRows, newest_season: int | None) -> OpponentRow:
-    refs, games = rows.facts.refs, rows.official_games
+def _row(rows: OpponentRows) -> OpponentRow:
     name = _name(rows)
-    kinds = {rules.competition_kind(refs.competitions[game.competition_id]) for game in games}
-    seasons = {game.season_id for game in games}
-    return OpponentRow(
-        id=rows.group_id,
+    base = games_row(
+        rows.facts,
+        rows.official_games,
+        row_id=rows.group_id,
         name=name,
-        search=search_text(name, *_by_name(rows)),
+        names=_by_name(rows),
         country=_country(rows, name),
-        record=assemble.official_record(games, rows.facts.sport, refs),
-        kinds=[kind.value for kind in CompetitionKind if kind in kinds],
-        decades=sorted({refs.seasons[each].start_year // 10 * 10 for each in seasons}),
-        first_year=games[0].played_on.year,
-        last_game=games[-1].played_on,
-        this_season=newest_season in seasons,
     )
+    return OpponentRow(**dict(base))
 
 
 def build_list(facts: SportFacts, clubs: Iterable[OpponentRows]) -> OpponentList:
     """Every club of the sport that has a page."""
-    newest = facts.seasons[-1].id if facts.seasons else None
-    found = [_row(rows, newest) for rows in clubs]
+    found = [_row(rows) for rows in clubs]
     return OpponentList(
         sport=facts.sport,
         opponents=sorted(found, key=lambda row: (-row.record.games, row.name, row.id)),

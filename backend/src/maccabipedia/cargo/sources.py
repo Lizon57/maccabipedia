@@ -316,6 +316,31 @@ def _squads_query(job: Job) -> str:
     return f"api.php action=query prop=revisions rvprop=content titles={' | '.join(job.asks)}"
 
 
+# --- venue pages ----------------------------------------------------------------------------
+
+
+def _venues_files(sport: config.SportConfig | None, seasons: Sequence[str]) -> list[FileSpec]:
+    categories = tuple(sport_config.venues_category for sport_config in config.SPORTS)
+    return [FileSpec(config.VENUE_PAGES_FILE, categories)]
+
+
+def _venues_fetch(client: CargoClient, job: Job) -> Rows:
+    """The wikitext of every page of the three venue categories (T146), sorted by `_pageID`."""
+    listed = {
+        int(member["_pageID"])
+        for category in job.asks
+        for member in client.category_members(category)
+    }
+    return _pages_by_id(client, job, sorted(listed), "venue")
+
+
+def _venues_query(job: Job) -> str:
+    return (
+        f"api.php action=query list=categorymembers cmtitle={' | '.join(job.asks)}; then "
+        f"prop=revisions rvprop=content pageids, {config.SEASON_PAGES_CHUNK} per request"
+    )
+
+
 SEASON_PAGES = Source(
     config.SEASON_PAGES_TABLE,
     SEASON_PAGE_FIELDS,
@@ -374,6 +399,17 @@ CURRENT_SQUADS = Source(
     exact=True,
 )
 
+VENUE_PAGES = Source(
+    config.VENUE_PAGES_TABLE,
+    SEASON_PAGE_FIELDS,
+    _venues_files,
+    _venues_fetch,
+    _venues_query,
+    shared=True,
+    only="venues",
+    only_help="the venue pages' file (about 11)",
+)
+
 # In manifest order: each sport's files sit between its Cargo files in the order season pages,
 # songs, title games; the shared ones come last. Read this tuple at call time (a test adds to it).
 SOURCES: tuple[Source, ...] = (
@@ -384,6 +420,7 @@ SOURCES: tuple[Source, ...] = (
     ITEMS,
     ALBUMS,
     CURRENT_SQUADS,
+    VENUE_PAGES,
 )
 
 

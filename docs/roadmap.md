@@ -4,7 +4,7 @@
 
 - **Priority:** 1 = next, agreed by the tech lead and product manager. **Owner:** product or tech. **Need:** must / should / nice. **Effort:** S (a day) / M (a few days) / L (a week+).
 - **Parked:** `roadmap-parked.md`, in order; the first return at the next refill.
-- **Health review** every 3 finished tasks. Last: with T141, 2026-12-29; T09 and T58 are finished since. The whole-repo review of 2026-12-28 is done (T121 to T133, T140); its findings: `docs/reviews/2026-12-28/` (not in git).
+- **Health review** every 3 finished tasks. Last: with T146, 2026-12-29 (new: T149, T150; the rest went into T142, T145, T147, T148). The whole-repo review of 2026-12-28 is done (T121 to T133, T140); its findings: `docs/reviews/2026-12-28/` (not in git).
   - Left open and dropped, to revisit: `roadmap/dropped.md`.
   - Open owner decisions: O3, is the API public (if not, let through only the paths our pages ask for: today the full leaders lists, opponents' and players'); with T67.
 
@@ -29,7 +29,6 @@
 
 | ID | Task | Done on |
 |---|---|---|
-| T129 | Front-end structure: one model per page | 2026-12-28 |
 | T140 | A gate that repeats only what changed | 2026-12-28 |
 | T130 | Closed parts of a page sent as data | 2026-12-29 |
 | T131 | Back-end structure: the read model | 2026-12-29 |
@@ -39,5 +38,6 @@
 | T141 | Sync of player and squad photos from the live wiki | 2026-12-29 |
 | T09 | Seasons page, an album with a title filter | 2026-12-29 |
 | T58 | Opponents portal, with a filter panel for later portals | 2026-12-29 |
+| T146 | Venues portal, with Maccabi's homes on top | 2026-12-29 |
 
 Earlier tasks: git history; each decision row names its task.

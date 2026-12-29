@@ -13,7 +13,7 @@ import {
   homeAwayLabel,
   MEMORY_LABEL,
   noResultText,
-  OPPONENTS_TITLE,
+  OPPONENTS_WORDS,
   PLACE_LABEL,
   resultText,
   SCORED_LABEL,
@@ -244,7 +244,11 @@ export function opponentModel(page: OpponentPage): OpponentModel {
     pageTitle: `${page.name} · ${sport}`,
     breadcrumb: [
       { key: "sport", label: sport, href: links.sport(page.sport) },
-      { key: "opponents", label: OPPONENTS_TITLE, href: links.opponents({ sport: page.sport }) },
+      {
+        key: "opponents",
+        label: OPPONENTS_WORDS.title,
+        href: links.opponents({ sport: page.sport }),
+      },
       { key: "name", label: page.name, href: null, plain: true, phoneHidden: false },
     ],
     country: page.country,

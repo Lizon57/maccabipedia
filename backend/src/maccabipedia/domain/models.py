@@ -45,6 +45,13 @@ class Venue(Row):
     name: str
     # The lowest ID among the rows of the same ground under several names (T11).
     group_id: int
+    # The one name shown for the whole group, by the owner's list; it may be the name of no game.
+    group_name: str
+    # From the wiki's page of the place (T146), the same in all the group's rows; null = not known.
+    city: str | None
+    country: str | None
+    opened: int | None = Field(ge=1800, le=2100)  # the year
+    seats: int | None = Field(ge=1)
 
 
 class Team(Row):

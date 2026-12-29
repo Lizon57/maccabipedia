@@ -756,62 +756,111 @@ export function decadeTitlesText(count: number): string {
   return count === 0 ? "בלי תארים" : titlesCountText(count);
 }
 
-// ---- Opponents portal (T58) ----
+// ---- Portals with a filter panel: opponents (T58), venues (T146) ----
 
-export const OPPONENTS_TITLE = "יריבות";
-export const OPPONENTS_LIST_TITLE = "כל היריבות";
-export const OPPONENTS_SEARCH = "חיפוש יריבה";
-export const OPPONENTS_THIS_SEASON = "יריבות העונה";
-export const OPPONENTS_KIND = "מפעל";
-export const OPPONENTS_KIND_LABEL = {
+export const PORTAL_PLACE = "איפה";
+export const PORTAL_PLACE_LABEL = {
+  home: "משחקי בית",
+  away: "משחקי חוץ",
+  neutral: "מגרש נייטרלי",
+} as const;
+export const PORTAL_KIND = "מפעל";
+export const PORTAL_KIND_LABEL = {
   league: "ליגה",
   cups: "גביעים",
   international: "בינלאומי",
 } as const;
-export const OPPONENTS_COUNTRY = "מדינה";
-export const OPPONENTS_ABROAD = "כל חוץ לארץ";
-export const OPPONENTS_RECORD = "מאזן";
-export const OPPONENTS_RECORD_LABEL = {
+export const PORTAL_COUNTRY = "מדינה";
+export const PORTAL_ABROAD = "כל חוץ לארץ";
+export const PORTAL_RECORD = "מאזן";
+export const PORTAL_RECORD_LABEL = {
   ahead: "יותר ניצחונות",
   behind: "יותר הפסדים",
   even: "מאוזן",
   winless: "בלי ניצחון",
 } as const;
-export const OPPONENTS_DECADE = "עשור";
-export const OPPONENTS_SORT_LABEL = {
+export const PORTAL_DECADE = "עשור";
+export const PORTAL_SORT_LABEL = {
   games: "הכי הרבה משחקים",
   name: "לפי א״ב",
   last: "המשחק האחרון",
   percent: "אחוז ניצחונות (מ־5 משחקים)",
 } as const;
-export const OPPONENTS_NONE_TITLE = "לא נמצאו יריבות";
-export const OPPONENTS_NONE_TEXT = "נסו שם אחר, או הסירו חלק מהסינון.";
-export const OPPONENTS_WAIT = "מסננים את היריבות…";
-export const OPPONENTS_FAIL_TITLE = "היריבות לא נטענו";
+export const PORTAL_NONE_TEXT = "נסו שם אחר, או הסירו חלק מהסינון.";
+
+/** What one portal calls its things. */
+export type PortalWords = {
+  title: string;
+  list: string;
+  search: string;
+  thisSeason: string;
+  none: string;
+  wait: string;
+  fail: string;
+  banner: string;
+  one: string;
+  many: string;
+  /** The banner's sentence begins so: the thing with the most games follows. */
+  most: string;
+};
+
+export const OPPONENTS_WORDS: PortalWords = {
+  title: "יריבות",
+  list: "כל היריבות",
+  search: "חיפוש יריבה",
+  thisSeason: "יריבות העונה",
+  none: "לא נמצאו יריבות",
+  wait: "מסננים את היריבות…",
+  fail: "היריבות לא נטענו",
+  banner: "באנר היריבות",
+  one: "יריבה אחת",
+  many: "יריבות",
+  most: "הכי הרבה פגשנו את ",
+};
+
+export const VENUES_WORDS: PortalWords = {
+  title: "מתקנים",
+  list: "כל המתקנים",
+  search: "חיפוש מתקן",
+  thisSeason: "שיחקנו שם העונה",
+  none: "לא נמצאו מתקנים",
+  wait: "מסננים את המתקנים…",
+  fail: "המתקנים לא נטענו",
+  banner: "באנר המתקנים",
+  one: "מתקן אחד",
+  many: "מתקנים",
+  most: "הכי הרבה שיחקנו ב",
+};
 
 /** "221 יריבות", "יריבה אחת". */
-export function opponentsCountText(count: number): string {
-  if (count === 0) return OPPONENTS_NONE_TITLE;
-  return count === 1 ? "יריבה אחת" : `${formatNumber(count)} יריבות`;
+export function portalCountText(words: PortalWords, count: number): string {
+  if (count === 0) return words.none;
+  return count === 1 ? words.one : `${formatNumber(count)} ${words.many}`;
 }
 
 /** "221 יריבות בכדורגל". */
-export const opponentsInText = (count: number, sport: Sport): string =>
-  `${opponentsCountText(count)} ב${SPORT_LABEL[sport]}`;
+export const portalInText = (words: PortalWords, count: number, sport: Sport): string =>
+  `${portalCountText(words, count)} ב${SPORT_LABEL[sport]}`;
 
 /** "כל היריבות בכדורגל". */
-export const opponentsAllText = (sport: Sport): string =>
-  `${OPPONENTS_LIST_TITLE} ב${SPORT_LABEL[sport]}`;
-
-/** "הכי הרבה פגשנו את הפועל תל אביב". */
-export const mostMetText = (name: string): string => `הכי הרבה פגשנו את ${name}`;
+export const portalAllText = (words: PortalWords, sport: Sport): string =>
+  `${words.list} ב${SPORT_LABEL[sport]}`;
 
 /** "הצגת 12 יריבות": the button that closes the filters on a phone. */
-export const opponentsShowText = (count: number): string =>
-  count === 0 ? OPPONENTS_NONE_TITLE : `הצגת ${opponentsCountText(count)}`;
+export const portalShowText = (words: PortalWords, count: number): string =>
+  count === 0 ? words.none : `הצגת ${portalCountText(words, count)}`;
 
 /** "עוד יריבות (191)". */
-export const moreOpponentsText = (left: string): string => `עוד יריבות (${left})`;
+export const portalMoreText = (words: PortalWords, left: string): string =>
+  `עוד ${words.many} (${left})`;
+
+export const HOMES_TITLE = "הבתים של מכבי";
+
+/** "נפתח ב־1962". */
+export const openedText = (year: number): string => `נפתח ב־${year}`;
+
+/** "29,400 מקומות". */
+export const seatsText = (seats: number): string => `${formatNumber(seats)} מקומות`;
 
 // ---- The filter panel (T58) ----
 

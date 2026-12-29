@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { OpponentRow } from "../api/types";
-import { type OpponentsAddress, parseOpponentsAddress } from "./address";
+import { type PortalAddress, parsePortalAddress } from "../portal-address";
 import { type OpponentLists, opponentsModel } from "./model";
 
 let id = 0;
@@ -60,15 +60,15 @@ const LISTS: OpponentLists = {
   volleyball: { sport: "volleyball", opponents: [] },
 };
 
-const modelOf = (address: OpponentsAddress = {}) =>
-  opponentsModel({ ...parseOpponentsAddress({}), ...address }, LISTS);
-const names = (address: OpponentsAddress) => modelOf(address).cards.map((card) => card.name);
-const group = (address: OpponentsAddress, key: string) =>
+const modelOf = (address: PortalAddress = {}) =>
+  opponentsModel({ ...parsePortalAddress({}), ...address }, LISTS);
+const names = (address: PortalAddress) => modelOf(address).cards.map((card) => card.name);
+const group = (address: PortalAddress, key: string) =>
   modelOf(address).panel.groups.find((each) => each.key === key);
 const queryOf = (href: string) => decodeURIComponent(href.replaceAll("+", " "));
 
 describe("the filters", () => {
-  it.each<[OpponentsAddress, string[]]>([
+  it.each<[PortalAddress, string[]]>([
     [{}, ["הפועל", "באזל", "אשדוד", "גלאזגו"]],
     [{ season: true }, ["הפועל"]],
     [{ kind: "league" }, ["הפועל"]],
@@ -86,6 +86,12 @@ describe("the filters", () => {
     [{ kind: "international", record: "ahead" }, ["גלאזגו"]],
   ])("%j", (address, expected) => {
     expect(names(address)).toEqual(expected);
+  });
+
+  it("does not know the filter of a portal of places", () => {
+    expect(names({ place: "home" })).toHaveLength(4);
+    expect(group({}, "place")).toBeUndefined();
+    expect(modelOf({ place: "home" }).chips).toEqual([]);
   });
 
   it("does not know a country or a decade the branch does not have", () => {
@@ -123,7 +129,7 @@ describe("the panel", () => {
   });
 
   it("lists only what leaves something, and what is chosen", () => {
-    const labels = (address: OpponentsAddress) =>
+    const labels = (address: PortalAddress) =>
       group(address, "decade")?.options.map((each) => each.label);
     expect(labels({ kind: "international" })).toEqual(["שנות ה־2010 (1)", "שנות ה־2000 (1)"]);
     expect(labels({ kind: "international", decade: 1930 })).toContain("שנות ה־30 (0)");
@@ -156,7 +162,8 @@ describe("the cards", () => {
     expect(first).toMatchObject({
       games: "238",
       years: { text: "1931–2026" },
-      country: "ישראל",
+      place: "ישראל",
+      details: null,
       record: ["100 ניצחונות", "69 תיקו", "69 הפסדים"],
       unknown: 0,
     });
@@ -173,7 +180,7 @@ describe("the cards", () => {
   it("come thirty at a time", () => {
     const many = Array.from({ length: 65 }, (_, at) => club(`קבוצה ${at}`, [65 - at, 0, 0]));
     const lists = { ...LISTS, football: { sport: "football" as const, opponents: many } };
-    const at = (show: number) => opponentsModel({ ...parseOpponentsAddress({}), show }, lists);
+    const at = (show: number) => opponentsModel({ ...parsePortalAddress({}), show }, lists);
     expect(at(30).cards).toHaveLength(30);
     expect(at(30).more).toEqual({
       href: "/opponents?show=60#results",

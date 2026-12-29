@@ -21,10 +21,10 @@ from maccabipedia.api.schemas.player import FootName
 from maccabipedia.api.schemas.song import SongKindName
 from maccabipedia.domain import shelf
 from maccabipedia.domain.enums import Awarded, HomeAway, Penalties, Sport
-from maccabipedia.domain.models import Achievement, Competition, Game, Season, Team, Venue
+from maccabipedia.domain.models import Achievement, Competition, Game, Season, Team
 from maccabipedia.domain.season_slug import season_label, season_slug
 from maccabipedia.domain.shelf import TitleKind
-from tests.api.facts import facts_of
+from tests.api.facts import facts_of, venue_of
 
 SPORTS = list(Sport)
 DEFAULT_AWARDED = {
@@ -74,7 +74,7 @@ CUP = Competition(
     shelf_rank=None,
     group_id=22,
 )
-VENUE = Venue(id=30, name="בלומפילד", group_id=30)
+VENUE = venue_of(30, "בלומפילד")
 REFS = Refs(
     seasons={5: SEASON, 6: OTHER_SEASON},
     teams={10: TEAM},

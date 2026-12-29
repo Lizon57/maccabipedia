@@ -3,7 +3,7 @@ builder from the page's file. `None` means not found (the route answers 404)."""
 
 from pathlib import Path
 
-from maccabipedia.api.pages import game, opponent, player, players, season, site, titles
+from maccabipedia.api.pages import game, opponent, player, players, season, site, titles, venue
 from maccabipedia.api.parts.facts import SportFacts
 from maccabipedia.api.schemas.game import GameDetail
 from maccabipedia.api.schemas.leaders import LeaderFull, LeaderKindName
@@ -20,6 +20,7 @@ from maccabipedia.api.schemas.season import SeasonGames, SeasonSummary
 from maccabipedia.api.schemas.site import Menu, PageList, SportSummary
 from maccabipedia.api.schemas.song import SongList, SongPage
 from maccabipedia.api.schemas.titles import TitlesPage
+from maccabipedia.api.schemas.venue import VenueList
 from maccabipedia.api.store.read_model import ReadModel
 from maccabipedia.api.store.static import read_records
 from maccabipedia.domain.enums import Sport
@@ -76,6 +77,9 @@ class Store:
     ) -> LeaderFull | None:
         rows = self.model.opponent_rows(sport, opponent_id)
         return None if rows is None else opponent.build_leader_list(rows, kind, stat, name)
+
+    def venues(self, sport: Sport) -> VenueList:
+        return venue.build_list(self.model.facts(sport), self.model.sport_venues(sport))
 
     def player(self, player_id: int) -> PlayerPage | None:
         """A person with a page in two sports is shown in the last of them in `Sport` order."""

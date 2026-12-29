@@ -5,11 +5,11 @@ The reader sees a banner (a slide a branch, the open one first), the `<h1>`, the
 ## Owner's choices (2026-12-29)
 
 - Design 3 of five, cards with a filter panel; the regular sliding banner; filters that stay on screen: https://claude.ai/artifact/WaUrWWGohEjWHfBApt6eCt
-- **It is the standard for later portals** (such as מתקנים). Which filters each list shows is T144, their look T145.
+- **It is the standard for later portals** (the first: `venues.md`). Which filters each list shows is T144, their look T145.
 
 ## A later portal
 
-The filter panel, the list head and the record card (`components/ui/`) are fed data only (`lib/filter-panel.ts`): a portal brings its own address file and model. The address names `q`, `sort`, `show` and `sport` are fixed, the shared parts read them.
+The frame (`components/ui/portal-view.tsx`, `portal-error.tsx`), the address (`lib/portal-address.ts`) and the model (`lib/portal-model.ts`) are shared. A portal brings its words and only what differs (a `Portal` object, as in `lib/opponents/model.ts` and `lib/venues/model.ts`). The address names `q`, `sort`, `show` and `sport` are fixed: the filter panel reads them.
 
 ## Behaviour
 

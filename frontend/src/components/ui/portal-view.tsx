@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { TeamBanner } from "@/components/ui/banner/team-banner";
 import { BranchHead } from "@/components/ui/branch-head";
 import { FilterPanel } from "@/components/ui/filter-panel/filter-panel";
@@ -9,43 +10,32 @@ import { RecordCard } from "@/components/ui/record-card";
 import { resultLegend } from "@/components/ui/result-legend";
 import { SectionCard } from "@/components/ui/section-card";
 import { ListWait } from "@/components/ui/waiting/list-wait";
-import type { CrumbItem } from "@/lib/crumbs";
-import {
-  FAIL_FILTERED_TEXT,
-  FAIL_TEXT,
-  moreOpponentsText,
-  OPPONENTS_FAIL_TITLE,
-  OPPONENTS_LIST_TITLE,
-  OPPONENTS_NONE_TEXT,
-  OPPONENTS_NONE_TITLE,
-  OPPONENTS_TITLE,
-  OPPONENTS_WAIT,
-} from "@/lib/labels";
-import type { OpponentsModel } from "@/lib/opponents/model";
-import styles from "./opponents-view.module.css";
+import { FAIL_FILTERED_TEXT, FAIL_TEXT, PORTAL_NONE_TEXT, portalMoreText } from "@/lib/labels";
+import type { PortalModel } from "@/lib/portal-model";
+import styles from "./portal-view.module.css";
 
-const CRUMBS: CrumbItem[] = [
-  { key: "maccabi", label: "מכבי תל אביב", href: null, plain: true },
-  { key: "opponents", label: OPPONENTS_TITLE, href: null, plain: true },
-];
+const cardId = (id: number) => `card-${id}`;
 
-const cardId = (id: number) => `opponent-${id}`;
-
-/** The opponents portal under the header (T58): the banner, the three branches and every club as a
- * card, filtered by the panel beside them. The server picks and sorts, so only the cards on screen
- * are sent. */
-export function OpponentsView({ model }: { model: OpponentsModel }) {
-  const { panel, chips, cards, more } = model;
+/** A portal under the header (opponents T58, venues T146): the banner, the three branches and
+ * everything of the branch as a card, filtered by the panel beside them. The server picks and sorts,
+ * so only the cards on screen are sent. `children`: what comes before the list. */
+export function PortalView({ model, children }: { model: PortalModel; children?: ReactNode }) {
+  const { panel, chips, cards, more, words } = model;
+  const crumbs = [
+    { key: "maccabi", label: "מכבי תל אביב", href: null, plain: true },
+    { key: "portal", label: words.title, href: null, plain: true },
+  ];
   return (
     <>
       {/* The key: another branch starts the banner again, at its own slide. */}
-      <TeamBanner key={model.sport} slides={model.slides} crumbs={CRUMBS} label="באנר היריבות" />
+      <TeamBanner key={model.sport} slides={model.slides} crumbs={crumbs} label={words.banner} />
       <PageColumn className={styles.page}>
-        <BranchHead title={OPPONENTS_TITLE} sport={model.sport} hrefs={model.branchHrefs} />
+        <BranchHead title={words.title} sport={model.sport} hrefs={model.branchHrefs} />
+        {children}
         <div id="results">
           <SectionCard
-            id="all-opponents"
-            title={OPPONENTS_LIST_TITLE}
+            id="all"
+            title={words.list}
             legend={cards.length === 0 ? [] : [resultLegend(model)]}
             action={<span className={styles.total}>{model.total}</span>}
           >
@@ -57,23 +47,23 @@ export function OpponentsView({ model }: { model: OpponentsModel }) {
                 clearHref={panel.clearHref}
               />
               <ListWait
-                text={OPPONENTS_WAIT}
+                text={words.wait}
                 failure={{
-                  title: OPPONENTS_FAIL_TITLE,
+                  title: words.fail,
                   text: chips.length > 0 ? FAIL_FILTERED_TEXT : FAIL_TEXT,
                 }}
                 keep={["show"]}
               >
                 {cards.length === 0 ? (
                   <p className={styles.none}>
-                    <b>{OPPONENTS_NONE_TITLE}</b>
+                    <b>{words.none}</b>
                     <br />
-                    {OPPONENTS_NONE_TEXT}
+                    {PORTAL_NONE_TEXT}
                   </p>
                 ) : (
                   <ul className={styles.cards}>
-                    {cards.map(({ id, country, ...card }) => (
-                      <RecordCard key={id} id={cardId(id)} card={{ ...card, place: country }} />
+                    {cards.map(({ id, ...card }) => (
+                      <RecordCard key={id} id={cardId(id)} card={card} />
                     ))}
                   </ul>
                 )}
@@ -84,7 +74,7 @@ export function OpponentsView({ model }: { model: OpponentsModel }) {
                       focusId={cardId(more.focusId)}
                       className={pill("navy")}
                     >
-                      {moreOpponentsText(more.left)}
+                      {portalMoreText(words, more.left)}
                     </MoreLink>
                   </div>
                 )}

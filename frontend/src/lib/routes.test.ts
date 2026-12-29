@@ -51,6 +51,11 @@ describe("paths", () => {
     );
   });
 
+  it("gives the venues portal its address in the same way (T146)", () => {
+    expect(paths.venues({ sport: "basketball" })).toBe("/venues?sport=basketball");
+    expect(paths.venues({ place: "home" })).toBe("/venues?place=home#results");
+  });
+
   it("encodes each segment", () => {
     expect(paths.season("football", "a/b c")).toBe("/football/seasons/a%2Fb%20c");
   });
@@ -65,6 +70,7 @@ describe("links", () => {
       gamesSearch: links.gamesSearch("football"),
       opponent: links.opponent("football", 1),
       opponents: links.opponents(),
+      venues: links.venues(),
       sportsSeasons: links.sportsSeasons(),
       sport: links.sport("football"),
       competition: links.competition("football", 1),

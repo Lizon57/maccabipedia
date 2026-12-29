@@ -20177,6 +20177,20 @@
    "query": "api.php action=query prop=revisions rvprop=content titles=תבנית:שחקני סגל נוכחי בכדורגל | תבנית:שחקני סגל נוכחי בכדורסל | תבנית:שחקני סגל נוכחי בכדורעף",
    "rows": 3,
    "sha256": "dbdd977c37ec26898504540e196150222b133f74059736ab4276df256c43cc2e"
+  },
+  {
+   "path": "lookups/venue_pages.json",
+   "table": "venue_pages",
+   "sport": null,
+   "season": null,
+   "fields": [
+    "_pageID",
+    "_pageName",
+    "wikitext"
+   ],
+   "query": "api.php action=query list=categorymembers cmtitle=קטגוריה:אצטדיוני כדורגל | קטגוריה:מגרשי כדורסל | קטגוריה:מתקני כדורעף; then prop=revisions rvprop=content pageids, 50 per request",
+   "rows": 382,
+   "sha256": "bc2216f53acaf1b53b47536c2699649b4bc9da1a308c00783bd6fd9a354cb73b"
   }
  ]
 }

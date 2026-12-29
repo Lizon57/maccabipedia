@@ -1,23 +1,23 @@
 import type { Metadata } from "next";
-import { OpponentsView } from "@/components/opponents/opponents-view";
+import { PortalView } from "@/components/ui/portal-view";
 import { getOpponents } from "@/lib/api/client";
-import { OPPONENTS_TITLE } from "@/lib/labels";
-import { parseOpponentsAddress } from "@/lib/opponents/address";
+import { OPPONENTS_WORDS } from "@/lib/labels";
 import { opponentsModel } from "@/lib/opponents/model";
+import { parsePortalAddress } from "@/lib/portal-address";
 
 export const metadata: Metadata = {
-  title: OPPONENTS_TITLE,
+  title: OPPONENTS_WORDS.title,
   description:
     "כל היריבות של מכבי תל אביב בכדורגל, בכדורסל ובכדורעף: כמה משחקים, המאזן, המדינה והשנים",
 };
 
 export default async function OpponentsRoute(props: PageProps<"/opponents">) {
-  const filters = parseOpponentsAddress(await props.searchParams);
+  const filters = parsePortalAddress(await props.searchParams);
   // All three: the banner has a slide a branch.
   const [football, basketball, volleyball] = await Promise.all([
     getOpponents("football"),
     getOpponents("basketball"),
     getOpponents("volleyball"),
   ]);
-  return <OpponentsView model={opponentsModel(filters, { football, basketball, volleyball })} />;
+  return <PortalView model={opponentsModel(filters, { football, basketball, volleyball })} />;
 }

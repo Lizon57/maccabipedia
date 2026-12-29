@@ -2,3161 +2,6321 @@
   {
     "id": 653,
     "name": "ALLIANZ CLOUD",
-    "group_id": 653
+    "group_id": 653,
+    "group_name": "ALLIANZ CLOUD",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 654,
     "name": "Complexo Desportivo Vitorino Nemésio",
-    "group_id": 654
+    "group_id": 654,
+    "group_name": "Complexo Desportivo Vitorino Nemésio",
+    "city": "פראיה דה ויטוריה",
+    "country": "פורטוגל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 655,
     "name": "DG Arena",
-    "group_id": 655
+    "group_id": 655,
+    "group_name": "DG Arena",
+    "city": "פודגוריצה",
+    "country": "מונטנגרו",
+    "opened": 1970,
+    "seats": 4300
   },
   {
     "id": 656,
     "name": "Don Bosco Sports Center",
-    "group_id": 656
+    "group_id": 656,
+    "group_name": "Don Bosco Sports Center",
+    "city": "קאזינצבראקציקה",
+    "country": "הונגריה",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 657,
     "name": "PAOK Sports Arena",
-    "group_id": 657
+    "group_id": 657,
+    "group_name": "PAOK Sports Arena",
+    "city": "סלוניקי",
+    "country": "יוון",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 658,
     "name": "RTL ספירודום",
-    "group_id": 658
+    "group_id": 658,
+    "group_name": "RTL ספירודום",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 659,
     "name": "SAP גארדן",
-    "group_id": 659
+    "group_id": 659,
+    "group_name": "SAP גארדן",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 660,
     "name": "Tassos Papadopoulos Eleftheria NICOSIA",
-    "group_id": 660
+    "group_id": 660,
+    "group_name": "Tassos Papadopoulos Eleftheria NICOSIA",
+    "city": "ניקוסיה",
+    "country": "קפריסין",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 661,
     "name": "אולם בארות יצחק",
-    "group_id": 661
+    "group_id": 661,
+    "group_name": "אולם בארות יצחק",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 662,
     "name": "אולם הספורט וינקטקאי",
-    "group_id": 662
+    "group_id": 662,
+    "group_name": "אולם הספורט וינקטקאי",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 663,
     "name": "אולם הספורט של וילוורד",
-    "group_id": 663
+    "group_id": 663,
+    "group_name": "אולם הספורט של וילוורד",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 664,
     "name": "אולם הספורט של וירטון",
-    "group_id": 664
+    "group_id": 664,
+    "group_name": "אולם הספורט של וירטון",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 665,
     "name": "אולם הפועל",
-    "group_id": 665
+    "group_id": 665,
+    "group_name": "אולם הפועל",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 666,
     "name": "אולם הפחים",
-    "group_id": 666
+    "group_id": 666,
+    "group_name": "אולם הפחים",
+    "city": "חולון",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 667,
     "name": "אולם פיס עיילבון",
-    "group_id": 667
+    "group_id": 667,
+    "group_name": "אולם פיס עיילבון",
+    "city": "עיילבון",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 668,
     "name": "אולם רמז",
-    "group_id": 668
+    "group_id": 668,
+    "group_name": "אולם רמז",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 669,
     "name": "אולם שטראוס",
-    "group_id": 669
+    "group_id": 669,
+    "group_name": "אולם שטראוס",
+    "city": "ירושלים",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 670,
     "name": "אוניברסיטת תל אביב",
-    "group_id": 670
+    "group_id": 670,
+    "group_name": "אוניברסיטת תל אביב",
+    "city": "תל אביב",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 671,
     "name": "אורט פלך בנים",
-    "group_id": 671
+    "group_id": 671,
+    "group_name": "אורט פלך בנים",
+    "city": "ירושלים",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 672,
     "name": "אושה",
-    "group_id": 672
+    "group_id": 672,
+    "group_name": "אושה",
+    "city": "אושה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 673,
     "name": "אילון",
-    "group_id": 673
+    "group_id": 673,
+    "group_name": "אילון",
+    "city": "אילון",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 674,
     "name": "אלבורג פורטלנד פארק",
-    "group_id": 674
+    "group_id": 674,
+    "group_name": "אלבורג פורטלנד פארק",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": 14135
   },
   {
     "id": 675,
     "name": "אנרבוקס",
-    "group_id": 675
+    "group_id": 675,
+    "group_name": "אנרבוקס",
+    "city": "חדרה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 676,
     "name": "אסטנה ארנה",
-    "group_id": 676
+    "group_id": 676,
+    "group_name": "אסטנה ארנה",
+    "city": "אסטנה",
+    "country": "קזחסטן",
+    "opened": 2009,
+    "seats": 30244
   },
   {
     "id": 677,
     "name": "אסטרובל",
-    "group_id": 677
+    "group_id": 677,
+    "group_name": "אסטרובל",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 678,
     "name": "אצטדיון אנטון מלאטינסקי",
-    "group_id": 678
+    "group_id": 678,
+    "group_name": "אצטדיון אנטון מלאטינסקי",
+    "city": "טרנבה",
+    "country": "סלובקיה",
+    "opened": 2015,
+    "seats": 18200
   },
   {
     "id": 679,
     "name": "אצטדיון בלומפילד",
-    "group_id": 679
+    "group_id": 679,
+    "group_name": "אצטדיון בלומפילד",
+    "city": "תל אביב-יפו",
+    "country": "ישראל",
+    "opened": 1962,
+    "seats": 29400
   },
   {
     "id": 680,
     "name": "אצטדיון בת ים",
-    "group_id": 680
+    "group_id": 680,
+    "group_name": "אצטדיון בת ים",
+    "city": "בת ים",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 681,
     "name": "אצטדיון גאון",
-    "group_id": 681
+    "group_id": 681,
+    "group_name": "אצטדיון גאון",
+    "city": "תל אביב-יפו",
+    "country": "ישראל",
+    "opened": 1977,
+    "seats": 4000
   },
   {
     "id": 682,
     "name": "אצטדיון גבעת נפוליאון",
-    "group_id": 682
+    "group_id": 682,
+    "group_name": "אצטדיון גבעת נפוליאון",
+    "city": "עכו",
+    "country": "ישראל",
+    "opened": null,
+    "seats": 6000
   },
   {
     "id": 683,
     "name": "אצטדיון גרין",
-    "group_id": 683
+    "group_id": 683,
+    "group_name": "אצטדיון גרין",
+    "city": "נוף הגליל",
+    "country": "ישראל",
+    "opened": 1965,
+    "seats": 5200
   },
   {
     "id": 684,
     "name": "אצטדיון דוחה",
-    "group_id": 684
+    "group_id": 684,
+    "group_name": "אצטדיון דוחה",
+    "city": "סכנין",
+    "country": "ישראל",
+    "opened": 2005,
+    "seats": 8500
   },
   {
     "id": 685,
     "name": "אצטדיון האורווה",
-    "group_id": 685
+    "group_id": 685,
+    "group_name": "אצטדיון האורווה",
+    "city": "פתח תקווה",
+    "country": "ישראל",
+    "opened": 1967,
+    "seats": 6800
   },
   {
     "id": 686,
     "name": "אצטדיון הי\"א",
-    "group_id": 686
+    "group_id": 686,
+    "group_name": "אצטדיון הי\"א",
+    "city": "אשדוד",
+    "country": "ישראל",
+    "opened": 1966,
+    "seats": 7800
   },
   {
     "id": 687,
     "name": "אצטדיון המושבה",
-    "group_id": 687
+    "group_id": 687,
+    "group_name": "אצטדיון המושבה",
+    "city": "פתח תקווה",
+    "country": "ישראל",
+    "opened": 2011,
+    "seats": 11500
   },
   {
     "id": 688,
     "name": "אצטדיון המכתש",
-    "group_id": 688
+    "group_id": 688,
+    "group_name": "אצטדיון המכתש",
+    "city": "גבעתיים",
+    "country": "ישראל",
+    "opened": 1927,
+    "seats": 5500
   },
   {
     "id": 689,
     "name": "אצטדיון הקופסה",
-    "group_id": 689
+    "group_id": 689,
+    "group_name": "אצטדיון הקופסה",
+    "city": "נתניה",
+    "country": "ישראל",
+    "opened": 1943,
+    "seats": 7500
   },
   {
     "id": 690,
     "name": "אצטדיון וינטר",
-    "group_id": 690
+    "group_id": 690,
+    "group_name": "אצטדיון וינטר",
+    "city": "רמת גן",
+    "country": "ישראל",
+    "opened": null,
+    "seats": 8000
   },
   {
     "id": 691,
     "name": "אצטדיון וסרמיל",
-    "group_id": 691
+    "group_id": 691,
+    "group_name": "אצטדיון וסרמיל",
+    "city": "באר שבע",
+    "country": "ישראל",
+    "opened": 1959,
+    "seats": 13000
   },
   {
     "id": 692,
     "name": "אצטדיון טדי",
-    "group_id": 692
+    "group_id": 692,
+    "group_name": "אצטדיון טדי",
+    "city": "ירושלים",
+    "country": "ישראל",
+    "opened": 1991,
+    "seats": 31733
   },
   {
     "id": 693,
     "name": "אצטדיון טרנר",
-    "group_id": 693
+    "group_id": 693,
+    "group_name": "אצטדיון טרנר",
+    "city": "באר שבע",
+    "country": "ישראל",
+    "opened": 2015,
+    "seats": 16126
   },
   {
     "id": 694,
     "name": "אצטדיון יהוד",
-    "group_id": 694
+    "group_id": 694,
+    "group_name": "אצטדיון יהוד",
+    "city": "יהוד",
+    "country": "ישראל",
+    "opened": null,
+    "seats": 4000
   },
   {
     "id": 695,
     "name": "אצטדיון ימק\"א",
-    "group_id": 695
+    "group_id": 695,
+    "group_name": "אצטדיון ימק\"א",
+    "city": "ירושלים",
+    "country": "ישראל",
+    "opened": 1933,
+    "seats": 6500
   },
   {
     "id": 696,
     "name": "אצטדיון כדורגל הלסינקי",
-    "group_id": 696
+    "group_id": 696,
+    "group_name": "אצטדיון כדורגל הלסינקי",
+    "city": "הלסינקי",
+    "country": "פינלנד",
+    "opened": 2000,
+    "seats": 10770
   },
   {
     "id": 697,
     "name": "אצטדיון לויטה",
-    "group_id": 697
+    "group_id": 697,
+    "group_name": "אצטדיון לויטה",
+    "city": "כפר סבא",
+    "country": "ישראל",
+    "opened": null,
+    "seats": 5800
   },
   {
     "id": 698,
     "name": "אצטדיון נתניה",
-    "group_id": 698
+    "group_id": 698,
+    "group_name": "אצטדיון נתניה",
+    "city": "נתניה",
+    "country": "ישראל",
+    "opened": 2012,
+    "seats": 13610
   },
   {
     "id": 699,
     "name": "אצטדיון סמי עופר",
-    "group_id": 699
+    "group_id": 699,
+    "group_name": "אצטדיון סמי עופר",
+    "city": "חיפה",
+    "country": "ישראל",
+    "opened": 2014,
+    "seats": 30942
   },
   {
     "id": 700,
     "name": "אצטדיון עירוני הרצליה",
-    "group_id": 700
+    "group_id": 700,
+    "group_name": "אצטדיון עירוני הרצליה",
+    "city": "הרצליה",
+    "country": "ישראל",
+    "opened": 1985,
+    "seats": 8100
   },
   {
     "id": 701,
     "name": "אצטדיון עירוני קריית שמונה",
-    "group_id": 701
+    "group_id": 701,
+    "group_name": "אצטדיון עירוני קריית שמונה",
+    "city": "קריית שמונה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": 5300
   },
   {
     "id": 702,
     "name": "אצטדיון פיליפס",
-    "group_id": 702
+    "group_id": 702,
+    "group_name": "אצטדיון פיליפס",
+    "city": "איינדהובן",
+    "country": "הולנד",
+    "opened": 1910,
+    "seats": 35119
   },
   {
     "id": 703,
     "name": "אצטדיון קריית אליעזר",
-    "group_id": 703
+    "group_id": 703,
+    "group_name": "אצטדיון קריית אליעזר",
+    "city": "חיפה",
+    "country": "ישראל",
+    "opened": 1955,
+    "seats": 14000
   },
   {
     "id": 704,
     "name": "אצטדיון קריית חיים",
-    "group_id": 704
+    "group_id": 704,
+    "group_name": "אצטדיון קריית חיים",
+    "city": "חיפה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": 1000
   },
   {
     "id": 705,
     "name": "אצטדיון רמת גן",
-    "group_id": 705
+    "group_id": 705,
+    "group_name": "אצטדיון רמת גן",
+    "city": "רמת גן",
+    "country": "ישראל",
+    "opened": 1951,
+    "seats": 13370
   },
   {
     "id": 706,
     "name": "אצטדיון רפובליקן",
-    "group_id": 706
+    "group_id": 706,
+    "group_name": "אצטדיון רפובליקן",
+    "city": "ירבאן",
+    "country": "ארמניה",
+    "opened": 1935,
+    "seats": 14403
   },
   {
     "id": 707,
     "name": "אצטדיון שכונת התקווה",
-    "group_id": 707
+    "group_id": 707,
+    "group_name": "אצטדיון שכונת התקווה",
+    "city": "תל אביב-יפו",
+    "country": "ישראל",
+    "opened": 1945,
+    "seats": 2500
   },
   {
     "id": 708,
     "name": "ארמון הספורט של קהילת מדריד",
-    "group_id": 708
+    "group_id": 708,
+    "group_name": "ארמון הספורט של קהילת מדריד",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 709,
     "name": "ארנה ארמייץ",
-    "group_id": 709
+    "group_id": 709,
+    "group_name": "ארנה ארמייץ",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 710,
     "name": "ארנה נתניה",
-    "group_id": 710
+    "group_id": 710,
+    "group_name": "ארנה נתניה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 711,
     "name": "ארנה פורט דה לה שאפל",
-    "group_id": 711
+    "group_id": 711,
+    "group_name": "ארנה פורט דה לה שאפל",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 712,
     "name": "אשקלון",
-    "group_id": 712
+    "group_id": 712,
+    "group_name": "אשקלון",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 713,
     "name": "בוסניה",
-    "group_id": 713
+    "group_id": 713,
+    "group_name": "בוסניה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 714,
     "name": "בית מכבי",
-    "group_id": 714
+    "group_id": 714,
+    "group_name": "בית מכבי",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 715,
     "name": "בית ספר בגין רחובות",
-    "group_id": 715
+    "group_id": 715,
+    "group_name": "בית ספר בגין רחובות",
+    "city": "רחובות",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 716,
     "name": "בלגרד ארנה",
-    "group_id": 716
+    "group_id": 716,
+    "group_name": "בלגרד ארנה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 717,
     "name": "בר לב",
-    "group_id": 717
+    "group_id": 717,
+    "group_name": "בר לב",
+    "city": "כפר סבא",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 718,
     "name": "ברוידה ארנה",
-    "group_id": 718
+    "group_id": 718,
+    "group_name": "ברוידה ארנה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 719,
     "name": "בת ים",
-    "group_id": 719
+    "group_id": 719,
+    "group_name": "בת ים",
+    "city": "בת ים",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 720,
     "name": "גורן-יזרעאל",
-    "group_id": 720
+    "group_id": 720,
+    "group_name": "גורן-יזרעאל",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 721,
     "name": "גן הרצל",
-    "group_id": 721
+    "group_id": 721,
+    "group_name": "גן הרצל",
+    "city": "קרית אתא",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 722,
     "name": "גן נר",
-    "group_id": 722
+    "group_id": 722,
+    "group_name": "גן נר",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 723,
     "name": "הגורן",
-    "group_id": 723
+    "group_id": 723,
+    "group_name": "הגורן",
+    "city": "מזרע",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 724,
     "name": "הדר יוסף",
-    "group_id": 724
+    "group_id": 724,
+    "group_name": "הדר יוסף",
+    "city": "תל אביב",
+    "country": "ישראל",
+    "opened": 1995,
+    "seats": 1400
   },
   {
     "id": 725,
     "name": "ההיכל האולימפי (אואקה)",
-    "group_id": 725
+    "group_id": 725,
+    "group_name": "ההיכל האולימפי (אואקה)",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 726,
     "name": "היובל",
-    "group_id": 726
+    "group_id": 726,
+    "group_name": "היובל",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 727,
     "name": "היכל הדרייב אין",
-    "group_id": 727
+    "group_id": 727,
+    "group_name": "היכל הדרייב אין",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 728,
     "name": "היכל הטוטו",
-    "group_id": 728
+    "group_id": 728,
+    "group_name": "היכל הטוטו",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 729,
     "name": "היכל הספורט רוממה",
-    "group_id": 729
+    "group_id": 729,
+    "group_name": "היכל הספורט רוממה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 730,
     "name": "היכל הקריה",
-    "group_id": 730
+    "group_id": 730,
+    "group_name": "היכל הקריה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 731,
     "name": "היכל השלום והאחווה",
-    "group_id": 731
+    "group_id": 731,
+    "group_name": "היכל השלום והאחווה",
+    "city": "פיראוס",
+    "country": "יוון",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 732,
     "name": "היכל חיים אוחיון",
-    "group_id": 732
+    "group_id": 732,
+    "group_name": "היכל חיים אוחיון",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 733,
     "name": "היכל טוטו",
-    "group_id": 733
+    "group_id": 733,
+    "group_name": "היכל טוטו",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 734,
     "name": "היכל מנורה מבטחים",
-    "group_id": 734
+    "group_id": 734,
+    "group_name": "יד אליהו",
+    "city": "תל אביב",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 735,
     "name": "היכל נוקיה",
-    "group_id": 735
+    "group_id": 734,
+    "group_name": "יד אליהו",
+    "city": "תל אביב",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 736,
     "name": "היכל סינאן ארדם",
-    "group_id": 736
+    "group_id": 736,
+    "group_name": "היכל סינאן ארדם",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 737,
     "name": "היכל פיוניר",
-    "group_id": 737
+    "group_id": 737,
+    "group_name": "היכל פיוניר",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 738,
     "name": "היכל קבוצת שלמה",
-    "group_id": 738
+    "group_id": 738,
+    "group_name": "היכל קבוצת שלמה",
+    "city": "תל אביב",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 739,
     "name": "הקונכיה",
-    "group_id": 739
+    "group_id": 739,
+    "group_name": "הקונכיה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 740,
     "name": "הקונכייה",
-    "group_id": 740
+    "group_id": 740,
+    "group_name": "הקונכייה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 741,
     "name": "וורטרס סטדיון",
-    "group_id": 741
+    "group_id": 741,
+    "group_name": "וורטרס סטדיון",
+    "city": "קלגנפורט",
+    "country": "אוסטריה",
+    "opened": 1960,
+    "seats": 32000
   },
   {
     "id": 742,
     "name": "וינגייט",
-    "group_id": 742
+    "group_id": 742,
+    "group_name": "וינגייט",
+    "city": "נתניה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 743,
     "name": "זיסמן",
-    "group_id": 743
+    "group_id": 743,
+    "group_name": "זיסמן",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 744,
     "name": "ז'לגיריס ארנה",
-    "group_id": 744
+    "group_id": 744,
+    "group_name": "ז'לגיריס ארנה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 745,
     "name": "חולון",
-    "group_id": 745
+    "group_id": 745,
+    "group_name": "חולון",
+    "city": "חולון",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 746,
     "name": "חצור",
-    "group_id": 746
+    "group_id": 746,
+    "group_name": "חצור",
+    "city": "חצור",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 747,
     "name": "יד אליהו",
-    "group_id": 747
+    "group_id": 734,
+    "group_name": "יד אליהו",
+    "city": "תל אביב",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 748,
     "name": "ישורון",
-    "group_id": 748
+    "group_id": 748,
+    "group_name": "ישורון",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 749,
     "name": "כפר בלום",
-    "group_id": 749
+    "group_id": 749,
+    "group_name": "כפר בלום",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 750,
     "name": "כפר סבא",
-    "group_id": 750
+    "group_id": 750,
+    "group_name": "כפר סבא",
+    "city": "כפר סבא",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 751,
     "name": "לב המושבה",
-    "group_id": 751
+    "group_id": 751,
+    "group_name": "לב המושבה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 752,
     "name": "לינו אולדריני",
-    "group_id": 752
+    "group_id": 752,
+    "group_name": "לינו אולדריני",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 753,
     "name": "מגרש הפרדסים",
-    "group_id": 753
+    "group_id": 753,
+    "group_name": "מגרש הפרדסים",
+    "city": "כפר סבא",
+    "country": "ישראל",
+    "opened": null,
+    "seats": 3000
   },
   {
     "id": 754,
     "name": "מגרש קטמון",
-    "group_id": 754
+    "group_id": 754,
+    "group_name": "מגרש קטמון",
+    "city": "ירושלים",
+    "country": "ישראל",
+    "opened": 1955,
+    "seats": 5000
   },
   {
     "id": 755,
     "name": "מדיולאנום פורום",
-    "group_id": 755
+    "group_id": 755,
+    "group_name": "מדיולאנום פורום",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 756,
     "name": "מדרשת רופין",
-    "group_id": 756
+    "group_id": 756,
+    "group_name": "מדרשת רופין",
+    "city": "כפר מונש",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 757,
     "name": "מוארסר",
-    "group_id": 757
+    "group_id": 757,
+    "group_name": "מוארסר",
+    "city": null,
+    "country": "גרמניה",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 758,
     "name": "מוארסר, גרמניה",
-    "group_id": 758
+    "group_id": 758,
+    "group_name": "מוארסר, גרמניה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 759,
     "name": "מונטנגרו",
-    "group_id": 759
+    "group_id": 759,
+    "group_name": "מונטנגרו",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 760,
     "name": "מוראבה",
-    "group_id": 760
+    "group_id": 760,
+    "group_name": "מוראבה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 761,
     "name": "מטרו-ווסט רעננה",
-    "group_id": 761
+    "group_id": 761,
+    "group_name": "מטרו-ווסט רעננה",
+    "city": "רעננה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 762,
     "name": "מטרווסט",
-    "group_id": 762
+    "group_id": 762,
+    "group_name": "מטרווסט",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 763,
     "name": "מכבי הישן",
-    "group_id": 763
+    "group_id": 763,
+    "group_name": "מכבי הישן",
+    "city": "תל אביב",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 764,
     "name": "מלחה",
-    "group_id": 764
+    "group_id": 764,
+    "group_name": "מלחה",
+    "city": "ירושלים",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 765,
     "name": "מעגן מיכאל",
-    "group_id": 765
+    "group_id": 765,
+    "group_name": "מעגן מיכאל",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 766,
     "name": "מצרינה",
-    "group_id": 766
+    "group_id": 766,
+    "group_name": "מצרינה",
+    "city": "גבעת ברנר",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 767,
     "name": "מקיף ז אשדוד",
-    "group_id": 767
+    "group_id": 767,
+    "group_name": "מקיף ז אשדוד",
+    "city": "אשדוד",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 768,
     "name": "מרכז לידר",
-    "group_id": 768
+    "group_id": 768,
+    "group_name": "מרכז לידר",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 769,
     "name": "מרכז ספורט אזורי מנשה",
-    "group_id": 769
+    "group_id": 769,
+    "group_name": "מרכז ספורט אזורי מנשה",
+    "city": "עין שמר",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 770,
     "name": "נעמן",
-    "group_id": 770
+    "group_id": 770,
+    "group_name": "נעמן",
+    "city": "עין המפרץ",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 771,
     "name": "נשר",
-    "group_id": 771
+    "group_id": 771,
+    "group_name": "נשר",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 772,
     "name": "סאל גסטון מדסין",
-    "group_id": 772
+    "group_id": 772,
+    "group_name": "סאל גסטון מדסין",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 773,
     "name": "סלובניה",
-    "group_id": 773
+    "group_id": 773,
+    "group_name": "סלובניה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 774,
     "name": "סרביה",
-    "group_id": 774
+    "group_id": 774,
+    "group_name": "סרביה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 775,
     "name": "פאלאדוסה",
-    "group_id": 775
+    "group_id": 775,
+    "group_name": "פאלאדוסה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 776,
     "name": "פיס ארנה",
-    "group_id": 776
+    "group_id": 776,
+    "group_name": "פיס ארנה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 777,
     "name": "פלאדסיו",
-    "group_id": 777
+    "group_id": 777,
+    "group_name": "פלאדסיו",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 778,
     "name": "פלאו בלאוגרנה",
-    "group_id": 778
+    "group_id": 778,
+    "group_name": "פלאו בלאוגרנה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 779,
     "name": "פלורסקה",
-    "group_id": 779
+    "group_id": 779,
+    "group_name": "פלורסקה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 780,
     "name": "פפאסטרטיוד",
-    "group_id": 780
+    "group_id": 780,
+    "group_name": "פפאסטרטיוד",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 781,
     "name": "פרננדו בואסה ארנה",
-    "group_id": 781
+    "group_id": 781,
+    "group_name": "פרננדו בואסה ארנה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 782,
     "name": "פתח תקווה",
-    "group_id": 782
+    "group_id": 782,
+    "group_name": "פתח תקווה",
+    "city": "פתח תקווה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 783,
     "name": "קאחה מחיקה",
-    "group_id": 783
+    "group_id": 783,
+    "group_name": "קאחה מחיקה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 784,
     "name": "קוקה קולה ארנה",
-    "group_id": 784
+    "group_id": 784,
+    "group_name": "קוקה קולה ארנה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 785,
     "name": "קיבוץ דליה",
-    "group_id": 785
+    "group_id": 785,
+    "group_name": "קיבוץ דליה",
+    "city": "דליה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 786,
     "name": "קיבוץ עין החורש",
-    "group_id": 786
+    "group_id": 786,
+    "group_name": "קיבוץ עין החורש",
+    "city": "עין החורש",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 787,
     "name": "קיבוץ שפיים",
-    "group_id": 787
+    "group_id": 787,
+    "group_name": "קיבוץ שפיים",
+    "city": "שפיים",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 788,
     "name": "קרואטיה",
-    "group_id": 788
+    "group_id": 788,
+    "group_name": "קרואטיה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 789,
     "name": "קרית שרת",
-    "group_id": 789
+    "group_id": 789,
+    "group_name": "קרית שרת",
+    "city": "רעננה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 790,
     "name": "רואיג ארנה",
-    "group_id": 790
+    "group_id": 790,
+    "group_name": "רואיג ארנה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 791,
     "name": "רמז",
-    "group_id": 791
+    "group_id": 791,
+    "group_name": "רמז",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 792,
     "name": "תיכון מוסינזון",
-    "group_id": 792
+    "group_id": 792,
+    "group_name": "תיכון מוסינזון",
+    "city": "הוד השרון",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33661,
     "name": "19:00",
-    "group_id": 33661
+    "group_id": 33661,
+    "group_name": "19:00",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33662,
     "name": "Atatürk Spor Salonu",
-    "group_id": 33662
+    "group_id": 33662,
+    "group_name": "Atatürk Spor Salonu",
+    "city": "אנקרה",
+    "country": "טורקיה",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33663,
     "name": "Balgarska Armia",
-    "group_id": 33663
+    "group_id": 33663,
+    "group_name": "Balgarska Armia",
+    "city": null,
+    "country": null,
+    "opened": 1967,
+    "seats": 22995
   },
   {
     "id": 33664,
     "name": "BMW PARK",
-    "group_id": 33664
+    "group_id": 33664,
+    "group_name": "BMW PARK",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33665,
     "name": "Burhan Felek Voleybol Salonu",
-    "group_id": 33665
+    "group_id": 33665,
+    "group_name": "Burhan Felek Voleybol Salonu",
+    "city": "איסטנבול",
+    "country": "טורקיה",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33666,
     "name": "Chalkiopoulio Sports Hall LAMIA",
-    "group_id": 33666
+    "group_id": 33666,
+    "group_name": "Chalkiopoulio Sports Hall LAMIA",
+    "city": "לאמיה",
+    "country": "יוון",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33667,
     "name": "Dukla LIBEREC",
-    "group_id": 33667
+    "group_id": 33667,
+    "group_name": "Dukla LIBEREC",
+    "city": "ליברץ",
+    "country": "צ'כיה",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33668,
     "name": "Hala Polonia CZESTOCHOWA",
-    "group_id": 33668
+    "group_id": 33668,
+    "group_name": "Hala Polonia CZESTOCHOWA",
+    "city": "צ'סטוצ'ובה",
+    "country": "פולין",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33669,
     "name": "Haldun Alagas Sports Complex",
-    "group_id": 33669
+    "group_id": 33669,
+    "group_name": "Haldun Alagas Sports Complex",
+    "city": "איסטנבול",
+    "country": "טורקיה",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33670,
     "name": "Hall Omnisports STRASSEN",
-    "group_id": 33670
+    "group_id": 33670,
+    "group_name": "Hall Omnisports STRASSEN",
+    "city": null,
+    "country": "לוקסמבורג",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33671,
     "name": "ilT quotidiano Arena TRENTO",
-    "group_id": 33671
+    "group_id": 33671,
+    "group_name": "ilT quotidiano Arena TRENTO",
+    "city": "טרנטו",
+    "country": "איטליה",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33672,
     "name": "KS Galychyna LVIV",
-    "group_id": 33672
+    "group_id": 33672,
+    "group_name": "KS Galychyna LVIV",
+    "city": "לבוב",
+    "country": "אוקראינה",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33673,
     "name": "LDLC ארנה",
-    "group_id": 33673
+    "group_id": 33673,
+    "group_name": "LDLC ארנה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33674,
     "name": "Loimaan Liikuntahalli LOIMAA",
-    "group_id": 33674
+    "group_id": 33674,
+    "group_name": "Loimaan Liikuntahalli LOIMAA",
+    "city": null,
+    "country": "פינלנד",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33675,
     "name": "Melina Merkouri RENTIS",
-    "group_id": 33675
+    "group_id": 33675,
+    "group_name": "Melina Merkouri RENTIS",
+    "city": "פיראוס",
+    "country": "יוון",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33676,
     "name": "Municipal Hall of St. Thomas MAROUSI-ATHENS",
-    "group_id": 33676
+    "group_id": 33676,
+    "group_name": "Municipal Hall of St. Thomas MAROUSI-ATHENS",
+    "city": "מרוסי",
+    "country": "יוון",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33677,
     "name": "NSK אולימפיסקי",
-    "group_id": 33677
+    "group_id": 33677,
+    "group_name": "NSK אולימפיסקי",
+    "city": "קייב",
+    "country": "אוקראינה",
+    "opened": 1923,
+    "seats": 70050
   },
   {
     "id": 33678,
     "name": "O2 ארנה",
-    "group_id": 33678
+    "group_id": 33678,
+    "group_name": "O2 ארנה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33679,
     "name": "Palace of Sport Uruchje MINSK",
-    "group_id": 33679
+    "group_id": 33679,
+    "group_name": "Palace of Sport Uruchje MINSK",
+    "city": "מינסק",
+    "country": "בלארוס",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33680,
     "name": "Palazzetto dello Sport Fontescodella MACERATA",
-    "group_id": 33680
+    "group_id": 33680,
+    "group_name": "Palazzetto dello Sport Fontescodella MACERATA",
+    "city": "מצ'רטה",
+    "country": "איטליה",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33681,
     "name": "Palazzo del Turismo",
-    "group_id": 33681
+    "group_id": 33681,
+    "group_name": "Palazzo del Turismo",
+    "city": null,
+    "country": "איטליה",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33682,
     "name": "Palestra",
-    "group_id": 33682
+    "group_id": 33682,
+    "group_name": "Palestra",
+    "city": "שומון",
+    "country": "צרפת",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33683,
     "name": "Palestra Bill Clinton FERIZAJ",
-    "group_id": 33683
+    "group_id": 33683,
+    "group_name": "Palestra Bill Clinton FERIZAJ",
+    "city": null,
+    "country": "קוסובו",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33684,
     "name": "SCJ פונולה",
-    "group_id": 33684
+    "group_id": 33684,
+    "group_name": "SCJ פונולה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33685,
     "name": "Sporthalle ZWETTL",
-    "group_id": 33685
+    "group_id": 33685,
+    "group_name": "Sporthalle ZWETTL",
+    "city": null,
+    "country": "אוסטריה",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33686,
     "name": "Sportovni Hala CESKE BUDEJOVICE",
-    "group_id": 33686
+    "group_id": 33686,
+    "group_name": "Sportovni Hala CESKE BUDEJOVICE",
+    "city": "צ'סקה בודייוביצה",
+    "country": "צ'כיה",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33687,
     "name": "Sports Hall CONSTANTA",
-    "group_id": 33687
+    "group_id": 33687,
+    "group_name": "Sports Hall CONSTANTA",
+    "city": "קונסטנצה",
+    "country": "רומניה",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33688,
     "name": "Sports Hall PÄRNU",
-    "group_id": 33688
+    "group_id": 33688,
+    "group_name": "Sports Hall PÄRNU",
+    "city": "פרנו",
+    "country": "אסטוניה",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33689,
     "name": "Sportska Dvorana Magnet BRCKO",
-    "group_id": 33689
+    "group_id": 33689,
+    "group_name": "Sportska Dvorana Magnet BRCKO",
+    "city": "ברצ'קו",
+    "country": "בוסניה",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33690,
     "name": "SPYROS KYPRIANOU ATHLETIC CENTER",
-    "group_id": 33690
+    "group_id": 33690,
+    "group_name": "SPYROS KYPRIANOU ATHLETIC CENTER",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33691,
     "name": "Szusza Ferenc Stadion",
-    "group_id": 33691
+    "group_id": 33691,
+    "group_name": "Szusza Ferenc Stadion",
+    "city": "בודפשט",
+    "country": "הונגריה",
+    "opened": null,
+    "seats": 14817
   },
   {
     "id": 33692,
     "name": "TSC ארנה",
-    "group_id": 33692
+    "group_id": 33692,
+    "group_name": "TSC ארנה",
+    "city": "באצ'קה טופולה",
+    "country": "סרביה",
+    "opened": 2021,
+    "seats": 4500
   },
   {
     "id": 33693,
     "name": "TVF Ziraat Bankkart Volleyball Hall",
-    "group_id": 33693
+    "group_id": 33693,
+    "group_name": "TVF Ziraat Bankkart Volleyball Hall",
+    "city": "אנקרה",
+    "country": "טורקיה",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33694,
     "name": "UNIPOL HALL",
-    "group_id": 33694
+    "group_id": 33694,
+    "group_name": "UNIPOL HALL",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33695,
     "name": "א.א.ק ארנה",
-    "group_id": 33695
+    "group_id": 33695,
+    "group_name": "א.א.ק ארנה",
+    "city": "לרנקה",
+    "country": "קפריסין",
+    "opened": 2016,
+    "seats": 8058
   },
   {
     "id": 33696,
     "name": "אאודי דום",
-    "group_id": 33696
+    "group_id": 33696,
+    "group_name": "אאודי דום",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33697,
     "name": "אבדי איפקצ'י",
-    "group_id": 33697
+    "group_id": 33697,
+    "group_name": "אבדי איפקצ'י",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33698,
     "name": "אברטס פילד",
-    "group_id": 33698
+    "group_id": 33698,
+    "group_name": "אברטס פילד",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33699,
     "name": "אדידס ארנה",
-    "group_id": 33699
+    "group_id": 33699,
+    "group_name": "אדידס ארנה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33700,
     "name": "אדן ארנה",
-    "group_id": 33700
+    "group_id": 33700,
+    "group_name": "אדן ארנה",
+    "city": "פראג",
+    "country": "צ'כיה",
+    "opened": 2008,
+    "seats": 19370
   },
   {
     "id": 33701,
     "name": "אדריאטיק ארנה",
-    "group_id": 33701
+    "group_id": 33701,
+    "group_name": "אדריאטיק ארנה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33702,
     "name": "אובר",
-    "group_id": 33702
+    "group_id": 33702,
+    "group_name": "אובר",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33703,
     "name": "אודיטוריום סקבוליני",
-    "group_id": 33703
+    "group_id": 33703,
+    "group_name": "אודיטוריום סקבוליני",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33704,
     "name": "אודינצובו",
-    "group_id": 33704
+    "group_id": 33704,
+    "group_name": "אודינצובו",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33705,
     "name": "אולימפיהאלה",
-    "group_id": 33705
+    "group_id": 33705,
+    "group_name": "אולימפיהאלה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33706,
     "name": "אולימפיסקי",
-    "group_id": 33706
+    "group_id": 33706,
+    "group_name": "אולימפיסקי",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33707,
     "name": "אולם אטאטורק",
-    "group_id": 33707
+    "group_id": 33707,
+    "group_name": "אולם אטאטורק",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33708,
     "name": "אולם איירטון",
-    "group_id": 33708
+    "group_id": 33708,
+    "group_name": "אולם איירטון",
+    "city": "באר שבע",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33709,
     "name": "אולם אנרי סימונה",
-    "group_id": 33709
+    "group_id": 33709,
+    "group_name": "אולם אנרי סימונה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33710,
     "name": "אולם בגין",
-    "group_id": 33710
+    "group_id": 33710,
+    "group_name": "אולם בגין",
+    "city": "רחובות",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33711,
     "name": "אולם בגין רחובות",
-    "group_id": 33711
+    "group_id": 33711,
+    "group_name": "אולם בגין רחובות",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33712,
     "name": "אולם בויאר ירושלים",
-    "group_id": 33712
+    "group_id": 33712,
+    "group_name": "אולם בויאר ירושלים",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33713,
     "name": "אולם גורן יזרעאל",
-    "group_id": 33713
+    "group_id": 33713,
+    "group_name": "אולם גורן יזרעאל",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33714,
     "name": "אולם גורן/יזרעאל",
-    "group_id": 33714
+    "group_id": 33714,
+    "group_name": "אולם גורן/יזרעאל",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33715,
     "name": "אולם גן הרצל ק.אתא",
-    "group_id": 33715
+    "group_id": 33715,
+    "group_name": "אולם גן הרצל ק.אתא",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33716,
     "name": "אולם גרי כפר סבא",
-    "group_id": 33716
+    "group_id": 33716,
+    "group_name": "אולם גרי כפר סבא",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33717,
     "name": "אולם האוניברסיטה",
-    "group_id": 33717
+    "group_id": 33717,
+    "group_name": "אולם האוניברסיטה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33718,
     "name": "אולם הגורן קיבוץ מזרע",
-    "group_id": 33718
+    "group_id": 33718,
+    "group_name": "אולם הגורן קיבוץ מזרע",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33719,
     "name": "אולם הספורט טשרניחובסקי",
-    "group_id": 33719
+    "group_id": 33719,
+    "group_name": "אולם הספורט טשרניחובסקי",
+    "city": "קרית אתא",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33720,
     "name": "אולם הספורט פאו",
-    "group_id": 33720
+    "group_id": 33720,
+    "group_name": "אולם הספורט פאו",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33721,
     "name": "אולם העם בוורוצלב",
-    "group_id": 33721
+    "group_id": 33721,
+    "group_name": "אולם העם בוורוצלב",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33722,
     "name": "אולם הקונכייה",
-    "group_id": 33722
+    "group_id": 33722,
+    "group_name": "אולם הקונכייה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33723,
     "name": "אולם חדרה",
-    "group_id": 33723
+    "group_id": 33723,
+    "group_name": "אולם חדרה",
+    "city": "חדרה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33724,
     "name": "אולם ימק\"א",
-    "group_id": 33724
+    "group_id": 33724,
+    "group_name": "אולם ימק\"א",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33725,
     "name": "אולם כפר גלעדי",
-    "group_id": 33725
+    "group_id": 33725,
+    "group_name": "אולם כפר גלעדי",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33726,
     "name": "אולם מטרווסט רעננה",
-    "group_id": 33726
+    "group_id": 33726,
+    "group_name": "אולם מטרווסט רעננה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33727,
     "name": "אולם ספורט ביס אלקסטל - נצרת",
-    "group_id": 33727
+    "group_id": 33727,
+    "group_name": "אולם ספורט ביס אלקסטל - נצרת",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33728,
     "name": "אולם עירוני",
-    "group_id": 33728
+    "group_id": 33728,
+    "group_name": "אולם עירוני",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33729,
     "name": "אולם ע\"ש זיסמן",
-    "group_id": 33729
+    "group_id": 33729,
+    "group_name": "אולם ע\"ש זיסמן",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33730,
     "name": "אולקר ספורט",
-    "group_id": 33730
+    "group_id": 33730,
+    "group_name": "אולקר ספורט",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33731,
     "name": "אוניברסיטת בש",
-    "group_id": 33731
+    "group_id": 33731,
+    "group_name": "אוניברסיטת בש",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33732,
     "name": "אוסישקין",
-    "group_id": 33732
+    "group_id": 33732,
+    "group_name": "אוסישקין",
+    "city": "תל אביב",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33733,
     "name": "אור יהודה",
-    "group_id": 33733
+    "group_id": 33733,
+    "group_name": "אור יהודה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33734,
     "name": "אור עקיבא",
-    "group_id": 33734
+    "group_id": 33734,
+    "group_name": "אור עקיבא",
+    "city": "תל אביב",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33735,
     "name": "אור-יהודה",
-    "group_id": 33735
+    "group_id": 33735,
+    "group_name": "אור-יהודה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33736,
     "name": "אורהוס",
-    "group_id": 33736
+    "group_id": 33736,
+    "group_name": "אורהוס",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33737,
     "name": "אורנים",
-    "group_id": 33737
+    "group_id": 33737,
+    "group_name": "אורנים",
+    "city": "רמת השרון",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33738,
     "name": "אזורים",
-    "group_id": 33738
+    "group_id": 33738,
+    "group_name": "אזורים",
+    "city": "כרכור",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33739,
     "name": "אחמט קומרט",
-    "group_id": 33739
+    "group_id": 33739,
+    "group_name": "אחמט קומרט",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33740,
     "name": "איירטון",
-    "group_id": 33740
+    "group_id": 33740,
+    "group_name": "איירטון",
+    "city": "באר שבע",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33741,
     "name": "איצטדיון הפועל בחולון",
-    "group_id": 33741
+    "group_id": 33741,
+    "group_name": "איצטדיון הפועל בחולון",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33742,
     "name": "אלון",
-    "group_id": 33742
+    "group_id": 33742,
+    "group_name": "אלון",
+    "city": "כפר סבא",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33743,
     "name": "אליאנץ ריביירה",
-    "group_id": 33743
+    "group_id": 33743,
+    "group_name": "אליאנץ ריביירה",
+    "city": "ניס",
+    "country": "צרפת",
+    "opened": 2013,
+    "seats": 36178
   },
   {
     "id": 33744,
     "name": "אלכסנדר גומלסקי",
-    "group_id": 33744
+    "group_id": 33744,
+    "group_name": "אלכסנדר גומלסקי",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33745,
     "name": "אנטוורפן",
-    "group_id": 33745
+    "group_id": 33745,
+    "group_name": "אנטוורפן",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33746,
     "name": "אנטרס",
-    "group_id": 33746
+    "group_id": 33746,
+    "group_name": "אנטרס",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33747,
     "name": "אצטדיון GSP",
-    "group_id": 33747
+    "group_id": 33747,
+    "group_name": "אצטדיון GSP",
+    "city": null,
+    "country": "קפריסין",
+    "opened": 1999,
+    "seats": 23300
   },
   {
     "id": 33748,
     "name": "אצטדיון LFF",
-    "group_id": 33748
+    "group_id": 33748,
+    "group_name": "אצטדיון LFF",
+    "city": null,
+    "country": "ליטא",
+    "opened": null,
+    "seats": 5067
   },
   {
     "id": 33749,
     "name": "אצטדיון אטו פארק",
-    "group_id": 33749
+    "group_id": 33749,
+    "group_name": "אצטדיון אטו פארק",
+    "city": "גיור",
+    "country": "הונגריה",
+    "opened": 2008,
+    "seats": 15600
   },
   {
     "id": 33750,
     "name": "אצטדיון אי.אס.אס",
-    "group_id": 33750
+    "group_id": 33750,
+    "group_name": "אצטדיון אי.אס.אס",
+    "city": "הלסינקי",
+    "country": "פינלנד",
+    "opened": 2000,
+    "seats": 4700
   },
   {
     "id": 33751,
     "name": "אצטדיון אינונו",
-    "group_id": 33751
+    "group_id": 33751,
+    "group_name": "אצטדיון אינונו",
+    "city": "איסטנבול",
+    "country": "טורקיה",
+    "opened": 1947,
+    "seats": 32145
   },
   {
     "id": 33752,
     "name": "אצטדיון אירופה פארק",
-    "group_id": 33752
+    "group_id": 33752,
+    "group_name": "אצטדיון אירופה פארק",
+    "city": "פרייבורג",
+    "country": "גרמניה",
+    "opened": 2021,
+    "seats": 34700
   },
   {
     "id": 33753,
     "name": "אצטדיון אלמטי",
-    "group_id": 33753
+    "group_id": 33753,
+    "group_name": "אצטדיון אלמטי",
+    "city": "אלמטי",
+    "country": "קזחסטן",
+    "opened": 1958,
+    "seats": 23804
   },
   {
     "id": 33754,
     "name": "אצטדיון אנרגה גדאנסק",
-    "group_id": 33754
+    "group_id": 33754,
+    "group_name": "אצטדיון אנרגה גדאנסק",
+    "city": "גדנסק",
+    "country": "פולין",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33755,
     "name": "אצטדיון אנתוניס פאפאדופולוס",
-    "group_id": 33755
+    "group_id": 33755,
+    "group_name": "אצטדיון אנתוניס פאפאדופולוס",
+    "city": "לרנקה",
+    "country": "קפריסין",
+    "opened": 1986,
+    "seats": 10230
   },
   {
     "id": 33756,
     "name": "אצטדיון אסים פרהאטוביץ",
-    "group_id": 33756
+    "group_id": 33756,
+    "group_name": "אצטדיון אסים פרהאטוביץ",
+    "city": "סרייבו",
+    "country": "בוסניה",
+    "opened": 1947,
+    "seats": 30121
   },
   {
     "id": 33757,
     "name": "אצטדיון אספמירה",
-    "group_id": 33757
+    "group_id": 33757,
+    "group_name": "אצטדיון אספמירה",
+    "city": "בודה",
+    "country": "נורבגיה",
+    "opened": 1966,
+    "seats": 8270
   },
   {
     "id": 33758,
     "name": "אצטדיון אפאס",
-    "group_id": 33758
+    "group_id": 33758,
+    "group_name": "אצטדיון אפאס",
+    "city": "אלקמאר",
+    "country": "הולנד",
+    "opened": 2006,
+    "seats": 19478
   },
   {
     "id": 33759,
     "name": "אצטדיון באסה",
-    "group_id": 33759
+    "group_id": 33759,
+    "group_name": "אצטדיון באסה",
+    "city": "תל אביב-יפו",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33760,
     "name": "אצטדיון בטומי",
-    "group_id": 33760
+    "group_id": 33760,
+    "group_name": "אצטדיון בטומי",
+    "city": "בטומי",
+    "country": "גאורגיה",
+    "opened": 2020,
+    "seats": 20383
   },
   {
     "id": 33761,
     "name": "אצטדיון בית שאן",
-    "group_id": 33761
+    "group_id": 33761,
+    "group_name": "אצטדיון בית שאן",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": 3000
   },
   {
     "id": 33762,
     "name": "אצטדיון בית שמש",
-    "group_id": 33762
+    "group_id": 33762,
+    "group_name": "אצטדיון בית שמש",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33763,
     "name": "אצטדיון בריטניה",
-    "group_id": 33763
+    "group_id": 33763,
+    "group_name": "אצטדיון בריטניה",
+    "city": "סטוק",
+    "country": "אנגליה",
+    "opened": 1997,
+    "seats": 30089
   },
   {
     "id": 33764,
     "name": "אצטדיון גבעת רם",
-    "group_id": 33764
+    "group_id": 33764,
+    "group_name": "אצטדיון גבעת רם",
+    "city": "ירושלים",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33765,
     "name": "אצטדיון ג'ולס ג'ורג'",
-    "group_id": 33765
+    "group_id": 33765,
+    "group_name": "אצטדיון ג'ולס ג'ורג'",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": 40000
   },
   {
     "id": 33766,
     "name": "אצטדיון גיאורגיוס קאראיסקאקיס",
-    "group_id": 33766
+    "group_id": 33766,
+    "group_name": "אצטדיון גיאורגיוס קאראיסקאקיס",
+    "city": "פיראוס",
+    "country": "יוון",
+    "opened": 1896,
+    "seats": 32115
   },
   {
     "id": 33767,
     "name": "אצטדיון גרונדמן",
-    "group_id": 33767
+    "group_id": 33767,
+    "group_name": "אצטדיון גרונדמן",
+    "city": "רמת השרון",
+    "country": "ישראל",
+    "opened": 1998,
+    "seats": 4300
   },
   {
     "id": 33768,
     "name": "אצטדיון גרופאמה",
-    "group_id": 33768
+    "group_id": 33768,
+    "group_name": "אצטדיון גרופאמה",
+    "city": "בודפשט",
+    "country": "הונגריה",
+    "opened": 2014,
+    "seats": 22000
   },
   {
     "id": 33769,
     "name": "אצטדיון דימונה",
-    "group_id": 33769
+    "group_id": 33769,
+    "group_name": "אצטדיון דימונה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": 1140
   },
   {
     "id": 33770,
     "name": "אצטדיון דינמו",
-    "group_id": 33770
+    "group_id": 33770,
+    "group_name": "אצטדיון דינמו",
+    "city": "קייב",
+    "country": "אוקראינה",
+    "opened": 1933,
+    "seats": 16873
   },
   {
     "id": 33771,
     "name": "אצטדיון דרובטה-טורנו סברין",
-    "group_id": 33771
+    "group_id": 33771,
+    "group_name": "אצטדיון דרובטה-טורנו סברין",
+    "city": "דרובטה-טורנו סברין",
+    "country": "רומניה",
+    "opened": 1977,
+    "seats": 20054
   },
   {
     "id": 33772,
     "name": "אצטדיון ה-4 ביולי",
-    "group_id": 33772
+    "group_id": 33772,
+    "group_name": "אצטדיון ה-4 ביולי",
+    "city": "סיבאס",
+    "country": "טורקיה",
+    "opened": 2016,
+    "seats": 27734
   },
   {
     "id": 33773,
     "name": "אצטדיון הארדטורם",
-    "group_id": 33773
+    "group_id": 33773,
+    "group_name": "אצטדיון הארדטורם",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": 17166
   },
   {
     "id": 33774,
     "name": "אצטדיון הבריכה",
-    "group_id": 33774
+    "group_id": 33774,
+    "group_name": "אצטדיון הבריכה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33775,
     "name": "אצטדיון הברפלד",
-    "group_id": 33775
+    "group_id": 33775,
+    "group_name": "אצטדיון הברפלד",
+    "city": "ראשון לציון",
+    "country": "ישראל",
+    "opened": 1993,
+    "seats": 6000
   },
   {
     "id": 33776,
     "name": "אצטדיון הדרגאו",
-    "group_id": 33776
+    "group_id": 33776,
+    "group_name": "אצטדיון הדרגאו",
+    "city": "פורטו",
+    "country": "פורטוגל",
+    "opened": 2003,
+    "seats": 50033
   },
   {
     "id": 33777,
     "name": "אצטדיון הלאדאש",
-    "group_id": 33777
+    "group_id": 33777,
+    "group_name": "אצטדיון הלאדאש",
+    "city": "סזומבאת'לי",
+    "country": "הונגריה",
+    "opened": 2017,
+    "seats": 8903
   },
   {
     "id": 33778,
     "name": "אצטדיון המכביה",
-    "group_id": 33778
+    "group_id": 33778,
+    "group_name": "אצטדיון המכביה",
+    "city": "תל אביב-יפו",
+    "country": "ישראל",
+    "opened": 1932,
+    "seats": 5000
   },
   {
     "id": 33779,
     "name": "אצטדיון הפועל תל אביב",
-    "group_id": 33779
+    "group_id": 33779,
+    "group_name": "אצטדיון הפועל תל אביב",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33780,
     "name": "אצטדיון הקריקט של מלבורן",
-    "group_id": 33780
+    "group_id": 33780,
+    "group_name": "אצטדיון הקריקט של מלבורן",
+    "city": "מלבורן",
+    "country": "אוסטרליה",
+    "opened": 1853,
+    "seats": 100024
   },
   {
     "id": 33781,
     "name": "אצטדיון וילה פארק",
-    "group_id": 33781
+    "group_id": 33781,
+    "group_name": "אצטדיון וילה פארק",
+    "city": "ברמינגהאם",
+    "country": "אנגליה",
+    "opened": 1897,
+    "seats": 43205
   },
   {
     "id": 33782,
     "name": "אצטדיון זדז'לה",
-    "group_id": 33782
+    "group_id": 33782,
+    "group_name": "אצטדיון זדז'לה",
+    "city": "צליה",
+    "country": "סלובניה",
+    "opened": 2003,
+    "seats": 13059
   },
   {
     "id": 33783,
     "name": "אצטדיון זימברו",
-    "group_id": 33783
+    "group_id": 33783,
+    "group_name": "אצטדיון זימברו",
+    "city": "קישינב",
+    "country": "מולדובה",
+    "opened": 2006,
+    "seats": 10500
   },
   {
     "id": 33784,
     "name": "אצטדיון טוברוק",
-    "group_id": 33784
+    "group_id": 33784,
+    "group_name": "אצטדיון טוברוק",
+    "city": "נתניה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33785,
     "name": "אצטדיון טומבה",
-    "group_id": 33785
+    "group_id": 33785,
+    "group_name": "אצטדיון טומבה",
+    "city": "סלוניקי",
+    "country": "יוון",
+    "opened": 1959,
+    "seats": 28703
   },
   {
     "id": 33786,
     "name": "אצטדיון טוני בזינה",
-    "group_id": 33786
+    "group_id": 33786,
+    "group_name": "אצטדיון טוני בזינה",
+    "city": "פאולה",
+    "country": "מלטה",
+    "opened": 1986,
+    "seats": 3038
   },
   {
     "id": 33787,
     "name": "אצטדיון טיבולי נוי",
-    "group_id": 33787
+    "group_id": 33787,
+    "group_name": "אצטדיון טיבולי נוי",
+    "city": "אינסברוק",
+    "country": "אוסטריה",
+    "opened": 2000,
+    "seats": 16008
   },
   {
     "id": 33788,
     "name": "אצטדיון טלאגט",
-    "group_id": 33788
+    "group_id": 33788,
+    "group_name": "אצטדיון טלאגט",
+    "city": "דבלין",
+    "country": "אירלנד",
+    "opened": 2009,
+    "seats": 10547
   },
   {
     "id": 33789,
     "name": "אצטדיון יבנה",
-    "group_id": 33789
+    "group_id": 33789,
+    "group_name": "אצטדיון יבנה",
+    "city": "יבנה",
+    "country": "ישראל",
+    "opened": 1976,
+    "seats": 2500
   },
   {
     "id": 33790,
     "name": "אצטדיון לה סרמיקה",
-    "group_id": 33790
+    "group_id": 33790,
+    "group_name": "אצטדיון לה סרמיקה",
+    "city": "ויאריאל",
+    "country": "ספרד",
+    "opened": 1923,
+    "seats": 23500
   },
   {
     "id": 33791,
     "name": "אצטדיון להה",
-    "group_id": 33791
+    "group_id": 33791,
+    "group_name": "אצטדיון להה",
+    "city": null,
+    "country": "אוסטריה",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33792,
     "name": "אצטדיון לוד",
-    "group_id": 33792
+    "group_id": 33792,
+    "group_name": "אצטדיון לוד",
+    "city": "לוד",
+    "country": "ישראל",
+    "opened": null,
+    "seats": 3000
   },
   {
     "id": 33793,
     "name": "אצטדיון לוד הישן",
-    "group_id": 33793
+    "group_id": 33793,
+    "group_name": "אצטדיון לוד הישן",
+    "city": "לוד",
+    "country": "ישראל",
+    "opened": 1960,
+    "seats": 3500
   },
   {
     "id": 33794,
     "name": "אצטדיון לימסול",
-    "group_id": 33794
+    "group_id": 33794,
+    "group_name": "אצטדיון לימסול",
+    "city": "לימסול",
+    "country": "קפריסין",
+    "opened": 2022,
+    "seats": 11000
   },
   {
     "id": 33795,
     "name": "אצטדיון לנקראן סיטי",
-    "group_id": 33795
+    "group_id": 33795,
+    "group_name": "אצטדיון לנקראן סיטי",
+    "city": "לנקראן",
+    "country": "אזרבייג'ן",
+    "opened": 2006,
+    "seats": 15000
   },
   {
     "id": 33796,
     "name": "אצטדיון מוריס דופראסן",
-    "group_id": 33796
+    "group_id": 33796,
+    "group_name": "אצטדיון מוריס דופראסן",
+    "city": "ליאז'",
+    "country": "בלגיה",
+    "opened": 1909,
+    "seats": 30023
   },
   {
     "id": 33797,
     "name": "אצטדיון מכבי חדרה",
-    "group_id": 33797
+    "group_id": 33797,
+    "group_name": "אצטדיון מכבי חדרה",
+    "city": "חדרה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33798,
     "name": "אצטדיון נאג'רדאי",
-    "group_id": 33798
+    "group_id": 33798,
+    "group_name": "אצטדיון נאג'רדאי",
+    "city": "דברצן",
+    "country": "הונגריה",
+    "opened": 2014,
+    "seats": 20340
   },
   {
     "id": 33799,
     "name": "אצטדיון נובה גוריצה",
-    "group_id": 33799
+    "group_id": 33799,
+    "group_name": "אצטדיון נובה גוריצה",
+    "city": "נובה גוריצה",
+    "country": "סלובניה",
+    "opened": 1964,
+    "seats": 3100
   },
   {
     "id": 33800,
     "name": "אצטדיון נצרת",
-    "group_id": 33800
+    "group_id": 33800,
+    "group_name": "אצטדיון נצרת",
+    "city": null,
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33801,
     "name": "אצטדיון סוביאקו אובל",
-    "group_id": 33801
+    "group_id": 33801,
+    "group_name": "אצטדיון סוביאקו אובל",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33802,
     "name": "אצטדיון סודובה",
-    "group_id": 33802
+    "group_id": 33802,
+    "group_name": "אצטדיון סודובה",
+    "city": "מריאמפולה",
+    "country": "ליטא",
+    "opened": 2008,
+    "seats": 6523
   },
   {
     "id": 33803,
     "name": "אצטדיון סטיאווה",
-    "group_id": 33803
+    "group_id": 33803,
+    "group_name": "אצטדיון סטיאווה",
+    "city": "בוקרשט",
+    "country": "רומניה",
+    "opened": 2021,
+    "seats": 31254
   },
   {
     "id": 33804,
     "name": "אצטדיון סכנין",
-    "group_id": 33804
+    "group_id": 33804,
+    "group_name": "אצטדיון סכנין",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33805,
     "name": "אצטדיון סלה",
-    "group_id": 33805
+    "group_id": 33805,
+    "group_name": "אצטדיון סלה",
+    "city": "אשקלון",
+    "country": "ישראל",
+    "opened": 1961,
+    "seats": 5250
   },
   {
     "id": 33806,
     "name": "אצטדיון סלמן סטרמאסי",
-    "group_id": 33806
+    "group_id": 33806,
+    "group_name": "אצטדיון סלמן סטרמאסי",
+    "city": "טירנה",
+    "country": "אלבניה",
+    "opened": null,
+    "seats": 9500
   },
   {
     "id": 33807,
     "name": "אצטדיון ספורטפארק זנדפורט",
-    "group_id": 33807
+    "group_id": 33807,
+    "group_name": "אצטדיון ספורטפארק זנדפורט",
+    "city": "זנדפורט",
+    "country": "הולנד",
+    "opened": 1975,
+    "seats": 1500
   },
   {
     "id": 33808,
     "name": "אצטדיון סרפסבורג",
-    "group_id": 33808
+    "group_id": 33808,
+    "group_name": "אצטדיון סרפסבורג",
+    "city": "סרפסבורג",
+    "country": "נורבגיה",
+    "opened": 1930,
+    "seats": 8022
   },
   {
     "id": 33809,
     "name": "אצטדיון עילוט",
-    "group_id": 33809
+    "group_id": 33809,
+    "group_name": "אצטדיון עילוט",
+    "city": "עילוט",
+    "country": "ישראל",
+    "opened": 1992,
+    "seats": 4932
   },
   {
     "id": 33810,
     "name": "אצטדיון עירוני אנדורה לה ולה",
-    "group_id": 33810
+    "group_id": 33810,
+    "group_name": "אצטדיון עירוני אנדורה לה ולה",
+    "city": "אנדורה לה ולה",
+    "country": "אנדורה",
+    "opened": 1990,
+    "seats": 1249
   },
   {
     "id": 33811,
     "name": "אצטדיון עירוני בראגה",
-    "group_id": 33811
+    "group_id": 33811,
+    "group_name": "אצטדיון עירוני בראגה",
+    "city": "בראגה",
+    "country": "פורטוגל",
+    "opened": 2003,
+    "seats": 30286
   },
   {
     "id": 33812,
     "name": "אצטדיון עירוני ניקשיץ'",
-    "group_id": 33812
+    "group_id": 33812,
+    "group_name": "אצטדיון עירוני ניקשיץ'",
+    "city": "ניקשיץ'",
+    "country": "מונטנגרו",
+    "opened": 1946,
+    "seats": 5214
   },
   {
     "id": 33813,
     "name": "אצטדיון עירוני עפולה",
-    "group_id": 33813
+    "group_id": 33813,
+    "group_name": "אצטדיון עירוני עפולה",
+    "city": "עפולה",
+    "country": "ישראל",
+    "opened": 2009,
+    "seats": 3000
   },
   {
     "id": 33814,
     "name": "אצטדיון עירוני רמלה",
-    "group_id": 33814
+    "group_id": 33814,
+    "group_name": "אצטדיון עירוני רמלה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": 2000
   },
   {
     "id": 33815,
     "name": "אצטדיון עכו",
-    "group_id": 33815
+    "group_id": 33815,
+    "group_name": "אצטדיון עכו",
+    "city": "עכו",
+    "country": "ישראל",
+    "opened": 2011,
+    "seats": 5000
   },
   {
     "id": 33816,
     "name": "אצטדיון פוד דובנום",
-    "group_id": 33816
+    "group_id": 33816,
+    "group_name": "אצטדיון פוד דובנום",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": 11253
   },
   {
     "id": 33817,
     "name": "אצטדיון פוטה",
-    "group_id": 33817
+    "group_id": 33817,
+    "group_name": "אצטדיון פוטה",
+    "city": "פוטה",
+    "country": "הולנד",
+    "opened": null,
+    "seats": 5000
   },
   {
     "id": 33818,
     "name": "אצטדיון פוליוד",
-    "group_id": 33818
+    "group_id": 33818,
+    "group_name": "אצטדיון פוליוד",
+    "city": "ספליט",
+    "country": "קרואטיה",
+    "opened": 1979,
+    "seats": 33987
   },
   {
     "id": 33819,
     "name": "אצטדיון פטרובסקי",
-    "group_id": 33819
+    "group_id": 33819,
+    "group_name": "אצטדיון פטרובסקי",
+    "city": "סנקט פטרבורג",
+    "country": "רוסיה",
+    "opened": 1925,
+    "seats": 20985
   },
   {
     "id": 33820,
     "name": "אצטדיון פרטיזן",
-    "group_id": 33820
+    "group_id": 33820,
+    "group_name": "אצטדיון פרטיזן",
+    "city": "בלגרד",
+    "country": "סרביה",
+    "opened": 1951,
+    "seats": 32475
   },
   {
     "id": 33821,
     "name": "אצטדיון פתח תקווה",
-    "group_id": 33821
+    "group_id": 33821,
+    "group_name": "אצטדיון פתח תקווה",
+    "city": "פתח תקווה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33822,
     "name": "אצטדיון פתיח טרים",
-    "group_id": 33822
+    "group_id": 33822,
+    "group_name": "אצטדיון פתיח טרים",
+    "city": "איסטנבול",
+    "country": "טורקיה",
+    "opened": 2014,
+    "seats": 17156
   },
   {
     "id": 33823,
     "name": "אצטדיון צ'איר",
-    "group_id": 33823
+    "group_id": 33823,
+    "group_name": "אצטדיון צ'איר",
+    "city": "ניש",
+    "country": "סרביה",
+    "opened": 1963,
+    "seats": 18151
   },
   {
     "id": 33824,
     "name": "אצטדיון קדריאורג",
-    "group_id": 33824
+    "group_id": 33824,
+    "group_name": "אצטדיון קדריאורג",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": 5000
   },
   {
     "id": 33825,
     "name": "אצטדיון קונסטנטין רדולסקו",
-    "group_id": 33825
+    "group_id": 33825,
+    "group_name": "אצטדיון קונסטנטין רדולסקו",
+    "city": "קלוז'",
+    "country": "רומניה",
+    "opened": 1973,
+    "seats": 22198
   },
   {
     "id": 33826,
     "name": "אצטדיון קופנהאגן",
-    "group_id": 33826
+    "group_id": 33826,
+    "group_name": "אצטדיון קופנהאגן",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": 48000
   },
   {
     "id": 33827,
     "name": "אצטדיון קלאנטיס ויקלידיס",
-    "group_id": 33827
+    "group_id": 33827,
+    "group_name": "אצטדיון קלאנטיס ויקלידיס",
+    "city": "סלוניקי",
+    "country": "יוון",
+    "opened": 1951,
+    "seats": 22800
   },
   {
     "id": 33828,
     "name": "אצטדיון ראשון לציון",
-    "group_id": 33828
+    "group_id": 33828,
+    "group_name": "אצטדיון ראשון לציון",
+    "city": "ראשון לציון",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33829,
     "name": "אצטדיון רחובות",
-    "group_id": 33829
+    "group_id": 33829,
+    "group_name": "אצטדיון רחובות",
+    "city": "רחובות",
+    "country": "ישראל",
+    "opened": 2026,
+    "seats": 6000
   },
   {
     "id": 33830,
     "name": "אצטדיון רמת עמידר",
-    "group_id": 33830
+    "group_id": 33830,
+    "group_name": "אצטדיון רמת עמידר",
+    "city": "רמת גן",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33831,
     "name": "אצטדיון שבאן דלמאס",
-    "group_id": 33831
+    "group_id": 33831,
+    "group_name": "אצטדיון שבאן דלמאס",
+    "city": "בורדו",
+    "country": "צרפת",
+    "opened": 1924,
+    "seats": 34462
   },
   {
     "id": 33832,
     "name": "אצטדיון תאודורוס קולוקוטרוניס",
-    "group_id": 33832
+    "group_id": 33832,
+    "group_name": "אצטדיון תאודורוס קולוקוטרוניס",
+    "city": "טריפוליס",
+    "country": "יוון",
+    "opened": 1979,
+    "seats": 7423
   },
   {
     "id": 33833,
     "name": "ארנה האנס ורקרק",
-    "group_id": 33833
+    "group_id": 33833,
+    "group_name": "ארנה האנס ורקרק",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33834,
     "name": "ארנה לובלין",
-    "group_id": 33834
+    "group_id": 33834,
+    "group_name": "ארנה לובלין",
+    "city": "לובלין",
+    "country": "פולין",
+    "opened": 2014,
+    "seats": 15243
   },
   {
     "id": 33835,
     "name": "ארנה שטוטגרט",
-    "group_id": 33835
+    "group_id": 33835,
+    "group_name": "ארנה שטוטגרט",
+    "city": "שטוטגרט",
+    "country": "גרמניה",
+    "opened": 1933,
+    "seats": 60058
   },
   {
     "id": 33836,
     "name": "אשדוד",
-    "group_id": 33836
+    "group_id": 33836,
+    "group_name": "אשדוד",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33837,
     "name": "אשרת",
-    "group_id": 33837
+    "group_id": 33837,
+    "group_name": "אשרת",
+    "city": "אשרת",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33838,
     "name": "באר שבע",
-    "group_id": 33838
+    "group_id": 33838,
+    "group_name": "באר שבע",
+    "city": "באר שבע",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33839,
     "name": "בארות יצחק",
-    "group_id": 33839
+    "group_id": 33839,
+    "group_name": "בארות יצחק",
+    "city": "בארות יצחק",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33840,
     "name": "בגין",
-    "group_id": 33840
+    "group_id": 33840,
+    "group_name": "בגין",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33841,
     "name": "בוז'יק ארנה",
-    "group_id": 33841
+    "group_id": 33841,
+    "group_name": "בוז'יק ארנה",
+    "city": "בודפשט",
+    "country": "הונגריה",
+    "opened": 2021,
+    "seats": 8200
   },
   {
     "id": 33842,
     "name": "בויצ'ו ברנזוב",
-    "group_id": 33842
+    "group_id": 33842,
+    "group_name": "בויצ'ו ברנזוב",
+    "city": "בורגס",
+    "country": "בולגריה",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33843,
     "name": "ביהס ברנר",
-    "group_id": 33843
+    "group_id": 33843,
+    "group_name": "ביהס ברנר",
+    "city": "פתח תקווה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33844,
     "name": "בייסבול גראונד",
-    "group_id": 33844
+    "group_id": 33844,
+    "group_name": "בייסבול גראונד",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33845,
     "name": "ביס אלון כפר סבא",
-    "group_id": 33845
+    "group_id": 33845,
+    "group_name": "ביס אלון כפר סבא",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33846,
     "name": "ביס מדעים ואומנויות חדרה",
-    "group_id": 33846
+    "group_id": 33846,
+    "group_name": "ביס מדעים ואומנויות חדרה",
+    "city": "חדרה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33847,
     "name": "ביס מקיף ט אשדוד",
-    "group_id": 33847
+    "group_id": 33847,
+    "group_name": "ביס מקיף ט אשדוד",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33848,
     "name": "בית בנדל",
-    "group_id": 33848
+    "group_id": 33848,
+    "group_name": "בית בנדל",
+    "city": "צומת צמח",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33849,
     "name": "בית הלוחם",
-    "group_id": 33849
+    "group_id": 33849,
+    "group_name": "בית הלוחם",
+    "city": "תל אביב",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33850,
     "name": "בית הספר ברנר",
-    "group_id": 33850
+    "group_id": 33850,
+    "group_name": "בית הספר ברנר",
+    "city": "פתח תקווה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33851,
     "name": "בית הספר המשותף שדה אליהו",
-    "group_id": 33851
+    "group_id": 33851,
+    "group_name": "בית הספר המשותף שדה אליהו",
+    "city": "שדה אליהו",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33852,
     "name": "בית הספר רוגוזין",
-    "group_id": 33852
+    "group_id": 33852,
+    "group_name": "בית הספר רוגוזין",
+    "city": "קרית אתא",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33853,
     "name": "בית וואקי",
-    "group_id": 33853
+    "group_id": 33853,
+    "group_name": "בית וואקי",
+    "city": "חדרה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33854,
     "name": "בית זרע",
-    "group_id": 33854
+    "group_id": 33854,
+    "group_name": "בית זרע",
+    "city": "בית זרע",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33855,
     "name": "בית יצחק",
-    "group_id": 33855
+    "group_id": 33855,
+    "group_name": "בית יצחק",
+    "city": "בית יצחק",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33856,
     "name": "בית ספיר",
-    "group_id": 33856
+    "group_id": 33856,
+    "group_name": "בית ספיר",
+    "city": "כפר סבא",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33857,
     "name": "בית ספר מגדים",
-    "group_id": 33857
+    "group_id": 33857,
+    "group_name": "בית ספר מגדים",
+    "city": "כרמיאל",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33858,
     "name": "בית ספר פסגות כרמיאל",
-    "group_id": 33858
+    "group_id": 33858,
+    "group_name": "בית ספר פסגות כרמיאל",
+    "city": "כרמיאל",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33859,
     "name": "בית ספר רמות",
-    "group_id": 33859
+    "group_id": 33859,
+    "group_name": "בית ספר רמות",
+    "city": "בת ים",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33860,
     "name": "בלומפילד",
-    "group_id": 679
+    "group_id": 679,
+    "group_name": "אצטדיון בלומפילד",
+    "city": "תל אביב-יפו",
+    "country": "ישראל",
+    "opened": 1962,
+    "seats": 29400
   },
   {
     "id": 33861,
     "name": "ברוזה ארנה",
-    "group_id": 33861
+    "group_id": 33861,
+    "group_name": "ברוזה ארנה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33862,
     "name": "בריסל",
-    "group_id": 33862
+    "group_id": 33862,
+    "group_name": "בריסל",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33863,
     "name": "גאורגי אספרוחוב",
-    "group_id": 33863
+    "group_id": 33863,
+    "group_name": "גאורגי אספרוחוב",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": 25000
   },
   {
     "id": 33864,
     "name": "גבעת הרקפות",
-    "group_id": 33864
+    "group_id": 33864,
+    "group_name": "גבעת הרקפות",
+    "city": "קרית אתא",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33865,
     "name": "גדנסק",
-    "group_id": 33865
+    "group_id": 33865,
+    "group_name": "גדנסק",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33866,
     "name": "גוספס ארנה",
-    "group_id": 33866
+    "group_id": 33866,
+    "group_name": "גוספס ארנה",
+    "city": "ברטיסלבה",
+    "country": "סלובקיה",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33867,
     "name": "גימנסיה הרצליה",
-    "group_id": 33867
+    "group_id": 33867,
+    "group_name": "גימנסיה הרצליה",
+    "city": "תל אביב",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33868,
     "name": "גן נחום",
-    "group_id": 33868
+    "group_id": 33868,
+    "group_name": "גן נחום",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33869,
     "name": "גנט ארנה",
-    "group_id": 33869
+    "group_id": 33869,
+    "group_name": "גנט ארנה",
+    "city": "גנט",
+    "country": "בלגיה",
+    "opened": 2013,
+    "seats": 20175
   },
   {
     "id": 33870,
     "name": "גראן קנריה",
-    "group_id": 33870
+    "group_id": 33870,
+    "group_name": "גראן קנריה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33871,
     "name": "גרי",
-    "group_id": 33871
+    "group_id": 33871,
+    "group_name": "גרי",
+    "city": "כפר סבא",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33872,
     "name": "גשר הזיו",
-    "group_id": 33872
+    "group_id": 33872,
+    "group_name": "גשר הזיו",
+    "city": "גשר הזיו",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33873,
     "name": "דאונינג סטדיום",
-    "group_id": 33873
+    "group_id": 33873,
+    "group_name": "דאונינג סטדיום",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33874,
     "name": "דו בסה",
-    "group_id": 33874
+    "group_id": 33874,
+    "group_name": "דו בסה",
+    "city": "פורטו",
+    "country": "פורטוגל",
+    "opened": null,
+    "seats": 28263
   },
   {
     "id": 33875,
     "name": "דויטשלנדהאלה",
-    "group_id": 33875
+    "group_id": 33875,
+    "group_name": "דויטשלנדהאלה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33876,
     "name": "דוסאן ארנה",
-    "group_id": 33876
+    "group_id": 33876,
+    "group_name": "דוסאן ארנה",
+    "city": "פלזן",
+    "country": "צ'כיה",
+    "opened": 1955,
+    "seats": 11700
   },
   {
     "id": 33877,
     "name": "דלגה ארנה",
-    "group_id": 33877
+    "group_id": 33877,
+    "group_name": "דלגה ארנה",
+    "city": "מרדקאן",
+    "country": "אזרבייג'ן",
+    "opened": 2011,
+    "seats": 6502
   },
   {
     "id": 33878,
     "name": "דלה אלפי",
-    "group_id": 33878
+    "group_id": 33878,
+    "group_name": "דלה אלפי",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": 69000
   },
   {
     "id": 33879,
     "name": "האיצטדיון האולימפי מינכן",
-    "group_id": 33879
+    "group_id": 33879,
+    "group_name": "האיצטדיון האולימפי מינכן",
+    "city": "מינכן",
+    "country": "גרמניה",
+    "opened": null,
+    "seats": 57660
   },
   {
     "id": 33880,
     "name": "האלה גלובוס ארנה",
-    "group_id": 33880
+    "group_id": 33880,
+    "group_name": "האלה גלובוס ארנה",
+    "city": "לובלין",
+    "country": "פולין",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33881,
     "name": "האפילנד דיוק",
-    "group_id": 33881
+    "group_id": 33881,
+    "group_name": "האפילנד דיוק",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33882,
     "name": "האצטדיון האולימפי אתונה",
-    "group_id": 33882
+    "group_id": 33882,
+    "group_name": "האצטדיון האולימפי אתונה",
+    "city": "אתונה",
+    "country": "יוון",
+    "opened": 1982,
+    "seats": 75000
   },
   {
     "id": 33883,
     "name": "האצטדיון האולימפי רומא",
-    "group_id": 33883
+    "group_id": 33883,
+    "group_name": "האצטדיון האולימפי רומא",
+    "city": "רומא",
+    "country": "איטליה",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33884,
     "name": "האצטדיון הלאומי בבנגקוק",
-    "group_id": 33884
+    "group_id": 33884,
+    "group_name": "האצטדיון הלאומי בבנגקוק",
+    "city": "בנגקוק",
+    "country": "תאילנד",
+    "opened": 1937,
+    "seats": 19793
   },
   {
     "id": 33885,
     "name": "האצטדיון הלאומי וסיל לבסקי",
-    "group_id": 33885
+    "group_id": 33885,
+    "group_name": "האצטדיון הלאומי וסיל לבסקי",
+    "city": "סופיה",
+    "country": "בולגריה",
+    "opened": 1953,
+    "seats": 43230
   },
   {
     "id": 33886,
     "name": "האצטדיון הלאומי טא' אלי",
-    "group_id": 33886
+    "group_id": 33886,
+    "group_name": "האצטדיון הלאומי טא' אלי",
+    "city": "טא' אלי",
+    "country": "מלטה",
+    "opened": 1981,
+    "seats": 16907
   },
   {
     "id": 33887,
     "name": "האצטדיון העירוני קריית גת",
-    "group_id": 33887
+    "group_id": 33887,
+    "group_name": "האצטדיון העירוני קריית גת",
+    "city": "קריית גת",
+    "country": "ישראל",
+    "opened": null,
+    "seats": 3500
   },
   {
     "id": 33888,
     "name": "הבנים",
-    "group_id": 33888
+    "group_id": 33888,
+    "group_name": "הבנים",
+    "city": "עין שמר",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33889,
     "name": "הדסים",
-    "group_id": 33889
+    "group_id": 33889,
+    "group_name": "הדסים",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33890,
     "name": "הדר אפקה",
-    "group_id": 33890
+    "group_id": 33890,
+    "group_name": "הדר אפקה",
+    "city": "תל אביב",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33891,
     "name": "ההיכל האולימפי אליניקו",
-    "group_id": 33891
+    "group_id": 33891,
+    "group_name": "ההיכל האולימפי אליניקו",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33892,
     "name": "ההיכל האולימפי גלאטסי",
-    "group_id": 33892
+    "group_id": 33892,
+    "group_name": "ההיכל האולימפי גלאטסי",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33893,
     "name": "ההיכל האוליפי באנטיב",
-    "group_id": 33893
+    "group_id": 33893,
+    "group_name": "ההיכל האוליפי באנטיב",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33894,
     "name": "ההיכל העירוני פוזנאן",
-    "group_id": 33894
+    "group_id": 33894,
+    "group_name": "ההיכל העירוני פוזנאן",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33895,
     "name": "ההיכל העירוני ראשל\"צ",
-    "group_id": 33895
+    "group_id": 33895,
+    "group_name": "ההיכל העירוני ראשל\"צ",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33896,
     "name": "הוד השרון",
-    "group_id": 33896
+    "group_id": 33896,
+    "group_name": "הוד השרון",
+    "city": "הוד השרון",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33897,
     "name": "הול רינוס",
-    "group_id": 33897
+    "group_id": 33897,
+    "group_name": "הול רינוס",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33898,
     "name": "הורסט",
-    "group_id": 33898
+    "group_id": 33898,
+    "group_name": "הורסט",
+    "city": null,
+    "country": "הולנד",
+    "opened": null,
+    "seats": 1000
   },
   {
     "id": 33899,
     "name": "הט קויפ",
-    "group_id": 33899
+    "group_id": 33899,
+    "group_name": "הט קויפ",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33900,
     "name": "היכל אדקו",
-    "group_id": 33900
+    "group_id": 33900,
+    "group_name": "היכל אדקו",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33901,
     "name": "היכל אייהאן שאהנק",
-    "group_id": 33901
+    "group_id": 33901,
+    "group_name": "היכל אייהאן שאהנק",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33902,
     "name": "היכל אלביק",
-    "group_id": 33902
+    "group_id": 33902,
+    "group_name": "היכל אלביק",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33903,
     "name": "היכל אלכסנדר ניקוליץ'",
-    "group_id": 33903
+    "group_id": 33903,
+    "group_name": "היכל אלכסנדר ניקוליץ'",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33904,
     "name": "היכל אנטוורפן",
-    "group_id": 33904
+    "group_id": 33904,
+    "group_name": "היכל אנטוורפן",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33905,
     "name": "היכל אראבה",
-    "group_id": 33905
+    "group_id": 33905,
+    "group_name": "היכל אראבה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33906,
     "name": "היכל בדאלונה",
-    "group_id": 33906
+    "group_id": 33906,
+    "group_name": "היכל בדאלונה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33907,
     "name": "היכל ברסי",
-    "group_id": 33907
+    "group_id": 33907,
+    "group_name": "היכל ברסי",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33908,
     "name": "היכל גריפה",
-    "group_id": 33908
+    "group_id": 33908,
+    "group_name": "היכל גריפה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33909,
     "name": "היכל \"דה לוז\"",
-    "group_id": 33909
+    "group_id": 33909,
+    "group_name": "היכל \"דה לוז\"",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33910,
     "name": "היכל דראז'ן פטרוביץ'",
-    "group_id": 33910
+    "group_id": 33910,
+    "group_name": "היכל דראז'ן פטרוביץ'",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33911,
     "name": "היכל דריוס וגירנאס",
-    "group_id": 33911
+    "group_id": 33911,
+    "group_name": "היכל דריוס וגירנאס",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33912,
     "name": "היכל הכדורסל קאזאן",
-    "group_id": 33912
+    "group_id": 33912,
+    "group_name": "היכל הכדורסל קאזאן",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33913,
     "name": "היכל הספורט איוואנופיו",
-    "group_id": 33913
+    "group_id": 33913,
+    "group_name": "היכל הספורט איוואנופיו",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33914,
     "name": "היכל הספורט בובלאן",
-    "group_id": 33914
+    "group_id": 33914,
+    "group_name": "היכל הספורט בובלאן",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33915,
     "name": "היכל הספורט גיסן-אוסט",
-    "group_id": 33915
+    "group_id": 33915,
+    "group_name": "היכל הספורט גיסן-אוסט",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33916,
     "name": "היכל הספורט העירוני",
-    "group_id": 33916
+    "group_id": 33916,
+    "group_name": "היכל הספורט העירוני",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33917,
     "name": "היכל הספורט זבזדני",
-    "group_id": 33917
+    "group_id": 33917,
+    "group_name": "היכל הספורט זבזדני",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33918,
     "name": "היכל הספורט חולון",
-    "group_id": 33918
+    "group_id": 33918,
+    "group_name": "היכל הספורט חולון",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33919,
     "name": "היכל הספורט יובילייני",
-    "group_id": 33919
+    "group_id": 33919,
+    "group_name": "היכל הספורט יובילייני",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33920,
     "name": "היכל הספורט מאמאק",
-    "group_id": 33920
+    "group_id": 33920,
+    "group_name": "היכל הספורט מאמאק",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33921,
     "name": "היכל הספורט נעמן",
-    "group_id": 33921
+    "group_id": 33921,
+    "group_name": "היכל הספורט נעמן",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33922,
     "name": "היכל הספורט סארי",
-    "group_id": 33922
+    "group_id": 33922,
+    "group_name": "היכל הספורט סארי",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33923,
     "name": "היכל הספורט פאוק",
-    "group_id": 33923
+    "group_id": 33923,
+    "group_name": "היכל הספורט פאוק",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33924,
     "name": "היכל הספורט פיאנלה",
-    "group_id": 33924
+    "group_id": 33924,
+    "group_name": "היכל הספורט פיאנלה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33925,
     "name": "היכל הספורט ראשל\"צ",
-    "group_id": 33925
+    "group_id": 33925,
+    "group_name": "היכל הספורט ראשל\"צ",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33926,
     "name": "היכל הספורט רמת השרון",
-    "group_id": 33926
+    "group_id": 33926,
+    "group_name": "היכל הספורט רמת השרון",
+    "city": "רמת השרון",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33927,
     "name": "היכל הפלאדוזה",
-    "group_id": 33927
+    "group_id": 33927,
+    "group_name": "היכל הפלאדוזה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33928,
     "name": "היכל וילהלם דופאטקה",
-    "group_id": 33928
+    "group_id": 33928,
+    "group_name": "היכל וילהלם דופאטקה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33929,
     "name": "היכל חסון",
-    "group_id": 33929
+    "group_id": 33929,
+    "group_name": "היכל חסון",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33930,
     "name": "היכל טוטו חולון",
-    "group_id": 33930
+    "group_id": 33930,
+    "group_name": "היכל טוטו חולון",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33931,
     "name": "היכל טלייהאלן",
-    "group_id": 33931
+    "group_id": 33931,
+    "group_name": "היכל טלייהאלן",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33932,
     "name": "היכל טרנסילבניה",
-    "group_id": 33932
+    "group_id": 33932,
+    "group_name": "היכל טרנסילבניה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33933,
     "name": "היכל לאון שטוקל",
-    "group_id": 33933
+    "group_id": 33933,
+    "group_name": "היכל לאון שטוקל",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33934,
     "name": "היכל מאלי",
-    "group_id": 33934
+    "group_id": 33934,
+    "group_name": "היכל מאלי",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33935,
     "name": "היכל מיחאי ויטצ'יו",
-    "group_id": 33935
+    "group_id": 33935,
+    "group_name": "היכל מיחאי ויטצ'יו",
+    "city": "בוקרשט",
+    "country": "רומניה",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33936,
     "name": "היכל מיטיסצ'י",
-    "group_id": 33936
+    "group_id": 33936,
+    "group_name": "היכל מיטיסצ'י",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33937,
     "name": "היכל מירזה דליבאשיץ'",
-    "group_id": 33937
+    "group_id": 33937,
+    "group_name": "היכל מירזה דליבאשיץ'",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33938,
     "name": "היכל מקס שמלינג",
-    "group_id": 33938
+    "group_id": 33938,
+    "group_name": "היכל מקס שמלינג",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33939,
     "name": "היכל נואו קונגוסט",
-    "group_id": 33939
+    "group_id": 33939,
+    "group_name": "היכל נואו קונגוסט",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33940,
     "name": "היכל נייק פילי",
-    "group_id": 33940
+    "group_id": 33940,
+    "group_name": "היכל נייק פילי",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33941,
     "name": "היכל ניק גאליס",
-    "group_id": 33941
+    "group_id": 33941,
+    "group_name": "היכל ניק גאליס",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33942,
     "name": "היכל נעמן",
-    "group_id": 33942
+    "group_id": 33942,
+    "group_name": "היכל נעמן",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33943,
     "name": "היכל סאקו סורהאל",
-    "group_id": 33943
+    "group_id": 33943,
+    "group_name": "היכל סאקו סורהאל",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33944,
     "name": "היכל סן פבלו",
-    "group_id": 33944
+    "group_id": 33944,
+    "group_name": "היכל סן פבלו",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33945,
     "name": "היכל עירוני",
-    "group_id": 33945
+    "group_id": 33945,
+    "group_name": "היכל עירוני",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33946,
     "name": "היכל פידפיננץ בלינצונה",
-    "group_id": 33946
+    "group_id": 33946,
+    "group_name": "היכל פידפיננץ בלינצונה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33947,
     "name": "היכל קוטיז'ה שיביצה",
-    "group_id": 33947
+    "group_id": 33947,
+    "group_name": "היכל קוטיז'ה שיביצה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33948,
     "name": "היכל קורטק דום",
-    "group_id": 33948
+    "group_id": 33948,
+    "group_name": "היכל קורטק דום",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33949,
     "name": "היכל קרשימיר צ'וסיץ'",
-    "group_id": 33949
+    "group_id": 33949,
+    "group_name": "היכל קרשימיר צ'וסיץ'",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33950,
     "name": "היכל רענן כץ",
-    "group_id": 33950
+    "group_id": 33950,
+    "group_name": "היכל רענן כץ",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33951,
     "name": "היכל שלושת החבצלות",
-    "group_id": 33951
+    "group_id": 33951,
+    "group_name": "היכל שלושת החבצלות",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33952,
     "name": "הכפר הירוק",
-    "group_id": 33952
+    "group_id": 33952,
+    "group_name": "הכפר הירוק",
+    "city": "רמת השרון",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33953,
     "name": "המגרש האיזורי של ולוניה",
-    "group_id": 33953
+    "group_id": 33953,
+    "group_name": "המגרש האיזורי של ולוניה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33954,
     "name": "המגרש העירוני ביפו",
-    "group_id": 33954
+    "group_id": 33954,
+    "group_name": "המגרש העירוני ביפו",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33955,
     "name": "המרכז הספורטיבי ספירוס קיפריאנו",
-    "group_id": 33955
+    "group_id": 33955,
+    "group_name": "המרכז הספורטיבי ספירוס קיפריאנו",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33956,
     "name": "הפארק האולימפי בסידני",
-    "group_id": 33956
+    "group_id": 33956,
+    "group_name": "הפארק האולימפי בסידני",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33957,
     "name": "הפועל הרצליה",
-    "group_id": 33957
+    "group_id": 33957,
+    "group_name": "הפועל הרצליה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33958,
     "name": "הפועל רחובות",
-    "group_id": 33958
+    "group_id": 33958,
+    "group_name": "הפועל רחובות",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33959,
     "name": "הקולוסיאוס",
-    "group_id": 33959
+    "group_id": 33959,
+    "group_name": "הקולוסיאוס",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33960,
     "name": "הקריה",
-    "group_id": 33960
+    "group_id": 33960,
+    "group_name": "הקריה",
+    "city": null,
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33961,
     "name": "הר הכרמל",
-    "group_id": 33961
+    "group_id": 33961,
+    "group_name": "הר הכרמל",
+    "city": "חיפה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33962,
     "name": "הרצליה",
-    "group_id": 33962
+    "group_id": 33962,
+    "group_name": "הרצליה",
+    "city": "הרצליה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33963,
     "name": "וודאוסטדיון",
-    "group_id": 33963
+    "group_id": 33963,
+    "group_name": "וודאוסטדיון",
+    "city": "דואיסבורג",
+    "country": "גרמניה",
+    "opened": 1921,
+    "seats": 30112
   },
   {
     "id": 33964,
     "name": "וזרשטדיון",
-    "group_id": 33964
+    "group_id": 33964,
+    "group_name": "וזרשטדיון",
+    "city": null,
+    "country": "גרמניה",
+    "opened": 1947,
+    "seats": 42100
   },
   {
     "id": 33965,
     "name": "וינה",
-    "group_id": 33965
+    "group_id": 33965,
+    "group_name": "וינה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33966,
     "name": "וירטוס סגאפרדו",
-    "group_id": 33966
+    "group_id": 33966,
+    "group_name": "וירטוס סגאפרדו",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33967,
     "name": "זבולון",
-    "group_id": 33967
+    "group_id": 33967,
+    "group_name": "זבולון",
+    "city": "נתניה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33968,
     "name": "חדרה",
-    "group_id": 33968
+    "group_id": 33968,
+    "group_name": "חדרה",
+    "city": "חדרה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33969,
     "name": "חוות הנוער הציוני",
-    "group_id": 33969
+    "group_id": 33969,
+    "group_name": "חוות הנוער הציוני",
+    "city": "ירושלים",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33970,
     "name": "חוסה מריה מרטין",
-    "group_id": 33970
+    "group_id": 33970,
+    "group_name": "חוסה מריה מרטין",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33971,
     "name": "חטיבת ביניים עתידים",
-    "group_id": 33971
+    "group_id": 33971,
+    "group_name": "חטיבת ביניים עתידים",
+    "city": "הוד השרון",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33972,
     "name": "חניתה",
-    "group_id": 33972
+    "group_id": 33972,
+    "group_name": "חניתה",
+    "city": "חניתה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33973,
     "name": "טבריה",
-    "group_id": 33973
+    "group_id": 33973,
+    "group_name": "טבריה",
+    "city": "טבריה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33974,
     "name": "טיבולי הול",
-    "group_id": 33974
+    "group_id": 33974,
+    "group_name": "טיבולי הול",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33975,
     "name": "טנריפה",
-    "group_id": 33975
+    "group_id": 33975,
+    "group_name": "טנריפה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33976,
     "name": "יאנקי סטדיום",
-    "group_id": 33976
+    "group_id": 33976,
+    "group_name": "יאנקי סטדיום",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33977,
     "name": "יבנה",
-    "group_id": 33977
+    "group_id": 33977,
+    "group_name": "יבנה",
+    "city": "יבנה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33978,
     "name": "יוהאן קרויף ארנה",
-    "group_id": 33978
+    "group_id": 33978,
+    "group_name": "יוהאן קרויף ארנה",
+    "city": "אמסטרדם",
+    "country": "הולנד",
+    "opened": 1996,
+    "seats": 55865
   },
   {
     "id": 33979,
     "name": "ירוחם",
-    "group_id": 33979
+    "group_id": 33979,
+    "group_name": "ירוחם",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33980,
     "name": "כפר המכביה",
-    "group_id": 33980
+    "group_id": 33980,
+    "group_name": "כפר המכביה",
+    "city": "רמת גן",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33981,
     "name": "כפר-בלום",
-    "group_id": 33981
+    "group_id": 33981,
+    "group_name": "כפר-בלום",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33982,
     "name": "לב הפארק",
-    "group_id": 33982
+    "group_id": 33982,
+    "group_name": "לב הפארק",
+    "city": "רעננה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33983,
     "name": "לה מנגה",
-    "group_id": 33983
+    "group_id": 33983,
+    "group_name": "לה מנגה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33984,
     "name": "לובליאנה",
-    "group_id": 33984
+    "group_id": 33984,
+    "group_name": "לובליאנה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33985,
     "name": "לוגאנו ארנה",
-    "group_id": 33985
+    "group_id": 33985,
+    "group_name": "לוגאנו ארנה",
+    "city": "לוגאנו",
+    "country": "שוויץ",
+    "opened": 1951,
+    "seats": 6330
   },
   {
     "id": 33986,
     "name": "לוטו ארנה",
-    "group_id": 33986
+    "group_id": 33986,
+    "group_name": "לוטו ארנה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33987,
     "name": "לוס פלאנוס פאביליון",
-    "group_id": 33987
+    "group_id": 33987,
+    "group_name": "לוס פלאנוס פאביליון",
+    "city": "טרואל",
+    "country": "ספרד",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33988,
     "name": "ליודסקי ורט",
-    "group_id": 33988
+    "group_id": 33988,
+    "group_name": "ליודסקי ורט",
+    "city": "מריבור",
+    "country": "סלובניה",
+    "opened": 1952,
+    "seats": 11709
   },
   {
     "id": 33989,
     "name": "לרנקה",
-    "group_id": 33989
+    "group_id": 33989,
+    "group_name": "לרנקה",
+    "city": "לרנקה",
+    "country": "קפריסין",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33990,
     "name": "מ.ס. עירוני חדש תל אביב",
-    "group_id": 33990
+    "group_id": 33990,
+    "group_name": "מ.ס. עירוני חדש תל אביב",
+    "city": "תל אביב",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33991,
     "name": "מאלמה",
-    "group_id": 33991
+    "group_id": 33991,
+    "group_name": "מאלמה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33992,
     "name": "מאריבור",
-    "group_id": 33992
+    "group_id": 33992,
+    "group_name": "מאריבור",
+    "city": "מאריבור",
+    "country": "סלובניה",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33993,
     "name": "מגה-ספורט",
-    "group_id": 33993
+    "group_id": 33993,
+    "group_name": "מגה-ספורט",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33994,
     "name": "מגרש אליצור",
-    "group_id": 33994
+    "group_id": 33994,
+    "group_name": "מגרש אליצור",
+    "city": "תל אביב",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33995,
     "name": "מגרש אשדות יעקב",
-    "group_id": 33995
+    "group_id": 33995,
+    "group_name": "מגרש אשדות יעקב",
+    "city": "אשדות יעקב",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33996,
     "name": "מגרש בית אלפא",
-    "group_id": 33996
+    "group_id": 33996,
+    "group_name": "מגרש בית אלפא",
+    "city": "בית אלפא",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33997,
     "name": "מגרש גבע",
-    "group_id": 33997
+    "group_id": 33997,
+    "group_name": "מגרש גבע",
+    "city": "גבע",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33998,
     "name": "מגרש גבעת חיים",
-    "group_id": 33998
+    "group_id": 33998,
+    "group_name": "מגרש גבעת חיים",
+    "city": "גבעת חיים",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 33999,
     "name": "מגרש גלי גיל",
-    "group_id": 33999
+    "group_id": 33999,
+    "group_name": "מגרש גלי גיל",
+    "city": "רמת גן",
+    "country": "ישראל",
+    "opened": null,
+    "seats": 4000
   },
   {
     "id": 34000,
     "name": "מגרש הדקלים",
-    "group_id": 34000
+    "group_id": 34000,
+    "group_name": "מגרש הדקלים",
+    "city": "תל אביב-יפו",
+    "country": "ישראל",
+    "opened": 1923,
+    "seats": 3500
   },
   {
     "id": 34001,
     "name": "מגרש המכבי בתלפיות",
-    "group_id": 34001
+    "group_id": 34001,
+    "group_name": "מגרש המכבי בתלפיות",
+    "city": "ירושלים",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34002,
     "name": "מגרש הפועל (הבריכה)",
-    "group_id": 34002
+    "group_id": 34002,
+    "group_name": "מגרש הפועל (הבריכה)",
+    "city": "פתח תקווה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": 3000
   },
   {
     "id": 34003,
     "name": "מגרש הפועל בבלפוריה",
-    "group_id": 34003
+    "group_id": 34003,
+    "group_name": "מגרש הפועל בבלפוריה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34004,
     "name": "מגרש הפועל בגבעתיים",
-    "group_id": 34004
+    "group_id": 34004,
+    "group_name": "מגרש הפועל בגבעתיים",
+    "city": "גבעתיים",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34005,
     "name": "מגרש הפועל בחדרה",
-    "group_id": 34005
+    "group_id": 34005,
+    "group_name": "מגרש הפועל בחדרה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34006,
     "name": "מגרש הפועל בחיפה",
-    "group_id": 34006
+    "group_id": 34006,
+    "group_name": "מגרש הפועל בחיפה",
+    "city": "חיפה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34007,
     "name": "מגרש הפועל ביגור",
-    "group_id": 34007
+    "group_id": 34007,
+    "group_name": "מגרש הפועל ביגור",
+    "city": "יגור",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34008,
     "name": "מגרש הפועל ביפו",
-    "group_id": 34008
+    "group_id": 34008,
+    "group_name": "מגרש הפועל ביפו",
+    "city": "יפו",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34009,
     "name": "מגרש \"הפועל\" בפתח תקווה",
-    "group_id": 34009
+    "group_id": 34009,
+    "group_name": "מגרש \"הפועל\" בפתח תקווה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34010,
     "name": "מגרש הפועל בקריית חיים",
-    "group_id": 34010
+    "group_id": 34010,
+    "group_name": "מגרש הפועל בקריית חיים",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34011,
     "name": "מגרש הפועל בקרית שלום",
-    "group_id": 34011
+    "group_id": 34011,
+    "group_name": "מגרש הפועל בקרית שלום",
+    "city": "תל אביב",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34012,
     "name": "מגרש הפועל בראשון לציון",
-    "group_id": 34012
+    "group_id": 34012,
+    "group_name": "מגרש הפועל בראשון לציון",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34013,
     "name": "מגרש הפועל רמת גן",
-    "group_id": 34013
+    "group_id": 34013,
+    "group_name": "מגרש הפועל רמת גן",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34014,
     "name": "מגרש הפחים",
-    "group_id": 34014
+    "group_id": 34014,
+    "group_name": "מגרש הפחים",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34015,
     "name": "מגרש הפחים (יפו)",
-    "group_id": 34015
+    "group_id": 34015,
+    "group_name": "מגרש הפחים (יפו)",
+    "city": "תל אביב-יפו",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34016,
     "name": "מגרש הצבא ברמלה",
-    "group_id": 34016
+    "group_id": 34016,
+    "group_name": "מגרש הצבא ברמלה",
+    "city": "רמלה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34017,
     "name": "מגרש הר הצופים",
-    "group_id": 34017
+    "group_id": 34017,
+    "group_name": "מגרש הר הצופים",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34018,
     "name": "מגרש זקס",
-    "group_id": 34018
+    "group_id": 34018,
+    "group_name": "מגרש זקס",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34019,
     "name": "מגרש חדרה",
-    "group_id": 34019
+    "group_id": 34019,
+    "group_name": "מגרש חדרה",
+    "city": "חדרה",
+    "country": "ישראל",
+    "opened": 1957,
+    "seats": 4000
   },
   {
     "id": 34020,
     "name": "מגרש ירושלים",
-    "group_id": 34020
+    "group_id": 34020,
+    "group_name": "מגרש ירושלים",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34021,
     "name": "מגרש כפר גלעדי",
-    "group_id": 34021
+    "group_id": 34021,
+    "group_name": "מגרש כפר גלעדי",
+    "city": "כפר גלעדי",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34022,
     "name": "מגרש מכבי אבשלום פתח תקווה",
-    "group_id": 34022
+    "group_id": 34022,
+    "group_name": "מגרש מכבי אבשלום פתח תקווה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34023,
     "name": "מגרש מכבי בחיפה",
-    "group_id": 34023
+    "group_id": 34023,
+    "group_name": "מגרש מכבי בחיפה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34024,
     "name": "מגרש מכבי בנתניה",
-    "group_id": 34024
+    "group_id": 34024,
+    "group_name": "מגרש מכבי בנתניה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34025,
     "name": "מגרש מכבי בפתח תקווה",
-    "group_id": 34025
+    "group_id": 34025,
+    "group_name": "מגרש מכבי בפתח תקווה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34026,
     "name": "מגרש מכבי בראשון לציון",
-    "group_id": 34026
+    "group_id": 34026,
+    "group_name": "מגרש מכבי בראשון לציון",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34027,
     "name": "מגרש מכבי ברחובות",
-    "group_id": 34027
+    "group_id": 34027,
+    "group_name": "מגרש מכבי ברחובות",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34028,
     "name": "מגרש מכבי נס ציונה",
-    "group_id": 34028
+    "group_id": 34028,
+    "group_name": "מגרש מכבי נס ציונה",
+    "city": "נס ציונה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34029,
     "name": "מגרש מכבי נתניה",
-    "group_id": 34029
+    "group_id": 34029,
+    "group_name": "מגרש מכבי נתניה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34030,
     "name": "מגרש מכבי פתח תקווה",
-    "group_id": 34030
+    "group_id": 34030,
+    "group_name": "מגרש מכבי פתח תקווה",
+    "city": "פתח תקווה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34031,
     "name": "מגרש מכבי רחובות",
-    "group_id": 34031
+    "group_id": 34031,
+    "group_name": "מגרש מכבי רחובות",
+    "city": "רחובות",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34032,
     "name": "מגרש מכבי רמת גן",
-    "group_id": 34032
+    "group_id": 34032,
+    "group_name": "מגרש מכבי רמת גן",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34033,
     "name": "מגרש מכבי תל אביב",
-    "group_id": 34033
+    "group_id": 34033,
+    "group_name": "מגרש מכבי תל אביב",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34034,
     "name": "מגרש מקיף טבריה",
-    "group_id": 34034
+    "group_id": 34034,
+    "group_name": "מגרש מקיף טבריה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34035,
     "name": "מגרש משמר העמק",
-    "group_id": 34035
+    "group_id": 34035,
+    "group_name": "מגרש משמר העמק",
+    "city": "משמר העמק",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34036,
     "name": "מגרש סנט קילדה",
-    "group_id": 34036
+    "group_id": 34036,
+    "group_name": "מגרש סנט קילדה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34037,
     "name": "מגרש ססנוק",
-    "group_id": 34037
+    "group_id": 34037,
+    "group_name": "מגרש ססנוק",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34038,
     "name": "מגרש עירוני חיפה",
-    "group_id": 34038
+    "group_id": 34038,
+    "group_name": "מגרש עירוני חיפה",
+    "city": "חיפה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34039,
     "name": "מגרש עמירם",
-    "group_id": 34039
+    "group_id": 34039,
+    "group_name": "מגרש עמירם",
+    "city": "תל אביב",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34040,
     "name": "מגרש עמרים",
-    "group_id": 34040
+    "group_id": 34040,
+    "group_name": "מגרש עמרים",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34041,
     "name": "מגרש קרית מוצקין",
-    "group_id": 34041
+    "group_id": 34041,
+    "group_name": "מגרש קרית מוצקין",
+    "city": "קרית מוצקין",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34042,
     "name": "מגרש שעריים",
-    "group_id": 34042
+    "group_id": 34042,
+    "group_name": "מגרש שעריים",
+    "city": "רחובות",
+    "country": "ישראל",
+    "opened": null,
+    "seats": 500
   },
   {
     "id": 34043,
     "name": "מגש מכבי בפתח תקווה",
-    "group_id": 34043
+    "group_id": 34043,
+    "group_name": "מגש מכבי בפתח תקווה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34044,
     "name": "מדריד ארנה",
-    "group_id": 34044
+    "group_id": 34044,
+    "group_name": "מדריד ארנה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34045,
     "name": "מוסינזון",
-    "group_id": 34045
+    "group_id": 34045,
+    "group_name": "מוסינזון",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34046,
     "name": "מוספורט",
-    "group_id": 34046
+    "group_id": 34046,
+    "group_name": "מוספורט",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34047,
     "name": "מידטאון",
-    "group_id": 34047
+    "group_id": 34047,
+    "group_name": "מידטאון",
+    "city": "תל אביב",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34048,
     "name": "מייפל ליף סטדיום",
-    "group_id": 34048
+    "group_id": 34048,
+    "group_name": "מייפל ליף סטדיום",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34049,
     "name": "מירלו",
-    "group_id": 34049
+    "group_id": 34049,
+    "group_name": "מירלו",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": 1000
   },
   {
     "id": 34050,
     "name": "מכבי תא נווה שאנן",
-    "group_id": 34050
+    "group_id": 34050,
+    "group_name": "מכבי תא נווה שאנן",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34051,
     "name": "מנחמיה",
-    "group_id": 34051
+    "group_id": 34051,
+    "group_name": "מנחמיה",
+    "city": "מנחמיה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34052,
     "name": "מסילות",
-    "group_id": 34052
+    "group_id": 34052,
+    "group_name": "מסילות",
+    "city": "מסילות",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34053,
     "name": "מענית",
-    "group_id": 34053
+    "group_id": 34053,
+    "group_name": "מענית",
+    "city": "מענית",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34054,
     "name": "מקיף ט אשדוד",
-    "group_id": 34054
+    "group_id": 34054,
+    "group_name": "מקיף ט אשדוד",
+    "city": "אשדוד",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34055,
     "name": "מקיף י אשדוד",
-    "group_id": 34055
+    "group_id": 34055,
+    "group_name": "מקיף י אשדוד",
+    "city": "אשדוד",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34056,
     "name": "מקס שמלינג",
-    "group_id": 34056
+    "group_id": 34056,
+    "group_name": "מקס שמלינג",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34057,
     "name": "מקסימיר",
-    "group_id": 34057
+    "group_id": 34057,
+    "group_name": "מקסימיר",
+    "city": null,
+    "country": "קרואטיה",
+    "opened": null,
+    "seats": 64138
   },
   {
     "id": 34058,
     "name": "מרטיניפלאזה",
-    "group_id": 34058
+    "group_id": 34058,
+    "group_name": "מרטיניפלאזה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34059,
     "name": "מרכז הכדורסל חימקי",
-    "group_id": 34059
+    "group_id": 34059,
+    "group_name": "מרכז הכדורסל חימקי",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34060,
     "name": "מרכז הספורט אטרט",
-    "group_id": 34060
+    "group_id": 34060,
+    "group_name": "מרכז הספורט אטרט",
+    "city": "בארטרנג",
+    "country": "לוקסמבורג",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34061,
     "name": "מרכז הספורט ברקת",
-    "group_id": 34061
+    "group_id": 34061,
+    "group_name": "מרכז הספורט ברקת",
+    "city": "חולון",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34062,
     "name": "מרכז הספורט מוראצ'ה",
-    "group_id": 34062
+    "group_id": 34062,
+    "group_name": "מרכז הספורט מוראצ'ה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34063,
     "name": "מרכז הספורט פאוק",
-    "group_id": 34063
+    "group_id": 34063,
+    "group_name": "מרכז הספורט פאוק",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34064,
     "name": "מרכז ספורט אונים",
-    "group_id": 34064
+    "group_id": 34064,
+    "group_name": "מרכז ספורט אונים",
+    "city": "כפר סבא",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34065,
     "name": "מרכז ספורט קרית שרת",
-    "group_id": 34065
+    "group_id": 34065,
+    "group_name": "מרכז ספורט קרית שרת",
+    "city": "רעננה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34066,
     "name": "מרכז ספורט רבין",
-    "group_id": 34066
+    "group_id": 34066,
+    "group_name": "מרכז ספורט רבין",
+    "city": "הוד השרון",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34067,
     "name": "מרכז ספורטי עירוני תל אביב",
-    "group_id": 34067
+    "group_id": 34067,
+    "group_name": "מרכז ספורטי עירוני תל אביב",
+    "city": "תל אביב",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34068,
     "name": "מרסדס-בנץ",
-    "group_id": 34068
+    "group_id": 34068,
+    "group_name": "מרסדס-בנץ",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34069,
     "name": "נהריה",
-    "group_id": 34069
+    "group_id": 34069,
+    "group_name": "נהריה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34070,
     "name": "נובגורוד",
-    "group_id": 34070
+    "group_id": 34070,
+    "group_name": "נובגורוד",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34071,
     "name": "נווה אליעזר",
-    "group_id": 34071
+    "group_id": 34071,
+    "group_name": "נווה אליעזר",
+    "city": "תל אביב",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34072,
     "name": "נווה שאנן",
-    "group_id": 34072
+    "group_id": 34072,
+    "group_name": "נווה שאנן",
+    "city": "חיפה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34073,
     "name": "ניאה סמירני",
-    "group_id": 34073
+    "group_id": 34073,
+    "group_name": "ניאה סמירני",
+    "city": "אתונה",
+    "country": "יוון",
+    "opened": 1939,
+    "seats": 11700
   },
   {
     "id": 34074,
     "name": "נתן פרידמן אשקלון",
-    "group_id": 34074
+    "group_id": 34074,
+    "group_name": "נתן פרידמן אשקלון",
+    "city": "אשקלון",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34075,
     "name": "סאזקה ארנה",
-    "group_id": 34075
+    "group_id": 34075,
+    "group_name": "סאזקה ארנה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34076,
     "name": "סאל גסטון",
-    "group_id": 34076
+    "group_id": 34076,
+    "group_name": "סאל גסטון",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34077,
     "name": "סופיה",
-    "group_id": 34077
+    "group_id": 34077,
+    "group_name": "סופיה",
+    "city": "סופיה",
+    "country": "בולגריה",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34078,
     "name": "סט. יאקוב-פארק",
-    "group_id": 34078
+    "group_id": 34078,
+    "group_name": "סט. יאקוב-פארק",
+    "city": "באזל",
+    "country": "שוויץ",
+    "opened": 2001,
+    "seats": 38512
   },
   {
     "id": 34079,
     "name": "סטוז'יצה ארנה",
-    "group_id": 34079
+    "group_id": 34079,
+    "group_name": "סטוז'יצה ארנה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34080,
     "name": "סטמפורד ברידג'",
-    "group_id": 34080
+    "group_id": 34080,
+    "group_name": "סטמפורד ברידג'",
+    "city": "לונדון",
+    "country": "אנגליה",
+    "opened": 1887,
+    "seats": 40137
   },
   {
     "id": 34081,
     "name": "סיבור",
-    "group_id": 34081
+    "group_id": 34081,
+    "group_name": "סיבור",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34082,
     "name": "סימנס ארנה",
-    "group_id": 34082
+    "group_id": 34082,
+    "group_name": "סימנס ארנה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34083,
     "name": "סעד",
-    "group_id": 34083
+    "group_id": 34083,
+    "group_name": "סעד",
+    "city": "סעד",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34084,
     "name": "ספורטק נס ציונה",
-    "group_id": 34084
+    "group_id": 34084,
+    "group_name": "ספורטק נס ציונה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34085,
     "name": "סרפנד",
-    "group_id": 34085
+    "group_id": 34085,
+    "group_name": "סרפנד",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34086,
     "name": "עוספיה",
-    "group_id": 34086
+    "group_id": 34086,
+    "group_name": "עוספיה",
+    "city": "עוספיה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34087,
     "name": "עופר",
-    "group_id": 34087
+    "group_id": 34087,
+    "group_name": "עופר",
+    "city": "בת ים",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34088,
     "name": "עין החורש",
-    "group_id": 34088
+    "group_id": 34088,
+    "group_name": "עין החורש",
+    "city": "עין החורש",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34089,
     "name": "עין שמר",
-    "group_id": 34089
+    "group_id": 34089,
+    "group_name": "עין שמר",
+    "city": "עין שמר",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34090,
     "name": "עין שרה",
-    "group_id": 34090
+    "group_id": 34090,
+    "group_name": "עין שרה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34091,
     "name": "עפולה",
-    "group_id": 34091
+    "group_id": 34091,
+    "group_name": "עפולה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34092,
     "name": "פאלאלוטומטיקה",
-    "group_id": 34092
+    "group_id": 34092,
+    "group_name": "פאלאלוטומטיקה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34093,
     "name": "פאלאפריני",
-    "group_id": 34093
+    "group_id": 34093,
+    "group_name": "פאלאפריני",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34094,
     "name": "פארק דה פראנס",
-    "group_id": 34094
+    "group_id": 34094,
+    "group_name": "פארק דה פראנס",
+    "city": "פריז",
+    "country": "צרפת",
+    "opened": 1897,
+    "seats": 48713
   },
   {
     "id": 34095,
     "name": "פארקסטאד לימבורג",
-    "group_id": 34095
+    "group_id": 34095,
+    "group_name": "פארקסטאד לימבורג",
+    "city": null,
+    "country": "הולנד",
+    "opened": 2000,
+    "seats": 19979
   },
   {
     "id": 34096,
     "name": "פואנטה דה סן לואיס",
-    "group_id": 34096
+    "group_id": 34096,
+    "group_name": "פואנטה דה סן לואיס",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34097,
     "name": "פולקסווגן",
-    "group_id": 34097
+    "group_id": 34097,
+    "group_name": "פולקסווגן",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34098,
     "name": "פורטו ארנה",
-    "group_id": 34098
+    "group_id": 34098,
+    "group_name": "פורטו ארנה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34099,
     "name": "פיס מילטון",
-    "group_id": 34099
+    "group_id": 34099,
+    "group_name": "פיס מילטון",
+    "city": "בת ים",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34100,
     "name": "פלאו סן ז'ורדי",
-    "group_id": 34100
+    "group_id": 34100,
+    "group_name": "פלאו סן ז'ורדי",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34101,
     "name": "פלאלמגוטי",
-    "group_id": 34101
+    "group_id": 34101,
+    "group_name": "פלאלמגוטי",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34102,
     "name": "פלאסיו ויסטלגרה",
-    "group_id": 34102
+    "group_id": 34102,
+    "group_name": "פלאסיו ויסטלגרה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34103,
     "name": "פלברדה",
-    "group_id": 34103
+    "group_id": 34103,
+    "group_name": "פלברדה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34104,
     "name": "פלובדיב",
-    "group_id": 34104
+    "group_id": 34104,
+    "group_name": "פלובדיב",
+    "city": "סופיה",
+    "country": "בולגריה",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34105,
     "name": "פליקס בולאר",
-    "group_id": 34105
+    "group_id": 34105,
+    "group_name": "פליקס בולאר",
+    "city": null,
+    "country": "צרפת",
+    "opened": 1933,
+    "seats": 38058
   },
   {
     "id": 34106,
     "name": "פלנדרס אקספו",
-    "group_id": 34106
+    "group_id": 34106,
+    "group_name": "פלנדרס אקספו",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34107,
     "name": "פלסטרה ארינה",
-    "group_id": 34107
+    "group_id": 34107,
+    "group_name": "פלסטרה ארינה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34108,
     "name": "פנרבחצה",
-    "group_id": 34108
+    "group_id": 34108,
+    "group_name": "פנרבחצה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34109,
     "name": "פרננדו בואסה",
-    "group_id": 34109
+    "group_id": 34109,
+    "group_name": "פרננדו בואסה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34110,
     "name": "צידו ארנה",
-    "group_id": 34110
+    "group_id": 34110,
+    "group_name": "צידו ארנה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34111,
     "name": "ציריך",
-    "group_id": 34111
+    "group_id": 34111,
+    "group_name": "ציריך",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34112,
     "name": "קובנה",
-    "group_id": 34112
+    "group_id": 34112,
+    "group_name": "קובנה",
+    "city": null,
+    "country": "ליטא",
+    "opened": 1925,
+    "seats": 15315
   },
   {
     "id": 34113,
     "name": "קומיסקי פארק",
-    "group_id": 34113
+    "group_id": 34113,
+    "group_name": "קומיסקי פארק",
+    "city": "שיקגו",
+    "country": "ארצות הברית",
+    "opened": 1910,
+    "seats": 50000
   },
   {
     "id": 34114,
     "name": "קומרצבנק ארנה",
-    "group_id": 34114
+    "group_id": 34114,
+    "group_name": "קומרצבנק ארנה",
+    "city": "פרנקפורט",
+    "country": "גרמניה",
+    "opened": 1925,
+    "seats": 53800
   },
   {
     "id": 34115,
     "name": "קופ נורבוטן ארנה",
-    "group_id": 34115
+    "group_id": 34115,
+    "group_name": "קופ נורבוטן ארנה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34116,
     "name": "קופווגסוולור",
-    "group_id": 34116
+    "group_id": 34116,
+    "group_name": "קופווגסוולור",
+    "city": "קואופווגיר",
+    "country": "איסלנד",
+    "opened": 1975,
+    "seats": 1709
   },
   {
     "id": 34117,
     "name": "קיי.אר. וולר",
-    "group_id": 34117
+    "group_id": 34117,
+    "group_name": "קיי.אר. וולר",
+    "city": "רייקיאוויק",
+    "country": "איסלנד",
+    "opened": 1951,
+    "seats": 2781
   },
   {
     "id": 34118,
     "name": "קייסרי אטאטורק",
-    "group_id": 34118
+    "group_id": 34118,
+    "group_name": "קייסרי אטאטורק",
+    "city": "קייסרי",
+    "country": "טורקיה",
+    "opened": 1960,
+    "seats": 25918
   },
   {
     "id": 34119,
     "name": "קפלאוויק",
-    "group_id": 34119
+    "group_id": 34119,
+    "group_name": "קפלאוויק",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34120,
     "name": "קצקמט",
-    "group_id": 34120
+    "group_id": 34120,
+    "group_name": "קצקמט",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34121,
     "name": "קריית אליעזר",
-    "group_id": 703
+    "group_id": 703,
+    "group_name": "אצטדיון קריית אליעזר",
+    "city": "חיפה",
+    "country": "ישראל",
+    "opened": 1955,
+    "seats": 14000
   },
   {
     "id": 34122,
     "name": "קריית אתא",
-    "group_id": 34122
+    "group_id": 34122,
+    "group_name": "קריית אתא",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34123,
     "name": "קריית ביאליק",
-    "group_id": 34123
+    "group_id": 34123,
+    "group_name": "קריית ביאליק",
+    "city": "קריית ביאליק",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34124,
     "name": "קריית הצעירים",
-    "group_id": 34124
+    "group_id": 34124,
+    "group_name": "קריית הצעירים",
+    "city": "רמת השרון",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34125,
     "name": "קריית ים",
-    "group_id": 34125
+    "group_id": 34125,
+    "group_name": "קריית ים",
+    "city": "קרית ים",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34126,
     "name": "קריית שלום",
-    "group_id": 34126
+    "group_id": 34126,
+    "group_name": "קריית שלום",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34127,
     "name": "קרית אתא",
-    "group_id": 34127
+    "group_id": 34127,
+    "group_name": "קרית אתא",
+    "city": "קרית אתא",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34128,
     "name": "ראשלצ",
-    "group_id": 34128
+    "group_id": 34128,
+    "group_name": "ראשלצ",
+    "city": "ראשון לציון",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34129,
     "name": "ר\"ג",
-    "group_id": 34129
+    "group_id": 34129,
+    "group_name": "ר\"ג",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34130,
     "name": "רד בול ארנה",
-    "group_id": 34130
+    "group_id": 34130,
+    "group_name": "רד בול ארנה",
+    "city": "זלצבורג",
+    "country": "אוסטריה",
+    "opened": 2003,
+    "seats": 31895
   },
   {
     "id": 34131,
     "name": "רוברטה סראדימיגני",
-    "group_id": 34131
+    "group_id": 34131,
+    "group_name": "רוברטה סראדימיגני",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34132,
     "name": "רוממה",
-    "group_id": 34132
+    "group_id": 34132,
+    "group_name": "רוממה",
+    "city": "חיפה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34133,
     "name": "רומניה",
-    "group_id": 34133
+    "group_id": 34133,
+    "group_name": "רומניה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34134,
     "name": "רון ארד",
-    "group_id": 34134
+    "group_id": 34134,
+    "group_name": "רון ארד",
+    "city": "רחובות",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34135,
     "name": "רונסון",
-    "group_id": 34135
+    "group_id": 34135,
+    "group_name": "רונסון",
+    "city": "עוספיה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34136,
     "name": "רחובות",
-    "group_id": 34136
+    "group_id": 34136,
+    "group_name": "רחובות",
+    "city": "רחובות",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34137,
     "name": "ריגה ארנה",
-    "group_id": 34137
+    "group_id": 34137,
+    "group_name": "ריגה ארנה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34138,
     "name": "רמת אביב",
-    "group_id": 34138
+    "group_id": 34138,
+    "group_name": "רמת אביב",
+    "city": "תל אביב",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34139,
     "name": "רמת יוחנן",
-    "group_id": 34139
+    "group_id": 34139,
+    "group_name": "רמת יוחנן",
+    "city": "רמת יוחנן",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34140,
     "name": "רעננה",
-    "group_id": 34140
+    "group_id": 34140,
+    "group_name": "רעננה",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34141,
     "name": "שדה אליהו",
-    "group_id": 34141
+    "group_id": 34141,
+    "group_name": "שדה אליהו",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34142,
     "name": "שטארק",
-    "group_id": 34142
+    "group_id": 34142,
+    "group_name": "שטארק",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34143,
     "name": "שכונת בית ישראל",
-    "group_id": 34143
+    "group_id": 34143,
+    "group_name": "שכונת בית ישראל",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34144,
     "name": "שער הנגב",
-    "group_id": 34144
+    "group_id": 34144,
+    "group_name": "שער הנגב",
+    "city": "שער הנגב",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34145,
     "name": "שער העמקים",
-    "group_id": 34145
+    "group_id": 34145,
+    "group_name": "שער העמקים",
+    "city": "שער העמקים",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34146,
     "name": "שפורטהאלה קלן",
-    "group_id": 34146
+    "group_id": 34146,
+    "group_name": "שפורטהאלה קלן",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34147,
     "name": "שריד",
-    "group_id": 34147
+    "group_id": 34147,
+    "group_name": "שריד",
+    "city": "שריד",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34148,
     "name": "שריף ארנה",
-    "group_id": 34148
+    "group_id": 34148,
+    "group_name": "שריף ארנה",
+    "city": "טירספול",
+    "country": "מולדובה",
+    "opened": 2002,
+    "seats": 12746
   },
   {
     "id": 34149,
     "name": "תיכון אביב",
-    "group_id": 34149
+    "group_id": 34149,
+    "group_name": "תיכון אביב",
+    "city": "רעננה",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34150,
     "name": "תיכון מוסינזון הוד השרון",
-    "group_id": 34150
+    "group_id": 34150,
+    "group_name": "תיכון מוסינזון הוד השרון",
+    "city": null,
+    "country": null,
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34151,
     "name": "תיכון עירוני יד",
-    "group_id": 34151
+    "group_id": 34151,
+    "group_name": "תיכון עירוני יד",
+    "city": "תל אביב",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   },
   {
     "id": 34152,
     "name": "תל גיבורים",
-    "group_id": 34152
+    "group_id": 34152,
+    "group_name": "תל גיבורים",
+    "city": "חולון",
+    "country": "ישראל",
+    "opened": null,
+    "seats": null
   }
 ]

@@ -193,6 +193,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sports/{sport}/venues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Venues */
+        get: operations["list_venues"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sports/{sport}/players": {
         parameters: {
             query?: never;
@@ -1066,19 +1083,17 @@ export interface components {
         };
         /**
          * OpponentRow
-         * @description A club in the list: its page's numbers and what the list is filtered by. Official games.
+         * @description A club in the list: its page's numbers and what the list is filtered by. Official games;
+         *     `GET /api/sports/{sport}/opponents/{id}` answers for its `id`.
          */
         OpponentRow: {
-            /**
-             * Id
-             * @description `GET /api/sports/{sport}/opponents/{id}` answers for it.
-             */
+            /** Id */
             id: number;
             /** Name */
             name: string;
             /**
              * Search
-             * @description Every name it had as keys for matching, joined by a space, the latest first.
+             * @description Every name it had as keys for matching, joined by a space, the shown first.
              */
             search: string;
             /** Country */
@@ -1106,7 +1121,7 @@ export interface components {
             last_game: string;
             /**
              * This Season
-             * @description Met in the sport's newest listed season.
+             * @description A game in the sport's newest listed season.
              */
             this_season: boolean;
         };
@@ -2516,12 +2531,83 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /** VenueList */
+        VenueList: {
+            sport: components["schemas"]["Sport"];
+            /**
+             * Venues
+             * @description Most games first, then by name.
+             */
+            venues: components["schemas"]["VenueRow"][];
+        };
         /** VenueRef */
         VenueRef: {
             /** Id */
             id: number;
             /** Name */
             name: string;
+        };
+        /**
+         * VenueRow
+         * @description A place in the list, under its one shown name. Official games of this sport only.
+         */
+        VenueRow: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /**
+             * Search
+             * @description Every name it had as keys for matching, joined by a space, the shown first.
+             */
+            search: string;
+            /** Country */
+            country: string | null;
+            record: components["schemas"]["Record"];
+            /**
+             * Kinds
+             * @description The kinds of competition of its games, in a fixed order.
+             */
+            kinds: ("league" | "cup" | "international" | "other")[];
+            /**
+             * Decades
+             * @description The decades (`1990`) in which a season of its games began, oldest first.
+             */
+            decades: number[];
+            /**
+             * First Year
+             * @description The year of the first game.
+             */
+            first_year: number;
+            /**
+             * Last Game
+             * Format: date
+             */
+            last_game: string;
+            /**
+             * This Season
+             * @description A game in the sport's newest listed season.
+             */
+            this_season: boolean;
+            /** City */
+            city: string | null;
+            /**
+             * Opened
+             * @description The year it opened.
+             */
+            opened: number | null;
+            /** Seats */
+            seats: number | null;
+            /**
+             * Places
+             * @description What Maccabi played there: home, away, neutral games, in this order; empty when no game says.
+             */
+            places: ("home" | "away" | "neutral")[];
+            /**
+             * Home Seasons
+             * @description In how many seasons it was Maccabi's home for the whole season: 3 in 4 or more of the league home games whose place is known. The newest season is not counted.
+             */
+            home_seasons: number;
         };
         /** VolleyballTotals */
         VolleyballTotals: {
@@ -2848,6 +2934,37 @@ export interface operations {
             };
         };
     };
+    list_venues: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sport: components["schemas"]["Sport"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VenueList"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     list_players: {
         parameters: {
             query?: never;
@@ -3121,4 +3238,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "18ee794659b66f8262783b921cdabc41a7647294af33d0edd9bf6974fe1a108d";
+export const OPENAPI_SHA256 = "944289be92bad867f23e1f1b0c9175d1f499cf9729f6bb5e80b830aaa1a21de2";

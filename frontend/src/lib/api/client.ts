@@ -22,6 +22,7 @@ import type {
   SongPage,
   Sport,
   TitlesPage,
+  VenueList,
 } from "./types";
 
 /** One call's whole budget, the body included: a hung API fails a page instead of hanging it. */
@@ -181,6 +182,10 @@ export const getSeasons = (sport: Sport): Promise<SeasonSummary[]> =>
 /** Every club of the sport with a page, most games first (T58). */
 export const getOpponents = (sport: Sport): Promise<OpponentList> =>
   getAlways(`/api/sports/${encodeURIComponent(sport)}/opponents`);
+
+/** Every place of the sport's official games, most games first (T146). */
+export const getVenues = (sport: Sport): Promise<VenueList> =>
+  getAlways(`/api/sports/${encodeURIComponent(sport)}/venues`);
 
 /** The players portal's answers (T44), one a tab. The sport must be validated by the caller; the
  * API has every sport. */

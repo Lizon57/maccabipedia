@@ -1,10 +1,12 @@
-// The opponents portal's address (T58): the branch, the filters, the order. The only file that knows
-// the parameter names; what is at its default is left out. An unknown value is as if it was not
-// there, never a 404; only the model knows which countries and decades a branch has.
-import type { Sport } from "../api/types";
-import { type FilterFields, filterAddress } from "../filter-panel";
-import { SPORTS } from "../params";
+// The address of a portal with a filter panel (opponents T58, venues T146): the branch, the filters,
+// the order. The only file that knows the parameter names; what is at its default is left out. An
+// unknown value is as if it was not there, never a 404; only the model knows which countries, places
+// and decades a branch has.
+import type { Sport } from "./api/types";
+import { type FilterFields, filterAddress } from "./filter-panel";
+import { SPORTS } from "./params";
 
+export const PLACES = ["home", "away", "neutral"] as const;
 export const KINDS = ["league", "cups", "international"] as const;
 export const RECORDS = ["ahead", "behind", "even", "winless"] as const;
 export const SORTS = ["games", "name", "last", "percent"] as const;
@@ -13,32 +15,33 @@ export const ABROAD = "abroad";
 /** How many cards at first, and how many more each press adds. */
 export const SHOWN_STEP = 30;
 
-export type OpponentsKind = (typeof KINDS)[number];
-export type OpponentsRecord = (typeof RECORDS)[number];
-export type OpponentsSort = (typeof SORTS)[number];
+export type PortalPlace = (typeof PLACES)[number];
+export type PortalKind = (typeof KINDS)[number];
+export type PortalRecord = (typeof RECORDS)[number];
+export type PortalSort = (typeof SORTS)[number];
 
-export type OpponentsFilters = {
+export type PortalFilters = {
   sport: Sport;
   q: string;
-  /** Only those met in the newest season. */
+  /** Only those with a game in the newest season. */
   season: boolean;
-  kind: OpponentsKind | null;
+  /** What Maccabi played there; only a portal of places has it. */
+  place: PortalPlace | null;
+  kind: PortalKind | null;
   /** A country's name, or `ABROAD`. */
   country: string | null;
-  record: OpponentsRecord | null;
+  record: PortalRecord | null;
   decade: number | null;
-  sort: OpponentsSort;
+  sort: PortalSort;
   show: number;
 };
 
 /** What a link may ask for: a missing part is at its default. */
-export type OpponentsAddress = Partial<OpponentsFilters>;
-
-const PATH = "/opponents";
+export type PortalAddress = Partial<PortalFilters>;
 
 type Params = Readonly<Record<string, string | string[] | undefined>>;
 
-export function parseOpponentsAddress(params: Params): OpponentsFilters {
+export function parsePortalAddress(params: Params): PortalFilters {
   const first = (name: string): string => {
     const value = params[name];
     return ((Array.isArray(value) ? value[0] : value) ?? "").trim();
@@ -51,6 +54,7 @@ export function parseOpponentsAddress(params: Params): OpponentsFilters {
     sport: oneOf(SPORTS, "sport") ?? "football",
     q: first("q"),
     season: first("season") === "now",
+    place: oneOf(PLACES, "place"),
     kind: oneOf(KINDS, "kind"),
     country: first("country") || null,
     record: oneOf(RECORDS, "record"),
@@ -61,12 +65,13 @@ export function parseOpponentsAddress(params: Params): OpponentsFilters {
 }
 
 /** An address as the filter panel holds it. */
-export function opponentsFields(address: OpponentsAddress): FilterFields {
-  const { sport, q, season, kind, country, record, decade, sort, show } = address;
+export function portalFields(address: PortalAddress): FilterFields {
+  const { sport, q, season, place, kind, country, record, decade, sort, show } = address;
   return {
     sport: sport === undefined || sport === "football" ? "" : sport,
     q: q?.trim() ?? "",
     season: season ? "now" : "",
+    place: place ?? "",
     kind: kind ?? "",
     country: country ?? "",
     record: record ?? "",
@@ -76,6 +81,5 @@ export function opponentsFields(address: OpponentsAddress): FilterFields {
   };
 }
 
-export const opponentsPath = (address: OpponentsAddress): string =>
-  filterAddress(PATH, opponentsFields(address));
-export const OPPONENTS_PATH = PATH;
+export const portalAddress = (path: string, address: PortalAddress): string =>
+  filterAddress(path, portalFields(address));

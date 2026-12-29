@@ -9,8 +9,9 @@ from maccabipedia.domain.models import Competition, Team, Venue
 
 def check(where: str, rows: Sequence[Team | Competition | Venue], problems: list[str]) -> None:
     """Every ``group_id`` is a row of the table, that row is in the same group, and it is the
-    group's lowest ID; a team group has one ``group_name``, and it is the ``name`` of one of the
-    group's rows (the club's name in some game, never an invented one)."""
+    group's lowest ID; a team or venue group has one ``group_name``. A club's is the ``name`` of one
+    of the group's rows (its name in some game, never an invented one); a venue's is the owner's
+    choice, and the rows of a venue group have one city, country, opening year and seat number."""
     by_id = {row.id: row for row in rows}
     members: defaultdict[int, list[int]] = defaultdict(list)
     for row in rows:
@@ -28,12 +29,21 @@ def check(where: str, rows: Sequence[Team | Competition | Venue], problems: list
             problems.append(f"{where} group {group}: not its lowest ID ({min(ids)})")
     names: defaultdict[int, set[str]] = defaultdict(set)
     own_names: defaultdict[int, set[str]] = defaultdict(set)
+    places: defaultdict[int, set[tuple[str | None, str | None, int | None, int | None]]] = (
+        defaultdict(set)
+    )
     for row in rows:
         if isinstance(row, Team):
-            names[row.group_id].add(row.group_name)
             own_names[row.group_id].add(row.name)
+        if isinstance(row, (Team, Venue)):
+            names[row.group_id].add(row.group_name)
+        if isinstance(row, Venue):
+            places[row.group_id].add((row.city, row.country, row.opened, row.seats))
     for group, found in sorted(names.items()):
         if len(found) > 1:
             problems.append(f"{where} group {group}: {len(found)} group_names: {sorted(found)}")
-        elif not found <= own_names[group]:
+        elif group in own_names and not found <= own_names[group]:
             problems.append(f"{where} group {group}: group_name {sorted(found)} is no name in it")
+    for group, details in sorted(places.items()):
+        if len(details) > 1:
+            problems.append(f"{where} group {group}: its rows disagree about the place")

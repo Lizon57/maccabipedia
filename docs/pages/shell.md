@@ -9,10 +9,10 @@ A header only; the footer returns in T16. Build details: `frontend.md`.
 
 ## Menu (T74, D157, T58)
 
-- **The live wiki's items**, its words and order: 5 headings, 19 items. "יריבות" is the one addition (the owner, 2026-12-29; the wiki's menu has none). A heading with a panel opens a small drop-down under it (accordion on a phone); מכבימדיה has no panel.
+- **The live wiki's items**, its words and order: 5 headings, 19 items. "יריבות" is the one addition (the owner, 2026-12-29; the wiki's menu has none). "מתקנים" has a basketball ball though the wiki has no such tab (the owner, T146). A heading with a panel opens a small drop-down under it (accordion on a phone); מכבימדיה has no panel.
 - **Name = all branches, ball = one branch** (football, basketball, volleyball, handball), in fixed columns so a missing one leaves a gap. No branch titles above the columns (owner, 2026-12-26); each ball is named for screen readers and the mouse ("שירים, כדורסל"). An item the wiki does not split has no balls.
-- **Built:** שירים (name: the portal; ball: filtered by branch), תארים (name: the portal; ball: that branch's cabinet; handball grey, no data), שחקנים (name: the portal; ball: its branch; handball grey), יריבות (name: the portal, `opponents.md`; ball: its branch) and עונות (name: the seasons page, `seasons.md`; ball: its branch). Everything else is grey.
-- The seasons page, a season page, the opponents portal, an opponent page, the titles portal and a cabinet mark the "מכבי תל אביב" heading; the players portal and a player page mark "שחקנים וצוות".
+- **Built:** שירים (name: the portal; ball: filtered by branch), תארים (name: the portal; ball: that branch's cabinet; handball grey, no data), שחקנים (name: the portal; ball: its branch; handball grey), יריבות (name: the portal, `opponents.md`; ball: its branch), מתקנים (the same, `venues.md`) and עונות (name: the seasons page, `seasons.md`; ball: its branch). Everything else is grey.
+- The seasons page, a season page, the opponents and venues portals, an opponent page, the titles portal and a cabinet mark the "מכבי תל אביב" heading; the players portal and a player page mark "שחקנים וצוות".
 
 ## Table of contents (D107)
 

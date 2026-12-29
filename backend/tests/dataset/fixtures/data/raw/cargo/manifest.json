@@ -886,6 +886,16 @@
    "query": "fixture",
    "rows": 3,
    "sha256": "fe9395b0ecedc33da384feb9edd05963edd3884180fffb6f37a5cf14f3b065ba"
+  },
+  {
+   "path": "lookups/venue_pages.json",
+   "table": "venue_pages",
+   "sport": null,
+   "season": null,
+   "fields": [],
+   "query": "fixture",
+   "rows": 0,
+   "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
   }
  ]
 }

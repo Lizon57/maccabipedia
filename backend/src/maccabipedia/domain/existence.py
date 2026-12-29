@@ -5,7 +5,7 @@ from collections.abc import Iterable, Mapping
 
 from maccabipedia.domain import shelf
 from maccabipedia.domain.appearances import Found
-from maccabipedia.domain.models import Achievement, Competition, Game, Person, Season, Team
+from maccabipedia.domain.models import Achievement, Competition, Game, Person, Season, Team, Venue
 from maccabipedia.domain.season_slug import season_years
 from maccabipedia.text.names import UNKNOWN, is_placeholder_name
 
@@ -47,4 +47,17 @@ def club_games(official_games: Iterable[Game], teams: Mapping[int, Team]) -> dic
         team = teams[game.opponent_id]
         if team.group_name != UNKNOWN:
             found[team.group_id].append(game)
+    return dict(found)
+
+
+def venue_games(
+    official_games: Iterable[Game], venues: Mapping[int, Venue]
+) -> dict[int, list[Game]]:
+    """The places the venues list has, each with its games in the order given: by group ID, a
+    place with an official game whose name is known."""
+    found: dict[int, list[Game]] = defaultdict(list)
+    for game in official_games:
+        venue = None if game.venue_id is None else venues[game.venue_id]
+        if venue is not None and venue.group_name != UNKNOWN:
+            found[venue.group_id].append(game)
     return dict(found)

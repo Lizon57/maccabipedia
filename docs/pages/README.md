@@ -14,6 +14,7 @@ Every page is server-rendered, works without JavaScript, and per sport changes o
 | `player.md` | Player page |
 | `opponent.md` | Opponent page |
 | `opponents.md` | Opponents portal; the filter panel later portals take |
+| `venues.md` | Venues portal: homes and all places |
 | `song.md` | Song page |
 | `songs-portal.md` | Songs portal |
 | `titles.md` | Titles portal and a cabinet per branch |

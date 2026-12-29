@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field
 SEASON_SLUG_PATTERN = r"^\d{4}(-\d{2})?$"
 
 HomeAwayName = Literal["home", "away", "neutral", "radius"]
+PlaceName = Literal["home", "away", "neutral"]
 ResultName = Literal["win", "draw", "loss"]
 AwardedName = Literal["win", "loss"]
 PenaltiesName = Literal["won", "lost"]
@@ -125,3 +126,25 @@ class Record(Model):
     clean_sheets: int = Field(
         description="Official games whose shown score has 0 for the opponent (awarded wins count)."
     )
+
+
+class GamesRow(Model):
+    """A thing with games in a portal's list (a club, a venue): its official games and what the
+    list is filtered by."""
+
+    id: int
+    name: str
+    search: str = Field(
+        description="Every name it had as keys for matching, joined by a space, the shown first."
+    )
+    country: str | None
+    record: Record
+    kinds: list[CompetitionKindName] = Field(
+        description="The kinds of competition of its games, in a fixed order."
+    )
+    decades: list[int] = Field(
+        description="The decades (`1990`) in which a season of its games began, oldest first."
+    )
+    first_year: int = Field(description="The year of the first game.")
+    last_game: date
+    this_season: bool = Field(description="A game in the sport's newest listed season.")

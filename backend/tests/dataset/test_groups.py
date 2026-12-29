@@ -13,9 +13,10 @@ import pytest
 from maccabipedia.dataset import build, validate, validate_groups
 from maccabipedia.dataset.tables import groups, teams
 from maccabipedia.dataset.tables.common import Lookup
-from maccabipedia.domain.models import Competition, Team, Venue
+from maccabipedia.domain.models import Competition, Team
 from maccabipedia.static_files import CheckError
 from maccabipedia.text.names import match_key
+from tests.api.facts import venue_of
 from tests.dataset.helpers import read_static
 from tests.sample import DISAGREED, NEW_NAME, add_renames
 
@@ -177,7 +178,7 @@ def test_the_check_refuses_two_group_names_in_one_group() -> None:
 
 def test_the_check_runs_on_competitions_and_venues_too() -> None:
     problems: list[str] = []
-    venue = Venue(id=5, name="x", group_id=9)
+    venue = venue_of(5, "x").model_copy(update={"group_id": 9})
     validate_groups.check("venues.json", [venue], problems)
     competition = Competition(
         id=1,

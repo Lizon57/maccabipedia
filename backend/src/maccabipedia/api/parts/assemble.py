@@ -18,6 +18,7 @@ from maccabipedia.api.schemas.common import (
     HomeAwayName,
     PenaltiesName,
     PersonRef,
+    PlaceName,
     PositionName,
     Record,
     ResultName,
@@ -49,6 +50,13 @@ from maccabipedia.domain.season_slug import season_slug
 from maccabipedia.text.names import is_placeholder_name
 
 HOME_AWAY_NAMES: dict[HomeAway, HomeAwayName] = names(HomeAway)
+PLACES: dict[HomeAway, PlaceName] = {
+    HomeAway.HOME: "home",
+    HomeAway.AWAY: "away",
+    HomeAway.NEUTRAL: "neutral",
+    HomeAway.RADIUS: "neutral",
+}
+PLACE_ORDER: tuple[PlaceName, ...] = ("home", "away", "neutral")
 RESULT_NAMES: dict[Result, ResultName] = names(Result)
 AWARDED_NAMES: dict[Awarded, AwardedName] = names(Awarded)
 PENALTIES_NAMES: dict[Penalties, PenaltiesName] = names(Penalties)

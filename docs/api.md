@@ -26,6 +26,7 @@ One request per page (D65). `<sport>` below stands for `/api/sports/{sport}`.
 | `<sport>/opponents` | Opponents portal: every club with a page, whole |
 | `<sport>/opponents/{opponent_id}` | Opponent page; `/leaders/{kind}/{stat}` one list whole, on a press; `?name=` one of the club's names |
 | `/api/players/{player_id}` | Player page |
+| `<sport>/venues` | Venues portal: a row per place with official games (`pages/venues.md`) |
 | `<sport>/players` | Players portal: a small row per player; `/squad`, `/leaders`, `/titles` its tabs and block; `/leaders/{kind}/{stat}` and `/titles/all` whole, on a press |
 | `/api/songs`, `/api/songs/{song_id}` | Songs portal (no words), song page |
 | `/api/titles` | Titles portal and the three cabinets: one kept answer |
@@ -44,7 +45,7 @@ One request per page (D65). `<sport>` below stands for `/api/sports/{sport}`.
 - **A club is its group (D140):** `TeamRef.id` is the `group_id` everywhere, `name` the name of the time. A renamed league is one row the same way.
 - **Known numbers:** one rule per stat, in `domain/known.py`. A basketball stat is recorded in a game when 2 or more Maccabi lines have it, or when the game's rebounds are recorded and any line of either side has it (D154: the bare rule blanked blocks in 470 of 1,810 games since 2000); shots go by their attempts. The page's shares: half of a player's games (D115), half of a season's (D162), 80% to name a leader (D153).
 - **Who has a page:** `has_page` and `opponent_has_page` say so, so a link never leads to a 404.
-- **A long list** is sent whole and filtered by the web server up to about 1,000 light rows (songs, a sport's players and clubs); a longer one (8.7k games, T13) gets an endpoint that filters and pages in the API (D137).
+- **A long list** is sent whole and filtered by the web server up to about 1,000 light rows (songs, a sport's players, clubs and places); a longer one (8.7k games, T13) gets an endpoint that filters and pages in the API (D137).
 - **Answer sizes** are held by `test_real_data.py`.
 - `wiki_page_name` is the wiki's exact title, for later redirects.
 
@@ -62,7 +63,7 @@ One request per page (D65). `<sport>` below stands for `/api/sports/{sport}`.
 
 ## Structure
 
-- `routes.py` (thin, one `Store` call each) -> `store/store.py` (`Store`: one method per endpoint) -> `store/read_model.py` (`ReadModel`: all that is worked out from the rows, once) -> `store/records.py` (`Records`: the plain rows). Builders: `pages/`, `parts/`; answers: `schemas/`.
+- `routes.py` (thin, one `Store` call each) -> `store/store.py` (`Store`: one method per endpoint) -> `store/read_model.py` (`ReadModel`: all that is worked out from the rows, once) -> `store/records.py` (`Records`: the plain rows).
 - `store/static.py` only reads the files into `Records`. **Another store (Postgres) fills `Records` and repeats nothing**; `Store` is one class, not an interface: the API swaps data, not code.
 - `SportFacts` (`parts/facts.py`) is a sport's rows and what is known of the whole sport; every page's rows and shared builder takes it. A list cut to the official games is named `official_games`.
 - Which seasons, players and clubs have a page: `domain/existence.py`, once, at the load; the build's "pages gone" asks it too.

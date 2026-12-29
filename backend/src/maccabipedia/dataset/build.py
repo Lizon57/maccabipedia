@@ -50,6 +50,7 @@ from maccabipedia.dataset.tables import (
     squads,
     teams,
     title_games,
+    venue_pages,
     venues,
 )
 from maccabipedia.dataset.tables.common import (
@@ -206,6 +207,8 @@ class _Drafts:
 
     season_labels: set[str] = field(default_factory=set)
     venue_names: venues.VenueNames = field(default_factory=dict)
+    # By the name's `match_key`: the year of its first official game, None with only friendlies.
+    venue_first_years: dict[str, int | None] = field(default_factory=dict)
     teams: dict[Sport, dict[str, teams.TeamDraft]] = field(
         default_factory=lambda: {sport: {} for sport in SPORT_ORDER}
     )
@@ -267,6 +270,12 @@ def _collect_drafts(
             kept.append(game)
             found.season_labels.add(game.season_label)
             venues.collect(found.venue_names, venue_lookup, game.venue_name, sport_index)
+            if game.venue_name is not None:
+                name_key = match_key(game.venue_name)
+                first = found.venue_first_years.setdefault(name_key, None)
+                official = found.competitions[sport][match_key(game.competition_name)].flags[3]
+                if official and (first is None or game.played_on.year < first):
+                    found.venue_first_years[name_key] = game.played_on.year
         for entry in entries[sport]:
             key = match_key(entry.competition_name)
             if key in bad_keys:
@@ -327,6 +336,7 @@ class _GameStages:
 def _ids_and_models(
     data_dir: Path,
     drafts: _Drafts,
+    venue_details: venue_pages.VenueDetails,
     stages: _GameStages,
     parts: Sequence[Part],
 ) -> tuple[IdRegistry, dict[str, Sequence[BaseModel]]]:
@@ -352,7 +362,7 @@ def _ids_and_models(
     # Phase 3: models, written in a fixed order.
     outputs: dict[str, Sequence[BaseModel]] = {}
     outputs[file_name(SEASONS)] = seasons.rows(season_labels, registry)
-    outputs[file_name(VENUES)] = venues.rows(venue_names, registry)
+    outputs[file_name(VENUES)] = venues.rows(venue_names, registry, venue_details)
     for sport in SPORT_ORDER:
         outputs[file_name(TEAMS, sport)] = teams.rows(
             sport, team_drafts[sport], registry, decoded[sport]
@@ -597,6 +607,10 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
         problems,
     )
     stage("albums", albums.ALBUMS_TABLE)
+    venue_details = venue_pages.collect(
+        all_rows(venue_pages.TABLE), drafts.venue_first_years, problems
+    )
+    stage("venue_pages", venue_pages.TABLE)
     # The sources' parts, in the order their files are written.
     parts = [
         Part(
@@ -613,12 +627,13 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
         Part(items.ITEMS_TABLE, item_parts.warnings, partial(items.rows, item_parts)),
         Part(albums.ALBUMS_TABLE, album_parts.warnings, partial(albums.rows, album_parts)),
     ]
-    # Season pages, current squads and title games are read by the squad and title stages, not by
-    # a part.
+    # Season pages, current squads and title games are read by the squad and title stages, and the
+    # venue pages by the venues, not by a part.
     read = {part.table for part in parts} | {
         cargo_config.SEASON_PAGES_TABLE,
         current_squads.TABLE,
         title_games.TITLE_GAMES_TABLE,
+        venue_pages.TABLE,
     }
     unread = sorted(sources.tables() - read)
     if unread:
@@ -631,6 +646,7 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
         ("squad", "", squad_parts.warnings),
         ("title_games", title_games.TITLE_GAMES_TABLE, title_parts.warnings),
         *((part.table, part.table, part.warnings) for part in parts),
+        ("venue_pages", venue_pages.TABLE, venue_details.warnings),
     ]
     report.warnings = [*recovered, *(text for _, _, texts in warned for text in texts)]
     for name, table, texts in warned:
@@ -640,7 +656,7 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
     if refused and not dry_run:
         raise BuildError(refused)
     stages = _GameStages(decoded, entries, title_parts, box_parts, squad_parts)
-    registry, outputs = _ids_and_models(data_dir, drafts, stages, parts)
+    registry, outputs = _ids_and_models(data_dir, drafts, venue_details, stages, parts)
     _write_checked(data_dir, outputs, registry, raw.manifest_sha, report, dry_run, accept_fall)
     return report
 

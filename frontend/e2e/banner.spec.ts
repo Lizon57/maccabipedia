@@ -9,14 +9,14 @@ test.use({
   reducedMotion: "reduce",
 });
 
-for (const address of ["/opponents", "/players", "/seasons", "/songs", "/titles"]) {
+for (const address of ["/opponents", "/players", "/seasons", "/songs", "/titles", "/venues"]) {
   test(`${address}: the first photo is the 1080, and only the first two are fetched before a move`, async ({
     page,
   }) => {
     const asked = new Set<string>();
     page.on("request", (request) => {
       const { pathname } = new URL(request.url());
-      // The players, seasons and opponents portals' are squad photos (T141); an 800 is a card of the album (T09).
+      // The players, seasons, opponents and venues portals' are squad photos (T141); an 800 is a card of the album (T09).
       if (/\/(banner|squads)\//.test(pathname) && !pathname.includes("/w800/")) asked.add(pathname);
     });
     await open(page, address);

@@ -3,8 +3,8 @@
 // `paths` always gives the path (tests, later redirects). When a page lands, flip its BUILT flag.
 import type { Sport } from "./api/types";
 import { UNKNOWN } from "./labels";
-import { type OpponentsAddress, opponentsPath } from "./opponents/address";
 import { opensAtResults, type PlayersAddress, playersQuery } from "./players/address";
+import { type PortalAddress, portalAddress } from "./portal-address";
 import { type SeasonsAddress, seasonsQuery } from "./seasons/address";
 import { type SongsAddress, songsQuery } from "./songs/filters";
 
@@ -15,6 +15,7 @@ export type PageKind =
   | "gamesSearch"
   | "opponent"
   | "opponents"
+  | "venues"
   | "sportsSeasons"
   | "sport"
   | "competition"
@@ -32,6 +33,7 @@ export const BUILT: Readonly<Record<PageKind, boolean>> = {
   gamesSearch: false, // T13
   opponent: true, // T19
   opponents: true, // T58
+  venues: true, // T146
   sportsSeasons: true, // T09
   sport: false, // reserved, no page planned
   competition: false, // reserved, no page planned
@@ -52,7 +54,9 @@ export const paths = {
   gamesSearch: (sport: Sport): string => `/${seg(sport)}/games`,
   opponent: (sport: Sport, id: number): string => `/${seg(sport)}/opponents/${seg(String(id))}`,
   /** The opponents portal (T58); with a filter chosen its address ends in `#results`. */
-  opponents: (address: OpponentsAddress = {}): string => opponentsPath(address),
+  opponents: (address: PortalAddress = {}): string => portalAddress("/opponents", address),
+  /** The venues portal (T146), the same. */
+  venues: (address: PortalAddress = {}): string => portalAddress("/venues", address),
   /** The seasons portal (T09). */
   sportsSeasons: (address: SeasonsAddress = {}): string => {
     const query = seasonsQuery(address);
@@ -93,6 +97,7 @@ export const links = {
   gamesSearch: gated("gamesSearch", paths.gamesSearch),
   opponent: gated("opponent", paths.opponent),
   opponents: gated("opponents", paths.opponents),
+  venues: gated("venues", paths.venues),
   sportsSeasons: gated("sportsSeasons", paths.sportsSeasons),
   sport: gated("sport", paths.sport),
   competition: gated("competition", paths.competition),

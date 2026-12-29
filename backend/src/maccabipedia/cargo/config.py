@@ -23,6 +23,7 @@ class SportConfig:
     title_games_category: str  # the wiki category of the games that won a title (T35)
     songs_branch: int  # the Cargo `Songs.BranchId` of the sport's songs (T49)
     squad_template: str  # the page with the hand-kept list of the current squad (T44)
+    venues_category: str  # the wiki category of the sport's venue pages (T146)
 
     @property
     def games_dir(self) -> str:
@@ -101,6 +102,7 @@ SPORTS: tuple[SportConfig, ...] = (
         title_games_category="קטגוריה:משחקי זכייה בתואר (כדורגל)",
         songs_branch=1001,
         squad_template="תבנית:שחקני סגל נוכחי בכדורגל",
+        venues_category="קטגוריה:אצטדיוני כדורגל",
     ),
     SportConfig(
         sport="basketball",
@@ -116,6 +118,7 @@ SPORTS: tuple[SportConfig, ...] = (
         title_games_category="קטגוריה:משחקי זכייה בתואר (כדורסל)",
         songs_branch=1002,
         squad_template="תבנית:שחקני סגל נוכחי בכדורסל",
+        venues_category="קטגוריה:מגרשי כדורסל",
     ),
     SportConfig(
         sport="volleyball",
@@ -131,6 +134,7 @@ SPORTS: tuple[SportConfig, ...] = (
         title_games_category="קטגוריה:משחקי זכייה בתואר (כדורעף)",
         songs_branch=1003,
         squad_template="תבנית:שחקני סגל נוכחי בכדורעף",
+        venues_category="קטגוריה:מתקני כדורעף",
     ),
 )
 
@@ -162,6 +166,11 @@ TEMPLATE_NAMESPACE = 10
 # its wikitext a list of names split by commas, the three sports in one file.
 CURRENT_SQUADS_TABLE = "current_squads"
 CURRENT_SQUADS_FILE = "lookups/current_squads.json"
+
+# The venue pages (T146): city, country, opening year and seats are in each page's own template and
+# not in Cargo. The pages of three categories, the three sports in one file.
+VENUE_PAGES_TABLE = "venue_pages"
+VENUE_PAGES_FILE = "lookups/venue_pages.json"
 
 # The collectible items (T57): the file pages of tickets, posters, programmes and scarves. They are
 # not in Cargo in full (its ticket table keeps 6 old file names and misses a file), so the files are

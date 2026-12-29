@@ -37,7 +37,7 @@ export function apiPaths(pages, spec) {
   for (const block of pages.sports) {
     const base = `/api/sports/${block.sport}`;
     paths.push(
-      ...["seasons", "opponents", "players", "players/squad", "players/leaders"].map(
+      ...["seasons", "opponents", "venues", "players", "players/squad", "players/leaders"].map(
         (p) => `${base}/${p}`,
       ),
       ...["players/titles", "players/titles/all"].map((p) => `${base}/${p}`),
@@ -68,6 +68,7 @@ export function samplePages(pages) {
       "/",
       "/seasons",
       "/opponents",
+      "/venues",
       "/songs",
       "/titles",
       "/players",

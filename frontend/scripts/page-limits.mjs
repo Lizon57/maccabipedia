@@ -24,6 +24,8 @@ export const PAGES = [
   { path: "/", kb: 249, requests: 19 },
   { path: "/songs", kb: 279, requests: 23 },
   { path: "/seasons?sport=basketball&title=any", budgetKb: HTML_KB, kb: 280, requests: 22 },
+  { path: "/opponents", budgetKb: HTML_KB, kb: 282, requests: 24 },
+  { path: "/venues", budgetKb: HTML_KB, kb: 284, requests: 24 },
   { path: "/titles", budgetKb: HTML_KB, kb: 261, requests: 21 },
   { path: "/basketball/titles", budgetKb: HTML_KB, kb: 264, requests: 21 }, // the heaviest cabinet: 58 championships
   { path: "/songs/3849", kb: 272, requests: 22 }, // the CD cover
@@ -51,6 +53,7 @@ export const WEIGHT_KB = {
   songs: 196,
   seasons: 202,
   opponents: 202,
+  venues: 203,
   titles: 186,
   cabinet: 182,
   song: 192,

@@ -116,7 +116,7 @@ describe("sport art", () => {
     });
   }
 
-  it("is used only by the hero band, and only through the folder's index: one drawing per sport", () => {
+  it("is used only by the hero band and the venues' homes, and only through the folder's index: one drawing per sport", () => {
     const srcRoot = fileURLToPath(new URL("../../..", import.meta.url));
     const ownFolder = fileURLToPath(new URL(".", import.meta.url));
     const users: string[] = [];
@@ -135,7 +135,7 @@ describe("sport art", () => {
       }
     };
     walk(srcRoot);
-    expect(users).toEqual(["hero-band.tsx"]);
+    expect(users.sort()).toEqual(["hero-band.tsx", "homes.tsx"]);
     expect(deepImports).toEqual([]);
   });
 });

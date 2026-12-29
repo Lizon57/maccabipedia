@@ -1,0 +1,39 @@
+"""A thing with games in a portal's list (T58, T146): a club or a venue, and what the list is
+filtered by."""
+
+from collections.abc import Iterable, Sequence
+
+from maccabipedia.api.parts import assemble
+from maccabipedia.api.parts.facts import SportFacts
+from maccabipedia.api.schemas.common import GamesRow
+from maccabipedia.domain import rules
+from maccabipedia.domain.enums import CompetitionKind
+from maccabipedia.domain.models import Game
+from maccabipedia.text.names import search_text
+
+
+def games_row(
+    facts: SportFacts,
+    games: Sequence[Game],
+    *,
+    row_id: int,
+    name: str,
+    names: Iterable[str],
+    country: str | None,
+) -> GamesRow:
+    """``games``: its official games, oldest first; ``names``: every name it had."""
+    refs = facts.refs
+    kinds = {rules.competition_kind(refs.competitions[game.competition_id]) for game in games}
+    seasons = {game.season_id for game in games}
+    return GamesRow(
+        id=row_id,
+        name=name,
+        search=search_text(name, *names),
+        country=country,
+        record=assemble.official_record(games, facts.sport, refs),
+        kinds=[kind.value for kind in CompetitionKind if kind in kinds],
+        decades=sorted({refs.seasons[each].start_year // 10 * 10 for each in seasons}),
+        first_year=games[0].played_on.year,
+        last_game=games[-1].played_on,
+        this_season=bool(facts.seasons) and facts.seasons[-1].id in seasons,
+    )
