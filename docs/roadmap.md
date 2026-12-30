@@ -4,7 +4,7 @@
 
 - **Priority:** 1 = next, agreed by the tech lead and product manager. **Owner:** product or tech. **Need:** must / should / nice. **Effort:** S (a day) / M (a few days) / L (a week+).
 - **Parked:** `roadmap-parked.md`, in order; the first return at the next refill.
-- **Health review** every 3 finished tasks. Last: with T112, 2026-12-29 (its findings went into T142, T108, T150 and T149). The whole-repo review of 2026-12-28 is done (T121 to T133, T140); its findings: `docs/reviews/2026-12-28/` (not in git).
+- **Health review** every 3 finished tasks. Last: with T142, 2026-12-30 (its findings went into T107, T151, T149, T136 and T81). The whole-repo review of 2026-12-28 is done (T121 to T133, T140); its findings: `docs/reviews/2026-12-28/` (not in git).
   - Left open and dropped, to revisit: `roadmap/dropped.md`.
   - Open owner decisions: O3, is the API public (if not, let through only the paths our pages ask for: today the full leaders lists, opponents' and players'); with T67.
 
@@ -12,7 +12,7 @@
 
 | Priority | ID | Task | Owner | Need | Effort | Status |
 |---|---|---|---|---|---|---|
-| 1 | T142 | **Keyboard focus that shows, and the gate's verdict last (סימון המקלדת ותוצאת הבדיקות).** On white, in the phone contents list and the season tables, keyboard readers hardly see where they are: one outline that shows on any ground, with a test. Also: `pnpm gate` ends with one clear line, no speed step after a photo sync, longer script-test timeouts, short rules. | tech | should | S | open |
+| 1 | T107 | **A second dev server (שרת פיתוח שני).** On ports and a build folder of its own, so agents see a change at once beside the owner's site, and no tool of ours loads the owner's. | tech | should | S | open |
 | 2 | T55 | **Hovers and transitions (ריחוף ומעברים).** One set for every hover and press, and one side padding for the buttons, chosen with the owner. | product | should | S | open |
 | 3 | T150 | **Room on the season page (מקום בעמוד העונה).** The heaviest season page is at 38.6 of 40 KB: its heaviest part comes only when opened, target 35 KB. Before T81, T80 and T105. | tech | should | M | open |
 | 4 | T81 | **The season's story (סיכום העונה).** The opening of the wiki's own season summary on the season page, for the 58 seasons that have one; the rest settled in mockups; no photos (T53, D27). | product | should | M | open |
@@ -27,7 +27,6 @@
 
 | ID | Task | Done on |
 |---|---|---|
-| T53 | Picture storage on Cloudflare | 2026-12-29 |
 | T141 | Sync of player and squad photos from the live wiki | 2026-12-29 |
 | T09 | Seasons page, an album with a title filter | 2026-12-29 |
 | T58 | Opponents portal, with a filter panel for later portals | 2026-12-29 |
@@ -37,5 +36,6 @@
 | T112 | Trophy pages and the most titled players in a light look | 2026-12-29 |
 | T108 | A shorter trophy cabinet on phones, the usual section bar | 2026-12-29 |
 | T113 | Doubles and three-title seasons on the trophy pages | 2026-12-29 |
+| T142 | Keyboard focus that shows, the gate's verdict last | 2026-12-30 |
 
 Earlier tasks: git history; each decision row names its task.

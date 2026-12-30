@@ -37,6 +37,13 @@ export function isStamped(file) {
 const isTest = (file) =>
   /\.test\.[a-z]+$/.test(file) || /^backend\/tests\/.*\btest_\w+\.py$/.test(file);
 
+/** What `pnpm sync-wiki send` writes. */
+const PHOTO_LISTS = new Set([
+  "frontend/src/lib/pictures-held.json",
+  "frontend/src/lib/player/photos.json",
+  "frontend/src/lib/season/squad-photos.json",
+]);
+
 /**
  * The steps in their order, and the files each does NOT read. Only what is known not to matter is
  * listed: a file nobody thought of runs every step. `frontend` reads them all (its test of the
@@ -49,9 +56,11 @@ export const SKIPS = {
     (file.startsWith("scripts/") && file !== "scripts/gate.mjs") ||
     file.startsWith(".github/"),
   frontend: () => false,
-  // The site on the committed data: the sample's code is not in it.
+  // The site on the committed data: the sample's code is not in it. It has no picture address
+  // (`gateEnv`), so a photo sync, which changes only the lists, changes nothing it measures.
   speed: (file) =>
     isTest(file) ||
+    PHOTO_LISTS.has(file) ||
     file.startsWith("frontend/e2e/") ||
     file.startsWith("backend/tests/") ||
     file.startsWith(".github/"),
@@ -59,6 +68,11 @@ export const SKIPS = {
   e2e: (file) => isTest(file) || file.startsWith("data/") || file.startsWith(".github/"),
 };
 export const STEPS = Object.keys(SKIPS);
+
+/** The gate's own last line, always, whatever a log's tail said before it (under a failure pnpm adds
+ * one of its own, `ELIFECYCLE`). `why`: the step that failed or the reason nothing passed, null when
+ * all did. */
+export const verdict = (why) => (why === null ? "gate: PASSED" : `gate: FAILED (${why})`);
 
 const run = promisify(execFile);
 
@@ -213,16 +227,17 @@ async function refusal() {
   return null;
 }
 
+/** Runs the gate. Returns null when it passed, or why not. */
 async function main(argv) {
   const args = argv[0] === "--" ? argv.slice(1) : argv;
   if (args.some((arg) => arg !== "--force")) {
     console.error("Usage: pnpm gate [--force]");
-    return 2;
+    return "wrong usage";
   }
   const pnpm = pnpmCommand();
   if (pnpm === null) {
     console.error("start it as `pnpm gate` from the repo root (npm_execpath is not set).");
-    return 1;
+    return "not started by pnpm";
   }
   const workDir = path.join(REPO_ROOT, ".gate");
   mkdirSync(workDir, { recursive: true });
@@ -232,7 +247,7 @@ async function main(argv) {
     console.error(
       `another gate runs (PID ${holder}). Wait for it. If that process is no gate (the system reuses IDs), delete ${lockFile}.`,
     );
-    return 1;
+    return "another gate runs";
   }
 
   const running = new Set();
@@ -304,7 +319,7 @@ async function main(argv) {
     todo = args.includes("--force") ? STEPS : stepsToRun(await takeStamps(), workDir);
     if (todo.length === 0) {
       console.log("gate: this tree has already passed; nothing to run (`--force` runs it anyway).");
-      return 0;
+      return null;
     }
     const skipped = STEPS.filter((name) => !todo.includes(name));
     if (skipped.length > 0) {
@@ -313,7 +328,7 @@ async function main(argv) {
     const refused = await refusal();
     if (refused) {
       console.error(refused);
-      return 1;
+      return "refused to start";
     }
     // Also those a failure would keep from starting: `--force` leaves no older pass standing.
     for (const name of todo) keepStamp(workDir, name, null);
@@ -330,6 +345,7 @@ async function main(argv) {
       step("frontend", [[pnpm.command, [...pnpm.args, "check"], "frontend"]]),
     ]);
     let passed = halves.every(Boolean);
+    let refusedLate = false;
     for (const [name, loopArgs] of [
       ["speed", ["--then", "speed"]],
       ["e2e", ["--sample", "--then", "e2e"]],
@@ -340,6 +356,7 @@ async function main(argv) {
       const late = await refusal();
       if (late) {
         console.error(late);
+        refusedLate = true;
         passed = false;
         break;
       }
@@ -359,21 +376,32 @@ async function main(argv) {
       const tail = readFileSync(failed.log, "utf8").trimEnd().split("\n").slice(-TAIL_LINES);
       console.log(`\nlast lines of ${path.relative(REPO_ROOT, failed.log)}\n${tail.join("\n")}`);
     }
-    if (!passed || interrupted) return 1;
+    if (interrupted) return "stopped";
+    if (!passed) {
+      const failed = results.filter((entry) => !entry.passed).map((entry) => entry.name);
+      return refusedLate ? "refused to go on" : failed.join(", ");
+    }
     const changed = stepsToRun(await takeStamps(), workDir);
     if (changed.length > 0) {
       console.error(
         `every step passed, but files changed during the run (or could not be read), so there is no stamp for: ${changed.join(", ")}. Run it again.`,
       );
-      return 1;
+      return "files changed during the run";
     }
-    console.log("passed; this tree is stamped.");
-    return 0;
+    return null;
   } finally {
     rmSync(lockFile, { force: true });
   }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  process.exit(await main(process.argv.slice(2)));
+  let why;
+  try {
+    why = await main(process.argv.slice(2));
+  } catch (error) {
+    console.error(error);
+    why = "the gate itself broke";
+  }
+  // Out as soon as the line is written: a half still running must print nothing after it.
+  process.stdout.write(`${verdict(why)}\n`, () => process.exit(why === null ? 0 : 1));
 }

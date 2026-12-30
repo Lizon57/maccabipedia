@@ -103,6 +103,13 @@ a.plain.current {
   font-weight: var(--weight-strong);
 }
 
+/* The drawer clips, and an open section covers the edge of its row: the ring is inside the row. */
+.summary:focus-visible,
+a.plain:focus-visible {
+  outline-offset: -3px;
+  box-shadow: var(--focus-ring-inset);
+}
+
 .panel {
   padding: var(--space-1) 20px var(--space-4); /* px-ok: no token has this value, tuned by eye */
   background: var(--color-bg-surface);

@@ -55,10 +55,16 @@
   border-radius: 0;
 }
 
-/* The frame clips, so the focus ring of the scroll region is drawn inside it. */
+/* The frame clips the scroll region's focus ring, so the frame has it. */
 .bare:focus-visible {
-  outline-offset: -3px;
+  outline: none;
   box-shadow: none;
+}
+
+.frame:has(> .bare:focus-visible) {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring);
 }
 
 .footer {

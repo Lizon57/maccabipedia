@@ -214,9 +214,8 @@ async function sendPlan(plan, { wiki, bucket, held, files, log }) {
   return { done, failures };
 }
 
-/** The pictures of the synced folders, and of the two before them (`players/photos`, `players/banner`),
- * that no list names. Without `send` they are only
- * shown, and written to `shownFile`; with it, those shown and still unnamed are deleted. A list that
+/** The pictures of the synced folders that no list names. Without `send` they are only shown, and
+ * written to `shownFile`; with it, those shown and still unnamed are deleted. A list that
  * lost entries would name too few, so then `count` must say the exact number. */
 export async function clean({
   bucket = bucketOfR2,
@@ -235,7 +234,7 @@ export async function clean({
       ...Object.values(seasons).map(({ file }) => `${squads.FOLDER}${file}`),
     ]);
     const objects = await relist(bucket, files.held);
-    const ours = /^(players\/(photos|banner|profiles)|seasons\/squads)\//;
+    const ours = /^(players\/profiles|seasons\/squads)\//;
     const unnamed = [...objects.keys()].filter((name) => ours.test(name) && !named.has(name));
     if (!really) {
       writeJson(shownFile, unnamed);

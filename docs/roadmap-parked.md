@@ -2,13 +2,13 @@
 
 Candidates outside the open list of `roadmap.md`, in order: the first return when `/task-finish` refills it. In brackets: owner, need, effort. A task's measured facts, the owner's answers and what it waits for are in `roadmap/T<nn>.md`, when it has any.
 
-1. **T116 Opponent games in two steps ("כל המשחקים" בשני שלבים)** (tech, should, M): an opponent page loads with 10 games, and "הצג הכל" brings the rest, so the page is lighter.
-2. **T13 Game search (חיפוש משחקים)** (product, should, M): T31's cards, filtered by branch, season, competition, opponent, home / away, result, official, with count and record; the menu's "חיפוש משחק". A paged endpoint.
-3. **T117 Every full-width section folds (כל אזור ברוחב מלא מתקפל)** (product, should, S): a section alone in its row, with no box beside it, gets the plus and minus; two side by side do not.
-4. **T118 Long lists come in pieces (רשימות ארוכות נטענות בחלקים)** (tech, should, M): "הצג הכל" brings only the next rows, and scrolling down in the box asks for more, so a page and each answer carry only what is needed.
-5. **T119 A contents list by rule (תוכן עניינים לפי כלל)** (product, should, S): a page with more than 3 section titles gets the table of contents; the rule goes in `conventions.md`.
-6. **T120 Wide tables on phones (טבלאות רחבות בנייד)** (product, should, M): decide with the owner, table by table, what a phone shows and what it drops, so a reader scrolls sideways less.
-7. **T107 A second dev server** (tech, should, S): on ports of its own, `pnpm dev` uses its own build folder, so agents see a change at once beside the owner's site.
+1. **T151 Both teams on paper (שתי הקבוצות בהדפסה)** (tech, should, S): a printed game shows both teams with their names, and a season table all its columns.
+2. **T116 Opponent games in two steps ("כל המשחקים" בשני שלבים)** (tech, should, M): an opponent page loads with 10 games, and "הצג הכל" brings the rest, so the page is lighter.
+3. **T13 Game search (חיפוש משחקים)** (product, should, M): T31's cards, filtered by branch, season, competition, opponent, home / away, result, official, with count and record; the menu's "חיפוש משחק". A paged endpoint.
+4. **T117 Every full-width section folds (כל אזור ברוחב מלא מתקפל)** (product, should, S): a section alone in its row, with no box beside it, gets the plus and minus; two side by side do not.
+5. **T118 Long lists come in pieces (רשימות ארוכות נטענות בחלקים)** (tech, should, M): "הצג הכל" brings only the next rows, and scrolling down in the box asks for more, so a page and each answer carry only what is needed.
+6. **T119 A contents list by rule (תוכן עניינים לפי כלל)** (product, should, S): a page with more than 3 section titles gets the table of contents; the rule goes in `conventions.md`.
+7. **T120 Wide tables on phones (טבלאות רחבות בנייד)** (product, should, M): decide with the owner, table by table, what a phone shows and what it drops, so a reader scrolls sideways less.
 8. **T67 Test site on a server (staging)** (tech, should, M): on its server (D18, D24), behind a login, updated from `main`. Waits for the owner's Hetzner and Cloudflare accounts.
 9. **T105 Real footnotes (הערות מהוויקי)** (product, should, M): the wiki's own `<ref>`s in place of the sample notes on season, player and game pages.
 10. **T80 External articles (כתבות חיצוניות)** (product, should, S): links to articles on the season page: 63 basketball seasons, already in the raw data, none in volleyball; football comes with T81's export.

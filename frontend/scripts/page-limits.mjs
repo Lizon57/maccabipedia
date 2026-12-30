@@ -4,6 +4,7 @@
 // over the wire and requests, of our own host only, prefetches apart: the pictures come from another
 // one and are only printed, T53): the measured number plus 10%, a null is not checked.
 // All are at pixel ratio 3 since 2026-12-28 (T125). One of the requests is the tab icon (T70).
+// `type` is the page's name in `WEIGHT_KB`: a new kind of page has a row in both.
 // `budgetKb` is the HTML limit (gzipped): a page over it fails (T57), it is `HTML_KB` for season,
 // opponent and player pages.
 // A changed export can move the heaviest page: pick again then, and set the limits from the new
@@ -21,28 +22,40 @@ export const SHIFT_LIMIT = 0.05;
 export const LCP_LIMIT_MS = 4000;
 
 export const PAGES = [
-  { path: "/", kb: 249, requests: 19 },
-  { path: "/songs", kb: 279, requests: 23 },
-  { path: "/seasons?sport=basketball&title=any", budgetKb: HTML_KB, kb: 280, requests: 22 },
-  { path: "/opponents", budgetKb: HTML_KB, kb: 282, requests: 24 },
-  { path: "/venues", budgetKb: HTML_KB, kb: 284, requests: 24 },
-  { path: "/titles", budgetKb: HTML_KB, kb: 261, requests: 21 },
-  { path: "/basketball/titles", budgetKb: HTML_KB, kb: 264, requests: 21 }, // the heaviest cabinet: 58 championships
-  { path: "/songs/3849", kb: 272, requests: 22 }, // the CD cover
-  { path: "/football/seasons/2025-26", budgetKb: HTML_KB, kb: 307, requests: 23 },
-  { path: "/football/games/12217", kb: 282, requests: 23 },
-  { path: "/football/opponents/595", budgetKb: HTML_KB, kb: 302, requests: 23 },
-  { path: "/basketball/seasons/2011-12", budgetKb: HTML_KB, kb: 310, requests: 23 },
-  { path: "/basketball/games/8739", kb: 281, requests: 23 },
-  { path: "/basketball/opponents/533", budgetKb: HTML_KB, kb: 306, requests: 23 },
-  { path: "/volleyball/seasons/2022-23", budgetKb: HTML_KB, kb: 300, requests: 23 },
-  { path: "/volleyball/games/5404", kb: 276, requests: 23 },
-  { path: "/volleyball/opponents/632", budgetKb: HTML_KB, kb: 300, requests: 23 },
-  { path: "/players", budgetKb: HTML_KB, kb: 277, requests: 23 }, // the squad
-  { path: "/players?tab=leaders", budgetKb: HTML_KB, kb: 282, requests: 23 },
-  { path: "/players?tab=all", budgetKb: HTML_KB, kb: 280, requests: 23 },
-  { path: "/players/13458", budgetKb: HTML_KB, kb: 290, requests: 24 }, // Zahavi: the song's still (T51)
-  { path: "/players/12526", budgetKb: HTML_KB, kb: 294, requests: 24 }, // Sharp
+  { type: "home", path: "/", kb: 249, requests: 19 },
+  { type: "songs", path: "/songs", kb: 279, requests: 23 },
+  {
+    type: "seasons",
+    path: "/seasons?sport=basketball&title=any",
+    budgetKb: HTML_KB,
+    kb: 280,
+    requests: 22,
+  },
+  { type: "opponents", path: "/opponents", budgetKb: HTML_KB, kb: 282, requests: 24 },
+  { type: "venues", path: "/venues", budgetKb: HTML_KB, kb: 284, requests: 24 },
+  { type: "titles", path: "/titles", budgetKb: HTML_KB, kb: 261, requests: 21 },
+  { type: "cabinet", path: "/basketball/titles", budgetKb: HTML_KB, kb: 264, requests: 21 }, // the heaviest cabinet: 58 championships
+  { type: "song", path: "/songs/3849", kb: 272, requests: 22 }, // the CD cover
+  { type: "season", path: "/football/seasons/2025-26", budgetKb: HTML_KB, kb: 307, requests: 23 },
+  { type: "game", path: "/football/games/12217", kb: 282, requests: 23 },
+  { type: "opponent", path: "/football/opponents/595", budgetKb: HTML_KB, kb: 302, requests: 23 },
+  { type: "season", path: "/basketball/seasons/2011-12", budgetKb: HTML_KB, kb: 310, requests: 23 },
+  { type: "game", path: "/basketball/games/8739", kb: 281, requests: 23 },
+  { type: "opponent", path: "/basketball/opponents/533", budgetKb: HTML_KB, kb: 306, requests: 23 },
+  { type: "season", path: "/volleyball/seasons/2022-23", budgetKb: HTML_KB, kb: 300, requests: 23 },
+  { type: "game", path: "/volleyball/games/5404", kb: 276, requests: 23 },
+  { type: "opponent", path: "/volleyball/opponents/632", budgetKb: HTML_KB, kb: 300, requests: 23 },
+  { type: "playersSquad", path: "/players", budgetKb: HTML_KB, kb: 277, requests: 23 }, // the squad
+  {
+    type: "playersLeaders",
+    path: "/players?tab=leaders",
+    budgetKb: HTML_KB,
+    kb: 282,
+    requests: 23,
+  },
+  { type: "players", path: "/players?tab=all", budgetKb: HTML_KB, kb: 280, requests: 23 },
+  { type: "player", path: "/players/13458", budgetKb: HTML_KB, kb: 290, requests: 24 }, // Zahavi: the song's still (T51)
+  { type: "player", path: "/players/12526", budgetKb: HTML_KB, kb: 294, requests: 24 }, // Sharp
 ];
 
 // The script and style KB (gzipped) of one page per type on the SAMPLE, checked by

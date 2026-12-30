@@ -182,7 +182,7 @@
 .group-summary:focus-visible,
 .top:focus-visible {
   outline-offset: -3px;
-  box-shadow: none;
+  box-shadow: var(--focus-ring-inset);
 }
 
 /* Tablets: a narrow panel at the page's inline start (the right), not the whole width. */

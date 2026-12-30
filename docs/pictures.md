@@ -41,7 +41,7 @@ Player and squad photos come by `/sync-live-wiki`, which only the owner starts (
 | `pnpm pictures deploy` | Sends the Worker and prints its address |
 
 - **A new picture that is not from the wiki:** put it in `pictures/` under its name in the bucket, upload, add the code's list line, commit `pictures-held.json`.
-- **Song stills (D136):** the first YouTube video's picture, made by `frontend/scripts/song-stills.mjs` (`pnpm pictures get` first, upload after). `lib/songs/same-stills.json` is by eye: videos that share one picture, the crowd photos per organisation, weak ones hidden (`null`). Nothing is asked of YouTube at page load.
+- **Song stills (D136):** the first YouTube video's picture, made by `frontend/scripts/song-stills.mjs` (`pnpm pictures get` first, upload after). `lib/songs/same-stills.json` is by eye: videos that share one picture, the crowd photos per organisation, weak ones hidden (`null`). Nothing is asked of YouTube at page load. As WebP they would be only 15% lighter (T125).
 - **A new computer:** `frontend/.env.local` to see pictures; `r2.env` to upload, get, sync or deploy.
 - **A new account:** `get` with the old settings; then the new `r2.env`, `upload --send`, `deploy`, the new `PICTURES_URL`. Once by hand: the account's Workers address name, Images' free plan, an API token (Workers Scripts: Edit) for the deploy, deleted after.
 

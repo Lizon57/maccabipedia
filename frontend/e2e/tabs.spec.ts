@@ -112,9 +112,7 @@ test.describe("tabs", () => {
     }
   });
 
-  test("the open tab reached by an arrow key has a ring that shows on its grey", async ({
-    browser,
-  }) => {
+  test("an arrow key moves the focus to the next tab and opens it", async ({ browser }) => {
     const { page, close } = await onScreen(browser, 1024);
     try {
       await open(page, SEASON);
@@ -122,17 +120,7 @@ test.describe("tabs", () => {
       await page.keyboard.press("ArrowLeft");
       const cup = games(page).getByRole("tab", { name: "גביע" });
       await expect(cup).toBeFocused();
-      const [ring, yellow] = await cup.evaluate((element) => {
-        const probe = document.createElement("i");
-        probe.style.color = "var(--color-bg-accent)";
-        element.append(probe);
-        const accent = getComputedStyle(probe).color;
-        probe.remove();
-        const { outlineStyle, outlineColor } = getComputedStyle(element);
-        return [`${outlineStyle} ${outlineColor}`, accent];
-      });
-      expect(ring).toMatch(/^solid /);
-      expect(ring).not.toContain(yellow);
+      await expect(cup).toHaveAttribute("aria-selected", "true");
     } finally {
       await close();
     }

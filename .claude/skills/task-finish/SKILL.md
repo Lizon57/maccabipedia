@@ -33,7 +33,7 @@ the work (a junior through the tech lead, docs through the docs maintainer).
 
 ## 2. No leftovers
 
-- **Gate:** `pnpm gate` (repo root). It runs only the steps whose files changed since they passed: none when
+- **Gate:** `pnpm gate` (repo root), no pipe; only its last `gate:` line counts, `gate: PASSED`. It runs only the steps whose files changed since they passed: none when
   only docs changed. A page that must grow past its limit raises it in
   `frontend/scripts/page-limits.mjs`, with the reason in the task.
 - **Working tree** (`git status --short --untracked-files=all`): every change belongs to

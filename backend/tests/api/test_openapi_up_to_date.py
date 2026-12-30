@@ -3,8 +3,11 @@
 import json
 from typing import Any
 
+from fastapi.routing import APIRoute
+
 from maccabipedia.api.app import create_app
 from maccabipedia.api.cli import default_openapi_path, openapi_text
+from maccabipedia.api.routes import router
 
 
 def test_committed_openapi_matches_code() -> None:
@@ -20,30 +23,12 @@ def test_openapi_is_lf_utf8_with_final_newline() -> None:
 
 def test_operation_ids_are_route_names() -> None:
     spec = json.loads(openapi_text())
-    ids = {op["operationId"] for path in spec["paths"].values() for op in path.values()}
-    assert ids == {
-        "health",
-        "list_sports",
-        "get_menu",
-        "get_titles",
-        "list_pages",
-        "list_seasons",
-        "get_season_games",
-        "get_game",
-        "list_opponents",
-        "get_opponent",
-        "get_opponent_leaders",
-        "list_venues",
-        "get_player",
-        "list_players",
-        "get_current_squad",
-        "get_player_leaders",
-        "get_player_titles",
-        "get_player_titles_all",
-        "get_player_leaders_full",
-        "get_song",
-        "list_songs",
-    }
+    ids = [op["operationId"] for op in _operations(spec)]
+    # Lists, so that two routes of one name fail too.
+    assert sorted(ids) == sorted(
+        route.name for route in router.routes if isinstance(route, APIRoute)
+    )
+    assert len(set(ids)) == len(ids)
 
 
 def _operations(spec: dict[str, Any]) -> list[dict[str, Any]]:

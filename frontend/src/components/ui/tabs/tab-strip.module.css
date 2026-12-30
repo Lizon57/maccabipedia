@@ -40,11 +40,6 @@
   font-weight: var(--weight-bold);
 }
 
-/* The strip clips, so a focus ring is drawn inside its tab. */
-.tab:focus-visible {
-  outline-offset: -3px;
-}
-
 @media (min-width: 48rem) {
   .list {
     gap: var(--space-2);
@@ -70,10 +65,11 @@
     color: var(--color-fg-brand);
     font-weight: var(--weight-strong);
   }
+}
 
-  /* The yellow ring is lost on the grey and the white: a dark one. */
-  .tab:focus-visible {
-    outline: var(--focus-outline-dark);
-    outline-offset: -3px;
-  }
+/* The strip clips, so the focus ring is inside its tab; last, over the open tab's yellow line. */
+.tab:focus-visible,
+.tab:is([aria-current], [aria-selected]):focus-visible {
+  outline-offset: -3px;
+  box-shadow: var(--focus-ring-inset);
 }

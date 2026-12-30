@@ -282,6 +282,32 @@ function unmarkedType(css: string): string[] {
   return hits;
 }
 
+/** The `:focus-visible` rules that take the blue ring away and do not say what is drawn in its place:
+ * the yellow outline alone is not seen on white (T142). What it cannot see, a stated yellow on a
+ * light ground, `e2e/focus.spec.ts` does. */
+function ringless(css: string): string[] {
+  return [...blank(css).matchAll(/([^{}]*:focus-visible[^{}]*)\{([^{}]*)\}/g)]
+    .filter(([, , body = ""]) => /box-shadow\s*:\s*none/.test(body) && !/outline\s*:/.test(body))
+    .map(
+      (match) =>
+        `line ${lineOf(css, match.index + (match[0].length - match[0].trimStart().length))}`,
+    );
+}
+
+describe("keyboard focus", () => {
+  it("a rule with no ring states its outline", () => {
+    expect(cssFiles.flatMap((f) => ringless(read(f)).map((hit) => `${rel(f)} ${hit}`))).toEqual([]);
+  });
+
+  it("finds a planted one, and leaves a stated outline and the inner ring alone", () => {
+    expect(
+      ringless("a {}\n.b:focus-visible {\n  outline-offset: -3px;\n  box-shadow: none;\n}"),
+    ).toEqual(["line 2"]);
+    expect(ringless(".b:focus-visible { outline: none; box-shadow: none; }")).toEqual([]);
+    expect(ringless(".b:focus-visible { box-shadow: var(--focus-ring-inset); }")).toEqual([]);
+  });
+});
+
 describe("text roles", () => {
   it("every size, weight and line height in a component is a role token, or says type-ok", () => {
     const bad = componentCss.flatMap((f) => unmarkedType(read(f)).map((h) => `${rel(f)}:${h}`));

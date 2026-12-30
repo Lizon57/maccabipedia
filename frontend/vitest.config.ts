@@ -22,6 +22,8 @@ export default defineConfig({
     unstubEnvs: true,
     restoreMocks: true,
     environment: "node",
+    // The repo tools' tests start processes, slow beside a build: 5 s failed runs that were right (T142).
+    testTimeout: 20_000,
     // No test asks for a picture: the address only has to be there, as on a site (T53). A test of
     // the site with none stubs it empty.
     env: { PICTURES_URL: "https://pictures.test" },

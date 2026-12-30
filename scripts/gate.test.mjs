@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
@@ -15,6 +15,7 @@ import {
   stepsToRun,
   takeLock,
   treeStamps,
+  verdict,
 } from "./gate.mjs";
 
 let root;
@@ -83,6 +84,10 @@ describe("the steps", () => {
     ["frontend/src/lib/cx.ts", ["frontend", "speed", "e2e"]],
     ["frontend/scripts/page-limits.mjs", ["frontend", "speed", "e2e"]],
     ["frontend/pnpm-lock.yaml", ["frontend", "speed", "e2e"]],
+    // A photo sync: the speed step's site has no picture address.
+    ["frontend/src/lib/pictures-held.json", ["frontend", "e2e"]],
+    ["frontend/src/lib/player/photos.json", ["frontend", "e2e"]],
+    ["frontend/src/lib/season/squad-photos.json", ["frontend", "e2e"]],
     ["backend/tests/api/test_cache.py", ["backend", "frontend"]],
     ["backend/tests/sample_songs.py", ["backend", "frontend", "e2e"]],
     ["backend/tests/dataset/helpers.py", ["backend", "frontend", "e2e"]],
@@ -121,6 +126,25 @@ describe("the steps", () => {
     keepStamp(workDir, "speed", null);
     expect(await todo()).toEqual(["speed"]);
   }, 60_000);
+});
+
+describe("the verdict", () => {
+  it("names the step that failed", () => {
+    expect(verdict(null)).toBe("gate: PASSED");
+    expect(verdict("e2e")).toBe("gate: FAILED (e2e)");
+  });
+
+  it("ends a run that never started too, and the exit code says the same", () => {
+    const run = spawnSync(
+      process.execPath,
+      [path.join(import.meta.dirname, "gate.mjs"), "--nope"],
+      {
+        encoding: "utf8",
+      },
+    );
+    expect(run.stdout.trimEnd().split("\n").at(-1)).toBe("gate: FAILED (wrong usage)");
+    expect(run.status).toBe(1);
+  });
 });
 
 describe("runStamped", () => {

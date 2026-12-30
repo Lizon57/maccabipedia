@@ -12,4 +12,7 @@
   /* The blue outline, for a light ground. */
   --focus-outline-dark: 3px solid var(--color-focus-ring);
   --focus-ring: 0 0 0 6px var(--color-focus-ring);
+  /* Where a box clips, the ring goes inside it, with `outline-offset: -3px`: yellow at the edge and
+     blue within it, so one of the two shows on any ground (T142). */
+  --focus-ring-inset: inset 0 0 0 6px var(--color-focus-ring);
 }

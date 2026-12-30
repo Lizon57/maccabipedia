@@ -562,9 +562,9 @@ describe("clean", () => {
       "songs/banner/a.webp",
     ];
     const old = [
-      "players/photos/802.webp",
+      "players/profiles/a-profile.webp",
       "players/profiles/b-profile.jpg",
-      "players/banner/football-1976-77.jpg",
+      "seasons/squads/football-1976-77.jpg",
     ];
     const bucket = fakeBucket(
       Object.fromEntries([...kept, ...old].map((name) => [name, jpg("x")])),
