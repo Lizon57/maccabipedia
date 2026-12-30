@@ -43,7 +43,7 @@ On season, player and game pages (**sample text** until the wiki's `<ref>`s are 
 - **One card per note** opens in place under the mouse: down, moving the ones under it, or up at the window's end, never past the mouse (owner, 2026-12-28).
 - **The margin holds 5 at most,** the new ones first. All are whole when the window has room, else cut alike, one line only where two do not fit (owner, 2026-12-28).
 - **"הערות" at the page's end** lists them all, each with a way back to its place (opening a closed section, tab or period). It serves paper, screen readers and no scripts. From 48rem two columns, read down then across; small text and close rows at every width (owner).
-- **Pressing a number** shows the note in place; Enter goes to the list.
+- **Pressing a number** shows the note in place and blinks that number in yellow wherever it stands (still with reduced motion); Enter goes to the list.
 
 ## Waiting and failing (T61)
 

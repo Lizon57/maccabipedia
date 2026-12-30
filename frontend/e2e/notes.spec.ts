@@ -1,8 +1,8 @@
 // Footnotes (T103) on the sample: a number in the page, its note told beside the page while the
 // number is on the screen (the margin of a wide window, a toast elsewhere), and the list at the end.
 import { expect, type Page, test } from "@playwright/test";
-import { SAMPLE } from "./sample";
-import { axeViolations, onScreen, open, UNBUILT_ENTRIES } from "./sound";
+import { SAMPLE, songPath } from "./sample";
+import { axeViolations, onScreen, open, settled, UNBUILT_ENTRIES } from "./sound";
 
 const SEASON = SAMPLE.double;
 const LIST = 'section[aria-labelledby="notes-heading"]';
@@ -47,7 +47,7 @@ test.describe("on a phone", () => {
       await expect(bubble(page)).toHaveAccessibleName(/במסך:$/);
       expect(await bubble(page).boundingBox()).toEqual(withWords);
       expect(await axeViolations(page, UNBUILT_ENTRIES)).toEqual([]);
-      const words = await page.locator(`${LIST} li`).first().locator("span").innerText();
+      const words = await page.locator(`${LIST} li`).first().locator("> span").innerText();
       await bubble(page).tap();
       await expect(panel(page)).toContainText(words);
       // Nothing is blocked: the page still scrolls, and the X has the focus.
@@ -109,7 +109,7 @@ for (const [name, path] of [
       expect(box.width).toBeGreaterThan(120);
       expect(box.y + box.height).toBeLessThanOrEqual(900);
       // Its words show, not only the number, and under the mouse all of them do, clear of the header.
-      const sentence = await page.locator(`${LIST} li`).first().locator("span").innerText();
+      const sentence = await page.locator(`${LIST} li`).first().locator("> span").innerText();
       await expect(note.getByText(sentence)).toBeVisible();
       await note.hover();
       await expect(note.getByText(sentence)).toBeVisible();
@@ -138,7 +138,7 @@ test("a narrow margin shows the number alone, and the whole note under the mouse
     await show(page, 1);
     const note = margin(page).filter({ hasText: /^1/ });
     await expect(note).toBeVisible();
-    const words = page.locator(`${LIST} li`).first().locator("span");
+    const words = page.locator(`${LIST} li`).first().locator("> span");
     const text = note.getByText(await words.innerText()).last();
     await expect(text).toBeHidden();
     await note.hover();
@@ -387,4 +387,150 @@ test("on paper only the list is left", async ({ browser }) => {
   } finally {
     await close();
   }
+});
+
+/** Every place on the page where a note's number shows: what holds it, and whether it blinks now. */
+const places = (page: Page, number: number) =>
+  page.locator(`[data-note="${number}"]:visible`).evaluateAll((all) =>
+    all.map((place) => ({
+      in: place.closest("[role=dialog]")
+        ? "panel"
+        : place.closest('ul[aria-hidden="true"]')
+          ? "margin"
+          : place.closest('section[aria-labelledby="notes-heading"]')
+            ? "list"
+            : "text",
+      blinks: place.getAnimations({ subtree: true }).some((one) => one.id === "note-blink"),
+    })),
+  );
+/** When the blinks of a note's number began, in whole milliseconds: one time when they all go together. */
+const blinkStarts = async (page: Page, number: number) =>
+  new Set(
+    await page.locator(`[data-note="${number}"]`).evaluateAll((all) =>
+      all.flatMap((place) =>
+        place
+          .getAnimations({ subtree: true })
+          .filter((one) => one.id === "note-blink")
+          .map((one) => Math.round(Number(one.startTime))),
+      ),
+    ),
+  );
+const all = (...where: string[]) => where.map((one) => ({ in: one, blinks: true }));
+
+test.describe("a pressed number blinks everywhere it stands (T115)", () => {
+  test("in the text, the margin and the list, once more on a second press, and only that number", async ({
+    browser,
+  }) => {
+    const { page, close } = await onScreen(browser, 1536);
+    try {
+      await open(page, SEASON);
+      await show(page, 1);
+      await arrived(page);
+      expect((await places(page, 1)).filter(({ blinks }) => blinks)).toEqual([]);
+      const sorted = async () => (await places(page, 1)).sort((a, b) => a.in.localeCompare(b.in));
+      for (const press of [mark(page, 1), margin(page).first().locator("[data-note]")]) {
+        await press.click();
+        await expect.poll(sorted).toEqual(all("list", "margin", "text"));
+        // The ground is really the site's yellow, at the start of a beat.
+        const ground = await mark(page, 1).evaluate((el) => {
+          for (const one of el.getAnimations()) one.currentTime = 0;
+          return getComputedStyle(el).backgroundColor;
+        });
+        expect(ground).toBe("rgb(255, 221, 0)");
+        expect((await places(page, 2)).filter(({ blinks }) => blinks)).toEqual([]);
+        // It ends by itself.
+        await expect.poll(() => places(page, 1)).not.toContainEqual(all("text")[0]);
+      }
+    } finally {
+      await close();
+    }
+  });
+
+  test("on a phone, in the panel that the same press opens", async ({ browser }) => {
+    const { page, close } = await onScreen(browser, 390);
+    try {
+      await open(page, SEASON);
+      await show(page, 1);
+      await expect(bubble(page)).toBeVisible();
+      await mark(page, 1).tap();
+      await expect.poll(() => places(page, 1)).toEqual(all("text", "list", "panel"));
+    } finally {
+      await close();
+    }
+  });
+
+  test("still blinks when Enter has gone to the list, and the list's number back", async ({
+    page,
+  }) => {
+    await open(page, SEASON);
+    await mark(page, 1).focus();
+    await page.keyboard.press("Enter");
+    await settled(page);
+    await expect(page.locator("#note-1")).toBeInViewport();
+    expect(await places(page, 1)).toContainEqual({ in: "list", blinks: true });
+    await expect.poll(() => places(page, 1)).not.toContainEqual(all("list")[0]);
+    await page.locator("#note-1 [data-note]").click();
+    await settled(page);
+    await expect(mark(page, 1)).toBeInViewport();
+    expect(await places(page, 1)).toContainEqual({ in: "text", blinks: true });
+  });
+
+  test("beside the page too, in step, when the list's number has led back", async ({ browser }) => {
+    const { page, close } = await onScreen(browser, 1536);
+    try {
+      await open(page, SEASON);
+      await page.locator("#note-1 [data-note]").click();
+      // The margin tells the note only once the scroll has settled, after the press.
+      await expect.poll(() => places(page, 1)).toContainEqual(all("margin")[0]);
+      expect((await blinkStarts(page, 1)).size).toBe(1);
+    } finally {
+      await close();
+    }
+  });
+
+  test("from the start on a press while it blinks", async ({ page }) => {
+    await open(page, SEASON);
+    await show(page, 1);
+    await mark(page, 1).click();
+    const [first] = await blinkStarts(page, 1);
+    // Into the first beat, so that a start of its own is a later one.
+    await expect
+      .poll(() => mark(page, 1).evaluate((el) => Number(el.getAnimations()[0]?.currentTime)))
+      .toBeGreaterThan(100);
+    await mark(page, 1).click();
+    const again = await blinkStarts(page, 1);
+    expect(again.size).toBe(1);
+    expect([...again][0]).toBeGreaterThan(first ?? Number.POSITIVE_INFINITY);
+  });
+
+  test("with reduced motion the yellow stands still, and goes", async ({ browser }) => {
+    const { page, close } = await onScreen(browser, 390);
+    try {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await open(page, SEASON);
+      await show(page, 1);
+      await mark(page, 1).tap();
+      const grounds = () =>
+        mark(page, 1).evaluate((el) =>
+          [0, 400, 740, 1500].map((at) => {
+            for (const one of el.getAnimations()) one.currentTime = at;
+            return getComputedStyle(el).backgroundColor;
+          }),
+        );
+      await expect.poll(() => places(page, 1)).toContainEqual(all("text")[0]);
+      expect(new Set(await grounds())).toEqual(new Set(["rgb(255, 221, 0)"]));
+      await expect.poll(() => places(page, 1)).not.toContainEqual(all("text")[0]);
+    } finally {
+      await close();
+    }
+  });
+});
+
+test("a song's source blinks in the text and in the list", async ({ page }) => {
+  await open(page, await songPath(SAMPLE.fullSongId));
+  const source = page.locator('a[id^="note-ref-"]').last();
+  const number = Number(await source.getAttribute("data-note"));
+  await source.click();
+  const seen = async () => (await places(page, number)).map((one) => one.blinks && one.in);
+  await expect.poll(seen).toEqual(expect.arrayContaining(["text", "list"]));
 });

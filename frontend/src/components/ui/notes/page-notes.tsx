@@ -9,9 +9,11 @@ import {
   useRef,
   useState,
 } from "react";
+import { isModifiedClick } from "@/components/ui/links/jump";
 import { Toast } from "@/components/ui/toast/toast";
 import { NOTES_ON_SCREEN, notesButtonLabel } from "@/lib/labels";
 import { marginNumbers, type Note, type NoteView, noteRefId, noteView } from "@/lib/notes/notes";
+import { blinkNote } from "./blink";
 import { NotesProvider, type NotesState, useNotes } from "./notes-context";
 import styles from "./page-notes.module.css";
 
@@ -112,6 +114,20 @@ export function PageNotes({ notes, children }: { notes: Note[]; children: ReactN
     if ((toast.current?.getClientRects().length ?? 0) > 0) setOpen(true);
   }, []);
 
+  // A press on a number, wherever it stands, blinks it everywhere (T115). A draw may bring one more of
+  // it: the toast's panel, or the margin once a scroll has settled.
+  const blink = useRef<(() => void) | null>(null);
+  useEffect(() => blink.current?.());
+  useEffect(() => {
+    function onClick(event: MouseEvent) {
+      if (isModifiedClick(event) || !(event.target instanceof Element)) return;
+      const number = event.target.closest<HTMLElement>("[data-note]")?.dataset.note;
+      if (number !== undefined) blink.current = blinkNote(number);
+    }
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
+
   // The next press anywhere lets the pressed number go.
   useEffect(() => {
     if (picked === null) return;
@@ -160,7 +176,9 @@ export function PageNotes({ notes, children }: { notes: Note[]; children: ReactN
                   className={styles.line}
                   data-picked={picked === note.number || undefined}
                 >
-                  <span className={styles.number}>{note.number}</span>
+                  <span className={styles.number} data-note={note.number}>
+                    <span>{note.number}</span>
+                  </span>
                   <span>{note.rich?.page ?? note.text}</span>
                 </li>
               ))}
@@ -232,7 +250,9 @@ export function NotesMargin({ notes }: { notes: Note[] }) {
           onPointerEnter={() => setPointed(note.number)}
           onPointerLeave={() => setPointed(null)}
         >
-          <span className={styles.number}>{note.number}</span>
+          <span className={styles.number} data-note={note.number}>
+            <span>{note.number}</span>
+          </span>
           <span className={styles.text}>{note.rich?.margin ?? note.text}</span>
         </li>
       ))}

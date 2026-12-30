@@ -25,6 +25,7 @@ export function NoteAgain({ number, tabIndex }: { number: number; tabIndex?: num
         href={`#${noteId(number)}`}
         className={styles.mark}
         aria-label={noteRefLabel(number)}
+        data-note={number}
         tabIndex={tabIndex}
       >
         {number}
@@ -59,6 +60,7 @@ function Mark({ number }: { number: number }) {
         href={`#${noteId(number)}`}
         className={styles.mark}
         aria-label={noteRefLabel(number)}
+        data-note={number}
         data-fresh={notes?.fresh.includes(number) || undefined}
         onClick={onClick}
       >

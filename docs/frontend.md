@@ -97,6 +97,7 @@ Set in `next.config.ts`, not for `/api/*`.
 
 - **The toast's words hang outside its button** and are revealed by `clip-path`: a button that grows is a layout shift on every frame.
 - **A page gets notes:** `numberNotes` in reading order, `PageNotes` round the page, `NotesFrame` (or `PageToc`'s `below`, with `NotesMargin`), `NotesSection` last. `placeholder.ts` is sample text; song notes are real (`lib/song/notes.ts`).
+- **A new place that shows a note's number** carries `data-note`, so a press blinks it too (T115).
 - **Trap:** give a note only to what is on the page as it opens (or the other team's tab), not behind a fold or "show all".
 
 ## Rules

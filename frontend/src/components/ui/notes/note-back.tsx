@@ -41,9 +41,10 @@ export function NoteBack({ number }: { number: number }) {
       href={`#${noteRefId(number)}`}
       className={styles.back}
       aria-label={noteBackLabel(number)}
+      data-note={number}
       onClick={onClick}
     >
-      {number}
+      <span>{number}</span>
     </a>
   );
 }
