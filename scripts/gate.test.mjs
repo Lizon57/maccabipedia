@@ -8,12 +8,14 @@ import {
   goodSpecs,
   isStamped,
   keepStamp,
+  parseArgs,
   passedAfter,
   passedBefore,
   roomLines,
   runStamped,
   SKIPS,
   STEPS,
+  smallSpecs,
   specsToRun,
   stepsToRun,
   takeLock,
@@ -205,6 +207,27 @@ describe("the browser tests' files", () => {
     expect(after(now)).toEqual(now);
     expect(after({ ...now, site: "t" })).toEqual(standing);
     expect(after({ ...now, specs: { ...now.specs, "a.spec.ts": "2" } })).toEqual(standing);
+  });
+});
+
+describe("the gate of a small task", () => {
+  it("takes the names of the files of tests, with their ending or without", () => {
+    const small = ["print.spec.ts", "shell.spec.ts"];
+    expect(parseArgs(["--small", "print", "shell.spec.ts"])).toEqual({ force: false, small });
+    expect(parseArgs(["--", "--force", "--small"])).toEqual({ force: true, small: [] });
+    expect(parseArgs([])).toEqual({ force: false, small: null });
+    expect(parseArgs(["print"])).toBeNull();
+    expect(parseArgs(["--small", "print", "--force"])).toBeNull();
+  });
+
+  it("runs the files named and changed, of those left to run", () => {
+    const left = ["a.spec.ts", "b.spec.ts", "c.spec.ts"];
+    const changed = ["frontend/e2e/b.spec.ts", "frontend/e2e/contents.ts", ""];
+    expect(smallSpecs(left, ["a.spec.ts", "passed.spec.ts"], changed)).toEqual([
+      "a.spec.ts",
+      "b.spec.ts",
+    ]);
+    expect(smallSpecs(left, [], [])).toEqual([]);
   });
 });
 

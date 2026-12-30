@@ -1,6 +1,8 @@
 // The whole quality gate in one command (T102): the back end beside `pnpm check`, then what the pages
 // weigh (T155: a minute, and one shared block can fail it), the speed check alone, the browser tests.
-// Usage (repo root): pnpm gate [--force]
+// Usage (repo root): pnpm gate [--force] [--small [<spec>...]]
+//   `--small print shell`: an S task (D209). Every other step as always; of the browser tests only
+//   the files named and those changed since the last commit. GitHub runs them all after the push.
 // A step that passes leaves a stamp of the files it reads in `.gate/`; until one of them changes it
 // is not run again (T140). Of the browser tests, only the files that changed or did not pass (T157).
 // It serves on 8100 and 3100, never the owner's ports, builds in a folder of its own
@@ -11,6 +13,7 @@ import {
   copyFileSync,
   createWriteStream,
   mkdirSync,
+  readdirSync,
   readFileSync,
   rmSync,
   statSync,
@@ -91,6 +94,25 @@ export const STEPS = Object.keys(SKIPS);
  * all did. */
 export const verdict = (why) => (why === null ? "gate: PASSED" : `gate: FAILED (${why})`);
 
+/** The arguments, or null when they are wrong. `small`: null, or the files of tests named. */
+export function parseArgs(argv) {
+  const args = argv[0] === "--" ? argv.slice(1) : argv;
+  const at = args.indexOf("--small");
+  const flags = at < 0 ? args : args.slice(0, at);
+  const names = at < 0 ? [] : args.slice(at + 1);
+  if (flags.some((flag) => flag !== "--force") || names.some((name) => name.startsWith("-"))) {
+    return null;
+  }
+  const small = names.map((name) => `${name.replace(/\.spec\.ts$/, "")}.spec.ts`);
+  return { force: flags.length > 0, small: at < 0 ? null : small };
+}
+
+/** Of the files of tests left to run, those an S task runs: the ones named or changed (paths). */
+export const smallSpecs = (left, named, changed) => {
+  const wanted = new Set([...named, ...changed.map((file) => SPEC.exec(file)?.[1])]);
+  return left.filter((name) => wanted.has(name));
+};
+
 const run = promisify(execFile);
 
 const hash = (entries) => createHash("sha256").update(entries.join("\n")).digest("hex");
@@ -127,6 +149,16 @@ async function treeFiles(root, workDir) {
   } finally {
     rmSync(copy, { force: true });
   }
+}
+
+/** The files of tests that differ from the last commit, new ones included. */
+async function changedFiles(root) {
+  const git = async (...args) =>
+    (await run("git", [...args, "-z", "--", "frontend/e2e"], { cwd: root })).stdout.split("\0");
+  return [
+    ...(await git("diff", "--name-only", "HEAD")),
+    ...(await git("ls-files", "--others", "--exclude-standard")),
+  ];
 }
 
 const readBy = (step, files) => files.filter(({ file }) => !SKIPS[step](file));
@@ -307,9 +339,16 @@ async function refusal() {
 
 /** Runs the gate. Returns null when it passed, or why not. */
 async function main(argv) {
-  const args = argv[0] === "--" ? argv.slice(1) : argv;
-  if (args.some((arg) => arg !== "--force")) {
-    console.error("Usage: pnpm gate [--force]");
+  const args = parseArgs(argv);
+  if (args === null) {
+    console.error("Usage: pnpm gate [--force] [--small [<spec>...]]");
+    return "wrong usage";
+  }
+  const { force, small } = args;
+  const files = readdirSync(path.join(REPO_ROOT, "frontend", "e2e"));
+  const unknown = (small ?? []).filter((name) => !files.includes(name));
+  if (unknown.length > 0) {
+    console.error(`no such file of browser tests: ${unknown.join(", ")}`);
     return "wrong usage";
   }
   const pnpm = pnpmCommand();
@@ -353,14 +392,21 @@ async function main(argv) {
     const before = await treeSpecs(REPO_ROOT, workDir);
     const older = readPassed(workDir);
     const all = Object.keys(before.specs);
-    const left = specsToRun(before, older);
+    const due = specsToRun(before, older);
+    const left = small === null ? due : smallSpecs(due, small, await changedFiles(REPO_ROOT));
+    if (left.length === 0) {
+      console.log(
+        `${name}: nothing to run here (each file named or changed has passed already, or none was)`,
+      );
+      return true;
+    }
     const standing = passedBefore(before, older, left);
     const keep = (passes) => writeFileSync(passedFile(workDir), JSON.stringify(passes), "utf8");
     keep(standing);
     const some = left.length < all.length;
     if (some) {
       console.log(
-        `${name}: ${left.join(", ")} (the other ${all.length - left.length} files passed)`,
+        `${name}: ${left.join(", ")} (the other ${all.length - left.length} files ${small === null ? "passed" : "passed already or run on GitHub"})`,
       );
     }
     const report = path.join(workDir, "e2e-report.json");
@@ -422,7 +468,7 @@ async function main(argv) {
   ];
 
   try {
-    todo = args.includes("--force") ? STEPS : stepsToRun(await takeStamps(), workDir);
+    todo = force ? STEPS : stepsToRun(await takeStamps(), workDir);
     if (todo.length === 0) {
       console.log("gate: this tree has already passed; nothing to run (`--force` runs it anyway).");
       return null;
@@ -438,7 +484,7 @@ async function main(argv) {
     }
     // Also those a failure would keep from starting: `--force` leaves no older pass standing.
     for (const name of todo) keepStamp(workDir, name, null);
-    if (args.includes("--force")) rmSync(passedFile(workDir), { force: true });
+    if (force) rmSync(passedFile(workDir), { force: true });
 
     // Each half finishes even if the other fails.
     const halves = await Promise.all([
@@ -468,7 +514,11 @@ async function main(argv) {
         passed = false;
         break;
       }
-      passed = await step(name, [devLoop(...loopArgs)], name === "e2e" ? runSpecs : runCommands);
+      const commands = [devLoop(...loopArgs)];
+      if (name !== "e2e") passed = await step(name, commands);
+      // Some of the files are no pass of the step: no stamp.
+      else if (small !== null) passed = await runSpecs(name, commands);
+      else passed = await step(name, commands, runSpecs);
       if (name === "weight")
         console.log(roomLines(readFileSync(path.join(workDir, "weight.log"), "utf8")));
     }
@@ -491,7 +541,10 @@ async function main(argv) {
       const failed = results.filter((entry) => !entry.passed).map((entry) => entry.name);
       return refusedLate ? "refused to go on" : failed.join(", ");
     }
-    const changed = stepsToRun(await takeStamps(), workDir);
+    // `frontend` reads every file, so a change during the run still shows without `e2e`.
+    const changed = stepsToRun(await takeStamps(), workDir).filter(
+      (name) => small === null || name !== "e2e",
+    );
     if (changed.length > 0) {
       console.error(
         `every step passed, but files changed during the run (or could not be read), so there is no stamp for: ${changed.join(", ")}. Run it again.`,

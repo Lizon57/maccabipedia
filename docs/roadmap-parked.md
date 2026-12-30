@@ -2,7 +2,7 @@
 
 Candidates outside the open list of `roadmap.md`, in order: the first return when `/task-finish` refills it. In brackets: owner, need, effort. A task's measured facts, the owner's answers and what it waits for are in `roadmap/T<nn>.md`, when it has any.
 
-1. **T161 Long lists on paper and on a phone held sideways (רשימות בהדפסה ובנייד לרוחב)** (tech, should, S): no row or head cut between printed sheets, no half-empty first page, and an open list no higher than a low screen. Good beside T160.
+1. **T161 A phone held sideways, and paper leftovers (נייד לרוחב ושאריות בהדפסה)** (tech, should, S): an open list no higher than a low screen; on paper, a basketball career's last columns are cut, and small gaps at a sheet's foot. Good beside T160.
 2. **T67 Test site on a server (staging)** (tech, should, M): on its server (D18, D24), behind a login, updated from `main`. Waits for the owner's Hetzner and Cloudflare accounts.
 3. **T105 Real footnotes (הערות מהוויקי)** (product, should, M): the wiki's own `<ref>`s in place of the sample notes on season, player and game pages.
 4. **T143 A smaller card photo for phones (תמונה קטנה לכרטיסים)** (tech, nice, S): a 480 size in the picture Worker, so the seasons page's long lists are lighter on a phone; today a card takes the 800. A deploy: waits for the owner's yes, and for the token while it lasts (`pictures.md`).
@@ -26,6 +26,5 @@ Candidates outside the open list of `roadmap.md`, in order: the first return whe
 22. **T139 Shell emphasis font** (product, nice, S): for the header and menu, the owner's choice (D73).
 23. **T109 A title added to or taken from one player (תיקון תואר לשחקן)** (product, should, S): an editor corrects who won a title. Waits for content editing on the new site.
 24. **T81 The season's story (סיכום העונה)** (product, should, M): the opening of the wiki's own season summary on the season page, for the 58 seasons that have one. Waits for the free text system (the owner, 2026-12-30).
-25. **T147 One name for a place in every branch (שם אחד למתקן בכל הענפים)** (tech, should, S): `venue` everywhere: raw files, code, the target SQL (the owner, 2026-12-29).
-26. **T101 One page per club (עמוד אחד לכל יריבה)** (tech, should, S): a club with two pages, mostly in basketball, gets one. Waits for the owner's rules.
-27. **T33 Home page (דף הבית)** (product, nice, M): at `/`, in place of the progress board (T158). Among the last things the owner wants (2026-12-29).
+25. **T101 One page per club (עמוד אחד לכל יריבה)** (tech, should, S): a club with two pages, mostly in basketball, gets one. Waits for the owner's rules.
+26. **T33 Home page (דף הבית)** (product, nice, M): at `/`, in place of the progress board (T158). Among the last things the owner wants (2026-12-29).

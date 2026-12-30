@@ -4,15 +4,15 @@
 
 `pnpm dev` from the repo root (no `packageManager` in its `package.json`, or Turbopack picks the root) runs `mp-api serve --docs` and `next dev`. With `--then`, `--sample` or `--low-memory` it takes 8100 and 3100 (T152); a port given wins. Any web port but 3000 builds in `.next-agents` (T107).
 
-**The API restarts itself** (plain `pnpm dev` only) 2 s after `backend/src/**/*.py` changes; new data it loads itself (`api.md`); one that is down is restarted by a build. A changed contract first rewrites `openapi.json` and the types. **By hand:** `pyproject.toml`, `uv.lock`, the sample's code.
+**The API restarts itself** (plain `pnpm dev` only) 2 s after `backend/src/**/*.py` changes; new data it loads itself (`api.md`); one that is down is restarted by a build. A changed contract first rewrites `openapi.json` and the types. **By hand:** `pyproject.toml`, `uv.lock`, the sample.
 
 ## Gate (T102)
 
 `pnpm gate` (repo root): back end beside `pnpm check`, weight, speed, the other browser tests.
 
-- **Skips each step whose files already passed** (`SKIPS` in `gate.mjs`; docs and rules never count). `--force` runs all. Files changed during a run fail it. On an unchanged site only the test files that changed or did not pass run (T157).
-- **The verdict is the last `gate:` line:** `PASSED` or `FAILED (<step>)`.
-- **Refuses** while another gate runs or its ports 8100 or 3100 are held: stop your own server first.
+- **Skips each step whose files already passed** (`SKIPS` in `gate.mjs`; docs and rules never count). `--force` runs all. Files changed during a run fail it. On the same site, only test files with no pass run (T157).
+- **S tasks: `--small print shell`** (D209): only the browser test files named or changed; a changed helper needs its specs named.
+- **Refuses** while another gate runs or 8100 or 3100 is held (stop your server).
 
 ## Browser tests (T17, D124, D125)
 
