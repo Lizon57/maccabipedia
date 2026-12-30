@@ -43,7 +43,7 @@ describe("playerLeadersModel", () => {
   const [all, league] = model.kinds;
 
   it("turns the lists into a tab per kind with players, each with its cards", () => {
-    expect(model.kinds.map((kind) => kind.label)).toEqual(["כל הרשמיים", "ליגה"]);
+    expect(model.kinds.map((kind) => kind.label)).toEqual(["רשמיים", "ליגה"]);
     expect(model.tabs).toBe(true);
     expect(all?.cards.map((card) => [card.title, card.countText])).toEqual([
       ["הופעות", "שחקן אחד"],

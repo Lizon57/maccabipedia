@@ -132,7 +132,7 @@ test.describe("the leaders", () => {
     await expect(leaders(page, "הופעות")).toContainText("37 שחקנים");
     await kind(page, "ליגה").click();
     await expect(list).toHaveCount(4);
-    await kind(page, "כל הרשמיים").click();
+    await kind(page, "רשמיים").click();
     await leaders(page, "הופעות")
       .getByRole("button", { name: /הצג הכל/ })
       .click();
@@ -146,7 +146,7 @@ test.describe("the leaders", () => {
     await kind(page, "ליגה").click();
     await branches(page).getByRole("link", { name: "כדורסל" }).click();
     await expect(page).toHaveURL(/sport=basketball/);
-    await expect(kind(page, "כל הרשמיים")).toHaveAttribute("aria-selected", "true");
+    await expect(kind(page, "רשמיים")).toHaveAttribute("aria-selected", "true");
   });
 
   test("on a phone the cards are one row to swipe", async ({ page }) => {

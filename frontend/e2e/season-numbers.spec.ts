@@ -38,7 +38,7 @@ test.describe("the season numbers", () => {
     page,
   }) => {
     await open(page, SAMPLE.double);
-    await expect(tab(page, "כל הרשמיים")).toHaveAttribute("aria-selected", "true");
+    await expect(tab(page, "רשמיים")).toHaveAttribute("aria-selected", "true");
     await expect(panel(page)).toContainText("9 משחקים");
     // Cards are known in 3 of 9 games: a dash and the note
     await expect(panel(page)).toContainText("– אין מספיק נתונים: כרטיסים");

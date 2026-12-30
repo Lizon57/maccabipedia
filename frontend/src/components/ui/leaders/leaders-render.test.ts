@@ -95,7 +95,7 @@ describe("LeaderTabs", () => {
     const out = render(data(3));
     expect(out).toContain('href="/players/1"');
     expect(out).toContain('role="tablist"');
-    expect(out).toContain("כל הרשמיים");
+    expect(out).toContain(">רשמיים<");
     expect(out).toContain('id="leaders-league"');
   });
 

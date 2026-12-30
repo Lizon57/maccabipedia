@@ -238,7 +238,7 @@ describe("the tabs", () => {
     const found = model(season([all, league, cup]));
     expect(found.tabs).toBe(true);
     expect(found.kinds.map((item) => [item.label, item.panelId])).toEqual([
-      ["כל הרשמיים", "numbers-all"],
+      ["רשמיים", "numbers-all"],
       ["ליגה", "numbers-league"],
       ["גביע", "numbers-cup"],
     ]);

@@ -612,7 +612,7 @@ export const LEADERS_TITLE = "שיאנים";
 export const TOC_LEADERS_SHORT = "שיאנים";
 export const LEADERS_TABS_LABEL = "מסגרות השיאנים";
 /** The "all" tab: every official game (the ring tab is "יתר המסגרות"). */
-export const LEADERS_ALL_LABEL = "כל הרשמיים";
+export const LEADERS_ALL_LABEL = "רשמיים";
 /** The foot of an opened card while the rest of its list is on the way, and when it did not come. */
 export const LEADERS_LOADING = "טוענים את כל השחקנים…";
 export const LEADERS_FAILED = "הרשימה המלאה לא נטענה";

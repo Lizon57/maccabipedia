@@ -537,14 +537,14 @@ test.describe("the leaders follow the name, not the balance rows", () => {
   }) => {
     await open(page, await TWO_NAMES());
     await expect(goalsTop(page)).toHaveText("3");
-    // the cup tab, then another name: the new block starts at "כל הרשמיים"
+    // the cup tab, then another name: the new block starts at "רשמיים"
     await leaders(page).getByRole("tab", { name: "גביע" }).click();
     await expect(leaders(page).getByRole("tab", { name: "גביע" })).toHaveAttribute(
       "aria-selected",
       "true",
     );
     await nameButton(page, NEW).click();
-    await expect(leaders(page).getByRole("tab", { name: "כל הרשמיים" })).toHaveAttribute(
+    await expect(leaders(page).getByRole("tab", { name: "רשמיים" })).toHaveAttribute(
       "aria-selected",
       "true",
     );
@@ -558,7 +558,7 @@ test.describe("the leaders follow the name, not the balance rows", () => {
       "true",
     );
     await expect(goalsTop(page)).toHaveText("2");
-    await leaders(page).getByRole("tab", { name: "כל הרשמיים" }).click();
+    await leaders(page).getByRole("tab", { name: "רשמיים" }).click();
     await expect(goalsTop(page)).toHaveText("3");
     // a balance row narrows the games and leaves the leaders as they are
     await row(page, CUP).click();

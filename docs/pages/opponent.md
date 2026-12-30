@@ -18,7 +18,7 @@ The reader sees "us against them": a hero, a table of contents (T38's block; the
 
 ## Leaders, "שיאנים" (T60, T97, D182)
 
-Under "פריטי אספנות", above the balance table: T42's block (`pages/season.md`), bar section with no fold, official games only. It follows the chosen name (the whole group first); balance rows filter only the games. The block is remounted per name, with ids per view, so one name's tab or open rows never land on another's; a new name starts at "כל הרשמיים". No "לפי N משחקים" under a list (owner, 2026-12-28), unlike the season page. No list for the name: no section.
+Under "פריטי אספנות", above the balance table: T42's block (`pages/season.md`), bar section with no fold, official games only. It follows the chosen name (the whole group first); balance rows filter only the games. The block is remounted per name, with ids per view, so one name's tab or open rows never land on another's; a new name starts at "רשמיים". No "לפי N משחקים" under a list (owner, 2026-12-28), unlike the season page. No list for the name: no section.
 
 - **Over 30 players:** the page holds 30; "הצג הכל" shows them at once and loads the rest, once. Meanwhile the foot says "טוענים את כל השחקנים…"; on failure (offline too) "הרשימה המלאה לא נטענה" and "נסו שוב", the 30 stay. Closing does not cancel the load. The full list is kept for the visit: opening again and Back ask nothing.
 - **Scale:** the longest list is 492 players, about 6.5 KB gzipped: plain rows, no virtual list.

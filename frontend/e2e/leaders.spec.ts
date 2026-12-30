@@ -234,7 +234,7 @@ test.describe("the season leaders", () => {
       const block = page.locator(BLOCK);
       await expect(block.getByRole("tablist")).toBeHidden();
       await expect(block.getByRole("button", { name: /^הצג/ })).toHaveCount(0);
-      for (const name of ["כל הרשמיים", "ליגה", "בינלאומי"]) {
+      for (const name of ["רשמיים", "ליגה", "בינלאומי"]) {
         await expect(block.locator("p").getByText(name, { exact: true })).toBeVisible();
       }
       for (const panel of await block.locator('[role="tabpanel"]').all()) {
