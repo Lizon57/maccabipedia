@@ -5,6 +5,7 @@ import type { SongRow } from "@/lib/api/types";
 import type { BannerSlide } from "@/lib/banner-slide";
 import { formatNumber } from "@/lib/format";
 import { FAIL_FILTERED_TEXT, FAIL_TEXT } from "@/lib/labels";
+import { tocParts } from "@/lib/page-features";
 import { onePlace, type TocPart } from "@/lib/page-toc";
 import { paths } from "@/lib/routes";
 import { bannerSlides } from "./banner";
@@ -102,7 +103,10 @@ export function songsModel(rows: readonly SongRow[], filters: Filters): SongsMod
     failureText: filtered ? FAIL_FILTERED_TEXT : FAIL_TEXT,
     results: filtered ? resultsModel(selection.matches, filters) : null,
     shelves,
-    toc: shelves.map(({ key, title }) => onePlace(shelfId(key), title)),
+    toc: tocParts(
+      "songs",
+      shelves.map(({ key, title }) => onePlace(shelfId(key), title)),
+    ),
     pictureOf,
   };
 }

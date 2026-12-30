@@ -20,16 +20,17 @@ A header only; the footer returns in T16. Build details: `frontend.md`.
 
 ## Table of contents (D107)
 
-A shared block (`components/ui/page-toc/`); which kinds of page have it: `.claude/rules/ui.md`. The phone bar reads "תוכן עניינים: סגל · הגנה", the title semi-bold, the place (section and sub-section) yellow. Of two sections side by side the first is marked.
+A shared block (`components/ui/page-toc/`). The phone bar reads "תוכן עניינים: סגל · הגנה", the title semi-bold, the place (section and sub-section) yellow. Of two sections side by side the first is marked.
 
 - **Two designs, one `<nav>` with both lists, CSS shows one** (owner chose C and D, 2026-12-23). Lines in the page's free margin from 80rem on a device with a mouse (from 96rem the current place's name shows too, bold blue, no pill; owner, 2026-12-28); everywhere else a sticky bar under the header (D120). Only hover reads the lines' names, so touch gets the bar.
 - **From 96rem the lines and the margin notes share one start edge,** so the lines stand farther from the content on a wide screen; a page with no notes uses the same place.
 - **Reading progress (yellow line, D191):** on the phone header (under 75rem, tablets too), while the contents bar shows, it runs along the window's top edge, over the menu, and a thin line parts the menu from the bar (both blue). Before the bar shows, and on pages without one, the full yellow line stays under the menu. On the desktop header (75rem and up) it is under the menu row.
+- **On or off, and from how many titles,** per kind: `lib/page-features.json` (T159), read at build time; season, opponent, cabinet and songs portal are in it. A title is a section with a bar of its own, without the notes: positions, tabs and shelves do not count. After a change, look at the browser tests that expect a list.
 - **What it lists,** built from the page's own models so names and counts cannot drift:
 
 | Page | Entries |
 |---|---|
-| Season (`lib/season/toc.ts`) | Its sections and their parts; none only on a season with no section |
+| Season (`lib/season/toc.ts`) | Its sections and their parts |
 | Opponent (`lib/opponent/toc.ts`) | The chosen name's sections |
 | Cabinet (`lib/titles/model.ts`) | The case and its shelves, then the sections under it |
 | Songs portal (`lib/songs/model.ts`) | The shelves; none over results |

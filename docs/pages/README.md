@@ -20,5 +20,6 @@ Every page is server-rendered, works without JavaScript, and per sport changes o
 | `titles.md` | Titles portal and a cabinet per branch |
 | `players.md` | Players portal: squad, leaders, all players |
 | `shell.md` | Header and menu, table of contents |
+| `home.md` | The progress board on `/`, until the home page |
 
 A new page gets its own file here and a row above.

@@ -11,7 +11,7 @@ export const SHARED_KB = 175; // 173.8 measured (T155)
 
 /** What each kind of page may add to them: the measured number plus 5%, 0.5 at least (T155). */
 export const OWN_KB = {
-  home: 0.5,
+  home: 3.3, // the progress board (T158)
   songs: 11.5, // the table of contents (T119)
   seasons: 5.5,
   opponents: 8.5,

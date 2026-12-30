@@ -1,0 +1,176 @@
+.title {
+  margin: 0;
+}
+
+.lead {
+  margin: 0;
+  padding-block-start: var(--space-2);
+  color: var(--color-fg-secondary);
+}
+
+.board {
+  container-type: inline-size;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-3);
+}
+
+.row + .row {
+  border-block-start: 1px solid var(--color-border-soft);
+}
+
+.heads {
+  display: none;
+  border-block-end: 1px solid var(--color-border);
+  color: var(--color-fg-muted);
+  font-size: var(--text-small);
+  font-weight: var(--weight-strong);
+}
+
+.kind {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.kind > svg {
+  flex: none;
+  color: var(--color-fg-brand);
+}
+
+.words {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  min-inline-size: 0;
+}
+
+.name {
+  margin: 0;
+  font-size: var(--text-control);
+}
+
+.count {
+  color: var(--color-fg-muted);
+  font-size: var(--text-small);
+}
+
+.way {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.ball {
+  --pill-padding: 0;
+  --pill-gap: var(--space-1-5);
+
+  min-inline-size: var(--touch-target);
+}
+
+.branch {
+  display: none;
+}
+
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: var(--space-1-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2-5);
+  border: 1px solid var(--color-bg-tint);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-small);
+}
+
+.has {
+  background: var(--color-bg-tint);
+  color: var(--color-fg-brand);
+  font-weight: var(--weight-strong);
+}
+
+.lacks {
+  border: 1px dashed var(--color-border-strong);
+  color: var(--color-fg-muted);
+}
+
+/* Room for columns: the balls say their branch, a mark stands under its feature's name. */
+@container (min-width: 60rem) {
+  .line {
+    grid-template-columns: minmax(0, 1fr) 21rem repeat(3, 8rem);
+    padding: var(--space-2) var(--space-4);
+  }
+
+  .heads {
+    display: grid;
+  }
+
+  .heads > :not(:first-child) {
+    text-align: center;
+  }
+
+  .way {
+    justify-content: center;
+    gap: var(--space-2);
+  }
+
+  .ball {
+    --pill-padding: var(--space-2) var(--space-3);
+  }
+
+  .branch {
+    display: inline;
+  }
+
+  .marks {
+    display: grid;
+    grid-column: 3 / -1;
+    grid-template-columns: subgrid;
+    justify-items: center;
+  }
+
+  .mark {
+    position: relative;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+  }
+
+  .has {
+    inline-size: 28px;
+    block-size: 28px;
+    background: var(--color-bg-accent);
+    color: var(--color-fg-on-accent);
+  }
+
+  /* Its name is the column's head; a screen reader hears it here. */
+  .feature {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

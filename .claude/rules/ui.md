@@ -16,7 +16,7 @@ paths:
 - **A name that links is blue, underlined on hover only** (`ui/links/name-link`; owner, 2026-12-28); a name with no page is dark. On a dark ground it keeps the colour round it (`--name-link-color`). Names in a line of words go through `ui/links/names-line` (a list): colour alone marks no link in a sentence (WCAG 1.4.1).
 - Pages take URLs from `routes.ts` (`paths`, `links`); an unbuilt page is muted "(בקרוב)" text, never `href="#"` (D71, D74).
 - **A section alone in its row folds** (owner, 2026-12-30; `SectionCard` by itself): blue bars start open, a cabinet's white lines on a phone closed. Beside another from 48rem: `fold="phone"`; a page's one main list (a portal's, the trophy cabinet): `fold={false}`. Link into a section with `goInto` or `jumpTo` (`ui/links/jump`), which open it.
-- **A contents list goes by the kind of page** (owner, 2026-12-30), on all its pages, one title or more: seasons, opponents, trophy cabinets, the songs portal.
+- **A contents list goes by the kind of page** (owner, 2026-12-30), on all its pages; kinds, numbers: `lib/page-features.json` (`docs/pages/shell.md`).
 - Signs or colours that need explaining go in `SectionCard`'s `legend`, never a row in the page (D131; except the players squad, D186).
 - Unknown values show a muted "לא ידוע" (`ValueOrUnknown`); a list of facts (`FactsList`) leaves it out (owner).
 - **A changed picture gets a new file name** (D158; synced photos: D199). Pictures: outside storage, not `public/` (`docs/pictures.md`); cost measured (`frontend-checks.md`).

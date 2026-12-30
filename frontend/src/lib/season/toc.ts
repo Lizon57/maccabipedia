@@ -13,6 +13,7 @@ import {
   TOC_TABLES_SHORT,
 } from "../labels";
 import type { LeadersModel } from "../leaders";
+import { tocParts } from "../page-features";
 import { onePlace, type TocEntry, type TocPart } from "../page-toc";
 import type { KindTab } from "./games";
 import type { NumbersModel } from "./numbers";
@@ -88,7 +89,7 @@ function gamesPart(kinds: KindTab[], noGames: boolean): TocPart | null {
   return { id: GAMES_HEADING, label: GAMES_TITLE, short: TOC_GAMES_SHORT, entries };
 }
 
-/** The list, on every season however short (T119, owner); null for a page with no section at all. The
+/** The list; null for a season with no section at all, or fewer than `page-features.json` asks for. The
  * collectible tiles (`collect`) come first, then the numbers; the tables follow the squad. */
 export function seasonToc(
   squad: SquadModel | null,
@@ -107,5 +108,6 @@ export function seasonToc(
     leaders === null ? null : leadersPart(leaders),
     gamesPart(kinds, noGames),
   ].filter((part): part is TocPart => part !== null);
-  return parts.length === 0 ? null : parts;
+  const shown = tocParts("season", parts);
+  return shown.length === 0 ? null : shown;
 }

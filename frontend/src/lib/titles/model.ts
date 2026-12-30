@@ -22,6 +22,7 @@ import {
   titlesCountText,
   UNKNOWN,
 } from "@/lib/labels";
+import { tocParts } from "@/lib/page-features";
 import { onePlace, type TocPart } from "@/lib/page-toc";
 import { SPORTS } from "@/lib/params";
 import { bannerPicture } from "@/lib/pictures";
@@ -379,7 +380,7 @@ export function cabinetModel(page: TitlesPage, sport: Sport, players: PlayerTitl
     titled,
     doubles,
     trebles,
-    toc: [
+    toc: tocParts("cabinet", [
       {
         id: CABINET_HEADING,
         label: CABINET_TITLE,
@@ -388,7 +389,7 @@ export function cabinetModel(page: TitlesPage, sport: Sport, players: PlayerTitl
       },
       ...(titled === null ? [] : [onePlace(titled.id, TITLED_TITLE)]),
       ...(doubles === null && trebles === null ? [] : [onePlace(BEHIND_HEADING, BEHIND_TITLE)]),
-    ],
+    ]),
     cups: [
       ...entry.groups.map((group) => group.cup),
       ...(titled?.cups.map(({ cup }) => cup) ?? []),

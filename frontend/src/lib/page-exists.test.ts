@@ -52,6 +52,13 @@ describe("pageExists", () => {
     }
   });
 
+  it("has a random page of each kind and branch, and of nothing else", () => {
+    expect(exists("/random/game/basketball")).toBe(true);
+    for (const path of ["/random/venue/football", "/random/game/cricket"]) {
+      expect(exists(path), path).toBe(false);
+    }
+  });
+
   it("is false for a malformed sport, ID or slug", () => {
     for (const path of [
       "/football/games/abc",

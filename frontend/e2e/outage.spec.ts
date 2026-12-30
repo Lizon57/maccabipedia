@@ -321,6 +321,12 @@ test.describe("a web server that starts while the API is down", () => {
   test("has kept nothing, so a page is the 503, and a malformed address is the full 404", async () => {
     // The home page needs no answer: the menu has none (T09), and a 404 page does without.
     expect((await fetch(`${web}/`)).status).toBe(200);
+    // A ball of the progress board has no page to give, so it leads back to the board (T158).
+    for (const address of ["/random/game/football", "/random/player/football"]) {
+      const response = await fetch(`${web}${address}`, { redirect: "manual" });
+      expect(response.status, address).toBe(307);
+      expect(response.headers.get("location"), address).toMatch(/\/$/);
+    }
     for (const address of ["/seasons", SAMPLE.double, "/nope"]) {
       const response = await fetch(`${web}${address}`);
       const html = await response.text();

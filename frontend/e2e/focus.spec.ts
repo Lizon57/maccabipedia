@@ -159,13 +159,10 @@ async function unseen(page: Page, scope: string): Promise<string[]> {
   return lines;
 }
 
-// The home page has nothing to focus but its header, which has a test of its own.
-const PAGES = TARGETS.filter((target) => target.name !== "home");
-
 for (const width of [390, 1280]) {
   test.describe(`keyboard focus shows at ${width}`, () => {
     // On a desktop one page of each kind, the ones of `large-text.spec.ts`: the rest repeat its blocks.
-    for (const target of PAGES.filter((page) => width === 390 || page.largeText !== undefined)) {
+    for (const target of TARGETS.filter((page) => width === 390 || page.largeText !== undefined)) {
       test(target.name, async ({ browser }) => {
         const { page, close } = await onScreen(browser, width);
         // A portal's banner stands still: a slide that turns would count as a ring.

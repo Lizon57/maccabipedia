@@ -1,0 +1,6 @@
+{
+  "season": { "toc": { "on": true, "from": 1 } },
+  "opponent": { "toc": { "on": true, "from": 1 } },
+  "cabinet": { "toc": { "on": true, "from": 1 } },
+  "songs": { "toc": { "on": true, "from": 1 } }
+}

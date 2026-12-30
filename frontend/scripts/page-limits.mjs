@@ -22,7 +22,7 @@ export const SHIFT_LIMIT = 0.05;
 export const LCP_LIMIT_MS = 4000;
 
 export const PAGES = [
-  { type: "home", path: "/", kb: 249, requests: 19 },
+  { type: "home", path: "/", kb: 262, requests: 22 }, // the progress board (T158)
   { type: "songs", path: "/songs", kb: 279, requests: 23 },
   {
     type: "seasons",

@@ -1,6 +1,7 @@
 // Which addresses are pages (T18), for the gate: an address the data has no page for is a 404
 // the gate answers itself, with the whole site around it, before any page runs.
 import type { PageList, Sport } from "./api/types";
+import { parseRandomKind } from "./home/random";
 import {
   parseGameId,
   parseOpponentId,
@@ -74,6 +75,10 @@ export function pageExists(pathname: string, pages: PageSet | null): boolean {
     }
     const slug = parseSeasonSlug(third ?? "");
     return slug !== null && (found === undefined || found.seasons.has(slug));
+  }
+  // A ball of the progress board: the route picks the page.
+  if (segments.length === 3 && first === "random") {
+    return parseRandomKind(second ?? "") !== null && parseSport(third ?? "") !== null;
   }
   if (segments.length === 2 && second === "titles") {
     return parseSport(first ?? "") !== null;
