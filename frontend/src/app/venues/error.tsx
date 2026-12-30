@@ -1,6 +1,6 @@
 "use client";
 
-import { PortalError } from "@/components/ui/portal-error";
+import { PortalError } from "@/components/ui/portal/portal-error";
 import { VENUES_WORDS } from "@/lib/labels";
 
 export default function VenuesError() {

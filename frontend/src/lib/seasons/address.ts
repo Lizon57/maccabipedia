@@ -2,6 +2,7 @@
 // the parameter names; what is at its default (football, no title, the newest decade) is left out.
 import type { Sport } from "../api/types";
 import { SPORTS } from "../params";
+import { firstValue, type QueryParams, readDecade, readOneOf } from "../query";
 
 export type SeasonsAddress = {
   sport?: Sport;
@@ -14,20 +15,14 @@ export type SeasonsAddress = {
 /** The seasons that won anything. */
 export const ANY_TITLE = "any";
 
-type Params = Readonly<Record<string, string | string[] | undefined>>;
-
 /** The address's query (Next's `searchParams`). An unknown value opens the default, never a 404;
  * only the model knows which titles a branch has. */
-export function parseSeasonsAddress(params: Params): Required<SeasonsAddress> {
-  const first = (name: string): string => {
-    const value = params[name];
-    return ((Array.isArray(value) ? value[0] : value) ?? "").trim();
-  };
-  const decade = first("decade");
+export function parseSeasonsAddress(params: QueryParams): Required<SeasonsAddress> {
+  const text = (name: string) => firstValue(params, name);
   return {
-    sport: SPORTS.find((known) => known === first("sport")) ?? "football",
-    title: first("title") || null,
-    decade: /^(19|20)\d0$/.test(decade) ? Number(decade) : null,
+    sport: readOneOf(SPORTS, text("sport")) ?? "football",
+    title: text("title") || null,
+    decade: readDecade(text("decade")),
   };
 }
 

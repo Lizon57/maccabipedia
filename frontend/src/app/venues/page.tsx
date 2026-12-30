@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { VenuesView } from "@/components/venues/venues-view";
 import { getVenues } from "@/lib/api/client";
 import { VENUES_WORDS } from "@/lib/labels";
-import { parsePortalAddress } from "@/lib/portal-address";
+import { parsePortalAddress } from "@/lib/portal/filters";
 import { venuesModel } from "@/lib/venues/model";
 
 export const metadata: Metadata = {

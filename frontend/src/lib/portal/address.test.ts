@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { portalAddress, portalFields } from "./address";
 import { filterAddress } from "./filter-panel";
-import { parsePortalAddress, portalAddress, portalFields } from "./portal-address";
+import { parsePortalAddress } from "./filters";
 
 const DEFAULTS = {
   sport: "football",
   q: "",
-  season: false,
+  season: null,
   place: null,
   kind: null,
   country: null,
@@ -33,7 +34,7 @@ describe("parsePortalAddress", () => {
     expect(filters).toEqual({
       sport: "basketball",
       q: "באזל",
-      season: true,
+      season: "now",
       place: "away",
       kind: "international",
       country: "יוון",

@@ -41,6 +41,45 @@ test.describe("the frame of every page", () => {
     }
   });
 
+  test("a shared link has the page's title and line, and the site's picture", async ({
+    page,
+    request,
+  }) => {
+    const content = (name: string) =>
+      page.locator(`meta[property="${name}"], meta[name="${name}"]`).getAttribute("content");
+    // A page with a line of its own, and one with the site's.
+    for (const [address, line] of [
+      ["/players", /^שחקני מכבי תל אביב/],
+      ["/", /^ההיסטוריה של מכבי תל אביב/],
+    ] as const) {
+      await open(page, address);
+      expect(await content("og:title")).toBe(await page.title());
+      expect(await content("og:description")).toMatch(line);
+      expect(await content("twitter:card")).toBe("summary_large_image");
+      const picture = new URL((await content("og:image")) ?? "");
+      // The dev loop's `SITE_URL`; without it Next writes `localhost`.
+      expect(picture.hostname).toBe("127.0.0.1");
+      const response = await request.get(picture.pathname);
+      expect(response.headers()["content-type"]).toBe("image/jpeg");
+    }
+  });
+
+  test("a phone's home screen gets our icon and name, and the site opens in the browser", async ({
+    page,
+    request,
+  }) => {
+    await open(page, "/players");
+    const icon = page.locator('link[rel="apple-touch-icon"]');
+    await expect(icon).toHaveAttribute("sizes", "180x180");
+    const response = await request.get((await icon.getAttribute("href")) ?? "");
+    expect(response.headers()["content-type"]).toBe("image/png");
+    await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute(
+      "content",
+      "מכביפדיה",
+    );
+    await expect(page.locator('meta[name$="web-app-capable"]')).toHaveCount(0);
+  });
+
   test("an unknown address is a 404 with the same shell @smoke", async ({ page }) => {
     expect(await open(page, "/nope")).toBe(404);
     await expect(page.getByRole("heading", { name: "העמוד לא נמצא" })).toBeVisible();

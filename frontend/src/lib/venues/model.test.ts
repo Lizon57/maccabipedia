@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { VenueRow } from "../api/types";
-import { type PortalAddress, parsePortalAddress } from "../portal-address";
+import type { PortalAddress } from "../portal/address";
+import { parsePortalAddress } from "../portal/filters";
 import { type VenueLists, venuesModel } from "./model";
 
 let id = 0;
@@ -91,7 +92,7 @@ describe("the places' own filter", () => {
     [{ place: "home" }, ["בלומפילד", "רמת גן", "המכביה"]],
     [{ place: "away" }, ["בלומפילד", "רמת גן", "קרייסקאקי"]],
     [{ place: "neutral" }, ["בלומפילד", "טדי"]],
-    [{ place: "neutral", season: true }, ["בלומפילד"]],
+    [{ place: "neutral", season: "now" }, ["בלומפילד"]],
   ])("%j", (address, expected) => {
     expect(names(address)).toEqual(expected);
   });
@@ -104,7 +105,7 @@ describe("the places' own filter", () => {
       ["משחקי חוץ", "3", true],
       ["מגרש נייטרלי", "2", false],
     ]);
-    expect(modelOf({ place: "away", season: true }).chips).toEqual([
+    expect(modelOf({ place: "away", season: "now" }).chips).toEqual([
       { key: "season", label: "שיחקנו שם העונה", href: "/venues?place=away#results" },
       { key: "place", label: "משחקי חוץ", href: "/venues?season=now#results" },
     ]);

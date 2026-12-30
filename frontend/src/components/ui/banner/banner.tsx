@@ -6,29 +6,18 @@ import { reducedMotion } from "@/components/ui/links/jump";
 import { SiteLink } from "@/components/ui/links/site-link";
 import { PageColumn } from "@/components/ui/page-column";
 import { pill } from "@/components/ui/pill";
+import type { BannerSlide } from "@/lib/banner-slide";
 import type { CrumbItem } from "@/lib/crumbs";
 import { cx } from "@/lib/cx";
 import { swipeStep } from "@/lib/swipe";
 import styles from "./banner.module.css";
-import { BandCrumbs, type BandPhoto, PhotoBand } from "./photo-band";
+import { BandCrumbs, PhotoBand } from "./photo-band";
 
 /** The seconds between two slides, as ms. */
 const EVERY_MS = 6000;
 
-export type SlideView = {
-  key: string;
-  title: string;
-  text: string;
-  button: string;
-  /** Where the button goes: an address, made by `paths`. */
-  href: string;
-  /** Null: we have no address of pictures, and the band keeps its ground. */
-  photo: BandPhoto | null;
-  credit: string | null;
-};
-
 type Props = {
-  slides: readonly SlideView[];
+  slides: readonly BannerSlide[];
   crumbs: CrumbItem[];
   /** What a screen reader calls the banner (`באנר השירים`). */
   label: string;

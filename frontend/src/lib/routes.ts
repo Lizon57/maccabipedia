@@ -4,7 +4,7 @@
 import type { Sport } from "./api/types";
 import { UNKNOWN } from "./labels";
 import { opensAtResults, type PlayersAddress, playersQuery } from "./players/address";
-import { type PortalAddress, portalAddress } from "./portal-address";
+import { type PortalAddress, portalAddress } from "./portal/address";
 import { type SeasonsAddress, seasonsQuery } from "./seasons/address";
 import { type SongsAddress, songsQuery } from "./songs/filters";
 

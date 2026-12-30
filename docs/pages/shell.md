@@ -7,6 +7,8 @@ A header only; the footer returns in T16. Build details: `frontend.md`.
 - **Sports chips** are a static placeholder, not focusable and hidden from screen readers; T137 makes them work. **Search** is off, "החיפוש יהיה זמין בקרוב" (T138).
 - **Slim header (D120):** once scrolled, a phone keeps logo, search and menu; desktop keeps the menu row. A short scroll up brings the whole header back. An open desktop menu dims the page.
 
+- **Home screen and shared link (T110):** the icon is the symbol on yellow; a shared link shows the stands with the symbol and the name, over the page's title and line (`pictures.md`).
+
 ## Menu (T74, D157, T58)
 
 - **The live wiki's items**, its words and order: 5 headings, 19 items. "יריבות" is the one addition (the owner, 2026-12-29; the wiki's menu has none). "מתקנים" has a basketball ball though the wiki has no such tab (the owner, T146). On a desktop a heading opens a small drop-down under it; מכבימדיה has no panel.

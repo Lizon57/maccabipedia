@@ -14,12 +14,6 @@ import { isModified, scrollToList } from "@/components/ui/links/jump";
 import { SiteLink } from "@/components/ui/links/site-link";
 import { pill } from "@/components/ui/pill";
 import { cx } from "@/lib/cx";
-import {
-  type FilterFields,
-  type FilterGroup,
-  type FilterPanelModel,
-  filterAddress,
-} from "@/lib/filter-panel";
 import { formatNumber } from "@/lib/format";
 import {
   FILTER_ALL,
@@ -30,6 +24,12 @@ import {
   FILTER_TITLE,
   filtersOnText,
 } from "@/lib/labels";
+import {
+  type FilterFields,
+  type FilterGroup,
+  type FilterPanelModel,
+  filterAddress,
+} from "@/lib/portal/filter-panel";
 import styles from "./filter-panel.module.css";
 
 /** The form's id: a list that stands outside it, as the order's, joins it by this. */

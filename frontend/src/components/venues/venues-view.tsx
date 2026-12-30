@@ -1,4 +1,4 @@
-import { PortalView } from "@/components/ui/portal-view";
+import { PortalView } from "@/components/ui/portal/portal-view";
 import type { VenuesModel } from "@/lib/venues/model";
 import { Homes } from "./homes";
 

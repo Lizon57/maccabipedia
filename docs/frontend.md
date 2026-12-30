@@ -28,7 +28,7 @@ Status: current. A standalone pnpm project (D67). Pages: `pages/`. Rules: `.clau
   2. API good: the page.
   3. API down, hung or on another contract (`contract`: health `ok` with another `openapi_sha256`): the page with 200 when this server can draw it, which the gate finds by asking itself (`127.0.0.1:$PORT`, marker header, 5 s; under 500, and not 404 while no list is loaded). Else a rewrite to `/unavailable`: 503, `Retry-After: 60`, header `x-site-unavailable: down | contract`.
 - **Kept answers** (D132): `getJson` keeps each good answer in memory, by path with its `data_version` (64 MB, least recently used out). Used while the version is the gate's and under 10 min (that covers a rule fixed in the API's code, same data); when the API fails or is not good, any kept answer. Never kept: errors, 404s, an address with a query.
-- **`/unavailable`** asked directly is a 404; drawing it asks the API for nothing (no second timeout).
+- Drawing `/unavailable` asks the API for nothing (no second timeout).
 - **`error.tsx` / `global-error.tsx`** show the same card when one endpoint fails while health is fine: 500, blank until scripts run.
 
 ## Waits and lost connection (T61, D146)
@@ -60,7 +60,7 @@ Set in `next.config.ts`, not for `/api/*`.
 
 ## Portal blocks (T50, T44)
 
-- **Filtering runs in the web server** from the address (one file a portal knows the parameter names: `lib/<portal>/address.ts`, the songs' `filters.ts`); the API answers whole lists, kept (D132), so a filtered list works with the API down (D135). The typed text is keyed by `lib/search-key.ts`, the twin of `match_key`.
+- **Filtering runs in the web server** from the address (one file a portal knows the parameter names: `lib/<portal>/address.ts`, the songs' `filters.ts`); the API answers whole lists, kept (D132), so a filtered list works with the API down (D135). The typed text is keyed by `lib/search-key.ts`, the twin of `match_key`. Query values are read by `lib/query.ts` only, a banner slide by `lib/banner-slide.ts`.
 - **The lists' filters** (`use-address-filters.ts`): typing replaces the address, Enter and a choice push, Back refills the box; "more" keeps the place and focuses the first new item. The panel for later portals: `pages/opponents.md`.
 - **Trap:** Chrome takes Back to an address ending in `#` to that place, not to the reader's place, so the hook drops the hash from the entry he leaves by a link.
 - **Trap:** our own scroll up brings the whole desktop header back over the list's start: `scrollToList` tells the header first (`JUMP_EVENT`).
@@ -79,8 +79,7 @@ Set in `next.config.ts`, not for `/api/*`.
 
 ## Show all and browser calls (T96, T97)
 
-- **`ui/lists/show-all`** is the one "הצג הכל" / "הצג פחות" button, one element in both states (focus stays); hidden without scripts.
-- **`ui/lists/full-list`** is the state of a list the page sent short (asked once, retry, kept for Back): use it, never a copy.
+- **A "show all" list** uses `ui/lists/show-all` and, when the page sent it short, `ui/lists/full-list` (asked once, retry, kept for Back): never a copy.
 - **The browser fetches only what a press asks for** (`lib/api/browser.ts`), through the `/api/*` rewrite (D32), no new Next route. No gate runs there: an API that is down is a failed load, not logged.
 - **No link fetches ahead** (T125): every link is `ui/links/site-link`. Next's prefetch brings only a title and a shape of our pages, for a whole page build; a press is one request either way.
 
@@ -109,6 +108,7 @@ The rule: `css.md`.
 ## Rules
 
 - Server components call FastAPI at `API_INTERNAL_URL` (`127.0.0.1:8000`; not `localhost` on Windows); `/api/*` is rewritten there. `next build` bakes it into that rewrite, pages read it at run time: set the same value for both.
+- `SITE_URL` (`https://…`, set where `PICTURES_URL` is): without it a shared link, which takes the page's title and description, has no picture (start log `site_url_off`).
 - Under `pnpm dev`, open `localhost` (hydration fails on `127.0.0.1`).
 
 ## Known limits

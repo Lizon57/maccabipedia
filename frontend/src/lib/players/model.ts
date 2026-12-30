@@ -8,13 +8,14 @@ import type {
   PlayerTitles,
   Sport,
 } from "../api/types";
+import type { BannerSlide } from "../banner-slide";
 import type { LeadersModel } from "../leaders";
 import { SPORTS } from "../params";
 import { photoOf } from "../player/photos";
 import { paths } from "../routes";
 import { type TitledModel, titledModel } from "../titled-players";
 import { isListFiltered, type PlayersFilters } from "./address";
-import { type PlayersSlide, playersSlides } from "./banner";
+import { playersSlides } from "./banner";
 import { playerLeadersModel } from "./leaders";
 import { decadeOptions, type ListModel, listModel, type Option } from "./select";
 import { type SquadModel, squadModel } from "./squad";
@@ -34,7 +35,7 @@ export type PlayersModel = {
   filters: PlayersFilters;
   /** Each branch's address: it keeps the tab and drops the filters. */
   branchHrefs: Readonly<Record<Sport, string>>;
-  slides: PlayersSlide[];
+  slides: BannerSlide[];
   content: PlayersContentModel;
 };
 

@@ -6,13 +6,13 @@ import { ListHead } from "@/components/ui/filter-panel/list-head";
 import { MoreLink } from "@/components/ui/links/more-link";
 import { PageColumn } from "@/components/ui/page-column";
 import { pill } from "@/components/ui/pill";
-import { RecordCard } from "@/components/ui/record-card";
 import { resultLegend } from "@/components/ui/result-legend";
 import { SectionCard } from "@/components/ui/section-card";
 import { ListWait } from "@/components/ui/waiting/list-wait";
 import { FAIL_FILTERED_TEXT, FAIL_TEXT, PORTAL_NONE_TEXT, portalMoreText } from "@/lib/labels";
-import type { PortalModel } from "@/lib/portal-model";
+import type { PortalModel } from "@/lib/portal/model";
 import styles from "./portal-view.module.css";
+import { RecordCard } from "./record-card";
 
 const cardId = (id: number) => `card-${id}`;
 

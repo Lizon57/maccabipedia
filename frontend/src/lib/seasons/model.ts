@@ -1,5 +1,6 @@
 // What the seasons portal draws (T09), from the three branches' season lists.
 import type { CupName, SeasonSummary, Sport } from "../api/types";
+import type { BannerSlide } from "../banner-slide";
 import { formatNumber } from "../format";
 import {
   cupName,
@@ -26,16 +27,6 @@ import { ANY_TITLE, decadeOf, type SeasonsAddress } from "./address";
 /** The seasons of each branch, oldest first, as the API lists them. */
 export type SeasonLists = Readonly<Record<Sport, readonly SeasonSummary[]>>;
 
-export type SeasonsSlide = {
-  key: string;
-  title: string;
-  text: string;
-  button: string;
-  href: string;
-  photo: { src: string; srcSet: string; focus: string; focusWide: string } | null;
-  credit: null;
-};
-
 export type SeasonCardModel = {
   key: string;
   label: string;
@@ -56,7 +47,7 @@ export type SeasonCardModel = {
 
 export type SeasonsModel = {
   sport: Sport;
-  slides: SeasonsSlide[];
+  slides: BannerSlide[];
   branchHrefs: Readonly<Record<Sport, string>>;
   /** "104 עונות · 53 תמונות קבוצתיות". */
   count: string;
@@ -98,7 +89,7 @@ function listed(names: readonly string[]): string {
 }
 
 /** A branch's slide: its newest season that has a squad photo and games. */
-function slideOf(sport: Sport, seasons: readonly SeasonSummary[]): SeasonsSlide | null {
+function slideOf(sport: Sport, seasons: readonly SeasonSummary[]): BannerSlide | null {
   const played = seasons.filter((each) => each.record.games > 0);
   const chosen = played.findLast((each) => hasSquadPhoto(sport, each.season.slug)) ?? played.at(-1);
   if (chosen === undefined) return null;

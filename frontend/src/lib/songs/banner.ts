@@ -6,21 +6,13 @@
 // once): the stands of Maccabi Fanatics against Haifa, 2019-09-21; the 2008-09 opening-game tifo;
 // and the stands against Hapoel Tel Aviv, 2019-12-04. Where they are served from is `pictures.ts`.
 import type { SongRow } from "@/lib/api/types";
+import type { BannerSlide } from "@/lib/banner-slide";
 import { bannerPicture } from "@/lib/pictures";
 import { formatNumber } from "../format";
 import { type SongsAddress, seasonValue } from "./filters";
 
-export type BannerSlide = {
-  key: string;
-  title: string;
-  text: string;
-  button: string;
-  address: SongsAddress;
-  /** The photo's address, and the same photo in each width we hold, for `srcset`. */
-  photo: { src: string; srcSet: string; focus: string } | null;
-  /** The photographer's credit, when the picture carries one at its bottom edge (hidden by the crop). */
-  credit: string | null;
-};
+/** Its button leads to a filtered list. */
+export type SongsSlide = Omit<BannerSlide, "href"> & { address: SongsAddress };
 
 /** `sourceWidth` is the stored picture's: none of these is wider than our widest banner. */
 const photo = (file: string, focus: string, sourceWidth: number) => {
@@ -40,7 +32,7 @@ function oldestSeason(rows: readonly SongRow[]): string | null {
 export const NOSTALGIA_SEASON = "2007/08";
 export const ARGOV_SEARCH = "זוהר ארגוב";
 
-export function bannerSlides(rows: readonly SongRow[]): BannerSlide[] {
+export function bannerSlides(rows: readonly SongRow[]): SongsSlide[] {
   const oldest = oldestSeason(rows);
   const sinceThen = oldest === null ? "" : ` מעונת ${oldest}`;
   const nostalgia = rows.filter((row) => row.season?.label === NOSTALGIA_SEASON).length;

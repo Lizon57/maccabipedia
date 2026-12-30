@@ -2,10 +2,11 @@
 // shelves, or the results when anything is filtered. Built on the server from the address and the
 // rows, so the browser never gets the full list. Pure.
 import type { SongRow } from "@/lib/api/types";
+import type { BannerSlide } from "@/lib/banner-slide";
 import { formatNumber } from "@/lib/format";
 import { FAIL_FILTERED_TEXT, FAIL_TEXT } from "@/lib/labels";
 import { paths } from "@/lib/routes";
-import { type BannerSlide, bannerSlides } from "./banner";
+import { bannerSlides } from "./banner";
 import { UNKNOWN_SEASON_LABEL } from "./card";
 import { FIRST_SHOWN, type Filters, isFiltered, MORE_SHOWN, withFilters } from "./filters";
 import {
@@ -68,7 +69,7 @@ export function resultsModel(matches: readonly SongRow[], filters: Filters): Res
 
 export type SongsModel = {
   filters: Filters;
-  slides: (Omit<BannerSlide, "address"> & { href: string })[];
+  slides: BannerSlide[];
   counts: SongCounts;
   seasons: SeasonOption[];
   organisations: string[];

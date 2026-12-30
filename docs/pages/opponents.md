@@ -9,13 +9,16 @@ The reader sees a banner (a slide a branch, the open one first), the `<h1>`, the
 
 ## A later portal
 
-The frame (`components/ui/portal-view.tsx`, `portal-error.tsx`), the address (`lib/portal-address.ts`) and the model (`lib/portal-model.ts`) are shared. A portal brings its words and only what differs (a `Portal` object, as in `lib/opponents/model.ts` and `lib/venues/model.ts`). The address names `q`, `sort`, `show` and `sport` are fixed: the filter panel reads them.
+The frame (`components/ui/portal/`), the address (`lib/portal/address.ts`), the filters (`filters.ts`, `rules.ts`) and the model (`model.ts`) are shared. A portal brings its words and only what differs (a `Portal` object, as in `lib/opponents/model.ts` and `lib/venues/model.ts`). The address names `q`, `sort`, `show` and `sport` are fixed: the filter panel reads them.
+
+**A new filter** (T149): its name in `address.ts` (names only: it is in every page's scripts), its object in `filters.ts`, its rule in `rules.ts` or the portal's model, and the portal lists it.
 
 ## Behaviour
 
 - The web server filters and sorts the whole lists (kept, D132), so only the cards on screen are sent.
 - A filter option's number is what it would leave with the other filters as they are. A branch change keeps the filters where they leave something there.
 - With more than the branch chosen, the address ends in `#results`, so a shared link opens at the list.
+- A list with one choice is not drawn.
 - Without scripts the options are links and a button sends the form.
 
 ## Data rules

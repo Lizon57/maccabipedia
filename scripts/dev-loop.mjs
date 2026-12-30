@@ -250,7 +250,7 @@ async function serve(runner, options, { frontendDir, backendDir, nextBin, pnpm, 
   const webEnv = {
     API_INTERNAL_URL: apiUrl,
     [BUILD_FOLDER_ENV]: buildFolder(webPort),
-    ...(sample && { PICTURES_URL: samplePicturesUrl(webPort) }),
+    ...(sample && { PICTURES_URL: samplePicturesUrl(webPort), SITE_URL: webUrl }),
   };
   let identity = expected;
 

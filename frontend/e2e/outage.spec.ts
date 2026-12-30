@@ -283,6 +283,21 @@ test.describe("the API stopped, hung, on another contract, or with new data", ()
     }
     expect((await get(unseen)).status).toBe(500);
   });
+
+  test("a portal whose answer failed says which list it is, in place of the site's card", async ({
+    page,
+  }) => {
+    await setMode("failing");
+    for (const [address, title] of [
+      ["/players", "השחקנים לא נטענו"],
+      ["/opponents", "היריבות לא נטענו"],
+    ] as const) {
+      await page.goto(`${web}${address}`);
+      await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+      await expect(page).toHaveTitle(`${title} | מכביפדיה`);
+      await expect(page.getByRole("link", { name: "נסו שוב" })).toBeVisible();
+    }
+  });
 });
 
 test.describe("a web server that starts while the API is down", () => {

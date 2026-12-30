@@ -3,6 +3,14 @@
 import type { PositionName, Sport } from "../api/types";
 import { POSITION_LABEL } from "../labels";
 import { SPORTS } from "../params";
+import {
+  firstValue,
+  isRepeated,
+  type QueryParams,
+  readDecade,
+  readOneOf,
+  readShown,
+} from "../query";
 
 export const TABS = ["squad", "leaders", "all"] as const;
 export type PlayersTab = (typeof TABS)[number];
@@ -43,19 +51,14 @@ export type PlayersAddress = {
   show?: number;
 };
 
-type Params = Readonly<Record<string, string | string[] | undefined>>;
-
 const POSITIONS = [...Object.keys(POSITION_LABEL), "none"] as PositionChoice[];
 
 /** The filters of an address's query (Next's `searchParams`). An unknown `sport` or `tab` opens
  * the default; the filters are read on the list's tab only. */
-export function parsePlayersAddress(params: Params): PlayersFilters {
-  const first = (name: string): string => {
-    const value = params[name];
-    return ((Array.isArray(value) ? value[0] : value) ?? "").trim();
-  };
-  const sport = SPORTS.find((known) => known === first("sport")) ?? "football";
-  const tab = TABS.find((known) => known === first("tab")) ?? "squad";
+export function parsePlayersAddress(params: QueryParams): PlayersFilters {
+  const first = (name: string) => firstValue(params, name);
+  const sport = readOneOf(SPORTS, first("sport")) ?? "football";
+  const tab = readOneOf(TABS, first("tab")) ?? "squad";
   const filters: PlayersFilters = {
     sport,
     tab,
@@ -69,9 +72,7 @@ export function parsePlayersAddress(params: Params): PlayersFilters {
   if (tab !== "all") return filters;
 
   const one = (name: string): string => {
-    const value = params[name];
-    // a repeated value is no one's choice
-    if (Array.isArray(value) && value.length > 1) filters.invalid = true;
+    if (isRepeated(params, name)) filters.invalid = true;
     return first(name);
   };
   const unknown = (name: "position" | "decade" | "sort") => {
@@ -81,23 +82,22 @@ export function parsePlayersAddress(params: Params): PlayersFilters {
   filters.q = one("q");
   const position = one("position");
   if (position !== "") {
-    const found = POSITIONS.find((known) => known === position);
-    if (found === undefined) unknown("position");
+    const found = readOneOf(POSITIONS, position);
+    if (found === null) unknown("position");
     else filters.position = found;
   }
   const decade = one("decade");
   if (decade !== "") {
-    if (/^(19|20)\d0$/.test(decade)) filters.decade = Number(decade);
-    else unknown("decade");
+    filters.decade = readDecade(decade);
+    if (filters.decade === null) unknown("decade");
   }
   const sort = one("sort");
   if (sort !== "") {
-    const found = SORTS.find((known) => known === sort);
-    if (found === undefined) unknown("sort");
+    const found = readOneOf(SORTS, sort);
+    if (found === null) unknown("sort");
     else filters.sort = found;
   }
-  const show = one("show");
-  if (/^\d{1,4}$/.test(show)) filters.show = Math.max(SHOWN_STEP, Number(show));
+  filters.show = readShown(one("show"), SHOWN_STEP);
   return filters;
 }
 

@@ -1,9 +1,10 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { Banner, type SlideView } from "./banner";
+import type { BannerSlide } from "@/lib/banner-slide";
+import { Banner } from "./banner";
 
-const slide = (key: string): SlideView => ({
+const slide = (key: string): BannerSlide => ({
   key,
   title: `כותרת ${key}`,
   text: "מילים",

@@ -2,18 +2,9 @@
 // photos are the wiki's squad photos (`lib/season/squad-photo.ts`, T141); the words are the chosen
 // design's, its numbers written by hand and counted again by `banner-numbers.test.ts`.
 import type { Sport } from "../api/types";
+import type { BannerSlide } from "../banner-slide";
 import { paths } from "../routes";
 import { squadBand } from "../season/squad-photo";
-
-export type PlayersSlide = {
-  key: string;
-  title: string;
-  text: string;
-  button: string;
-  href: string;
-  photo: { src: string; srcSet: string; focus: string; focusWide: string } | null;
-  credit: null;
-};
 
 type Spec = {
   sport: Sport;
@@ -61,7 +52,7 @@ const SPECS: readonly Spec[] = [
   },
 ];
 
-export function playersSlides(): PlayersSlide[] {
+export function playersSlides(): BannerSlide[] {
   return SPECS.map(({ sport, season, ...words }) => ({
     key: `${sport}-${season}`,
     ...words,

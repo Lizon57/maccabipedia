@@ -21,7 +21,12 @@ export type FilterGroup =
   /** A few choices, all in view. `label` null: they name themselves. */
   | { key: string; label: string | null; look: "options"; options: FilterOption[] }
   /** Many: one list, whose first entry lets go of the filter. */
-  | { key: string; label: string; look: "list"; options: { value: string; label: string }[] };
+  | {
+      key: string;
+      label: string | null;
+      look: "list";
+      options: { value: string; label: string }[];
+    };
 
 export type FilterPanelModel = {
   path: string;

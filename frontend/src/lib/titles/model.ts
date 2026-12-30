@@ -11,6 +11,7 @@ import type {
   SportTitles,
   TitlesPage,
 } from "@/lib/api/types";
+import type { BannerSlide } from "@/lib/banner-slide";
 import type { CrumbItem } from "@/lib/crumbs";
 import { formatNumber, hebrewDate, scoreText, shortDate } from "@/lib/format";
 import { resultText, SPORT_LABEL, titlesCountText, UNKNOWN } from "@/lib/labels";
@@ -69,18 +70,8 @@ function winsOf(page: TitlesPage, sport: Sport, cup: CupName): number {
     .reduce((sum, group) => sum + group.wins.length, 0);
 }
 
-export type TitlesSlide = {
-  key: string;
-  title: string;
-  text: string;
-  button: string;
-  href: string;
-  photo: Photo | null;
-  credit: null;
-};
-
 /** One slide a branch: its words with the branch's numbers, the button to its cabinet. */
-export function bannerSlides(page: TitlesPage): TitlesSlide[] {
+export function bannerSlides(page: TitlesPage): BannerSlide[] {
   const count = (sport: Sport) => sportOf(page, sport).count;
   const championships = winsOf(page, "volleyball", "plate");
   const cups = winsOf(page, "volleyball", "state_cup");
@@ -234,7 +225,7 @@ export function latestModel(page: TitlesPage): {
 // --- The portal ---
 
 export type TitlesModel = {
-  slides: TitlesSlide[];
+  slides: BannerSlide[];
   /** The kinds of cup the latest titles draw. */
   cups: CupName[];
   cards: SportCard[];

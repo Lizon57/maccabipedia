@@ -1,6 +1,6 @@
 # Pictures
 
-Our pictures are in outside storage (T53, D198): a private Cloudflare R2 bucket holds each once, and a small Worker (`scripts/pictures-worker.mjs`) serves and resizes them. Only the logo and the symbol stay in `frontend/public/`. The Cloudflare account is a temporary one for the proof of concept: a move changes settings only, never code.
+Our pictures are in outside storage (T53, D198): a private Cloudflare R2 bucket holds each once, and a small Worker (`scripts/pictures-worker.mjs`) serves and resizes them. Only the logo, the symbol and the two pictures below (T110) stay in `frontend/public/`. The Cloudflare account is a temporary one for the proof of concept: a move changes settings only, never code.
 
 ## Where things are
 
@@ -44,6 +44,17 @@ Player and squad photos come by `/sync-live-wiki`, which only the owner starts (
 - **Song stills (D136):** the first YouTube video's picture, made by `frontend/scripts/song-stills.mjs` (`pnpm pictures get` first, upload after). `lib/songs/same-stills.json` is by eye: videos that share one picture, the crowd photos per organisation, weak ones hidden (`null`). Nothing is asked of YouTube at page load. As WebP they would be only 15% lighter (T125).
 - **A new computer:** `frontend/.env.local` to see pictures; `r2.env` to upload, get, sync or deploy.
 - **A new account:** `get` with the old settings; then the new `r2.env`, `upload --send`, `deploy`, the new `PICTURES_URL`. Once by hand: the account's Workers address name, Images' free plan, an API token (Workers Scripts: Edit) for the deploy, deleted after.
+
+## Home-screen icon and shared link (T110)
+
+Both are drawn from `public/maccabi-symbol.svg`, as `app/icon.svg` and `app/favicon.ico` are; a changed one gets a new file name. The owner chose the yellow ground and the stands (2026-12-30).
+
+| File in `frontend/public/` | How it was drawn |
+|---|---|
+| `apple-touch-icon.png` | 180x180, the symbol 138px high on `--yellow-500` |
+| `maccabipedia-share.jpg` | 1200x630 JPEG: the bucket's `songs/banner/stands-2019.webp` under a dark blue shade from the bottom, with the symbol, the name and the line "ההיסטוריה של מכבי תל אביב" |
+
+The shared picture is not in the bucket: no page loads it, and it must work without `PICTURES_URL`.
 
 ## Sizes
 

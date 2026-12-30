@@ -3,6 +3,7 @@
 // address, so the filter box can be redesigned, or removed, alone.
 import type { SongKindName, Sport } from "@/lib/api/types";
 import { SPORTS } from "@/lib/params";
+import { firstValue, isRepeated, type QueryParams, readOneOf, readShown } from "@/lib/query";
 
 export const KINDS: readonly SongKindName[] = ["stands", "player", "studio", "championship"];
 
@@ -42,11 +43,8 @@ export type SongsAddress = {
   show?: number;
 };
 
-const NAMES = ["q", "kind", "sport", "season", "org", "show"] as const;
-type Params = Readonly<Record<string, string | string[] | undefined>>;
-
 /** The filters of an address's query (Next's `searchParams`). */
-export function parseFilters(params: Params): Filters {
+export function parseFilters(params: QueryParams): Filters {
   const filters: Filters = {
     q: "",
     kind: null,
@@ -56,31 +54,26 @@ export function parseFilters(params: Params): Filters {
     show: FIRST_SHOWN,
     invalid: false,
   };
-  const one = (name: (typeof NAMES)[number]): string => {
-    const value = params[name];
-    if (Array.isArray(value)) {
-      if (value.length > 1) filters.invalid = true; // a repeated value is no one's choice
-      return (value[0] ?? "").trim();
-    }
-    return (value ?? "").trim();
+  const one = (name: string): string => {
+    if (isRepeated(params, name)) filters.invalid = true; // a repeated value is no one's choice
+    return firstValue(params, name);
   };
   filters.q = one("q");
   const kind = one("kind");
   if (kind !== "") {
-    const found = KINDS.find((known) => known === kind);
-    if (found === undefined) filters.invalid = true;
+    const found = readOneOf(KINDS, kind);
+    if (found === null) filters.invalid = true;
     else filters.kind = found;
   }
   const sport = one("sport");
   if (sport !== "") {
-    const found = SPORTS.find((known) => known === sport);
-    if (found === undefined) filters.invalid = true;
+    const found = readOneOf(SPORTS, sport);
+    if (found === null) filters.invalid = true;
     else filters.sport = found;
   }
   filters.season = one("season") || null;
   filters.org = one("org") || null;
-  const show = one("show");
-  if (/^\d{1,4}$/.test(show)) filters.show = Math.max(FIRST_SHOWN, Number(show));
+  filters.show = readShown(one("show"), FIRST_SHOWN);
   return filters;
 }
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { OpponentRow } from "../api/types";
-import { type PortalAddress, parsePortalAddress } from "../portal-address";
+import type { PortalAddress } from "../portal/address";
+import { parsePortalAddress } from "../portal/filters";
 import { type OpponentLists, opponentsModel } from "./model";
 
 let id = 0;
@@ -70,7 +71,7 @@ const queryOf = (href: string) => decodeURIComponent(href.replaceAll("+", " "));
 describe("the filters", () => {
   it.each<[PortalAddress, string[]]>([
     [{}, ["הפועל", "באזל", "אשדוד", "גלאזגו"]],
-    [{ season: true }, ["הפועל"]],
+    [{ season: "now" }, ["הפועל"]],
     [{ kind: "league" }, ["הפועל"]],
     [{ kind: "cups" }, ["הפועל", "אשדוד"]], // the Toto cup and the super cup too
     [{ kind: "international" }, ["באזל", "גלאזגו"]],
@@ -136,7 +137,7 @@ describe("the panel", () => {
   });
 
   it("counts the filters without the search and the order, which clearing keeps", () => {
-    const { panel, chips } = modelOf({ q: "פועל", kind: "league", season: true, sort: "name" });
+    const { panel, chips } = modelOf({ q: "פועל", kind: "league", season: "now", sort: "name" });
     expect(panel.on).toBe(2);
     expect(panel.clearHref).toBe("/opponents?sort=name#results");
     expect(chips.map((chip) => chip.label)).toEqual(['"פועל"', "יריבות העונה", "ליגה"]);
