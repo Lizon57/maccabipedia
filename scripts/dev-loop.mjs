@@ -13,7 +13,14 @@ import {
   restartApi,
   snapshot,
 } from "./api-restart.mjs";
-import { BUILD_FOLDER_ENV, buildFolder } from "./build-folder.mjs";
+import {
+  BUILD_FOLDER_ENV,
+  buildFolder,
+  CHECK_API_PORT,
+  CHECK_WEB_PORT,
+  OWNER_API_PORT,
+  OWNER_WEB_PORT,
+} from "./build-folder.mjs";
 import { classify, expectedIdentity, isPortHeld, probeHealth } from "./health.mjs";
 import { inspectPort, pidHint, pnpmCommand, portMessage } from "./preflight.mjs";
 import { startService } from "./process-tree.mjs";
@@ -24,10 +31,10 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..
 
 export const USAGE = `Usage: pnpm dev [options]
 
-  --api-port <n>     API port (default 8000)
-  --web-port <n>     web port (default 3000)
+  --api-port <n>     API port (default ${OWNER_API_PORT}; ${CHECK_API_PORT} with a flag below)
+  --web-port <n>     web port (default ${OWNER_WEB_PORT}; ${CHECK_WEB_PORT} with a flag below)
   --low-memory       next build, then next start, instead of next dev
-                     (any web port but 3000 builds in .next-agents, beside the owner's site)
+                     (any web port but ${OWNER_WEB_PORT} builds in .next-agents, beside the owner's site)
   --sample           serve the test sample (backend/.sample, rebuilt at each start), not data/
   --then <script>    low-memory, wait until ready, run \`pnpm run <script>\` in frontend/
                      against both servers, stop both, exit with its code
@@ -67,8 +74,18 @@ export function parseCli(argv) {
   } catch (error) {
     throw new UsageError(error instanceof Error ? error.message : String(error));
   }
-  const apiPort = parsePort("--api-port", values["api-port"] ?? "8000");
-  const webPort = parsePort("--web-port", values["web-port"] ?? "3000");
+  const sample = values.sample === true;
+  const lowMemory = values["low-memory"] === true || values.then !== undefined;
+  // Only the plain loop is the owner's site: a check never waits for it nor builds in its folder.
+  const check = sample || lowMemory;
+  const apiPort = parsePort(
+    "--api-port",
+    values["api-port"] ?? String(check ? CHECK_API_PORT : OWNER_API_PORT),
+  );
+  const webPort = parsePort(
+    "--web-port",
+    values["web-port"] ?? String(check ? CHECK_WEB_PORT : OWNER_WEB_PORT),
+  );
   if (apiPort === webPort) throw new UsageError("--api-port and --web-port must differ");
   if (values.then !== undefined && values.then.trim() === "") {
     throw new UsageError("--then needs a script name, e.g. --then e2e");
@@ -77,9 +94,9 @@ export function parseCli(argv) {
     apiPort,
     webPort,
     help: values.help === true,
-    sample: values.sample === true,
+    sample,
     thenScript: values.then,
-    lowMemory: values["low-memory"] === true || values.then !== undefined,
+    lowMemory,
   };
 }
 

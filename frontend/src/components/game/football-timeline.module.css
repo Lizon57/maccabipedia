@@ -318,6 +318,24 @@
   }
 }
 
+/* Upright paper has room for about 650px and no scroll: the whole strip, smaller. */
+@media print {
+  .hint,
+  .fade {
+    display: none;
+  }
+
+  .scroll {
+    overflow: visible;
+  }
+}
+
+@media print and (width < 48rem) {
+  .strip {
+    zoom: calc(640 / (820 + var(--overflow)));
+  }
+}
+
 @container timeline (min-width: 956px) {
   .sides,
   .hint,

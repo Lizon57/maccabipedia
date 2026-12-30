@@ -8,7 +8,7 @@ From the **repo root**:
 
 | Command | Does |
 |---|---|
-| `pnpm dev [--api-port N] [--web-port N] [--low-memory] [--sample] [--then <script>]` | API and web together; any web port but 3000 builds in `.next-agents`, so it runs beside the owner's site; `--sample` serves the test sample; Ctrl+C stops both |
+| `pnpm dev [--api-port N] [--web-port N] [--low-memory] [--sample] [--then <script>]` | API and web together; any web port but 3000 builds in `.next-agents`, so it runs beside the owner's site; `--sample` serves the test sample; with a flag of the last three the ports are 8100 and 3100, plain 8000 and 3000; Ctrl+C stops both |
 | `pnpm dev --sample --then e2e` | Every browser test (Playwright, installed Chrome); `e2e:smoke` only the `@smoke` ones, `e2e:1of2` / `e2e:2of2` a half |
 | `pnpm dev --then speed` | Production build, about 22 pages on a simulated slow phone; fails over the limits of `frontend/scripts/page-limits.mjs`; about 2 minutes, run alone |
 | `pnpm dev --then season-size` | Every season page of the committed data under 40 KB gzipped, 6 to 9 s; after `mp-data build` |

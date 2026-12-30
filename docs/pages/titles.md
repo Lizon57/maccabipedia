@@ -19,7 +19,6 @@ Owner's choice, version 3 of the mockups (2026-12-27, D173). One answer, `GET /a
 - **The case** is white with blue shelves (D202): a shelf per competition, one cup per title, newest first, the season under it, each cup linking to its season page.
 - **On a phone** (under 48rem) each shelf is a closed line (cup, name, its latest season, the count) that opens it; from 48rem nothing folds. Back and forward keep what was opened (T108).
   - Without scripts and on paper every shelf is open with no sign: the closing is CSS alone, so nothing jumps as scripts start.
-  - **Trap:** paper is as narrow as a phone, so try on paper whatever folds by width.
 - **Five drawn cups** by kind: plate (championship), two-handled silver cup (State Cup), silver bowl (super cup), big-eared gold cup (international), small gold cup (anything else, so a new competition needs no work). Each cup is drawn once and reused, or the 58 basketball championships push the page over 40 KB.
 - **Promotions are not counted** here: the wiki's own numbers (football 73, basketball 126, volleyball 29) hold (D174). The season and player pages count them (D151). Volleyball's four are one line under the cups, linked, "ועוד 4 עליות ליגה, שאינן נספרות בתארים"; none, no line.
 - No links to the other cabinets (owner, 2026-12-28): the menu and the portal lead there.

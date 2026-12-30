@@ -53,6 +53,7 @@ After the squad; folds, no count. No table: no section; a season with no games s
 - **Phone:** columns are dropped, never sideways scroll.
 - **Headings:** "למשחקי מבחן" for test games, "לא העפילו" (and "העפילו" above) outside a league. The teams going down, season over or running, get a red line instead (D194), its words for screen readers only. Running season: nothing above.
 - **Unknown is "–"**, points never worked out; a withdrawn team keeps its row. Notes stand under the table, all of them.
+- **On paper** (T151): every column, under its full word.
 
 ## Leaders, "שיאנים" (T42, D143, D182)
 

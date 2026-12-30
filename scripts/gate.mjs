@@ -19,13 +19,12 @@ import {
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
+import { CHECK_API_PORT, CHECK_WEB_PORT } from "./build-folder.mjs";
 import { expectedIdentity, isPortHeld } from "./health.mjs";
 import { inspectPort, pnpmCommand, portMessage } from "./preflight.mjs";
 import { startService, stopTree } from "./process-tree.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const API_PORT = 8100;
-const WEB_PORT = 3100;
 const TAIL_LINES = 30;
 
 /** Docs, the agents' rules, every `CLAUDE.md` and the root `*.md` may change beside a run. */
@@ -192,8 +191,8 @@ export function gateEnv(env) {
 async function refusal() {
   const expected = expectedIdentity(REPO_ROOT);
   for (const [port, role] of [
-    [API_PORT, "api"],
-    [WEB_PORT, "web"],
+    [CHECK_API_PORT, "api"],
+    [CHECK_WEB_PORT, "web"],
   ]) {
     if (await isPortHeld(port)) {
       const holder = await inspectPort(port, role, expected);
@@ -280,14 +279,7 @@ async function main(argv) {
   const uv = (...uvArgs) => ["uv", ["run", ...uvArgs], "backend"];
   const devLoop = (...loopArgs) => [
     process.execPath,
-    [
-      path.join(REPO_ROOT, "scripts", "dev-loop.mjs"),
-      "--api-port",
-      String(API_PORT),
-      "--web-port",
-      String(WEB_PORT),
-      ...loopArgs,
-    ],
+    [path.join(REPO_ROOT, "scripts", "dev-loop.mjs"), ...loopArgs],
     ".",
   ];
 

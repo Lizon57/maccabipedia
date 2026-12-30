@@ -23,6 +23,12 @@ Built in `lib/game/model.ts`, drawn by `components/game/boxscore.tsx`. The team 
 - **Volleyball:** the golden set never changes the sets count; its cell says who won (D96). "מטעויות היריבה" is `total_points` minus the players' points, hidden below 0 or with points missing.
 - **Coaches card ("מאמנים", T64):** a game with no lineup still has its known coach and periods in the API. After the other parts the card lists, for each team with a known coach and no table drawn on the page, team and coach (plain text; an unknown or placeholder coach has no line, none at all no card). It asks which tables the sport's own model drew, not the player count: basketball draws none when no stat is known. Where a table shows, the coach stays in its heading.
 
+## On paper (T151)
+
+- Both teams, one under the other, each under its name; no tab list.
+- The football timeline is shrunk whole, with no scroll hint.
+- A team's total row prints once; section titles stay with what follows.
+
 ## Footnotes (T103)
 
 Sample notes: each team's coach and second named player (`shell.md`).

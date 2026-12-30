@@ -25,9 +25,16 @@
   line-height: var(--line-reading);
 }
 
-/* The tabs name the team below 48rem; without scripts there are none. */
-@media (width < 48rem) and (scripting: enabled) {
+/* The tabs name the team below 48rem; without scripts, and on paper, there are none. */
+@media screen and (width < 48rem) and (scripting: enabled) {
   .tabbed {
     display: none;
+  }
+}
+
+/* Never the last line of a sheet, away from its table. */
+@media print {
+  .heading {
+    break-after: avoid;
   }
 }

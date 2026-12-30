@@ -4,3 +4,18 @@
   gap: var(--section-gap);
   padding-block: var(--sections-start, var(--section-gap)) var(--space-7);
 }
+
+/* On paper a plain block: a flex column does not grow by the head that a table repeats on a new
+   sheet, so the next section would cover the table's last row. */
+@media print {
+  .sections {
+    display: block;
+    padding-block-end: 0;
+  }
+
+  /* After each, not before: a section hidden at this width then leaves no gap. `:nth-child(n)` is
+     every child, stronger than a block's own `margin: 0` (the disclaimer) in any order (D133). */
+  .sections > :nth-child(n) {
+    margin-block-end: var(--section-gap);
+  }
+}

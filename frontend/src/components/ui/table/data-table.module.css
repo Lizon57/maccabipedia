@@ -249,6 +249,20 @@
     position: static;
   }
 
+  .table .sticky {
+    position: static;
+  }
+
+  /* A total row prints once, after the last row: as a footer it comes back on every sheet, and the
+     last one covers what follows the table. */
+  .table tfoot {
+    display: table-row-group;
+  }
+
+  .table tr {
+    break-inside: avoid;
+  }
+
   .deferred {
     content-visibility: visible;
   }

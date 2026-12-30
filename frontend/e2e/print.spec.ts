@@ -4,6 +4,9 @@ import { onScreen, open, wheel } from "./sound";
 
 const SEASON = SAMPLE.double;
 
+/** An upright A4 sheet between its margins: narrower than 48rem, so the phone's rules reach it. */
+const PAPER = 718;
+
 test.describe("on paper", () => {
   test("the header is whole, not slim, though the page was scrolled", async ({ browser }) => {
     const { page, close } = await onScreen(browser, 1280);
@@ -97,7 +100,7 @@ test.describe("on paper", () => {
   test("a trophy cabinet prints every cup and season, though paper is as narrow as a phone's lines", async ({
     browser,
   }) => {
-    const { page, close } = await onScreen(browser, 718);
+    const { page, close } = await onScreen(browser, PAPER);
     try {
       await open(page, paths.cabinet("basketball"));
       const links = page.locator("main section[data-closed] li a");
@@ -126,6 +129,80 @@ test.describe("on paper", () => {
         page.locator('section[aria-labelledby="squad-heading"] > :first-child svg'),
       ).toBeHidden();
       await expect(page.getByRole("navigation", { name: "תוכן עניינים" })).toBeHidden();
+    } finally {
+      await close();
+    }
+  });
+
+  for (const [sport, game] of [
+    ["football", SAMPLE.fullGame],
+    ["basketball", SAMPLE.threeDigitGame],
+    ["volleyball", SAMPLE.volleyballGame],
+  ] as const) {
+    test(`a ${sport} game prints both teams, each with its name`, async ({ browser }) => {
+      const { page, close } = await onScreen(browser, PAPER);
+      try {
+        await open(page, await game());
+        // By attribute, not by role: it is hidden on paper, and its neighbour is still found by it.
+        const tabs = page.locator('[role="tablist"][aria-label="בחירת קבוצה"]');
+        const names = await tabs.getByRole("tab").allInnerTexts();
+        expect(names).toHaveLength(2);
+        const teams = tabs.locator("xpath=following-sibling::div/div");
+        await expect(teams.filter({ visible: true })).toHaveCount(1);
+        await page.emulateMedia({ media: "print" });
+        await expect(tabs).toBeHidden();
+        for (const [i, name] of names.entries()) {
+          await expect(teams.nth(i).getByText(name, { exact: true })).toBeVisible();
+          await expect(teams.nth(i).getByRole("table")).toBeVisible();
+        }
+      } finally {
+        await close();
+      }
+    });
+  }
+
+  test("a football game's timeline prints whole, with nothing to scroll", async ({ browser }) => {
+    const { page, close } = await onScreen(browser, PAPER);
+    try {
+      await open(page, await SAMPLE.fullGame());
+      const strip = page.getByRole("region", { name: /^ציר הזמן של המשחק/ });
+      const hidden = () => strip.evaluate((el) => el.scrollWidth - el.clientWidth);
+      expect(await hidden()).toBeGreaterThan(0);
+      await page.emulateMedia({ media: "print" });
+      expect(await hidden()).toBeLessThanOrEqual(0);
+      await expect(page.getByText("גללו הצידה לכל המשחק")).toBeHidden();
+    } finally {
+      await close();
+    }
+  });
+
+  test("a team's total row prints once, at the table's end", async ({ browser }) => {
+    const { page, close } = await onScreen(browser, PAPER);
+    try {
+      await open(page, await SAMPLE.threeDigitGame());
+      await page.emulateMedia({ media: "print" });
+      // A footer group is drawn again on every sheet, the last one over what follows the table.
+      const total = page.locator("main tfoot").first();
+      await expect(total).toHaveCSS("display", "table-row-group");
+    } finally {
+      await close();
+    }
+  });
+
+  test("a season's table prints every column under its full word", async ({ browser }) => {
+    const { page, close } = await onScreen(browser, PAPER);
+    try {
+      await open(page, SEASON);
+      const heads = page.locator('section[aria-labelledby="tables-heading"] table').first();
+      const ratio = heads.getByRole("columnheader", { name: "שערים" });
+      await expect(ratio).toBeHidden();
+      await page.emulateMedia({ media: "print" });
+      await expect(ratio).toBeVisible();
+      const columns = heads.locator("thead tr:last-child th");
+      await expect(columns.filter({ visible: true })).toHaveCount(await columns.count());
+      expect(
+        await heads.evaluate((el) => el.scrollWidth <= (el.parentElement?.clientWidth ?? 0)),
+      ).toBe(true);
     } finally {
       await close();
     }

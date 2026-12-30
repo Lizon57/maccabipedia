@@ -13,6 +13,19 @@ describe("parseCli", () => {
     });
   });
 
+  it("plain is the owner's site; any check takes the other ports, unless told", () => {
+    const ports = (...argv) => {
+      const { apiPort, webPort } = parseCli(argv);
+      return [apiPort, webPort];
+    };
+    expect(ports()).toEqual([8000, 3000]);
+    expect(ports("--low-memory")).toEqual([8100, 3100]);
+    expect(ports("--sample")).toEqual([8100, 3100]);
+    expect(ports("--then", "speed")).toEqual([8100, 3100]);
+    expect(ports("--sample", "--web-port", "3000")).toEqual([8100, 3000]);
+    expect(ports("--low-memory", "--api-port", "8000")).toEqual([8000, 3100]);
+  });
+
   it("--then implies low-memory", () => {
     expect(parseCli(["--then", "e2e"])).toMatchObject({ thenScript: "e2e", lowMemory: true });
   });

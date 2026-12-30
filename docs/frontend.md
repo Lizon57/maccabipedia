@@ -71,8 +71,7 @@ Set in `next.config.ts`, not for `/api/*`.
 - **Banner shade from 48rem:** the portals keep it dense to the end of the words' column (`--band-*-wide`, `banner.module.css`); the stops are lengths that equal the percentages again at 1280. The cabinets keep the band's own. A portal with a narrower column sets `--banner-say-wide`, `--banner-soft-wide`, `--banner-clear-wide`.
 - **Photos (T125):** three widths by `bannerPicture`; a phone is told 80vw, so pixel ratio 3 takes the 1080 (half the 1280's weight, no difference seen). A banner fetches the photo on screen and, once the page has loaded, the next.
 - **A long list's photos under a banner use `ui/late-photo`** (T114), never `loading="lazy"` alone: it starts at once, looks far ahead and held up the banner (measured: `pictures.md`).
-- **Photo focus:** `focus`, and `focusWide` from 48rem (`photo-band`). **Swipe** (`lib/swipe.ts`): `touch-action: pan-y pinch-zoom` on the banner leaves scrolling and zoom to the browser.
-- **Hero art (D88):** one drawing per sport for every hero, shown whole (`meet`, never cropped); landscape or portrait by the art box's own shape (container query), so the court stays readable in a short phone hero.
+- **Hero art (D88):** one drawing per sport for every hero, shown whole (`meet`, never cropped); landscape or portrait by the art box's own shape.
 
 ## Opponent page blocks (T19)
 
@@ -89,9 +88,16 @@ Set in `next.config.ts`, not for `/api/*`.
 
 - **`DataTable deferred`** (with `tall`, many rows): a long table is laid out only when near the screen, the opponent page's cost. `content-visibility: auto` sits on a **wrapper round the scroll region, never on the scroller**: a skipped scroller forgets its place. The wrapper stays when the row count crosses the limit (`deferred={false}`), so React keeps the region and its place.
 - **`fitsFrom16rem`** hides the hint from the first paint in a box of 16rem or more; only for a table that never needs more (the season's, measured). Else the table moves when scripts run.
-- Trap: a full-page capture shows a deferred table empty. A deferred table is measured only when it nears the screen, so print hides its scroll hint (`.wrap > .hint`).
+- Trap: a full-page capture shows a deferred table empty.
 - **Reading `scrollWidth` in an effect while a page hydrates** forces a layout, about 160 ms on opponent pages (T94, D175): `use-fits.ts` waits for the `ResizeObserver`'s first callback instead.
 - **The script:** React and Next are about 130 of the 150 KB on every page, our code 12 KB plus 0.3 to 9 of the page's own. `content-visibility` on page sections did not help.
+
+## Paper (T151)
+
+The rule: `css.md`.
+
+- **Trap:** Chrome draws a `<tfoot>` again on every sheet: on paper it is a plain row group.
+- **Trap:** a flex column does not grow by a table head repeated on a new sheet, and the next section covers the last row: the page's sections are a plain block on paper.
 
 ## Toast and footnotes (T103)
 

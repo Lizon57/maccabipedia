@@ -293,6 +293,8 @@ html:has(.panel:popover-open) {
   .panel:popover-open {
     position: static;
     display: block;
+    break-inside: avoid;
+    break-after: avoid; /* it explains what follows */
     inline-size: auto;
     max-inline-size: none;
     overflow: visible;

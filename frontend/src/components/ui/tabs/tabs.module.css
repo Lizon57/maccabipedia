@@ -52,6 +52,20 @@
   }
 }
 
+/* Paper is narrower than 48rem, and nothing opens a tab on it: the "wide-" layouts print every
+   panel, one under the other there (T151). */
+@media print {
+  .wide-columns .list,
+  .wide-stacked .list {
+    display: none;
+  }
+
+  .wide-columns .panel[hidden],
+  .wide-stacked .panel[hidden] {
+    display: block;
+  }
+}
+
 /* Last, so it wins over the list's `display`. */
 @media (scripting: none) {
   .tabs .list {

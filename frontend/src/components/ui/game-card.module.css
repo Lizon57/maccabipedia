@@ -113,3 +113,10 @@
   font-size: var(--text-small);
   font-weight: var(--weight-regular);
 }
+
+/* A card cut between two sheets loses a team and its score. */
+@media print {
+  .card {
+    break-inside: avoid;
+  }
+}

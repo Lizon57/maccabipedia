@@ -124,7 +124,7 @@
 }
 
 .full {
-  /* Read at every width, seen from 48rem: the short word stands for it below. */
+  /* Read at every width, seen from 48rem and on paper: the short word stands for it below. */
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
@@ -141,13 +141,14 @@
   font-size: var(--text-small);
 }
 
-@media (width < 48rem) {
+@media screen and (width < 48rem) {
   .phone-hidden {
     display: none;
   }
 }
 
-@media (min-width: 48rem) {
+/* On paper too, narrower as it is: every column, under its full word. */
+@media (min-width: 48rem), print {
   .block {
     --cell-pad: var(--space-3);
     --numbers-share: 66%;

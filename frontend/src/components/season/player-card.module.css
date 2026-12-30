@@ -116,3 +116,9 @@
     block-size: 19px;
   }
 }
+
+@media print {
+  .card {
+    break-inside: avoid;
+  }
+}

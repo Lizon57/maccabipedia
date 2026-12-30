@@ -178,3 +178,17 @@
 .content[hidden] {
   display: none;
 }
+
+/* On paper a bar is not cut between two sheets and stays with what comes right after it; a card that
+   fits a sheet is not cut either (the timeline). */
+@media print {
+  .panel {
+    break-inside: avoid;
+  }
+
+  .title,
+  .bar-row {
+    break-inside: avoid;
+    break-after: avoid;
+  }
+}
