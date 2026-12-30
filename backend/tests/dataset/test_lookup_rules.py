@@ -7,6 +7,7 @@ from typing import Any
 import pytest
 
 from maccabipedia.dataset import build
+from maccabipedia.dataset.report import BuildError
 from maccabipedia.dataset.tables import competitions, teams, venues
 from maccabipedia.dataset.tables.common import Lookup
 from maccabipedia.domain.enums import Sport
@@ -93,9 +94,9 @@ def test_a_game_with_an_unknown_competition_is_left_out_by_a_dry_run(data_dir: P
     add_raw_file(
         data_dir, "games/f_games/1976-77.json", "Football_Games", "football", rows, season="1976/77"
     )
-    with pytest.raises(build.BuildError, match="has no row in the competitions lookup"):
+    with pytest.raises(BuildError, match="has no row in the competitions lookup"):
         build.build(data_dir)
-    with pytest.raises(build.BuildError):
+    with pytest.raises(BuildError):
         build.run(data_dir, dry_run=True)
     lines = (data_dir / "refusals.txt").read_text(encoding="utf-8").splitlines()
     mine = [line.split("\t") for line in lines if f"\t{page_id}\t" in line]
@@ -120,9 +121,9 @@ def test_a_volleyball_national_league_game_with_no_row_is_refused_and_listed(
         rows,
         season="1976/77",
     )
-    with pytest.raises(build.BuildError, match="has no row in the competitions lookup"):
+    with pytest.raises(BuildError, match="has no row in the competitions lookup"):
         build.build(data_dir)
-    with pytest.raises(build.BuildError):
+    with pytest.raises(BuildError):
         build.run(data_dir, dry_run=True)
     lines = (data_dir / "refusals.txt").read_text(encoding="utf-8").splitlines()
     mine = [line.split("\t") for line in lines if f"\t{page_id}\t" in line]
@@ -134,7 +135,7 @@ def test_a_volleyball_national_league_game_with_no_row_is_refused_and_listed(
 # --- Volleyball venues: the name is in CurrentName ----------------------------------------------
 
 
-def stadium_rows() -> list[dict[str, Any]]:
+def venue_rows() -> list[dict[str, Any]]:
     return [
         {"CurrentName": "מכבי הישן", "OriginalName": None, "_pageID": 1},
         {"CurrentName": None, "OriginalName": None, "_pageID": 2},
@@ -144,12 +145,12 @@ def stadium_rows() -> list[dict[str, Any]]:
 
 
 def test_volleyball_venues_are_found_by_current_name() -> None:
-    lookup = venues.lookup(Sport.VOLLEYBALL, stadium_rows())
+    lookup = venues.lookup(Sport.VOLLEYBALL, venue_rows())
     row = lookup.unique(match_key("מכבי הישן"))
     assert row is not None
     assert row["_pageID"] == 1
     assert lookup.unique(match_key("אולם כפול")) is None  # two rows: ambiguous, so not used
-    assert Lookup(stadium_rows()).unique(match_key("מכבי הישן")) is None  # today: no match
+    assert Lookup(venue_rows()).unique(match_key("מכבי הישן")) is None  # today: no match
 
 
 def test_volleyball_lookup_name_beats_the_games_value() -> None:
@@ -201,9 +202,9 @@ def test_a_title_entry_with_a_bad_flag_lookup_row_is_refused_and_keeps_no_compet
         entries,
         season="1993/94",
     )
-    with pytest.raises(build.BuildError, match="Official is not 0 or 1"):
+    with pytest.raises(BuildError, match="Official is not 0 or 1"):
         build.build(data_dir)
-    with pytest.raises(build.BuildError):
+    with pytest.raises(BuildError):
         build.run(data_dir, dry_run=True)
     names = {c["name"] for c in read_static(data_dir, "football/competitions.json")}
     assert "גביע המלחמה" not in names

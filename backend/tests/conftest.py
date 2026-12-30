@@ -10,6 +10,7 @@ import pytest
 
 from maccabipedia.api.store.store import Store, load_store
 from maccabipedia.dataset import build
+from maccabipedia.dataset.report import BuildReport
 from maccabipedia.paths import DATA_DIR_VARIABLE
 from tests.dataset.helpers import copy_fixture
 from tests.sample import build_sample
@@ -20,7 +21,7 @@ class Built:
     """The raw fixture built once: the data folder and the build's report."""
 
     path: Path
-    report: build.BuildReport
+    report: BuildReport
 
 
 def digest_files(folder: Path) -> dict[str, str]:

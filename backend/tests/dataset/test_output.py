@@ -13,7 +13,8 @@ from typing import Any
 import pytest
 
 from maccabipedia.api.store.store import load_store
-from maccabipedia.dataset import build, output, validate
+from maccabipedia.dataset import build, fall_checks, output, validate
+from maccabipedia.dataset.report import BuildError, BuildReport
 from maccabipedia.falls import HALF, compare
 from maccabipedia.static_files import CheckError
 from tests.dataset.helpers import FIXTURE_DATA, replace_rows
@@ -88,7 +89,7 @@ def staged(staged_master: Staged, tmp_path: Path) -> Staged:
     return data_dir, before, reference
 
 
-def rebuild_reaches_the_reference(data_dir: Path, reference: dict[str, bytes]) -> build.BuildReport:
+def rebuild_reaches_the_reference(data_dir: Path, reference: dict[str, bytes]) -> BuildReport:
     report = build.build(data_dir)
     assert tree(data_dir) == reference
     assert folders(data_dir) == {"raw", "static", "ids.json"}
@@ -309,7 +310,7 @@ def test_a_fall_stops_the_build_before_the_swap(
 ) -> None:
     data_dir, before, _ = staged
     fake_counts(monkeypatch, new=1, old=4)
-    with pytest.raises(build.BuildError, match="--accept-fall") as caught:
+    with pytest.raises(BuildError, match="--accept-fall") as caught:
         build.build(data_dir)
     assert "basketball captains: 1 seasons (was 4)" in str(caught.value)
     assert tree(data_dir) == before
@@ -344,7 +345,7 @@ def test_a_season_table_left_with_no_file_stops_the_build(data_dir: Path) -> Non
     manifest["row_counts"]["volleyball/player_lines/1976-77.json"] = 3  # the last build had them
     path.write_text(json.dumps(manifest), encoding="utf-8")
     before = tree(data_dir)
-    with pytest.raises(build.BuildError, match="volleyball player_lines: no file at all"):
+    with pytest.raises(BuildError, match="volleyball player_lines: no file at all"):
         build.build(data_dir)
     assert tree(data_dir) == before
 
@@ -382,7 +383,7 @@ def test_a_game_lost_in_a_season_stops_the_build_before_the_swap(staged: Staged)
     season = Path(key).stem
     edit_old_counts(data_dir, {key: rows + 1})
     before = tree(data_dir)
-    with pytest.raises(build.BuildError) as caught:
+    with pytest.raises(BuildError) as caught:
         build.build(data_dir)
     assert f"fell: football {season}: {rows} games (was {rows + 1})" in str(caught.value)
     assert "--accept-fall" in str(caught.value)
@@ -396,7 +397,7 @@ def test_a_season_gone_from_games_or_lineups_is_named_together(staged: Staged) -
         data_dir,
         {"basketball/games/1999-00.json": 7, "volleyball/lineups/1999-00.json": 5},
     )
-    with pytest.raises(build.BuildError) as caught:
+    with pytest.raises(BuildError) as caught:
         build.build(data_dir)
     text = str(caught.value)
     assert "fell: basketball 1999-00: gone (was 7 games)" in text
@@ -414,7 +415,7 @@ def test_lineups_keep_ninety_percent_and_games_keep_all(tmp_path: Path) -> None:
         "football/events/2000-01.json": 99,  # its rows are not counted, only that there are files
     }
     (static / "manifest.json").write_text(json.dumps({"row_counts": old}), encoding="utf-8")
-    report = build.BuildReport(
+    report = BuildReport(
         row_counts={
             "football/games/2000-01.json": 29,
             "football/lineups/2000-01.json": 18,  # 90%: kept, a note
@@ -423,7 +424,7 @@ def test_lineups_keep_ninety_percent_and_games_keep_all(tmp_path: Path) -> None:
             "football/events/2000-01.json": 1,
         }
     )
-    assert build._data_falls(static, static, report) == [
+    assert fall_checks.data_falls(static, static, report) == [
         "football 2000-01: 29 games (was 30)",
         "football 2001-02: 17 lineups (was 20)",
     ]
@@ -458,8 +459,8 @@ def test_items_keep_ninety_percent_per_sport_and_kind_and_a_small_kind_may_not_v
             "basketball": {"ticket": 17},  # under 90%: a fall; the posters are gone: a fall
         },
     )
-    report = build.BuildReport()
-    assert build._data_falls(static, new, report) == [
+    report = BuildReport()
+    assert fall_checks.data_falls(static, new, report) == [
         "basketball poster: gone (was 21 items)",
         "basketball ticket: 17 items (was 20)",
     ]
@@ -468,7 +469,7 @@ def test_items_keep_ninety_percent_per_sport_and_kind_and_a_small_kind_may_not_v
         "smaller than the last build: football poster: 2 items (was 3)",
     ]
     gone = _items_folder(tmp_path / "gone", {"football": {"ticket": 100, "poster": 3}})
-    assert build._data_falls(static, gone, build.BuildReport()) == [
+    assert fall_checks.data_falls(static, gone, BuildReport()) == [
         "basketball poster: gone (was 21 items)",
         "basketball ticket: gone (was 20 items)",
         "football scarf: gone (was 1 items)",

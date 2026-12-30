@@ -15,8 +15,6 @@ any, because a damaged file only causes misleading follow-on problems. A **dry r
 in ``refusals.txt`` (``refusals.py``).
 """
 
-import hashlib
-import json
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import partial
@@ -27,6 +25,7 @@ from pydantic import BaseModel
 from maccabipedia.cargo import config as cargo_config
 from maccabipedia.cargo import sources
 from maccabipedia.dataset import output, pages, validate
+from maccabipedia.dataset.fall_checks import check_falls
 from maccabipedia.dataset.ids import (
     IdRegistry,
     competition_key,
@@ -35,7 +34,9 @@ from maccabipedia.dataset.ids import (
     team_key,
     venue_key,
 )
+from maccabipedia.dataset.raw_data import read_raw
 from maccabipedia.dataset.refusals import Refusal, Refusals, write_refusals
+from maccabipedia.dataset.report import BuildError, BuildReport
 from maccabipedia.dataset.tables import (
     achievements,
     albums,
@@ -60,136 +61,21 @@ from maccabipedia.dataset.tables.common import (
     Lookups,
     RawFile,
     Row,
-    page_id_of,
-    unescape_row,
 )
 from maccabipedia.dataset.tables.game_rows import DecodedGame
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.season_slug import season_slug
-from maccabipedia.falls import ANY_LOSS, HALF, NINETY, compare
 from maccabipedia.static_files import FORMAT_VERSION, CheckError
 from maccabipedia.tables import (
     ACHIEVEMENTS,
     COMPETITIONS,
     GAMES,
-    LINEUPS,
     SEASONS,
-    TABLES,
     TEAMS,
     VENUES,
     file_name,
 )
 from maccabipedia.text.names import match_key
-
-
-class BuildError(Exception):
-    """The build found problems; ``problems`` lists them all."""
-
-    def __init__(self, problems: Sequence[str]) -> None:
-        self.problems = list(problems)
-        shown = "\n".join(f"  {problem}" for problem in self.problems[:100])
-        more = len(self.problems) - 100
-        suffix = f"\n  ... and {more} more" if more > 0 else ""
-        super().__init__(f"build failed with {len(self.problems)} problem(s):\n{shown}{suffix}")
-
-
-@dataclass
-class BuildReport:
-    row_counts: dict[str, int] = field(default_factory=dict)
-    result_checks_skipped: int = 0
-    warnings: list[str] = field(default_factory=list)
-    refusals: list[Refusal] = field(default_factory=list)  # every refusal and warning
-    season_lines: list[str] = field(default_factory=list)  # seasons with captains / staff
-    check_summary: str = ""  # the check's one line, when it passed
-    notes: list[str] = field(default_factory=list)  # lines that are no warning: what was compared
-    page_lines: list[str] = field(default_factory=list)  # pages gone and new IDs, printed last
-
-
-def _sha256(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
-
-
-@dataclass
-class RawData:
-    """Everything the raw manifest lists, read once."""
-
-    files: list[RawFile]  # the files that belong to a sport
-    manifest_sha: str
-    dropped: set[int]  # the `_pageID` of every row left out
-    shared: dict[str, dict[str, list[Row]]]  # the shared sources: table -> file stem -> rows
-
-
-def _known_tables() -> set[str]:
-    """Every `table` the raw manifest may list: the sports' Cargo tables and the sources'."""
-    return {*(table for sport in cargo_config.SPORTS for table in sport.tables), *sources.tables()}
-
-
-def read_raw(data_dir: Path, refusals: list[Refusal]) -> RawData:
-    """Read every file the raw manifest lists: check its hash and row count, decode its strings.
-
-    A problem is appended to ``refusals`` (stage ``read``): a file with a wrong hash or count is
-    still read, a row whose strings cannot be decoded is left out. A table that no sport and no
-    source describes is refused, and so is a file of ``sources.SOURCES`` the manifest does not
-    list. The rows of the shared sources (the sports together: season tables T78, items T57,
-    albums T51) are kept apart, so ``RawFile.sport`` is always a sport.
-    """
-    cargo = data_dir / "raw" / "cargo"
-    manifest_bytes = (cargo / "manifest.json").read_bytes()
-    manifest = json.loads(manifest_bytes)
-    raw = RawData([], _sha256(manifest_bytes), set(), {})
-    known, shared = _known_tables(), sources.shared_tables()
-
-    def refuse(table: str, page_id: int | None, page_name: str, value: str) -> None:
-        refusals.append(Refusal("refusal", "read", table, page_id, page_name, value))
-
-    for entry in manifest["files"]:
-        path = cargo / entry["path"]
-        data = path.read_bytes()
-        table = entry["table"]
-        if table not in known:
-            refuse(table, None, "", f"{entry['path']}: table {table!r} is described by no source")
-        if _sha256(data) != entry["sha256"]:
-            refuse(table, None, "", f"{entry['path']}: sha256 differs from the raw manifest")
-        raw_rows = json.loads(data)
-        if len(raw_rows) != entry["rows"]:
-            refuse(
-                table,
-                None,
-                "",
-                f"{entry['path']}: {len(raw_rows)} rows, manifest says {entry['rows']}",
-            )
-        rows: list[Row] = []
-        for raw_row in raw_rows:
-            try:
-                rows.append(unescape_row(raw_row))  # every string is decoded here, once (D45)
-            except ValueError as error:
-                page_id = page_id_of(raw_row)
-                if page_id is not None:
-                    raw.dropped.add(page_id)
-                name = raw_row.get("_pageName")
-                refuse(
-                    table,
-                    page_id,
-                    name if isinstance(name, str) else "",
-                    f"{table} {raw_row.get('_pageID')}: {error}",
-                )
-        if table in shared and entry["sport"] is not None:
-            refuse(table, None, "", f"{entry['path']}: a shared source's file has a sport")
-        if entry["sport"] is None:
-            if table in shared:
-                by_file = raw.shared.setdefault(table, {})
-                by_file.setdefault(Path(entry["path"]).stem, []).extend(rows)
-            elif table in known:
-                refuse(table, None, "", f"{entry['path']}: no sport, and not a shared source")
-            continue
-        raw.files.append(RawFile(table, Sport(entry["sport"]), entry["season"], rows))
-    listed = {entry["path"]: entry["table"] for entry in manifest["files"]}
-    for path, table in sources.required_files():
-        if path not in listed:
-            refuse(table, None, "", f"the raw manifest has no file {path}")
-        elif listed[path] != table:
-            refuse(table, None, "", f"{path}: listed as table {listed[path]!r}, not {table!r}")
-    return raw
 
 
 @dataclass
@@ -389,16 +275,16 @@ def _read_lookups(raw_files: Sequence[RawFile], problems: list[str]) -> dict[Spo
     """Each sport's opponents, venues and competitions; a sport with a table missing is left out."""
     lookups: dict[Sport, Lookups] = {}
     for sport, config in WIKI_TABLES.items():
-        opp_table, std_table, comp_table = config.lookup_tables
+        opponent_table, venue_table, competition_table = config.lookup_tables
         by_table = {f.table: f for f in raw_files if f.sport == sport and f.season is None}
-        missing = [t for t in (opp_table, std_table, comp_table) if t not in by_table]
+        missing = [t for t in (opponent_table, venue_table, competition_table) if t not in by_table]
         if missing:
             problems.append(f"{sport.value}: lookup tables missing from the manifest: {missing}")
             continue
         lookups[sport] = Lookups(
-            opponents=Lookup(by_table[opp_table].rows),
-            venues=venues.lookup(sport, by_table[std_table].rows),
-            competitions=Lookup(by_table[comp_table].rows),
+            opponents=Lookup(by_table[opponent_table].rows),
+            venues=venues.lookup(sport, by_table[venue_table].rows),
+            competitions=Lookup(by_table[competition_table].rows),
         )
     return lookups
 
@@ -519,7 +405,7 @@ def _write_checked(
                 raise
             for problem in error.problems:
                 report.refusals.append(Refusal("refusal", "check", "static", None, "", problem))
-        _check_falls(static, new, report, dry_run, accept_fall)
+        check_falls(static, new, report, dry_run, accept_fall)
         report.page_lines = [
             *pages.gone_lines(static, new),
             *pages.new_id_lines(registry.added),
@@ -659,113 +545,6 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
     registry, outputs = _ids_and_models(data_dir, drafts, venue_details, stages, parts)
     _write_checked(data_dir, outputs, registry, raw.manifest_sha, report, dry_run, accept_fall)
     return report
-
-
-def _season_counts(static: Path) -> dict[str, int] | None:
-    """The folder's season page counts, or None when it is missing or unreadable."""
-    try:
-        return output.season_counts(static) if static.exists() else None
-    except OSError, ValueError, KeyError, TypeError:
-        return None
-
-
-SMALL_KIND = 10  # items: under this many in a kind, only losing all of it is a fall
-
-
-def _item_falls(static: Path, new: Path, report: BuildReport) -> list[str]:
-    """Each sport's items per kind against the data being replaced (T57): a kind of 10 or more
-    keeps 90%, a smaller one falls only when all of it is gone (a scan deleted on the wiki is
-    routine; a whole kind gone is a short answer)."""
-    before, now = output.item_counts(static), output.item_counts(new)
-    big = {name: rows for name, rows in before.items() if rows >= SMALL_KIND}
-    small = {name: rows for name, rows in before.items() if rows < SMALL_KIND}
-    lines: list[str] = []
-    for old, keep in ((big, NINETY), (small, 1)):
-        falls, notes = compare(old, now, keep, "items")
-        lines.extend(falls)
-        report.notes.extend(f"smaller than the last build: {line}" for line in notes)
-    return sorted(lines)
-
-
-def _album_falls(static: Path, new: Path, report: BuildReport) -> list[str]:
-    """Each kind of album against the data being replaced (T51), over the three sports: the people
-    who have a number and the files they add up to must keep 90%. A category prefix renamed on the
-    wiki, or a short answer, would empty a kind without a word."""
-    falls, notes = compare(output.album_counts(static), output.album_counts(new), NINETY, "albums")
-    report.notes.extend(f"smaller than the last build: {line}" for line in notes)
-    return falls
-
-
-def _data_falls(static: Path, new: Path, report: BuildReport) -> list[str]:
-    """Games and lineups per sport and season against the data being replaced (T72): a game lost
-    in any season, or a season's lineups under 90%; a raw manifest that lists a season's games
-    but not its players would build without a word otherwise. Also a season table that had files
-    and has none (the API would not start), each sport's items under 90% (T57) and the album
-    numbers (T51)."""
-    old, unreadable = output.old_row_counts(static)
-    if unreadable:
-        report.warnings.append(unreadable)
-    if old is None:
-        report.notes.append("no earlier build: nothing to compare the games and lineups with")
-        return []
-    lines: list[str] = []
-    for folder, unit, keep in (
-        (GAMES.name, "games", ANY_LOSS),
-        (LINEUPS.name, "lineups", NINETY),
-    ):
-        before, now = (
-            {
-                f"{name.split('/')[0]} {Path(name).stem}": rows
-                for name, rows in counts.items()
-                if name.split("/")[1:2] == [folder] and name.endswith(".json")
-            }
-            for counts in (old, report.row_counts)
-        )
-        falls, notes = compare(before, now, keep, unit)
-        lines.extend(falls)
-        report.notes.extend(f"smaller than the last build: {line}" for line in notes)
-    for table in TABLES:
-        for sport in table.sports if table.per_season else ():
-            prefix = f"{sport.value}/{table.name}/"
-            had = sum(name.startswith(prefix) for name in old)
-            if had and not any(name.startswith(prefix) for name in report.row_counts):
-                lines.append(f"{sport.value} {table.name}: no file at all (was {had})")
-    return [*lines, *_item_falls(static, new, report), *_album_falls(static, new, report)]
-
-
-def _check_falls(
-    static: Path, new: Path, report: BuildReport, dry_run: bool, accept_fall: bool
-) -> None:
-    """Everything that fell against the data being replaced, in one error: seasons with a
-    captain / staff / table at half (a renamed template parameter on the wiki would empty them
-    without a word, T36), games and lineups per season (T72)."""
-    now, before = output.season_counts(new), _season_counts(static)
-    report.season_lines = output.season_lines(now, before)
-    season_falls = compare(before or {}, now, HALF, "seasons")[0]
-    data_falls = _data_falls(static, new, report)
-    falls = [
-        *(f"season pages fell by more than half: {fall}" for fall in season_falls),
-        *(f"fell: {fall}" for fall in data_falls),
-    ]
-    if not falls:
-        return
-    if dry_run:
-        for fall in season_falls:
-            report.warnings.append(f"season pages fell: {fall}")
-            report.refusals.append(Refusal("warning", "season_pages", "", None, "", fall))
-        for fall in data_falls:
-            report.warnings.append(f"fell: {fall}")
-            report.refusals.append(Refusal("warning", "falls", "", None, "", fall))
-    elif not accept_fall:
-        raise BuildError(
-            [
-                *falls,
-                "a renamed template parameter on the wiki, or a short answer from it, would do "
-                "this: check the wiki first; if the fall is real, build again with --accept-fall",
-            ]
-        )
-    else:
-        report.notes.extend(f"--accept-fall lets this through: {fall}" for fall in falls)
 
 
 def run(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> BuildReport:

@@ -7,7 +7,7 @@ import pytest
 from maccabipedia.cargo.client import CargoError
 from maccabipedia.cli import main
 from maccabipedia.console import use_utf8_output
-from maccabipedia.dataset.build import BuildError
+from maccabipedia.dataset.report import BuildError
 from maccabipedia.paths import DATA_DIR_VARIABLE, repo_data_dir
 from maccabipedia.static_files import CheckError
 

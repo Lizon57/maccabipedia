@@ -8,6 +8,7 @@ from typing import Any
 import pytest
 
 from maccabipedia.dataset import build
+from maccabipedia.dataset.report import BuildError
 from tests.dataset.fixtures import boxscores as fx
 from tests.dataset.helpers import add_players, edit_file, edit_game, entry_row
 
@@ -55,7 +56,7 @@ def test_a_refused_game_is_dropped_with_its_players_and_the_run_goes_on(data_dir
         ],
     )
     edit_game(data_dir, "football", FOOTBALL_PAGE, HomeAway="nowhere")
-    with pytest.raises(build.BuildError, match=r"1 item\(s\), listed in .*refusals\.txt"):
+    with pytest.raises(BuildError, match=r"1 item\(s\), listed in .*refusals\.txt"):
         build.run(data_dir, dry_run=True)
     found = lines(data_dir)
     refusals = [row for row in found if row[0] == "refusal"]
@@ -76,7 +77,7 @@ def test_a_refused_game_is_dropped_with_its_players_and_the_run_goes_on(data_dir
 
 def test_the_normal_build_still_refuses_and_writes_nothing(data_dir: Path) -> None:
     edit_game(data_dir, "football", FOOTBALL_PAGE, HomeAway="nowhere")
-    with pytest.raises(build.BuildError, match="HomeAway"):
+    with pytest.raises(BuildError, match="HomeAway"):
         build.build(data_dir)
     assert not (data_dir / "static").exists()
     assert not (data_dir / "refusals.txt").exists()
@@ -89,7 +90,7 @@ def test_a_refused_row_of_every_kind_is_listed_once(data_dir: Path) -> None:
         FOOTBALL_SEASON,
         [fx.football_row(OTHER_FOOTBALL_PAGE, "דני כהן", 1, 14, 141, minute=5)],  # unknown event
     )
-    with pytest.raises(build.BuildError):
+    with pytest.raises(BuildError):
         build.run(data_dir, dry_run=True)
     found = [row for row in lines(data_dir) if row[0] == "refusal"]
     assert [(r[1], r[2], r[3]) for r in found] == [
@@ -104,7 +105,7 @@ def test_a_row_the_read_stage_refuses_takes_its_players_with_it(data_dir: Path) 
         data_dir, "football", FOOTBALL_SEASON, [fx.football_row(FOOTBALL_PAGE, "דני", 1, 1)]
     )
     edit_game(data_dir, "football", FOOTBALL_PAGE, Opponent="x&amp;amp;amp;amp;quot;y")
-    with pytest.raises(build.BuildError):
+    with pytest.raises(BuildError):
         build.run(data_dir, dry_run=True)
     found = [row for row in lines(data_dir) if row[0] == "refusal"]
     assert [(r[1], r[2], r[3]) for r in found] == [("read", "Football_Games", str(FOOTBALL_PAGE))]
@@ -138,13 +139,13 @@ def edit_lookup(data_dir: Path, table: str, name: str, **changes: Any) -> None:
 
 def test_a_date_more_than_a_year_outside_the_season_is_refused(data_dir: Path) -> None:
     edit_game(data_dir, "football", FOOTBALL_PAGE, Date="1974-05-01")  # 1976/77: from 1975
-    with pytest.raises(build.BuildError):
+    with pytest.raises(BuildError):
         build.run(data_dir, dry_run=True)
     found = refusal_rows(data_dir)
     assert [(r[1], r[2], r[3]) for r in found] == [("games", "Football_Games", str(FOOTBALL_PAGE))]
     assert "1974-05-01" in found[0][5]
     assert FOOTBALL_PAGE not in built_pages(data_dir)
-    with pytest.raises(build.BuildError, match="1974-05-01"):  # the normal build refuses it too
+    with pytest.raises(BuildError, match="1974-05-01"):  # the normal build refuses it too
         build.build(data_dir)
 
 
@@ -170,7 +171,7 @@ def test_a_game_refused_for_its_competition_leaves_no_team_and_no_second_wave(
         Competition="תחרות שאין לה שורה",
         Opponent="קבוצה שרק היא משחקת",
     )
-    with pytest.raises(build.BuildError):
+    with pytest.raises(BuildError):
         build.run(data_dir, dry_run=True)
     found = refusal_rows(data_dir)
     assert [(r[1], r[3]) for r in found] == [("drafts", str(FOOTBALL_PAGE))]  # no player-row wave
@@ -183,7 +184,7 @@ def test_titles_of_a_season_whose_games_were_all_refused_are_left_out_with_a_lin
 ) -> None:
     for page in (8935, 8953, 8958, 8963):  # every game of 1993/94
         edit_game(data_dir, "football", page, HomeAway="nowhere")
-    with pytest.raises(build.BuildError):
+    with pytest.raises(BuildError):
         build.run(data_dir, dry_run=True)
     labels = {row["label"] for row in static_rows(data_dir, "seasons.json")}
     assert "1993/94" not in labels
@@ -196,7 +197,7 @@ def test_a_lookup_row_with_a_bad_flag_takes_its_competition_and_games_with_it(
     data_dir: Path,
 ) -> None:
     edit_lookup(data_dir, "Competitions", "גביע הטוטו", Official=None)  # game 8958 and a title
-    with pytest.raises(build.BuildError):
+    with pytest.raises(BuildError):
         build.run(data_dir, dry_run=True)
     found = refusal_rows(data_dir)
     assert sum("Official" in r[5] for r in found) == 1  # the row, listed once
@@ -211,7 +212,7 @@ def test_a_lookup_row_with_a_bad_flag_takes_its_competition_and_games_with_it(
 def test_two_bad_lookup_rows_both_show_even_when_one_has_no_games(data_dir: Path) -> None:
     edit_lookup(data_dir, "Competitions", "גביע הטוטו", Official=None)  # games and a title
     edit_lookup(data_dir, "Competitions", "גביע לייבו", Trophy=7)  # no game, one title entry
-    with pytest.raises(build.BuildError):
+    with pytest.raises(BuildError):
         build.run(data_dir, dry_run=True)
     summaries = [r[5] for r in refusal_rows(data_dir) if "its lookup row is refused" in r[5]]
     assert len(summaries) == 2
@@ -233,7 +234,7 @@ def test_the_strict_build_lists_what_the_dry_run_refuses_and_writes_nothing(
     add_players(  # boxscores
         data_dir, "football", FOOTBALL_SEASON, [fx.football_row(8261, "דני", 1, 14, 141, minute=5)]
     )
-    with pytest.raises(build.BuildError) as strict:
+    with pytest.raises(BuildError) as strict:
         build.build(data_dir)
     assert not (data_dir / "static").exists()  # the strict build writes nothing
     assert not (data_dir / "ids.json.new").exists()
@@ -248,7 +249,7 @@ def test_the_strict_build_stops_after_a_read_problem_with_only_that_problem(
 ) -> None:
     # A lookup row whose text cannot be decoded: 1 problem (not the 14 a run-on would list).
     edit_lookup(data_dir, "Competitions", "ליגה לאומית", CurrentName="x&amp;amp;amp;amp;quot;y")
-    with pytest.raises(build.BuildError) as strict:
+    with pytest.raises(BuildError) as strict:
         build.build(data_dir)
     assert len(strict.value.problems) == 1
     assert strict.value.problems[0].startswith("Competitions 46642: ")
@@ -269,7 +270,7 @@ def test_the_strict_build_lists_only_the_read_problems_of_a_damaged_file(data_di
     path = "games/f_games/1976-77.json"
     file = data_dir / "raw" / "cargo" / path
     file.write_text(json.dumps(json.loads(file.read_text("utf-8"))[:1]), encoding="utf-8")
-    with pytest.raises(build.BuildError) as strict:
+    with pytest.raises(BuildError) as strict:
         build.build(data_dir)
     assert strict.value.problems == [
         f"{path}: sha256 differs from the raw manifest",

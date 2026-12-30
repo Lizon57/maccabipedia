@@ -7,8 +7,9 @@ from typing import Any
 
 import pytest
 
-from maccabipedia.dataset import build, output, validate_albums
+from maccabipedia.dataset import build, fall_checks, output, validate_albums
 from maccabipedia.dataset.ids import person_key
+from maccabipedia.dataset.report import BuildError, BuildReport
 from maccabipedia.dataset.tables import albums
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import PlayerAlbum
@@ -323,9 +324,9 @@ def test_a_kind_of_album_keeps_ninety_percent_of_its_people_and_its_files(tmp_pa
         return _albums_folder(tmp_path / name, {"football": rows})
 
     old = folder("old", 100, 50)
-    report = build.BuildReport()
+    report = BuildReport()
     # 90 of 100 people with stickers keep the 90%: a note; 40 of 50 with photos fall
-    assert build._album_falls(old, folder("new", 90, 40), report) == [
+    assert fall_checks.album_falls(old, folder("new", 90, 40), report) == [
         "photos files: 400 albums (was 500)",
         "photos people: 40 albums (was 50)",
     ]
@@ -333,15 +334,15 @@ def test_a_kind_of_album_keeps_ninety_percent_of_its_people_and_its_files(tmp_pa
         "smaller than the last build: stickers files: 90 albums (was 100)",
         "smaller than the last build: stickers people: 90 albums (was 100)",
     ]
-    gone = build.BuildReport()
-    assert len(build._album_falls(old, folder("gone", 0, 0), gone)) == 4
+    gone = BuildReport()
+    assert len(fall_checks.album_falls(old, folder("gone", 0, 0), gone)) == 4
 
 
 def test_an_older_build_without_albums_is_no_fall(tmp_path: Path) -> None:
     new = _albums_folder(
         tmp_path / "new", {"football": [{"person_id": 1, "stickers": 1, "photos": 0}]}
     )
-    assert build._album_falls(tmp_path / "none", new, build.BuildReport()) == []
+    assert fall_checks.album_falls(tmp_path / "none", new, BuildReport()) == []
 
 
 def test_a_raw_manifest_without_the_albums_file_stops_the_build(tmp_path: Path) -> None:
@@ -350,5 +351,5 @@ def test_a_raw_manifest_without_the_albums_file_stops_the_build(tmp_path: Path) 
     found = json.loads(manifest.read_text(encoding="utf-8"))
     found["files"] = [f for f in found["files"] if f["table"] != "albums"]
     manifest.write_text(json.dumps(found), encoding="utf-8")
-    with pytest.raises(build.BuildError, match=r"no file lookups/albums\.json"):
+    with pytest.raises(BuildError, match=r"no file lookups/albums\.json"):
         build.build(data)

@@ -8,6 +8,7 @@ import pytest
 
 from maccabipedia.cargo import config, sources
 from maccabipedia.dataset import build, validate
+from maccabipedia.dataset.report import BuildError
 from maccabipedia.dataset.tables import achievements
 from maccabipedia.dataset.tables.common import RawFile
 from maccabipedia.domain import shelf
@@ -170,7 +171,7 @@ def test_null_result_opt_is_skipped_and_counted(built: Built) -> None:
 
 def test_result_opt_mismatch_fails(data_dir: Path) -> None:
     edit_raw(data_dir, "Football_Games", 8958, ResultOpt=1)
-    with pytest.raises(build.BuildError, match=r"8958.*ResultOpt"):
+    with pytest.raises(BuildError, match=r"8958.*ResultOpt"):
         build.build(data_dir)
 
 
@@ -182,7 +183,7 @@ def test_a_file_of_a_source_missing_from_the_raw_manifest_stops_the_build(
     manifest = read(manifest_path)
     manifest["files"] = [f for f in manifest["files"] if f["path"] != path]
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
-    with pytest.raises(build.BuildError, match=re.escape(f"the raw manifest has no file {path}")):
+    with pytest.raises(BuildError, match=re.escape(f"the raw manifest has no file {path}")):
         build.build(data_dir)
 
 
@@ -214,7 +215,7 @@ def test_a_source_the_manifest_lacks_stops_the_build(
     data_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(sources, "SOURCES", (*sources.SOURCES, made_up_source()))
-    with pytest.raises(build.BuildError, match=r"no file lookups/made_up\.json"):
+    with pytest.raises(BuildError, match=r"no file lookups/made_up\.json"):
         build.build(data_dir)
 
 
@@ -223,32 +224,32 @@ def test_a_source_with_no_block_in_build_stops_the_build(
 ) -> None:
     monkeypatch.setattr(sources, "SOURCES", (*sources.SOURCES, made_up_source()))
     add_raw_file(data_dir, "lookups/made_up.json", "made_up", None, [])  # listed, but not read
-    with pytest.raises(build.BuildError, match="no block for the source of table 'made_up'"):
+    with pytest.raises(BuildError, match="no block for the source of table 'made_up'"):
         build.build(data_dir)
 
 
 def test_unknown_value_fails_with_the_page_id(data_dir: Path) -> None:
     edit_raw(data_dir, "Volleyball_Games", 9000021, HomeAway="מקום אחר")
-    with pytest.raises(build.BuildError, match=r"9000021.*HomeAway"):
+    with pytest.raises(BuildError, match=r"9000021.*HomeAway"):
         build.build(data_dir)
 
 
 def test_contradicting_awarded_score_fails(data_dir: Path) -> None:
     edit_raw(data_dir, "Basketball_Games", 9000012, TotalPointsMaccabi=0, TotalPointsOpponent=20)
-    with pytest.raises(build.BuildError, match="contradicts"):
+    with pytest.raises(BuildError, match="contradicts"):
         build.build(data_dir)
 
 
 def test_raw_file_changed_after_export_fails(data_dir: Path) -> None:
     path = data_dir / "raw" / "cargo" / "lookups" / "f_opponents.json"
     path.write_text(path.read_text(encoding="utf-8") + " ", encoding="utf-8")
-    with pytest.raises(build.BuildError, match="sha256"):
+    with pytest.raises(BuildError, match="sha256"):
         build.build(data_dir)
 
 
 def test_season_in_the_wrong_file_fails(data_dir: Path) -> None:
     edit_raw(data_dir, "Football_Games", 8958, Season="2021/22")
-    with pytest.raises(build.BuildError, match="8958"):
+    with pytest.raises(BuildError, match="8958"):
         build.build(data_dir)
 
 
@@ -396,7 +397,7 @@ def test_check_without_a_build_says_so(tmp_path: Path) -> None:
 def test_an_undecodable_game_value_is_collected_with_the_page_id(data_dir: Path) -> None:
     edit_raw(data_dir, "Football_Games", 8958, Opponent="x&amp;amp;amp;amp;quot;y")
     edit_raw(data_dir, "Volleyball_Games", 9000021, Stadium="x&amp;amp;amp;amp;quot;y")
-    with pytest.raises(build.BuildError) as caught:
+    with pytest.raises(BuildError) as caught:
         build.build(data_dir)
     text = "\n".join(caught.value.problems)
     assert "Football_Games 8958" in text
@@ -410,13 +411,13 @@ def test_an_undecodable_lookup_value_is_collected_with_table_and_page_id(
     rows = read(path)
     page_id = rows[0]["_pageID"]
     edit_raw(data_dir, "Opponents", page_id, OriginalName="x&amp;amp;amp;amp;quot;y")
-    with pytest.raises(build.BuildError, match=rf"Opponents {page_id}"):
+    with pytest.raises(BuildError, match=rf"Opponents {page_id}"):
         build.build(data_dir)
 
 
 def test_a_date_with_a_coarser_precision_fails(data_dir: Path) -> None:
     edit_raw(data_dir, "Football_Games", 8958, Date__precision=2)
-    with pytest.raises(build.BuildError, match=r"8958.*precision"):
+    with pytest.raises(BuildError, match=r"8958.*precision"):
         build.build(data_dir)
 
 
@@ -436,7 +437,7 @@ def built_entries(data_dir: Path, sport: str) -> list[dict[str, Any]]:
 
 
 def build_problems(data_dir: Path) -> str:
-    with pytest.raises(build.BuildError) as caught:
+    with pytest.raises(BuildError) as caught:
         build.build(data_dir)
     return "\n".join(caught.value.problems)
 

@@ -12,6 +12,7 @@ import pytest
 from maccabipedia.api.schemas.common import SEASON_SLUG_PATTERN
 from maccabipedia.dataset import build, validate
 from maccabipedia.dataset.ids import IdRegistry, competition_key, season_key
+from maccabipedia.dataset.report import BuildError
 from maccabipedia.dataset.tables import achievements, competitions, seasons
 from maccabipedia.dataset.tables.achievements import AchievementDraft
 from maccabipedia.dataset.tables.common import RawFile, page_id_of
@@ -446,7 +447,7 @@ def test_a_dry_run_keeps_a_titles_only_season_and_lists_a_refused_entry_once(
         [entry_row("1943", "מפעל שלא קיים", page="עונת 1943", page_id=14909)],
         season="1943",
     )
-    with pytest.raises(build.BuildError):
+    with pytest.raises(BuildError):
         build.run(data_dir, dry_run=True)
     refusals = [
         line.split("\t")
@@ -482,9 +483,9 @@ def test_a_volleyball_title_with_no_lookup_row_stops_the_build_and_a_dry_run_lea
         rows,
         season="1976/77",
     )
-    with pytest.raises(build.BuildError, match="no unique lookup row"):
+    with pytest.raises(BuildError, match="no unique lookup row"):
         build.build(data_dir)
-    with pytest.raises(build.BuildError):
+    with pytest.raises(BuildError):
         build.run(data_dir, dry_run=True)
     listed = (data_dir / "refusals.txt").read_text(encoding="utf-8")
     assert "volleyball 1976/77 'מפעל שלא קיים'" in listed

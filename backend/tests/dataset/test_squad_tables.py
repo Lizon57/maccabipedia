@@ -8,6 +8,7 @@ from pydantic import BaseModel
 
 from maccabipedia.cargo.config import SEASON_PAGES_TABLE
 from maccabipedia.dataset import build, validate, validate_squad
+from maccabipedia.dataset.report import BuildError
 from maccabipedia.dataset.tables import current_squads, profiles, season_pages
 from maccabipedia.dataset.tables import profiles as profiles_table
 from maccabipedia.dataset.tables.common import WIKI_TABLES, RawFile
@@ -430,7 +431,7 @@ def test_the_build_stops_on_two_pages_for_one_person(data_dir: Path) -> None:
         "football",
         [profile_row(KEEPER, 11), profile_row(f"{KEEPER} ", 12)],
     )
-    with pytest.raises(build.BuildError, match="are one person"):
+    with pytest.raises(BuildError, match="are one person"):
         build.build(data_dir)
 
 

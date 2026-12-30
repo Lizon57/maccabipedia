@@ -11,7 +11,7 @@ backend/src/maccabipedia/
 data/
   raw/cargo/                     manifest.json and the files below
     games/ achievements/ players/  {f,b,v}_<table>/<1976-77>.json
-    lookups/                     {f,b,v}_opponents, stadiums, competitions, profiles, title_games, songs; season_tables, albums, current_squads, venue_pages (one file each, no sport)
+    lookups/                     {f,b,v}_opponents, venues, competitions, profiles, title_games, songs; season_tables, albums, current_squads, venue_pages (one file each, no sport)
     season_pages/, items/        {b,v}_season_pages.json; ticket, poster, program, scarf
   chords/                        hand-written <wiki page id>.cho (`data-sources.md`); none yet
   ids.json                       the ID registry
@@ -52,7 +52,7 @@ Everything else in `data/` is committed. Commands: `backend/CLAUDE.md`. `--data-
 - Exactly what Cargo returns (still HTML-escaped): one file per games table and season, per achievements table and season, per lookup table and sport, per players table and season.
 - Every column is fetched (`cargofields`) plus `_pageName`, `_pageID`: a new field needs no re-export.
 - Client: sequential, 1 s apart, paged by 500, 4 attempts, backing off 1 s * 3^n or `Retry-After` (at most 120 s); a cut-off answer is a failure.
-- `raw/cargo/manifest.json`: per file the table, sport, season (null for lookups), fields, query, rows and sha256, plus exporter version and time. `table` and `query` keep the Cargo table names. The build reads only the files the manifest lists, and refuses a manifest that misses a file of `SOURCES` or lists a table nobody describes (T91).
+- `raw/cargo/manifest.json`: per file the table, sport, season (null for lookups), fields, query, rows and sha256, plus exporter version and time. A file's name is ours (`venues`); `table` and `query` keep the wiki's names (`Stadiums`). The build reads only the files the manifest lists, and refuses a manifest that misses a file of `SOURCES` or lists a table nobody describes (T91).
 
 ## Static JSON
 

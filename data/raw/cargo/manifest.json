@@ -6908,7 +6908,7 @@
    "sha256": "e75d358eeb59bfb3131b61325876732f628f037bf7f0bf463e102cc2a2dd110e"
   },
   {
-   "path": "lookups/f_stadiums.json",
+   "path": "lookups/f_venues.json",
    "table": "Stadiums",
    "sport": "football",
    "season": null,
@@ -15343,7 +15343,7 @@
    "sha256": "1c17a68d7454ad46b51bd0d76ca23fe3f16a6bf19a15fdb9d7075c0390aa9199"
   },
   {
-   "path": "lookups/b_stadiums.json",
+   "path": "lookups/b_venues.json",
    "table": "Basketball_Stadiums",
    "sport": "basketball",
    "season": null,
@@ -19965,7 +19965,7 @@
    "sha256": "491e7d2852be265ca02eaaf0a5af7b7b2cad88f242c78ba4f5bed1f5c3a05f84"
   },
   {
-   "path": "lookups/v_stadiums.json",
+   "path": "lookups/v_venues.json",
    "table": "Volleyball_Stadiums",
    "sport": "volleyball",
    "season": null,

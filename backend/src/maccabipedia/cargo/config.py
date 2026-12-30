@@ -67,7 +67,7 @@ class SportConfig:
         p = self.prefix
         return (
             f"lookups/{p}_opponents.json",
-            f"lookups/{p}_stadiums.json",
+            f"lookups/{p}_venues.json",
             f"lookups/{p}_competitions.json",
         )
 

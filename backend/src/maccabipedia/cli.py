@@ -9,7 +9,7 @@ from maccabipedia.cargo import snapshot, sources
 from maccabipedia.cargo.client import CargoError
 from maccabipedia.console import use_utf8_output
 from maccabipedia.dataset import build, validate
-from maccabipedia.dataset.build import BuildError
+from maccabipedia.dataset.report import BuildError
 from maccabipedia.paths import default_data_dir, repo_data_dir
 from maccabipedia.static_files import CheckError
 

@@ -7,6 +7,7 @@ from typing import Any
 import pytest
 
 from maccabipedia.dataset import build, validate
+from maccabipedia.dataset.report import BuildError, BuildReport
 from maccabipedia.static_files import CheckError
 from tests.conftest import Built, assert_unchanged, digest_files
 from tests.dataset.fixtures import boxscores as fx
@@ -52,7 +53,7 @@ def football_rows() -> list[dict[str, Any]]:
     ]
 
 
-def build_static(data_dir: Path) -> build.BuildReport:
+def build_static(data_dir: Path) -> BuildReport:
     report = build.build(data_dir)
     validate.check(data_dir)
     return report
@@ -125,19 +126,17 @@ def test_football_events_keep_the_wiki_order_and_map_subtypes(football_built: Bu
 def test_an_unknown_football_event_stops_with_the_page_id(data_dir: Path) -> None:
     rows = [*football_rows(), fx.football_row(FOOTBALL_PAGE, "דני כהן", 1, 14, 141, minute=5)]
     add_players(data_dir, "football", "1976/77", rows)
-    with pytest.raises(
-        build.BuildError, match=rf"{FOOTBALL_PAGE} .*unknown EventType/SubType 14/141"
-    ):
+    with pytest.raises(BuildError, match=rf"{FOOTBALL_PAGE} .*unknown EventType/SubType 14/141"):
         build.build(data_dir)
     rows = [*football_rows(), fx.football_row(FOOTBALL_PAGE, "דני כהן", 1, 3, 77, minute=5)]
     add_players(data_dir, "football", "1976/77", rows)
-    with pytest.raises(build.BuildError, match="3/77"):
+    with pytest.raises(BuildError, match="3/77"):
         build.build(data_dir)
 
 
 def test_player_rows_of_another_page_stop_the_build(data_dir: Path) -> None:
     add_players(data_dir, "football", "1976/77", [fx.football_row(1, "דני כהן", 1, 1)])
-    with pytest.raises(build.BuildError, match="1: player rows of a page that is not a football"):
+    with pytest.raises(BuildError, match="1: player rows of a page that is not a football"):
         build.build(data_dir)
 
 
@@ -299,7 +298,7 @@ def test_every_goal_subtype_of_the_table_builds_and_one_outside_it_stops(data_di
         None,
     ]
     add_players(data_dir, "football", "1976/77", [fx.football_row(FOOTBALL_PAGE, "א א", 1, 3, 40)])
-    with pytest.raises(build.BuildError, match="3/40"):
+    with pytest.raises(BuildError, match="3/40"):
         build.build(data_dir)
 
 

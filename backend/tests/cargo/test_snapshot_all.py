@@ -351,7 +351,7 @@ def test_all_takes_every_season_the_wiki_lists(tmp_path: Path) -> None:
     assert rows["games/f_games/1937.json"] == 2
     assert rows["games/f_games/1976-77.json"] == 3
     assert rows["players/f_players/1976-77.json"] == 6
-    assert rows["lookups/v_stadiums.json"] == 2
+    assert rows["lookups/v_venues.json"] == 2
     entry = next(
         f for f in manifest_of(tmp_path)["files"] if f["path"] == "games/f_games/1937.json"
     )

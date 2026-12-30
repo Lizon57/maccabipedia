@@ -41,5 +41,5 @@ def test_file_names_are_lowercase_with_sport_prefix() -> None:
     assert "games/v_games/1997-98.json" in paths
     assert "achievements/f_achievements/1966-68.json" in paths
     assert {"lookups/b_opponents.json", "lookups/v_competitions.json"} <= paths
-    assert {"lookups/f_opponents.json", "lookups/f_stadiums.json"} <= paths
+    assert {"lookups/f_opponents.json", "lookups/f_venues.json"} <= paths
     assert all(p == p.lower() for p in paths)

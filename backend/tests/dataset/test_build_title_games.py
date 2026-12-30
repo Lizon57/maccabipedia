@@ -7,6 +7,7 @@ from typing import Any
 import pytest
 
 from maccabipedia.dataset import build
+from maccabipedia.dataset.report import BuildError
 from tests.conftest import Built
 from tests.dataset.helpers import add_raw_file, edit_file, games
 
@@ -50,7 +51,7 @@ def test_a_missing_or_empty_title_games_file_stops_the_build(
     data_dir: Path, rows: list[dict[str, Any]] | None, message: str
 ) -> None:
     drop_title_games(data_dir, "basketball", rows)
-    with pytest.raises(build.BuildError, match=message):
+    with pytest.raises(BuildError, match=message):
         build.build(data_dir)
 
 
