@@ -1,0 +1,198 @@
+/* The banner's drawings (T13): the page's own parts, over the dimmed photo. */
+.card {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-panel);
+  color: var(--color-fg-secondary);
+}
+
+.sentence,
+.duel {
+  margin: 0;
+  font-size: var(--text-title);
+  line-height: var(--line-reading);
+}
+
+.duel {
+  margin-block-end: var(--space-2);
+  color: var(--color-fg-brand);
+  font-weight: var(--weight-strong);
+}
+
+.word {
+  border-block-end: 2px solid var(--color-bg-tile-pale);
+  color: var(--color-fg-brand);
+  font-weight: var(--weight-strong);
+  white-space: nowrap;
+}
+
+.picked {
+  position: relative;
+  padding-inline: var(--space-1-5);
+  border-radius: var(--radius-xs);
+  background: var(--color-bg-accent);
+  color: var(--color-fg-on-accent);
+  font-weight: var(--weight-strong);
+  white-space: nowrap;
+}
+
+/* The pointer that presses the picked word. */
+.picked svg {
+  position: absolute;
+  inset-block-start: 70%;
+  inset-inline-end: -6px; /* px-ok: beside the word */
+  inline-size: 28px; /* px-ok: a drawn pointer */
+  block-size: 28px; /* px-ok: a drawn pointer */
+  fill: var(--color-bg-surface);
+  stroke: var(--color-fg-strong);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pills li {
+  padding: var(--space-1) var(--space-2-5);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-page);
+  color: var(--color-fg);
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
+
+.pills small {
+  color: var(--color-fg-muted);
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  inline-size: 100%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-panel);
+  color: var(--color-fg-strong);
+  font-weight: var(--weight-strong);
+}
+
+.steps li:nth-child(2) {
+  inline-size: 86%;
+  background: var(--color-bg-tile-pale);
+}
+
+.steps li:nth-child(3) {
+  inline-size: 72%;
+  background: var(--color-bg-accent);
+}
+
+.steps b {
+  font-size: var(--text-section);
+  font-weight: var(--weight-bold);
+  line-height: var(--line-tight);
+}
+
+.figures {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-end: var(--space-2);
+}
+
+.figures > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px; /* px-ok: a number and its word */
+}
+
+.figures > span > span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  font-size: var(--text-small);
+}
+
+.figures b {
+  color: var(--color-fg-strong);
+  font-size: var(--text-section);
+  line-height: var(--line-tight);
+}
+
+.figures .total b {
+  color: var(--color-fg-brand);
+}
+
+.asks {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 56px; /* px-ok: a drawn disc */
+  block-size: 56px; /* px-ok: a drawn disc */
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-accent);
+  color: var(--color-fg-on-accent);
+  font-size: var(--text-number-s);
+  font-weight: var(--weight-bold);
+}
+
+@media (min-width: 75rem) {
+  .card {
+    padding: var(--space-5);
+  }
+
+  .sentence {
+    font-size: var(--text-section);
+  }
+
+  .steps {
+    gap: var(--space-3);
+  }
+
+  .steps li {
+    padding: var(--space-3) var(--space-5);
+    font-size: var(--text-section);
+  }
+
+  .steps b,
+  .figures b {
+    font-size: var(--text-number-m);
+  }
+
+  .pills li {
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--text-body);
+  }
+
+  .mark {
+    inline-size: 96px; /* px-ok: a drawn disc */
+    block-size: 96px; /* px-ok: a drawn disc */
+    font-size: var(--text-number-l);
+  }
+}

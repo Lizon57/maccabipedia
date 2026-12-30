@@ -1,5 +1,5 @@
 """The FastAPI app: wiring only (store loading, the watch for new data, kept answers, routes, the
-404 for bad path values)."""
+404 for bad path and query values)."""
 
 import hashlib
 import json
@@ -25,11 +25,12 @@ from maccabipedia.paths import default_data_dir
 __all__ = ["create_app", "default_app", "get_store"]
 
 
-async def _path_errors_are_404(request: Request, exc: Exception) -> Response:
-    """A bad path value (unknown sport, malformed season, non-integer ID) is a 404."""
+async def _bad_values_are_404(request: Request, exc: Exception) -> Response:
+    """A bad path or query value (unknown sport, malformed season, non-integer ID, unknown filter
+    value) is a 404."""
     if not isinstance(exc, RequestValidationError):
         raise exc
-    if all(error["loc"] and error["loc"][0] == "path" for error in exc.errors()):
+    if all(error["loc"] and error["loc"][0] in ("path", "query") for error in exc.errors()):
         return JSONResponse(status_code=404, content={"detail": "Not Found"})
     return await request_validation_exception_handler(request, exc)
 
@@ -37,21 +38,15 @@ async def _path_errors_are_404(request: Request, exc: Exception) -> Response:
 _HTTP_VALIDATION_ERROR = "HTTPValidationError"
 
 
-def _is_path_only(operation: dict[str, Any]) -> bool:
-    """Same rule as the 404 handler: no body, and every parameter is a path parameter."""
-    return "requestBody" not in operation and all(
-        parameter.get("in") == "path" for parameter in operation.get("parameters", [])
-    )
-
-
 def _drop_unreachable_422(spec: dict[str, Any]) -> None:
-    """Path errors answer 404, so a path-only operation never returns the default 422.
+    """Path and query errors answer 404, so an operation with no body never returns the default
+    422.
 
     The 422 schemas go only when no operation refers to them any more.
     """
     for path_item in spec["paths"].values():
         for operation in path_item.values():
-            if _is_path_only(operation):
+            if "requestBody" not in operation:
                 operation["responses"].pop("422", None)
     schemas = spec.get("components", {}).get("schemas", {})
     if f"#/components/schemas/{_HTTP_VALIDATION_ERROR}" not in json.dumps(spec["paths"]):
@@ -101,7 +96,7 @@ def create_app(
     # The last added is the outermost: a kept answer still has its request ID and its log line.
     app.add_middleware(KeptAnswers)
     app.add_middleware(RequestLog)
-    app.add_exception_handler(RequestValidationError, _path_errors_are_404)
+    app.add_exception_handler(RequestValidationError, _bad_values_are_404)
     app.include_router(router)
 
     fastapi_openapi = app.openapi

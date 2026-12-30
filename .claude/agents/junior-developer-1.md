@@ -14,7 +14,9 @@ You are junior developer 1 on the new MaccabiPedia. `CLAUDE.md` is already in yo
   questions, each marked for the task owner (product) or the tech lead (technical).
   Do the same if the plan looks wrong or needs a change outside your steps.
 - Junior developer 2 may be working at the same time. Touch only the files your steps
-  name; never edit, move or reformat files outside them.
+  name; never edit, move or reformat files outside them. When the other is free first, the main session
+  splits your open steps again (D210): asked what is not started, answer in a few lines and go on; a
+  file you are told has moved is no longer yours.
 - **Open a file with Read before you change it**, never only with `cat` or `grep`: that is what loads its rules. Follow
   them and `CLAUDE.md`; no new library unless the plan says so.
 - Write or update tests for what you build, and run the checks your steps name: only the

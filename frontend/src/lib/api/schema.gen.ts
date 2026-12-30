@@ -121,6 +121,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sports/{sport}/games": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search Games
+         * @description `opponent`, `competition` and `venue` are group IDs, `coach` a person ID. An ID or
+         *     a season the sport's games do not have is a 404; a decade with no games finds none.
+         */
+        get: operations["search_games"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sports/{sport}/games/choices/{filter}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Game Choices
+         * @description A long filter's whole list, under the same query as the search (`sort` and `limit` change
+         *     nothing).
+         */
+        get: operations["get_game_choices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sports/{sport}/games/{game_id}": {
         parameters: {
             query?: never;
@@ -531,6 +573,39 @@ export interface components {
             basketball: components["schemas"]["BasketballTotals"] | null;
             volleyball: components["schemas"]["VolleyballTotals"] | null;
         };
+        /** Choice */
+        Choice: {
+            /**
+             * Value
+             * @description What the query takes.
+             */
+            value: string;
+            /**
+             * Games
+             * @description The games left with this value and the other filters as they are; the filter's own chosen value is put aside. `kind` and `competition` are one pair, `season` and `decade` another: a filter of a pair puts aside both. 0: cannot be pressed.
+             */
+            games: number;
+        };
+        /**
+         * ChosenNames
+         * @description The names of the chosen things that the address gives only as an ID or a slug; null when
+         *     that filter is not chosen. A club, competition or place: its group's one name.
+         */
+        ChosenNames: {
+            /** Opponent */
+            opponent: string | null;
+            /** Competition */
+            competition: string | null;
+            /**
+             * Season
+             * @description The season's label (`1990/91`).
+             */
+            season: string | null;
+            /** Venue */
+            venue: string | null;
+            /** Coach */
+            coach: string | null;
+        };
         /**
          * Collectibles
          * @description How many collectibles (T57), per kind: a ticket, poster or scarf is one file, a programme is
@@ -693,6 +768,50 @@ export interface components {
              */
             clean_sheets: number | null;
         };
+        /**
+         * FoundRecord
+         * @description The record of the games found. Unlike `Record` it counts friendlies too, when
+         *     `official=all` asks for them.
+         */
+        FoundRecord: {
+            /** Games */
+            games: number;
+            /** Wins */
+            wins: number;
+            /** Draws */
+            draws: number;
+            /** Losses */
+            losses: number;
+            /**
+             * No Result
+             * @description Games with no shown score.
+             */
+            no_result: number;
+            /**
+             * Scored
+             * @description Goals / points / sets scored.
+             */
+            scored: number;
+            /**
+             * Conceded
+             * @description Goals / points / sets conceded.
+             */
+            conceded: number;
+            /**
+             * Clean Sheets
+             * @description Games whose shown score has 0 for the opponent.
+             */
+            clean_sheets: number;
+        };
+        /**
+         * GameChoices
+         * @description A long filter's whole list: every value the sport's games have, those with no game under
+         *     the other filters too. Most games first, then by name; seasons newest first.
+         */
+        GameChoices: {
+            /** Choices */
+            choices: components["schemas"]["NamedChoice"][];
+        };
         /** GameDetail */
         GameDetail: {
             /** Id */
@@ -768,6 +887,28 @@ export interface components {
              */
             games: components["schemas"]["ListedGame"][];
         };
+        /** GameSearch */
+        GameSearch: {
+            chosen: components["schemas"]["ChosenNames"];
+            /**
+             * Total
+             * @description The games found, also those beyond `limit`.
+             */
+            total: number;
+            record: components["schemas"]["FoundRecord"];
+            /** @description The earliest game found; null when none. */
+            first: components["schemas"]["ListedGame"] | null;
+            /** @description The latest game found; null when none. */
+            last: components["schemas"]["ListedGame"] | null;
+            /** @description Of the games found; null when none is a win by the played score. */
+            biggest_win: components["schemas"]["ListedGame"] | null;
+            /**
+             * Games
+             * @description The first `limit` games found, in the order of `sort`: newest first; `old`: oldest first; `win` / `loss`: the biggest first, then the other games newest first.
+             */
+            games: components["schemas"]["ListedGame"][];
+            choices: components["schemas"]["ShortChoices"];
+        };
         /** GameSummary */
         GameSummary: {
             /** Id */
@@ -801,11 +942,6 @@ export interface components {
              * @description The title this game won, as the wiki marks it (also when drawn or lost); null for any other game.
              */
             title: ("championship" | "promotion" | "trophy") | null;
-        };
-        /** HTTPValidationError */
-        HTTPValidationError: {
-            /** Detail */
-            detail?: components["schemas"]["ValidationError"][];
         };
         /** Health */
         Health: {
@@ -1047,6 +1183,26 @@ export interface components {
              * @description `best`: his goals (football) or points in the game; `game_number`: the game's number (100, 50, ...); null for the others.
              */
             number: number | null;
+        };
+        /** NamedChoice */
+        NamedChoice: {
+            /**
+             * Value
+             * @description What the query takes.
+             */
+            value: string;
+            /**
+             * Games
+             * @description The games left with this value and the other filters as they are; the filter's own chosen value is put aside. `kind` and `competition` are one pair, `season` and `decade` another: a filter of a pair puts aside both. 0: cannot be pressed.
+             */
+            games: number;
+            /** Name */
+            name: string;
+            /**
+             * Search
+             * @description Every name it had as keys for matching, joined by a space, the shown first.
+             */
+            search: string;
         };
         /** NumbersKind */
         NumbersKind: {
@@ -1936,6 +2092,42 @@ export interface components {
              */
             cup: "plate" | "state_cup" | "super_cup" | "international" | "other";
         };
+        /**
+         * ShortChoices
+         * @description Every value of each short filter, those with no game too, in a fixed order.
+         */
+        ShortChoices: {
+            /**
+             * Kind
+             * @description league, cup, international, other.
+             */
+            kind: components["schemas"]["Choice"][];
+            /**
+             * Stage
+             * @description final, semi, quarter, last16.
+             */
+            stage: components["schemas"]["Choice"][];
+            /**
+             * Place
+             * @description home, away, neutral, radius.
+             */
+            place: components["schemas"]["Choice"][];
+            /**
+             * Result
+             * @description win, draw, loss.
+             */
+            result: components["schemas"]["Choice"][];
+            /**
+             * Decade
+             * @description The decades (`1990`) of the sport's seasons with games, newest first; by the year the season began.
+             */
+            decade: components["schemas"]["Choice"][];
+            /**
+             * Margin
+             * @description close, big, huge (a huge game is also big); volleyball has no huge.
+             */
+            margin: components["schemas"]["Choice"][];
+        };
         /** Side */
         Side: {
             /**
@@ -2592,19 +2784,6 @@ export interface components {
              */
             latest: components["schemas"]["LatestTitle"][];
         };
-        /** ValidationError */
-        ValidationError: {
-            /** Location */
-            loc: (string | number)[];
-            /** Message */
-            msg: string;
-            /** Error Type */
-            type: string;
-            /** Input */
-            input?: unknown;
-            /** Context */
-            ctx?: Record<string, never>;
-        };
         /** VenueList */
         VenueList: {
             sport: components["schemas"]["Sport"];
@@ -2873,6 +3052,99 @@ export interface operations {
             };
         };
     };
+    search_games: {
+        parameters: {
+            query?: {
+                opponent?: number | null;
+                competition?: number | null;
+                kind?: ("league" | "cup" | "international" | "other") | null;
+                stage?: ("final" | "semi" | "quarter" | "last16") | null;
+                place?: ("home" | "away" | "neutral" | "radius") | null;
+                result?: ("win" | "draw" | "loss") | null;
+                season?: string | null;
+                decade?: number | null;
+                venue?: number | null;
+                coach?: number | null;
+                margin?: ("close" | "big" | "huge") | null;
+                official?: "all" | null;
+                sort?: ("old" | "win" | "loss") | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                sport: components["schemas"]["Sport"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameSearch"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_game_choices: {
+        parameters: {
+            query?: {
+                opponent?: number | null;
+                competition?: number | null;
+                kind?: ("league" | "cup" | "international" | "other") | null;
+                stage?: ("final" | "semi" | "quarter" | "last16") | null;
+                place?: ("home" | "away" | "neutral" | "radius") | null;
+                result?: ("win" | "draw" | "loss") | null;
+                season?: string | null;
+                decade?: number | null;
+                venue?: number | null;
+                coach?: number | null;
+                margin?: ("close" | "big" | "huge") | null;
+                official?: "all" | null;
+                sort?: ("old" | "win" | "loss") | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                sport: components["schemas"]["Sport"];
+                filter: "opponent" | "competition" | "season" | "venue" | "coach";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameChoices"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     get_game: {
         parameters: {
             query?: never;
@@ -3032,15 +3304,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -3349,4 +3612,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "6110c321648e403abac97fd81a65c5cf9fd8e5a459b03ccd65c0514a80be7ea9";
+export const OPENAPI_SHA256 = "e923cdd163edd6efa7bc3ac7833a72af681cd4737f0ee1615d072b4d882d20b5";

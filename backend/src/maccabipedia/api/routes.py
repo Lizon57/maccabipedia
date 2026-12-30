@@ -3,10 +3,17 @@
 import re
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Request
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request
+from fastapi.dependencies.models import Dependant
 
 from maccabipedia.api.answers import Loaded
-from maccabipedia.api.schemas.common import SEASON_SLUG_PATTERN, GameList
+from maccabipedia.api.schemas.common import (
+    SEASON_SLUG_PATTERN,
+    CompetitionKindName,
+    GameList,
+    HomeAwayName,
+    ResultName,
+)
 from maccabipedia.api.schemas.game import GameDetail
 from maccabipedia.api.schemas.leaders import LeaderFull, LeaderKindName
 from maccabipedia.api.schemas.opponent import OpponentList, OpponentPage
@@ -18,6 +25,16 @@ from maccabipedia.api.schemas.players import (
     PlayerList,
     PlayerTitles,
 )
+from maccabipedia.api.schemas.search import (
+    GameChoices,
+    GameSearch,
+    LongFilterName,
+    MarginName,
+    OfficialName,
+    SearchQuery,
+    SortName,
+    StageName,
+)
 from maccabipedia.api.schemas.season import SeasonGames, SeasonSummary
 from maccabipedia.api.schemas.site import ErrorResponse, Health, Menu, PageList, SportSummary
 from maccabipedia.api.schemas.song import SongList, SongPage
@@ -28,18 +45,27 @@ from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.leaders import LeaderStatName
 
 _ID = re.compile(r"0|[1-9][0-9]*")
+# The query values that are numbers: one spelling each, as an ID in the path.
+_NUMBERS = frozenset({"opponent", "competition", "venue", "coach", "decade", "limit"})
+
+
+def _query_names(dependant: Dependant) -> set[str]:
+    """The query names a route takes, those of its dependencies too."""
+    own = {param.alias for param in dependant.query_params}
+    return own.union(*(_query_names(each) for each in dependant.dependencies))
 
 
 def _one_address(request: Request) -> None:
     """One answer has one address (T124), else junk addresses fill the kept answers: a 404, as for
     an unknown path value, for a query name the route does not declare or one given twice, and for
-    an ID spelled any other way than its plain digits (`0593`, `+593`, `593.0`)."""
-    declared = {param.alias for param in request.scope["route"].dependant.query_params}
-    names = [name for name, _ in request.query_params.multi_items()]
+    an ID or a number spelled any other way than its plain digits (`0593`, `+593`, `593.0`)."""
+    declared = _query_names(request.scope["route"].dependant)
+    given = request.query_params.multi_items()
+    names = [name for name, _ in given]
     other_spelling = any(
         name.endswith("_id") and _ID.fullmatch(value) is None
         for name, value in request.path_params.items()
-    )
+    ) or any(name in _NUMBERS and _ID.fullmatch(value) is None for name, value in given)
     if other_spelling or len(set(names)) != len(names) or not declared.issuperset(names):
         raise HTTPException(status_code=404, detail="Not Found")
 
@@ -102,6 +128,71 @@ def get_season_games(
     store: StoreDep,
 ) -> SeasonGames:
     found = store.season_games(sport, season)
+    if found is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return found
+
+
+def _search_query(
+    opponent: int | None = None,
+    competition: int | None = None,
+    kind: CompetitionKindName | None = None,
+    stage: StageName | None = None,
+    place: HomeAwayName | None = None,
+    result: ResultName | None = None,
+    season: Annotated[str | None, Query(pattern=SEASON_SLUG_PATTERN)] = None,
+    decade: Annotated[int | None, Query(ge=1900, le=2090, multiple_of=10)] = None,
+    venue: int | None = None,
+    coach: int | None = None,
+    margin: MarginName | None = None,
+    official: OfficialName | None = None,
+    sort: SortName | None = None,
+    limit: Annotated[int, Query(ge=30, le=300, multiple_of=30)] = 30,
+) -> SearchQuery:
+    """The query of the game search and of its lists of choices: the same names for both."""
+    return SearchQuery(
+        opponent=opponent,
+        competition=competition,
+        kind=kind,
+        stage=stage,
+        place=place,
+        result=result,
+        season=season,
+        decade=decade,
+        venue=venue,
+        coach=coach,
+        margin=margin,
+        official=official,
+        sort=sort,
+        limit=limit,
+    )
+
+
+SearchDep = Annotated[SearchQuery, Depends(_search_query)]
+
+
+@router.get("/sports/{sport}/games", response_model=GameSearch, responses=NOT_FOUND)
+def search_games(sport: Sport, query: SearchDep, store: StoreDep) -> GameSearch:
+    """`opponent`, `competition` and `venue` are group IDs, `coach` a person ID. An ID or
+    a season the sport's games do not have is a 404; a decade with no games finds none."""
+    found = store.game_search(sport, query)
+    if found is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return found
+
+
+@router.get(
+    "/sports/{sport}/games/choices/{filter}", response_model=GameChoices, responses=NOT_FOUND
+)
+def get_game_choices(
+    sport: Sport,
+    name: Annotated[LongFilterName, Path(alias="filter")],
+    query: SearchDep,
+    store: StoreDep,
+) -> GameChoices:
+    """A long filter's whole list, under the same query as the search (`sort` and `limit` change
+    nothing)."""
+    found = store.game_choices(sport, name, query)
     if found is None:
         raise HTTPException(status_code=404, detail="Not Found")
     return found

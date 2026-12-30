@@ -31,6 +31,6 @@ The index: open only the doc you need. The rules for writing one: `.claude/rules
 | Doc | What it holds |
 |---|---|
 | `conventions.md` | Which file in `.claude/rules/` holds which rules |
-| `decisions.md` | Choices from D195 on, what earns a row, the open questions |
-| `decisions-archive.md` | D1 to D194: found by number, never read whole |
+| `decisions.md` | Choices from D201 on, what earns a row, the open questions |
+| `decisions-archive.md` | D1 to D200: found by number, never read whole |
 | `planning/` | The plan of 2026-11, **not kept current**: the target stack and data model, and on the owner's computer the inventory of wiki features and the launch phases |

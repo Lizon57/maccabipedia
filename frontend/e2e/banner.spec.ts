@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { frames, open, screenOptions } from "./sound";
 
-// The photos of the five portals' banner (T125), on a sharp phone; reduced motion, so the banner
+// The photos of the portals' banner (T125), on a sharp phone; reduced motion, so the banner
 // starts stopped and only a press moves it.
 test.use({
   ...screenOptions(390),
@@ -9,7 +9,15 @@ test.use({
   reducedMotion: "reduce",
 });
 
-for (const address of ["/opponents", "/players", "/seasons", "/songs", "/titles", "/venues"]) {
+for (const address of [
+  "/games",
+  "/opponents",
+  "/players",
+  "/seasons",
+  "/songs",
+  "/titles",
+  "/venues",
+]) {
   test(`${address}: the first photo is the 1080, and only the first two are fetched before a move`, async ({
     page,
   }) => {

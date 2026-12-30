@@ -5,13 +5,16 @@ today and on the whole wiki. No fact of a committed game is pinned here: facts a
 
 import json
 import re
+import time
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from functools import partial
 from itertools import pairwise
 from pathlib import Path
 
 import pytest
+from pydantic import BaseModel
 
 from maccabipedia.api.pages.players import TITLED_TOP
 from maccabipedia.api.pages.titles import LATEST, wins_of
@@ -19,6 +22,7 @@ from maccabipedia.api.parts.games_list import FIRST_GAMES
 from maccabipedia.api.schemas.common import SEASON_SLUG_PATTERN, GameSummary
 from maccabipedia.api.schemas.game import GameDetail
 from maccabipedia.api.schemas.player import CareerTotals, PlayerPage
+from maccabipedia.api.schemas.search import SearchQuery
 from maccabipedia.api.schemas.season import SeasonGames
 from maccabipedia.api.schemas.song import SongPage
 from maccabipedia.api.store.store import Store, load_store
@@ -42,6 +46,10 @@ MAX_SEASON_ANSWER = 70_000  # characters: a season page stays a small answer (T5
 MAX_PLAYER_ANSWER = 60_000  # a player page too (the largest on the whole wiki is 34,000)
 MAX_OPPONENT_ANSWER = 120_000  # the newest games of each view, not every game (T116: ~80,000)
 MAX_SONG_ANSWER = 60_000  # a song page too (the largest today is 5 KB)
+MAX_SEARCH_ANSWER = 20_000  # the search with 30 games (16,000 measured)
+MAX_LONGEST_SEARCH_ANSWER = 160_000  # and with 300 (140,000 measured)
+MAX_CHOICES_ANSWER = 30_000  # a long filter's list (the clubs of football: 23,000)
+MAX_SEARCH_SECONDS = 0.03  # T13's aim, the answer without its JSON (about 0.01)
 # The files that may read the committed data (`repo_data_dir`): this one and the checks that
 # are about the committed files themselves.
 READS_COMMITTED_DATA = {
@@ -902,3 +910,55 @@ def test_the_portals_shirt_numbers_are_the_season_pages(walk: Walk) -> None:
         assert [(m.name, m.number) for m in both] == [
             (m.name, worn[m.player_id]) for m in both if m.player_id is not None
         ], sport
+
+
+# --- The game search (T13) -------------------------------------------------------------------
+
+
+def _fastest(ask: Callable[[], BaseModel | None]) -> tuple[float, int]:
+    """(Seconds, characters) of the best of five asks: what the answer costs, not the machine."""
+    times = []
+    for _ in range(5):
+        start = time.perf_counter()
+        answer = ask()
+        times.append(time.perf_counter() - start)
+    assert answer is not None
+    return min(times), len(answer.model_dump_json())
+
+
+def test_a_searched_clubs_record_is_its_pages(walk: Walk) -> None:
+    for sport in Sport:
+        club = walk.store.opponents(sport).opponents[0]
+        found = walk.store.game_search(sport, SearchQuery(opponent=club.id))
+        assert found is not None
+        assert found.record.model_dump() == club.record.model_dump(), sport.value
+
+
+def test_no_game_counts_twice_in_a_short_filter(walk: Walk) -> None:
+    for sport in Sport:
+        found = walk.store.game_search(sport, SearchQuery(official="all"))
+        assert found is not None
+        for name in ("kind", "stage", "place", "result", "decade"):
+            counted = sum(choice.games for choice in getattr(found.choices, name))
+            assert 0 < counted <= found.total, (sport.value, name)
+        # A huge margin is also a big one; the others do not meet.
+        margins = {choice.value: choice.games for choice in found.choices.margin}
+        assert margins.get("huge", 0) <= margins["big"], sport.value
+        assert margins["close"] + margins["big"] <= found.total, sport.value
+
+
+def test_the_search_answers_fast_and_small(walk: Walk) -> None:
+    sport = max(Sport, key=lambda each: len(walk.store.model.facts(each).games))
+    for limit, size in ((30, MAX_SEARCH_ANSWER), (300, MAX_LONGEST_SEARCH_ANSWER)):
+        query = SearchQuery(official="all", limit=limit)
+        seconds, characters = _fastest(partial(walk.store.game_search, sport, query))
+        assert characters < size, limit
+        # 300 games are built in about 30 ms: only the page's own first ask is held to the time.
+        assert limit > 30 or seconds < MAX_SEARCH_SECONDS
+    for each in Sport:
+        for name in ("opponent", "competition", "season", "venue", "coach"):
+            seconds, characters = _fastest(
+                partial(walk.store.game_choices, each, name, SearchQuery(official="all"))
+            )
+            assert seconds < MAX_SEARCH_SECONDS, (each.value, name)
+            assert characters < MAX_CHOICES_ANSWER, (each.value, name)

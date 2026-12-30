@@ -7,24 +7,26 @@
 // spec's `PAGES` and in `page-limits.mjs`.
 
 /** The files that every page loads: Next, React, the header, the shared blocks and styles. */
-export const SHARED_KB = 175; // 173.8 measured (T155)
+export const SHARED_KB = 167; // 165.9 measured (T13)
 
-/** What each kind of page may add to them: the measured number plus 5%, 0.5 at least (T155). */
+/** What each kind of page may add to them: the measured number plus 5%, 0.5 at least (T155). All
+ * set anew in T13: since CSS is grouped by the graph, what was shared is each page's own. */
 export const OWN_KB = {
   home: 3.3, // the progress board (T158)
-  songs: 11.5, // the table of contents (T119)
-  seasons: 6, // its print rules (T161)
-  opponents: 8.5,
-  venues: 9,
-  titles: 6, // its sections fold (T117)
-  cabinet: 10, // the table of contents (T119)
-  song: 12,
-  season: 29,
-  game: 20,
-  opponent: 29.1, // long lists drawn in pieces (T118)
-  player: 19.5,
-  players: 19.4, // long lists drawn in pieces (T118)
-  playersLeaders: 19.4, // long lists drawn in pieces (T118)
+  gamesSearch: 25.9, // the game search (T13)
+  songs: 19.9,
+  seasons: 13.4,
+  opponents: 15.8,
+  venues: 18.9,
+  titles: 8.7,
+  cabinet: 21.2,
+  song: 14,
+  season: 35.5,
+  game: 20.9,
+  opponent: 30.7,
+  player: 22.5,
+  players: 22,
+  playersLeaders: 22,
 };
 
 const kb = (bytes) => Math.round((bytes / 1024) * 10) / 10;

@@ -104,6 +104,9 @@ export function buildMenu(): MenuModel {
   const opponentsOf = (branch: Branch): string | null =>
     branch === "handball" ? null : links.opponents({ sport: branch });
 
+  const searchOf = (branch: Branch): string | null =>
+    branch === "handball" ? null : links.gamesSearch({ sport: branch });
+
   const venuesOf = (branch: Branch): string | null =>
     branch === "handball" ? null : links.venues({ sport: branch });
 
@@ -138,7 +141,7 @@ export function buildMenu(): MenuModel {
     { label: "פנזינים", branches: "" },
   ]);
   const games = panel("games", "משחקים", [
-    { label: "חיפוש משחק", branches: "fbv" },
+    { label: "חיפוש משחק", branches: "fbv", href: links.gamesSearch(), branchHref: searchOf },
     { label: "סטטיסטיקות", branches: "f" },
   ]);
   const media: MenuItem = { kind: "plain", id: "media", label: "מכבימדיה", href: null };
@@ -181,6 +184,8 @@ export function boardOf(menu: MenuModel): {
 
 // Each section's pages, by path; a section adds its pattern when its first page is built.
 const SECTION_PATHS: readonly (readonly [RegExp, SectionId])[] = [
+  // The game search: /games.
+  [/^\/games$/, "games"],
   // A game page: /<sport>/games/<id>.
   [new RegExp(`^/(${SPORTS.join("|")})/games/[1-9]\\d*$`), "games"],
   // The seasons portal and a season page: /seasons, /<sport>/seasons/<slug> (under the Maccabi heading).

@@ -3,7 +3,17 @@ builder from the page's file. `None` means not found (the route answers 404)."""
 
 from pathlib import Path
 
-from maccabipedia.api.pages import game, opponent, player, players, season, site, titles, venue
+from maccabipedia.api.pages import (
+    game,
+    opponent,
+    player,
+    players,
+    search,
+    season,
+    site,
+    titles,
+    venue,
+)
 from maccabipedia.api.parts.facts import SportFacts
 from maccabipedia.api.schemas.common import GameList
 from maccabipedia.api.schemas.game import GameDetail
@@ -16,6 +26,12 @@ from maccabipedia.api.schemas.players import (
     PlayerLeadersFull,
     PlayerList,
     PlayerTitles,
+)
+from maccabipedia.api.schemas.search import (
+    GameChoices,
+    GameSearch,
+    LongFilterName,
+    SearchQuery,
 )
 from maccabipedia.api.schemas.season import SeasonGames, SeasonSummary
 from maccabipedia.api.schemas.site import Menu, PageList, SportSummary
@@ -60,6 +76,14 @@ class Store:
     def game(self, sport: Sport, game_id: int) -> GameDetail | None:
         rows = self.model.game_rows(sport, game_id)
         return None if rows is None else game.build_game(rows)
+
+    def game_search(self, sport: Sport, query: SearchQuery) -> GameSearch | None:
+        return search.build_search(self.model.search_index(sport), query)
+
+    def game_choices(
+        self, sport: Sport, name: LongFilterName, query: SearchQuery
+    ) -> GameChoices | None:
+        return search.build_choices(self.model.search_index(sport), name, query)
 
     def opponents(self, sport: Sport) -> OpponentList:
         return opponent.build_list(self.model.facts(sport), self.model.sport_opponents(sport))

@@ -1,6 +1,6 @@
 "use client";
 
-import { type TouchEvent, useEffect, useRef, useState } from "react";
+import { type ReactNode, type TouchEvent, useEffect, useRef, useState } from "react";
 import { usePageLoaded } from "@/components/ui/hooks/use-page-loaded";
 import { reducedMotion } from "@/components/ui/links/jump";
 import { SiteLink } from "@/components/ui/links/site-link";
@@ -21,6 +21,9 @@ type Props = {
   crumbs: CrumbItem[];
   /** What a screen reader calls the banner (`באנר השירים`). */
   label: string;
+  /** A slide's drawing, by its key, beside its words (the game search, T13): the photo behind
+   * it is dimmed. Only decoration: the words say what it shows. */
+  drawings?: Readonly<Record<string, ReactNode>>;
 };
 
 /** The portal's banner: photos of the stands, one at a time, each with its words and a button
@@ -28,7 +31,7 @@ type Props = {
  * jumps; hidden slides are `inert`. It moves every six seconds until the mouse or the keyboard
  * is on it (it waits) or a control is used, or a finger swipes it (it stops for good); with reduced
  * motion it starts stopped. Without scripts the first slide stays, with no controls. */
-export function Banner({ slides, crumbs, label }: Props) {
+export function Banner({ slides, crumbs, label, drawings = {} }: Props) {
   const [at, setAt] = useState(0);
   const [moving, setMoving] = useState(true);
   // The mouse and the keyboard focus are told apart: the banner waits while either is on it.
@@ -100,25 +103,42 @@ export function Banner({ slides, crumbs, label }: Props) {
       <div className={styles.stage}>
         {slides.map((slide, index) => {
           const active = index === at;
+          const drawing = drawings[slide.key];
+          const words = (
+            <div className={styles.say}>
+              {/* No heading: the page's `<h1>` comes first in the list of headings. */}
+              <p className={styles.title}>{slide.title}</p>
+              <p className={styles.text}>{slide.text}</p>
+              <SiteLink href={slide.href} className={pill("accent")}>
+                {slide.button}
+              </SiteLink>
+            </div>
+          );
           return (
             // biome-ignore lint/a11y/useSemanticElements: a slide of a carousel is a group of its own (the APG's carousel pattern)
             <div
               key={slide.key}
-              className={cx(styles.slide, active ? styles.active : "")}
+              className={cx(
+                styles.slide,
+                active ? styles.active : "",
+                drawing !== undefined && styles.drawn,
+              )}
               role="group"
               aria-roledescription="שקופית"
               aria-label={`${index + 1} מתוך ${count}`}
               inert={!active}
             >
               <PhotoBand photo={fetched.includes(index) ? slide.photo : null} first={index === 0}>
-                <div className={styles.say}>
-                  {/* No heading: the page's `<h1>` comes first in the list of headings. */}
-                  <p className={styles.title}>{slide.title}</p>
-                  <p className={styles.text}>{slide.text}</p>
-                  <SiteLink href={slide.href} className={pill("accent")}>
-                    {slide.button}
-                  </SiteLink>
-                </div>
+                {drawing === undefined ? (
+                  words
+                ) : (
+                  <div className={styles.both}>
+                    {words}
+                    <div className={styles.drawing} aria-hidden="true">
+                      {drawing}
+                    </div>
+                  </div>
+                )}
               </PhotoBand>
               {slide.credit !== null && <p className={styles.credit}>{slide.credit}</p>}
             </div>

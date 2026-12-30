@@ -127,3 +127,9 @@ export type PlayerLeadersFull = components["schemas"]["PlayerLeadersFull"];
 
 // The most titled players of a sport (T93): the first seven, or everyone.
 export type PlayerTitles = components["schemas"]["PlayerTitles"];
+
+// The game search (T13): the answer and a long filter's whole list.
+export type GameSearch = components["schemas"]["GameSearch"];
+export type GameChoices = components["schemas"]["GameChoices"];
+export type NamedChoice = components["schemas"]["NamedChoice"];
+export type ShortChoices = components["schemas"]["ShortChoices"];

@@ -90,6 +90,16 @@ def test_health_and_a_404_are_never_cached(client: TestClient) -> None:
         assert "etag" not in response.headers
 
 
+@pytest.mark.parametrize("path", ["", "?result=win", "/choices/season"])
+def test_the_search_and_its_lists_are_built_each_time(sample_store: Store, path: str) -> None:
+    app = create_app(lambda: sample_store)
+    with TestClient(app) as client:
+        first = client.get(f"/api/sports/football/games{path}")
+        assert first.status_code == 200
+        assert first.headers["etag"]
+        assert len(app.state.loaded.answers) == 0
+
+
 @pytest.mark.parametrize("given", ["{etag}", "W/{etag}", '"other", {etag}', "*"])
 def test_the_etag_the_reader_holds_answers_304(client: TestClient, game: str, given: str) -> None:
     for path in (SPORTS, game):

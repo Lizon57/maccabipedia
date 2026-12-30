@@ -167,11 +167,24 @@ describe("buildMenu", () => {
     ]);
   });
 
+  it("opens the game search from the name and a branch of it from a ball (T13)", () => {
+    const search = entry(buildMenu(), "חיפוש משחק");
+    expect(search.href).toBe("/games");
+    expect(search.branches.map((ball) => ball.href)).toEqual([
+      "/games",
+      "/games?sport=basketball",
+      "/games?sport=volleyball",
+    ]);
+  });
+
   it("leaves every other entry, name and balls, grey", () => {
     const menu = buildMenu();
     for (const panel of panels(menu)) {
       for (const e of panel.entries) {
-        if (["עונות", "מתקנים", "יריבות", "שירים", "תארים", "שחקנים"].includes(e.label)) continue;
+        if (
+          ["עונות", "מתקנים", "יריבות", "שירים", "תארים", "שחקנים", "חיפוש משחק"].includes(e.label)
+        )
+          continue;
         expect(e.href, e.label).toBeNull();
         expect(
           e.branches.map((ball) => ball.href),

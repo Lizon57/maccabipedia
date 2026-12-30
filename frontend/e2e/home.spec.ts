@@ -76,6 +76,7 @@ const EXAMPLE: Record<string, () => Promise<string>> = {
   opponents: async () => paths.opponents(),
   venues: async () => paths.venues(),
   songs: async () => paths.songs(),
+  gamesSearch: async () => paths.gamesSearch(),
   titles: async () => paths.titles(),
 };
 
@@ -100,7 +101,8 @@ for (const [kind, example] of Object.entries(EXAMPLE)) {
       "קודם והבא": main.getByRole("navigation", { name: /סמוכ/ }),
       סינון: main
         .getByRole("search", { name: "חיפוש וסינון" })
-        .or(main.getByRole("navigation", { name: "סינון לפי תואר" })),
+        .or(main.getByRole("navigation", { name: "סינון לפי תואר" }))
+        .or(main.getByRole("region", { name: "החיפוש", exact: true })),
     };
     for (const mark of marks) {
       const feature = mark.replace(/^אין/, "").trim();

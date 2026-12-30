@@ -9,6 +9,7 @@ import { currentRequestId, REQUEST_ID_HEADER } from "./request-id";
 import type {
   CurrentSquad,
   GameDetail,
+  GameSearch,
   Menu,
   OpponentList,
   OpponentPage,
@@ -162,6 +163,12 @@ export function getOpponent(sport: Sport, id: number): Promise<OpponentPage | nu
   return getJson<OpponentPage>(
     `/api/sports/${encodeURIComponent(sport)}/opponents/${encodeURIComponent(String(id))}`,
   );
+}
+
+/** The game search (T13); `query` is `apiQuery`'s, never empty, so the answer is not kept. 404
+ * gives null: a value the sport's games do not have. */
+export function searchGames(sport: Sport, query: string): Promise<GameSearch | null> {
+  return getJson<GameSearch>(`/api/sports/${encodeURIComponent(sport)}/games?${query}`);
 }
 
 /** An answer the API always has (a whole list), so a 404 is a failure too. */

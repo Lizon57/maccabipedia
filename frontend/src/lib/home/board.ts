@@ -118,7 +118,13 @@ export const BOARD: Readonly<Record<Exclude<PageKind, "home">, Line | null>> = {
   },
   songs: { group: "portals", label: "שירים", icon: "song", has: ["filter"], href: paths.songs() },
   titles: { group: "portals", label: "תארים", icon: "titles", has: [], href: paths.titles() },
-  gamesSearch: null, // T13
+  gamesSearch: {
+    group: "portals",
+    label: "חיפוש משחקים",
+    icon: "game",
+    has: ["filter"],
+    href: paths.gamesSearch(),
+  },
   sport: null,
   competition: null,
 };

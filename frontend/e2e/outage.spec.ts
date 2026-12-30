@@ -291,6 +291,7 @@ test.describe("the API stopped, hung, on another contract, or with new data", ()
     for (const [address, title] of [
       ["/players", "השחקנים לא נטענו"],
       ["/opponents", "היריבות לא נטענו"],
+      ["/games", "חיפוש המשחקים לא נטען"],
     ] as const) {
       await page.goto(`${web}${address}`);
       await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();

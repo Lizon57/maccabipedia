@@ -49,5 +49,7 @@ export const TARGETS: Target[] = [
   { name: "opponents portal", path: at(paths.opponents()), largeText: "title" },
   { name: "venues portal", path: at(paths.venues()), largeText: "title" },
   { name: "titles portal", path: at(paths.titles()), largeText: "title" },
+  { name: "game search", path: at(paths.gamesSearch()), largeText: "title" },
+  { name: "game search, filtered", path: at(paths.gamesSearch({ result: "win", place: "home" })) },
   { name: "trophy cabinet", path: at(paths.cabinet("basketball")), largeText: "title" },
 ];

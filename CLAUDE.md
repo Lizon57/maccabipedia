@@ -31,7 +31,7 @@ The user picks from `docs/roadmap.md`; the main session then runs the `task` ski
 |---|---|---|
 | S | The main session, no approval needed | `code-reviewer` |
 | M | One developer, plan approved | `code-reviewer` |
-| L | Two developers, never on the same file, plan approved | `code-reviewer`, `tech-lead`, and `product-manager` on a product task |
+| L | Two developers, never on the same file, work split again when one is free (D210), plan approved | `code-reviewer`, `tech-lead`, and `product-manager` on a product task |
 
 ## Where things are
 

@@ -50,27 +50,26 @@ def _assert_refs_resolve(spec: dict[str, Any]) -> None:
         assert ref.removeprefix("#/components/schemas/") in schemas, ref
 
 
-def test_path_only_operations_have_no_422() -> None:
+def test_no_operation_has_a_422() -> None:
+    """A bad path or query value answers 404."""
     spec = json.loads(openapi_text())
-    schemas = spec["components"]["schemas"]
     for operation in _operations(spec):
-        if all(p["in"] == "path" for p in operation.get("parameters", [])):
-            assert "422" not in operation["responses"]
-    if not any("422" in op["responses"] for op in _operations(spec)):
-        assert "HTTPValidationError" not in schemas
-        assert "ValidationError" not in schemas
+        assert "422" not in operation["responses"]
+    schemas = spec["components"]["schemas"]
+    assert "HTTPValidationError" not in schemas
+    assert "ValidationError" not in schemas
     _assert_refs_resolve(spec)
 
 
-def test_operation_with_query_parameter_keeps_its_422() -> None:
+def test_operation_with_a_body_keeps_its_422() -> None:
     app = create_app(lambda: object())  # type: ignore[arg-type, return-value]
 
-    def search(q: str) -> list[str]:
-        return [q]
+    def post(q: list[str]) -> list[str]:
+        return q
 
-    app.add_api_route("/api/search", search, methods=["GET"], name="search")
+    app.add_api_route("/api/post", post, methods=["POST"], name="post")
     spec = app.openapi()
-    assert "422" in spec["paths"]["/api/search"]["get"]["responses"]
+    assert "422" in spec["paths"]["/api/post"]["post"]["responses"]
     assert "422" not in spec["paths"]["/api/sports/{sport}/seasons"]["get"]["responses"]
     assert {"HTTPValidationError", "ValidationError"} <= set(spec["components"]["schemas"])
     _assert_refs_resolve(spec)

@@ -1,0 +1,257 @@
+/* The game search under its banner (T13): the title, the sentence box, the record, three games and
+   the cards. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding-block: var(--space-5) var(--space-7);
+}
+
+.title {
+  margin: 0;
+  color: var(--color-fg-brand);
+  /* A jump to the search stops under the header. */
+  scroll-margin-block-start: var(--space-4);
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* While the cards are being filtered, what was said of the old ones is dimmed. */
+.results:has([aria-busy="true"]) :is(.record, .facts, .found) {
+  opacity: 0.45;
+}
+
+/* The connection is lost: the old record steps out, so the card that says so comes up to where the
+   reader is. It stands where the cards were, else below a phone's screen. */
+.results:has([aria-busy="true"] [role="alert"]) :is(.record, .facts) {
+  display: none;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.record {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--card-padding);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+}
+
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+/* The number over its word; the word comes first for a screen reader. */
+.figure {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px; /* px-ok: a number and its word */
+}
+
+.figure dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  color: var(--color-fg-secondary);
+  font-size: var(--text-small);
+}
+
+.figure dd {
+  margin: 0;
+  color: var(--color-fg-strong);
+  font-size: var(--text-section);
+  font-weight: var(--weight-bold);
+  line-height: var(--line-tight);
+}
+
+.games dd {
+  color: var(--color-fg-brand);
+  font-size: var(--text-number-s);
+}
+
+.wide {
+  display: none;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facts li {
+  min-inline-size: 0;
+}
+
+.fact {
+  composes: card from "../ui/press.module.css";
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  block-size: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  color: var(--color-fg);
+  text-decoration: none;
+}
+
+.chip {
+  flex: none;
+  min-inline-size: 72px; /* px-ok: the score's box, as drawn */
+  padding: var(--space-1-5) var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-section);
+  text-align: center;
+}
+
+.win {
+  background: var(--color-bg-accent);
+  color: var(--color-fg-on-accent);
+}
+
+.draw {
+  background: var(--color-bg-track);
+  color: var(--color-fg);
+}
+
+.loss {
+  background: var(--color-bg-inverse);
+  color: var(--color-fg-inverse);
+}
+
+.fact-words {
+  display: flex;
+  flex-direction: column;
+  gap: 2px; /* px-ok: two short lines */
+  min-inline-size: 0;
+}
+
+.fact-words b {
+  color: var(--color-fg-strong);
+}
+
+.fact-words span {
+  color: var(--color-fg-secondary);
+  font-size: var(--text-small);
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.found {
+  composes: found from "../ui/filter-panel/list-head.module.css";
+}
+
+.sort {
+  composes: sort from "../ui/filter-panel/list-head.module.css";
+}
+
+.cards {
+  composes: grid from "../season/season-games.module.css";
+  --unknown-color: var(--color-fg-muted);
+  --muted-text: var(--color-fg);
+}
+
+.cards li {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.none {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-4);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  text-align: center;
+}
+
+.none p {
+  margin: 0;
+  color: var(--color-fg-strong);
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+}
+
+.full {
+  margin: 0;
+  color: var(--color-fg-secondary);
+  text-align: center;
+}
+
+/* `.sort` composes its `display` from another file: only a stronger rule wins in any order. */
+@media (scripting: none) {
+  .line label {
+    display: none;
+  }
+}
+
+@media (min-width: 48rem) {
+  .figures {
+    gap: var(--space-5);
+  }
+
+  .figure dd {
+    font-size: var(--text-section);
+  }
+
+  .games dd {
+    font-size: var(--text-number-m);
+  }
+
+  .wide {
+    display: flex;
+  }
+
+  .facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Paper is as narrow as a phone, but has room for the whole record. */
+@media print {
+  .wide {
+    display: flex;
+  }
+
+  .cards > li {
+    break-inside: avoid;
+  }
+
+  .page {
+    padding-block-end: 0;
+  }
+}

@@ -6,7 +6,7 @@ describe("paths", () => {
     expect(paths.home()).toBe("/");
     expect(paths.game("football", 42)).toBe("/football/games/42");
     expect(paths.season("basketball", "1976-77")).toBe("/basketball/seasons/1976-77");
-    expect(paths.gamesSearch("volleyball")).toBe("/volleyball/games");
+    expect(paths.gamesSearch({ sport: "volleyball" })).toBe("/games?sport=volleyball");
     expect(paths.opponent("football", 7)).toBe("/football/opponents/7");
     expect(paths.sportsSeasons()).toBe("/seasons");
     expect(paths.sport("football")).toBe("/football");
@@ -67,7 +67,7 @@ describe("links", () => {
       home: links.home(),
       game: links.game("football", 1),
       season: links.season("football", "1976-77"),
-      gamesSearch: links.gamesSearch("football"),
+      gamesSearch: links.gamesSearch(),
       opponent: links.opponent("football", 1),
       opponents: links.opponents(),
       venues: links.venues(),

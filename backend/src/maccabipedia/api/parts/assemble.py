@@ -9,6 +9,7 @@ guarantee it cannot happen, the start does not, so it is a bug, not a 404.
 
 from collections.abc import Container, Iterable
 from dataclasses import dataclass
+from typing import Any
 
 from maccabipedia.api.parts.facts import Refs, SportFacts
 from maccabipedia.api.schemas.common import (
@@ -122,14 +123,19 @@ def _score(pair: tuple[int, int] | None) -> Score | None:
 
 
 def game_summary(game: Game, sport: Sport, refs: Refs) -> GameSummary:
-    """A game as a row of a list. The shown score and the derived result come only through
-    `rules`."""
+    """A game as a row of a list."""
+    return GameSummary(**summary_fields(game, sport, refs))
+
+
+def summary_fields(game: Game, sport: Sport, refs: Refs) -> dict[str, Any]:
+    """The fields of `GameSummary`, for a model that adds its own and is then validated once.
+    The shown score and the derived result come only through `rules`."""
     competition = refs.competitions[game.competition_id]
     opponent = refs.teams[game.opponent_id]
     venue = None if game.venue_id is None else refs.venues[game.venue_id]
     title: TitleName | None = shelf.won_kind(competition).value if game.won_title else None
     result = rules.derive_result(game)
-    return GameSummary(
+    return dict(
         id=game.id,
         played_on=game.played_on,
         kickoff=game.kickoff,
@@ -192,35 +198,54 @@ def achievement(row: AchievementRow, refs: Refs) -> Achievement:
     )
 
 
-def official_record(games: Iterable[Game], sport: Sport, refs: Refs) -> Record:
-    """A record over official games only (D82): a season's, or Maccabi's against one club. A game
-    with no shown score counts in `games` and `no_result` only; clean sheets follow
-    `rules.is_clean_sheet`."""
+@dataclass(frozen=True, slots=True)
+class Outcome:
+    """What a record counts of one game, by `rules`."""
+
+    result: Result | None
+    shown: tuple[int, int] | None
+    clean_sheet: bool
+
+
+def outcome(game: Game, sport: Sport) -> Outcome:
+    return Outcome(
+        rules.derive_result(game),
+        rules.shown_score(game, sport),
+        rules.is_clean_sheet(game, sport),
+    )
+
+
+def tally(outcomes: Iterable[Outcome]) -> dict[str, int]:
+    """The fields of a record over these games, whichever they are. A game with no shown score
+    counts in `games` and `no_result` only."""
     total = wins = draws = losses = no_result = scored = conceded = clean_sheets = 0
-    for game in rules.official_games(games, refs.competitions):
+    for each in outcomes:
         total += 1
-        result = rules.derive_result(game)
-        if result is None:
+        if each.result is None:
             no_result += 1
-        elif result is Result.WIN:
+        elif each.result is Result.WIN:
             wins += 1
-        elif result is Result.DRAW:
+        elif each.result is Result.DRAW:
             draws += 1
         else:
             losses += 1
-        shown = rules.shown_score(game, sport)
-        if shown is not None:
-            scored += shown[0]
-            conceded += shown[1]
-        if rules.is_clean_sheet(game, sport):
-            clean_sheets += 1
-    return Record(
-        games=total,
-        wins=wins,
-        draws=draws,
-        losses=losses,
-        no_result=no_result,
-        scored=scored,
-        conceded=conceded,
-        clean_sheets=clean_sheets,
-    )
+        if each.shown is not None:
+            scored += each.shown[0]
+            conceded += each.shown[1]
+        clean_sheets += each.clean_sheet
+    return {
+        "games": total,
+        "wins": wins,
+        "draws": draws,
+        "losses": losses,
+        "no_result": no_result,
+        "scored": scored,
+        "conceded": conceded,
+        "clean_sheets": clean_sheets,
+    }
+
+
+def official_record(games: Iterable[Game], sport: Sport, refs: Refs) -> Record:
+    """A record over official games only (D82): a season's, or Maccabi's against one club."""
+    official = rules.official_games(games, refs.competitions)
+    return Record(**tally(outcome(game, sport) for game in official))

@@ -6,7 +6,7 @@ import { REQUEST_ID_HEADER } from "./request-id";
 let incoming = new Headers();
 vi.mock("next/headers", () => ({ headers: async () => incoming }));
 
-const { ApiError, getGame, getMenu } = await import("./client");
+const { ApiError, getGame, getMenu, searchGames } = await import("./client");
 const { kept } = await import("./kept");
 
 const json = (body: unknown, status = 200) =>
@@ -93,6 +93,18 @@ describe("a good answer is kept", () => {
     await getGame("basketball", 12);
     await getGame("basketball", 12);
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("an address with a query is never kept (the game search, T13)", () => {
+  it("asks the API every time, and throws when it fails", async () => {
+    gate("ok", "v1");
+    const fetchMock = stubFetch(good(), good(), boom);
+    await searchGames("football", "limit=30");
+    await searchGames("football", "limit=30");
+    await expect(searchGames("football", "limit=30")).rejects.toBeInstanceOf(ApiError);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(kept.bytes).toBe(0);
   });
 });
 

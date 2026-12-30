@@ -60,7 +60,7 @@ Set in `next.config.ts`, not for `/api/*`.
 
 ## Portal blocks (T50, T44)
 
-- **Filtering runs in the web server** from the address (one file a portal knows the parameter names: `lib/<portal>/address.ts`, the songs' `filters.ts`); the API answers whole lists, kept (D132), so a filtered list works with the API down (D135). The typed text is keyed by `lib/search-key.ts`, the twin of `match_key`. Query values are read by `lib/query.ts` only, a banner slide by `lib/banner-slide.ts`.
+- **Filtering runs in the web server** from the address (one file a portal knows the parameter names: `lib/<portal>/address.ts`, the songs' `filters.ts`); the API answers whole lists, kept (D132), so a filtered list works with the API down (D135); the game search's is in the API (`pages/game-search.md`). The typed text is keyed by `lib/search-key.ts`, the twin of `match_key`. Query values are read by `lib/query.ts` only, a banner slide by `lib/banner-slide.ts`.
 - **The lists' filters** (`use-address-filters.ts`): typing replaces the address, Enter and a choice push, Back refills the box; "more" keeps the place and focuses the first new item. The panel for later portals: `pages/opponents.md`.
 - **Trap:** Chrome takes Back to an address ending in `#` to that place, not to the reader's place, so the hook drops the hash from the entry he leaves by a link.
 - **Trap:** our own scroll up brings the whole desktop header back over the list's start: `scrollToList` tells the header first (`JUMP_EVENT`).
@@ -69,6 +69,7 @@ Set in `next.config.ts`, not for `/api/*`.
 ## Shared banner and pill (T88, T95, T44)
 
 - **Banner shade from 48rem:** the portals keep it dense to the end of the words' column (`--band-*-wide`, `banner.module.css`); the stops are lengths that equal the percentages again at 1280. The cabinets keep the band's own. A portal with a narrower column sets `--banner-say-wide`, `--banner-soft-wide`, `--banner-clear-wide`.
+- **A slide may carry a drawing** (`drawings`): decoration over a dimmed photo; the slide's data stays data.
 - **Photos (T125):** three widths by `bannerPicture`; a phone is told 80vw, so pixel ratio 3 takes the 1080 (half the 1280's weight, no difference seen). A banner fetches the photo on screen and, once the page has loaded, the next.
 - **A long list's photos under a banner use `ui/late-photo`** (T114), never `loading="lazy"` alone: it starts at once, looks far ahead and held up the banner (measured: `pictures.md`).
 - **Hero art (D88):** one drawing per sport for every hero, shown whole (`meet`, never cropped); landscape or portrait by the art box's own shape.

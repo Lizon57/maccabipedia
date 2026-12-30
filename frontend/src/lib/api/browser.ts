@@ -1,7 +1,7 @@
 // The browser's own calls to the API, through the `/api/*` rewrite (D32): what a page asks for
 // only on a press. No `server-only` and no env, unlike `client.ts`. The API logs the call; the
 // browser logs nothing.
-import type { GameList, LeaderFull, PlayerLeadersFull, PlayerTitles } from "./types";
+import type { GameChoices, GameList, LeaderFull, PlayerLeadersFull, PlayerTitles } from "./types";
 
 /** One call's whole budget, the body included. */
 export const BROWSER_TIMEOUT_MS = 5000;
@@ -33,4 +33,9 @@ export function getGameList(address: string): Promise<GameList> {
 /** Everyone with a title (T93), at the address the block was given. */
 export function getTitledPlayers(address: string): Promise<PlayerTitles> {
   return getJson<PlayerTitles>(address);
+}
+
+/** A long filter's whole list of the game search (T13), at its address with the other filters. */
+export function getGameChoices(address: string): Promise<GameChoices> {
+  return getJson<GameChoices>(address);
 }

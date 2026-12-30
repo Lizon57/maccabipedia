@@ -33,8 +33,9 @@ CACHE_CONTROL = b"public, max-age=60"
 #: What an entry holds besides its body and address (headers, objects): about 700 bytes measured.
 ENTRY_BYTES = 1024
 _HEALTH = "/api/health"
-# 8,729 games at 2 ms each would push out the slow answers, so they are built every time.
-_GAME = re.compile(r"/api/sports/[^/]+/games/[^/]+")
+# 8,729 games at 2 ms each, and a search of them for every mix of filters (T13), would push out
+# the slow answers, so these are built every time: a game, the search, a list of its choices.
+_GAMES = re.compile(r"/api/sports/[^/]+/games(/[^/]+){0,2}")
 # The headers this layer writes itself; any other header of the inner answer is kept.
 _OURS = frozenset({b"etag", b"cache-control"})
 
@@ -109,8 +110,9 @@ def _matches(if_none_match: list[str], etag: str) -> bool:
 
 
 class KeptAnswers:
-    """Plain ASGI middleware for `GET` and `HEAD` under `/api/`: keeps each 200 (not games, not
-    health), sends `ETag` and `Cache-Control`, answers 304, and `HEAD` as `GET` without a body."""
+    """Plain ASGI middleware for `GET` and `HEAD` under `/api/`: keeps each 200 (not the games'
+    addresses, not health), sends `ETag` and `Cache-Control`, answers 304, and `HEAD` as `GET`
+    without a body."""
 
     def __init__(self, app: ASGIApp) -> None:
         self.app = app
@@ -140,7 +142,7 @@ class KeptAnswers:
                 return
             etag = f'"{hashlib.sha256(body).hexdigest()[:32]}"'
             answer = Answer(body=body, headers=headers, etag=etag)
-            if _GAME.fullmatch(path) is None:
+            if _GAMES.fullmatch(path) is None:
                 answers.keep(key, answer)
         cache = ((b"etag", answer.etag.encode("ascii")), (b"cache-control", CACHE_CONTROL))
         if _matches(Headers(scope=scope).getlist("if-none-match"), answer.etag):

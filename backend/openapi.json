@@ -189,6 +189,618 @@
         }
       }
     },
+    "/api/sports/{sport}/games": {
+      "get": {
+        "summary": "Search Games",
+        "description": "`opponent`, `competition` and `venue` are group IDs, `coach` a person ID. An ID or\na season the sport's games do not have is a 404; a decade with no games finds none.",
+        "operationId": "search_games",
+        "parameters": [
+          {
+            "name": "sport",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Sport"
+            }
+          },
+          {
+            "name": "opponent",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Opponent"
+            }
+          },
+          {
+            "name": "competition",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Competition"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "league",
+                    "cup",
+                    "international",
+                    "other"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "stage",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "final",
+                    "semi",
+                    "quarter",
+                    "last16"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stage"
+            }
+          },
+          {
+            "name": "place",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "home",
+                    "away",
+                    "neutral",
+                    "radius"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Place"
+            }
+          },
+          {
+            "name": "result",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "win",
+                    "draw",
+                    "loss"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Result"
+            }
+          },
+          {
+            "name": "season",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}(-\\d{2})?$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Season"
+            }
+          },
+          {
+            "name": "decade",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "multipleOf": 10,
+                  "maximum": 2090,
+                  "minimum": 1900
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Decade"
+            }
+          },
+          {
+            "name": "venue",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Venue"
+            }
+          },
+          {
+            "name": "coach",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Coach"
+            }
+          },
+          {
+            "name": "margin",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "close",
+                    "big",
+                    "huge"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Margin"
+            }
+          },
+          {
+            "name": "official",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Official"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "old",
+                    "win",
+                    "loss"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sort"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "multipleOf": 30,
+              "maximum": 300,
+              "minimum": 30,
+              "default": 30,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameSearch"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/sports/{sport}/games/choices/{filter}": {
+      "get": {
+        "summary": "Get Game Choices",
+        "description": "A long filter's whole list, under the same query as the search (`sort` and `limit` change\nnothing).",
+        "operationId": "get_game_choices",
+        "parameters": [
+          {
+            "name": "sport",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Sport"
+            }
+          },
+          {
+            "name": "filter",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "opponent",
+                "competition",
+                "season",
+                "venue",
+                "coach"
+              ],
+              "type": "string",
+              "title": "Filter"
+            }
+          },
+          {
+            "name": "opponent",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Opponent"
+            }
+          },
+          {
+            "name": "competition",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Competition"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "league",
+                    "cup",
+                    "international",
+                    "other"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "stage",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "final",
+                    "semi",
+                    "quarter",
+                    "last16"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stage"
+            }
+          },
+          {
+            "name": "place",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "home",
+                    "away",
+                    "neutral",
+                    "radius"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Place"
+            }
+          },
+          {
+            "name": "result",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "win",
+                    "draw",
+                    "loss"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Result"
+            }
+          },
+          {
+            "name": "season",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}(-\\d{2})?$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Season"
+            }
+          },
+          {
+            "name": "decade",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "multipleOf": 10,
+                  "maximum": 2090,
+                  "minimum": 1900
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Decade"
+            }
+          },
+          {
+            "name": "venue",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Venue"
+            }
+          },
+          {
+            "name": "coach",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Coach"
+            }
+          },
+          {
+            "name": "margin",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "close",
+                    "big",
+                    "huge"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Margin"
+            }
+          },
+          {
+            "name": "official",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Official"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "old",
+                    "win",
+                    "loss"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sort"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "multipleOf": 30,
+              "maximum": 300,
+              "minimum": 30,
+              "default": 30,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameChoices"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/sports/{sport}/games/{game_id}": {
       "get": {
         "summary": "Get Game",
@@ -464,16 +1076,6 @@
               }
             },
             "description": "Not Found"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
           }
         }
       }
@@ -1373,6 +1975,98 @@
         "title": "CareerTotals",
         "description": "What a row of the career table says. The sport's own part is set, the other two are null."
       },
+      "Choice": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "title": "Value",
+            "description": "What the query takes."
+          },
+          "games": {
+            "type": "integer",
+            "title": "Games",
+            "description": "The games left with this value and the other filters as they are; the filter's own chosen value is put aside. `kind` and `competition` are one pair, `season` and `decade` another: a filter of a pair puts aside both. 0: cannot be pressed."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value",
+          "games"
+        ],
+        "title": "Choice"
+      },
+      "ChosenNames": {
+        "properties": {
+          "opponent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opponent"
+          },
+          "competition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Competition"
+          },
+          "season": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Season",
+            "description": "The season's label (`1990/91`)."
+          },
+          "venue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Venue"
+          },
+          "coach": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coach"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "opponent",
+          "competition",
+          "season",
+          "venue",
+          "coach"
+        ],
+        "title": "ChosenNames",
+        "description": "The names of the chosen things that the address gives only as an ID or a slug; null when\nthat filter is not chosen. A club, competition or place: its group's one name."
+      },
       "Collectibles": {
         "properties": {
           "poster": {
@@ -1761,6 +2455,78 @@
         ],
         "title": "FootballTotals"
       },
+      "FoundRecord": {
+        "properties": {
+          "games": {
+            "type": "integer",
+            "title": "Games"
+          },
+          "wins": {
+            "type": "integer",
+            "title": "Wins"
+          },
+          "draws": {
+            "type": "integer",
+            "title": "Draws"
+          },
+          "losses": {
+            "type": "integer",
+            "title": "Losses"
+          },
+          "no_result": {
+            "type": "integer",
+            "title": "No Result",
+            "description": "Games with no shown score."
+          },
+          "scored": {
+            "type": "integer",
+            "title": "Scored",
+            "description": "Goals / points / sets scored."
+          },
+          "conceded": {
+            "type": "integer",
+            "title": "Conceded",
+            "description": "Goals / points / sets conceded."
+          },
+          "clean_sheets": {
+            "type": "integer",
+            "title": "Clean Sheets",
+            "description": "Games whose shown score has 0 for the opponent."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "games",
+          "wins",
+          "draws",
+          "losses",
+          "no_result",
+          "scored",
+          "conceded",
+          "clean_sheets"
+        ],
+        "title": "FoundRecord",
+        "description": "The record of the games found. Unlike `Record` it counts friendlies too, when\n`official=all` asks for them."
+      },
+      "GameChoices": {
+        "properties": {
+          "choices": {
+            "items": {
+              "$ref": "#/components/schemas/NamedChoice"
+            },
+            "type": "array",
+            "title": "Choices"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "choices"
+        ],
+        "title": "GameChoices",
+        "description": "A long filter's whole list: every value the sport's games have, those with no game under\nthe other filters too. Most games first, then by name; seasons newest first."
+      },
       "GameDetail": {
         "properties": {
           "id": {
@@ -2049,6 +2815,78 @@
         "title": "GameList",
         "description": "Every game of such a list, asked for when the page's first games are not enough (T116)."
       },
+      "GameSearch": {
+        "properties": {
+          "chosen": {
+            "$ref": "#/components/schemas/ChosenNames"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "The games found, also those beyond `limit`."
+          },
+          "record": {
+            "$ref": "#/components/schemas/FoundRecord"
+          },
+          "first": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ListedGame"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The earliest game found; null when none."
+          },
+          "last": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ListedGame"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The latest game found; null when none."
+          },
+          "biggest_win": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ListedGame"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Of the games found; null when none is a win by the played score."
+          },
+          "games": {
+            "items": {
+              "$ref": "#/components/schemas/ListedGame"
+            },
+            "type": "array",
+            "title": "Games",
+            "description": "The first `limit` games found, in the order of `sort`: newest first; `old`: oldest first; `win` / `loss`: the biggest first, then the other games newest first."
+          },
+          "choices": {
+            "$ref": "#/components/schemas/ShortChoices"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "chosen",
+          "total",
+          "record",
+          "first",
+          "last",
+          "biggest_win",
+          "games",
+          "choices"
+        ],
+        "title": "GameSearch"
+      },
       "GameSummary": {
         "properties": {
           "id": {
@@ -2208,19 +3046,6 @@
           "title"
         ],
         "title": "GameSummary"
-      },
-      "HTTPValidationError": {
-        "properties": {
-          "detail": {
-            "items": {
-              "$ref": "#/components/schemas/ValidationError"
-            },
-            "type": "array",
-            "title": "Detail"
-          }
-        },
-        "type": "object",
-        "title": "HTTPValidationError"
       },
       "Health": {
         "properties": {
@@ -2853,6 +3678,38 @@
           "number"
         ],
         "title": "MomentEvent"
+      },
+      "NamedChoice": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "title": "Value",
+            "description": "What the query takes."
+          },
+          "games": {
+            "type": "integer",
+            "title": "Games",
+            "description": "The games left with this value and the other filters as they are; the filter's own chosen value is put aside. `kind` and `competition` are one pair, `season` and `decade` another: a filter of a pair puts aside both. 0: cannot be pressed."
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "search": {
+            "type": "string",
+            "title": "Search",
+            "description": "Every name it had as keys for matching, joined by a space, the shown first."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value",
+          "games",
+          "name",
+          "search"
+        ],
+        "title": "NamedChoice"
       },
       "NumbersKind": {
         "properties": {
@@ -4851,6 +5708,70 @@
         "title": "SeasonTitle",
         "description": "One official title of a season, as the titles pages name and draw it."
       },
+      "ShortChoices": {
+        "properties": {
+          "kind": {
+            "items": {
+              "$ref": "#/components/schemas/Choice"
+            },
+            "type": "array",
+            "title": "Kind",
+            "description": "league, cup, international, other."
+          },
+          "stage": {
+            "items": {
+              "$ref": "#/components/schemas/Choice"
+            },
+            "type": "array",
+            "title": "Stage",
+            "description": "final, semi, quarter, last16."
+          },
+          "place": {
+            "items": {
+              "$ref": "#/components/schemas/Choice"
+            },
+            "type": "array",
+            "title": "Place",
+            "description": "home, away, neutral, radius."
+          },
+          "result": {
+            "items": {
+              "$ref": "#/components/schemas/Choice"
+            },
+            "type": "array",
+            "title": "Result",
+            "description": "win, draw, loss."
+          },
+          "decade": {
+            "items": {
+              "$ref": "#/components/schemas/Choice"
+            },
+            "type": "array",
+            "title": "Decade",
+            "description": "The decades (`1990`) of the sport's seasons with games, newest first; by the year the season began."
+          },
+          "margin": {
+            "items": {
+              "$ref": "#/components/schemas/Choice"
+            },
+            "type": "array",
+            "title": "Margin",
+            "description": "close, big, huge (a huge game is also big); volleyball has no huge."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "stage",
+          "place",
+          "result",
+          "decade",
+          "margin"
+        ],
+        "title": "ShortChoices",
+        "description": "Every value of each short filter, those with no game too, in a fixed order."
+      },
       "Side": {
         "properties": {
           "side": {
@@ -6517,46 +7438,6 @@
           "latest"
         ],
         "title": "TitlesPage"
-      },
-      "ValidationError": {
-        "properties": {
-          "loc": {
-            "items": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "integer"
-                }
-              ]
-            },
-            "type": "array",
-            "title": "Location"
-          },
-          "msg": {
-            "type": "string",
-            "title": "Message"
-          },
-          "type": {
-            "type": "string",
-            "title": "Error Type"
-          },
-          "input": {
-            "title": "Input"
-          },
-          "ctx": {
-            "type": "object",
-            "title": "Context"
-          }
-        },
-        "type": "object",
-        "required": [
-          "loc",
-          "msg",
-          "type"
-        ],
-        "title": "ValidationError"
       },
       "VenueList": {
         "properties": {

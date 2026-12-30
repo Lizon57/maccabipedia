@@ -16,7 +16,7 @@ def listed(facts: SportFacts, games: Sequence[Game]) -> list[ListedGame]:
     refs, sport = facts.refs, facts.sport
     return [
         ListedGame(
-            **dict(assemble.game_summary(game, sport, refs)),
+            **assemble.summary_fields(game, sport, refs),
             season=assemble.season_ref(refs.seasons[game.season_id]),
             competition_group_id=refs.competitions[game.competition_id].group_id,
         )

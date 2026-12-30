@@ -7,7 +7,7 @@ is built it is read-only, so it is safe to share across FastAPI's thread pool.
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from maccabipedia.api.pages import player, players
+from maccabipedia.api.pages import player, players, search
 from maccabipedia.api.pages.game import GameRows
 from maccabipedia.api.pages.opponent import OpponentRows
 from maccabipedia.api.pages.player import PlayerRows
@@ -55,6 +55,7 @@ class _SportData:
     careers: player.Careers
     sums: dict[int, players.PlayerSums]  # per player, for the players portal
     squad: list[SquadListEntry]  # the wiki's current squad
+    search: search.SearchIndex  # the game search's row per game (T13)
 
 
 def _sport_data(
@@ -150,6 +151,7 @@ def _sport_data(
         careers=careers,
         sums=players.sport_sums(facts, careers.official_games, achievements),
         squad=records.current_squad,
+        search=search.build_index(facts),
     )
 
 
@@ -175,6 +177,9 @@ class ReadModel:
 
     def facts(self, sport: Sport) -> SportFacts:
         return self._data[sport].facts
+
+    def search_index(self, sport: Sport) -> search.SearchIndex:
+        return self._data[sport].search
 
     def season_rows(self, sport: Sport, slug: str) -> SeasonRows | None:
         """``None`` when the sport lists no season of that slug."""

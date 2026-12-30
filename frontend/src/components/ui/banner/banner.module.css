@@ -60,6 +60,22 @@
   line-height: var(--line-reading);
 }
 
+/* A slide with a drawing: over the words on a phone, beside them from 48rem; its photo is dimmed. */
+.drawn img {
+  opacity: 0.5;
+}
+
+.both {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.drawing {
+  order: -1;
+  min-inline-size: 0;
+}
+
 /* The photographer's credit, which the crop would hide at the photo's bottom edge. */
 .credit {
   position: absolute;
@@ -120,6 +136,23 @@
 @media (min-width: 48rem) {
   .say {
     max-inline-size: var(--banner-say-wide, 500px); /* px-ok: the words' column, as drawn */
+  }
+
+  .both {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-7);
+  }
+
+  .both .say {
+    flex: 0 0 var(--banner-say-wide, 500px); /* px-ok: the words' column, as drawn */
+  }
+
+  .drawing {
+    flex: 1;
+    order: 0;
+    max-inline-size: 660px; /* px-ok: as drawn */
+    margin-inline-start: auto;
   }
 
   .controls-column {

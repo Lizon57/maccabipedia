@@ -11,3 +11,4 @@ Only the owner edits the wiki; a fix arrives with the next export.
 - **Game page 51755** (25-03-1960, `הפועל תל אביב`): player 841's line says he did not play but holds 5 points; the score adds up without them.
 - **Album categories** (T51; `mp-data build` lists them all): misspelled names ("ארהם גרנט", "אוסאמה חליאלה", "שחקן2=אבי כהן") match nobody, so those files are not counted.
 - **שייע גלזר:** the profile gives main position defence, with 208 goals.
+- **A venue named "19:00"** (our ID 33661, T13): an hour typed as the place; the game search offers it as a place.

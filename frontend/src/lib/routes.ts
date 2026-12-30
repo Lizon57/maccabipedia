@@ -2,6 +2,7 @@
 // null for a page not built yet (callers render muted "(בקרוב)" text, never a dead link).
 // `paths` always gives the path (tests, later redirects). When a page lands, flip its BUILT flag.
 import type { Sport } from "./api/types";
+import { type GamesAddress, gamesSearchPath } from "./games-search/address";
 import { UNKNOWN } from "./labels";
 import { opensAtResults, type PlayersAddress, playersQuery } from "./players/address";
 import { type PortalAddress, portalAddress } from "./portal/address";
@@ -30,7 +31,7 @@ export const BUILT: Readonly<Record<PageKind, boolean>> = {
   home: true,
   game: true, // T08
   season: true, // T07
-  gamesSearch: false, // T13
+  gamesSearch: true, // T13
   opponent: true, // T19
   opponents: true, // T58
   venues: true, // T146
@@ -51,7 +52,8 @@ export const paths = {
   home: (): string => "/",
   game: (sport: Sport, id: number): string => `/${seg(sport)}/games/${seg(String(id))}`,
   season: (sport: Sport, slug: string): string => `/${seg(sport)}/seasons/${seg(slug)}`,
-  gamesSearch: (sport: Sport): string => `/${seg(sport)}/games`,
+  /** The game search (T13): one page, the branch in the query. */
+  gamesSearch: (address: GamesAddress = {}): string => gamesSearchPath(address),
   opponent: (sport: Sport, id: number): string => `/${seg(sport)}/opponents/${seg(String(id))}`,
   /** The opponents portal (T58); with a filter chosen its address ends in `#results`. */
   opponents: (address: PortalAddress = {}): string => portalAddress("/opponents", address),

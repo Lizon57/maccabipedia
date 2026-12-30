@@ -148,6 +148,27 @@ test.describe("on paper", () => {
     }
   });
 
+  test("the game search prints its whole record and nothing to choose", async ({ browser }) => {
+    const { page, close } = await onScreen(browser, PAPER);
+    try {
+      await open(page, "/games");
+      const record = page.getByRole("region", { name: "המאזן" });
+      const percent = record.getByText("אחוז ניצחונות");
+      const add = page.getByRole("group", { name: "הוספת תנאי" });
+      await page.getByRole("button", { name: "תוצאה", exact: true }).click();
+      const picker = page.getByRole("group", { name: "איך זה נגמר?" });
+      await expect(picker).toBeVisible();
+      await expect(percent).toBeHidden();
+      await page.emulateMedia({ media: "print" });
+      await expect(percent).toBeVisible();
+      await expect(record.getByText("שערים")).toBeVisible();
+      await expect(add).toBeHidden();
+      await expect(picker).toBeHidden();
+    } finally {
+      await close();
+    }
+  });
+
   // What a sheet cuts shows only in a printed PDF; this keeps the rule on every row (T161).
   for (const [name, address, rows] of [
     ["the cabinet's cups", paths.cabinet("basketball"), "main section[data-closed] li a"],
@@ -162,6 +183,7 @@ test.describe("on paper", () => {
     ],
     ["the opponents' cards", paths.opponents(), "#results ul > li:has(a)"],
     ["the board's rows", paths.home(), "main section li:has(h3)"],
+    ["the search's games", "/games", 'li[id^="found-"]'],
   ] as const) {
     test(`no sheet cuts a row: ${name}`, async ({ browser }) => {
       const { page, close } = await onScreen(browser, PAPER);

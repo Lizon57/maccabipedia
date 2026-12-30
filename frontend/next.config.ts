@@ -50,7 +50,11 @@ const nextConfig: NextConfig = {
   },
   // A lost connection keeps the move and repeats it when the connection is back, instead of the
   // browser's own error page, and `useOffline()` tells the loaders to show the card (T61).
-  experimental: { useOffline: true },
+  // CSS is grouped by a cost graph over all routes (T13): under the default, a new page's import
+  // order merged every page's styles into what all pages load. A higher `requestCost` means fewer
+  // files and more unused CSS in each. Experimental: look at it at each Next upgrade
+  // (`cssChunking.md` in Next's docs) and compare pictures of the built pages.
+  experimental: { useOffline: true, cssChunking: { type: "graph", requestCost: 15000 } },
 };
 
 export default nextConfig;

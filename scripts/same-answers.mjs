@@ -24,14 +24,43 @@ const SAMPLE_SIZE = 20;
 const SHOWN = 50;
 
 /**
+ * The game search has an address for every mix of filters: of a sport a few that cover them, and
+ * each long list of choices. `competition`, `venue` and `coach` are not here: `/api/pages` names
+ * no ID of theirs.
+ */
+function searchPaths(base, block, filters) {
+  const [club] = block.opponents;
+  const [season] = block.seasons.slice(-1);
+  const queries = [
+    "",
+    `?opponent=${club}&result=win`,
+    `?season=${season}&official=all&sort=old&limit=60`,
+    "?kind=league&place=home&margin=close",
+    "?stage=final&sort=win",
+    "?decade=1990&sort=loss&limit=300",
+  ];
+  const narrowed = `?opponent=${club}&official=all`;
+  return [
+    ...queries.map((query) => `${base}/games${query}`),
+    ...filters.flatMap((name) =>
+      ["", narrowed].map((query) => `${base}/games/choices/${name}${query}`),
+    ),
+  ];
+}
+
+/**
  * The path of every answer: what `/api/pages` names, and the lists behind the pages. `spec` is
  * `openapi.json`, for the leaders' kinds and statistics. `/api/health` is left out: it names the
  * data and the contract, not an answer.
  */
 export function apiPaths(pages, spec) {
-  const { parameters } = spec.paths["/api/sports/{sport}/players/leaders/{kind}/{stat}"].get;
-  const values = (name) => parameters.find((param) => param.name === name).schema.enum;
-  const boards = values("kind").flatMap((kind) => values("stat").map((stat) => `${kind}/${stat}`));
+  const values = (template, name) =>
+    spec.paths[template].get.parameters.find((param) => param.name === name).schema.enum;
+  const leaders = "/api/sports/{sport}/players/leaders/{kind}/{stat}";
+  const filters = values("/api/sports/{sport}/games/choices/{filter}", "filter");
+  const boards = values(leaders, "kind").flatMap((kind) =>
+    values(leaders, "stat").map((stat) => `${kind}/${stat}`),
+  );
   const paths = ["pages", "menu", "sports", "titles", "songs"].map((name) => `/api/${name}`);
   paths.push(...pages.songs.map((id) => `/api/songs/${id}`));
   paths.push(...pages.players.map((id) => `/api/players/${id}`));
@@ -45,6 +74,7 @@ export function apiPaths(pages, spec) {
       ...boards.map((board) => `${base}/players/leaders/${board}`),
       ...block.seasons.map((season) => `${base}/seasons/${season}`),
       ...block.games.map((id) => `${base}/games/${id}`),
+      ...searchPaths(base, block, filters),
     );
     block.opponents.forEach((id, index) => {
       paths.push(`${base}/opponents/${id}`, `${base}/opponents/${id}/games`);
@@ -70,6 +100,8 @@ export function samplePages(pages) {
       "/seasons",
       "/opponents",
       "/venues",
+      "/games",
+      "/games?sport=basketball&place=away&result=win",
       "/songs",
       "/titles",
       "/players",
