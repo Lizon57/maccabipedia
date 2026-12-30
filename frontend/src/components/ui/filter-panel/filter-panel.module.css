@@ -61,6 +61,7 @@
 }
 
 .open {
+  composes: card from "../press.module.css";
   display: flex;
   align-items: center;
   justify-content: center;
@@ -134,12 +135,14 @@ html:has(.panel:popover-open) {
   font-weight: var(--weight-bold);
   text-decoration: none;
 }
-
-.clear:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .clear:hover {
+    text-decoration: underline;
+  }
 }
 
 .close {
+  composes: small from "../press.module.css";
   display: grid;
   place-items: center;
   inline-size: var(--touch-target);
@@ -177,6 +180,7 @@ html:has(.panel:popover-open) {
 }
 
 .option {
+  composes: row from "../press.module.css";
   display: flex;
   align-items: center;
   gap: var(--space-2-5);
@@ -202,9 +206,10 @@ html:has(.panel:popover-open) {
   color: var(--color-fg-muted);
   font-size: var(--text-small);
 }
-
-.option:hover {
-  background: var(--color-bg-tint);
+@media (hover: hover) {
+  .option:hover {
+    background: var(--color-bg-tint);
+  }
 }
 
 .option[aria-current] {

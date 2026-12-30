@@ -20,6 +20,7 @@
 }
 
 .tile {
+  composes: card from "../press.module.css";
   position: relative;
   display: block;
   block-size: 100%;
@@ -262,9 +263,13 @@
   .art {
     transition: transform 0.35s ease;
   }
-
-  a.tile:hover .art,
   a.tile:focus-visible .art {
     transform: rotate(calc(var(--tilt) / 4)) scale(1.05);
+  }
+
+  @media (hover: hover) {
+    a.tile:hover .art {
+      transform: rotate(calc(var(--tilt) / 4)) scale(1.05);
+    }
   }
 }

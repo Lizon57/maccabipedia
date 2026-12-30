@@ -99,6 +99,7 @@
 /* The whole row opens the player, and so does the stage: his link covers it. */
 .stage,
 .row {
+  composes: row from "../press.module.css";
   position: relative;
 }
 
@@ -115,11 +116,13 @@
 .name > a::after {
   content: "";
   position: absolute;
+  z-index: var(--z-raised); /* over the cups, whose shadow lifts them */
   inset: 0;
 }
-
-.row:hover {
-  background: var(--color-bg-tint);
+@media (hover: hover) {
+  .row:hover {
+    background: var(--color-bg-tint);
+  }
 }
 
 .cups {

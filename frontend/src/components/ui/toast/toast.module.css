@@ -9,6 +9,7 @@
 /* The button is the round sign alone and never changes its box: the words hang outside it, so
    their coming and going shifts nothing (T125). */
 .button {
+  composes: small from "../press.module.css";
   --toast-sign: 40px;
   --toast-size: calc(var(--toast-sign) + 2 * var(--space-1-5));
 
@@ -104,6 +105,7 @@
 }
 
 .close {
+  composes: small from "../press.module.css";
   display: grid;
   place-items: center;
   inline-size: var(--touch-target);

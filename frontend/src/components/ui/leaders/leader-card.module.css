@@ -33,8 +33,10 @@
   list-style: none;
 }
 
-/* A row is as high as a tap target, and its link fills that height. */
+/* A row is as high as a tap target, and all of it opens the player: his link covers it. */
 .row {
+  composes: row from "../press.module.css";
+  position: relative;
   display: grid;
   grid-template-columns: 26px minmax(0, 1fr) auto;
   gap: var(--space-2);

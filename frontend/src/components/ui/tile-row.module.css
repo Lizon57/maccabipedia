@@ -100,6 +100,7 @@
 /* A plain yellow arrow, no disc (owner, 2026-12-25). The press target is 44px and overlaps the bar
    by a few pixels, so the bar is no taller. */
 .arrow {
+  composes: small from "./press.module.css";
   display: grid;
   place-items: center;
   inline-size: var(--touch-target);
@@ -117,9 +118,10 @@
     opacity 0.2s,
     transform 0.16s ease-out;
 }
-
-.arrow:hover svg {
-  transform: scale(1.2);
+@media (hover: hover) {
+  .arrow:hover svg {
+    transform: scale(1.2);
+  }
 }
 
 .arrow:focus-visible {

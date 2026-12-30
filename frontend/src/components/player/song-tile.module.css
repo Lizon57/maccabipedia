@@ -8,6 +8,7 @@
 }
 
 .tile {
+  composes: card from "../ui/press.module.css";
   display: flex;
   flex: 1;
   min-inline-size: 0;
@@ -109,9 +110,14 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .tile:hover .name,
   .tile:focus-visible .name {
     text-decoration: underline;
+  }
+
+  @media (hover: hover) {
+    .tile:hover .name {
+      text-decoration: underline;
+    }
   }
 }
 

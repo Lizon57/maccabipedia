@@ -1,6 +1,7 @@
 /* One game (T31): a navy date header, the stage, a row per team, and an edge along the bottom that
    says the outcome in colour too. The whole card is the link. */
 .card {
+  composes: card from "./press.module.css";
   display: flex;
   flex-direction: column;
   block-size: 100%; /* a row's cards end on one line */

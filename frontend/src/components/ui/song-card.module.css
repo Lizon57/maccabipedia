@@ -2,6 +2,7 @@
    organisation), the name in yellow, the kind under it. Phone layout is the desktop's: only the grid around it
    changes its width. */
 .card {
+  composes: card from "./press.module.css";
   display: block;
   overflow: hidden;
   border-radius: var(--radius-sm);
@@ -83,7 +84,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-
-.card:hover .name {
-  text-decoration: underline;
+@media (hover: hover) {
+  .card:hover .name {
+    text-decoration: underline;
+  }
 }

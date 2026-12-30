@@ -76,6 +76,10 @@
 
 /* A folding section (T39): the padding moves from the heading to the button, so all of the bar is
    the target. The server's `<span>` face has the same class, so nothing jumps at hydration. */
+.folded {
+  composes: row from "./press.module.css";
+}
+
 .title.folded {
   padding: 0;
 }
@@ -116,6 +120,10 @@
 
 /* The title is a button of its own (its legend): the fold's button stands beside it, and its press
    target is still the whole bar, under the title. */
+.legend-bar {
+  composes: row from "./press.module.css";
+}
+
 .title.legend-bar {
   position: relative;
   padding-block: 0;

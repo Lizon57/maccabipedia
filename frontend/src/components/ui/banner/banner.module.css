@@ -84,6 +84,7 @@
 }
 
 .control {
+  composes: small from "../press.module.css";
   display: grid;
   place-items: center;
   inline-size: var(--touch-target);

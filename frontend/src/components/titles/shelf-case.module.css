@@ -6,6 +6,7 @@
 }
 
 .head {
+  composes: row from "../ui/press.module.css";
   position: relative;
   display: flex;
   align-items: center;

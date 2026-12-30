@@ -12,9 +12,10 @@
 .open .upright {
   transform: scaleY(0);
 }
-
-button:hover > .sign {
-  transform: scale(1.2);
+@media (hover: hover) {
+  button:hover > .sign {
+    transform: scale(1.2);
+  }
 }
 
 /* No scripts: no sign that does nothing. Print: as on screen, no signs. */

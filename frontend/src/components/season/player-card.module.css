@@ -22,8 +22,14 @@
 }
 
 /* A card with a link is the link: its border answers the mouse, as `/players`'s cards do. */
-.linked:hover {
-  border-color: var(--color-border-hover);
+.linked {
+  composes: card from "../ui/press.module.css";
+}
+
+@media (hover: hover) {
+  .linked:hover {
+    border-color: var(--color-border-hover);
+  }
 }
 
 .name {

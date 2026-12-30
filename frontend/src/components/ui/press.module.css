@@ -1,0 +1,45 @@
+/* What a press looks like on a touch screen (T55, the owner's choice): the part sinks a little, darkens and
+   comes back. A part takes it with `composes: card from ".../press.module.css"`, on the box the reader
+   sees, also when the link inside only covers it. What takes none of these (a name in a sentence, a
+   text button) has the tint of `globals.css`. */
+.press {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    scale var(--time-release) var(--curve-release),
+    filter var(--time-release) ease-out;
+}
+
+.card {
+  --sink: var(--sink-card);
+  composes: press;
+}
+
+.row {
+  --sink: var(--sink-row);
+  composes: press;
+}
+
+.small {
+  --sink: var(--sink-small);
+  composes: press;
+}
+
+/* Only what can be pressed, and a box only while its own link or button is: not where the
+   finger is beside it, and not on a note's number or a title that opens its legend, which have the
+   tint of `globals.css`. */
+.press :is([data-note], [aria-haspopup]) {
+  -webkit-tap-highlight-color: var(--color-press);
+}
+
+@media (hover: none) {
+  .press:is(
+    a,
+    button,
+    summary,
+    :has(:is(a, button):active:not([data-note], [aria-haspopup]))
+  ):active:not(:disabled, [aria-disabled="true"]) {
+    filter: brightness(0.94);
+    scale: var(--sink);
+    transition-duration: var(--time-press);
+  }
+}

@@ -20,6 +20,12 @@ body {
   font-size: var(--text-body);
 }
 
+/* A finger on a link or a button that does not sink (`ui/press.module.css`): our tint, in place of the
+   browser's own flash (T55). */
+html {
+  -webkit-tap-highlight-color: var(--color-press);
+}
+
 a {
   color: inherit;
 }

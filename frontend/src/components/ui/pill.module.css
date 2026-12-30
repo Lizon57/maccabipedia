@@ -2,12 +2,13 @@
    CSS modules is not fixed, so a page's class sets only these: --pill-padding, --pill-gap,
    --pill-wrap, --pill-display. */
 .pill {
+  composes: card from "./press.module.css";
   display: var(--pill-display, inline-flex);
   align-items: center;
   justify-content: center;
   gap: var(--pill-gap, normal);
   min-block-size: var(--touch-target);
-  padding: var(--pill-padding, var(--space-2) var(--space-5));
+  padding: var(--pill-padding, var(--space-2) var(--space-4));
   border-radius: var(--radius-pill);
   font-weight: var(--weight-bold);
   text-decoration: none;
@@ -38,10 +39,11 @@
   background: var(--color-bg-tint);
   color: var(--color-fg-brand);
 }
-
-.tint:hover {
-  background: var(--color-bg-accent);
-  color: var(--color-fg-on-accent);
+@media (hover: hover) {
+  .tint:hover {
+    background: var(--color-bg-accent);
+    color: var(--color-fg-on-accent);
+  }
 }
 
 .navy {
@@ -49,8 +51,9 @@
   background: var(--color-bg-inverse-raised);
   color: var(--color-fg-inverse);
 }
-
-.navy:hover {
-  border-color: var(--color-border-accent);
-  color: var(--color-fg-inverse-accent);
+@media (hover: hover) {
+  .navy:hover {
+    border-color: var(--color-border-accent);
+    color: var(--color-fg-inverse-accent);
+  }
 }

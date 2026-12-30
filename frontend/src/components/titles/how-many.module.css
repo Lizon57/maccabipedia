@@ -35,9 +35,10 @@
   color: inherit;
   text-decoration: none;
 }
-
-.branch:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .branch:hover {
+    text-decoration: underline;
+  }
 }
 
 .head svg {

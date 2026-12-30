@@ -43,12 +43,13 @@
 }
 
 .retry {
+  composes: card from "../press.module.css";
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-block-size: var(--touch-target);
   margin-block-start: var(--space-2);
-  padding-inline: var(--space-5);
+  padding-inline: var(--space-4);
   border: 0;
   border-radius: var(--radius-sm);
   background: var(--color-bg-brand);
@@ -58,9 +59,10 @@
   text-decoration: none;
   cursor: pointer;
 }
-
-.retry:hover {
-  background: var(--color-bg-inverse-raised);
+@media (hover: hover) {
+  .retry:hover {
+    background: var(--color-bg-inverse-raised);
+  }
 }
 
 .home {

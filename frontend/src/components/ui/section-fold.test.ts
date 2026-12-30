@@ -17,6 +17,7 @@ vi.mock("react", async (importOriginal) => ({
   useSyncExternalStore: () => true,
   useRef: () => ({ current: null }),
   useEffect: () => {},
+  useLayoutEffect: () => {},
 }));
 
 const { FoldView, SectionFold } = await import("./section-fold");
@@ -36,21 +37,24 @@ describe("SectionFold", () => {
     const view = SectionFold(props) as ReactElement<{
       closed: boolean;
       asButton: boolean;
-      onToggle: () => void;
+      onToggle: (event: { detail: number }) => void;
     }>;
     // Its own prefix: a scroll region or a tab set with the same id is another thing.
     expect(keptUnder).toBe("fold|x");
     expect(view.type).toBe(FoldView);
     expect(view.props.asButton).toBe(true);
     expect(view.props.closed).toBe(false);
-    view.props.onToggle();
+    view.props.onToggle({ detail: 0 });
     expect(setClosed).toHaveBeenLastCalledWith(true);
   });
   it("opens a closed section when pressed", () => {
     closedNow = true;
-    const view = SectionFold(props) as ReactElement<{ closed: boolean; onToggle: () => void }>;
+    const view = SectionFold(props) as ReactElement<{
+      closed: boolean;
+      onToggle: (event: { detail: number }) => void;
+    }>;
     expect(view.props.closed).toBe(true);
-    view.props.onToggle();
+    view.props.onToggle({ detail: 0 });
     expect(setClosed).toHaveBeenLastCalledWith(false);
   });
 });

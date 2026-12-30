@@ -73,6 +73,7 @@
 }
 
 .chip {
+  composes: card from "../press.module.css";
   padding-inline: var(--space-4);
   border-radius: var(--radius-pill);
   background: var(--color-bg-inverse);
@@ -85,8 +86,9 @@
   color: var(--color-fg-brand);
   font-weight: var(--weight-bold);
 }
-
-.chip:hover,
-.clear:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .chip:hover,
+  .clear:hover {
+    text-decoration: underline;
+  }
 }

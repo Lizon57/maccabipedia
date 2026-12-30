@@ -10,6 +10,7 @@
 }
 
 .pill {
+  composes: card from "../ui/press.module.css";
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -25,9 +26,10 @@
   font-size: var(--text-body);
   font-weight: var(--weight-strong);
 }
-
-.pill:hover {
-  border-color: var(--color-border-inverse-strong);
+@media (hover: hover) {
+  .pill:hover {
+    border-color: var(--color-border-inverse-strong);
+  }
 }
 
 .pressed {

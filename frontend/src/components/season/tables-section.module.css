@@ -58,9 +58,10 @@
   color: var(--color-fg-brand);
   text-decoration: none;
 }
-
-.team a:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .team a:hover {
+    text-decoration: underline;
+  }
 }
 
 .group {

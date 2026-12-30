@@ -65,6 +65,7 @@
 }
 
 .win {
+  composes: card from "../ui/press.module.css";
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -78,9 +79,10 @@
   text-decoration: none;
   white-space: nowrap;
 }
-
-.win:hover {
-  color: var(--color-fg-brand);
+@media (hover: hover) {
+  .win:hover {
+    color: var(--color-fg-brand);
+  }
 }
 
 .win:focus-visible {
@@ -94,9 +96,10 @@
   margin-block-end: 0.4375rem; /* px-ok: the gap above the shelf line, in rem */
   transition: translate 0.16s;
 }
-
-.win:hover .cup {
-  translate: 0 -6px; /* px-ok: the cup lifts */
+@media (hover: hover) {
+  .win:hover .cup {
+    translate: 0 -6px; /* px-ok: the cup lifts */
+  }
 }
 
 .promotions {
@@ -116,9 +119,10 @@
   text-decoration: underline;
   text-underline-offset: 3px; /* px-ok: an underline offset */
 }
-
-.promotion-link:hover {
-  color: var(--color-fg-strong);
+@media (hover: hover) {
+  .promotion-link:hover {
+    color: var(--color-fg-strong);
+  }
 }
 
 @media (min-width: 48rem) {

@@ -71,13 +71,15 @@
 .line-part[data-reading="true"]::before {
   background: var(--color-bg-brand);
 }
-
-.line:hover {
-  color: var(--color-fg-brand);
+@media (hover: hover) {
+  .line:hover {
+    color: var(--color-fg-brand);
+  }
 }
-
-.line:hover::before {
-  background: var(--color-bg-brand);
+@media (hover: hover) {
+  .line:hover::before {
+    background: var(--color-bg-brand);
+  }
 }
 
 .line[aria-current="location"]::before {

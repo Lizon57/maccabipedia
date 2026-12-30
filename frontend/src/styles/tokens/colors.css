@@ -43,6 +43,12 @@
   --color-border-on-brand: var(--blue-400); /* a thin line on the brand blue */
   --color-border-inverse-strong: var(--white);
 
+  --color-press: color-mix(
+    in srgb,
+    var(--blue-400) 30%,
+    transparent
+  ); /* under a finger, on light and on navy (T55) */
+
   --color-focus: var(--yellow-500);
   --color-focus-ring: var(--blue-950);
   --color-shadow: var(--blue-950);

@@ -4,10 +4,14 @@
   color: var(--name-link-color, var(--color-fg-brand));
   text-decoration: none;
 }
-
-.link:hover,
 .link:focus-visible {
   text-decoration: underline;
+}
+
+@media (hover: hover) {
+  .link:hover {
+    text-decoration: underline;
+  }
 }
 
 /* The press target is the whole positioned ancestor: the card, the table cell. */

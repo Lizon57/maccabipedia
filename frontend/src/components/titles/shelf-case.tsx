@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { FoldSign } from "@/components/ui/fold-sign";
+import { useSlide } from "@/components/ui/hooks/use-slide";
 import { useVisitState } from "@/components/ui/hooks/use-visit-state";
 import styles from "./shelf-case.module.css";
 
@@ -25,6 +26,7 @@ export function ShelfCase({
   children: ReactNode;
 }) {
   const [open, setOpen] = useVisitState(`shelf|${id}`, false);
+  const [shelf, onPress] = useSlide(open, { display: "block" });
   return (
     <section className={styles.case} aria-labelledby={id} data-closed={open ? undefined : ""}>
       <div className={styles.head}>
@@ -43,12 +45,17 @@ export function ShelfCase({
           className={styles.fold}
           aria-expanded={open}
           aria-labelledby={id}
-          onClick={() => setOpen(!open)}
+          onClick={(event) => {
+            onPress(event);
+            setOpen(!open);
+          }}
         >
           <FoldSign open={open} />
         </button>
       </div>
-      <div className={styles.shelf}>{children}</div>
+      <div ref={shelf} className={styles.shelf}>
+        {children}
+      </div>
     </section>
   );
 }

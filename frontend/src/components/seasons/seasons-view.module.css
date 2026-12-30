@@ -26,6 +26,7 @@
 }
 
 .decade {
+  composes: card from "../ui/press.module.css";
   display: grid;
   flex: none;
   place-content: center;
@@ -50,9 +51,10 @@
 .decade small {
   font-size: var(--text-small);
 }
-
-.decade:hover {
-  border-color: var(--color-border-hover);
+@media (hover: hover) {
+  .decade:hover {
+    border-color: var(--color-border-hover);
+  }
 }
 
 .decade[aria-current="page"] {

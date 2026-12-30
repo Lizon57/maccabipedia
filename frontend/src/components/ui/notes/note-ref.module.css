@@ -34,9 +34,10 @@
   inset-block: -14px;
   inset-inline: -3px -16px;
 }
-
-.mark:hover {
-  color: var(--color-fg-brand);
+@media (hover: hover) {
+  .mark:hover {
+    color: var(--color-fg-brand);
+  }
 }
 
 .mark[data-fresh] {

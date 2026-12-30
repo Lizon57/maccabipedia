@@ -5,10 +5,12 @@ import {
   type ReactNode,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useSyncExternalStore,
 } from "react";
 import { useVisitState } from "@/components/ui/hooks/use-visit-state";
+import { isTouch, rise } from "@/components/ui/motion";
 import { cx } from "@/lib/cx";
 import { hashId } from "@/lib/hash";
 import { tabStrip } from "./tab-strip";
@@ -98,6 +100,13 @@ export function Tabs({ label, tabs, wide = "tabs", first = 0 }: Props) {
   const [kept, setSelected] = useVisitState<number | null>(tabsVisitKey(tabs), null);
   const selected = kept ?? first;
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const panels = useRef<HTMLDivElement>(null);
+  const moves = useRef(false);
+
+  useLayoutEffect(() => {
+    if (moves.current) rise((panels.current?.children[selected] as HTMLElement) ?? null);
+    moves.current = false;
+  }, [selected]);
   const idOf = (kind: string, tab: Tab) =>
     kind === "panel" && tab.id !== undefined ? tab.id : `${base}-${kind}-${tab.key}`;
   // With every panel showing there are no tabs to belong to: plain groups.
@@ -142,14 +151,17 @@ export function Tabs({ label, tabs, wide = "tabs", first = 0 }: Props) {
             aria-controls={idOf("panel", tab)}
             tabIndex={i === selected ? 0 : -1}
             className={cx(styles.tab, tabStrip.tab)}
-            onClick={() => setSelected(i)}
+            onClick={(event) => {
+              moves.current = i !== selected && isTouch(event);
+              setSelected(i);
+            }}
             onKeyDown={(e) => onKeyDown(e, i)}
           >
             {tab.label}
           </button>
         ))}
       </div>
-      <div className={styles.panels}>
+      <div ref={panels} className={styles.panels}>
         {tabs.map((tab, i) => (
           <div
             key={tab.key}

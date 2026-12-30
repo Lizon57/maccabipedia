@@ -9,7 +9,8 @@
   text-decoration-color: var(--color-fg-inverse-muted);
   text-underline-offset: 4px;
 }
-
-.link:hover {
-  text-decoration-color: currentColor;
+@media (hover: hover) {
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
 }

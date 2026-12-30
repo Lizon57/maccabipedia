@@ -26,6 +26,7 @@
 }
 
 .link {
+  composes: card from "../ui/press.module.css";
   text-decoration: none;
 }
 
@@ -39,10 +40,14 @@
   font-size: var(--text-small);
   line-height: var(--line-normal);
 }
-
-.link:hover .name,
 .link:focus-visible .name {
   text-decoration: underline;
+}
+
+@media (hover: hover) {
+  .link:hover .name {
+    text-decoration: underline;
+  }
 }
 
 .plain {

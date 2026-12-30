@@ -1,5 +1,6 @@
 /* A card of a list (T58): the name and the number of games over the bar of results. */
 .card {
+  composes: card from "./press.module.css";
   --result-bar-size: 10px; /* px-ok: a drawn size */
   position: relative; /* the link covers it */
   display: grid;
@@ -18,9 +19,10 @@
   outline: var(--focus-outline-dark);
   outline-offset: 2px;
 }
-
-.card:has(a):hover {
-  border-color: var(--color-border-hover);
+@media (hover: hover) {
+  .card:has(a):hover {
+    border-color: var(--color-border-hover);
+  }
 }
 
 .name {

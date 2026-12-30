@@ -106,6 +106,7 @@
 /* Smaller on phones (owner, 2026-12-25): a 36px pill; ::after keeps the press target at 44px, inside
    the row's own padding. */
 .chip {
+  composes: card from "../ui/press.module.css";
   position: relative;
   display: inline-flex;
   flex: none;

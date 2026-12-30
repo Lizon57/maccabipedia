@@ -86,10 +86,11 @@
   padding-block: calc((var(--touch-target) - 1lh) / 2);
   color: inherit;
 }
-
-.stage-game:hover,
-.stage-link:hover {
-  color: var(--color-fg-inverse-accent);
+@media (hover: hover) {
+  .stage-game:hover,
+  .stage-link:hover {
+    color: var(--color-fg-inverse-accent);
+  }
 }
 
 .list {
@@ -138,9 +139,10 @@
 .item-name:only-child {
   align-items: center;
 }
-
-.item-name:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .item-name:hover {
+    text-decoration: underline;
+  }
 }
 
 .item-line {

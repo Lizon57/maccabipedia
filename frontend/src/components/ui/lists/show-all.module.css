@@ -9,9 +9,10 @@
   font-weight: var(--weight-strong);
   cursor: pointer;
 }
-
-.button:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .button:hover {
+    text-decoration: underline;
+  }
 }
 
 /* No scripts: the first rows show and the button would do nothing. */

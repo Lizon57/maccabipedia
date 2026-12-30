@@ -17,6 +17,7 @@ const ORDER = [
   "viewports.css",
   "shell.css",
   "layers.css",
+  "motion.css",
 ];
 
 const stripComments = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -382,6 +383,41 @@ describe("var() and @media", () => {
         }
       }
     }
+    expect(bad).toEqual([]);
+  });
+});
+
+/** The selectors with `:hover` that no `(hover: hover)` query holds: they stay on after a tap (T55).
+ * `:is(:hover, :focus-within)` is the contents' lines, which a touch screen never shows. */
+function stickyHovers(css: string): string[] {
+  const open: string[] = [];
+  const bad: string[] = [];
+  const text = stripComments(css).replaceAll(":is(:hover, :focus-within)", "");
+  for (const m of text.matchAll(/([^{};]*)\{|\}/g)) {
+    if (m[1] === undefined) {
+      open.pop();
+      continue;
+    }
+    if (m[1].includes(":hover") && !open.some((q) => q.includes("(hover: hover)")))
+      bad.push(m[1].trim().replace(/\s+/g, " "));
+    open.push(m[1]);
+  }
+  return bad;
+}
+
+describe("hover", () => {
+  it("is found outside its query, also in another one", () => {
+    expect(stickyHovers(".a:hover { x: y; }")).toEqual([".a:hover"]);
+    expect(stickyHovers("@media print { .a { x: y; } .b:hover { x: y; } }")).toEqual([".b:hover"]);
+    expect(stickyHovers("@media (hover: hover) { @media print { .a:hover { x: y; } } }")).toEqual(
+      [],
+    );
+  });
+
+  it("is for a mouse only", () => {
+    const bad = cssFiles.flatMap((file) =>
+      stickyHovers(read(file)).map((selector) => `${rel(file)}: ${selector}`),
+    );
     expect(bad).toEqual([]);
   });
 });

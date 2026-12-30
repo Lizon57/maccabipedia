@@ -22,9 +22,10 @@
   inset-block-start: calc(50% - var(--touch-target) / 2);
   block-size: var(--touch-target);
 }
-
-.title:hover {
-  text-decoration-style: solid;
+@media (hover: hover) {
+  .title:hover {
+    text-decoration-style: solid;
+  }
 }
 
 /* The phone: the popover is the whole screen, and the sheet stands at its foot. Its size and place
@@ -87,6 +88,7 @@ html:has(.panel:popover-open) {
 }
 
 .close {
+  composes: small from "./press.module.css";
   display: grid;
   place-items: center;
   flex: none;

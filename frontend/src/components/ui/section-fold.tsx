@@ -1,8 +1,16 @@
 "use client";
 
-import { type ReactNode, type Ref, useEffect, useRef, useSyncExternalStore } from "react";
+import {
+  type MouseEvent,
+  type ReactNode,
+  type Ref,
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+} from "react";
 import { cx } from "@/lib/cx";
 import { FoldSign } from "./fold-sign";
+import { useSlide } from "./hooks/use-slide";
 import { useVisitState } from "./hooks/use-visit-state";
 import styles from "./section-card.module.css";
 
@@ -96,8 +104,9 @@ type ViewProps = Props & {
   closed: boolean;
   /** The client form: a button. Off, the server's form: a span of the same class. */
   asButton: boolean;
-  onToggle: () => void;
+  onToggle: (event: MouseEvent) => void;
   buttonRef?: Ref<HTMLButtonElement>;
+  contentRef?: Ref<HTMLDivElement>;
 };
 
 /** The folding section as drawn, from its state: the `<section>` carries `data-closed` while
@@ -113,6 +122,7 @@ export function FoldView({
   asButton,
   onToggle,
   buttonRef,
+  contentRef,
   legend,
   children,
 }: ViewProps) {
@@ -131,7 +141,7 @@ export function FoldView({
           buttonRef={buttonRef}
         />
         {legend}
-        <div className={styles.content} hidden={closed}>
+        <div ref={contentRef} className={styles.content} hidden={closed}>
           {children}
         </div>
       </section>
@@ -157,7 +167,7 @@ export function FoldView({
           </span>
         )}
       </h2>
-      <div className={styles.content} hidden={closed}>
+      <div ref={contentRef} className={styles.content} hidden={closed}>
         {children}
       </div>
     </section>
@@ -175,6 +185,7 @@ export function SectionFold(props: Props) {
     () => false,
   );
   const button = useRef<HTMLButtonElement>(null);
+  const [content, onPress] = useSlide(!closed, { display: "flex", gap: "var(--space-3)" });
   const pressed = useRef(false);
 
   // Closing shortens the page: keep the pressed bar on screen.
@@ -189,8 +200,10 @@ export function SectionFold(props: Props) {
       closed={closed}
       asButton={hydrated}
       buttonRef={button}
-      onToggle={() => {
+      contentRef={content}
+      onToggle={(event) => {
         pressed.current = true;
+        onPress(event);
         setClosed(!closed);
       }}
     />
