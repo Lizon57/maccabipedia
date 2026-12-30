@@ -6,12 +6,10 @@ import styles from "./collect-art.module.css";
 // The seven drawings of the collectible tiles (T66, T68, T51): flat, coloured by role classes, no
 // gradients and no ids. They name no club, date or sport, so they fit every opponent page.
 
-const RAYS =
-  "M150 206L570 206L555.7 314.7zM150 206L513.7 416L447 503zM150 206L360 569.7L258.7 611.7zM150 206L150 626L41.3 611.7zM150 206L-60 569.7L-147 503zM150 206L-213.7 416L-255.7 314.7zM150 206L-270 206L-255.7 97.3zM150 206L-213.7 -4L-147 -91zM150 206L-60 -157.7L41.3 -199.7zM150 206L150 -214L258.7 -199.7zM150 206L360 -157.7L447 -91zM150 206L513.7 -4L555.7 97.3z";
 const WAVES =
   "M112 14q50-14 100 0t100 0 100 0M112 36q50-14 100 0t100 0 100 0M112 58q50-14 100 0t100 0 100 0M112 80q50-14 100 0t100 0 100 0M112 102q50-14 100 0t100 0 100 0M112 124q50-14 100 0t100 0 100 0M112 146q50-14 100 0t100 0 100 0M112 168q50-14 100 0t100 0 100 0M112 190q50-14 100 0t100 0 100 0";
-const BARS =
-  "M134 152h3v26h-3zM140 152h2v26h-2zM145 152h5v26h-5zM153 152h2v26h-2zM158 152h3v26h-3zM164 152h6v26h-6zM173 152h2v26h-2zM178 152h4v26h-4zM185 152h2v26h-2zM190 152h5v26h-5zM198 152h3v26h-3zM204 152h2v26h-2zM209 152h4v26h-4z";
+// One thick line cut into bars: the dashes are their widths, each 3 apart.
+const BARS = "3 3 2 3 5 3 2 3 3 3 6 3 2 3 4 3 2 3 5 3 3 3 2 3 4";
 const FRINGE =
   "M4 0q-3 14 0 27M12 0q3 14 0 27M20 0q-3 14 0 27M28 0q3 14 0 27M36 0q-3 14 0 27M44 0q3 14 0 27M52 0q-3 14 0 27M60 0q3 14 0 27M68 0q-3 14 0 27M76 0q3 14 0 27M84 0q-3 14 0 27";
 
@@ -20,7 +18,8 @@ function Poster() {
   return (
     <svg viewBox="0 0 300 420" aria-hidden="true" className={styles.poster}>
       <rect width="300" height="420" className={styles.yellow} />
-      <path d={RAYS} className={styles["white-soft"]} />
+      {/* The rays are one circle, as thick as it is wide, of 12 dashes. */}
+      <circle cx="150" cy="206" r="210" pathLength="24" className={styles.rays} />
       <circle cx="150" cy="206" r="84" className={styles.white} />
       <circle cx="150" cy="206" r="72" className={styles["ring-navy"]} />
       <text x="150" y="224" className={cx(styles.word, styles.navy)} fontSize="54">
@@ -56,7 +55,7 @@ function Ticket() {
         מכבי תל אביב
       </text>
       <path d="M284 104h136" className={styles["line-navy"]} />
-      <path d={BARS} className={styles.navy} />
+      <path d="M134 165h79" strokeDasharray={BARS} className={styles.bars} />
     </svg>
   );
 }

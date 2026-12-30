@@ -70,7 +70,7 @@ export const WEIGHT_KB = {
   titles: 186,
   cabinet: 182,
   song: 192,
-  season: 200,
+  season: 205, // 200.2: the squad's and leaders' lists are drawn from small data, 2.6 KB less HTML (T150)
   game: 194,
   opponent: 199,
   player: 193,

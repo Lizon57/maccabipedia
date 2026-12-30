@@ -36,9 +36,19 @@
   fill-opacity: 0.14;
 }
 
-.white-soft {
-  fill: var(--color-bg-surface);
-  fill-opacity: 0.4;
+.rays {
+  fill: none;
+  stroke: var(--color-bg-surface);
+  stroke-dasharray: 1;
+  stroke-opacity: 0.4;
+  stroke-width: 420;
+}
+
+/* The ticket's bar code. */
+.bars {
+  fill: none;
+  stroke: var(--color-bg-inverse);
+  stroke-width: 26;
 }
 
 .on-blue {

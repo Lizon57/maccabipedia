@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { PlayerIcon } from "@/components/ui/player-icons";
 import { squadModel } from "@/lib/season/squad";
 import { coach, player, seasonWith } from "@/lib/season/squad.fixtures";
 import { PlayerCard } from "./player-card";
@@ -10,6 +11,11 @@ import { WordsText } from "./words";
 const html = (node: Parameters<typeof renderToStaticMarkup>[0]) => renderToStaticMarkup(node);
 const count = (text: string, part: string) => text.split(part).length - 1;
 
+const ICONS = {
+  captain: createElement(PlayerIcon, { kind: "captain" }),
+  foreign: createElement(PlayerIcon, { kind: "foreign" }),
+};
+
 function cardHtml(
   over: Parameters<typeof player>[0],
   sport: "football" | "basketball" = "football",
@@ -18,7 +24,7 @@ function cardHtml(
   const model = squadModel(seasonWith(sport, { players: [player({ position, ...over })] }));
   const card = model?.rows[0]?.cards[0];
   if (!card) throw new Error("no card");
-  return html(createElement(PlayerCard, { card, topScorerLabel: "מלך השערים" }));
+  return html(createElement(PlayerCard, { card, topScorerLabel: "מלך השערים", icons: ICONS }));
 }
 
 describe("WordsText", () => {
@@ -87,7 +93,8 @@ describe("SquadSection", () => {
     expect(out).toContain("הצוות המקצועי");
     expect(out).toContain("התקפה");
     expect(out).toContain("מלך השערים");
-    expect(out).toContain("שחקן בית");
+    // The icon on the card itself: the legend's has no label.
+    expect(out).toContain('aria-label="שחקן בית"');
   });
   it("has no href and no script", () => {
     if (!model) throw new Error("no model");

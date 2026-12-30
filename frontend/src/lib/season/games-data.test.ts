@@ -49,6 +49,7 @@ describe("a card packed and unpacked", () => {
       { home_away: "neutral", result: "draw", score: { maccabi: 1, opponent: 1 } },
     ],
     ["no score", { score: null, result: null }],
+    ["a score and no result", { result: null }],
     ["an unknown opponent", { opponent: { id: 8, name: "לא ידוע" } }],
     ["a technical win", { awarded: "win", score: { maccabi: 3, opponent: 0 } }],
     [
@@ -67,7 +68,17 @@ describe("a card packed and unpacked", () => {
   }
 
   it("leaves out the trailing nulls of a plain game", () => {
-    expect(roundTrip({}).row).toHaveLength(9);
+    expect(roundTrip({}).row).toHaveLength(8);
+  });
+
+  it("sends the spoken result only when it is not the plain one", () => {
+    expect(roundTrip({}).row).not.toContain("3:2 ניצחון");
+    const { row, model } = roundTrip({
+      penalties: "won",
+      result: "win",
+      score: { maccabi: 1, opponent: 1 },
+    });
+    expect(row[10]).toBe(model.spoken);
   });
 
   it("takes the address from the sport", () => {

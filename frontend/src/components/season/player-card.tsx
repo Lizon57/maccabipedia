@@ -1,21 +1,27 @@
+import { Fragment, type ReactNode } from "react";
 import { NameLink } from "@/components/ui/links/name-link";
 import { NoteRef } from "@/components/ui/notes/note-ref";
 import { NumberBadge } from "@/components/ui/number-badge";
-import { PlayerIcon } from "@/components/ui/player-icons";
 import { cx } from "@/lib/cx";
+import type { IconKind } from "@/lib/legend";
 import type { PlayerCardModel } from "@/lib/season/squad";
 import styles from "./player-card.module.css";
 import { WordsText } from "./words";
+
+/** The profile icons as drawn by the server: their code does not travel to the browser (T150). */
+export type DrawnIcons = Partial<Record<IconKind, ReactNode>>;
 
 /** One player: the number as a badge off the top corner, the name, then games, goals and the
  * profile icons. The same markup at every width; only the sizes and the word forms change. */
 export function PlayerCard({
   card,
   topScorerLabel,
+  icons,
   note,
 }: {
   card: PlayerCardModel;
   topScorerLabel: string;
+  icons: DrawnIcons;
   /** The number of the note about him, if the page has one. */
   note?: number;
 }) {
@@ -82,7 +88,7 @@ export function PlayerCard({
         {card.icons.length > 0 && (
           <span className={styles.icons}>
             {card.icons.map((kind) => (
-              <PlayerIcon key={kind} kind={kind} />
+              <Fragment key={kind}>{icons[kind]}</Fragment>
             ))}
           </span>
         )}

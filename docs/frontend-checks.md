@@ -38,6 +38,6 @@
 
 ## Page size (T84, D167, D169)
 
-- **`pnpm dev --then season-size`** (repo root, 6 to 9 s): every season page of the committed data over 40 KB gzipped fails. Opponent and player pages have the same limit (`HTML_KB`, `page-limits.mjs`; the speed check fails over it). Run after `mp-data build`, with the speed check, and by `season-size.yml` on data pushes.
-- **Games, and the career's numbers (T130), are sent once, as small data** to a client block: Next sends each server block twice (HTML and flight data); every tab stays in the HTML. Only while no first visit gets heavier, the kind's lightest page too: the season's numbers were **reverted** (first visit 0.6 KB more). A client file imports types only from the model.
+- **`pnpm dev --then season-size`** (repo root, 6 to 9 s): every season page of the committed data over 40 KB gzipped fails. Opponent and player pages: the same limit, held by the speed check (`HTML_KB`, `page-limits.mjs`). Run after `mp-data build`, with the speed check, and by `season-size.yml` on data pushes.
+- **A season's games, squad and leaders (T84, T150), and the career's numbers (T130), are sent once, as small data** to a client block: Next sends each server block twice (HTML and flight data); every tab stays in the HTML. Only while no heavy page's first visit gets heavier (D204): the season's numbers were **reverted** (0.6 KB more). A client file imports types only from the model.
 

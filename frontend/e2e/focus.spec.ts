@@ -68,6 +68,36 @@ async function changed([one, other, least]: [string, string, number]): Promise<n
   return count;
 }
 
+/** An element that is there only for a place of the page (a phone's footnote button, while a note is
+ * on the screen) left when the ones before it were focused and scrolled the page: back at the top,
+ * where the kinds were kept, it comes again, a new element. True once it did. */
+async function comesBack(page: Page, index: number): Promise<boolean> {
+  const gone = await page.evaluate((at) => {
+    const left = (window as unknown as { kept: HTMLElement[] }).kept[at]?.isConnected === false;
+    if (left) window.scrollTo(0, 0);
+    return left;
+  }, index);
+  if (!gone) return false;
+  return page
+    .waitForFunction(
+      (at) => {
+        const { kept } = window as unknown as { kept: HTMLElement[] };
+        const old = kept[at];
+        const again = [...document.querySelectorAll<HTMLElement>(old?.localName ?? "none")].find(
+          (element) => element.className === old?.className && element.checkVisibility(),
+        );
+        if (again !== undefined) kept[at] = again;
+        return again !== undefined;
+      },
+      index,
+      { timeout: 3000 },
+    )
+    .then(
+      () => true,
+      () => false,
+    );
+}
+
 /** The kinds in `scope` whose focus cannot be seen, with how much of their edge changes. */
 async function unseen(page: Page, scope: string): Promise<string[]> {
   const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
@@ -81,13 +111,15 @@ async function unseen(page: Page, scope: string): Promise<string[]> {
   expect(found.length).toBeGreaterThan(0);
   const lines: string[] = [];
   for (const { index, name } of found) {
-    const box = await page.evaluate((at): Box | null => {
-      const element = (window as unknown as { kept: HTMLElement[] }).kept[at];
-      element?.focus();
-      if (element === undefined || document.activeElement !== element) return null;
-      const { x, y, width, height } = element.getBoundingClientRect();
-      return { x, y, width, height };
-    }, index);
+    const focus = () =>
+      page.evaluate((at): Box | null => {
+        const element = (window as unknown as { kept: HTMLElement[] }).kept[at];
+        element?.focus();
+        if (element === undefined || document.activeElement !== element) return null;
+        const { x, y, width, height } = element.getBoundingClientRect();
+        return { x, y, width, height };
+      }, index);
+    const box = (await focus()) ?? ((await comesBack(page, index)) ? await focus() : null);
     if (box === null) {
       lines.push(`${name}: takes no focus`);
       continue;

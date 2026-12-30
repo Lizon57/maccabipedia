@@ -3,7 +3,7 @@ import type { NoteNumbers } from "@/lib/notes/notes";
 import { playerPlace } from "@/lib/notes/places";
 import { positionHeadingId } from "@/lib/season/section-ids";
 import type { PositionRowModel } from "@/lib/season/squad";
-import { PlayerCard } from "./player-card";
+import { type DrawnIcons, PlayerCard } from "./player-card";
 import styles from "./position-row.module.css";
 import { WordsText } from "./words";
 
@@ -11,10 +11,12 @@ import { WordsText } from "./words";
 export function PositionRow({
   row,
   topScorerLabel,
+  icons,
   notes,
 }: {
   row: PositionRowModel;
   topScorerLabel: string;
+  icons: DrawnIcons;
   notes: NoteNumbers;
 }) {
   const headingId = positionHeadingId(row.key);
@@ -34,6 +36,7 @@ export function PositionRow({
                 key={card.id}
                 card={card}
                 topScorerLabel={topScorerLabel}
+                icons={icons}
                 note={notes[playerPlace(card.id)]}
               />
             ))}

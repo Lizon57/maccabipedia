@@ -2,7 +2,7 @@
 // over 80% of their limit with the room left (the others only counted: an agent reads this output),
 // and the longest decision row. Usage (repo root): pnpm docs-size
 // Exit 1 when a doc or a row is over its limit, or a limited doc is missing.
-// A doc over 95% is trimmed by the task that finds it.
+// Who shortens a doc over 95%, and when: `.claude/rules/docs.md`.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
