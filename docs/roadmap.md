@@ -7,27 +7,26 @@
 - **Health review** every 3 finished tasks. Last: with T142, 2026-12-30 (its findings went into T107, T151, T149, T136 and T81). The whole-repo review of 2026-12-28 is done (T121 to T133, T140); its findings: `docs/reviews/2026-12-28/` (not in git).
   - Left open and dropped, to revisit: `roadmap/dropped.md`.
   - Open owner decisions: O3, is the API public (if not, let through only the paths our pages ask for: today the full leaders lists, opponents' and players'); with T67.
+  - Two rules wait for the owner's yes (health review with T142): `CLAUDE.md`, many pages at once only on our own server; `docs.md`, who builds only adds, the docs maintainer trims after the review.
 
 ## Open
 
 | Priority | ID | Task | Owner | Need | Effort | Status |
 |---|---|---|---|---|---|---|
-| 1 | T107 | **A second dev server (שרת פיתוח שני).** On ports and a build folder of its own, so agents see a change at once beside the owner's site, and no tool of ours loads the owner's. | tech | should | S | open |
-| 2 | T55 | **Hovers and transitions (ריחוף ומעברים).** One set for every hover and press, and one side padding for the buttons, chosen with the owner. | product | should | S | open |
-| 3 | T150 | **Room on the season page (מקום בעמוד העונה).** The heaviest season page is at 38.6 of 40 KB: its heaviest part comes only when opened, target 35 KB. Before T81, T80 and T105. | tech | should | M | open |
-| 4 | T81 | **The season's story (סיכום העונה).** The opening of the wiki's own season summary on the season page, for the 58 seasons that have one; the rest settled in mockups; no photos (T53, D27). | product | should | M | open |
-| 5 | T45 | **What the header info bar shows (פס הנתונים).** Agree with the owner which facts, per page and sport, then build; not the song page. | product | should | S | open |
-| 6 | T149 | **One definition per filter (הגדרה אחת לכל סינון).** Each filter is one object and a portal lists the ones it has; the portal files get folders of their own. Before T144. | tech | should | S | open |
-| 7 | T144 | **Which filters each list has (אילו סינונים מופיעים).** Agree with the owner which filters and orders appear, per page and branch, as T45 does for the info bar; then build. Starts with the opponents, the first with the filter panel. | product | should | S | open |
-| 8 | T145 | **The look of filters and drop-downs (עיצוב הסינון והתפריטים הנפתחים).** One design for the filter panel, drop-downs, search boxes, chips and the order, on every page that has them; mockups first. After T144, beside T55. | product | should | M | open |
-| 9 | T115 | **A pressed note number blinks yellow (הבהוב מספר ההערה).** Pressing a footnote's number blinks yellow at once on every place that number stands: in the text, at the side and in the list at the page's end. | product | should | S | open |
-| 10 | T110 | **Link preview and home-screen icon (תצוגה בשיתוף ואייקון לנייד).** Our icon on a phone's home screen; title, line and picture when a page is shared. The owner picks the picture and the icon's background. | product | should | S | open |
+| 1 | T55 | **Hovers and transitions (ריחוף ומעברים).** One set for every hover and press, and one side padding for the buttons, chosen with the owner. | product | should | S | open |
+| 2 | T150 | **Room on the season page (מקום בעמוד העונה).** The heaviest season page is at 38.6 of 40 KB: its heaviest part comes only when opened, target 35 KB. Before T81, T80 and T105. | tech | should | M | open |
+| 3 | T81 | **The season's story (סיכום העונה).** The opening of the wiki's own season summary on the season page, for the 58 seasons that have one; the rest settled in mockups; no photos (T53, D27). | product | should | M | open |
+| 4 | T45 | **What the header info bar shows (פס הנתונים).** Agree with the owner which facts, per page and sport, then build; not the song page. | product | should | S | open |
+| 5 | T149 | **One definition per filter (הגדרה אחת לכל סינון).** Each filter is one object and a portal lists the ones it has; the portal files get folders of their own. Before T144. | tech | should | S | open |
+| 6 | T144 | **Which filters each list has (אילו סינונים מופיעים).** Agree with the owner which filters and orders appear, per page and branch, as T45 does for the info bar; then build. Starts with the opponents, the first with the filter panel. | product | should | S | open |
+| 7 | T145 | **The look of filters and drop-downs (עיצוב הסינון והתפריטים הנפתחים).** One design for the filter panel, drop-downs, search boxes, chips and the order, on every page that has them; mockups first. After T144, beside T55. | product | should | M | open |
+| 8 | T115 | **A pressed note number blinks yellow (הבהוב מספר ההערה).** Pressing a footnote's number blinks yellow at once on every place that number stands: in the text, at the side and in the list at the page's end. | product | should | S | open |
+| 9 | T110 | **Link preview and home-screen icon (תצוגה בשיתוף ואייקון לנייד).** Our icon on a phone's home screen; title, line and picture when a page is shared. The owner picks the picture and the icon's background. | product | should | S | open |
 
 ## Done
 
 | ID | Task | Done on |
 |---|---|---|
-| T141 | Sync of player and squad photos from the live wiki | 2026-12-29 |
 | T09 | Seasons page, an album with a title filter | 2026-12-29 |
 | T58 | Opponents portal, with a filter panel for later portals | 2026-12-29 |
 | T146 | Venues portal, with Maccabi's homes on top | 2026-12-29 |
@@ -37,5 +36,6 @@
 | T108 | A shorter trophy cabinet on phones, the usual section bar | 2026-12-29 |
 | T113 | Doubles and three-title seasons on the trophy pages | 2026-12-29 |
 | T142 | Keyboard focus that shows, the gate's verdict last | 2026-12-30 |
+| T107 | A second dev server beside the owner's site | 2026-12-30 |
 
 Earlier tasks: git history; each decision row names its task.

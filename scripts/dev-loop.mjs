@@ -13,6 +13,7 @@ import {
   restartApi,
   snapshot,
 } from "./api-restart.mjs";
+import { BUILD_FOLDER_ENV, buildFolder } from "./build-folder.mjs";
 import { classify, expectedIdentity, isPortHeld, probeHealth } from "./health.mjs";
 import { inspectPort, pidHint, pnpmCommand, portMessage } from "./preflight.mjs";
 import { startService } from "./process-tree.mjs";
@@ -26,6 +27,7 @@ export const USAGE = `Usage: pnpm dev [options]
   --api-port <n>     API port (default 8000)
   --web-port <n>     web port (default 3000)
   --low-memory       next build, then next start, instead of next dev
+                     (any web port but 3000 builds in .next-agents, beside the owner's site)
   --sample           serve the test sample (backend/.sample, rebuilt at each start), not data/
   --then <script>    low-memory, wait until ready, run \`pnpm run <script>\` in frontend/
                      against both servers, stop both, exit with its code
@@ -228,8 +230,9 @@ async function serve(runner, options, { frontendDir, backendDir, nextBin, pnpm, 
   const webUrl = `http://127.0.0.1:${webPort}`;
   // The sample asks no outside network: its pictures come from the browser tests' local server
   // (T53), whatever `frontend/.env.local` says.
-  const apiEnv = {
+  const webEnv = {
     API_INTERNAL_URL: apiUrl,
+    [BUILD_FOLDER_ENV]: buildFolder(webPort),
     ...(sample && { PICTURES_URL: samplePicturesUrl(webPort) }),
   };
   let identity = expected;
@@ -255,7 +258,7 @@ async function serve(runner, options, { frontendDir, backendDir, nextBin, pnpm, 
   if (lowMemory) {
     const code = await runner.run("build", process.execPath, [nextBin, "build"], {
       cwd: frontendDir,
-      env: apiEnv,
+      env: webEnv,
     });
     if (code !== 0) {
       await runner.shutdown(
@@ -305,7 +308,7 @@ async function serve(runner, options, { frontendDir, backendDir, nextBin, pnpm, 
     "web",
     process.execPath,
     [nextBin, lowMemory ? "start" : "dev", "--port", String(webPort)],
-    { cwd: frontendDir, env: apiEnv },
+    { cwd: frontendDir, env: webEnv },
   );
   runner.watch("web", web);
   const through = await runner.waitFor("web", web, async () => {

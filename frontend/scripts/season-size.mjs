@@ -2,13 +2,15 @@
 // and fails a page over HTML_KB. Every season, not a guess at the heaviest, so a new export or a
 // new season is covered with no edit. Started by `pnpm dev --then season-size` (by hand after
 // `mp-data build`), at the end of the full speed check, and by the season-size workflow on a data push.
-// Usage: node scripts/season-size.mjs        env: WEB_URL (default http://localhost:3000)
+// Usage: node scripts/season-size.mjs        env: WEB_URL (default our own server,
+// http://localhost:3100); a built site, never `next dev`
 import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
 import { HTML_KB } from "./page-limits.mjs";
+import { notMeasurable, webUrl } from "./web-url.mjs";
 
 /** Pages fetched at once: the server renders each, so more is not faster. */
-const AT_ONCE = 8;
+const AT_ONCE = 4;
 /** Heaviest pages named per sport. */
 const TOP = 3;
 
@@ -108,5 +110,8 @@ export async function runSeasonSize(web) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  process.exitCode = await runSeasonSize(process.env.WEB_URL ?? "http://localhost:3000");
+  const web = webUrl();
+  const refused = await notMeasurable(web);
+  if (refused) console.error(refused);
+  process.exitCode = refused ? 2 : await runSeasonSize(web);
 }

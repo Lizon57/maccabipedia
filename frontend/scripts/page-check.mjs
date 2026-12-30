@@ -1,7 +1,8 @@
 // Checks pages of the running site in a real browser, at several widths, and saves a picture of each.
 // Usage: node scripts/page-check.mjs [--widths=390,1280] [--out=<folder>] [--scale=1] [--status=200]
 //          [--max-kb=N] <path>...
-//   env: WEB_URL (default http://localhost:3000; not 127.0.0.1, where `next dev` blocks its scripts)
+//   env: WEB_URL (default our own server, http://localhost:3100; not 127.0.0.1, where `next dev`
+//   blocks its scripts)
 //   e.g. node scripts/page-check.mjs --out=C:/tmp/shots home football/seasons/2021-22 players/12
 //   ("home" is /; no first slash, because Git Bash turns "/x" into a Windows path)
 // Per page and width: HTTP status, axe, and the rules of `sound-page.mjs` (errors and failed requests,
@@ -16,6 +17,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "@playwright/test";
 import { gzipKb, pagePath } from "./page-text.mjs";
 import { AXE_TAGS, factLines, readFacts, screenOptions, watchErrors } from "./sound-page.mjs";
+import { pagesAtOnce, webUrl } from "./web-url.mjs";
 
 const DEFAULT_WIDTHS = [390, 1280];
 /** Pages open at once: the dev server renders each request, so more is not faster. */
@@ -118,7 +120,7 @@ async function main() {
     console.error(error.message);
     return 2;
   }
-  const web = process.env.WEB_URL ?? "http://localhost:3000";
+  const web = webUrl();
   if (options.out) mkdirSync(options.out, { recursive: true });
   const jobs = options.paths.flatMap((pagePath) =>
     options.widths.map((width) => ({ pagePath, width })),
@@ -128,7 +130,7 @@ async function main() {
   const browser = await chromium.launch({ channel: "chrome" });
   try {
     await Promise.all(
-      Array.from({ length: AT_ONCE }, async () => {
+      Array.from({ length: pagesAtOnce(web, AT_ONCE) }, async () => {
         for (let job = queue.shift(); job; job = queue.shift()) {
           results.set(job, await checkPage(browser, web, options, job));
         }

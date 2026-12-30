@@ -1,12 +1,10 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   gateEnv,
-  isProductionSite,
   isStamped,
   keepStamp,
   runStamped,
@@ -203,37 +201,6 @@ describe("takeLock", () => {
     writeFileSync(file, dead);
     expect(takeLock(file, process.pid)).toBeNull();
     rmSync(file);
-  });
-});
-
-describe("isProductionSite", () => {
-  const ask = async (cacheControl) => {
-    const server = http.createServer((_request, response) => {
-      response.writeHead(200, { "cache-control": cacheControl }).end();
-    });
-    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-    const url = `http://127.0.0.1:${server.address().port}`;
-    const answer = await isProductionSite(url);
-    server.closeAllConnections();
-    await new Promise((resolve) => server.close(resolve));
-    return { answer, url };
-  };
-
-  it("knows next start by the 30-day picture header", async () => {
-    expect((await ask("public, max-age=2592000, stale-while-revalidate=31536000")).answer).toBe(
-      true,
-    );
-    const dev = await ask("public, max-age=0");
-    expect(dev.answer).toBe(false);
-    expect(await isProductionSite(dev.url)).toBe(false); // nothing listening any more
-  });
-
-  it("cannot tell when the site does not answer in time", async () => {
-    const server = http.createServer(() => {});
-    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-    expect(await isProductionSite(`http://127.0.0.1:${server.address().port}`, 200)).toBeNull();
-    server.closeAllConnections();
-    await new Promise((resolve) => server.close(resolve));
   });
 });
 

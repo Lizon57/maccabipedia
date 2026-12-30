@@ -2,7 +2,8 @@
 // check alone, then the browser tests. Usage (repo root): pnpm gate [--force]
 // A step that passes leaves a stamp of the files it reads in `.gate/`; until one of them changes it
 // is not run again (T140).
-// It serves on 8100 and 3100, never the owner's ports, and stops only what it started.
+// It serves on 8100 and 3100, never the owner's ports, builds in a folder of its own
+// (`build-folder.mjs`), and stops only what it started.
 import { execFile } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import {
@@ -25,7 +26,6 @@ import { startService, stopTree } from "./process-tree.mjs";
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const API_PORT = 8100;
 const WEB_PORT = 3100;
-const OWNER_WEB = "http://127.0.0.1:3000";
 const TAIL_LINES = 30;
 
 /** Docs, the agents' rules, every `CLAUDE.md` and the root `*.md` may change beside a run. */
@@ -181,23 +181,6 @@ export function takeLock(file, pid = process.pid) {
   throw new Error(`cannot take the lock ${file}`);
 }
 
-/**
- * Is `baseUrl` a production site of ours? Only `next start` sends the 30-day header on the
- * pictures of `public/` (T76), and a build would replace the files it serves. `null`: something
- * is there and did not answer in time, so it cannot be told.
- */
-export async function isProductionSite(baseUrl, timeoutMs = 60_000) {
-  try {
-    const response = await fetch(`${baseUrl}/maccabi-symbol.svg`, {
-      method: "HEAD",
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-    return (response.headers.get("cache-control") ?? "").includes("max-age=2592000");
-  } catch (error) {
-    return error.name === "TimeoutError" ? null : false; // false: nothing there
-  }
-}
-
 /** The environment of the steps: nothing from the caller may shrink or redirect a check. No address
  * of the pictures, not even the one in `frontend/.env.local`: a check asks no outside network (T53;
  * the dev loop gives the sample a local one). */
@@ -207,13 +190,6 @@ export function gateEnv(env) {
 }
 
 async function refusal() {
-  const production = await isProductionSite(OWNER_WEB);
-  if (production === null) {
-    return "the site on :3000 did not answer in 60 s, so the gate cannot tell whether its builds would harm it. Ask the owner, or run it again once the site answers.";
-  }
-  if (production) {
-    return "a production site runs on :3000 (`--low-memory`), and the gate's builds would replace its files. The gate never stops it: ask the owner, or wait.";
-  }
   const expected = expectedIdentity(REPO_ROOT);
   for (const [port, role] of [
     [API_PORT, "api"],
@@ -352,7 +328,7 @@ async function main(argv) {
     ]) {
       if (!passed) break;
       if (!todo.includes(name)) continue;
-      // Asked again: the owner's site or another server may have started meanwhile.
+      // Asked again: another server may have started meanwhile.
       const late = await refusal();
       if (late) {
         console.error(late);

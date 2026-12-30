@@ -74,7 +74,7 @@ async function servePictures(address) {
 }
 
 export default async function globalSetup() {
-  const web = (process.env.WEB_URL ?? "http://127.0.0.1:3000").replace(/\/$/, "");
+  const web = (process.env.WEB_URL ?? "http://localhost:3100").replace(/\/$/, "");
   if (!existsSync(path.join(SAMPLE_DATA, "static", "manifest.json"))) {
     throw new Error(`the sample is not built (${SAMPLE_DATA}): ${FIX}`);
   }

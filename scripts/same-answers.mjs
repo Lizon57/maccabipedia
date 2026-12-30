@@ -5,7 +5,7 @@
 //                    pnpm same compare <folder> <folder>
 //   `--html` also saves a sample of the web's pages; `=<file>` names them instead, a page a line
 //   as `page-check.mjs` takes them (`home`, `players/12`).
-//   env: API_URL (default http://127.0.0.1:8000), WEB_URL (default http://localhost:3000)
+//   env: API_URL (default http://127.0.0.1:8100), WEB_URL (default http://localhost:3100): our own
 // The save folder must be new or empty. Exit code: 0 saved or the same, 1 something differs or a
 // request failed, 2 wrong usage.
 import { createHash } from "node:crypto";
@@ -13,6 +13,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { pagePath } from "../frontend/scripts/page-text.mjs";
+import { pagesAtOnce, webUrl } from "../frontend/scripts/web-url.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const AT_ONCE = 6;
@@ -149,7 +150,7 @@ function firstLine(before, after) {
  * Ask for every entry `{path, url}` and write the answers into `folder`: one file each, and
  * `index.json` with each path's status, hash and file.
  */
-export async function save(folder, entries) {
+export async function save(folder, entries, atOnce = AT_ONCE) {
   if (existsSync(folder) && readdirSync(folder).length > 0) {
     throw new Error(`${folder} is not empty: name a new folder`);
   }
@@ -157,7 +158,7 @@ export async function save(folder, entries) {
   const index = {};
   const queue = [...entries];
   await Promise.all(
-    Array.from({ length: AT_ONCE }, async () => {
+    Array.from({ length: atOnce }, async () => {
       for (let entry = queue.shift(); entry; entry = queue.shift()) {
         const response = await fetch(entry.url, { cache: "no-store" });
         const text = await response.text();
@@ -239,8 +240,8 @@ export function reportLines({ same, differ, missing, added }) {
 }
 
 async function entriesOf(html) {
-  const api = (process.env.API_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
-  const web = (process.env.WEB_URL ?? "http://localhost:3000").replace(/\/$/, "");
+  const api = (process.env.API_URL ?? "http://127.0.0.1:8100").replace(/\/$/, "");
+  const web = webUrl().replace(/\/$/, "");
   const response = await fetch(`${api}/api/pages`);
   if (!response.ok) throw new Error(`${api}/api/pages answers ${response.status}`);
   const pages = await response.json();
@@ -277,7 +278,11 @@ export async function main(argv) {
     }
     const started = Date.now();
     const entries = await entriesOf(html ? (html[1] ? from(html[1]) : "") : undefined);
-    const index = await save(from(folders[0]), entries);
+    const index = await save(
+      from(folders[0]),
+      entries,
+      html ? pagesAtOnce(webUrl(), AT_ONCE) : AT_ONCE,
+    );
     console.log(
       `saved ${Object.keys(index).length} answers in ${Math.round((Date.now() - started) / 1000)} s`,
     );

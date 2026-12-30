@@ -9,6 +9,7 @@ import {
   describeApi,
   expectedIdentity,
   isPortHeld,
+  isProductionSite,
   probeHealth,
   sha256File,
 } from "./health.mjs";
@@ -170,5 +171,36 @@ suite("isPortHeld", () => {
     expect(await isPortHeld(port)).toBe(true);
     await new Promise((resolve) => server.close(resolve));
     expect(await isPortHeld(port)).toBe(false);
+  });
+});
+
+suite("isProductionSite", () => {
+  const ask = async (cacheControl) => {
+    const server = http.createServer((_request, response) => {
+      response.writeHead(200, { "cache-control": cacheControl }).end();
+    });
+    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const url = `http://127.0.0.1:${server.address().port}`;
+    const answer = await isProductionSite(url);
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+    return { answer, url };
+  };
+
+  it("knows next start by the 30-day picture header", async () => {
+    expect((await ask("public, max-age=2592000, stale-while-revalidate=31536000")).answer).toBe(
+      true,
+    );
+    const dev = await ask("public, max-age=0");
+    expect(dev.answer).toBe(false);
+    expect(await isProductionSite(dev.url)).toBe(false); // nothing listening any more
+  });
+
+  it("cannot tell when the site does not answer in time", async () => {
+    const server = http.createServer(() => {});
+    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+    expect(await isProductionSite(`http://127.0.0.1:${server.address().port}`, 200)).toBeNull();
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
   });
 });

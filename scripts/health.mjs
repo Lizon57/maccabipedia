@@ -99,6 +99,23 @@ export async function looksLikeMaccabiWeb(baseUrl, timeoutMs = 3000) {
   }
 }
 
+/**
+ * Is `baseUrl` a production site of ours? Only `next start` sends the 30-day header on the
+ * pictures of `public/` (T76); `next dev` does not. `null`: something is there and did not answer
+ * in time, so it cannot be told.
+ */
+export async function isProductionSite(baseUrl, timeoutMs = 60_000) {
+  try {
+    const response = await fetch(`${baseUrl}/maccabi-symbol.svg`, {
+      method: "HEAD",
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    return (response.headers.get("cache-control") ?? "").includes("max-age=2592000");
+  } catch (error) {
+    return error.name === "TimeoutError" ? null : false; // false: nothing there
+  }
+}
+
 function connects(host, port, timeoutMs) {
   return new Promise((resolve) => {
     const socket = net.connect({ host, port });

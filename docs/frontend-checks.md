@@ -2,7 +2,7 @@
 
 ## Dev loop (D84)
 
-`pnpm dev` from the repo root (no `packageManager` in its `package.json`, or Turbopack picks the root) runs `mp-api serve --docs` and `next dev`; Ctrl+C stops both. Flags: `frontend/CLAUDE.md`.
+`pnpm dev` from the repo root (no `packageManager` in its `package.json`, or Turbopack picks the root) runs `mp-api serve --docs` and `next dev`; Ctrl+C stops both. Flags: `frontend/CLAUDE.md`. Any web port but 3000 builds in `.next-agents` (T107).
 
 **The API restarts itself** (plain `pnpm dev` only) 2 s after `backend/src/**/*.py` changes; new data it loads itself (`api.md`); one that is down is restarted by a build. A changed contract first rewrites `openapi.json` and the types. **By hand:** `pyproject.toml`, `uv.lock`, the sample's code.
 
@@ -12,14 +12,14 @@
 
 - **Skips each step whose files already passed** (`SKIPS` in `gate.mjs`; docs and rules never count). `--force` runs all. Files changed during a run fail it.
 - **The verdict is the last `gate:` line:** `PASSED` or `FAILED (<step>)`; pnpm adds a line under a failure.
-- **Refuses** while another gate runs, its ports 8100 or 3100 are held, or a production site runs on :3000 (its builds would replace those files).
+- **Refuses** while another gate runs or its ports 8100 or 3100 are held: stop your own server first.
 
 ## Browser tests (T17, D124, D125)
 
 `pnpm dev --sample --then e2e` (repo root), on the sample, not `data/` (D111). CI runs them all in two halves (`e2e:1of2`, `e2e:2of2`, D192); Windows only `@smoke`, for the dev loop's processes (D86).
 
-- **One spec** against running servers: `pnpm dev --sample --low-memory`, then `pnpm e2e <spec>` from `frontend/` (`WEB_URL`: `127.0.0.1:3000`, `localhost` for `next dev`). `global-setup.mjs` stops the run unless the API behind the web is the sample, on this checkout's contract (D85).
-- **`outage.spec.ts`** (production build, else skipped): a second `next start` behind a stand-in API; waits out the gate's 1 s and 5 s memories.
+- **One spec** against running servers: `pnpm dev --sample` on 8100 and 3100, then `pnpm e2e <spec>` from `frontend/` (never on `127.0.0.1`: `next dev` blocks it). `global-setup.mjs` stops the run unless the API behind the web is the sample, on this checkout's contract (D85).
+- **`outage.spec.ts`** (skipped unless the site is a production build): a second `next start` behind a stand-in API; waits out the gate's 1 s and 5 s memories.
 - **`large-text.spec.ts`:** font set by CDP `Page.setFontSizes`; `html { font-size }` does not move `@media`.
 - **`e2e/targets.ts`** is the one list of pages: a new page type adds its line.
 

@@ -12,7 +12,7 @@ import type {
 } from "../src/lib/api/types";
 import { paths } from "../src/lib/routes";
 
-const WEB = (process.env.WEB_URL ?? "http://127.0.0.1:3000").replace(/\/$/, "");
+const WEB = (process.env.WEB_URL ?? "http://localhost:3100").replace(/\/$/, "");
 
 async function api<T>(path: string): Promise<T> {
   const response = await fetch(`${WEB}/api${path}`, { cache: "no-store" });

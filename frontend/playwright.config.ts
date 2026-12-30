@@ -15,7 +15,7 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: {
-    baseURL: process.env.WEB_URL ?? "http://127.0.0.1:3000",
+    baseURL: process.env.WEB_URL ?? "http://localhost:3100",
     channel: "chrome",
     // Off: a trace records every test and keeps it only on failure. A failure is rerun locally
     // with `--trace on`; the screenshot of the failed page is kept.

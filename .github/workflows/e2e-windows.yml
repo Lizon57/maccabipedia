@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - "scripts/dev-loop.mjs"
+      - "scripts/build-folder.mjs"
       - "scripts/preflight.mjs"
       - "scripts/services.mjs"
       - "scripts/process-tree.mjs"
@@ -21,6 +22,7 @@ on:
     branches: [main]
     paths:
       - "scripts/dev-loop.mjs"
+      - "scripts/build-folder.mjs"
       - "scripts/preflight.mjs"
       - "scripts/services.mjs"
       - "scripts/process-tree.mjs"

@@ -11,7 +11,7 @@ The from-scratch rebuild of www.maccabipedia.co.il (Maccabi Tel Aviv's history w
 
 ## For every agent
 
-- **Never stop the owner's site** (:3000, :8000). Your own servers use `--api-port 8100 --web-port 3100` with `--low-memory` or `--then`: Next allows one `next dev` per folder, and it is the owner's. Never two builds at once.
+- **Never stop the owner's site** (:3000, :8000). Your own is `pnpm dev --api-port 8100 --web-port 3100` from the root, beside it (T107): an edit shows at once; `--low-memory` or `--then` only for what needs a build. Never two builds at once.
 - **Checks are as big as the change** (D117): while building and fixing, only the tests of what you changed. A check of over 5 minutes, the gate apart, must be in the approved plan or asked for.
 - Run a long command in the background and wait for its notice, not with `sleep`.
 - Never inline Python (`python -c`) or heredocs into it: write the script to a file (a temporary one in the session's scratch folder), then run it. Python through `uv run`, Node through `pnpm`.

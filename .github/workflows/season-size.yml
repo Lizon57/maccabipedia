@@ -9,6 +9,9 @@ on:
       - "data/static/**"
       - "frontend/scripts/season-size.mjs"
       - "frontend/scripts/page-limits.mjs"
+      - "frontend/scripts/web-url.mjs"
+      - "scripts/build-folder.mjs"
+      - "scripts/health.mjs"
       - ".github/workflows/season-size.yml"
   workflow_dispatch:
 

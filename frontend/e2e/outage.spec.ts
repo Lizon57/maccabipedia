@@ -1,8 +1,10 @@
 import { type ChildProcess, spawn } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import net from "node:net";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
+import { BUILD_FOLDER_ENV, buildFolder } from "../../scripts/build-folder.mjs";
+import { isProductionSite } from "../../scripts/health.mjs";
 import { stopTree } from "../../scripts/process-tree.mjs";
 import { FRESH_MS, HUNG_MS } from "../src/lib/api/site-state";
 import { type Mode, NEW_LABEL, StandIn } from "./outage-api";
@@ -14,9 +16,9 @@ import { ready } from "./sound";
 // second web server of the same build in front of a stand-in for the API, and never touches the
 // servers the dev loop started.
 const FRONTEND = path.join(import.meta.dirname, "..");
-const BUILD = path.join(FRONTEND, ".next");
-const HAS_BUILD = existsSync(path.join(BUILD, "BUILD_ID"));
-const WEB = (process.env.WEB_URL ?? "http://127.0.0.1:3000").replace(/\/$/, "");
+const WEB = (process.env.WEB_URL ?? "http://localhost:3100").replace(/\/$/, "");
+const FOLDER = buildFolder(new URL(WEB).port);
+const BUILD = path.join(FRONTEND, FOLDER);
 const UNAVAILABLE = "העמוד לא נטען";
 const NOT_FOUND = "העמוד לא נמצא";
 // The memories of the gate are in time, so a test waits them out: that is the rule, not a delay.
@@ -24,7 +26,14 @@ const MEMORY_MS = FRESH_MS + 200;
 const HUNG_MEMORY_MS = HUNG_MS + 200;
 
 test.describe.configure({ mode: "serial" });
-test.skip(!HAS_BUILD, "no production build (`pnpm build`): `next dev` keeps no answers");
+
+/** The site is asked, not its folder: beside `next dev` an old build may lie there (T107). */
+async function skipUnlessBuilt() {
+  const built = await isProductionSite(WEB);
+  // In CI a skip would hide a lost check: there the site must be a production one.
+  expect(built !== false || !process.env.CI, "CI must run a production build").toBe(true);
+  test.skip(built === false, "the site is `next dev`, which keeps no answers");
+}
 
 async function freePort(): Promise<number> {
   const server = net.createServer();
@@ -41,7 +50,7 @@ async function startWeb(standIn: StandIn): Promise<{ web: string; server: ChildP
   const next = path.join(FRONTEND, "node_modules", "next", "dist", "bin", "next");
   const server = spawn(process.execPath, [next, "start", "--port", String(port)], {
     cwd: FRONTEND,
-    env: { ...process.env, API_INTERNAL_URL: standIn.url },
+    env: { ...process.env, API_INTERNAL_URL: standIn.url, [BUILD_FOLDER_ENV]: FOLDER },
     stdio: "ignore",
     windowsHide: true,
     // Its own process group off Windows, so `stopTree` can kill the group (as `startService` does).
@@ -101,7 +110,7 @@ test.describe("the API stopped, hung, on another contract, or with new data", ()
   }
 
   test.beforeAll(async () => {
-    if (!HAS_BUILD) return;
+    await skipUnlessBuilt();
     // Pages are found in the main servers' sample (D111): a game by its wiki page.
     const game = await gameDetail("football", 8254);
     seen = {
@@ -282,7 +291,7 @@ test.describe("a web server that starts while the API is down", () => {
   let server: ChildProcess | null = null;
 
   test.beforeAll(async () => {
-    if (!HAS_BUILD) return;
+    await skipUnlessBuilt();
     standIn = new StandIn(WEB);
     await standIn.listen();
     await standIn.setMode("stopped");

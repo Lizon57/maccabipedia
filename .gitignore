@@ -8,6 +8,7 @@ __pycache__/
 # Node
 node_modules/
 .next/
+.next-agents/
 *.tsbuildinfo
 next-env.d.ts
 
