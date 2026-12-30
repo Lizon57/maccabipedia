@@ -7,14 +7,14 @@
 // another one (the pictures, T53) is printed beside them, so the limits hold with and without it.
 // Usage: node scripts/page-speed.mjs [<path>...]   (`pnpm speed`); no names = the list of
 //          page-limits.mjs, then season-size.mjs (every season page under its KB)
-//   env: WEB_URL (default our own server, http://localhost:3100); a built site, never `next dev`
+//   env: WEB_URL (default the built site, http://localhost:3300, which `pnpm dev --low-memory` keeps up)
 // Exit code: 0 all within limits, 1 a limit is passed, 2 wrong usage or no built site.
 import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
 import { LCP_LIMIT_MS, PAGES, SHIFT_LIMIT } from "./page-limits.mjs";
 import { gzipKb, pagePath } from "./page-text.mjs";
 import { runSeasonSize } from "./season-size.mjs";
-import { notMeasurable, webUrl } from "./web-url.mjs";
+import { BUILT_WEB, notMeasurable, webUrl } from "./web-url.mjs";
 
 /** A slow phone: Chrome's own throttling through the DevTools protocol, one page at a time. */
 export const PHONE = {
@@ -321,7 +321,7 @@ async function main(args) {
     console.error(error.message);
     return 2;
   }
-  const web = webUrl();
+  const web = webUrl(process.env, BUILT_WEB);
   const refused = await notMeasurable(web);
   if (refused) {
     console.error(refused);

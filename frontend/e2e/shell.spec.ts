@@ -257,6 +257,10 @@ test.describe("the header on a laptop", () => {
     const y = await page.evaluate(() => window.scrollY);
     await page.locator("header summary", { hasText: "מכבי תל אביב" }).first().click();
     await expect(page.locator("header details[open]")).toHaveCount(1);
+    // The browser opens the menu, the page then takes hold of the wheel: a wheel in between scrolls.
+    const refused = () =>
+      !document.body.dispatchEvent(new WheelEvent("wheel", { bubbles: true, cancelable: true }));
+    await expect.poll(() => page.evaluate(refused)).toBe(true);
     await page.mouse.move(600, 600);
     await page.mouse.wheel(0, 700);
     await page.keyboard.press("PageDown");

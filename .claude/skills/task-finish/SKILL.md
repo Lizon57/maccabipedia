@@ -1,13 +1,13 @@
 ---
 name: task-finish
-description: Close the current task after the user approved it and bring the project back to point zero, ready for the next task. Verifies the task is fully done and documented, leaves no leftovers, runs the health review when due, and refills the roadmap when 7 open tasks are left. Run only when the user types /task-finish.
+description: Close the current task after the user approved it and bring the project back to point zero, ready for the next task. Verifies the task is fully done and documented, leaves no leftovers, runs the health review when due, and refills the roadmap when 7 open tasks are left. Run only when the user types /task-finish, or said "push" when picking the task.
 argument-hint: "[T<nn>...] [push]"
 disable-model-invocation: true
 ---
 
 # /task-finish
 
-The user has approved the task. Bring the project to **point zero**: the task closed with
+The user has approved the task, or said "push" when picking it (`task` skill, step 1). Bring the project to **point zero**: the task closed with
 nothing left behind, the roadmap in priority order, and the working tree holding
 only what the user is about to commit. The main session runs every step; agents never talk to each other directly.
 
@@ -24,7 +24,7 @@ Check each item; fix it yourself when it is bookkeeping, otherwise send it to th
 the work (a junior through the tech lead, docs through the docs maintainer).
 
 - `docs/tasks/T<nn>-*.md`: status `documented`; every definition-of-done box ticked; the
-  Log has the approval of every reviewer the task's team has (`CLAUDE.md`, D117) and the docs
+  Log has the approval of every reviewer the task's team has (`CLAUDE.md`; an S has none) and the docs
   update. Add a Log row: `task finished (user approved)`, and add "what slowed us" in one line to
   `docs/tasks/slowed.md`. Then move the task file to `docs/tasks/done/`.
 - `docs/roadmap.md`: the task is under **Done** with its date, and not under Open.
@@ -34,7 +34,7 @@ the work (a junior through the tech lead, docs through the docs maintainer).
 
 ## 2. No leftovers
 
-- **Gate:** `pnpm gate` (repo root; for S tasks `--small`, with the specs their gate had), no pipe; only its last `gate:` line counts, `gate: PASSED`. It runs only the steps whose files changed since they passed: none when
+- **Gate:** `pnpm gate <spec>...` (repo root, the specs its gate had), no pipe; only its last `gate:` line counts, `gate: PASSED`. It runs only the steps whose files changed since they passed: none when
   only docs changed. A page that must grow past its limit raises it in
   `frontend/scripts/page-weight.mjs` (scripts and styles) or `page-limits.mjs` (the rest), with the reason in the task.
 - **Working tree** (`git status --short --untracked-files=all`): every change belongs to
@@ -47,7 +47,7 @@ the work (a junior through the tech lead, docs through the docs maintainer).
   allow-list (ask if unsure).
 - **Doc sizes:** `pnpm docs-size`; over a limit or over 95% goes to the docs maintainer. Delete the
   finished task's notes, `docs/roadmap/T<nn>.md` (what still matters is in the docs), and keep Done at the last 10 tasks.
-- **Agents:** no task agent is still running; stop only those this session started.
+- **Agents and servers:** no task agent and neither of the task's two servers is still running; stop only those this session started.
 
 ## 3. Health review (every 10 finished tasks)
 
@@ -60,7 +60,7 @@ the whole code base, not just this task:
 - **Scale:** is the code ready for the next tasks and for the whole wiki and Postgres?
 - **Workflow:** what the lines of `docs/tasks/slowed.md` since the last review say: which rule or tool changes?
 
-Each finding becomes a tech task proposal for step 4, a decision, or is dropped with a
+Beside it the main session runs `pnpm gate --full`: what the short gates left to GitHub, and the speed check (D212). Each finding becomes a tech task proposal for step 4, a decision, or is dropped with a
 reason; nothing is fixed outside a task. Update the roadmap's health review line to this task's ID and date, its count back to 0.
 
 **Wide review (every 25 finished tasks):** add this commit's tasks to the count in the `Wide review` line of `docs/roadmap.md`. At 25 or more say so in the
@@ -107,6 +107,6 @@ Before the report, once steps 1 to 4 are done and every file is final:
 2. Stage the task's files (and a wide review's, step 2) by name, commit with the suggested message, push to `main`. A
    rejected push is reported, never forced.
 3. **Report at once** (step 5): the task is closed by the push, and the user can pick the next. The GitHub runs of
-   that commit are watched in the background; only a failure is told, when it comes, and not fixed unasked.
+   that commit are watched in the background; only a failure is told, and fixed and pushed at once (D212).
 
 Without `push`, nothing is committed (`CLAUDE.md`, Commits).

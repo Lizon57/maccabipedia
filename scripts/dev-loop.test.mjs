@@ -13,17 +13,29 @@ describe("parseCli", () => {
     });
   });
 
-  it("plain is the owner's site; any check takes the other ports, unless told", () => {
+  it("gives the owner's site, a task's two servers and a check ports that never meet", () => {
     const ports = (...argv) => {
       const { apiPort, webPort } = parseCli(argv);
       return [apiPort, webPort];
     };
     expect(ports()).toEqual([8000, 3000]);
-    expect(ports("--low-memory")).toEqual([8100, 3100]);
-    expect(ports("--sample")).toEqual([8100, 3100]);
-    expect(ports("--then", "speed")).toEqual([8100, 3100]);
-    expect(ports("--sample", "--web-port", "3000")).toEqual([8100, 3000]);
-    expect(ports("--low-memory", "--api-port", "8000")).toEqual([8000, 3100]);
+    expect(ports("--own")).toEqual([8100, 3100]);
+    expect(ports("--sample")).toEqual([8200, 3200]);
+    expect(ports("--low-memory")).toEqual([8300, 3300]);
+    expect(ports("--sample", "--low-memory")).toEqual([8300, 3300]);
+    expect(ports("--then", "speed")).toEqual([8300, 3300]);
+    expect(ports("--sample", "--then", "weight")).toEqual([8300, 3300]);
+    expect(ports("--sample", "--web-port", "3000")).toEqual([8200, 3000]);
+    expect(ports("--low-memory", "--api-port", "8000")).toEqual([8000, 3300]);
+  });
+
+  it("keeps the folders of its kind on any port", () => {
+    const kind = (...argv) => parseCli(argv).kind;
+    expect(kind()).toBe("owner");
+    expect(kind("--web-port", "3000")).toBe("owner");
+    expect(kind("--web-port", "3400")).toBe("own");
+    expect(kind("--sample", "--web-port", "3400")).toBe("sample");
+    expect(kind("--sample", "--then", "weight", "--web-port", "3400")).toBe("check");
   });
 
   it("--then implies low-memory", () => {

@@ -4,7 +4,7 @@
     "includes": [
       "**",
       "!**/.next",
-      "!**/.next-agents",
+      "!**/.next-*",
       "!**/test-results",
       "!**/playwright-report",
       "!**/node_modules",

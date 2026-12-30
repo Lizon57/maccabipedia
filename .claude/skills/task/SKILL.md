@@ -7,31 +7,35 @@ description: The steps of a task on the new MaccabiPedia, from the pick to "read
 
 The team is the agents in `.claude/agents/`. **Agents never talk to each other:** the main session starts each one, passes the task file and messages between them, and resumes the same agent (`SendMessage`) for its follow-ups. An agent with a question stops and reports it. The user gets questions **in one message**, each with a recommended default, while whatever does not depend on the answer goes on. Who builds and who reviews: the table in `CLAUDE.md`.
 
-1. **The user picks** a task from `docs/roadmap.md` (7 to 12 open). Read its notes, `docs/roadmap/T<nn>.md`, when it has any. An S pick is answered with one or two more S tasks to do with it, on any pages: one review, one gate, one close (each saves about 18 minutes).
-2. **Look first.** What the reader will see is settled before building: one picture (phone and desktop) or one question to the user. Mockups start from the live wiki page.
+1. **The user picks** a task from `docs/roadmap.md` (7 to 12 open). Read its notes, `docs/roadmap/T<nn>.md`, when it has any. An S pick is answered with one or two more S tasks for the same gate and close. **"Push" said at the pick** holds for that pick: once ready, and its pictures were sent, the main session opens `.claude/skills/task-finish/SKILL.md` with Read and follows it, with `push`.
+2. **Look first.** What the reader will see is settled before building: one picture (phone and desktop) or one question. Mockups start from the live wiki page. **Both servers start now** and stay up to the close: `pnpm dev --own` (the real data, 3100) and `pnpm dev --sample` (3200). Never restarted to look or to test; only a changed sample or back-end dependency needs it.
 3. **Task file** in `docs/tasks/`, under 8 KB.
-   - S: `TEMPLATE-S.md`, by the main session; shown to the user, no approval. It keeps its first scope: what else is found is listed, not built. At 20 minutes of work, stop: cut it, or tell the user.
-   - M and L: `TEMPLATE.md`, by its owner; the tech lead adds the plan, and **nothing is built before the user approves it**. The plan may ask for the full team on an M task, with the reason (it rewrites stored data, or changes the API contract for several pages).
-4. **Build.** **With two developers, both work until all is built** (D210): at each hand-over, the fix round too, the main session splits what the other has left, never on one file, and tells both. Nothing left: the finished part's review starts. One has the server at a time. When back end and front end both change, the API field is agreed and generated first, then both are built at once. A data task runs `mp-data build` and `tests/test_real_data.py` right after its back-end part. **A visible change is shown to the user when it is built,** pictures at 390 and 1280, and **the work goes on without waiting for the answer** (D206): the review starts at once, then the fixes and the gate. A change they ask for stops a running gate and is built; its lines are rechecked. Wait only when the message asks them to choose, or shows numbers with exceptions.
-5. **One joint review:** all reviewers at once, on the same code and pictures, merged into **one list**. The brief is only the task ID, changed files, pictures folder, definition of done and the test files that passed on this code, never the builder's reasoning. On an L task, or an M task with both sides, a finished part may be reviewed while the rest is built; same list.
-6. **One fix round.** Each finding goes to whoever owns that code; one that is no bug, breaks no rule and changes nothing the reader sees is noted, not fixed. Its reviewer rechecks **only the lines changed for it**. A kind of finding seen twice becomes a lint rule or test. A reviewer who rejects the same task 3 times stops the loop and the question goes to the user.
-7. **Gate and docs, side by side,** once the review approves, the user's answer to the pictures in or not: the main session runs `pnpm gate` on the final code, once for all the S tasks picked together and then as `pnpm gate --small <spec>...`, naming the browser tests of the pages touched (D209) (to a log, never through a pipe; only its last `gate:` line counts, `gate: PASSED`), the docs maintainer updates `docs/`.
-8. **The user is told** the task is ready, with a suggested commit message; pictures not answered yet are shown again.
-9. **`/task-finish`** (only the user runs it) closes the task, refills the roadmap and reviews the code base's health when due.
-10. **Push** only when the user says so (`CLAUDE.md`, Commits).
+   - S: `TEMPLATE-S.md`, by the main session; shown, no approval. It keeps its first scope: what else is found is listed, not built. At 20 minutes of work, stop: cut it, or tell the user.
+   - M and L: `TEMPLATE.md`, by its owner; the tech lead adds the plan, and **nothing is built before the user approves it**. The plan may ask for the full team on an M, with the reason.
+4. **Build.** Two developers both work until all is built (D210): at each hand-over, the fix round too, the main session splits what the other has left, never on one file. When back end and front end both change, the API field is agreed and generated first. A data task runs `mp-data build` and `tests/test_real_data.py` right after its back-end part. **A visible change is shown when it is built,** pictures at 390 and 1280, and the work goes on (D206); wait only when the message asks them to choose, or shows numbers with exceptions.
+5. **Built: everything left starts at once.**
+   - **Review** (M and L; an S has none, D213: the main session reads its own diff once against "Done when"). All reviewers at once, **one list**. The brief is the task ID, changed files, pictures folder and definition of done, never the builder's reasoning.
+   - **`pnpm gate <spec>...`** by the main session (D212), naming the browser test files of the pages touched; `--speed` only when the plan names it (a new page, a change of what loads), both servers stopped first. To a log, never through a pipe; its last `gate:` line counts, and its summary says which browser tests ran.
+   - **Docs** by the docs maintainer (an S: the main session); a decision's row first, or the gate finds its number with no row.
+6. **One fix round,** once both have answered: a file changed under the gate fails it. What is no bug, breaks no rule and changes nothing the reader sees is noted, not fixed. The reviewer rechecks **only the lines changed**, the same gate runs beside. A kind of finding seen twice becomes a lint rule or test. A third rejection goes to the user.
+7. **The user is told** it is ready, with a suggested commit message; pictures not answered yet are shown again.
+8. **`/task-finish`** closes the task; **push** only when the user says so.
 
 Approvals and rejections are logged in the task file, and its status line is kept current.
 
+## Fifteen minutes on one obstacle (T167)
+
+A limit passed, a check that fails, an unsteady test, a tool's surprise: read the tool's docs first; after 15 minutes stop. The rest of the task goes on, and the user gets the cheapest way out: the limit raised by the measured number with a parked task, or the part cut.
+
 ## Checks
 
-- **While building, browser tests run by name** (`pnpm e2e <spec> -g "<title>"`), the whole files the change touches once, before the review. The gate runs them all.
-- A fix is proved where it changed: that test, or that page at the widths it touches. A fix to a width, a wrap or a height is looked at on four widths before the recheck: `page-check.mjs --widths=320,390,768,1280`.
-- Pages are checked by the browser tests of their spec file and, on the committed data, with `page-check.mjs` (`frontend/CLAUDE.md`).
-- A task that should change nothing saves every API answer (`pnpm same save`, with `--html` for a sample of the pages) and the built `data/` before its first change, and compares after each hand-over.
-- **Any change to front-end code** runs `pnpm dev --sample --then weight` (40 s) before the review; a page that gets its first content also runs `--then speed`, and its build log is read (T161).
-- **Page weight:** a change of weight or of loading order is tried small and measured before it is built whole: scripts and styles with `pnpm dev --sample --then weight` (40 s), order and pictures with `page-speed.mjs`. A limit changes only by the number of the final code.
-- **"Everywhere"** is tried: what is said to hold on every page or place is looked at in each of them, at each width.
-- Long commands run in the background; wait for the notice with `Yield`.
+- **While building:** browser tests by name on the sample server (`pnpm e2e <spec> -g "<title>"`), the real data with `page-check.mjs`. Whole files run in the gate.
+- A fix is proved where it changed. To a width, a wrap or a height: `page-check.mjs --widths=320,390,768,1280`.
+- A look is checked by those pictures, not by a new test (`.claude/rules/frontend-tests.md`).
+- A task that should change nothing saves every API answer (`pnpm same save`, `--html` for a sample of the pages) and the built `data/` first, and compares at the end.
+- **Page weight:** a change of it or of loading order is tried small first: scripts and styles with `pnpm dev --sample --then weight` (40 s), order and pictures on a built site (`pnpm dev --low-memory`, 3300) with `node scripts/page-speed.mjs <page>`. A page's first content: `--then speed` too, and its build log is read. A limit changes only by the number of the final code.
+- **"Everywhere"** is looked at in each place, at each width.
+- Long commands run in the background; wait with `Yield`.
 
 ## Git
 

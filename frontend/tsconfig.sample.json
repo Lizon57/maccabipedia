@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "next-env.d.ts",
+    ".next-sample/types/**/*.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next-sample/dev/types/**/*.ts"
+  ]
+}

@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
+  askedSpecs,
   gateEnv,
   goodSpecs,
   isStamped,
@@ -15,9 +16,9 @@ import {
   runStamped,
   SKIPS,
   STEPS,
-  smallSpecs,
   specsToRun,
   stepsToRun,
+  summaryLines,
   takeLock,
   treeSpecs,
   treeStamps,
@@ -210,24 +211,57 @@ describe("the browser tests' files", () => {
   });
 });
 
-describe("the gate of a small task", () => {
-  it("takes the names of the files of tests, with their ending or without", () => {
-    const small = ["print.spec.ts", "shell.spec.ts"];
-    expect(parseArgs(["--small", "print", "shell.spec.ts"])).toEqual({ force: false, small });
-    expect(parseArgs(["--", "--force", "--small"])).toEqual({ force: true, small: [] });
-    expect(parseArgs([])).toEqual({ force: false, small: null });
-    expect(parseArgs(["print"])).toBeNull();
-    expect(parseArgs(["--small", "print", "--force"])).toBeNull();
+describe("what the gate is asked for", () => {
+  const short = STEPS.filter((step) => step !== "speed");
+
+  it("is every step but the speed check, and the files of browser tests named", () => {
+    const named = ["print.spec.ts", "shell.spec.ts"];
+    expect(parseArgs(["print", "shell.spec.ts"])).toEqual({ force: false, named, steps: short });
+    expect(parseArgs([])).toEqual({ force: false, named: [], steps: short });
+    expect(parseArgs(["--", "print", "--speed", "--force"])).toEqual({
+      force: true,
+      named: ["print.spec.ts"],
+      steps: STEPS,
+    });
+  });
+
+  it("is everything with --full, which takes no names", () => {
+    expect(parseArgs(["--full"])).toEqual({ force: false, named: null, steps: STEPS });
+    expect(parseArgs(["--full", "print"])).toBeNull();
+    expect(parseArgs(["--small", "print"])).toBeNull();
   });
 
   it("runs the files named and changed, of those left to run", () => {
     const left = ["a.spec.ts", "b.spec.ts", "c.spec.ts"];
     const changed = ["frontend/e2e/b.spec.ts", "frontend/e2e/contents.ts", ""];
-    expect(smallSpecs(left, ["a.spec.ts", "passed.spec.ts"], changed)).toEqual([
+    expect(askedSpecs(left, ["a.spec.ts", "passed.spec.ts"], changed)).toEqual([
       "a.spec.ts",
       "b.spec.ts",
     ]);
-    expect(smallSpecs(left, [], [])).toEqual([]);
+    expect(askedSpecs(left, [], [])).toEqual([]);
+  });
+});
+
+describe("the summary", () => {
+  const passed = (name) => ({ name, passed: true, seconds: 9 });
+  const e2e = (specs, results = []) =>
+    summaryLines({ results, todo: ["e2e"], due: ["speed", "e2e"], specs })
+      .at(-1)
+      .trim();
+
+  it("says what was left out, and that no browser test ran", () => {
+    expect(e2e({ ran: ["a.spec.ts"], left: 31 }, [passed("e2e")])).toMatch(
+      /^e2e +passed {2}9 s; 31 files left to GitHub$/,
+    );
+    expect(e2e({ ran: [], left: 33 })).toMatch(/NONE RAN.*; 33 files left to GitHub$/);
+    expect(e2e({ ran: ["a.spec.ts"], left: 0 }, [passed("e2e")])).toMatch(/passed {2}9 s$/);
+    expect(e2e(null)).toMatch(/not run$/);
+  });
+
+  it("tells a step nobody asked for from one that passed before", () => {
+    const lines = summaryLines({ results: [], todo: [], due: ["speed"], specs: null });
+    expect(lines.find((line) => line.includes("speed"))).toContain("not asked for");
+    expect(lines.find((line) => line.includes("backend"))).toContain("passed before");
   });
 });
 

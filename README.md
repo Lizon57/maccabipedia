@@ -62,12 +62,12 @@ The API is on port 8000, with its own docs at <http://localhost:8000/docs>. If a
 
 | Command | Where | Does |
 |---|---|---|
-| `pnpm gate` | root | Everything: both sides' checks, browser tests, speed. 12 to 15 minutes; needs Chrome |
+| `pnpm gate` | root | Both sides' checks, page weight, the browser tests you name. 3 to 5 minutes; needs Chrome. `--full`: every browser test and the speed check, 14 minutes |
 | `pnpm check` | `frontend/` | Lint, types and unit tests of the site |
 | `uv run pytest -n 6 --dist loadgroup` | `backend/` | The Python tests (the lint and type checks beside them: `backend/CLAUDE.md`) |
 
 GitHub runs these on a push to `main` and on pull requests, each only when its files changed; the
-speed check runs only in `pnpm gate`. Every other command is in
+speed check runs only in `pnpm gate --speed` or `--full`. Every other command is in
 [frontend/CLAUDE.md](frontend/CLAUDE.md) and [backend/CLAUDE.md](backend/CLAUDE.md).
 
 ## Where to read on

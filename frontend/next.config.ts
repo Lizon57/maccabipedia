@@ -29,15 +29,15 @@ const pictureCache = {
   ],
 };
 
-// The second server beside the owner's builds in a folder of its own, named by the dev loop (T107).
-// Its `tsconfig` extends ours: Next rewrites one that does not name its build folder, and leaves one
-// that extends another alone.
-const secondFolder = process.env.NEXT_BUILD_FOLDER === ".next-agents";
+// A server beside the owner's builds in a folder of its own, named by the dev loop (T107, T167:
+// `.next-sample` with `tsconfig.sample.json`). Its `tsconfig` extends ours: Next rewrites one that
+// does not name its build folder, and leaves one that extends another alone.
+const ownFolder = /^\.next-(\w+)$/.exec(process.env.NEXT_BUILD_FOLDER ?? "");
 
 const nextConfig: NextConfig = {
-  ...(secondFolder && {
-    distDir: ".next-agents",
-    typescript: { tsconfigPath: "tsconfig.agents.json" },
+  ...(ownFolder && {
+    distDir: ownFolder[0],
+    typescript: { tsconfigPath: `tsconfig.${ownFolder[1]}.json` },
   }),
   poweredByHeader: false,
   async headers() {

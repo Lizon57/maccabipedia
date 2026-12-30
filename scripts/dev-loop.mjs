@@ -1,5 +1,6 @@
 // One command for the whole app: the API and the web, prefixed output, both stopped on Ctrl+C.
-// Usage (repo root): pnpm dev [--api-port N] [--web-port N] [--low-memory] [--sample] [--then <script>]
+// Usage (repo root): pnpm dev [--api-port N] [--web-port N] [--own] [--low-memory] [--sample]
+//                    [--then <script>]
 // It never shares a port and never touches a server it did not start (D84).
 // Plain `pnpm dev` also restarts its own API when the back end's code changes (T102).
 import { existsSync } from "node:fs";
@@ -13,31 +14,24 @@ import {
   restartApi,
   snapshot,
 } from "./api-restart.mjs";
-import {
-  BUILD_FOLDER_ENV,
-  buildFolder,
-  CHECK_API_PORT,
-  CHECK_WEB_PORT,
-  OWNER_API_PORT,
-  OWNER_WEB_PORT,
-} from "./build-folder.mjs";
+import { BUILD_FOLDER_ENV, SAMPLE_FOLDER_ENV, SITES } from "./build-folder.mjs";
 import { classify, expectedIdentity, isPortHeld, probeHealth } from "./health.mjs";
 import { inspectPort, pidHint, pnpmCommand, portMessage } from "./preflight.mjs";
 import { startService } from "./process-tree.mjs";
-import { samplePicturesUrl } from "./sample-pictures.mjs";
+import { samplePicturesUrl, servePictures } from "./sample-pictures.mjs";
 import { createRunner, Stopping, sleep } from "./services.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 export const USAGE = `Usage: pnpm dev [options]
 
-  --api-port <n>     API port (default ${OWNER_API_PORT}; ${CHECK_API_PORT} with a flag below)
-  --web-port <n>     web port (default ${OWNER_WEB_PORT}; ${CHECK_WEB_PORT} with a flag below)
-  --low-memory       next build, then next start, instead of next dev
-                     (any web port but ${OWNER_WEB_PORT} builds in .next-agents, beside the owner's site)
-  --sample           serve the test sample (backend/.sample, rebuilt at each start), not data/
+  (no flag)          the owner's site: ${SITES.owner.web}, API ${SITES.owner.api}
+  --own              an agent's own server, beside it: ${SITES.own.web}, API ${SITES.own.api}
+  --sample           serve the test sample (rebuilt at each start), not data/: ${SITES.sample.web}, API ${SITES.sample.api}
+  --low-memory       next build, then next start, instead of next dev: ${SITES.check.web}, API ${SITES.check.api}
   --then <script>    low-memory, wait until ready, run \`pnpm run <script>\` in frontend/
                      against both servers, stop both, exit with its code
+  --api-port, --web-port <n>  other ports
   --help             this text
 
 Ports are 1024-65535 and must differ. Exit codes: 0 stopped (or --then script passed),
@@ -52,6 +46,14 @@ function parsePort(flag, text) {
   return Number(text);
 }
 
+/** The kind of server asked for. It gives the folders whatever the port, so two kinds never meet
+ * (T167); on another port than the owner's, a plain loop is no owner's site. */
+function siteOf({ sample, lowMemory, own, port }) {
+  if (lowMemory) return "check";
+  if (sample) return "sample";
+  return own || Number(port ?? SITES.owner.web) !== SITES.owner.web ? "own" : "owner";
+}
+
 /** Parse the command line (strict). Throws UsageError. */
 export function parseCli(argv) {
   const args = argv[0] === "--" ? argv.slice(1) : argv;
@@ -64,6 +66,7 @@ export function parseCli(argv) {
       options: {
         "api-port": { type: "string" },
         "web-port": { type: "string" },
+        own: { type: "boolean" },
         "low-memory": { type: "boolean" },
         sample: { type: "boolean" },
         // biome-ignore lint/suspicious/noThenProperty: the flag is named --then (parseArgs option, not a thenable)
@@ -76,21 +79,15 @@ export function parseCli(argv) {
   }
   const sample = values.sample === true;
   const lowMemory = values["low-memory"] === true || values.then !== undefined;
-  // Only the plain loop is the owner's site: a check never waits for it nor builds in its folder.
-  const check = sample || lowMemory;
-  const apiPort = parsePort(
-    "--api-port",
-    values["api-port"] ?? String(check ? CHECK_API_PORT : OWNER_API_PORT),
-  );
-  const webPort = parsePort(
-    "--web-port",
-    values["web-port"] ?? String(check ? CHECK_WEB_PORT : OWNER_WEB_PORT),
-  );
+  const kind = siteOf({ sample, lowMemory, own: values.own === true, port: values["web-port"] });
+  const apiPort = parsePort("--api-port", values["api-port"] ?? String(SITES[kind].api));
+  const webPort = parsePort("--web-port", values["web-port"] ?? String(SITES[kind].web));
   if (apiPort === webPort) throw new UsageError("--api-port and --web-port must differ");
   if (values.then !== undefined && values.then.trim() === "") {
     throw new UsageError("--then needs a script name, e.g. --then e2e");
   }
   return {
+    kind,
     apiPort,
     webPort,
     help: values.help === true,
@@ -129,14 +126,19 @@ async function preflight({ nextBin, backendDir, thenScript }) {
 }
 
 /** A line for every held port, so that all are told at once. */
-async function heldPorts(apiPort, webPort, expected) {
+async function heldPorts({ kind, apiPort, webPort }, expected) {
+  // Two of one kind share their folders whatever the port; the owner's loop on another port is no
+  // owner's site (`siteOf`), so there the port helps.
+  const otherWay =
+    kind === "owner" ? undefined : "wait: another port would build in the same folders";
   const held = [];
   for (const [port, role] of [
     [apiPort, "api"],
     [webPort, "web"],
   ]) {
     if (await isPortHeld(port)) {
-      held.push(portMessage(port, role, await inspectPort(port, role, expected)));
+      const holder = await inspectPort(port, role, expected);
+      held.push(portMessage(port, role, holder, process.platform, otherWay));
     }
   }
   return held;
@@ -241,20 +243,21 @@ async function keepApiFresh(runner, { api: first, launchApi, apiPort, apiUrl, wa
 /** Everything that runs once the ports are free; it ends only for `--then`. */
 async function serve(runner, options, { frontendDir, backendDir, nextBin, pnpm, expected }) {
   const { apiPort, webPort, lowMemory, thenScript, sample } = options;
-  const sampleDir = path.join(backendDir, ".sample");
+  const site = SITES[options.kind];
+  const sampleDir = path.join(backendDir, site.sample ?? "");
   const dataDir = sample ? path.join(sampleDir, "data") : undefined;
   const apiUrl = `http://127.0.0.1:${apiPort}`;
   const webUrl = `http://127.0.0.1:${webPort}`;
-  // The sample asks no outside network: its pictures come from the browser tests' local server
-  // (T53), whatever `frontend/.env.local` says.
+  // The sample asks no outside network: its pictures come from a local server (T53), whatever
+  // `frontend/.env.local` says.
   const webEnv = {
     API_INTERNAL_URL: apiUrl,
-    [BUILD_FOLDER_ENV]: buildFolder(webPort),
+    [BUILD_FOLDER_ENV]: site.folder,
     ...(sample && { PICTURES_URL: samplePicturesUrl(webPort), SITE_URL: webUrl }),
   };
   let identity = expected;
 
-  // 2b. The sample (D111): rebuilt each start, from the test code, in backend/.sample.
+  // 2b. The sample (D111): rebuilt each start, from the test code.
   if (sample) {
     const code = await runner.run(
       "sample",
@@ -269,6 +272,7 @@ async function serve(runner, options, { frontendDir, backendDir, nextBin, pnpm, 
       return;
     }
     identity = expectedIdentity(REPO_ROOT, dataDir);
+    await servePictures(samplePicturesUrl(webPort));
   }
 
   // 3. Build (low memory): with no API running, as CI does (D68).
@@ -353,7 +357,7 @@ async function serve(runner, options, { frontendDir, backendDir, nextBin, pnpm, 
   if (thenScript !== undefined) {
     const code = await runner.run(thenScript, pnpm.command, [...pnpm.args, "run", thenScript], {
       cwd: frontendDir,
-      env: { WEB_URL: webUrl },
+      env: { WEB_URL: webUrl, [BUILD_FOLDER_ENV]: site.folder, [SAMPLE_FOLDER_ENV]: site.sample },
     });
     await runner.shutdown(
       code,
@@ -375,7 +379,7 @@ async function main(argv) {
     console.log(USAGE);
     return 0;
   }
-  const { apiPort, webPort, thenScript, sample } = options;
+  const { kind, apiPort, webPort, thenScript, sample } = options;
   const frontendDir = path.join(REPO_ROOT, "frontend");
   const backendDir = path.join(REPO_ROOT, "backend");
   const nextBin = path.join(frontendDir, "node_modules", "next", "dist", "bin", "next");
@@ -388,7 +392,7 @@ async function main(argv) {
   }
   let expected;
   try {
-    const dataDir = sample ? path.join(backendDir, ".sample", "data") : undefined;
+    const dataDir = sample ? path.join(backendDir, SITES[kind].sample, "data") : undefined;
     expected = expectedIdentity(REPO_ROOT, dataDir);
   } catch (error) {
     // The sample is built after the ports are checked: until then it may not exist.
@@ -400,7 +404,7 @@ async function main(argv) {
   }
 
   // 2. Ports: report every held one, then stop.
-  const held = await heldPorts(apiPort, webPort, expected);
+  const held = await heldPorts(options, expected);
   if (held.length > 0) {
     for (const message of held) console.error(message);
     return 1;

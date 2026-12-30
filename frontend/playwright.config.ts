@@ -1,12 +1,18 @@
 import { defineConfig } from "@playwright/test";
+import { BUILD_FOLDER_ENV, SAMPLE_FOLDER_ENV, SITES } from "../scripts/build-folder.mjs";
 
 // Browser tests (T17, D125): the installed Chrome, never a downloaded browser, against the sample
-// that `pnpm dev --sample --then e2e` serves. `WEB_URL` names the web server (the dev loop sets it).
+// that `pnpm dev --sample` keeps up, or `pnpm dev --sample --then e2e` serves (the dev loop then names
+// its web server and its folders in the environment).
 //
 // The gate (T157) runs only the files it names in `E2E_FILES`, those that changed or did not pass,
 // and reads what passed in `E2E_REPORT`.
 const files = process.env.E2E_FILES?.split(" ").map((name) => `**/${name}`);
 const report = process.env.E2E_REPORT;
+// Set for the tests too: their own look-ups ask the same server.
+process.env.WEB_URL ??= `http://localhost:${SITES.sample.web}`;
+process.env[BUILD_FOLDER_ENV] ??= SITES.sample.folder;
+process.env[SAMPLE_FOLDER_ENV] ??= SITES.sample.sample;
 
 export default defineConfig({
   testDir: "e2e",
@@ -26,7 +32,7 @@ export default defineConfig({
     ...(report ? [["json", { outputFile: report }] as const] : []),
   ],
   use: {
-    baseURL: process.env.WEB_URL ?? "http://localhost:3100",
+    baseURL: process.env.WEB_URL,
     channel: "chrome",
     // Off: a trace records every test and keeps it only on failure. A failure is rerun locally
     // with `--trace on`; the screenshot of the failed page is kept.

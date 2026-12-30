@@ -1,10 +1,10 @@
 import http from "node:http";
 import { expect, it } from "vitest";
-import { notMeasurable, OWN_WEB, pagesAtOnce, webUrl } from "./web-url.mjs";
+import { BUILT_WEB, notMeasurable, OWN_WEB, pagesAtOnce, webUrl } from "./web-url.mjs";
 
 it("goes to our own server unless WEB_URL names another", () => {
   expect(webUrl({})).toBe(OWN_WEB);
-  expect(new URL(OWN_WEB).port).toBe("3100");
+  expect(webUrl({}, BUILT_WEB)).toBe(BUILT_WEB);
   expect(webUrl({ WEB_URL: "http://127.0.0.1:3000" })).toBe("http://127.0.0.1:3000");
 });
 

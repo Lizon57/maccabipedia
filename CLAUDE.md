@@ -11,12 +11,12 @@ The from-scratch rebuild of www.maccabipedia.co.il (Maccabi Tel Aviv's history w
 
 ## For every agent
 
-- **Never stop the owner's site** (:3000, :8000). Your own is `pnpm dev --api-port 8100 --web-port 3100` from the root, beside it (T107): an edit shows at once; `--low-memory` or `--then` only for what needs a build. With one of those or `--sample` the two ports are already the default (T152). Never two builds at once. A script that opens many pages at once runs on your own server only.
-- **Checks are as big as the change** (D117): while building and fixing, only the tests of what you changed. A check of over 5 minutes, the gate apart, must be in the approved plan or asked for.
+- **Never stop the owner's site** (:3000, :8000). Your own run beside it, from the root, for the whole task: `pnpm dev --own` (the real data, :3100) and `pnpm dev --sample` (:3200); an edit shows at once. `--then` and the gate build on ports of their own (:3300); never two builds at once. A script that opens many pages at once runs on your own server only.
+- **Checks are as big as the change** (D117): while building and fixing, only the tests of what you changed. A check of over 5 minutes must be in the approved plan or asked for.
 - Run a long command in the background and wait for its notice, not with `sleep`.
 - Never inline Python (`python -c`) or heredocs into it: write the script to a file (a temporary one in the session's scratch folder), then run it. Python through `uv run`, Node through `pnpm`.
 - The site's text is Hebrew; code, comments, commits and docs are English. Files are UTF-8 with no BOM (`utf-8-sig` only for a file meant for Excel).
-- **Commits:** only the main session, only when the owner says push, for that work only, straight to `main`, never forced. Then it reports, watches the GitHub runs (`gh run list`) in the background and tells only a failure.
+- **Commits:** only the main session, only when the owner says push (at the pick counts), for that work only, straight to `main`, never forced. Then it reports, watches the GitHub runs (`gh run list`) in the background and tells only a failure, fixed at once (D212).
 
 ## What the reader sees (the owner's rules)
 
@@ -29,7 +29,7 @@ The user picks from `docs/roadmap.md`; the main session then runs the `task` ski
 
 | Effort | Builds | Reviews |
 |---|---|---|
-| S | The main session, no approval needed | `code-reviewer` |
+| S | The main session, no approval needed | None (D213) |
 | M | One developer, plan approved | `code-reviewer` |
 | L | Two developers, never on the same file, work split again when one is free (D210), plan approved | `code-reviewer`, `tech-lead`, and `product-manager` on a product task |
 
@@ -45,7 +45,7 @@ The user picks from `docs/roadmap.md`; the main session then runs the `task` ski
 | `.claude/` | `agents/` the team, `rules/`, `skills/` |
 | `.github/workflows/` | CI, one file per job by path (`docs/architecture.md`) |
 
-From the root: `pnpm gate` (every final check, 12 to 15 minutes, skips each step whose files already passed; S tasks: `--small <spec>...`, D209), `pnpm dev`, `pnpm docs-size`, `pnpm sync-wiki check` (what the wiki's photos changed; `docs/pictures.md`), `pnpm same save <folder>` and `compare <a> <b>` (every API answer, before and after a change that must change none).
+From the root: `pnpm gate <spec>...` (the final check, 3 to 5 minutes; skips each step whose files already passed; `--speed`, `--full`: D212), `pnpm dev`, `pnpm docs-size`, `pnpm sync-wiki check` (what the wiki's photos changed; `docs/pictures.md`), `pnpm same save <folder>` and `compare <a> <b>` (every API answer, before and after a change that must change none).
 
 ## The rules, by the file you touch
 

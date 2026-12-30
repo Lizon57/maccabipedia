@@ -2,6 +2,7 @@
 // an ID, because adding a row to the sample moves the IDs.
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { SAMPLE_FOLDER_ENV } from "../../scripts/build-folder.mjs";
 import type {
   GameDetail,
   GameSummary,
@@ -12,7 +13,16 @@ import type {
 } from "../src/lib/api/types";
 import { paths } from "../src/lib/routes";
 
-const WEB = (process.env.WEB_URL ?? "http://localhost:3100").replace(/\/$/, "");
+const WEB = (process.env.WEB_URL ?? "").replace(/\/$/, "");
+/** The data the servers run on, built at their start. */
+const DATA = path.join(
+  import.meta.dirname,
+  "..",
+  "..",
+  "backend",
+  process.env[SAMPLE_FOLDER_ENV] ?? "",
+  "data",
+);
 
 async function api<T>(path: string): Promise<T> {
   const response = await fetch(`${WEB}/api${path}`, { cache: "no-store" });
@@ -60,17 +70,7 @@ export async function opponentPath(sport: Sport, wikiPageId: number): Promise<st
 /** The address a member row of a renamed club would have: the ID of the club's second name, which
  * is not the group's own ID, so it has no page. `name` is the second name. */
 export async function memberOpponentPath(name: string): Promise<string> {
-  const file = path.join(
-    import.meta.dirname,
-    "..",
-    "..",
-    "backend",
-    ".sample",
-    "data",
-    "static",
-    "football",
-    "teams.json",
-  );
+  const file = path.join(DATA, "static", "football", "teams.json");
   const teams = JSON.parse(await readFile(file, "utf8")) as {
     id: number;
     name: string;
@@ -93,9 +93,9 @@ export async function playerPath(sport: Sport, wikiPageId: number, name: string)
 export { paths };
 
 /** The address of a song by its wiki page (a song has no list to look in): the sample's
- * `ids.json` gives its ID. The file is the sample the servers run on, built at their start. */
+ * `ids.json` gives its ID. */
 export async function songPath(wikiPageId: number): Promise<string> {
-  const file = path.join(import.meta.dirname, "..", "..", "backend", ".sample", "data", "ids.json");
+  const file = path.join(DATA, "ids.json");
   const ids = JSON.parse(await readFile(file, "utf8")) as Record<string, number>;
   const id = ids[`song:wiki:${wikiPageId}`];
   if (id === undefined) throw new Error(`no song with wiki page ${wikiPageId} in the sample`);

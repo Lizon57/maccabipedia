@@ -4,9 +4,9 @@
 
 - **Priority:** 1 = next, agreed by the tech lead and product manager. **Owner:** product or tech. **Need:** must / should / nice. **Effort:** S (a day) / M (a few days) / L (a week+).
 - **Parked:** `roadmap-parked.md`, in order; the first return at the next refill.
-- **Health review** every 10 finished tasks (the owner, 2026-12-30). Finished since the last: **4 of 10** (T161's paper part, T162, T147, T13). Last: with T116 and T118, 2026-12-30 (its findings: T161 and the notes of T13, T144, T134, T135, T148; dropped: basketball 533 opens in 216 ms at a quarter of the processor, 8% over the aim, for a change to every list). The whole-repo review of 2026-12-28 is done (T121 to T133, T140); its findings: `docs/reviews/2026-12-28/` (not in git).
+- **Health review** every 10 finished tasks (the owner, 2026-12-30). Finished since the last: **5 of 10** (T161's paper part, T162, T147, T13, T167). Last: with T116 and T118, 2026-12-30 (its findings: T161 and the notes of T13, T144, T134, T135, T148; dropped: basketball 533 opens in 216 ms at a quarter of the processor, 8% over the aim, for a change to every list). The whole-repo review of 2026-12-28 is done (T121 to T133, T140); its findings: `docs/reviews/2026-12-28/` (not in git).
   - Left open and dropped, to revisit: `roadmap/dropped.md`; the owner's no: `roadmap/declined.md`.
-- **Wide review** every 25 finished tasks (about 2 days), one of ten subjects (`wide-review` skill, T153). Finished since the last: **17 of 25** (T153 to T155, T55, T157, T149, T110, T117, T119, T158, T159, T116, T118, T161's paper part, T162, T147, T13). Done this round: 2 (header and menu, 2026-12-30; one picked: T154). Next: 1, speed (since T13 the KB limits in `page-limits.mjs` stand about 13% over the measured, not 10%).
+- **Wide review** every 25 finished tasks (about 2 days), one of ten subjects (`wide-review` skill, T153). Finished since the last: **1 of 25** (T167). Done this round: 2 (header and menu, 2026-12-30; one picked: T154), 3 (how we work, 2026-12-31, asked for by the owner; all picked: T167). Next: 1, speed (since T13 the KB limits in `page-limits.mjs` stand about 13% over the measured, not 10%).
 - **Open owner decisions:** O3, is the API public (if not, let through only the paths our pages ask for: today the full leaders lists, opponents' and players'); with T67.
 
 ## Open
@@ -29,7 +29,6 @@
 
 | ID | Task | Done on |
 |---|---|---|
-| T117 | Every section alone in its row folds | 2026-12-30 |
 | T119 | A contents list by kind of page, on all its pages | 2026-12-30 |
 | T158 | The home page is a progress board: what each kind of page has and lacks | 2026-12-30 |
 | T159 | Page features in one JSON: the contents list, on or off, from how many titles | 2026-12-30 |
@@ -39,5 +38,6 @@
 | T162 | A browser test that failed now and then | 2026-12-30 |
 | T147 | One name for a place in every branch, the build split | 2026-12-30 |
 | T13 | Game search: a sentence with ten filters, a banner that explains it | 2026-12-31 |
+| T167 | Tasks in a third less time: a short gate, two standing servers, no review on S | 2026-12-31 |
 
 Earlier tasks: git history; each decision row names its task.

@@ -22,16 +22,16 @@ Read the task file and the diff; search the other docs when a finding needs one.
   404, wrong input): read those first.
 
 Not your job: taste. "I would have done it differently" is not a finding; on an L task the
-tech lead judges the approach, at the same time as you. On an S or M task you are the only
-reviewer: also check the definition of done, box by box with the proof it names, and look at the
+tech lead judges the approach, at the same time as you. On an M task you are the only
+reviewer (an S has none): also check the definition of done, box by box with the proof it names, and look at the
 pictures the builder saved (phone and desktop).
 
 ## How you review
 
 - Read the diff (`git diff`, `git status`, new files) and the code around it. Use the
-  task file's Flow to know who owns which file. The test files the
-  brief names as passed are not run again, nor the full gates (the main session runs them): run one test, by
-  name, when it helps prove a finding, or a case no test covers.
+  task file's Flow to know who owns which file. The gate runs
+  beside you: do not repeat it, and change no file. Run one test, by name, when it helps prove a
+  finding, or a case no test covers.
 - Report only findings you can back: **file:line — bug or convention — what is wrong —
   the case that breaks it (or the rule it breaks) — owner.** Most
   severe first.

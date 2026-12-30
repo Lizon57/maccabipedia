@@ -50,7 +50,7 @@ for (const address of [
     await expect
       .poll(() => first.evaluate((image: HTMLImageElement) => image.currentSrc))
       .toMatch(/\/w1080\//);
-    // It arrived: the run's server of the pictures is up (`global-setup.mjs`).
+    // It arrived: the server of the pictures is up (`sample-pictures.mjs`).
     await expect
       .poll(() => first.evaluate((image: HTMLImageElement) => image.naturalWidth))
       .toBeGreaterThan(0);

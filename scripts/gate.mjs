@@ -1,12 +1,13 @@
-// The whole quality gate in one command (T102): the back end beside `pnpm check`, then what the pages
-// weigh (T155: a minute, and one shared block can fail it), the speed check alone, the browser tests.
-// Usage (repo root): pnpm gate [--force] [--small [<spec>...]]
-//   `--small print shell`: an S task (D209). Every other step as always; of the browser tests only
-//   the files named and those changed since the last commit. GitHub runs them all after the push.
+// The quality gate in one command (T102): the back end beside `pnpm check`, then what the pages weigh
+// (T155: a minute, and one shared block can fail it) and the browser tests.
+// Usage (repo root): pnpm gate [<spec>...] [--speed] [--full] [--force]
+//   `print shell`: of the browser tests only the files named and those changed since the last commit;
+//   GitHub runs them all after the push (D212). `--speed` adds the speed check, for a new page or a
+//   change of what loads; `--full` runs that and every browser test, for the health review.
 // A step that passes leaves a stamp of the files it reads in `.gate/`; until one of them changes it
 // is not run again (T140). Of the browser tests, only the files that changed or did not pass (T157).
-// It serves on 8100 and 3100, never the owner's ports, builds in a folder of its own
-// (`build-folder.mjs`), and stops only what it started.
+// It serves on ports of its own and builds in a folder of its own (`build-folder.mjs`), beside every
+// other server, and stops only what it started.
 import { execFile } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import {
@@ -23,7 +24,7 @@ import {
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
-import { CHECK_API_PORT, CHECK_WEB_PORT } from "./build-folder.mjs";
+import { SITES } from "./build-folder.mjs";
 import { expectedIdentity, isPortHeld } from "./health.mjs";
 import { inspectPort, pnpmCommand, portMessage } from "./preflight.mjs";
 import { startService, stopTree } from "./process-tree.mjs";
@@ -94,21 +95,40 @@ export const STEPS = Object.keys(SKIPS);
  * all did. */
 export const verdict = (why) => (why === null ? "gate: PASSED" : `gate: FAILED (${why})`);
 
-/** The arguments, or null when they are wrong. `small`: null, or the files of tests named. */
-export function parseArgs(argv) {
-  const args = argv[0] === "--" ? argv.slice(1) : argv;
-  const at = args.indexOf("--small");
-  const flags = at < 0 ? args : args.slice(0, at);
-  const names = at < 0 ? [] : args.slice(at + 1);
-  if (flags.some((flag) => flag !== "--force") || names.some((name) => name.startsWith("-"))) {
-    return null;
-  }
-  const small = names.map((name) => `${name.replace(/\.spec\.ts$/, "")}.spec.ts`);
-  return { force: flags.length > 0, small: at < 0 ? null : small };
+/** The table at the end: each step's result, or why it did not run. `specs`: the files of browser
+ * tests that ran and how many were left out, or null when that step was not reached. */
+export function summaryLines({ results, todo, due, specs }) {
+  const state = (name) => {
+    const result = results.find((entry) => entry.name === name);
+    if (name === "e2e" && specs?.ran.length === 0)
+      return "NONE RAN: none named, or those named had passed";
+    if (result) return `${result.passed ? "passed" : "FAILED"}  ${result.seconds} s`;
+    if (todo.includes(name)) return "not run";
+    return due.includes(name) ? "not asked for" : "passed before";
+  };
+  const left = specs?.left > 0 ? `; ${specs.left} files left to GitHub` : "";
+  return STEPS.map((name) => `  ${name.padEnd(9)} ${state(name)}${name === "e2e" ? left : ""}`);
 }
 
-/** Of the files of tests left to run, those an S task runs: the ones named or changed (paths). */
-export const smallSpecs = (left, named, changed) => {
+const FLAGS = ["--speed", "--full", "--force"];
+
+/** The arguments, or null when they are wrong. `named`: the files of browser tests to run beside the
+ * changed ones, or null for all of them. `steps`: those asked for. */
+export function parseArgs(argv) {
+  const args = argv[0] === "--" ? argv.slice(1) : argv;
+  const flags = args.filter((arg) => arg.startsWith("-"));
+  const names = args.filter((arg) => !arg.startsWith("-"));
+  const full = flags.includes("--full");
+  if (flags.some((flag) => !FLAGS.includes(flag)) || (full && names.length > 0)) return null;
+  return {
+    force: flags.includes("--force"),
+    named: full ? null : names.map((name) => `${name.replace(/\.spec\.ts$/, "")}.spec.ts`),
+    steps: STEPS.filter((step) => step !== "speed" || full || flags.includes("--speed")),
+  };
+}
+
+/** Of the files of tests left to run, those named or changed (paths). */
+export const askedSpecs = (left, named, changed) => {
   const wanted = new Set([...named, ...changed.map((file) => SPEC.exec(file)?.[1])]);
   return left.filter((name) => wanted.has(name));
 };
@@ -326,8 +346,8 @@ export function gateEnv(env) {
 async function refusal() {
   const expected = expectedIdentity(REPO_ROOT);
   for (const [port, role] of [
-    [CHECK_API_PORT, "api"],
-    [CHECK_WEB_PORT, "web"],
+    [SITES.check.api, "api"],
+    [SITES.check.web, "web"],
   ]) {
     if (await isPortHeld(port)) {
       const holder = await inspectPort(port, role, expected);
@@ -341,12 +361,12 @@ async function refusal() {
 async function main(argv) {
   const args = parseArgs(argv);
   if (args === null) {
-    console.error("Usage: pnpm gate [--force] [--small [<spec>...]]");
+    console.error("Usage: pnpm gate [<spec>...] [--speed] [--full] [--force]");
     return "wrong usage";
   }
-  const { force, small } = args;
+  const { force, named, steps } = args;
   const files = readdirSync(path.join(REPO_ROOT, "frontend", "e2e"));
-  const unknown = (small ?? []).filter((name) => !files.includes(name));
+  const unknown = (named ?? []).filter((name) => !files.includes(name));
   if (unknown.length > 0) {
     console.error(`no such file of browser tests: ${unknown.join(", ")}`);
     return "wrong usage";
@@ -382,7 +402,8 @@ async function main(argv) {
   }
 
   const results = [];
-  let todo = STEPS;
+  let todo = steps;
+  let specs = null;
   const takeStamps = () => treeStamps(REPO_ROOT, workDir);
   const step = async (name, commands, runStep = runCommands) =>
     // Its files passed already.
@@ -393,20 +414,16 @@ async function main(argv) {
     const older = readPassed(workDir);
     const all = Object.keys(before.specs);
     const due = specsToRun(before, older);
-    const left = small === null ? due : smallSpecs(due, small, await changedFiles(REPO_ROOT));
-    if (left.length === 0) {
-      console.log(
-        `${name}: nothing to run here (each file named or changed has passed already, or none was)`,
-      );
-      return true;
-    }
+    const left = named === null ? due : askedSpecs(due, named, await changedFiles(REPO_ROOT));
+    specs = { ran: left, left: due.length - left.length };
+    if (left.length === 0) return true;
     const standing = passedBefore(before, older, left);
     const keep = (passes) => writeFileSync(passedFile(workDir), JSON.stringify(passes), "utf8");
     keep(standing);
     const some = left.length < all.length;
     if (some) {
       console.log(
-        `${name}: ${left.join(", ")} (the other ${all.length - left.length} files ${small === null ? "passed" : "passed already or run on GitHub"})`,
+        `${name}: ${left.join(", ")} (the other ${all.length - left.length} files ${named === null ? "passed" : "passed already or run on GitHub"})`,
       );
     }
     const report = path.join(workDir, "e2e-report.json");
@@ -468,12 +485,16 @@ async function main(argv) {
   ];
 
   try {
-    todo = force ? STEPS : stepsToRun(await takeStamps(), workDir);
+    const due = force ? STEPS : stepsToRun(await takeStamps(), workDir);
+    todo = due.filter((name) => steps.includes(name));
     if (todo.length === 0) {
-      console.log("gate: this tree has already passed; nothing to run (`--force` runs it anyway).");
+      const left = due.length > 0 ? ` Not asked for: ${due.join(", ")}.` : "";
+      console.log(
+        `gate: this tree has already passed; nothing to run (\`--force\` runs it anyway).${left}`,
+      );
       return null;
     }
-    const skipped = STEPS.filter((name) => !todo.includes(name));
+    const skipped = STEPS.filter((name) => !due.includes(name));
     if (skipped.length > 0) {
       console.log(`passed before, and no file of theirs changed: ${skipped.join(", ")}`);
     }
@@ -517,21 +538,13 @@ async function main(argv) {
       const commands = [devLoop(...loopArgs)];
       if (name !== "e2e") passed = await step(name, commands);
       // Some of the files are no pass of the step: no stamp.
-      else if (small !== null) passed = await runSpecs(name, commands);
+      else if (named !== null) passed = await runSpecs(name, commands);
       else passed = await step(name, commands, runSpecs);
       if (name === "weight")
         console.log(roomLines(readFileSync(path.join(workDir, "weight.log"), "utf8")));
     }
 
-    console.log("\ngate summary");
-    for (const name of STEPS) {
-      const result = results.find((entry) => entry.name === name);
-      console.log(
-        result
-          ? `  ${name.padEnd(9)} ${result.passed ? "passed" : "FAILED"}  ${result.seconds} s`
-          : `  ${name.padEnd(9)} ${todo.includes(name) ? "not run" : "passed before"}`,
-      );
-    }
+    console.log(`\ngate summary\n${summaryLines({ results, todo, due, specs }).join("\n")}`);
     for (const failed of results.filter((entry) => !entry.passed)) {
       const tail = readFileSync(failed.log, "utf8").trimEnd().split("\n").slice(-TAIL_LINES);
       console.log(`\nlast lines of ${path.relative(REPO_ROOT, failed.log)}\n${tail.join("\n")}`);
@@ -543,7 +556,7 @@ async function main(argv) {
     }
     // `frontend` reads every file, so a change during the run still shows without `e2e`.
     const changed = stepsToRun(await takeStamps(), workDir).filter(
-      (name) => small === null || name !== "e2e",
+      (name) => steps.includes(name) && (named === null || name !== "e2e"),
     );
     if (changed.length > 0) {
       console.error(

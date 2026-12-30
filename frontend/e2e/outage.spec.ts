@@ -3,7 +3,7 @@ import { readdirSync } from "node:fs";
 import net from "node:net";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
-import { BUILD_FOLDER_ENV, buildFolder } from "../../scripts/build-folder.mjs";
+import { BUILD_FOLDER_ENV } from "../../scripts/build-folder.mjs";
 import { isProductionSite } from "../../scripts/health.mjs";
 import { stopTree } from "../../scripts/process-tree.mjs";
 import { FRESH_MS, HUNG_MS } from "../src/lib/api/site-state";
@@ -16,8 +16,8 @@ import { ready } from "./sound";
 // second web server of the same build in front of a stand-in for the API, and never touches the
 // servers the dev loop started.
 const FRONTEND = path.join(import.meta.dirname, "..");
-const WEB = (process.env.WEB_URL ?? "http://localhost:3100").replace(/\/$/, "");
-const FOLDER = buildFolder(new URL(WEB).port);
+const WEB = (process.env.WEB_URL ?? "").replace(/\/$/, "");
+const FOLDER = process.env[BUILD_FOLDER_ENV] ?? "";
 const BUILD = path.join(FRONTEND, FOLDER);
 const UNAVAILABLE = "העמוד לא נטען";
 const NOT_FOUND = "העמוד לא נמצא";

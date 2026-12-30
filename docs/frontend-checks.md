@@ -2,28 +2,26 @@
 
 ## Dev loop (D84)
 
-`pnpm dev` from the repo root (no `packageManager` in its `package.json`, or Turbopack picks the root) runs `mp-api serve --docs` and `next dev`. With `--then`, `--sample` or `--low-memory` it takes 8100 and 3100 (T152); a port given wins. Any web port but 3000 builds in `.next-agents` (T107).
+`pnpm dev` from the repo root (no `packageManager` in its `package.json`, or Turbopack picks the root) runs `mp-api serve --docs` and `next dev`. Servers never meet (T167, `scripts/build-folder.mjs`): `--own` 3100, `--sample` 3200, whatever builds (`--then`, `--low-memory`, the gate) 3300, each kind with its own build folder and `tsconfig`; two of one kind never run together.
 
-**The API restarts itself** (plain `pnpm dev` only) 2 s after `backend/src/**/*.py` changes; new data it loads itself (`api.md`); one that is down is restarted by a build. A changed contract first rewrites `openapi.json` and the types. **By hand:** `pyproject.toml`, `uv.lock`, the sample.
+**The API restarts itself** (not a built site) 2 s after `backend/src/**/*.py` changes; new data it loads itself (`api.md`); one that is down is restarted by a build. A changed contract first rewrites `openapi.json` and the types. **By hand:** `pyproject.toml`, `uv.lock`, the sample.
 
 ## Gate (T102)
 
-`pnpm gate` (repo root): back end beside `pnpm check`, weight, speed, the other browser tests.
+`pnpm gate print shell` (repo root): back end beside `pnpm check`, weight, the browser test files named or changed (a changed helper needs its specs named). GitHub runs the rest (D212). `--speed` adds the speed check; `--full` is everything (the health review).
 
-- **Skips each step whose files already passed** (`SKIPS` in `gate.mjs`; docs and rules never count). `--force` runs all. Files changed during a run fail it. On the same site, only test files with no pass run (T157).
-- **S tasks: `--small print shell`** (D209): only the browser test files named or changed; a changed helper needs its specs named.
-- **Refuses** while another gate runs or 8100 or 3100 is held (stop your server).
+- **Skips what already passed** on the same files (`SKIPS` in `gate.mjs`; docs and rules never count); `--force` does not. Files changed during a run fail it.
+- **Refuses** while another gate or `--then` run holds 8300 or 3300. The task's two servers stay up beside it, but for `--speed` (its times).
 
 ## Browser tests (T17, D124, D125)
 
-`pnpm dev --sample --then e2e` (repo root), on the sample, not `data/` (D111). CI runs them all in two halves (`e2e:1of2`, `e2e:2of2`, D192); Windows only `@smoke`, for the dev loop's processes (D86).
+`pnpm dev --sample --then e2e` (repo root), on the sample, not `data/` (D111). CI runs them all in two halves (`e2e:1of2`, `e2e:2of2`, D192); Windows only `@smoke` (D86).
 
-- **One spec** against running servers: `pnpm dev --sample`, then `pnpm e2e <spec>` from `frontend/` (never on `127.0.0.1`: `next dev` blocks it). `global-setup.mjs` stops the run unless the API behind the web is the sample, on this checkout's contract (D85).
+- **One spec** on the standing sample: `pnpm dev --sample`, then `pnpm e2e <spec>` from `frontend/` (never on `127.0.0.1`: `next dev` blocks it). `global-setup.mjs` stops a run on other data or another contract (D85).
 - **`outage.spec.ts`** (skipped unless the site is a production build): a second `next start` behind a stand-in API; waits out the gate's 1 s and 5 s memories.
 - **`large-text.spec.ts`:** font set by CDP `Page.setFontSizes`; `html { font-size }` does not move `@media`.
-- **`e2e/targets.ts`** is the one list of pages: a new page type adds its line.
 
-**Not guarded:** a real phone, screen reader, non-Chrome, text geometry.
+**Not guarded:** a real phone, other browsers.
 
 ## Page check (D118, D125)
 
