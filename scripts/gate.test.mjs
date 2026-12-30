@@ -5,14 +5,19 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   gateEnv,
+  goodSpecs,
   isStamped,
   keepStamp,
+  passedAfter,
+  passedBefore,
   roomLines,
   runStamped,
   SKIPS,
   STEPS,
+  specsToRun,
   stepsToRun,
   takeLock,
+  treeSpecs,
   treeStamps,
   verdict,
 } from "./gate.mjs";
@@ -131,6 +136,78 @@ describe("the steps", () => {
   }, 60_000);
 });
 
+describe("the browser tests' files", () => {
+  const now = { site: "s", specs: { "a.spec.ts": "1", "b.spec.ts": "1" } };
+
+  it("are told apart from the site they run on", async () => {
+    write("frontend/e2e/a.spec.ts", "1");
+    write("frontend/e2e/weight.spec.ts", "1");
+    write("frontend/e2e/sound.ts", "1");
+    const first = await treeSpecs(root);
+    expect(Object.keys(first.specs)).toEqual(["a.spec.ts"]); // `weight` is a step of its own
+
+    write("frontend/e2e/a.spec.ts", "2");
+    const changed = await treeSpecs(root);
+    expect(changed.site).toBe(first.site);
+    expect(changed.specs).not.toEqual(first.specs);
+
+    write("frontend/e2e/sound.ts", "2"); // a helper is read by all of them
+    expect((await treeSpecs(root)).site).not.toBe(first.site);
+  }, 60_000);
+
+  it("run again when they changed or did not pass, all of them on another site", () => {
+    const passed = (specs, site = "s") => ({ site, specs });
+    expect(specsToRun(now, null)).toEqual(["a.spec.ts", "b.spec.ts"]);
+    expect(specsToRun(now, passed({ "a.spec.ts": "1" }))).toEqual(["b.spec.ts"]);
+    expect(specsToRun(now, passed({ "a.spec.ts": "0", "b.spec.ts": "1" }))).toEqual(["a.spec.ts"]);
+    expect(specsToRun(now, passed(now.specs, "older"))).toEqual(["a.spec.ts", "b.spec.ts"]);
+    // Asked for with no file to blame: never "nothing to run".
+    expect(specsToRun(now, passed(now.specs))).toEqual(["a.spec.ts", "b.spec.ts"]);
+  });
+
+  it("passed only when every test in them ran and passed", () => {
+    const file = (name, ...statuses) => ({
+      file: name,
+      specs: [{ tests: [{ status: statuses[0] }] }],
+      suites: [{ specs: statuses.slice(1).map((status) => ({ tests: [{ status }] })) }],
+    });
+    const suites = [
+      file("good.spec.ts", "expected", "expected"),
+      file("bad.spec.ts", "expected", "unexpected"),
+      file("cut-short.spec.ts", "expected", "skipped"),
+      file("flaky.spec.ts", "flaky", "expected"),
+      { file: "empty.spec.ts", specs: [] },
+    ];
+    const left = suites.map((suite) => suite.file);
+    expect(goodSpecs({ suites, errors: [] }, left, false)).toEqual(["good.spec.ts"]);
+    expect(goodSpecs({ suites, errors: [{ message: "setup" }] }, left, false)).toEqual([]);
+    expect(goodSpecs({ suites, errors: [] }, left, true)).toEqual(left);
+
+    // Failed, and no file says why.
+    const clean = [file("good.spec.ts", "expected")];
+    expect(goodSpecs({ suites: clean }, ["good.spec.ts"], false)).toEqual([]);
+    // A named file that did not run, and one nobody named.
+    expect(goodSpecs({ suites: clean }, ["good.spec.ts", "gone.spec.ts"], true)).toEqual([]);
+    const folder = [...suites, file("season/x.spec.ts", "unexpected")];
+    expect(goodSpecs({ suites: folder }, left, false)).toEqual([]);
+  });
+
+  it("lose their pass when they start, and all of them on another site", () => {
+    expect(passedBefore(now, now, ["a.spec.ts"]).specs).toEqual({ "b.spec.ts": "1" });
+    expect(passedBefore(now, { ...now, site: "older" }, [])).toEqual({ site: "s", specs: {} });
+    expect(passedBefore(now, null, [])).toEqual({ site: "s", specs: {} });
+  });
+
+  it("are kept beside the older passes, never when they or the site changed under the run", () => {
+    const standing = { site: "s", specs: { "b.spec.ts": "1" } };
+    const after = (seen) =>
+      passedAfter({ before: now, after: seen, standing, good: ["a.spec.ts"] });
+    expect(after(now)).toEqual(now);
+    expect(after({ ...now, site: "t" })).toEqual(standing);
+    expect(after({ ...now, specs: { ...now.specs, "a.spec.ts": "2" } })).toEqual(standing);
+  });
+});
+
 describe("the verdict", () => {
   it("names the step that failed", () => {
     expect(verdict(null)).toBe("gate: PASSED");
@@ -219,8 +296,9 @@ describe("takeLock", () => {
 });
 
 describe("gateEnv", () => {
-  it("drops what would move the data, and gives no address of the pictures", () => {
-    expect(gateEnv({ PATH: "x", MP_DATA_DIR: "d", PICTURES_URL: "u" })).toEqual({
+  it("drops what would move the data or leave tests out, and gives no address of the pictures", () => {
+    const asked = { MP_DATA_DIR: "d", PICTURES_URL: "u", E2E_FILES: "a.spec.ts", E2E_REPORT: "r" };
+    expect(gateEnv({ PATH: "x", ...asked })).toEqual({
       PATH: "x",
       PICTURES_URL: "",
     });

@@ -16,7 +16,7 @@ The from-scratch rebuild of www.maccabipedia.co.il (Maccabi Tel Aviv's history w
 - Run a long command in the background and wait for its notice, not with `sleep`.
 - Never inline Python (`python -c`) or heredocs into it: write the script to a file (a temporary one in the session's scratch folder), then run it. Python through `uv run`, Node through `pnpm`.
 - The site's text is Hebrew; code, comments, commits and docs are English. Files are UTF-8 with no BOM (`utf-8-sig` only for a file meant for Excel).
-- **Commits:** only the main session, only when the owner says push, for that work only, straight to `main`, never forced. Then it reads the GitHub runs (`gh run list`) and reports any failure.
+- **Commits:** only the main session, only when the owner says push, for that work only, straight to `main`, never forced. Then it reports, watches the GitHub runs (`gh run list`) in the background and tells only a failure.
 
 ## What the reader sees (the owner's rules)
 

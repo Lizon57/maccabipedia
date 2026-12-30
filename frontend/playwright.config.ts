@@ -2,8 +2,15 @@ import { defineConfig } from "@playwright/test";
 
 // Browser tests (T17, D125): the installed Chrome, never a downloaded browser, against the sample
 // that `pnpm dev --sample --then e2e` serves. `WEB_URL` names the web server (the dev loop sets it).
+//
+// The gate (T157) runs only the files it names in `E2E_FILES`, those that changed or did not pass,
+// and reads what passed in `E2E_REPORT`.
+const files = process.env.E2E_FILES?.split(" ").map((name) => `**/${name}`);
+const report = process.env.E2E_REPORT;
+
 export default defineConfig({
   testDir: "e2e",
+  ...(files && { testMatch: files }),
   globalSetup: "./e2e/global-setup.mjs",
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
@@ -13,7 +20,11 @@ export default defineConfig({
   workers: process.env.CI ? 2 : 4,
   timeout: 60_000,
   expect: { timeout: 10_000 },
-  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
+  reporter: [
+    ["list"],
+    ...(process.env.CI ? [["html", { open: "never" }] as const] : []),
+    ...(report ? [["json", { outputFile: report }] as const] : []),
+  ],
   use: {
     baseURL: process.env.WEB_URL ?? "http://localhost:3100",
     channel: "chrome",

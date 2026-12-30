@@ -4,9 +4,9 @@
 
 - **Priority:** 1 = next, agreed by the tech lead and product manager. **Owner:** product or tech. **Need:** must / should / nice. **Effort:** S (a day) / M (a few days) / L (a week+).
 - **Parked:** `roadmap-parked.md`, in order; the first return at the next refill.
-- **Health review** every 10 finished tasks (the owner, 2026-12-30). Finished since the last: **2 of 10** (T155, T55). Last: with T154, 2026-12-30 (its findings went into T155 and the notes of T149, T116, T118, T81 and T117). The whole-repo review of 2026-12-28 is done (T121 to T133, T140); its findings: `docs/reviews/2026-12-28/` (not in git).
+- **Health review** every 10 finished tasks (the owner, 2026-12-30). Finished since the last: **3 of 10** (T155, T55, T157). Last: with T154, 2026-12-30 (its findings went into T155 and the notes of T149, T116, T118, T81 and T117). The whole-repo review of 2026-12-28 is done (T121 to T133, T140); its findings: `docs/reviews/2026-12-28/` (not in git).
   - Left open and dropped, to revisit: `roadmap/dropped.md`; the owner's no: `roadmap/declined.md`.
-- **Wide review** every 25 finished tasks (about 2 days), one of ten subjects (`wide-review` skill, T153). Finished since the last: **4 of 25** (T153 to T155, T55). Done this round: 2 (header and menu, 2026-12-30; one picked: T154). Next: 1, speed.
+- **Wide review** every 25 finished tasks (about 2 days), one of ten subjects (`wide-review` skill, T153). Finished since the last: **5 of 25** (T153 to T155, T55, T157). Done this round: 2 (header and menu, 2026-12-30; one picked: T154). Next: 1, speed.
 - **Open owner decisions:** O3, is the API public (if not, let through only the paths our pages ask for: today the full leaders lists, opponents' and players'); with T67.
 
 ## Open
@@ -28,7 +28,6 @@
 
 | ID | Task | Done on |
 |---|---|---|
-| T142 | Keyboard focus that shows, the gate's verdict last | 2026-12-30 |
 | T107 | A second dev server beside the owner's site | 2026-12-30 |
 | T150 | Lighter season pages: squad and leaders sent once as small data | 2026-12-30 |
 | T115 | A pressed note number blinks yellow wherever it stands | 2026-12-30 |
@@ -38,5 +37,6 @@
 | T154 | The phone's menu opens whole | 2026-12-30 |
 | T155 | Page weight checked first, with its room | 2026-12-30 |
 | T55 | Presses on a phone: what is pressed sinks, what opens slides | 2026-12-30 |
+| T157 | Faster tasks: no waiting for the pictures' answer, a shorter second gate | 2026-12-30 |
 
 Earlier tasks: git history; each decision row names its task.

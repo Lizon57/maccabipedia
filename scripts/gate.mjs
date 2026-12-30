@@ -2,7 +2,7 @@
 // weigh (T155: a minute, and one shared block can fail it), the speed check alone, the browser tests.
 // Usage (repo root): pnpm gate [--force]
 // A step that passes leaves a stamp of the files it reads in `.gate/`; until one of them changes it
-// is not run again (T140).
+// is not run again (T140). Of the browser tests, only the files that changed or did not pass (T157).
 // It serves on 8100 and 3100, never the owner's ports, builds in a folder of its own
 // (`build-folder.mjs`), and stops only what it started.
 import { execFile } from "node:child_process";
@@ -93,11 +93,13 @@ export const verdict = (why) => (why === null ? "gate: PASSED" : `gate: FAILED (
 
 const run = promisify(execFile);
 
+const hash = (entries) => createHash("sha256").update(entries.join("\n")).digest("hex");
+
 /**
- * Per step, a hash of the files of the working tree that it reads, untracked ones included. Taken
- * from a throwaway copy of the index, so the real one is untouched and a commit changes nothing.
+ * The files of the working tree with their hashes (`entry`), untracked ones included. Taken from a
+ * throwaway copy of the index, so the real one is untouched and a commit changes nothing.
  */
-export async function treeStamps(root, workDir = path.join(root, ".gate")) {
+async function treeFiles(root, workDir) {
   mkdirSync(workDir, { recursive: true });
   const git = async (args, env = process.env) =>
     (await run("git", args, { cwd: root, env, maxBuffer: 1 << 28 })).stdout;
@@ -117,20 +119,99 @@ export async function treeStamps(root, workDir = path.join(root, ".gate")) {
     const env = { ...process.env, GIT_INDEX_FILE: copy };
     await git(["add", "-A"], env);
     const listed = await git(["ls-files", "-s", "-z"], env);
-    const files = listed
+    return listed
       .split("\0")
       .filter((entry) => entry !== "")
       .map((entry) => ({ entry, file: entry.slice(entry.indexOf("\t") + 1) }))
       .filter(({ file }) => isStamped(file));
-    return Object.fromEntries(
-      STEPS.map((step) => {
-        const read = files.filter(({ file }) => !SKIPS[step](file)).map(({ entry }) => entry);
-        return [step, createHash("sha256").update(read.join("\n")).digest("hex")];
-      }),
-    );
   } finally {
     rmSync(copy, { force: true });
   }
+}
+
+const readBy = (step, files) => files.filter(({ file }) => !SKIPS[step](file));
+
+/** Per step, a hash of the files it reads. */
+export async function treeStamps(root, workDir = path.join(root, ".gate")) {
+  const files = await treeFiles(root, workDir);
+  return Object.fromEntries(
+    STEPS.map((step) => [step, hash(readBy(step, files).map(({ entry }) => entry))]),
+  );
+}
+
+const SPEC = /^frontend\/e2e\/([^/]+\.spec\.ts)$/;
+
+/** What the step `e2e` reads in two parts: each file of tests by its name, and `site`, all the rest. */
+export async function treeSpecs(root, workDir = path.join(root, ".gate")) {
+  const files = readBy("e2e", await treeFiles(root, workDir));
+  const specs = {};
+  const rest = [];
+  for (const { file, entry } of files) {
+    const name = SPEC.exec(file)?.[1];
+    if (name === undefined) rest.push(entry);
+    else specs[name] = hash([entry]);
+  }
+  return { site: hash(rest), specs };
+}
+
+const passedFile = (workDir) => path.join(workDir, "e2e-passed.json");
+
+/** The files of tests that passed, as they were then, and the site they passed on; null: none. */
+export function readPassed(workDir) {
+  try {
+    return JSON.parse(readFileSync(passedFile(workDir), "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+/** The files of tests to run: those that changed or did not pass, all of them on another site. */
+export function specsToRun(now, passed) {
+  const all = Object.keys(now.specs);
+  if (passed?.site !== now.site) return all;
+  const left = all.filter((name) => passed.specs[name] !== now.specs[name]);
+  // The step is asked for and no file says why (one was deleted): nothing is assumed.
+  return left.length > 0 ? left : all;
+}
+
+/**
+ * The files whose pass is kept after a run that was to run `left`, from its Playwright JSON report.
+ * After a failure: those whose every test ran and passed (a skipped one did not). None when the
+ * report has other files than `left` (one in a folder has no name of its own here), or when no file
+ * explains the failure.
+ */
+export function goodSpecs(report, left, passed) {
+  const tests = (suite) => [
+    ...(suite.specs ?? []).flatMap((spec) => spec.tests),
+    ...(suite.suites ?? []).flatMap(tests),
+  ];
+  const seen = new Set(report.suites.map(({ file }) => file));
+  if (seen.size !== left.length || !left.every((name) => seen.has(name))) return [];
+  if (passed) return left;
+  if ((report.errors ?? []).length > 0) return [];
+  const clean = report.suites.filter((suite) => {
+    const all = tests(suite);
+    return all.length > 0 && all.every(({ status }) => status === "expected");
+  });
+  return clean.length < left.length ? clean.map(({ file }) => file) : [];
+}
+
+/** The older passes that stand while the files `left` run: one that starts has not passed. */
+export function passedBefore(now, older, left) {
+  const specs = older?.site === now.site ? { ...older.specs } : {};
+  for (const name of left) delete specs[name];
+  return { site: now.site, specs };
+}
+
+/**
+ * Those and the files that passed in the run (`good`). Nothing is added when the site changed under
+ * the run, nor for a file of tests that changed.
+ */
+export function passedAfter({ before, after, standing, good }) {
+  if (before.site !== after.site) return standing;
+  const added = good.filter((name) => before.specs[name] === after.specs[name]);
+  const specs = Object.fromEntries(added.map((name) => [name, before.specs[name]]));
+  return { site: standing.site, specs: { ...standing.specs, ...specs } };
 }
 
 const stampFile = (workDir, step) => path.join(workDir, `stamp-${step}`);
@@ -206,7 +287,7 @@ export function takeLock(file, pid = process.pid) {
  * of the pictures, not even the one in `frontend/.env.local`: a check asks no outside network (T53;
  * the dev loop gives the sample a local one). */
 export function gateEnv(env) {
-  const { MP_DATA_DIR, ...kept } = env;
+  const { MP_DATA_DIR, E2E_FILES, E2E_REPORT, ...kept } = env;
   return { ...kept, PICTURES_URL: "" };
 }
 
@@ -264,11 +345,46 @@ async function main(argv) {
   const results = [];
   let todo = STEPS;
   const takeStamps = () => treeStamps(REPO_ROOT, workDir);
-  const step = async (name, commands) =>
+  const step = async (name, commands, runStep = runCommands) =>
     // Its files passed already.
-    !todo.includes(name) ||
-    runStamped(name, workDir, takeStamps, () => runCommands(name, commands));
-  const runCommands = async (name, commands) => {
+    !todo.includes(name) || runStamped(name, workDir, takeStamps, () => runStep(name, commands));
+  /** The browser tests: only the files left to run, and what passed is kept when others fail. */
+  const runSpecs = async (name, commands) => {
+    const before = await treeSpecs(REPO_ROOT, workDir);
+    const older = readPassed(workDir);
+    const all = Object.keys(before.specs);
+    const left = specsToRun(before, older);
+    const standing = passedBefore(before, older, left);
+    const keep = (passes) => writeFileSync(passedFile(workDir), JSON.stringify(passes), "utf8");
+    keep(standing);
+    const some = left.length < all.length;
+    if (some) {
+      console.log(
+        `${name}: ${left.join(", ")} (the other ${all.length - left.length} files passed)`,
+      );
+    }
+    const report = path.join(workDir, "e2e-report.json");
+    rmSync(report, { force: true });
+    const passed = await runCommands(name, commands, {
+      // Not named when all run: Playwright's own search finds a file this script does not know.
+      ...(some && { E2E_FILES: left.join(" ") }),
+      E2E_REPORT: report,
+    });
+    let good = [];
+    try {
+      good = goodSpecs(JSON.parse(readFileSync(report, "utf8")), left, passed);
+      keep(passedAfter({ before, after: await treeSpecs(REPO_ROOT, workDir), standing, good }));
+    } catch (error) {
+      // Stopped before it wrote a report.
+      console.error(`${name}: what passed was not kept: ${error.message}`);
+    }
+    // Playwright says nothing of a named file it did not find.
+    if (!passed || !some || good.length === left.length) return passed;
+    console.error(`${name}: not every file named above ran (${path.relative(REPO_ROOT, report)})`);
+    results.find((entry) => entry.name === name).passed = false;
+    return false;
+  };
+  const runCommands = async (name, commands, env = {}) => {
     const log = path.join(workDir, `${name}.log`);
     const out = createWriteStream(log);
     const started = Date.now();
@@ -279,7 +395,7 @@ async function main(argv) {
       out.write(`$ ${path.basename(command)} ${commandArgs.join(" ")}\n`);
       const service = startService(name, command, commandArgs, {
         cwd: path.join(REPO_ROOT, cwd),
-        env: gateEnv(process.env),
+        env: { ...gateEnv(process.env), ...env },
         stdout: out,
         stderr: out,
       });
@@ -322,6 +438,7 @@ async function main(argv) {
     }
     // Also those a failure would keep from starting: `--force` leaves no older pass standing.
     for (const name of todo) keepStamp(workDir, name, null);
+    if (args.includes("--force")) rmSync(passedFile(workDir), { force: true });
 
     // Each half finishes even if the other fails.
     const halves = await Promise.all([
@@ -351,7 +468,7 @@ async function main(argv) {
         passed = false;
         break;
       }
-      passed = await step(name, [devLoop(...loopArgs)]);
+      passed = await step(name, [devLoop(...loopArgs)], name === "e2e" ? runSpecs : runCommands);
       if (name === "weight")
         console.log(roomLines(readFileSync(path.join(workDir, "weight.log"), "utf8")));
     }

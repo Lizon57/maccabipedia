@@ -1,7 +1,7 @@
 ---
 name: task-finish
 description: Close the current task after the user approved it and bring the project back to point zero, ready for the next task. Verifies the task is fully done and documented, leaves no leftovers, runs the health review when due, and refills the roadmap when 7 open tasks are left. Run only when the user types /task-finish.
-argument-hint: "[T<nn>] [push]"
+argument-hint: "[T<nn>...] [push]"
 disable-model-invocation: true
 ---
 
@@ -13,8 +13,9 @@ only what the user is about to commit. The main session runs every step; agents 
 
 Arguments, both optional, in any order:
 
-- the task ID (e.g. `T01`). Without one, take the task whose status is `documented` or the
-  last one in progress, and confirm it with the user if unsure.
+- the task IDs (e.g. `T01`, or `T01 T02` for tasks built together). Without one, take every task whose status is
+  `documented` or the last one in progress, and confirm with the user if unsure. Tasks closed together share one
+  gate and one commit: step 1 is done for each, and "the task" below means all of them.
 - `push`: also commit and push at the end (step 6), e.g. `/task-finish T01 push`.
 
 ## 1. The task is really done
@@ -101,10 +102,11 @@ Short:
 Before the report, once steps 1 to 4 are done and every file is final:
 
 1. **Stop, do not push,** and say why, if the gate failed, a doc is over its limit, a box or an
-   approval is missing, a file in the tree is not the task's (or a wide review's, step 2), or a question waits for the user.
+   approval is missing, a file in the tree is not the task's (or a wide review's, step 2), a question waits for the user, or the user has not been
+   shown the pictures of a visible change (a push typed after they were sent is their answer).
 2. Stage the task's files (and a wide review's, step 2) by name, commit with the suggested message, push to `main`. A
    rejected push is reported, never forced.
-3. Wait for the GitHub runs of that commit and report them; a failure is told, not fixed
-   unasked.
+3. **Report at once** (step 5): the task is closed by the push, and the user can pick the next. The GitHub runs of
+   that commit are watched in the background; only a failure is told, when it comes, and not fixed unasked.
 
 Without `push`, nothing is committed (`CLAUDE.md`, Commits).
