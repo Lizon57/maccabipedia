@@ -18,4 +18,9 @@
   .sections > :nth-child(n) {
     margin-block-end: var(--section-gap);
   }
+
+  /* Room after the last one could be a blank sheet. */
+  .sections > :last-child:nth-child(n) {
+    margin-block-end: 0;
+  }
 }

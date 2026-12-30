@@ -349,7 +349,12 @@ html:has(.panel:popover-open) {
   }
 }
 
+/* The list takes the whole sheet, not the column of the filters, which are not printed. */
 @media print {
+  .split {
+    display: block;
+  }
+
   .side {
     display: none;
   }

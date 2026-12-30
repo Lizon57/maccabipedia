@@ -85,3 +85,19 @@
     gap: var(--space-2);
   }
 }
+
+/* On paper no season is cut between two sheets; the line between the cases is their own, as in the
+   cabinet. */
+@media print {
+  .cases {
+    background: none;
+  }
+
+  .cases > * {
+    outline: 1px solid var(--color-border);
+  }
+
+  .season {
+    break-inside: avoid;
+  }
+}

@@ -117,11 +117,14 @@
   font-weight: var(--weight-strong);
 }
 
-@media (scripting: none) {
+/* The button is not there, so nor is its strip: on paper it could be a blank sheet. */
+@media (scripting: none), print {
   .held {
     min-block-size: 0;
   }
+}
 
+@media (scripting: none) {
   .unscripted {
     display: block;
   }

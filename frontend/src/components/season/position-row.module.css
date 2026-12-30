@@ -65,3 +65,28 @@
     margin-block-start: var(--space-1);
   }
 }
+
+/* On paper the position's name stands over its players and stays with them, in blocks: a grid that a sheet
+   cuts does not grow, and the line under the cards was printed over the last of them. */
+@media print {
+  .row,
+  .body {
+    display: block;
+  }
+
+  .title {
+    break-after: avoid;
+  }
+
+  .body {
+    margin-block-start: var(--space-2);
+  }
+
+  .cards > li {
+    break-inside: avoid;
+  }
+
+  .few {
+    margin-block-start: var(--space-2);
+  }
+}

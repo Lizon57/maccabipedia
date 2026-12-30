@@ -29,3 +29,14 @@
   background: var(--color-bg-surface);
   text-align: center;
 }
+
+/* No card is cut between two sheets, and the room under the page could be a blank one. */
+@media print {
+  .cards > li {
+    break-inside: avoid;
+  }
+
+  .page {
+    padding-block-end: 0;
+  }
+}

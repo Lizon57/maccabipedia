@@ -74,7 +74,7 @@
   pointer-events: none;
 }
 
-/* On paper every row, none cut between two sheets: in blocks, as a flex box keeps no row whole. */
+/* On paper every row, in blocks: a flex box keeps no row whole. The rows' own CSS says that none is cut. */
 @media print {
   .hold[data-held] {
     block-size: auto;
@@ -84,10 +84,6 @@
   .hold[data-held] > :first-child,
   .frame {
     display: block;
-  }
-
-  .box li {
-    break-inside: avoid;
   }
 
   .frame::after {

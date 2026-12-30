@@ -83,8 +83,13 @@
   padding-block-end: 0;
 }
 
-/* No scripts: a footer that holds only a button (hidden then) is not drawn. */
-@media (scripting: none) {
+/* No scripts, or paper: the button is hidden, so a footer that holds only it is not drawn, and the notes
+   beside it have their room above. */
+@media (scripting: none), print {
+  .footer:has(> button) {
+    padding-block-start: var(--space-3);
+  }
+
   .footer:has(> button:only-child) {
     display: none;
   }
@@ -262,6 +267,16 @@
 
   .table tr {
     break-inside: avoid;
+  }
+
+  /* The head is not left alone at the end of a sheet. */
+  .table thead,
+  .table thead tr {
+    break-after: avoid;
+  }
+
+  .table thead + tbody > tr:first-child {
+    break-before: avoid;
   }
 
   .deferred {

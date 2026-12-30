@@ -9,3 +9,10 @@
 .clear-disc {
   padding-block: calc(var(--shell-overhang) + var(--space-5)) var(--space-7);
 }
+
+/* The room under a page could be a blank sheet. */
+@media print {
+  .clear-disc {
+    padding-block-end: 0;
+  }
+}

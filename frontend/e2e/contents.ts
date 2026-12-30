@@ -5,10 +5,9 @@ import { frames } from "./sound";
 
 export const toc = (page: Page): Locator => page.getByRole("navigation", { name: "תוכן עניינים" });
 
-/** Press an element by coordinates, as a reader does, once it stands still and is what a press at
- * its middle reaches (the header turning slim uncovers the bar a moment after the page scrolled;
- * Playwright's own press would scroll the page back and unstick the bar). */
-export async function press(page: Page, target: Locator, touch = false): Promise<void> {
+/** The middle of an element, once it stands still and is what a press there reaches: the header
+ * uncovers the bar, and moves the lines, a moment after the page scrolled. */
+export async function restingPoint(page: Page, target: Locator): Promise<{ x: number; y: number }> {
   let at = { x: 0, y: 0 };
   await expect
     .poll(
@@ -26,6 +25,13 @@ export async function press(page: Page, target: Locator, touch = false): Promise
       { message: "the element to be pressable" },
     )
     .toBe(true);
+  return at;
+}
+
+/** Press an element by coordinates, as a reader does (Playwright's own press would scroll the page
+ * back and unstick the bar). */
+export async function press(page: Page, target: Locator, touch = false): Promise<void> {
+  const at = await restingPoint(page, target);
   if (touch) await page.touchscreen.tap(at.x, at.y);
   else await page.mouse.click(at.x, at.y);
 }

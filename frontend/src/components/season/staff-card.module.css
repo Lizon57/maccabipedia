@@ -39,6 +39,7 @@
   gap: var(--space-3);
   align-items: center;
   padding-block: var(--space-2);
+  break-inside: avoid; /* on paper: no coach is cut between two sheets */
 }
 
 .coach + .coach {

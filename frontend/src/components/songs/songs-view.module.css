@@ -21,3 +21,10 @@
     margin-block-start: calc(var(--space-6) * -1);
   }
 }
+
+/* The room under the page could be a blank sheet. */
+@media print {
+  .shelves {
+    padding-block-end: 0;
+  }
+}

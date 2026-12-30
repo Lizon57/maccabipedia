@@ -96,7 +96,6 @@ Set in `next.config.ts`, not for `/api/*`.
 The rule: `css.md`.
 
 - **Trap:** Chrome draws a `<tfoot>` again on every sheet: on paper it is a plain row group.
-- **Trap:** a flex column does not grow by a table head repeated on a new sheet, and the next section covers the last row: the page's sections are a plain block on paper.
 
 ## Toast and footnotes (T103)
 

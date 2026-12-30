@@ -111,3 +111,21 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* No card and no decade is cut between two sheets; nothing scrolls on paper, so the rows wrap. The room
+   under the page could be a blank sheet. */
+@media print {
+  .row {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .decade,
+  .album > li {
+    break-inside: avoid;
+  }
+
+  .page {
+    padding-block-end: 0;
+  }
+}

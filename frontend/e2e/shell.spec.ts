@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { stickBar } from "./contents";
+import { restingPoint, stickBar } from "./contents";
 import { SAMPLE } from "./sample";
 import {
   axeViolations,
@@ -278,9 +278,9 @@ test.describe("the header on a laptop", () => {
 
     const toc = page.getByRole("navigation", { name: "תוכן עניינים" });
     const link = toc.getByRole("link", { name: "משחקים", exact: true });
-    const box = await link.boundingBox();
-    if (box === null) throw new Error("the contents entry has no box");
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    // The lines slide down with the header: measured on the way, the press lands beside the entry (T162).
+    const at = await restingPoint(page, link);
+    await page.mouse.move(at.x, at.y);
     await page.mouse.down();
     await page.waitForTimeout(100); // a real press lasts about this long: that is the test
     await page.mouse.up();

@@ -13,7 +13,7 @@ export const SHARED_KB = 175; // 173.8 measured (T155)
 export const OWN_KB = {
   home: 3.3, // the progress board (T158)
   songs: 11.5, // the table of contents (T119)
-  seasons: 5.5,
+  seasons: 6, // its print rules (T161)
   opponents: 8.5,
   venues: 9,
   titles: 6, // its sections fold (T117)

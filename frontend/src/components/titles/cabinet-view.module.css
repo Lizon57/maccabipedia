@@ -147,3 +147,34 @@
     grid-column: span 4;
   }
 }
+
+/* On paper a shelf breaks between its rows, never a cup from its season, so each cup draws its own part
+   of the line; and the lines between shelves are the shelves' own: a ground behind them would fill what a
+   sheet leaves empty. */
+@media print {
+  .cases {
+    background: none;
+  }
+
+  .place {
+    outline: 1px solid var(--color-border);
+  }
+
+  .shelf {
+    background: none;
+  }
+
+  .win {
+    position: relative;
+    break-inside: avoid;
+  }
+
+  .win::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 1.1875rem;
+    border-block-start: 0.1875rem solid var(--color-shelf-top);
+    border-block-end: 0.25rem solid var(--color-shelf-front);
+  }
+}

@@ -15,8 +15,8 @@
   }
 }
 
-/* No scripts: the first rows show and the button would do nothing. */
-@media (scripting: none) {
+/* No scripts, or paper: the first rows show and the button would do nothing. */
+@media (scripting: none), print {
   .button {
     display: none;
   }

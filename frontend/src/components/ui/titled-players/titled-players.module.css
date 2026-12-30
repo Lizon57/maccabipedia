@@ -165,8 +165,8 @@
   border-block-start: 1px solid var(--color-border);
 }
 
-/* Without scripts there is no button: no strip for it. */
-@media (scripting: none) {
+/* Without scripts and on paper there is no button: no strip for it. */
+@media (scripting: none), print {
   .words {
     min-block-size: 0;
     border-block-start: 0;
@@ -201,5 +201,22 @@
 
   .row:last-child:nth-child(odd) {
     grid-column: 1 / -1; /* one left over has the row, not an empty cell beside it */
+  }
+}
+
+/* On paper no player is cut between two sheets, open or closed. The lines between rows are drawn by the
+   rows: a ground behind them would fill what a sheet leaves empty. */
+@media print {
+  .rows {
+    background: none;
+  }
+
+  .row {
+    outline: 1px solid var(--color-border);
+  }
+
+  .stage,
+  .row {
+    break-inside: avoid;
   }
 }

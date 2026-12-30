@@ -148,6 +148,88 @@ test.describe("on paper", () => {
     }
   });
 
+  // What a sheet cuts shows only in a printed PDF; this keeps the rule on every row (T161).
+  for (const [name, address, rows] of [
+    ["the cabinet's cups", paths.cabinet("basketball"), "main section[data-closed] li a"],
+    ["the most titled players", paths.cabinet("basketball"), "main section ol > li"],
+    ["the leaders' rows", SAMPLE.double, 'section[aria-labelledby="leaders-heading"] ol > li'],
+    ["the squad's tiles", paths.players(), "main h3 + ul > li"],
+    ["the tiles of all the players", paths.players({ tab: "all" }), "#results ul > li"],
+    [
+      "a season's players",
+      SAMPLE.newest,
+      'section[aria-labelledby="squad-heading"] h3 + div > ul:first-child > li',
+    ],
+    ["the opponents' cards", paths.opponents(), "#results ul > li:has(a)"],
+    ["the board's rows", paths.home(), "main section li:has(h3)"],
+  ] as const) {
+    test(`no sheet cuts a row: ${name}`, async ({ browser }) => {
+      const { page, close } = await onScreen(browser, PAPER);
+      try {
+        await open(page, address);
+        await page.emulateMedia({ media: "print" });
+        const found = page.locator(rows);
+        expect(await found.count()).toBeGreaterThan(0);
+        const cut = await found.evaluateAll(
+          (all) => all.filter((el) => getComputedStyle(el).breakInside !== "avoid").length,
+        );
+        expect(cut).toBe(0);
+      } finally {
+        await close();
+      }
+    });
+  }
+
+  test("a card of rows starts where there is room, its heads stay with their rows", async ({
+    browser,
+  }) => {
+    const { page, close } = await onScreen(browser, PAPER);
+    try {
+      await open(page, paths.cabinet("basketball"));
+      await page.emulateMedia({ media: "print" });
+      // The case: its section in blocks and a card that may break, else half a sheet stays empty.
+      const section = page.locator("main section", { has: page.locator("section h3") }).first();
+      await expect(section).toHaveCSS("display", "block");
+      await expect(section.locator("xpath=./div[last()]")).toHaveCSS("break-inside", "auto");
+      const head = section.locator("section h3").first().locator("xpath=..");
+      await expect(head).toHaveCSS("break-after", "avoid");
+      // The leader of the most titled players is not cut either.
+      const leader = page.locator("main section ol").first().locator("xpath=preceding::b[1]");
+      const stage = leader.locator("xpath=ancestor::div[1]");
+      await expect(stage).toHaveCSS("break-inside", "avoid");
+    } finally {
+      await close();
+    }
+  });
+
+  test("the hidden button leaves no strip under its list", async ({ browser }) => {
+    const { page, close } = await onScreen(browser, PAPER);
+    try {
+      for (const address of [await SAMPLE.longGamesClub(), SAMPLE.manyTables]) {
+        await open(page, address);
+        const buttons = page.locator("main button", { hasText: "הצג הכל" });
+        expect(await buttons.count()).toBeGreaterThan(0);
+        await page.emulateMedia({ media: "print" });
+        // Where the button is all there is to read (its list's status is there, empty), or not drawn at all.
+        const strips = await buttons.evaluateAll((all) =>
+          all
+            .map((el) => el.parentElement as HTMLElement)
+            .filter((strip) =>
+              [...strip.children].every(
+                (part) => part.getBoundingClientRect().height === 0 || part.textContent === "",
+              ),
+            )
+            .map((strip) => strip.offsetHeight),
+        );
+        expect(strips.length).toBeGreaterThan(0);
+        expect(strips.filter((height) => height > 0)).toEqual([]);
+        await page.emulateMedia({ media: "screen" });
+      }
+    } finally {
+      await close();
+    }
+  });
+
   test("a closed section prints whole", async ({ browser }) => {
     const { page, close } = await onScreen(browser, 1280);
     try {

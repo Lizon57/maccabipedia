@@ -174,3 +174,10 @@
     white-space: nowrap;
   }
 }
+
+/* On paper no row is cut between two sheets. */
+@media print {
+  .row {
+    break-inside: avoid;
+  }
+}

@@ -115,3 +115,15 @@
 .notes {
   padding-block: var(--space-1);
 }
+
+/* On paper no row is cut between two sheets, open or closed, and the head stays with the first. */
+@media print {
+  .head,
+  .row {
+    break-inside: avoid;
+  }
+
+  .head {
+    break-after: avoid;
+  }
+}

@@ -25,6 +25,7 @@
 .cards li {
   display: grid;
   min-inline-size: 0;
+  break-inside: avoid; /* on paper: no tile is cut between two sheets */
 }
 
 .about {

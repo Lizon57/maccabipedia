@@ -258,14 +258,31 @@
 }
 
 /* On paper a closed section prints whole, a bar is not cut between two sheets and stays with what comes
-   right after it; a card that fits a sheet is not cut either (the timeline). */
+   right after it; a card that fits a sheet is not cut either (the timeline), but one of rows breaks
+   between them: kept whole, it left half a sheet empty before it (T161). Its section is in blocks, not
+   flex: else a card whose first row has no room left starts there anyway, as an empty frame. */
 @media print {
   .content[hidden] {
     display: flex;
   }
 
+  .section:has(.flush),
+  .section > .content:has(> .flush),
+  .flush {
+    display: block;
+  }
+
+  .section:has(.flush) > :nth-child(n + 2),
+  .content:has(> .flush) > :nth-child(n + 2) {
+    margin-block-start: var(--space-3);
+  }
+
   .panel {
     break-inside: avoid;
+  }
+
+  .flush {
+    break-inside: auto;
   }
 
   .title,

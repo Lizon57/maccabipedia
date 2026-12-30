@@ -94,6 +94,14 @@
   }
 }
 
+/* A cup's name stays with its first row. */
+@media print {
+  .head {
+    break-inside: avoid;
+    break-after: avoid;
+  }
+}
+
 @media (min-width: 48rem) {
   .head {
     display: block;
