@@ -4,7 +4,7 @@ The reader sees a banner (a slide a branch, the open one first), the `<h1>`, the
 
 ## Owner's choices (2026-12-29)
 
-- Design 3 of five, cards with a filter panel; the regular sliding banner; filters that stay on screen: https://claude.ai/artifact/WaUrWWGohEjWHfBApt6eCt
+- Design 3 of five, cards with a filter panel; the regular sliding banner; filters that stay on screen
 - **It is the standard for later portals** (the first: `venues.md`). Which filters each list shows is T144, their look T145.
 
 ## A later portal

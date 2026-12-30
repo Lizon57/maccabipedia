@@ -4,7 +4,6 @@ The opponents portal (`opponents.md`) for places: the same banner, filter panel 
 
 ## Owner's choices (2026-12-29)
 
-- The mockup: https://claude.ai/artifact/TGNMSKRnUE6PPj4cXE78vZ
 - A place shows one name only ("היכל מנורה מבטחים" is "יד אליהו"); the search finds its other names too. More exceptions will come (`corrections/same_venue.py`).
 - No photos for now: a home tile draws the branch's court.
 - A card leads nowhere until the venue page (T148).

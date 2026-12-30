@@ -21,7 +21,7 @@ The reader sees a hero, details, a titles card, his high points and the career t
 
 ## "אירועים בולטים" (T92)
 
-After "מהיציע והאלבום", before the career: up to four of his official games on a line by date, each stop one link to the game. Mockup (2): https://claude.ai/artifact/1ALtpAggjoKANuxjDWh4tH
+After "מהיציע והאלבום", before the career: up to four of his official games on a line by date, each stop one link to the game.
 
 - **Owner's choice (2026-12-29):** a timeline with four fixed places; one game, one stop. The first win of the wiki's profile is left out (nearly always the debut).
 - **Under 4 games:** as many stops as games, the other places stay empty (from 48rem always quarters, from the right; a phone's line stands). One game is one stop, "המשחק היחיד" (a current player: "משחק הבכורה"), with what he scored under it.

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { PAGES, WEIGHT_KB } from "./page-limits.mjs";
+import { PAGES } from "./page-limits.mjs";
 import {
   blockingTime,
   isOutside,
@@ -12,11 +12,6 @@ import {
   speedPages,
   toKb,
 } from "./page-speed.mjs";
-
-it("measures a page of every kind that has a weight limit", () => {
-  const measured = new Set(PAGES.map((page) => page.type));
-  expect(Object.keys(WEIGHT_KB).filter((type) => !measured.has(type))).toEqual([]);
-});
 
 it("counts only the part of a task over 50 ms as blocking", () => {
   expect(blockingTime([20, 50, 51, 120])).toBe(1 + 70);

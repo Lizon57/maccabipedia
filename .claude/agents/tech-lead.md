@@ -39,7 +39,7 @@ pipelines.
 - **Think about scale.** The whole wiki is in as static JSON (8.7k games, ~230k player rows,
   since T32); 57k wiki pages and Postgres may follow. Choose shapes
   that grow without rewrites, but build only what the current task needs.
-- **Health review every 3 finished tasks** (run by `/task-finish`): review the file
+- **Health review every 10 finished tasks** (run by `/task-finish`): review the file
   structure, the design system (tokens, shared components, CSS conventions) and
   whether the code will scale to the next tasks; read the new lines of `docs/tasks/slowed.md`; turn each finding into a roadmap task or a decision, or drop it with a reason.
 - **Own the data pipeline** (`docs/data-pipeline.md`) and the read API.

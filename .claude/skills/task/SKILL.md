@@ -27,6 +27,8 @@ Approvals and rejections are logged in the task file, and its status line is kep
 - A fix is proved where it changed: that test, or that page at the widths it touches. A fix to a width, a wrap or a height is looked at on four widths before the recheck: `page-check.mjs --widths=320,390,768,1280`.
 - Pages are checked by the browser tests of their spec file and, on the committed data, with `page-check.mjs` (`frontend/CLAUDE.md`).
 - A task that should change nothing saves every API answer (`pnpm same save`, with `--html` for a sample of the pages) and the built `data/` before its first change, and compares after each hand-over.
+- **Page weight:** a change of weight or of loading order is tried small and measured before it is built whole: scripts and styles with `pnpm dev --sample --then weight` (40 s), order and pictures with `page-speed.mjs`. A limit changes only by the number of the final code.
+- **"Everywhere"** is tried: what is said to hold on every page or place is looked at in each of them, at each width.
 - Long commands run in the background; wait for the notice with `Yield`.
 
 ## Git

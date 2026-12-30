@@ -4,7 +4,7 @@
 // over the wire and requests, of our own host only, prefetches apart: the pictures come from another
 // one and are only printed, T53): the measured number plus 10%, a null is not checked.
 // All are at pixel ratio 3 since 2026-12-28 (T125). One of the requests is the tab icon (T70).
-// `type` is the page's name in `WEIGHT_KB`: a new kind of page has a row in both.
+// `type` is the page's name in `page-weight.mjs`: a new kind of page has a row in both.
 // `budgetKb` is the HTML limit (gzipped): a page over it fails (T57), it is `HTML_KB` for season,
 // opponent and player pages.
 // A changed export can move the heaviest page: pick again then, and set the limits from the new
@@ -57,23 +57,3 @@ export const PAGES = [
   { type: "player", path: "/players/13458", budgetKb: HTML_KB, kb: 290, requests: 24 }, // Zahavi: the song's still (T51)
   { type: "player", path: "/players/12526", budgetKb: HTML_KB, kb: 294, requests: 24 }, // Sharp
 ];
-
-// The script and style KB (gzipped) of one page per type on the SAMPLE, checked by
-// `e2e/weight.spec.ts` in CI: the measured number plus 10%. A page that gets heavier fails there,
-// before the speed check; raise a limit here only with a reason in the task.
-export const WEIGHT_KB = {
-  home: 189,
-  songs: 196,
-  seasons: 202,
-  opponents: 202,
-  venues: 203,
-  titles: 186,
-  cabinet: 182,
-  song: 192,
-  season: 205, // 200.2: the squad's and leaders' lists are drawn from small data, 2.6 KB less HTML (T150)
-  game: 194,
-  opponent: 201, // 199.1: the phone menu opens whole, some 0.6 KB on every page (T154)
-  player: 193,
-  players: 196,
-  playersLeaders: 196,
-};

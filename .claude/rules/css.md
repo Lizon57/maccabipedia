@@ -18,7 +18,7 @@ Most are held by `styles/tokens.test.ts`, `class-names.test.ts`, `no-red.test.ts
 - **Keyboard focus:** `globals.css` draws it (yellow, blue round it): write none. In a box that clips: `outline-offset: -3px` with `box-shadow: var(--focus-ring-inset)`, seen on any ground (T142); children with a ground of their own cover it: give the ring to the frame (`data-table`). `--focus-outline-dark` only on a ground that is always light. `e2e/focus.spec.ts` measures it.
 - A block that changes its ground also checks its focus, hover and `--name-link-color`.
 - Content layout switches at 48rem; 75rem is only the shell's disc clearance, so tablets get desktop content with the phone header (D80). An `@media` length is a `--viewport-*` value. Only a block in the page's free margin may use 80rem and 96rem (D107).
-- Paper is narrower than 48rem, so it takes the phone's rules: what is hidden, folded or scrolled by width gets a print rule (`@media screen and (width < 48rem)`, or `@media print`) and a test in `e2e/print.spec.ts` (T151).
+- Paper is narrower than 48rem, so it takes the phone's rules: what is hidden, folded or scrolled by width gets a print rule (`@media screen and (width < 48rem)`, or `@media print`) and a test in `e2e/print.spec.ts` (T151). What a sheet cuts shows only in a printed PDF (`page.pdf()`): look at one, upright and on the side.
 - A block whose layout depends on its own box (the timeline, a table's hint) uses a container query on its card, at the width its content needs (D80, D99).
 - **Class names are kebab-case**: `^[a-z][a-z0-9]*(-[a-z0-9]+)*$`. One-word names are read as `styles.card`, hyphenated ones as `styles["crumb-link"]`. TS props stay camelCase.
 - No test for unused classes: many names are built from a variable (D179).

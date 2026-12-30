@@ -1,5 +1,6 @@
-// The whole quality gate in one command (T102): the back end beside `pnpm check`, then the speed
-// check alone, then the browser tests. Usage (repo root): pnpm gate [--force]
+// The whole quality gate in one command (T102): the back end beside `pnpm check`, then what the pages
+// weigh (T155: a minute, and one shared block can fail it), the speed check alone, the browser tests.
+// Usage (repo root): pnpm gate [--force]
 // A step that passes leaves a stamp of the files it reads in `.gate/`; until one of them changes it
 // is not run again (T140).
 // It serves on 8100 and 3100, never the owner's ports, builds in a folder of its own
@@ -43,6 +44,18 @@ const PHOTO_LISTS = new Set([
   "frontend/src/lib/season/squad-photos.json",
 ]);
 
+/** Of the steps with a site, the only one that reads the file: a changed limit runs that one again. */
+const READ_BY_ONE = {
+  "frontend/e2e/weight.spec.ts": "weight",
+  "frontend/scripts/page-weight.mjs": "weight",
+  "frontend/scripts/page-limits.mjs": "speed",
+};
+const isOthers = (file, step) => (READ_BY_ONE[file] ?? step) !== step;
+
+/** The site on the sample, which `backend/tests/` builds without reading `data/`. */
+const isNotSample = (file) =>
+  isTest(file) || file.startsWith("data/") || file.startsWith(".github/");
+
 /**
  * The steps in their order, and the files each does NOT read. Only what is known not to matter is
  * listed: a file nobody thought of runs every step. `frontend` reads them all (its test of the
@@ -55,16 +68,21 @@ export const SKIPS = {
     (file.startsWith("scripts/") && file !== "scripts/gate.mjs") ||
     file.startsWith(".github/"),
   frontend: () => false,
+  // One file of the browser tests: no other one is read.
+  weight: (file) =>
+    isNotSample(file) ||
+    isOthers(file, "weight") ||
+    /^frontend\/e2e\/(?!weight\.)[^/]+\.spec\.ts$/.test(file),
   // The site on the committed data: the sample's code is not in it. It has no picture address
   // (`gateEnv`), so a photo sync, which changes only the lists, changes nothing it measures.
   speed: (file) =>
     isTest(file) ||
     PHOTO_LISTS.has(file) ||
+    isOthers(file, "speed") ||
     file.startsWith("frontend/e2e/") ||
     file.startsWith("backend/tests/") ||
     file.startsWith(".github/"),
-  // The site on the sample, which `backend/tests/` builds without reading `data/`.
-  e2e: (file) => isTest(file) || file.startsWith("data/") || file.startsWith(".github/"),
+  e2e: (file) => isNotSample(file) || isOthers(file, "e2e"),
 };
 export const STEPS = Object.keys(SKIPS);
 
@@ -154,6 +172,10 @@ export async function runStamped(step, workDir, takeStamps, runStep) {
   if (passed && before !== null && (await stamp()) === before) keepStamp(workDir, step, before);
   return passed;
 }
+
+/** The table of the step `weight` in its log: each page and the KB it has left. */
+export const roomLines = (log) =>
+  (log.match(/\broom +-?[\d.]+ KB .*/g) ?? []).map((line) => `  ${line}`).join("\n");
 
 function isAlive(pid) {
   try {
@@ -315,8 +337,9 @@ async function main(argv) {
     let passed = halves.every(Boolean);
     let refusedLate = false;
     for (const [name, loopArgs] of [
+      ["weight", ["--sample", "--then", "weight"]],
       ["speed", ["--then", "speed"]],
-      ["e2e", ["--sample", "--then", "e2e"]],
+      ["e2e", ["--sample", "--then", "e2e:rest"]],
     ]) {
       if (!passed) break;
       if (!todo.includes(name)) continue;
@@ -329,6 +352,8 @@ async function main(argv) {
         break;
       }
       passed = await step(name, [devLoop(...loopArgs)]);
+      if (name === "weight")
+        console.log(roomLines(readFileSync(path.join(workDir, "weight.log"), "utf8")));
     }
 
     console.log("\ngate summary");

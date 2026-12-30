@@ -35,7 +35,7 @@ the work (a junior through the tech lead, docs through the docs maintainer).
 
 - **Gate:** `pnpm gate` (repo root), no pipe; only its last `gate:` line counts, `gate: PASSED`. It runs only the steps whose files changed since they passed: none when
   only docs changed. A page that must grow past its limit raises it in
-  `frontend/scripts/page-limits.mjs`, with the reason in the task.
+  `frontend/scripts/page-weight.mjs` (scripts and styles) or `page-limits.mjs` (the rest), with the reason in the task.
 - **Working tree** (`git status --short --untracked-files=all`): every change belongs to
   the task, or is a wide review's (`docs/roadmap*.md`, `docs/roadmap/`). No temp files, scratch scripts, stray folders, caches outside `.gitignore`, or
   files written outside the repo by the task's runs. Remove what the session itself
@@ -48,10 +48,9 @@ the work (a junior through the tech lead, docs through the docs maintainer).
   finished task's notes, `docs/roadmap/T<nn>.md` (what still matters is in the docs), and keep Done at the last 10 tasks.
 - **Agents:** no task agent is still running; stop only those this session started.
 
-## 3. Health review (every 3 finished tasks)
+## 3. Health review (every 10 finished tasks)
 
-Count the tasks finished since the last health review (the line in `docs/roadmap.md`,
-this task included). At 3 or more, ask the `tech-lead` (text only, no edits) to review
+Add this commit's tasks to the count in the `Health review` line of `docs/roadmap.md`. At 10 or more, ask the `tech-lead` (text only, no edits) to review
 the whole code base, not just this task:
 
 - **File structure:** do folders and modules still fit what the code has become?
@@ -61,7 +60,7 @@ the whole code base, not just this task:
 - **Workflow:** what the lines of `docs/tasks/slowed.md` since the last review say: which rule or tool changes?
 
 Each finding becomes a tech task proposal for step 4, a decision, or is dropped with a
-reason; nothing is fixed outside a task. Update the roadmap's health review line to this task's ID and date.
+reason; nothing is fixed outside a task. Update the roadmap's health review line to this task's ID and date, its count back to 0.
 
 **Wide review (every 25 finished tasks):** add this commit's tasks to the count in the `Wide review` line of `docs/roadmap.md`. At 25 or more say so in the
 report, and run the `wide-review` skill after it (after the push, when there is one); it never holds the task.

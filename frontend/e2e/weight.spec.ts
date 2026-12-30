@@ -1,6 +1,6 @@
 import { gzipSync } from "node:zlib";
-import { expect, test } from "@playwright/test";
-import { WEIGHT_KB } from "../scripts/page-limits.mjs";
+import { type Browser, expect, test } from "@playwright/test";
+import { OWN_KB, overWeight, weigh, weightLines } from "../scripts/page-weight.mjs";
 import { SAMPLE, songPath } from "./sample";
 import { frames, open } from "./sound";
 
@@ -9,13 +9,16 @@ import { frames, open } from "./sound";
 // pieces and never prefetches, so the file skips itself there.
 
 const PICTURE_CACHE = "public, max-age=2592000, stale-while-revalidate=31536000";
-const kb = (bytes: number) => Math.round((bytes / 1024) * 10) / 10;
 
 /** The header of an address, fetched without the browser, so it shows what the server sends. */
 async function cacheControl(baseURL: string | undefined, address: string) {
   const response = await fetch(new URL(address, baseURL), { redirect: "manual" });
   return { status: response.status, header: response.headers.get("cache-control") };
 }
+
+// 14 pictures say nothing of a weight and hide the table under a failure. For the whole file:
+// Playwright refuses this one inside a `describe`.
+test.use({ screenshot: "off" });
 
 test.beforeAll(async ({ baseURL }) => {
   const home = await (await fetch(new URL("/", baseURL))).text();
@@ -44,25 +47,38 @@ const PAGES: Record<string, () => Promise<string>> = {
   player: SAMPLE.striker,
 };
 
-test.describe("scripts and styles of a page", () => {
-  for (const [type, address] of Object.entries(PAGES)) {
-    test(`${type} stays within its limit`, async ({ page }) => {
-      const reads: Promise<number>[] = [];
-      page.on("response", (response) => {
-        const kind = response.request().resourceType();
-        if (kind === "script" || kind === "stylesheet") {
-          reads.push(response.body().then((body) => gzipSync(body).length));
-        }
-      });
-      await open(page, await address());
-      await page.waitForLoadState("load");
-      const total = kb((await Promise.all(reads)).reduce((sum, size) => sum + size, 0));
-      expect(total, `${type}: no scripts or styles were read`).toBeGreaterThan(0);
-      expect(total, `${type}: ${total} KB of scripts and styles`).toBeLessThanOrEqual(
-        WEIGHT_KB[type] ?? 0,
-      );
+/** The scripts and styles a page loads, and the gzipped bytes of each, in a browser with nothing kept. */
+async function filesOf(browser: Browser, address: string) {
+  const context = await browser.newContext();
+  try {
+    const page = await context.newPage();
+    const reads: Promise<[string, number]>[] = [];
+    page.on("response", (response) => {
+      const kind = response.request().resourceType();
+      if (kind === "script" || kind === "stylesheet") {
+        const { pathname } = new URL(response.url());
+        reads.push(response.body().then((body) => [pathname, gzipSync(body).length]));
+      }
     });
+    expect(await open(page, address), address).toBe(200); // an error page is light
+    await page.waitForLoadState("load");
+    return new Map(await Promise.all(reads));
+  } finally {
+    await context.close();
   }
+}
+
+// One test for all of them: what every page loads is known only when all are read.
+test("the scripts and styles of each kind of page stay within its limit", async ({ browser }) => {
+  expect(Object.keys(PAGES).sort()).toEqual(Object.keys(OWN_KB).sort());
+  const loaded: Record<string, Map<string, number>> = {};
+  for (const [type, address] of Object.entries(PAGES)) {
+    loaded[type] = await filesOf(browser, await address());
+    expect(loaded[type].size, `${type}: no scripts or styles were read`).toBeGreaterThan(0);
+  }
+  const weights = weigh(loaded);
+  console.log(weightLines(weights).join("\n"));
+  expect(overWeight(weights)).toEqual([]);
 });
 
 test.describe("links ask for no page ahead", () => {

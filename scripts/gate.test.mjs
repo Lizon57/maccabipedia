@@ -7,6 +7,7 @@ import {
   gateEnv,
   isStamped,
   keepStamp,
+  roomLines,
   runStamped,
   SKIPS,
   STEPS,
@@ -79,23 +80,27 @@ describe("the steps", () => {
   it.each([
     ["frontend/e2e/tabs.spec.ts", ["frontend", "e2e"]],
     ["frontend/src/lib/cx.test.ts", ["frontend"]],
-    ["frontend/src/lib/cx.ts", ["frontend", "speed", "e2e"]],
-    ["frontend/scripts/page-limits.mjs", ["frontend", "speed", "e2e"]],
-    ["frontend/pnpm-lock.yaml", ["frontend", "speed", "e2e"]],
+    ["frontend/src/lib/cx.ts", ["frontend", "weight", "speed", "e2e"]],
+    ["frontend/e2e/sound.ts", ["frontend", "weight", "e2e"]],
+    // A changed limit runs only the step that holds it.
+    ["frontend/scripts/page-limits.mjs", ["frontend", "speed"]],
+    ["frontend/scripts/page-weight.mjs", ["frontend", "weight"]],
+    ["frontend/e2e/weight.spec.ts", ["frontend", "weight"]],
+    ["frontend/pnpm-lock.yaml", ["frontend", "weight", "speed", "e2e"]],
     // A photo sync: the speed step's site has no picture address.
-    ["frontend/src/lib/pictures-held.json", ["frontend", "e2e"]],
-    ["frontend/src/lib/player/photos.json", ["frontend", "e2e"]],
-    ["frontend/src/lib/season/squad-photos.json", ["frontend", "e2e"]],
+    ["frontend/src/lib/pictures-held.json", ["frontend", "weight", "e2e"]],
+    ["frontend/src/lib/player/photos.json", ["frontend", "weight", "e2e"]],
+    ["frontend/src/lib/season/squad-photos.json", ["frontend", "weight", "e2e"]],
     ["backend/tests/api/test_cache.py", ["backend", "frontend"]],
-    ["backend/tests/sample_songs.py", ["backend", "frontend", "e2e"]],
-    ["backend/tests/dataset/helpers.py", ["backend", "frontend", "e2e"]],
+    ["backend/tests/sample_songs.py", ["backend", "frontend", "weight", "e2e"]],
+    ["backend/tests/dataset/helpers.py", ["backend", "frontend", "weight", "e2e"]],
     ["backend/src/maccabipedia/paths.py", STEPS],
     ["backend/openapi.json", STEPS],
     ["data/static/people.json", ["backend", "frontend", "speed"]],
     [".github/workflows/frontend.yml", ["frontend"]],
     // The commands of every step, and a file nobody thought of.
     ["scripts/gate.mjs", STEPS],
-    ["scripts/dev-loop.mjs", ["frontend", "speed", "e2e"]],
+    ["scripts/dev-loop.mjs", ["frontend", "weight", "speed", "e2e"]],
     ["scripts/services.test.mjs", ["frontend"]],
     ["package.json", STEPS],
     ["new/file.txt", STEPS],
@@ -142,6 +147,15 @@ describe("the verdict", () => {
     );
     expect(run.stdout.trimEnd().split("\n").at(-1)).toBe("gate: FAILED (wrong usage)");
     expect(run.status).toBe(1);
+  });
+});
+
+describe("roomLines", () => {
+  it("finds the table of the step's log, whatever stands before its lines", () => {
+    const log =
+      "[weight] [web] ready\n[weight] [weight] room   0.5 KB  game  9 of 10\n[weight] room  -1.0 KB  song  2 of 1\n[weight] 5 passed\n";
+    expect(roomLines(log)).toBe("  room   0.5 KB  game  9 of 10\n  room  -1.0 KB  song  2 of 1");
+    expect(roomLines("")).toBe("");
   });
 });
 

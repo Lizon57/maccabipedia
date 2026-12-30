@@ -8,7 +8,7 @@
 
 ## Gate (T102)
 
-`pnpm gate` (repo root): back end beside `pnpm check`, then the speed check, then browser tests; each only if all before passed. Logs: `.gate/`.
+`pnpm gate` (repo root): back end beside `pnpm check`, weight, speed, the other browser tests; each only if all before passed. Logs: `.gate/`.
 
 - **Skips each step whose files already passed** (`SKIPS` in `gate.mjs`; docs and rules never count). `--force` runs all. Files changed during a run fail it.
 - **The verdict is the last `gate:` line:** `PASSED` or `FAILED (<step>)`.
@@ -31,9 +31,9 @@
 
 ## Speed check and weight (T76, D158, D159)
 
-- **`pnpm dev --then speed`** (repo root): production build, pages of the committed data on a simulated slow phone (CPU 4x, 1.6 Mbps, 150 ms; pixel ratio 3), first and repeat visit; 2 minutes, **run alone**. Limits: `page-limits.mjs`. Layout shift is seen without scrolling only; times are printed, not limited, but an LCP that is late twice.
+- **`pnpm dev --then speed`** (repo root): production build, the committed data on a simulated slow phone (CPU 4x, 1.6 Mbps, 150 ms; pixel ratio 3), first and repeat visit; 2 minutes, **run alone**. Limits: `page-limits.mjs`. Layout shift: without scrolling only. Times are printed; only an LCP late twice fails.
 - **Photo cost:** the gate has no picture address. A task that adds or moves pictures runs `pnpm dev --then speed` (it reads `.env.local`) before the owner sees them.
-- **`e2e/weight.spec.ts`** (gate, CI): script and style KB, picture header.
+- **`pnpm dev --sample --then weight`** (40 s; CI): script and style KB, room left; picture header.
 - **Picture cache:** 30 days plus `stale-while-revalidate`, only the root files of `public/` (the others: `pictures.md`). **Trap:** a rule by ending alone also kept a missing `/songs/x.webp` (404) 30 days.
 
 ## Page size (T84, D167, D169)
