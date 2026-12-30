@@ -1,5 +1,5 @@
-// What the reader chose on the opponent page (T19), as pure functions: the name of the club and
-// the rows of the balance table. The choice filters only the games table.
+// What the reader chose that filters a list of games (T19, T116), as pure functions: a name and
+// the rows of a balance table.
 //
 // A row key says what the row is: `c:<competition group id>` or `p:<home | away | neutral>`.
 // Rows of the same kind add up (league, cup: games of either); the two kinds narrow each other
@@ -13,7 +13,8 @@ export const placeKey = (place: "home" | "away" | "neutral"): RowKey => `p:${pla
 const isCompetition = (key: RowKey): boolean => key.startsWith("c:");
 const isPlace = (key: RowKey): boolean => key.startsWith("p:");
 
-/** What a game offers to the choice. `place` is null when home / away is unknown: such a game
+/** What a game offers to the choice. `name`: the name of the time, null chosen being every name.
+ * `place` is null when home / away is unknown: such a game
  * is in the total only, so any chosen place leaves it out. */
 export type Pickable = { name: string; competition: RowKey; place: RowKey | null };
 

@@ -460,24 +460,24 @@ test.describe("a cabinet", () => {
     await expect(rows.first()).toHaveText(
       /^2 תארים\s*שוער\s*1976–1977\s*1 אליפות\s*1 גביע המדינה$/,
     );
-    const closed = (await rows.first().locator("..").boundingBox())?.height ?? 0;
+    const height = async () => (await block.boundingBox())?.height ?? 0;
+    const closed = await height();
     await block.getByRole("button", { name: "הצג הכל, שיאני התארים" }).click();
     await expect(rows).toHaveCount(34);
-    const box = block.getByRole("region", { name: "שיאני התארים" });
-    // it opens in the room it had: only the scroll is new
-    expect(Math.abs(((await box.boundingBox())?.height ?? 0) - closed)).toBeLessThan(2.5);
+    // it opens in the room it and its button had: nothing below moves
+    await expect(block.getByRole("region", { name: "שיאני התארים" })).toBeVisible();
+    expect(Math.abs((await height()) - closed)).toBeLessThan(2.5);
     await rows.last().getByRole("link").click();
     await expect(page).toHaveURL(/\/players\/\d+$/);
     await page.goBack();
     await expect(rows).toHaveCount(34);
-    await block.getByRole("button", { name: "הצג פחות, שיאני התארים" }).click();
-    await expect(rows).toHaveCount(4);
+    await expect(block.getByRole("button", { name: /^הצג/ })).toHaveCount(0);
   });
 
   test("the most titled players: opening keeps the height at every width, and a press on the stage opens the leader", async ({
     page,
   }) => {
-    for (const width of [320, 360, 390, 768]) {
+    for (const width of [320, 360, 390, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       await open(page, paths.cabinet("football"));
       const block = titled(page);

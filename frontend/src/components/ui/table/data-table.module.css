@@ -30,6 +30,7 @@
 
 .scroll {
   overflow-x: auto;
+  scrollbar-width: var(--table-scrollbar, auto);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-bg-surface);
@@ -222,7 +223,7 @@
    the height of a full tall table (the rows fill it), and it keeps the last real height after. */
 .deferred {
   content-visibility: auto;
-  contain-intrinsic-block-size: auto 440px;
+  contain-intrinsic-block-size: auto var(--tall-max, 440px);
   /* The paint containment would cut the focus ring of the scroll region inside. */
   overflow-clip-margin: 12px; /* px-ok: the outline, its offset and the ring round the region */
 }
@@ -233,7 +234,7 @@
   }
 
   .deferred {
-    contain-intrinsic-block-size: auto 560px;
+    contain-intrinsic-block-size: auto var(--tall-max, 560px);
   }
 }
 
@@ -265,6 +266,12 @@
 
   .deferred {
     content-visibility: visible;
+  }
+
+  /* A table that shows its first rows only (a closed list of games) may ask not to be cut at the
+     side; the tall form above never is. */
+  .scroll:not(.tall) {
+    overflow-x: var(--table-print-overflow, auto);
   }
 
   /* A deferred table far down is never measured, so it has no `data-fits`: paper has no scroll. */

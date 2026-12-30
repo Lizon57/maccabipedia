@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { entries, jump, landing, toc } from "./contents";
 import { gamePath, memberOpponentPath, opponentPath, SAMPLE } from "./sample";
 import {
@@ -19,6 +19,7 @@ const OLD = "הפועל יהוד";
 const NEW = "יהוד החדשה";
 const LEAGUE = "ליגה לאומית";
 const CUP = "גביע המדינה";
+const LEAGUE_VOLLEYBALL = "ליגת העל";
 const TWO_NAMES = SAMPLE.twoNameClub;
 const ONE_NAME = SAMPLE.oneNameClub;
 
@@ -638,7 +639,9 @@ test.describe("a long list is asked for on the press", () => {
     };
   }
 
-  test("thirty rows at once, then everyone, from one request", async ({ page }) => {
+  const heightOf = async (card: Locator) => (await card.boundingBox())?.height ?? 0;
+
+  test("thirty rows at once, then everyone, from one request, one way", async ({ page }) => {
     let answer = () => {};
     const held = new Promise<void>((resolve) => {
       answer = resolve;
@@ -650,51 +653,21 @@ test.describe("a long list is asked for on the press", () => {
     const { asked, card, rows, button, status } = await longList(page);
     await expect(rows).toHaveCount(7);
     expect(asked).toEqual([]);
+    const closed = await heightOf(card);
+    const box = card.getByRole("region", { name: "הופעות" });
     await button.click();
     await expect(rows).toHaveCount(30);
     await expect(status).toHaveText(LOADING);
-    // Fast presses while it is on the way: no second request
-    await button.click();
-    await expect(rows).toHaveCount(7);
-    await button.click();
-    await button.click();
-    await button.click();
+    await expect(button).toHaveCount(0);
+    await expect(box).toBeFocused();
+    expect(Math.abs((await heightOf(card)) - closed), "loading").toBeLessThanOrEqual(1);
     answer();
     await expect(rows).toHaveCount(33);
     await expect(status).toHaveText("");
-    await expect(button).toBeFocused();
-    await expect(card.getByRole("region", { name: "הופעות" })).toBeVisible();
-    expect(asked).toHaveLength(1);
-    await button.click();
-    await button.click();
-    await expect(rows).toHaveCount(33);
+    await expect(box).toBeFocused();
+    expect(Math.abs((await heightOf(card)) - closed), "open").toBeLessThanOrEqual(1);
     expect(asked).toHaveLength(1);
     expect(await axeViolations(page, UNBUILT_ENTRIES)).toEqual([]);
-  });
-
-  test("closed while loading, the card stays closed", async ({ page }) => {
-    let answer = () => {};
-    const held = new Promise<void>((resolve) => {
-      answer = resolve;
-    });
-    await page.route(LIST, async (route) => {
-      await held;
-      await route.continue();
-    });
-    const { asked, rows, button, status } = await longList(page);
-    await button.click();
-    await expect(status).toHaveText(LOADING);
-    await button.click();
-    const done = page.waitForResponse(LIST);
-    answer();
-    await (await done).finished(); // the whole answer is in the page
-    await frames(page);
-    await expect(status).toHaveText("");
-    await expect(rows).toHaveCount(7);
-    await expect(button).toHaveText("הצג הכל");
-    await button.click();
-    await expect(rows).toHaveCount(33);
-    expect(asked).toHaveLength(1);
   });
 
   for (const [how, fail] of [
@@ -709,15 +682,18 @@ test.describe("a long list is asked for on the press", () => {
         else await route.fulfill(fail);
       });
       const { asked, card, rows, button, status } = await longList(page);
+      const closed = await heightOf(card);
       await button.click();
       await expect(status).toContainText(FAILED);
       await expect(rows).toHaveCount(30);
+      expect(Math.abs((await heightOf(card)) - closed), "failed").toBeLessThanOrEqual(1);
       broken = false;
       const retry = card.getByRole("button", { name: "נסו שוב" });
       expect((await retry.boundingBox())?.height).toBeGreaterThanOrEqual(44);
       await retry.click();
       await expect(rows).toHaveCount(33);
-      await expect(button).toBeFocused();
+      await expect(card.getByRole("region", { name: "הופעות" })).toBeFocused();
+      await expect(button).toHaveCount(0);
       await expect(status).toHaveText("");
       expect(asked).toHaveLength(2);
     });
@@ -739,6 +715,293 @@ test.describe("a long list is asked for on the press", () => {
     expect(asked).toHaveLength(1);
   });
 });
+
+// The list of games in two steps (T116): the sample's volleyball club of 12 games, all league but
+// the two oldest, in the cup. The page sends 10.
+test.describe("a long list of games is asked for on the press", () => {
+  const ANSWER = /\/api\/sports\/volleyball\/opponents\/\d+\/games/;
+  const LOADING = "טוענים את כל המשחקים…";
+  const FAILED = "המשחקים לא נטענו";
+  const NO_MATCH = "אין משחקים שמתאימים לבחירה";
+
+  /** The club's page, its games and the requests of the whole list. `answer` lets the held ones go. */
+  async function longGames(page: Page) {
+    const asked: string[] = [];
+    page.on("request", (request) => {
+      if (ANSWER.test(request.url())) asked.push(request.url());
+    });
+    await open(page, await SAMPLE.longGamesClub());
+    const section = page.locator("section[aria-labelledby='opponent-games']");
+    return {
+      asked,
+      section,
+      title: page.locator("#opponent-games"),
+      box: section.getByRole("region", { name: "כל המשחקים" }),
+      rows: page.locator(GAMES),
+      button: section.getByRole("button", { name: /^הצג/ }),
+      status: section.locator("span[role='status']"),
+    };
+  }
+
+  async function hold(page: Page): Promise<() => void> {
+    let answer = () => {};
+    const held = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    await page.route(ANSWER, async (route) => {
+      await held;
+      await route.continue();
+    });
+    return () => answer();
+  }
+
+  test("ten rows and the full number, then all from one request, one way @smoke", async ({
+    page,
+  }) => {
+    const answer = await hold(page);
+    const { asked, title, box, rows, button, status } = await longGames(page);
+    await expect(title).toHaveText(/כל המשחקים\s*12/);
+    await expect(rows).toHaveCount(10);
+    await expect(button).toHaveText("הצג הכל");
+    expect(asked).toEqual([]);
+    await button.click();
+    await expect(status).toHaveText(LOADING);
+    await expect(button).toHaveCount(0);
+    await expect(box).toBeFocused();
+    await expect(rows).toHaveCount(10);
+    answer();
+    await expect(rows).toHaveCount(12);
+    await expect(status).toHaveText("");
+    await expect(box).toBeFocused();
+    await expect(button).toHaveCount(0);
+    expect(asked).toHaveLength(1);
+    expect(await axeViolations(page, UNBUILT_ENTRIES)).toEqual([]);
+  });
+
+  test("a row chosen asks for all: no number and no 'no games' while they come", async ({
+    page,
+  }) => {
+    const answer = await hold(page);
+    const { asked, title, rows, button, status } = await longGames(page);
+    await row(page, CUP).click();
+    await expect(row(page, CUP)).toHaveAttribute("aria-pressed", "true");
+    await expect(status).toHaveText(LOADING);
+    await expect(title).toHaveText("כל המשחקים");
+    await expect(rows).toHaveCount(0);
+    await expect(page.getByText(NO_MATCH)).toHaveCount(0);
+    await expect(button).toHaveCount(0);
+    await expect(balance(page).getByRole("link", { name: "למשחקים ברשימה" })).toBeVisible();
+    await expect(clearButton(page)).toContainText(CUP);
+    answer();
+    await expect(rows).toHaveCount(2);
+    await expect(title).toHaveText(/כל המשחקים\s*2/);
+    await expect(balance(page).getByRole("link", { name: "ל־2 המשחקים ברשימה" })).toBeVisible();
+    // The other rows come from what is here: ten of the ten league games, so no button.
+    await row(page, CUP).click();
+    await row(page, LEAGUE_VOLLEYBALL).click();
+    await expect(rows).toHaveCount(10);
+    await expect(button).toHaveCount(0);
+    await row(page, CUP).click();
+    await expect(rows).toHaveCount(10);
+    await expect(title).toHaveText(/כל המשחקים\s*12/);
+    await button.click();
+    await expect(rows).toHaveCount(12);
+    expect(asked).toHaveLength(1);
+  });
+
+  for (const [how, fail] of [
+    ["the API fails", { status: 500, body: "boom" }],
+    ["there is no network", null],
+  ] as const) {
+    test(`${how}: the ten rows stay, and 'נסו שוב' asks again`, async ({ page }) => {
+      let broken = true;
+      await page.route(ANSWER, async (route) => {
+        if (!broken) await route.continue();
+        else if (fail === null) await route.abort("internetdisconnected");
+        else await route.fulfill(fail);
+      });
+      const { asked, section, box, rows, button, status } = await longGames(page);
+      await button.click();
+      await expect(status).toContainText(FAILED);
+      await expect(rows).toHaveCount(10);
+      broken = false;
+      const retry = section.getByRole("button", { name: "נסו שוב" });
+      expect((await retry.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+      await retry.click();
+      await expect(rows).toHaveCount(12);
+      await expect(box).toBeFocused();
+      await expect(status).toHaveText("");
+      expect(asked).toHaveLength(2);
+    });
+  }
+
+  test("after a failure the choice stays; the next row, or 'נסו שוב', asks again", async ({
+    page,
+  }) => {
+    let broken = true;
+    await page.route(ANSWER, async (route) => {
+      if (broken) await route.fulfill({ status: 500, body: "boom" });
+      else await route.continue();
+    });
+    const { asked, section, title, rows, status } = await longGames(page);
+    await row(page, CUP).click();
+    await expect(status).toContainText(FAILED);
+    await expect(row(page, CUP)).toHaveAttribute("aria-pressed", "true");
+    await expect(title).toHaveText("כל המשחקים");
+    await expect(page.getByText(NO_MATCH)).toHaveCount(0);
+    await row(page, "בית").click();
+    await expect.poll(() => asked.length).toBe(2);
+    await expect(status).toContainText(FAILED);
+    broken = false;
+    await section.getByRole("button", { name: "נסו שוב" }).click();
+    // The retry button goes away with no 'הצג הכל' to take the focus: the bar does.
+    await expect(rows).toHaveCount(2);
+    await expect(section.locator("[data-fold]")).toBeFocused();
+    expect(asked).toHaveLength(3);
+  });
+
+  test("'נסו שוב' on an open list with a row chosen leaves the focus on the bar", async ({
+    page,
+  }) => {
+    let broken = true;
+    await page.route(ANSWER, async (route) => {
+      if (broken) await route.fulfill({ status: 500, body: "boom" });
+      else await route.continue();
+    });
+    const { asked, section, rows, button, status } = await longGames(page);
+    await button.click();
+    await expect(status).toContainText(FAILED);
+    await row(page, CUP).click();
+    await expect.poll(() => asked.length).toBe(2);
+    await expect(status).toContainText(FAILED);
+    broken = false;
+    await section.getByRole("button", { name: "נסו שוב" }).click();
+    // Two cup games: the button the list had is gone with the answer.
+    await expect(rows).toHaveCount(2);
+    await expect(button).toHaveCount(0);
+    await expect(section.locator("[data-fold]")).toBeFocused();
+  });
+
+  test("Back keeps the list open, its height and the place in it, with no request @smoke", async ({
+    page,
+  }) => {
+    const { asked, section, box, rows, button } = await longGames(page);
+    await row(page, "בית").click(); // all 12 were at home: the choice needs them all
+    await button.click();
+    await expect(rows).toHaveCount(12);
+    const height = () => section.evaluate((el) => el.getBoundingClientRect().height);
+    const open = await height();
+    await box.evaluate((el) => {
+      el.scrollTop = 40;
+    });
+    await frames(page); // the place is kept at the next frame
+    const kept = await box.evaluate((el) => el.scrollTop);
+    expect(kept).toBeGreaterThan(0);
+    await box
+      .locator("tbody a[href*='/games/']")
+      .nth(5)
+      .evaluate((link) => (link as HTMLElement).click());
+    await expect(page).toHaveURL(/\/volleyball\/games\/\d+$/);
+    await page.goBack();
+    await ready(page);
+    await expect(rows).toHaveCount(12);
+    await expect(row(page, "בית")).toHaveAttribute("aria-pressed", "true");
+    await expect(button).toHaveCount(0);
+    await expect.poll(() => box.evaluate((el) => el.scrollTop)).toBe(kept);
+    expect(await height()).toBeCloseTo(open, 0);
+    expect(asked).toHaveLength(1);
+  });
+
+  test("open stays open through the choices, each starting at the top of its box", async ({
+    page,
+  }) => {
+    const { box, rows, button } = await longGames(page);
+    await button.click();
+    await expect(rows).toHaveCount(12);
+    const top = () => box.evaluate((el) => el.scrollTop);
+    await box.evaluate((el) => {
+      el.scrollTop = 40;
+    });
+    expect(await top()).toBeGreaterThan(0);
+    await row(page, "בית").click();
+    await expect.poll(top).toBe(0);
+    await row(page, "בית").click();
+    await row(page, CUP).click();
+    await expect(rows).toHaveCount(2); // fewer than fill the box: it is shorter
+    await expect(button).toHaveCount(0);
+    await row(page, "סך הכול").click();
+    await expect(rows).toHaveCount(12);
+    await expect(button).toHaveCount(0);
+  });
+
+  test("a club of 10 games or fewer asks for nothing and has no button", async ({ page }) => {
+    const asked: string[] = [];
+    page.on("request", (request) => {
+      if (/\/opponents\/\d+\/games/.test(request.url())) asked.push(request.url());
+    });
+    await open(page, await TWO_NAMES());
+    await nameButton(page, OLD).click();
+    await row(page, LEAGUE).click();
+    await expect(page.locator(GAMES)).toHaveCount(5);
+    await expect(
+      page.locator("section[aria-labelledby='opponent-games'] button", { hasText: "הצג" }),
+    ).toHaveCount(0);
+    expect(asked).toEqual([]);
+  });
+
+  test("without scripts: ten games, and a link to the seasons for the rest", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    try {
+      await page.goto(await SAMPLE.longGamesClub());
+      await expect(page.locator(GAMES)).toHaveCount(10);
+      await expect(
+        page.getByRole("link", { name: "כל המשחקים נמצאים בעמודי העונות" }),
+      ).toHaveAttribute("href", "/seasons?sport=volleyball");
+      await expect(page.getByRole("button", { name: /^הצג/ })).toHaveCount(0);
+    } finally {
+      await context.close();
+    }
+  });
+});
+
+for (const width of [320, 390, 768, 1280]) {
+  test.describe(`the list of games opened at ${width}`, () => {
+    test.use({ viewport: { width, height: 900 } });
+
+    test("keeps the section's height: closed, loading, failed and open", async ({ page }) => {
+      let fail = () => {};
+      const held = new Promise<void>((resolve) => {
+        fail = resolve;
+      });
+      let broken = true;
+      await page.route(/\/opponents\/\d+\/games/, async (route) => {
+        if (!broken) return route.continue();
+        await held;
+        await route.fulfill({ status: 500, body: "boom" });
+      });
+      await open(page, await SAMPLE.longGamesClub());
+      const section = page.locator("section[aria-labelledby='opponent-games']");
+      const height = () => section.evaluate((el) => el.getBoundingClientRect().height);
+      const closed = await height();
+      await section.getByRole("button", { name: /^הצג/ }).click();
+      await expect(section).toContainText("טוענים את כל המשחקים…");
+      expect(await height()).toBeCloseTo(closed, 0);
+      fail();
+      await expect(section).toContainText("המשחקים לא נטענו");
+      expect(await height()).toBeCloseTo(closed, 0);
+      broken = false;
+      await section.getByRole("button", { name: "נסו שוב" }).click();
+      await expect(page.locator(GAMES)).toHaveCount(12);
+      expect(await height()).toBeCloseTo(closed, 0);
+      // And it scrolls inside.
+      const box = section.getByRole("region", { name: "כל המשחקים" });
+      expect(await box.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+    });
+  });
+}
 
 for (const width of [320, 390, 768, 1280]) {
   test.describe(`the collectible tiles at ${width}`, () => {

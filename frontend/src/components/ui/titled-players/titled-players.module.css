@@ -78,16 +78,11 @@
 }
 
 .ranks {
-  position: relative;
   container-type: inline-size;
 }
 
-.rows,
-.box {
-  --row: 4.125rem;
-}
-
 .rows {
+  --row: 4.125rem;
   display: grid;
   gap: 1px; /* px-ok: the line between two rows */
   margin: 0;
@@ -145,35 +140,13 @@
 /* Too narrow for five cups beside a name (a small phone, or a larger browser font): the cups go
    under the name in every row, so all the rows are of one height and the box knows it. */
 @container (width < 20.25rem) {
-  .rows,
-  .box {
+  .rows {
     --row: 6.25rem;
   }
 
   .cups {
     flex-basis: 100%;
   }
-}
-
-/* Open: the room of the rows it had closed (two in a line from 48rem), so opening only turns the scroll on. */
-.box {
-  max-block-size: calc((var(--row) + 1px) * var(--closed));
-  overflow-y: auto;
-}
-
-/* The block clips, so the ring is inside it, and over the rows, whose own ground would cover it. */
-.box:focus-visible {
-  outline: none;
-  box-shadow: none;
-}
-
-.ranks:has(> .box:focus-visible)::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  outline: var(--focus-outline-dark);
-  outline-offset: -3px; /* px-ok: the outline's own width */
-  pointer-events: none;
 }
 
 .foot {
@@ -183,8 +156,21 @@
   justify-content: center;
   column-gap: var(--space-4);
   padding-inline: var(--space-4);
-  border-block-start: 1px solid var(--color-border);
   font-size: var(--text-small);
+}
+
+/* While the foot holds the button, or the words of a list that is coming. */
+.words {
+  min-block-size: var(--touch-target);
+  border-block-start: 1px solid var(--color-border);
+}
+
+/* Without scripts there is no button: no strip for it. */
+@media (scripting: none) {
+  .words {
+    min-block-size: 0;
+    border-block-start: 0;
+  }
 }
 
 @media (min-width: 48rem) {
@@ -215,16 +201,5 @@
 
   .row:last-child:nth-child(odd) {
     grid-column: 1 / -1; /* one left over has the row, not an empty cell beside it */
-  }
-
-  .box {
-    max-block-size: calc((var(--row) + 1px) * var(--closed-pairs));
-  }
-}
-
-@media print {
-  .box {
-    max-block-size: none;
-    overflow: visible;
   }
 }

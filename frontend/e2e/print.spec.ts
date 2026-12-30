@@ -76,6 +76,37 @@ test.describe("on paper", () => {
     }
   });
 
+  test("a closed list of games prints its first games, no column cut; an open one, all of them", async ({
+    browser,
+  }) => {
+    const { page, close } = await onScreen(browser, 390);
+    try {
+      await open(page, await SAMPLE.longGamesClub());
+      await page.setViewportSize({ width: PAPER, height: 1000 });
+      const region = page.locator('section[aria-label="כל המשחקים"]');
+      const rows = region.locator("tbody tr");
+      const overflow = () => region.evaluate((el) => getComputedStyle(el).overflowX);
+      // No wider than its box: else the last column is cut at the sheet's edge.
+      const fits = () =>
+        region
+          .locator("table")
+          .evaluate((el) => el.scrollWidth <= (el.parentElement?.clientWidth ?? 0));
+      await page.emulateMedia({ media: "print" });
+      await expect(rows).toHaveCount(10);
+      expect(await overflow()).toBe("visible");
+      expect(await fits()).toBe(true);
+      await page.emulateMedia({ media: "screen" });
+      await page.getByRole("button", { name: /^הצג הכל, כל המשחקים/ }).click();
+      await expect(rows).toHaveCount(12);
+      await page.emulateMedia({ media: "print" });
+      expect(await overflow()).toBe("visible");
+      expect(await region.evaluate((el) => el.scrollHeight <= el.clientHeight)).toBe(true);
+      expect(await fits()).toBe(true);
+    } finally {
+      await close();
+    }
+  });
+
   test("a closed season of the career prints with its competitions", async ({ browser }) => {
     const { page, close } = await onScreen(browser, 1280);
     try {

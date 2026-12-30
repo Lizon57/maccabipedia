@@ -1,0 +1,128 @@
+/* A list of games (T19, T116): the date column stays in view, the result is a box that links to the
+   game (yellow for a win, outlined otherwise), the words beside it. */
+.count {
+  color: var(--color-fg-inverse-secondary);
+  font-size: var(--text-body);
+  font-weight: var(--weight-regular);
+}
+
+.result-box {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+.score {
+  composes: card from "../press.module.css";
+  position: relative;
+  display: inline-block;
+  min-inline-size: 4rem;
+  padding: var(--space-1) var(--space-2);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+  color: var(--color-fg);
+  font-weight: var(--weight-bold);
+  text-align: center;
+  text-decoration: none;
+}
+
+/* The box is 32px high: its press area grows to the 44px target. */
+.score::after {
+  content: "";
+  position: absolute;
+  inset: -6px; /* px-ok: grows the 32px box to the 44px target */
+}
+.score:focus-visible {
+  border-color: var(--color-fg-brand);
+}
+
+@media (hover: hover) {
+  .score:hover {
+    border-color: var(--color-fg-brand);
+  }
+}
+
+.win {
+  border-color: var(--result-winner-bg);
+  background: var(--result-winner-bg);
+  color: var(--result-winner-fg);
+}
+
+.words {
+  color: var(--color-fg-muted);
+}
+
+.words-win {
+  color: var(--color-fg);
+  font-weight: var(--weight-strong);
+}
+
+.empty {
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  color: var(--color-fg-muted);
+}
+
+/* The whole cell is the season's link. */
+.season-cell {
+  position: relative;
+}
+
+/* The table and the foot under it. The closed table has the cell padding of the open (tall) one;
+   the columns still shift a little on opening, as their widths follow the rows drawn and the open
+   box has a scrollbar. Open, `--tall-max` is set to what the closed table and the button took. */
+.block {
+  --cell-pad: 9px; /* px-ok: the same as the tall table's */
+  --table-print-overflow: visible;
+  --table-scrollbar: thin; /* as the open box's, so the section keeps its height (T118) */
+
+  min-inline-size: 0;
+}
+
+/* On paper the table is as wide as its sheet, not the width it scrolls at on screen: the columns
+   wrap, none is cut. */
+@media print {
+  .block {
+    --table-min: auto;
+  }
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  column-gap: var(--space-4);
+}
+
+.held {
+  min-block-size: var(--touch-target);
+}
+
+/* Without scripts only the first games are here. */
+.unscripted {
+  display: none;
+  margin: 0;
+}
+
+.unscripted a {
+  display: inline-block;
+  min-block-size: var(--touch-target);
+  color: var(--color-fg-brand);
+  font-weight: var(--weight-strong);
+}
+
+@media (scripting: none) {
+  .held {
+    min-block-size: 0;
+  }
+
+  .unscripted {
+    display: block;
+  }
+}

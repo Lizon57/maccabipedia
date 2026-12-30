@@ -8,6 +8,8 @@ The sample's numbers are worked out by hand from its rows (`tests/sample.py`): t
     8261  1976-11-13  home  1:1  draw   (old)
     8267  1976-12-25  home  1:0  win    (old)
     8273  1977-02-01  away  2:0  win    (new name `יהוד החדשה`, the cup)
+
+Volleyball has a club of 12 games (`sample.LONG_CLUB_GAMES`, T116), more than a page sends.
 """
 
 import json
@@ -22,6 +24,7 @@ from maccabipedia.api.pages import opponent
 from maccabipedia.api.pages.opponent import OpponentRows
 from maccabipedia.api.parts.collectibles import NONE
 from maccabipedia.api.parts.facts import Refs
+from maccabipedia.api.schemas.common import GameSummary
 from maccabipedia.api.schemas.opponent import OpponentPage
 from maccabipedia.api.store.store import Store
 from maccabipedia.domain import existence, rules
@@ -32,6 +35,7 @@ from maccabipedia.text.names import UNKNOWN, match_key
 from tests.api.facts import facts_of, venue_of
 from tests.dataset.helpers import found_of
 from tests.sample import (
+    LONG_CLUB_GAMES,
     LONG_LIST_GAME,
     LONG_LIST_PLAYERS,
     NEW_NAME,
@@ -41,6 +45,11 @@ from tests.sample import (
 )
 
 # --- The counting, on made-up rows -------------------------------------------------------------
+
+
+def _ids(*games: object) -> list[int | None]:
+    return [getattr(game, "id", None) for game in games]
+
 
 SEASON = Season(id=5, label="1976/77", start_year=1976)
 
@@ -260,8 +269,8 @@ def test_the_biggest_win_goes_by_margin_then_our_score_then_the_latest() -> None
     ]
     memory = _page(games).views[0].memory
     assert memory is not None
-    assert (memory.biggest_win, memory.biggest_loss) == (3, 5)
-    assert (memory.first, memory.last) == (1, 6)
+    assert _ids(memory.biggest_win, memory.biggest_loss) == [3, 5]
+    assert _ids(memory.first, memory.last) == [1, 6]
 
 
 def test_a_loss_ties_on_the_opponents_score_then_the_latest() -> None:
@@ -269,7 +278,8 @@ def test_a_loss_ties_on_the_opponents_score_then_the_latest() -> None:
         _game(n, n, (1, 0)) for n in range(4, 7)
     ]
     memory = _page(games).views[0].memory
-    assert memory is not None and memory.biggest_loss == 2  # margin 2 each, they scored 3 in 2
+    assert memory is not None
+    assert _ids(memory.biggest_loss) == [2]  # margin 2 each, they scored 3 in 2
 
 
 def test_technical_results_unknown_scores_and_penalty_wins_are_no_biggest_games() -> None:
@@ -283,7 +293,7 @@ def test_technical_results_unknown_scores_and_penalty_wins_are_no_biggest_games(
     ]
     memory = _page(games).views[0].memory
     assert memory is not None
-    assert (memory.biggest_win, memory.biggest_loss) == (1, None)  # no loss: no card
+    assert _ids(memory.biggest_win, memory.biggest_loss) == [1, None]  # no loss: no card
 
 
 def test_the_games_are_newest_first_with_the_season_and_the_competition_group() -> None:
@@ -291,6 +301,18 @@ def test_the_games_are_newest_first_with_the_season_and_the_competition_group() 
     assert [game.id for game in page.games] == [2, 1]
     assert page.games[0].season.slug == "1976-77"
     assert page.games[0].competition_group_id == 20 and page.games[0].competition.id == 21
+
+
+def test_the_page_sends_the_ten_newest_games_of_each_view_joined() -> None:
+    # 11 games of `ישן` (1..11) then 11 of `חדש` (12..22): all views' newest 10 are 13..22, `ישן`'s
+    # are 2..11, `חדש`'s are 13..22. Game 1 and game 12 are in no view's newest 10.
+    games = [_game(n, n, (1, 0), team=1 if n <= 11 else 2) for n in range(1, 23)]
+    page = _page(games)
+    assert [game.id for game in page.games] == [*range(22, 12, -1), *range(11, 1, -1)]
+    assert page.views[0].record.games == 22
+    # 11 games of two names: each view has 10 or fewer of its own, so each sends all of them
+    two = [_game(n, n, (1, 0), team=1 if n <= 3 else 2) for n in range(1, 12)]
+    assert [game.id for game in _page(two).games] == [*range(11, 0, -1)]
 
 
 # --- The pages, on the sample ------------------------------------------------------------------
@@ -349,16 +371,16 @@ def test_the_memory_games_of_the_club(sample_store: Store) -> None:
     memory = page.views[0].memory
     assert memory is not None
 
-    def wiki(game_id: int | None) -> int:
-        assert game_id is not None
-        game = sample_store.game(Sport.FOOTBALL, game_id)
+    def wiki(found_game: GameSummary | None) -> int:
+        assert found_game is not None
+        game = sample_store.game(Sport.FOOTBALL, found_game.id)
         assert game is not None
         return game.wiki_page_id
 
     # 8256 and 8273 are both 2:0: the latest is the biggest win. One loss: 8953.
     assert wiki(memory.biggest_win) == 8273 and wiki(memory.biggest_loss) == 8953
     assert (wiki(memory.first), wiki(memory.last)) == (8255, 8953)
-    assert set(by_page) >= {memory.first, memory.last}
+    assert set(by_page) >= set(_ids(memory.first, memory.last))
     assert page.views[2].memory is None  # the old name has 5 games
 
 
@@ -403,6 +425,25 @@ def test_the_page_list_and_the_game_say_who_has_a_page(sample_store: Store) -> N
     assert flags[23837] is not None and not flags[23837].opponent_has_page
 
 
+def test_a_long_list_is_cut_on_the_page_and_whole_in_its_own_answer(sample_store: Store) -> None:
+    facts = sample_store.model.facts(Sport.VOLLEYBALL)
+    ids = {game.wiki_page_id: game.id for game in facts.games}
+    newest_first = [ids[page] for page in reversed(LONG_CLUB_GAMES)]
+    club = facts.refs.teams[
+        next(g for g in facts.games if g.wiki_page_id == LONG_CLUB_GAMES[0]).opponent_id
+    ].group_id
+    page = sample_store.opponent(Sport.VOLLEYBALL, club)
+    every = sample_store.opponent_games(Sport.VOLLEYBALL, club)
+    assert page is not None and every is not None
+    assert page.views[0].record.games == 12
+    assert [game.id for game in every.games] == newest_first
+    assert page.games == every.games[:10]
+    # the two cup games are the oldest: the page sends neither
+    assert [game.competition.kind for game in every.games[10:]] == ["cup", "cup"]
+    assert [row.record.games for row in page.views[0].competitions] == [10, 2]
+    assert sample_store.opponent_games(Sport.FOOTBALL, -5) is None
+
+
 @pytest.mark.parametrize("sport", [Sport.BASKETBALL, Sport.VOLLEYBALL])
 def test_the_other_sports_answer_for_their_listed_clubs(sample_store: Store, sport: Sport) -> None:
     listed = next(s for s in sample_store.pages().sports if s.sport is sport).opponents
@@ -429,18 +470,20 @@ def test_the_list_has_every_club_with_a_page_and_its_own_numbers(
     )
     for row in listed.opponents:
         page = sample_store.opponent(sport, row.id)
-        assert page is not None
+        every = sample_store.opponent_games(sport, row.id)
+        assert page is not None and every is not None
+        games = every.games
         assert (row.name, row.country, row.record) == (
             page.name,
             page.country,
             page.views[0].record,
         )
-        assert row.first_year == page.games[-1].played_on.year
-        assert row.last_game == page.games[0].played_on
-        assert set(row.kinds) == {game.competition.kind for game in page.games}
-        assert row.decades == sorted({g.season.start_year // 10 * 10 for g in page.games})
+        assert row.first_year == games[-1].played_on.year
+        assert row.last_game == games[0].played_on
+        assert set(row.kinds) == {game.competition.kind for game in games}
+        assert row.decades == sorted({g.season.start_year // 10 * 10 for g in games})
         newest = sample_store.seasons(sport)[-1].season.id
-        assert row.this_season == any(game.season.id == newest for game in page.games)
+        assert row.this_season == any(game.season.id == newest for game in games)
 
 
 def test_the_club_of_two_names_is_one_row_found_by_both(sample_store: Store) -> None:

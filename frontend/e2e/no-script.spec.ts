@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { paths } from "../src/lib/routes";
 import { SAMPLE, songPath } from "./sample";
 
 const games = (page: Page) => page.locator('section[aria-labelledby="games-heading"]');
@@ -53,6 +54,17 @@ test.describe("with scripts off", () => {
       await expect(page.getByRole("tabpanel", { name: "מכבי תל אביב" })).toBeVisible();
       await expect(page.getByRole("tabpanel", { name: "מכבי חיפה" })).toBeVisible();
     }
+  });
+
+  test("the titled players end with their last row, no room for a button", async ({ page }) => {
+    await page.goto(paths.cabinet("football"));
+    const block = page.getByRole("region", { name: "שיאני התארים" }).first();
+    await expect(block.getByRole("button", { name: /^הצג/ })).toHaveCount(0);
+    const list = await block.locator("ol").boundingBox();
+    const whole = await block.boundingBox();
+    if (list === null || whole === null) throw new Error("no titled players");
+    // The card's own border only.
+    expect(whole.y + whole.height - (list.y + list.height)).toBeLessThan(3);
   });
 
   test("the fold sign is hidden, and the sections stay open", async ({ page, browser }) => {

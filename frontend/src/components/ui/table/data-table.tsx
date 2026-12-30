@@ -32,8 +32,9 @@ type TableProps = {
   /** With `tall`, for a table of many rows: the browser draws it only when it is near the screen
    * (`content-visibility`), so the rows below the fold cost nothing at the first paint (T77). The
    * box keeps the height of a full tall table meanwhile, so use it only where the rows fill it. A caller
-   * whose row count crosses the limit passes `false`, not nothing: the plain box round the region then
-   * stays, so React keeps the region and its scroll place when the class comes and goes. */
+   * whose row count crosses the limit, or whose table turns tall and back, passes `false`, not
+   * nothing: the plain box round the region then stays, so React keeps the region and its scroll
+   * place when the class comes and goes. */
   deferred?: boolean;
   /** Keeps the scroll place on Back and forward under this key (the table must be `tall` or
    * have a `hint`, so it is a scroll region). */
@@ -41,6 +42,11 @@ type TableProps = {
   /** With `scrollKey`: the table goes back to the top when this changes (a new filter makes a new
    * list), never at the first draw. */
   resetKey?: string;
+  /** With `scrollKey`, for rows drawn in pieces (`useDrawnRows`): the end is near. */
+  onNearEnd?: () => void;
+  /** The number of rows with the head, when the table holds only some of them (`aria-rowcount`;
+   * each row then says its `aria-rowindex`). */
+  rowCount?: number;
   /** Text under the rows, inside the table's border and outside its sideways scroll (the notes of a
    * season table). */
   footer?: ReactNode;
@@ -59,6 +65,8 @@ export function DataTable({
   deferred,
   scrollKey,
   resetKey,
+  onNearEnd,
+  rowCount,
   footer,
   children,
 }: TableProps) {
@@ -68,6 +76,7 @@ export function DataTable({
   const scrollClass = cx(styles.scroll, tall && styles.tall, framed && styles.bare);
   const table = (
     <table
+      aria-rowcount={rowCount}
       className={styles.table}
       style={minWidth ? ({ "--table-wide": minWidth } as CSSProperties) : undefined}
     >
@@ -82,6 +91,7 @@ export function DataTable({
         className={scrollClass}
         label={caption}
         resetKey={resetKey}
+        onNearEnd={onNearEnd}
       >
         {table}
       </ScrollRegion>
@@ -96,8 +106,8 @@ export function DataTable({
   // The wrapper, not the scroll region, is what the browser skips: an ordinary box keeps its scroll
   // offset, and `scrollTop` works on a region inside it (T77).
   const drawn =
-    tall && deferred !== undefined ? (
-      <div className={deferred ? styles.deferred : undefined}>{body}</div>
+    deferred !== undefined ? (
+      <div className={tall && deferred ? styles.deferred : undefined}>{body}</div>
     ) : (
       body
     );

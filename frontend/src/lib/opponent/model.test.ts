@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { opponentModel } from "./model";
-import { ALL_VIEW, GAMES, game, NEW, OLD, oneName, record, twoNames } from "./opponent.fixtures";
+import {
+  ALL_VIEW,
+  GAMES,
+  game,
+  NEW,
+  OLD,
+  oneName,
+  record,
+  summary,
+  twoNames,
+} from "./opponent.fixtures";
 
 describe("opponentModel: the page", () => {
   it("names the club by the group's name and the sport, with the country", () => {
@@ -144,8 +154,9 @@ describe("opponentModel: the memory games", () => {
   });
 
   it("leaves a card out when the view has no such game", () => {
+    const memory = { biggest_win: summary(5), biggest_loss: null };
     const noLoss = twoNames({
-      views: [{ ...ALL_VIEW, memory: { biggest_win: 5, biggest_loss: null, first: 1, last: 7 } }],
+      views: [{ ...ALL_VIEW, memory: { ...memory, first: summary(1), last: summary(7) } }],
     });
     expect(opponentModel(noLoss).views[0]?.memory?.map((item) => item.key)).toEqual([
       "win",
@@ -187,7 +198,7 @@ describe("opponentModel: the games", () => {
     expect(radius).toMatchObject({ place: "p:neutral", competition: "c:77", placeLabel: "רדיוס" });
   });
 
-  it("shows no score as '–', an unknown place and ground as null, keeps '(ט׳)' and '(בפנ׳)'", () => {
+  it("shows no score as '–', an unknown place and ground as null, says how a game was decided in words", () => {
     const [none, ...rest] = opponentModel(oneName()).games;
     expect(none).toMatchObject({ score: "–", place: null, placeLabel: null, venue: null });
     expect(none?.words).toBe("תוצאה לא ידועה");
@@ -200,8 +211,20 @@ describe("opponentModel: the games", () => {
         ],
       }),
     ).games;
-    expect(technical).toMatchObject({ decided: "ט׳", words: "ניצחון טכני", win: true });
-    expect(shootout).toMatchObject({ decided: "בפנ׳", words: "הפסד בפנדלים" });
+    expect(technical).toMatchObject({ words: "ניצחון טכני", win: true });
+    expect(shootout).toMatchObject({ words: "הפסד בפנדלים" });
+  });
+});
+
+describe("opponentModel: the rest of the games", () => {
+  it("has an address for them only when the page was not sent them all", () => {
+    expect(opponentModel(twoNames()).gamesAddress).toBeNull(); // 7 games, all sent
+    const long = twoNames({ views: [{ ...ALL_VIEW, record: record({ games: 12 }) }] });
+    expect(opponentModel(long).gamesAddress).toBe("/api/sports/football/opponents/181/games");
+    expect(opponentModel(long).seasonsHref).toBe("/seasons");
+    expect(opponentModel(twoNames({ sport: "volleyball" })).seasonsHref).toBe(
+      "/seasons?sport=volleyball",
+    );
   });
 });
 

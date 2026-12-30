@@ -143,6 +143,8 @@ export const SAMPLE = {
   /** A club that changed its name. */
   twoNameClub: () => opponentPath("football", 8255),
   oneNameClub: () => opponentPath("football", 8254),
+  /** A club of 12 games (two cup games, the oldest), more than a page sends at first. */
+  longGamesClub: () => opponentPath("volleyball", 9303101),
   /** The song with everything: chords, tabs, notes, sources and a video. */
   fullSongId: 900001,
   /** A song of words only, one line very long. */

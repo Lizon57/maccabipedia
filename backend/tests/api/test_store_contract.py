@@ -85,12 +85,12 @@ def test_the_sports_have_the_seasons_and_games_of_the_sample(store: Store) -> No
     # Football: 1937/38 (a title, no games), 1947/48 (4), 1966/68 (titles, no games), 1976/77 (9),
     # 1993/94 (4), 2021/22 (4) = 21 games. Basketball: 1976/77 (8), 2011/12 (10: T32 ranked
     # season), 2025/26 (4) = 22.
-    # Volleyball: 1972/73 (1), 1976/77 (7), 2011/12 (4), 2022/23 (4) = 16.
+    # Volleyball: 1972/73 (1), 1976/77 (7), 1985/86 (12), 2011/12 (4), 2022/23 (4) = 28.
     counts = {s.sport: (s.season_count, s.game_count) for s in store.sports()}
     assert counts == {
         Sport.FOOTBALL: (6, 21),
         Sport.BASKETBALL: (3, 22),
-        Sport.VOLLEYBALL: (4, 16),
+        Sport.VOLLEYBALL: (5, 28),
     }
 
 
@@ -639,6 +639,7 @@ def _every_page(store: Store) -> list[object]:
     for sport in Sport:
         facts = store.model.facts(sport)
         asked += [store.opponent(sport, club) for club in facts.clubs]
+        asked += [store.opponent_games(sport, club) for club in facts.clubs]
         asked += [store.season_games(sport, season_slug(s.label)) for s in facts.seasons]
         asked += [store.game(sport, game.id) for game in facts.games]
         for person in facts.pages:

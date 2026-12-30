@@ -79,9 +79,9 @@ Set in `next.config.ts`, not for `/api/*`.
 
 ## Show all and browser calls (T96, T97)
 
-- **A "show all" list** uses `ui/lists/show-all` and, when the page sent it short, `ui/lists/full-list` (asked once, retry, kept for Back): never a copy.
-- **The browser fetches only what a press asks for** (`lib/api/browser.ts`), through the `/api/*` rewrite (D32), no new Next route. No gate runs there: an API that is down is a failed load, not logged.
-- **No link fetches ahead** (T125): every link is `ui/links/site-link`. Next's prefetch brings only a title and a shape of our pages, for a whole page build; a press is one request either way.
+- **A "show all" list** uses `ui/lists` and, when the page sent it short, `ui/lists/full-list` (asked once, retry, kept for Back); a list of games, `ui/games-list` (`pages/opponent.md`): never a copy.
+- **The browser fetches only what a press asks for** (`lib/api/browser.ts`), through the `/api/*` rewrite (D32). No gate runs there: a down API is a failed load, not logged.
+- **No link fetches ahead** (T125): every link is `ui/links/site-link`. Next's prefetch costs a page build and brings only a title and a shape; a press is one request anyway.
 
 ## Tall tables and hydration
 

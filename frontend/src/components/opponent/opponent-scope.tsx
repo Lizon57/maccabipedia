@@ -1,9 +1,11 @@
 "use client";
 
 import { createContext, type ReactNode, useCallback, useContext, useMemo } from "react";
+import { type Games, useGamesList } from "@/components/ui/games-list/use-games-list";
 import { useVisitState } from "@/components/ui/hooks/use-visit-state";
-import { keepRows, matches, type RowKey, toggleRow } from "@/lib/opponent/choice";
-import type { GameRowModel, OpponentModel, ViewModel } from "@/lib/opponent/model";
+import { keepRows, type RowKey, toggleRow } from "@/lib/games-list/choice";
+import type { OpponentModel, ViewModel } from "@/lib/opponent/model";
+import { GAMES_HEADING } from "@/lib/opponent/section-ids";
 
 type Scope = {
   model: OpponentModel;
@@ -11,8 +13,8 @@ type Scope = {
   view: ViewModel;
   /** The chosen rows of the balance table. */
   rows: readonly RowKey[];
-  /** The games the choice leaves, newest first. */
-  shown: readonly GameRowModel[];
+  /** The games the choice leaves. */
+  games: Games;
   chooseName: (name: string | null) => void;
   toggle: (key: RowKey) => void;
   clearRows: () => void;
@@ -54,14 +56,17 @@ export function OpponentScope({ model, children }: { model: OpponentModel; child
   );
   const toggle = useCallback((key: RowKey) => setRows(toggleRow(rows, key)), [rows, setRows]);
   const clearRows = useCallback(() => setRows([]), [setRows]);
-  const shown = useMemo(
-    () => model.games.filter((game) => matches(game, name, rows)),
-    [model.games, name, rows],
-  );
+  const games = useGamesList({
+    id: GAMES_HEADING,
+    first: model.games,
+    total: view.count,
+    address: model.gamesAddress,
+    sport: model.sport,
+    name,
+    rows,
+  });
 
-  const value = useMemo(
-    () => ({ model, view, rows, shown, chooseName, toggle, clearRows }),
-    [model, view, rows, shown, chooseName, toggle, clearRows],
-  );
+  // Not memoised: `games` is a new object at every render.
+  const value = { model, view, rows, games, chooseName, toggle, clearRows };
   return <Choice.Provider value={value}>{children}</Choice.Provider>;
 }

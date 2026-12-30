@@ -47,7 +47,7 @@ export function apiPaths(pages, spec) {
       ...block.games.map((id) => `${base}/games/${id}`),
     );
     block.opponents.forEach((id, index) => {
-      paths.push(`${base}/opponents/${id}`);
+      paths.push(`${base}/opponents/${id}`, `${base}/opponents/${id}/games`);
       if (index % OPPONENT_LEADERS_EVERY !== 0) return;
       paths.push(...boards.map((board) => `${base}/opponents/${id}/leaders/${board}`));
     });

@@ -1,0 +1,104 @@
+/* A list that scrolls inside the room it had closed (T118): the leaders and the titled players. */
+.hold[data-held] {
+  display: flex;
+  flex-direction: column;
+  block-size: var(--list-height);
+}
+
+.hold[data-held] > * {
+  flex: none;
+}
+
+/* The box, or what holds it, takes what the rest leaves. */
+.hold[data-held] > :first-child {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.frame {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+/* At its end the page goes on scrolling. */
+.box {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+}
+
+/* A fade over the last row and an arrow say that there is more below. Gone at the end of the list.
+   It takes no room and no press. */
+.more {
+  position: sticky;
+  inset-block-end: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  block-size: var(--touch-target);
+  margin-block-start: calc(-1 * var(--touch-target));
+  background: linear-gradient(transparent, var(--color-bg-surface) 85%);
+  color: var(--color-fg-brand);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+.box[data-more] > .more {
+  opacity: 1;
+}
+
+/* A name reached by the keyboard is never under the fade. */
+.box:has(a:focus-visible) > .more {
+  opacity: 0;
+}
+
+/* The block round it clips, so the ring is inside, and on the frame: the rows' own ground would
+   cover it. */
+.box:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.frame:has(> .box:focus-visible)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  outline: var(--focus-outline-dark);
+  outline-offset: -3px; /* px-ok: the outline's own width */
+  pointer-events: none;
+}
+
+/* On paper every row, none cut between two sheets: in blocks, as a flex box keeps no row whole. */
+@media print {
+  .hold[data-held] {
+    block-size: auto;
+  }
+
+  .hold[data-held],
+  .hold[data-held] > :first-child,
+  .frame {
+    display: block;
+  }
+
+  .box li {
+    break-inside: avoid;
+  }
+
+  .frame::after {
+    display: none;
+  }
+
+  .box {
+    overflow: visible;
+  }
+
+  .more {
+    display: none;
+  }
+}

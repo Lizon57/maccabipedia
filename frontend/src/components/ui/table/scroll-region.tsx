@@ -14,9 +14,15 @@ export const scrollVisitKey = (scrollKey: string) => `scroll|${scrollKey}`;
 /** Less than this under the box is the end of the list (px): a zoomed page has half pixels. */
 const MORE_FROM = 4;
 
-/** `data-more` while there is more below, for the CSS of a box that shows it. */
-function markMore(el: HTMLElement) {
-  el.toggleAttribute("data-more", el.scrollHeight - el.clientHeight - el.scrollTop > MORE_FROM);
+/** With less than this left below, a list drawn in pieces draws the next one (px). */
+const NEAR_END = 1000;
+
+/** `data-more` while there is more below, for the CSS of a box that shows it; `onNearEnd` near the
+ * end. A box with no size (a hidden panel, a skipped table) is near nothing. */
+function measureBelow(el: HTMLElement, onNearEnd: (() => void) | undefined) {
+  const below = el.scrollHeight - el.clientHeight - el.scrollTop;
+  el.toggleAttribute("data-more", below > MORE_FROM);
+  if (el.clientHeight > 0 && below < NEAR_END) onNearEnd?.();
 }
 
 type Props = {
@@ -28,6 +34,8 @@ type Props = {
   /** When it changes the region goes back to the top (a new choice makes a new list), never at the
    * first draw: the restored place of Back stays. */
   resetKey?: string;
+  /** Called while little is left below, at a scroll and after a draw: more rows may come. */
+  onNearEnd?: () => void;
   children: ReactNode;
 };
 
@@ -35,11 +43,20 @@ type Props = {
  * reload starts at the top. Only the open view is restored (a hidden one has no size). It marks
  * `data-fits` like `SideScroll`, so the hint shows only when there is something to scroll, and
  * `data-more` while there is more below. */
-export function ScrollRegion({ scrollKey, className, label, resetKey, children }: Props) {
+export function ScrollRegion({
+  scrollKey,
+  className,
+  label,
+  resetKey,
+  onNearEnd,
+  children,
+}: Props) {
   const { bfcacheId } = useRouter();
   const element = useRef<HTMLElement>(null);
   const frame = useRef(0);
-  const placed = useRef(markMore);
+  const nearEnd = useRef(onNearEnd);
+  nearEnd.current = onNearEnd;
+  const placed = useRef((el: HTMLElement) => measureBelow(el, nearEnd.current));
   const visitKey = scrollVisitKey(scrollKey);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: restores once, as the page is drawn
@@ -72,7 +89,7 @@ export function ScrollRegion({ scrollKey, className, label, resetKey, children }
       const el = element.current;
       if (el === null) return;
       keepVisit(bfcacheId, visitKey, { top: el.scrollTop, left: el.scrollLeft });
-      markMore(el);
+      measureBelow(el, nearEnd.current);
     });
   }
 

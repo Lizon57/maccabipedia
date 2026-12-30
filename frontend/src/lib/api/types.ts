@@ -26,9 +26,12 @@ export type Collectibles = components["schemas"]["Collectibles"];
 // The opponent page (T19): one club, its record by view, competition and place, its games.
 export type OpponentPage = components["schemas"]["OpponentPage"];
 export type OpponentView = components["schemas"]["OpponentView"];
-export type OpponentGame = components["schemas"]["OpponentGame"];
 export type CompetitionRecord = components["schemas"]["CompetitionRecord"];
 export type PlaceRecord = components["schemas"]["PlaceRecord"];
+
+// A list of games (T116): the rows a page sends at first and the whole answer.
+export type ListedGame = components["schemas"]["ListedGame"];
+export type GameList = components["schemas"]["GameList"];
 
 // The opponents portal (T58): one row a club.
 export type OpponentList = components["schemas"]["OpponentList"];

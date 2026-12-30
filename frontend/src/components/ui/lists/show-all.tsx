@@ -1,22 +1,21 @@
 "use client";
 
-import { type Ref, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { SHOW_ALL, SHOW_LESS } from "@/lib/labels";
 import styles from "./show-all.module.css";
 
-/** "הצג הכל" / "הצג פחות": one button under a table or a list, in both states the same element, so
- * the focus stays on it. After closing it is scrolled back into view, as what stood above it got
- * shorter. Hidden without scripts. `name`: what it opens, for a screen reader. */
+/** "הצג הכל" / "הצג פחות": one button under a table or a list. A table that grows (the season's)
+ * closes again: the same element in both states, so the focus stays on it, scrolled back into view
+ * after closing, as what stood above it got shorter. A list that scrolls inside shows it closed
+ * only (`useShowAll`). Hidden without scripts. `name`: what it opens, for a screen reader. */
 export function ShowAll({
   open,
   onToggle,
   name,
-  ref,
 }: {
   open: boolean;
   onToggle: () => void;
   name: string;
-  ref?: Ref<HTMLButtonElement>;
 }) {
   const closing = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
@@ -26,7 +25,6 @@ export function ShowAll({
   const words = open ? SHOW_LESS : SHOW_ALL;
   return (
     <button
-      ref={ref}
       type="button"
       className={styles.button}
       aria-label={`${words}, ${name}`}

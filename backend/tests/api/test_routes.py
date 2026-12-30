@@ -85,6 +85,9 @@ def test_get_game_with_previous_and_hebrew_unescaped(
         "/api/sports/football/opponents/999999",
         "/api/sports/basketball/opponents/{club}",  # another sport's club
         "/api/sports/football/opponents/abc",
+        "/api/sports/football/opponents/999999/games",
+        "/api/sports/basketball/opponents/{club}/games",
+        "/api/sports/football/opponents/{club}/games?name=x",  # it takes no query
     ],
 )
 def test_bad_or_unknown_path_is_404(client: TestClient, sample_ids: SampleIds, path: str) -> None:
@@ -98,6 +101,13 @@ def test_an_opponent_answers_for_its_sport_only(client: TestClient, sample_ids: 
     response = client.get(f"/api/sports/football/opponents/{sample_ids.club}")
     assert response.status_code == 200
     assert response.json()["views"][0]["name"] is None
+
+
+def test_an_opponents_games_are_all_of_them(client: TestClient, sample_ids: SampleIds) -> None:
+    path = f"/api/sports/football/opponents/{sample_ids.club}"
+    page, every = client.get(path).json(), client.get(f"{path}/games")
+    assert every.status_code == 200
+    assert len(every.json()["games"]) == page["views"][0]["record"]["games"]
 
 
 def test_a_song_answers_with_its_lists_never_null(

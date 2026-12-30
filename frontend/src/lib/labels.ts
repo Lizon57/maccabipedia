@@ -566,7 +566,8 @@ export const WIN_PERCENT_LABEL = "אחוז ניצחונות";
 export const PICK_HINT = "אפשר לבחור שורה אחת או יותר כדי לסנן את המשחקים";
 
 /** "ל־12 המשחקים ברשימה", "למשחק ברשימה": the link from the chosen rows to the games. */
-export function toGamesText(count: number): string {
+export function toGamesText(count: number | null): string {
+  if (count === null) return "למשחקים ברשימה"; // the number is not known yet
   return count === 1 ? "למשחק ברשימה" : `ל־${formatNumber(count)} המשחקים ברשימה`;
 }
 
@@ -586,14 +587,19 @@ export const MEMORY_LABEL = {
 export const ALL_GAMES_TITLE = "כל המשחקים";
 export const NO_MATCHING_GAMES = "אין משחקים שמתאימים לבחירה";
 export const REMOVE_FILTER = "הסרת הסינון";
-export const OPPONENT_GAMES_COLUMNS = {
+/** The foot of a list of games while the rest is on the way, and when it did not come (T116). */
+export const GAMES_LOADING = "טוענים את כל המשחקים…";
+export const GAMES_FAILED = "המשחקים לא נטענו";
+/** Without scripts a list shows its first games only. */
+export const ALL_GAMES_IN_SEASONS = "כל המשחקים נמצאים בעמודי העונות";
+export const GAMES_COLUMNS = {
   date: "תאריך",
   result: "תוצאה",
   competition: "מסגרת",
   stage: "שלב",
   place: "בית / חוץ",
   venue: "מגרש",
-  name: "שם היריבה",
+  opponent: "שם היריבה",
   season: "עונה",
 } as const;
 export const SIDE_SCROLL_HINT = "אפשר לגלול את הטבלה הצידה";

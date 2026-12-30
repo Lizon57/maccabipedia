@@ -9,16 +9,15 @@ from collections import defaultdict
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 
-from maccabipedia.api.parts import assemble, leaders
+from maccabipedia.api.parts import assemble, games_list, leaders
 from maccabipedia.api.parts.assemble import PLACE_ORDER, PLACES
 from maccabipedia.api.parts.facts import SportFacts
 from maccabipedia.api.parts.games_row import games_row
-from maccabipedia.api.schemas.common import Collectibles, PlaceName
+from maccabipedia.api.schemas.common import Collectibles, GameList, GameSummary, PlaceName
 from maccabipedia.api.schemas.leaders import LeaderFull, LeaderKindName
 from maccabipedia.api.schemas.opponent import (
     CompetitionRecord,
     MemoryGames,
-    OpponentGame,
     OpponentList,
     OpponentPage,
     OpponentRow,
@@ -51,13 +50,13 @@ def _latest(games: Sequence[Game]) -> Game:
 
 def _best(
     games: Sequence[Game], sport: Sport, rank: Callable[[Game, Sport], tuple[int, int] | None]
-) -> int | None:
+) -> Game | None:
     ranked = [
-        ((found, game.played_on, game.id), game.id)
+        ((found, game.played_on, game.id), game)
         for game in games
         if (found := rank(game, sport)) is not None
     ]
-    return max(ranked)[1] if ranked else None
+    return max(ranked, key=lambda item: item[0])[1] if ranked else None
 
 
 def _view(name: str | None, official_games: Sequence[Game], rows: OpponentRows) -> OpponentView:
@@ -75,11 +74,15 @@ def _view(name: str | None, official_games: Sequence[Game], rows: OpponentRows) 
     )
     memory = None
     if len(official_games) > MEMORY_AFTER:
+
+        def shown(game: Game | None) -> GameSummary | None:
+            return None if game is None else assemble.game_summary(game, sport, refs)
+
         memory = MemoryGames(
-            biggest_win=_best(official_games, sport, rules.win_rank),
-            biggest_loss=_best(official_games, sport, rules.loss_rank),
-            first=official_games[0].id,
-            last=official_games[-1].id,
+            biggest_win=shown(_best(official_games, sport, rules.win_rank)),
+            biggest_loss=shown(_best(official_games, sport, rules.loss_rank)),
+            first=assemble.game_summary(official_games[0], sport, refs),
+            last=assemble.game_summary(official_games[-1], sport, refs),
         )
     return OpponentView(
         name=name,
@@ -155,7 +158,7 @@ def build_list(facts: SportFacts, clubs: Iterable[OpponentRows]) -> OpponentList
 
 def build_opponent(rows: OpponentRows) -> OpponentPage:
     """The page of one club."""
-    refs, sport = rows.facts.refs, rows.facts.sport
+    sport = rows.facts.sport
     name = _name(rows)
     by_name = _by_name(rows)
     views = [_view(None, rows.official_games, rows)]
@@ -168,15 +171,13 @@ def build_opponent(rows: OpponentRows) -> OpponentPage:
         country=_country(rows, name),
         collectibles=rows.collectibles,
         views=views,
-        games=[
-            OpponentGame(
-                **dict(assemble.game_summary(game, sport, refs)),
-                season=assemble.season_ref(refs.seasons[game.season_id]),
-                competition_group_id=refs.competitions[game.competition_id].group_id,
-            )
-            for game in reversed(rows.official_games)
-        ],
+        games=games_list.first_games(rows.facts, [rows.official_games, *by_name.values()]),
     )
+
+
+def build_games(rows: OpponentRows) -> GameList:
+    """Every game of the club, which the page sends only the newest of."""
+    return GameList(games=games_list.listed(rows.facts, rows.official_games))
 
 
 def build_leader_list(

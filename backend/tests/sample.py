@@ -354,6 +354,49 @@ def _toto_won_on_penalties(data: Path) -> None:
     )
 
 
+LONG_CLUB = "הפועל אשדוד"  # volleyball 1985/86: a club no other sample game meets
+# T116: 12 official games, more than a page sends at first. Oldest first; the two oldest are cup
+# games, so choosing the cup needs games the page did not send.
+LONG_CLUB_GAMES = tuple(9303101 + n for n in range(12))
+
+
+def _long_club_season(data: Path) -> None:
+    """Volleyball 1985/86 (T116): `LONG_CLUB_GAMES`, each a 3:0 win with no players: two State Cup
+    games, then ten league games."""
+    template = helpers.read(data / "raw/cargo/games/v_games/1976-77.json")[0]  # 40218, 3:0
+    games = []
+    for n, page in enumerate(LONG_CLUB_GAMES):
+        date = f"{1985 + (n > 1)}-{n + 11 if n < 2 else n - 1:02d}-05"
+        competition = "גביע המדינה" if n < 2 else "ליגת העל"
+        games.append(
+            {
+                **template,
+                "Date": date,
+                "Season": "1985/86",
+                "Competition": competition,
+                "Opponent": LONG_CLUB,
+                "_pageName": f"כדורעף:{date} מכבי תל אביב נגד {LONG_CLUB} - {competition}",
+                "_pageID": page,
+            }
+        )
+    helpers.edit_file(
+        data,
+        "lookups/v_opponents.json",
+        lambda rows: rows.append(
+            {
+                "OriginalName": LONG_CLUB,
+                "CanonicalName": LONG_CLUB,
+                "Country": "ישראל",
+                "_pageName": f"כדורעף:{LONG_CLUB}",
+                "_pageID": 9100004,
+            }
+        ),
+    )
+    helpers.add_raw_file(
+        data, "games/v_games/1985-86.json", "Volleyball_Games", "volleyball", games, "1985/86"
+    )
+
+
 def _season_page(text: str) -> str:
     return "{{x\n" + text + "\n}}"
 
@@ -596,6 +639,7 @@ def build_sample(target: Path) -> Path:
         )
 
     _old_football_season(data)
+    _long_club_season(data)
     _second_tier_and_repeated_cup(data)
     add_renames(data)
     sample_songs.add_songs(data)

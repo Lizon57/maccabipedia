@@ -15,6 +15,7 @@ import pytest
 
 from maccabipedia.api.pages.players import TITLED_TOP
 from maccabipedia.api.pages.titles import LATEST, wins_of
+from maccabipedia.api.parts.games_list import FIRST_GAMES
 from maccabipedia.api.schemas.common import SEASON_SLUG_PATTERN, GameSummary
 from maccabipedia.api.schemas.game import GameDetail
 from maccabipedia.api.schemas.player import CareerTotals, PlayerPage
@@ -39,7 +40,7 @@ pytestmark = pytest.mark.xdist_group("real-data")
 
 MAX_SEASON_ANSWER = 70_000  # characters: a season page stays a small answer (T57: 60,000 left 13)
 MAX_PLAYER_ANSWER = 60_000  # a player page too (the largest on the whole wiki is 34,000)
-MAX_OPPONENT_ANSWER = 250_000  # an opponent page with every game of the biggest club (T32: ~250)
+MAX_OPPONENT_ANSWER = 120_000  # the newest games of each view, not every game (T116: ~80,000)
 MAX_SONG_ANSWER = 60_000  # a song page too (the largest today is 5 KB)
 # The files that may read the committed data (`repo_data_dir`): this one and the checks that
 # are about the committed files themselves.
@@ -229,7 +230,15 @@ def test_every_listed_opponent_answers_and_its_views_add_up(walk: Walk) -> None:
             assert page is not None and page.id == club, where
             assert len(page.model_dump_json()) < MAX_OPPONENT_ANSWER, where
             whole, *names = page.views
-            assert whole.name is None and len(page.games) == whole.record.games > 0, where
+            every = walk.store.opponent_games(entry.sport, club)
+            assert every is not None, where
+            assert whole.name is None and len(every.games) == whole.record.games > 0, where
+            # the page's games: each once, newest first, from the whole list, a view's 10 at least
+            shown = {game.id for game in page.games}
+            assert len(shown) == len(page.games), where
+            assert shown <= {game.id for game in every.games}, where
+            assert page.games[:FIRST_GAMES] == every.games[:FIRST_GAMES], where
+            assert len(page.games) <= FIRST_GAMES * len(page.views), where
             assert len(names) != 1, where  # one name has no view of its own
             for view in page.views:
                 r = view.record
@@ -238,9 +247,10 @@ def test_every_listed_opponent_answers_and_its_views_add_up(walk: Walk) -> None:
                 assert sum(p.record.games for p in view.places) <= r.games, where
                 assert (view.memory is None) == (r.games <= 5), where
             assert sum(v.record.games for v in names) in (0, whole.record.games), where
-            assert [g.played_on for g in page.games] == sorted(
-                (g.played_on for g in page.games), reverse=True
-            ), where
+            for games in (page.games, every.games):
+                assert [g.played_on for g in games] == sorted(
+                    (g.played_on for g in games), reverse=True
+                ), where
 
 
 # --- Squads ----------------------------------------------------------------------------------

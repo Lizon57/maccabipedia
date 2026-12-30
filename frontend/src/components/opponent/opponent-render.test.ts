@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { PICK_HINT } from "@/lib/labels";
 import { opponentModel } from "@/lib/opponent/model";
-import { game, oneName, twoNames } from "@/lib/opponent/opponent.fixtures";
+import { oneName, twoNames } from "@/lib/opponent/opponent.fixtures";
 import { OpponentView } from "./opponent-view";
 
 function render(page = twoNames()): string {
@@ -80,15 +80,6 @@ describe("the leaders block", () => {
   it("is left out of a club with no list recorded", () => {
     const page = oneName();
     expect(render(page)).not.toContain("opponent-leaders-heading");
-  });
-});
-
-describe("the games table drawn only near the screen (T77)", () => {
-  const withGames = (count: number) =>
-    render(twoNames({ games: Array.from({ length: count }, (_, i) => game({ id: 500 + i })) }));
-  it("is not so at 20 rows, and is from 21", () => {
-    expect(withGames(20)).not.toMatch(/_deferred_/);
-    expect(withGames(21)).toMatch(/_deferred_/);
   });
 });
 

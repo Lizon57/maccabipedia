@@ -21,10 +21,10 @@ export const OWN_KB = {
   song: 12,
   season: 29,
   game: 20,
-  opponent: 27,
+  opponent: 29.1, // long lists drawn in pieces (T118)
   player: 19.5,
-  players: 17.5,
-  playersLeaders: 17.5,
+  players: 19.4, // long lists drawn in pieces (T118)
+  playersLeaders: 19.4, // long lists drawn in pieces (T118)
 };
 
 const kb = (bytes) => Math.round((bytes / 1024) * 10) / 10;

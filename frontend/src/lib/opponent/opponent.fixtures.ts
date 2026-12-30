@@ -1,7 +1,14 @@
 // A club with two names for the opponent page's tests: the sample's `הפועל יהוד` (tests/sample.py),
 // five games under the old name and two under the new. The numbers are the hand count in
 // `backend/tests/api/test_opponent.py`.
-import type { Leaders, OpponentGame, OpponentPage, OpponentView, SeasonRecord } from "../api/types";
+import type {
+  GameSummary,
+  Leaders,
+  ListedGame,
+  OpponentPage,
+  OpponentView,
+  SeasonRecord,
+} from "../api/types";
 
 const LEAGUE = { id: 1, name: "ליגה לאומית", official: true, kind: "league" } as const;
 const CUP = { id: 2, name: "גביע המדינה", official: true, kind: "cup" } as const;
@@ -24,7 +31,7 @@ export function record(over: Partial<SeasonRecord> = {}): SeasonRecord {
   };
 }
 
-export function game(over: Partial<OpponentGame> & { id: number }): OpponentGame {
+export function game(over: Partial<ListedGame> & { id: number }): ListedGame {
   return {
     played_on: "1976-10-02",
     kickoff: null,
@@ -44,7 +51,7 @@ export function game(over: Partial<OpponentGame> & { id: number }): OpponentGame
   };
 }
 
-export const GAMES: OpponentGame[] = [
+export const GAMES: ListedGame[] = [
   game({
     id: 7,
     played_on: "1993-12-25",
@@ -81,6 +88,14 @@ export const GAMES: OpponentGame[] = [
   }),
   game({ id: 1, played_on: "1976-10-02" }),
 ];
+
+/** A game of `GAMES` as a memory game: the summary, without what only a list's row has. */
+export function summary(id: number): GameSummary {
+  const found = GAMES.find((each) => each.id === id);
+  if (found === undefined) throw new Error(`no game ${id} in the fixture`);
+  const { season: _season, competition_group_id: _group, ...rest } = found;
+  return rest;
+}
 
 const places = (home: SeasonRecord, away: SeasonRecord) => [
   { place: "home" as const, record: home },
@@ -129,7 +144,12 @@ export const ALL_VIEW: OpponentView = {
     record({ games: 4, wins: 1, draws: 2, losses: 1, scored: 5, conceded: 5 }),
     record({ games: 3, wins: 3, scored: 5 }),
   ),
-  memory: { biggest_win: 5, biggest_loss: 7, first: 1, last: 7 },
+  memory: {
+    biggest_win: summary(5),
+    biggest_loss: summary(7),
+    first: summary(1),
+    last: summary(7),
+  },
   leaders: leadersOf(7, [
     ["אבי", 7],
     ["בני", 5],

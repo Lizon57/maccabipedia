@@ -96,58 +96,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* An open card: the room of the seven rows it had closed (`FIRST_ROWS`), so opening only turns the
-   scroll on. At its end the page goes on scrolling. */
-.box {
-  /* A row is a tap target and its line under it. */
-  max-block-size: calc((var(--touch-target) + 1px) * 7);
-  overflow-y: auto;
-}
-
-/* The box ends on a whole row, so a fade over the last one and an arrow say that there is more
-   below. Gone at the end of the list. It takes no room and no press. */
-.more {
-  position: sticky;
-  inset-block-end: 0;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  block-size: var(--touch-target);
-  margin-block-start: calc(-1 * var(--touch-target));
-  background: linear-gradient(transparent, var(--color-bg-surface) 85%);
-  color: var(--color-fg-brand);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s;
-}
-
-.box[data-more] > .more {
-  opacity: 1;
-}
-
-/* A name reached by the keyboard is never under the fade. */
-.box:has(a:focus-visible) > .more {
-  opacity: 0;
-}
-
-/* The card clips, so the focus ring of the box is drawn inside it. */
-.box:focus-visible {
-  outline: var(--focus-outline-dark);
-  outline-offset: -3px;
-  box-shadow: none;
-}
-
-@media print {
-  .box {
-    max-block-size: none;
-    overflow: visible;
-  }
-
-  .more {
-    display: none;
-  }
-}
-
 .foot {
   display: flex;
   flex-wrap: wrap;

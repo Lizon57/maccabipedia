@@ -1,9 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
-import { keepVisit, useVisitState } from "@/components/ui/hooks/use-visit-state";
-import { scrollVisitKey } from "@/components/ui/table/scroll-region";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useVisitState } from "@/components/ui/hooks/use-visit-state";
 import { RETRY } from "@/lib/labels";
 import styles from "./full-list.module.css";
 
@@ -11,10 +9,11 @@ export type FullList<Full> = {
   open: boolean;
   /** The whole list once it came. */
   full: Full | null;
+  /** The whole list is needed and not here: the status says where it is. */
+  waiting: boolean;
   load: "idle" | "loading" | "failed";
-  /** The "הצג הכל" button: it takes the focus when the retry button goes away. */
-  toggle: RefObject<HTMLButtonElement | null>;
-  onToggle: () => void;
+  /** "הצג הכל": one way (`useShowAll`). */
+  onOpen: () => void;
   retry: () => void;
   /** The `scrollKey` of the box that scrolls the whole list. */
   boxKey: string;
@@ -23,18 +22,18 @@ export type FullList<Full> = {
 /** A list the page sent only the first rows of ("הצג הכל", T97): the rest is asked for on the first
  * opening, one request at a time; a failure keeps the rows there are. Open or not, and the full
  * list, are kept for the visit (Back). `address` null: the page has everyone. `read` is a function
- * of the module, not of the render. */
+ * of the module, not of the render. `wanted`: something besides opening that needs the whole list
+ * (a filter on it, as a key); each new value asks if the list is not here. */
 export function useFullList<Full>(
   id: string,
   address: string | null,
   read: (address: string) => Promise<Full>,
+  wanted: string | null = null,
 ): FullList<Full> {
-  const { bfcacheId } = useRouter();
   const [open, setOpen] = useVisitState<boolean>(`full-list|open|${id}`, false);
   const [full, setFull] = useVisitState<Full | null>(`full-list|full|${id}`, null);
   const [load, setLoad] = useState<"idle" | "loading" | "failed">("idle");
   const asking = useRef(false);
-  const toggle = useRef<HTMLButtonElement>(null);
   const boxKey = `full-list|box|${id}`;
 
   const ask = useCallback(async () => {
@@ -57,20 +56,19 @@ export function useFullList<Full>(
     if (open && full === null) void ask();
   }, [open]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once per value, never after a failure
+  useEffect(() => {
+    if (wanted !== null && full === null) void ask();
+  }, [wanted]);
+
   return {
     open,
     full,
+    waiting: address !== null && (open || wanted !== null) && full === null,
     load,
-    toggle,
     boxKey,
-    onToggle() {
-      if (open) keepVisit(bfcacheId, scrollVisitKey(boxKey), null); // the next opening starts at the top
-      setOpen(!open);
-    },
-    retry() {
-      toggle.current?.focus(); // the retry button goes away
-      void ask();
-    },
+    onOpen: () => setOpen(true),
+    retry: () => void ask(),
   };
 }
 
@@ -86,11 +84,10 @@ export function FullListStatus({
   loading: string;
   failed: string;
 }) {
-  const waiting = list.open && list.full === null;
   return (
     <span role="status" className={styles.status}>
-      {waiting && list.load === "loading" && loading}
-      {waiting && list.load === "failed" && (
+      {list.waiting && list.load === "loading" && loading}
+      {list.waiting && list.load === "failed" && (
         <>
           {failed}
           <button type="button" className={styles.retry} onClick={list.retry}>

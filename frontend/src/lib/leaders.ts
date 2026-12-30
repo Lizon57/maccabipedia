@@ -24,7 +24,7 @@ import {
 import { playerHref } from "./routes";
 
 /** Rows a card shows, in every sport and at every width; open, the rest scroll in the same room
- * (owner, 2026-12-27). The box's height in `leader-card.module.css` is as many rows. */
+ * (owner, 2026-12-27). */
 export const FIRST_ROWS = 7;
 
 export type LeaderRowModel = {

@@ -3,9 +3,12 @@
 import { Cup } from "@/components/ui/cup";
 import { NameLink } from "@/components/ui/links/name-link";
 import { FullListStatus, useFullList } from "@/components/ui/lists/full-list";
+import { ListBox, ListHold } from "@/components/ui/lists/list-box";
 import { ShowAll } from "@/components/ui/lists/show-all";
-import { ScrollRegion } from "@/components/ui/table/scroll-region";
+import { PIECE, useDrawnRows } from "@/components/ui/lists/use-drawn-rows";
+import { useShowAll } from "@/components/ui/lists/use-show-all";
 import { getTitledPlayers } from "@/lib/api/browser";
+import { cx } from "@/lib/cx";
 import { LEADERS_FAILED, LEADERS_LOADING, TITLED_TITLE } from "@/lib/labels";
 import { type TitledModel, type TitledRow, titledRows } from "@/lib/titled-players";
 import styles from "./titled-players.module.css";
@@ -34,19 +37,27 @@ function Total({ row }: { row: TitledRow }) {
   );
 }
 
-/** The leader and the ranked rows. Open ("הצג הכל"), everyone scrolls in the room the closed rows had,
- * under the leader, who stays. */
+/** The leader and the ranked rows. "הצג הכל" is one way (owner): everyone scrolls in the room the
+ * closed rows and the button had, under the leader, who stays; drawn in pieces (`useDrawnRows`). */
 export function TitledList({ model }: { model: TitledModel }) {
   const list = useFullList(model.id, model.fullList, readFull);
   const { open } = list;
   const [leader, ...others] = list.full ?? model.rows;
   const closed = model.rows.length - 1;
   const shown = open ? others : others.slice(0, closed);
+  const { drawn, onNearEnd } = useDrawnRows(model.id, shown);
+  const press = useShowAll(model.id, list);
+  const pieces = open && others.length > PIECE;
   if (leader === undefined) return null;
   const rows = (
     <ol className={styles.rows} start={2} aria-labelledby={model.id}>
-      {shown.map((row) => (
-        <li key={row.id} className={styles.row}>
+      {drawn.map((row, index) => (
+        <li
+          key={row.id}
+          className={styles.row}
+          aria-setsize={pieces ? others.length : undefined}
+          aria-posinset={pieces ? index + 1 : undefined}
+        >
           <Total row={row} />
           <Who row={row} />
           <span className={styles.cups}>
@@ -78,28 +89,25 @@ export function TitledList({ model }: { model: TitledModel }) {
           ))}
         </span>
       </div>
-      {shown.length > 0 && (
-        <div
-          className={styles.ranks}
-          style={
-            { "--closed": closed, "--closed-pairs": Math.ceil(closed / 2) } as React.CSSProperties
-          }
-        >
-          {open ? (
-            <ScrollRegion scrollKey={list.boxKey} className={styles.box} label={TITLED_TITLE}>
-              {rows}
-            </ScrollRegion>
-          ) : (
-            rows
-          )}
-        </div>
-      )}
-      {model.fullList !== null && (
-        <div className={styles.foot}>
-          <FullListStatus list={list} loading={LEADERS_LOADING} failed={LEADERS_FAILED} />
-          <ShowAll ref={list.toggle} open={open} onToggle={list.onToggle} name={TITLED_TITLE} />
-        </div>
-      )}
+      <ListHold ref={press.block} height={press.height}>
+        {shown.length > 0 && (
+          <div className={styles.ranks}>
+            {open ? (
+              <ListBox scrollKey={list.boxKey} label={TITLED_TITLE} onNearEnd={onNearEnd}>
+                {rows}
+              </ListBox>
+            ) : (
+              rows
+            )}
+          </div>
+        )}
+        {model.fullList !== null && (
+          <div className={cx(styles.foot, (!open || list.waiting) && styles.words)}>
+            <FullListStatus list={press.status} loading={LEADERS_LOADING} failed={LEADERS_FAILED} />
+            {!open && <ShowAll open={false} onToggle={press.showAll} name={TITLED_TITLE} />}
+          </div>
+        )}
+      </ListHold>
     </>
   );
 }

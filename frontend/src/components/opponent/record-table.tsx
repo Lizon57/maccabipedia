@@ -4,8 +4,8 @@ import { jumpTo } from "@/components/ui/links/jump";
 import { SectionCard } from "@/components/ui/section-card";
 import { DataTable, Td, Th, Tr } from "@/components/ui/table/data-table";
 import { cx } from "@/lib/cx";
+import { choiceText } from "@/lib/games-list/choice";
 import { BALANCE_COLUMNS, BALANCE_TITLE, PICK_HINT, toGamesText } from "@/lib/labels";
-import { choiceText } from "@/lib/opponent/choice";
 import type { BalanceCells, BalanceRow } from "@/lib/opponent/model";
 import { BALANCE_HEADING, GAMES_HEADING } from "@/lib/opponent/section-ids";
 import { useOpponent } from "./opponent-scope";
@@ -61,7 +61,7 @@ function PickRow({
  * chosen when nothing else is, and pressing it clears the choice. The numbers never move with
  * the choice. */
 export function RecordTable() {
-  const { model, view, rows, shown, toggle, clearRows } = useOpponent();
+  const { model, view, rows, games: listed, toggle, clearRows } = useOpponent();
   const { hasDraw } = model;
   const none = rows.length === 0;
   const text = choiceText(rows, [...view.competitions, ...view.places]);
@@ -151,9 +151,9 @@ export function RecordTable() {
           <span>
             נבחר: <b>{text}</b>
           </span>
-          {shown.length > 0 && (
+          {listed.count !== 0 && (
             <a href={`#${GAMES_HEADING}`} onClick={jumpTo(GAMES_HEADING)}>
-              {toGamesText(shown.length)}
+              {toGamesText(listed.count)}
             </a>
           )}
         </p>

@@ -112,6 +112,20 @@ class GameSummary(Model):
     )
 
 
+class ListedGame(GameSummary):
+    """A game of a page's list of games (a club's, a ground's): what its rows show and are
+    filtered by."""
+
+    season: SeasonRef
+    competition_group_id: int
+
+
+class GameList(Model):
+    """Every game of such a list, asked for when the page's first games are not enough (T116)."""
+
+    games: list[ListedGame] = Field(description="Official games, newest first.")
+
+
 class Record(Model):
     """A record over **official** games only, as the wiki counts it (D82): a season's, or Maccabi's
     against one club."""

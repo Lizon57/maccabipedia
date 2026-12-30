@@ -82,13 +82,22 @@ describe("LeaderTabs", () => {
     expect(out).not.toContain('role="tablist"');
   });
 
-  it("draws an opened card whole, in a named box", () => {
+  it("draws an opened short card whole, in a named box, with no button left", () => {
     // The open state is kept per visit and card id: ids of their own.
     keepVisit(1, "full-list|open|open-long-all-appearances", true);
     const long = render(data(12, 1), "open-long");
-    expect(long).toContain("הצג פחות");
+    expect(long).not.toContain('<button type="button" class="_button');
+    expect(long).not.toContain("הצג");
     expect(long.split("<li class=").length - 1).toBe(1 + 12);
     expect(long).toMatch(/<section[^>]*aria-label="הופעות"/);
+  });
+
+  it("draws a long opened card's first piece, each row saying its place in the whole", () => {
+    keepVisit(1, "full-list|open|open-pieces-all-appearances", true);
+    const out = render(data(120, 1), "open-pieces");
+    expect(out.split("<li class=").length - 1).toBe(1 + 50);
+    expect(out).toContain('aria-setsize="120" aria-posinset="50"');
+    expect(out).not.toContain('aria-posinset="51"');
   });
 
   it("links a player with a page and names the panel and tab", () => {

@@ -1,21 +1,20 @@
 // What the opponent page shows (T19), as data: one view per name of the club, the games as slim
 // rows of strings. The browser gets this, never the raw answer. Pure, so the page and the tests
 // share it. Strings only, no `Date`.
-import type { OpponentGame, OpponentPage, OpponentView, SeasonRecord, Sport } from "../api/types";
+import type { GameSummary, OpponentPage, OpponentView, SeasonRecord, Sport } from "../api/types";
 import { type CollectItems, collectItems } from "../collect";
 import type { CrumbItem } from "../crumbs";
-import { formatNumber, percent, scoreText, shortDate } from "../format";
+import { formatNumber, percent } from "../format";
 import { type GameCardModel, gameCardModel } from "../game-card";
+import { competitionKey, placeKey, type RowKey } from "../games-list/choice";
+import { type GameRowModel, gameRow } from "../games-list/rows";
 import {
   ALL_NAMES_LABEL,
-  decidedBy,
   gamesWord,
-  homeAwayLabel,
   MEMORY_LABEL,
   noResultText,
   OPPONENTS_WORDS,
   PLACE_LABEL,
-  resultText,
   SCORED_LABEL,
   SPORT_LABEL,
   TOTAL_ROW_LABEL,
@@ -23,7 +22,6 @@ import {
 } from "../labels";
 import { type LeadersModel, leadersModel } from "../leaders";
 import { links } from "../routes";
-import { competitionKey, placeKey, type RowKey } from "./choice";
 
 /** Starts the ids of the leaders' panels (`leaders-v0-all`). */
 export const LEADERS_PREFIX = "leaders";
@@ -69,29 +67,6 @@ export type ViewModel = {
   leaders: LeadersModel | null;
 };
 
-export type GameRowModel = {
-  id: number;
-  href: string | null;
-  /** The opponent's name at the time (the key of a name's view). */
-  name: string;
-  competition: RowKey;
-  place: RowKey | null;
-  date: string;
-  /** "3:2", or "–" with no score. */
-  score: string;
-  win: boolean;
-  decided: string | null;
-  words: string;
-  competitionName: string;
-  stage: string;
-  /** null: unknown home / away. */
-  placeLabel: string | null;
-  /** null: unknown ground. */
-  venue: string | null;
-  season: string;
-  seasonHref: string | null;
-};
-
 export type OpponentModel = {
   sport: Sport;
   h1: string;
@@ -107,7 +82,12 @@ export type OpponentModel = {
   /** The tiles' numbers (T57): a group with none is left out. */
   collect: CollectItems;
   views: ViewModel[];
+  /** The newest games of each view, newest first. */
   games: GameRowModel[];
+  /** Where the browser asks for every game; null: `games` has them all. */
+  gamesAddress: string | null;
+  /** The branch's seasons, where the rest of the games are without scripts. */
+  seasonsHref: string | null;
 };
 
 function cells(record: SeasonRecord): BalanceCells {
@@ -134,43 +114,6 @@ function facts(record: SeasonRecord, scoredLabel: string, hasDraw: boolean): Fac
   ];
 }
 
-/** The place of a game as a row key: radius joins neutral; unknown has none. */
-function placeOf(game: OpponentGame): RowKey | null {
-  switch (game.home_away) {
-    case "home":
-      return placeKey("home");
-    case "away":
-      return placeKey("away");
-    case "neutral":
-    case "radius":
-      return placeKey("neutral");
-    default:
-      return null;
-  }
-}
-
-function gameRow(game: OpponentGame, sport: Sport): GameRowModel {
-  const decided = decidedBy(game);
-  return {
-    id: game.id,
-    href: links.game(sport, game.id),
-    name: game.opponent.name,
-    competition: competitionKey(game.competition_group_id),
-    place: placeOf(game),
-    date: shortDate(game.played_on),
-    score: game.score === null ? "–" : scoreText(game.score),
-    win: game.result === "win",
-    decided,
-    words: resultText(game),
-    competitionName: game.competition.name,
-    stage: game.fixture ?? "",
-    placeLabel: homeAwayLabel(game.home_away),
-    venue: game.venue?.name ?? null,
-    season: game.season.label,
-    seasonHref: links.season(sport, game.season.slug),
-  };
-}
-
 /** Where the browser asks for everyone of a list the page sends only the first rows of (T97). */
 function leaderListAddress(
   page: OpponentPage,
@@ -189,11 +132,8 @@ function viewModel(
   scoredLabel: string,
   hasDraw: boolean,
 ): ViewModel {
-  const byId = new Map(page.games.map((game) => [game.id, game]));
-  const card = (key: string, title: string, id: number | null | undefined): MemoryCard[] => {
-    const game = id === null || id === undefined ? undefined : byId.get(id);
-    return game === undefined ? [] : [{ key, title, card: gameCardModel(game, page.sport, true) }];
-  };
+  const card = (key: string, title: string, game: GameSummary | null): MemoryCard[] =>
+    game === null ? [] : [{ key, title, card: gameCardModel(game, page.sport, true) }];
   const memory = view.memory;
   return {
     key: view.name ?? "all",
@@ -258,5 +198,10 @@ export function opponentModel(page: OpponentPage): OpponentModel {
     collect: collectItems(page.collectibles),
     views: page.views.map((view, index) => viewModel(view, index, page, scoredLabel, hasDraw)),
     games: page.games.map((game) => gameRow(game, page.sport)),
+    gamesAddress:
+      (all?.record.games ?? 0) > page.games.length
+        ? `/api/sports/${page.sport}/opponents/${page.id}/games`
+        : null,
+    seasonsHref: links.sportsSeasons({ sport: page.sport }),
   };
 }

@@ -23,7 +23,7 @@ The reader sees a banner of team photos, the `<h1>`, three branch buttons (footb
 - On top, "שיאני התארים", the same block as in the trophy cabinet (`titles.md`); the competition tabs do not touch it.
 - All time, official games. Football: goals, appearances, assists, yellow cards; basketball: points, appearances, assists, rebounds; volleyball: points, appearances.
 - **By the player page's rules** (`Totals`, the half rule, "–", `*`), not the season page's: the season rule would rank 277 basketball players for assists, the page's knows 271. A number here equals the one on his page.
-- **The cards are the season's and the opponent's block** (`ui/leaders/leader-tabs`; owner, 2026-12-28: one block for one thing, only the data differs): one row of competition tabs for all the cards, a row to swipe on a phone, four beside each other on the desktop. `lib/players/leaders.ts` turns the API's lists into its model. A super cup counts in "רשמיים" only; a kind with no players has no tab. The `*` footnote shows only while a `*` is on screen.
+- **The cards are the season's and the opponent's block** (`ui/leaders/leader-tabs`; owner, 2026-12-28: one block for one thing, only the data differs): one row of competition tabs for all the cards, a row to swipe on a phone, four beside each other on the desktop. `lib/players/leaders.ts` turns the API's lists into its model. "הצג הכל" and long lists: as in `season.md` (D207, D208). A super cup counts in "רשמיים" only; a kind with no players has no tab. The `*` footnote shows only while a `*` is on screen.
 
 ## All players
 

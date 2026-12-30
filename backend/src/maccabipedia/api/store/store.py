@@ -5,6 +5,7 @@ from pathlib import Path
 
 from maccabipedia.api.pages import game, opponent, player, players, season, site, titles, venue
 from maccabipedia.api.parts.facts import SportFacts
+from maccabipedia.api.schemas.common import GameList
 from maccabipedia.api.schemas.game import GameDetail
 from maccabipedia.api.schemas.leaders import LeaderFull, LeaderKindName
 from maccabipedia.api.schemas.opponent import OpponentList, OpponentPage
@@ -66,6 +67,10 @@ class Store:
     def opponent(self, sport: Sport, opponent_id: int) -> OpponentPage | None:
         rows = self.model.opponent_rows(sport, opponent_id)
         return None if rows is None else opponent.build_opponent(rows)
+
+    def opponent_games(self, sport: Sport, opponent_id: int) -> GameList | None:
+        rows = self.model.opponent_rows(sport, opponent_id)
+        return None if rows is None else opponent.build_games(rows)
 
     def opponent_leaders(
         self,

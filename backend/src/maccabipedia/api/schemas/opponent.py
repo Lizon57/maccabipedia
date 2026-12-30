@@ -7,10 +7,10 @@ from maccabipedia.api.schemas.common import (
     Collectibles,
     GamesRow,
     GameSummary,
+    ListedGame,
     Model,
     PlaceName,
     Record,
-    SeasonRef,
 )
 from maccabipedia.api.schemas.leaders import Leaders
 from maccabipedia.domain.enums import Sport
@@ -30,17 +30,17 @@ class PlaceRecord(Model):
 
 
 class MemoryGames(Model):
-    """The games worth remembering, as game IDs; each is null when the view has none."""
+    """The games worth remembering; each is null when the view has none."""
 
-    biggest_win: int | None = Field(
+    biggest_win: GameSummary | None = Field(
         description="By margin, then Maccabi's score, then the latest. No awarded game, no "
         "unknown score; a win on penalties has no margin. Null with no such win."
     )
-    biggest_loss: int | None = Field(
+    biggest_loss: GameSummary | None = Field(
         description="By margin, then the opponent's score, then the latest; same exclusions."
     )
-    first: int
-    last: int
+    first: GameSummary
+    last: GameSummary
 
 
 class OpponentView(Model):
@@ -63,11 +63,6 @@ class OpponentView(Model):
     )
 
 
-class OpponentGame(GameSummary):
-    season: SeasonRef
-    competition_group_id: int
-
-
 class OpponentPage(Model):
     sport: Sport
     id: int = Field(description="The club's group ID.")
@@ -80,7 +75,11 @@ class OpponentPage(Model):
         "names, friendlies included: only items tagged with one of its games; 0 when none."
     )
     views: list[OpponentView]
-    games: list[OpponentGame] = Field(description="Official games, newest first.")
+    games: list[ListedGame] = Field(
+        description="The 10 newest official games of each view, joined, newest first; "
+        "`views[0].record.games` is the club's total, and "
+        "`GET /api/sports/{sport}/opponents/{id}/games` answers with all of them."
+    )
 
 
 class OpponentRow(GamesRow):

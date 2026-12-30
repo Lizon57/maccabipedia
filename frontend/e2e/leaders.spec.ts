@@ -72,10 +72,10 @@ test.describe("the season leaders", () => {
     await expect(card(page, "אסיסטים")).toContainText("לפי 8 משחקים מתוך 10");
   });
 
-  test("seven rows, and 'הצג הכל' only turns the scroll on: the card keeps its size, the focus its button", async ({
+  test("seven rows, and 'הצג הכל' is one way: the card keeps its height, the focus goes to the box", async ({
     page,
   }) => {
-    for (const width of [390, 768, 1280]) {
+    for (const width of [320, 390, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       await open(page, SAMPLE.newest);
       const appearances = card(page, "הופעות");
@@ -83,14 +83,12 @@ test.describe("the season leaders", () => {
       await expect(rows).toHaveCount(7);
       const height = async () => (await appearances.boundingBox())?.height ?? 0;
       const closed = await height();
-      const button = appearances.getByRole("button", { name: "הצג הכל, הופעות" });
-      await button.click();
+      // From the keyboard: the button goes away and the box takes the focus.
+      await appearances.getByRole("button", { name: "הצג הכל, הופעות" }).press("Enter");
       await expect(rows).toHaveCount(34);
-      expect(Math.abs((await height()) - closed)).toBeLessThanOrEqual(1);
-      await expect(appearances.getByRole("button", { name: "הצג פחות, הופעות" })).toBeFocused();
-      await page.keyboard.press("Enter");
-      await expect(rows).toHaveCount(7);
-      await expect(button).toBeFocused();
+      expect(Math.abs((await height()) - closed), `at ${width}`).toBeLessThanOrEqual(1);
+      await expect(appearances.getByRole("button")).toHaveCount(0);
+      await expect(appearances.getByRole("region", { name: "הופעות" })).toBeFocused();
     }
     // Seven rows or fewer: nothing to open
     await open(page, SEASON);
@@ -109,9 +107,7 @@ test.describe("the season leaders", () => {
     await expect(tab(page, "בינלאומי")).toHaveAttribute("aria-selected", "true");
   });
 
-  test("a long open list scrolls in a named box, the button under it, and asks for nothing", async ({
-    page,
-  }) => {
+  test("a long open list scrolls in a named box, and asks for nothing", async ({ page }) => {
     const asked: string[] = [];
     page.on("request", (request) => {
       if (request.url().includes("/api/")) asked.push(request.url());
@@ -126,13 +122,8 @@ test.describe("the season leaders", () => {
       full: element.scrollHeight,
     }));
     expect(facts.full).toBeGreaterThan(facts.height);
-    expect(facts.height).toBeLessThanOrEqual(7 * 45 + 1);
-    const less = appearances.getByRole("button", { name: /^הצג פחות/ });
-    await expect(less).toBeInViewport();
-    const boxBottom = (await box.boundingBox()) ?? { y: 0, height: 0 };
-    expect((await less.boundingBox())?.y ?? 0).toBeGreaterThanOrEqual(
-      boxBottom.y + boxBottom.height - 1,
-    );
+    // The seven rows' room and the button's
+    expect(facts.height).toBeLessThanOrEqual(8 * 45);
     // A fade with an arrow says that there is more below, takes no room and no press
     const more = box.locator(":scope > span");
     await expect(more).toHaveCSS("opacity", "1");
@@ -151,10 +142,6 @@ test.describe("the season leaders", () => {
     await page.goBack();
     await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
     await expect.poll(() => box.evaluate((element) => element.scrollTop)).toBeGreaterThan(400);
-    // Closed and opened again it starts at the top
-    await less.click();
-    await appearances.getByRole("button", { name: /^הצג הכל/ }).click();
-    expect(await box.evaluate((element) => element.scrollTop)).toBe(0);
     expect(asked).toEqual([]);
   });
 

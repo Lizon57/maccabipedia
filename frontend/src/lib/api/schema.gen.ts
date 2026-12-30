@@ -172,6 +172,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sports/{sport}/opponents/{opponent_id}/games": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Opponent Games */
+        get: operations["get_opponent_games"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sports/{sport}/opponents/{opponent_id}/leaders/{kind}/{stat}": {
         parameters: {
             query?: never;
@@ -740,6 +757,17 @@ export interface components {
             season: components["schemas"]["SeasonRef"];
             opponent: components["schemas"]["TeamRef"];
         };
+        /**
+         * GameList
+         * @description Every game of such a list, asked for when the page's first games are not enough (T116).
+         */
+        GameList: {
+            /**
+             * Games
+             * @description Official games, newest first.
+             */
+            games: components["schemas"]["ListedGame"][];
+        };
         /** GameSummary */
         GameSummary: {
             /** Id */
@@ -911,6 +939,47 @@ export interface components {
              */
             kinds: components["schemas"]["LeaderKind"][];
         };
+        /**
+         * ListedGame
+         * @description A game of a page's list of games (a club's, a ground's): what its rows show and are
+         *     filtered by.
+         */
+        ListedGame: {
+            /** Id */
+            id: number;
+            /**
+             * Played On
+             * Format: date
+             */
+            played_on: string;
+            /** Kickoff */
+            kickoff: string | null;
+            competition: components["schemas"]["CompetitionRef"];
+            /** Fixture */
+            fixture: string | null;
+            opponent: components["schemas"]["TeamRef"];
+            /**
+             * Home Away
+             * @description Null when the wiki leaves it blank.
+             */
+            home_away: ("home" | "away" | "neutral" | "radius") | null;
+            venue: components["schemas"]["VenueRef"] | null;
+            score: components["schemas"]["Score"] | null;
+            /** Result */
+            result: ("win" | "draw" | "loss") | null;
+            /** Awarded */
+            awarded: ("win" | "loss") | null;
+            /** Penalties */
+            penalties: ("won" | "lost") | null;
+            /**
+             * Title
+             * @description The title this game won, as the wiki marks it (also when drawn or lost); null for any other game.
+             */
+            title: ("championship" | "promotion" | "trophy") | null;
+            season: components["schemas"]["SeasonRef"];
+            /** Competition Group Id */
+            competition_group_id: number;
+        };
         /** LyricLine */
         LyricLine: {
             /** Runs */
@@ -936,23 +1005,15 @@ export interface components {
         };
         /**
          * MemoryGames
-         * @description The games worth remembering, as game IDs; each is null when the view has none.
+         * @description The games worth remembering; each is null when the view has none.
          */
         MemoryGames: {
-            /**
-             * Biggest Win
-             * @description By margin, then Maccabi's score, then the latest. No awarded game, no unknown score; a win on penalties has no margin. Null with no such win.
-             */
-            biggest_win: number | null;
-            /**
-             * Biggest Loss
-             * @description By margin, then the opponent's score, then the latest; same exclusions.
-             */
-            biggest_loss: number | null;
-            /** First */
-            first: number;
-            /** Last */
-            last: number;
+            /** @description By margin, then Maccabi's score, then the latest. No awarded game, no unknown score; a win on penalties has no margin. Null with no such win. */
+            biggest_win: components["schemas"]["GameSummary"] | null;
+            /** @description By margin, then the opponent's score, then the latest; same exclusions. */
+            biggest_loss: components["schemas"]["GameSummary"] | null;
+            first: components["schemas"]["GameSummary"];
+            last: components["schemas"]["GameSummary"];
         };
         /**
          * Menu
@@ -1020,43 +1081,6 @@ export interface components {
              */
             numbers: components["schemas"]["SeasonNumber"][];
         };
-        /** OpponentGame */
-        OpponentGame: {
-            /** Id */
-            id: number;
-            /**
-             * Played On
-             * Format: date
-             */
-            played_on: string;
-            /** Kickoff */
-            kickoff: string | null;
-            competition: components["schemas"]["CompetitionRef"];
-            /** Fixture */
-            fixture: string | null;
-            opponent: components["schemas"]["TeamRef"];
-            /**
-             * Home Away
-             * @description Null when the wiki leaves it blank.
-             */
-            home_away: ("home" | "away" | "neutral" | "radius") | null;
-            venue: components["schemas"]["VenueRef"] | null;
-            score: components["schemas"]["Score"] | null;
-            /** Result */
-            result: ("win" | "draw" | "loss") | null;
-            /** Awarded */
-            awarded: ("win" | "loss") | null;
-            /** Penalties */
-            penalties: ("won" | "lost") | null;
-            /**
-             * Title
-             * @description The title this game won, as the wiki marks it (also when drawn or lost); null for any other game.
-             */
-            title: ("championship" | "promotion" | "trophy") | null;
-            season: components["schemas"]["SeasonRef"];
-            /** Competition Group Id */
-            competition_group_id: number;
-        };
         /** OpponentList */
         OpponentList: {
             sport: components["schemas"]["Sport"];
@@ -1090,9 +1114,9 @@ export interface components {
             views: components["schemas"]["OpponentView"][];
             /**
              * Games
-             * @description Official games, newest first.
+             * @description The 10 newest official games of each view, joined, newest first; `views[0].record.games` is the club's total, and `GET /api/sports/{sport}/opponents/{id}/games` answers with all of them.
              */
-            games: components["schemas"]["OpponentGame"][];
+            games: components["schemas"]["ListedGame"][];
         };
         /**
          * OpponentRow
@@ -2944,6 +2968,38 @@ export interface operations {
             };
         };
     };
+    get_opponent_games: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sport: components["schemas"]["Sport"];
+                opponent_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameList"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     get_opponent_leaders: {
         parameters: {
             query?: {
@@ -3293,4 +3349,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "1b003aa242b7d66dae885c611687b71b26ea4b47b6153963c494e07a33d7154d";
+export const OPENAPI_SHA256 = "6110c321648e403abac97fd81a65c5cf9fd8e5a459b03ccd65c0514a80be7ea9";

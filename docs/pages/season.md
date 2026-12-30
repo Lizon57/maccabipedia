@@ -61,7 +61,7 @@ After the tables: a card per stat, tabs by kind, official games only; shared wit
 
 - **Unknown is not zero:** a list with no recorded game is left out and a note names it; a partly recorded one says "לפי X משחקים מתוך Y". Nothing recorded at all: no section.
 - **Ties share a place;** every row in place 1 is yellow.
-- **7 rows, then "הצג הכל"** (D182): a scroll inside the card, which keeps its size. Back keeps it open and in place; closing forgets the place. A fade with an arrow over the last row says there is more, gone at the end.
+- **7 rows, then "הצג הכל"** (D182): one way (D207), a scroll inside the card, which keeps its height; a long list is drawn in pieces (D208). Back keeps it open and in place. A fade with an arrow over the last row says there is more, gone at the end.
 - **Not enough data (D153):** a list recorded in under 80% of the kind's games is not ranked; a muted line names it ("אין מספיק נתונים לדירוג"). Not the player page's rule (half, D115).
 
 ## Data rules
