@@ -293,20 +293,49 @@ test.describe("the header on a phone", () => {
     await expect.poll(async () => (await drawn()).line).toBe("0px 50px");
   });
 
-  test("the drawer opens the current section, else the first, with no sideways scroll", async ({
+  test("the open menu shows every section at once, on one screen, with 44px rows and balls in line", async ({
     page,
   }) => {
-    for (const [address, section] of [
-      [SAMPLE.newest, "maccabi"],
-      [await SAMPLE.fullGame(), "games"],
-      ["/", "maccabi"],
-    ] as const) {
-      await open(page, address);
-      await page.getByRole("button", { name: "פתיחת התפריט" }).click();
-      await expect(page.locator("header details[open]")).toHaveAttribute("data-section", section);
-      expect(await sideways(page), address).toBe(0);
-      await page.keyboard.press("Escape");
+    await open(page, await SAMPLE.fullGame());
+    await page.getByRole("button", { name: "פתיחת התפריט" }).click();
+    const nav = page.getByRole("navigation", { name: "תפריט ראשי" });
+    for (const name of ["עונות", "מתקנים", "יריבות", "תארים", "שחקנים", "שירים"]) {
+      const row = nav.getByRole("listitem").filter({ has: page.getByText(name, { exact: true }) });
+      await expect(row.getByRole("link")).toHaveCount(4); // the name and three balls
+      for (const link of await row.getByRole("link").all()) {
+        const box = await link.boundingBox();
+        expect(box?.height, name).toBeGreaterThanOrEqual(44);
+        expect(box?.width, name).toBeGreaterThanOrEqual(44);
+      }
     }
+    await expect(nav.getByText(/^בקרוב: .*חיפוש משחק/)).toBeVisible();
+    // One column per branch down the whole menu, and nothing to fold.
+    const starts = await nav
+      .getByRole("link", { name: /, כדורסל$/ })
+      .evaluateAll((balls) => balls.map((ball) => Math.round(ball.getBoundingClientRect().left)));
+    expect(starts).toHaveLength(6);
+    expect(new Set(starts).size).toBe(1);
+    await expect(nav.locator("summary:visible")).toHaveCount(0);
+    const { scrollHeight, clientHeight } = await nav.evaluate((element) => ({
+      scrollHeight: element.scrollHeight,
+      clientHeight: element.clientHeight,
+    }));
+    expect(scrollHeight).toBeLessThanOrEqual(clientHeight);
+    expect(await sideways(page)).toBe(0);
+    expect(await axeViolations(page, UNBUILT_ENTRIES)).toEqual([]);
+  });
+
+  test("a link of the open menu changes the page without a new load, and closes the menu", async ({
+    page,
+  }) => {
+    await open(page, SAMPLE.newest);
+    await page.evaluate(() => Object.assign(window, { sameLoad: true }));
+    await page.getByRole("button", { name: "פתיחת התפריט" }).click();
+    await page.getByRole("link", { name: "שחקנים, כדורסל" }).click();
+    await expect(page).toHaveURL(/\/players\?sport=basketball$/);
+    await expect(page.getByRole("button", { name: "פתיחת התפריט" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "שחקנים, כדורסל" })).toBeHidden();
+    expect(await page.evaluate(() => "sameLoad" in window)).toBe(true);
   });
 
   test("Tab and Shift+Tab stay in the open menu, never reaching the page behind", async ({

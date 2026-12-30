@@ -72,7 +72,7 @@ export const WEIGHT_KB = {
   song: 192,
   season: 205, // 200.2: the squad's and leaders' lists are drawn from small data, 2.6 KB less HTML (T150)
   game: 194,
-  opponent: 199,
+  opponent: 201, // 199.1: the phone menu opens whole, some 0.6 KB on every page (T154)
   player: 193,
   players: 196,
   playersLeaders: 196,

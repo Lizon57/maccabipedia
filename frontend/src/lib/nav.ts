@@ -145,6 +145,40 @@ export function buildMenu(): MenuModel {
   return { beforeSymbol: [maccabi, people, fans], afterSymbol: [games, media] };
 }
 
+/** A section of the phone's open menu: the lines of the built pages, the names of the others. */
+export type BoardSection =
+  | {
+      kind: "panel";
+      id: SectionId;
+      label: string;
+      built: readonly MenuEntry[];
+      soon: readonly string[];
+    }
+  | Extract<MenuItem, { kind: "plain" }>;
+
+/** The phone's open menu: all the sections in the menu's order, and the ball columns they share,
+ * only the branches with a page. */
+export function boardOf(menu: MenuModel): {
+  sections: readonly BoardSection[];
+  columns: readonly Branch[];
+} {
+  const sections = [...menu.beforeSymbol, ...menu.afterSymbol].map((item): BoardSection => {
+    if (item.kind === "plain") return item;
+    const { kind, id, label, entries } = item;
+    const isBuilt = (entry: MenuEntry) =>
+      entry.href !== null || entry.branches.some((ball) => ball.href !== null);
+    const soon = entries.filter((entry) => !isBuilt(entry)).map((entry) => entry.label);
+    return { kind, id, label, built: entries.filter(isBuilt), soon };
+  });
+  const balls = sections.flatMap((section) =>
+    section.kind === "panel" ? section.built.flatMap((entry) => entry.branches) : [],
+  );
+  const columns = BRANCHES.filter((branch) =>
+    balls.some((ball) => ball.branch === branch && ball.href !== null),
+  );
+  return { sections, columns };
+}
+
 // Each section's pages, by path; a section adds its pattern when its first page is built.
 const SECTION_PATHS: readonly (readonly [RegExp, SectionId])[] = [
   // A game page: /<sport>/games/<id>.

@@ -605,6 +605,9 @@ test.describe("the menu", () => {
     await open(page, "/");
     await page.getByRole("button", { name: "פתיחת התפריט" }).click();
     const nav = page.getByRole("navigation", { name: "תפריט ראשי" });
-    await expect(nav.locator(`a[href="${paths.cabinet("basketball")}"]`)).toBeVisible();
+    await expect(nav.getByRole("link", { name: "תארים, כדורסל" })).toHaveAttribute(
+      "href",
+      paths.cabinet("basketball"),
+    );
   });
 });

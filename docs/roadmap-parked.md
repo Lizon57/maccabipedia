@@ -25,7 +25,7 @@ Candidates outside the open list of `roadmap.md`, in order: the first return whe
 21. **T136 Postgres store** (tech, should, L): along `docs/planning/schema/`, passing the store contract tests (D65, D134); waits until something needs it (D101).
 22. **T14 Old wiki URL resolver (`/api/resolve`)** (tech, should, S): a wiki page title to the new URL, for one 301 per old page (D16); near launch.
 23. **T16 Site footer (פוטר)** (product, nice, S): the footer approved in T06 (`tasks/done/T06-site-shell.md`).
-24. **T137 Sports filter** (product, nice, M): header chips as toggles that shape the menus. Owner: drop it (D157)?
+24. **T137 Sports filter** (product, nice, M): header chips as toggles that shape the menus, with the branch marked in the phone menu (T154). The owner wants it (2026-12-30).
 25. **T138 Site search** (product, should, L): turns on the header search.
 26. **T139 Shell emphasis font** (product, nice, S): for the header and menu, the owner's choice (D73).
 27. **T109 A title added to or taken from one player (תיקון תואר לשחקן)** (product, should, S): an editor corrects who won a title. Waits for content editing on the new site.

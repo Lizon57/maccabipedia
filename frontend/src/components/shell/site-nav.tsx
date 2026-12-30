@@ -2,13 +2,13 @@
 
 import { usePathname } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
-import { BRANCH_ICON } from "@/components/ui/branch-icons";
 import { MaybeLink } from "@/components/ui/links/maybe-link";
-import { SiteLink } from "@/components/ui/links/site-link";
 import { cx } from "@/lib/cx";
-import type { Branch, MenuEntry, MenuItem, MenuModel } from "@/lib/nav";
-import { BRANCH_LABEL, sectionForPath } from "@/lib/nav";
+import type { MenuItem, MenuModel } from "@/lib/nav";
+import { sectionForPath } from "@/lib/nav";
 import { ChevronIcon, CloseIcon, MenuIcon } from "./icons";
+import { MenuBoard } from "./menu-board";
+import { MenuRow } from "./menu-row";
 import styles from "./site-nav.module.css";
 import { useDimTop } from "./use-dim-top";
 import { useDrawerPage } from "./use-drawer-page";
@@ -22,33 +22,6 @@ import {
 import { useScrollLock } from "./use-scroll-lock";
 
 const NAV_ID = "site-nav";
-
-/** One ball of a row: a link to that branch, or grey and hidden from screen readers while its page
- * is not built (the grey name says "(בקרוב)" once). The link is named by the item and the branch,
- * as no branch title stands above the columns. */
-function Ball({ entry, branch }: { entry: MenuEntry; branch: Branch }) {
-  const Icon = BRANCH_ICON[branch];
-  const ball = entry.branches.find((candidate) => candidate.branch === branch);
-  if (ball === undefined) return <span className={styles.ball} aria-hidden="true" />;
-  if (ball.href === null) {
-    return (
-      <span className={styles.ball} aria-hidden="true">
-        <Icon size={24} />
-      </span>
-    );
-  }
-  const name = `${entry.label}, ${BRANCH_LABEL[branch]}`;
-  return (
-    <SiteLink
-      href={ball.href}
-      className={cx(styles.ball, styles["ball-link"])}
-      aria-label={name}
-      title={name}
-    >
-      <Icon size={24} />
-    </SiteLink>
-  );
-}
 
 function Entry({
   item,
@@ -71,7 +44,7 @@ function Entry({
   return (
     <li>
       {/* Native disclosure: click and keyboard, one open at a time (shared name), no JS needed. */}
-      <details name={NAV_ID} className={styles.item} data-section={item.id} onToggle={onToggle}>
+      <details name={NAV_ID} className={styles.item} onToggle={onToggle}>
         <summary
           className={cx(styles.summary, current ? styles.current : "")}
           aria-current={current ? "true" : undefined}
@@ -84,14 +57,7 @@ function Entry({
         <div className={styles.panel}>
           <ul className={styles.entries}>
             {item.entries.map((entry) => (
-              <li key={entry.label} className={styles.entry}>
-                <MaybeLink href={entry.href} className={styles.name}>
-                  <bdi>{entry.label}</bdi>
-                </MaybeLink>
-                {item.columns.map((branch) => (
-                  <Ball key={branch} entry={entry} branch={branch} />
-                ))}
-              </li>
+              <MenuRow key={entry.label} entry={entry} columns={item.columns} />
             ))}
           </ul>
         </div>
@@ -112,6 +78,9 @@ export function SiteNav({
   const pathname = usePathname();
   const currentSection = sectionForPath(pathname);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  // Drawn at the first opening, so a page does not carry the menu twice; then kept, hidden while
+  // closed: a pressed link must stay in the page until its click is over.
+  const [boardDrawn, setBoardDrawn] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -121,6 +90,11 @@ export function SiteNav({
       (details as HTMLDetailsElement).open = false;
     }
   }, []);
+
+  const openDrawer = () => {
+    setBoardDrawn(true);
+    setDrawerOpen(true);
+  };
 
   const closeDrawer = useCallback((returnFocus: boolean) => {
     setDrawerOpen(false);
@@ -134,7 +108,7 @@ export function SiteNav({
   useScrollLock(panelOpen);
   useCloseOnEscape(navRef, panelOpen, drawerOpen, closeDrawer);
   useCloseOnOutsidePress(panelOpen, drawerOpen, closePanels);
-  useDrawerPage(navRef, drawerOpen, currentSection);
+  useDrawerPage(navRef, drawerOpen);
 
   const syncPanelOpen = () => setPanelOpen(navRef.current?.querySelector("details[open]") != null);
 
@@ -157,7 +131,7 @@ export function SiteNav({
         aria-expanded={drawerOpen}
         aria-controls={NAV_ID}
         aria-label={drawerOpen ? "סגירת התפריט" : "פתיחת התפריט"}
-        onClick={() => (drawerOpen ? closeDrawer(true) : setDrawerOpen(true))}
+        onClick={() => (drawerOpen ? closeDrawer(true) : openDrawer())}
       >
         {drawerOpen ? <CloseIcon /> : <MenuIcon />}
       </button>
@@ -168,6 +142,7 @@ export function SiteNav({
         className={cx(styles.nav, navClassName)}
         data-open={drawerOpen}
       >
+        {boardDrawn ? <MenuBoard menu={menu} hidden={!drawerOpen} /> : null}
         <ul className={cx(styles.side, styles.before)}>{renderItems(menu.beforeSymbol)}</ul>
         <div className={styles.gap} aria-hidden="true" />
         <ul className={styles.side}>{renderItems(menu.afterSymbol)}</ul>

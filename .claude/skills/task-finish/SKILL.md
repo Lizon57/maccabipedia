@@ -37,7 +37,7 @@ the work (a junior through the tech lead, docs through the docs maintainer).
   only docs changed. A page that must grow past its limit raises it in
   `frontend/scripts/page-limits.mjs`, with the reason in the task.
 - **Working tree** (`git status --short --untracked-files=all`): every change belongs to
-  the task. No temp files, scratch scripts, stray folders, caches outside `.gitignore`, or
+  the task, or is a wide review's (`docs/roadmap*.md`, `docs/roadmap/`). No temp files, scratch scripts, stray folders, caches outside `.gitignore`, or
   files written outside the repo by the task's runs. Remove what the session itself
   created; ask the user before removing anything else.
 - **Docs are current:** search `docs/`, `CLAUDE.md`, `README.md` and `.claude/`
@@ -62,6 +62,9 @@ the whole code base, not just this task:
 
 Each finding becomes a tech task proposal for step 4, a decision, or is dropped with a
 reason; nothing is fixed outside a task. Update the roadmap's health review line to this task's ID and date.
+
+**Wide review (every 25 finished tasks):** add this commit's tasks to the count in the `Wide review` line of `docs/roadmap.md`. At 25 or more say so in the
+report, and run the `wide-review` skill after it (after the push, when there is one); it never holds the task.
 
 ## 4. Refill and prioritise the roadmap (only at 7 open or fewer)
 
@@ -99,8 +102,8 @@ Short:
 Before the report, once steps 1 to 4 are done and every file is final:
 
 1. **Stop, do not push,** and say why, if the gate failed, a doc is over its limit, a box or an
-   approval is missing, a file in the tree is not the task's, or a question waits for the user.
-2. Stage the task's files by name, commit with the suggested message, push to `main`. A
+   approval is missing, a file in the tree is not the task's (or a wide review's, step 2), or a question waits for the user.
+2. Stage the task's files (and a wide review's, step 2) by name, commit with the suggested message, push to `main`. A
    rejected push is reported, never forced.
 3. Wait for the GitHub runs of that commit and report them; a failure is told, not fixed
    unasked.

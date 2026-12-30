@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { SeasonRef } from "./api/types";
 import {
   type Branch,
+  boardOf,
   buildMenu,
   type LatestSeasons,
   type MenuModel,
@@ -301,5 +302,50 @@ describe("wayOnLinks (the 404)", () => {
   it("has the portals alone when the seasons could not be had", () => {
     const rows = wayOnLinks(EMPTY).map((row) => row.map((link) => link.href));
     expect(rows).toEqual([["/seasons", "/opponents", "/venues", "/players", "/songs", "/titles"]]);
+  });
+});
+
+describe("boardOf, the phone's open menu", () => {
+  const entryOf = (
+    label: string,
+    href: string | null,
+    balls: readonly [Branch, string | null][],
+  ) => ({
+    label,
+    href,
+    branches: balls.map(([branch, ball]) => ({ branch, href: ball })),
+  });
+
+  it("keeps every item of the menu, once, in its order: a line when built, else a name", () => {
+    const menu = buildMenu();
+    const { sections } = boardOf(menu);
+    expect(sections.map((section) => section.label)).toEqual(items(menu).map((i) => i.label));
+    for (const [i, section] of sections.entries()) {
+      const item = items(menu)[i];
+      if (section.kind !== "panel" || item?.kind !== "panel") continue;
+      const isSoon = (label: string) => section.soon.includes(label);
+      expect(section.built).toEqual(item.entries.filter((e) => !isSoon(e.label)));
+      expect(section.built.length + section.soon.length).toBe(item.entries.length);
+      expect(section.built.every((e) => e.href !== null)).toBe(true);
+      expect(section.soon.every((label) => entry(menu, label).href === null)).toBe(true);
+    }
+  });
+
+  it("gives a line to an item with one branch built or with none on the wiki, and a column only to a built branch", () => {
+    const entries = [
+      entryOf("א", null, [
+        ["football", null],
+        ["basketball", "/b"],
+        ["handball", null],
+      ]),
+      entryOf("ב", null, [["volleyball", null]]),
+      entryOf("ג", "/c", []),
+    ];
+    const panel = { kind: "panel", id: "games", label: "משחקים", entries, columns: [] } as const;
+    const { sections, columns } = boardOf({ beforeSymbol: [], afterSymbol: [panel] });
+    expect(sections).toEqual([
+      { kind: "panel", id: "games", label: "משחקים", built: [entries[0], entries[2]], soon: ["ב"] },
+    ]);
+    expect(columns).toEqual(["basketball"]);
   });
 });

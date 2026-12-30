@@ -8,7 +8,7 @@ The index: open only the doc you need. The rules for writing one: `.claude/rules
 |---|---|
 | `roadmap.md` | The open tasks and the last done ones |
 | `roadmap-parked.md` | Tasks waiting their turn, in order, one line each |
-| `roadmap/T<nn>.md` | A task's notes: measured facts, the owner's answers, what it waits for. Read only the picked task's. Also `owner-wiki.md` (what the owner fixes on the wiki) and `dropped.md` (left by health reviews) |
+| `roadmap/T<nn>.md` | A task's notes: measured facts, the owner's answers, what it waits for. Read only the picked task's. Also `owner-wiki.md` (what the owner fixes on the wiki) and `dropped.md` (left by health reviews), `declined.md` (the owner's no) |
 | `tasks/` | The open task files and the templates; `slowed.md`, a line per finished task. `tasks/done/` is history |
 | `pages/` | What each page shows and why, and its data rules, a file per page |
 
