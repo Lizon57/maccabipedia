@@ -58,9 +58,9 @@ describe("the collectible tiles", () => {
     expect(tile({ count: 3 })).not.toContain("<a ");
   });
 
-  it("show the total of the numbers shown: a sum, one item, 1,000 and over, and none with none", () => {
+  it("totalInBar: the total of the numbers shown, a sum, one item, 1,000 and over, and none with none", () => {
     const render = (items: CollectItems) =>
-      renderToStaticMarkup(createElement(CollectTiles, { id: "x", items }));
+      renderToStaticMarkup(createElement(CollectTiles, { id: "x", totalInBar: true, items }));
     const bar = (html: string) => (html.match(/<h2[\s\S]*?<\/h2>[\s\S]*?<\/div>/) ?? [""])[0];
     const three = { poster: { count: 1 }, ticket: { count: 46 }, program: { count: 128 } };
     expect(bar(render(three))).toContain("175 פריטים"); // 1 + 46 + 128: the scarf has no number
@@ -73,7 +73,7 @@ describe("the collectible tiles", () => {
     expect(bar(render({ ticket: { count: 0 } }))).not.toContain("פריטים"); // a 0 is not a number shown
   });
 
-  it("fold: the bar folds (its id kept) and the total is not shown while open", () => {
+  it("without totalInBar the total is not shown while open", () => {
     const four = {
       poster: { count: 1 },
       ticket: { count: 46 },
@@ -81,7 +81,7 @@ describe("the collectible tiles", () => {
       scarf: { count: 0 },
     };
     const out = renderToStaticMarkup(
-      createElement(CollectTiles, { id: "collect-heading", fold: true, items: four }),
+      createElement(CollectTiles, { id: "collect-heading", items: four }),
     );
     expect(out).toContain('id="collect-heading"');
     expect(out).toContain("_upright_"); // the fold's plus and minus

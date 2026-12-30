@@ -12,7 +12,7 @@ import styles from "./season-games.module.css";
 /** "משחקים": the season's official games under a title bar, in a tab per kind of competition. A
  * season with one kind has no tab list; with scripting off every kind shows, one after another.
  * The bar folds and shows the count of all its games while closed. `noGames`: the season has no
- * game at all (not even an unofficial one), and says so under a plain bar (nothing to fold). A season
+ * game at all (not even an unofficial one), and says so under the same bar. A season
  * with only unofficial games shows nothing, as before. */
 export function SeasonGames({
   kinds,
@@ -39,7 +39,7 @@ export function SeasonGames({
       id={GAMES_HEADING}
       title={GAMES_TITLE}
       legend={edgeLegend(kinds.flatMap((kind) => kind.groups.flatMap((group) => group.cards)))}
-      fold={{ count: gamesText(gamesCount(kinds)) }}
+      count={gamesText(gamesCount(kinds))}
     >
       <div className={styles.panels}>
         <GamesPanels kinds={packGames(kinds, gamesText)} sport={sport} notes={notes} />

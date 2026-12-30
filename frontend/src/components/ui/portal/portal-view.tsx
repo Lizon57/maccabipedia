@@ -36,6 +36,7 @@ export function PortalView({ model, children }: { model: PortalModel; children?:
           <SectionCard
             id="all"
             title={words.list}
+            fold={false}
             legend={cards.length === 0 ? [] : [resultLegend(model)]}
             note={model.total}
           >

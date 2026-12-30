@@ -1,4 +1,4 @@
-import { SectionCard } from "@/components/ui/section-card";
+import { SectionCard, type SectionFolds } from "@/components/ui/section-card";
 import type { VideoModel } from "@/lib/song/model";
 import { VideoCard } from "./video-card";
 import styles from "./videos.module.css";
@@ -25,10 +25,16 @@ export function VideoList({ videos }: { videos: readonly VideoModel[] }) {
 }
 
 /** "ביצועים": a song with no video has no section. */
-export function VideosSection({ videos }: { videos: readonly VideoModel[] }) {
+export function VideosSection({
+  videos,
+  fold,
+}: {
+  videos: readonly VideoModel[];
+  fold: SectionFolds;
+}) {
   if (videos.length === 0) return null;
   return (
-    <SectionCard id={VIDEOS_ID} title="ביצועים">
+    <SectionCard id={VIDEOS_ID} title="ביצועים" fold={fold}>
       <VideoList videos={videos} />
     </SectionCard>
   );

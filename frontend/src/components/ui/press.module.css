@@ -26,7 +26,7 @@
 
 /* Only what can be pressed, and a box only while its own link or button is: not where the
    finger is beside it, and not on a note's number or a title that opens its legend, which have the
-   tint of `globals.css`. */
+   tint of `globals.css`, nor on a control on a bar that folds (`data-own-press`). */
 .press :is([data-note], [aria-haspopup]) {
   -webkit-tap-highlight-color: var(--color-press);
 }
@@ -36,7 +36,7 @@
     a,
     button,
     summary,
-    :has(:is(a, button):active:not([data-note], [aria-haspopup]))
+    :has(:is(a, button):active:not([data-note], [aria-haspopup], [data-own-press] *))
   ):active:not(:disabled, [aria-disabled="true"]) {
     filter: brightness(0.94);
     scale: var(--sink);

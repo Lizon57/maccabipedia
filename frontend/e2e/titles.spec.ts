@@ -540,11 +540,11 @@ test.describe("a cabinet", () => {
     await expect(block).toContainText("שחקן אחד זכה בתואר");
     await expect(block.locator("ol")).toHaveCount(0);
     await expect(block.getByRole("button", { name: /הצג/ })).toHaveCount(0);
-    await block.getByRole("button", { name: "שיאני התארים" }).click();
+    await block.locator("h2 button").click();
     await expect(page.getByRole("dialog").locator("li")).toHaveText(["אליפות"]);
     // every cup of the legend is whole on its tile, and the tiles do not touch
     await open(page, paths.cabinet("football"));
-    await titled(page).getByRole("button", { name: "שיאני התארים", exact: true }).click();
+    await titled(page).locator("h2 button").click();
     const signs = await page
       .getByRole("dialog")
       .locator("li svg")

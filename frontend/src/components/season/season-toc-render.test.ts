@@ -111,7 +111,7 @@ describe("the season page's folding bars", () => {
     expect(out).toMatch(
       /<h2 id="squad-heading"[^>]*><span class="[^"]*fold[^"]*">.*?<\/h2><div class="[^"]*content[^"]*">/,
     );
-    // The games' title opens its legend, so the face stands beside the heading (`LegendBar`).
+    // The games' title opens its legend, so the face stands beside the heading (`BesideBar`).
     expect(out).toMatch(
       /<h2 id="games-heading"[^>]*><button[^>]*>.*?<\/h2><span class="[^"]*fold[^"]*">/,
     );
@@ -128,13 +128,12 @@ describe("the season page's folding bars", () => {
     expect(html.slice(content, note)).not.toContain("<li");
     expect(contentStart).toBeGreaterThan(0);
   });
-  it("gives a season with no games a plain bar over its line", () => {
+  it("gives a season with no games the same folding bar over its line", () => {
     const none = renderToStaticMarkup(
       createElement(SeasonGames, { kinds: [], sport: "football", noGames: true }),
     );
-    expect(none).not.toContain("<button");
+    expect(none).toMatch(/<h2 id="games-heading"[^>]*><span class="[^"]*fold[^"]*">/);
     expect(none).toContain("אין משחקים ידועים לעונה זו");
-    expect(none).not.toContain("<svg");
-    expect(none).not.toMatch(/<div class="[^"]*content/);
+    expect(none).not.toContain("data-closed");
   });
 });

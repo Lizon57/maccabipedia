@@ -5,6 +5,7 @@ import type { SongRow } from "@/lib/api/types";
 import type { BannerSlide } from "@/lib/banner-slide";
 import { formatNumber } from "@/lib/format";
 import { FAIL_FILTERED_TEXT, FAIL_TEXT } from "@/lib/labels";
+import { onePlace, type TocPart } from "@/lib/page-toc";
 import { paths } from "@/lib/routes";
 import { bannerSlides } from "./banner";
 import { UNKNOWN_SEASON_LABEL } from "./card";
@@ -16,7 +17,7 @@ import {
   seasonOptions,
   selectSongs,
 } from "./select";
-import { buildShelves, type ShelfModel } from "./shelves";
+import { buildShelves, type ShelfModel, shelfId } from "./shelves";
 import { stillOf } from "./stills";
 
 /** The id of a card in the results, which the focus after "עוד שירים" looks for. */
@@ -78,6 +79,8 @@ export type SongsModel = {
   /** Null when nothing is filtered: the shelves are drawn. */
   results: ResultsModel | null;
   shelves: ShelfModel[];
+  /** The table of contents: the shelves; empty over results. */
+  toc: TocPart[];
   pictureOf: (song: SongRow) => string | null;
 };
 
@@ -86,6 +89,7 @@ const pictureOf = (song: SongRow) => stillOf(song.youtube_id);
 export function songsModel(rows: readonly SongRow[], filters: Filters): SongsModel {
   const filtered = isFiltered(filters);
   const selection = selectSongs(rows, filters);
+  const shelves = filtered ? [] : buildShelves(rows, (song) => pictureOf(song) !== null);
   return {
     filters,
     slides: bannerSlides(rows).map(({ address, ...slide }) => ({
@@ -97,7 +101,8 @@ export function songsModel(rows: readonly SongRow[], filters: Filters): SongsMod
     organisations: organisationOptions(rows),
     failureText: filtered ? FAIL_FILTERED_TEXT : FAIL_TEXT,
     results: filtered ? resultsModel(selection.matches, filters) : null,
-    shelves: filtered ? [] : buildShelves(rows, (song) => pictureOf(song) !== null),
+    shelves,
+    toc: shelves.map(({ key, title }) => onePlace(shelfId(key), title)),
     pictureOf,
   };
 }

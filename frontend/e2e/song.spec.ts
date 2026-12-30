@@ -133,7 +133,10 @@ test.describe("the performances", () => {
     expect(asked).toEqual([]);
     await expect(page.locator("iframe")).toHaveCount(0);
 
-    const video = page.locator("#videos-heading").locator("xpath=..").getByRole("link").first();
+    const video = page
+      .locator('section[aria-labelledby="videos-heading"]')
+      .getByRole("link")
+      .first();
     await expect(video).toHaveAttribute("target", "_blank");
     const loaded = page.waitForEvent("requestfinished", (request) =>
       request.url().includes("youtube-nocookie.com/embed/"),

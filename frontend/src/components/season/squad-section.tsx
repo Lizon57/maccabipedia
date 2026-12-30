@@ -25,7 +25,7 @@ export function SquadSection({ model, notes = {} }: { model: SquadModel; notes?:
     <SectionCard
       id={SQUAD_HEADING}
       title={model.title}
-      fold={{ count: model.countText }}
+      count={model.countText}
       legend={iconLegend(model.legend)}
     >
       {model.partialNote !== null && <p className={styles.note}>{model.partialNote}</p>}

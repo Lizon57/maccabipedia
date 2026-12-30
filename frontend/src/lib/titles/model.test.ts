@@ -214,6 +214,19 @@ describe("cabinetModel", () => {
   });
 });
 
+describe("the cabinet's table of contents (T119)", () => {
+  it("has a place per shelf at its heading, and leaves out a section the page does not have", () => {
+    const { toc, shelves, titled, doubles, trebles } = cabinetOf(titlesPage(), "football");
+    expect(toc[0]?.entries.map(({ id, label }) => [id, label])).toEqual(
+      shelves.map(({ id, name }) => [id, name]),
+    );
+    expect(titled).toBeNull();
+    expect(toc.slice(1).map((part) => part.id)).toEqual(
+      doubles === null && trebles === null ? [] : ["behind-heading"],
+    );
+  });
+});
+
 describe("promotionsText", () => {
   it("says one in the singular", () => {
     expect(promotionsText(1)).toBe("ועוד עליית ליגה אחת, שאינה נספרת בתארים:");

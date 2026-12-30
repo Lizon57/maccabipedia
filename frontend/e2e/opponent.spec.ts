@@ -150,12 +150,12 @@ test.describe("the opponent page's choices", () => {
     await expect(page.locator(GAMES)).toHaveCount(7);
 
     // The "×" button names the choice (in the table's order); it clears it, and focus goes to
-    // the games title.
+    // the games' bar, which folds.
     await expect(clearButton(page)).toContainText("בית, חוץ");
     await clearButton(page).click();
     await expect(clearButton(page)).toHaveCount(0);
     await expect(page.locator(GAMES)).toHaveCount(7);
-    await expect(page.locator("#opponent-games-focus")).toBeFocused();
+    await expect(page.locator("#opponent-games [data-fold]")).toBeFocused();
     await expect(row(page, "סך הכול")).toHaveAttribute("aria-pressed", "true");
     await expect(balance(page)).toContainText("אפשר לבחור שורה אחת או יותר");
 
@@ -169,6 +169,23 @@ test.describe("the opponent page's choices", () => {
     await row(page, "סך הכול").click();
     await expect(page.locator(GAMES)).toHaveCount(7);
     await expect(row(page, "סך הכול")).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("the chip that a choice puts on the games' bar leaves the table as it is, not a new one", async ({
+    page,
+  }) => {
+    await open(page, await SAMPLE.twoNameClub());
+    const table = page.locator("section[aria-labelledby='opponent-games'] table");
+    const drawn = await table.elementHandle();
+    await page
+      .locator("section[aria-labelledby='opponent-balance'] tbody")
+      .getByRole("button")
+      .first()
+      .click();
+    await expect(
+      page.locator("section[aria-labelledby='opponent-games'] button", { hasText: "×" }),
+    ).toBeVisible();
+    expect(await table.evaluate((now, before) => now === before, drawn)).toBe(true);
   });
 
   test("changing the name keeps the chosen rows that name has and drops the rest", async ({
@@ -284,7 +301,7 @@ for (const width of [390, 1280]) {
 
     test("a row is 44px high", async ({ page }) => {
       await open(page, await TWO_NAMES());
-      for (const button of await balance(page).getByRole("button").all()) {
+      for (const button of await balance(page).getByRole("table").getByRole("button").all()) {
         const box = await button.locator("xpath=ancestor::tr").boundingBox();
         expect(box?.height).toBeGreaterThanOrEqual(43.5);
         expect(box?.height).toBeLessThanOrEqual(45);

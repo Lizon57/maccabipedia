@@ -332,6 +332,17 @@ test("Enter on a number goes to the list, and the list leads back, even into a c
   await expect(mark(page, 1)).toBeInViewport();
 });
 
+test("Enter on a number opens the list of notes, though closed", async ({ page }) => {
+  await open(page, SEASON);
+  const list = page.locator('section[aria-labelledby="notes-heading"]');
+  await list.locator("[data-fold]").click();
+  await expect(page.locator("#note-1")).toBeHidden();
+  await mark(page, 1).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#note-1")).toBeFocused();
+  await expect(page.locator("#note-1")).toBeInViewport();
+});
+
 test("the list has every number of the page, once each and in reading order", async ({ page }) => {
   await open(page, SEASON);
   const numbers = await page.locator('[id^="note-ref-"]').allInnerTexts();

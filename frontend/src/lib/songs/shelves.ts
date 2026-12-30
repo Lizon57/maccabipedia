@@ -3,6 +3,9 @@ import type { SongKindName, SongRow } from "@/lib/api/types";
 import type { SongsAddress } from "./filters";
 import { seasonValue } from "./filters";
 
+/** The id of a shelf's heading. */
+export const shelfId = (key: string) => `shelf-${key}`;
+
 /** Songs on a shelf, the premieres' too. */
 export const SHELF_SIZE = 10;
 /** A season counts as "new at the stands" once it has this many songs. */

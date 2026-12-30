@@ -12,5 +12,5 @@ export function CollectSection({
   items: CollectItems;
   songs?: { count: number; href: string };
 }) {
-  return <CollectTiles id={COLLECT_HEADING} fold items={items} songs={songs} />;
+  return <CollectTiles id={COLLECT_HEADING} items={items} songs={songs} />;
 }

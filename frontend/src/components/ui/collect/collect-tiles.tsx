@@ -62,16 +62,16 @@ export function CollectTile({ kind, name, count, href, unit = itemsWord }: TileP
 /** "פריטי אספנות": one tile per group of collectibles, shared by the opponent and the season pages.
  * A group with no items (left out of `items`) says "(בקרוב)"; the total is the sum of the numbers
  * shown, and with none shown there is no total. `id` is the heading's id (the fold's state is kept
- * under it); with `fold` the bar folds and the total is its count, without it the total stands in
- * the bar. */
+ * under it); the total is the closed bar's count, or with `totalInBar` always on it. */
 export function CollectTiles({
   id,
-  fold = false,
   items = {},
   songs,
+  totalInBar = false,
 }: {
   id: string;
-  fold?: boolean;
+  /** The total stands in the bar, open or closed (the opponent page). */
+  totalInBar?: boolean;
   items?: CollectItems;
   /** The season page's songs tile (T68), last: the number of songs and the page listing them.
    * Not part of the total, which counts collectibles. Left out when there is none. */
@@ -85,9 +85,7 @@ export function CollectTiles({
     <SectionCard
       id={id}
       title={COLLECT_TITLE}
-      {...(fold
-        ? { fold: { count: totalText } }
-        : { action: totalText === null ? undefined : <span>{totalText}</span> })}
+      {...(totalInBar ? { note: totalText ?? undefined } : { count: totalText })}
     >
       <ul className={cx(styles.list, songs !== undefined && styles.five)}>
         {COLLECT_TILES.map(({ kind, name }) => (

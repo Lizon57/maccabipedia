@@ -13,7 +13,7 @@ import {
   TOC_TABLES_SHORT,
 } from "../labels";
 import type { LeadersModel } from "../leaders";
-import { MIN_TOC_PLACES, placesOf, type TocEntry, type TocPart } from "../page-toc";
+import { onePlace, type TocEntry, type TocPart } from "../page-toc";
 import type { KindTab } from "./games";
 import type { NumbersModel } from "./numbers";
 import {
@@ -49,26 +49,29 @@ function squadPart(squad: SquadModel): TocPart | null {
 
 /** The leaders stand alone: one place, at its own heading (its tabs are not entries). */
 function leadersPart(leaders: LeadersModel): TocPart {
-  return { id: LEADERS_HEADING, label: leaders.title, short: TOC_LEADERS_SHORT, entries: [] };
+  return onePlace(LEADERS_HEADING, leaders.title, TOC_LEADERS_SHORT);
 }
 
 /** The numbers stand alone: one place at their heading; their tabs are not entries. */
 function numbersPart(numbers: NumbersModel): TocPart {
-  return { id: NUMBERS_HEADING, label: numbers.title, short: TOC_NUMBERS_SHORT, entries: [] };
+  return onePlace(NUMBERS_HEADING, numbers.title, TOC_NUMBERS_SHORT);
 }
 
 /** The tables stand alone: one place at their heading; their tabs are not entries. */
 function tablesPart(tables: TablesModel): TocPart {
-  return { id: TABLES_HEADING, label: tables.title, short: TOC_TABLES_SHORT, entries: [] };
+  return onePlace(TABLES_HEADING, tables.title, TOC_TABLES_SHORT);
 }
 
 /** The collectible tiles stand alone, first: one place, at their own heading. */
 function collectPart(): TocPart {
-  return { id: COLLECT_HEADING, label: COLLECT_TITLE, short: TOC_COLLECT_SHORT, entries: [] };
+  return onePlace(COLLECT_HEADING, COLLECT_TITLE, TOC_COLLECT_SHORT);
 }
 
-function gamesPart(kinds: KindTab[]): TocPart | null {
-  if (kinds.length === 0) return null;
+/** With no game at all (`noGames`) the section is there to say so. */
+function gamesPart(kinds: KindTab[], noGames: boolean): TocPart | null {
+  if (kinds.length === 0) {
+    return noGames ? onePlace(GAMES_HEADING, GAMES_TITLE, TOC_GAMES_SHORT) : null;
+  }
   // One kind has no tab: the part stands alone, at its own heading.
   const entries: TocEntry[] =
     kinds.length === 1
@@ -85,7 +88,7 @@ function gamesPart(kinds: KindTab[]): TocPart | null {
   return { id: GAMES_HEADING, label: GAMES_TITLE, short: TOC_GAMES_SHORT, entries };
 }
 
-/** The list, or null unless the page has two parts and at least `MIN_TOC_PLACES` places. The
+/** The list, on every season however short (T119, owner); null for a page with no section at all. The
  * collectible tiles (`collect`) come first, then the numbers; the tables follow the squad. */
 export function seasonToc(
   squad: SquadModel | null,
@@ -94,6 +97,7 @@ export function seasonToc(
   collect = false,
   tables: TablesModel | null = null,
   numbers: NumbersModel | null = null,
+  noGames = false,
 ): TocPart[] | null {
   const parts = [
     collect ? collectPart() : null,
@@ -101,8 +105,7 @@ export function seasonToc(
     squad === null ? null : squadPart(squad),
     tables === null ? null : tablesPart(tables),
     leaders === null ? null : leadersPart(leaders),
-    gamesPart(kinds),
+    gamesPart(kinds, noGames),
   ].filter((part): part is TocPart => part !== null);
-  if (parts.length < 2) return null;
-  return placesOf(parts).length >= MIN_TOC_PLACES ? parts : null;
+  return parts.length === 0 ? null : parts;
 }

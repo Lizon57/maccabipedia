@@ -222,7 +222,8 @@ for (const width of [390, 1280]) {
             ),
           ].map((section) => {
             const bar = section.firstElementChild as HTMLElement;
-            const last = section.lastElementChild as HTMLElement;
+            // Inside the box that folds.
+            const last = (section.lastElementChild?.firstElementChild ?? bar) as HTMLElement;
             const style = getComputedStyle(last);
             const card =
               last !== bar &&

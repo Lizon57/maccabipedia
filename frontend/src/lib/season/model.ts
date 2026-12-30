@@ -51,7 +51,8 @@ export function seasonModel(data: SeasonGames): SeasonModel {
   const numbers = numbersModel(data.numbers, sport, NUMBERS_PREFIX);
   // Items belong to games: a season with none has no tiles, nor one with no number on any tile.
   const items = collectItems(data.collectibles);
-  const hasCollect = data.games.length > 0 && hasNumber(items, data.song_count);
+  const noGames = data.games.length === 0;
+  const hasCollect = !noGames && hasNumber(items, data.song_count);
   return {
     sport,
     // The neighbours are the API's, from the sport's list of seasons, never arithmetic on a label.
@@ -62,8 +63,8 @@ export function seasonModel(data: SeasonGames): SeasonModel {
     tables,
     leaders,
     kinds,
-    noGames: data.games.length === 0,
-    toc: seasonToc(squad, kinds, leaders, hasCollect, tables, numbers),
+    noGames,
+    toc: seasonToc(squad, kinds, leaders, hasCollect, tables, numbers, noGames),
     notes: seasonNotes(squad, tables, kinds),
   };
 }

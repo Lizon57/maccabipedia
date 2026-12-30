@@ -1,9 +1,5 @@
 /* The games table (T19): the date column stays in view, the result is a box that links to the
    game (yellow for a win, outlined otherwise), the words beside it. */
-.focus {
-  outline: none;
-}
-
 .count {
   color: var(--color-fg-inverse-secondary);
   font-size: var(--text-body);

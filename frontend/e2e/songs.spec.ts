@@ -29,6 +29,22 @@ test.describe("the portal", () => {
     await expect(page.locator("#site-nav [aria-current]")).toContainText("אוהדים ותרבות");
   });
 
+  test("the shelves have a table of contents; results have none, and the search keeps its focus", async ({
+    page,
+  }) => {
+    await open(page, "/songs");
+    const names = await page.locator("main h2").allInnerTexts();
+    const list = page.getByRole("navigation", { name: "תוכן עניינים" });
+    await expect(list.locator('a[href^="#shelf-"]:visible')).toHaveCount(names.length);
+    const search = page.getByRole("searchbox", { name: "חיפוש שיר" });
+    await search.focus();
+    await page.keyboard.type("מכבי");
+    await expect(page).toHaveURL(/#results$/);
+    await expect(list).toHaveCount(0);
+    await expect(search).toBeFocused();
+    await expect(search).toHaveValue("מכבי");
+  });
+
   test("a kind chip filters, counts follow the other filters, a second press clears", async ({
     page,
   }) => {
@@ -393,10 +409,12 @@ test.describe("the tile row", () => {
     await previous.click();
     await expect(previous).toHaveAttribute("aria-disabled", "true");
     expect((await inView(row)).whole).toEqual([0, 1, 2, 3, 4]);
-    // tab order: the arrows, then the row
+    // tab order: the arrows, the bar's own fold, then the row
     await previous.focus();
     await page.keyboard.press("Tab");
     await expect(next).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.locator("[data-fold]:focus")).toHaveCount(1);
     await page.keyboard.press("Tab");
     await expect(row).toBeFocused();
   });
@@ -413,7 +431,7 @@ test.describe("the tile row", () => {
           .querySelector(`section[aria-label="${title}"]`)
           ?.parentElement?.closest("section");
         const rect = (element: Element) => element.getBoundingClientRect();
-        const arrows = [...(bar?.querySelectorAll("button") ?? [])].map(rect);
+        const arrows = [...(bar?.querySelectorAll("button:not([data-fold])") ?? [])].map(rect);
         const link = [...(bar?.querySelectorAll("a") ?? [])].find((a) =>
           a.textContent?.includes("כל השירים"),
         );

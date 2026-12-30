@@ -183,18 +183,18 @@ test("the rest of a folding bar still folds, and its button is named by the titl
 
 test("each page's sections open the legends of what they show", async ({ page }) => {
   await open(page, await SAMPLE.fullGame());
-  await page.getByRole("button", { name: "מהלך המשחק" }).click();
+  await page.locator("#flow-title button").click();
   const flow = page.getByRole("dialog", { name: "מקרא: מהלך המשחק" });
   await expect(flow).toContainText("כרטיס צהוב");
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "הרכבים" }).click();
+  await page.locator("h2 button", { hasText: "הרכבים" }).click();
   await expect(page.getByRole("dialog", { name: "מקרא: הרכבים" })).toContainText("נכנס מהספסל");
   await expect(flow).toBeHidden();
 
   // A section with nothing to explain has a plain title.
   await open(page, await SAMPLE.threeDigitGame());
   await expect(page.locator("#flow-title")).toBeVisible();
-  await expect(page.locator("#flow-title button")).toHaveCount(0);
+  await expect(page.locator("#flow-title button[popovertarget]")).toHaveCount(0);
 
   await open(page, await SAMPLE.striker());
   await titleOf(page, "career").click();

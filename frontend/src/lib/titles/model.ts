@@ -14,7 +14,15 @@ import type {
 import type { BannerSlide } from "@/lib/banner-slide";
 import type { CrumbItem } from "@/lib/crumbs";
 import { formatNumber, hebrewDate, scoreText, shortDate } from "@/lib/format";
-import { resultText, SPORT_LABEL, titlesCountText, UNKNOWN } from "@/lib/labels";
+import {
+  BEHIND_TITLE,
+  resultText,
+  SPORT_LABEL,
+  TITLED_TITLE,
+  titlesCountText,
+  UNKNOWN,
+} from "@/lib/labels";
+import { onePlace, type TocPart } from "@/lib/page-toc";
 import { SPORTS } from "@/lib/params";
 import { bannerPicture } from "@/lib/pictures";
 import { paths } from "@/lib/routes";
@@ -264,6 +272,8 @@ export type SeasonOfTitles = { label: string; href: string; cups: CupName[]; nam
 export type SeasonsOfTitles = { count: string; last: string; seasons: SeasonOfTitles[] };
 
 export type CabinetModel = {
+  /** The table of contents: each shelf, then the two sections under the cabinet. */
+  toc: TocPart[];
   pageTitle: string;
   description: string;
   crumbs: CrumbItem[];
@@ -302,6 +312,11 @@ function lastWin(seasons: readonly string[]): string {
 
 const TREBLE = 3;
 
+/** The ids of the cabinet's two own headings (the most titled have their model's). */
+export const CABINET_HEADING = "cabinet-title";
+export const BEHIND_HEADING = "behind-heading";
+export const CABINET_TITLE = "ארון התארים";
+
 /** The titles by the season they were won in, newest first. By the title's own season and not by its
  * page: football's page 1966/68 holds a league title and the cup of 1966/67, which are no double. */
 function titlesBySeason(sport: Sport, groups: SportTitles["groups"]): SeasonOfTitles[] {
@@ -334,6 +349,25 @@ export function cabinetModel(page: TitlesPage, sport: Sport, players: PlayerTitl
   const spans = shelfSpans(entry.groups.length);
   const titled = titledModel(players);
   const seasons = titlesBySeason(sport, entry.groups);
+  const doubles = seasonsOfTitles(
+    seasons.filter(({ cups }) => cups.includes("plate") && cups.includes("state_cup")),
+  );
+  const trebles = seasonsOfTitles(seasons.filter(({ cups }) => cups.length >= TREBLE));
+  const shelves = entry.groups.map((group, index) => ({
+    span: spans[index] ?? 12,
+    id: `shelf-${index}`,
+    key: group.name,
+    name: group.name,
+    count: formatNumber(group.wins.length),
+    last: lastWin(group.wins.map((win) => win.label)),
+    cup: group.cup,
+    wins: group.wins.map((win) => ({
+      key: `${win.slug}-${win.label}`,
+      label: win.label,
+      href: paths.season(sport, win.slug),
+      spoken: group.name,
+    })),
+  }));
   return {
     pageTitle: `ארון התארים: ${SPORT_LABEL[sport]}`,
     description: `כל התארים הרשמיים של מכבי תל אביב ב${SPORT_LABEL[sport]}, גביע לכל זכייה`,
@@ -343,10 +377,18 @@ export function cabinetModel(page: TitlesPage, sport: Sport, players: PlayerTitl
       { key: "sport", label: SPORT_LABEL[sport], href: null, plain: true },
     ],
     titled,
-    doubles: seasonsOfTitles(
-      seasons.filter(({ cups }) => cups.includes("plate") && cups.includes("state_cup")),
-    ),
-    trebles: seasonsOfTitles(seasons.filter(({ cups }) => cups.length >= TREBLE)),
+    doubles,
+    trebles,
+    toc: [
+      {
+        id: CABINET_HEADING,
+        label: CABINET_TITLE,
+        short: CABINET_TITLE,
+        entries: shelves.map(({ id, name }) => ({ id, label: name, count: null })),
+      },
+      ...(titled === null ? [] : [onePlace(titled.id, TITLED_TITLE)]),
+      ...(doubles === null && trebles === null ? [] : [onePlace(BEHIND_HEADING, BEHIND_TITLE)]),
+    ],
     cups: [
       ...entry.groups.map((group) => group.cup),
       ...(titled?.cups.map(({ cup }) => cup) ?? []),
@@ -357,21 +399,7 @@ export function cabinetModel(page: TitlesPage, sport: Sport, players: PlayerTitl
     totalText: titlesCountText(entry.count),
     lead: `${entry.count === 1 ? "תואר רשמי אחד" : `${formatNumber(entry.count)} תארים רשמיים`} ב${SPORT_LABEL[sport]}, גביע לכל זכייה.`,
     photo: branchPhoto(sport),
-    shelves: entry.groups.map((group, index) => ({
-      span: spans[index] ?? 12,
-      id: `shelf-${index}`,
-      key: group.name,
-      name: group.name,
-      count: formatNumber(group.wins.length),
-      last: lastWin(group.wins.map((win) => win.label)),
-      cup: group.cup,
-      wins: group.wins.map((win) => ({
-        key: `${win.slug}-${win.label}`,
-        label: win.label,
-        href: paths.season(sport, win.slug),
-        spoken: group.name,
-      })),
-    })),
+    shelves,
     promotions: entry.promotions.map((win) => ({
       label: win.label,
       href: paths.season(sport, win.slug),

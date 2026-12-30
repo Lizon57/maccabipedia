@@ -23,6 +23,11 @@ type Props = {
   legend?: ReactNode;
   /** Shown beside the title while the section is closed; null for none. */
   count: string | null;
+  /** What stands on the bar before the sign: a note, or controls with presses of their own. */
+  end?: ReactNode;
+  /** Folds under 48rem only: from there the CSS shows the content and hides the button, whatever the
+   * state, so nothing jumps as the scripts start or as a tablet turns. */
+  onPhone?: boolean;
   /** The classes of the section and its heading, from `SectionCard`, so any look can fold. */
   sectionClass: string | undefined;
   titleClass: string | undefined;
@@ -55,9 +60,8 @@ function Face({
   );
 }
 
-/** The bar of a section whose title opens its legend: the title, and the fold's button beside it. A
- * press anywhere on the bar but the title folds. */
-function LegendBar({
+/** The bar of a title alone: one button inside the `<h2>`, the whole bar. */
+function WholeBar({
   id,
   title,
   count,
@@ -66,7 +70,43 @@ function LegendBar({
   asButton,
   onToggle,
   buttonRef,
-}: Omit<ViewProps, "children" | "legend" | "sectionClass">) {
+}: BarProps) {
+  const face = <Face title={title} count={count} closed={closed} />;
+  return (
+    <h2 id={id} className={cx(titleClass, styles.folded)}>
+      {asButton ? (
+        <button
+          ref={buttonRef}
+          type="button"
+          className={cx(styles.fold, styles["fold-button"])}
+          aria-expanded={!closed}
+          data-fold=""
+          onClick={onToggle}
+        >
+          {face}
+        </button>
+      ) : (
+        <span className={styles.fold}>{face}</span>
+      )}
+    </h2>
+  );
+}
+
+/** The bar of a section with more on it than a title (its legend, a note, a control), or that folds on
+ * phones only: the title, and the fold's button beside it. A press anywhere on the bar folds, but on
+ * what has a press of its own. */
+function BesideBar({
+  id,
+  title,
+  count,
+  titleClass,
+  closed,
+  asButton,
+  onToggle,
+  buttonRef,
+  legend,
+  end,
+}: BarProps & Pick<Props, "legend" | "end">) {
   const countId = `${id}-count`;
   const face = (
     <>
@@ -77,10 +117,11 @@ function LegendBar({
     </>
   );
   return (
-    <div className={cx(titleClass, styles["legend-bar"])}>
-      <h2 id={id} className={styles["legend-heading"]}>
+    <div className={cx(titleClass, styles.beside, isDrawn(end) && styles.ended)}>
+      <h2 id={id} className={cx(styles["beside-title"], isDrawn(legend) && styles.explained)}>
         {title}
       </h2>
+      {end}
       {asButton ? (
         <button
           ref={buttonRef}
@@ -100,6 +141,8 @@ function LegendBar({
   );
 }
 
+const isDrawn = (node: ReactNode) => node !== undefined && node !== null;
+
 type ViewProps = Props & {
   closed: boolean;
   /** The client form: a button. Off, the server's form: a span of the same class. */
@@ -109,9 +152,14 @@ type ViewProps = Props & {
   contentRef?: Ref<HTMLDivElement>;
 };
 
+type BarProps = Omit<
+  ViewProps,
+  "children" | "sectionClass" | "onPhone" | "contentRef" | "legend" | "end"
+>;
+
 /** The folding section as drawn, from its state: the `<section>` carries `data-closed` while
  * closed (the contents list reads it), and its `<h2>` holds one `<button>` that is the whole
- * bar (or, when the title opens a legend, stands beside it). The count shows only while closed. */
+ * bar (or stands beside it: `BesideBar`). The count shows only while closed. */
 export function FoldView({
   id,
   title,
@@ -124,50 +172,26 @@ export function FoldView({
   buttonRef,
   contentRef,
   legend,
+  end,
+  onPhone = false,
   children,
 }: ViewProps) {
   const shown = closed ? count : null;
-  if (legend !== undefined && legend !== null) {
-    return (
-      <section className={sectionClass} aria-labelledby={id} data-closed={closed ? "" : undefined}>
-        <LegendBar
-          id={id}
-          title={title}
-          count={shown}
-          titleClass={titleClass}
-          closed={closed}
-          asButton={asButton}
-          onToggle={onToggle}
-          buttonRef={buttonRef}
-        />
-        {legend}
-        <div ref={contentRef} className={styles.content} hidden={closed}>
-          {children}
-        </div>
-      </section>
-    );
-  }
+  const bar = { id, title, count: shown, titleClass, closed, asButton, onToggle, buttonRef };
+  // One shape for both bars: a chip that comes on the bar must not mount the content anew.
   return (
-    <section className={sectionClass} aria-labelledby={id} data-closed={closed ? "" : undefined}>
-      <h2 id={id} className={cx(titleClass, styles.folded)}>
-        {asButton ? (
-          <button
-            ref={buttonRef}
-            type="button"
-            className={cx(styles.fold, styles["fold-button"])}
-            aria-expanded={!closed}
-            data-fold=""
-            onClick={onToggle}
-          >
-            <Face title={title} count={shown} closed={closed} />
-          </button>
-        ) : (
-          <span className={styles.fold}>
-            <Face title={title} count={shown} closed={closed} />
-          </span>
-        )}
-      </h2>
-      <div ref={contentRef} className={styles.content} hidden={closed}>
+    <section
+      className={cx(sectionClass, onPhone && styles["on-phone"])}
+      aria-labelledby={id}
+      data-closed={closed ? "" : undefined}
+    >
+      {onPhone || isDrawn(legend) || isDrawn(end) ? (
+        <BesideBar {...bar} legend={legend} end={end} />
+      ) : (
+        <WholeBar {...bar} />
+      )}
+      {legend}
+      <div ref={contentRef} className={styles.content} hidden={closed && !onPhone}>
         {children}
       </div>
     </section>

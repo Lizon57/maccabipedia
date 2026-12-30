@@ -3,7 +3,7 @@ import { SiteLink } from "@/components/ui/links/site-link";
 import { SectionCard } from "@/components/ui/section-card";
 import type { CupName } from "@/lib/api/types";
 import { BEHIND_TITLE, DOUBLES_LEAD, DOUBLES_TITLE, TREBLES_TITLE } from "@/lib/labels";
-import type { CabinetModel, SeasonsOfTitles } from "@/lib/titles/model";
+import { BEHIND_HEADING, type CabinetModel, type SeasonsOfTitles } from "@/lib/titles/model";
 import styles from "./behind-section.module.css";
 import { ShelfCase } from "./shelf-case";
 
@@ -43,7 +43,7 @@ function Seasons({ of, cups }: { of: SeasonsOfTitles; cups: boolean }) {
 export function BehindSection({ doubles, trebles }: Pick<CabinetModel, "doubles" | "trebles">) {
   if (doubles === null && trebles === null) return null;
   return (
-    <SectionCard id="behind-heading" title={BEHIND_TITLE} card="flush">
+    <SectionCard id={BEHIND_HEADING} title={BEHIND_TITLE} card="flush">
       <div className={styles.cases}>
         {doubles !== null && (
           <ShelfCase

@@ -130,7 +130,10 @@ test.describe("with scripts off", () => {
       page.locator("#words-heading").locator("xpath=../..").locator("b[dir=ltr]").first(),
     ).toBeVisible();
     await expect(page.getByRole("heading", { name: "טאבים לגיטרה" })).toBeVisible();
-    const video = page.locator("#videos-heading").locator("xpath=..").getByRole("link").first();
+    const video = page
+      .locator('section[aria-labelledby="videos-heading"]')
+      .getByRole("link")
+      .first();
     await expect(video).toHaveAttribute("href", /^https:\/\/www\.youtube\.com\/watch\?v=/);
     await expect(page.locator("iframe")).toHaveCount(0);
 

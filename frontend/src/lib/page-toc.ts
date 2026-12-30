@@ -31,8 +31,13 @@ export type TocPart = {
   entries: TocEntry[];
 };
 
-/** A list needs two parts and at least this many places to jump to. */
-export const MIN_TOC_PLACES = 3;
+/** A part that stands alone: one place, at its own heading. */
+export const onePlace = (id: string, label: string, short = label): TocPart => ({
+  id,
+  label,
+  short,
+  entries: [],
+});
 
 /** Every place to jump to, in page order: a part's entries, or the part itself when it has none.
  * A closed part (T39, `closed` holds part ids) is one place, itself: its entries are not on the

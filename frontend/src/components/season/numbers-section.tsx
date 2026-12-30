@@ -210,7 +210,7 @@ function Panel({ kind }: { kind: NumbersKindModel }) {
 export function NumbersSection({ model }: { model: NumbersModel }) {
   const [only] = model.kinds;
   return (
-    <SectionCard id={NUMBERS_HEADING} title={model.title} fold={{ count: null }}>
+    <SectionCard id={NUMBERS_HEADING} title={model.title}>
       {!model.tabs && only !== undefined ? (
         <Panel kind={only} />
       ) : (

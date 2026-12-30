@@ -20,14 +20,22 @@ A header only; the footer returns in T16. Build details: `frontend.md`.
 
 ## Table of contents (D107)
 
-A shared block (`components/ui/page-toc/`) on season and opponent pages (`lib/opponent/toc.ts`: the chosen name's sections). The phone bar reads "תוכן עניינים: סגל · הגנה", the title semi-bold, the place (section and sub-section) yellow. Of two sections side by side the first is marked.
+A shared block (`components/ui/page-toc/`); which kinds of page have it: `.claude/rules/ui.md`. The phone bar reads "תוכן עניינים: סגל · הגנה", the title semi-bold, the place (section and sub-section) yellow. Of two sections side by side the first is marked.
 
 - **Two designs, one `<nav>` with both lists, CSS shows one** (owner chose C and D, 2026-12-23). Lines in the page's free margin from 80rem on a device with a mouse (from 96rem the current place's name shows too, bold blue, no pill; owner, 2026-12-28); everywhere else a sticky bar under the header (D120). Only hover reads the lines' names, so touch gets the bar.
 - **From 96rem the lines and the margin notes share one start edge,** so the lines stand farther from the content on a wide screen; a page with no notes uses the same place.
 - **Reading progress (yellow line, D191):** on the phone header (under 75rem, tablets too), while the contents bar shows, it runs along the window's top edge, over the menu, and a thin line parts the menu from the bar (both blue). Before the bar shows, and on pages without one, the full yellow line stays under the menu. On the desktop header (75rem and up) it is under the menu row.
-- **On a season page the list comes from the finished squad and games models** (`lib/season/toc.ts`), so names and counts cannot drift. It is `null` there unless both parts exist and there are at least 3 places.
+- **What it lists,** built from the page's own models so names and counts cannot drift:
+
+| Page | Entries |
+|---|---|
+| Season (`lib/season/toc.ts`) | Its sections and their parts; none only on a season with no section |
+| Opponent (`lib/opponent/toc.ts`) | The chosen name's sections |
+| Cabinet (`lib/titles/model.ts`) | The case and its shelves, then the sections under it |
+| Songs portal (`lib/songs/model.ts`) | The shelves; none over results |
+
 - **The marked entry** is the last heading above a mark line near the top of the window; at the top the first, at the end the last. The open games tab is read from its panel's `hidden`, a folded part from `data-closed`, never from scrolling. A closed part is one place. After a click the mark is held until the reader scrolls.
-- **A click never writes the address**, so Back keeps the reader's place by itself. An entry of a closed section clicks that section's button first. A games entry clicks its tab, then scrolls to the games heading. A games link pasted into the already open page does nothing until a reload.
+- **A click never writes the address**, so Back keeps the reader's place by itself. An entry opens what is closed first (its section, and a trophy shelf on a phone) by clicking its button. A games entry clicks its tab, then scrolls to the games heading. A games link pasted into the already open page does nothing until a reload.
 - **No filler under the page** (D165): a jump to a short last part stops at the page's end.
 - **Known limits:** on a phone the bar is drawn only once stuck, so a page that cannot scroll (every long section closed) has none. Back to a season opened by a `#` link lands on that section, not on the card (the browser does it).
 

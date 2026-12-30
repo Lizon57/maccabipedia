@@ -48,6 +48,7 @@ export function SeasonsView({ model }: { model: SeasonsModel }) {
         <SectionCard
           id="all-seasons"
           title={SEASONS_LIST_TITLE}
+          fold={false}
           legend={legendOf(model)}
           note={model.count}
         >

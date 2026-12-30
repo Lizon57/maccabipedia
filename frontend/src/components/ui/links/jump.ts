@@ -46,6 +46,15 @@ export function openFold(section: Element | null) {
   section.querySelector<HTMLElement>("[data-fold]")?.click();
 }
 
+/** Goes to an element by its id, opening the folded section it is in: a frame later then, once what was
+ * opened has laid out. */
+export function goInto(id: string) {
+  const shut = document.getElementById(id)?.closest("section[data-closed]") ?? null;
+  if (shut === null) return scrollToHeading(id);
+  openFold(shut);
+  requestAnimationFrame(() => scrollToHeading(id));
+}
+
 /** Picks the tab of a panel the way the reader would. */
 export function pressTab(panelId: string) {
   document
@@ -53,13 +62,13 @@ export function pressTab(panelId: string) {
     ?.click();
 }
 
-/** A link to a heading of the same page, as a click handler: scrolls and focuses the heading and
- * leaves the address alone, so Back does not stop at a `#` entry. A modified click is the
- * browser's. */
+/** A link to a heading of the same page, as a click handler: opens its section, scrolls to the
+ * heading, focuses it and leaves the address alone, so Back does not stop at a `#` entry. A modified
+ * click is the browser's. */
 export function jumpTo(id: string) {
   return (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.defaultPrevented || isModified(event)) return;
     event.preventDefault();
-    scrollToHeading(id);
+    goInto(id);
   };
 }

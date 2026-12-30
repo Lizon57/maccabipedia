@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { ClefArt } from "@/components/ui/clef-art";
 import { SiteLink } from "@/components/ui/links/site-link";
 import { NoteRef } from "@/components/ui/notes/note-ref";
-import { SectionCard } from "@/components/ui/section-card";
+import { SectionCard, type SectionFolds } from "@/components/ui/section-card";
 import type { WordLine, WordPart, WordsModel } from "@/lib/song/model";
 import { ChordShape } from "./chord-shape";
 import styles from "./words.module.css";
@@ -77,12 +77,13 @@ function Guitar({ chords }: { chords: NonNullable<WordsModel["chords"]> }) {
 
 /** "מילים": the stanzas with a faint treble clef behind, a line's notes as footnote numbers. A song with chords has the switch on the bar, and the chords above their words and the
  * guitar tabs under the words follow it. */
-export function WordsSection({ words }: { words: WordsModel }) {
+export function WordsSection({ words, fold }: { words: WordsModel; fold: SectionFolds }) {
   const { stanzas, chords } = words;
   const body = (
     <SectionCard
       id={WORDS_ID}
       title="מילים"
+      fold={fold}
       action={chords === null ? undefined : <ChordsSwitch />}
     >
       <div className={styles.paper}>

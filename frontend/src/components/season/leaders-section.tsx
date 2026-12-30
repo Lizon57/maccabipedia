@@ -8,7 +8,7 @@ import { LeadersPanels } from "./leaders-panels";
  * The block itself is shared (`components/ui/leaders/`). */
 export function LeadersSection({ model }: { model: LeadersModel }) {
   return (
-    <SectionCard id={LEADERS_HEADING} title={model.title} fold={{ count: null }}>
+    <SectionCard id={LEADERS_HEADING} title={model.title}>
       <LeadersPanels leaders={packLeaders(model)} />
     </SectionCard>
   );

@@ -16,6 +16,7 @@ export function MemoryGames() {
     <SectionCard
       id={MEMORY_HEADING}
       title={MEMORY_TITLE}
+      fold="phone"
       legend={edgeLegend(view.memory.map((item) => item.card))}
     >
       <ul className={styles.grid}>

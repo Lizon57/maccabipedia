@@ -14,7 +14,7 @@ export const ALBUM_HEADING = "album-heading";
 export function AlbumSection({ model }: { model: AlbumModel }) {
   const { song, tiles } = model;
   return (
-    <SectionCard id={ALBUM_HEADING} title={model.title} fold={{ count: null }}>
+    <SectionCard id={ALBUM_HEADING} title={model.title}>
       <ul
         className={cx(
           styles.row,

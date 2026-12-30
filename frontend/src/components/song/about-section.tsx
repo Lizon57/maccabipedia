@@ -1,4 +1,4 @@
-import { SectionCard } from "@/components/ui/section-card";
+import { SectionCard, type SectionFolds } from "@/components/ui/section-card";
 import type { SongModel } from "@/lib/song/model";
 import type { SongNotes } from "@/lib/song/notes";
 import styles from "./about.module.css";
@@ -11,12 +11,14 @@ export const ABOUT_ID = "about-heading";
 export function AboutSection({
   about,
   notes,
+  fold,
 }: {
   about: NonNullable<SongModel["about"]>;
   notes: SongNotes;
+  fold: SectionFolds;
 }) {
   return (
-    <SectionCard id={ABOUT_ID} title="על השיר">
+    <SectionCard id={ABOUT_ID} title="על השיר" fold={fold}>
       <div className={styles.body}>
         {about.paragraphs.map((runs, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: paragraphs are a fixed list

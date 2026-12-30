@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { entries, jump, landing, press, stickBar, toc } from "./contents";
-import { SAMPLE } from "./sample";
+import { paths, SAMPLE, songPath } from "./sample";
 import { onScreen, open, settled } from "./sound";
 
 const SEASON = SAMPLE.double;
@@ -243,6 +243,160 @@ test.describe("the contents", () => {
       await expect(bar).toHaveAttribute("open", "");
       await page.keyboard.press("Escape");
       await expect(bar).not.toHaveAttribute("open", "");
+    } finally {
+      await close();
+    }
+  });
+});
+
+// The rule (T117): a section alone in its row folds, one with another beside it does not, and a page's
+// one main list never does.
+const EVERY_KIND: { name: string; path: () => Promise<string>; never?: string[] }[] = [
+  { name: "a season", path: async () => SEASON },
+  { name: "a season with no games", path: async () => paths.season("football", "1937-38") },
+  { name: "a game", path: SAMPLE.fullGame },
+  { name: "a player", path: SAMPLE.striker },
+  { name: "an opponent", path: SAMPLE.twoNameClub },
+  { name: "a song with a column beside the words", path: () => songPath(SAMPLE.fullSongId) },
+  { name: "a song of words only", path: () => songPath(SAMPLE.wordsSongId) },
+  { name: "the songs portal", path: async () => paths.songs() },
+  { name: "the titles portal", path: async () => paths.titles() },
+  {
+    name: "a trophy cabinet",
+    path: async () => paths.cabinet("basketball"),
+    never: ["cabinet-title"],
+  },
+  { name: "the venues portal", path: async () => paths.venues(), never: ["all"] },
+  { name: "the opponents portal", path: async () => paths.opponents(), never: ["all"] },
+  { name: "the seasons portal", path: async () => paths.sportsSeasons(), never: ["all-seasons"] },
+  { name: "the players portal", path: async () => "/players?tab=all", never: ["list-heading"] },
+];
+
+/** The page's section bars (a blue bar with an `<h2>`), whether each has its row to itself, and whether
+ * its fold can be pressed. */
+const bars = (page: Page) =>
+  page.evaluate(() => {
+    const column = document.querySelector("main")?.getBoundingClientRect().width ?? 0;
+    const sections = [...document.querySelectorAll<HTMLElement>("main section[aria-labelledby]")]
+      .map((section) => ({ section, title: section.querySelector("h2") }))
+      .filter(({ section, title }) => title?.id === section.getAttribute("aria-labelledby"))
+      // A card with a title of its own (the player's details) has no bar.
+      .filter(({ section, title }) => {
+        const bar = title?.parentElement === section ? title : title?.parentElement;
+        return bar != null && getComputedStyle(bar).borderInlineStartWidth === "5px";
+      });
+    const boxes = sections.map(({ section }) => section.getBoundingClientRect());
+    return sections.map(({ section, title }, index) => {
+      const box = boxes[index] as DOMRect;
+      const beside = boxes.some(
+        (other) => other !== box && other.right <= box.left !== other.left >= box.right,
+      );
+      const fold = section.querySelector<HTMLElement>("[data-fold]");
+      return {
+        id: title?.id ?? "",
+        alone: !beside && box.width <= column,
+        folds: fold?.closest("section") === section && fold.checkVisibility(),
+      };
+    });
+  });
+
+test.describe("which sections fold", () => {
+  for (const { name, path, never = [] } of EVERY_KIND) {
+    test(`every section alone in its row, on ${name}`, async ({ browser }) => {
+      for (const width of [390, 1280]) {
+        const { page, close } = await onScreen(browser, width);
+        try {
+          await open(page, await path());
+          const found = await bars(page);
+          expect(found.length, "sections").toBeGreaterThan(0);
+          for (const { id, alone, folds } of found) {
+            expect(folds, `#${id} at ${width}`).toBe(alone && !never.includes(id));
+          }
+        } finally {
+          await close();
+        }
+      }
+    });
+  }
+
+  test("one of a pair closes on a phone, and is there again where they stand side by side", async ({
+    browser,
+  }) => {
+    const { page, close } = await onScreen(browser, 390);
+    try {
+      await open(page, await SAMPLE.twoNameClub());
+      const section = page.locator('section[aria-labelledby="opponent-balance"]');
+      const table = section.getByRole("table");
+      await section.locator("[data-fold]").click();
+      await expect(table).toBeHidden();
+      await page.setViewportSize({ width: 1024, height: 800 });
+      await expect(table).toBeVisible();
+      await expect(section.locator("[data-fold]")).toBeHidden();
+    } finally {
+      await close();
+    }
+  });
+});
+
+test.describe("what stands on a folding bar", () => {
+  test("an arrow moves its row and does not fold; closed, the bar has the sign only", async ({
+    page,
+  }) => {
+    await open(page, paths.songs());
+    const shelf = page.locator("section", { has: page.locator("> div > h2") }).first();
+    await shelf.getByRole("button", { name: /^הבאים/ }).click();
+    await expect(page.locator("section[data-closed]")).toHaveCount(0);
+    await shelf.locator("[data-fold]").click();
+    await expect(shelf).toHaveAttribute("data-closed", "");
+    await expect(shelf.getByRole("link")).toHaveCount(0);
+    await expect(shelf.locator("[data-fold]")).toBeInViewport();
+    // Open again, the arrows are back: the row was measured anew.
+    await shelf.locator("[data-fold]").click();
+    await expect(shelf.getByRole("button", { name: /^הבאים/ })).toBeVisible();
+  });
+
+  test("the chords switch does not fold the words", async ({ browser }) => {
+    const { page, close } = await onScreen(browser, 390);
+    try {
+      await open(page, await songPath(SAMPLE.fullSongId));
+      const toggle = page.getByRole("switch");
+      await toggle.click();
+      await expect(toggle).toHaveAttribute("aria-checked", "true");
+      await expect(closedParts(page)).toHaveCount(0);
+    } finally {
+      await close();
+    }
+  });
+});
+
+test.describe("a way into a closed section opens it", () => {
+  test("the link to the opponent's games", async ({ page }) => {
+    await open(page, await SAMPLE.twoNameClub());
+    const games = page.locator('section[aria-labelledby="opponent-games"]');
+    await games.locator("[data-fold]").click();
+    await expect(games).toHaveAttribute("data-closed", "");
+    await page
+      .locator('section[aria-labelledby="opponent-balance"] tbody')
+      .getByRole("button")
+      .first()
+      .click();
+    await page.locator('a[href="#opponent-games"]:visible').last().click();
+    await expect(games).not.toHaveAttribute("data-closed", "");
+    await expect(page.locator("#opponent-games")).toBeFocused();
+  });
+
+  test("the contents list, down to a trophy shelf that is closed on a phone", async ({
+    browser,
+  }) => {
+    const { page, close } = await onScreen(browser, 390);
+    try {
+      await open(page, paths.cabinet("basketball"));
+      const shelf = page.locator('section[aria-labelledby="shelf-1"]');
+      await expect(shelf).toHaveAttribute("data-closed", "");
+      await jump(page, "#shelf-1", true);
+      await expect(shelf).not.toHaveAttribute("data-closed", "");
+      await expect(shelf.getByRole("link").first()).toBeVisible();
+      expect((await landing(page, "shelf-1")).covered).toBe(false);
     } finally {
       await close();
     }

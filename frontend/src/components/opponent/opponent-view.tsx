@@ -21,7 +21,7 @@ export function OpponentView({ model }: { model: OpponentModel }) {
       <OpponentToc>
         <PageColumn>
           <PageSections className={styles.stack}>
-            <CollectTiles id={COLLECT_HEADING} items={model.collect} />
+            <CollectTiles id={COLLECT_HEADING} items={model.collect} totalInBar />
             <LeadersBlock />
             <div className={styles.pair}>
               <RecordTable />

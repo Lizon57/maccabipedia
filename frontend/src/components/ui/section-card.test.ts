@@ -1,4 +1,4 @@
-import { createElement, type FunctionComponent } from "react";
+import { createElement, type FunctionComponent, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { SectionCard } from "./section-card";
@@ -13,8 +13,8 @@ const render = (props: Partial<Parameters<typeof SectionCard>[0]> = {}) =>
     ),
   );
 
-describe("SectionCard without fold", () => {
-  const out = render();
+describe("SectionCard that does not fold", () => {
+  const out = render({ fold: false });
   it("is the plain heading and content, no button and no wrapper", () => {
     expect(out).not.toContain("<button");
     expect(out).not.toContain("data-closed");
@@ -24,25 +24,25 @@ describe("SectionCard without fold", () => {
 
 describe("SectionCard with card", () => {
   it("puts the content in a card under the bar, after the legend panel", () => {
-    const out = render({ card: true });
+    const out = render({ card: true, fold: false });
     expect(out).toMatch(
       /<h2 id="x-heading" class="[^"]*">כותרת<\/h2><div class="[^"]*panel[^"]*"><p>תוכן<\/p><\/div>/,
     );
   });
   it("puts the card inside the folding content", () => {
-    const out = render({ card: true, fold: { count: null } });
+    const out = render({ card: true });
     expect(out).toMatch(
       /<div class="[^"]*content[^"]*"><div class="[^"]*panel[^"]*"><p>תוכן<\/p><\/div><\/div>/,
     );
   });
   it("keeps the action at the end of the bar, outside the card", () => {
-    const out = render({ card: true, action: "פעולה" });
+    const out = render({ card: true, fold: false, action: "פעולה" });
     expect(out).toMatch(/<\/h2>פעולה<\/div><div class="[^"]*panel/);
   });
 });
 
-describe("SectionCard with fold, as the server sends it", () => {
-  const out = render({ fold: { count: "43 שחקנים" } });
+describe("SectionCard that folds, as the server sends it", () => {
+  const out = render({ count: "43 שחקנים" });
   it("is open: no data-closed, the content not hidden, no count", () => {
     expect(out).not.toContain("data-closed");
     expect(out).not.toMatch(/<div[^>]*hidden/);
@@ -124,8 +124,11 @@ describe("FoldView, the client form", () => {
       },
       children: null,
     });
-    const heading = (tree.props as { children: { props: { children: unknown } }[] }).children[0];
-    const button = heading?.props.children as { type: string; props: { onClick: () => void } };
+    const bar = (tree.props as { children: ReactElement[] }).children[0] as ReactElement;
+    const heading = (bar.type as (props: unknown) => ReactElement)(bar.props) as ReactElement<{
+      children: unknown;
+    }>;
+    const button = heading.props.children as { type: string; props: { onClick: () => void } };
     expect(button.type).toBe("button");
     button.props.onClick();
     expect(pressed).toBe(1);
@@ -133,7 +136,7 @@ describe("FoldView, the client form", () => {
 });
 
 describe("SectionCard with an action", () => {
-  const out = render({ action: createElement("div", null, "מתג") });
+  const out = render({ fold: false, action: createElement("div", null, "מתג") });
   it("puts the control on the bar beside the heading, not inside it", () => {
     expect(out).toMatch(/<h2 id="x-heading" class="[^"]*">כותרת<\/h2><div>מתג<\/div>/);
     expect(out).toContain("<p>תוכן</p>");
@@ -142,7 +145,7 @@ describe("SectionCard with an action", () => {
 
 describe("SectionCard with a note", () => {
   it("ends the bar with the words, over a card of rows, at the level asked for", () => {
-    const out = render({ note: "26 תארים", card: "flush", level: 3 });
+    const out = render({ note: "26 תארים", fold: false, card: "flush", level: 3 });
     expect(out).toMatch(/<h3 id="x-heading"[^>]*>כותרת<\/h3><span [^>]*>26 תארים<\/span><\/div>/);
     expect(out).toMatch(/<div class="[^"]*panel[^"]*flush[^"]*"><p>/);
   });
@@ -152,17 +155,54 @@ describe("SectionCard with a legend", () => {
   const legend = [{ key: "g", entries: [{ key: "a", sign: "*", label: "דקה לא ידועה" }] }];
 
   it("makes the title the button of its window, which is a sibling of the heading", () => {
-    const out = render({ legend });
+    const out = render({ fold: false, legend });
     expect(out).toMatch(/<h2 id="x-heading"[^>]*><button[^>]*popoverTarget="x-heading-legend"/i);
     expect(out).toMatch(/<\/h2><div id="x-heading-legend" popover="auto"/);
     expect(out).toContain("מקרא: כותרת");
     expect(out).toContain("דקה לא ידועה");
   });
   it("with nothing to explain, the title is plain", () => {
-    expect(render({ legend: [] })).not.toContain("<button");
+    expect(render({ fold: false, legend: [] })).not.toContain("<button");
   });
   it("on a folding bar the heading holds the title only: the fold is beside it", () => {
-    const out = render({ fold: { count: "43 שחקנים" }, legend });
+    const out = render({ count: "43 שחקנים", legend });
     expect(out).toMatch(/<h2 id="x-heading"[^>]*><button[^>]*>כותרת<\/button><\/h2><span/);
+  });
+});
+
+describe("SectionCard that folds, with something at the bar's end", () => {
+  it("keeps a control outside the heading and the fold's button, before the sign", () => {
+    const out = render({ action: createElement("button", { type: "button" }, "מתג") });
+    expect(out).toMatch(
+      /<\/h2><div [^>]*data-own-press=""><button type="button">מתג<\/button><\/div><span class="[^"]*fold/,
+    );
+  });
+  it("puts a note there as it is", () => {
+    expect(render({ note: "26 תארים" })).toMatch(/<\/h2><span [^>]*>26 תארים<\/span><span class="/);
+  });
+});
+
+describe("SectionCard that folds on a phone only", () => {
+  const closed = renderToStaticMarkup(
+    createElement(
+      Fold,
+      {
+        id: "x-heading",
+        title: "כותרת",
+        count: null,
+        sectionClass: "s",
+        titleClass: "t",
+        closed: true,
+        asButton: true,
+        onPhone: true,
+        onToggle: () => {},
+      },
+      createElement("p", null, "תוכן"),
+    ),
+  );
+  it("leaves hiding to the CSS, by the width: never `hidden`, the title outside the button", () => {
+    expect(closed).toMatch(/^<section class="s [^"]*on-phone[^"]*"[^>]* data-closed=""/);
+    expect(closed).not.toContain(' hidden=""');
+    expect(closed).toMatch(/<h2 [^>]*>כותרת<\/h2><button/);
   });
 });

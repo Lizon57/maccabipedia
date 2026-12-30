@@ -79,28 +79,16 @@ describe("seasonToc", () => {
     expect(labels(parts)[0]).toEqual(["התקפה", "ללא עמדה"]);
   });
 
-  it("is null without a squad and staff", () => {
-    expect(seasonToc(null, [LEAGUE, CUP])).toBeNull();
-    expect(seasonToc(football({}), [LEAGUE, CUP])).toBeNull();
+  it("is a list however short the page is (T119)", () => {
+    const ids = (parts: ReturnType<typeof seasonToc>) => parts?.map((part) => part.id);
+    expect(ids(seasonToc(null, [LEAGUE]))).toEqual(["games-heading"]);
+    expect(ids(seasonToc(football({ coaches: [coach({})] }), []))).toEqual(["squad-heading"]);
   });
 
-  it("is null without official games", () => {
-    expect(seasonToc(football({ coaches: [coach({})], players }), [])).toBeNull();
-  });
-
-  it("is null for the staff alone with one kind of games (2 places)", () => {
-    expect(seasonToc(football({ coaches: [coach({})] }), [LEAGUE])).toBeNull();
-  });
-
-  it("is a list for the staff alone with two kinds (3 places)", () => {
-    expect(labels(seasonToc(football({ coaches: [coach({})] }), [LEAGUE, CUP]))).toEqual([
-      ["צוות מקצועי"],
-      ["ליגה", "גביע"],
-    ]);
-  });
-
-  it("is null for under 3 places: one position row and one kind", () => {
-    expect(seasonToc(football({ players: [player({}), player({})] }), [LEAGUE])).toBeNull();
+  it("names the games of a season with none, where the section says so; with no section, no list", () => {
+    const none = seasonToc(null, [], null, false, null, null, true);
+    expect(none?.map((part) => part.id)).toEqual(["games-heading"]);
+    expect(seasonToc(null, [])).toBeNull();
   });
 });
 
@@ -115,17 +103,6 @@ describe("seasonToc with the collectible tiles", () => {
     ]);
     expect(parts?.[0]?.entries).toEqual([]);
     expect(parts?.[0]?.short).toBe("אספנות");
-  });
-
-  it("is a list with no squad and two kinds (tiles + 2 tabs = 3 places)", () => {
-    expect(seasonToc(null, [LEAGUE, CUP], null, true)?.map((part) => part.id)).toEqual([
-      "collect-heading",
-      "games-heading",
-    ]);
-  });
-
-  it("is null with no squad and one kind (2 places)", () => {
-    expect(seasonToc(null, [LEAGUE], null, true)).toBeNull();
   });
 });
 
@@ -142,12 +119,6 @@ describe("seasonToc with the leaders", () => {
     ]);
     expect(parts?.[1]?.entries).toEqual([]);
     expect(parts?.[1]?.short).toBe("שיאנים");
-  });
-
-  it("lets a season with one squad place and one kind reach the minimum", () => {
-    const squad = football({ players: [player({})] });
-    expect(seasonToc(squad, [LEAGUE])).toBeNull(); // 1 squad place + games: under 3
-    expect(placesOf(seasonToc(squad, [LEAGUE], leaders) ?? [])).toHaveLength(3);
   });
 });
 
@@ -179,14 +150,6 @@ describe("seasonToc with the tables", () => {
     expect(part?.entries).toEqual([]);
     expect(part?.short).toBe("טבלאות");
   });
-
-  it("counts as a part: with the games it makes the two a list needs", () => {
-    expect(seasonToc(null, [LEAGUE], null, false, tables)).toBeNull(); // 2 places: under 3
-    expect(seasonToc(null, [LEAGUE, CUP], null, false, tables)?.map((p) => p.id)).toEqual([
-      "tables-heading",
-      "games-heading",
-    ]);
-  });
 });
 
 describe("seasonToc with the numbers", () => {
@@ -204,11 +167,5 @@ describe("seasonToc with the numbers", () => {
     const part = parts?.find((p) => p.id === "numbers-heading");
     expect(part?.entries).toEqual([]);
     expect(part?.short).toBe("מספרים");
-  });
-
-  it("counts as a place: numbers, squad row and one kind reach the minimum", () => {
-    const squad = football({ players: [player({})] });
-    expect(seasonToc(squad, [LEAGUE])).toBeNull();
-    expect(placesOf(seasonToc(squad, [LEAGUE], null, false, null, numbers) ?? [])).toHaveLength(3);
   });
 });

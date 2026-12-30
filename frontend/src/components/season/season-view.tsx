@@ -15,7 +15,7 @@ import { SquadSection } from "./squad-section";
 import { TablesSection } from "./tables-section";
 
 /** The season page: the hero with the previous and next seasons, then the sections, with a table
- * of contents round them when there are enough places. */
+ * of contents round them. */
 export function SeasonView({ model }: { model: SeasonModel }) {
   const { sport, hero, collect, numbers, squad, tables, leaders, toc } = model;
   const { previous, next } = hero;

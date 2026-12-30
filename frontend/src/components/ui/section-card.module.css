@@ -118,37 +118,89 @@
   outline-offset: 2px;
 }
 
-/* The title is a button of its own (its legend): the fold's button stands beside it, and its press
-   target is still the whole bar, under the title. */
-.legend-bar {
+/* The fold's button stands beside the title, and its press target is still the whole bar, under what
+   has a press of its own: a title that opens its legend, the controls at the end. */
+.beside {
   composes: row from "./press.module.css";
 }
 
-.title.legend-bar {
+.title.beside {
   position: relative;
   padding-block: 0;
   padding-inline-end: 0;
 }
 
-.legend-heading {
-  z-index: var(--z-raised);
+.beside-title {
   margin: 0;
   font: inherit;
 }
 
-.legend-bar > .fold {
+.explained,
+.action {
+  z-index: var(--z-raised);
+}
+
+.beside > .fold {
   position: static;
   flex: 1;
   inline-size: auto;
   min-inline-size: min-content; /* large text: the title wraps before the count meets the sign */
 }
 
-.legend-bar > .fold-button:focus-visible {
+/* A note or controls: the title takes the room, and they stand together with the sign at the end. */
+.ended {
+  gap: var(--space-3);
+}
+
+.ended > .beside-title {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.ended > .fold {
+  flex: none;
+  padding-inline-start: 0;
+}
+
+/* As on a bar with no fold: a note goes under the title when large text leaves no room beside it. The
+   sign keeps its place at the bar's end: its button lies over the whole bar. */
+.title.ended:has(> .note) {
+  flex-wrap: wrap;
+  row-gap: 0;
+  padding-inline-end: calc(22px + 2 * var(--space-3)); /* px-ok: the sign's own width */
+}
+
+.ended:has(> .note) > .fold {
+  position: absolute;
+  inset: 0;
+}
+
+.ended > .beside-title:has(+ .note) {
+  flex-basis: auto;
+}
+
+.ended > .note {
+  font-weight: var(--weight-regular);
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-body);
+  font-weight: var(--weight-regular);
+}
+
+.section[data-closed]:not(.on-phone) > .beside > .action {
+  display: none;
+}
+
+.beside > .fold-button:focus-visible {
   outline: none;
   box-shadow: none;
 }
 
-.legend-bar:has(> .fold-button:focus-visible) {
+.beside:has(> .fold-button:focus-visible) {
   outline: var(--focus-outline-dark);
   outline-offset: 2px;
   box-shadow: var(--focus-ring);
@@ -187,9 +239,31 @@
   display: none;
 }
 
-/* On paper a bar is not cut between two sheets and stays with what comes right after it; a card that
-   fits a sheet is not cut either (the timeline). */
+/* Folds on a phone only (T117): one of two sections side by side. */
+@media screen and (width < 48rem) {
+  .on-phone[data-closed] > .content,
+  .on-phone[data-closed] > .beside > .action {
+    display: none;
+  }
+}
+
+@media (min-width: 48rem) {
+  .on-phone > .beside > .fold {
+    display: none;
+  }
+
+  .on-phone > .title.beside {
+    padding-inline-end: var(--space-3);
+  }
+}
+
+/* On paper a closed section prints whole, a bar is not cut between two sheets and stays with what comes
+   right after it; a card that fits a sheet is not cut either (the timeline). */
 @media print {
+  .content[hidden] {
+    display: flex;
+  }
+
   .panel {
     break-inside: avoid;
   }

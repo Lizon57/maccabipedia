@@ -5,7 +5,7 @@ import { TileRow, TileRowArrows, TileRowScope } from "@/components/ui/tile-row";
 import type { SongRow } from "@/lib/api/types";
 import { formatNumber } from "@/lib/format";
 import { paths } from "@/lib/routes";
-import type { ShelfModel } from "@/lib/songs/shelves";
+import { type ShelfModel, shelfId } from "@/lib/songs/shelves";
 import styles from "./shelf.module.css";
 
 type Props = {
@@ -21,7 +21,7 @@ export function ShelfView({ shelf, pictureOf }: Props) {
   return (
     <TileRowScope>
       <SectionCard
-        id={`shelf-${shelf.key}`}
+        id={shelfId(shelf.key)}
         title={shelf.title}
         action={
           <>

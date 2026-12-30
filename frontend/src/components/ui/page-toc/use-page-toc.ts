@@ -54,6 +54,7 @@ export function usePageToc(
   const measure = useRef<() => void>(() => {});
 
   useEffect(() => {
+    if (parts.length === 0) return;
     // Every place when all is open: the tabs below are read from it.
     const entries = placesOf(parts);
     const line = document.querySelector<HTMLElement>("[data-read-line]");
@@ -197,9 +198,13 @@ export function usePageToc(
       if (event.defaultPrevented || isModified(event)) return;
       event.preventDefault();
       // A closed section opens first (its own button, as the reader would), so the jump below
-      // measures the open page.
+      // measures the open page; then the place's own (a trophy shelf on a phone).
       const part = partOf(parts, entry.id);
-      if (part !== null) openFold(sectionOf(part));
+      const own = byId(landingOf(entry))?.closest("section") ?? null;
+      // A set: the place may be the part's own bar, and a second press would close it again.
+      for (const section of new Set([part === null ? null : sectionOf(part), own])) {
+        openFold(section);
+      }
       // The address stays as it is: the browser keeps the reader's place on Back by itself. A games
       // entry opens its tab the way the reader would (and so holds, like a tab the reader opens).
       if (entry.landing !== undefined) pressTab(entry.id);

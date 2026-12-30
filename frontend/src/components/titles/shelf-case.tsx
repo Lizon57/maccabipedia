@@ -45,6 +45,7 @@ export function ShelfCase({
           className={styles.fold}
           aria-expanded={open}
           aria-labelledby={id}
+          data-fold=""
           onClick={(event) => {
             onPress(event);
             setOpen(!open);

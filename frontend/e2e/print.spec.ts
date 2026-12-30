@@ -117,6 +117,21 @@ test.describe("on paper", () => {
     }
   });
 
+  test("a closed section prints whole", async ({ browser }) => {
+    const { page, close } = await onScreen(browser, 1280);
+    try {
+      await open(page, SEASON);
+      const squad = page.locator('section[aria-labelledby="squad-heading"]');
+      const place = squad.locator("[id^='squad-position-']").first();
+      await squad.locator("[data-fold]").click();
+      await expect(place).toBeHidden();
+      await page.emulateMedia({ media: "print" });
+      await expect(place).toBeVisible();
+    } finally {
+      await close();
+    }
+  });
+
   test("the fold signs and the contents are gone", async ({ browser }) => {
     const { page, close } = await onScreen(browser, 1280);
     try {

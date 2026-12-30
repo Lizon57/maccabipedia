@@ -27,7 +27,6 @@ import { GAMES_HEADING } from "@/lib/opponent/section-ids";
 import styles from "./games-table.module.css";
 import { useOpponent } from "./opponent-scope";
 
-const FOCUS_ID = "opponent-games-focus";
 const SCROLL_KEY = "opponent-games";
 /** A table of more rows than this fills its tall box and is drawn only when near the screen (T77). */
 const DEFERRED_FROM = 20;
@@ -98,8 +97,10 @@ export function GamesTable() {
 
   function clear() {
     clearRows();
-    // The button goes away with the choice: focus moves to the title.
-    requestAnimationFrame(() => document.getElementById(FOCUS_ID)?.focus());
+    // The button goes away with the choice: focus moves to the bar, which is then one button that folds.
+    requestAnimationFrame(() =>
+      document.getElementById(GAMES_HEADING)?.querySelector<HTMLElement>("[data-fold]")?.focus(),
+    );
   }
 
   const action = chosen ? (
@@ -116,9 +117,7 @@ export function GamesTable() {
       id={GAMES_HEADING}
       title={
         <span>
-          <span id={FOCUS_ID} tabIndex={-1} className={styles.focus}>
-            {ALL_GAMES_TITLE}
-          </span>{" "}
+          {ALL_GAMES_TITLE}{" "}
           <span className={styles.count}>
             {formatNumber(shown.length)}
             <span className="sr-only"> {gamesWord(shown.length)}</span>

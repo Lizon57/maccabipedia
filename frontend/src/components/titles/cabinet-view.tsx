@@ -4,10 +4,16 @@ import { Cup, CupDefs } from "@/components/ui/cup";
 import { SiteLink } from "@/components/ui/links/site-link";
 import { PageColumn } from "@/components/ui/page-column";
 import { PageSections } from "@/components/ui/page-sections";
+import { PageToc } from "@/components/ui/page-toc/page-toc";
 import { SectionCard } from "@/components/ui/section-card";
 import { TitledPlayers } from "@/components/ui/titled-players/titled-players";
 import { cx } from "@/lib/cx";
-import type { CabinetModel, CabinetShelf } from "@/lib/titles/model";
+import {
+  CABINET_HEADING,
+  CABINET_TITLE,
+  type CabinetModel,
+  type CabinetShelf,
+} from "@/lib/titles/model";
 import { BehindSection } from "./behind-section";
 import styles from "./cabinet-view.module.css";
 import { ShelfCase } from "./shelf-case";
@@ -38,56 +44,59 @@ export function CabinetView({ model }: { model: CabinetModel }) {
   return (
     <>
       <PhotoBand photo={model.photo} crumbs={model.crumbs} className={styles.band}>
-        <h1 className={styles.title}>ארון התארים</h1>
+        <h1 className={styles.title}>{CABINET_TITLE}</h1>
         <p className={styles.lead}>{model.lead}</p>
       </PhotoBand>
-      <PageColumn>
-        <CupDefs kinds={model.cups} />
-        <PageSections>
-          <SectionCard
-            id="cabinet-title"
-            title={
-              <span className={styles.branch}>
-                <Ball size={20} />
-                {model.label}
-              </span>
-            }
-            note={model.totalText}
-            card="flush"
-          >
-            <div className={styles.cases}>
-              {model.shelves.map((shelf) => (
-                <div key={shelf.key} className={cx(styles.place, styles[`span-${shelf.span}`])}>
-                  <ShelfCase
-                    id={shelf.id}
-                    name={shelf.name}
-                    count={shelf.count}
-                    last={shelf.last}
-                    cup={<Cup kind={shelf.cup} />}
-                  >
-                    <Shelf shelf={shelf} />
-                  </ShelfCase>
-                </div>
-              ))}
-            </div>
-            {model.promotions.length > 0 && (
-              <p className={styles.promotions}>
-                {model.promotionsText}{" "}
-                {model.promotions.map((win, index) => (
-                  <span key={win.label}>
-                    {index > 0 && " · "}
-                    <SiteLink href={win.href} className={styles["promotion-link"]}>
-                      {win.label}
-                    </SiteLink>
-                  </span>
+      <PageToc parts={model.toc}>
+        <PageColumn>
+          <CupDefs kinds={model.cups} />
+          <PageSections>
+            <SectionCard
+              id={CABINET_HEADING}
+              title={
+                <span className={styles.branch}>
+                  <Ball size={20} />
+                  {model.label}
+                </span>
+              }
+              fold={false}
+              note={model.totalText}
+              card="flush"
+            >
+              <div className={styles.cases}>
+                {model.shelves.map((shelf) => (
+                  <div key={shelf.key} className={cx(styles.place, styles[`span-${shelf.span}`])}>
+                    <ShelfCase
+                      id={shelf.id}
+                      name={shelf.name}
+                      count={shelf.count}
+                      last={shelf.last}
+                      cup={<Cup kind={shelf.cup} />}
+                    >
+                      <Shelf shelf={shelf} />
+                    </ShelfCase>
+                  </div>
                 ))}
-              </p>
-            )}
-          </SectionCard>
-          {titled !== null && <TitledPlayers model={titled} level={2} />}
-          <BehindSection doubles={model.doubles} trebles={model.trebles} />
-        </PageSections>
-      </PageColumn>
+              </div>
+              {model.promotions.length > 0 && (
+                <p className={styles.promotions}>
+                  {model.promotionsText}{" "}
+                  {model.promotions.map((win, index) => (
+                    <span key={win.label}>
+                      {index > 0 && " · "}
+                      <SiteLink href={win.href} className={styles["promotion-link"]}>
+                        {win.label}
+                      </SiteLink>
+                    </span>
+                  ))}
+                </p>
+              )}
+            </SectionCard>
+            {titled !== null && <TitledPlayers model={titled} level={2} />}
+            <BehindSection doubles={model.doubles} trebles={model.trebles} />
+          </PageSections>
+        </PageColumn>
+      </PageToc>
     </>
   );
 }

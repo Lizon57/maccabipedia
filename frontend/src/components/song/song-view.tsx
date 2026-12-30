@@ -3,6 +3,7 @@ import { NotesSection } from "@/components/ui/notes/notes-section";
 import { NotesFrame, PageNotes } from "@/components/ui/notes/page-notes";
 import { PageColumn } from "@/components/ui/page-column";
 import { PageSections } from "@/components/ui/page-sections";
+import type { SectionFolds } from "@/components/ui/section-card";
 import type { Note } from "@/lib/notes/notes";
 import type { SongModel } from "@/lib/song/model";
 import type { SongNotes } from "@/lib/song/notes";
@@ -34,6 +35,8 @@ export function SongView({ model }: { model: SongModel }) {
   const { words, videos, about, extras } = model;
   const hasSide = videos.length > 0 || about !== null || extras.length > 0;
   const notes = footnotes(model.notes);
+  // Beside one another from 48rem the sections fold on a phone only (T117).
+  const fold: SectionFolds = words !== null && hasSide ? "phone" : true;
   return (
     <PageNotes notes={notes}>
       <SongHero model={model} />
@@ -42,13 +45,13 @@ export function SongView({ model }: { model: SongModel }) {
           <PageSections className={styles.body}>
             <Disclaimer />
             <div className={words !== null && hasSide ? styles.duo : styles.solo}>
-              {words !== null && <WordsSection words={words} />}
+              {words !== null && <WordsSection words={words} fold={fold} />}
               {hasSide && (
                 <div className={styles.side}>
-                  <VideosSection videos={videos} />
-                  {about !== null && <AboutSection about={about} notes={model.notes} />}
+                  <VideosSection videos={videos} fold={fold} />
+                  {about !== null && <AboutSection about={about} notes={model.notes} fold={fold} />}
                   {extras.map((extra) => (
-                    <ExtraSection key={extra.id} extra={extra} />
+                    <ExtraSection key={extra.id} extra={extra} fold={fold} />
                   ))}
                 </div>
               )}

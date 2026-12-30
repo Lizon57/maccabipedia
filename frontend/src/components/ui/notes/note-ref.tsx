@@ -1,7 +1,7 @@
 "use client";
 
 import { type MouseEvent, useEffect, useRef } from "react";
-import { isModified, scrollToHeading } from "@/components/ui/links/jump";
+import { goInto, isModified, jumpTo } from "@/components/ui/links/jump";
 import { noteRefLabel } from "@/lib/labels";
 import { noteId, noteRefId } from "@/lib/notes/notes";
 import styles from "./note-ref.module.css";
@@ -27,6 +27,7 @@ export function NoteAgain({ number, tabIndex }: { number: number; tabIndex?: num
         aria-label={noteRefLabel(number)}
         data-note={number}
         tabIndex={tabIndex}
+        onClick={jumpTo(noteId(number))}
       >
         {number}
       </a>
@@ -48,7 +49,7 @@ function Mark({ number }: { number: number }) {
     if (notes === null || event.defaultPrevented || isModified(event)) return;
     event.preventDefault();
     // A press from the keyboard has no click count.
-    if (event.detail === 0) scrollToHeading(noteId(number));
+    if (event.detail === 0) goInto(noteId(number));
     else notes.pick(number);
   }
 

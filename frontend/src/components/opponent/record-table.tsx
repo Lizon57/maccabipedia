@@ -74,7 +74,12 @@ export function RecordTable() {
     BALANCE_COLUMNS.percent,
   ];
   return (
-    <SectionCard id={BALANCE_HEADING} title={BALANCE_TITLE}>
+    <SectionCard
+      id={BALANCE_HEADING}
+      title={BALANCE_TITLE}
+      // The games to remember stand beside it from 48rem, when there are any.
+      fold={view.memory !== null && view.memory.length > 0 ? "phone" : true}
+    >
       {/* Above the rows, where it is read before them; always there, so choosing does not move the table. */}
       <p className={styles.tip}>{PICK_HINT}</p>
       <DataTable caption={BALANCE_TITLE}>

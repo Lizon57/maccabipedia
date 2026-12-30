@@ -12,7 +12,7 @@ import { SeasonTable } from "./season-table";
 export function TablesSection({ model, notes = {} }: { model: TablesModel; notes?: NoteNumbers }) {
   const [only] = model.tables;
   return (
-    <SectionCard id={TABLES_HEADING} title={model.title} fold={{ count: null }}>
+    <SectionCard id={TABLES_HEADING} title={model.title}>
       {!model.tabs && only !== undefined ? (
         <SeasonTable table={only} note={notes[TABLE_PLACE]} />
       ) : (
