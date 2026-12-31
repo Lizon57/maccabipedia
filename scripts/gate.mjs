@@ -1,9 +1,10 @@
-// The quality gate in one command (T102): the back end beside `pnpm check`, then what the pages weigh
-// (T155: a minute, and one shared block can fail it) and the browser tests.
+// The quality gate in one command (T102): the back end beside `pnpm check` and the build of one site
+// on the sample, on which what the pages weigh (T155) and then the browser tests run (T178).
 // Usage (repo root): pnpm gate [<spec>...] [--speed] [--full] [--force]
 //   `print shell`: of the browser tests only the files named and those changed since the last commit;
-//   GitHub runs them all after the push (D212). `--speed` adds the speed check, for a new page or a
-//   change of what loads; `--full` runs that and every browser test, for the health review.
+//   GitHub runs them all after the push (D212). `--speed` adds the speed check, for the health
+//   review (D218); `--full` runs that and every browser test.
+//   A named file of a kind of page narrows `pages`, `large-text` and `focus` to that kind.
 // A step that passes leaves a stamp of the files it reads in `.gate/`; until one of them changes it
 // is not run again (T140). Of the browser tests, only the files that changed or did not pass (T157).
 // It serves on ports of its own and builds in a folder of its own (`build-folder.mjs`), beside every
@@ -24,13 +25,33 @@ import {
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
-import { SITES } from "./build-folder.mjs";
+import { BUILD_FOLDER_ENV, SAMPLE_FOLDER_ENV, SITES } from "./build-folder.mjs";
 import { expectedIdentity, isPortHeld } from "./health.mjs";
 import { inspectPort, pnpmCommand, portMessage } from "./preflight.mjs";
 import { startService, stopTree } from "./process-tree.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const DEV_LOOP = path.join(REPO_ROOT, "scripts", "dev-loop.mjs");
 const TAIL_LINES = 30;
+/** What the dev loop gives a `--then` script, for the steps on the site the gate keeps up. */
+const SITE_ENV = {
+  WEB_URL: `http://127.0.0.1:${SITES.check.web}`,
+  [BUILD_FOLDER_ENV]: SITES.check.folder,
+  [SAMPLE_FOLDER_ENV]: SITES.check.sample,
+};
+/** The files of browser tests that go over every page of `e2e/targets.ts`. */
+const BY_KIND = new Set(["pages.spec.ts", "large-text.spec.ts", "focus.spec.ts"]);
+
+/** The kinds of page in the text of `e2e/targets.ts`: plain Node cannot import it. */
+export const pageKinds = (text) => [
+  ...new Set([...text.matchAll(/\bkind: "([a-z-]+)"/g)].map((match) => match[1])),
+];
+
+/** The kinds the named files are of: `season.spec.ts` and `season-tables.spec.ts` name `season`. */
+export const namedKinds = (kinds, named) =>
+  kinds.filter((kind) =>
+    named.some((name) => name === `${kind}.spec.ts` || name.startsWith(`${kind}-`)),
+  );
 
 /** Docs, the agents' rules, every `CLAUDE.md` and the root `*.md` may change beside a run; the record
  * of the weights is written by one (T168). */
@@ -195,15 +216,16 @@ export async function treeStamps(root, workDir = path.join(root, ".gate")) {
 
 const SPEC = /^frontend\/e2e\/([^/]+\.spec\.ts)$/;
 
-/** What the step `e2e` reads in two parts: each file of tests by its name, and `site`, all the rest. */
-export async function treeSpecs(root, workDir = path.join(root, ".gate")) {
+/** What the step `e2e` reads in two parts: each file of tests by its name, and `site`, all the rest.
+ * A file narrowed to `kinds` of page is another file: its pass is none for other pages. */
+export async function treeSpecs(root, workDir = path.join(root, ".gate"), kinds = []) {
   const files = readBy("e2e", await treeFiles(root, workDir));
   const specs = {};
   const rest = [];
   for (const { file, entry } of files) {
     const name = SPEC.exec(file)?.[1];
     if (name === undefined) rest.push(entry);
-    else specs[name] = hash([entry]);
+    else specs[name] = hash(BY_KIND.has(name) ? [entry, ...kinds] : [entry]);
   }
   return { site: hash(rest), specs };
 }
@@ -291,20 +313,22 @@ export function keepStamp(workDir, step, stamp) {
  * Runs one step (`runStep` answers whether it passed) and stamps it at once when it passed, so a
  * run that fails later does not repeat it. No stamp when its files changed under it, or when they
  * could not be read: that never throws, for the other half of the gate may still be running.
+ * `takeBefore`: the files as they were when what the step runs on was built.
  */
-export async function runStamped(step, workDir, takeStamps, runStep) {
-  const stamp = async () => {
+export async function runStamped(step, workDir, takeStamps, runStep, takeBefore = takeStamps) {
+  const stamp = async (take) => {
     try {
-      return (await takeStamps())[step];
+      return (await take())[step];
     } catch (error) {
       console.error(`${step}: its files could not be read, so no stamp: ${error.message}`);
       return null;
     }
   };
   keepStamp(workDir, step, null);
-  const before = await stamp();
+  const before = await stamp(takeBefore);
   const passed = await runStep();
-  if (passed && before !== null && (await stamp()) === before) keepStamp(workDir, step, before);
+  if (passed && before !== null && (await stamp(takeStamps)) === before)
+    keepStamp(workDir, step, before);
   return passed;
 }
 
@@ -341,7 +365,7 @@ export function takeLock(file, pid = process.pid) {
  * of the pictures, not even the one in `frontend/.env.local`: a check asks no outside network (T53;
  * the dev loop gives the sample a local one). */
 export function gateEnv(env) {
-  const { MP_DATA_DIR, E2E_FILES, E2E_REPORT, ...kept } = env;
+  const { MP_DATA_DIR, E2E_FILES, E2E_REPORT, E2E_PAGES, ...kept } = env;
   return { ...kept, PICTURES_URL: "" };
 }
 
@@ -406,17 +430,32 @@ async function main(argv) {
   const results = [];
   let todo = steps;
   let specs = null;
+  const targets = path.join(REPO_ROOT, "frontend", "e2e", "targets.ts");
+  const kinds = namedKinds(pageKinds(readFileSync(targets, "utf8")), named ?? []);
   const takeStamps = () => treeStamps(REPO_ROOT, workDir);
-  const step = async (name, commands, runStep = runCommands) =>
+  const step = async (name, commands, runStep = runCommands, built) =>
     // Its files passed already.
-    !todo.includes(name) || runStamped(name, workDir, takeStamps, () => runStep(name, commands));
-  /** The browser tests: only the files left to run, and what passed is kept when others fail. */
-  const runSpecs = async (name, commands) => {
-    const before = await treeSpecs(REPO_ROOT, workDir);
+    !todo.includes(name) ||
+    runStamped(
+      name,
+      workDir,
+      takeStamps,
+      () => runStep(name, commands),
+      built && (async () => built),
+    );
+  /** The files of browser tests to run, said before the site is built: with none it is not needed. */
+  const planSpecs = async () => {
+    const before = await treeSpecs(REPO_ROOT, workDir, kinds);
     const older = readPassed(workDir);
-    const all = Object.keys(before.specs);
     const due = specsToRun(before, older);
     const left = named === null ? due : askedSpecs(due, named, await changedFiles(REPO_ROOT));
+    return { before, older, due, left };
+  };
+  let plan = null;
+  /** The browser tests: only the files left to run, and what passed is kept when others fail. */
+  const runSpecs = async (name, commands) => {
+    const { before, older, due, left } = plan;
+    const all = Object.keys(before.specs);
     specs = { ran: left, left: due.length - left.length };
     if (left.length === 0) return true;
     const standing = passedBefore(before, older, left);
@@ -428,9 +467,15 @@ async function main(argv) {
         `${name}: ${left.join(", ")} (the other ${all.length - left.length} files ${named === null ? "passed" : "passed already or run on GitHub"})`,
       );
     }
+    const narrowed = left.filter((file) => kinds.length > 0 && BY_KIND.has(file));
+    if (narrowed.length > 0) {
+      console.log(`${name}: ${narrowed.join(", ")} open only the pages of: ${kinds.join(", ")}`);
+    }
     const report = path.join(workDir, "e2e-report.json");
     rmSync(report, { force: true });
     const passed = await runCommands(name, commands, {
+      ...SITE_ENV,
+      ...(kinds.length > 0 && { E2E_PAGES: kinds.join(" ") }),
       // Not named when all run: Playwright's own search finds a file this script does not know.
       ...(some && { E2E_FILES: left.join(" ") }),
       E2E_REPORT: report,
@@ -438,7 +483,8 @@ async function main(argv) {
     let good = [];
     try {
       good = goodSpecs(JSON.parse(readFileSync(report, "utf8")), left, passed);
-      keep(passedAfter({ before, after: await treeSpecs(REPO_ROOT, workDir), standing, good }));
+      const after = await treeSpecs(REPO_ROOT, workDir, kinds);
+      keep(passedAfter({ before, after, standing, good }));
     } catch (error) {
       // Stopped before it wrote a report.
       console.error(`${name}: what passed was not kept: ${error.message}`);
@@ -479,15 +525,106 @@ async function main(argv) {
     return passed;
   };
 
+  /** Builds the sample and the site once and keeps them up; a failed or dead one is a result. */
+  const startSite = async () => {
+    const log = path.join(workDir, "site.log");
+    const out = createWriteStream(log);
+    const started = Date.now();
+    console.log(`site: building (log ${path.relative(REPO_ROOT, log)})`);
+    let sayReady;
+    const ready = new Promise((resolve) => {
+      sayReady = resolve;
+    });
+    const service = startService("site", process.execPath, [DEV_LOOP, "--sample", "--low-memory"], {
+      cwd: REPO_ROOT,
+      env: gateEnv(process.env),
+      stdout: {
+        write(line) {
+          out.write(line);
+          if (line.startsWith("[site] ready ")) sayReady(true);
+        },
+      },
+      stderr: out,
+    });
+    running.add(service);
+    const up = await Promise.race([ready, service.exited.then(() => false)]);
+    const seconds = Math.round((Date.now() - started) / 1000);
+    const fail = () => {
+      if (interrupted || results.some((entry) => entry.name === "site")) return;
+      console.log(`site: FAILED after ${Math.round((Date.now() - started) / 1000)} s`);
+      results.push({ name: "site", passed: false, seconds, log });
+    };
+    if (up) console.log(`site: ready in ${seconds} s`);
+    else fail();
+    return {
+      /** Still serving? A step is not started on a dead site, and one that failed on it says so. */
+      async alive() {
+        const held =
+          up &&
+          service.isRunning() &&
+          (await isPortHeld(SITES.check.web)) &&
+          (await isPortHeld(SITES.check.api));
+        if (!held) fail();
+        return held;
+      },
+      async stop() {
+        if (service.isRunning()) await stopTree(service.pid);
+        await service.exited;
+        running.delete(service);
+        await new Promise((resolve) => out.end(resolve));
+        const deadline = Date.now() + 10_000;
+        for (const port of [SITES.check.web, SITES.check.api]) {
+          while ((await isPortHeld(port)) && Date.now() < deadline) {
+            await new Promise((resolve) => setTimeout(resolve, 100));
+          }
+        }
+      },
+    };
+  };
+
   const uv = (...uvArgs) => ["uv", ["run", ...uvArgs], "backend"];
-  const devLoop = (...loopArgs) => [
-    process.execPath,
-    [path.join(REPO_ROOT, "scripts", "dev-loop.mjs"), ...loopArgs],
-    ".",
-  ];
+  const script = (name) => [[pnpm.command, [...pnpm.args, "run", name], "frontend"]];
+
+  /**
+   * The steps on the site, which is built at once beside the two halves: the weights as soon as it
+   * is ready, the browser tests once the front end's check passed. `built`: the files it was built
+   * from. True when every step asked for passed.
+   */
+  const onSite = async ({ built, front, backFailed }) => {
+    const weighs = todo.includes("weight");
+    const tests = todo.includes("e2e") && plan.left.length > 0;
+    const site = (weighs || tests) && !interrupted ? await startSite() : null;
+    try {
+      if (weighs) {
+        if (!(await site?.alive())) return false;
+        const onIt = (name, commands) => runCommands(name, commands, SITE_ENV);
+        const weighed = await step("weight", script("weight"), onIt, built);
+        console.log(roomLines(readFileSync(path.join(workDir, "weight.log"), "utf8")));
+        if (!weighed) {
+          await site.alive();
+          return false;
+        }
+      }
+      if (!todo.includes("e2e")) return true;
+      // Not after the back end's tests: beside them the whole was 240 s, after them 275 (T178).
+      if (!(await front) || backFailed() || interrupted) return false;
+      if (tests && !(await site?.alive())) return false;
+      const commands = script("e2e:rest");
+      // Some of the files are no pass of the step: no stamp.
+      const passed =
+        named !== null
+          ? await runSpecs("e2e", commands)
+          : await step("e2e", commands, runSpecs, built);
+      if (!passed) await site?.alive();
+      return passed;
+    } finally {
+      await site?.stop();
+    }
+  };
 
   try {
-    const due = force ? STEPS : stepsToRun(await takeStamps(), workDir);
+    const stamps = await takeStamps();
+    const due = force ? STEPS : stepsToRun(stamps, workDir);
     todo = due.filter((name) => steps.includes(name));
     if (todo.length === 0) {
       const left = due.length > 0 ? ` Not asked for: ${due.join(", ")}.` : "";
@@ -508,42 +645,36 @@ async function main(argv) {
     // Also those a failure would keep from starting: `--force` leaves no older pass standing.
     for (const name of todo) keepStamp(workDir, name, null);
     if (force) rmSync(passedFile(workDir), { force: true });
+    if (todo.includes("e2e")) plan = await planSpecs();
 
     // Each half finishes even if the other fails.
-    const halves = await Promise.all([
-      step("backend", [
-        uv("ruff", "check", "."),
-        uv("ruff", "format", "--check", "."),
-        uv("mypy"),
-        uv("pytest", "-n", "6", "--dist", "loadgroup"),
-        uv("mp-data", "check"),
-      ]),
-      step("frontend", [[pnpm.command, [...pnpm.args, "check"], "frontend"]]),
-    ]);
-    let passed = halves.every(Boolean);
+    let failedBack = false;
+    const back = step("backend", [
+      uv("ruff", "check", "."),
+      uv("ruff", "format", "--check", "."),
+      uv("mypy"),
+      uv("pytest", "-n", "6", "--dist", "loadgroup"),
+      uv("mp-data", "check"),
+    ]).then((ok) => {
+      failedBack = !ok;
+      return ok;
+    });
+    const front = step("frontend", script("check"));
+    const site = onSite({ built: stamps, front, backFailed: () => failedBack });
+    let passed = (await Promise.all([back, front, site])).every(Boolean);
     let refusedLate = false;
-    for (const [name, loopArgs] of [
-      ["weight", ["--sample", "--then", "weight"]],
-      ["speed", ["--then", "speed"]],
-      ["e2e", ["--sample", "--then", "e2e:rest"]],
-    ]) {
-      if (!passed) break;
-      if (!todo.includes(name)) continue;
+    // Last and alone: it is a measure, on a build of its own.
+    if (passed && todo.includes("speed")) {
       // Asked again: another server may have started meanwhile.
       const late = await refusal();
       if (late) {
         console.error(late);
         refusedLate = true;
         passed = false;
-        break;
+      } else {
+        const speed = [process.execPath, [DEV_LOOP, "--then", "speed"], "."];
+        passed = await step("speed", [speed]);
       }
-      const commands = [devLoop(...loopArgs)];
-      if (name !== "e2e") passed = await step(name, commands);
-      // Some of the files are no pass of the step: no stamp.
-      else if (named !== null) passed = await runSpecs(name, commands);
-      else passed = await step(name, commands, runSpecs);
-      if (name === "weight")
-        console.log(roomLines(readFileSync(path.join(workDir, "weight.log"), "utf8")));
     }
 
     console.log(`\ngate summary\n${summaryLines({ results, todo, due, specs }).join("\n")}`);
@@ -568,6 +699,9 @@ async function main(argv) {
     }
     return null;
   } finally {
+    // After an error of the gate itself too: nothing it started stays up, and nothing more starts.
+    interrupted = true;
+    await Promise.all([...running].map((service) => stopTree(service.pid)));
     rmSync(lockFile, { force: true });
   }
 }

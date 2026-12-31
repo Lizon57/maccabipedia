@@ -62,7 +62,7 @@ The API is on port 8000, with its own docs at <http://localhost:8000/docs>. If a
 
 | Command | Where | Does |
 |---|---|---|
-| `pnpm gate` | root | Both sides' checks, page weight, the browser tests you name. 3 to 5 minutes; needs Chrome. `--full`: every browser test and the speed check, 14 minutes |
+| `pnpm gate` | root | Both sides' checks, page weight, the browser tests you name. 2 to 4 minutes; needs Chrome. `--full`: every browser test and the speed check, over 10 |
 | `pnpm check` | `frontend/` | Lint, types and unit tests of the site |
 | `uv run pytest -n 6 --dist loadgroup` | `backend/` | The Python tests (the lint and type checks beside them: `backend/CLAUDE.md`) |
 

@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -9,6 +9,8 @@ import {
   goodSpecs,
   isStamped,
   keepStamp,
+  namedKinds,
+  pageKinds,
   parseArgs,
   passedAfter,
   passedBefore,
@@ -158,6 +160,16 @@ describe("the browser tests' files", () => {
     expect((await treeSpecs(root)).site).not.toBe(first.site);
   }, 60_000);
 
+  it("keep the pass of some kinds of page apart from the others and from all", async () => {
+    write("frontend/e2e/pages.spec.ts", "1");
+    const hashes = async (kinds) => (await treeSpecs(root, undefined, kinds)).specs;
+    const all = await hashes([]);
+    const coach = await hashes(["coach"]);
+    expect(coach["pages.spec.ts"]).not.toBe(all["pages.spec.ts"]);
+    expect((await hashes(["song"]))["pages.spec.ts"]).not.toBe(coach["pages.spec.ts"]);
+    expect(coach["a.spec.ts"]).toBe(all["a.spec.ts"]); // a file that opens pages of its own
+  }, 60_000);
+
   it("run again when they changed or did not pass, all of them on another site", () => {
     const passed = (specs, site = "s") => ({ site, specs });
     expect(specsToRun(now, null)).toEqual(["a.spec.ts", "b.spec.ts"]);
@@ -239,6 +251,25 @@ describe("what the gate is asked for", () => {
       "b.spec.ts",
     ]);
     expect(askedSpecs(left, [], [])).toEqual([]);
+  });
+});
+
+describe("the kinds of page", () => {
+  const e2e = path.join(import.meta.dirname, "..", "frontend", "e2e");
+  const text = readFileSync(path.join(e2e, "targets.ts"), "utf8");
+
+  it("are read from every page of the list, each a file of browser tests", () => {
+    expect(text.match(/\bkind: "[a-z-]+"/g)).toHaveLength(text.match(/\bname: "/g).length);
+    const files = readdirSync(e2e);
+    expect(pageKinds(text).filter((kind) => namedKinds([kind], files).length === 0)).toEqual([]);
+  });
+
+  it("are named by the file of the kind or one that starts with it and a dash", () => {
+    const named = (...files) => namedKinds(pageKinds(text), files);
+    expect(named("season-tables.spec.ts", "venue.spec.ts").sort()).toEqual(["season", "venue"]);
+    expect(named("games-search.spec.ts")).toEqual(["games-search"]);
+    expect(named("seasons.spec.ts")).toEqual(["seasons"]);
+    expect(named("pages.spec.ts", "print.spec.ts")).toEqual([]);
   });
 });
 
@@ -356,6 +387,7 @@ describe("takeLock", () => {
 describe("gateEnv", () => {
   it("drops what would move the data or leave tests out, and gives no address of the pictures", () => {
     const asked = { MP_DATA_DIR: "d", PICTURES_URL: "u", E2E_FILES: "a.spec.ts", E2E_REPORT: "r" };
+    asked.E2E_PAGES = "coach";
     expect(gateEnv({ PATH: "x", ...asked })).toEqual({
       PATH: "x",
       PICTURES_URL: "",

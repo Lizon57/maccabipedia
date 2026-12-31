@@ -15,7 +15,7 @@ The team is the agents in `.claude/agents/`. **Agents never talk to each other:*
 4. **Build.** Two developers both work until all is built (D210): at each hand-over, the fix round too, the main session splits what the other has left, never on one file; each runs only their own spec files, browser tests at a hand-over, when nobody is editing (until then `vitest` and one page by `page-check`). When back end and front end both change, the API field is agreed and generated first. A data task runs `mp-data build` and `tests/test_real_data.py` right after its back-end part. **A visible change is shown when it is built,** pictures at 390 and 1280, and the work goes on (D206); wait only when the message asks them to choose, or shows numbers with exceptions.
 5. **Built: everything left starts at once.**
    - **Review** (M and L; an S has none, D213: the main session reads its own diff once against "Done when"). All reviewers at once, **one list**. The brief is the task ID, changed files, pictures folder and definition of done, never the builder's reasoning.
-   - **`pnpm gate <spec>...`** by the main session (D212), naming the browser test files of the pages touched; `--speed` only when the plan names it (a new page, a change of what loads), both servers stopped first. Pages are looked at before it or after it, never beside it; a new page or table passes `large-text` first. To a log, never through a pipe; its last `gate:` line counts, and its summary says which browser tests ran.
+   - **`pnpm gate <spec>...`** by the main session (D212), naming the browser test files of the pages touched, with `pages` and `large-text` (only the kinds of page the other names say). No `--speed` (D218). Pages are looked at before it or after it, never beside it; a new page or table passes `large-text` first. To a log, no pipe; its last `gate:` line counts.
    - **Docs** by the docs maintainer (an S: the main session); a decision's row first, or the gate finds its number with no row.
 6. **One fix round,** once both have answered: a file changed under the gate fails it. What is no bug, breaks no rule and changes nothing the reader sees is noted, not fixed. The reviewer rechecks **only the lines changed**, the same gate runs beside. A kind of finding seen twice becomes a lint rule or test. A third rejection goes to the user.
 7. **The user is told** it is ready, with a suggested commit message; pictures not answered yet are shown again.
@@ -29,11 +29,11 @@ A limit passed, a check that fails, an unsteady test, a tool's surprise: read th
 
 ## Checks
 
-- **While building:** browser tests by name on the sample server (`pnpm e2e <spec> -g "<title>"`), the real data with `page-check.mjs`. Whole files run in the gate.
+- **While building:** browser tests by name on the sample server (`pnpm e2e <spec> -g "<title>"`), the real data with `page-check.mjs`. Whole files: the gate, or a built site (`frontend-tests.md`).
 - A fix is proved where it changed. To a width, a wrap or a height: `page-check.mjs --widths=320,390,768,1280`.
 - A look is checked by those pictures, not by a new test (`.claude/rules/frontend-tests.md`).
 - A task that should change nothing saves every API answer (`pnpm same save`, `--html` for a sample of the pages) and the built `data/` first, and compares at the end.
-- **Page weight:** a change of it or of loading order is tried small first: scripts and styles with `pnpm dev --sample --then weight` (40 s), order and pictures on a built site (`pnpm dev --low-memory`, 3300) with `node scripts/page-speed.mjs <page>`. A page's first content: `--then speed` too, and its build log is read. A limit changes only by the number of the final code.
+- **Page weight:** a change of it or of loading order is tried small first: scripts and styles with `pnpm dev --sample --then weight` (40 s), order and pictures on a built site (`pnpm dev --low-memory`, 3300) with `node scripts/page-speed.mjs <page>`. A page's first content: the build's log is read (`.gate/site.log`). A task that adds or moves pictures runs `pnpm dev --then speed`. A limit changes only by the number of the final code.
 - **"Everywhere"** is looked at in each place, at each width.
 - Long commands run in the background; wait with `Yield`.
 

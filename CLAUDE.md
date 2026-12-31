@@ -45,7 +45,7 @@ The user picks from `docs/roadmap.md`; the main session then runs the `task` ski
 | `.claude/` | `agents/` the team, `rules/`, `skills/` |
 | `.github/workflows/` | CI, one file per job by path (`docs/architecture.md`) |
 
-From the root: `pnpm gate <spec>...` (the final check, 3 to 5 minutes; skips each step whose files already passed; `--speed`, `--full`: D212), `pnpm dev`, `pnpm docs-size`, `pnpm sync-wiki check` (what the wiki's photos changed; `docs/pictures.md`), `pnpm same save <folder>` and `compare <a> <b>` (every API answer, before and after a change that must change none).
+From the root: `pnpm gate <spec>...` (the final check, 2 to 4 minutes; skips each step whose files already passed; `--speed`: D218), `pnpm dev`, `pnpm docs-size`, `pnpm sync-wiki check` (what the wiki's photos changed; `docs/pictures.md`), `pnpm same save <folder>` and `compare <a> <b>` (every API answer, before and after a change that must change none).
 
 ## The rules, by the file you touch
 

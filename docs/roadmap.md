@@ -4,9 +4,9 @@
 
 - **Priority:** 1 = next, agreed by the tech lead and product manager. **Owner:** product or tech. **Need:** must / should / nice. **Effort:** S (a day) / M (a few days) / L (a week+).
 - **Parked:** `roadmap-parked.md`, in order; the first return at the next refill.
-- **Health review** every 10 finished tasks (the owner, 2026-12-30). Finished since the last: **1 of 10** (T175). Last: with T174, 2026-12-31 (its findings: T176, T177 and the note of T136; the lines of `tasks/slowed.md` it read are moved to `tasks/done/`). The whole-repo review of 2026-12-28: `docs/reviews/2026-12-28/` (not in git).
+- **Health review** every 10 finished tasks (the owner, 2026-12-30). Finished since the last: **2 of 10** (T175, T178). At the next: the minutes a pick again (T178: 60 before, the aim is 48). Last: with T174, 2026-12-31 (its findings: T176, T177 and the note of T136; the lines of `tasks/slowed.md` it read are moved to `tasks/done/`). The whole-repo review of 2026-12-28: `docs/reviews/2026-12-28/` (not in git).
   - Left open and dropped, to revisit: `roadmap/dropped.md`; the owner's no: `roadmap/declined.md`.
-- **Wide review** every 25 finished tasks (about 2 days), one of ten subjects (`wide-review` skill, T153). Finished since the last: **17 of 25** (T167, T80, T164, T161, T145, T156, T168, T143, T169, T160, T148, T135, T172, T134, T170, T174, T175). Done this round: 2 (header and menu, 2026-12-30; one picked: T154), 3 (how we work, 2026-12-31, asked for by the owner; all picked: T167). Next: 1, speed.
+- **Wide review** every 25 finished tasks (about 2 days), one of ten subjects (`wide-review` skill, T153). Finished since the last: **18 of 25** (T167, T80, T164, T161, T145, T156, T168, T143, T169, T160, T148, T135, T172, T134, T170, T174, T175, T178). Done this round: 2 (header and menu, 2026-12-30; one picked: T154), 3 (how we work, 2026-12-31, asked for by the owner; all picked: T167). Next: 1, speed.
 - **Open owner decisions:** O3, is the API public (if not, let through only the paths our pages ask for: today the full leaders lists, opponents' and players'); with T67.
 
 ## Open
@@ -34,7 +34,6 @@
 
 | ID | Task | Done on |
 |---|---|---|
-| T143 | A smaller card photo for phones on the seasons page: 30 KB in place of 62 | 2026-12-31 |
 | T169 | One sheet for the legend too, one file of line icons, one header time; nothing the reader sees | 2026-12-31 |
 | T160 | The contents list from a number of titles of its own on a phone and on a computer, 3 on both | 2026-12-31 |
 | T148 | Venue pages: a place's details, record, leaders and games, in each branch; cards and games link to them | 2026-12-31 |
@@ -44,5 +43,6 @@
 | T170 | Lighter styles: 1.3 to 2.1 KB less on the players, seasons, songs and game search pages | 2026-12-31 |
 | T174 | "–" for basketball stats nobody recorded, every stat column always shown; the previous and next game without the words | 2026-12-31 |
 | T175 | Players, goals and points of the 9 technical results that were played; season links without the words | 2026-12-31 |
+| T178 | Faster checks: one build in the gate and only the touched pages (40 to 46% less), long test runs on a built site, a second try on GitHub | 2026-12-31 |
 
 Earlier tasks: git history; each decision row names its task.

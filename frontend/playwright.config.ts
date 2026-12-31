@@ -24,6 +24,9 @@ export default defineConfig({
   // suite took 120 s with 4 workers and 117 s with 2, so CI (2 cores) uses 2. Locally 6 are slower
   // than 4 (a quarter of the suite: 85 s against 68 s, T106).
   workers: process.env.CI ? 2 : 4,
+  // On GitHub a failed test runs once more: one that then passes is "flaky" at the end of
+  // the log and holds no task (T178). Not here: an unsteady test must be seen by who writes it.
+  retries: process.env.CI ? 1 : 0,
   timeout: 60_000,
   expect: { timeout: 10_000 },
   reporter: [

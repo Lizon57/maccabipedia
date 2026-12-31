@@ -60,7 +60,7 @@ the whole code base, not just this task:
 - **Scale:** is the code ready for the next tasks and for the whole wiki and Postgres?
 - **Workflow:** what the lines of `docs/tasks/slowed.md` since the last review say: which rule or tool changes? Then they move to `docs/tasks/done/slowed-read.md`.
 
-Beside it the main session runs `pnpm gate --full`: what the short gates left to GitHub, and the speed check (D212). Each finding becomes a tech task proposal for step 4, a decision, or is dropped with a
+Beside it the main session runs `pnpm gate --speed` with both servers stopped (D218), and lists the unsteady tests of GitHub's `e2e` runs since the last review (`gh run view <id> --log | grep -A20 " flaky"`; the run is green): all are fixed in one task, or set aside. Each finding becomes a tech task proposal for step 4, a decision, or is dropped with a
 reason; nothing is fixed outside a task. Update the roadmap's health review line to this task's ID and date, its count back to 0.
 
 **Wide review (every 25 finished tasks):** add this commit's tasks to the count in the `Wide review` line of `docs/roadmap.md`. At 25 or more say so in the

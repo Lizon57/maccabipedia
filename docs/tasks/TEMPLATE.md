@@ -34,7 +34,7 @@ Status: described
   - 1 junior-developer-1 …
   - 2 junior-developer-2 …
 
-- **Checks:** the tests, the browser test files the gate names, `--speed` or not, and the pages and widths for `page-check.mjs`. Any check over 5 minutes on its own line, with its time.
+- **Checks:** the tests, the browser test files the gate names, and the pages and widths for `page-check.mjs`. Any check over 5 minutes on its own line, with its time.
 
 ## Log
 
