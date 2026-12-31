@@ -6,12 +6,20 @@ const SEASON = SAMPLE.double;
 // The season also has the leaders, whose tabs carry the same words.
 const games = (page: Page) => page.locator('section[aria-labelledby="games-heading"]');
 
-/** A place on the page to compare after coming back: the window's scroll and a link's top. */
+/** A place on the page to compare after coming back: the window's scroll and a link's top, once what
+ * holds the link has come to rest (a chosen tab's panel slides in, T156). */
 async function placeOf(link: Locator) {
-  return await link.evaluate((element) => ({
-    scroll: Math.round(window.scrollY),
-    top: Math.round(element.getBoundingClientRect().top),
-  }));
+  return await link.evaluate(async (element) => {
+    const moving = document.getAnimations().filter(({ effect }) => {
+      const target = effect instanceof KeyframeEffect ? effect.target : null;
+      return target?.contains(element) && effect?.getComputedTiming().endTime !== Infinity;
+    });
+    await Promise.allSettled(moving.map(({ finished }) => finished));
+    return {
+      scroll: Math.round(window.scrollY),
+      top: Math.round(element.getBoundingClientRect().top),
+    };
+  });
 }
 
 async function pressLink(link: Locator): Promise<void> {

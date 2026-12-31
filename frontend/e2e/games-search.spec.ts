@@ -190,7 +190,12 @@ test("with no connection, the failure card comes up where a phone's reader is", 
   await page.setViewportSize(PHONE);
   await open(page, "/games");
   await plus(page, "תוצאה").click();
-  await box(page).evaluate((element) => element.scrollIntoView());
+  // Once the choices have slid open: Playwright scrolls the page itself to press what still moves.
+  await box(page).evaluate(async (element) => {
+    const slides = element.getAnimations({ subtree: true });
+    await Promise.allSettled(slides.map(({ finished }) => finished));
+    element.scrollIntoView();
+  });
   await page.context().setOffline(true);
   await choices(page, "איך זה נגמר?")
     .getByRole("button", { name: /^ניצחון/ })
