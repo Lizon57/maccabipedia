@@ -5,6 +5,7 @@
    --band-room: on phones, the height under the photo that the words take
    --band-foot / --band-foot-wide: the padding under the words (room for controls)
    --band-fade-from / --band-fade-to: on phones, where the photo starts to fade into navy and where it is navy
+   --band-shade: on phones, a whole shade in place of that fade (words on the photo itself)
    --band-soft-wide / --band-clear-wide: from 48rem, how far from the words' side the shade stays
    dense and where it is gone
    --band-photo-wide: from 48rem, the photo's width, at the side away from the words (the whole
@@ -43,10 +44,13 @@
 .shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to bottom,
-    var(--color-banner-clear) var(--band-fade-from, 22%),
-    var(--color-bg-inverse) var(--band-fade-to, 55%)
+  background: var(
+    --band-shade,
+    linear-gradient(
+      to bottom,
+      var(--color-banner-clear) var(--band-fade-from, 22%),
+      var(--color-bg-inverse) var(--band-fade-to, 55%)
+    )
   );
 }
 

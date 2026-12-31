@@ -4,9 +4,9 @@
 
 - **Priority:** 1 = next, agreed by the tech lead and product manager. **Owner:** product or tech. **Need:** must / should / nice. **Effort:** S (a day) / M (a few days) / L (a week+).
 - **Parked:** `roadmap-parked.md`, in order; the first return at the next refill.
-- **Health review** every 10 finished tasks (the owner, 2026-12-30). Finished since the last: **6 of 10** (T161's paper part, T162, T147, T13, T167, T80). Last: with T116 and T118, 2026-12-30 (its findings: T161 and the notes of T13, T144, T134, T135, T148; dropped: basketball 533 opens in 216 ms at a quarter of the processor, 8% over the aim, for a change to every list). The whole-repo review of 2026-12-28 is done (T121 to T133, T140); its findings: `docs/reviews/2026-12-28/` (not in git).
+- **Health review** every 10 finished tasks (the owner, 2026-12-30). Finished since the last: **7 of 10** (T161's paper part, T162, T147, T13, T167, T80, T164). Last: with T116 and T118, 2026-12-30 (its findings: T161 and the notes of T13, T144, T134, T135, T148; dropped: basketball 533 opens in 216 ms at a quarter of the processor, 8% over the aim, for a change to every list). The whole-repo review of 2026-12-28 is done (T121 to T133, T140); its findings: `docs/reviews/2026-12-28/` (not in git).
   - Left open and dropped, to revisit: `roadmap/dropped.md`; the owner's no: `roadmap/declined.md`.
-- **Wide review** every 25 finished tasks (about 2 days), one of ten subjects (`wide-review` skill, T153). Finished since the last: **2 of 25** (T167, T80). Done this round: 2 (header and menu, 2026-12-30; one picked: T154), 3 (how we work, 2026-12-31, asked for by the owner; all picked: T167). Next: 1, speed (since T13 the KB limits in `page-limits.mjs` stand about 13% over the measured, not 10%).
+- **Wide review** every 25 finished tasks (about 2 days), one of ten subjects (`wide-review` skill, T153). Finished since the last: **3 of 25** (T167, T80, T164). Done this round: 2 (header and menu, 2026-12-30; one picked: T154), 3 (how we work, 2026-12-31, asked for by the owner; all picked: T167). Next: 1, speed (since T13 the KB limits in `page-limits.mjs` stand about 13% over the measured, not 10%).
 - **Open owner decisions:** O3, is the API public (if not, let through only the paths our pages ask for: today the full leaders lists, opponents' and players'); with T67.
 
 ## Open
@@ -22,13 +22,11 @@
 | 7 | T156 | **Hovers with a mouse (ריחוף עם עכבר).** One set for every hover and what moves on a desktop, chosen with the owner at a computer, where it can be felt (2026-12-30). Before T145. | product | should | S | open |
 | 8 | T145 | **The look of filters and drop-downs (עיצוב הסינון והתפריטים הנפתחים).** One design for the filter panel, drop-downs, search boxes, chips and the order, on every page that has them, the game search (T13) too; mockups first. After T156 and T144. | product | should | M | open |
 | 9 | T85 | **What is missing (מה חסר לנו).** A page per branch listing the seasons and games with no lineup, scorers or points, each linking to its game, for editors; its line on the board of `/`. | product | nice | M | open |
-| 10 | T164 | **A lower banner on phones (באנר נמוך בנייד).** The portals' sliding banner at half its height on a phone (today 520px, `ui/banner`), on every page that has it, so the page itself shows sooner. | product | should | S | open |
 
 ## Done
 
 | ID | Task | Done on |
 |---|---|---|
-| T158 | The home page is a progress board: what each kind of page has and lacks | 2026-12-30 |
 | T159 | Page features in one JSON: the contents list, on or off, from how many titles | 2026-12-30 |
 | T116 | A list of games in two steps, one for every page | 2026-12-30 |
 | T118 | Long lists drawn in pieces, no "הצג פחות" where the height stays | 2026-12-30 |
@@ -38,5 +36,6 @@
 | T13 | Game search: a sentence with ten filters, a banner that explains it | 2026-12-31 |
 | T167 | Tasks in a third less time: a short gate, two standing servers, no review on S | 2026-12-31 |
 | T80 | External articles at the end of the season page, basketball: title, site, a new tab | 2026-12-31 |
+| T164 | A lower banner on phones: half its height, centred words on a brighter photo | 2026-12-31 |
 
 Earlier tasks: git history; each decision row names its task.

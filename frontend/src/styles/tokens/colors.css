@@ -59,6 +59,10 @@
   --color-banner-shade-soft: color-mix(in srgb, var(--color-bg-inverse) 85%, transparent);
   --color-banner-clear: color-mix(in srgb, var(--color-bg-inverse) 0%, transparent);
   --color-banner-chip: color-mix(in srgb, var(--color-bg-inverse) 80%, transparent);
+  /* The veil of a phone's low banner (T164): navy enough for small white words on a white photo
+     (over 4.5:1), and a lighter one over the photo's top, which has no words. */
+  --color-banner-veil: color-mix(in srgb, var(--color-bg-inverse) 66%, transparent);
+  --color-banner-veil-top: color-mix(in srgb, var(--color-bg-inverse) 20%, transparent);
 
   /* The drawn cups of the titles pages (T75): gold, silver and the blue base. The ramps are the
      palette's own, so a cup is a shade of the site's yellow, grey and blue. The silver is dark enough

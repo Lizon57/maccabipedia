@@ -1,4 +1,5 @@
-/* The banner's drawings (T13): the page's own parts, over the dimmed photo. */
+/* The banner's drawings (T13): the page's own parts, over the photo. On a phone each is one low strip
+   above the title (T164, at the end of this file). */
 .card {
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
@@ -194,5 +195,76 @@
     inline-size: 96px; /* px-ok: a drawn disc */
     block-size: 96px; /* px-ok: a drawn disc */
     font-size: var(--text-number-l);
+  }
+}
+
+/* A phone's banner is low: the same parts lie side by side, as low as they go. */
+@media (width < 48rem) {
+  .card {
+    padding: var(--space-1-5) var(--space-3);
+  }
+
+  .sentence,
+  .duel {
+    font-size: var(--text-body);
+    text-align: center;
+  }
+
+  .pills,
+  .figures .total {
+    display: none;
+  }
+
+  /* The funnel: three steps in a row, each narrower. */
+  .steps {
+    flex-direction: row;
+    justify-content: center;
+    gap: var(--space-1-5);
+  }
+
+  .steps li,
+  .steps li:nth-child(2),
+  .steps li:nth-child(3) {
+    flex-direction: column-reverse;
+    gap: 0;
+    inline-size: auto;
+    padding: var(--space-1) var(--space-2-5);
+    font-size: var(--text-small);
+    line-height: var(--line-normal);
+    white-space: nowrap;
+  }
+
+  /* The record: the wins, the bar and the losses in one line. */
+  .record {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-2);
+    padding-block-end: var(--space-2);
+  }
+
+  .duel {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  .figures {
+    display: contents;
+  }
+
+  .figures > span {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-1-5);
+  }
+
+  .figures > span:last-child {
+    order: 1;
+  }
+
+  .mark {
+    inline-size: 40px; /* px-ok: a drawn disc */
+    block-size: 40px; /* px-ok: a drawn disc */
+    font-size: var(--text-section);
   }
 }

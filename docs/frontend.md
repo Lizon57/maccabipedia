@@ -68,8 +68,9 @@ Set in `next.config.ts`, not for `/api/*`.
 
 ## Shared banner and pill (T88, T95, T44)
 
+- **Low on a phone** (T164, owner, 2026-12-31: "centred poster" of three mockups, with a brighter photo): half its old height, the words centred on the whole photo. No lighter than `--color-banner-veil`: small white words must keep 4.5:1 on a white photo.
 - **Banner shade from 48rem:** the portals keep it dense to the end of the words' column (`--band-*-wide`, `banner.module.css`); the stops are lengths that equal the percentages again at 1280. The cabinets keep the band's own. A portal with a narrower column sets `--banner-say-wide`, `--banner-soft-wide`, `--banner-clear-wide`.
-- **A slide may carry a drawing** (`drawings`): decoration over a dimmed photo; the slide's data stays data.
+- **A slide may carry a drawing** (`drawings`): decoration over a dimmed photo; the slide's data stays data. On a phone it must be one low strip, or the banner grows with it.
 - **Photos (T125):** three widths by `bannerPicture`; a phone is told 80vw, so pixel ratio 3 takes the 1080 (half the 1280's weight, no difference seen). A banner fetches the photo on screen and, once the page has loaded, the next.
 - **A long list's photos under a banner use `ui/late-photo`** (T114), never `loading="lazy"` alone: it starts at once, looks far ahead and held up the banner (measured: `pictures.md`).
 - **Hero art (D88):** one drawing per sport for every hero, shown whole (`meet`, never cropped); landscape or portrait by the art box's own shape.

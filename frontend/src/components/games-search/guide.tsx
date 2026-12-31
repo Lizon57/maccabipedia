@@ -51,7 +51,7 @@ export function guideDrawings(): Readonly<Record<string, ReactNode>> {
       </ol>
     ),
     record: (
-      <div className={styles.card}>
+      <div className={cx(styles.card, styles.record)}>
         <p className={styles.duel}>{DUEL.title}</p>
         <div className={styles.figures}>
           <span className={styles.total}>
