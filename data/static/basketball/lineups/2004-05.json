@@ -13854,7 +13854,7 @@
     "side": "maccabi",
     "person_id": 12649,
     "number": null,
-    "starter": null,
+    "starter": true,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -13865,7 +13865,7 @@
     "side": "maccabi",
     "person_id": 12730,
     "number": null,
-    "starter": null,
+    "starter": true,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -13876,7 +13876,7 @@
     "side": "maccabi",
     "person_id": 822,
     "number": null,
-    "starter": null,
+    "starter": true,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -13887,7 +13887,7 @@
     "side": "maccabi",
     "person_id": 12620,
     "number": null,
-    "starter": null,
+    "starter": true,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -13898,7 +13898,7 @@
     "side": "maccabi",
     "person_id": 12421,
     "number": null,
-    "starter": null,
+    "starter": true,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -13909,7 +13909,7 @@
     "side": "maccabi",
     "person_id": 12468,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -13920,7 +13920,7 @@
     "side": "maccabi",
     "person_id": 12585,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -13931,7 +13931,7 @@
     "side": "maccabi",
     "person_id": 12514,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -13942,7 +13942,7 @@
     "side": "maccabi",
     "person_id": 12526,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -13953,7 +13953,7 @@
     "side": "maccabi",
     "person_id": 12423,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -13964,7 +13964,7 @@
     "side": "maccabi",
     "person_id": 12588,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -14536,7 +14536,7 @@
     "side": "maccabi",
     "person_id": 12421,
     "number": null,
-    "starter": null,
+    "starter": true,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -14547,7 +14547,7 @@
     "side": "maccabi",
     "person_id": 12730,
     "number": null,
-    "starter": null,
+    "starter": true,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -14558,7 +14558,7 @@
     "side": "maccabi",
     "person_id": 12585,
     "number": null,
-    "starter": null,
+    "starter": true,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -14569,7 +14569,7 @@
     "side": "maccabi",
     "person_id": 822,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -14580,7 +14580,7 @@
     "side": "maccabi",
     "person_id": 12588,
     "number": null,
-    "starter": null,
+    "starter": true,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -14591,7 +14591,7 @@
     "side": "maccabi",
     "person_id": 12514,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -14602,7 +14602,7 @@
     "side": "maccabi",
     "person_id": 12620,
     "number": null,
-    "starter": null,
+    "starter": true,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -14613,7 +14613,7 @@
     "side": "maccabi",
     "person_id": 12468,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -14624,7 +14624,7 @@
     "side": "maccabi",
     "person_id": 12526,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -14635,7 +14635,7 @@
     "side": "maccabi",
     "person_id": 12653,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -14745,7 +14745,7 @@
     "side": "maccabi",
     "person_id": 12514,
     "number": null,
-    "starter": null,
+    "starter": true,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -14756,7 +14756,7 @@
     "side": "maccabi",
     "person_id": 12620,
     "number": null,
-    "starter": null,
+    "starter": true,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -14767,7 +14767,7 @@
     "side": "maccabi",
     "person_id": 12730,
     "number": null,
-    "starter": null,
+    "starter": true,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -14778,7 +14778,7 @@
     "side": "maccabi",
     "person_id": 12526,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -14789,7 +14789,7 @@
     "side": "maccabi",
     "person_id": 12421,
     "number": null,
-    "starter": null,
+    "starter": true,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -14800,7 +14800,7 @@
     "side": "maccabi",
     "person_id": 12653,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -14811,7 +14811,7 @@
     "side": "maccabi",
     "person_id": 12588,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -14822,7 +14822,7 @@
     "side": "maccabi",
     "person_id": 822,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -14833,7 +14833,7 @@
     "side": "maccabi",
     "person_id": 12585,
     "number": null,
-    "starter": null,
+    "starter": true,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -14844,7 +14844,7 @@
     "side": "maccabi",
     "person_id": 12423,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -14943,7 +14943,7 @@
     "side": "maccabi",
     "person_id": 12620,
     "number": null,
-    "starter": null,
+    "starter": true,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -14954,7 +14954,7 @@
     "side": "maccabi",
     "person_id": 822,
     "number": null,
-    "starter": null,
+    "starter": true,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -14965,7 +14965,7 @@
     "side": "maccabi",
     "person_id": 12421,
     "number": null,
-    "starter": null,
+    "starter": true,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -14976,7 +14976,7 @@
     "side": "maccabi",
     "person_id": 12730,
     "number": null,
-    "starter": null,
+    "starter": true,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -14987,7 +14987,7 @@
     "side": "maccabi",
     "person_id": 12526,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -14998,7 +14998,7 @@
     "side": "maccabi",
     "person_id": 12588,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -15009,7 +15009,7 @@
     "side": "maccabi",
     "person_id": 12423,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -15020,7 +15020,7 @@
     "side": "maccabi",
     "person_id": 12649,
     "number": null,
-    "starter": null,
+    "starter": true,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -15031,7 +15031,7 @@
     "side": "maccabi",
     "person_id": 12514,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -15042,7 +15042,7 @@
     "side": "maccabi",
     "person_id": 12712,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -15053,7 +15053,7 @@
     "side": "maccabi",
     "person_id": 12468,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true

@@ -35952,12 +35952,6 @@
     "stub_sport": "basketball"
   },
   {
-    "id": 15670,
-    "name": "ג'יראדו",
-    "is_stub": true,
-    "stub_sport": "basketball"
-  },
-  {
     "id": 15671,
     "name": "גירון",
     "is_stub": true,
@@ -40244,12 +40238,6 @@
   {
     "id": 16385,
     "name": "הראל רינסקי",
-    "is_stub": true,
-    "stub_sport": "basketball"
-  },
-  {
-    "id": 16386,
-    "name": "הראנה",
     "is_stub": true,
     "stub_sport": "basketball"
   },
@@ -46962,12 +46950,6 @@
     "stub_sport": "basketball"
   },
   {
-    "id": 17505,
-    "name": "ליגיאקו",
-    "is_stub": true,
-    "stub_sport": "basketball"
-  },
-  {
     "id": 17506,
     "name": "ליובן דרבוב",
     "is_stub": true,
@@ -47774,12 +47756,6 @@
   {
     "id": 17640,
     "name": "מהמט מומג'ואולארי",
-    "is_stub": true,
-    "stub_sport": "basketball"
-  },
-  {
-    "id": 17641,
-    "name": "מוג'זיני",
     "is_stub": true,
     "stub_sport": "basketball"
   },
@@ -49604,12 +49580,6 @@
   {
     "id": 17945,
     "name": "מרטינס שיוס",
-    "is_stub": true,
-    "stub_sport": "basketball"
-  },
-  {
-    "id": 17946,
-    "name": "מרי",
     "is_stub": true,
     "stub_sport": "basketball"
   },
@@ -54750,12 +54720,6 @@
     "stub_sport": "basketball"
   },
   {
-    "id": 18803,
-    "name": "פיניין",
-    "is_stub": true,
-    "stub_sport": "basketball"
-  },
-  {
     "id": 18804,
     "name": "פיפוקה",
     "is_stub": true,
@@ -56486,12 +56450,6 @@
   {
     "id": 19092,
     "name": "קורבאלאן",
-    "is_stub": true,
-    "stub_sport": "basketball"
-  },
-  {
-    "id": 19093,
-    "name": "קורדה",
     "is_stub": true,
     "stub_sport": "basketball"
   },
@@ -140386,5 +140344,269 @@
     "name": "תעשור",
     "is_stub": true,
     "stub_sport": "volleyball"
+  },
+  {
+    "id": 34153,
+    "name": "מוג'זינ'",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34154,
+    "name": "פינייו",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34155,
+    "name": "אורוניו",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34156,
+    "name": "אוריסון",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34157,
+    "name": "אוריסיאון",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34158,
+    "name": "אלן",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34159,
+    "name": "בולארה",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34160,
+    "name": "בוסיו",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34161,
+    "name": "ג'וליאני",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34162,
+    "name": "גונזלס",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34163,
+    "name": "גיבסון",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34164,
+    "name": "ג'ראדו",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34165,
+    "name": "דה ווארד",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34166,
+    "name": "דייבלסהוף",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34167,
+    "name": "דייל",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34168,
+    "name": "דישמן",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34169,
+    "name": "הילו",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34170,
+    "name": "ואן קר-האבר",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34171,
+    "name": "ווינגו",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34172,
+    "name": "ויינגארד",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34173,
+    "name": "ון רוטסלאר",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34174,
+    "name": "ון-דינטן",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34175,
+    "name": "זראנה",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34176,
+    "name": "טה ולדה",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34177,
+    "name": "טולוטי",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34178,
+    "name": "לגראנד",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34179,
+    "name": "לודר",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34180,
+    "name": "לופז",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34181,
+    "name": "לורדין",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34182,
+    "name": "ליניאקו",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34183,
+    "name": "מינטו",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34184,
+    "name": "מישלה",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34185,
+    "name": "מרטין",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34186,
+    "name": "משיני",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34187,
+    "name": "סטיבנירס",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34188,
+    "name": "סטילר",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34189,
+    "name": "ספאנגארו",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34190,
+    "name": "פראנקה",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34191,
+    "name": "פריצ'ארד",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34192,
+    "name": "קוררה",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34193,
+    "name": "קלארק",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34194,
+    "name": "קני בארלו",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34195,
+    "name": "קרוטיהו",
+    "is_stub": true,
+    "stub_sport": "basketball"
+  },
+  {
+    "id": 34196,
+    "name": "ריפאטי",
+    "is_stub": true,
+    "stub_sport": "basketball"
   }
 ]

@@ -13067,7 +13067,7 @@
    ],
    "query": "tables=Basketball_Player_Game_Events_Summary; fields=Date,PlayerName,PlayerNumber,IsCaptain,IsStartingFive,IsPlayed,Team,TotalPoints,ThreePointsAttempts,ThreePointsScored,FieldGoalsAttempts,FieldGoalsScored,FreeThrowsAttempts,FreeThrowsScored,TotalRebounds,OffensiveRebounds,DefensiveRebounds,MinutesPlayed,TotalPersonalFouls,TechnicalPersonalFouls,Assists,Blocks,Steals,Turnovers,_pageName,_pageID; order by=_pageID,_ID; where=_pageID IN (the game pages of games/b_games/1966-67.json, 60 per request)",
    "rows": 409,
-   "sha256": "45dc2c722dbc26a1becadd0c23fa8fe2c0134a85589bd51985cc597d894aaec1"
+   "sha256": "34bdf741a841125fcc11c3c62b3d7ba94830a1e45c11b1b113142a0add60e44d"
   },
   {
    "path": "players/b_players/1967-68.json",
@@ -13103,8 +13103,8 @@
     "_pageID"
    ],
    "query": "tables=Basketball_Player_Game_Events_Summary; fields=Date,PlayerName,PlayerNumber,IsCaptain,IsStartingFive,IsPlayed,Team,TotalPoints,ThreePointsAttempts,ThreePointsScored,FieldGoalsAttempts,FieldGoalsScored,FreeThrowsAttempts,FreeThrowsScored,TotalRebounds,OffensiveRebounds,DefensiveRebounds,MinutesPlayed,TotalPersonalFouls,TechnicalPersonalFouls,Assists,Blocks,Steals,Turnovers,_pageName,_pageID; order by=_pageID,_ID; where=_pageID IN (the game pages of games/b_games/1967-68.json, 60 per request)",
-   "rows": 419,
-   "sha256": "f9336fd0891201cca6c9b1ee68d3f5227651b9775ac7d823f61c86949b8d3fa6"
+   "rows": 433,
+   "sha256": "2665e64c584665f4c36de7a5d60bf9c09c3cfcf1def1d070da1b768cd72f7457"
   },
   {
    "path": "players/b_players/1968-69.json",
@@ -13288,8 +13288,8 @@
     "_pageID"
    ],
    "query": "tables=Basketball_Player_Game_Events_Summary; fields=Date,PlayerName,PlayerNumber,IsCaptain,IsStartingFive,IsPlayed,Team,TotalPoints,ThreePointsAttempts,ThreePointsScored,FieldGoalsAttempts,FieldGoalsScored,FreeThrowsAttempts,FreeThrowsScored,TotalRebounds,OffensiveRebounds,DefensiveRebounds,MinutesPlayed,TotalPersonalFouls,TechnicalPersonalFouls,Assists,Blocks,Steals,Turnovers,_pageName,_pageID; order by=_pageID,_ID; where=_pageID IN (the game pages of games/b_games/1972-73.json, 60 per request)",
-   "rows": 397,
-   "sha256": "cd2ecb51e5e1f607686545cf838358efae6c3d80a73faa1a28c7c048bb6af99e"
+   "rows": 405,
+   "sha256": "4894072a732cfee97e6f00f9254426fbf5356110c16601d91d15cbc64bebd290"
   },
   {
    "path": "players/b_players/1973-74.json",
@@ -13511,7 +13511,7 @@
    ],
    "query": "tables=Basketball_Player_Game_Events_Summary; fields=Date,PlayerName,PlayerNumber,IsCaptain,IsStartingFive,IsPlayed,Team,TotalPoints,ThreePointsAttempts,ThreePointsScored,FieldGoalsAttempts,FieldGoalsScored,FreeThrowsAttempts,FreeThrowsScored,TotalRebounds,OffensiveRebounds,DefensiveRebounds,MinutesPlayed,TotalPersonalFouls,TechnicalPersonalFouls,Assists,Blocks,Steals,Turnovers,_pageName,_pageID; order by=_pageID,_ID; where=_pageID IN (the game pages of games/b_games/1977-78.json, 60 per request)",
    "rows": 634,
-   "sha256": "b48cd2cecdab564fdcc348a784f8d09accc946b3279b1554e45e8cd68804c5da"
+   "sha256": "3a50da6fcea079c3b5fe4c951db42ff0ee3a5af51c8a120989139148709c7e0b"
   },
   {
    "path": "players/b_players/1978-79.json",
@@ -13621,8 +13621,8 @@
     "_pageID"
    ],
    "query": "tables=Basketball_Player_Game_Events_Summary; fields=Date,PlayerName,PlayerNumber,IsCaptain,IsStartingFive,IsPlayed,Team,TotalPoints,ThreePointsAttempts,ThreePointsScored,FieldGoalsAttempts,FieldGoalsScored,FreeThrowsAttempts,FreeThrowsScored,TotalRebounds,OffensiveRebounds,DefensiveRebounds,MinutesPlayed,TotalPersonalFouls,TechnicalPersonalFouls,Assists,Blocks,Steals,Turnovers,_pageName,_pageID; order by=_pageID,_ID; where=_pageID IN (the game pages of games/b_games/1980-81.json, 60 per request)",
-   "rows": 658,
-   "sha256": "904428d7db8faf48636481141831d00ff395b9d30d3758209bff244c84565085"
+   "rows": 667,
+   "sha256": "ddcdd991f887dd869b63ace3bd586a89806b667b448057617cf6a4b8fc789640"
   },
   {
    "path": "players/b_players/1981-82.json",
@@ -13695,8 +13695,8 @@
     "_pageID"
    ],
    "query": "tables=Basketball_Player_Game_Events_Summary; fields=Date,PlayerName,PlayerNumber,IsCaptain,IsStartingFive,IsPlayed,Team,TotalPoints,ThreePointsAttempts,ThreePointsScored,FieldGoalsAttempts,FieldGoalsScored,FreeThrowsAttempts,FreeThrowsScored,TotalRebounds,OffensiveRebounds,DefensiveRebounds,MinutesPlayed,TotalPersonalFouls,TechnicalPersonalFouls,Assists,Blocks,Steals,Turnovers,_pageName,_pageID; order by=_pageID,_ID; where=_pageID IN (the game pages of games/b_games/1982-83.json, 60 per request)",
-   "rows": 502,
-   "sha256": "21c0a3e9ed90b1184f93c5ff12e0c3976f5870563af8c2f27f45cf06e72fcb87"
+   "rows": 508,
+   "sha256": "871e5e41f9dd52532c5b875a4656c9bf397d3ad44dbf2dfc3442424a4a4c394f"
   },
   {
    "path": "players/b_players/1983-84.json",
@@ -13954,8 +13954,8 @@
     "_pageID"
    ],
    "query": "tables=Basketball_Player_Game_Events_Summary; fields=Date,PlayerName,PlayerNumber,IsCaptain,IsStartingFive,IsPlayed,Team,TotalPoints,ThreePointsAttempts,ThreePointsScored,FieldGoalsAttempts,FieldGoalsScored,FreeThrowsAttempts,FreeThrowsScored,TotalRebounds,OffensiveRebounds,DefensiveRebounds,MinutesPlayed,TotalPersonalFouls,TechnicalPersonalFouls,Assists,Blocks,Steals,Turnovers,_pageName,_pageID; order by=_pageID,_ID; where=_pageID IN (the game pages of games/b_games/1989-90.json, 60 per request)",
-   "rows": 480,
-   "sha256": "57a294f3f199eaa68bc75f4d13caad9d3776f50fe9d12b0ec9371c011e70735c"
+   "rows": 498,
+   "sha256": "f25aad694bd7ae14fada9c9a77143c521847af89d9ac941d3f18f947b5de158f"
   },
   {
    "path": "players/b_players/1990-91.json",
@@ -14102,8 +14102,8 @@
     "_pageID"
    ],
    "query": "tables=Basketball_Player_Game_Events_Summary; fields=Date,PlayerName,PlayerNumber,IsCaptain,IsStartingFive,IsPlayed,Team,TotalPoints,ThreePointsAttempts,ThreePointsScored,FieldGoalsAttempts,FieldGoalsScored,FreeThrowsAttempts,FreeThrowsScored,TotalRebounds,OffensiveRebounds,DefensiveRebounds,MinutesPlayed,TotalPersonalFouls,TechnicalPersonalFouls,Assists,Blocks,Steals,Turnovers,_pageName,_pageID; order by=_pageID,_ID; where=_pageID IN (the game pages of games/b_games/1993-94.json, 60 per request)",
-   "rows": 673,
-   "sha256": "19e47d7b015a59e0de5a9dc4a06c0d6ae9ba03d986748d0f9ae52b5b02b05cd4"
+   "rows": 691,
+   "sha256": "f8231ffd228fbeca9bd181192f6c2f62b45a9718ea0bc6429b8487c01873ce5a"
   },
   {
    "path": "players/b_players/1994-95.json",
@@ -14399,7 +14399,7 @@
    ],
    "query": "tables=Basketball_Player_Game_Events_Summary; fields=Date,PlayerName,PlayerNumber,IsCaptain,IsStartingFive,IsPlayed,Team,TotalPoints,ThreePointsAttempts,ThreePointsScored,FieldGoalsAttempts,FieldGoalsScored,FreeThrowsAttempts,FreeThrowsScored,TotalRebounds,OffensiveRebounds,DefensiveRebounds,MinutesPlayed,TotalPersonalFouls,TechnicalPersonalFouls,Assists,Blocks,Steals,Turnovers,_pageName,_pageID; order by=_pageID,_ID; where=_pageID IN (the game pages of games/b_games/2001-02.json, 60 per request)",
    "rows": 1111,
-   "sha256": "a19e0cd6d4f53097ab5e74783e26e042a123e895b5c7bb11ecb51aa6e34ec47c"
+   "sha256": "f4908790db23d5594d800c820226c83c3698ef5fe335d488dc55ac73992223d7"
   },
   {
    "path": "players/b_players/2002-03.json",
@@ -14436,7 +14436,7 @@
    ],
    "query": "tables=Basketball_Player_Game_Events_Summary; fields=Date,PlayerName,PlayerNumber,IsCaptain,IsStartingFive,IsPlayed,Team,TotalPoints,ThreePointsAttempts,ThreePointsScored,FieldGoalsAttempts,FieldGoalsScored,FreeThrowsAttempts,FreeThrowsScored,TotalRebounds,OffensiveRebounds,DefensiveRebounds,MinutesPlayed,TotalPersonalFouls,TechnicalPersonalFouls,Assists,Blocks,Steals,Turnovers,_pageName,_pageID; order by=_pageID,_ID; where=_pageID IN (the game pages of games/b_games/2002-03.json, 60 per request)",
    "rows": 1720,
-   "sha256": "2ac533e5defbefd3b47cdeb247e8d55d8cb6140042bf50473a06203c741e89b4"
+   "sha256": "f906f9b45a02914f34cb8b4637e3224784270d044f32b8a5f4fda2de5896ae9f"
   },
   {
    "path": "players/b_players/2003-04.json",
@@ -14472,8 +14472,8 @@
     "_pageID"
    ],
    "query": "tables=Basketball_Player_Game_Events_Summary; fields=Date,PlayerName,PlayerNumber,IsCaptain,IsStartingFive,IsPlayed,Team,TotalPoints,ThreePointsAttempts,ThreePointsScored,FieldGoalsAttempts,FieldGoalsScored,FreeThrowsAttempts,FreeThrowsScored,TotalRebounds,OffensiveRebounds,DefensiveRebounds,MinutesPlayed,TotalPersonalFouls,TechnicalPersonalFouls,Assists,Blocks,Steals,Turnovers,_pageName,_pageID; order by=_pageID,_ID; where=_pageID IN (the game pages of games/b_games/2003-04.json, 60 per request)",
-   "rows": 1252,
-   "sha256": "4acb605150641ccc7ea550de83a662f99c45e13ba7f7c4d5630f1dbd2e1b4d33"
+   "rows": 1253,
+   "sha256": "12f0b9de2486d575e35e8631c7cf1ab0f56328edbd38940140b7b0f217414700"
   },
   {
    "path": "players/b_players/2004-05.json",
@@ -14510,7 +14510,7 @@
    ],
    "query": "tables=Basketball_Player_Game_Events_Summary; fields=Date,PlayerName,PlayerNumber,IsCaptain,IsStartingFive,IsPlayed,Team,TotalPoints,ThreePointsAttempts,ThreePointsScored,FieldGoalsAttempts,FieldGoalsScored,FreeThrowsAttempts,FreeThrowsScored,TotalRebounds,OffensiveRebounds,DefensiveRebounds,MinutesPlayed,TotalPersonalFouls,TechnicalPersonalFouls,Assists,Blocks,Steals,Turnovers,_pageName,_pageID; order by=_pageID,_ID; where=_pageID IN (the game pages of games/b_games/2004-05.json, 60 per request)",
    "rows": 1380,
-   "sha256": "a429f6c449e487afbb6713a26d5706df376c84d26cf1366eeaee9127eef605c1"
+   "sha256": "9b67474f36b2aede676d75a95f3b124c5d7b3d91bf8c78063fbaf72af4db08c7"
   },
   {
    "path": "players/b_players/2005-06.json",
@@ -14546,8 +14546,8 @@
     "_pageID"
    ],
    "query": "tables=Basketball_Player_Game_Events_Summary; fields=Date,PlayerName,PlayerNumber,IsCaptain,IsStartingFive,IsPlayed,Team,TotalPoints,ThreePointsAttempts,ThreePointsScored,FieldGoalsAttempts,FieldGoalsScored,FreeThrowsAttempts,FreeThrowsScored,TotalRebounds,OffensiveRebounds,DefensiveRebounds,MinutesPlayed,TotalPersonalFouls,TechnicalPersonalFouls,Assists,Blocks,Steals,Turnovers,_pageName,_pageID; order by=_pageID,_ID; where=_pageID IN (the game pages of games/b_games/2005-06.json, 60 per request)",
-   "rows": 1300,
-   "sha256": "02bad540b67bf75e1f3f48cf1aecdb843970b8c4e0a655f3179885f0fb0b25e1"
+   "rows": 1301,
+   "sha256": "9c8ecca24ae4251e508c2b35c5b4213545d25c25261e55136a33cc31df834a8e"
   },
   {
    "path": "players/b_players/2006-07.json",
@@ -14583,8 +14583,8 @@
     "_pageID"
    ],
    "query": "tables=Basketball_Player_Game_Events_Summary; fields=Date,PlayerName,PlayerNumber,IsCaptain,IsStartingFive,IsPlayed,Team,TotalPoints,ThreePointsAttempts,ThreePointsScored,FieldGoalsAttempts,FieldGoalsScored,FreeThrowsAttempts,FreeThrowsScored,TotalRebounds,OffensiveRebounds,DefensiveRebounds,MinutesPlayed,TotalPersonalFouls,TechnicalPersonalFouls,Assists,Blocks,Steals,Turnovers,_pageName,_pageID; order by=_pageID,_ID; where=_pageID IN (the game pages of games/b_games/2006-07.json, 60 per request)",
-   "rows": 1225,
-   "sha256": "e3474e4d397aeda7ea1daa66fee5a1fe99f28740d517215dcb9f99c098a873af"
+   "rows": 1227,
+   "sha256": "376756f037577f00ab27a4be81c352a32640fb122a555da7efa750e04f3f56de"
   },
   {
    "path": "players/b_players/2007-08.json",
@@ -14695,7 +14695,7 @@
    ],
    "query": "tables=Basketball_Player_Game_Events_Summary; fields=Date,PlayerName,PlayerNumber,IsCaptain,IsStartingFive,IsPlayed,Team,TotalPoints,ThreePointsAttempts,ThreePointsScored,FieldGoalsAttempts,FieldGoalsScored,FreeThrowsAttempts,FreeThrowsScored,TotalRebounds,OffensiveRebounds,DefensiveRebounds,MinutesPlayed,TotalPersonalFouls,TechnicalPersonalFouls,Assists,Blocks,Steals,Turnovers,_pageName,_pageID; order by=_pageID,_ID; where=_pageID IN (the game pages of games/b_games/2009-10.json, 60 per request)",
    "rows": 1160,
-   "sha256": "e145028dff953523ce93832cf218509cae09d76bdc29567ba53132b2f39fb668"
+   "sha256": "f4221260cd9f31126607b516b2ddf0ebad8025f952d39c6aa16de9025c73a98c"
   },
   {
    "path": "players/b_players/2010-11.json",
@@ -14732,7 +14732,7 @@
    ],
    "query": "tables=Basketball_Player_Game_Events_Summary; fields=Date,PlayerName,PlayerNumber,IsCaptain,IsStartingFive,IsPlayed,Team,TotalPoints,ThreePointsAttempts,ThreePointsScored,FieldGoalsAttempts,FieldGoalsScored,FreeThrowsAttempts,FreeThrowsScored,TotalRebounds,OffensiveRebounds,DefensiveRebounds,MinutesPlayed,TotalPersonalFouls,TechnicalPersonalFouls,Assists,Blocks,Steals,Turnovers,_pageName,_pageID; order by=_pageID,_ID; where=_pageID IN (the game pages of games/b_games/2010-11.json, 60 per request)",
    "rows": 1281,
-   "sha256": "4057334eee6c8a652e6b55fd33684b243231d0b760598b740aa2770a369bf70a"
+   "sha256": "628df5e44f67afb9813a6533d3aee47f2ea3978d025a734ad4beb0e5c043dc24"
   },
   {
    "path": "players/b_players/2011-12.json",
@@ -14768,8 +14768,8 @@
     "_pageID"
    ],
    "query": "tables=Basketball_Player_Game_Events_Summary; fields=Date,PlayerName,PlayerNumber,IsCaptain,IsStartingFive,IsPlayed,Team,TotalPoints,ThreePointsAttempts,ThreePointsScored,FieldGoalsAttempts,FieldGoalsScored,FreeThrowsAttempts,FreeThrowsScored,TotalRebounds,OffensiveRebounds,DefensiveRebounds,MinutesPlayed,TotalPersonalFouls,TechnicalPersonalFouls,Assists,Blocks,Steals,Turnovers,_pageName,_pageID; order by=_pageID,_ID; where=_pageID IN (the game pages of games/b_games/2011-12.json, 60 per request)",
-   "rows": 1500,
-   "sha256": "533e6a76b113b9dfb1688d39606fe4b90df402aa8b609784d6025b1b8d44466b"
+   "rows": 1533,
+   "sha256": "ec7b43c409ecd7408610c20d4500a63c74c28b3a383c747d349fd9bce46e8910"
   },
   {
    "path": "players/b_players/2012-13.json",

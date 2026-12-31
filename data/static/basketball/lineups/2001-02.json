@@ -11390,7 +11390,7 @@
     "side": "maccabi",
     "person_id": 12526,
     "number": null,
-    "starter": null,
+    "starter": true,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -11401,7 +11401,7 @@
     "side": "maccabi",
     "person_id": 822,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -11412,7 +11412,7 @@
     "side": "maccabi",
     "person_id": 12468,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -11423,7 +11423,7 @@
     "side": "maccabi",
     "person_id": 12421,
     "number": null,
-    "starter": null,
+    "starter": true,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -11434,7 +11434,7 @@
     "side": "maccabi",
     "person_id": 12645,
     "number": null,
-    "starter": null,
+    "starter": true,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -11445,7 +11445,7 @@
     "side": "maccabi",
     "person_id": 12430,
     "number": null,
-    "starter": null,
+    "starter": true,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -11456,7 +11456,7 @@
     "side": "maccabi",
     "person_id": 12575,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -11467,7 +11467,7 @@
     "side": "maccabi",
     "person_id": 12638,
     "number": null,
-    "starter": null,
+    "starter": true,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -11478,7 +11478,7 @@
     "side": "maccabi",
     "person_id": 12709,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -11489,7 +11489,7 @@
     "side": "maccabi",
     "person_id": 12712,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -11984,7 +11984,7 @@
     "side": "maccabi",
     "person_id": 822,
     "number": null,
-    "starter": null,
+    "starter": true,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -11995,7 +11995,7 @@
     "side": "maccabi",
     "person_id": 12645,
     "number": null,
-    "starter": null,
+    "starter": true,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -12006,7 +12006,7 @@
     "side": "maccabi",
     "person_id": 12526,
     "number": null,
-    "starter": null,
+    "starter": true,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -12017,7 +12017,7 @@
     "side": "maccabi",
     "person_id": 12585,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -12028,7 +12028,7 @@
     "side": "maccabi",
     "person_id": 12468,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -12039,7 +12039,7 @@
     "side": "maccabi",
     "person_id": 12575,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -12050,7 +12050,7 @@
     "side": "maccabi",
     "person_id": 12421,
     "number": null,
-    "starter": null,
+    "starter": true,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -12061,7 +12061,7 @@
     "side": "maccabi",
     "person_id": 12638,
     "number": null,
-    "starter": null,
+    "starter": true,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -12072,7 +12072,7 @@
     "side": "maccabi",
     "person_id": 12709,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true
@@ -12083,7 +12083,7 @@
     "side": "maccabi",
     "person_id": 12712,
     "number": null,
-    "starter": null,
+    "starter": false,
     "captain": false,
     "goalkeeper": null,
     "played": true
