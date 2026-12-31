@@ -1,26 +1,31 @@
 "use client";
 
-import type { GamesFilters } from "@/lib/games-search/address";
+import { DropList, SortIcon } from "@/components/ui/drop-list";
+import { type GamesFilters, gamesSearchPath } from "@/lib/games-search/address";
+import { changedGames } from "@/lib/games-search/filters";
 import { SORT_LABEL, SORT_OPTIONS } from "@/lib/games-search/words";
-import styles from "./games-search-view.module.css";
 import { useSearch } from "./search-context";
 
 /** The order of the cards. */
 export function SortSelect() {
   const { filters, choose } = useSearch();
+  const orders = SORT_OPTIONS.map(({ value, label }) => ({
+    value,
+    label,
+    current: value === filters.sort,
+    href: gamesSearchPath(changedGames(filters, { sort: value })),
+  }));
   return (
-    <label className={styles.sort}>
-      {SORT_LABEL}
-      <select
-        value={filters.sort}
-        onChange={(event) => choose({ sort: event.target.value as GamesFilters["sort"] })}
-      >
-        {SORT_OPTIONS.map(({ value, label }) => (
-          <option key={value} value={value}>
-            {label}
-          </option>
-        ))}
-      </select>
-    </label>
+    <DropList
+      id="games-sort"
+      label={SORT_LABEL}
+      value={orders.find((order) => order.current)?.label ?? ""}
+      icon={<SortIcon />}
+      choices={orders}
+      onPress={(order, event) => {
+        event.preventDefault();
+        choose({ sort: order.value as GamesFilters["sort"] });
+      }}
+    />
   );
 }

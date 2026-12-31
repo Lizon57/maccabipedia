@@ -5,8 +5,16 @@ import { DESKTOP, frames, onScreen, open, PHONE, ready, sideways } from "./sound
 // there): kinds 17 / 4 / 2 / 3, sports 23 / 2 / 1, season 1990/91 4 songs, 6 with none, the
 // organisation of the first songs 4.
 const ORG = "ארגון הדוגמה";
+/** One of the box's two lists: the button that says what is chosen. */
+const list = (page: Page, label: string) =>
+  page.getByRole("button", { name: new RegExp(`^${label}:`) });
+async function pick(page: Page, label: string, option: string): Promise<void> {
+  await list(page, label).click();
+  await page.getByRole("dialog", { name: label }).getByRole("link", { name: option }).click();
+}
 const cards = (page: Page) => page.locator("#results ul a");
 const found = (page: Page) => page.locator("#results-title");
+const SONG_LINK = 'main a[href^="/songs/"]';
 
 test.describe("the portal", () => {
   test("shows the shelves when nothing is chosen, each card one link to a song", async ({
@@ -103,13 +111,13 @@ test.describe("the portal", () => {
     page,
   }) => {
     await open(page, "/songs");
-    await page.getByLabel("עונה").selectOption("1990-91");
+    await pick(page, "עונה", "1990/91");
     await expect(found(page)).toHaveText("4 שירים");
     await page.getByRole("link", { name: /^אליפות/ }).click();
     await expect(found(page)).toHaveText("שיר אחד");
     await page.goBack();
     await expect(found(page)).toHaveText("4 שירים");
-    await expect(page.getByLabel("עונה")).toHaveValue("1990-91");
+    await expect(list(page, "עונה")).toContainText("1990/91");
     // typing replaces the address of this step and gives none of its own
     const box = page.getByRole("searchbox", { name: "חיפוש שיר" });
     await box.fill("רשימה 2");
@@ -119,8 +127,46 @@ test.describe("the portal", () => {
     await expect(page).toHaveURL(/\/songs$/);
     await expect(page.locator("#results")).toHaveCount(0);
     await expect(box).toHaveValue("");
-    await page.getByLabel("ארגון").selectOption(ORG);
+    await pick(page, "ארגון", ORG);
     await expect(found(page)).toHaveText("4 שירים");
+  });
+
+  test("a list's sheet keeps a second click and the Tab key off the page under it", async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    // the sheet stands in its place at once, so a row is measured where it is
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await open(page, "/songs?kind=stands#results");
+    const sheet = page.getByRole("dialog", { name: "עונה" });
+    // Tab past the last row: the sheet closes, rather than walk the links behind it
+    await list(page, "עונה").click();
+    await sheet.getByRole("link").last().focus();
+    await page.keyboard.press("Tab");
+    await expect(sheet).toBeHidden();
+    // a double click on a row chooses it, and opens nothing that stood under the sheet
+    await list(page, "עונה").click();
+    // a season's row with a song's card under it
+    const at = await sheet.locator("li a:not([aria-current])").evaluateAll((rows) =>
+      rows
+        .map((row) => row.getBoundingClientRect())
+        // a quarter in: the middle of the page is the gap between two cards
+        .map((box) => ({ x: box.x + box.width / 4, y: box.y + box.height / 2 }))
+        .find(({ x, y }) =>
+          document.elementsFromPoint(x, y).some((each) => each.matches("a[href^='/songs/']")),
+        ),
+    );
+    if (at === undefined) throw new Error("no row stands over a card");
+    const opened: string[] = [];
+    page.on("request", (request) => {
+      if (/\/songs\/\d+/.test(request.url())) opened.push(request.url());
+    });
+    await page.mouse.dblclick(at.x, at.y);
+    await expect(page).toHaveURL(/season=/);
+    await expect(sheet).toBeHidden();
+    await expect(list(page, "עונה")).not.toContainText("כל העונות");
+    expect(opened).toEqual([]);
+    await expect(page).toHaveURL(/\/songs\?/);
   });
 
   test("choices made before the last answer arrives all count", async ({ page }) => {
@@ -133,7 +179,7 @@ test.describe("the portal", () => {
     });
     // typed text, then a list at once: both reach the address and the field keeps the text
     await box.fill("זמר דוגמה");
-    await page.getByLabel("עונה").selectOption("1990-91");
+    await pick(page, "עונה", "1990/91");
     await expect(page).toHaveURL(/q=.*season=1990-91|season=1990-91.*q=/);
     await expect(box).toHaveValue("זמר דוגמה");
     // typed text sent, then erased while the answer is on its way: the list is the whole list
@@ -149,11 +195,11 @@ test.describe("the portal", () => {
     await expect(page.locator("#results")).toHaveCount(0);
     await expect(box).toHaveValue("");
     // a list, then a chip while the answer is on its way: neither is dropped
-    await page.getByLabel("עונה").selectOption("1990-91");
+    await pick(page, "עונה", "1990/91");
     await page.getByRole("link", { name: /^אליפות/ }).click();
     await expect(page).toHaveURL(/kind=championship/);
     await expect(page).toHaveURL(/season=1990-91/);
-    await expect(page.getByLabel("עונה")).toHaveValue("1990-91");
+    await expect(list(page, "עונה")).toContainText("1990/91");
     await expect(found(page)).toHaveText("שיר אחד");
   });
 
@@ -167,7 +213,7 @@ test.describe("the portal", () => {
       await route.continue();
     });
     const stands = page.getByRole("link", { name: /^יציע/ });
-    const season = page.getByLabel("עונה");
+    const season = list(page, "עונה");
     // the chip twice, then the banner's link to the same list: the chip clears it at one press
     await stands.click();
     await stands.click();
@@ -182,28 +228,28 @@ test.describe("the portal", () => {
     await stands.click();
     await page.getByRole("link", { name: "לשירי היציע" }).click();
     await expect(page).toHaveURL(/kind=stands/);
-    await season.selectOption("1990-91");
+    await pick(page, "עונה", "1990/91");
     await expect(page).toHaveURL(/season=1990-91/);
     await expect(page).toHaveURL(/kind=stands/);
     // a list, then the menu's link while it loads: the shelves, the list empty, and it works again
-    await season.selectOption("1976-77");
+    await pick(page, "עונה", "1976/77");
     // the link sits in a dropdown: a click event is the press
     await page.locator("#site-nav a[href='/songs']").dispatchEvent("click");
     await expect(page).toHaveURL(/\/songs$/);
     await expect(page.locator("#results")).toHaveCount(0);
-    await expect(season).toHaveValue("");
-    await season.selectOption("1976-77");
+    await expect(season).toContainText("כל העונות");
+    await pick(page, "עונה", "1976/77");
     await expect(page).toHaveURL(/season=1976-77/);
     // Back while a list is still loading: the address and the box agree, and the list shows it
     await page.goto("/songs?kind=stands");
     await ready(page);
     await stands.click();
     await expect(page).toHaveURL(/\/songs$/);
-    await season.selectOption("1990-91");
+    await pick(page, "עונה", "1990/91");
     await page.goBack();
     await expect(page).toHaveURL(/kind=stands/);
     await expect(stands).toHaveAttribute("aria-current", "true");
-    await expect(season).toHaveValue("");
+    await expect(season).toContainText("כל העונות");
     await expect(found(page)).toHaveText("17 שירים");
   });
 
@@ -243,15 +289,19 @@ test.describe("the portal", () => {
     await expect(cards(page).nth(20)).toBeFocused();
   });
 
-  test("an empty result says so, and clears; a bad value is empty, not a 404", async ({ page }) => {
+  test("an empty result says so, and clears; a bad value is ignored, not a 404", async ({
+    page,
+  }) => {
     await open(page, `/songs?q=${encodeURIComponent("אין שיר כזה")}`);
     await expect(page.getByRole("heading", { name: "לא מצאנו שיר כזה" })).toBeVisible();
     await page.getByRole("link", { name: "לכל השירים" }).click();
     await expect(page).toHaveURL(/\/songs$/);
-    for (const bad of ["kind=nope", "kind=stands&kind=player", "sport=handball"]) {
+    for (const bad of ["kind=nope", "sport=handball", "season=1800-01", "org=nobody"]) {
       expect(await open(page, `/songs?${bad}`), bad).toBe(200);
-      await expect(found(page), bad).toHaveText("0 שירים");
+      await expect(page.locator("#results"), bad).toHaveCount(0);
     }
+    await open(page, "/songs?kind=stands&kind=player");
+    await expect(page.locator("#results")).toBeVisible();
   });
 
   test("a banner button opens its list with the results in view", async ({ page }) => {
@@ -541,8 +591,8 @@ test.describe("what the page asks for", () => {
     await open(page, "/songs");
     expect(await page.locator("main img[src*='stills']").count()).toBe(0);
     // A song with no picture draws the clef (an svg) on its card, not an empty image.
-    await expect(page.locator("main ul li svg").first()).toBeVisible();
-    expect(await page.locator("main ul li img").count()).toBe(0);
+    await expect(page.locator(SONG_LINK).locator("svg").first()).toBeVisible();
+    expect(await page.locator(SONG_LINK).locator("img").count()).toBe(0);
   });
 });
 

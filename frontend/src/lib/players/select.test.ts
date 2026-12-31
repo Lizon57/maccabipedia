@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { searchKey } from "../search-key";
 import { parsePlayersAddress } from "./address";
 import { playerRow } from "./players.fixtures";
-import { decadeOptions, listModel, rowModel, scoredUnit, selectPlayers } from "./select";
+import { listModel, rowModel, scoredUnit, selectPlayers } from "./select";
 
 const filters = (params: Record<string, string> = {}) =>
   parsePlayersAddress({ tab: "all", ...params });
@@ -45,7 +45,7 @@ describe("selectPlayers", () => {
   it("filters by position, none included, and by decade", () => {
     expect(names({ position: "none" })).toEqual(["א"]);
     expect(names({ decade: "1970" })).toEqual(["ג'ון"]);
-    expect(names({ position: "coach" })).toEqual([]);
+    expect(names({ position: "coach" })).toEqual(names());
   });
 });
 
@@ -120,15 +120,5 @@ describe("listModel's photos", () => {
     });
     expect(asked).toHaveLength(50);
     expect(view.rows[0]?.photo?.src).toBe(`photo-${view.rows[0]?.id}`);
-  });
-});
-
-describe("decadeOptions", () => {
-  it("lists the decades played in, newest first", () => {
-    expect(decadeOptions([playerRow({ decades: [1970, 2000] })]).map((o) => o.label)).toEqual([
-      "כל השנים",
-      "שנות ה־2000",
-      "שנות ה־70",
-    ]);
   });
 });

@@ -1,11 +1,11 @@
 # Front end (`frontend/`)
 
-Status: current. A standalone pnpm project (D67). Pages: `pages/`. Rules: `.claude/rules/`. Running and checking: `frontend-checks.md`.
+A standalone pnpm project (D67). Pages: `pages/`. Rules: `.claude/rules/`. Running and checking: `frontend-checks.md`.
 
 ## Where things are
 
 - `layout.tsx` owns the skip link, header and the one `<main>`: pages add none.
-- `lib/api/`: `schema.gen.ts` is generated, never edited; `client.ts` is the one server-side `no-store` client (D68).
+- `lib/api/`: `schema.gen.ts` is never edited (D68).
 
 ## Design tokens (D87)
 
@@ -15,7 +15,7 @@ Status: current. A standalone pnpm project (D67). Pages: `pages/`. Rules: `.clau
 
 ## Site shell (D71, D73)
 
-`pages/shell.md`. One DOM serves both layouts.
+`pages/shell.md`.
 
 - **Menu:** only in `lib/nav.ts`; `href: null` is a page not built, grey and never an `<a>` (screen readers hear "(בקרוב)" on a name; a grey ball is hidden from them).
 - **The menu asks the API for nothing** (T09). The 404 page does (`/api/menu`, a kept answer), and Next draws it beside every page, so each page still makes that call. The layout reads `headers()`, so pages are per request and the build needs no API.
@@ -33,11 +33,11 @@ Status: current. A standalone pnpm project (D67). Pages: `pages/`. Rules: `.clau
 
 ## Waits and lost connection (T61, D146)
 
-No `loading.tsx`: it answers 200 before the page is drawn, so the gate's 503 and a throwing page's 500 are lost, and without scripts the page stays on the fallback. A first load or reload stays the browser's own.
+No `loading.tsx`: it answers 200 before the page is drawn, so the gate's 503 and a throwing page's 500 are lost, and without scripts the page stays on the fallback.
 
 - **Start:** `onRouterTransitionStart` into `lib/navigation-wait.ts`, a store outside React (a `useState` set in a navigation waits for it to land). Shown after 250 ms; the same place (path and query, `#` ignored, compared with the screen, not `location`) starts nothing. `PageWait` covers the old page.
 - **End:** the page's path or query changes, or Next's history write (guard against a stuck loader), in a microtask (Next writes inside `useInsertionEffect`).
-- **A list that filters through the server** wraps its results in `ListWait` with its own words; `filters.ts` says when only `show` changed (no loader).
+- **A list that filters through the server** wraps its results in `ListWait`; a change of `show` alone has no loader.
 - **Lost connection:** `experimental.useOffline`; the wait shows the card, a button retries.
 - axe on a loader hangs: use reduced motion.
 
@@ -56,24 +56,24 @@ Set in `next.config.ts`, not for `/api/*`.
 
 - **The referrer policy must keep a referrer** (`strict-origin-when-cross-origin`): YouTube embeds fail without one.
 - **`Permissions-Policy` never names** what the video frame is given (autoplay, encrypted-media, picture-in-picture, fullscreen), nor `browsing-topics` (a console error in some browsers).
-- No CSP until launch; no HSTS until TLS ends (T67). Read at build.
+- No CSP until launch; no HSTS until TLS ends (T67).
 
 ## Portal blocks (T50, T44)
 
-- **Filtering runs in the web server** from the address (one file a portal knows the parameter names: `lib/<portal>/address.ts`, the songs' `filters.ts`); the API answers whole lists, kept (D132), so a filtered list works with the API down (D135); the game search's is in the API (`pages/game-search.md`). The typed text is keyed by `lib/search-key.ts`, the twin of `match_key`. Query values are read by `lib/query.ts` only, a banner slide by `lib/banner-slide.ts`.
-- **The lists' filters** (`use-address-filters.ts`): typing replaces the address, Enter and a choice push, Back refills the box; "more" keeps the place and focuses the first new item. The panel for later portals: `pages/opponents.md`.
+- **Filtering runs in the web server** from the address (one file a portal knows the parameter names: `lib/<portal>/address.ts`, the songs' `filters.ts`); the API answers whole lists, kept (D132), so a filtered list works with the API down (D135); the game search's is in the API (`pages/game-search.md`). The typed text is keyed by `lib/search-key.ts`, the twin of `match_key`. Query values are read by `lib/query.ts` only (unknown: ignored; repeated: its first), a banner slide by `lib/banner-slide.ts`.
+- **The lists' filters** (`use-address-filters.ts`): typing replaces the address, Enter and a choice push, Back refills the box; "more" keeps the place and focuses the first new item. Look and shared parts: `pages/opponents.md`.
 - **Trap:** Chrome takes Back to an address ending in `#` to that place, not to the reader's place, so the hook drops the hash from the entry he leaves by a link.
 - **Trap:** our own scroll up brings the whole desktop header back over the list's start: `scrollToList` tells the header first (`JUMP_EVENT`).
-- **Pictures** (addresses, song stills, player photos): `pictures.md`. WebP (D160).
+- **Pictures:** `pictures.md`.
 
 ## Shared banner and pill (T88, T95, T44)
 
-- **Low on a phone** (T164, owner, 2026-12-31: "centred poster" of three mockups, with a brighter photo): half its old height, the words centred on the whole photo. No lighter than `--color-banner-veil`: small white words must keep 4.5:1 on a white photo.
+- **Low on a phone** (T164, owner, 2026-12-31), the words centred on a brighter photo. No lighter than `--color-banner-veil`: small white words must keep 4.5:1 on a white photo.
 - **Banner shade from 48rem:** the portals keep it dense to the end of the words' column (`--band-*-wide`, `banner.module.css`); the stops are lengths that equal the percentages again at 1280. The cabinets keep the band's own. A portal with a narrower column sets `--banner-say-wide`, `--banner-soft-wide`, `--banner-clear-wide`.
 - **A slide may carry a drawing** (`drawings`): decoration over a dimmed photo; the slide's data stays data. On a phone it must be one low strip, or the banner grows with it.
 - **Photos (T125):** three widths by `bannerPicture`; a phone is told 80vw, so pixel ratio 3 takes the 1080 (half the 1280's weight, no difference seen). A banner fetches the photo on screen and, once the page has loaded, the next.
 - **A long list's photos under a banner use `ui/late-photo`** (T114), never `loading="lazy"` alone: it starts at once, looks far ahead and held up the banner (measured: `pictures.md`).
-- **Hero art (D88):** one drawing per sport for every hero, shown whole (`meet`, never cropped); landscape or portrait by the art box's own shape.
+- **Hero art (D88):** shown whole (`meet`, never cropped).
 
 ## Opponent page blocks (T19)
 
@@ -91,7 +91,7 @@ Set in `next.config.ts`, not for `/api/*`.
 - **`fitsFrom16rem`** hides the hint from the first paint in a box of 16rem or more; only for a table that never needs more (the season's, measured). Else the table moves when scripts run.
 - Trap: a full-page capture shows a deferred table empty.
 - **Reading `scrollWidth` in an effect while a page hydrates** forces a layout, about 160 ms on opponent pages (T94, D175): `use-fits.ts` waits for the `ResizeObserver`'s first callback instead.
-- **The script:** React and Next are about 130 of the 150 KB on every page, our code 12 KB plus 0.3 to 9 of the page's own. `content-visibility` on page sections did not help.
+- **The script:** React and Next are about 130 of the 150 KB on every page, our code 12 KB plus 0.3 to 9 of the page's own. `content-visibility` on sections did not help.
 
 ## Paper (T151)
 

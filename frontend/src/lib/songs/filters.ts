@@ -3,7 +3,7 @@
 // address, so the filter box can be redesigned, or removed, alone.
 import type { SongKindName, Sport } from "@/lib/api/types";
 import { SPORTS } from "@/lib/params";
-import { firstValue, isRepeated, type QueryParams, readOneOf, readShown } from "@/lib/query";
+import { firstValue, type QueryParams, readOneOf, readShown } from "@/lib/query";
 
 export const KINDS: readonly SongKindName[] = ["stands", "player", "studio", "championship"];
 
@@ -29,8 +29,6 @@ export type Filters = {
   org: string | null;
   /** How many results are shown. */
   show: number;
-  /** A repeated or unknown value in the address: the empty result, never a 404. */
-  invalid: boolean;
 };
 
 /** What a link may ask for: a missing or null part is not filtered. */
@@ -43,49 +41,28 @@ export type SongsAddress = {
   show?: number;
 };
 
-/** The filters of an address's query (Next's `searchParams`). */
+/** The filters of an address's query (Next's `searchParams`). An unknown value is ignored, a
+ * repeated one is read as its first; only the model knows the seasons and organisations. */
 export function parseFilters(params: QueryParams): Filters {
-  const filters: Filters = {
-    q: "",
-    kind: null,
-    sport: null,
-    season: null,
-    org: null,
-    show: FIRST_SHOWN,
-    invalid: false,
+  const first = (name: string) => firstValue(params, name);
+  return {
+    q: first("q"),
+    kind: readOneOf(KINDS, first("kind")),
+    sport: readOneOf(SPORTS, first("sport")),
+    season: first("season") || null,
+    org: first("org") || null,
+    show: readShown(first("show"), FIRST_SHOWN),
   };
-  const one = (name: string): string => {
-    if (isRepeated(params, name)) filters.invalid = true; // a repeated value is no one's choice
-    return firstValue(params, name);
-  };
-  filters.q = one("q");
-  const kind = one("kind");
-  if (kind !== "") {
-    const found = readOneOf(KINDS, kind);
-    if (found === null) filters.invalid = true;
-    else filters.kind = found;
-  }
-  const sport = one("sport");
-  if (sport !== "") {
-    const found = readOneOf(SPORTS, sport);
-    if (found === null) filters.invalid = true;
-    else filters.sport = found;
-  }
-  filters.season = one("season") || null;
-  filters.org = one("org") || null;
-  filters.show = readShown(one("show"), FIRST_SHOWN);
-  return filters;
 }
 
-/** True when the reader chose anything (a bad value counts: it gives the empty result). */
+/** True when the reader chose anything. */
 export function isFiltered(filters: Filters): boolean {
   return (
     filters.q !== "" ||
     filters.kind !== null ||
     filters.sport !== null ||
     filters.season !== null ||
-    filters.org !== null ||
-    filters.invalid
+    filters.org !== null
   );
 }
 

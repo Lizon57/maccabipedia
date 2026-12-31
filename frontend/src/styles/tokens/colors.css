@@ -9,6 +9,8 @@
   --color-bg-tile-pale: var(--blue-100); /* the ticket tile of the opponent page (T66) */
   --color-line-ticket: var(--yellow-600); /* the wavy lines drawn on the ticket tile (T66) */
   --color-bg-tint: var(--blue-50);
+  --color-bg-chosen: var(--blue-50); /* what is chosen in a list or a tile (T145) */
+  --color-bg-chosen-button: var(--blue-500); /* what is chosen on a button or a tag (T145) */
   --color-bg-track: var(--gray-100);
   --color-bg-level: var(--gray-300);
   --color-bg-draw: var(--gray-400); /* the draws of a season's balance bar (T79) */

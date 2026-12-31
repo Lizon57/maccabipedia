@@ -210,12 +210,16 @@ function groupsOf<Row extends GamesRow>(
       // One choice is no choice. A list shows only what leaves something, and what is chosen.
       if (choices.length < 2) return [];
       const listed = choices.filter(({ left, current }) => left > 0 || current);
-      const options = listed.map(({ value, label, left }) => ({
+      const options = listed.map(({ value, label, left, current }) => ({
         value,
-        label: `${label} (${formatNumber(left)})`,
+        label,
+        count: formatNumber(left),
+        current,
       }));
       return [{ key: name, label: title, look, options }];
     }
+    // One tile is no choice either.
+    if (look === "tiles" && choices.length < 2) return [];
     const options = choices.map(({ choice, value, label, left, current }) => ({
       value,
       label,

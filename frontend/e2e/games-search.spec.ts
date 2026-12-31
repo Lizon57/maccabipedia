@@ -12,6 +12,9 @@ const word = (page: Page, name: string | RegExp) =>
   box(page).locator("p").first().getByRole("button", { name });
 const choices = (page: Page, question: string) =>
   box(page).getByRole("group", { name: question, exact: true });
+// The order: a button that says it, and its list.
+const order = (page: Page) => page.getByRole("button", { name: /^סדר:/ });
+const orders = (page: Page) => page.getByRole("dialog", { name: "סדר" });
 
 test("a part is added from a long list, told in the sentence, and taken off; Back @smoke", async ({
   page,
@@ -116,8 +119,11 @@ test("official, the order and the branch are in the address", async ({ page }) =
   await expect(official).toHaveAttribute("aria-pressed", "false");
   await expect(official.locator("svg")).toHaveCSS("color", "rgba(0, 0, 0, 0)");
   await expect(box(page).locator("p").first()).toHaveText("כל המשחקים בכדורגל");
-  await page.getByRole("combobox", { name: "סדר" }).selectOption("old");
+  await order(page).click();
+  await orders(page).getByRole("link").nth(1).click();
+  await expect(orders(page)).toBeHidden();
   await expect(page).toHaveURL(/official=all&sort=old$/);
+  await expect(order(page)).toBeFocused();
   await open(page, "/games?opponent=1&result=win");
   await word(page, "בכדורגל").click();
   await choices(page, "איזה ענף?").getByRole("button", { name: "כדורסל" }).click();
@@ -165,14 +171,17 @@ test("two quick presses are both in the address, and one Back returns", async ({
 test("the order changed by the keyboard on a slow answer keeps the focus", async ({ page }) => {
   await open(page, "/games");
   await slow(page);
-  const order = page.getByRole("combobox", { name: "סדר" });
-  await order.focus();
+  await order(page).focus();
+  await page.keyboard.press("Enter");
+  // the list opens on the chosen row
+  await expect(orders(page).getByRole("link").first()).toBeFocused();
   await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
   await expect(page.getByText("מחפשים משחקים…")).toBeVisible();
-  await expect(order).toBeFocused();
+  await expect(order(page)).toBeFocused();
   await expect(page).toHaveURL(/sort=old$/);
   await expect(page.getByText("מחפשים משחקים…")).toBeHidden();
-  await expect(order).toBeFocused();
+  await expect(order(page)).toBeFocused();
 });
 
 test("with no connection, the failure card comes up where a phone's reader is", async ({
@@ -240,7 +249,6 @@ test.describe("with scripts off", () => {
     await page.goto("/games");
     await expect(cards(page)).toHaveCount(19);
     await expect(plus(page, "יריבה")).toBeHidden();
-    await expect(page.locator("label:has(select)")).toBeHidden();
     const summary = (name: string) => box(page).locator("summary").getByText(name, { exact: true });
     await summary("תוצאה").click();
     await box(page)
@@ -251,5 +259,8 @@ test.describe("with scripts off", () => {
     await summary("עשור").click();
     await box(page).getByRole("link", { name: /^שנות/ }).first().click();
     await expect(page).toHaveURL(/result=win&decade=\d+$/);
+    await order(page).click();
+    await orders(page).getByRole("link").nth(1).click();
+    await expect(page).toHaveURL(/result=win&decade=\d+&sort=old$/);
   });
 });

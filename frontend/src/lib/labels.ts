@@ -925,9 +925,14 @@ export const FILTER_TITLE = "סינון";
 export const FILTER_REGION = "חיפוש וסינון";
 export const FILTER_CLEAR = "ניקוי";
 export const FILTER_CLEAR_ALL = "ניקוי הכול";
+/** The × of a search field. */
+export const SEARCH_CLEAR_LABEL = "מחיקת החיפוש";
 export const FILTER_CLOSE = "סגירת הסינון";
-export const FILTER_ALL = "הכול";
 export const FILTER_SORT = "סדר";
+export const FILTER_LIST_SEARCH = "חיפוש ברשימה";
+export const FILTER_LIST_NONE = "אין כזה ברשימה";
+/** The × of a drop-list's sheet. */
+export const LIST_CLOSE = "סגירת הרשימה";
 export const FILTER_SUBMIT = "חיפוש";
 export const FILTER_CHOSEN = "הסינון שנבחר";
 /** "הסרת הסינון: ישראל". */
@@ -983,20 +988,17 @@ export function wonTitleText(count: number): string {
 }
 
 export const PLAYERS_SEARCH_LABEL = "חיפוש לפי שם";
-export const PLAYERS_SEARCH_BUTTON = "חיפוש";
-export const PLAYERS_FIND_LABEL = "חיפוש וסינון";
 export const PLAYERS_POSITION_LABEL = "עמדה";
-export const PLAYERS_ALL_POSITIONS = "כל העמדות";
 export const PLAYERS_DECADE_LABEL = "עשור";
-export const PLAYERS_ALL_YEARS = "כל השנים";
-export const PLAYERS_SORT_LABEL = "מיון";
 export const PLAYERS_SORT_LABELS = {
   games: "הכי הרבה משחקים",
   name: "שם (א-ת)",
   newest: "מהחדש לישן",
 } as const;
 export const PLAYERS_NONE_TITLE = "לא נמצאו שחקנים";
-export const PLAYERS_NONE_TEXT = 'נסו שם אחר, או בחרו "כל העמדות" ו"כל השנים"';
+/** The button that shuts the filters on a phone. */
+export const playersShowText = (count: number): string =>
+  count === 0 ? PLAYERS_NONE_TITLE : `הצגת ${playersCountText(count)}`;
 export const PLAYERS_LIST_NOTE = "* חלק מהמשחקים בלי נתון · קו (–) מסמן נתון שלא ידוע";
 export const PLAYERS_WAIT = "טוענים את השחקנים…";
 export const PLAYERS_FAIL_TITLE = "השחקנים לא נטענו";
@@ -1033,8 +1035,4 @@ export function morePlayersText(count: number): string {
 
 export function shownOfText(shown: number, total: number): string {
   return `מוצגים ${formatNumber(shown)} מתוך ${formatNumber(total)}`;
-}
-
-export function playersFoundText(count: number): string {
-  return count === 0 ? PLAYERS_NONE_TITLE : `נמצאו ${playersCountText(count)}`;
 }

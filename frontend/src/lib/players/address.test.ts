@@ -13,7 +13,6 @@ describe("parsePlayersAddress", () => {
       expect(parsePlayersAddress(params)).toMatchObject({
         sport: "football",
         tab: "squad",
-        invalid: false,
       });
     }
   });
@@ -37,32 +36,20 @@ describe("parsePlayersAddress", () => {
       decade: 1990,
       sort: "name",
       show: 100,
-      invalid: false,
     });
   });
 
-  it("makes an unknown or repeated filter the empty result", () => {
-    for (const params of [
-      { position: "coach" },
-      { decade: "1995" },
-      { sort: "height" },
-      { q: ["א", "ב"] },
-    ]) {
-      expect(parsePlayersAddress({ tab: "all", ...params }).invalid).toBe(true);
-    }
-  });
-
-  it("names the lists with an unknown value", () => {
-    expect(parsePlayersAddress({ tab: "all", position: "coach", sort: "x" }).bad).toEqual([
-      "position",
-      "sort",
-    ]);
+  it("ignores an unknown value and reads a repeated one as its first", () => {
+    expect(
+      parsePlayersAddress({ tab: "all", position: "coach", decade: "1995", sort: "height" }),
+    ).toEqual(parsePlayersAddress({ tab: "all" }));
+    expect(parsePlayersAddress({ tab: "all", q: ["א", "ב"] }).q).toBe("א");
   });
 
   it("reads no filter on the other tabs, and never shows fewer than a page", () => {
     expect(parsePlayersAddress({ tab: "leaders", q: "כהן", sort: "x" })).toMatchObject({
       q: "",
-      invalid: false,
+      sort: "games",
     });
     expect(parsePlayersAddress({ tab: "all", show: "3" }).show).toBe(SHOWN_STEP);
   });

@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { CheckIcon } from "@/components/shell/icons";
+import { CheckIcon, CloseIcon } from "@/components/shell/icons";
 import { useSlide } from "@/components/ui/hooks/use-slide";
 import { SiteLink } from "@/components/ui/links/site-link";
 import type { ShortChoices } from "@/lib/api/types";
@@ -362,19 +362,7 @@ export function SearchBox({ choices }: { choices: ShortChoices }) {
               aria-label={CLOSE_CHOICES}
               onClick={() => close(shownName)}
             >
-              <svg
-                viewBox="0 0 24 24"
-                width="18"
-                height="18"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <path d="M6 6l12 12M18 6L6 18" />
-              </svg>
+              <CloseIcon size={18} />
             </button>
           </div>
           {open === null ? leaving : body(open)}

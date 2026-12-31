@@ -29,6 +29,7 @@ The reader sees a banner, the `<h1>`, the search as a sentence, the record of th
 - The answers are not kept (`api.md`), so the search needs the API.
 - A change of branch keeps the short filters and drops the named ones.
 - At most 300 games; there the page asks for another condition.
+- Its own box and pills; the search field inside a long filter and the order's list are the shared ones (`opponents.md`, T145).
 - Two quick presses are one step of Back (Next's router, as on the portals).
-- **Without scripts** the games show; the branch, the short filters (some behind "עוד"), friendlies and "ניקוי" work as links. The long filters need scripts.
+- **Without scripts** the games show; the branch, the short filters (some behind "עוד"), friendlies, the order and "ניקוי" work as links. The long filters need scripts.
 - **On paper:** the whole record, and nothing to choose.

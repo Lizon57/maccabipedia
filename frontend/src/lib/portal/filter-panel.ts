@@ -17,16 +17,15 @@ export type FilterOption = {
   empty: boolean;
 };
 
+/** A choice of a long list: its address is worked out where it is drawn. */
+export type ListOption = Pick<FilterOption, "value" | "label" | "count" | "current">;
+
 export type FilterGroup =
-  /** A few choices, all in view. `label` null: they name themselves. */
-  | { key: string; label: string | null; look: "options"; options: FilterOption[] }
-  /** Many: one list, whose first entry lets go of the filter. */
-  | {
-      key: string;
-      label: string | null;
-      look: "list";
-      options: { value: string; label: string }[];
-    };
+  /** A few choices as rows (`options`) or as decade tiles (`tiles`). `label` null: they name
+   * themselves. */
+  | { key: string; label: string | null; look: "options" | "tiles"; options: FilterOption[] }
+  /** Many: a list that starts shut, scrolls inside and has a search. */
+  | { key: string; label: string | null; look: "list"; options: ListOption[] };
 
 export type FilterPanelModel = {
   path: string;
@@ -41,11 +40,11 @@ export type FilterPanelModel = {
   done: string;
 };
 
-/** The address of a choice. With more than the branch chosen it ends in `#results`, so a shared or a
- * script-free page opens at the list, not at the banner. */
+/** The address of a choice. With more than the branch and a page's tab chosen it ends in `#results`,
+ * so a shared or a script-free page opens at the list, not at the banner. */
 export function filterAddress(path: string, fields: FilterFields): string {
   const query = new URLSearchParams(Object.entries(fields).filter(([, value]) => value !== ""));
   const text = query.toString();
-  const chosen = [...query.keys()].some((name) => name !== "sport");
+  const chosen = [...query.keys()].some((name) => name !== "sport" && name !== "tab");
   return `${path}${text === "" ? "" : `?${text}`}${chosen ? "#results" : ""}`;
 }

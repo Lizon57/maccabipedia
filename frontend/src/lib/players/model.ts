@@ -9,15 +9,18 @@ import type {
   Sport,
 } from "../api/types";
 import type { BannerSlide } from "../banner-slide";
+import { playersCountText } from "../labels";
 import type { LeadersModel } from "../leaders";
 import { SPORTS } from "../params";
 import { photoOf } from "../player/photos";
+import type { FilterPanelModel } from "../portal/filter-panel";
 import { paths } from "../routes";
 import { type TitledModel, titledModel } from "../titled-players";
 import { isListFiltered, type PlayersFilters } from "./address";
 import { playersSlides } from "./banner";
 import { playerLeadersModel } from "./leaders";
-import { decadeOptions, type ListModel, listModel, type Option } from "./select";
+import { fittingFilters, playersChips, playersPanel } from "./panel";
+import { type ListModel, listModel, type Option, sortOptions } from "./select";
 import { type SquadModel, squadModel } from "./squad";
 
 /** The open tab's answer. */
@@ -29,7 +32,18 @@ export type PlayersAnswers =
 export type PlayersContentModel =
   | { tab: "squad"; squad: SquadModel }
   | { tab: "leaders"; titled: TitledModel | null; cups: CupName[]; leaders: LeadersModel }
-  | { tab: "all"; list: ListModel; decades: Option[]; filtered: boolean };
+  | {
+      tab: "all";
+      list: ListModel;
+      /** "798 שחקנים": the branch's, whatever is chosen. */
+      total: string;
+      panel: FilterPanelModel;
+      /** The orders, the usual one's value "". */
+      sorts: Option[];
+      /** What is chosen, the search too; pressing one lets go of it. */
+      chips: { key: string; label: string; href: string }[];
+      filtered: boolean;
+    };
 
 export type PlayersModel = {
   filters: PlayersFilters;
@@ -52,17 +66,22 @@ function contentModel(filters: PlayersFilters, answers: PlayersAnswers): Players
       };
     case "all": {
       const rows = answers.list.players;
+      const list = listModel(rows, filters, photoOf);
       return {
         tab: "all",
-        list: listModel(rows, filters, photoOf),
-        decades: decadeOptions(rows),
+        list,
+        total: playersCountText(rows.length),
+        panel: playersPanel(rows, filters, list.found),
+        sorts: sortOptions(filters.sport),
+        chips: playersChips(filters),
         filtered: isListFiltered(filters),
       };
     }
   }
 }
 
-export function playersModel(filters: PlayersFilters, answers: PlayersAnswers): PlayersModel {
+export function playersModel(asked: PlayersFilters, answers: PlayersAnswers): PlayersModel {
+  const filters = answers.tab === "all" ? fittingFilters(asked, answers.list.players) : asked;
   const branchHrefs = Object.fromEntries(
     SPORTS.map((sport) => [sport, paths.players({ sport, tab: filters.tab })]),
   ) as Record<Sport, string>;

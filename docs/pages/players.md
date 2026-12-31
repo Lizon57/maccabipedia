@@ -6,7 +6,7 @@ The reader sees a banner of team photos, the `<h1>`, three branch buttons (footb
 
 - `?sport=basketball&tab=leaders`, or `tab=all` with `q`, `position`, `decade`, `sort`, `show`. Defaults (football, squad, sort by games, 50) are left out; `lib/players/address.ts` alone knows the names.
 - Branches and tabs are links, so Back, sharing and a page without scripts work. A branch change keeps the tab and drops the filters. Only the open tab's data is asked for and sent.
-- An unknown `sport` or `tab` opens the default. An unknown or repeated filter is the empty result, never a 404, and its list shows "לא ידוע" so another can be chosen.
+- An unknown value opens the default, a repeated one is read as its first; a position of another branch or a decade nobody played in is ignored.
 
 ## Current squad
 
@@ -28,6 +28,7 @@ The reader sees a banner of team photos, the `<h1>`, three branch buttons (footb
 ## All players
 
 - Photo tiles at every width, as the current squad's (T114): no table. A player with no photo has a grey silhouette (most of basketball's).
+- The shared filter panel and order (`opponents.md`, T145): position as rows, decades as tiles.
 - Search covers the Hebrew and the foreign name. Position has "ללא עמדה". A decade keeps those who played a season that began in it. Sort: most games, name, newest (last game), goals or points. 50 at a time; the count is of the filtered list.
 - Unknown is "–", never 0, and last in its sort; ties go to more games, then name.
 - Years: up to two spells are listed; more become first to last with "(N עונות)".

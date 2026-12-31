@@ -3,14 +3,7 @@
 import type { PositionName, Sport } from "../api/types";
 import { POSITION_LABEL } from "../labels";
 import { SPORTS } from "../params";
-import {
-  firstValue,
-  isRepeated,
-  type QueryParams,
-  readDecade,
-  readOneOf,
-  readShown,
-} from "../query";
+import { firstValue, type QueryParams, readDecade, readOneOf, readShown } from "../query";
 
 export const TABS = ["squad", "leaders", "all"] as const;
 export type PlayersTab = (typeof TABS)[number];
@@ -34,10 +27,6 @@ export type PlayersFilters = {
   decade: number | null;
   sort: PlayersSort;
   show: number;
-  /** A repeated or unknown filter in the address: the empty result, never a 404. */
-  invalid: boolean;
-  /** The lists whose value in the address is unknown: each shows it, so another can be chosen. */
-  bad?: ("position" | "decade" | "sort")[];
 };
 
 /** What a link may ask for: a missing part is at its default. */
@@ -53,8 +42,8 @@ export type PlayersAddress = {
 
 const POSITIONS = [...Object.keys(POSITION_LABEL), "none"] as PositionChoice[];
 
-/** The filters of an address's query (Next's `searchParams`). An unknown `sport` or `tab` opens
- * the default; the filters are read on the list's tab only. */
+/** The filters of an address's query (Next's `searchParams`). An unknown value opens the default,
+ * a repeated one is read as its first; the filters are read on the list's tab only. */
 export function parsePlayersAddress(params: QueryParams): PlayersFilters {
   const first = (name: string) => firstValue(params, name);
   const sport = readOneOf(SPORTS, first("sport")) ?? "football";
@@ -67,45 +56,20 @@ export function parsePlayersAddress(params: QueryParams): PlayersFilters {
     decade: null,
     sort: "games",
     show: SHOWN_STEP,
-    invalid: false,
   };
   if (tab !== "all") return filters;
 
-  const one = (name: string): string => {
-    if (isRepeated(params, name)) filters.invalid = true;
-    return first(name);
-  };
-  const unknown = (name: "position" | "decade" | "sort") => {
-    filters.invalid = true;
-    filters.bad = [...(filters.bad ?? []), name];
-  };
-  filters.q = one("q");
-  const position = one("position");
-  if (position !== "") {
-    const found = readOneOf(POSITIONS, position);
-    if (found === null) unknown("position");
-    else filters.position = found;
-  }
-  const decade = one("decade");
-  if (decade !== "") {
-    filters.decade = readDecade(decade);
-    if (filters.decade === null) unknown("decade");
-  }
-  const sort = one("sort");
-  if (sort !== "") {
-    const found = readOneOf(SORTS, sort);
-    if (found === null) unknown("sort");
-    else filters.sort = found;
-  }
-  filters.show = readShown(one("show"), SHOWN_STEP);
+  filters.q = first("q");
+  filters.position = readOneOf(POSITIONS, first("position"));
+  filters.decade = readDecade(first("decade"));
+  filters.sort = readOneOf(SORTS, first("sort")) ?? "games";
+  filters.show = readShown(first("show"), SHOWN_STEP);
   return filters;
 }
 
-/** True when the reader chose a filter (a bad value counts: it gives the empty result). */
+/** True when the reader chose a filter. */
 export function isListFiltered(filters: PlayersFilters): boolean {
-  return (
-    filters.q !== "" || filters.position !== null || filters.decade !== null || filters.invalid
-  );
+  return filters.q !== "" || filters.position !== null || filters.decade !== null;
 }
 
 /** The query of an address (no `?`): the parts that are not at their default, in a fixed order. */

@@ -3,16 +3,10 @@
 import type { PlayerRow, Sport } from "../api/types";
 import { formatNumber } from "../format";
 import {
-  decadeText,
   gameWord,
   mostScoredText,
-  NO_POSITION_LABEL,
-  PLAYERS_ALL_POSITIONS,
-  PLAYERS_ALL_YEARS,
   PLAYERS_SORT_LABELS,
-  POSITION_LABEL,
   POSITION_ONE_LABEL,
-  POSITIONS_BY_SPORT,
   seasonsCountText,
 } from "../labels";
 import type { PlayerPhoto } from "../player/photo";
@@ -45,38 +39,26 @@ const COMPARE: Record<PlayersSort, (a: PlayerRow, b: PlayerRow) => number> = {
   scored: (a, b) => (b.scored ?? -1) - (a.scored ?? -1),
 };
 
+/** Every player the filters pick, as the rows come. */
+export function pickPlayers(rows: readonly PlayerRow[], filters: PlayersFilters): PlayerRow[] {
+  const key = searchKey(filters.q);
+  return rows.filter((row) => matches(row, filters, key));
+}
+
 /** Every player the filters pick, in the chosen order. */
 export function selectPlayers(rows: readonly PlayerRow[], filters: PlayersFilters): PlayerRow[] {
-  if (filters.invalid) return [];
-  const key = searchKey(filters.q);
   const compare = COMPARE[filters.sort];
-  return rows
-    .filter((row) => matches(row, filters, key))
-    .sort((a, b) => compare(a, b) || b.games - a.games || hebrew.compare(a.name, b.name));
+  return pickPlayers(rows, filters).sort(
+    (a, b) => compare(a, b) || b.games - a.games || hebrew.compare(a.name, b.name),
+  );
 }
 
 export type Option = { value: string; label: string };
 
-export function positionOptions(sport: Sport): Option[] {
-  return [
-    { value: "", label: PLAYERS_ALL_POSITIONS },
-    ...POSITIONS_BY_SPORT[sport].map((value) => ({ value, label: POSITION_LABEL[value] })),
-    { value: "none", label: NO_POSITION_LABEL },
-  ];
-}
-
-/** The decades somebody of the sport played in, newest first. */
-export function decadeOptions(rows: readonly PlayerRow[]): Option[] {
-  const decades = [...new Set(rows.flatMap((row) => row.decades))].sort((a, b) => b - a);
-  return [
-    { value: "", label: PLAYERS_ALL_YEARS },
-    ...decades.map((decade) => ({ value: String(decade), label: decadeText(decade) })),
-  ];
-}
-
+/** The orders, the usual one's value "" as the address holds it. */
 export function sortOptions(sport: Sport): Option[] {
   const words = { ...PLAYERS_SORT_LABELS, scored: mostScoredText(scoredUnit(sport)) };
-  return SORTS.map((value) => ({ value, label: words[value] }));
+  return SORTS.map((value) => ({ value: value === "games" ? "" : value, label: words[value] }));
 }
 
 export type PlayerRowModel = {
@@ -131,8 +113,7 @@ export type ListModel = {
   nextId: number | null;
 };
 
-/** `photoOf` is handed in: it is read on the server only, and the filter box imports this file in the
- * browser. */
+/** `photoOf` is handed in: it is read on the server only. */
 export function listModel(
   rows: readonly PlayerRow[],
   filters: PlayersFilters,

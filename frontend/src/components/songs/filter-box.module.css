@@ -25,56 +25,12 @@
 }
 
 .find {
-  position: relative;
   flex: 1 1 100%;
 }
 
-.find svg {
-  position: absolute;
-  inset-inline-start: var(--space-3);
-  inset-block-start: 50%;
-  translate: 0 -50%;
-  color: var(--color-fg-muted);
-  pointer-events: none;
-}
-
-.input {
-  inline-size: 100%;
-  block-size: 46px; /* px-ok: a little over the 44px touch target, as drawn */
-  padding-inline: 44px var(--space-3); /* px-ok: room for the search sign */
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg-surface);
-  color: var(--color-fg);
-  font: inherit;
-  font-size: var(--text-control);
-}
-
-.input::placeholder {
-  color: var(--color-fg-muted);
-  opacity: 1;
-}
-
-.select {
-  display: grid;
+/* The two lists side by side under the search. */
+.drop {
   flex: 1 1 40%;
-  gap: 2px; /* px-ok: a label tight over its list */
-  min-inline-size: 0;
-  color: var(--color-fg-secondary);
-  font-size: var(--text-small);
-}
-
-.select select {
-  inline-size: 100%;
-  max-inline-size: 100%;
-  block-size: 46px; /* px-ok: as the search box */
-  padding-inline: var(--space-3);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg-surface);
-  color: var(--color-fg);
-  font: inherit;
-  font-size: var(--text-control);
 }
 
 /* Only for a reader without scripts: with them, Enter, the lists and the chips act at once. */
@@ -86,6 +42,11 @@
 @media (scripting: none) {
   .submit {
     --pill-display: inline-flex;
+  }
+
+  /* The button stands beside its field. */
+  .find {
+    flex: 1 1 60%;
   }
 }
 
@@ -103,7 +64,8 @@
   scrollbar-width: none;
 }
 
-/* Smaller on phones (owner, 2026-12-25): a 36px pill; ::after keeps the press target at 44px, inside
+/* The kind buttons (T145): light blue with 10px corners, the chosen blue with a yellow number.
+   Smaller on phones (owner, 2026-12-25): 36px drawn; ::after keeps the press target at 44px, inside
    the row's own padding. */
 .chip {
   composes: card from "../ui/press.module.css";
@@ -111,13 +73,13 @@
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: var(--space-1-5);
-  min-block-size: 36px; /* px-ok: a drawn pill, the target around it is 44px */
+  gap: var(--space-2);
+  min-block-size: 36px; /* px-ok: a drawn button, the target around it is 44px */
   padding: var(--space-1) var(--space-2-5);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background: var(--color-bg-surface);
-  color: var(--color-fg);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-tint);
+  color: var(--color-fg-strong);
   font-size: var(--text-small);
   font-weight: var(--weight-strong);
   text-decoration: none;
@@ -138,13 +100,14 @@
 }
 
 .chip[aria-current="true"] {
-  border-color: var(--color-bg-brand);
-  background: var(--color-bg-brand);
+  border-color: var(--color-bg-chosen-button);
+  background: var(--color-bg-chosen-button);
   color: var(--color-fg-inverse);
+  font-weight: var(--weight-bold);
 }
 
 .chip[aria-current="true"] small {
-  color: var(--color-fg-inverse-secondary);
+  color: var(--color-fg-inverse-accent);
 }
 
 /* A chip at 0: muted text, not a button. */
@@ -171,15 +134,8 @@
     flex: 1 1 260px; /* px-ok: the search takes what the lists leave, never under this */
   }
 
-  .select {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    gap: var(--space-2);
-  }
-
-  .select select {
-    inline-size: auto;
+  .drop {
+    flex: 0 1 13rem;
   }
 
   .chips {

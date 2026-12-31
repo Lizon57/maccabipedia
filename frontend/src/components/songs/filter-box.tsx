@@ -1,10 +1,12 @@
 "use client";
 
 import { type MouseEvent, useRef, useState } from "react";
+import { DropList } from "@/components/ui/drop-list";
 import { useAddressFilters } from "@/components/ui/hooks/use-address-filters";
 import { isModified } from "@/components/ui/links/jump";
 import { SiteLink } from "@/components/ui/links/site-link";
 import { pill } from "@/components/ui/pill";
+import { SearchField } from "@/components/ui/search-field";
 import type { SongKindName, Sport } from "@/lib/api/types";
 import { cx } from "@/lib/cx";
 import { SPORT_LABEL } from "@/lib/labels";
@@ -117,79 +119,71 @@ export function FilterBox({ filters, counts, seasons, organisations }: Props) {
     return true;
   }
 
+  /** One of the two lists: every row a link to the same filters with its value. */
+  function list(
+    name: "season" | "org",
+    label: string,
+    all: string,
+    shown: string,
+    options: readonly SeasonOption[],
+    show: (value: string) => void,
+  ) {
+    const choices = [{ value: "", label: all }, ...options].map((option) => ({
+      ...option,
+      href: paths.songs(withFilters(filters, { show: FIRST_SHOWN, [name]: option.value || null })),
+      current: option.value === shown,
+    }));
+    return (
+      <DropList
+        id={`songs-${name}`}
+        label={label}
+        value={options.find((option) => option.value === shown)?.label ?? all}
+        choices={choices}
+        on={shown !== ""}
+        className={styles.drop}
+        onPress={(choice, event) => {
+          event.preventDefault();
+          show(choice.value);
+          choose({ [name]: choice.value || null });
+        }}
+      />
+    );
+  }
+
   return (
     <search className={styles.tools} aria-label="חיפוש וסינון">
-      <form method="get" action="/songs#results" onSubmit={search} className={styles.form}>
-        <div className={styles.line}>
-          <div className={styles.find}>
-            <svg
-              aria-hidden="true"
-              focusable="false"
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-            >
-              <circle cx="11" cy="11" r="7" />
-              <path d="M20 20l-4-4" />
-            </svg>
-            <input
-              type="search"
-              name="q"
-              aria-label="חיפוש שיר"
-              placeholder="שם השיר, המנגינה או הזמר"
-              autoComplete="off"
-              value={text}
-              onChange={type}
-              className={styles.input}
-            />
-          </div>
-          <label className={styles.select}>
-            עונה
-            <select
-              name="season"
-              value={season}
-              onChange={(event) => {
-                setSeason(event.target.value);
-                choose({ season: event.target.value || null });
-              }}
-            >
-              <option value="">כל העונות</option>
-              {seasons.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className={styles.select}>
-            ארגון
-            <select
-              name="org"
-              value={org}
-              onChange={(event) => {
-                setOrg(event.target.value);
-                choose({ org: event.target.value || null });
-              }}
-            >
-              <option value="">כל הארגונים</option>
-              {organisations.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
+      <div className={styles.line}>
+        {/* The lists stand outside the form: Enter in a list's own search is not the form's. */}
+        <form method="get" action="/songs#results" onSubmit={search} className={styles.form}>
+          <SearchField
+            name="q"
+            label="חיפוש שיר"
+            placeholder="שם השיר, המנגינה או הזמר"
+            value={text}
+            onChange={type}
+            onClear={() => choose({ q: "" })}
+            className={styles.find}
+          />
+          {(["kind", "sport", "season", "org"] as const).map(
+            (name) =>
+              filters[name] !== null && (
+                <input key={name} type="hidden" name={name} value={filters[name]} />
+              ),
+          )}
           <button type="submit" className={cx(pill("accent"), styles.submit)}>
             חיפוש
           </button>
-        </div>
-        {filters.kind !== null && <input type="hidden" name="kind" value={filters.kind} />}
-        {filters.sport !== null && <input type="hidden" name="sport" value={filters.sport} />}
-      </form>
+        </form>
+        {list("season", "עונה", "כל העונות", season, seasons, setSeason)}
+        {list(
+          "org",
+          "ארגון",
+          "כל הארגונים",
+          org,
+          organisations.map((name) => ({ value: name, label: name })),
+          setOrg,
+        )}
+      </div>
       <div className={styles.line}>
         <fieldset className={styles.chips}>
           <legend className="sr-only">סוג השיר</legend>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstValue, isRepeated, readDecade, readOneOf, readShown } from "./query";
+import { firstValue, readDecade, readOneOf, readShown } from "./query";
 
 describe("a parameter", () => {
   it("is trimmed, the first of a repeated one, and empty when missing", () => {
@@ -7,12 +7,6 @@ describe("a parameter", () => {
     expect(["q", "kind", "one", "none", "missing"].map((name) => firstValue(params, name))).toEqual(
       ["באזל", "cups", "x", "", ""],
     );
-    expect(["q", "kind", "one", "none"].map((name) => isRepeated(params, name))).toEqual([
-      false,
-      true,
-      false,
-      false,
-    ]);
   });
 });
 

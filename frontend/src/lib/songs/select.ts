@@ -48,7 +48,7 @@ function countBy<K extends string>(
 }
 
 export function selectSongs(rows: readonly SongRow[], filters: Filters): Selection {
-  const found = filters.invalid ? [] : rows.filter((row) => matches(row, filters, null));
+  const found = rows.filter((row) => matches(row, filters, null));
   const withoutKind = rows.filter((row) => matches(row, filters, "kind"));
   const withoutSport = rows.filter((row) => matches(row, filters, "sport"));
   return {

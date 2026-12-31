@@ -9,14 +9,17 @@ import {
   useRef,
   useState,
 } from "react";
+import { CloseIcon } from "@/components/shell/icons";
+import { type Choice, ChoiceList, ChoiceRows } from "@/components/ui/choice-rows";
 import { useAddressFilters } from "@/components/ui/hooks/use-address-filters";
+import { useCloseOnFocusOut } from "@/components/ui/hooks/use-close-on-focus-out";
 import { isModified, scrollToList } from "@/components/ui/links/jump";
 import { SiteLink } from "@/components/ui/links/site-link";
 import { pill } from "@/components/ui/pill";
+import { SearchField } from "@/components/ui/search-field";
 import { cx } from "@/lib/cx";
 import { formatNumber } from "@/lib/format";
 import {
-  FILTER_ALL,
   FILTER_CLEAR,
   FILTER_CLOSE,
   FILTER_REGION,
@@ -32,8 +35,6 @@ import {
 } from "@/lib/portal/filter-panel";
 import styles from "./filter-panel.module.css";
 
-/** The form's id: a list that stands outside it, as the order's, joins it by this. */
-export const FILTER_FORM = "filter-form";
 const PANEL = "filter-panel";
 const RESULTS = "filter-results";
 const TITLE = "filter-title";
@@ -41,6 +42,8 @@ const TITLE = "filter-title";
 type Change = {
   /** What is chosen now, on screen or on its way. */
   chosen: FilterFields;
+  /** The address of one change on top of it, for a choice that is a link. */
+  hrefOf: (next: Partial<FilterFields>) => string;
   /** One change on top of the last one asked for: two quick ones both count. */
   change: (next: Partial<FilterFields>) => void;
   /** The same for a link; a new tab or a modified click keeps the link. True when it was taken. */
@@ -59,9 +62,9 @@ export function useFilterChange(): Change {
 }
 
 /** A portal's list with its search and filters (T58), which stay on screen as the list goes by: a
- * column beside it where there is room, else one row with a button that opens the filters over the
- * whole screen (the browser's popover: it opens without scripts too). It only changes the address. A
- * GET form: without scripts the options are links and the lists are sent by the "חיפוש" button. */
+ * column beside it where there is room, else one row with a button that opens the filters in a
+ * sheet (the browser's popover: it opens without scripts too). It only changes the address. Every
+ * choice is a link; the search is a GET form, sent without scripts by the "חיפוש" button. */
 export function FilterPanel({ model, children }: { model: FilterPanelModel; children: ReactNode }) {
   const { path, fields, groups } = model;
   const panel = useRef<HTMLDivElement>(null);
@@ -84,29 +87,16 @@ export function FilterPanel({ model, children }: { model: FilterPanelModel; chil
     choose(next);
   }
 
+  useCloseOnFocusOut(panel, opener);
+  // Turned to where the column has room, the open sheet is over.
   useEffect(() => {
-    const open = () => panel.current?.matches(":popover-open") === true;
-    // Turned to where the column has room, the open screen is over.
     const onResize = () => {
       const button = opener.current;
       if (button === null || getComputedStyle(button).display !== "none") return;
-      if (open()) panel.current?.hidePopover();
-    };
-    // Tab past its end leaves the open screen, which hides the page under it. Its button is no
-    // way out: the browser gives it the focus back when the reader returns to the window.
-    const onFocus = (event: FocusEvent) => {
-      const { target } = event;
-      if (target === opener.current || !(target instanceof Node)) return;
-      if (open() && !panel.current?.contains(target)) {
-        panel.current?.hidePopover();
-      }
+      if (panel.current?.matches(":popover-open")) panel.current.hidePopover();
     };
     window.addEventListener("resize", onResize);
-    document.addEventListener("focusin", onFocus);
-    return () => {
-      window.removeEventListener("resize", onResize);
-      document.removeEventListener("focusin", onFocus);
-    };
+    return () => window.removeEventListener("resize", onResize);
   }, []);
 
   function press(event: MouseEvent, next: () => Partial<FilterFields>): boolean {
@@ -117,65 +107,79 @@ export function FilterPanel({ model, children }: { model: FilterPanelModel; chil
   }
 
   function clear(event: MouseEvent): boolean {
-    const names = ["q", ...groups.map((group) => group.key)];
+    const names = Object.keys(fields).filter((name) => !["sport", "tab", "sort"].includes(name));
     return press(event, () => Object.fromEntries(names.map((name) => [name, ""])));
   }
 
-  const lists = new Set(groups.filter((group) => group.look === "list").map((group) => group.key));
-  // The search, the lists and the order are the form's own fields.
+  const hrefOf = (next: Partial<FilterFields>) =>
+    filterAddress(path, { ...chosen, show: "", ...next } as FilterFields);
+
+  // The search is the form's own field, and a new search starts the list again.
   const kept = Object.entries(fields).filter(
-    ([name, value]) => value !== "" && !["q", "sort", "show"].includes(name) && !lists.has(name),
+    ([name, value]) => value !== "" && !["q", "show"].includes(name),
   );
 
-  const draw = (group: FilterGroup) => {
+  /** A press on a choice: the chosen one is let go of. */
+  const pick = (key: string) => (choice: Choice, event: MouseEvent) => {
+    press(event, () => ({ [key]: requested.current[key] === choice.value ? "" : choice.value }));
+  };
+
+  const choicesOf = (group: FilterGroup) => {
+    const value = chosen[group.key];
+    const current = (option: { value: string }) => option.value === value;
     if (group.look === "list") {
-      const value = chosen[group.key] ?? "";
-      return (
-        <label key={group.key} className={cx(styles.group, styles.list)}>
-          <b className={styles.name}>{group.label}</b>
-          <select
-            name={group.key}
-            value={value}
-            onChange={(event) => change({ [group.key]: event.target.value })}
-            className={cx(styles.field, value !== "" && styles.on)}
-          >
-            <option value="">{FILTER_ALL}</option>
-            {group.options.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label>
-      );
+      const choices = group.options.map((option) => ({
+        ...option,
+        current: current(option),
+        href: hrefOf({ [group.key]: current(option) ? "" : option.value }),
+      }));
+      return <ChoiceList choices={choices} onPress={pick(group.key)} />;
+    }
+    const choices = group.options.map((option) => ({ ...option, current: current(option) }));
+    if (group.look === "options") {
+      return <ChoiceRows choices={choices} onPress={pick(group.key)} />;
     }
     return (
-      <fieldset key={group.key} className={styles.group}>
-        {group.label !== null && <legend className={styles.name}>{group.label}</legend>}
-        {group.options.map((option) => {
-          const current = chosen[group.key] === option.value;
-          return (
+      <ul className={styles.tiles}>
+        {choices.map((choice) => (
+          <li key={choice.value}>
             <SiteLink
-              key={option.value}
-              href={option.href}
+              href={choice.href}
               scroll={false}
-              aria-current={current ? "true" : undefined}
-              aria-disabled={option.empty ? "true" : undefined}
-              className={styles.option}
+              aria-current={choice.current ? "true" : undefined}
+              aria-disabled={choice.empty ? "true" : undefined}
+              className={styles.tile}
               onClick={(event) => {
-                if (option.empty) event.preventDefault();
-                else {
-                  press(event, () => ({
-                    [group.key]: requested.current[group.key] === option.value ? "" : option.value,
-                  }));
-                }
+                if (choice.empty) event.preventDefault();
+                else pick(group.key)(choice, event);
               }}
             >
-              {option.label} <small>{option.count}</small>
+              <b>{choice.value}</b> <small>{choice.count}</small>
             </SiteLink>
-          );
-        })}
-      </fieldset>
+          </li>
+        ))}
+      </ul>
+    );
+  };
+
+  // A group with a title opens and shuts; a long list starts shut and names its choice.
+  const draw = (group: FilterGroup) => {
+    if (group.label === null) {
+      return (
+        <div key={group.key} className={styles.group}>
+          {choicesOf(group)}
+        </div>
+      );
+    }
+    const named = group.options.find((option) => option.value === chosen[group.key]);
+    return (
+      <details key={group.key} open={group.look !== "list"} className={styles.group}>
+        <summary className={styles.summary}>
+          <b>{group.label}</b>
+          <em>{named?.label}</em>
+        </summary>
+        <div className={styles.choices}>{choicesOf(group)}</div>
+      </details>
     );
   };
 
@@ -183,38 +187,41 @@ export function FilterPanel({ model, children }: { model: FilterPanelModel; chil
     <div className={styles.frame}>
       <div className={styles.split}>
         <search aria-label={FILTER_REGION} className={styles.side}>
-          <form
-            id={FILTER_FORM}
-            method="get"
-            action={`${path}#results`}
-            onSubmit={search}
-            className={styles.form}
-          >
+          <form method="get" action={`${path}#results`} onSubmit={search} className={styles.find}>
             {kept.map(([name, value]) => (
               <input key={name} type="hidden" name={name} value={value} />
             ))}
-            <div className={styles.find}>
-              <input
-                type="search"
-                name="q"
-                aria-label={model.searchLabel}
-                placeholder={model.searchLabel}
-                autoComplete="off"
-                value={text}
-                onChange={type}
-                className={styles.field}
-              />
-              <button ref={opener} type="button" popoverTarget={PANEL} className={styles.open}>
-                {FILTER_TITLE}
-                {model.on > 0 && (
-                  <b className={styles.number}>
-                    {formatNumber(model.on)}
-                    <span className="sr-only"> {filtersOnText(model.on)}</span>
-                  </b>
-                )}
-              </button>
-            </div>
-            <div ref={panel} id={PANEL} popover="auto" className={styles.panel}>
+            <SearchField
+              name="q"
+              label={model.searchLabel}
+              value={text}
+              onChange={type}
+              onClear={() => change({ q: "" })}
+              className={styles.field}
+            />
+            <button ref={opener} type="button" popoverTarget={PANEL} className={styles.open}>
+              {FILTER_TITLE}
+              {model.on > 0 && (
+                <b className={styles.number}>
+                  {formatNumber(model.on)}
+                  <span className="sr-only"> {filtersOnText(model.on)}</span>
+                </b>
+              )}
+            </button>
+            <button type="submit" className={cx(pill("accent"), styles.submit)}>
+              {FILTER_SUBMIT}
+            </button>
+          </form>
+          <div ref={panel} id={PANEL} popover="auto" className={styles.panel}>
+            <button
+              type="button"
+              className={styles.scrim}
+              popoverTarget={PANEL}
+              popoverTargetAction="hide"
+              tabIndex={-1}
+              aria-hidden="true"
+            />
+            <div className={styles.box}>
               <div className={styles.head}>
                 <h3 id={TITLE} tabIndex={-1} className={styles.title}>
                   {FILTER_TITLE}
@@ -239,22 +246,10 @@ export function FilterPanel({ model, children }: { model: FilterPanelModel; chil
                   aria-label={FILTER_CLOSE}
                   className={styles.close}
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="22"
-                    height="22"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
-                    <path d="M6 6l12 12M18 6L6 18" />
-                  </svg>
+                  <CloseIcon size={22} />
                 </button>
               </div>
-              {groups.map(draw)}
+              <div className={styles.body}>{groups.map(draw)}</div>
               <div className={styles.foot}>
                 <button
                   type="button"
@@ -264,15 +259,12 @@ export function FilterPanel({ model, children }: { model: FilterPanelModel; chil
                 >
                   {model.done}
                 </button>
-                <button type="submit" className={cx(pill("accent"), styles.submit)}>
-                  {FILTER_SUBMIT}
-                </button>
               </div>
             </div>
-          </form>
+          </div>
         </search>
         <div id={RESULTS} className={styles.results}>
-          <ChangeContext value={{ chosen, change, press, clear }}>{children}</ChangeContext>
+          <ChangeContext value={{ chosen, hrefOf, change, press, clear }}>{children}</ChangeContext>
         </div>
       </div>
     </div>

@@ -1,0 +1,102 @@
+/* The one search field (T145). The frame is the box the reader sees, so it draws the focus. */
+.field {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+  block-size: var(--search-size, 48px);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+}
+
+.blue {
+  border: 2px solid var(--color-bg-brand);
+}
+
+.thin {
+  --search-size: var(--touch-target);
+  border: 1px solid var(--color-border-strong);
+}
+
+.field:has(.input:focus-visible) {
+  outline: var(--focus-outline);
+  outline-offset: 0;
+  box-shadow: var(--focus-ring);
+}
+
+.thin:focus-within {
+  border-color: var(--color-bg-brand);
+}
+
+.lens {
+  display: grid;
+  flex: none;
+  place-content: center;
+  align-self: stretch;
+  inline-size: var(--touch-target);
+  color: var(--color-fg-muted);
+}
+
+.blue .lens {
+  /* The frame's corner, inside its border. */
+  border-start-start-radius: calc(var(--radius-sm) - 2px);
+  border-end-start-radius: calc(var(--radius-sm) - 2px);
+  background: var(--color-bg-brand);
+  color: var(--color-fg-inverse-accent);
+}
+
+.thin:focus-within .lens {
+  color: var(--color-fg-brand);
+}
+
+.input {
+  flex: 1;
+  min-inline-size: 0;
+  align-self: stretch;
+  padding: 0;
+  padding-inline: var(--space-3) var(--space-1);
+  border: 0;
+  background: none;
+  color: var(--color-fg);
+  font: inherit;
+  font-size: var(--text-control);
+}
+
+.thin .input {
+  padding-inline-start: 0;
+}
+
+.input::placeholder {
+  color: var(--color-fg-muted);
+  opacity: 1;
+}
+
+/* The frame has the ring. */
+.input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.clear {
+  composes: small from "./press.module.css";
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-self: stretch;
+  inline-size: var(--touch-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  color: var(--color-fg-muted);
+  cursor: pointer;
+}
+
+@media (scripting: none) {
+  .clear {
+    display: none;
+  }
+}

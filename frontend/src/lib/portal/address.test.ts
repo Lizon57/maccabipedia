@@ -67,6 +67,13 @@ describe("parsePortalAddress", () => {
 });
 
 describe("filterAddress", () => {
+  it("opens at the list only with more than the branch and the tab chosen", () => {
+    expect(filterAddress("/players", { q: "", sport: "basketball", tab: "all" })).toBe(
+      "/players?sport=basketball&tab=all",
+    );
+    expect(filterAddress("/players", { q: "כהן", tab: "all" })).toMatch(/#results$/);
+  });
+
   it("opens at the list once more than the branch is chosen", () => {
     expect(filterAddress("/x", portalFields({ sport: "volleyball" }))).toBe("/x?sport=volleyball");
     expect(filterAddress("/x", portalFields({ kind: "cups" }))).toBe("/x?kind=cups#results");

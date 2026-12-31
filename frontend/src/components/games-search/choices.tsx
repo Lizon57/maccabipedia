@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { SearchField } from "@/components/ui/search-field";
 import { getGameChoices } from "@/lib/api/browser";
 import type { NamedChoice } from "@/lib/api/types";
 import { cx } from "@/lib/cx";
@@ -115,14 +116,13 @@ export function LongChoices({
   return (
     <>
       {find !== null && (
-        <input
-          type="search"
-          autoComplete="off"
-          aria-label={find}
-          placeholder={find}
-          className={styles.find}
+        <SearchField
+          tone="thin"
+          label={find}
           value={text}
           onChange={(event) => setText(event.target.value)}
+          onClear={() => setText("")}
+          className={styles.find}
         />
       )}
       {found.length === 0 ? (

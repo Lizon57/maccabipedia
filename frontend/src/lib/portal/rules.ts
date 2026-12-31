@@ -96,7 +96,7 @@ export const RECORD_FILTER = portalFilter<GamesRow, "record">(
 
 export const DECADE_FILTER = portalFilter<GamesRow, "decade">(
   "decade",
-  "list",
+  "tiles",
   (rows) => [...new Set(rows.flatMap((row) => row.decades))].sort((a, b) => b - a),
   (row, decade) => row.decades.includes(decade),
 );

@@ -8,6 +8,7 @@ import { FAIL_FILTERED_TEXT, FAIL_TEXT } from "@/lib/labels";
 import { tocParts } from "@/lib/page-features";
 import { onePlace, type TocPart } from "@/lib/page-toc";
 import { paths } from "@/lib/routes";
+import { searchKey } from "@/lib/search-key";
 import { bannerSlides } from "./banner";
 import { UNKNOWN_SEASON_LABEL } from "./card";
 import { FIRST_SHOWN, type Filters, isFiltered, MORE_SHOWN, withFilters } from "./filters";
@@ -87,7 +88,25 @@ export type SongsModel = {
 
 const pictureOf = (song: SongRow) => stillOf(song.youtube_id);
 
-export function songsModel(rows: readonly SongRow[], filters: Filters): SongsModel {
+/** The filters without a season or an organisation the box does not list; an organisation spelled
+ * another way takes its listed name. */
+function fitting(
+  asked: Filters,
+  seasons: readonly SeasonOption[],
+  organisations: readonly string[],
+): Filters {
+  const org = asked.org === null ? null : searchKey(asked.org);
+  return {
+    ...asked,
+    season: seasons.some((each) => each.value === asked.season) ? asked.season : null,
+    org: organisations.find((each) => searchKey(each) === org) ?? null,
+  };
+}
+
+export function songsModel(rows: readonly SongRow[], asked: Filters): SongsModel {
+  const seasons = seasonOptions(rows, UNKNOWN_SEASON_LABEL);
+  const organisations = organisationOptions(rows);
+  const filters = fitting(asked, seasons, organisations);
   const filtered = isFiltered(filters);
   const selection = selectSongs(rows, filters);
   const shelves = filtered ? [] : buildShelves(rows, (song) => pictureOf(song) !== null);
@@ -98,8 +117,8 @@ export function songsModel(rows: readonly SongRow[], filters: Filters): SongsMod
       href: paths.songs(address),
     })),
     counts: selection.counts,
-    seasons: seasonOptions(rows, UNKNOWN_SEASON_LABEL),
-    organisations: organisationOptions(rows),
+    seasons,
+    organisations,
     failureText: filtered ? FAIL_FILTERED_TEXT : FAIL_TEXT,
     results: filtered ? resultsModel(selection.matches, filters) : null,
     shelves,

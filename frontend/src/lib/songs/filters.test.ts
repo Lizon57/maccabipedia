@@ -18,7 +18,6 @@ describe("parseFilters", () => {
       season: null,
       org: null,
       show: FIRST_SHOWN,
-      invalid: false,
     });
     expect(isFiltered(filters)).toBe(false);
   });
@@ -39,7 +38,6 @@ describe("parseFilters", () => {
       season: "2007-08",
       org: "ארגון",
       show: 60,
-      invalid: false,
     });
     expect(parseFilters({ q: "", kind: "", season: " " })).toMatchObject({
       q: "",
@@ -48,13 +46,9 @@ describe("parseFilters", () => {
     });
   });
 
-  it("makes a repeated or unknown value the empty result, not an error", () => {
-    for (const params of [{ kind: ["stands", "player"] }, { kind: "x" }, { sport: "handball" }]) {
-      const filters = parseFilters(params);
-      expect(filters.invalid, JSON.stringify(params)).toBe(true);
-      expect(isFiltered(filters)).toBe(true);
-    }
-    expect(parseFilters({ kind: ["stands"] }).invalid).toBe(false);
+  it("ignores an unknown value and reads a repeated one as its first", () => {
+    expect(parseFilters({ kind: "x", sport: "handball" })).toEqual(parseFilters({}));
+    expect(parseFilters({ kind: ["stands", "player"] }).kind).toBe("stands");
   });
 
   it("keeps `show` to a number of at least the first page", () => {

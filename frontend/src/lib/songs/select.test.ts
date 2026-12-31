@@ -58,11 +58,6 @@ describe("selectSongs", () => {
     expect(ids({ org: "ארגון  א" })).toEqual([1, 6]);
   });
 
-  it("gives the empty result for a bad value", () => {
-    expect(ids({ kind: "nope" })).toEqual([]);
-    expect(selectSongs(ROWS, parseFilters({ kind: ["stands", "player"] })).matches).toEqual([]);
-  });
-
   it("counts each chip over the other filters, so a press shows what it would give", () => {
     const none = selectSongs(ROWS, parseFilters({})).counts;
     expect(none.kind).toEqual({ stands: 3, player: 1, studio: 1, championship: 1 });

@@ -1,11 +1,29 @@
 # Opponents portal: `/opponents` (T58)
 
-The reader sees a banner (a slide a branch, the open one first), the `<h1>`, the three branches and every club with a page (`opponent.md`) as a card: its record and a link. A column of search and filters stands beside the cards and stays on screen; on a narrow screen it is one row, and the filters open over the whole screen. The menu's "יריבות" and its balls open it (the wiki has no such item), and so does the opponent page's crumb.
+The reader sees a banner (a slide a branch, the open one first), the `<h1>`, the three branches and every club with a page (`opponent.md`) as a card: its record and a link. A column of search and filters stands beside the cards and stays on screen; on a narrow screen it is one row, and the filters open in a sheet from the foot. The menu's "יריבות" and its balls open it (the wiki has no such item), and so does the opponent page's crumb.
 
 ## Owner's choices (2026-12-29)
 
 - Design 3 of five, cards with a filter panel; the regular sliding banner; filters that stay on screen
-- **It is the standard for later portals** (the first: `venues.md`). Which filters each list shows is T144, their look T145.
+- **It is the standard for later portals** (the first: `venues.md`). Which filters each list shows is T144.
+
+## Filters and drop-downs, on every page (T145)
+
+The owner's look, picked part by part (2026-12-31):
+
+- **Chosen is light blue inside a list or a tile, blue on a button or a tag** (two role tokens, `--color-bg-chosen*`).
+- **Every choice is a link**, long lists and the order too (D214); a group of the panel is `<details>`, a drop-down and the phone's sheet a popover: all open without scripts. A list's search and every × need them.
+- A long list starts shut and names its choice; it opens in place and scrolls inside.
+
+**A new filter or list takes these, in `components/ui/`; never a second one:**
+
+| Part | For |
+|---|---|
+| `search-field` | Every search box but the header's: `blue` a page's main one, `thin` inside a list |
+| `choice-rows` | A row of a choice: `ChoiceRows` short, `ChoiceList` long with its own search |
+| `drop-list` | A button and its list: the order, a single drop-down |
+| `filter-panel/` | A list's search, filters, order and tags: the portals and "כל השחקנים" |
+| `sheet.module.css` | The dimmed page and the sheet at its foot |
 
 ## A later portal
 
@@ -19,7 +37,7 @@ The frame (`components/ui/portal/`), the address (`lib/portal/address.ts`), the 
 - A filter option's number is what it would leave with the other filters as they are. A branch change keeps the filters where they leave something there.
 - With more than the branch chosen, the address ends in `#results`, so a shared link opens at the list.
 - A list with one choice is not drawn.
-- Without scripts the options are links and a button sends the form.
+- Without scripts a button sends the search.
 
 ## Data rules
 

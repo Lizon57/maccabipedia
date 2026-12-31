@@ -1,0 +1,106 @@
+/* A choice in a list (T145): a tick, its words and how many; the chosen row light blue. */
+.rows,
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  composes: row from "./press.module.css";
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  min-block-size: var(--touch-target);
+  padding-inline: var(--space-2-5);
+  border-radius: var(--radius-sm);
+  color: var(--color-fg);
+  font-size: var(--text-control);
+  text-decoration: none;
+}
+
+.tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 18px;
+  visibility: hidden;
+}
+
+.label {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.row small {
+  margin-inline-start: auto;
+  color: var(--color-fg-muted);
+  font-size: var(--text-small);
+}
+
+@media (hover: hover) {
+  .row:not([aria-current], [aria-disabled]):hover {
+    background: var(--color-bg-tint);
+  }
+}
+
+.row[aria-current] {
+  background: var(--color-bg-chosen);
+  color: var(--color-fg-strong);
+  font-weight: var(--weight-bold);
+}
+
+.row[aria-current] .tick {
+  color: var(--color-fg-brand);
+  visibility: visible;
+}
+
+.row[aria-current] small {
+  color: var(--color-fg-brand);
+}
+
+.row[aria-disabled] {
+  color: var(--color-fg-muted);
+  cursor: default;
+}
+
+.long {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.list {
+  position: relative; /* the rows' offsets are counted from here */
+  max-block-size: 236px;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+}
+
+.list li + li {
+  border-block-start: 1px solid var(--color-border-soft);
+}
+
+.list .row {
+  border-radius: 0;
+}
+
+/* The frame clips: the ring goes inside the row. */
+.list .row:focus-visible {
+  outline-offset: -3px;
+  box-shadow: var(--focus-ring-inset);
+}
+
+.nope {
+  margin: 0;
+  color: var(--color-fg-muted);
+  text-align: center;
+}
+
+/* Typing here does nothing without scripts. */
+@media (scripting: none) {
+  .find {
+    display: none;
+  }
+}

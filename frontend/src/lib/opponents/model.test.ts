@@ -129,11 +129,22 @@ describe("the panel", () => {
     expect(kinds.options.map((each) => each.empty)).toEqual([false, false, true]);
   });
 
-  it("lists only what leaves something, and what is chosen", () => {
-    const labels = (address: PortalAddress) =>
-      group(address, "decade")?.options.map((each) => each.label);
-    expect(labels({ kind: "international" })).toEqual(["שנות ה־2010 (1)", "שנות ה־2000 (1)"]);
-    expect(labels({ kind: "international", decade: 1930 })).toContain("שנות ה־30 (0)");
+  it("draws every decade's tile, and lists only the countries that leave something", () => {
+    const tiles = (address: PortalAddress) => {
+      const decades = group(address, "decade");
+      if (decades?.look !== "tiles") throw new Error("no tiles");
+      return decades.options;
+    };
+    const international = tiles({ kind: "international" });
+    expect(international.filter((each) => !each.empty).map((each) => each.value)).toEqual([
+      "2010",
+      "2000",
+    ]);
+    expect(international.length).toBeGreaterThan(2);
+    const listed = (address: PortalAddress) =>
+      group(address, "country")?.options.map((each) => [each.value, each.count]);
+    expect(listed({ kind: "league" })?.every(([, count]) => count !== "0")).toBe(true);
+    expect(listed({ kind: "international", country: "ישראל" })).toContainEqual(["ישראל", "0"]);
   });
 
   it("counts the filters without the search and the order, which clearing keeps", () => {

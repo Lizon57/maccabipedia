@@ -1,0 +1,162 @@
+/* A drop-list (T145): the site's white pill, and its list, a sheet at the foot of a phone
+   (`sheet.module.css`) or a window under the button from 48rem. */
+.drop {
+  composes: over from "./sheet.module.css";
+}
+
+.scrim {
+  composes: scrim from "./sheet.module.css";
+}
+
+.window {
+  composes: sheet from "./sheet.module.css";
+}
+
+.head {
+  composes: head from "./sheet.module.css";
+}
+
+.title {
+  composes: title from "./sheet.module.css";
+}
+
+.close {
+  composes: close from "./sheet.module.css";
+}
+
+.button {
+  --pill-gap: var(--space-2);
+  --pill-display: inline-flex;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  font: inherit;
+  font-weight: var(--weight-bold);
+  font-size: var(--text-body);
+  cursor: pointer;
+}
+
+.value {
+  min-inline-size: 0;
+  margin-inline-end: auto; /* a button wider than its words keeps the arrow at its end */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.button svg {
+  flex: none;
+}
+
+/* Over `.white`'s own colours, whatever the order of the modules. */
+.button.on {
+  border-color: var(--color-bg-chosen-button);
+  background: var(--color-bg-chosen-button);
+  color: var(--color-fg-inverse);
+}
+
+/* Open: the arrow points up and the border is blue. */
+.button:has(+ .drop:popover-open) {
+  border-color: var(--color-bg-brand);
+}
+
+.button:has(+ .drop:popover-open) svg:last-child {
+  rotate: 180deg;
+}
+
+.body {
+  composes: body from "./sheet.module.css";
+  padding: var(--space-2) var(--space-3) calc(var(--space-4) + env(safe-area-inset-bottom));
+}
+
+/* The window. A browser that cannot place it by its button (no CSS anchor positioning) shows it in
+   the middle of the screen. */
+@media (min-width: 48rem) {
+  .drop.drop {
+    inline-size: 18rem;
+    block-size: fit-content;
+    max-block-size: calc(100dvh - 2 * var(--space-4));
+    margin: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-surface);
+    box-shadow: var(--shadow-panel);
+  }
+
+  html:has(.drop.drop:popover-open) {
+    overflow: visible;
+  }
+
+  .scrim.scrim,
+  .head.head {
+    display: none;
+  }
+
+  .window.window {
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* As strong as the sheet's rise (`sheet.module.css`), which a window does not take. */
+  .drop:popover-open > .window.window {
+    animation: none;
+  }
+
+  .body.body {
+    padding: var(--space-1-5);
+  }
+
+  /* As `ui/legend`: the popover is above the header whatever the z-index, so it is a see-through
+     frame over what the header leaves of the page, and the window in it moves with its button and
+     is cut at the frame's edge. */
+  @supports (position-area: block-end span-inline-start) {
+    .drop.drop {
+      inset: var(--page-stuck, var(--header-stuck)) 0 0;
+      inline-size: auto;
+      block-size: auto;
+      max-inline-size: none;
+      max-block-size: none;
+      margin: 0;
+      clip-path: inset(0);
+      border: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      pointer-events: none;
+    }
+
+    .window.window {
+      position: fixed;
+      position-anchor: inherit;
+      position-area: block-end span-inline-start;
+      position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        flip-block flip-inline;
+      inline-size: 18rem;
+      max-block-size: calc(100dvh - 2 * var(--space-4));
+      margin-block: var(--space-2);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-panel);
+      pointer-events: auto;
+    }
+  }
+}
+
+/* A browser with no popover would show every list open in the page. */
+@supports not selector(:popover-open) {
+  .drop.drop {
+    display: none;
+  }
+}
+
+/* On paper nothing opens. */
+@media print {
+  .button.button {
+    --pill-display: none;
+  }
+
+  .drop.drop {
+    display: none;
+  }
+}

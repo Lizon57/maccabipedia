@@ -9,12 +9,6 @@ export function firstValue(params: QueryParams, name: string): string {
   return ((Array.isArray(value) ? value[0] : value) ?? "").trim();
 }
 
-/** A repeated value is no one's choice. */
-export function isRepeated(params: QueryParams, name: string): boolean {
-  const value = params[name];
-  return Array.isArray(value) && value.length > 1;
-}
-
 export function readOneOf<T extends string>(known: readonly T[], text: string): T | null {
   return known.find((each) => each === text) ?? null;
 }

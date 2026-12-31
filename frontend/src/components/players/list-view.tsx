@@ -1,3 +1,5 @@
+import { FilterPanel } from "@/components/ui/filter-panel/filter-panel";
+import { ListHead } from "@/components/ui/filter-panel/list-head";
 import { MoreLink } from "@/components/ui/links/more-link";
 import { pill } from "@/components/ui/pill";
 import { SectionCard } from "@/components/ui/section-card";
@@ -6,18 +8,16 @@ import { cx } from "@/lib/cx";
 import {
   morePlayersText,
   PLAYERS_LIST_NOTE,
-  PLAYERS_NONE_TEXT,
   PLAYERS_NONE_TITLE,
   PLAYERS_TAB_LABEL,
+  PORTAL_NONE_TEXT,
   playersCountText,
-  playersFoundText,
   shownOfText,
 } from "@/lib/labels";
 import { type PlayersFilters, SHOWN_STEP } from "@/lib/players/address";
 import type { PlayersContentModel } from "@/lib/players/model";
 import { type PlayerRowModel, scoredUnit } from "@/lib/players/select";
 import { paths } from "@/lib/routes";
-import { FilterBox } from "./filter-box";
 import styles from "./list-view.module.css";
 import { PlayerTile, tileName } from "./player-tile";
 import { PlayersWait } from "./wait";
@@ -60,54 +60,53 @@ type Props = {
   content: Extract<PlayersContentModel, { tab: "all" }>;
 };
 
-/** "כל השחקנים": the search box over the list. The server picks and sorts, so only the rows on
+/** "כל השחקנים": the list with its search and filters. The server picks and sorts, so only the rows on
  * screen are sent. A tile a player. */
 export function ListView({ filters, content }: Props) {
-  const { list: view, decades, filtered } = content;
+  const { list: view, total, panel, sorts, chips, filtered } = content;
   return (
     <div id="results" className={styles.results}>
-      <SectionCard
-        id="list-heading"
-        title={PLAYERS_TAB_LABEL.all}
-        fold={false}
-        note={playersCountText(view.found)}
-      >
-        <FilterBox key={filters.sport} filters={filters} decades={decades} />
-        <p className="sr-only" role="status">
-          {filtered ? playersFoundText(view.found) : ""}
-        </p>
-        <PlayersWait filtered={filtered} tiles>
-          <div className={styles.list}>
-            {view.found === 0 ? (
-              <p className={styles.none}>
-                <b>{PLAYERS_NONE_TITLE}</b>
-                <br />
-                {PLAYERS_NONE_TEXT}
-              </p>
-            ) : (
-              <>
-                <ul className={styles.cards} aria-label={PLAYERS_TAB_LABEL.all}>
-                  {view.rows.map((row) => (
-                    <li key={row.id}>
-                      <Tile row={row} sport={filters.sport} />
-                    </li>
-                  ))}
-                </ul>
-                {view.more > 0 && view.nextId !== null && (
-                  <MoreLink
-                    href={paths.players({ ...filters, show: filters.show + SHOWN_STEP })}
-                    focusId={linkId(view.nextId)}
-                    className={cx(pill("navy"), styles.more)}
-                  >
-                    {morePlayersText(view.more)}
-                  </MoreLink>
-                )}
-                <p className={styles.foot}>{shownOfText(view.rows.length, view.found)}</p>
-                {view.note && <p className={styles.foot}>{PLAYERS_LIST_NOTE}</p>}
-              </>
-            )}
-          </div>
-        </PlayersWait>
+      <SectionCard id="list-heading" title={PLAYERS_TAB_LABEL.all} fold={false} note={total}>
+        <FilterPanel key={filters.sport} model={panel}>
+          <ListHead
+            found={view.found === 0 ? PLAYERS_NONE_TITLE : playersCountText(view.found)}
+            sorts={sorts}
+            chips={chips}
+            clearHref={panel.clearHref}
+          />
+          <PlayersWait filtered={filtered} tiles>
+            <div className={styles.list}>
+              {view.found === 0 ? (
+                <p className={styles.none}>
+                  <b>{PLAYERS_NONE_TITLE}</b>
+                  <br />
+                  {PORTAL_NONE_TEXT}
+                </p>
+              ) : (
+                <>
+                  <ul className={styles.cards} aria-label={PLAYERS_TAB_LABEL.all}>
+                    {view.rows.map((row) => (
+                      <li key={row.id}>
+                        <Tile row={row} sport={filters.sport} />
+                      </li>
+                    ))}
+                  </ul>
+                  {view.more > 0 && view.nextId !== null && (
+                    <MoreLink
+                      href={paths.players({ ...filters, show: filters.show + SHOWN_STEP })}
+                      focusId={linkId(view.nextId)}
+                      className={cx(pill("navy"), styles.more)}
+                    >
+                      {morePlayersText(view.more)}
+                    </MoreLink>
+                  )}
+                  <p className={styles.foot}>{shownOfText(view.rows.length, view.found)}</p>
+                  {view.note && <p className={styles.foot}>{PLAYERS_LIST_NOTE}</p>}
+                </>
+              )}
+            </div>
+          </PlayersWait>
+        </FilterPanel>
       </SectionCard>
     </div>
   );

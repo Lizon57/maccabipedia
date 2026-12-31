@@ -7,11 +7,19 @@ import { onScreen, open, PHONE, ready, screenOptions } from "./sound";
 // basketball שחקן 2 (no number), אפס (number 0), שחקן 1, אין כזה; volleyball א א, ג ג (no game),
 // אין כזה. A name with no official game has a card and no link.
 const squadCards = (page: Page) => page.locator("section[aria-labelledby='squad-heading'] li");
-const rows = (page: Page) => page.locator("#results li");
-const names = (page: Page) => page.locator("#results li strong");
+const list = (page: Page) => page.getByRole("list", { name: "כל השחקנים" });
+const rows = (page: Page) => list(page).getByRole("listitem");
+const names = (page: Page) => list(page).locator("strong");
 const tabs = (page: Page) => page.getByRole("navigation", { name: "תצוגות השחקנים" });
 const branches = (page: Page) => page.getByRole("navigation", { name: "ענף" });
 const searchBox = (page: Page) => page.getByRole("searchbox", { name: "חיפוש לפי שם" });
+const panel = (page: Page) => page.locator("#filter-panel");
+const option = (page: Page, name: RegExp) => panel(page).getByRole("link", { name });
+const order = (page: Page) => page.getByRole("button", { name: /^סדר:/ });
+const orderBy = async (page: Page, name: string) => {
+  await order(page).click();
+  await page.getByRole("dialog", { name: "סדר" }).getByRole("link", { name }).click();
+};
 /** How many of the items stand in the first one's row. */
 const inFirstRow = async (items: Locator) => {
   const tops = await items.evaluateAll((each) =>
@@ -76,16 +84,16 @@ test.describe("the branches and the tabs", () => {
     await open(page, "/players");
     await tabs(page).getByRole("link", { name: "כל השחקנים" }).click();
     await expect(page).toHaveURL(/\/players\?tab=all$/);
-    await page.getByLabel("מיון").selectOption("name");
+    await orderBy(page, "שם (א-ת)");
     await expect(page).toHaveURL(/sort=name/);
     await branches(page).getByRole("link", { name: "כדורסל" }).click();
     await expect(page).toHaveURL(/\/players\?sport=basketball&tab=all$/);
-    await expect(page.getByLabel("מיון")).toHaveValue("games");
+    await expect(order(page)).toHaveText("סדר: הכי הרבה משחקים");
     await expect(branches(page).locator("[aria-current]")).toHaveText("כדורסל");
     await expect(tabs(page).locator("[aria-current]")).toHaveText("כל השחקנים");
     await page.goBack();
     await expect(page).toHaveURL(/sort=name/);
-    await expect(page.getByLabel("מיון")).toHaveValue("name");
+    await expect(order(page)).toHaveText("סדר: שם (א-ת)");
     await expect(branches(page).locator("[aria-current]")).toHaveText("כדורגל");
   });
 
@@ -178,12 +186,12 @@ test.describe("all the players", () => {
     await open(page, "/players?tab=all");
     await expect(rows(page)).toHaveCount(37);
     await expect(page.getByText("מוצגים 37 מתוך 37")).toBeVisible();
-    await page.getByLabel("עמדה").selectOption("goalkeeper");
+    await option(page, /^שוער/).click();
     await expect(names(page)).toHaveText(["שוער"]);
     await page.goBack();
     await expect(rows(page)).toHaveCount(37);
-    await expect(page.getByLabel("עמדה")).toHaveValue("");
-    await page.getByLabel("עשור").selectOption("1940");
+    await expect(option(page, /^שוער/)).not.toHaveAttribute("aria-current", "true");
+    await option(page, /^1940/).click();
     await expect(names(page)).toHaveText(["ותיק א", "ותיק ב"]);
     await searchBox(page).fill("ותיק ב");
     await expect(page).toHaveURL(/q=.*decade=1940/);
@@ -191,36 +199,43 @@ test.describe("all the players", () => {
     await page.reload();
     await ready(page);
     await expect(searchBox(page)).toHaveValue("ותיק ב");
-    await expect(page.getByLabel("עשור")).toHaveValue("1940");
+    await expect(option(page, /^1940/)).toHaveAttribute("aria-current", "true");
     await expect(names(page)).toHaveText(["ותיק ב"]);
   });
 
-  test("an empty result says so; an unknown value is empty, not a 404", async ({ page }) => {
-    for (const bad of ["q=zzz", "position=coach", "sort=height"]) {
-      expect(await open(page, `/players?tab=all&${bad}`), bad).toBe(200);
-      await expect(page.locator("#results"), bad).toContainText("לא נמצאו שחקנים");
-      await expect(rows(page), bad).toHaveCount(0);
-    }
+  test("an empty result says so; an unknown value is ignored, not a 404", async ({ page }) => {
+    await open(page, "/players?tab=all&q=zzz");
+    await expect(page.locator("#results")).toContainText("לא נמצאו שחקנים");
+    await expect(rows(page)).toHaveCount(0);
+    expect(await open(page, "/players?tab=all&position=coach&sort=height")).toBe(200);
+    await expect(rows(page).first()).toBeVisible();
+    await expect(panel(page).locator("[aria-current]")).toHaveCount(0);
+    await expect(order(page)).toHaveText("סדר: הכי הרבה משחקים");
   });
 
   test("Enter brings the results into view", async ({ page }) => {
     // Shorter than a phone, so the results start under the fold.
     await page.setViewportSize({ width: PHONE.width, height: 700 });
     await open(page, "/players?tab=all");
+    // The bar keeps the branch's total; the line under it counts what is left.
+    const bar = page.getByRole("heading", { level: 2, name: /כל השחקנים/ }).locator("..");
+    const total = await bar.innerText();
     await searchBox(page).fill("ותיק");
     await expect(rows(page)).toHaveCount(2);
-    // The bar's count is of what the search and the filters left.
-    await expect(page.locator("#results")).toContainText("2 שחקנים");
+    await expect(page.locator("#results").getByRole("status")).toHaveText("2 שחקנים");
+    await expect(bar).toHaveText(total, { useInnerText: true });
     await page.evaluate(() => window.scrollTo(0, 0));
     await searchBox(page).press("Enter");
     await expect(page.locator("#results")).toBeInViewport();
   });
 
-  test("is a tile a player, one a row on a phone and four on a desktop", async ({ browser }) => {
+  test("is a tile a player, one a row on a phone and three beside the filters", async ({
+    browser,
+  }) => {
     for (const [width, across] of [
       [390, 1],
       [768, 2],
-      [1280, 4],
+      [1280, 3],
     ] as const) {
       const { page, close } = await onScreen(browser, width);
       await open(page, "/players?tab=all");
@@ -254,12 +269,12 @@ test.describe("all the players", () => {
 test.describe("without scripts", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("the tabs are links and the search button sends the form", async ({ page }) => {
+  test("the tabs and the filters are links, and a button sends the search", async ({ page }) => {
     await page.goto("/players?sport=volleyball");
     await tabs(page).getByRole("link", { name: "כל השחקנים" }).click();
     await expect(page).toHaveURL(/sport=volleyball&tab=all/);
     await searchBox(page).fill("עולה");
-    await page.locator("#results").getByRole("button", { name: "חיפוש" }).click();
+    await page.locator("#results").getByRole("button", { name: "חיפוש", exact: true }).click();
     await expect(page).toHaveURL(/sport=volleyball&tab=all&q=/);
     await expect(names(page)).toHaveText(["עולה"]);
   });

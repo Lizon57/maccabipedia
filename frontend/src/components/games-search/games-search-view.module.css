@@ -167,10 +167,6 @@
   composes: found from "../ui/filter-panel/list-head.module.css";
 }
 
-.sort {
-  composes: sort from "../ui/filter-panel/list-head.module.css";
-}
-
 .cards {
   composes: grid from "../season/season-games.module.css";
   --unknown-color: var(--color-fg-muted);
@@ -210,13 +206,6 @@
   margin: 0;
   color: var(--color-fg-secondary);
   text-align: center;
-}
-
-/* `.sort` composes its `display` from another file: only a stronger rule wins in any order. */
-@media (scripting: none) {
-  .line label {
-    display: none;
-  }
 }
 
 @media (min-width: 48rem) {

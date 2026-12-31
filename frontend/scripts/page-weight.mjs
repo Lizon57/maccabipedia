@@ -16,7 +16,7 @@ export const OWN_KB = {
   gamesSearch: 25.9, // the game search (T13)
   songs: 19.9,
   seasons: 13.4,
-  opponents: 15.8,
+  opponents: 18, // our own lists in place of the browser's, owner (T145)
   venues: 18.9,
   titles: 8.7,
   cabinet: 21.2,
@@ -25,8 +25,8 @@ export const OWN_KB = {
   game: 20.9,
   opponent: 30.7,
   player: 22.5,
-  players: 22,
-  playersLeaders: 22,
+  players: 25, // the same (T145)
+  playersLeaders: 25,
 };
 
 const kb = (bytes) => Math.round((bytes / 1024) * 10) / 10;

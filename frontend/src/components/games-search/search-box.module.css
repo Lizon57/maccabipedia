@@ -1,7 +1,6 @@
 /* The search as a sentence (T13), in one white box: the sentence, the "+" words, and the choices of
    one part at a time under them, never over the screen. */
 .box {
-  --field-size: 46px; /* px-ok: the search field, as the portals' */
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -268,7 +267,6 @@
 }
 
 .find {
-  composes: field from "../ui/filter-panel/filter-panel.module.css";
   max-inline-size: 22.5rem;
   flex: none;
 }

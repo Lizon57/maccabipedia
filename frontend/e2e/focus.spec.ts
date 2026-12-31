@@ -184,6 +184,13 @@ for (const width of [390, 1280]) {
   });
 }
 
+test("keyboard focus shows on a chosen decade", async ({ browser }) => {
+  const { page, close } = await onScreen(browser, 1280);
+  await open(page, "/players?tab=all&decade=1940");
+  expect(await unseen(page, "#filter-panel ul:has([aria-current])")).toEqual([]);
+  await close();
+});
+
 test("keyboard focus shows in a phone's open contents list", async ({ browser }) => {
   const { page, close } = await onScreen(browser, 390);
   await open(page, SAMPLE.newest);

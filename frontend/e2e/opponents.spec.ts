@@ -12,6 +12,9 @@ const panel = (page: Page) => page.locator("#filter-panel");
 const option = (page: Page, name: RegExp) => panel(page).getByRole("link", { name });
 const opener = (page: Page) => page.getByRole("button", { name: /^סינון/ });
 const chips = (page: Page) => page.getByRole("list", { name: "הסינון שנבחר" });
+const group = (page: Page, title: string) => panel(page).locator("summary", { hasText: title });
+const order = (page: Page) => page.getByRole("button", { name: /^סדר:/ });
+const orders = (page: Page) => page.getByRole("dialog", { name: "סדר" });
 const top = (page: Page, selector: string) =>
   page.locator(selector).evaluate((element) => element.getBoundingClientRect().top);
 
@@ -85,19 +88,69 @@ test("the lists and the order; a branch keeps the filters that leave something t
   page,
 }) => {
   await open(page, "/opponents");
-  await panel(page)
-    .getByRole("combobox", { name: "מדינה" })
-    .selectOption({ label: "כל חוץ לארץ (1)" });
+  // a long list starts shut, and its group names what was chosen
+  await expect(option(page, /^כל חוץ לארץ/)).toBeHidden();
+  await group(page, "מדינה").click();
+  await option(page, /^כל חוץ לארץ 1/).click();
   await expect(names(page)).toHaveText(["שחטאר קראגאנדי"]);
-  await panel(page).getByRole("combobox", { name: "מדינה" }).selectOption("");
-  await panel(page).getByRole("combobox", { name: "עשור" }).selectOption("2020");
-  await page.getByRole("combobox", { name: "סדר" }).selectOption("last");
+  await expect(group(page, "מדינה")).toContainText("כל חוץ לארץ");
+  // the chosen row, pressed again, lets go of itself
+  await option(page, /^כל חוץ לארץ/).click();
+  await expect(names(page)).toHaveCount(8);
+  await option(page, /^2020/).click();
+  await order(page).click();
+  await orders(page).getByRole("link", { name: "המשחק האחרון" }).click();
+  await expect(orders(page)).toBeHidden();
+  await expect(order(page)).toHaveText("סדר: המשחק האחרון");
   await expect(names(page)).toHaveText(["הפועל ירושלים", "שחטאר קראגאנדי"]);
   await page.getByRole("navigation", { name: "ענף" }).getByRole("link", { name: "כדורסל" }).click();
   await expect(page).toHaveURL(/\?sport=basketball&decade=2020&sort=last#results$/);
   await expect(names(page).first()).toHaveText("אליצור קרית אתא");
   // most basketball clubs have no known country
-  await expect(panel(page).getByRole("combobox", { name: "מדינה" })).toHaveCount(0);
+  await expect(group(page, "מדינה")).toHaveCount(0);
+});
+
+test("the order and a long list by the keyboard", async ({ page }) => {
+  await open(page, "/opponents");
+  await order(page).focus();
+  await page.keyboard.press("Enter");
+  await expect(orders(page).getByRole("link", { name: "הכי הרבה משחקים" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(orders(page)).toBeHidden();
+  await expect(order(page)).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(orders(page).getByRole("link", { name: "הכי הרבה משחקים" })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/sort=name/);
+  await expect(order(page)).toBeFocused();
+
+  await group(page, "מדינה").focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(option(page, /^ישראל/)).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(names(page)).toHaveText(["שחטאר קראגאנדי"]);
+});
+
+test.describe("by touch on a phone", () => {
+  test.use({ viewport: PHONE, hasTouch: true });
+
+  test("the order and a long list open in sheets", async ({ page }) => {
+    await open(page, "/opponents");
+    await order(page).tap();
+    const sheet = orders(page).getByRole("link", { name: "לפי א״ב" });
+    await expect(sheet).toBeInViewport({ ratio: 1 });
+    await sheet.tap();
+    await expect(orders(page)).toBeHidden();
+    await expect(page).toHaveURL(/sort=name/);
+    await opener(page).tap();
+    await group(page, "מדינה").tap();
+    await option(page, /^כל חוץ לארץ/).tap();
+    await panel(page).getByRole("button", { name: "הצגת יריבה אחת" }).tap();
+    await expect(names(page)).toHaveText(["שחטאר קראגאנדי"]);
+  });
 });
 
 test.describe("what stays on screen", () => {
@@ -129,9 +182,7 @@ test.describe("what stays on screen", () => {
     expect(await top(page, "#filter-results")).toBeGreaterThanOrEqual(header.bottom - 1);
   });
 
-  test("a phone: one row under the header, and the filters over the whole screen", async ({
-    page,
-  }) => {
+  test("a phone: one row under the header, and the filters in a sheet", async ({ page }) => {
     await page.setViewportSize(PHONE);
     await open(page, "/opponents?sport=basketball");
     await expect(option(page, /^ליגה/)).toBeHidden();
@@ -186,17 +237,22 @@ test("a club's page has the portal's address in its crumb", async ({ page }) => 
 test.describe("with scripts off", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("the options are links, and the lists and the search are sent by a button", async ({
-    page,
-  }) => {
+  test("every choice is a link, and the search is sent by a button", async ({ page }) => {
     await page.goto("/opponents");
     await option(page, /^ליגה/).click();
     await expect(found(page)).toHaveText("6 יריבות");
     await searchBox(page).fill("מכבי");
-    await panel(page).getByRole("combobox", { name: "עשור" }).selectOption("1990");
-    await panel(page).getByRole("button", { name: "חיפוש" }).click();
-    await expect(page).toHaveURL(/kind=league.*q=.*decade=1990/);
+    await page
+      .getByRole("search", { name: "חיפוש וסינון" })
+      .getByRole("button", { name: "חיפוש", exact: true })
+      .click();
+    await expect(page).toHaveURL(/q=.*kind=league|kind=league.*q=/);
+    await option(page, /^1990/).click();
+    await expect(page).toHaveURL(/decade=1990/);
     await expect(names(page)).toHaveText(["מכבי חיפה"]);
+    await order(page).click();
+    await orders(page).getByRole("link", { name: "לפי א״ב" }).click();
+    await expect(page).toHaveURL(/sort=name/);
   });
 
   test("a phone's filters open without them", async ({ page }) => {

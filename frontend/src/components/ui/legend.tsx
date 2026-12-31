@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { CloseIcon } from "@/components/shell/icons";
 import { cx } from "@/lib/cx";
 import { LEGEND_CLOSE, LEGEND_TITLE } from "@/lib/labels";
 import type { LegendItem } from "@/lib/legend";
@@ -107,19 +108,7 @@ export function LegendPanel({
             popoverTargetAction="hide"
             aria-label={LEGEND_CLOSE}
           >
-            <svg
-              viewBox="0 0 24 24"
-              width="22"
-              height="22"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
+            <CloseIcon size={22} />
           </button>
         </div>
         <div className={styles.groups}>
