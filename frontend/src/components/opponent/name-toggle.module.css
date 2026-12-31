@@ -10,7 +10,8 @@
 }
 
 .pill {
-  composes: card from "../ui/press.module.css";
+  composes: card shade from "../ui/press.module.css";
+  --hover-ground: var(--color-bg-brand-hover);
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -26,13 +27,9 @@
   font-size: var(--text-body);
   font-weight: var(--weight-strong);
 }
-@media (hover: hover) {
-  .pill:hover {
-    border-color: var(--color-border-inverse-strong);
-  }
-}
 
 .pressed {
+  --hover-ground: var(--color-bg-accent-hover);
   border-color: var(--result-winner-bg);
   background: var(--result-winner-bg);
   color: var(--result-winner-fg);

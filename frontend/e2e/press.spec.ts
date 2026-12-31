@@ -2,8 +2,9 @@ import { type Browser, expect, type Locator, type Page, test } from "@playwright
 import { SAMPLE } from "./sample";
 import { open } from "./sound";
 
-// What a finger sees (T55): a part sinks while it is pressed and comes back, a section slides open and
-// closed, a tab's content rises. None of it for a mouse, nor for a reader who asked for less motion.
+// What a press looks like, by a finger (T55) and by a mouse (T156): a part sinks while it is pressed and
+// comes back, a section slides open and closed, a tab's content rises. Nothing moves for a reader who
+// asked for less motion, nor by a key.
 // A simulated finger does not set `:active` while it is down, so the press is held by the mouse, on a
 // screen that says it has none.
 
@@ -208,14 +209,16 @@ test.describe("a press on a touch screen", () => {
   });
 });
 
-test("a mouse sinks nothing and slides nothing", async ({ page }) => {
+test("a mouse sinks a part and slides a section too, a key does not slide it", async ({ page }) => {
   await watchMoves(page);
   await open(page, SEASON);
   await hold(page, game(page));
-  expect(await game(page).evaluate((e) => e.matches(":active"))).toBe(true);
-  expect(await sinks(game(page))).toBe(false);
+  await expect.poll(() => scaleOf(game(page))).toBe("0.955");
   await release(page);
   await fold(page).click();
   await expect(content(page)).toBeHidden();
-  expect(await timesMoved(content(page))).toBe(0);
+  expect(await timesMoved(content(page))).toBe(1);
+  await fold(page).press("Enter");
+  await expect(content(page)).toBeVisible();
+  expect(await timesMoved(content(page))).toBe(1);
 });

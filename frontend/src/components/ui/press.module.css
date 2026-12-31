@@ -1,7 +1,8 @@
-/* What a press looks like on a touch screen (T55, the owner's choice): the part sinks a little, darkens and
-   comes back. A part takes it with `composes: card from ".../press.module.css"`, on the box the reader
-   sees, also when the link inside only covers it. What takes none of these (a name in a sentence, a
-   text button) has the tint of `globals.css`. */
+/* What a press and a mouse over a part look like, everywhere (T55, T156, the owner's choices).
+   The press: the part sinks a little, darkens and comes back. A part takes it with
+   `composes: card from ".../press.module.css"`, on the box the reader sees, also when the link inside
+   only covers it. What takes none of these (a name in a sentence, a text button) has the tint of
+   `globals.css` under a finger. */
 .press {
   -webkit-tap-highlight-color: transparent;
   transition:
@@ -31,15 +32,97 @@
   -webkit-tap-highlight-color: var(--color-press);
 }
 
-@media (hover: none) {
-  .press:is(
-    a,
-    button,
-    summary,
-    :has(:is(a, button):active:not([data-note], [aria-haspopup], [data-own-press] *))
-  ):active:not(:disabled, [aria-disabled="true"]) {
-    filter: brightness(0.94);
-    scale: var(--sink);
-    transition-duration: var(--time-press);
+.press:is(
+  a,
+  button,
+  summary,
+  :has(:is(a, button):active:not([data-note], [aria-haspopup], [data-own-press] *))
+):active:not(:disabled, [aria-disabled="true"]) {
+  filter: brightness(0.94);
+  scale: var(--sink);
+  transition-duration: var(--time-press);
+}
+
+/* A button that is only words, in the brand blue. The room at its sides is for its ground under a
+   mouse: the words stay on their line. */
+.text {
+  min-block-size: var(--touch-target);
+  margin-inline: calc(-1 * var(--space-1-5));
+  padding: 0 var(--space-1-5);
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  color: var(--color-fg-brand);
+  font: inherit;
+  font-size: var(--text-body);
+  font-weight: var(--weight-strong);
+  cursor: pointer;
+}
+
+/* The mouse: a card gets a `frame` (a coloured tile with no border, `frame-inside`: a row that scrolls
+   would cut it), a row in a list a `strip` at its start, a button a `shade` of its own ground
+   (`composes: card frame from ...`). A part sets only the colours: `--hover-line` (and `--hover-size`,
+   `--hover-edge`), `--hover-ground`. The name inside does not answer as well. */
+.frame,
+.frame-inside,
+.strip {
+  --name-line: none;
+}
+
+@media screen and (hover: hover) {
+  /* Not with the keyboard's focus: its ring is there at once. */
+  :is(.press, .shade):not(:focus-visible) {
+    transition:
+      scale var(--time-release) var(--curve-release),
+      filter var(--time-release) ease-out,
+      background-color var(--time-hover),
+      border-color var(--time-hover),
+      color var(--time-hover),
+      box-shadow var(--time-hover);
+  }
+
+  .frame:is(a, button, :has(a, button)):not(:focus-visible, [aria-disabled="true"]):hover {
+    border-color: var(--hover-line, var(--color-fg-brand));
+    border-block-end-color: var(--hover-edge, var(--hover-line, var(--color-fg-brand)));
+    box-shadow: 0 0 0 var(--hover-size, 1px) var(--hover-line, var(--color-fg-brand));
+  }
+
+  /* Over the picture. */
+  .frame-inside {
+    position: relative;
+  }
+
+  .frame-inside::after {
+    content: "";
+    position: absolute;
+    z-index: var(--z-raised);
+    inset: 0;
+    border: 2px solid var(--color-border-accent);
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--time-hover);
+  }
+
+  .frame-inside:hover::after {
+    opacity: 1;
+  }
+
+  /* Straight on a round row too, and before the mouse comes: the strip still fades after it leaves. */
+  .strip:not(:focus-visible, [aria-current]) {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
+  .strip:is(a, button, summary, :has(a, button)):not(
+    :focus-visible,
+    [aria-current],
+    [aria-disabled="true"]
+  ):hover {
+    box-shadow: inset -5px 0 var(--hover-line, var(--color-border-accent)); /* rtl-ok: at the start */
+  }
+
+  .shade:is(a, button, summary):not(:disabled, [aria-disabled="true"]):hover {
+    background-color: var(--hover-ground, var(--color-bg-hover));
   }
 }

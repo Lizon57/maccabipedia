@@ -14,7 +14,8 @@
 }
 
 .score {
-  composes: card from "../press.module.css";
+  composes: card frame from "../press.module.css";
+  --hover-size: 0px; /* px-ok: its border is thick already */
   position: relative;
   display: inline-block;
   min-inline-size: 4rem;
@@ -36,12 +37,6 @@
 }
 .score:focus-visible {
   border-color: var(--color-fg-brand);
-}
-
-@media (hover: hover) {
-  .score:hover {
-    border-color: var(--color-fg-brand);
-  }
 }
 
 .win {

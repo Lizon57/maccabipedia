@@ -64,7 +64,7 @@ html:has(.over:popover-open) {
 }
 
 .close {
-  composes: small from "./press.module.css";
+  composes: small shade from "./press.module.css";
   display: grid;
   flex: none;
   place-items: center;

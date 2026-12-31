@@ -68,7 +68,7 @@
    Smaller on phones (owner, 2026-12-25): 36px drawn; ::after keeps the press target at 44px, inside
    the row's own padding. */
 .chip {
-  composes: card from "../ui/press.module.css";
+  composes: card shade from "../ui/press.module.css";
   position: relative;
   display: inline-flex;
   flex: none;
@@ -100,6 +100,7 @@
 }
 
 .chip[aria-current="true"] {
+  --hover-ground: var(--color-bg-brand-hover);
   border-color: var(--color-bg-chosen-button);
   background: var(--color-bg-chosen-button);
   color: var(--color-fg-inverse);

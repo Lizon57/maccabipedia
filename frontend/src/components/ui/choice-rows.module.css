@@ -7,7 +7,7 @@
 }
 
 .row {
-  composes: row from "./press.module.css";
+  composes: row strip from "./press.module.css";
   display: flex;
   align-items: center;
   gap: var(--space-2-5);
@@ -36,12 +36,6 @@
   margin-inline-start: auto;
   color: var(--color-fg-muted);
   font-size: var(--text-small);
-}
-
-@media (hover: hover) {
-  .row:not([aria-current], [aria-disabled]):hover {
-    background: var(--color-bg-tint);
-  }
 }
 
 .row[aria-current] {

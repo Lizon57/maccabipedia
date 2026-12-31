@@ -43,7 +43,8 @@
 }
 
 .retry {
-  composes: card from "../press.module.css";
+  composes: card shade from "../press.module.css";
+  --hover-ground: var(--color-bg-brand-hover);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -58,11 +59,6 @@
   font-weight: var(--weight-strong);
   text-decoration: none;
   cursor: pointer;
-}
-@media (hover: hover) {
-  .retry:hover {
-    background: var(--color-bg-inverse-raised);
-  }
 }
 
 .home {

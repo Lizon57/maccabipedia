@@ -10,7 +10,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { useVisitState } from "@/components/ui/hooks/use-visit-state";
-import { isTouch, rise } from "@/components/ui/motion";
+import { isPress, rise } from "@/components/ui/motion";
 import { cx } from "@/lib/cx";
 import { hashId } from "@/lib/hash";
 import { tabStrip } from "./tab-strip";
@@ -152,7 +152,7 @@ export function Tabs({ label, tabs, wide = "tabs", first = 0 }: Props) {
             tabIndex={i === selected ? 0 : -1}
             className={cx(styles.tab, tabStrip.tab)}
             onClick={(event) => {
-              moves.current = i !== selected && isTouch(event);
+              moves.current = i !== selected && isPress(event);
               setSelected(i);
             }}
             onKeyDown={(e) => onKeyDown(e, i)}

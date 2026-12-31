@@ -58,7 +58,7 @@ the whole code base, not just this task:
 - **Design system:** tokens, shared components and CSS conventions: duplication,
   missing tokens, components that should be shared.
 - **Scale:** is the code ready for the next tasks and for the whole wiki and Postgres?
-- **Workflow:** what the lines of `docs/tasks/slowed.md` since the last review say: which rule or tool changes?
+- **Workflow:** what the lines of `docs/tasks/slowed.md` since the last review say: which rule or tool changes? Then they move to `docs/tasks/done/slowed-read.md`.
 
 Beside it the main session runs `pnpm gate --full`: what the short gates left to GitHub, and the speed check (D212). Each finding becomes a tech task proposal for step 4, a decision, or is dropped with a
 reason; nothing is fixed outside a task. Update the roadmap's health review line to this task's ID and date, its count back to 0.

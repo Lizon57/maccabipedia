@@ -41,7 +41,8 @@
 }
 
 .season {
-  composes: card from "../ui/press.module.css";
+  composes: card shade from "../ui/press.module.css";
+  --hover-ground: var(--color-bg-tint-hover);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -55,11 +56,6 @@
   font-weight: var(--weight-strong);
   text-decoration: none;
   white-space: nowrap;
-}
-@media (hover: hover) {
-  .season:hover {
-    text-decoration: underline;
-  }
 }
 
 .season:focus-visible {

@@ -21,7 +21,7 @@ export const OWN_KB = {
   titles: 8.7,
   cabinet: 21.2,
   song: 14,
-  season: 35.5,
+  season: 37, // the hovers, 0.7 KB on every page, owner (T156)
   game: 20.9,
   opponent: 30.7,
   player: 22.5,

@@ -12,6 +12,11 @@
   --color-bg-chosen: var(--blue-50); /* what is chosen in a list or a tile (T145) */
   --color-bg-chosen-button: var(--blue-500); /* what is chosen on a button or a tag (T145) */
   --color-bg-track: var(--gray-100);
+  /* Grounds of a button under a mouse, by its own ground (T156). */
+  --color-bg-hover: var(--gray-100);
+  --color-bg-tint-hover: var(--blue-100);
+  --color-bg-accent-hover: color-mix(in srgb, var(--yellow-500), var(--yellow-600));
+  --color-bg-brand-hover: var(--blue-700);
   --color-bg-level: var(--gray-300);
   --color-bg-draw: var(--gray-400); /* the draws of a season's balance bar (T79) */
   --color-bg-goal-label: var(--yellow-50);
@@ -34,7 +39,6 @@
   --color-border: var(--gray-300);
   --color-border-soft: var(--gray-100);
   --color-border-strong: var(--gray-500);
-  --color-border-hover: var(--gray-800);
   --color-border-accent: var(--yellow-500);
   --color-border-goal-label: var(--yellow-600);
   --color-border-won-set: var(--yellow-600);

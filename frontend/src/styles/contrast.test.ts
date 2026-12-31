@@ -60,6 +60,11 @@ const text: [string, string[]][] = [
     [...LIGHT, "color-bg-tint", "color-bg-leader-row", "color-bg-track", "color-bg-accent"],
   ],
   ["color-fg-on-accent", ["color-bg-accent"]],
+  // A button under a mouse (T156).
+  ["color-fg-brand", ["color-bg-hover", "color-bg-tint-hover"]],
+  ["color-fg-muted", ["color-bg-hover"]],
+  ["color-fg-inverse", ["color-bg-brand-hover"]],
+  ["color-fg-inverse-accent", ["color-bg-brand-hover"]],
   ["color-fg-inverse", ["color-bg-brand", ...NAVY]],
   ["color-fg-inverse-secondary", ["color-bg-brand", ...NAVY]],
   ["color-fg-inverse-muted", NAVY],
@@ -79,7 +84,6 @@ const faint: [string, string[]][] = [
   // Unbuilt menu entries on the slim header's blue.
   ["color-fg-inverse-muted", ["color-bg-brand"]],
   ["color-border-strong", LIGHT],
-  ["color-border-hover", LIGHT],
   ["color-border-inverse-strong", ["color-bg-brand"]],
   ["color-focus-ring", LIGHT],
   ["color-focus", ["color-focus-ring", "color-bg-brand", ...NAVY]],

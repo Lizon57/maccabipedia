@@ -26,7 +26,7 @@
 }
 
 .decade {
-  composes: card from "../ui/press.module.css";
+  composes: card shade from "../ui/press.module.css";
   display: grid;
   flex: none;
   place-content: center;
@@ -51,14 +51,10 @@
 .decade small {
   font-size: var(--text-small);
 }
-@media (hover: hover) {
-  .decade:hover {
-    border-color: var(--color-border-hover);
-  }
-}
 
 /* The chosen one (T145): light blue with a blue border. */
 .decade[aria-current="page"] {
+  --hover-ground: var(--color-bg-chosen);
   border-color: var(--color-bg-brand);
   background: var(--color-bg-chosen);
   color: var(--color-fg-strong);

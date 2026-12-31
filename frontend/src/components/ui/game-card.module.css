@@ -1,14 +1,16 @@
 /* One game (T31): a navy date header, the stage, a row per team, and an edge along the bottom that
    says the outcome in colour too. The whole card is the link. */
 .card {
-  composes: card from "./press.module.css";
+  composes: card frame from "./press.module.css";
+  --edge: var(--color-border);
+  --hover-edge: var(--edge); /* the outcome stays */
   display: flex;
   flex-direction: column;
   block-size: 100%; /* a row's cards end on one line */
   min-inline-size: 0;
   overflow: hidden;
   border: 1px solid var(--color-border-soft);
-  border-block-end: 3px solid var(--color-border);
+  border-block-end: 3px solid var(--edge);
   border-radius: var(--radius-md);
   background: var(--color-bg-surface);
   color: var(--color-fg);
@@ -18,11 +20,11 @@
 }
 
 .win {
-  border-block-end-color: var(--color-bg-accent);
+  --edge: var(--color-bg-accent);
 }
 
 .loss {
-  border-block-end-color: var(--color-bg-inverse-raised);
+  --edge: var(--color-bg-inverse-raised);
 }
 
 /* The legend's signs: a stretch of the line, in the card's own colours. */

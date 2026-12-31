@@ -18,4 +18,4 @@ paths:
 - A result is written with a colon and no spaces, `3:2`, in every sport, running scores included: the form `scoreText` gives.
 - Plain `<img>`, never `next/image`: the web server resizes nothing (D21).
 - Never read `scrollWidth` or `clientWidth` in an effect while a page hydrates; a lazy import gains little, our code is about 12 of the 150 KB (D175, `docs/frontend.md`).
-- What opens under a finger moves by `useSlide` (a box) or `rise` (a tab's content), never its own animation; `isTouch` keeps scripts and keys still (D205).
+- What opens under a press moves by `useSlide` (a box) or `rise` (a tab's content), never its own animation; `isPress` keeps scripts and keys still (D205, D215).

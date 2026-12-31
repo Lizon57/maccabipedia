@@ -78,7 +78,7 @@
 
 /* In the phone's grid the button spans the season's two lines (ignored in the desktop's row). */
 .opener {
-  composes: small from "../ui/press.module.css";
+  composes: small shade from "../ui/press.module.css";
   display: grid;
   grid-row: 1 / span 2;
   place-items: center;

@@ -100,7 +100,8 @@
 /* A plain yellow arrow, no disc (owner, 2026-12-25). The press target is 44px and overlaps the bar
    by a few pixels, so the bar is no taller. */
 .arrow {
-  composes: small from "./press.module.css";
+  composes: small shade from "./press.module.css";
+  --hover-ground: var(--color-bg-brand-hover);
   display: grid;
   place-items: center;
   inline-size: var(--touch-target);
@@ -108,27 +109,20 @@
   margin-block: calc((var(--bar-height, var(--touch-target)) - var(--touch-target)) / 2);
   padding: 0;
   border: 0;
+  border-radius: var(--radius-sm);
   background: none;
   color: var(--color-fg-inverse-accent);
   cursor: pointer;
 }
 
 .arrow svg {
-  transition:
-    opacity 0.2s,
-    transform 0.16s ease-out;
-}
-@media (hover: hover) {
-  .arrow:hover svg {
-    transform: scale(1.2);
-  }
+  transition: opacity 0.2s;
 }
 
 .arrow:focus-visible {
   outline: var(--focus-outline);
   outline-offset: -6px; /* yellow, inside the blue bar */
   box-shadow: none; /* the global ring would spill out of the bar */
-  border-radius: var(--radius-sm);
 }
 
 /* At an end the arrow stays, dimmed, so the keyboard never loses its place. */
@@ -138,5 +132,4 @@
 
 .arrow[aria-disabled="true"] svg {
   opacity: 0.4; /* px-ok: a fade, not a length */
-  transform: none;
 }

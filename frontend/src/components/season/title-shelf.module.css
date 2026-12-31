@@ -26,7 +26,7 @@
 }
 
 .link {
-  composes: card from "../ui/press.module.css";
+  composes: card frame from "../ui/press.module.css";
   text-decoration: none;
 }
 
@@ -44,13 +44,8 @@
   text-decoration: underline;
 }
 
-@media (hover: hover) {
-  .link:hover .name {
-    text-decoration: underline;
-  }
-}
-
 .plain {
+  --hover-line: var(--color-border-accent);
   --unknown-color: var(--color-fg-inverse-muted);
   border-color: var(--result-plain-border-inverse);
   color: var(--color-fg-inverse);
@@ -61,6 +56,7 @@
 }
 
 .won {
+  --hover-line: var(--color-border-inverse-strong);
   --corner-badge: 24px;
   --corner-fill: var(--result-winner-bg);
   --corner-line: var(--result-winner-bg);

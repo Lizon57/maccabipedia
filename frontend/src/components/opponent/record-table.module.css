@@ -34,8 +34,8 @@
 }
 
 @media (hover: hover) and (scripting: enabled) {
-  .pick:hover > * {
-    background: var(--color-bg-tint);
+  .pick:not(.chosen):hover > :first-child {
+    box-shadow: inset -5px 0 var(--color-border-accent); /* rtl-ok: at the start, as `press`'s strip */
   }
 }
 

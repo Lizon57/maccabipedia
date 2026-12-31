@@ -88,7 +88,7 @@
 .plus,
 .official,
 .text {
-  composes: small from "../ui/press.module.css";
+  composes: small shade from "../ui/press.module.css";
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
@@ -106,14 +106,6 @@
 .plus.open {
   background: var(--color-bg-tint);
   color: var(--color-fg-brand);
-}
-@media (hover: hover) {
-  .plus:hover {
-    color: var(--color-fg-brand);
-  }
-  .text:hover {
-    text-decoration: underline;
-  }
 }
 
 .official {
@@ -187,7 +179,7 @@
 }
 
 .close {
-  composes: small from "../ui/press.module.css";
+  composes: small shade from "../ui/press.module.css";
   display: grid;
   place-items: center;
   inline-size: var(--touch-target);
@@ -214,7 +206,7 @@
 }
 
 .pill {
-  composes: card from "../ui/press.module.css";
+  composes: card shade from "../ui/press.module.css";
   display: inline-flex;
   align-items: center;
   gap: var(--space-1-5);
@@ -238,6 +230,7 @@
 }
 
 .pill.on {
+  --hover-ground: var(--color-bg-accent-hover);
   background: var(--color-bg-accent);
   color: var(--color-fg-on-accent);
   font-weight: var(--weight-strong);
@@ -251,11 +244,6 @@
   background: var(--color-bg-surface);
   color: var(--color-fg-muted);
   cursor: default;
-}
-@media (hover: hover) {
-  .pill:enabled:hover {
-    box-shadow: inset 0 0 0 1px var(--color-border-strong);
-  }
 }
 
 /* A long list scrolls in its box; the padding keeps the focus ring whole. */

@@ -10,7 +10,7 @@
 
 @media (hover: hover) {
   .link:hover {
-    text-decoration: underline;
+    text-decoration: var(--name-line, underline); /* none in a card or a row that answers itself */
   }
 }
 

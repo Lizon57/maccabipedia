@@ -9,7 +9,7 @@
 }
 
 .name {
-  composes: row from "../ui/press.module.css";
+  composes: row strip from "../ui/press.module.css";
   display: flex;
   flex: 1;
   align-items: center;
@@ -23,12 +23,6 @@
 a.name {
   color: var(--color-fg);
 }
-@media (hover: hover) {
-  a.name:hover {
-    color: var(--color-fg-brand);
-    text-decoration: underline;
-  }
-}
 
 /* A ball: grey (muted) unless it is a link; an empty one keeps its column. */
 .ball {
@@ -41,14 +35,8 @@ a.name {
 }
 
 .ball-link {
-  composes: small from "../ui/press.module.css";
+  composes: small shade from "../ui/press.module.css";
   color: var(--color-fg-brand);
-}
-@media (hover: hover) {
-  .ball-link:hover {
-    background: var(--color-bg-accent);
-    color: var(--color-fg-on-accent);
-  }
 }
 
 /* The phone's menu and the desktop panels scroll, so they clip: the ring is inside the row. */

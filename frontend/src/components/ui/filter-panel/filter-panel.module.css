@@ -40,7 +40,8 @@
 }
 
 .open {
-  composes: card from "../press.module.css";
+  composes: card shade from "../press.module.css";
+  --hover-ground: var(--color-bg-brand-hover);
   display: flex;
   flex: none;
   align-items: center;
@@ -110,18 +111,15 @@
 }
 
 .clear {
+  composes: shade from "../press.module.css";
   display: inline-flex;
   align-items: center;
   min-block-size: var(--touch-target);
   padding-inline: var(--space-2);
+  border-radius: var(--radius-xs);
   color: var(--color-fg-brand);
   font-weight: var(--weight-bold);
   text-decoration: none;
-}
-@media (hover: hover) {
-  .clear:hover {
-    text-decoration: underline;
-  }
 }
 
 .group {
@@ -198,7 +196,7 @@ details.group {
 }
 
 .tile {
-  composes: small from "../press.module.css";
+  composes: small shade from "../press.module.css";
   display: grid;
   align-content: center;
   justify-items: center;
@@ -216,13 +214,8 @@ details.group {
   font-size: var(--text-small);
 }
 
-@media (hover: hover) {
-  .tile:not([aria-current], [aria-disabled]):hover {
-    background: var(--color-bg-tint);
-  }
-}
-
 .tile[aria-current] {
+  --hover-ground: var(--color-bg-chosen);
   border-color: var(--color-bg-brand);
   background: var(--color-bg-chosen);
 }

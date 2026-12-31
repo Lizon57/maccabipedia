@@ -2,7 +2,7 @@
    "כל השחקנים" size it with `--tile-photo` and `--tile-height`. It does not clip: the number badge
    stands off its corner. */
 .tile {
-  composes: card from "../ui/press.module.css";
+  composes: card frame from "../ui/press.module.css";
   position: relative;
   display: grid;
   grid-template-columns: var(--tile-photo) minmax(0, 1fr);
@@ -13,11 +13,6 @@
   background: var(--color-bg-surface);
   color: var(--color-fg);
   text-decoration: none;
-}
-@media (hover: hover) {
-  a.tile:hover {
-    border-color: var(--color-border-hover);
-  }
 }
 
 /* A fixed box, so a photo that arrives late moves nothing. */

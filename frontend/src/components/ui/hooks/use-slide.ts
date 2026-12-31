@@ -1,5 +1,5 @@
 import { type RefObject, useLayoutEffect, useRef } from "react";
-import { isTouch, TIMING } from "@/components/ui/motion";
+import { isPress, TIMING } from "@/components/ui/motion";
 
 /** What a box is while it slides: its `display`, and the space between it and its bar, which comes and
  * goes with it. */
@@ -21,7 +21,7 @@ function slide(box: HTMLElement, open: boolean, { display, gap = "0px" }: Look):
   };
 }
 
-/** A box that slides open under its bar, or closed, when a finger presses the bar (T55): the box's ref,
+/** A box that slides open under its bar, or closed, when a finger or a mouse presses the bar (T55, T156): the box's ref,
  * and what the press calls before it changes the state. Any other change of `open` is at once, and ends
  * a slide that is still on its way. */
 export function useSlide(
@@ -44,7 +44,7 @@ export function useSlide(
   return [
     box,
     (event) => {
-      moves.current = isTouch(event);
+      moves.current = isPress(event);
     },
   ];
 }

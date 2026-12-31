@@ -5,7 +5,7 @@
 }
 
 .row {
-  composes: row from "../ui/press.module.css";
+  composes: row strip from "../ui/press.module.css";
   position: relative;
   min-block-size: var(--touch-target);
   padding: var(--space-3) var(--card-padding);
@@ -31,10 +31,4 @@
 .source {
   color: var(--color-fg-muted);
   font-size: var(--text-small);
-}
-
-@media (hover: hover) {
-  .row:hover .link {
-    text-decoration: underline;
-  }
 }

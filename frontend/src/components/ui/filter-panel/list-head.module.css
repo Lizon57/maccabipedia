@@ -51,7 +51,8 @@
 }
 
 .chip {
-  composes: card from "../press.module.css";
+  composes: card shade from "../press.module.css";
+  --hover-ground: var(--color-bg-brand-hover);
   padding-inline: var(--space-4);
   border-radius: var(--radius-sm);
   background: var(--color-bg-chosen-button);
@@ -65,13 +66,9 @@
 }
 
 .clear {
+  composes: shade from "../press.module.css";
   padding-inline: var(--space-2);
+  border-radius: var(--radius-xs);
   color: var(--color-fg-brand);
   font-weight: var(--weight-bold);
-}
-@media (hover: hover) {
-  .chip:hover,
-  .clear:hover {
-    text-decoration: underline;
-  }
 }

@@ -25,7 +25,7 @@
 
 ## Page check (D118, D125)
 
-`node scripts/page-check.mjs --out=C:/tmp/shots home players/12`, on **any** running site: status, axe and the rules of `scripts/sound-page.mjs`, which the browser tests share; a new rule goes there.
+`node scripts/page-check.mjs --out=C:/tmp/shots home players/12`, on **any** running site (a dev server: one page at a time, or it crashes): status, axe and the rules of `scripts/sound-page.mjs`, which the browser tests share; a new rule goes there.
 
 ## Speed check and weight (T76, D158, D159)
 
