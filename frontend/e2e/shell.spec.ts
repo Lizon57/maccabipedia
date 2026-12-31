@@ -342,7 +342,16 @@ test.describe("the header on a phone", () => {
     await open(page, await SAMPLE.fullGame());
     await page.getByRole("button", { name: "פתיחת התפריט" }).click();
     const nav = page.getByRole("navigation", { name: "תפריט ראשי" });
-    for (const name of ["עונות", "מתקנים", "יריבות", "תארים", "שחקנים", "שירים", "חיפוש משחק"]) {
+    for (const name of [
+      "עונות",
+      "מתקנים",
+      "מפעלים",
+      "יריבות",
+      "תארים",
+      "שחקנים",
+      "שירים",
+      "חיפוש משחק",
+    ]) {
       const row = nav.getByRole("listitem").filter({ has: page.getByText(name, { exact: true }) });
       await expect(row.getByRole("link")).toHaveCount(4); // the name and three balls
       for (const link of await row.getByRole("link").all()) {
@@ -356,7 +365,7 @@ test.describe("the header on a phone", () => {
     const starts = await nav
       .getByRole("link", { name: /, כדורסל$/ })
       .evaluateAll((balls) => balls.map((ball) => Math.round(ball.getBoundingClientRect().left)));
-    expect(starts).toHaveLength(7);
+    expect(starts).toHaveLength(8);
     expect(new Set(starts).size).toBe(1);
     await expect(nav.locator("summary:visible")).toHaveCount(0);
     const { scrollHeight, clientHeight } = await nav.evaluate((element) => ({

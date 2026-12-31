@@ -10,12 +10,14 @@ const row = (page: Page, kind: string) => page.locator(`main li[data-kind="${kin
 test("a ball opens a random page of its kind and branch, and Back returns to the board @smoke", async ({
   page,
 }) => {
+  test.slow(); // a page of each kind and back to the board
   for (const [kind, branch, address] of [
     ["game", "כדורגל", /\/football\/games\/\d+$/],
     ["season", "כדורסל", /\/basketball\/seasons\/[\d-]+$/],
     ["opponent", "כדורעף", /\/volleyball\/opponents\/\d+$/],
     ["player", "כדורגל", /\/players\/\d+$/],
     ["venue", "כדורגל", /\/football\/venues\/\d+$/],
+    ["competition", "כדורסל", /\/basketball\/competitions\/\d+$/],
     ["song", "כדורסל", /\/songs\/\d+$/],
     ["cabinet", "כדורסל", /\/basketball\/titles$/],
   ] as const) {
@@ -39,7 +41,7 @@ test("each press may give another page, and an address of no kind is a 404", asy
     expect(answer.headers()["cache-control"]).toBe("no-store");
   }
   expect(new Set(asked.map((answer) => answer.headers().location)).size).toBeGreaterThan(1);
-  expect((await request.get("/random/competition/football")).status()).toBe(404);
+  expect((await request.get("/random/coach/football")).status()).toBe(404);
 });
 
 test("columns on a desktop, chips on a phone, and a reader of the page hears both the same", async ({
@@ -72,11 +74,15 @@ const EXAMPLE: Record<string, () => Promise<string>> = {
   opponent: SAMPLE.twoNameClub,
   venue: SAMPLE.busyVenue,
   song: () => songPath(SAMPLE.fullSongId),
+  coach: SAMPLE.coach,
   cabinet: async () => paths.cabinet("basketball"),
+  // The sample's league: enough titles for a contents list.
+  competition: SAMPLE.busyCompetition,
   sportsSeasons: async () => paths.sportsSeasons(),
   players: async () => paths.players({ tab: "all" }),
   opponents: async () => paths.opponents(),
   venues: async () => paths.venues(),
+  competitions: async () => paths.competitions(),
   songs: async () => paths.songs(),
   gamesSearch: async () => paths.gamesSearch(),
   titles: async () => paths.titles(),

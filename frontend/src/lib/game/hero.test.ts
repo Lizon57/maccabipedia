@@ -13,6 +13,7 @@ function game(over: Partial<GameDetail> = {}): GameDetail {
     home_away: "neutral",
     venue: { id: 3, name: "אצטדיון רמת גן" },
     venue_page_id: 3,
+    competition_page_id: null,
     score: { maccabi: 1, opponent: 0 },
     result: "win",
     awarded: null,
@@ -248,9 +249,12 @@ describe("gameHeroModel: score size, lines, facts", () => {
   });
 
   it("competition line, with and without a fixture", () => {
-    expect(gameHeroModel(game()).competitionLine).toBe("גביע המדינה · גמר");
+    expect(gameHeroModel(game()).competition).toMatchObject({
+      name: "גביע המדינה",
+      rest: " · גמר",
+    });
     const none = gameHeroModel(game({ fixture: null }));
-    expect(none.competitionLine).toBe("גביע המדינה");
+    expect(none.competition).toMatchObject({ name: "גביע המדינה", rest: "" });
     expect(none.h1.endsWith("גביע המדינה")).toBe(true);
   });
 
@@ -295,5 +299,20 @@ describe("gameHeroModel: score size, lines, facts", () => {
     expect(m.breadcrumb.map((b) => b.label)).toEqual(["כדורגל", "עונת 1976/77", "גביע המדינה"]);
     expect(m.breadcrumb.map((b) => b.kind)).toEqual(["sport", "season", "competition"]);
     expect(m.breadcrumb.map((b) => b.href)).toEqual([null, "/football/seasons/1976-77", null]);
+  });
+});
+
+describe("the competition of the game hero (T134)", () => {
+  it("links the yellow line and the crumb to the competition's page", () => {
+    const model = gameHeroModel(game({ competition_page_id: 17 }));
+    const href = "/football/competitions/17";
+    expect(model.competition).toMatchObject({ name: "גביע המדינה", href });
+    expect(model.breadcrumb.at(-1)).toMatchObject({ href });
+  });
+
+  it("leaves a competition with no page as plain text", () => {
+    const model = gameHeroModel(game({ competition_page_id: null }));
+    expect(model.competition.href).toBeNull();
+    expect(model.breadcrumb.at(-1)).toMatchObject({ href: null, plain: true });
   });
 });

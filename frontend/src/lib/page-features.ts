@@ -9,6 +9,7 @@ export const TOC_KINDS = [
   "season",
   "opponent",
   "venue",
+  "competition",
   "cabinet",
   "songs",
 ] as const satisfies readonly PageKind[];

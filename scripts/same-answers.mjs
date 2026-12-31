@@ -1,6 +1,6 @@
 // "Nothing changed": save the answers of a running API (and a sample of the pages), and compare
 // two saves, around a change that must not change behaviour. Every address is asked, but for the
-// full leaders of an opponent or a venue: every 12th one's, and never with the `name` query.
+// full leaders of an opponent, a venue or a competition: every 12th one's, and never with the `name` query.
 // Usage (repo root): pnpm same save <folder> [--html[=<file>]]
 //                    pnpm same compare <folder> <folder>
 //   `--html` also saves a sample of the web's pages; `=<file>` names them instead, a page a line
@@ -69,16 +69,22 @@ export function apiPaths(pages, spec) {
   for (const block of pages.sports) {
     const base = `/api/sports/${block.sport}`;
     paths.push(
-      ...["seasons", "opponents", "venues", "players", "players/squad", "players/leaders"].map(
-        (p) => `${base}/${p}`,
-      ),
+      ...[
+        "seasons",
+        "opponents",
+        "venues",
+        "competitions",
+        "players",
+        "players/squad",
+        "players/leaders",
+      ].map((p) => `${base}/${p}`),
       ...["players/titles", "players/titles/all"].map((p) => `${base}/${p}`),
       ...boards.map((board) => `${base}/players/leaders/${board}`),
       ...block.seasons.map((season) => `${base}/seasons/${season}`),
       ...block.games.map((id) => `${base}/games/${id}`),
       ...searchPaths(base, block, filters),
     );
-    for (const kind of ["opponents", "venues"]) {
+    for (const kind of ["opponents", "venues", "competitions"]) {
       (block[kind] ?? []).forEach((id, index) => {
         paths.push(`${base}/${kind}/${id}`, `${base}/${kind}/${id}/games`);
         if (index % LEADERS_EVERY !== 0) return;
@@ -104,6 +110,7 @@ export function samplePages(pages) {
       "/seasons",
       "/opponents",
       "/venues",
+      "/competitions",
       "/games",
       "/games?sport=basketball&place=away&result=win",
       "/songs",
@@ -112,12 +119,13 @@ export function samplePages(pages) {
       "/players?tab=leaders",
       "/players?tab=all",
     ],
-    ...pages.sports.flatMap(({ sport, seasons, games, opponents, venues }) => [
+    ...pages.sports.flatMap(({ sport, seasons, games, opponents, venues, competitions }) => [
       `/${sport}/titles`,
       ...some(seasons).map((season) => `/${sport}/seasons/${season}`),
       ...some(games).map((id) => `/${sport}/games/${id}`),
       ...some(opponents).map((id) => `/${sport}/opponents/${id}`),
       ...some(venues ?? []).map((id) => `/${sport}/venues/${id}`),
+      ...some(competitions ?? []).map((id) => `/${sport}/competitions/${id}`),
     ]),
     ...some(pages.players).map((id) => `/players/${id}`),
     ...some(pages.coaches ?? []).map((id) => `/coaches/${id}`),

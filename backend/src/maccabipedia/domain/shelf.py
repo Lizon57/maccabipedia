@@ -19,6 +19,10 @@ from maccabipedia.text.names import UNKNOWN, canonical_text, match_key
 
 WON_RESULT = "זכיה"  # the only won word on the wiki (measured on all three sports)
 
+# The two words of a final lost, or of a second place. A stage that only ends like them (`חצי
+# גמר`, a place in a group) is none, and nor is `גמר*`, a final that was cancelled.
+_RUNNER_UP = frozenset({"גמר", "מקום 2"})
+
 # A result that contains one of these, or is "מקום 1", is a title written some other way
 # than WON_RESULT: the build stops rather than guess.
 _TITLE_LIKE_PARTS = ("זכי", "אליפות", "אלוף")
@@ -69,6 +73,10 @@ def clean_result(raw: object) -> str | None:
 
 def is_won(result: str | None) -> bool:
     return result == WON_RESULT
+
+
+def is_runner_up(result: str | None) -> bool:
+    return result in _RUNNER_UP
 
 
 def title_kind(result: str | None, competition: Competition) -> TitleKind | None:

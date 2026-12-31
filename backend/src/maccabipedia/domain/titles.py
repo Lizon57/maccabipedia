@@ -5,13 +5,15 @@ The player page and the titles pages share the grouping (kind, name, order) and 
 the name of the championship row (`אליפות` on a player, `אליפות המדינה` on the titles pages).
 """
 
+from collections import defaultdict
+from collections.abc import Iterable, Mapping
 from datetime import date
 from enum import StrEnum
 
 from maccabipedia.corrections.title_group_names import TITLE_GROUP_NAMES
 from maccabipedia.domain import rules, shelf
 from maccabipedia.domain.enums import CompetitionKind
-from maccabipedia.domain.models import Competition
+from maccabipedia.domain.models import Achievement, Competition, Game
 from maccabipedia.domain.season_slug import season_years
 from maccabipedia.text.names import match_key
 
@@ -91,3 +93,22 @@ def season_end(label: str) -> date:
     year, 31 December for a single-year label."""
     first, last = season_years(label)
     return date(last, 12, 31) if first == last else date(last, 6, 30)
+
+
+def title_games(
+    games: Iterable[Game],
+    entries: Iterable[Achievement],
+    competitions: Mapping[int, Competition],
+) -> dict[tuple[int, int], Game]:
+    """The game that won each title, by (season ID, competition group ID), for the won official
+    ``entries``: the game the wiki marks, the later of two (``games`` by date), and none when two
+    editions were won in one season, since nothing says which game is whose."""
+    editions: dict[tuple[int, int], int] = defaultdict(int)
+    for entry in rules.official_only(entries, competitions):
+        if shelf.is_won(entry.result):
+            editions[(entry.season_id, competitions[entry.competition_id].group_id)] += 1
+    marked: dict[tuple[int, int], Game] = {}
+    for game in games:
+        if game.won_title:
+            marked[(game.season_id, competitions[game.competition_id].group_id)] = game
+    return {key: marked[key] for key, count in editions.items() if count == 1 and key in marked}

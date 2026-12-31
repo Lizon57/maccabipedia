@@ -119,6 +119,10 @@ class GameDetail(GameSummary):
         description="`GET /api/sports/{sport}/venues/{id}` answers for it (T148): the place's "
         "group ID, not `venue.id`; null when the place has no page or is unknown."
     )
+    competition_page_id: int | None = Field(
+        description="`GET /api/sports/{sport}/competitions/{id}` answers for it (T134): the "
+        "competition's group ID, not `competition.id`; null when it has no page (unofficial)."
+    )
     previous: GameLink | None
     next: GameLink | None
     boxscore: Boxscore | None = Field(

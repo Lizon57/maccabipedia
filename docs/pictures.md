@@ -29,7 +29,7 @@ Player and squad photos come by `/sync-live-wiki`, which only the owner starts (
 - **A photo gone from the wiki:** ours stays and `check` reports it, until the owner says otherwise.
 - **A person we do not have yet** waits for the next export.
 - **Player photos** are drawn in the player page's hero and the players portal's tiles.
-- **Squad photos** are drawn in the players and opponents portals' banners and on the seasons page (banner and cards); the season page is T34. A card takes 480 on a phone and 800 on a sharp wide screen (T143: 30 KB in place of 62 in the middle photo).
+- **Squad photos** are drawn in the players, opponents and competitions portals' banners and on the seasons page (banner and cards); the season page is T34. A card takes 480 on a phone and 800 on a sharp wide screen (T143: 30 KB in place of 62 in the middle photo).
 - **A banner's focus** is set by eye per photo (`lib/season/squad-photo.ts`), else a default: look at a new one on the seasons banner, for cut heads.
 
 ## Our other pictures

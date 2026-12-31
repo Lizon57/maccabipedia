@@ -1,16 +1,21 @@
-/* The name toggle (T19): pills in a row under the hero's title; on phones the row scrolls sideways
-   and runs to the edge of the screen. Chosen is yellow, the others outlined. */
+/* A row of toggle pills (T19, T134); on phones the row scrolls sideways and runs to the edge of
+   the screen. Chosen is yellow, the others outlined. */
 .group {
   display: flex;
   gap: var(--space-2);
   margin-inline: calc(var(--page-gutter) * -1);
-  padding: var(--space-1) var(--page-gutter) var(--space-4);
+  padding: var(--space-1) var(--page-gutter);
   overflow-x: auto;
   scrollbar-width: none;
 }
 
+/* Under the hero's title, on navy: room below it. */
+.navy {
+  padding-block-end: var(--space-4);
+}
+
 .pill {
-  composes: card shade from "../ui/press.module.css";
+  composes: card shade from "./press.module.css";
   --hover-ground: var(--color-bg-brand-hover);
   display: inline-flex;
   flex: none;
@@ -28,7 +33,15 @@
   font-weight: var(--weight-strong);
 }
 
-.pressed {
+/* On the page's light ground (two classes: they win over the navy pill's own). */
+.light .pill {
+  --hover-ground: var(--color-bg-hover);
+  border-color: var(--color-border-strong);
+  background: var(--color-bg-surface);
+  color: var(--color-fg-brand);
+}
+
+.group .pressed {
   --hover-ground: var(--color-bg-accent-hover);
   border-color: var(--result-winner-bg);
   background: var(--result-winner-bg);

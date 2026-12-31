@@ -107,9 +107,10 @@ def test_a_player_and_club_whose_only_official_game_stops_counting_are_gone(
         rewrite(folder / "football" / "lineups" / "1976-77.json", [*lineups, line])
 
     assert pages.gone_lines(old, new) == [
-        "pages gone: 2",
+        "pages gone: 3",
         "  /players/993: player Only Once",
         "  /football/opponents/991: club Once",
+        "  /football/competitions/8: competition own",
     ]
 
 

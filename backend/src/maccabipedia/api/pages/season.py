@@ -100,6 +100,12 @@ def build_season(rows: SeasonRows) -> SeasonGames:
     refs, sport, listed = facts.refs, facts.sport, facts.seasons
     index = [season.id for season in listed].index(rows.season.id)
     official = rules.official_games(rows.games, refs.competitions)
+    competition_pages = {
+        game.competition_id: page
+        for game in rows.games
+        if (page := assemble.competition_page_id(refs.competitions[game.competition_id], facts))
+        is not None
+    }
     return SeasonGames(
         sport=sport,
         season=assemble.season_ref(rows.season),
@@ -109,6 +115,7 @@ def build_season(rows: SeasonRows) -> SeasonGames:
             for row in shelf.season_shelf(rows.achievements, refs.competitions)
         ],
         games=[assemble.game_summary(game, sport, refs) for game in rows.games],
+        competition_pages=competition_pages,
         squad=squad.build_squad(facts, official, rows.captains, rows.staff),
         tables=[_table(rows, table) for table in rows.tables],
         leaders=leaders.build_leaders(facts, official, named_only=True),

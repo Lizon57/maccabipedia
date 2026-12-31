@@ -46,6 +46,17 @@ test.describe("with scripts off", () => {
     await expect(page.getByRole("heading", { name: "משחקים לזכור" })).toBeVisible();
   });
 
+  test("a competition's page shows its seasons and games, with no switch or button", async ({
+    page,
+  }) => {
+    await page.goto(await SAMPLE.oneGameCompetition());
+    await expect(page.getByRole("group", { name: "אילו עונות להציג" })).toBeHidden();
+    const seasons = page.locator("table:has(caption:text-is('עונה אחר עונה')) tbody tr");
+    await expect(seasons).toHaveCount(3);
+    for (const row of await seasons.all()) await expect(row).toBeVisible();
+    await expect(page.locator("section[aria-label='כל המשחקים'] tbody tr")).toBeVisible();
+  });
+
   test("a boxscore shows both teams' lineups, at any width @smoke", async ({ page }) => {
     for (const width of [390, 1280]) {
       await page.setViewportSize({ width, height: 900 });
@@ -108,6 +119,7 @@ test.describe("with scripts off", () => {
       "/basketball/seasons/abc",
       "/football/opponents/999999999",
       "/football/opponents/abc",
+      "/football/competitions/999999999",
       "/players/999999999",
       "/coaches/999999999",
       "/songs/999999999",

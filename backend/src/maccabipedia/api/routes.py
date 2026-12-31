@@ -15,6 +15,7 @@ from maccabipedia.api.schemas.common import (
     HomeAwayName,
     ResultName,
 )
+from maccabipedia.api.schemas.competition import CompetitionList, CompetitionPage
 from maccabipedia.api.schemas.game import GameDetail
 from maccabipedia.api.schemas.leaders import LeaderFull, LeaderKindName
 from maccabipedia.api.schemas.opponent import OpponentList, OpponentPage
@@ -283,6 +284,49 @@ def get_venue_leaders(
     sport: Sport, venue_id: int, kind: LeaderKindName, stat: LeaderStatName, store: StoreDep
 ) -> LeaderFull:
     found = store.venue_leaders(sport, venue_id, kind, stat)
+    if found is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return found
+
+
+@router.get("/sports/{sport}/competitions", response_model=CompetitionList, responses=NOT_FOUND)
+def list_competitions(sport: Sport, store: StoreDep) -> CompetitionList:
+    return store.competitions(sport)
+
+
+@router.get(
+    "/sports/{sport}/competitions/{competition_id}",
+    response_model=CompetitionPage,
+    responses=NOT_FOUND,
+)
+def get_competition(sport: Sport, competition_id: int, store: StoreDep) -> CompetitionPage:
+    found = store.competition(sport, competition_id)
+    if found is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return found
+
+
+@router.get(
+    "/sports/{sport}/competitions/{competition_id}/games",
+    response_model=GameList,
+    responses=NOT_FOUND,
+)
+def get_competition_games(sport: Sport, competition_id: int, store: StoreDep) -> GameList:
+    found = store.competition_games(sport, competition_id)
+    if found is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return found
+
+
+@router.get(
+    "/sports/{sport}/competitions/{competition_id}/leaders/{kind}/{stat}",
+    response_model=LeaderFull,
+    responses=NOT_FOUND,
+)
+def get_competition_leaders(
+    sport: Sport, competition_id: int, kind: LeaderKindName, stat: LeaderStatName, store: StoreDep
+) -> LeaderFull:
+    found = store.competition_leaders(sport, competition_id, kind, stat)
     if found is None:
         raise HTTPException(status_code=404, detail="Not Found")
     return found

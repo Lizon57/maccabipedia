@@ -15,6 +15,9 @@ import {
 } from "../labels";
 import { type LeadersModel, leadersModel } from "../leaders";
 
+/** The balance table's first column when its rows are places only (a competition's page). */
+export const PLACES_HEAD = "איפה";
+
 export type BalanceCells = {
   games: string;
   wins: string;

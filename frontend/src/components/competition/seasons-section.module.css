@@ -1,0 +1,93 @@
+/* The competition's season table (T134). A won season is tinted as the leaders' first place; the
+   title game stands under the result on phones and in a column of its own from 48rem. */
+.block {
+  --cell-pad: min(9px, 2.3vw); /* px-ok: as the tall table; less under 390 */
+  --table-print-overflow: visible;
+  --table-scrollbar: thin;
+
+  min-inline-size: 0;
+}
+
+.count {
+  color: var(--color-fg-inverse-secondary);
+  font-size: var(--text-body);
+  font-weight: var(--weight-regular);
+}
+
+.won > * {
+  background: var(--color-bg-leader-row);
+}
+
+/* The whole cell is the link. */
+.season {
+  position: relative;
+  white-space: nowrap;
+}
+
+.name {
+  display: block;
+  color: var(--color-fg-muted);
+  font-size: var(--text-small);
+}
+
+.result {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cup {
+  flex: none;
+  inline-size: 16px;
+  block-size: 20px;
+}
+
+.won-text {
+  font-weight: var(--weight-bold);
+}
+
+.under {
+  display: block;
+  padding-block-start: var(--space-1);
+  font-size: var(--text-small);
+}
+
+/* The link's press area grows to the 44px target. */
+.game-link a {
+  display: inline-block;
+  position: relative;
+}
+
+.game-link a::after {
+  content: "";
+  position: absolute;
+  inset: -12px -4px; /* px-ok: grows the line of text to the 44px target */
+}
+
+.foot {
+  display: flex;
+  justify-content: center;
+}
+
+.beside,
+.games {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .under {
+    display: none;
+  }
+
+  .beside,
+  .games {
+    display: table-cell;
+  }
+}
+
+/* On paper the button is not there. */
+@media print {
+  .foot {
+    display: none;
+  }
+}

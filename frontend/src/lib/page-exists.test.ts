@@ -12,9 +12,17 @@ const LIST: PageList = {
       games: [12, 40],
       opponents: [31],
       venues: [55],
+      competitions: [12],
     },
-    { sport: "basketball", seasons: ["1976-77"], games: [7], opponents: [], venues: [] },
-    { sport: "volleyball", seasons: [], games: [], opponents: [], venues: [] },
+    {
+      sport: "basketball",
+      seasons: ["1976-77"],
+      games: [7],
+      opponents: [],
+      venues: [],
+      competitions: [],
+    },
+    { sport: "volleyball", seasons: [], games: [], opponents: [], venues: [], competitions: [] },
   ],
   players: [500],
   coaches: [600],
@@ -57,6 +65,9 @@ describe("pageExists", () => {
       "/songs/500", // a player's ID
       "/football/venues/31", // an opponent's ID
       "/basketball/venues/55", // another sport's venue
+      "/basketball/competitions/12", // another sport's competition
+      "/football/competitions/13", // no such competition
+      "/football/competitions/012",
       "/football/venues/055",
     ]) {
       expect(exists(path), path).toBe(false);
@@ -66,7 +77,7 @@ describe("pageExists", () => {
   it("has a random page of each kind and branch, and of nothing else", () => {
     expect(exists("/random/game/basketball")).toBe(true);
     expect(exists("/random/venue/football")).toBe(true);
-    for (const path of ["/random/competition/football", "/random/game/cricket"]) {
+    for (const path of ["/random/coach/football", "/random/game/cricket"]) {
       expect(exists(path), path).toBe(false);
     }
   });
@@ -148,6 +159,7 @@ describe("every dynamic route has a rule in pageExists", () => {
     season: { held: "1976-77", unknown: "1999-00", malformed: "x" },
     opponentId: { held: "31", unknown: "32", malformed: "abc" },
     venueId: { held: "55", unknown: "56", malformed: "abc" },
+    competitionId: { held: "12", unknown: "13", malformed: "abc" },
     playerId: { held: "500", unknown: "501", malformed: "abc" },
     coachId: { held: "600", unknown: "601", malformed: "abc" },
     songId: { held: "9", unknown: "10", malformed: "abc" },

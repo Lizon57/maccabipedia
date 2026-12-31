@@ -212,6 +212,10 @@ class SeasonGames(Model):
         description="Official competitions only, in the agreed importance order."
     )
     games: list[GameSummary] = Field(description="All games, official or not.")
+    competition_pages: dict[int, int] = Field(
+        description="`competition.id` of `games` -> the ID of the competition's page (T134); an "
+        "unofficial competition is left out."
+    )
     squad: Squad
     tables: list[SeasonTable] = Field(
         description="The season's league tables, the league first (T78); empty when the wiki has "

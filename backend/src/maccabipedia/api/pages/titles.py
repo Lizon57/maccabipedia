@@ -1,9 +1,7 @@
 """The titles pages' answer (T75): what each sport won, shelf by shelf, and the newest titles.
 
 Pure (D65). Only official competitions count; a second-tier league won is a promotion, listed
-apart and in no count (D174). A title's game is the one the wiki marks as the title game of
-the same season and competition; with two such games the later, and none when two editions of the
-competition were won in one season, since nothing says which game is whose.
+apart and in no count (D174). A title's game is `domain/titles.title_games`'.
 """
 
 from collections import defaultdict
@@ -50,19 +48,11 @@ def wins_of(order: int, facts: SportFacts) -> list[_Win]:
         for entry in rules.official_only(facts.achievements, refs.competitions)
         if shelf.is_won(entry.result)
     ]
-    editions: dict[tuple[int, int], int] = defaultdict(int)
-    for entry in won:
-        editions[(entry.season_id, refs.competitions[entry.competition_id].group_id)] += 1
-    marked: dict[tuple[int, int], Game] = {}
-    for game in facts.games:  # by (played_on, id): the later marked game replaces the earlier
-        if game.won_title:
-            competition = refs.competitions[game.competition_id]
-            marked[(game.season_id, competition.group_id)] = game
+    games = titles.title_games(facts.games, won, refs.competitions)
     wins = []
     for entry in won:
         competition = refs.competitions[entry.competition_id]
         season = refs.seasons[entry.season_id]
-        key = (entry.season_id, competition.group_id)
         wins.append(
             _Win(
                 sport_order=order,
@@ -70,7 +60,7 @@ def wins_of(order: int, facts: SportFacts) -> list[_Win]:
                 competition=competition,
                 label=entry.edition or season.label,
                 slug=season_slug(season.label),
-                game=None if editions[key] > 1 else marked.get(key),
+                game=games.get((entry.season_id, competition.group_id)),
             )
         )
     return wins

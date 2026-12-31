@@ -52,6 +52,20 @@ export const PAGES = [
   { type: "venue", path: "/football/venues/679", budgetKb: HTML_KB, kb: 280, requests: 32 },
   { type: "venue", path: "/basketball/venues/734", budgetKb: HTML_KB, kb: 283, requests: 32 },
   { type: "venue", path: "/volleyball/venues/724", budgetKb: HTML_KB, kb: 277, requests: 32 },
+  {
+    type: "competition",
+    path: "/football/competitions/17",
+    budgetKb: HTML_KB,
+    kb: 285,
+    requests: 32,
+  },
+  {
+    type: "competition",
+    path: "/basketball/competitions/6",
+    budgetKb: HTML_KB,
+    kb: 285,
+    requests: 32,
+  },
   { type: "playersSquad", path: "/players", budgetKb: HTML_KB, kb: 277, requests: 31 }, // the squad
   {
     type: "playersLeaders",

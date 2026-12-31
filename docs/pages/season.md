@@ -11,10 +11,10 @@ The hero's titles box shows only with a title won. Footnotes are sample text (`s
 
 ## Games list (D105)
 
-- **Tabs by kind**, only the season's; a panel's `#` opens its tab.
+- **Tabs by kind**, only the season's; a panel's `#` opens its tab. A competition's heading links to its page.
 - **Card:** the whole card links to the game; no round, no row for it. The title's legend says what the line under a card means, only for the results shown. Home team on top; Maccabi on top when neutral, radius or unknown (D120). The winner is bold (the result in words for screen readers), "(ט׳)" / "(בפנ׳)" after a technical or penalties win.
 - **Title game:** the trophy before Maccabi's name (owner, 2026-12-24, D119).
-- **Closed (D110),** the bar shows the games' count. Closed state and open tab are kept per visit, restored only by Back and forward.
+- **Closed (D110),** the bar shows the games' count. It and the open tab are restored only by Back and forward.
 
 ## Collectibles, "פריטי אספנות" (T68, D150)
 

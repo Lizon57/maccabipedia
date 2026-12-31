@@ -6,7 +6,7 @@ import { DataTable, Td, Th, Tr } from "@/components/ui/table/data-table";
 import { cx } from "@/lib/cx";
 import { choiceText } from "@/lib/games-list/choice";
 import { BALANCE_COLUMNS, BALANCE_TITLE, PICK_HINT, toGamesText } from "@/lib/labels";
-import type { BalanceCells, BalanceRow } from "@/lib/record-page/model";
+import { type BalanceCells, type BalanceRow, PLACES_HEAD } from "@/lib/record-page/model";
 import { useRecord } from "./record-scope";
 import styles from "./record-table.module.css";
 
@@ -83,7 +83,9 @@ export function RecordTable() {
       <DataTable caption={BALANCE_TITLE}>
         <thead>
           <tr>
-            <Th scope="col">{BALANCE_COLUMNS.competition}</Th>
+            <Th scope="col">
+              {view.competitions.length > 0 ? BALANCE_COLUMNS.competition : PLACES_HEAD}
+            </Th>
             <Th scope="col" numeric title={games[1]}>
               {games[0]}
             </Th>

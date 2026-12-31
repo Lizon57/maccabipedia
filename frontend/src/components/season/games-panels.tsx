@@ -1,6 +1,7 @@
 "use client";
 
 import { GameCard } from "@/components/ui/game-card";
+import { NameLink } from "@/components/ui/links/name-link";
 import { NoteRef } from "@/components/ui/notes/note-ref";
 import { KindTabs } from "@/components/ui/tabs/kind-tabs";
 import type { Sport } from "@/lib/api/types";
@@ -28,7 +29,10 @@ function Groups({
         return (
           <div key={group.id}>
             <h3 id={headingId} className={styles.heading}>
-              <bdi>{group.name}</bdi> · {group.count}
+              <NameLink href={group.href}>
+                <bdi>{group.name}</bdi>
+              </NameLink>{" "}
+              · {group.count}
               <NoteRef number={notes[competitionPlace(group.id)]} />
             </h3>
             <ul className={styles.grid} aria-labelledby={headingId}>

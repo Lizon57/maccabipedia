@@ -12,8 +12,16 @@ const known = pageSetOf(
         games: [1, 2, 3],
         opponents: [5],
         venues: [3],
+        competitions: [],
       },
-      { sport: "basketball", seasons: ["1977-78"], games: [4], opponents: [6, 7], venues: [] },
+      {
+        sport: "basketball",
+        seasons: ["1977-78"],
+        games: [4],
+        opponents: [6, 7],
+        venues: [],
+        competitions: [],
+      },
     ],
     players: [8, 9],
     coaches: [11],
@@ -36,8 +44,8 @@ describe("boardModel", () => {
 
   it("counts the pages of all branches, and leaves the count out when they are not known", () => {
     const counts = (set: typeof known | null) => boardModel(set).pages.map((row) => row.count);
-    expect(counts(known)).toEqual(["3", "4", "2", "1", "3", "1", "1", "3"]);
-    expect(counts(null)).toEqual([null, null, null, null, null, null, null, null]);
+    expect(counts(known)).toEqual(["3", "4", "2", "1", "3", "1", "0", "1", "3"]);
+    expect(counts(null)).toEqual([null, null, null, null, null, null, null, null, null]);
   });
 
   it("leads a ball to a random page of its branch, and a cabinet's to that one cabinet", () => {

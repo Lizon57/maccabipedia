@@ -22,7 +22,16 @@ const SPEC = JSON.parse(
   readFileSync(fileURLToPath(new URL("../backend/openapi.json", import.meta.url)), "utf8"),
 );
 const PAGES = {
-  sports: [{ sport: "football", seasons: ["2001-02"], games: [7], opponents: [9], venues: [8] }],
+  sports: [
+    {
+      sport: "football",
+      seasons: ["2001-02"],
+      games: [7],
+      opponents: [9],
+      venues: [8],
+      competitions: [6],
+    },
+  ],
   players: [3],
   coaches: [5],
   songs: [4],

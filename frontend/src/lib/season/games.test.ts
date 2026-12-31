@@ -55,6 +55,7 @@ function season(games: GameSummary[], shelf: Achievement[] = []): SeasonGames {
     },
     achievements: shelf,
     games,
+    competition_pages: {},
     squad: { coaches: [], staff: [], players: [], scorers_ranked: true, lineups_partial: false },
     leaders: null,
     numbers: null,
@@ -136,6 +137,14 @@ describe("seasonGamesModel", () => {
     expect(group?.cards.map((c) => c.id)).toEqual([early.id, sameDay.id, late.id]);
   });
 
+  it("gives a competition's heading its page, and none to one with no page (T134)", () => {
+    const g = game();
+    const groups = (pages: Record<string, number>) =>
+      seasonGamesModel({ ...season([g]), competition_pages: pages })[0]?.groups;
+    expect(groups({ [g.competition.id]: 77 })?.[0]?.href).toBe("/football/competitions/77");
+    expect(groups({})?.[0]?.href).toBeNull();
+  });
+
   it("builds the cards with the season's sport", () => {
     const g = game();
     const data: SeasonGames = { ...season([g]), sport: "volleyball" };
@@ -145,7 +154,12 @@ describe("seasonGamesModel", () => {
 
 describe("gamesCount", () => {
   const seasonOf = (games: GameSummary[]): SeasonGames =>
-    ({ sport: "football", games, achievements: [] }) as unknown as SeasonGames;
+    ({
+      sport: "football",
+      games,
+      achievements: [],
+      competition_pages: {},
+    }) as unknown as SeasonGames;
   it("is zero with no official game", () => {
     expect(gamesCount(seasonGamesModel(seasonOf([game({ competition: FRIENDLY })])))).toBe(0);
   });

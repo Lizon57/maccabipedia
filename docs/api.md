@@ -1,6 +1,6 @@
 # Read API
 
-Code in `backend/src/maccabipedia/api/`. The contract is the committed `backend/openapi.json`: **what a field means is said there**, by its name (`grep`), and not here. The rules of one page's answer are in that page's doc, "Data rules". Commands: `backend/CLAUDE.md`. Not built: writes, auth, cursor paging.
+Code in `backend/src/maccabipedia/api/`. The contract is the committed `backend/openapi.json`: **what a field means is said there**, by its name (`grep`), and not here. The rules of one page's answer are in that page's doc, "Data rules". Commands: `backend/CLAUDE.md`. No writes or auth.
 
 ## Run
 
@@ -25,10 +25,10 @@ One request per page (D65). `<sport>` below stands for `/api/sports/{sport}`.
 | `<sport>/games/choices/{filter}` | A long filter's list, same query |
 | `<sport>/games/{game_id}` | Game page |
 | `<sport>/opponents` | Opponents portal: every club with a page, whole |
-| `<sport>/opponents/{opponent_id}`, `<sport>/venues/{venue_id}` | Opponent and venue page; on a press `/games` (all of them) and `/leaders/{kind}/{stat}`, a list whole (a club's `?name=`: one name) |
+| `<sport>/opponents/{opponent_id}`, `…/venues/{venue_id}`, `…/competitions/{competition_id}` | Their pages; on a press `/games` (all of them) and `/leaders/{kind}/{stat}`, a list whole (a club's `?name=`: one name) |
 | `/api/players/{player_id}` | Player page |
 | `/api/coaches/{person_id}` | Coach page; `/games` on a press |
-| `<sport>/venues` | Venues portal: a row per place with official games (`pages/venues.md`) |
+| `<sport>/venues`, `…/competitions` | Venues portal, competitions list (`pages/venues.md`, `competitions.md`) |
 | `<sport>/players` | Players portal: a small row per player; `/squad`, `/leaders`, `/titles` its tabs and block; `/leaders/{kind}/{stat}` and `/titles/all` whole, on a press |
 | `/api/songs`, `/api/songs/{song_id}` | Songs portal (no words), song page |
 | `/api/titles` | Titles portal and the three cabinets: one kept answer |
@@ -46,7 +46,7 @@ One request per page (D65). `<sport>` below stands for `/api/sports/{sport}`.
 - **Titles (D83, D151):** `championship` (a top league won), `promotion` (a second-tier one: volleyball `ליגה א`, `ליגה ב`, `ליגה ארצית`), `trophy`, or null. Shelf order is `competitions.shelf_rank`, never Cargo's. The front end only puts words on it. A game's `title` has the same values, from `won_title`, whatever its result (D106).
 - **A club is its group (D140):** `TeamRef.id` is the `group_id` everywhere, `name` the name of the time. A renamed league is one row the same way.
 - **Known numbers:** one rule per stat, in `domain/known.py`. A basketball stat is recorded in a game when 2 or more Maccabi lines have it, or when the game's rebounds are recorded and any line of either side has it (D154: the bare rule blanked blocks in 470 of 1,810 games since 2000); shots go by their attempts. The page's shares: half of a player's games (D115), half of a season's (D162), 80% to name a leader (D153).
-- **Who has a page:** `has_page`, `opponent_has_page` and `venue_page_id` say so, so a link never leads to a 404. On a coach's mention `has_page` is of the coach page.
+- **Who has a page:** `has_page`, `opponent_has_page`, `venue_page_id` and `competition_page_id` say so, so a link never leads to a 404. On a coach's mention `has_page` is of the coach page.
 - **A long list** is sent whole and filtered by the web server up to about 1,000 light rows (songs, a sport's players, clubs and places); a longer one (the games) is filtered in the API, which sends the first `limit`, not a cursor, so the address works for Back and no scripts (D137). Behind "הצג הכל": one answer (D208).
 - **Answer sizes:** `test_real_data.py`. `wiki_page_name` is the wiki's exact title, for later redirects.
 
@@ -71,6 +71,6 @@ One request per page (D65). `<sport>` below stands for `/api/sports/{sport}`.
 - **Name index** (`parts/name_index.py`, T133): `one` gives the only holder of an exact name (the song links, `parts/links.py`), `find` every name with the text in it, for the site search (T138).
 - `parts/` never imports `pages/`; page files never import a store, `dataset/` or each other. `tests/test_imports.py` holds who imports whom.
 - **A new kind of page** touches: its file in `pages/`, its schema, a method of `ReadModel` and of `Store`, the route, and, when not all of its kind have a page, `existence.py` (`SportPageSets`) and `/api/pages`; also `site_pages` (`dataset/pages.py`) and the name index.
-- Rows' models and every rule live in `maccabipedia/domain/`. `official_record` in `assemble.py` is the one official-only count.
+- `official_record` (`assemble.py`) is the one official-only count.
 - **Appearances (`Found`, D183):** worked out once per official game with player rows and passed in the rows; no request calls `appearances()` (a test). Shared by all requests: never changed. **Trap for a store that sends fewer rows:** `found` must hold every such game of them; the squad and the leaders read a missing one as a game nobody played, with no error.
 - Sync routes (D33); no CORS, Next forwards `/api/*` (D32).

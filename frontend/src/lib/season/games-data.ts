@@ -30,7 +30,13 @@ export type PackedCard = [
   spoken?: string | null,
 ];
 
-export type PackedGroup = { id: number; name: string; count: string; cards: PackedCard[] };
+export type PackedGroup = {
+  id: number;
+  name: string;
+  href: string | null;
+  count: string;
+  cards: PackedCard[];
+};
 export type PackedKind = { kind: KindTab["kind"]; label: string; groups: PackedGroup[] };
 
 /** "3:2 ניצחון": what most games say; null with no score. A plain edge with a score is a draw. */
@@ -78,6 +84,7 @@ export function packGames(
     groups: groups.map((group) => ({
       id: group.competitionId,
       name: group.name,
+      href: group.href,
       count: countText(group.count),
       cards: group.cards.map(packCard),
     })),

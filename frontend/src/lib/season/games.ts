@@ -5,10 +5,13 @@
 import type { GameSummary, SeasonGames } from "../api/types";
 import { type GameCardModel, gameCardModel } from "../game-card";
 import { type CompetitionKind, KIND_LABEL, KIND_ORDER } from "../labels";
+import { competitionHref } from "../routes";
 
 export type CompetitionGroup = {
   competitionId: number;
   name: string;
+  /** The competition's page; null when it has none. */
+  href: string | null;
   count: number;
   /** In date order. */
   cards: GameCardModel[];
@@ -55,6 +58,7 @@ export function seasonGamesModel(data: SeasonGames): KindTab[] {
         {
           competitionId: competition.id,
           name: competition.name,
+          href: competitionHref(data.sport, data.competition_pages[competition.id] ?? null),
           count: games.length,
           cards: games.map((game) => gameCardModel(game, data.sport)),
         },

@@ -161,6 +161,12 @@ def venue_page_id(game: Game, facts: SportFacts) -> int | None:
     return group_id if group_id in facts.pages.venues else None
 
 
+def competition_page_id(competition: Competition, facts: SportFacts) -> int | None:
+    """The page of the competition, when it has one: an unofficial one has none."""
+    group_id = competition.group_id
+    return group_id if competition.is_official and group_id in facts.pages.competitions else None
+
+
 def game_link(game: Game, refs: Refs) -> GameLink:
     opponent = refs.teams[game.opponent_id]
     return GameLink(
@@ -189,6 +195,7 @@ def game_detail(
         wiki_page_name=game.wiki_page_name,
         opponent_has_page=refs.teams[game.opponent_id].group_id in facts.pages.clubs,
         venue_page_id=venue_page_id(game, facts),
+        competition_page_id=competition_page_id(refs.competitions[game.competition_id], facts),
         previous=None if previous is None else game_link(previous, refs),
         next=None if following is None else game_link(following, refs),
         boxscore=box,

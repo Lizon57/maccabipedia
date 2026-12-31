@@ -12,6 +12,7 @@ function kind(kindName: CompetitionKind, label: string, counts: number[]): KindT
     label,
     groups: counts.map((count, i) => ({
       competitionId: i + 1,
+      href: null,
       name: `מסגרת ${i + 1}`,
       count,
       cards: [],

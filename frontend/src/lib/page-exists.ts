@@ -3,6 +3,7 @@
 import type { PageList, Sport } from "./api/types";
 import { parseRandomKind } from "./home/random";
 import {
+  parseCompetitionId,
   parseGameId,
   parseOpponentId,
   parsePlayerId,
@@ -18,6 +19,7 @@ const SPORT_PAGES = {
   seasons: parseSeasonSlug,
   opponents: parseOpponentId,
   venues: parseVenueId,
+  competitions: parseCompetitionId,
 } as const satisfies Record<string, (value: string) => number | string | null>;
 
 type SportKind = keyof typeof SPORT_PAGES;
@@ -34,6 +36,7 @@ export type PageSet = {
       games: ReadonlySet<number>;
       opponents: ReadonlySet<number>;
       venues: ReadonlySet<number>;
+      competitions: ReadonlySet<number>;
     }
   >;
   players: ReadonlySet<number>;
@@ -52,6 +55,7 @@ export function pageSetOf(list: PageList, version: string): PageSet {
           games: new Set(entry.games),
           opponents: new Set(entry.opponents),
           venues: new Set(entry.venues),
+          competitions: new Set(entry.competitions),
         },
       ]),
     ),

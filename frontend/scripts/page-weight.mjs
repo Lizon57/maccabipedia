@@ -27,6 +27,7 @@ export const CAP_KB = {
   game: 195,
   opponent: 205,
   venue: 200,
+  competition: 200,
   player: 195,
   coach: 200,
   players: 200,

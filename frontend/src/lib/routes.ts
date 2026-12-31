@@ -21,6 +21,7 @@ export type PageKind =
   | "sportsSeasons"
   | "sport"
   | "competition"
+  | "competitions"
   | "coach"
   | "player"
   | "players"
@@ -40,7 +41,8 @@ export const BUILT: Readonly<Record<PageKind, boolean>> = {
   venues: true, // T146
   sportsSeasons: true, // T09
   sport: false, // reserved, no page planned
-  competition: false, // reserved, no page planned
+  competition: true, // T134
+  competitions: true, // T134
   coach: true, // T135
   player: true, // T29
   players: true, // T44
@@ -71,8 +73,12 @@ export const paths = {
     return query === "" ? "/seasons" : `/seasons?${query}`;
   },
   sport: (sport: Sport): string => `/${seg(sport)}`,
+  /** A competition's page (T134): the group ID. */
   competition: (sport: Sport, id: number): string =>
     `/${seg(sport)}/competitions/${seg(String(id))}`,
+  /** The competitions list (T134): one branch a view, no filters. */
+  competitions: (address: Pick<PortalAddress, "sport"> = {}): string =>
+    portalAddress("/competitions", address),
   player: (id: number): string => `/players/${seg(String(id))}`,
   /** A head coach's page (T135): the person ID, his player number when he has both. */
   coach: (id: number): string => `/coaches/${seg(String(id))}`,
@@ -112,6 +118,7 @@ export const links = {
   sportsSeasons: gated("sportsSeasons", paths.sportsSeasons),
   sport: gated("sport", paths.sport),
   competition: gated("competition", paths.competition),
+  competitions: gated("competitions", paths.competitions),
   player: gated("player", paths.player),
   coach: gated("coach", paths.coach),
   players: gated("players", paths.players),
@@ -144,6 +151,14 @@ export function coachHref(person: { id: number; has_page: boolean }): string | n
  */
 export function venueHref(sport: Sport, pageId: number | null): string | null {
   return pageId === null ? null : links.venue(sport, pageId);
+}
+
+/**
+ * A competition's page address, or null when it has none (the API's `competition_page_id`): an
+ * unofficial one. Callers render the name bare on null.
+ */
+export function competitionHref(sport: Sport, pageId: number | null): string | null {
+  return pageId === null ? null : links.competition(sport, pageId);
 }
 
 /**

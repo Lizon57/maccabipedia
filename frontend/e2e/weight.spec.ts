@@ -49,6 +49,7 @@ const PAGES: Record<string, () => Promise<string>> = {
   game: SAMPLE.fullGame,
   opponent: SAMPLE.oneNameClub,
   venue: SAMPLE.busyVenue,
+  competition: SAMPLE.busyCompetition,
   player: SAMPLE.striker,
   coach: SAMPLE.coach,
 };

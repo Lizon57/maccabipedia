@@ -44,6 +44,11 @@ export type CoachPage = components["schemas"]["CoachPage"];
 export type CoachTotals = components["schemas"]["CoachTotals"];
 export type TeamSum = components["schemas"]["TeamSum"];
 export type VenueRow = components["schemas"]["VenueRow"];
+// The competitions list and a competition's page (T134).
+export type CompetitionList = components["schemas"]["CompetitionList"];
+export type CompetitionRow = components["schemas"]["CompetitionRow"];
+export type CompetitionPage = components["schemas"]["CompetitionPage"];
+export type CompetitionSeason = components["schemas"]["CompetitionSeason"];
 /** What the rows of every portal with a filter panel have. */
 export type GamesRow = OpponentRow;
 

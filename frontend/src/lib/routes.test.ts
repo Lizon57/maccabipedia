@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { BUILT, links, opponentHref, type PageKind, paths, playerHref } from "./routes";
+import {
+  BUILT,
+  competitionHref,
+  links,
+  opponentHref,
+  type PageKind,
+  paths,
+  playerHref,
+} from "./routes";
 
 describe("paths", () => {
   it("gives every page type its path shape", () => {
@@ -51,6 +59,13 @@ describe("paths", () => {
     );
   });
 
+  it("gives the competitions list an address per branch (T134)", () => {
+    expect(paths.competitions()).toBe("/competitions");
+    expect(paths.competitions({ sport: "volleyball" })).toBe("/competitions?sport=volleyball");
+    expect(competitionHref("basketball", 6)).toBe("/basketball/competitions/6");
+    expect(competitionHref("basketball", null)).toBeNull();
+  });
+
   it("gives the venues portal its address in the same way (T146)", () => {
     expect(paths.venues({ sport: "basketball" })).toBe("/venues?sport=basketball");
     expect(paths.venues({ place: "home" })).toBe("/venues?place=home#results");
@@ -72,6 +87,7 @@ describe("links", () => {
       opponents: links.opponents(),
       venue: links.venue("football", 1),
       venues: links.venues(),
+      competitions: links.competitions(),
       sportsSeasons: links.sportsSeasons(),
       sport: links.sport("football"),
       competition: links.competition("football", 1),
@@ -97,7 +113,7 @@ describe("links", () => {
     expect(links.season("football", "1976-77")).toBe("/football/seasons/1976-77");
     expect(links.opponent("football", 7)).toBe("/football/opponents/7");
     expect(links.sport("football")).toBeNull();
-    expect(links.competition("football", 1)).toBeNull();
+    expect(links.competition("football", 1)).toBe("/football/competitions/1");
   });
 });
 

@@ -2,6 +2,7 @@
   "season": { "toc": { "on": true, "from": { "phone": 3, "computer": 3 } } },
   "opponent": { "toc": { "on": true, "from": { "phone": 3, "computer": 3 } } },
   "venue": { "toc": { "on": true, "from": { "phone": 3, "computer": 3 } } },
+  "competition": { "toc": { "on": true, "from": { "phone": 3, "computer": 3 } } },
   "cabinet": { "toc": { "on": true, "from": { "phone": 3, "computer": 3 } } },
   "songs": { "toc": { "on": true, "from": { "phone": 3, "computer": 3 } } }
 }

@@ -28,6 +28,7 @@ function game(over: Partial<GameDetail> = {}): GameDetail {
     wiki_page_name: "x",
     opponent_has_page: true,
     venue_page_id: null,
+    competition_page_id: null,
     previous: null,
     next: null,
     boxscore: null,

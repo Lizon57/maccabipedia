@@ -1,4 +1,5 @@
-"""Which seasons, players, coaches, clubs and venues have a page: decided here only."""
+"""Which seasons, players, coaches, clubs, venues and competitions have a page: decided here
+only."""
 
 from collections import defaultdict
 from collections.abc import Collection, Iterable, Mapping, Sequence
@@ -28,6 +29,7 @@ class SportPageSets:
     coaches: Collection[int]  # person IDs
     clubs: Collection[int]  # opponent pages (group IDs)
     venues: Collection[int]  # venue pages (group IDs)
+    competitions: Collection[int]  # competition pages (group IDs)
 
 
 def listed_seasons(
@@ -95,4 +97,15 @@ def venue_games(
         venue = None if game.venue_id is None else venues[game.venue_id]
         if venue is not None and venue.group_name != UNKNOWN:
             found[venue.group_id].append(game)
+    return dict(found)
+
+
+def competition_games(
+    official_games: Iterable[Game], competitions: Mapping[int, Competition]
+) -> dict[int, list[Game]]:
+    """The competitions that have a page, each with its games in the order given: by group ID, a
+    group of names with an official game. A title with no game at all gives no page."""
+    found: dict[int, list[Game]] = defaultdict(list)
+    for game in official_games:
+        found[competitions[game.competition_id].group_id].append(game)
     return dict(found)

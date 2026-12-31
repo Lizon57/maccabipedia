@@ -12,7 +12,7 @@ import { ListWait } from "@/components/ui/waiting/list-wait";
 import { FAIL_FILTERED_TEXT, FAIL_TEXT, PORTAL_NONE_TEXT, portalMoreText } from "@/lib/labels";
 import type { PortalModel } from "@/lib/portal/model";
 import styles from "./portal-view.module.css";
-import { RecordCard } from "./record-card";
+import { RecordCards } from "./record-card";
 
 const cardId = (id: number) => `card-${id}`;
 
@@ -62,11 +62,7 @@ export function PortalView({ model, children }: { model: PortalModel; children?:
                     {PORTAL_NONE_TEXT}
                   </p>
                 ) : (
-                  <ul className={styles.cards}>
-                    {cards.map(({ id, ...card }) => (
-                      <RecordCard key={id} id={cardId(id)} card={card} />
-                    ))}
-                  </ul>
+                  <RecordCards cards={cards} idOf={cardId} />
                 )}
                 {more !== null && (
                   <div className={styles.more}>

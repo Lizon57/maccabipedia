@@ -320,6 +320,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sports/{sport}/competitions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Competitions */
+        get: operations["list_competitions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sports/{sport}/competitions/{competition_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Competition */
+        get: operations["get_competition"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sports/{sport}/competitions/{competition_id}/games": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Competition Games */
+        get: operations["get_competition_games"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sports/{sport}/competitions/{competition_id}/leaders/{kind}/{stat}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Competition Leaders */
+        get: operations["get_competition_leaders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sports/{sport}/players": {
         parameters: {
             query?: never;
@@ -903,6 +971,66 @@ export interface components {
             /** Scarf */
             scarf: number;
         };
+        /** CompetitionList */
+        CompetitionList: {
+            sport: components["schemas"]["Sport"];
+            /**
+             * Competitions
+             * @description Most games first, then by name.
+             */
+            competitions: components["schemas"]["CompetitionRow"][];
+        };
+        /**
+         * CompetitionPage
+         * @description A competition under its latest name. Official games only.
+         */
+        CompetitionPage: {
+            sport: components["schemas"]["Sport"];
+            /**
+             * Id
+             * @description The competition's group ID.
+             */
+            id: number;
+            /** Name */
+            name: string;
+            /**
+             * Names
+             * @description The other names it was played under, the latest first; empty when it had one.
+             */
+            names: string[];
+            /**
+             * Cup
+             * @enum {string}
+             */
+            cup: "plate" | "state_cup" | "super_cup" | "international" | "other";
+            /**
+             * Seasons Count
+             * @description The length of `seasons`.
+             */
+            seasons_count: number;
+            /**
+             * Won
+             * @description Titles won; a second-tier league's are promotions.
+             */
+            won: number;
+            /**
+             * Runner Up
+             * @description Results that are exactly `גמר` or `מקום 2`: finals lost and second places.
+             */
+            runner_up: number;
+            /**
+             * Seasons
+             * @description Every season of it, newest first.
+             */
+            seasons: components["schemas"]["CompetitionSeason"][];
+            /** @description `competitions` is empty, `leaders` has `all` only; `memory` and `leaders` are null with 5 games or fewer. */
+            view: components["schemas"]["RecordView"];
+            /**
+             * Games
+             * @description The 10 newest official games, newest first; `view.record.games` is the total, and `GET /api/sports/{sport}/competitions/{id}/games` answers with all of them.
+             */
+            games: components["schemas"]["ListedGame"][];
+        };
         /** CompetitionRecord */
         CompetitionRecord: {
             /**
@@ -934,6 +1062,78 @@ export interface components {
              * @enum {string}
              */
             kind: "league" | "cup" | "international" | "other";
+        };
+        /**
+         * CompetitionRow
+         * @description A competition in the list. Official games only.
+         */
+        CompetitionRow: {
+            /**
+             * Id
+             * @description The competition's group ID.
+             */
+            id: number;
+            /**
+             * Name
+             * @description Its name in its latest game.
+             */
+            name: string;
+            /**
+             * Cup
+             * @description How a title of it is drawn.
+             * @enum {string}
+             */
+            cup: "plate" | "state_cup" | "super_cup" | "international" | "other";
+            /** International */
+            international: boolean;
+            record: components["schemas"]["Record"];
+            /**
+             * Seasons Count
+             * @description Seasons with a game or a result of it.
+             */
+            seasons_count: number;
+            /**
+             * Won
+             * @description Titles won; a second-tier league's are promotions.
+             */
+            won: number;
+            /**
+             * Runner Up
+             * @description Finals lost and second places.
+             */
+            runner_up: number;
+            first_season: components["schemas"]["SeasonRef"];
+            last_season: components["schemas"]["SeasonRef"];
+        };
+        /**
+         * CompetitionSeason
+         * @description One season of a competition, under all its names.
+         */
+        CompetitionSeason: {
+            season: components["schemas"]["SeasonRef"];
+            /**
+             * Name
+             * @description The competition's name that season: the result's, else the latest game's.
+             */
+            name: string;
+            /**
+             * Achievements
+             * @description The season page's entries with a result: two for a competition played twice in the season; empty when the result is unknown.
+             */
+            achievements: components["schemas"]["Achievement"][];
+            /**
+             * Games
+             * @description Official games; 0 when only the result is known.
+             */
+            games: number;
+            /** Wins */
+            wins: number;
+            /** Draws */
+            draws: number;
+            /** Losses */
+            losses: number;
+            /** @description The game the wiki marks as having won the season's title; null when the season was not won, no game is marked, or two editions were won. */
+            title_game: components["schemas"]["GameSummary"] | null;
         };
         /** CompetitionTotals */
         CompetitionTotals: {
@@ -1146,6 +1346,11 @@ export interface components {
              * @description `GET /api/sports/{sport}/venues/{id}` answers for it (T148): the place's group ID, not `venue.id`; null when the place has no page or is unknown.
              */
             venue_page_id: number | null;
+            /**
+             * Competition Page Id
+             * @description `GET /api/sports/{sport}/competitions/{id}` answers for it (T134): the competition's group ID, not `competition.id`; null when it has no page (unofficial).
+             */
+            competition_page_id: number | null;
             previous: components["schemas"]["GameLink"] | null;
             next: components["schemas"]["GameLink"] | null;
             /** @description Lineups, events and period scores. Sides may have no players: a known coach or period scores still show. Null when the game has nothing at all, or is awarded with no player rows. */
@@ -2241,6 +2446,13 @@ export interface components {
              * @description All games, official or not.
              */
             games: components["schemas"]["GameSummary"][];
+            /**
+             * Competition Pages
+             * @description `competition.id` of `games` -> the ID of the competition's page (T134); an unofficial competition is left out.
+             */
+            competition_pages: {
+                [key: string]: number;
+            };
             squad: components["schemas"]["Squad"];
             /**
              * Tables
@@ -2719,6 +2931,11 @@ export interface components {
              * @description IDs (group IDs) of the places that have a venue page, in order.
              */
             venues: number[];
+            /**
+             * Competitions
+             * @description IDs (group IDs) of the competitions that have a page, in order.
+             */
+            competitions: number[];
         };
         /** SportSummary */
         SportSummary: {
@@ -3818,6 +4035,135 @@ export interface operations {
             };
         };
     };
+    list_competitions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sport: components["schemas"]["Sport"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitionList"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_competition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sport: components["schemas"]["Sport"];
+                competition_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitionPage"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_competition_games: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sport: components["schemas"]["Sport"];
+                competition_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameList"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_competition_leaders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sport: components["schemas"]["Sport"];
+                competition_id: number;
+                kind: "all" | "league" | "cup" | "international";
+                stat: "appearances" | "goals" | "assists" | "yellow" | "points" | "rebounds" | "blocks" | "steals" | "turnovers" | "fouls";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaderFull"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     list_players: {
         parameters: {
             query?: never;
@@ -4153,4 +4499,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "ebad5e88ac055c912e6c342be9fb9da5b23dff086b243e3a1abd48ba518382d9";
+export const OPENAPI_SHA256 = "cd6433bd3f475d1373473a04153070adcfe16aa6278abaf6036b335e2eea75d3";

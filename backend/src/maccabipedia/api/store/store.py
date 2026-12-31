@@ -5,6 +5,7 @@ from pathlib import Path
 
 from maccabipedia.api.pages import (
     coach,
+    competition,
     game,
     opponent,
     player,
@@ -19,6 +20,7 @@ from maccabipedia.api.pages.coach import CoachRows
 from maccabipedia.api.parts.facts import SportFacts
 from maccabipedia.api.schemas.coach import CoachPage
 from maccabipedia.api.schemas.common import GameList
+from maccabipedia.api.schemas.competition import CompetitionList, CompetitionPage
 from maccabipedia.api.schemas.game import GameDetail
 from maccabipedia.api.schemas.leaders import LeaderFull, LeaderKindName
 from maccabipedia.api.schemas.opponent import OpponentList, OpponentPage
@@ -126,6 +128,23 @@ class Store:
     ) -> LeaderFull | None:
         rows = self.model.venue_rows(sport, venue_id)
         return None if rows is None else venue.build_leader_list(rows, kind, stat)
+
+    def competitions(self, sport: Sport) -> CompetitionList:
+        return competition.build_list(self.model.facts(sport), self.model.sport_competitions(sport))
+
+    def competition(self, sport: Sport, competition_id: int) -> CompetitionPage | None:
+        rows = self.model.competition_rows(sport, competition_id)
+        return None if rows is None else competition.build_competition(rows)
+
+    def competition_games(self, sport: Sport, competition_id: int) -> GameList | None:
+        rows = self.model.competition_rows(sport, competition_id)
+        return None if rows is None else competition.build_games(rows)
+
+    def competition_leaders(
+        self, sport: Sport, competition_id: int, kind: LeaderKindName, stat: LeaderStatName
+    ) -> LeaderFull | None:
+        rows = self.model.competition_rows(sport, competition_id)
+        return None if rows is None else competition.build_leader_list(rows, kind, stat)
 
     def player(self, player_id: int) -> PlayerPage | None:
         """A person with a page in two sports is shown in the last of them in `Sport` order."""

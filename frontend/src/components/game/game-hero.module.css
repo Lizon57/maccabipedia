@@ -200,3 +200,8 @@
     inline-size: 28px;
   }
 }
+
+/* The competition's name in the yellow line links: it keeps the line's colour (T134). */
+.competition {
+  --name-link-color: currentcolor;
+}

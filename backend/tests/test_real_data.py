@@ -29,6 +29,7 @@ from maccabipedia.api.store.store import Store, load_store
 from maccabipedia.cargo.config import SPORTS
 from maccabipedia.corrections.same_club import SAME_CLUB
 from maccabipedia.dataset.pages import site_pages
+from maccabipedia.domain import shelf as shelf_rules
 from maccabipedia.domain import titles
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import ITEM_KINDS, Item, SeasonTable, Team
@@ -559,6 +560,7 @@ def test_the_builds_addresses_are_exactly_the_apis(walk: Walk) -> None:
         served |= {f"{root}/games/{game}" for game in sport.games}
         served |= {f"{root}/opponents/{club}" for club in sport.opponents}
         served |= {f"{root}/venues/{place}" for place in sport.venues}
+        served |= {f"{root}/competitions/{each}" for each in sport.competitions}
     assert set(site_pages(repo_data_dir() / "static")) == served
 
 
@@ -1039,3 +1041,80 @@ def test_the_search_answers_fast_and_small(walk: Walk) -> None:
             )
             assert seconds < MAX_SEARCH_SECONDS, (each.value, name)
             assert characters < MAX_CHOICES_ANSWER, (each.value, name)
+
+
+# --- Competitions ----------------------------------------------------------------------------
+
+
+def test_every_listed_competition_adds_up_to_its_card_and_its_seasons(walk: Walk) -> None:
+    for entry in walk.store.pages().sports:
+        cards = {row.id: row for row in walk.store.competitions(entry.sport).competitions}
+        assert list(cards) and sorted(cards) == entry.competitions
+        for competition, card in cards.items():
+            page = walk.store.competition(entry.sport, competition)
+            every = walk.store.competition_games(entry.sport, competition)
+            where = f"{entry.sport.value} competition {competition}"
+            assert page is not None and every is not None, where
+            view, r = page.view, page.view.record
+            assert r == card.record, where
+            assert (page.won, page.runner_up) == (card.won, card.runner_up), where
+            assert r.wins + r.draws + r.losses + r.no_result == r.games == len(every.games), where
+            assert sum(s.games for s in page.seasons) == r.games, where
+            for season in page.seasons:
+                assert season.games >= season.wins + season.draws + season.losses, where
+                assert season.games or season.achievements, where
+            assert page.games == every.games[:FIRST_GAMES], where
+            assert (view.memory is None) == (r.games <= 5), where
+            assert view.leaders is None or r.games > 5, where
+            assert not view.competitions, where
+
+
+def test_a_competitions_titles_are_the_titles_pages(walk: Walk) -> None:
+    for order, sport in enumerate(walk.store.titles().sports):
+        facts = walk.store.model.facts(sport.sport)
+        refs = facts.refs
+        won: Counter[tuple[str, str]] = Counter()
+        promotions: Counter[tuple[str, str]] = Counter()
+        listed: set[int] = set()
+        for card in walk.store.competitions(sport.sport).competitions:
+            page = walk.store.competition(sport.sport, card.id)
+            assert page is not None
+            listed.add(page.id)
+            titled = [
+                (season.season, each)
+                for season in page.seasons
+                for each in season.achievements
+                if each.title is not None
+            ]
+            assert page.won == len(titled), f"{sport.sport.value} competition {page.id}"
+            for season_ref, each in titled:
+                label = each.edition or season_ref.label
+                if each.title == "promotion":
+                    promotions[(season_ref.slug, label)] += 1
+                    continue
+                competition = refs.competitions[each.competition.id]
+                won[(titles.group_key(competition, titles.CHAMPIONSHIP_NAME)[1], label)] += 1
+        # A title whose competition has no game has no page: the shelves have those too.
+        for win in wins_of(order, facts):
+            if win.competition.group_id in listed:
+                continue
+            if shelf_rules.won_kind(win.competition) is shelf_rules.TitleKind.PROMOTION:
+                promotions[(win.slug, win.label)] += 1
+            else:
+                key = titles.group_key(win.competition, titles.CHAMPIONSHIP_NAME)[1]
+                won[(key, win.label)] += 1
+        shelves = Counter((each.name, win.label) for each in sport.groups for win in each.wins)
+        assert won == shelves, sport.sport.value
+        assert promotions == Counter((w.slug, w.label) for w in sport.promotions), sport.sport.value
+
+
+def test_every_link_to_a_competition_is_to_a_listed_page(walk: Walk) -> None:
+    listed = {entry.sport: set(entry.competitions) for entry in walk.store.pages().sports}
+    for sport in Sport:
+        refs = walk.store.model.facts(sport).refs
+        for game in walk.details[sport]:
+            official = refs.competitions[game.competition.id].is_official
+            assert (game.competition_page_id is not None) == official, game.id
+            assert game.competition_page_id is None or game.competition_page_id in listed[sport]
+    for sport, season in walk.pages:
+        assert set(season.competition_pages.values()) <= listed[sport], season.season.label

@@ -47,6 +47,7 @@ function render(games: GameSummary[], noGames = false): string {
     },
     achievements: [],
     games,
+    competition_pages: {},
     squad: { coaches: [], staff: [], players: [], scorers_ranked: true, lineups_partial: false },
     leaders: null,
     numbers: null,

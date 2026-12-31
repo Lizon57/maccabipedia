@@ -45,6 +45,9 @@ class SportPages(Model):
     venues: list[int] = Field(
         description="IDs (group IDs) of the places that have a venue page, in order."
     )
+    competitions: list[int] = Field(
+        description="IDs (group IDs) of the competitions that have a page, in order."
+    )
 
 
 class PageList(Model):

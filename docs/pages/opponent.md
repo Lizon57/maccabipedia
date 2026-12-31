@@ -2,7 +2,7 @@
 
 The reader sees "us against them": a hero, a table of contents (T38's block; the sections of the chosen name), the collectibles, the record by competition and place, the games worth remembering and every game. Official games only, the yellow box included; one request, the rest on a press (`api.md`). The breadcrumb's "יריבות" opens its branch of the portal (`opponents.md`). Design A of four, chosen by the owner 2026-12-25 (D141, D142).
 
-- **One page per group of names** (D140): the address ID is the group's. A member ID that is not the group's is a 404, so a club never has two pages. The wiki's groups join different clubs (`הכח רמת גן` with `מכבי רמת עמידר`), so the **name toggle** ("כל השמות" first, then each name with its games) tells them apart; only a club with several names has one.
+- **One page per group of names** (D140): the address ID is the group's. A member ID that is not the group's is a 404, so a club never has two pages. The wiki's groups join different clubs (`הכח רמת גן` with `מכבי רמת עמידר`), so the **name toggle** ("כל השמות" first, then each name with its games) tells them apart; only a club with several names has one (the pills are `ui/toggle-row`, the competition page's switch too).
 - **The toggle changes** the box, facts, record table, memory games and games table; not the `<h1>` (the latest name), the country or the collectibles. The country is the only place line: the mockup's city was invented.
 - **Who has a page:** a group with an official game, not named `לא ידוע`. Friendlies-only is a 404. Names link here from the game hero (`opponent_has_page`, so a friendly has no dead link), the player page's opponent table and the portal's cards; season cards and adjacent games stay links to a game.
 - **Collectibles** (T66, D147): one tile per group, never one per item (a team can have 100+): כרזות, כרטיסים, תוכניות, צעיפים משחק, with the count. Numbers are real counts (T57, D168; `lib/collect.ts`): from 1 up, "(בקרוב)" at none, never 0, never invented (D142); the toggle changes none. No links yet (T69). The title bar total is the sum of the numbers shown, none when no tile has one. Tiles are short on purpose (the owner asked for 66% of the first height, then less): the drawing is sized by the tighter of the tile's height and width so it never reaches the name, and the word by the number is for screen readers only. 2x2 on phones, four in a row from 48rem, no sideways scroll. The drawings name no club, date or sport, so every sport has the same tiles; the number is outlined in the tile's ground colour because it lies over the drawing.
@@ -19,7 +19,7 @@ The reader sees "us against them": a hero, a table of contents (T38's block; the
 
 ## All games, "כל המשחקים" (T116)
 
-A shared block (`ui/games-list`), for the venue and coach pages and later the competition pages: a page brings only its columns. The record table, memory games, leaders and contents list are shared too (`ui/record-page`, `lib/record-page`).
+A shared block (`ui/games-list`), for the venue, coach and competition pages too: a page brings only its columns. The record table, memory games, leaders and contents list are shared too (`ui/record-page`, `lib/record-page`).
 
 - **Closed:** the 10 newest, the full number in the title, "הצג הכל" under them; 10 or fewer, no button.
 - **Open** is one way (D207): everything scrolls inside, the section as high as closed, open for the visit (Back asks nothing). While it loads or after a failure the 10 rows stay.

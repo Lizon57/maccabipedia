@@ -24,6 +24,7 @@ function toCrumb(item: BreadcrumbItem): CrumbItem {
     label: item.label,
     href: item.href,
     phoneHidden: item.kind === "competition",
+    plain: item.plain,
   };
 }
 
@@ -85,7 +86,12 @@ export function GameHero({ model, sport, topEnd }: Props) {
       sport={sport}
       labelledBy={TITLE_ID}
       crumbs={model.breadcrumb.map(toCrumb)}
-      accent={model.competitionLine}
+      accent={
+        <span className={styles.competition}>
+          <NameLink href={model.competition.href}>{model.competition.name}</NameLink>
+          {model.competition.rest}
+        </span>
+      }
       topEnd={topEnd}
       facts={
         <FactsList items={model.facts.map(toFact)} tone="navy" columns={{ phone: 3, wide: 5 }} />

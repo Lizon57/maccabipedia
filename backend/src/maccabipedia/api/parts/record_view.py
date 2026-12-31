@@ -8,7 +8,7 @@ from maccabipedia.api.parts import assemble, leaders
 from maccabipedia.api.parts.assemble import PLACE_ORDER, PLACES
 from maccabipedia.api.parts.facts import SportFacts
 from maccabipedia.api.schemas.common import GameSummary, PlaceName
-from maccabipedia.api.schemas.leaders import LeaderFull, LeaderKindName
+from maccabipedia.api.schemas.leaders import LeaderFull, LeaderKindName, Leaders
 from maccabipedia.api.schemas.record import (
     CompetitionRecord,
     MemoryGames,
@@ -40,10 +40,15 @@ def _best(
 
 
 def record_view(
-    facts: SportFacts, official_games: Sequence[Game], *, leaders_after: int = 0
+    facts: SportFacts,
+    official_games: Sequence[Game],
+    *,
+    leaders_after: int = 0,
+    one_competition: bool = False,
 ) -> RecordView:
     """``official_games``: oldest first, at least one. ``leaders_after``: no leaders with this many
-    games or fewer."""
+    games or fewer. ``one_competition``: the games are of one competition, so there are no records
+    by competition and the leaders are of `all` only."""
     refs, sport = facts.refs, facts.sport
     by_competition: dict[int, list[Game]] = defaultdict(list)
     by_place: dict[PlaceName, list[Game]] = defaultdict(list)
@@ -76,7 +81,7 @@ def record_view(
                 name=refs.competitions[latest(group).competition_id].name,
                 record=assemble.official_record(group, sport, refs),
             )
-            for group_id, group in ordered
+            for group_id, group in ([] if one_competition else ordered)
         ],
         places=[
             PlaceRecord(place=place, record=assemble.official_record(by_place[place], sport, refs))
@@ -85,11 +90,20 @@ def record_view(
         ],
         memory=memory,
         leaders=(
-            leaders.build_leaders(facts, official_games, named_only=False, top=LEADER_ROWS)
+            _leaders(facts, official_games, one_competition)
             if len(official_games) > leaders_after
             else None
         ),
     )
+
+
+def _leaders(facts: SportFacts, games: Sequence[Game], one_competition: bool) -> Leaders | None:
+    found = leaders.build_leaders(facts, games, named_only=False, top=LEADER_ROWS)
+    if found is None or not one_competition:
+        return found
+    kinds = [of_kind for of_kind in found.kinds if of_kind.kind == "all"]
+    listed = {row.person_id for of_kind in kinds for each in of_kind.lists for row in each.rows}
+    return Leaders(people=[each for each in found.people if each.id in listed], kinds=kinds)
 
 
 def full_list(

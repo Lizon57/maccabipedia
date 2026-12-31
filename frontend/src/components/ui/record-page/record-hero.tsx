@@ -25,8 +25,8 @@ function Pin() {
   );
 }
 
-/** The top of a page of one thing's games: the navy band with the games box, the name (the
- * `<h1>`), where it is, and the facts strip. */
+/** The top of a page of one thing's games: the navy band with the yellow box, the name (the
+ * `<h1>`), a line under it (where it is, or a competition's seasons) and the facts strip. */
 export function RecordHero({
   sport,
   titleId,
@@ -34,6 +34,7 @@ export function RecordHero({
   box,
   name,
   where,
+  pin = true,
   facts,
   children,
 }: {
@@ -45,6 +46,8 @@ export function RecordHero({
   name: string;
   /** The place line's parts; none: no line. */
   where: readonly string[];
+  /** The pin before the line: it says where. */
+  pin?: boolean;
   facts: ReactNode;
   /** Under the name's row. */
   children?: ReactNode;
@@ -65,7 +68,7 @@ export function RecordHero({
           </h1>
           {where.length > 0 && (
             <p className={styles.where}>
-              <Pin />
+              {pin && <Pin />}
               <span>
                 {where.map((part, i) => (
                   <Fragment key={part}>

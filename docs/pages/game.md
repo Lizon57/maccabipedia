@@ -2,6 +2,7 @@
 
 The reader sees a navy hero (breadcrumb, competition line, the two teams with their score boxes, the result in words, a strip of known facts), previous / next links, and under it the boxscore.
 
+- **The competition** in the hero's line and breadcrumb links to its page (`competition.md`); an unofficial one is plain text.
 - **Who is home:** Maccabi, unless `home_away` is away. With it null, Maccabi takes the home side and the facts strip leaves the game type out. There is no host / guest label, because home / away is in the facts strip (owner, 2026-12-20, D79).
 - **Who won:** from the API's `result` only, no rule re-derived in TS. The winner's score box is yellow, the other outlined; a 3:3 won on penalties fills Maccabi's.
 - **Previous / next is drawn twice**, one copy `display: none` per width, so the nav is announced once (D81). With no next game the lone previous link sits on the end side (owner, 2026-12-21); on a phone a lone link, either way, is one line over the whole row, on season pages too (D180).

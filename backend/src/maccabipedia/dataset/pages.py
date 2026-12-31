@@ -73,6 +73,9 @@ def site_pages(static: Path) -> dict[str, str]:
                 for venue in venues.values()
                 if venue.group_id == group_id
             )
+        for group_id, played in existence.competition_games(official, competitions).items():
+            name = competitions[played[-1].competition_id].name
+            found[f"/{sport.value}/competitions/{group_id}"] = f"competition {name}"
         titles = read_table(static, ACHIEVEMENTS, sport)
         for season in existence.listed_seasons(seasons.values(), games, titles, competitions):
             address = f"/{sport.value}/seasons/{season_slug(season.label)}"

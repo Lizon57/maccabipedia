@@ -36,7 +36,11 @@ def facts_of(sport: Sport = Sport.FOOTBALL, **given: Any) -> SportFacts:
         "profiles": {},
         "people": {},
         "pages": SportPageSets(
-            players=players, coaches=coaches, clubs=frozenset(), venues=frozenset()
+            players=players,
+            coaches=coaches,
+            clubs=frozenset(),
+            venues=frozenset(),
+            competitions=frozenset(),
         ),
         "seasons": (),
         "achievements": (),

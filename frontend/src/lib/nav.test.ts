@@ -148,6 +148,19 @@ describe("buildMenu", () => {
     ]);
   });
 
+  it("opens the competitions list from the name and a branch of it from a ball (T134)", () => {
+    const competitions = entry(buildMenu(), "מפעלים");
+    expect(competitions.href).toBe("/competitions");
+    expect(competitions.branches.map((ball) => ball.href)).toEqual([
+      "/competitions",
+      "/competitions?sport=basketball",
+      "/competitions?sport=volleyball",
+    ]);
+    for (const path of ["/competitions", "/volleyball/competitions/4"]) {
+      expect(sectionForPath(path), path).toBe("maccabi");
+    }
+  });
+
   it("opens the opponents portal from the name and a branch of it from a ball (T58)", () => {
     const opponents = entry(buildMenu(), "יריבות");
     expect(opponents.href).toBe("/opponents");
@@ -182,7 +195,16 @@ describe("buildMenu", () => {
     for (const panel of panels(menu)) {
       for (const e of panel.entries) {
         if (
-          ["עונות", "מתקנים", "יריבות", "שירים", "תארים", "שחקנים", "חיפוש משחק"].includes(e.label)
+          [
+            "עונות",
+            "מתקנים",
+            "מפעלים",
+            "יריבות",
+            "שירים",
+            "תארים",
+            "שחקנים",
+            "חיפוש משחק",
+          ].includes(e.label)
         )
           continue;
         expect(e.href, e.label).toBeNull();
@@ -302,6 +324,7 @@ describe("wayOnLinks (the 404)", () => {
         ["עונות", "/seasons"],
         ["יריבות", "/opponents"],
         ["מתקנים", "/venues"],
+        ["מפעלים", "/competitions"],
         ["שחקנים", "/players"],
         ["שירים", "/songs"],
         ["תארים", "/titles"],
@@ -314,7 +337,9 @@ describe("wayOnLinks (the 404)", () => {
   });
   it("has the portals alone when the seasons could not be had", () => {
     const rows = wayOnLinks(EMPTY).map((row) => row.map((link) => link.href));
-    expect(rows).toEqual([["/seasons", "/opponents", "/venues", "/players", "/songs", "/titles"]]);
+    expect(rows).toEqual([
+      ["/seasons", "/opponents", "/venues", "/competitions", "/players", "/songs", "/titles"],
+    ]);
   });
 });
 

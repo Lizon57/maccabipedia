@@ -8,6 +8,8 @@ import { anyAnswer, currentAnswer, isKeepable, type Keeping, keeping, kept } fro
 import { currentRequestId, REQUEST_ID_HEADER } from "./request-id";
 import type {
   CoachPage,
+  CompetitionList,
+  CompetitionPage,
   CurrentSquad,
   GameDetail,
   GameSearch,
@@ -175,6 +177,14 @@ export function getVenue(sport: Sport, id: number): Promise<VenuePage | null> {
   );
 }
 
+/** The sport and the ID must be validated by the caller (`parseSport`, `parseCompetitionId`). 404
+ * gives null: no such competition, one of another sport, or one with no official game (T134). */
+export function getCompetition(sport: Sport, id: number): Promise<CompetitionPage | null> {
+  return getJson<CompetitionPage>(
+    `/api/sports/${encodeURIComponent(sport)}/competitions/${encodeURIComponent(String(id))}`,
+  );
+}
+
 /** The game search (T13); `query` is `apiQuery`'s, never empty, so the answer is not kept. 404
  * gives null: a value the sport's games do not have. */
 export function searchGames(sport: Sport, query: string): Promise<GameSearch | null> {
@@ -203,6 +213,10 @@ export const getOpponents = (sport: Sport): Promise<OpponentList> =>
 /** Every place of the sport's official games, most games first (T146). */
 export const getVenues = (sport: Sport): Promise<VenueList> =>
   getAlways(`/api/sports/${encodeURIComponent(sport)}/venues`);
+
+/** Every competition of the sport with an official game, most games first (T134). */
+export const getCompetitions = (sport: Sport): Promise<CompetitionList> =>
+  getAlways(`/api/sports/${encodeURIComponent(sport)}/competitions`);
 
 /** The players portal's answers (T44), one a tab. The sport must be validated by the caller; the
  * API has every sport. */

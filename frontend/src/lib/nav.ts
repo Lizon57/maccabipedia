@@ -110,12 +110,20 @@ export function buildMenu(): MenuModel {
   const venuesOf = (branch: Branch): string | null =>
     branch === "handball" ? null : links.venues({ sport: branch });
 
+  const competitionsOf = (branch: Branch): string | null =>
+    branch === "handball" ? null : links.competitions({ sport: branch });
+
   const maccabi = panel("maccabi", "מכבי תל אביב", [
     { label: "ההיסטוריה", branches: "f" },
     { label: "עונות", branches: "fbv", href: links.sportsSeasons(), branchHref: seasonsOf },
     // The wiki has no basketball tab here; the owner wants all three (T146).
     { label: "מתקנים", branches: "fbv", href: links.venues(), branchHref: venuesOf },
-    { label: "מפעלים", branches: "fbv" },
+    {
+      label: "מפעלים",
+      branches: "fbv",
+      href: links.competitions(),
+      branchHref: competitionsOf,
+    },
     // The one item that is not the wiki's (the owner, T58).
     { label: "יריבות", branches: "fbv", href: links.opponents(), branchHref: opponentsOf },
     { label: "מדים", branches: "fbvh" },
@@ -194,6 +202,8 @@ const SECTION_PATHS: readonly (readonly [RegExp, SectionId])[] = [
   [new RegExp(`^/(venues|(${SPORTS.join("|")})/venues/[1-9]\\d*)$`), "maccabi"],
   // The opponents portal and an opponent page: /opponents, /<sport>/opponents/<id> (under the Maccabi heading).
   [new RegExp(`^/(opponents|(${SPORTS.join("|")})/opponents/[1-9]\\d*)$`), "maccabi"],
+  // The competitions list and a competition page: /competitions, /<sport>/competitions/<id>.
+  [new RegExp(`^/(competitions|(${SPORTS.join("|")})/competitions/[1-9]\\d*)$`), "maccabi"],
   // The players portal and a player page: /players, /players/<id>.
   [/^\/players(\/[1-9]\d*)?$/, "people"],
   // A coach page: /coaches/<id>.
@@ -224,6 +234,7 @@ export function wayOnLinks(latest: LatestSeasons): PageLink[][] {
     { href: paths.sportsSeasons(), label: "עונות" },
     { href: paths.opponents(), label: "יריבות" },
     { href: paths.venues(), label: "מתקנים" },
+    { href: paths.competitions(), label: "מפעלים" },
     { href: paths.players(), label: "שחקנים" },
     { href: paths.songs(), label: "שירים" },
     { href: paths.titles(), label: "תארים" },

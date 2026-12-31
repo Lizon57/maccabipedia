@@ -3,7 +3,7 @@
 import type { GameDetail } from "../api/types";
 import { formatNumber, hebrewDate, hebrewFullDate } from "../format";
 import { GAME_TITLE_LABEL, homeAwayLabel, MACCABI_NAME, resultText, SPORT_LABEL } from "../labels";
-import { links, opponentHref, venueHref } from "../routes";
+import { competitionHref, links, opponentHref, venueHref } from "../routes";
 
 export type HeroSide = {
   name: string;
@@ -16,7 +16,13 @@ export type HeroSide = {
 };
 
 export type BreadcrumbKind = "sport" | "season" | "competition";
-export type BreadcrumbItem = { kind: BreadcrumbKind; label: string; href: string | null };
+/** `plain`: the step has no page at all, so it is not "(בקרוב)". */
+export type BreadcrumbItem = {
+  kind: BreadcrumbKind;
+  label: string;
+  href: string | null;
+  plain?: boolean;
+};
 
 export type GameHeroModel = {
   home: HeroSide;
@@ -26,7 +32,8 @@ export type GameHeroModel = {
   note: string | null;
   /** Either score has three digits (basketball): smaller digits. */
   longScore: boolean;
-  competitionLine: string;
+  /** The line's first words and the competition's page; null when it has none (unofficial). */
+  competition: { name: string; rest: string; href: string | null };
   /** Sport, season, competition: `href` null while the page is not built (muted "(בקרוב)"). */
   breadcrumb: BreadcrumbItem[];
   h1: string;
@@ -72,6 +79,7 @@ export function gameHeroModel(game: GameDetail): GameHeroModel {
   const named = (side: HeroSide) =>
     side.score === null ? side.name : `${side.name} ${side.score}`;
   const titleSuffix = title === null ? "" : ` · ${title}`;
+  const competitionPage = competitionHref(game.sport, game.competition_page_id);
 
   return {
     home,
@@ -79,7 +87,11 @@ export function gameHeroModel(game: GameDetail): GameHeroModel {
     resultText: result,
     note: game.penalties !== null ? PENALTIES_NOTE : null,
     longScore: (game.score?.maccabi ?? 0) >= 100 || (game.score?.opponent ?? 0) >= 100,
-    competitionLine: game.fixture ? `${competition} · ${game.fixture}` : competition,
+    competition: {
+      name: competition,
+      rest: game.fixture ? ` · ${game.fixture}` : "",
+      href: competitionPage,
+    },
     breadcrumb: [
       { kind: "sport", label: SPORT_LABEL[game.sport], href: links.sport(game.sport) },
       {
@@ -90,7 +102,8 @@ export function gameHeroModel(game: GameDetail): GameHeroModel {
       {
         kind: "competition",
         label: competition,
-        href: links.competition(game.sport, game.competition.id),
+        href: competitionPage,
+        ...(competitionPage === null && { plain: true }),
       },
     ],
     h1: `${named(home)}, ${named(away)} · ${result}${titleSuffix} · ${competition}${fixtureSuffix}`,

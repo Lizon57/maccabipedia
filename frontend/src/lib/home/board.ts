@@ -33,8 +33,10 @@ type Line = {
   | { group: "portals"; href: string }
 );
 
-const perSport = (pages: PageSet, list: "seasons" | "games" | "opponents" | "venues"): number =>
-  [...pages.sports.values()].reduce((sum, sport) => sum + sport[list].size, 0);
+const perSport = (
+  pages: PageSet,
+  list: "seasons" | "games" | "opponents" | "venues" | "competitions",
+): number => [...pages.sports.values()].reduce((sum, sport) => sum + sport[list].size, 0);
 
 /** Every kind of page, in the board's order; null: not built yet. A new kind with no line here fails
  * the type check, and a built one that is still null fails `board.test.ts`. */
@@ -87,6 +89,14 @@ export const BOARD: Readonly<Record<Exclude<PageKind, "home">, Line | null>> = {
     random: "venue",
     count: (pages) => perSport(pages, "venues"),
   },
+  competition: {
+    group: "pages",
+    label: "עמוד מפעל",
+    icon: "titles",
+    has: [],
+    random: "competition",
+    count: (pages) => perSport(pages, "competitions"),
+  },
   song: {
     group: "pages",
     label: "עמוד שיר",
@@ -132,6 +142,13 @@ export const BOARD: Readonly<Record<Exclude<PageKind, "home">, Line | null>> = {
     has: ["filter"],
     href: paths.venues(),
   },
+  competitions: {
+    group: "portals",
+    label: "מפעלים",
+    icon: "titles",
+    has: [],
+    href: paths.competitions(),
+  },
   songs: { group: "portals", label: "שירים", icon: "song", has: ["filter"], href: paths.songs() },
   titles: { group: "portals", label: "תארים", icon: "titles", has: [], href: paths.titles() },
   gamesSearch: {
@@ -142,7 +159,6 @@ export const BOARD: Readonly<Record<Exclude<PageKind, "home">, Line | null>> = {
     href: paths.gamesSearch(),
   },
   sport: null,
-  competition: null,
 };
 
 export type BoardMark = { feature: Feature; label: string; has: boolean };

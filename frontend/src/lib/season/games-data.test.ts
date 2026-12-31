@@ -32,7 +32,7 @@ function roundTrip(over: Partial<GameSummary>, sport: "football" | "basketball" 
     {
       kind: "league",
       label: "ליגה",
-      groups: [{ competitionId: 1, name: "ליגת העל", count: 1, cards: [model] }],
+      groups: [{ competitionId: 1, href: null, name: "ליגת העל", count: 1, cards: [model] }],
     },
   ];
   const [row] = packGames(kinds, (count) => `${count}`)[0]?.groups[0]?.cards ?? [];

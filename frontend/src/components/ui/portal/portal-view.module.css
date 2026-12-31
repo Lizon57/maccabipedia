@@ -6,15 +6,6 @@
   padding-block: var(--space-4) var(--space-7);
 }
 
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr));
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .more {
   display: grid;
   justify-items: center;
@@ -30,12 +21,8 @@
   text-align: center;
 }
 
-/* No card is cut between two sheets, and the room under the page could be a blank one. */
+/* The room under the page could be a blank sheet. */
 @media print {
-  .cards > li {
-    break-inside: avoid;
-  }
-
   .page {
     padding-block-end: 0;
   }

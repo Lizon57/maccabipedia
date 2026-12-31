@@ -1,4 +1,13 @@
-/* A card of a list (T58): the name and the number of games over the bar of results. */
+/* The cards of a list (T58): the name and the number of games over the bar of results. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .card {
   composes: card frame from "../press.module.css";
   --result-bar-size: 10px; /* px-ok: a drawn size */
@@ -75,4 +84,32 @@
 /* A number stays with its word. */
 .part {
   white-space: nowrap;
+}
+
+.honours {
+  display: flex;
+  grid-column: 1 / -1;
+  align-self: start;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-1);
+  margin: var(--space-1) 0 0;
+  color: var(--color-fg-muted);
+  font-size: var(--text-small);
+}
+
+.honours b {
+  color: var(--color-fg-strong);
+}
+
+.cup {
+  --cup-size: 28px; /* px-ok: a drawn size */
+  --cup-shadow-x: 1px;
+}
+
+/* No card is cut between two sheets. */
+@media print {
+  .cards > li {
+    break-inside: avoid;
+  }
 }

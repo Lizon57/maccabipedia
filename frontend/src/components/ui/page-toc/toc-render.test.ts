@@ -15,7 +15,7 @@ function kind(kindName: CompetitionKind, label: string, count: number): KindTab 
   return {
     kind: kindName,
     label,
-    groups: [{ competitionId: 1, name: "מסגרת", count, cards: [] }],
+    groups: [{ competitionId: 1, href: null, name: "מסגרת", count, cards: [] }],
   };
 }
 

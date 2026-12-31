@@ -1295,6 +1295,221 @@
         }
       }
     },
+    "/api/sports/{sport}/competitions": {
+      "get": {
+        "summary": "List Competitions",
+        "operationId": "list_competitions",
+        "parameters": [
+          {
+            "name": "sport",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Sport"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompetitionList"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/sports/{sport}/competitions/{competition_id}": {
+      "get": {
+        "summary": "Get Competition",
+        "operationId": "get_competition",
+        "parameters": [
+          {
+            "name": "sport",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Sport"
+            }
+          },
+          {
+            "name": "competition_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Competition Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompetitionPage"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/sports/{sport}/competitions/{competition_id}/games": {
+      "get": {
+        "summary": "Get Competition Games",
+        "operationId": "get_competition_games",
+        "parameters": [
+          {
+            "name": "sport",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Sport"
+            }
+          },
+          {
+            "name": "competition_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Competition Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameList"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/sports/{sport}/competitions/{competition_id}/leaders/{kind}/{stat}": {
+      "get": {
+        "summary": "Get Competition Leaders",
+        "operationId": "get_competition_leaders",
+        "parameters": [
+          {
+            "name": "sport",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Sport"
+            }
+          },
+          {
+            "name": "competition_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Competition Id"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "all",
+                "league",
+                "cup",
+                "international"
+              ],
+              "type": "string",
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "stat",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "appearances",
+                "goals",
+                "assists",
+                "yellow",
+                "points",
+                "rebounds",
+                "blocks",
+                "steals",
+                "turnovers",
+                "fouls"
+              ],
+              "type": "string",
+              "title": "Stat"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaderFull"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/sports/{sport}/players": {
       "get": {
         "summary": "List Players",
@@ -2840,6 +3055,115 @@
         "title": "Collectibles",
         "description": "How many collectibles (T57), per kind: a ticket, poster or scarf is one file, a programme is\none booklet. 0 means none known: the page shows \"(בקרוב)\", never 0."
       },
+      "CompetitionList": {
+        "properties": {
+          "sport": {
+            "$ref": "#/components/schemas/Sport"
+          },
+          "competitions": {
+            "items": {
+              "$ref": "#/components/schemas/CompetitionRow"
+            },
+            "type": "array",
+            "title": "Competitions",
+            "description": "Most games first, then by name."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sport",
+          "competitions"
+        ],
+        "title": "CompetitionList"
+      },
+      "CompetitionPage": {
+        "properties": {
+          "sport": {
+            "$ref": "#/components/schemas/Sport"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "The competition's group ID."
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "names": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Names",
+            "description": "The other names it was played under, the latest first; empty when it had one."
+          },
+          "cup": {
+            "type": "string",
+            "enum": [
+              "plate",
+              "state_cup",
+              "super_cup",
+              "international",
+              "other"
+            ],
+            "title": "Cup"
+          },
+          "seasons_count": {
+            "type": "integer",
+            "title": "Seasons Count",
+            "description": "The length of `seasons`."
+          },
+          "won": {
+            "type": "integer",
+            "title": "Won",
+            "description": "Titles won; a second-tier league's are promotions."
+          },
+          "runner_up": {
+            "type": "integer",
+            "title": "Runner Up",
+            "description": "Results that are exactly `גמר` or `מקום 2`: finals lost and second places."
+          },
+          "seasons": {
+            "items": {
+              "$ref": "#/components/schemas/CompetitionSeason"
+            },
+            "type": "array",
+            "title": "Seasons",
+            "description": "Every season of it, newest first."
+          },
+          "view": {
+            "$ref": "#/components/schemas/RecordView",
+            "description": "`competitions` is empty, `leaders` has `all` only; `memory` and `leaders` are null with 5 games or fewer."
+          },
+          "games": {
+            "items": {
+              "$ref": "#/components/schemas/ListedGame"
+            },
+            "type": "array",
+            "title": "Games",
+            "description": "The 10 newest official games, newest first; `view.record.games` is the total, and `GET /api/sports/{sport}/competitions/{id}/games` answers with all of them."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sport",
+          "id",
+          "name",
+          "names",
+          "cup",
+          "seasons_count",
+          "won",
+          "runner_up",
+          "seasons",
+          "view",
+          "games"
+        ],
+        "title": "CompetitionPage",
+        "description": "A competition under its latest name. Official games only."
+      },
       "CompetitionRecord": {
         "properties": {
           "id": {
@@ -2901,6 +3225,138 @@
           "kind"
         ],
         "title": "CompetitionRef"
+      },
+      "CompetitionRow": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "The competition's group ID."
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Its name in its latest game."
+          },
+          "cup": {
+            "type": "string",
+            "enum": [
+              "plate",
+              "state_cup",
+              "super_cup",
+              "international",
+              "other"
+            ],
+            "title": "Cup",
+            "description": "How a title of it is drawn."
+          },
+          "international": {
+            "type": "boolean",
+            "title": "International"
+          },
+          "record": {
+            "$ref": "#/components/schemas/Record"
+          },
+          "seasons_count": {
+            "type": "integer",
+            "title": "Seasons Count",
+            "description": "Seasons with a game or a result of it."
+          },
+          "won": {
+            "type": "integer",
+            "title": "Won",
+            "description": "Titles won; a second-tier league's are promotions."
+          },
+          "runner_up": {
+            "type": "integer",
+            "title": "Runner Up",
+            "description": "Finals lost and second places."
+          },
+          "first_season": {
+            "$ref": "#/components/schemas/SeasonRef"
+          },
+          "last_season": {
+            "$ref": "#/components/schemas/SeasonRef"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "cup",
+          "international",
+          "record",
+          "seasons_count",
+          "won",
+          "runner_up",
+          "first_season",
+          "last_season"
+        ],
+        "title": "CompetitionRow",
+        "description": "A competition in the list. Official games only."
+      },
+      "CompetitionSeason": {
+        "properties": {
+          "season": {
+            "$ref": "#/components/schemas/SeasonRef"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "The competition's name that season: the result's, else the latest game's."
+          },
+          "achievements": {
+            "items": {
+              "$ref": "#/components/schemas/Achievement"
+            },
+            "type": "array",
+            "title": "Achievements",
+            "description": "The season page's entries with a result: two for a competition played twice in the season; empty when the result is unknown."
+          },
+          "games": {
+            "type": "integer",
+            "title": "Games",
+            "description": "Official games; 0 when only the result is known."
+          },
+          "wins": {
+            "type": "integer",
+            "title": "Wins"
+          },
+          "draws": {
+            "type": "integer",
+            "title": "Draws"
+          },
+          "losses": {
+            "type": "integer",
+            "title": "Losses"
+          },
+          "title_game": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GameSummary"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The game the wiki marks as having won the season's title; null when the season was not won, no game is marked, or two editions were won."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "season",
+          "name",
+          "achievements",
+          "games",
+          "wins",
+          "draws",
+          "losses",
+          "title_game"
+        ],
+        "title": "CompetitionSeason",
+        "description": "One season of a competition, under all its names."
       },
       "CompetitionTotals": {
         "properties": {
@@ -3462,6 +3918,18 @@
             "title": "Venue Page Id",
             "description": "`GET /api/sports/{sport}/venues/{id}` answers for it (T148): the place's group ID, not `venue.id`; null when the place has no page or is unknown."
           },
+          "competition_page_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Competition Page Id",
+            "description": "`GET /api/sports/{sport}/competitions/{id}` answers for it (T134): the competition's group ID, not `competition.id`; null when it has no page (unofficial)."
+          },
           "previous": {
             "anyOf": [
               {
@@ -3518,6 +3986,7 @@
           "wiki_page_name",
           "opponent_has_page",
           "venue_page_id",
+          "competition_page_id",
           "previous",
           "next",
           "boxscore"
@@ -6106,6 +6575,14 @@
             "title": "Games",
             "description": "All games, official or not."
           },
+          "competition_pages": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Competition Pages",
+            "description": "`competition.id` of `games` -> the ID of the competition's page (T134); an unofficial competition is left out."
+          },
           "squad": {
             "$ref": "#/components/schemas/Squad"
           },
@@ -6187,6 +6664,7 @@
           "record",
           "achievements",
           "games",
+          "competition_pages",
           "squad",
           "tables",
           "leaders",
@@ -7382,6 +7860,14 @@
             "type": "array",
             "title": "Venues",
             "description": "IDs (group IDs) of the places that have a venue page, in order."
+          },
+          "competitions": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Competitions",
+            "description": "IDs (group IDs) of the competitions that have a page, in order."
           }
         },
         "additionalProperties": false,
@@ -7391,7 +7877,8 @@
           "seasons",
           "games",
           "opponents",
-          "venues"
+          "venues",
+          "competitions"
         ],
         "title": "SportPages"
       },
