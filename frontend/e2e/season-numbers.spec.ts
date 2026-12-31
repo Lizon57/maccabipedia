@@ -9,6 +9,17 @@ const SECTION = 'section[aria-labelledby="numbers-heading"]';
 const tab = (page: Page, name: string) =>
   page.getByRole("tablist", { name: "מסגרות המספרים" }).getByRole("tab", { name });
 const panel = (page: Page) => page.locator(`${SECTION} [role="tabpanel"]:not([hidden])`);
+/** Waits until a chosen tab's panel has come to rest (it rises into place, T156): two places read one
+ * after the other while it moves are pixels apart. */
+const atRest = (page: Page) =>
+  panel(page).evaluate(async (element) => {
+    const moving = document.getAnimations().filter(({ effect }) => {
+      const target = effect instanceof KeyframeEffect ? effect.target : null;
+      const near = target?.contains(element) || element.contains(target);
+      return near && effect?.getComputedTiming().endTime !== Infinity;
+    });
+    await Promise.allSettled(moving.map(({ finished }) => finished));
+  });
 /** How far a bar's mark is from the bar's middle (px). */
 const markOffCentre = (split: Locator) =>
   split.evaluate((element) => {
@@ -95,6 +106,7 @@ test.describe("the season numbers", () => {
   }) => {
     await open(page, SAMPLE.double);
     await tab(page, "גביע").click();
+    await atRest(page);
     const card = panel(page).locator("h3", { hasText: "מאזן" }).locator("xpath=../..");
     const box = panel(page).locator("ul", { hasText: "צהובים" });
     const goals = panel(page).getByText("שערים", { exact: true });

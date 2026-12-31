@@ -1,9 +1,0 @@
-/* A cup in the legend's window: no shadow, which at this size only blurs the drawing. */
-.sign {
-  --cup-size: 34px; /* px-ok: a drawn size */
-  --cup-filter: none;
-  display: grid;
-  place-items: center;
-  inline-size: 44px;
-  block-size: 44px;
-}

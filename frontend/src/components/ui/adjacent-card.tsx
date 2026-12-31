@@ -3,18 +3,16 @@ import { SiteLink } from "@/components/ui/links/site-link";
 import { cx } from "@/lib/cx";
 import styles from "./adjacent-card.module.css";
 
-/** What one previous / next link shows, in both forms. The direction word is not here: the
- * nav adds it. */
+/** What one previous / next link shows, in both forms. */
 export type AdjacentItem = {
   href: string;
-  /** Hero form, line 1, next to the direction word (a date); null for the word alone. */
-  heroMeta: ReactNode | null;
+  /** Line 1, beside the arrow (a date), in place of the direction word, which is then only heard;
+   * null shows the word. */
+  meta: ReactNode | null;
   /** Hero form, line 2 (bold). */
   heroTitle: ReactNode;
   /** Row form, line 2 (bold). */
   rowTitle: ReactNode;
-  /** Row form, line 2, muted after the title (a date); null for none. */
-  rowMeta: ReactNode | null;
 };
 
 type Props = {
@@ -30,55 +28,24 @@ type Props = {
  * to. Arrows are decoration. */
 export function AdjacentCard({ variant, direction, word, item }: Props) {
   const arrow = <span aria-hidden="true">{direction === "previous" ? "→ " : " ←"}</span>;
-  const directionText =
-    direction === "previous" ? (
-      <>
-        {arrow}
-        {word}
-      </>
+  const text =
+    item.meta === null ? (
+      word
     ) : (
       <>
-        {word}
-        {arrow}
+        <span className="sr-only">{word} </span>
+        {item.meta}
       </>
     );
   const classes = cx(styles.card, styles[variant], direction === "next" ? styles.next : "");
-  const body =
-    variant === "hero" ? (
-      <>
-        <span className={styles.meta}>
-          {item.heroMeta === null ? (
-            directionText
-          ) : direction === "previous" ? (
-            <>
-              {directionText} · {item.heroMeta}
-            </>
-          ) : (
-            <>
-              {item.heroMeta} · {directionText}
-            </>
-          )}
-        </span>
-        <span className={styles.name}>{item.heroTitle}</span>
-      </>
-    ) : (
-      <>
-        <span className={styles.meta}>{directionText}</span>
-        <span className={styles.line}>
-          <span className={styles.name}>{item.rowTitle}</span>
-          {item.rowMeta !== null && (
-            <>
-              {" "}
-              {/* The dot before it is the CSS's: none when the date wraps to its own line. */}
-              <span className={styles.date}>{item.rowMeta}</span>
-            </>
-          )}
-        </span>
-      </>
-    );
   return (
     <SiteLink href={item.href} className={classes}>
-      {body}
+      <span className={styles.meta}>
+        {direction === "previous" ? arrow : null}
+        {text}
+        {direction === "next" ? arrow : null}
+      </span>
+      <span className={styles.name}>{variant === "hero" ? item.heroTitle : item.rowTitle}</span>
     </SiteLink>
   );
 }

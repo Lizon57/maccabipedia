@@ -31,21 +31,21 @@ test.describe("the scroll hint", () => {
   test("follows a resize and a tab change, measured when the page has drawn", async ({
     browser,
   }) => {
-    const { page, close } = await onScreen(browser, 390);
+    const { page, close } = await onScreen(browser, 768);
     try {
-      await open(page, await SAMPLE.threeDigitGame());
-      const region = page.getByRole("region", { name: /^סטטיסטיקה מכבי/ });
+      await open(page, await PLAYER());
+      const region = page.locator(SEASON_VIEW);
       const hint = region.locator("xpath=preceding-sibling::p");
       // The hint is shown in the server markup: only the measuring hides it.
       await expect(region).toHaveAttribute("data-fits", "");
       await expect(hint).toBeHidden();
-      await page.setViewportSize({ width: 768, height: 900 });
-      await expect(hint).toBeVisible();
       await page.setViewportSize(PHONE);
+      await expect(hint).toBeVisible();
+      await page.setViewportSize({ width: 768, height: 900 });
       await expect(hint).toBeHidden();
-      // The other team's table was hidden while the page loaded: it is measured when it opens.
-      await page.getByRole("tab").nth(1).click();
-      const other = page.getByRole("region", { name: /^סטטיסטיקה (?!מכבי)\S/ });
+      // Another view's table was hidden while the page loaded: it is measured when it opens.
+      await page.getByRole("tab", { name: "לפי יריבה" }).click();
+      const other = page.locator('section[aria-label="לפי יריבה"]');
       await expect(other).toHaveAttribute("data-fits", "");
       await expect(other.locator("xpath=preceding-sibling::p")).toBeHidden();
     } finally {
@@ -64,19 +64,6 @@ test.describe("the scroll hint", () => {
       await expect(hint).toBeVisible();
       await page.emulateMedia({ media: "print" });
       await expect(hint).toBeHidden();
-    } finally {
-      await close();
-    }
-  });
-
-  test("hides once a table fits, though the window is narrow", async ({ browser }) => {
-    // The basketball table keeps no minimum width on a phone: it fits its box there.
-    const { page, close } = await onScreen(browser, 390);
-    try {
-      await open(page, await SAMPLE.threeDigitGame());
-      const region = page.getByRole("region", { name: /^סטטיסטיקה מכבי/ });
-      expect(await region.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
-      await expect(region.locator("xpath=preceding-sibling::p")).toBeHidden();
     } finally {
       await close();
     }

@@ -64,9 +64,16 @@ describe("basketball statistics", () => {
     expect(opp?.rows[2]).toMatchObject({ placeholder: true });
   });
 
-  it("drops the columns the wiki never recorded", () => {
-    const columns = buildBasketball(basketballWithoutAssists())?.columns.map((c) => c.key);
-    expect(columns).toEqual(["minutes", "points", "two", "ft", "rebounds", "fouls"]);
+  it("keeps a column nobody recorded, as – in every row and in the total", () => {
+    const game = buildBasketball(basketballWithoutAssists());
+    expect(game?.columns).toEqual(model?.columns);
+    for (const key of ["three", "assists", "steals", "blocks", "turnovers"]) {
+      const at = game?.columns.findIndex((c) => c.key === key) ?? -1;
+      for (const side of game?.sides ?? []) {
+        const cells = [...side.rows.map((r) => r.cells[at]), side.totals[at]];
+        expect(cells.map((c) => c?.text)).toEqual(cells.map(() => "–"));
+      }
+    }
   });
 
   it("hides the number column of a team with no numbers", () => {

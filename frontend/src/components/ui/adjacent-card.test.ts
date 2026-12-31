@@ -3,18 +3,22 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AdjacentCard } from "./adjacent-card";
 
-describe("AdjacentCard on a phone", () => {
-  it("writes no dot: the CSS draws it, only beside the name", () => {
-    const item = {
-      href: "/volleyball/games/1",
-      heroMeta: null,
-      heroTitle: "הפועל",
-      rowTitle: "הפועל",
-      rowMeta: "01.02.2024",
-    };
-    const out = renderToStaticMarkup(
-      createElement(AdjacentCard, { variant: "row", direction: "next", word: "הבא", item }),
+describe("AdjacentCard", () => {
+  const card = (meta: string | null) =>
+    renderToStaticMarkup(
+      createElement(AdjacentCard, {
+        variant: "row",
+        direction: "next",
+        word: "הבא",
+        item: { href: "/volleyball/games/1", meta, heroTitle: "הפועל", rowTitle: "הפועל" },
+      }),
     );
-    expect(out).toMatch(/<\/span> <span class="[^"]*date[^"]*">01\.02\.2024<\/span>/);
+
+  it("with a date shows the date alone, and still says the direction to a screen reader", () => {
+    expect(card("01.02.2024")).toContain('<span class="sr-only">הבא </span>01.02.2024');
+  });
+
+  it("with no date shows the word", () => {
+    expect(card(null)).toContain(">הבא<");
   });
 });

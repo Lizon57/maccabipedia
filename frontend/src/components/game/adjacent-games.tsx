@@ -16,13 +16,11 @@ type Props = {
 function toItem(sport: Sport, game: GameLink) {
   const href = links.game(sport, game.id);
   if (href === null) return null;
-  const date = <bdi dir="ltr">{shortDate(game.played_on)}</bdi>;
   return {
     href,
-    heroMeta: date,
+    meta: <bdi dir="ltr">{shortDate(game.played_on)}</bdi>,
     heroTitle: game.opponent.name,
     rowTitle: game.opponent.name,
-    rowMeta: date,
   };
 }
 

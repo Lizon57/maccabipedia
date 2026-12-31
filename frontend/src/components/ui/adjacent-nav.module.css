@@ -27,7 +27,8 @@
   padding-block-start: var(--space-3);
 }
 
-/* A lone link, previous or next, takes the whole row, its text in one line at its own side. */
+/* A lone link, previous or next, takes the whole row, its text in one line at its own side and
+   its arrow at the card's edge (the owner): the next one's line 1, which ends with it, goes last. */
 .row > :only-child {
   --adjacent-flow: row wrap;
   --adjacent-gap: 0 var(--space-2);
@@ -38,6 +39,7 @@
 
 .row > .next:only-child {
   --adjacent-justify: flex-end;
+  --adjacent-meta-order: 1;
 }
 
 .row > .previous-alone {

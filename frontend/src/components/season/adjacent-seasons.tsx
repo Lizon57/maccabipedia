@@ -19,10 +19,9 @@ function toItem(sport: Sport, season: SeasonRef): AdjacentItem | null {
   const label = <bdi dir="ltr">{season.label}</bdi>;
   return {
     href,
-    heroMeta: null,
+    meta: null,
     heroTitle: label,
     rowTitle: <>עונת {label}</>,
-    rowMeta: null,
   };
 }
 

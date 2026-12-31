@@ -5,7 +5,7 @@ The reader sees a navy hero (breadcrumb, competition line, the two teams with th
 - **The competition** in the hero's line and breadcrumb links to its page (`competition.md`); an unofficial one is plain text.
 - **Who is home:** Maccabi, unless `home_away` is away. With it null, Maccabi takes the home side and the facts strip leaves the game type out. There is no host / guest label, because home / away is in the facts strip (owner, 2026-12-20, D79).
 - **Who won:** from the API's `result` only, no rule re-derived in TS. The winner's score box is yellow, the other outlined; a 3:3 won on penalties fills Maccabi's.
-- **Previous / next is drawn twice**, one copy `display: none` per width, so the nav is announced once (D81). With no next game the lone previous link sits on the end side (owner, 2026-12-21); on a phone a lone link, either way, is one line over the whole row, on season pages too (D180).
+- **Previous / next is drawn twice**, one copy `display: none` per width, so the nav is announced once (D81). It shows an arrow, the date and the opponent; the words "הקודם" / "הבא" are only heard, and the arrow is always at the card's outer edge (the owner, 2026-12-31). With no next game the lone previous link sits on the end side (owner, 2026-12-21); on a phone a lone link, either way, is one line over the whole row, on season pages too (D180).
 - **Title badge (D106):** a game with `title` set shows a yellow pill under Maccabi's name, on whichever side Maccabi is, and the words join the `<h1>`. Never read from the result: a lost title game has it.
 
 ## Boxscore (D94-D99)
@@ -17,7 +17,7 @@ Built in `lib/game/model.ts`, drawn by `components/game/boxscore.tsx`. The team 
 - **Unknown minutes:** events sit in a `*` end zone after the last mark, in the wiki's order, with no fill (the wiki lists events by player, not time). A goal without a minute makes the whole bar gray with no lead colours and no chips; no goal or card with a minute, no timeline.
 - **Every event is a button opening a small card** (minute, score, a row per player with a word), not a `title` tooltip: touch has no hover (D122). Extra time is a minute above 100 (no flag, D96).
 - **Red card:** the one red in the site (D98). A second yellow is a yellow and a red icon side by side.
-- **Sort orders are the owner's designs (D99):** football goalkeeper, then number, substitutes by minute on; basketball starters, then minutes, points, number; volleyball points, then number. The wiki's order breaks ties. A team with no known number has no number column.
+- **Sort orders are the owner's designs (D99):** football goalkeeper, then number, substitutes by minute on; basketball starters, then minutes, points, number; volleyball points, then number. The wiki's order breaks ties. A team with no known number has no number column. A basketball table always has all its stat columns, "–" where nobody recorded one (the owner, T174).
 - A placeholder player name (`לא-ידוע-…`) shows "לא ידוע" (owner, 2026-12-24).
 - **Team tabs:** the server renders the phone state (Maccabi selected, the other panel `hidden`); from 48rem or with scripts off every panel shows, so nothing jumps at hydration and no-JS readers get both teams (D99). A team name's word wider than its tab breaks, or a long one scrolls the page sideways (360px, 200% text).
 - **Basketball:** a stat the game did not record is dropped (the wiki stores it as 0, D96; the rule: `api.md`, Known numbers). On phones the number, name and points stay in view while the table scrolls sideways (D122).

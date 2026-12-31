@@ -34,3 +34,31 @@
 .silhouette-shape {
   fill: var(--color-fg-muted);
 }
+
+/* The shirt number as a badge off a card's top corner: the season's player card and the players
+   portal's squad tile. The card is `position: relative` and does not clip. In this file
+   because every page has it: in one of its own, the players portal got the season's whole squad
+   with it (T170). */
+.number-badge {
+  position: absolute;
+  inset-block-start: -6px;
+  inset-inline-start: -5px;
+  min-inline-size: 27px;
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-xs);
+  background: var(--badge-bg, var(--color-bg-brand));
+  color: var(--badge-fg, var(--color-fg-inverse-accent));
+  font-size: var(--text-body);
+  font-weight: var(--weight-regular);
+  line-height: 1.3125rem; /* type-ok: centres the number in its badge */
+  text-align: center;
+}
+
+@media (min-width: 48rem) {
+  .number-badge {
+    inset-block-start: -8px;
+    inset-inline-start: -7px;
+    min-inline-size: 32px;
+    line-height: 1.5625rem; /* type-ok: centres the number in its badge */
+  }
+}

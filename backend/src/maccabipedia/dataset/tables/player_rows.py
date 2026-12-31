@@ -63,6 +63,8 @@ BASKETBALL_STATS: dict[str, str] = {  # our column -> the wiki's column
     "turnovers": "Turnovers",
     "fouls": "TotalPersonalFouls",
 }
+# The wiki writes `TotalRebounds` 0 where nobody recorded it, and leaves these empty there (T174).
+KEPT_WITH_REBOUNDS = ("steals", "blocks", "turnovers", "fouls")
 
 
 @dataclass(frozen=True)
@@ -269,6 +271,15 @@ def _flag(row: Row, column: str, where: str, problems: list[str]) -> bool:
     return value == 1
 
 
+def _rebounds_recorded(lines: Sequence[Mapping[str, int | None]]) -> bool:
+    """One side's lines: its zero rebounds are real zeros. Some line has a rebound, or a value,
+    0 too, of a stat that is kept beside it."""
+    return any(
+        line["rebounds"] or any(line[stat] is not None for stat in KEPT_WITH_REBOUNDS)
+        for line in lines
+    )
+
+
 def decode_basketball(rows: Sequence[Row], problems: list[str]) -> Decoded:
     decoded = Decoded()
     for page_id, page_rows in _by_page(rows, problems).items():
@@ -283,13 +294,23 @@ def decode_basketball(rows: Sequence[Row], problems: list[str]) -> Decoded:
                 starters[index] = _flag(row, "IsStartingFive", where, problems)
         flagged = {side for side, index, _, _ in parsed if starters[index]}
         lines = _number_lines([(side, index) for side, index, _, _ in parsed])
-        for side, index, row, name in parsed:
+        stats: dict[int, dict[str, int | None]] = {}  # by row index
+        by_side: dict[SideName, list[dict[str, int | None]]] = defaultdict(list)
+        for side, index, row, _ in parsed:
             where = f"{page_id} row {index + 1}"
-            line = lines[index]
-            values = {
+            stats[index] = {
                 column: _int(row, wiki, where, problems)
                 for column, wiki in BASKETBALL_STATS.items()
             }
+            by_side[side].append(stats[index])
+        for side_lines in by_side.values():
+            if not _rebounds_recorded(side_lines):
+                for unrecorded in side_lines:
+                    unrecorded["rebounds"] = None
+        for side, index, row, name in parsed:
+            where = f"{page_id} row {index + 1}"
+            line = lines[index]
+            values = stats[index]
             if values["points"] is None and values["minutes"] is not None:
                 values["points"] = 0
             decoded.players.append(

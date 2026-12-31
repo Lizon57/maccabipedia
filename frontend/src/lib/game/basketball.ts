@@ -1,5 +1,5 @@
-// The basketball statistics tables "סטטיסטיקה" as data (T15): per team the columns the game
-// has, the players who played (starters then bench, each by minutes), the totals row and the lines
+// The basketball statistics tables "סטטיסטיקה" as data (T15): per team every stat column ("–"
+// where nobody recorded it, the owner, T174), the players who played (starters then bench, each by minutes), the totals row and the lines
 // under it.
 import type { Boxscore, BoxscoreSide, PlayerLine } from "../api/types";
 import { percent } from "../format";
@@ -85,17 +85,11 @@ function played(side: BoxscoreSide): PlayerLine[] {
   return side.players.filter((p) => p.played !== false && p.basketball !== null);
 }
 
-function hasValue(line: PlayerLine, key: StatKey): boolean {
-  return line.basketball?.[key] != null;
-}
-
-function visibleColumns(sides: BoxscoreSide[]): StatColumn[] {
-  const lines = sides.flatMap(played);
-  return COLUMNS.filter((column) =>
-    "value" in column
-      ? lines.some((l) => hasValue(l, column.value))
-      : lines.some((l) => hasValue(l, column.made) && hasValue(l, column.attempts)),
-  );
+/** Some player who played has some stat. */
+function anyRecorded(sides: BoxscoreSide[]): boolean {
+  return sides
+    .flatMap(played)
+    .some((l) => Object.values(l.basketball ?? {}).some((v) => v != null));
 }
 
 function cellOf(stats: Stats, column: StatColumn): StatCell {
@@ -153,32 +147,29 @@ function ordered(lines: PlayerLine[], hasStarters: boolean): PlayerLine[] {
   );
 }
 
-function sideModel(side: BoxscoreSide, columns: StatColumn[]): BasketballSide {
+function sideModel(side: BoxscoreSide): BasketballSide {
   const lines = played(side);
   const hasStarters = side.players.some((p) => p.starter === true);
   return {
     ...sideHead(side, lines),
-    columns,
+    columns: COLUMNS,
     rows: ordered(lines, hasStarters).map((l) => ({
       line: l.line,
       ...personName(l.person),
       number: l.number,
       substitute: hasStarters && l.starter === false,
-      cells: columns.map((c) => cellOf(l.basketball as Stats, c)),
+      cells: COLUMNS.map((c) => cellOf(l.basketball as Stats, c)),
     })),
-    totals: columns.map((c) => totalOf(lines, c)),
+    totals: COLUMNS.map((c) => totalOf(lines, c)),
     notPlayed: side.players.filter((p) => p.played === false).map((p) => personName(p.person)),
   };
 }
 
-/** The statistics tables of a basketball game; null when no team has a stat line. */
+/** The statistics tables of a basketball game; null when nothing is recorded of any player. */
 export function buildBasketball(boxscore: Boxscore): BasketballModel | null {
-  const columns = visibleColumns(boxscore.sides);
-  if (columns.length === 0) return null;
+  if (!anyRecorded(boxscore.sides)) return null;
   // A team with no player rows (the wiki has only the other team's) gets no table.
-  const sides = boxscore.sides
-    .filter((side) => side.players.length > 0)
-    .map((side) => sideModel(side, columns));
+  const sides = boxscore.sides.filter((side) => side.players.length > 0).map(sideModel);
   if (sides.length === 0) return null;
-  return { sides, columns, hasBench: sides.some((s) => s.rows.some((r) => r.substitute)) };
+  return { sides, columns: COLUMNS, hasBench: sides.some((s) => s.rows.some((r) => r.substitute)) };
 }

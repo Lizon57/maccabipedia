@@ -186,3 +186,31 @@ def test_a_basketball_and_a_volleyball_number_above_99_is_dropped_too() -> None:
     volleyball = decode_volleyball([fx.volleyball_row(PAGE, "דני", 1, 3, number=100)], [])
     assert [p.number for p in volleyball.players] == [None]
     assert volleyball.warnings == [f"volleyball {PAGE}: shirt number 100 is above 99, dropped"]
+
+
+def test_rebounds_are_unknown_for_a_side_that_has_only_zeros_and_no_other_stat() -> None:
+    # Game 9887: `TotalRebounds` is 0 on every line of the opponent, whose other stats are empty.
+    empty = {
+        "TotalRebounds": 0,
+        "Steals": None,
+        "Blocks": None,
+        "Turnovers": None,
+        "TotalPersonalFouls": None,
+    }
+
+    def rebounds(**second_opponent: int) -> list[int | None]:
+        rows = [
+            {**fx.basketball_row(PAGE, "מכבי א", 1), "TotalRebounds": 0},
+            {**fx.basketball_row(PAGE, "מכבי ב", 1), "TotalRebounds": 4},
+            {**fx.basketball_row(PAGE, "יריב א", 0), **empty},
+            {**fx.basketball_row(PAGE, "יריב ב", 0), **empty, **second_opponent},
+        ]
+        problems: list[str] = []
+        stats = decode_basketball(rows, problems).stats
+        assert problems == []
+        return [line.values["rebounds"] for line in stats]
+
+    assert rebounds() == [0, 4, None, None]
+    # one real value of the side, a 0 among them, and its zeros are zeros
+    assert rebounds(TotalRebounds=3) == [0, 4, 0, 3]
+    assert rebounds(Steals=0) == [0, 4, 0, 0]

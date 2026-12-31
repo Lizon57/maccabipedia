@@ -86,6 +86,18 @@
   justify-content: center;
 }
 
+/* A drawn cup in the legend's window (`cup-legend`): no shadow, which at this size only blurs the
+   drawing. It is here, and not in a file of its own, because every page has this one: two pages
+   shared the small file, and Next sent both the whole trophy cabinet with it (T170). */
+.cup-sign {
+  --cup-size: 34px; /* px-ok: a drawn size */
+  --cup-filter: none;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+}
+
 /* The signs: a stretch of the bar (or a mark) in its colour, and a tinted row or card. */
 .swatch {
   display: inline-block;
