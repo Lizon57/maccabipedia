@@ -2,6 +2,7 @@
 // line. Which games is the API's work; here are the words. Hebrew comes from `labels.ts`.
 
 import type { PlayerPage, Sport } from "../api/types";
+import type { LabelPart, MomentStop, MomentsModel } from "../career/moments";
 import { formatNumber, hebrewDate, scoreText } from "../format";
 import {
   AND_PREFIX,
@@ -26,27 +27,6 @@ import { links } from "../routes";
 
 type Moment = PlayerPage["moments"][number];
 type MomentEvent = Moment["events"][number];
-
-/** A piece of a stop's label: a number is isolated and read left to right; a `*` stands after it,
- * outside, as in the tables (`cell-text.tsx`). */
-export type LabelPart = { kind: "text" | "number"; text: string };
-
-export type MomentStop = {
-  key: number;
-  href: string | null;
-  year: string;
-  label: LabelPart[];
-  /** "3:0", with "(ט׳)" or "(בפנ׳)" when the score alone does not tell how; null: none known. */
-  score: string | null;
-  decided: string | null;
-  opponent: string;
-  date: string;
-  competition: string;
-  /** The one small line under it, when there is something to add. */
-  line: string | null;
-};
-
-export type MomentsModel = { title: string; stops: MomentStop[]; note: string | null };
 
 /** What the words of a stop depend on, besides its game. */
 type Career = { sport: Sport; current: boolean; onlyGame: boolean };

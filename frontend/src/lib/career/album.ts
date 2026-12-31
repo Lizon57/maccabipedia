@@ -1,4 +1,4 @@
-// The player page's "from the stand and the album" section (T51), as data: the song tile, and the
+// The "from the stand and the album" section of a career's page (T51), as data: the song tile, and the
 // sticker and photo tiles. A tile with nothing is left out (never "(בקרוב)", never 0), and a page
 // with no tile has no section. Words come from `labels.ts`.
 import type { PlayerPage } from "../api/types";
@@ -64,8 +64,12 @@ function titleOf(hasSong: boolean, hasTiles: boolean): string {
   return ALBUM_TITLE.album;
 }
 
-/** The section of one player, or null when he has no song and no album number. */
-export function albumModel(page: Pick<PlayerPage, "song" | "album">): AlbumModel | null {
+/** The section of one person, or null with no song and no album number. `songLabel`: what the
+ * page calls his song. */
+export function albumModel(
+  page: Pick<PlayerPage, "song" | "album">,
+  songLabel: (count: number) => string = playerSongLabel,
+): AlbumModel | null {
   const { song, album } = page;
   const tiles: AlbumTile[] = [];
   if (album.stickers > 0)
@@ -79,7 +83,7 @@ export function albumModel(page: Pick<PlayerPage, "song" | "album">): AlbumModel
         ? null
         : {
             href: paths.song(song.id),
-            label: playerSongLabel(song.count),
+            label: songLabel(song.count),
             name: song.name,
             line: songLine(song),
             still: stillOf(song.youtube_id),

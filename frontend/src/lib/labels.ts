@@ -464,6 +464,8 @@ export const STRIP_LABEL = {
   basketAssists: "אסיסטים",
   best: "שיא במשחק",
   wins: "ניצחונות",
+  draws: "תיקו",
+  losses: "הפסדים",
   titles: "תארים",
 } as const;
 
@@ -1049,3 +1051,53 @@ export function morePlayersText(count: number): string {
 export function shownOfText(shown: number, total: number): string {
   return `מוצגים ${formatNumber(shown)} מתוך ${formatNumber(total)}`;
 }
+
+// ---- Coach page (T135) ----
+
+export const COACHES_LABEL = "מאמנים";
+export const COACH_TITLE_WORD = "מאמן";
+export const HEAD_COACH_ROLE = "מאמן ראשי";
+export const COACH_DETAIL_LABEL = { role: "תפקיד", deathDate: "תאריך פטירה" } as const;
+export const COACH_SONG_LABEL = "שיר המאמן";
+/** The song tile's label, as `playerSongLabel`. */
+export function coachSongLabel(count: number): string {
+  return count > 1 ? `${COACH_SONG_LABEL} · 1 מתוך ${formatNumber(count)}` : COACH_SONG_LABEL;
+}
+/** The career table's heads of a coach: [short, full]. */
+export const COACH_STAT = {
+  percent: ["% נצ׳", "אחוז ניצחונות"],
+  cleanSheets: ["רשת נקייה", "משחקים ברשת נקייה"],
+  blocks: ["חס׳", "חסימות"],
+  turnovers: ["אב׳", "איבודים"],
+  fouls: ["עב׳", "עבירות"],
+} as const satisfies Record<string, readonly [string, string]>;
+export const FOR_HEAD = "זכות";
+export const AGAINST_HEAD = "חובה";
+/** The one game's result, in the strip of a coach of one game. */
+export const ONE_RESULT_LABEL = "תוצאה";
+export const COACH_MOMENT_LABEL = {
+  debut: "הבכורה",
+  wonDebut: "הבכורה והניצחון הראשון",
+  biggest_win: "הניצחון הגדול",
+  first_win: "הניצחון הראשון",
+} as const;
+export const COACH_TITLE_GAME_LABEL: Record<TitleName, string> = {
+  championship: "משחק האליפות",
+  promotion: "עליית ליגה",
+  trophy: "זכייה בתואר",
+};
+/** The footnotes of a coach's team columns: what `*` and "–" say of them. */
+export const COACH_BASKETBALL_NOTE =
+  "אסיסטים, ריבאונדים, חסימות, חטיפות, איבודים ועבירות לא נרשמו בכל המשחקים. * מסמן סכום של מה שנרשם בלבד, וקו (–) נתון שנרשם בפחות ממחצית המשחקים.";
+export const COACH_FOOTBALL_NOTE =
+  "* בחלק מהמשחקים לא נרשמו הבישולים או הכרטיסים, והמספר הוא של מה שנרשם.";
+export const BEST_GAMES_TITLE = "משחקי שיא";
+export const BEST_STAT_LABEL = {
+  scored: "נקודות זכות",
+  conceded: "נקודות חובה",
+  assists: "אסיסטים",
+  rebounds: "ריבאונדים",
+  blocks: "חסימות",
+  steals: "חטיפות",
+  turnovers: "איבודים",
+} as const;

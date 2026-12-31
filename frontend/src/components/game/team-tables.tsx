@@ -47,6 +47,7 @@ export function TeamTables<Side extends GameSide<GamePlayerRow>>({
         <TeamHeading
           name={side.teamName}
           coach={side.coach}
+          coachPage={side.coachPage}
           single={single}
           note={at[sideCoachPlace(side.side)]}
         />

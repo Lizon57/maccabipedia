@@ -8,6 +8,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 from maccabipedia.api.pages import player, players, search
+from maccabipedia.api.pages.coach import CoachRows
 from maccabipedia.api.pages.game import GameRows
 from maccabipedia.api.pages.opponent import OpponentRows
 from maccabipedia.api.pages.player import PlayerRows
@@ -37,7 +38,7 @@ from maccabipedia.domain.models import (
     SquadListEntry,
     Venue,
 )
-from maccabipedia.domain.season_slug import season_slug
+from maccabipedia.domain.season_slug import season_slug, season_years
 
 
 @dataclass(frozen=True)
@@ -51,6 +52,9 @@ class _SportData:
     articles: dict[int, list[SeasonArticle]]  # season id -> the season page's outside articles
     tables: dict[int, list[SeasonTable]]  # season id -> its league tables, in `order`
     collectibles: dict[int, Collectibles]  # season id -> its items; none: no entry
+    coaches: dict[int, list[Game]]  # person id -> the official games he was head coach in
+    coach_seasons: set[tuple[int, int]]  # seasons with a game of a known head coach
+    coach_latest_id: int  # the latest official game with a known head coach; 0: none
     opponents: dict[int, OpponentRows]  # group ID -> the club's page rows
     venues: dict[int, VenueRows]  # group ID -> the place's page rows
     albums: dict[int, PlayerAlbum]  # person id -> his sticker and photo numbers
@@ -99,6 +103,7 @@ def _sport_data(
         seasons.values(), games, records.achievements, refs.competitions
     )
     places = existence.venue_games(official, venues)
+    coached = existence.coach_games(official, officials, people)
     facts = SportFacts(
         sport=sport,
         refs=refs,
@@ -111,6 +116,7 @@ def _sport_data(
         people=people,
         pages=existence.SportPageSets(
             players=existence.player_pages(found, people),
+            coaches=coached.keys(),
             clubs=clubs.keys(),
             venues=places.keys(),
         ),
@@ -118,6 +124,8 @@ def _sport_data(
         achievements=records.achievements,
     )
     careers = player.sport_careers(facts, official)
+    led = [game for of_coach in coached.values() for game in of_coach]
+    latest_led = max(led, key=lambda game: (game.played_on, game.id), default=None)
     club_items = collectibles.by_club(records.items, {game.id: game for game in games}, refs)
     club_teams = grouped(records.teams, lambda row: row.group_id)
     venue_names = grouped(venues.values(), lambda row: row.group_id)
@@ -134,6 +142,9 @@ def _sport_data(
         articles=grouped(records.season_articles, lambda row: row.season_id),
         tables=grouped(records.season_tables, lambda row: row.season_id),
         collectibles=collectibles.by_season(records.items),
+        coaches=coached,
+        coach_seasons={season_years(seasons[game.season_id].label) for game in led},
+        coach_latest_id=0 if latest_led is None else latest_led.id,
         opponents={
             group_id: OpponentRows(
                 facts=facts,
@@ -256,6 +267,24 @@ class ReadModel:
             captains=data.captains,
             songs=self._songs.player_songs(sport, facts.people[player_id]),
             album=data.albums.get(player_id),
+        )
+
+    def coach_rows(self, sport: Sport, person_id: int) -> CoachRows | None:
+        """``None`` when he has no coach page in this sport."""
+        data = self._data[sport]
+        games = data.coaches.get(person_id)
+        if games is None:
+            return None
+        person = data.facts.people[person_id]
+        return CoachRows(
+            facts=data.facts,
+            person=person,
+            games=games,
+            known_seasons=data.coach_seasons,
+            latest_game_id=data.coach_latest_id,
+            shelves=data.achievements,
+            songs=self._songs.player_songs(sport, person),
+            album=data.albums.get(person_id),
         )
 
     def sport_players(self, sport: Sport) -> SportPlayers:

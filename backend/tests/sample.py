@@ -29,6 +29,8 @@ FOREIGNER = "זר"  # the opponent's player in football 8254, 8255 and 23837, an
 FRIENDLY_SCORER = "ידידותי"
 OPPONENT_SUB = "זר שני"  # the opponent's substitute in the friendly 23837
 SECOND_COACH = "מאמן שני"
+ONE_GAME_COACH = "מאמן משחק אחד"  # football 9301004 (1947/48)
+FRIENDLY_COACH = "מאמן ידידות"  # the friendly 23838 only: no coach page
 BASKETBALL_ZERO = "אפס"  # number 0, no profile
 # Listed on the bench of football 8935 (1993/94) and 23936 (2021/22), and never on the pitch.
 BENCH = "ספסל"
@@ -521,6 +523,7 @@ def build_sample(target: Path) -> Path:
     helpers.edit_game(data, "football", 8963, HomeAway="רדיוס")
     for page in (8958, 8963):
         helpers.edit_game(data, "football", page, CoachMaccabi=SECOND_COACH)
+    helpers.edit_game(data, "football", 23838, CoachMaccabi=FRIENDLY_COACH)
 
     # Basketball: five Maccabi lines of every player in each played official game of 1976/77
     # (the awarded 64608 has none); three overtimes and a number 0 in 2025/26.
@@ -651,6 +654,7 @@ def build_sample(target: Path) -> Path:
         )
 
     _old_football_season(data)
+    helpers.edit_game(data, "football", 9301004, CoachMaccabi=ONE_GAME_COACH)
     _long_club_season(data)
     _second_tier_and_repeated_cup(data)
     add_renames(data)

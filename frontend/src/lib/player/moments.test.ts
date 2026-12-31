@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { GameSummary, PlayerPage, Sport } from "../api/types";
-import { type MomentsModel, momentsModel } from "./moments";
+import type { MomentsModel } from "../career/moments";
+import { momentsModel } from "./moments";
 import { period, season, totals } from "./player.fixtures";
 
 type Moment = PlayerPage["moments"][number];

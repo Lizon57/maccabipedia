@@ -22,7 +22,7 @@ from enum import StrEnum
 
 from maccabipedia.domain import rules, shelf, titles
 from maccabipedia.domain.appearances import Appearance
-from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.enums import Result, Sport
 from maccabipedia.domain.known import is_enough
 from maccabipedia.domain.models import Competition, Game, Team
 from maccabipedia.text.names import match_key
@@ -116,24 +116,26 @@ def _first_clean_sheet(sport: Sport, played: Sequence[tuple[Game, Appearance]]) 
 
 
 def _title_game(
-    played: Sequence[tuple[Game, Appearance]], competitions: Mapping[int, Competition]
+    games: Sequence[Game],
+    competitions: Mapping[int, Competition],
+    order: Mapping[titles.Cup, int],
 ) -> int | None:
-    """The earliest title game of the best kind; a promotion is not one."""
+    """The earliest title game of the best kind by ``order``; a promotion is not one."""
     found: list[tuple[int, int]] = []
-    for index, (game, _) in enumerate(played):
+    for index, game in enumerate(games):
         if not game.won_title:
             continue
         competition = competitions[game.competition_id]
         if shelf.won_kind(competition) is not shelf.TitleKind.PROMOTION:
             cup = titles.cup_of(competition)
-            found.append((_TITLE_ORDER.get(cup, len(_TITLE_ORDER)), index))
+            found.append((order.get(cup, len(order)), index))
     return min(found)[1] if found else None
 
 
-def _biggest_win(sport: Sport, played: Sequence[tuple[Game, Appearance]]) -> int | None:
+def _biggest_win(sport: Sport, games: Sequence[Game]) -> int | None:
     wins = [
         (rank, index)
-        for index, (game, _) in enumerate(played)
+        for index, game in enumerate(games)
         if (rank := rules.win_rank(game, sport)) is not None
     ]
     # `max` keeps the first of equals: the earliest
@@ -172,11 +174,12 @@ def career_moments(
             stops[index] = [MomentEvent(kind, number)]
 
     football = sport is Sport.FOOTBALL
+    games = [game for game, _ in played]
     best = _best_game(played)
     join(0, MomentKind.DEBUT)
     join(len(played) - 1, MomentKind.LAST)
     if not football:
-        substitute(_title_game(played, competitions), MomentKind.TITLE)
+        substitute(_title_game(games, competitions, _TITLE_ORDER), MomentKind.TITLE)
     elif goalkeeper:
         join(_first_clean_sheet(sport, played), MomentKind.FIRST_CLEAN_SHEET)
     else:
@@ -184,7 +187,7 @@ def career_moments(
     if best is not None:
         join(best.index, MomentKind.BEST, best.value)
     if football:
-        substitute(_title_game(played, competitions), MomentKind.TITLE)
+        substitute(_title_game(games, competitions, _TITLE_ORDER), MomentKind.TITLE)
     derby = (
         i
         for i, (game, _) in enumerate(played)
@@ -197,7 +200,7 @@ def career_moments(
         if competitions[game.competition_id].is_international
     )
     substitute(next(abroad, None), MomentKind.INTERNATIONAL)
-    substitute(_biggest_win(sport, played), MomentKind.BIGGEST_WIN)
+    substitute(_biggest_win(sport, games), MomentKind.BIGGEST_WIN)
     for number in GAME_NUMBERS:
         if number <= len(played):
             substitute(number - 1, MomentKind.GAME_NUMBER, number)
@@ -222,3 +225,59 @@ def career_moments(
             )
         )
     return found
+
+
+# --- the coach page (T135) ---
+
+COACH_STOPS_FROM = 6  # fewer games have no high points
+# The first championship game, else the best of the other title games.
+_COACH_TITLE_ORDER = {titles.Cup.PLATE: 0, titles.Cup.INTERNATIONAL: 1, titles.Cup.STATE_CUP: 2}
+
+
+class CoachMomentKind(StrEnum):
+    """In the order of the words of a joined stop."""
+
+    DEBUT = "debut"
+    TITLE = "title"
+    BIGGEST_WIN = "biggest_win"
+    FIRST_WIN = "first_win"  # volleyball only
+    LAST = "last"
+
+
+@dataclass(frozen=True)
+class CoachStop:
+    game: Game
+    kinds: tuple[CoachMomentKind, ...]
+
+
+def _win_stop(sport: Sport, games: Sequence[Game]) -> tuple[CoachMomentKind, int | None]:
+    if sport is not Sport.VOLLEYBALL:
+        return CoachMomentKind.BIGGEST_WIN, _biggest_win(sport, games)
+    first = next(
+        (i for i, game in enumerate(games) if rules.derive_result(game) is Result.WIN), None
+    )
+    # a won debut already says so
+    return CoachMomentKind.FIRST_WIN, first or None
+
+
+def coach_moments(
+    sport: Sport, games: Sequence[Game], competitions: Mapping[int, Competition], current: bool
+) -> list[CoachStop]:
+    """A head coach's high points: debut, title game, biggest win and, unless he is the current
+    coach, last game. Volleyball has no biggest win (every 3:0 ties): the first win stands there,
+    unless it was the debut. By date; a game that is several is one stop. No fillers.
+    ``games``: the
+    official games he led, by (date, game ID)."""
+    if len(games) < COACH_STOPS_FROM:
+        return []
+    chosen = (
+        (CoachMomentKind.DEBUT, 0),
+        (CoachMomentKind.TITLE, _title_game(games, competitions, _COACH_TITLE_ORDER)),
+        _win_stop(sport, games),
+        (CoachMomentKind.LAST, None if current else len(games) - 1),
+    )
+    stops: dict[int, list[CoachMomentKind]] = {}
+    for kind, index in chosen:
+        if index is not None:
+            stops.setdefault(index, []).append(kind)
+    return [CoachStop(games[index], tuple(stops[index])) for index in sorted(stops)]

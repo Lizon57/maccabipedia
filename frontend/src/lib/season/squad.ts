@@ -35,7 +35,7 @@ import {
   winsText,
 } from "../labels";
 import { ICON_ORDER, type IconKind, type LegendItem } from "../legend";
-import { playerHref } from "../routes";
+import { coachHref, playerHref } from "../routes";
 
 /** A text with a phone form; `short` equals `full` when the words do not change. */
 export type Words = { full: string; short: string };
@@ -84,6 +84,8 @@ export type CoachRow = {
   key: string;
   /** null: a placeholder name, shown as "לא ידוע". */
   name: string | null;
+  /** His coach page, or null. */
+  href: string | null;
   role: Words;
   record: string;
 };
@@ -253,6 +255,7 @@ function staffCard(
     coaches: coaches.map((c) => ({
       key: `${c.person.id}-${c.first_game}`,
       name: c.person.placeholder ? null : c.person.name,
+      href: c.person.placeholder ? null : coachHref(c.person),
       role: datesWords(c, lone),
       record: recordText(sport, c),
     })),

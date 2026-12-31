@@ -19,7 +19,7 @@ The reader sees "us against them": a hero, a table of contents (T38's block; the
 
 ## All games, "כל המשחקים" (T116)
 
-A shared block (`ui/games-list`), for the venue page and later the competition and coach pages: a page brings only its columns. The record table, memory games, leaders and contents list are shared too (`ui/record-page`, `lib/record-page`).
+A shared block (`ui/games-list`), for the venue and coach pages and later the competition pages: a page brings only its columns. The record table, memory games, leaders and contents list are shared too (`ui/record-page`, `lib/record-page`).
 
 - **Closed:** the 10 newest, the full number in the title, "הצג הכל" under them; 10 or fewer, no button.
 - **Open** is one way (D207): everything scrolls inside, the section as high as closed, open for the visit (Back asks nothing). While it loads or after a failure the 10 rows stay.

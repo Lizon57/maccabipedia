@@ -1,4 +1,5 @@
-"""The ``<sport>/profiles.json`` tables (T30): what a Maccabi player's profile page says.
+"""The ``<sport>/profiles.json`` tables (T30): what a Maccabi player's profile page says, and for
+one with none (a coach) what his staff page says (T135).
 
 Matching is by name, Maccabi people only (``person:`` keys, coaches too) and within the sport:
 the profile's page name without its namespace, through ``match_key``. A profile that matches
@@ -181,92 +182,124 @@ def page_keys(raw_files: Sequence[RawFile]) -> dict[Sport, set[str]]:
     }
 
 
+def _rows_of(raw_files: Sequence[RawFile], sport: Sport, table: str | None) -> list[Row]:
+    return [
+        row
+        for raw_file in raw_files
+        if raw_file.sport == sport and raw_file.season is None and raw_file.table == table
+        for row in raw_file.rows
+    ]
+
+
+def _page_drafts(
+    sport: Sport, rows: Sequence[Row], kind: str, problems: list[str], warnings: list[str]
+) -> list[ProfileDraft]:
+    """One draft per page of these rows (a profile's or a staff member's), in page ID order. A
+    column a table does not have reads as none."""
+    by_page: dict[int, list[Row]] = defaultdict(list)
+    for row in rows:
+        page_id = page_id_of(row)
+        if page_id is None:
+            problems.append(f"{sport.value} {kind} row with no _pageID: {row.get('_pageName')}")
+            continue
+        by_page[page_id].append(row)
+    found: list[ProfileDraft] = []
+    for page_id in sorted(by_page):
+        drafts = []
+        for row in by_page[page_id]:
+            name = canonical_text(str(row.get("_pageName", "")))
+            where = f"{sport.value} {kind} {page_id} {name!r}"
+            drafts.append(
+                ProfileDraft(
+                    person_key=person_key(sport, match_key(page_title(sport, name))),
+                    position=_position(sport, row, where, warnings),
+                    foreign_name=_text(row, "FullForeignName"),
+                    birth_date=_partial_date(row, "DoB", where, problems),
+                    death_date=_partial_date(row, "DoD", where, problems),
+                    birth_city=_text(row, "BornPlaceCity"),
+                    birth_country=_text(row, "BornPlaceCountry"),
+                    height_cm=_height(row, where, problems),
+                    foot=_foot(sport, row, where, problems),
+                    main_number=_main_number(sport, row, where, problems),
+                    page_id=page_id,
+                    page_name=name,
+                    **{
+                        field: _flag(row, column, where, problems) for field, column in FLAG_COLUMNS
+                    },
+                )
+            )
+        first = drafts[0]
+        if any(_stored(draft) != _stored(first) for draft in drafts[1:]):
+            problems.append(
+                f"{sport.value} {kind} {page_id} {first.page_name!r}: its {len(drafts)} "
+                "rows say different things"
+            )
+            continue
+        for detail in DETAILS:
+            if any(getattr(draft, detail) != getattr(first, detail) for draft in drafts[1:]):
+                warnings.append(
+                    f"{sport.value} {kind} {page_id} {first.page_name!r}: its {len(drafts)} "
+                    f"rows differ in {detail}, taken as none"
+                )
+                first = replace(first, **cleared(detail))
+        found.append(first)
+    return found
+
+
+def _by_person(
+    sport: Sport,
+    drafts: Sequence[ProfileDraft],
+    known: Collection[str],
+    kind: str,
+    problems: list[str],
+) -> tuple[dict[str, ProfileDraft], int]:
+    """The drafts of Maccabi people by person key, and how many pages match nobody."""
+    by_key: dict[str, ProfileDraft] = {}
+    unmatched = 0
+    for draft in drafts:
+        if draft.person_key not in known:
+            unmatched += 1
+        elif draft.person_key in by_key:
+            other = by_key[draft.person_key]
+            problems.append(
+                f"{sport.value} {kind} {other.page_id} and {draft.page_id} "
+                f"({other.page_name!r}, {draft.page_name!r}) are one person"
+            )
+        else:
+            by_key[draft.person_key] = draft
+    return by_key, unmatched
+
+
 def collect(
     raw_files: Sequence[RawFile],
     people: Mapping[Sport, Collection[str]],
     problems: list[str],
 ) -> ProfileParts:
-    """One draft per profile page that matches a Maccabi person of the same sport.
+    """One draft per profile page that matches a Maccabi person of the same sport, and one per
+    staff page (T135) of a person with no profile: a profile wins whole.
 
     ``people`` are the ``person:<sport>:<key>`` keys met in that sport's lineups and officials.
     """
     parts = ProfileParts({sport: [] for sport in Sport}, [])
     for sport in Sport:
-        rows = [
-            row
-            for raw_file in raw_files
-            if raw_file.sport == sport
-            and raw_file.season is None
-            and raw_file.table == WIKI_TABLES[sport].profiles_table
-            for row in raw_file.rows
-        ]
-        by_page: dict[int, list[Row]] = defaultdict(list)
-        for row in rows:
-            page_id = page_id_of(row)
-            if page_id is None:
-                problems.append(
-                    f"{sport.value} profile row with no _pageID: {row.get('_pageName')}"
-                )
-                continue
-            by_page[page_id].append(row)
         known = set(people[sport])
-        by_key: dict[str, ProfileDraft] = {}
-        unmatched = 0
-        for page_id in sorted(by_page):
-            drafts = []
-            for row in by_page[page_id]:
-                name = canonical_text(str(row.get("_pageName", "")))
-                where = f"{sport.value} profile {page_id} {name!r}"
-                drafts.append(
-                    ProfileDraft(
-                        person_key=person_key(sport, match_key(page_title(sport, name))),
-                        position=_position(sport, row, where, parts.warnings),
-                        foreign_name=_text(row, "FullForeignName"),
-                        birth_date=_partial_date(row, "DoB", where, problems),
-                        death_date=_partial_date(row, "DoD", where, problems),
-                        birth_city=_text(row, "BornPlaceCity"),
-                        birth_country=_text(row, "BornPlaceCountry"),
-                        height_cm=_height(row, where, problems),
-                        foot=_foot(sport, row, where, problems),
-                        main_number=_main_number(sport, row, where, problems),
-                        page_id=page_id,
-                        page_name=name,
-                        **{
-                            field: _flag(row, column, where, problems)
-                            for field, column in FLAG_COLUMNS
-                        },
-                    )
-                )
-            first = drafts[0]
-            if any(_stored(draft) != _stored(first) for draft in drafts[1:]):
-                problems.append(
-                    f"{sport.value} profile {page_id} {first.page_name!r}: its {len(drafts)} "
-                    "rows say different things"
-                )
-                continue
-            for detail in DETAILS:
-                if any(getattr(draft, detail) != getattr(first, detail) for draft in drafts[1:]):
-                    parts.warnings.append(
-                        f"{sport.value} profile {page_id} {first.page_name!r}: its {len(drafts)} "
-                        f"rows differ in {detail}, taken as none"
-                    )
-                    first = replace(first, **cleared(detail))
-            if first.person_key not in known:
-                unmatched += 1
-                continue
-            if first.person_key in by_key:
-                other = by_key[first.person_key]
-                problems.append(
-                    f"{sport.value} profiles {other.page_id} and {page_id} "
-                    f"({other.page_name!r}, {first.page_name!r}) are one person"
-                )
-                continue
-            by_key[first.person_key] = first
-        parts.drafts[sport] = list(by_key.values())
+        rows = _rows_of(raw_files, sport, WIKI_TABLES[sport].profiles_table)
+        drafts = _page_drafts(sport, rows, "profile", problems, parts.warnings)
+        by_key, unmatched = _by_person(sport, drafts, known, "profiles", problems)
         parts.warnings.append(
             f"{sport.value}: {len(by_key)} of {len(known)} Maccabi people have a profile; "
             f"{unmatched} profile pages match nobody"
         )
+        rows = _rows_of(raw_files, sport, WIKI_TABLES[sport].staff_table)
+        drafts = _page_drafts(sport, rows, "staff page", problems, parts.warnings)
+        staff, unmatched = _by_person(sport, drafts, known, "staff pages", problems)
+        added = {key: draft for key, draft in staff.items() if key not in by_key}
+        if rows:
+            parts.warnings.append(
+                f"{sport.value}: {len(added)} people with no profile have a staff page; "
+                f"{unmatched} staff pages match nobody"
+            )
+        parts.drafts[sport] = [*by_key.values(), *added.values()]
     return parts
 
 

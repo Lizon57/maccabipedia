@@ -53,4 +53,5 @@ class PageList(Model):
 
     sports: list[SportPages]
     players: list[int] = Field(description="IDs of the people who have a player page.")
+    coaches: list[int] = Field(description="IDs of the people who have a coach page.")
     songs: list[int] = Field(description="IDs of the songs.")

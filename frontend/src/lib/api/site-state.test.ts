@@ -16,6 +16,7 @@ const healthy = (version: string) =>
 const LIST = {
   sports: [{ sport: "football", seasons: ["1976-77"], games: [12], opponents: [] }],
   players: [],
+  coaches: [],
   songs: [],
 };
 

@@ -178,7 +178,7 @@ def _coach(rows: SportPlayers) -> PersonRef | None:
     if not official:
         return None
     coaches = squad.maccabi_head_coaches(facts.officials.get(official[-1].id, ()))
-    return person_ref(facts.people[coaches[0]], facts.pages.players) if coaches else None
+    return person_ref(facts.people[coaches[0]], facts.pages.coaches) if coaches else None
 
 
 def build_squad(rows: SportPlayers) -> CurrentSquad:

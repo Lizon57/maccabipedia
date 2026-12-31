@@ -63,4 +63,5 @@ export const PAGES = [
   { type: "players", path: "/players?tab=all", budgetKb: HTML_KB, kb: 280, requests: 31 },
   { type: "player", path: "/players/13458", budgetKb: HTML_KB, kb: 290, requests: 32 }, // Zahavi: the song's still (T51)
   { type: "player", path: "/players/12526", budgetKb: HTML_KB, kb: 294, requests: 32 }, // Sharp
+  { type: "coach", path: "/coaches/13741", budgetKb: HTML_KB, kb: 290, requests: 32 }, // 508 games (T135)
 ];

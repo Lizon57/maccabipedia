@@ -50,6 +50,7 @@ const PAGES: Record<string, () => Promise<string>> = {
   opponent: SAMPLE.oneNameClub,
   venue: SAMPLE.busyVenue,
   player: SAMPLE.striker,
+  coach: SAMPLE.coach,
 };
 
 /** The scripts and styles a page loads, and the gzipped bytes of each, in a browser with nothing kept. */

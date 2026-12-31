@@ -63,6 +63,14 @@ export const BOARD: Readonly<Record<Exclude<PageKind, "home">, Line | null>> = {
     random: "player",
     count: (pages) => pages.players.size,
   },
+  coach: {
+    group: "pages",
+    label: "עמוד מאמן",
+    icon: "player",
+    has: [],
+    random: null,
+    count: (pages) => pages.coaches.size,
+  },
   opponent: {
     group: "pages",
     label: "עמוד יריבה",

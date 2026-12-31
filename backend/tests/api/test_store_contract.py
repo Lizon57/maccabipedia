@@ -491,7 +491,8 @@ def test_a_player_has_a_page_and_anyone_else_has_none(store: Store) -> None:
         page = store.player(player.person.id)
         assert page is not None and page.person == player.person and player.person.has_page
         assert page.sport is Sport.FOOTBALL
-    assert all(not coach.person.has_page for coach in squad.squad.coaches)
+    # a coach's `has_page` is of his coach page, not a player's
+    assert all(coach.person.has_page for coach in squad.squad.coaches)
     assert store.player(999_999) is None
 
 

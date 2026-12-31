@@ -37,6 +37,8 @@ export const TARGETS: Target[] = [
   },
   { name: "football player", path: SAMPLE.striker, smoke: true, largeText: "title" },
   { name: "basketball player", path: SAMPLE.barePlayer },
+  { name: "football coach", path: SAMPLE.coach, largeText: "title" },
+  { name: "basketball coach", path: SAMPLE.basketballCoach },
   { name: "football opponent of two names", path: SAMPLE.twoNameClub, largeText: "title" },
   { name: "football opponent of one name", path: SAMPLE.oneNameClub },
   { name: "football venue of 8 games", path: SAMPLE.busyVenue, largeText: "title" },

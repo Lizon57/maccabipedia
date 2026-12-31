@@ -357,6 +357,23 @@
     "wiki_page_name": "כדורסל:דווין סמית'"
   },
   {
+    "person_id": 814,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "foreign_name": "David Blatt",
+    "birth_date": "1959-03-22",
+    "death_date": null,
+    "birth_city": null,
+    "birth_country": "ארצות הברית",
+    "height_cm": null,
+    "foot": null,
+    "main_number": null,
+    "wiki_page_id": 64540,
+    "wiki_page_name": "כדורסל:דייוויד בלאט"
+  },
+  {
     "person_id": 815,
     "position": 6,
     "home_player": false,
@@ -884,6 +901,23 @@
     "wiki_page_name": "כדורסל:תמיר גולד"
   },
   {
+    "person_id": 12359,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "foreign_name": "Avi Even",
+    "birth_date": "1976-03-13",
+    "death_date": null,
+    "birth_city": null,
+    "birth_country": null,
+    "height_cm": null,
+    "foot": null,
+    "main_number": null,
+    "wiki_page_id": 64137,
+    "wiki_page_name": "כדורסל:אבי אבן"
+  },
+  {
     "person_id": 12360,
     "position": 5,
     "home_player": true,
@@ -1224,6 +1258,23 @@
     "wiki_page_name": "כדורסל:אייל סייר"
   },
   {
+    "person_id": 12383,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "foreign_name": "Ainars Bagatskis",
+    "birth_date": "1967-03-29",
+    "death_date": null,
+    "birth_city": "ריגה",
+    "birth_country": "ברית המועצות",
+    "height_cm": null,
+    "foot": null,
+    "main_number": null,
+    "wiki_page_id": 64535,
+    "wiki_page_name": "כדורסל:איינרס בגאצקיס"
+  },
+  {
     "person_id": 12384,
     "position": 7,
     "home_player": false,
@@ -1426,6 +1477,23 @@
     "main_number": null,
     "wiki_page_id": 55308,
     "wiki_page_name": "כדורסל:אלי קורן"
+  },
+  {
+    "person_id": 12397,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "foreign_name": "Eli Kaneti",
+    "birth_date": null,
+    "death_date": null,
+    "birth_city": null,
+    "birth_country": null,
+    "height_cm": null,
+    "foot": null,
+    "main_number": null,
+    "wiki_page_id": 64560,
+    "wiki_page_name": "כדורסל:אלי קנטי"
   },
   {
     "person_id": 12398,
@@ -1870,6 +1938,23 @@
     "wiki_page_name": "כדורסל:אסף דותן"
   },
   {
+    "person_id": 12424,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "foreign_name": "Effi Birnbaum",
+    "birth_date": "1954-06-11",
+    "death_date": null,
+    "birth_city": "רמת גן",
+    "birth_country": "ישראל",
+    "height_cm": null,
+    "foot": null,
+    "main_number": null,
+    "wiki_page_id": 64551,
+    "wiki_page_name": "כדורסל:אפי בירנבוים"
+  },
+  {
     "person_id": 12425,
     "position": 5,
     "home_player": false,
@@ -1902,6 +1987,23 @@
     "main_number": null,
     "wiki_page_id": 55316,
     "wiki_page_name": "כדורסל:ארון מגי"
+  },
+  {
+    "person_id": 12427,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "foreign_name": "Erez Edelstein",
+    "birth_date": "1961-08-23",
+    "death_date": null,
+    "birth_city": null,
+    "birth_country": null,
+    "height_cm": null,
+    "foot": null,
+    "main_number": null,
+    "wiki_page_id": 64529,
+    "wiki_page_name": "כדורסל:ארז אדלשטיין"
   },
   {
     "person_id": 12428,
@@ -1987,6 +2089,23 @@
     "main_number": null,
     "wiki_page_id": 55318,
     "wiki_page_name": "כדורסל:אריק גינגולד"
+  },
+  {
+    "person_id": 12433,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "foreign_name": "Arik Shivek",
+    "birth_date": "1956-09-10",
+    "death_date": null,
+    "birth_city": "נתניה",
+    "birth_country": "ישראל",
+    "height_cm": null,
+    "foot": null,
+    "main_number": null,
+    "wiki_page_id": 64537,
+    "wiki_page_name": "כדורסל:אריק שיבק"
   },
   {
     "person_id": 12434,
@@ -3791,6 +3910,23 @@
     "wiki_page_name": "כדורסל:ויטור פבראני"
   },
   {
+    "person_id": 12542,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "foreign_name": "Vinko Jelovac",
+    "birth_date": "1948-12-18",
+    "death_date": null,
+    "birth_city": "פאזין",
+    "birth_country": "יוגוסלביה",
+    "height_cm": null,
+    "foot": null,
+    "main_number": null,
+    "wiki_page_id": 64557,
+    "wiki_page_name": "כדורסל:וינקו ילובאץ'"
+  },
+  {
     "person_id": 12543,
     "position": 6,
     "home_player": false,
@@ -3840,6 +3976,23 @@
     "main_number": null,
     "wiki_page_id": 55397,
     "wiki_page_name": "כדורסל:ויקי רווח"
+  },
+  {
+    "person_id": 12546,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "foreign_name": "Žan Tabak",
+    "birth_date": "1970-06-15",
+    "death_date": null,
+    "birth_city": "ספליט",
+    "birth_country": "יוגוסלביה",
+    "height_cm": null,
+    "foot": null,
+    "main_number": null,
+    "wiki_page_id": 64539,
+    "wiki_page_name": "כדורסל:ז'אן טבק"
   },
   {
     "person_id": 12547,
@@ -4250,6 +4403,23 @@
     "wiki_page_name": "כדורסל:טרנס מוריס"
   },
   {
+    "person_id": 12572,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "foreign_name": "Ioannis Sfairopoulos",
+    "birth_date": "1967-03-21",
+    "death_date": null,
+    "birth_city": "סלוניקי",
+    "birth_country": "יוון",
+    "height_cm": null,
+    "foot": null,
+    "main_number": null,
+    "wiki_page_id": 64149,
+    "wiki_page_name": "כדורסל:יאניס ספרופולוס"
+  },
+  {
     "person_id": 12573,
     "position": 5,
     "home_player": true,
@@ -4265,6 +4435,23 @@
     "main_number": null,
     "wiki_page_id": 44501,
     "wiki_page_name": "כדורסל:יהודה וינר"
+  },
+  {
+    "person_id": 12574,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "foreign_name": "Yehoshua Rozin",
+    "birth_date": "1918-08-16",
+    "death_date": "2002-02-06",
+    "birth_city": null,
+    "birth_country": null,
+    "height_cm": null,
+    "foot": null,
+    "main_number": null,
+    "wiki_page_id": 59057,
+    "wiki_page_name": "כדורסל:יהושע רוזין"
   },
   {
     "person_id": 12575,
@@ -4403,6 +4590,23 @@
     "wiki_page_name": "כדורסל:יוסף אלוני"
   },
   {
+    "person_id": 12583,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "foreign_name": "Yoram Harush",
+    "birth_date": "1958-03-17",
+    "death_date": null,
+    "birth_city": null,
+    "birth_country": null,
+    "height_cm": null,
+    "foot": null,
+    "main_number": null,
+    "wiki_page_id": 64556,
+    "wiki_page_name": "כדורסל:יורם חרוש"
+  },
+  {
     "person_id": 12584,
     "position": null,
     "home_player": true,
@@ -4503,6 +4707,23 @@
     "main_number": null,
     "wiki_page_id": 44504,
     "wiki_page_name": "כדורסל:יעקב אדליסט"
+  },
+  {
+    "person_id": 12590,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "foreign_name": "Yaakov Adler",
+    "birth_date": "1950-01-15",
+    "death_date": "2021-12-27",
+    "birth_city": "חיפה",
+    "birth_country": "ישראל",
+    "height_cm": null,
+    "foot": null,
+    "main_number": null,
+    "wiki_page_id": 64561,
+    "wiki_page_name": "כדורסל:יעקב אדלר"
   },
   {
     "person_id": 12591,
@@ -4913,6 +5134,23 @@
     "wiki_page_name": "כדורסל:מוטי דניאל"
   },
   {
+    "person_id": 12617,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "foreign_name": "Muli Katzurin",
+    "birth_date": "1954-11-30",
+    "death_date": null,
+    "birth_city": null,
+    "birth_country": "ישראל",
+    "height_cm": null,
+    "foot": null,
+    "main_number": null,
+    "wiki_page_id": 64559,
+    "wiki_page_name": "כדורסל:מולי קצורין"
+  },
+  {
     "person_id": 12618,
     "position": 6,
     "home_player": false,
@@ -5234,6 +5472,23 @@
     "main_number": null,
     "wiki_page_id": 44363,
     "wiki_page_name": "כדורסל:מתיאס לסור"
+  },
+  {
+    "person_id": 12637,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "foreign_name": "Neven Spahija",
+    "birth_date": "1962-11-06",
+    "death_date": null,
+    "birth_city": "שיבניק",
+    "birth_country": "יוגוסלביה",
+    "height_cm": null,
+    "foot": null,
+    "main_number": null,
+    "wiki_page_id": 64525,
+    "wiki_page_name": "כדורסל:נבן ספאחיה"
   },
   {
     "person_id": 12638,
@@ -5916,6 +6171,23 @@
     "wiki_page_name": "כדורסל:פייר ג'קסון"
   },
   {
+    "person_id": 12680,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "foreign_name": "Pini Gershon",
+    "birth_date": "1951-11-13",
+    "death_date": null,
+    "birth_city": "תל אביב",
+    "birth_country": "ישראל",
+    "height_cm": null,
+    "foot": null,
+    "main_number": null,
+    "wiki_page_id": 64545,
+    "wiki_page_name": "כדורסל:פיני גרשון"
+  },
+  {
     "person_id": 12682,
     "position": 5,
     "home_player": false,
@@ -6016,6 +6288,23 @@
     "main_number": null,
     "wiki_page_id": 55483,
     "wiki_page_name": "כדורסל:צבי איזנבוים"
+  },
+  {
+    "person_id": 12688,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "foreign_name": "Zvika Sherf",
+    "birth_date": "1951-12-18",
+    "death_date": null,
+    "birth_city": "תל אביב",
+    "birth_country": "ישראל",
+    "height_cm": null,
+    "foot": null,
+    "main_number": null,
+    "wiki_page_id": 64552,
+    "wiki_page_name": "כדורסל:צביקה שרף"
   },
   {
     "person_id": 12689,
@@ -6577,6 +6866,23 @@
     "main_number": null,
     "wiki_page_id": 55507,
     "wiki_page_name": "כדורסל:רמי אורון"
+  },
+  {
+    "person_id": 12724,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "foreign_name": "Rami Hadar",
+    "birth_date": "1966-11-08",
+    "death_date": null,
+    "birth_city": "קריית טבעון",
+    "birth_country": "ישראל",
+    "height_cm": null,
+    "foot": null,
+    "main_number": null,
+    "wiki_page_id": 64533,
+    "wiki_page_name": "כדורסל:רמי הדר"
   },
   {
     "person_id": 12725,

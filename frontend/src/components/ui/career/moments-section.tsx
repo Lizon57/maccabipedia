@@ -1,6 +1,6 @@
 import { MaybeLink } from "@/components/ui/links/maybe-link";
 import { SectionCard } from "@/components/ui/section-card";
-import type { MomentStop, MomentsModel } from "@/lib/player/moments";
+import type { MomentStop, MomentsModel } from "@/lib/career/moments";
 import styles from "./moments-section.module.css";
 
 export const MOMENTS_HEADING = "moments-heading";

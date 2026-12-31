@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { cellsOf, isGoalkeeper, perGameCell, playerColumns } from "./columns";
+import { cellsOf } from "../career/columns";
+import { isGoalkeeper, perGameCell, playerColumns } from "./columns";
 import { guard, hitter, striker, totals } from "./player.fixtures";
 
 const basketballOf = (page: ReturnType<typeof guard>) => {

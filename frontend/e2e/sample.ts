@@ -97,6 +97,14 @@ export async function playerPath(sport: Sport, wikiPageId: number, name: string)
   return paths.player(line.person.id);
 }
 
+/** The address of Maccabi's head coach in a game. */
+export async function coachPath(sport: Sport, wikiPageId: number): Promise<string> {
+  const detail = await gameDetail(sport, wikiPageId);
+  const coach = detail.boxscore?.sides.find((side) => side.side === "maccabi")?.coach;
+  if (!coach?.has_page) throw new Error(`no coach with a page in game ${wikiPageId}`);
+  return paths.coach(coach.id);
+}
+
 export { paths };
 
 /** The address of a song by its wiki page (a song has no list to look in): the sample's
@@ -147,6 +155,10 @@ export const SAMPLE = {
   striker: () => playerPath("football", 8254, "חלוץ"),
   /** A basketball player with a number to him and nothing else: no song, no album. */
   barePlayer: () => playerPath("basketball", 52229, "שחקן 2"),
+  /** A coach of 9 games: high points, titles and a career. */
+  coach: () => coachPath("football", 8254),
+  /** A basketball coach of 10 games: team numbers and best games. */
+  basketballCoach: () => coachPath("basketball", 53942),
   /** A club that changed its name. */
   twoNameClub: () => opponentPath("football", 8255),
   oneNameClub: () => opponentPath("football", 8254),

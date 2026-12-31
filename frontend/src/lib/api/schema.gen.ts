@@ -442,6 +442,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/coaches/{person_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Coach */
+        get: operations["get_coach"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/coaches/{person_id}/games": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Coach Games */
+        get: operations["get_coach_games"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/songs": {
         parameters: {
             query?: never;
@@ -583,6 +617,25 @@ export interface components {
              */
             partial: boolean;
         };
+        /**
+         * BestGame
+         * @description The game with the most of one stat; the earliest of equals.
+         */
+        BestGame: {
+            /**
+             * Stat
+             * @enum {string}
+             */
+            stat: "scored" | "conceded" | "assists" | "rebounds" | "blocks" | "steals" | "turnovers";
+            /** Value */
+            value: number;
+            /**
+             * Partial
+             * @description Some of the games do not record the stat (never for points).
+             */
+            partial: boolean;
+            game: components["schemas"]["GameSummary"];
+        };
         /** Boxscore */
         Boxscore: {
             /**
@@ -671,6 +724,169 @@ export interface components {
             venue: string | null;
             /** Coach */
             coach: string | null;
+        };
+        /** CoachBasketball */
+        CoachBasketball: {
+            assists: components["schemas"]["TeamSum"];
+            rebounds: components["schemas"]["TeamSum"];
+            blocks: components["schemas"]["TeamSum"];
+            steals: components["schemas"]["TeamSum"];
+            turnovers: components["schemas"]["TeamSum"];
+            fouls: components["schemas"]["TeamSum"];
+        };
+        /** CoachCompetition */
+        CoachCompetition: {
+            competition: components["schemas"]["CompetitionRef"];
+            total: components["schemas"]["CoachTotals"];
+        };
+        /** CoachFootball */
+        CoachFootball: {
+            assists: components["schemas"]["TeamSum"];
+            /** @description A second yellow is not counted here. */
+            yellow: components["schemas"]["TeamSum"];
+            /** @description A second yellow included. */
+            red: components["schemas"]["TeamSum"];
+        };
+        /** CoachKind */
+        CoachKind: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "league" | "cup" | "international" | "other";
+            total: components["schemas"]["CoachTotals"];
+            /**
+             * Competitions
+             * @description Most games first.
+             */
+            competitions: components["schemas"]["CoachCompetition"][];
+        };
+        /**
+         * CoachMoment
+         * @description One stop of the high points: a game and why it is there.
+         */
+        CoachMoment: {
+            game: components["schemas"]["GameSummary"];
+            /**
+             * Events
+             * @description One or more of the same game, in the order of the names.
+             */
+            events: ("debut" | "title" | "biggest_win" | "first_win" | "last")[];
+        };
+        /** CoachOpponent */
+        CoachOpponent: {
+            opponent: components["schemas"]["TeamRef"];
+            total: components["schemas"]["CoachTotals"];
+        };
+        /** CoachPage */
+        CoachPage: {
+            sport: components["schemas"]["Sport"];
+            person: components["schemas"]["PersonRef"];
+            /**
+             * Birth Date
+             * @description As stored: `1987-07-25`, or only the year (`1909`) when that is all known.
+             */
+            birth_date: string | null;
+            /**
+             * Death Date
+             * @description As `birth_date`.
+             */
+            death_date: string | null;
+            /** Birth City */
+            birth_city: string | null;
+            /** Birth Country */
+            birth_country: string | null;
+            total: components["schemas"]["CoachTotals"];
+            /**
+             * Periods
+             * @description Oldest first; one unless he left and came back.
+             */
+            periods: components["schemas"]["CoachPeriod"][];
+            /**
+             * Titles
+             * @description Of the seasons he coached a game in.
+             */
+            titles: components["schemas"]["TitleGroup"][];
+            /**
+             * Kinds
+             * @description Only the kinds he coached in.
+             */
+            kinds: components["schemas"]["CoachKind"][];
+            /**
+             * Opponents
+             * @description The 15 opponents with the most games (then by name).
+             */
+            opponents: components["schemas"]["CoachOpponent"][];
+            /**
+             * Opponent Count
+             * @description All his opponents.
+             */
+            opponent_count: number;
+            song: components["schemas"]["PlayerSong"] | null;
+            album: components["schemas"]["PlayerAlbumCounts"];
+            /**
+             * Moments
+             * @description By date; empty under 6 games.
+             */
+            moments: components["schemas"]["CoachMoment"][];
+            /**
+             * Best Games
+             * @description Basketball, 6 games or more; no stat recorded in under half of them.
+             */
+            best_games: components["schemas"]["BestGame"][];
+            /**
+             * Games
+             * @description His newest official games.
+             */
+            games: components["schemas"]["ListedGame"][];
+        };
+        /** CoachPeriod */
+        CoachPeriod: {
+            /**
+             * First Game
+             * Format: date
+             */
+            first_game: string;
+            /**
+             * Last Game
+             * Format: date
+             */
+            last_game: string;
+            /**
+             * Current
+             * @description He coached the sport's latest official game with a known coach.
+             */
+            current: boolean;
+            total: components["schemas"]["CoachTotals"];
+            /**
+             * Seasons
+             * @description Oldest first.
+             */
+            seasons: components["schemas"]["CoachSeason"][];
+        };
+        /** CoachSeason */
+        CoachSeason: {
+            season: components["schemas"]["SeasonRef"];
+            /**
+             * Titles
+             * @description Titles of this season, official.
+             */
+            titles: number;
+            total: components["schemas"]["CoachTotals"];
+            /**
+             * Competitions
+             * @description By the date of the first game.
+             */
+            competitions: components["schemas"]["CoachCompetition"][];
+        };
+        /**
+         * CoachTotals
+         * @description What a row of the career table says. The sport's own part is set, else both are null.
+         */
+        CoachTotals: {
+            record: components["schemas"]["Record"];
+            football: components["schemas"]["CoachFootball"] | null;
+            basketball: components["schemas"]["CoachBasketball"] | null;
         };
         /**
          * Collectibles
@@ -1455,6 +1671,11 @@ export interface components {
              */
             players: number[];
             /**
+             * Coaches
+             * @description IDs of the people who have a coach page.
+             */
+            coaches: number[];
+            /**
              * Songs
              * @description IDs of the songs.
              */
@@ -1490,7 +1711,7 @@ export interface components {
             placeholder: boolean;
             /**
              * Has Page
-             * @description A Maccabi player who took part in at least one official game: `GET /api/players/{id}` answers for him (T29). False for everyone else.
+             * @description A Maccabi player who took part in at least one official game: `GET /api/players/{id}` answers for him (T29). False for everyone else. Where the person is shown as a coach it says the same of `GET /api/coaches/{id}` (T135): a Maccabi head coach of at least one official game.
              */
             has_page: boolean;
         };
@@ -2770,6 +2991,22 @@ export interface components {
             /** Name */
             name: string;
         };
+        /**
+         * TeamSum
+         * @description A stat of Maccabi's players, summed over the games of a row.
+         */
+        TeamSum: {
+            /**
+             * Value
+             * @description Basketball: every stored value, null when recorded in under half of the games. Football: of the games that record it, null only when none does.
+             */
+            value: number | null;
+            /**
+             * Partial
+             * @description Some of the games do not record it.
+             */
+            partial: boolean;
+        };
         /** TextRun */
         TextRun: {
             /** Text */
@@ -3800,6 +4037,68 @@ export interface operations {
             };
         };
     };
+    get_coach: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoachPage"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_coach_games: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameList"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     list_songs: {
         parameters: {
             query?: never;
@@ -3854,4 +4153,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "5ffd760e5de2dbb4347e039ceedf305a0be2dafcdc9290a2af4305b8053221a4";
+export const OPENAPI_SHA256 = "ebad5e88ac055c912e6c342be9fb9da5b23dff086b243e3a1abd48ba518382d9";

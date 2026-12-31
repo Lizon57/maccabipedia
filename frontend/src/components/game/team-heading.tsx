@@ -1,3 +1,4 @@
+import { NameLink } from "@/components/ui/links/name-link";
 import { NoteRef } from "@/components/ui/notes/note-ref";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
 import { cx } from "@/lib/cx";
@@ -13,12 +14,15 @@ export function TeamTabLabel({ name }: { name: string }) {
 export function TeamHeading({
   name,
   coach,
+  coachPage,
   single,
   note,
 }: {
   name: string;
   /** null shows "לא ידוע". */
   coach: string | null;
+  /** His coach page, when he has one. */
+  coachPage: string | null;
   single: boolean;
   /** The number of the note about the coach, if the page has one. */
   note?: number;
@@ -27,7 +31,12 @@ export function TeamHeading({
     <div className={styles.heading}>
       <h3 className={cx(styles.name, !single && styles.tabbed)}>{name}</h3>
       <p className={styles.coach}>
-        מאמן: <ValueOrUnknown value={coach} />
+        מאמן:{" "}
+        {coach === null ? (
+          <ValueOrUnknown value={null} />
+        ) : (
+          <NameLink href={coachPage}>{coach}</NameLink>
+        )}
         <NoteRef number={note} />
       </p>
     </div>

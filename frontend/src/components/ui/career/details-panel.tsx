@@ -1,5 +1,5 @@
 import { FactsList } from "@/components/ui/facts-list";
-import type { PlayerModel } from "@/lib/player/model";
+import type { CareerModel } from "@/lib/career/model";
 import styles from "./details-panel.module.css";
 
 /** The details (position, birth, height, ...) and the periods at Maccabi. Shown twice: in the hero
@@ -8,7 +8,7 @@ export function DetailsPanel({
   model,
   tone,
 }: {
-  model: Pick<PlayerModel, "details" | "periods">;
+  model: Pick<CareerModel, "details" | "periods">;
   tone: "navy" | "light";
 }) {
   const { periods } = model;

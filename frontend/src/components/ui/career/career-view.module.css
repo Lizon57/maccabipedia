@@ -1,4 +1,4 @@
-/* The player page's sections under the hero (T29). The two cards are for phones: from 48rem the
+/* The sections under a career's hero (T29). The two cards are for phones: from 48rem the
    details are in the hero and the titles in the career section. */
 .sections {
   --sections-start: var(--space-4);

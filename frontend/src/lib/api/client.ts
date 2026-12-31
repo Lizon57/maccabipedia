@@ -7,6 +7,7 @@ import { API_BASE_URL } from "./base-url";
 import { anyAnswer, currentAnswer, isKeepable, type Keeping, keeping, kept } from "./kept";
 import { currentRequestId, REQUEST_ID_HEADER } from "./request-id";
 import type {
+  CoachPage,
   CurrentSquad,
   GameDetail,
   GameSearch,
@@ -223,6 +224,12 @@ export const getPlayerTitles = (sport: Sport): Promise<PlayerTitles> =>
  * one with no page (never in an official game). */
 export function getPlayer(id: number): Promise<PlayerPage | null> {
   return getJson<PlayerPage>(`/api/players/${encodeURIComponent(String(id))}`);
+}
+
+/** A head coach's page (T135). The ID must be validated by the caller (`parsePlayerId`). 404
+ * gives null: no such person, or one who led no official game. */
+export function getCoach(id: number): Promise<CoachPage | null> {
+  return getJson<CoachPage>(`/api/coaches/${encodeURIComponent(String(id))}`);
 }
 
 /** The ID must be validated by the caller (`parseSongId`). 404 gives null. */

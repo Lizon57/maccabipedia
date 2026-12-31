@@ -551,6 +551,7 @@ def test_has_page_is_exactly_who_has_a_page(walk: Walk) -> None:
 def test_the_builds_addresses_are_exactly_the_apis(walk: Walk) -> None:
     listed = walk.store.pages()
     served = {f"/players/{person}" for person in listed.players}
+    served |= {f"/coaches/{person}" for person in listed.coaches}
     served |= {f"/songs/{song}" for song in listed.songs}
     for sport in listed.sports:
         root = f"/{sport.sport.value}"
@@ -559,6 +560,50 @@ def test_the_builds_addresses_are_exactly_the_apis(walk: Walk) -> None:
         served |= {f"{root}/opponents/{club}" for club in sport.opponents}
         served |= {f"{root}/venues/{place}" for place in sport.venues}
     assert set(site_pages(repo_data_dir() / "static")) == served
+
+
+# --- Coaches ---------------------------------------------------------------------------------
+
+
+def test_every_coach_adds_up_in_every_view(walk: Walk) -> None:
+    store = walk.store
+    listed = store.pages().coaches
+    assert len(listed) >= 90, "the coaches of the wiki are missing"
+    for person in listed:
+        page, games = store.coach(person), store.coach_games(person)
+        assert page is not None and games is not None, person
+        count = page.total.record.games
+        where = f"{page.sport.value} {page.person.name}"
+        assert count == len(games.games), where
+        assert count == sum(s.total.record.games for p in page.periods for s in p.seasons), where
+        assert count == sum(kind.total.record.games for kind in page.kinds), where
+        assert page.person.has_page and (count >= 6 or not page.moments), where
+
+
+def test_every_coach_that_links_has_a_page(walk: Walk) -> None:
+    listed = set(walk.store.pages().coaches)
+    for sport, games in walk.details.items():
+        for game in games:
+            if game.boxscore is None:
+                continue
+            for side in game.boxscore.sides:
+                if side.coach is None or not side.coach.has_page:
+                    continue
+                where = f"{sport.value} game {game.id} {side.coach.name}"
+                assert side.side == "maccabi" and side.coach.id in listed, where
+    for _, page in walk.pages:
+        for coached in page.squad.coaches:
+            assert coached.person.has_page == (coached.person.id in listed), coached.person.name
+
+
+def test_grants_coach_page_is_the_wikis(walk: Walk) -> None:
+    """The owner's check of the coach page (T135)."""
+    grant = walk.store.coach(852)
+    assert grant is not None
+    record = grant.total.record
+    assert (record.games, record.wins, record.draws, record.losses) == (369, 212, 67, 90)
+    assert sum(len(title.seasons) for title in grant.titles) == 5
+    assert sum(len(period.seasons) for period in grant.periods) == 8
 
 
 # --- Games -----------------------------------------------------------------------------------

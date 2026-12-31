@@ -12,6 +12,7 @@ Every page is server-rendered, works without JavaScript, and per sport changes o
 | `season.md` | Season page: hero, games list, squad |
 | `seasons.md` | Seasons page: the album of every season |
 | `player.md` | Player page |
+| `coach.md` | Coach page |
 | `opponent.md` | Opponent page |
 | `opponents.md` | Opponents portal; the filter panel later portals take; every page's filters and drop-downs |
 | `venues.md` | Venues portal: homes and all places |

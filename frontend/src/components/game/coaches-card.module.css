@@ -15,6 +15,17 @@
   font-size: var(--text-body);
 }
 
+/* A coach with a page: a target of a finger's height. */
+.line a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--touch-target);
+}
+
+.line:has(a) {
+  align-items: center;
+}
+
 .team {
   color: var(--color-fg-secondary);
 }

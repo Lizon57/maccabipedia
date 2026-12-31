@@ -1599,6 +1599,84 @@
         }
       }
     },
+    "/api/coaches/{person_id}": {
+      "get": {
+        "summary": "Get Coach",
+        "operationId": "get_coach",
+        "parameters": [
+          {
+            "name": "person_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Person Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoachPage"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/coaches/{person_id}/games": {
+      "get": {
+        "summary": "Get Coach Games",
+        "operationId": "get_coach_games",
+        "parameters": [
+          {
+            "name": "person_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Person Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameList"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/songs": {
       "get": {
         "summary": "List Songs",
@@ -2052,6 +2130,45 @@
         "title": "BasketballTotals",
         "description": "Stored sums over all his games; a sum is null when the stat is recorded in under half of\nthem (a stat is recorded in a game when at least two Maccabi players have a value in it; shot\ncounts by their attempts). Points are `CareerTotals.scored`."
       },
+      "BestGame": {
+        "properties": {
+          "stat": {
+            "type": "string",
+            "enum": [
+              "scored",
+              "conceded",
+              "assists",
+              "rebounds",
+              "blocks",
+              "steals",
+              "turnovers"
+            ],
+            "title": "Stat"
+          },
+          "value": {
+            "type": "integer",
+            "title": "Value"
+          },
+          "partial": {
+            "type": "boolean",
+            "title": "Partial",
+            "description": "Some of the games do not record the stat (never for points)."
+          },
+          "game": {
+            "$ref": "#/components/schemas/GameSummary"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stat",
+          "value",
+          "partial",
+          "game"
+        ],
+        "title": "BestGame",
+        "description": "The game with the most of one stat; the earliest of equals."
+      },
       "Boxscore": {
         "properties": {
           "sides": {
@@ -2276,6 +2393,422 @@
         ],
         "title": "ChosenNames",
         "description": "The names of the chosen things that the address gives only as an ID or a slug; null when\nthat filter is not chosen. A club, competition or place: its group's one name."
+      },
+      "CoachBasketball": {
+        "properties": {
+          "assists": {
+            "$ref": "#/components/schemas/TeamSum"
+          },
+          "rebounds": {
+            "$ref": "#/components/schemas/TeamSum"
+          },
+          "blocks": {
+            "$ref": "#/components/schemas/TeamSum"
+          },
+          "steals": {
+            "$ref": "#/components/schemas/TeamSum"
+          },
+          "turnovers": {
+            "$ref": "#/components/schemas/TeamSum"
+          },
+          "fouls": {
+            "$ref": "#/components/schemas/TeamSum"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "assists",
+          "rebounds",
+          "blocks",
+          "steals",
+          "turnovers",
+          "fouls"
+        ],
+        "title": "CoachBasketball"
+      },
+      "CoachCompetition": {
+        "properties": {
+          "competition": {
+            "$ref": "#/components/schemas/CompetitionRef"
+          },
+          "total": {
+            "$ref": "#/components/schemas/CoachTotals"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "competition",
+          "total"
+        ],
+        "title": "CoachCompetition"
+      },
+      "CoachFootball": {
+        "properties": {
+          "assists": {
+            "$ref": "#/components/schemas/TeamSum"
+          },
+          "yellow": {
+            "$ref": "#/components/schemas/TeamSum",
+            "description": "A second yellow is not counted here."
+          },
+          "red": {
+            "$ref": "#/components/schemas/TeamSum",
+            "description": "A second yellow included."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "assists",
+          "yellow",
+          "red"
+        ],
+        "title": "CoachFootball"
+      },
+      "CoachKind": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "league",
+              "cup",
+              "international",
+              "other"
+            ],
+            "title": "Kind"
+          },
+          "total": {
+            "$ref": "#/components/schemas/CoachTotals"
+          },
+          "competitions": {
+            "items": {
+              "$ref": "#/components/schemas/CoachCompetition"
+            },
+            "type": "array",
+            "title": "Competitions",
+            "description": "Most games first."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "total",
+          "competitions"
+        ],
+        "title": "CoachKind"
+      },
+      "CoachMoment": {
+        "properties": {
+          "game": {
+            "$ref": "#/components/schemas/GameSummary"
+          },
+          "events": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "debut",
+                "title",
+                "biggest_win",
+                "first_win",
+                "last"
+              ]
+            },
+            "type": "array",
+            "title": "Events",
+            "description": "One or more of the same game, in the order of the names."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "game",
+          "events"
+        ],
+        "title": "CoachMoment",
+        "description": "One stop of the high points: a game and why it is there."
+      },
+      "CoachOpponent": {
+        "properties": {
+          "opponent": {
+            "$ref": "#/components/schemas/TeamRef"
+          },
+          "total": {
+            "$ref": "#/components/schemas/CoachTotals"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "opponent",
+          "total"
+        ],
+        "title": "CoachOpponent"
+      },
+      "CoachPage": {
+        "properties": {
+          "sport": {
+            "$ref": "#/components/schemas/Sport"
+          },
+          "person": {
+            "$ref": "#/components/schemas/PersonRef"
+          },
+          "birth_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birth Date",
+            "description": "As stored: `1987-07-25`, or only the year (`1909`) when that is all known."
+          },
+          "death_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Death Date",
+            "description": "As `birth_date`."
+          },
+          "birth_city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birth City"
+          },
+          "birth_country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birth Country"
+          },
+          "total": {
+            "$ref": "#/components/schemas/CoachTotals"
+          },
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/CoachPeriod"
+            },
+            "type": "array",
+            "title": "Periods",
+            "description": "Oldest first; one unless he left and came back."
+          },
+          "titles": {
+            "items": {
+              "$ref": "#/components/schemas/TitleGroup"
+            },
+            "type": "array",
+            "title": "Titles",
+            "description": "Of the seasons he coached a game in."
+          },
+          "kinds": {
+            "items": {
+              "$ref": "#/components/schemas/CoachKind"
+            },
+            "type": "array",
+            "title": "Kinds",
+            "description": "Only the kinds he coached in."
+          },
+          "opponents": {
+            "items": {
+              "$ref": "#/components/schemas/CoachOpponent"
+            },
+            "type": "array",
+            "title": "Opponents",
+            "description": "The 15 opponents with the most games (then by name)."
+          },
+          "opponent_count": {
+            "type": "integer",
+            "title": "Opponent Count",
+            "description": "All his opponents."
+          },
+          "song": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlayerSong"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "album": {
+            "$ref": "#/components/schemas/PlayerAlbumCounts"
+          },
+          "moments": {
+            "items": {
+              "$ref": "#/components/schemas/CoachMoment"
+            },
+            "type": "array",
+            "title": "Moments",
+            "description": "By date; empty under 6 games."
+          },
+          "best_games": {
+            "items": {
+              "$ref": "#/components/schemas/BestGame"
+            },
+            "type": "array",
+            "title": "Best Games",
+            "description": "Basketball, 6 games or more; no stat recorded in under half of them."
+          },
+          "games": {
+            "items": {
+              "$ref": "#/components/schemas/ListedGame"
+            },
+            "type": "array",
+            "title": "Games",
+            "description": "His newest official games."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sport",
+          "person",
+          "birth_date",
+          "death_date",
+          "birth_city",
+          "birth_country",
+          "total",
+          "periods",
+          "titles",
+          "kinds",
+          "opponents",
+          "opponent_count",
+          "song",
+          "album",
+          "moments",
+          "best_games",
+          "games"
+        ],
+        "title": "CoachPage"
+      },
+      "CoachPeriod": {
+        "properties": {
+          "first_game": {
+            "type": "string",
+            "format": "date",
+            "title": "First Game"
+          },
+          "last_game": {
+            "type": "string",
+            "format": "date",
+            "title": "Last Game"
+          },
+          "current": {
+            "type": "boolean",
+            "title": "Current",
+            "description": "He coached the sport's latest official game with a known coach."
+          },
+          "total": {
+            "$ref": "#/components/schemas/CoachTotals"
+          },
+          "seasons": {
+            "items": {
+              "$ref": "#/components/schemas/CoachSeason"
+            },
+            "type": "array",
+            "title": "Seasons",
+            "description": "Oldest first."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "first_game",
+          "last_game",
+          "current",
+          "total",
+          "seasons"
+        ],
+        "title": "CoachPeriod"
+      },
+      "CoachSeason": {
+        "properties": {
+          "season": {
+            "$ref": "#/components/schemas/SeasonRef"
+          },
+          "titles": {
+            "type": "integer",
+            "title": "Titles",
+            "description": "Titles of this season, official."
+          },
+          "total": {
+            "$ref": "#/components/schemas/CoachTotals"
+          },
+          "competitions": {
+            "items": {
+              "$ref": "#/components/schemas/CoachCompetition"
+            },
+            "type": "array",
+            "title": "Competitions",
+            "description": "By the date of the first game."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "season",
+          "titles",
+          "total",
+          "competitions"
+        ],
+        "title": "CoachSeason"
+      },
+      "CoachTotals": {
+        "properties": {
+          "record": {
+            "$ref": "#/components/schemas/Record"
+          },
+          "football": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoachFootball"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "basketball": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoachBasketball"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "record",
+          "football",
+          "basketball"
+        ],
+        "title": "CoachTotals",
+        "description": "What a row of the career table says. The sport's own part is set, else both are null."
       },
       "Collectibles": {
         "properties": {
@@ -4337,6 +4870,14 @@
             "title": "Players",
             "description": "IDs of the people who have a player page."
           },
+          "coaches": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Coaches",
+            "description": "IDs of the people who have a coach page."
+          },
           "songs": {
             "items": {
               "type": "integer"
@@ -4351,6 +4892,7 @@
         "required": [
           "sports",
           "players",
+          "coaches",
           "songs"
         ],
         "title": "PageList",
@@ -4411,7 +4953,7 @@
           "has_page": {
             "type": "boolean",
             "title": "Has Page",
-            "description": "A Maccabi player who took part in at least one official game: `GET /api/players/{id}` answers for him (T29). False for everyone else."
+            "description": "A Maccabi player who took part in at least one official game: `GET /api/players/{id}` answers for him (T29). False for everyone else. Where the person is shown as a coach it says the same of `GET /api/coaches/{id}` (T135): a Maccabi head coach of at least one official game."
           }
         },
         "additionalProperties": false,
@@ -7510,6 +8052,35 @@
           "name"
         ],
         "title": "TeamRef"
+      },
+      "TeamSum": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value",
+            "description": "Basketball: every stored value, null when recorded in under half of the games. Football: of the games that record it, null only when none does."
+          },
+          "partial": {
+            "type": "boolean",
+            "title": "Partial",
+            "description": "Some of the games do not record it."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value",
+          "partial"
+        ],
+        "title": "TeamSum",
+        "description": "A stat of Maccabi's players, summed over the games of a row."
       },
       "TextRun": {
         "properties": {

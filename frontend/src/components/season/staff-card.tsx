@@ -1,3 +1,4 @@
+import { NameLink } from "@/components/ui/links/name-link";
 import { NoteRef } from "@/components/ui/notes/note-ref";
 import { CoachSilhouette } from "@/components/ui/player-icons";
 import { ValueOrUnknown } from "@/components/ui/value-or-unknown";
@@ -26,7 +27,13 @@ export function StaffCard({ model, notes }: { model: StaffCardModel; notes: Note
                 <div className={styles.text}>
                   <div className={styles.head}>
                     <strong className={styles.name}>
-                      <ValueOrUnknown value={coach.name} />
+                      {coach.name === null ? (
+                        <ValueOrUnknown value={null} />
+                      ) : (
+                        <NameLink href={coach.href} cover>
+                          {coach.name}
+                        </NameLink>
+                      )}
                       {index === 0 && <NoteRef number={notes[COACH_PLACE]} />}
                     </strong>
                     <span className={styles.role}>

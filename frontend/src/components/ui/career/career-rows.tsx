@@ -1,7 +1,7 @@
 "use client";
 
 import { Td, Th, Tr } from "@/components/ui/table/data-table";
-import { type PackedCells, type PackedRow, unpackCell } from "@/lib/player/packed-rows";
+import { type PackedCells, type PackedRow, unpackCell } from "@/lib/career/packed-rows";
 import styles from "./career-table.module.css";
 import { CellText } from "./cell-text";
 

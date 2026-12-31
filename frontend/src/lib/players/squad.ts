@@ -6,7 +6,7 @@ import { ageText, NO_POSITION_LABEL, POSITION_LABEL, POSITIONS_BY_SPORT } from "
 import type { IconKind } from "../legend";
 import type { PlayerPhoto } from "../player/photo";
 import { photoOf } from "../player/photos";
-import { links, playerHref } from "../routes";
+import { coachHref, links } from "../routes";
 import { ageOn } from "../today";
 
 export type SquadCardModel = {
@@ -66,7 +66,7 @@ export function squadModel(squad: CurrentSquad, today: string): SquadModel {
   const present = new Set(cards.map((entry) => entry.card.icon));
   return {
     season: squad.season.label,
-    coach: squad.coach === null ? null : { name: squad.coach.name, href: playerHref(squad.coach) },
+    coach: squad.coach === null ? null : { name: squad.coach.name, href: coachHref(squad.coach) },
     icons: (["home", "naturalized", "foreign"] as const).filter((icon) => present.has(icon)),
     groups: groups.filter((group) => group.cards.length > 0),
   };

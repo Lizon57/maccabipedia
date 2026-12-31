@@ -24,6 +24,7 @@ const SPEC = JSON.parse(
 const PAGES = {
   sports: [{ sport: "football", seasons: ["2001-02"], games: [7], opponents: [9], venues: [8] }],
   players: [3],
+  coaches: [5],
   songs: [4],
 };
 

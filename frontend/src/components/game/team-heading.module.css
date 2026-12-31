@@ -25,6 +25,13 @@
   line-height: var(--line-reading);
 }
 
+/* The coach's name, when he has a page, is a target of a finger's height. */
+.coach a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--touch-target);
+}
+
 /* The tabs name the team below 48rem; without scripts, and on paper, there are none. */
 @media screen and (width < 48rem) and (scripting: enabled) {
   .tabbed {

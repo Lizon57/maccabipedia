@@ -6,6 +6,11 @@
   container: career / inline-size;
 }
 
+/* A coach's basketball table (T135): 13 number columns. */
+.dense {
+  --tall-cell-pad: 5px; /* px-ok: the last column fits at 1280 */
+}
+
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -78,7 +83,7 @@
 
 /* In the phone's grid the button spans the season's two lines (ignored in the desktop's row). */
 .opener {
-  composes: small shade from "../ui/press.module.css";
+  composes: small shade from "../press.module.css";
   display: grid;
   grid-row: 1 / span 2;
   place-items: center;

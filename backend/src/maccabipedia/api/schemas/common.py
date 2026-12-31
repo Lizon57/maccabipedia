@@ -84,7 +84,9 @@ class PersonRef(Model):
     )
     has_page: bool = Field(
         description="A Maccabi player who took part in at least one official game: "
-        "`GET /api/players/{id}` answers for him (T29). False for everyone else."
+        "`GET /api/players/{id}` answers for him (T29). False for everyone else. Where the "
+        "person is shown as a coach it says the same of `GET /api/coaches/{id}` (T135): a "
+        "Maccabi head coach of at least one official game."
     )
 
 

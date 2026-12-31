@@ -13,6 +13,7 @@ from datetime import date
 from maccabipedia.api.parts import assemble
 from maccabipedia.api.parts.assemble import FOOT_NAMES
 from maccabipedia.api.parts.facts import Refs, SportFacts
+from maccabipedia.api.parts.player_song import player_song
 from maccabipedia.api.schemas.common import TeamRef
 from maccabipedia.api.schemas.player import (
     BasketballTotals,
@@ -27,7 +28,6 @@ from maccabipedia.api.schemas.player import (
     PlayerPage,
     PlayerPeriod,
     PlayerSeason,
-    PlayerSong,
     TitleGroup,
     VolleyballTotals,
 )
@@ -87,23 +87,6 @@ def build_page(rows: PlayerRows) -> PlayerPage:
     """The player's page."""
     appeared = player_appearances(rows.person.id, rows.official_games, rows.facts.found)
     return build_player(rows, appeared)
-
-
-def player_song(songs: Sequence[Song]) -> PlayerSong | None:
-    """The first of his songs for the tile, with how many he has; none when he has none."""
-    if not songs:
-        return None
-    song = songs[0]
-    first = song.videos[0] if song.videos else None
-    return PlayerSong(
-        id=song.id,
-        name=song.name,
-        season=song.season,
-        original_name=song.original_name,
-        original_performer=song.original_performer,
-        youtube_id=None if first is None else first.youtube_id,
-        count=len(songs),
-    )
 
 
 def career_totals(sport: Sport, totals: Totals) -> CareerTotals:

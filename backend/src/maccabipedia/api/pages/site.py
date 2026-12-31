@@ -54,6 +54,7 @@ def build_pages(sports: Sequence[SportFacts], songs: Iterable[int]) -> PageList:
             for sport in sports
         ],
         players=sorted({person for sport in sports for person in sport.pages.players}),
+        coaches=sorted({person for sport in sports for person in sport.pages.coaches}),
         songs=list(songs),
     )
 

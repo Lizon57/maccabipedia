@@ -21,14 +21,21 @@ function game(maccabi: string | null, opponent: string | null, placeholder = fal
 describe("buildCoaches", () => {
   it("gives a line per team with a known coach, Maccabi first", () => {
     expect(buildCoaches(game("יעקב", "יחיאל"), [])).toEqual([
-      { side: "maccabi", teamName: "מכבי תל אביב", coach: "יעקב" },
-      { side: "opponent", teamName: "הפועל תל אביב", coach: "יחיאל" },
+      { side: "maccabi", teamName: "מכבי תל אביב", coach: "יעקב", href: null },
+      { side: "opponent", teamName: "הפועל תל אביב", coach: "יחיאל", href: null },
     ]);
   });
 
   it("gives one line when only one coach is known, and none when none is", () => {
     expect(buildCoaches(game(null, "יחיאל"), []).map((c) => c.side)).toEqual(["opponent"]);
     expect(buildCoaches(game(null, null), [])).toEqual([]);
+  });
+
+  it("leads to the coach page of a coach who has one", () => {
+    const box = game("יעקב", null);
+    const [maccabi] = box.sides;
+    if (maccabi?.coach) maccabi.coach.has_page = true;
+    expect(buildCoaches(box, [])[0]?.href).toBe("/coaches/77");
   });
 
   it("counts a placeholder coach as unknown", () => {

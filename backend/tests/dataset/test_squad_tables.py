@@ -665,3 +665,27 @@ def test_the_main_number_is_footballs_and_0_is_unknown() -> None:
 )
 def test_no_name_of_a_squad_list_vanishes_or_joins_another(text: str) -> None:
     assert name_list(text) == ["א", "ב", "ג"]
+
+
+def test_a_staff_page_serves_only_a_person_with_no_profile() -> None:
+    """T135: a coach with no player profile gets his birth details from the staff table."""
+    player = profile_row(f"כדורסל:{KEEPER}", 11, DoB="1950-03-04", DoB__precision=1)
+    staff = [
+        profile_row(f"כדורסל:{KEEPER}", 21, DoB="1999-01-01", DoB__precision=1),
+        profile_row(f"כדורסל:{STRIKER}", 22, DoB="1960-01-01", DoB__precision=3),
+    ]
+    files = [
+        profile_file(Sport.BASKETBALL, [player]),
+        RawFile(WIKI_TABLES[Sport.BASKETBALL].staff_table or "", Sport.BASKETBALL, None, [*staff]),
+    ]
+    problems: list[str] = []
+    parts = profiles_table.collect(files, known(KEEPER, STRIKER, sport=Sport.BASKETBALL), problems)
+    assert not problems
+    found = {
+        draft.person_key: (draft.page_id, draft.birth_date)
+        for draft in parts.drafts[Sport.BASKETBALL]
+    }
+    assert found == {
+        f"person:basketball:{KEEPER}": (11, "1950-03-04"),
+        f"person:basketball:{STRIKER}": (22, "1960"),
+    }

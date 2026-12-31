@@ -1,7 +1,7 @@
 // What a team's table holds in every sport (T129), and the two rules about its people: who a
 // player is in a table, and who the coach is.
 import type { Boxscore, BoxscoreSide, PlayerLine, TeamSide } from "../api/types";
-import { playerHref } from "../routes";
+import { coachHref, playerHref } from "../routes";
 
 export type PersonName = {
   /** "" for the wiki's stand-in: it is never shown. */
@@ -28,6 +28,8 @@ export type GameSide<Row extends GamePlayerRow> = {
   rows: Row[];
   /** The coach's name; null shows "לא ידוע". */
   coach: string | null;
+  /** His coach page, or null (an opponent's, or he has none): the name stays plain text. */
+  coachPage: string | null;
 };
 
 export function personName(person: PlayerLine["person"]): PersonName {
@@ -43,6 +45,10 @@ export function coachName(coach: Boxscore["sides"][number]["coach"]): string | n
   return coach && !coach.placeholder ? coach.name : null;
 }
 
+export function coachPage(coach: Boxscore["sides"][number]["coach"]): string | null {
+  return coach && !coach.placeholder ? coachHref(coach) : null;
+}
+
 /** A side without its rows. `listed`: the lines the sport's table lists. */
 export function sideHead(side: BoxscoreSide, listed: readonly PlayerLine[]) {
   return {
@@ -50,5 +56,6 @@ export function sideHead(side: BoxscoreSide, listed: readonly PlayerLine[]) {
     teamName: side.team_name,
     showNumbers: listed.some((line) => line.number !== null),
     coach: coachName(side.coach),
+    coachPage: coachPage(side.coach),
   };
 }

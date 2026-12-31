@@ -177,6 +177,38 @@ def found_by_game(sport: Sport, games: Iterable[Game], boxes: Mapping[int, Boxsc
     return {game.id: appearances(sport, game, boxes[game.id]) for game in games if game.id in boxes}
 
 
+_TEAM_STATS = ("assists", "rebounds", "blocks", "steals", "turnovers", "fouls")
+
+
+@dataclass(frozen=True)
+class TeamGame:
+    """Maccabi's own numbers of one game: its players' added up (T135). ``recorded``: the stats
+    the game has data for. A basketball ``stored`` sum is there recorded or not, as a player's
+    (`Totals.sum_of`); a football one only when recorded."""
+
+    stored: Mapping[str, int] = field(default_factory=dict)
+    recorded: frozenset[str] = frozenset()
+
+
+def team_game(sport: Sport, players: Collection[Appearance], rows: BoxscoreRows) -> TeamGame:
+    """``players``: the game's `appearances`."""
+    if sport is Sport.FOOTBALL:
+        any_of = next(iter(players))  # what is known is the game's, the same for every player
+        sums: dict[str, int] = {}
+        if any_of.assists_known:
+            sums["assists"] = sum(player.assists for player in players)
+        if any_of.cards_known:
+            sums["yellow"] = sum(player.yellow for player in players)
+            sums["red"] = sum(player.red for player in players)
+        return TeamGame(sums, frozenset(sums))
+    if sport is Sport.BASKETBALL:
+        return TeamGame(
+            {stat: sum(player.stats[stat] for player in players) for stat in _TEAM_STATS},
+            recorded_stats(rows).intersection(_TEAM_STATS),
+        )
+    return TeamGame()
+
+
 @dataclass
 class Totals:
     """Appearances added up. ``merge`` adds another set of totals, so a season is the sum of its

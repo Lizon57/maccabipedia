@@ -21,6 +21,7 @@ export type PageKind =
   | "sportsSeasons"
   | "sport"
   | "competition"
+  | "coach"
   | "player"
   | "players"
   | "song"
@@ -40,6 +41,7 @@ export const BUILT: Readonly<Record<PageKind, boolean>> = {
   sportsSeasons: true, // T09
   sport: false, // reserved, no page planned
   competition: false, // reserved, no page planned
+  coach: true, // T135
   player: true, // T29
   players: true, // T44
   song: true, // T49
@@ -72,6 +74,8 @@ export const paths = {
   competition: (sport: Sport, id: number): string =>
     `/${seg(sport)}/competitions/${seg(String(id))}`,
   player: (id: number): string => `/players/${seg(String(id))}`,
+  /** A head coach's page (T135): the person ID, his player number when he has both. */
+  coach: (id: number): string => `/coaches/${seg(String(id))}`,
   /** The players portal (T44); with a filter chosen its address ends in `#results`, as the songs'. */
   players: (address: PlayersAddress = {}): string => {
     const query = playersQuery(address);
@@ -109,6 +113,7 @@ export const links = {
   sport: gated("sport", paths.sport),
   competition: gated("competition", paths.competition),
   player: gated("player", paths.player),
+  coach: gated("coach", paths.coach),
   players: gated("players", paths.players),
   song: gated("song", paths.song),
   songs: gated("songs", paths.songs),
@@ -123,6 +128,14 @@ export const links = {
  */
 export function playerHref(person: { id: number; has_page: boolean }): string | null {
   return person.has_page ? links.player(person.id) : null;
+}
+
+/**
+ * A Maccabi head coach's page address, or null when he has none. `has_page` of a person shown as
+ * a coach is of his coach page, never of a player page.
+ */
+export function coachHref(person: { id: number; has_page: boolean }): string | null {
+  return person.has_page ? links.coach(person.id) : null;
 }
 
 /**

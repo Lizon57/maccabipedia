@@ -17,6 +17,7 @@ const LIST: PageList = {
     { sport: "volleyball", seasons: [], games: [], opponents: [], venues: [] },
   ],
   players: [500],
+  coaches: [600],
   songs: [9],
 };
 const pages = pageSetOf(LIST, "v1");
@@ -34,6 +35,7 @@ describe("pageExists", () => {
       "/football/opponents/31",
       "/football/opponents/31/",
       "/players/500",
+      "/coaches/600",
       "/songs/9",
     ]) {
       expect(exists(path), path).toBe(true);
@@ -147,6 +149,7 @@ describe("every dynamic route has a rule in pageExists", () => {
     opponentId: { held: "31", unknown: "32", malformed: "abc" },
     venueId: { held: "55", unknown: "56", malformed: "abc" },
     playerId: { held: "500", unknown: "501", malformed: "abc" },
+    coachId: { held: "600", unknown: "601", malformed: "abc" },
     songId: { held: "9", unknown: "10", malformed: "abc" },
   };
 

@@ -1,6 +1,6 @@
 import { SiteLink } from "@/components/ui/links/site-link";
 import { TrophyDisc } from "@/components/ui/trophy-disc";
-import type { PlayerModel } from "@/lib/player/model";
+import type { CareerModel } from "@/lib/career/model";
 import styles from "./titles-card.module.css";
 
 /** "10 תארים": a row per competition with its trophy, the count and the seasons. Shown twice (a
@@ -10,7 +10,7 @@ export function TitlesCard({
   headingId,
   level,
 }: {
-  titles: NonNullable<PlayerModel["titles"]>;
+  titles: NonNullable<CareerModel["titles"]>;
   headingId?: string;
   /** The heading's level: 2 as a card of its own, 3 inside the career section. */
   level: 2 | 3;

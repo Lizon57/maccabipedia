@@ -37,14 +37,14 @@ Official games only. The closed bar shows the player count; position rows do not
 - **Height** top left, basketball and volleyball only, none when unknown; on those cards a name too long is cut with "…" (owner, 2026-12-27).
 - **Number:** none when unknown; 0 is a real shirt in basketball. A zero stat is left out; one is in words ("שער אחד").
 - **Unknown goals and points:** none known all season: games only; under 80% of games (D153): a muted line says why. Either way no top scorer. `*` after a card's number has a note, also in volleyball. Points are those of games he played with points recorded, as on his page (D165).
-- **Few games:** two or more players of a position with up to 3 games share one line; the top scorer keeps a card.
+- **Few games:** two or more of a position with up to 3 games share one line; the top scorer keeps a card.
 - **Icons** come from the profile: none without one; the legend lists only what the season shows.
-- **Staff card:** head coaches in date order, each with his record (no draws in basketball and volleyball).
-- **Missing data:** no lineups, staff card only; no staff, no card; neither, no section. Short lineups: the muted line "לפי ההרכבים הידועים".
+- **Staff card:** head coaches in date order, each with his record (no draws in basketball and volleyball); rows lead to `coach.md`.
+- **Missing data:** no lineups, staff card only; no staff, no card; neither, no section. Short: the muted line "לפי ההרכבים הידועים".
 
 ## Tables, "טבלאות" (T78, D161, D181)
 
-After the squad; no count on the closed bar. No table: no section; a season with no games still shows it.
+After the squad; no count on the closed bar. No table: no section; a season with no games has it too.
 
 - **7 rows until "הצג הכל"** (D181); no link on 7 or fewer. Open: every row, no inner scroll; kept for Back. Maccabi's row is yellow and bold; other teams link to their opponent page when we have one.
 - **Tabs** by competition, league first. The pill "מקום 2 מתוך 8" drops "מתוך" when the table starts above place 1.
@@ -78,5 +78,5 @@ What the API's fields mean: `openapi.json`; rules of every page: `api.md`.
 - **Clean sheets** go to the goalkeeper who started, at a shown 0; an own goal is nobody's.
 - **Coaches:** from `officials`; each result by the site's rule, so the records add up to the hero's. A head-coach role in the season page's staff text is dropped.
 - **Short lineups:** a game with a result, not awarded, with under 11 / 5 / 6 Maccabi lines.
-- **Tables:** `window` is Maccabi with 3 above and 3 below, the first 7 in places 1 to 3, the last 7 near the bottom (`domain/league_table.py`); `place` is the row's position, never sorted again.
+- **Tables:** `window` is Maccabi with 3 above and 3 below, the first 7 in places 1 to 3, the last 7 near the bottom; `place` is the row's position, never sorted again.
 - **Numbers:** totals add every stored value, so "all" equals the hero's record and a team's total is never below its players'.

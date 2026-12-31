@@ -289,6 +289,23 @@
     "wiki_page_name": "כדורעף:ג'יאנלוקה גראסו"
   },
   {
+    "person_id": 967,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "foreign_name": "Gili Lusting",
+    "birth_date": null,
+    "death_date": null,
+    "birth_city": null,
+    "birth_country": null,
+    "height_cm": null,
+    "foot": null,
+    "main_number": null,
+    "wiki_page_id": 40921,
+    "wiki_page_name": "כדורעף:גילי לוסטיג"
+  },
+  {
     "person_id": 968,
     "position": 10,
     "home_player": false,
@@ -440,6 +457,23 @@
     "main_number": null,
     "wiki_page_id": 38002,
     "wiki_page_name": "כדורעף:ניקיטה מרון"
+  },
+  {
+    "person_id": 977,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "foreign_name": null,
+    "birth_date": null,
+    "death_date": null,
+    "birth_city": null,
+    "birth_country": null,
+    "height_cm": null,
+    "foot": null,
+    "main_number": null,
+    "wiki_page_id": 40933,
+    "wiki_page_name": "כדורעף:נפתלי ולדינגר"
   },
   {
     "person_id": 978,
@@ -661,6 +695,23 @@
     "main_number": null,
     "wiki_page_id": 39973,
     "wiki_page_name": "כדורעף:אבישי טרייבנד"
+  },
+  {
+    "person_id": 13626,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "foreign_name": "Avishai Karpovski",
+    "birth_date": "1949",
+    "death_date": null,
+    "birth_city": null,
+    "birth_country": null,
+    "height_cm": null,
+    "foot": null,
+    "main_number": null,
+    "wiki_page_id": 40922,
+    "wiki_page_name": "כדורעף:אבישי קרפובסקי"
   },
   {
     "person_id": 13627,
@@ -1649,6 +1700,23 @@
     "wiki_page_name": "כדורעף:אריאל כצנלסון"
   },
   {
+    "person_id": 13685,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "foreign_name": "Arie Selinger",
+    "birth_date": "1937-04-05",
+    "death_date": null,
+    "birth_city": "קראקוב",
+    "birth_country": "פולין",
+    "height_cm": null,
+    "foot": null,
+    "main_number": null,
+    "wiki_page_id": 40917,
+    "wiki_page_name": "כדורעף:אריה זלינגר"
+  },
+  {
     "person_id": 13686,
     "position": null,
     "home_player": false,
@@ -1836,6 +1904,23 @@
     "wiki_page_name": "כדורעף:גומס ז'וארס"
   },
   {
+    "person_id": 13698,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "foreign_name": null,
+    "birth_date": "1958-12-07",
+    "death_date": null,
+    "birth_city": "בואנוס איירס",
+    "birth_country": "ארגנטינה",
+    "height_cm": null,
+    "foot": null,
+    "main_number": null,
+    "wiki_page_id": 43045,
+    "wiki_page_name": "כדורעף:גוסטבו מקסיק"
+  },
+  {
     "person_id": 13699,
     "position": 12,
     "home_player": false,
@@ -2021,6 +2106,23 @@
     "main_number": null,
     "wiki_page_id": 39617,
     "wiki_page_name": "כדורעף:דוד בר נצר"
+  },
+  {
+    "person_id": 13711,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "foreign_name": null,
+    "birth_date": "1939-11-04",
+    "death_date": "2020-09-30",
+    "birth_city": "מעברות",
+    "birth_country": "ישראל",
+    "height_cm": null,
+    "foot": null,
+    "main_number": null,
+    "wiki_page_id": 40923,
+    "wiki_page_name": "כדורעף:דוד כפרי"
   },
   {
     "person_id": 13712,
@@ -3417,6 +3519,40 @@
     "wiki_page_name": "כדורעף:מרק פומפרוב"
   },
   {
+    "person_id": 13795,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "foreign_name": null,
+    "birth_date": null,
+    "death_date": null,
+    "birth_city": null,
+    "birth_country": null,
+    "height_cm": null,
+    "foot": null,
+    "main_number": null,
+    "wiki_page_id": 45713,
+    "wiki_page_name": "כדורעף:משה כהן"
+  },
+  {
+    "person_id": 13796,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "foreign_name": null,
+    "birth_date": null,
+    "death_date": null,
+    "birth_city": null,
+    "birth_country": null,
+    "height_cm": null,
+    "foot": null,
+    "main_number": null,
+    "wiki_page_id": 40932,
+    "wiki_page_name": "כדורעף:נועם אלבז"
+  },
+  {
     "person_id": 13797,
     "position": 8,
     "home_player": false,
@@ -3551,6 +3687,23 @@
     "main_number": null,
     "wiki_page_id": 38180,
     "wiki_page_name": "כדורעף:ניר כהן"
+  },
+  {
+    "person_id": 13805,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "foreign_name": null,
+    "birth_date": null,
+    "death_date": null,
+    "birth_city": null,
+    "birth_country": null,
+    "height_cm": null,
+    "foot": null,
+    "main_number": null,
+    "wiki_page_id": 47823,
+    "wiki_page_name": "כדורעף:נסטור אפשטיין"
   },
   {
     "person_id": 13806,
@@ -4554,6 +4707,23 @@
     "main_number": null,
     "wiki_page_id": 47620,
     "wiki_page_name": "כדורעף:שרייבר"
+  },
+  {
+    "person_id": 13866,
+    "position": null,
+    "home_player": false,
+    "naturalized": false,
+    "foreign": false,
+    "foreign_name": "Tomer Rosianski",
+    "birth_date": null,
+    "death_date": null,
+    "birth_city": null,
+    "birth_country": null,
+    "height_cm": null,
+    "foot": null,
+    "main_number": null,
+    "wiki_page_id": 40916,
+    "wiki_page_name": "כדורעף:תומר רוסיאנסקי"
   },
   {
     "person_id": 13867,

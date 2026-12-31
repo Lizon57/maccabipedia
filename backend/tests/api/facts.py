@@ -23,8 +23,9 @@ def venue_of(venue_id: int, name: str) -> Venue:
 
 
 def facts_of(sport: Sport = Sport.FOOTBALL, **given: Any) -> SportFacts:
-    """``players``: who has a player page."""
+    """``players`` and ``coaches``: who has a player or a coach page."""
     players = given.pop("players", frozenset())
+    coaches = given.pop("coaches", frozenset())
     empty: dict[str, Any] = {
         "refs": Refs(seasons={}, teams={}, competitions={}, venues={}),
         "games": (),
@@ -34,7 +35,9 @@ def facts_of(sport: Sport = Sport.FOOTBALL, **given: Any) -> SportFacts:
         "periods": {},
         "profiles": {},
         "people": {},
-        "pages": SportPageSets(players=players, clubs=frozenset(), venues=frozenset()),
+        "pages": SportPageSets(
+            players=players, coaches=coaches, clubs=frozenset(), venues=frozenset()
+        ),
         "seasons": (),
         "achievements": (),
     }

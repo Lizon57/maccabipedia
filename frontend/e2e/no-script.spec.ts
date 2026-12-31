@@ -109,6 +109,7 @@ test.describe("with scripts off", () => {
       "/football/opponents/999999999",
       "/football/opponents/abc",
       "/players/999999999",
+      "/coaches/999999999",
       "/songs/999999999",
       "/songs/abc",
     ]) {

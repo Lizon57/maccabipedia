@@ -1,12 +1,21 @@
-"""Which seasons, players, clubs and venues have a page: decided here only."""
+"""Which seasons, players, coaches, clubs and venues have a page: decided here only."""
 
 from collections import defaultdict
-from collections.abc import Collection, Iterable, Mapping
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
-from maccabipedia.domain import shelf
+from maccabipedia.domain import shelf, squad
 from maccabipedia.domain.appearances import Found
-from maccabipedia.domain.models import Achievement, Competition, Game, Person, Season, Team, Venue
+from maccabipedia.domain.models import (
+    Achievement,
+    Competition,
+    Game,
+    Official,
+    Person,
+    Season,
+    Team,
+    Venue,
+)
 from maccabipedia.domain.season_slug import season_years
 from maccabipedia.text.names import UNKNOWN, is_placeholder_name
 
@@ -16,6 +25,7 @@ class SportPageSets:
     """Who has a page in one sport."""
 
     players: Collection[int]  # person IDs
+    coaches: Collection[int]  # person IDs
     clubs: Collection[int]  # opponent pages (group IDs)
     venues: Collection[int]  # venue pages (group IDs)
 
@@ -46,6 +56,21 @@ def player_pages(found: Found, people: Mapping[int, Person]) -> frozenset[int]:
         if appearance.took_part
     }
     return frozenset(p for p in took_part if not is_placeholder_name(people[p].name))
+
+
+def coach_games(
+    official_games: Iterable[Game],
+    officials: Mapping[int, Sequence[Official]],
+    people: Mapping[int, Person],
+) -> dict[int, list[Game]]:
+    """The people who have a coach page, each with the official games he was Maccabi's head coach
+    in, in the order given: by person ID, under a name that is a real one."""
+    found: dict[int, list[Game]] = defaultdict(list)
+    for game in official_games:
+        for person_id in dict.fromkeys(squad.maccabi_head_coaches(officials.get(game.id, ()))):
+            if not is_placeholder_name(people[person_id].name):
+                found[person_id].append(game)
+    return dict(found)
 
 
 def club_games(official_games: Iterable[Game], teams: Mapping[int, Team]) -> dict[int, list[Game]]:

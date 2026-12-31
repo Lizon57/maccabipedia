@@ -108,7 +108,12 @@ def boxscore(facts: SportFacts, game: Game, rows: BoxscoreRows) -> Boxscore | No
             Side(
                 side=side,
                 team_name=MACCABI_NAME if side == "maccabi" else opponent_name,
-                coach=None if coach is None else person_ref(people[coach.person_id], pages),
+                # an opponent's coach never has a page
+                coach=None
+                if coach is None
+                else person_ref(
+                    people[coach.person_id], facts.pages.coaches if side == "maccabi" else ()
+                ),
                 total_points=total,
                 players=[
                     PlayerLine(

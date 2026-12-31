@@ -85,7 +85,8 @@ def profile_marks(profile: Profile | None) -> ProfileMarks:
 
 def person_ref(person: Person, pages: Container[int]) -> PersonRef:
     """A person as the API shows him; the wiki's stand-in names are marked `placeholder`.
-    ``pages``: the people of the sport who have a player page (`has_page`)."""
+    ``pages``: the people of the sport who have the page the name links to (`has_page`): a
+    player's, or on a coach's mention the coach set."""
     return PersonRef(
         id=person.id,
         name=person.name,

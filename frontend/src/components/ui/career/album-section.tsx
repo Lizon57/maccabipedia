@@ -1,8 +1,8 @@
 import { CollectTile } from "@/components/ui/collect/collect-tiles";
 import { SectionCard } from "@/components/ui/section-card";
+import type { AlbumModel } from "@/lib/career/album";
 import { cx } from "@/lib/cx";
 import { itemsWord, photosWord } from "@/lib/labels";
-import type { AlbumModel } from "@/lib/player/album";
 import styles from "./album-section.module.css";
 import { SongTile } from "./song-tile";
 

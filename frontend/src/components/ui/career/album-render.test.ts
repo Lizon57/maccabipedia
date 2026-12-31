@@ -2,8 +2,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { PlayerPage } from "@/lib/api/types";
+import { albumModel } from "@/lib/career/album";
 import { PICTURES } from "@/lib/pictures.fixtures";
-import { albumModel } from "@/lib/player/album";
 import held from "@/lib/songs/stills.json";
 import { AlbumSection } from "./album-section";
 

@@ -75,6 +75,7 @@ describe("links", () => {
       sportsSeasons: links.sportsSeasons(),
       sport: links.sport("football"),
       competition: links.competition("football", 1),
+      coach: links.coach(1),
       player: links.player(1),
       players: links.players(),
       song: links.song(1),

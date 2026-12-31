@@ -8,6 +8,9 @@ import { PlayerIcon } from "@/components/ui/player-icons";
 import { SectionCard } from "@/components/ui/section-card";
 import { DataTable, Th } from "@/components/ui/table/data-table";
 import { Tabs } from "@/components/ui/tabs/tabs";
+import type { ColumnHead } from "@/lib/career/columns";
+import type { CareerModel, PeriodRow, SeasonGroup } from "@/lib/career/model";
+import { type PackedCells, packCells, packRows } from "@/lib/career/packed-rows";
 import { cx } from "@/lib/cx";
 import {
   CAREER_TITLE,
@@ -20,9 +23,6 @@ import {
   TOTAL_ROW_LABEL,
 } from "@/lib/labels";
 import type { NoteNumbers } from "@/lib/notes/notes";
-import type { ColumnDef } from "@/lib/player/columns";
-import type { PeriodRow, PlayerModel, SeasonGroup } from "@/lib/player/model";
-import { type PackedCells, packCells, packRows } from "@/lib/player/packed-rows";
 import { Cells, SubRows } from "./career-rows";
 import styles from "./career-table.module.css";
 import { PeriodGroup, RowGroup } from "./row-group";
@@ -33,7 +33,7 @@ export const CAREER_HEADING = "career-heading";
 
 const VIEW_IDS = { season: "career-season", kind: "career-kind", opponent: "career-opponent" };
 
-function Head({ columns, first }: { columns: readonly ColumnDef[]; first: string }) {
+function Head({ columns, first }: { columns: readonly ColumnHead[]; first: string }) {
   return (
     <thead>
       <tr>
@@ -117,7 +117,7 @@ function ViewTitle({ children }: { children: ReactNode }) {
 
 /** "קריירה במכבי": a blue bar, three views of one table (by season, competition, opponent) and, in
  * the wide layouts, the titles card beside or above it. */
-export function CareerSection({ model, at }: { model: PlayerModel; at: NoteNumbers }) {
+export function CareerSection({ model, at }: { model: CareerModel; at: NoteNumbers }) {
   const { columns } = model;
   const strong = columns.findIndex((column) => column.strong);
   const season = (
@@ -207,7 +207,7 @@ export function CareerSection({ model, at }: { model: PlayerModel; at: NoteNumbe
   );
   return (
     <SectionCard id={CAREER_HEADING} title={CAREER_TITLE} legend={iconLegend(model.legend)}>
-      <div className={styles.career}>
+      <div className={cx(styles.career, model.dense && styles.dense)}>
         <div className={cx(styles.grid, model.titles !== null && styles["with-side"])}>
           <div className={styles.main}>
             <div className={styles.views}>

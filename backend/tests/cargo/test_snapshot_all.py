@@ -86,6 +86,11 @@ class FakeWiki:
                 {"FullHebName": "b", "_pageName": "q", "_pageID": "8"},
             ]
             self.fields[sport.profiles_table] = ["FullHebName"]
+            if sport.staff_table:
+                self.tables[sport.staff_table] = [
+                    {"FullHebName": "c", "_pageName": "r", "_pageID": "9"}
+                ]
+                self.fields[sport.staff_table] = ["FullHebName"]
             for table in (sport.games_table, sport.achievements_table, sport.players_table):
                 self.fields[table] = ["Season", "Opponent"]
             for table in sport.lookup_tables:
@@ -336,10 +341,10 @@ def test_all_takes_every_season_the_wiki_lists(tmp_path: Path) -> None:
     root = tmp_path / "raw" / "cargo"
     paths = {f["path"] for f in manifest_of(tmp_path)["files"]}
     # games and players: 3 seasons (1937 read as text); titles: 3 (one has no games); 3 lookups,
-    # a profiles table, a title games file, a songs file, and a season pages file for basketball
-    # and volleyball
+    # a profiles table, a title games file, a songs file, and a season pages file and a staff table
+    # for basketball and volleyball
     assert (
-        len(paths) == 3 * (3 + 3 + 3 + 3 + 1 + 1 + 1) + 2 + 1 + 4 + 1 + 1 + 1
+        len(paths) == 3 * (3 + 3 + 3 + 3 + 1 + 1 + 1) + 2 + 2 + 1 + 4 + 1 + 1 + 1
     )  # + season tables, 4 item files, albums, squads, venue pages
     assert "games/f_games/1937.json" in paths
     assert "games/f_games/1966-68.json" in paths
@@ -402,7 +407,7 @@ def test_refresh_fetches_every_file_again(tmp_path: Path) -> None:
     snapshot.run(tmp_path, True, client_for(forced))
     again = {(r["table"], r["where"]) for r in forced.exports()}
     assert again == {(r["table"], r["where"]) for r in first.exports()}
-    assert len(manifest_of(tmp_path)["files"]) == 3 * 15 + 2 + 1 + 4 + 1 + 1 + 1
+    assert len(manifest_of(tmp_path)["files"]) == 3 * 15 + 2 + 2 + 1 + 4 + 1 + 1 + 1
 
 
 def test_every_file_is_compared_with_the_wikis_count(tmp_path: Path) -> None:
@@ -468,7 +473,7 @@ def test_the_manifest_is_saved_after_every_file_and_a_restart_does_not_refetch(
     assert not fetched_tables & {"Football_Games", "Achievements", "Games_Events"}
     assert "Basketball_Games" in fetched_tables
     full = {f["path"] for f in manifest_of(tmp_path)["files"]}
-    assert len(full) == 3 * 15 + 2 + 1 + 4 + 1 + 1 + 1
+    assert len(full) == 3 * 15 + 2 + 2 + 1 + 4 + 1 + 1 + 1
     assert finished < full
 
     again = FakeWiki()  # a third run: no season file is fetched

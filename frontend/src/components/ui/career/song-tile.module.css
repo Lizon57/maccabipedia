@@ -8,7 +8,7 @@
 }
 
 .tile {
-  composes: card frame-inside from "../ui/press.module.css";
+  composes: card frame-inside from "../press.module.css";
   display: flex;
   flex: 1;
   min-inline-size: 0;

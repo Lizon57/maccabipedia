@@ -265,7 +265,7 @@ def test_has_page_marks_the_squad_and_the_boxscore(sample_store: Store) -> None:
         (KEEPER, True),
         (STRIKER, True),
     ]
-    assert not any(c.person.has_page for c in squad.squad.coaches)  # a coach who never played
+    assert all(c.person.has_page for c in squad.squad.coaches)  # their coach pages (T135)
     # 8254 lists the keeper, the striker, the stand-in name and the opponent's player.
     game = next(g for g in sample_store.model.facts(Sport.FOOTBALL).games if g.wiki_page_id == 8254)
     detail = sample_store.game(Sport.FOOTBALL, game.id)

@@ -15424,6 +15424,37 @@
    "sha256": "1e1e1d670f863921c3bdb9ec5ec5f2a589f80f51c4d26e8a97a99cd7be5296ee"
   },
   {
+   "path": "lookups/b_staff.json",
+   "table": "Basketball_Staff",
+   "sport": "basketball",
+   "season": null,
+   "fields": [
+    "HebName",
+    "FullHebName",
+    "FullForeignName",
+    "ProfilePicture",
+    "DoB",
+    "DoD",
+    "BornPlaceCity",
+    "BornPlaceCountry",
+    "MainRole",
+    "AllRoles",
+    "TotalSeasonsCount",
+    "ChampionsWinCount",
+    "StateCupWinCount",
+    "WinnerCupWinCount",
+    "EuropeCupWinCount",
+    "InternationalCupWinCount",
+    "ABALeagueWinCount",
+    "IsraeliSuperCupWinCount",
+    "_pageName",
+    "_pageID"
+   ],
+   "query": "tables=Basketball_Staff; fields=HebName,FullHebName,FullForeignName,ProfilePicture,DoB,DoD,BornPlaceCity,BornPlaceCountry,MainRole,AllRoles,TotalSeasonsCount,ChampionsWinCount,StateCupWinCount,WinnerCupWinCount,EuropeCupWinCount,InternationalCupWinCount,ABALeagueWinCount,IsraeliSuperCupWinCount,_pageName,_pageID; order by=_pageID,_ID",
+   "rows": 22,
+   "sha256": "16d364286d312836dc0a8c4e9efea4e06b8385d898bc3f014cf3eaf598f05e01"
+  },
+  {
    "path": "season_pages/b_season_pages.json",
    "table": "season_pages",
    "sport": "basketball",
@@ -20035,6 +20066,31 @@
    "query": "tables=Volleyball_Players; fields=FullHebName,FullForeignName,ProfilePicture,DoB,DoD,BornPlaceCity,BornPlaceCountry,Height,MainShirtNumber,AllShirtNumbers,MainPosition,AllPositions,WholeCareer,Captain,HomePlayer,RootedPlayer,ForeignPlayer,RetardedPlayer,_pageName,_pageID; order by=_pageID,_ID",
    "rows": 294,
    "sha256": "8aab1f8892f2987cf7193253aa8b4d382d9194abcc44dbbaa4492018082a6728"
+  },
+  {
+   "path": "lookups/v_staff.json",
+   "table": "Volleyball_Staff",
+   "sport": "volleyball",
+   "season": null,
+   "fields": [
+    "FullHebName",
+    "FullForeignName",
+    "ProfilePicture",
+    "DoB",
+    "DoD",
+    "BornPlaceCity",
+    "BornPlaceCountry",
+    "MainRole",
+    "AllRoles",
+    "TotalSeasonsCount",
+    "ChampionsWinCount",
+    "StateCupWinCount",
+    "_pageName",
+    "_pageID"
+   ],
+   "query": "tables=Volleyball_Staff; fields=FullHebName,FullForeignName,ProfilePicture,DoB,DoD,BornPlaceCity,BornPlaceCountry,MainRole,AllRoles,TotalSeasonsCount,ChampionsWinCount,StateCupWinCount,_pageName,_pageID; order by=_pageID,_ID",
+   "rows": 21,
+   "sha256": "521c45cba168ebe77840fbeecd070681b8f19b63fca766a56c35738ff6e5484d"
   },
   {
    "path": "season_pages/v_season_pages.json",

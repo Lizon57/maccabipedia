@@ -37,6 +37,7 @@ export type PageSet = {
     }
   >;
   players: ReadonlySet<number>;
+  coaches: ReadonlySet<number>;
   songs: ReadonlySet<number>;
 };
 
@@ -55,6 +56,7 @@ export function pageSetOf(list: PageList, version: string): PageSet {
       ]),
     ),
     players: new Set(list.players),
+    coaches: new Set(list.coaches),
     songs: new Set(list.songs),
   };
 }
@@ -96,6 +98,11 @@ export function pageExists(pathname: string, pages: PageSet | null): boolean {
   if (segments.length === 2 && first === "players") {
     const id = parsePlayerId(second ?? "");
     return id !== null && (pages === null || pages.players.has(id));
+  }
+  // A coach's number is his player number, when he has both.
+  if (segments.length === 2 && first === "coaches") {
+    const id = parsePlayerId(second ?? "");
+    return id !== null && (pages === null || pages.coaches.has(id));
   }
   if (segments.length === 2 && first === "songs") {
     const id = parseSongId(second ?? "");

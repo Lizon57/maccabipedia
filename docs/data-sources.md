@@ -49,7 +49,7 @@ Status: current. The wiki sources that come from `api.php` or a category, not fr
 
 ## Adding a source (T91, D176)
 
-The `api.php` sources are described once, in `SOURCES` (`cargo/sources.py`); the export and the build read that one list. Plain Cargo tables stay in `SportConfig`.
+The `api.php` sources are described once, in `SOURCES` (`cargo/sources.py`); the export and the build read that one list. Plain Cargo tables stay in `SportConfig`, the staff tables among them (`staff_table`, `data-pipeline.md`).
 
 - **Steps:** one `Source` in `SOURCES`, in manifest order (per-sport ones between each sport's Cargo files, shared ones last); its parser and output model in `dataset/tables/`; one `Part` in `build()` (`dataset/build.py`).
 - **A `Source` says:** its `table`, `fields`, `files(sport, seasons)` (a `FileSpec` per raw file), `fetch`, the manifest's `query`; `shared` (the sports together, may have `--only`), `exact` (no row may be lost; else 10%). Every file that is not one season's is asked again on every run and written only when its bytes changed.

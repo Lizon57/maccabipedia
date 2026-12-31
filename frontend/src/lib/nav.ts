@@ -196,6 +196,8 @@ const SECTION_PATHS: readonly (readonly [RegExp, SectionId])[] = [
   [new RegExp(`^/(opponents|(${SPORTS.join("|")})/opponents/[1-9]\\d*)$`), "maccabi"],
   // The players portal and a player page: /players, /players/<id>.
   [/^\/players(\/[1-9]\d*)?$/, "people"],
+  // A coach page: /coaches/<id>.
+  [/^\/coaches\/[1-9]\d*$/, "people"],
   // The titles portal and a branch's cabinet: /titles, /<sport>/titles (under the Maccabi heading).
   [new RegExp(`^/(titles|(${SPORTS.join("|")})/titles)$`), "maccabi"],
   // The songs portal and a song page: /songs, /songs/<id>.

@@ -4,6 +4,7 @@ builder from the page's file. `None` means not found (the route answers 404)."""
 from pathlib import Path
 
 from maccabipedia.api.pages import (
+    coach,
     game,
     opponent,
     player,
@@ -14,7 +15,9 @@ from maccabipedia.api.pages import (
     titles,
     venue,
 )
+from maccabipedia.api.pages.coach import CoachRows
 from maccabipedia.api.parts.facts import SportFacts
+from maccabipedia.api.schemas.coach import CoachPage
 from maccabipedia.api.schemas.common import GameList
 from maccabipedia.api.schemas.game import GameDetail
 from maccabipedia.api.schemas.leaders import LeaderFull, LeaderKindName
@@ -130,6 +133,22 @@ class Store:
             rows = self.model.player_rows(sport, player_id)
             if rows is not None:
                 return player.build_page(rows)
+        return None
+
+    def coach(self, person_id: int) -> CoachPage | None:
+        """A person who led two sports is shown in the last of them in `Sport` order."""
+        rows = self._coach_rows(person_id)
+        return None if rows is None else coach.build_page(rows)
+
+    def coach_games(self, person_id: int) -> GameList | None:
+        rows = self._coach_rows(person_id)
+        return None if rows is None else coach.build_games(rows)
+
+    def _coach_rows(self, person_id: int) -> CoachRows | None:
+        for sport in reversed(Sport):
+            rows = self.model.coach_rows(sport, person_id)
+            if rows is not None:
+                return rows
         return None
 
     def player_list(self, sport: Sport) -> PlayerList:

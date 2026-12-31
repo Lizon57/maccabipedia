@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import type { MomentStop } from "@/lib/player/moments";
+import type { MomentStop } from "@/lib/career/moments";
 import { MomentsSection } from "./moments-section";
 
 const stop = (over: Partial<MomentStop>): MomentStop => ({

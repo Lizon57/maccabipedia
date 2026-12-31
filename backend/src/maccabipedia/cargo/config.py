@@ -24,6 +24,9 @@ class SportConfig:
     songs_branch: int  # the Cargo `Songs.BranchId` of the sport's songs (T49)
     squad_template: str  # the page with the hand-kept list of the current squad (T44)
     venues_category: str  # the wiki category of the sport's venue pages (T146)
+    # One row per staff member's page: birth details, for a coach with no player profile (T135).
+    # None: football, whose coaches' pages are profiles.
+    staff_table: str | None = None
 
     @property
     def games_dir(self) -> str:
@@ -40,6 +43,10 @@ class SportConfig:
     @property
     def profiles_file(self) -> str:
         return f"lookups/{self.prefix}_profiles.json"
+
+    @property
+    def staff_file(self) -> str:
+        return f"lookups/{self.prefix}_staff.json"
 
     @property
     def season_pages_file(self) -> str:
@@ -84,6 +91,7 @@ class SportConfig:
             self.achievements_table,
             self.players_table,
             self.profiles_table,
+            *((self.staff_table,) if self.staff_table else ()),
         )
 
 
@@ -114,6 +122,7 @@ SPORTS: tuple[SportConfig, ...] = (
         achievements_table="Basketball_Achievements",
         players_table="Basketball_Player_Game_Events_Summary",
         profiles_table="Basketball_Players",
+        staff_table="Basketball_Staff",
         season_page_prefix="כדורסל:",
         title_games_category="קטגוריה:משחקי זכייה בתואר (כדורסל)",
         songs_branch=1002,
@@ -130,6 +139,7 @@ SPORTS: tuple[SportConfig, ...] = (
         achievements_table="Volleyball_Achievements",
         players_table="Volleyball_Players_Game_Events",
         profiles_table="Volleyball_Players",
+        staff_table="Volleyball_Staff",
         season_page_prefix="כדורעף:",
         title_games_category="קטגוריה:משחקי זכייה בתואר (כדורעף)",
         songs_branch=1003,

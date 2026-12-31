@@ -64,6 +64,8 @@ export function apiPaths(pages, spec) {
   const paths = ["pages", "menu", "sports", "titles", "songs"].map((name) => `/api/${name}`);
   paths.push(...pages.songs.map((id) => `/api/songs/${id}`));
   paths.push(...pages.players.map((id) => `/api/players/${id}`));
+  for (const id of pages.coaches ?? [])
+    paths.push(`/api/coaches/${id}`, `/api/coaches/${id}/games`);
   for (const block of pages.sports) {
     const base = `/api/sports/${block.sport}`;
     paths.push(
@@ -118,6 +120,7 @@ export function samplePages(pages) {
       ...some(venues ?? []).map((id) => `/${sport}/venues/${id}`),
     ]),
     ...some(pages.players).map((id) => `/players/${id}`),
+    ...some(pages.coaches ?? []).map((id) => `/coaches/${id}`),
     ...some(pages.songs).map((id) => `/songs/${id}`),
   ];
 }

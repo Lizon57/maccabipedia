@@ -9,7 +9,7 @@ from pathlib import Path
 from maccabipedia.domain import existence, rules
 from maccabipedia.domain.appearances import found_by_game
 from maccabipedia.domain.enums import Sport
-from maccabipedia.domain.known import boxes_by_game
+from maccabipedia.domain.known import boxes_by_game, grouped
 from maccabipedia.domain.season_slug import season_slug
 from maccabipedia.static_files import CheckError
 from maccabipedia.tables import (
@@ -18,6 +18,7 @@ from maccabipedia.tables import (
     EVENTS,
     GAMES,
     LINEUPS,
+    OFFICIALS,
     PEOPLE,
     SEASONS,
     SONGS,
@@ -59,6 +60,9 @@ def site_pages(static: Path) -> dict[str, str]:
         )
         for person_id in existence.player_pages(found_by_game(sport, official, boxes), people):
             found[f"/players/{person_id}"] = f"player {people[person_id].name}"
+        officials = grouped(read_table(static, OFFICIALS, sport), lambda row: row.game_id)
+        for person_id in existence.coach_games(official, officials, people):
+            found[f"/coaches/{person_id}"] = f"coach {people[person_id].name}"
         for group_id in existence.club_games(official, teams):  # one page per club
             found[f"/{sport.value}/opponents/{group_id}"] = next(
                 f"club {team.group_name}" for team in teams.values() if team.group_id == group_id

@@ -161,7 +161,7 @@ def build_squad(
         for game in official_games
     )
     return Squad(
-        coaches=_coaches(official_games, facts.officials, people, pages),
+        coaches=_coaches(official_games, facts.officials, people, facts.pages.coaches),
         staff=_staff(staff),
         players=[player for _, player in sorted(players, key=lambda item: item[0])],
         scorers_ranked=ranked,

@@ -2,7 +2,7 @@
 // real places, so the design can be judged. The text says that it is a sample; it never states a
 // fact. When real notes come, this file goes and the pages take their places from the API.
 import type { TeamSide } from "../api/types";
-import type { PeriodSeasons } from "../player/model";
+import type { PeriodSeasons } from "../career/model";
 import type { KindTab } from "../season/games";
 import type { SquadModel } from "../season/squad";
 import type { TablesModel } from "../season/tables";

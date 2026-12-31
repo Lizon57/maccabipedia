@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request
 from fastapi.dependencies.models import Dependant
 
 from maccabipedia.api.answers import Loaded
+from maccabipedia.api.schemas.coach import CoachPage
 from maccabipedia.api.schemas.common import (
     SEASON_SLUG_PATTERN,
     CompetitionKindName,
@@ -330,6 +331,22 @@ def get_player_titles_all(sport: Sport, store: StoreDep) -> PlayerTitles:
 @router.get("/players/{player_id}", response_model=PlayerPage, responses=NOT_FOUND)
 def get_player(player_id: int, store: StoreDep) -> PlayerPage:
     found = store.player(player_id)
+    if found is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return found
+
+
+@router.get("/coaches/{person_id}", response_model=CoachPage, responses=NOT_FOUND)
+def get_coach(person_id: int, store: StoreDep) -> CoachPage:
+    found = store.coach(person_id)
+    if found is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return found
+
+
+@router.get("/coaches/{person_id}/games", response_model=GameList, responses=NOT_FOUND)
+def get_coach_games(person_id: int, store: StoreDep) -> GameList:
+    found = store.coach_games(person_id)
     if found is None:
         raise HTTPException(status_code=404, detail="Not Found")
     return found

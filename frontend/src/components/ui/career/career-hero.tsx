@@ -2,20 +2,26 @@ import { CountBox } from "@/components/ui/count-box";
 import { FactsList } from "@/components/ui/facts-list";
 import { HeroBand } from "@/components/ui/hero-band";
 import { PlayerIcon } from "@/components/ui/player-icons";
+import type { CareerModel } from "@/lib/career/model";
 import { DETAILS_TITLE } from "@/lib/labels";
-import type { PlayerModel } from "@/lib/player/model";
 import type { PlayerPhoto } from "@/lib/player/photo";
+import styles from "./career-hero.module.css";
 import { CellText } from "./cell-text";
 import { DetailsPanel } from "./details-panel";
 import { PhotoCard } from "./photo-card";
-import styles from "./player-hero.module.css";
 
-export const PLAYER_TITLE_ID = "player-title";
-
-/** The top of the player page: the navy band with the photo card or, with no photo, the
- * appearances box, the name (the `<h1>`), the profile icons, the details panel (from 48rem; phones get it as a card under the band) and the
- * facts strip. */
-export function PlayerHero({ model, photo }: { model: PlayerModel; photo: PlayerPhoto | null }) {
+/** The top of a career's page: the navy band with the photo card or, with no photo, the games
+ * box, the name (the `<h1>`), the profile icons, the details panel (from 48rem; phones get it as a
+ * card under the band) and the facts strip. */
+export function CareerHero({
+  model,
+  photo,
+  titleId,
+}: {
+  model: CareerModel;
+  photo: PlayerPhoto | null;
+  titleId: string;
+}) {
   const { hero } = model;
   const strip = hero.strip.map((stat) => ({
     label: stat.label,
@@ -24,7 +30,7 @@ export function PlayerHero({ model, photo }: { model: PlayerModel; photo: Player
   return (
     <HeroBand
       sport={model.sport}
-      labelledBy={PLAYER_TITLE_ID}
+      labelledBy={titleId}
       crumbs={hero.crumbs}
       accent={hero.accent}
       accentTone="white"
@@ -39,7 +45,7 @@ export function PlayerHero({ model, photo }: { model: PlayerModel; photo: Player
           )}
           <div className={styles.id}>
             <div className={styles.name}>
-              <h1 id={PLAYER_TITLE_ID} className={styles.title}>
+              <h1 id={titleId} className={styles.title}>
                 {hero.name}
               </h1>
               {hero.icons.length > 0 && (

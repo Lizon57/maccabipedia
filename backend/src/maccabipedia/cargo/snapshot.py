@@ -83,6 +83,8 @@ def jobs(plan: Mapping[str, SportSeasons]) -> list[Job]:
         for table, path in zip(sport.lookup_tables, sport.lookup_files, strict=True):
             result.append(Job(table, sport.sport, None, path, None))
         result.append(Job(sport.profiles_table, sport.sport, None, sport.profiles_file, None))
+        if sport.staff_table:
+            result.append(Job(sport.staff_table, sport.sport, None, sport.staff_file, None))
         for source in sources.SOURCES:
             if not source.shared:
                 result.extend(source.jobs(sport, list(games)))
