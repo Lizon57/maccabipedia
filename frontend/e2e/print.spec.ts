@@ -190,7 +190,8 @@ test.describe("on paper", () => {
       try {
         await open(page, address);
         await page.emulateMedia({ media: "print" });
-        const found = page.locator(rows);
+        // Drawn ones only: the filters' own rows are in the list's box too, hidden on paper.
+        const found = page.locator(rows).filter({ visible: true });
         expect(await found.count()).toBeGreaterThan(0);
         const cut = await found.evaluateAll(
           (all) => all.filter((el) => getComputedStyle(el).breakInside !== "avoid").length,
