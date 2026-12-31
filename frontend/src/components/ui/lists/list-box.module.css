@@ -74,6 +74,12 @@
   pointer-events: none;
 }
 
+@media (height < 30rem) {
+  .hold[data-held] {
+    block-size: min(var(--list-height), var(--low-screen-room));
+  }
+}
+
 /* On paper every row, in blocks: a flex box keeps no row whole. The rows' own CSS says that none is cut. */
 @media print {
   .hold[data-held] {

@@ -156,7 +156,9 @@
     background: none;
   }
 
+  /* A block: a grid does not keep a cup's name with its first row. */
   .place {
+    display: block;
     outline: 1px solid var(--color-border);
   }
 

@@ -94,11 +94,22 @@
   }
 }
 
-/* A cup's name stays with its first row. */
+/* A cup's name stays with its first row. The row is in a grid, which passes no break on: the head takes
+   the row's room too, as a clear border that the shelf lies over (T161). */
 @media print {
+  .case {
+    --first-row: calc(var(--shelf-row, 5.5rem) + var(--space-2));
+  }
+
   .head {
+    border-block-end: var(--first-row) solid transparent;
     break-inside: avoid;
     break-after: avoid;
+  }
+
+  .case > .shelf {
+    position: relative;
+    margin-block-start: calc(-1 * var(--first-row));
   }
 }
 

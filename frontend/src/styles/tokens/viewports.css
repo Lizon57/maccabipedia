@@ -1,4 +1,4 @@
-/* Custom properties do not work in @media: the widths below are repeated there, and a test keeps them equal. */
+/* Custom properties do not work in @media: the sizes below are repeated there, and a test keeps them equal. */
 :root {
   --viewport-narrow: 23rem;
   --viewport-content: 48rem;
@@ -6,6 +6,10 @@
   /* Blocks that live in the free margin of a page (D107): with a mouse from 80rem; the names fit from 96rem. */
   --viewport-margin: 80rem;
   --viewport-margin-wide: 96rem;
+  /* A height: a phone held sideways is lower. There a list that scrolls inside is no higher than what
+     the header (and the contents bar) leaves, or the page scrolls on only at the list's end (T161). */
+  --viewport-low: 30rem;
+  --low-screen-room: calc(100svh - var(--page-stuck, var(--header-stuck)) - 2 * var(--space-3));
 
   --content-max-width: 1200px;
   /* The margin beside the content column and its gutters: what stands there takes this width. */

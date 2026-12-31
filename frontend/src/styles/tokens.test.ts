@@ -374,7 +374,7 @@ describe("var() and @media", () => {
         ...read(path.join(TOKENS, "viewports.css")).matchAll(/--viewport-[\w-]+\s*:\s*([^;]+);/g),
       ].map((m) => (m[1] as string).trim()),
     );
-    expect(viewports.size).toBe(5);
+    expect(viewports.size).toBe(6);
     const bad: string[] = [];
     for (const file of cssFiles) {
       for (const m of stripComments(read(file)).matchAll(/@media([^{]+)\{/g)) {

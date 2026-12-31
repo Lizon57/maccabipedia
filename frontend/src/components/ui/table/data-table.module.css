@@ -243,6 +243,16 @@
   }
 }
 
+@media (height < 30rem) {
+  .tall {
+    max-block-size: min(var(--tall-max, 440px), var(--low-screen-room));
+  }
+
+  .deferred {
+    contain-intrinsic-block-size: auto min(var(--tall-max, 440px), var(--low-screen-room));
+  }
+}
+
 /* On paper every row prints: no maximum height, no inside scroll, nothing sticky. */
 @media print {
   .tall {
@@ -292,5 +302,12 @@
   /* A deferred table far down is never measured, so it has no `data-fits`: paper has no scroll. */
   .wrap > .hint {
     display: none;
+  }
+}
+
+/* An upright sheet: a basketball career has 14 columns, and its last ones would be cut. */
+@media print and (width < 48rem) {
+  .tall {
+    --cell-pad: var(--space-1);
   }
 }

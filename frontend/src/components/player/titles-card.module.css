@@ -63,6 +63,22 @@
   color: var(--color-fg-brand);
 }
 
+/* A cup's name stays with its seasons; a flex box would not pass that on. */
+@media print {
+  .list {
+    display: block;
+  }
+
+  .item {
+    margin-block-end: var(--space-2);
+    break-inside: avoid;
+  }
+
+  .heading {
+    break-after: avoid;
+  }
+}
+
 /* With a mouse the card is short again: finger room is only for a finger, as in the titles portal. */
 @media (min-width: 48rem) and (hover: hover) and (pointer: fine) {
   .seasons {

@@ -2,6 +2,7 @@
 // request is answered here with 250 made players: one on the stage and 249 in the box.
 import { expect, type Page, test } from "@playwright/test";
 import { paths } from "../src/lib/routes";
+import { SAMPLE } from "./sample";
 import { frames, open, ready } from "./sound";
 
 const LIST = "**/api/sports/football/players/titles/all";
@@ -156,4 +157,27 @@ test.describe("a long list is drawn in pieces", () => {
       await same("open");
     });
   }
+});
+
+// A phone held sideways (T161): a box higher than the screen would hold the page until its end.
+test("on a low screen an opened list fits under the header, and is in view", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await open(page, await SAMPLE.longGamesClub());
+  const box = page.locator('section[aria-label="כל המשחקים"]');
+  const button = page.getByRole("button", { name: /^הצג הכל, כל המשחקים/ });
+  await button.scrollIntoViewIfNeeded();
+  const closed = (await box.boundingBox())?.height ?? 0;
+  expect(closed).toBeGreaterThan(390);
+  await button.click();
+  await expect(box.locator("tbody tr")).toHaveCount(12);
+  await expect(box).toBeFocused();
+  const place = await box.evaluate((element) => {
+    const { top, bottom } = element.getBoundingClientRect();
+    const root = getComputedStyle(document.documentElement);
+    return { top, bottom, clear: Number.parseFloat(root.scrollPaddingBlockStart) };
+  });
+  expect(place.top).toBeGreaterThanOrEqual(place.clear - 1);
+  expect(place.bottom).toBeLessThanOrEqual(390);
+  // It scrolls inside, as at every height.
+  expect(await box.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
 });
