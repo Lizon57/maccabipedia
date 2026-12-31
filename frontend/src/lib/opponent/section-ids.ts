@@ -5,3 +5,11 @@ export const LEADERS_HEADING = "opponent-leaders-heading";
 export const BALANCE_HEADING = "opponent-balance";
 export const MEMORY_HEADING = "opponent-memory";
 export const GAMES_HEADING = "opponent-games";
+
+/** The ids of the sections shared with the venue page. */
+export const OPPONENT_IDS = {
+  leaders: LEADERS_HEADING,
+  balance: BALANCE_HEADING,
+  memory: MEMORY_HEADING,
+  games: GAMES_HEADING,
+} as const;

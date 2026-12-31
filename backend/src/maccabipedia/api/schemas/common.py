@@ -118,6 +118,10 @@ class ListedGame(GameSummary):
 
     season: SeasonRef
     competition_group_id: int
+    venue_page_id: int | None = Field(
+        description="`GET /api/sports/{sport}/venues/{id}` answers for it (T148): the place's "
+        "group ID, not `venue.id`; null when the place has no page or is unknown."
+    )
 
 
 class GameList(Model):

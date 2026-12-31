@@ -82,8 +82,11 @@ describe("the cards", () => {
     ]);
   });
 
-  it("lead nowhere until a place has a page", () => {
-    expect(new Set(modelOf().cards.map((card) => card.href))).toEqual(new Set([null]));
+  it("lead to the place's page in the chosen branch, as the home tiles do", () => {
+    const [first] = modelOf().cards;
+    expect(first?.href).toMatch(/^\/football\/venues\/\d+$/);
+    expect(modelOf().homes[0]?.href).toBe(first?.href);
+    expect(modelOf({ sport: "basketball" }).cards[0]?.href).toMatch(/^\/basketball\/venues\//);
   });
 });
 

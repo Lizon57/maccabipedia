@@ -1118,6 +1118,183 @@
         }
       }
     },
+    "/api/sports/{sport}/venues/{venue_id}": {
+      "get": {
+        "summary": "Get Venue",
+        "operationId": "get_venue",
+        "parameters": [
+          {
+            "name": "sport",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Sport"
+            }
+          },
+          {
+            "name": "venue_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Venue Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VenuePage"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/sports/{sport}/venues/{venue_id}/games": {
+      "get": {
+        "summary": "Get Venue Games",
+        "operationId": "get_venue_games",
+        "parameters": [
+          {
+            "name": "sport",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Sport"
+            }
+          },
+          {
+            "name": "venue_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Venue Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameList"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/sports/{sport}/venues/{venue_id}/leaders/{kind}/{stat}": {
+      "get": {
+        "summary": "Get Venue Leaders",
+        "operationId": "get_venue_leaders",
+        "parameters": [
+          {
+            "name": "sport",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Sport"
+            }
+          },
+          {
+            "name": "venue_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Venue Id"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "all",
+                "league",
+                "cup",
+                "international"
+              ],
+              "type": "string",
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "stat",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "appearances",
+                "goals",
+                "assists",
+                "yellow",
+                "points",
+                "rebounds",
+                "blocks",
+                "steals",
+                "turnovers",
+                "fouls"
+              ],
+              "type": "string",
+              "title": "Stat"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaderFull"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/sports/{sport}/players": {
       "get": {
         "summary": "List Players",
@@ -2740,6 +2917,18 @@
             "title": "Opponent Has Page",
             "description": "`GET /api/sports/{sport}/opponents/{id}` answers for the opponent's `id` (T19): false for a club met only in friendlies."
           },
+          "venue_page_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Venue Page Id",
+            "description": "`GET /api/sports/{sport}/venues/{id}` answers for it (T148): the place's group ID, not `venue.id`; null when the place has no page or is unknown."
+          },
           "previous": {
             "anyOf": [
               {
@@ -2795,6 +2984,7 @@
           "wiki_page_id",
           "wiki_page_name",
           "opponent_has_page",
+          "venue_page_id",
           "previous",
           "next",
           "boxscore"
@@ -3497,6 +3687,18 @@
           "competition_group_id": {
             "type": "integer",
             "title": "Competition Group Id"
+          },
+          "venue_page_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Venue Page Id",
+            "description": "`GET /api/sports/{sport}/venues/{id}` answers for it (T148): the place's group ID, not `venue.id`; null when the place has no page or is unknown."
           }
         },
         "additionalProperties": false,
@@ -3516,7 +3718,8 @@
           "penalties",
           "title",
           "season",
-          "competition_group_id"
+          "competition_group_id",
+          "venue_page_id"
         ],
         "title": "ListedGame",
         "description": "A game of a page's list of games (a club's, a ground's): what its rows show and are\nfiltered by."
@@ -5259,6 +5462,62 @@
         "title": "Record",
         "description": "A record over **official** games only, as the wiki counts it (D82): a season's, or Maccabi's\nagainst one club."
       },
+      "RecordView": {
+        "properties": {
+          "record": {
+            "$ref": "#/components/schemas/Record"
+          },
+          "competitions": {
+            "items": {
+              "$ref": "#/components/schemas/CompetitionRecord"
+            },
+            "type": "array",
+            "title": "Competitions",
+            "description": "Most games first."
+          },
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceRecord"
+            },
+            "type": "array",
+            "title": "Places",
+            "description": "Home, away, neutral: only those with games. A game with no known place is in `record` only."
+          },
+          "memory": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MemoryGames"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null with 5 games or fewer in the view."
+          },
+          "leaders": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Leaders"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who played and scored most in the view's official games (T60), at most 30 rows a list (`LeaderList.count` is the true number); null when no list is recorded."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "record",
+          "competitions",
+          "places",
+          "memory",
+          "leaders"
+        ],
+        "title": "RecordView",
+        "description": "The numbers of one set of official games."
+      },
       "Score": {
         "properties": {
           "maccabi": {
@@ -6573,6 +6832,14 @@
             "type": "array",
             "title": "Opponents",
             "description": "IDs (group IDs) of the clubs that have an opponent page, in order."
+          },
+          "venues": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Venues",
+            "description": "IDs (group IDs) of the places that have a venue page, in order."
           }
         },
         "additionalProperties": false,
@@ -6581,7 +6848,8 @@
           "sport",
           "seasons",
           "games",
-          "opponents"
+          "opponents",
+          "venues"
         ],
         "title": "SportPages"
       },
@@ -7502,6 +7770,100 @@
           "venues"
         ],
         "title": "VenueList"
+      },
+      "VenuePage": {
+        "properties": {
+          "sport": {
+            "$ref": "#/components/schemas/Sport"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "The place's group ID."
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "opened": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opened",
+            "description": "The year it opened."
+          },
+          "seats": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seats"
+          },
+          "home_games": {
+            "type": "integer",
+            "title": "Home Games",
+            "description": "Official games there as the home team."
+          },
+          "view": {
+            "$ref": "#/components/schemas/RecordView",
+            "description": "`memory` and `leaders` are null with 5 games or fewer."
+          },
+          "games": {
+            "items": {
+              "$ref": "#/components/schemas/ListedGame"
+            },
+            "type": "array",
+            "title": "Games",
+            "description": "The 10 newest official games there, newest first; `view.record.games` is the total, and `GET /api/sports/{sport}/venues/{id}/games` answers with all of them."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sport",
+          "id",
+          "name",
+          "city",
+          "country",
+          "opened",
+          "seats",
+          "home_games",
+          "view",
+          "games"
+        ],
+        "title": "VenuePage",
+        "description": "A place under its one shown name. Official games of this sport only."
       },
       "VenueRef": {
         "properties": {

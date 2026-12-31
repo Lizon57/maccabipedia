@@ -52,7 +52,7 @@ class _SportData:
     tables: dict[int, list[SeasonTable]]  # season id -> its league tables, in `order`
     collectibles: dict[int, Collectibles]  # season id -> its items; none: no entry
     opponents: dict[int, OpponentRows]  # group ID -> the club's page rows
-    venues: list[VenueRows]  # the places of its official games
+    venues: dict[int, VenueRows]  # group ID -> the place's page rows
     albums: dict[int, PlayerAlbum]  # person id -> his sticker and photo numbers
     careers: player.Careers
     sums: dict[int, players.PlayerSums]  # per player, for the players portal
@@ -98,6 +98,7 @@ def _sport_data(
     listed = existence.listed_seasons(
         seasons.values(), games, records.achievements, refs.competitions
     )
+    places = existence.venue_games(official, venues)
     facts = SportFacts(
         sport=sport,
         refs=refs,
@@ -108,8 +109,11 @@ def _sport_data(
         periods=periods,
         profiles={profile.person_id: profile for profile in records.profiles},
         people=people,
-        pages=existence.player_pages(found, people),
-        clubs=clubs.keys(),
+        pages=existence.SportPageSets(
+            players=existence.player_pages(found, people),
+            clubs=clubs.keys(),
+            venues=places.keys(),
+        ),
         seasons=listed,
         achievements=records.achievements,
     )
@@ -140,16 +144,16 @@ def _sport_data(
             )
             for group_id, of_club in clubs.items()
         },
-        venues=[
-            VenueRows(
+        venues={
+            group_id: VenueRows(
                 facts=facts,
                 group_id=group_id,
                 venues=venue_names[group_id],
                 official_games=of_venue,
                 home_seasons=home_seasons.get(group_id, 0),
             )
-            for group_id, of_venue in existence.venue_games(official, venues).items()
-        ],
+            for group_id, of_venue in places.items()
+        },
         albums={album.person_id: album for album in records.albums},
         careers=careers,
         sums=players.sport_sums(facts, careers.official_games, achievements),
@@ -230,14 +234,18 @@ class ReadModel:
         """Every club of the sport that has a page."""
         return list(self._data[sport].opponents.values())
 
+    def venue_rows(self, sport: Sport, venue_id: int) -> VenueRows | None:
+        """``None`` when no place of this sport has that group ID with a page."""
+        return self._data[sport].venues.get(venue_id)
+
     def sport_venues(self, sport: Sport) -> list[VenueRows]:
-        return self._data[sport].venues
+        return list(self._data[sport].venues.values())
 
     def player_rows(self, sport: Sport, player_id: int) -> PlayerRows | None:
         """``None`` when he has no player page in this sport."""
         data = self._data[sport]
         facts = data.facts
-        if player_id not in facts.pages:
+        if player_id not in facts.pages.players:
             return None
         return PlayerRows(
             facts=facts,

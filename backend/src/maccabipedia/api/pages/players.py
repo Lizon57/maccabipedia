@@ -82,7 +82,7 @@ def sport_sums(
     }
     sums: dict[int, PlayerSums] = {}
     for person_id, his_games in official_games.items():
-        if person_id not in facts.pages:
+        if person_id not in facts.pages.players:
             continue
         mine = sums[person_id] = PlayerSums()
         season_ids: set[int] = set()
@@ -178,7 +178,7 @@ def _coach(rows: SportPlayers) -> PersonRef | None:
     if not official:
         return None
     coaches = squad.maccabi_head_coaches(facts.officials.get(official[-1].id, ()))
-    return person_ref(facts.people[coaches[0]], facts.pages) if coaches else None
+    return person_ref(facts.people[coaches[0]], facts.pages.players) if coaches else None
 
 
 def build_squad(rows: SportPlayers) -> CurrentSquad:
@@ -199,7 +199,7 @@ def build_squad(rows: SportPlayers) -> CurrentSquad:
         marks = profile_marks(profile)
         member = SquadMember(
             name=entry.name,
-            player_id=person_id if person_id in facts.pages else None,
+            player_id=person_id if person_id in facts.pages.players else None,
             number=number,
             position=marks.position,
             birth_date=None if profile is None else profile.birth_date,
@@ -267,7 +267,7 @@ def _leader_rows(ranked: list[_Rank]) -> list[PlayerLeaderRow]:
 
 
 def _people(rows: SportPlayers, shown: set[int]) -> list[PersonRef]:
-    people, pages = rows.facts.people, rows.facts.pages
+    people, pages = rows.facts.people, rows.facts.pages.players
     return [person_ref(people[person_id], pages) for person_id in sorted(shown)]
 
 

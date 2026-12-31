@@ -8,6 +8,7 @@ import type { PageKind } from "./routes";
 export const TOC_KINDS = [
   "season",
   "opponent",
+  "venue",
   "cabinet",
   "songs",
 ] as const satisfies readonly PageKind[];

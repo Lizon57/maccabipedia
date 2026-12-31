@@ -88,7 +88,7 @@ def boxscore(facts: SportFacts, game: Game, rows: BoxscoreRows) -> Boxscore | No
     """
     if not rows.lineups and (game.awarded is not None or not (rows.periods or rows.officials)):
         return None
-    sport, people, pages = facts.sport, facts.people, facts.pages
+    sport, people, pages = facts.sport, facts.people, facts.pages.players
     opponent_name = facts.refs.teams[game.opponent_id].name
     side_of: dict[int, SideName] = {line.line: line.side for line in rows.lineups}
     basketball = _basketball_lines(rows) if sport is Sport.BASKETBALL else {}

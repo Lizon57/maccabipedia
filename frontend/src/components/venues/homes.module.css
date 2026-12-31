@@ -1,5 +1,10 @@
 /* A home of Maccabi's (T146): the branch's court drawn over the words. */
 .tile {
+  composes: card frame-inside from "../ui/press.module.css";
+  --hover-line: var(--color-fg-inverse-accent);
+  position: relative; /* the name's link covers the tile */
+  --name-link-color: currentcolor;
+  --name-line: none; /* the tile answers itself */
   display: grid;
   grid-template-rows: auto 1fr auto;
   overflow: hidden;
@@ -35,4 +40,16 @@
 .games {
   color: var(--color-fg-inverse-secondary);
   font-size: var(--text-small);
+}
+
+/* The tile is what is pressed: the ring is round it, inside, as its row would cut it. */
+.tile:has(:focus-visible) {
+  outline: var(--focus-outline);
+  outline-offset: -3px;
+  box-shadow: var(--focus-ring-inset);
+}
+
+.name a:focus-visible {
+  outline: none;
+  box-shadow: none;
 }

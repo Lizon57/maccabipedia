@@ -38,6 +38,8 @@ export type GameList = components["schemas"]["GameList"];
 export type OpponentList = components["schemas"]["OpponentList"];
 export type OpponentRow = components["schemas"]["OpponentRow"];
 export type VenueList = components["schemas"]["VenueList"];
+export type RecordView = components["schemas"]["RecordView"];
+export type VenuePage = components["schemas"]["VenuePage"];
 export type VenueRow = components["schemas"]["VenueRow"];
 /** What the rows of every portal with a filter panel have. */
 export type GamesRow = OpponentRow;

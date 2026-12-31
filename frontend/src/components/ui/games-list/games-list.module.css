@@ -63,8 +63,8 @@
   color: var(--color-fg-muted);
 }
 
-/* The whole cell is the season's link. */
-.season-cell {
+/* The whole cell is the link (a season, a venue, an opponent). */
+.link-cell {
   position: relative;
 }
 

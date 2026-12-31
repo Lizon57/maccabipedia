@@ -12,6 +12,7 @@ function game(over: Partial<GameDetail> = {}): GameDetail {
     opponent: { id: 7, name: 'בית"ר תל אביב' },
     home_away: "neutral",
     venue: { id: 3, name: "אצטדיון רמת גן" },
+    venue_page_id: 3,
     score: { maccabi: 1, opponent: 0 },
     result: "win",
     awarded: null,
@@ -269,10 +270,18 @@ describe("gameHeroModel: score size, lines, facts", () => {
     expect(gameHeroModel(game()).facts).toEqual([
       { label: "תאריך", value: "יום רביעי, 1 ביוני 1977" },
       { label: "שעה", value: "17:00" },
-      { label: "מגרש", value: "אצטדיון רמת גן" },
+      { label: "מגרש", value: "אצטדיון רמת גן", href: "/football/venues/3" },
       { label: "קהל", value: "30,000" },
       { label: "סוג משחק", value: "נייטרלי" },
     ]);
+  });
+
+  it("a venue with no page is a name, not a link", () => {
+    const facts = gameHeroModel(game({ venue_page_id: null })).facts;
+    expect(facts.find((f) => f.label === "מגרש")).toEqual({
+      label: "מגרש",
+      value: "אצטדיון רמת גן",
+    });
   });
 
   it("unknown kickoff alone", () => {

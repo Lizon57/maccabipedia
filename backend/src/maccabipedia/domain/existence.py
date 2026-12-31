@@ -1,13 +1,23 @@
-"""Which seasons, players and clubs have a page: decided here only."""
+"""Which seasons, players, clubs and venues have a page: decided here only."""
 
 from collections import defaultdict
-from collections.abc import Iterable, Mapping
+from collections.abc import Collection, Iterable, Mapping
+from dataclasses import dataclass
 
 from maccabipedia.domain import shelf
 from maccabipedia.domain.appearances import Found
 from maccabipedia.domain.models import Achievement, Competition, Game, Person, Season, Team, Venue
 from maccabipedia.domain.season_slug import season_years
 from maccabipedia.text.names import UNKNOWN, is_placeholder_name
+
+
+@dataclass(frozen=True)
+class SportPageSets:
+    """Who has a page in one sport."""
+
+    players: Collection[int]  # person IDs
+    clubs: Collection[int]  # opponent pages (group IDs)
+    venues: Collection[int]  # venue pages (group IDs)
 
 
 def listed_seasons(
@@ -53,8 +63,8 @@ def club_games(official_games: Iterable[Game], teams: Mapping[int, Team]) -> dic
 def venue_games(
     official_games: Iterable[Game], venues: Mapping[int, Venue]
 ) -> dict[int, list[Game]]:
-    """The places the venues list has, each with its games in the order given: by group ID, a
-    place with an official game whose name is known."""
+    """The places the venues list has, which are those with a page, each with its games in the
+    order given: by group ID, a place with an official game whose name is known."""
     found: dict[int, list[Game]] = defaultdict(list)
     for game in official_games:
         venue = None if game.venue_id is None else venues[game.venue_id]

@@ -261,6 +261,37 @@ def test_every_listed_opponent_answers_and_its_views_add_up(walk: Walk) -> None:
                 ), where
 
 
+# --- Venues ----------------------------------------------------------------------------------
+
+
+def test_every_listed_venue_answers_and_adds_up_to_its_card(walk: Walk) -> None:
+    for entry in walk.store.pages().sports:
+        cards = {row.id: row for row in walk.store.venues(entry.sport).venues}
+        assert list(cards) and sorted(cards) == entry.venues
+        for place, card in cards.items():
+            page = walk.store.venue(entry.sport, place)
+            every = walk.store.venue_games(entry.sport, place)
+            where = f"{entry.sport.value} venue {place}"
+            assert page is not None and every is not None, where
+            view, r = page.view, page.view.record
+            assert r == card.record and page.home_games == card.home_games, where
+            assert (page.city, page.opened, page.seats) == (card.city, card.opened, card.seats)
+            assert r.wins + r.draws + r.losses + r.no_result == r.games == len(every.games), where
+            assert sum(c.record.games for c in view.competitions) == r.games, where
+            assert sum(g.home_away == "home" for g in every.games) == page.home_games, where
+            assert page.games == every.games[:FIRST_GAMES], where
+            assert (view.memory is None) == (r.games <= 5), where
+            assert view.leaders is None or r.games > 5, where
+            assert all(g.venue_page_id == place for g in every.games), where
+
+
+def test_every_link_to_a_venue_is_to_a_listed_page(walk: Walk) -> None:
+    listed = {entry.sport: set(entry.venues) for entry in walk.store.pages().sports}
+    for sport in Sport:
+        for game in walk.details[sport]:
+            assert game.venue_page_id is None or game.venue_page_id in listed[sport], game.id
+
+
 # --- Squads ----------------------------------------------------------------------------------
 
 
@@ -526,6 +557,7 @@ def test_the_builds_addresses_are_exactly_the_apis(walk: Walk) -> None:
         served |= {f"{root}/seasons/{slug}" for slug in sport.seasons}
         served |= {f"{root}/games/{game}" for game in sport.games}
         served |= {f"{root}/opponents/{club}" for club in sport.opponents}
+        served |= {f"{root}/venues/{place}" for place in sport.venues}
     assert set(site_pages(repo_data_dir() / "static")) == served
 
 
@@ -729,7 +761,7 @@ def test_every_collectible_count_is_what_the_items_say_and_every_item_season_has
         per_club = Counter(
             (group, item.kind) for item in items for group in {club[game] for game in item.game_ids}
         )
-        for group in facts.clubs:
+        for group in facts.pages.clubs:
             opponent = walk.store.opponent(sport, group)
             assert opponent is not None
             for kind in ITEM_KINDS:

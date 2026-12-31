@@ -592,6 +592,17 @@ export const GAMES_LOADING = "טוענים את כל המשחקים…";
 export const GAMES_FAILED = "המשחקים לא נטענו";
 /** Without scripts a list shows its first games only. */
 export const ALL_GAMES_IN_SEASONS = "כל המשחקים נמצאים בעמודי העונות";
+/** The venue page's: a place's games are not meetings. */
+export const VENUE_MEMORY_LABEL = {
+  ...MEMORY_LABEL,
+  first: "המשחק הראשון",
+  last: "המשחק האחרון",
+} as const;
+
+/** The venue page's facts of its own: one game's result, and the home games. */
+export const ONE_GAME_LABEL = "תוצאה";
+export const HOME_GAMES_LABEL = "משחקי בית";
+
 export const GAMES_COLUMNS = {
   date: "תאריך",
   result: "תוצאה",
@@ -600,6 +611,8 @@ export const GAMES_COLUMNS = {
   place: "בית / חוץ",
   venue: "מגרש",
   opponent: "שם היריבה",
+  /** A venue's list, where the names lead to the opponents' pages. */
+  "opponent-link": "יריבה",
   season: "עונה",
 } as const;
 export const SIDE_SCROLL_HINT = "אפשר לגלול את הטבלה הצידה";

@@ -9,14 +9,32 @@ import {
   parseSeasonSlug,
   parseSongId,
   parseSport,
+  parseVenueId,
 } from "./params";
+
+/** The kinds of page under a branch: the address's segment, and what reads its last part. */
+const SPORT_PAGES = {
+  games: parseGameId,
+  seasons: parseSeasonSlug,
+  opponents: parseOpponentId,
+  venues: parseVenueId,
+} as const satisfies Record<string, (value: string) => number | string | null>;
+
+type SportKind = keyof typeof SPORT_PAGES;
+
+const isSportKind = (segment: string): segment is SportKind => Object.hasOwn(SPORT_PAGES, segment);
 
 /** The pages of one data version, as sets to look in. */
 export type PageSet = {
   version: string;
   sports: ReadonlyMap<
     Sport,
-    { seasons: ReadonlySet<string>; games: ReadonlySet<number>; opponents: ReadonlySet<number> }
+    {
+      seasons: ReadonlySet<string>;
+      games: ReadonlySet<number>;
+      opponents: ReadonlySet<number>;
+      venues: ReadonlySet<number>;
+    }
   >;
   players: ReadonlySet<number>;
   songs: ReadonlySet<number>;
@@ -32,6 +50,7 @@ export function pageSetOf(list: PageList, version: string): PageSet {
           seasons: new Set(entry.seasons),
           games: new Set(entry.games),
           opponents: new Set(entry.opponents),
+          venues: new Set(entry.venues),
         },
       ]),
     ),
@@ -57,24 +76,15 @@ export function pageExists(pathname: string, pages: PageSet | null): boolean {
   if (parts.at(-1) === "") parts.pop();
   const segments = parts.map(decoded);
   const [first, second, third] = segments;
-  if (
-    segments.length === 3 &&
-    (second === "games" || second === "seasons" || second === "opponents")
-  ) {
+  if (segments.length === 3 && isSportKind(second ?? "")) {
+    const kind = second as SportKind;
     const sport = parseSport(first ?? "");
     if (sport === null) return false;
     const found = pages?.sports.get(sport);
     if (pages !== null && found === undefined) return false;
-    if (second === "games") {
-      const id = parseGameId(third ?? "");
-      return id !== null && (found === undefined || found.games.has(id));
-    }
-    if (second === "opponents") {
-      const id = parseOpponentId(third ?? "");
-      return id !== null && (found === undefined || found.opponents.has(id));
-    }
-    const slug = parseSeasonSlug(third ?? "");
-    return slug !== null && (found === undefined || found.seasons.has(slug));
+    const id = SPORT_PAGES[kind](third ?? "");
+    const known: ReadonlySet<number | string> | undefined = found?.[kind];
+    return id !== null && (known === undefined || known.has(id));
   }
   // A ball of the progress board: the route picks the page.
   if (segments.length === 3 && first === "random") {

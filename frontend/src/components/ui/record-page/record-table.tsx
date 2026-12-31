@@ -6,9 +6,8 @@ import { DataTable, Td, Th, Tr } from "@/components/ui/table/data-table";
 import { cx } from "@/lib/cx";
 import { choiceText } from "@/lib/games-list/choice";
 import { BALANCE_COLUMNS, BALANCE_TITLE, PICK_HINT, toGamesText } from "@/lib/labels";
-import type { BalanceCells, BalanceRow } from "@/lib/opponent/model";
-import { BALANCE_HEADING, GAMES_HEADING } from "@/lib/opponent/section-ids";
-import { useOpponent } from "./opponent-scope";
+import type { BalanceCells, BalanceRow } from "@/lib/record-page/model";
+import { useRecord } from "./record-scope";
 import styles from "./record-table.module.css";
 
 function Cells({ cells, hasDraw }: { cells: BalanceCells; hasDraw: boolean }) {
@@ -61,8 +60,7 @@ function PickRow({
  * chosen when nothing else is, and pressing it clears the choice. The numbers never move with
  * the choice. */
 export function RecordTable() {
-  const { model, view, rows, games: listed, toggle, clearRows } = useOpponent();
-  const { hasDraw } = model;
+  const { view, rows, games: listed, toggle, clearRows, hasDraw, scoredLabel, ids } = useRecord();
   const none = rows.length === 0;
   const text = choiceText(rows, [...view.competitions, ...view.places]);
 
@@ -75,7 +73,7 @@ export function RecordTable() {
   ];
   return (
     <SectionCard
-      id={BALANCE_HEADING}
+      id={ids.balance}
       title={BALANCE_TITLE}
       // The games to remember stand beside it from 48rem, when there are any.
       fold={view.memory !== null && view.memory.length > 0 ? "phone" : true}
@@ -101,7 +99,7 @@ export function RecordTable() {
               {losses[0]}
             </Th>
             <Th scope="col" numeric className={styles.goals}>
-              {model.scoredLabel}
+              {scoredLabel}
             </Th>
             <Th scope="col" numeric title={percent[1]}>
               {percent[0]}
@@ -152,7 +150,7 @@ export function RecordTable() {
             נבחר: <b>{text}</b>
           </span>
           {listed.count !== 0 && (
-            <a href={`#${GAMES_HEADING}`} onClick={jumpTo(GAMES_HEADING)}>
+            <a href={`#${ids.games}`} onClick={jumpTo(ids.games)}>
               {toGamesText(listed.count)}
             </a>
           )}

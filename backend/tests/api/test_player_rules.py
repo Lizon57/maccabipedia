@@ -88,7 +88,7 @@ def career(captain_games: dict[int, int]) -> tuple[list[Game], dict[int, Boxscor
 
 def rows_of(games: list[Game], found: Found, stored: dict[int, set[int]]) -> PlayerRows:
     return PlayerRows(
-        facts=facts_of(refs=REFS, found=found, pages={PLAYER}),
+        facts=facts_of(refs=REFS, found=found, players={PLAYER}),
         person=PERSON,
         official_games=games,
         known_seasons={season_years(s.label) for s in SEASONS.values()},

@@ -190,8 +190,8 @@ const SECTION_PATHS: readonly (readonly [RegExp, SectionId])[] = [
   [new RegExp(`^/(${SPORTS.join("|")})/games/[1-9]\\d*$`), "games"],
   // The seasons portal and a season page: /seasons, /<sport>/seasons/<slug> (under the Maccabi heading).
   [new RegExp(`^/(seasons|(${SPORTS.join("|")})/seasons/\\d{4}(-\\d{2})?)$`), "maccabi"],
-  // The venues portal, under the Maccabi heading.
-  [/^\/venues$/, "maccabi"],
+  // The venues portal and a venue page: /venues, /<sport>/venues/<id> (under the Maccabi heading).
+  [new RegExp(`^/(venues|(${SPORTS.join("|")})/venues/[1-9]\\d*)$`), "maccabi"],
   // The opponents portal and an opponent page: /opponents, /<sport>/opponents/<id> (under the Maccabi heading).
   [new RegExp(`^/(opponents|(${SPORTS.join("|")})/opponents/[1-9]\\d*)$`), "maccabi"],
   // The players portal and a player page: /players, /players/<id>.

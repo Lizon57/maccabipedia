@@ -23,6 +23,7 @@
 }
 
 .navy {
+  --name-link-color: currentcolor;
   --facts-label: var(--color-fg-inverse-muted);
   --facts-value: var(--color-fg-inverse);
 }
@@ -34,6 +35,12 @@
 
 .fact {
   min-inline-size: 0;
+}
+
+/* A fact that is a link (`NameLink cover`) is pressed as a whole, its label too. */
+.fact:has(a) {
+  position: relative;
+  min-block-size: var(--touch-target);
 }
 
 .label {

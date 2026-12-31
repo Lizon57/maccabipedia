@@ -58,7 +58,7 @@ def build_leaders(
     found = found_of(sport, games, boxes)
     options = {"named_only": False, **kwargs}
     refs = Refs(seasons={}, teams={}, competitions=competitions, venues={})
-    facts = facts_of(sport, refs=refs, boxes=boxes, found=found, people=people, pages=pages)
+    facts = facts_of(sport, refs=refs, boxes=boxes, found=found, people=people, players=pages)
     return api_build_leaders(facts, games, **options)
 
 

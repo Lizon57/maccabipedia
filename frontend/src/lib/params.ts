@@ -37,6 +37,11 @@ export function parseOpponentId(value: string): number | null {
   return parseGameId(value);
 }
 
+/** A venue ID (the place's group ID) from a URL segment: the same shape as a game ID. Else null. */
+export function parseVenueId(value: string): number | null {
+  return parseGameId(value);
+}
+
 /** A song ID from a URL segment: the same shape as a game ID. Else null. */
 export function parseSongId(value: string): number | null {
   return parseGameId(value);

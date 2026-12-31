@@ -47,6 +47,7 @@ export function game(over: Partial<ListedGame> & { id: number }): ListedGame {
     title: null,
     season: SEASON,
     competition_group_id: 1,
+    venue_page_id: null,
     ...over,
   };
 }
@@ -72,6 +73,7 @@ export const GAMES: ListedGame[] = [
     played_on: "1977-02-01",
     competition: CUP,
     competition_group_id: 2,
+    venue_page_id: 3,
     opponent: { id: 181, name: NEW },
     home_away: "away",
     score: { maccabi: 2, opponent: 0 },
@@ -93,7 +95,7 @@ export const GAMES: ListedGame[] = [
 export function summary(id: number): GameSummary {
   const found = GAMES.find((each) => each.id === id);
   if (found === undefined) throw new Error(`no game ${id} in the fixture`);
-  const { season: _season, competition_group_id: _group, ...rest } = found;
+  const { season: _season, competition_group_id: _group, venue_page_id: _page, ...rest } = found;
   return rest;
 }
 

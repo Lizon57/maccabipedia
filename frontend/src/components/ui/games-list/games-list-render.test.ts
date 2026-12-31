@@ -23,6 +23,8 @@ const row = (id: number): GameRowModel => ({
   stage: "מחזור 1",
   placeLabel: null,
   venue: null,
+  opponentHref: null,
+  venueHref: null,
   season: "1976/77",
   seasonHref: "/football/seasons/1976-77",
 });

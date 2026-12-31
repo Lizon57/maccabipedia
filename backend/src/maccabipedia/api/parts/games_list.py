@@ -19,6 +19,7 @@ def listed(facts: SportFacts, games: Sequence[Game]) -> list[ListedGame]:
             **assemble.summary_fields(game, sport, refs),
             season=assemble.season_ref(refs.seasons[game.season_id]),
             competition_group_id=refs.competitions[game.competition_id].group_id,
+            venue_page_id=assemble.venue_page_id(game, facts),
         )
         for game in reversed(games)
     ]

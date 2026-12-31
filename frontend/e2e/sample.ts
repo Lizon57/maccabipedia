@@ -67,6 +67,13 @@ export async function opponentPath(sport: Sport, wikiPageId: number): Promise<st
   return paths.opponent(sport, (await gameDetail(sport, wikiPageId)).opponent.id);
 }
 
+/** The address of the venue page of the place a game was played at. */
+export async function venuePath(sport: Sport, wikiPageId: number): Promise<string> {
+  const id = (await gameDetail(sport, wikiPageId)).venue_page_id;
+  if (id === null) throw new Error(`game ${wikiPageId} is at no venue with a page`);
+  return paths.venue(sport, id);
+}
+
 /** The address a member row of a renamed club would have: the ID of the club's second name, which
  * is not the group's own ID, so it has no page. `name` is the second name. */
 export async function memberOpponentPath(name: string): Promise<string> {
@@ -145,6 +152,14 @@ export const SAMPLE = {
   oneNameClub: () => opponentPath("football", 8254),
   /** A club of 12 games (two cup games, the oldest), more than a page sends at first. */
   longGamesClub: () => opponentPath("volleyball", 9303101),
+  /** A place of 8 games: leaders, games to remember and a contents list. */
+  busyVenue: () => venuePath("football", 23940),
+  /** A place of 3 games: the balance table and the games. */
+  shortVenue: () => venuePath("football", 9000003),
+  /** A place of one game. */
+  oneGameVenue: () => venuePath("football", 23936),
+  /** A basketball place of 11 games, more than a page sends at first. */
+  longGamesVenue: () => venuePath("basketball", 53942),
   /** The song with everything: chords, tabs, notes, sources and a video. */
   fullSongId: 900001,
   /** A song of words only, one line very long. */

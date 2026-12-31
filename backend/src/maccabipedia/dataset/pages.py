@@ -22,6 +22,7 @@ from maccabipedia.tables import (
     SEASONS,
     SONGS,
     TEAMS,
+    VENUES,
     read_table,
 )
 
@@ -44,6 +45,7 @@ def site_pages(static: Path) -> dict[str, str]:
     found: dict[str, str] = {}
     seasons = {season.id: season for season in read_table(static, SEASONS)}
     people = {person.id: person for person in read_table(static, PEOPLE)}
+    venues = {venue.id: venue for venue in read_table(static, VENUES)}
     for sport in Sport:
         games = read_table(static, GAMES, sport)
         teams = {team.id: team for team in read_table(static, TEAMS, sport)}
@@ -60,6 +62,12 @@ def site_pages(static: Path) -> dict[str, str]:
         for group_id in existence.club_games(official, teams):  # one page per club
             found[f"/{sport.value}/opponents/{group_id}"] = next(
                 f"club {team.group_name}" for team in teams.values() if team.group_id == group_id
+            )
+        for group_id in existence.venue_games(official, venues):
+            found[f"/{sport.value}/venues/{group_id}"] = next(
+                f"venue {venue.group_name}"
+                for venue in venues.values()
+                if venue.group_id == group_id
             )
         titles = read_table(static, ACHIEVEMENTS, sport)
         for season in existence.listed_seasons(seasons.values(), games, titles, competitions):

@@ -39,7 +39,7 @@ from maccabipedia.api.schemas.season import SeasonGames, SeasonSummary
 from maccabipedia.api.schemas.site import ErrorResponse, Health, Menu, PageList, SportSummary
 from maccabipedia.api.schemas.song import SongList, SongPage
 from maccabipedia.api.schemas.titles import TitlesPage
-from maccabipedia.api.schemas.venue import VenueList
+from maccabipedia.api.schemas.venue import VenueList, VenuePage
 from maccabipedia.api.store.store import Store
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.leaders import LeaderStatName
@@ -255,6 +255,36 @@ def get_opponent_leaders(
 @router.get("/sports/{sport}/venues", response_model=VenueList, responses=NOT_FOUND)
 def list_venues(sport: Sport, store: StoreDep) -> VenueList:
     return store.venues(sport)
+
+
+@router.get("/sports/{sport}/venues/{venue_id}", response_model=VenuePage, responses=NOT_FOUND)
+def get_venue(sport: Sport, venue_id: int, store: StoreDep) -> VenuePage:
+    found = store.venue(sport, venue_id)
+    if found is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return found
+
+
+@router.get("/sports/{sport}/venues/{venue_id}/games", response_model=GameList, responses=NOT_FOUND)
+def get_venue_games(sport: Sport, venue_id: int, store: StoreDep) -> GameList:
+    found = store.venue_games(sport, venue_id)
+    if found is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return found
+
+
+@router.get(
+    "/sports/{sport}/venues/{venue_id}/leaders/{kind}/{stat}",
+    response_model=LeaderFull,
+    responses=NOT_FOUND,
+)
+def get_venue_leaders(
+    sport: Sport, venue_id: int, kind: LeaderKindName, stat: LeaderStatName, store: StoreDep
+) -> LeaderFull:
+    found = store.venue_leaders(sport, venue_id, kind, stat)
+    if found is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return found
 
 
 @router.get("/sports/{sport}/players", response_model=PlayerList, responses=NOT_FOUND)

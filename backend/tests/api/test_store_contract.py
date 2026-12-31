@@ -638,11 +638,13 @@ def _every_page(store: Store) -> list[object]:
     asked: list[object] = []
     for sport in Sport:
         facts = store.model.facts(sport)
-        asked += [store.opponent(sport, club) for club in facts.clubs]
-        asked += [store.opponent_games(sport, club) for club in facts.clubs]
+        asked += [store.opponent(sport, club) for club in facts.pages.clubs]
+        asked += [store.opponent_games(sport, club) for club in facts.pages.clubs]
+        asked += [store.venue(sport, place) for place in facts.pages.venues]
+        asked += [store.venue_games(sport, place) for place in facts.pages.venues]
         asked += [store.season_games(sport, season_slug(s.label)) for s in facts.seasons]
         asked += [store.game(sport, game.id) for game in facts.games]
-        for person in facts.pages:
+        for person in facts.pages.players:
             found = store.model.player_rows(sport, person)
             assert found is not None
             asked.append(player_page.build_page(found))
@@ -653,7 +655,7 @@ def _every_page(store: Store) -> list[object]:
             store.player_leaders_full(sport, "all", "appearances"),
             store.player_titles(sport, everyone=True),
         ]
-    club = next(iter(store.model.facts(Sport.FOOTBALL).clubs))
+    club = next(iter(store.model.facts(Sport.FOOTBALL).pages.clubs))
     asked.append(store.opponent_leaders(Sport.FOOTBALL, club, "all", "appearances", None))
     asked += [store.song(song_id) for song_id in store.model.song_index().ids()]
     return [*asked, store.songs(), store.menu(), store.pages(), store.titles()]

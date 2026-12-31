@@ -83,9 +83,9 @@ def build_name_index(
     entries: list[Entry] = []
     players: dict[int, list[SportFacts]] = defaultdict(list)
     for facts in sports:
-        for person_id in facts.pages:
+        for person_id in facts.pages.players:
             players[person_id].append(facts)
-        clubs: dict[int, list[str]] = {group_id: [] for group_id in facts.clubs}
+        clubs: dict[int, list[str]] = {group_id: [] for group_id in facts.pages.clubs}
         shown: dict[int, str] = {}
         for team in facts.refs.teams.values():
             if team.group_id in clubs:

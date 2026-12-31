@@ -70,6 +70,7 @@ describe("links", () => {
       gamesSearch: links.gamesSearch(),
       opponent: links.opponent("football", 1),
       opponents: links.opponents(),
+      venue: links.venue("football", 1),
       venues: links.venues(),
       sportsSeasons: links.sportsSeasons(),
       sport: links.sport("football"),

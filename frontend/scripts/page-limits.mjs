@@ -49,6 +49,9 @@ export const PAGES = [
   { type: "season", path: "/volleyball/seasons/2022-23", budgetKb: HTML_KB, kb: 302, requests: 39 },
   { type: "game", path: "/volleyball/games/5404", kb: 276, requests: 34 },
   { type: "opponent", path: "/volleyball/opponents/632", budgetKb: HTML_KB, kb: 300, requests: 33 },
+  { type: "venue", path: "/football/venues/679", budgetKb: HTML_KB, kb: 280, requests: 32 },
+  { type: "venue", path: "/basketball/venues/734", budgetKb: HTML_KB, kb: 283, requests: 32 },
+  { type: "venue", path: "/volleyball/venues/724", budgetKb: HTML_KB, kb: 277, requests: 32 },
   { type: "playersSquad", path: "/players", budgetKb: HTML_KB, kb: 277, requests: 31 }, // the squad
   {
     type: "playersLeaders",

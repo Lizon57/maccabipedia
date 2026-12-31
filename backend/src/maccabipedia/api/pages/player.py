@@ -341,7 +341,7 @@ def build_player(rows: PlayerRows, official_games: Sequence[tuple[Game, Appearan
     marks = assemble.profile_marks(profile)
     return PlayerPage(
         sport=sport,
-        person=assemble.person_ref(person, rows.facts.pages),
+        person=assemble.person_ref(person, rows.facts.pages.players),
         foreign_name=None if profile is None else profile.foreign_name,
         position=marks.position,
         birth_date=None if profile is None else profile.birth_date,

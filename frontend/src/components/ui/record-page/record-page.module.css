@@ -4,7 +4,7 @@
   --muted-text: var(--color-fg);
 }
 
-/* The balance table beside the games to remember (from 48rem), under it on phones. A name with
+/* A page of one thing's games (T19, T148). The balance table beside the games to remember (from 48rem), under it on phones. A name with
    no memory games leaves the table the whole row. */
 .pair {
   display: grid;

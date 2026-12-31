@@ -16,6 +16,7 @@ export type PageKind =
   | "gamesSearch"
   | "opponent"
   | "opponents"
+  | "venue"
   | "venues"
   | "sportsSeasons"
   | "sport"
@@ -34,6 +35,7 @@ export const BUILT: Readonly<Record<PageKind, boolean>> = {
   gamesSearch: true, // T13
   opponent: true, // T19
   opponents: true, // T58
+  venue: true, // T148
   venues: true, // T146
   sportsSeasons: true, // T09
   sport: false, // reserved, no page planned
@@ -57,6 +59,8 @@ export const paths = {
   opponent: (sport: Sport, id: number): string => `/${seg(sport)}/opponents/${seg(String(id))}`,
   /** The opponents portal (T58); with a filter chosen its address ends in `#results`. */
   opponents: (address: PortalAddress = {}): string => portalAddress("/opponents", address),
+  /** A venue's page (T148): the place's group ID. */
+  venue: (sport: Sport, id: number): string => `/${seg(sport)}/venues/${seg(String(id))}`,
   /** The venues portal (T146), the same. */
   venues: (address: PortalAddress = {}): string => portalAddress("/venues", address),
   /** The seasons portal (T09). */
@@ -99,6 +103,7 @@ export const links = {
   gamesSearch: gated("gamesSearch", paths.gamesSearch),
   opponent: gated("opponent", paths.opponent),
   opponents: gated("opponents", paths.opponents),
+  venue: gated("venue", paths.venue),
   venues: gated("venues", paths.venues),
   sportsSeasons: gated("sportsSeasons", paths.sportsSeasons),
   sport: gated("sport", paths.sport),
@@ -118,6 +123,14 @@ export const links = {
  */
 export function playerHref(person: { id: number; has_page: boolean }): string | null {
   return person.has_page ? links.player(person.id) : null;
+}
+
+/**
+ * A venue's page address, or null when the place has none (the API's `venue_page_id`): an unknown
+ * place, or one with friendlies only. Callers render the name bare on null.
+ */
+export function venueHref(sport: Sport, pageId: number | null): string | null {
+  return pageId === null ? null : links.venue(sport, pageId);
 }
 
 /**

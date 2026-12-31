@@ -25,6 +25,7 @@ async function randomPage(kind: RandomKind, sport: Sport): Promise<string | null
   if (pages === undefined) return null;
   if (kind === "season") return pick(pages.seasons, (slug) => paths.season(sport, slug));
   if (kind === "game") return pick(pages.games, (id) => paths.game(sport, id));
+  if (kind === "venue") return pick(pages.venues, (id) => paths.venue(sport, id));
   return pick(pages.opponents, (id) => paths.opponent(sport, id));
 }
 

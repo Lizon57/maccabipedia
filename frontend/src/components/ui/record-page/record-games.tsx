@@ -3,31 +3,19 @@
 import { focusSectionBar, type GameColumn, GamesList } from "@/components/ui/games-list/games-list";
 import { choiceText } from "@/lib/games-list/choice";
 import { REMOVE_FILTER } from "@/lib/labels";
-import { GAMES_HEADING } from "@/lib/opponent/section-ids";
-import styles from "./games-table.module.css";
-import { useOpponent } from "./opponent-scope";
+import styles from "./record-games.module.css";
+import { useRecord } from "./record-scope";
 
-const COLUMNS: GameColumn[] = ["competition", "stage", "place", "venue", "season"];
-/** A club of several names also says under which each game was played. */
-const COLUMNS_WITH_NAMES: GameColumn[] = [
-  "competition",
-  "stage",
-  "place",
-  "venue",
-  "opponent",
-  "season",
-];
-
-/** The club's list of games. The balance table's choice filters it, and then the title's bar has
+/** The page's list of games. The balance table's choice filters it, and then the title's bar has
  * the yellow button that clears the choice. */
-export function GamesTable() {
-  const { model, view, rows, games, clearRows } = useOpponent();
+export function RecordGames({ columns }: { columns: readonly GameColumn[] }) {
+  const { view, rows, games, clearRows, ids, seasonsHref } = useRecord();
   const text = choiceText(rows, [...view.competitions, ...view.places]);
 
   function clear() {
     clearRows();
     // The button goes away with the choice: focus moves to the bar, which is then one button that folds.
-    requestAnimationFrame(() => focusSectionBar(GAMES_HEADING));
+    requestAnimationFrame(() => focusSectionBar(ids.games));
   }
 
   const action =
@@ -43,12 +31,12 @@ export function GamesTable() {
 
   return (
     <GamesList
-      id={GAMES_HEADING}
+      id={ids.games}
       games={games}
-      columns={model.hasNames ? COLUMNS_WITH_NAMES : COLUMNS}
+      columns={columns}
       action={action}
       resetKey={`${view.key}|${rows.join(",")}`}
-      seasonsHref={model.seasonsHref}
+      seasonsHref={seasonsHref}
     />
   );
 }

@@ -34,8 +34,10 @@ import type { Games } from "./use-games-list";
 /** A table of more rows than this fills its tall box and is drawn only when near the screen (T77). */
 const DEFERRED_FROM = 20;
 
-/** The columns after the date and the result, which every list has. */
-export type GameColumn = "competition" | "stage" | "place" | "venue" | "opponent" | "season";
+/** The columns after the date and the result, which every list has. "opponent-link": the opponent
+ * column whose names lead to their pages (a venue's list, T148). */
+export type GameColumn =
+  "competition" | "stage" | "place" | "venue" | "opponent" | "opponent-link" | "season";
 
 /** Focus to a section's bar, which folds: for a control that goes away. `id`: its heading's, which
  * the fold's button stands beside when the bar has a control of its own. */
@@ -58,8 +60,14 @@ function Cell({ column, game }: { column: GameColumn; game: GameRowModel }) {
       );
     case "venue":
       return (
-        <Td>
-          <ValueOrUnknown value={game.venue} />
+        <Td className={styles["link-cell"]}>
+          {game.venueHref === null ? (
+            <ValueOrUnknown value={game.venue} />
+          ) : (
+            <NameLink href={game.venueHref} cover>
+              {game.venue}
+            </NameLink>
+          )}
         </Td>
       );
     case "opponent":
@@ -68,9 +76,17 @@ function Cell({ column, game }: { column: GameColumn; game: GameRowModel }) {
           <bdi>{game.name}</bdi>
         </Td>
       );
+    case "opponent-link":
+      return (
+        <Td className={styles["link-cell"]}>
+          <NameLink href={game.opponentHref} cover>
+            <bdi>{game.name}</bdi>
+          </NameLink>
+        </Td>
+      );
     case "season":
       return (
-        <Td numeric className={styles["season-cell"]}>
+        <Td numeric className={styles["link-cell"]}>
           <NameLink href={game.seasonHref} cover>
             {game.season}
           </NameLink>

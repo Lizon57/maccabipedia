@@ -26,6 +26,7 @@ export const CAP_KB = {
   season: 215,
   game: 195,
   opponent: 205,
+  venue: 200,
   player: 195,
   players: 200,
   playersLeaders: 200,
@@ -33,7 +34,16 @@ export const CAP_KB = {
 
 /** A jump the owner said yes to: the KB the page may reach at once, with the task. Of no effect once
  * the record is there, so an old row may go at any time. */
-export const ALLOWED_KB = {};
+export const ALLOWED_KB = {
+  // T148: a new kind of page made Next group the styles of the others anew.
+  seasons: 181,
+  opponents: 188,
+  titles: 177,
+  song: 184,
+  player: 188,
+  players: 198,
+  playersLeaders: 198,
+};
 
 const LIMITS = { jump: JUMP_KB, caps: CAP_KB, allowed: ALLOWED_KB };
 const round = (kb) => Math.round(kb * 10) / 10;

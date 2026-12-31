@@ -6,9 +6,15 @@ import { pageExists, pageSetOf } from "./page-exists";
 
 const LIST: PageList = {
   sports: [
-    { sport: "football", seasons: ["1976-77", "1937"], games: [12, 40], opponents: [31] },
-    { sport: "basketball", seasons: ["1976-77"], games: [7], opponents: [] },
-    { sport: "volleyball", seasons: [], games: [], opponents: [] },
+    {
+      sport: "football",
+      seasons: ["1976-77", "1937"],
+      games: [12, 40],
+      opponents: [31],
+      venues: [55],
+    },
+    { sport: "basketball", seasons: ["1976-77"], games: [7], opponents: [], venues: [] },
+    { sport: "volleyball", seasons: [], games: [], opponents: [], venues: [] },
   ],
   players: [500],
   songs: [9],
@@ -47,6 +53,9 @@ describe("pageExists", () => {
       "/players/501",
       "/players/9", // a song's ID
       "/songs/500", // a player's ID
+      "/football/venues/31", // an opponent's ID
+      "/basketball/venues/55", // another sport's venue
+      "/football/venues/055",
     ]) {
       expect(exists(path), path).toBe(false);
     }
@@ -54,7 +63,8 @@ describe("pageExists", () => {
 
   it("has a random page of each kind and branch, and of nothing else", () => {
     expect(exists("/random/game/basketball")).toBe(true);
-    for (const path of ["/random/venue/football", "/random/game/cricket"]) {
+    expect(exists("/random/venue/football")).toBe(true);
+    for (const path of ["/random/competition/football", "/random/game/cricket"]) {
       expect(exists(path), path).toBe(false);
     }
   });
@@ -135,6 +145,7 @@ describe("every dynamic route has a rule in pageExists", () => {
     gameId: { held: "12", unknown: "13", malformed: "abc" },
     season: { held: "1976-77", unknown: "1999-00", malformed: "x" },
     opponentId: { held: "31", unknown: "32", malformed: "abc" },
+    venueId: { held: "55", unknown: "56", malformed: "abc" },
     playerId: { held: "500", unknown: "501", malformed: "abc" },
     songId: { held: "9", unknown: "10", malformed: "abc" },
   };

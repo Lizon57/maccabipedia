@@ -269,6 +269,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sports/{sport}/venues/{venue_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Venue */
+        get: operations["get_venue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sports/{sport}/venues/{venue_id}/games": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Venue Games */
+        get: operations["get_venue_games"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sports/{sport}/venues/{venue_id}/leaders/{kind}/{stat}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Venue Leaders */
+        get: operations["get_venue_leaders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sports/{sport}/players": {
         parameters: {
             query?: never;
@@ -874,6 +925,11 @@ export interface components {
              * @description `GET /api/sports/{sport}/opponents/{id}` answers for the opponent's `id` (T19): false for a club met only in friendlies.
              */
             opponent_has_page: boolean;
+            /**
+             * Venue Page Id
+             * @description `GET /api/sports/{sport}/venues/{id}` answers for it (T148): the place's group ID, not `venue.id`; null when the place has no page or is unknown.
+             */
+            venue_page_id: number | null;
             previous: components["schemas"]["GameLink"] | null;
             next: components["schemas"]["GameLink"] | null;
             /** @description Lineups, events and period scores. Sides may have no players: a known coach or period scores still show. Null when the game has nothing at all, or is awarded with no player rows. */
@@ -1130,6 +1186,11 @@ export interface components {
             season: components["schemas"]["SeasonRef"];
             /** Competition Group Id */
             competition_group_id: number;
+            /**
+             * Venue Page Id
+             * @description `GET /api/sports/{sport}/venues/{id}` answers for it (T148): the place's group ID, not `venue.id`; null when the place has no page or is unknown.
+             */
+            venue_page_id: number | null;
         };
         /** LyricLine */
         LyricLine: {
@@ -1916,6 +1977,27 @@ export interface components {
              */
             clean_sheets: number;
         };
+        /**
+         * RecordView
+         * @description The numbers of one set of official games.
+         */
+        RecordView: {
+            record: components["schemas"]["Record"];
+            /**
+             * Competitions
+             * @description Most games first.
+             */
+            competitions: components["schemas"]["CompetitionRecord"][];
+            /**
+             * Places
+             * @description Home, away, neutral: only those with games. A game with no known place is in `record` only.
+             */
+            places: components["schemas"]["PlaceRecord"][];
+            /** @description Null with 5 games or fewer in the view. */
+            memory: components["schemas"]["MemoryGames"] | null;
+            /** @description Who played and scored most in the view's official games (T60), at most 30 rows a list (`LeaderList.count` is the true number); null when no list is recorded. */
+            leaders: components["schemas"]["Leaders"] | null;
+        };
         /** Score */
         Score: {
             /** Maccabi */
@@ -2411,6 +2493,11 @@ export interface components {
              * @description IDs (group IDs) of the clubs that have an opponent page, in order.
              */
             opponents: number[];
+            /**
+             * Venues
+             * @description IDs (group IDs) of the places that have a venue page, in order.
+             */
+            venues: number[];
         };
         /** SportSummary */
         SportSummary: {
@@ -2812,6 +2899,43 @@ export interface components {
              * @description Most games first, then by name.
              */
             venues: components["schemas"]["VenueRow"][];
+        };
+        /**
+         * VenuePage
+         * @description A place under its one shown name. Official games of this sport only.
+         */
+        VenuePage: {
+            sport: components["schemas"]["Sport"];
+            /**
+             * Id
+             * @description The place's group ID.
+             */
+            id: number;
+            /** Name */
+            name: string;
+            /** City */
+            city: string | null;
+            /** Country */
+            country: string | null;
+            /**
+             * Opened
+             * @description The year it opened.
+             */
+            opened: number | null;
+            /** Seats */
+            seats: number | null;
+            /**
+             * Home Games
+             * @description Official games there as the home team.
+             */
+            home_games: number;
+            /** @description `memory` and `leaders` are null with 5 games or fewer. */
+            view: components["schemas"]["RecordView"];
+            /**
+             * Games
+             * @description The 10 newest official games there, newest first; `view.record.games` is the total, and `GET /api/sports/{sport}/venues/{id}/games` answers with all of them.
+             */
+            games: components["schemas"]["ListedGame"][];
         };
         /** VenueRef */
         VenueRef: {
@@ -3359,6 +3483,104 @@ export interface operations {
             };
         };
     };
+    get_venue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sport: components["schemas"]["Sport"];
+                venue_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VenuePage"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_venue_games: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sport: components["schemas"]["Sport"];
+                venue_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameList"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_venue_leaders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sport: components["schemas"]["Sport"];
+                venue_id: number;
+                kind: "all" | "league" | "cup" | "international";
+                stat: "appearances" | "goals" | "assists" | "yellow" | "points" | "rebounds" | "blocks" | "steals" | "turnovers" | "fouls";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaderFull"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     list_players: {
         parameters: {
             query?: never;
@@ -3632,4 +3854,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "080a9992ee1ca7afc3c49ad1a584658f82547f74dd830b91490e493c7d06332d";
+export const OPENAPI_SHA256 = "5ffd760e5de2dbb4347e039ceedf305a0be2dafcdc9290a2af4305b8053221a4";

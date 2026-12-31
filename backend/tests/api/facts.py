@@ -4,6 +4,7 @@ from typing import Any
 
 from maccabipedia.api.parts.facts import Refs, SportFacts
 from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.existence import SportPageSets
 from maccabipedia.domain.models import Venue
 
 
@@ -22,6 +23,8 @@ def venue_of(venue_id: int, name: str) -> Venue:
 
 
 def facts_of(sport: Sport = Sport.FOOTBALL, **given: Any) -> SportFacts:
+    """``players``: who has a player page."""
+    players = given.pop("players", frozenset())
     empty: dict[str, Any] = {
         "refs": Refs(seasons={}, teams={}, competitions={}, venues={}),
         "games": (),
@@ -31,8 +34,7 @@ def facts_of(sport: Sport = Sport.FOOTBALL, **given: Any) -> SportFacts:
         "periods": {},
         "profiles": {},
         "people": {},
-        "pages": frozenset(),
-        "clubs": frozenset(),
+        "pages": SportPageSets(players=players, clubs=frozenset(), venues=frozenset()),
         "seasons": (),
         "achievements": (),
     }

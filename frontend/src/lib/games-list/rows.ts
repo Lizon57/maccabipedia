@@ -4,7 +4,7 @@
 import type { ListedGame, Sport } from "../api/types";
 import { scoreText, shortDate } from "../format";
 import { homeAwayLabel, resultText } from "../labels";
-import { links } from "../routes";
+import { links, opponentHref, venueHref } from "../routes";
 import { competitionKey, placeKey, type RowKey } from "./choice";
 
 /** The rows a closed list shows; the API sends as many of each view (`FIRST_GAMES`). */
@@ -15,6 +15,8 @@ export type GameRowModel = {
   href: string | null;
   /** The opponent's name at the time (the key of a name's view). */
   name: string;
+  /** The opponent's page; null for the unknown club. */
+  opponentHref: string | null;
   competition: RowKey;
   place: RowKey | null;
   date: string;
@@ -29,6 +31,8 @@ export type GameRowModel = {
   placeLabel: string | null;
   /** null: unknown ground. */
   venue: string | null;
+  /** The venue's page, when it has one (T148). */
+  venueHref: string | null;
   season: string;
   seasonHref: string | null;
 };
@@ -53,6 +57,7 @@ export function gameRow(game: ListedGame, sport: Sport): GameRowModel {
     id: game.id,
     href: links.game(sport, game.id),
     name: game.opponent.name,
+    opponentHref: opponentHref(sport, game.opponent),
     competition: competitionKey(game.competition_group_id),
     place: placeOf(game),
     date: shortDate(game.played_on),
@@ -63,6 +68,7 @@ export function gameRow(game: ListedGame, sport: Sport): GameRowModel {
     stage: game.fixture ?? "",
     placeLabel: homeAwayLabel(game.home_away),
     venue: game.venue?.name ?? null,
+    venueHref: venueHref(sport, game.venue_page_id),
     season: game.season.label,
     seasonHref: links.season(sport, game.season.slug),
   };

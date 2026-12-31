@@ -5,9 +5,9 @@ import { FactsList } from "@/components/ui/facts-list";
 import { useOpponent } from "./opponent-scope";
 
 /** The yellow box of the hero: the games of the chosen name. */
-export function LiveCountBox({ className }: { className?: string }) {
+export function LiveCountBox() {
   const { view } = useOpponent();
-  return <CountBox className={className} count={view.count} word={view.word} />;
+  return <CountBox count={view.count} word={view.word} />;
 }
 
 /** The facts strip of the hero: the numbers of the chosen name. */

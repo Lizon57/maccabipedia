@@ -57,7 +57,7 @@ def _table(rows: SeasonRows, table: SeasonTable) -> SeasonTableAnswer:
             TableRow(
                 place=table.first_place + index,
                 name=row.name,
-                opponent_id=club if club in rows.facts.clubs else None,
+                opponent_id=club if club in rows.facts.pages.clubs else None,
                 maccabi=index == maccabi,
                 played=row.played,
                 won=row.won,

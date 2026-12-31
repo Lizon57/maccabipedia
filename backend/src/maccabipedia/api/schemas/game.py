@@ -115,6 +115,10 @@ class GameDetail(GameSummary):
         description="`GET /api/sports/{sport}/opponents/{id}` answers for the opponent's `id` "
         "(T19): false for a club met only in friendlies."
     )
+    venue_page_id: int | None = Field(
+        description="`GET /api/sports/{sport}/venues/{id}` answers for it (T148): the place's "
+        "group ID, not `venue.id`; null when the place has no page or is unknown."
+    )
     previous: GameLink | None
     next: GameLink | None
     boxscore: Boxscore | None = Field(

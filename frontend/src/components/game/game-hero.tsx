@@ -29,6 +29,21 @@ function toCrumb(item: BreadcrumbItem): CrumbItem {
 
 const TITLE_ID = "game-title";
 
+/** A fact with a page (the venue) is its link. */
+function toFact({ label, value, href }: GameHeroModel["facts"][number]) {
+  return {
+    label,
+    value:
+      value === null || href === undefined ? (
+        value
+      ) : (
+        <NameLink href={href} cover>
+          {value}
+        </NameLink>
+      ),
+  };
+}
+
 function ScoreBox({ side, hasScore }: { side: HeroSide; hasScore: boolean }) {
   const cls = cx(styles.box, side.winner && styles.winner);
   return (
@@ -72,7 +87,9 @@ export function GameHero({ model, sport, topEnd }: Props) {
       crumbs={model.breadcrumb.map(toCrumb)}
       accent={model.competitionLine}
       topEnd={topEnd}
-      facts={<FactsList items={model.facts} tone="navy" columns={{ phone: 3, wide: 5 }} />}
+      facts={
+        <FactsList items={model.facts.map(toFact)} tone="navy" columns={{ phone: 3, wide: 5 }} />
+      }
     >
       <h1 id={TITLE_ID} className="sr-only">
         {model.h1}

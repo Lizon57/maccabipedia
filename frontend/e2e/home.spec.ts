@@ -15,6 +15,7 @@ test("a ball opens a random page of its kind and branch, and Back returns to the
     ["season", "כדורסל", /\/basketball\/seasons\/[\d-]+$/],
     ["opponent", "כדורעף", /\/volleyball\/opponents\/\d+$/],
     ["player", "כדורגל", /\/players\/\d+$/],
+    ["venue", "כדורגל", /\/football\/venues\/\d+$/],
     ["song", "כדורסל", /\/songs\/\d+$/],
     ["cabinet", "כדורסל", /\/basketball\/titles$/],
   ] as const) {
@@ -38,7 +39,7 @@ test("each press may give another page, and an address of no kind is a 404", asy
     expect(answer.headers()["cache-control"]).toBe("no-store");
   }
   expect(new Set(asked.map((answer) => answer.headers().location)).size).toBeGreaterThan(1);
-  expect((await request.get("/random/venue/football")).status()).toBe(404);
+  expect((await request.get("/random/competition/football")).status()).toBe(404);
 });
 
 test("columns on a desktop, chips on a phone, and a reader of the page hears both the same", async ({
@@ -69,6 +70,7 @@ const EXAMPLE: Record<string, () => Promise<string>> = {
   game: SAMPLE.fullGame,
   player: SAMPLE.striker,
   opponent: SAMPLE.twoNameClub,
+  venue: SAMPLE.busyVenue,
   song: () => songPath(SAMPLE.fullSongId),
   cabinet: async () => paths.cabinet("basketball"),
   sportsSeasons: async () => paths.sportsSeasons(),

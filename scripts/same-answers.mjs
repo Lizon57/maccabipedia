@@ -1,6 +1,6 @@
 // "Nothing changed": save the answers of a running API (and a sample of the pages), and compare
 // two saves, around a change that must not change behaviour. Every address is asked, but for the
-// full leaders of an opponent: every 12th opponent's, and never with the `name` query.
+// full leaders of an opponent or a venue: every 12th one's, and never with the `name` query.
 // Usage (repo root): pnpm same save <folder> [--html[=<file>]]
 //                    pnpm same compare <folder> <folder>
 //   `--html` also saves a sample of the web's pages; `=<file>` names them instead, a page a line
@@ -17,8 +17,8 @@ import { pagesAtOnce, webUrl } from "../frontend/scripts/web-url.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const AT_ONCE = 6;
-/** Every opponent's full leaders would be 30 answers an opponent: every 12th has them asked. */
-const OPPONENT_LEADERS_EVERY = 12;
+/** Every full leaders list would be 30 answers an opponent or venue: every 12th has them asked. */
+const LEADERS_EVERY = 12;
 /** Pages of each kind in the `--html` sample: the site has about 11,000. */
 const SAMPLE_SIZE = 20;
 const SHOWN = 50;
@@ -26,7 +26,7 @@ const SHOWN = 50;
 /**
  * The game search has an address for every mix of filters: of a sport a few that cover them, and
  * each long list of choices. `competition`, `venue` and `coach` are not here: `/api/pages` names
- * no ID of theirs.
+ * no ID of theirs that the search takes (a venue's page ID is one, but is not asked).
  */
 function searchPaths(base, block, filters) {
   const [club] = block.opponents;
@@ -76,11 +76,13 @@ export function apiPaths(pages, spec) {
       ...block.games.map((id) => `${base}/games/${id}`),
       ...searchPaths(base, block, filters),
     );
-    block.opponents.forEach((id, index) => {
-      paths.push(`${base}/opponents/${id}`, `${base}/opponents/${id}/games`);
-      if (index % OPPONENT_LEADERS_EVERY !== 0) return;
-      paths.push(...boards.map((board) => `${base}/opponents/${id}/leaders/${board}`));
-    });
+    for (const kind of ["opponents", "venues"]) {
+      (block[kind] ?? []).forEach((id, index) => {
+        paths.push(`${base}/${kind}/${id}`, `${base}/${kind}/${id}/games`);
+        if (index % LEADERS_EVERY !== 0) return;
+        paths.push(...boards.map((board) => `${base}/${kind}/${id}/leaders/${board}`));
+      });
+    }
   }
   return paths;
 }
@@ -108,11 +110,12 @@ export function samplePages(pages) {
       "/players?tab=leaders",
       "/players?tab=all",
     ],
-    ...pages.sports.flatMap(({ sport, seasons, games, opponents }) => [
+    ...pages.sports.flatMap(({ sport, seasons, games, opponents, venues }) => [
       `/${sport}/titles`,
       ...some(seasons).map((season) => `/${sport}/seasons/${season}`),
       ...some(games).map((id) => `/${sport}/games/${id}`),
       ...some(opponents).map((id) => `/${sport}/opponents/${id}`),
+      ...some(venues ?? []).map((id) => `/${sport}/venues/${id}`),
     ]),
     ...some(pages.players).map((id) => `/players/${id}`),
     ...some(pages.songs).map((id) => `/songs/${id}`),

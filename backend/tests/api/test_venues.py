@@ -1,10 +1,15 @@
-"""The list of a sport's venues (T146), on the sample."""
+"""The list of a sport's venues (T146) and the venue page (T148), on the sample."""
+
+from dataclasses import replace
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
 from maccabipedia.api.app import create_app
 from maccabipedia.api.schemas.venue import VenueRow
+from maccabipedia.api.store.read_model import ReadModel
+from maccabipedia.api.store.static import read_records
 from maccabipedia.api.store.store import Store
 from maccabipedia.domain.enums import Sport
 from maccabipedia.text.names import match_key
@@ -70,3 +75,69 @@ def test_the_route_answers_for_a_sport_and_refuses_another(sample_store: Store) 
         answer = client.get("/api/sports/football/venues")
         assert answer.status_code == 200 and answer.json()["sport"] == "football"
         assert client.get("/api/sports/chess/venues").status_code == 404
+
+
+@pytest.mark.parametrize("sport", list(Sport))
+def test_a_page_adds_up_to_its_card_and_a_short_one_has_no_memory_or_leaders(
+    sample_store: Store, sport: Sport
+) -> None:
+    for card in sample_store.venues(sport).venues:
+        page = sample_store.venue(sport, card.id)
+        every = sample_store.venue_games(sport, card.id)
+        assert page is not None and every is not None
+        assert (page.id, page.name, page.view.record) == (card.id, card.name, card.record)
+        assert (page.city, page.country) == (card.city, card.country)
+        assert (page.opened, page.seats) == (card.opened, card.seats)
+        assert page.home_games == card.home_games
+        assert page.games == every.games[: len(page.games)] and len(page.games) <= 10
+        assert len(every.games) == card.record.games
+        assert {game.venue_page_id for game in every.games} == {card.id}
+        short = card.record.games <= 5
+        assert (page.view.memory is None) == short
+        if short:
+            assert page.view.leaders is None
+            assert sample_store.venue_leaders(sport, card.id, "all", "appearances") is None
+
+
+def test_a_busy_place_has_the_games_to_remember_and_the_leaders(sample_store: Store) -> None:
+    card = _row(sample_store, Sport.FOOTBALL, "אצטדיון בלומפילד")
+    page = sample_store.venue(Sport.FOOTBALL, card.id)
+    assert page is not None and page.view.memory is not None and page.view.leaders is not None
+    full = sample_store.venue_leaders(Sport.FOOTBALL, card.id, "all", "appearances")
+    assert full is not None and len(full.list.rows) == full.list.count > 0
+
+
+def test_a_game_names_its_venues_page(sample_store: Store) -> None:
+    card = _row(sample_store, Sport.FOOTBALL, "אצטדיון בלומפילד")
+    every = sample_store.venue_games(Sport.FOOTBALL, card.id)
+    assert every is not None
+    game = sample_store.game(Sport.FOOTBALL, every.games[0].id)
+    assert game is not None and game.venue_page_id == card.id
+
+
+def test_a_members_id_an_unknown_one_and_another_sports_are_404(sample_store: Store) -> None:
+    card = _row(sample_store, Sport.FOOTBALL, "אצטדיון בלומפילד")
+    venues = sample_store.model.facts(Sport.FOOTBALL).refs.venues.values()
+    member = next(v.id for v in venues if v.group_id == card.id and v.id != card.id)
+    with TestClient(create_app(lambda: sample_store)) as client:
+        base = "/api/sports/football/venues"
+        for path in (f"{base}/{card.id}", f"{base}/{card.id}/games"):
+            assert client.get(path).status_code == 200
+        for path in (f"{base}/{member}", f"{base}/{member}/games", f"{base}/999999999"):
+            assert client.get(path).status_code == 404, path
+        assert client.get(f"{base}/{card.id}/leaders/all/appearances").status_code == 200
+        assert client.get(f"/api/sports/basketball/venues/{card.id}").status_code == 404
+
+
+def test_a_place_with_friendlies_only_has_no_page_and_no_link(sample: Path) -> None:
+    records = read_records(sample)
+    football = records.sports[Sport.FOOTBALL]
+    friendlies = [c.model_copy(update={"is_official": False}) for c in football.competitions]
+    sports = {**records.sports, Sport.FOOTBALL: replace(football, competitions=friendlies)}
+    store = Store(ReadModel(replace(records, sports=sports)))
+    game = next(g for g in store.model.facts(Sport.FOOTBALL).games if g.venue_id is not None)
+    assert game.venue_id is not None
+    place = store.model.facts(Sport.FOOTBALL).refs.venues[game.venue_id].group_id
+    assert store.venue(Sport.FOOTBALL, place) is None
+    detail = store.game(Sport.FOOTBALL, game.id)
+    assert detail is not None and detail.venue is not None and detail.venue_page_id is None

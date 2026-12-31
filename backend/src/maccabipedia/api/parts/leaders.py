@@ -81,6 +81,6 @@ def build_leaders(
             )
         kinds.append(LeaderKind(kind=kind_name, games=of_kind.games, lists=lists))
     return Leaders(
-        people=[person_ref(people[person], facts.pages) for person in sorted(shown)],
+        people=[person_ref(people[person], facts.pages.players) for person in sorted(shown)],
         kinds=kinds,
     )

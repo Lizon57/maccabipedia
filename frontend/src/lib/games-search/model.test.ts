@@ -19,6 +19,7 @@ const game = (id: number, result: "win" | "loss"): GameSearch["games"][number] =
   title: null,
   season: { id: 1, label: "1998/99", slug: "1998-99", start_year: 1998 },
   competition_group_id: 17,
+  venue_page_id: null,
 });
 
 function answer(change: Partial<GameSearch>): GameSearch {

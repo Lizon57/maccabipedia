@@ -1,4 +1,5 @@
 import { SPORT_ART } from "@/components/ui/hero-sport-art";
+import { NameLink } from "@/components/ui/links/name-link";
 import { SectionCard } from "@/components/ui/section-card";
 import { TileRow, TileRowArrows, TileRowScope } from "@/components/ui/tile-row";
 import type { Sport } from "@/lib/api/types";
@@ -18,7 +19,11 @@ export function Homes({ homes, sport }: { homes: readonly HomeModel[]; sport: Sp
               <span className={styles.court} aria-hidden="true">
                 {SPORT_ART[sport]?.landscape}
               </span>
-              <h3 className={styles.name}>{home.name}</h3>
+              <h3 className={styles.name}>
+                <NameLink href={home.href} cover>
+                  {home.name}
+                </NameLink>
+              </h3>
               <p className={styles.games}>{home.games}</p>
             </li>
           ))}

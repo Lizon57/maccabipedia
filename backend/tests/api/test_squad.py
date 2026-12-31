@@ -75,7 +75,7 @@ def squad_of(
 ) -> Any:
     found = found_of(sport, games, boxes)
     facts = facts_of(
-        sport, boxes=boxes, found=found, profiles=profiles or {}, people=PEOPLE, pages=pages
+        sport, boxes=boxes, found=found, profiles=profiles or {}, people=PEOPLE, players=pages
     )
     return build_squad(facts, games, (), staff)
 

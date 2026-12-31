@@ -1,5 +1,5 @@
-/* The opponent hero's own rows (T19): the games box, the name and the country. The band, the
-   breadcrumb and the facts strip are `ui/hero-band`; the toggle is `name-toggle`. */
+/* The own rows of the hero of a page of one thing's games (T19, T148): the games box, the name
+   and where it is. The band, the breadcrumb and the facts strip are `ui/hero-band`. */
 .row {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -37,6 +37,11 @@
 
 .pin {
   flex: none;
+}
+
+/* A part of the place line ("29,400 מקומות") goes down whole, never breaks in its middle. */
+.part {
+  display: inline-block;
 }
 
 @media (min-width: 48rem) {

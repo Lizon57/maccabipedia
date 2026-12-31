@@ -110,7 +110,7 @@ def build_squad(
     staff: Sequence[SeasonStaff],
 ) -> Squad:
     """The squad of one season. ``official_games`` are its own, in date order."""
-    sport, people, pages, boxes = facts.sport, facts.people, facts.pages, facts.boxes
+    sport, people, pages, boxes = facts.sport, facts.people, facts.pages.players, facts.boxes
     profiles, found = facts.profiles, facts.found
     tallies = _tallies(sport, official_games, found)
     # Goals (football: known in at least half of his games, D115) or the points of the games he

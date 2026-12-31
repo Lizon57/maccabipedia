@@ -48,6 +48,7 @@ const PAGES: Record<string, () => Promise<string>> = {
   playersLeaders: async () => "/players?tab=leaders",
   game: SAMPLE.fullGame,
   opponent: SAMPLE.oneNameClub,
+  venue: SAMPLE.busyVenue,
   player: SAMPLE.striker,
 };
 

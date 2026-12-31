@@ -3,7 +3,7 @@
 import type { GameDetail } from "../api/types";
 import { formatNumber, hebrewDate, hebrewFullDate } from "../format";
 import { GAME_TITLE_LABEL, homeAwayLabel, MACCABI_NAME, resultText, SPORT_LABEL } from "../labels";
-import { links, opponentHref } from "../routes";
+import { links, opponentHref, venueHref } from "../routes";
 
 export type HeroSide = {
   name: string;
@@ -33,10 +33,15 @@ export type GameHeroModel = {
   /** Without the " | מכביפדיה" suffix (the layout's title template adds it). */
   pageTitle: string;
   /** A fact with a null value is not known, and does not show. */
-  facts: { label: string; value: string | null }[];
+  facts: { label: string; value: string | null; href?: string }[];
 };
 
 const PENALTIES_NOTE = "הוכרע בדו-קרב פנדלים";
+
+function venueFact(game: GameDetail): GameHeroModel["facts"][number] {
+  const href = venueHref(game.sport, game.venue_page_id);
+  return { label: "מגרש", value: game.venue?.name ?? null, ...(href !== null && { href }) };
+}
 
 export function gameHeroModel(game: GameDetail): GameHeroModel {
   // An unknown home / away (null) puts Maccabi on the home side, as for a neutral ground.
@@ -93,7 +98,7 @@ export function gameHeroModel(game: GameDetail): GameHeroModel {
     facts: [
       { label: "תאריך", value: hebrewFullDate(game.played_on) },
       { label: "שעה", value: game.kickoff },
-      { label: "מגרש", value: game.venue?.name ?? null },
+      venueFact(game),
       { label: "קהל", value: game.crowd === null ? null : formatNumber(game.crowd) },
       { label: "סוג משחק", value: homeAwayLabel(game.home_away) },
     ],

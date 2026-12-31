@@ -33,7 +33,7 @@ type Line = {
   | { group: "portals"; href: string }
 );
 
-const perSport = (pages: PageSet, list: "seasons" | "games" | "opponents"): number =>
+const perSport = (pages: PageSet, list: "seasons" | "games" | "opponents" | "venues"): number =>
   [...pages.sports.values()].reduce((sum, sport) => sum + sport[list].size, 0);
 
 /** Every kind of page, in the board's order; null: not built yet. A new kind with no line here fails
@@ -70,6 +70,14 @@ export const BOARD: Readonly<Record<Exclude<PageKind, "home">, Line | null>> = {
     has: [],
     random: "opponent",
     count: (pages) => perSport(pages, "opponents"),
+  },
+  venue: {
+    group: "pages",
+    label: "עמוד מתקן",
+    icon: "venue",
+    has: [],
+    random: "venue",
+    count: (pages) => perSport(pages, "venues"),
   },
   song: {
     group: "pages",

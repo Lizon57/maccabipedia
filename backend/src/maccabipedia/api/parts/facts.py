@@ -1,10 +1,11 @@
 """The lookups (`Refs`) and what every page of one sport reads (`SportFacts`)."""
 
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from maccabipedia.domain.appearances import Found
 from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.existence import SportPageSets
 from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import (
     Achievement,
@@ -44,7 +45,6 @@ class SportFacts:
     periods: Mapping[int, Sequence[Period]]  # game id -> quarters or sets (no lineup needed)
     profiles: Mapping[int, Profile]  # person id -> profile
     people: Mapping[int, Person]  # of every sport
-    pages: Collection[int]  # the people who have a player page
-    clubs: Collection[int]  # the clubs that have an opponent page (group IDs)
+    pages: SportPageSets  # who has a page
     seasons: Sequence[Season]  # the listed seasons, oldest first
     achievements: Sequence[Achievement]  # every title entry of the sport

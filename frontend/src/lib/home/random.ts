@@ -2,7 +2,7 @@
 // pick. Pure; the route is `app/random/[kind]/[sport]`.
 import type { Sport } from "../api/types";
 
-export const RANDOM_KINDS = ["season", "game", "player", "opponent", "song"] as const;
+export const RANDOM_KINDS = ["season", "game", "player", "opponent", "venue", "song"] as const;
 export type RandomKind = (typeof RANDOM_KINDS)[number];
 
 export const parseRandomKind = (value: string): RandomKind | null =>

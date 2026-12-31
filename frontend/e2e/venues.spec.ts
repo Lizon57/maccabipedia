@@ -21,9 +21,12 @@ test("the homes over every place of the branch, with what is known of each", asy
   const card = page.locator("#filter-results li:has(h3)").first();
   await expect(card).toContainText("תל אביב-יפו · ");
   await expect(card).toContainText("נפתח ב־1932 · 29,400 מקומות");
-  // a place has no page yet: nothing in the list or the homes is a link
-  await expect(page.locator("#filter-results h3 a")).toHaveCount(0);
-  await expect(page.getByRole("region", { name: "הבתים של מכבי" }).locator("a")).toHaveCount(0);
+  // every card and home tile leads to the place's page
+  const links = page.locator('#filter-results h3 a[href^="/football/venues/"]');
+  await expect(links).toHaveCount(7);
+  await expect(homes(page).locator('a[href^="/football/venues/"]')).toHaveCount(2);
+  await links.first().click();
+  await expect(page.getByRole("heading", { level: 1, name: "אצטדיון בלומפילד" })).toBeVisible();
 });
 
 test("what was played there is a filter, and the homes stay as they are", async ({ page }) => {

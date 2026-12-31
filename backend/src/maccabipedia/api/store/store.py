@@ -37,7 +37,7 @@ from maccabipedia.api.schemas.season import SeasonGames, SeasonSummary
 from maccabipedia.api.schemas.site import Menu, PageList, SportSummary
 from maccabipedia.api.schemas.song import SongList, SongPage
 from maccabipedia.api.schemas.titles import TitlesPage
-from maccabipedia.api.schemas.venue import VenueList
+from maccabipedia.api.schemas.venue import VenueList, VenuePage
 from maccabipedia.api.store.read_model import ReadModel
 from maccabipedia.api.store.static import read_records
 from maccabipedia.domain.enums import Sport
@@ -109,6 +109,20 @@ class Store:
 
     def venues(self, sport: Sport) -> VenueList:
         return venue.build_list(self.model.facts(sport), self.model.sport_venues(sport))
+
+    def venue(self, sport: Sport, venue_id: int) -> VenuePage | None:
+        rows = self.model.venue_rows(sport, venue_id)
+        return None if rows is None else venue.build_venue(rows)
+
+    def venue_games(self, sport: Sport, venue_id: int) -> GameList | None:
+        rows = self.model.venue_rows(sport, venue_id)
+        return None if rows is None else venue.build_games(rows)
+
+    def venue_leaders(
+        self, sport: Sport, venue_id: int, kind: LeaderKindName, stat: LeaderStatName
+    ) -> LeaderFull | None:
+        rows = self.model.venue_rows(sport, venue_id)
+        return None if rows is None else venue.build_leader_list(rows, kind, stat)
 
     def player(self, player_id: int) -> PlayerPage | None:
         """A person with a page in two sports is shown in the last of them in `Sport` order."""

@@ -152,6 +152,14 @@ def summary_fields(game: Game, sport: Sport, refs: Refs) -> dict[str, Any]:
     )
 
 
+def venue_page_id(game: Game, facts: SportFacts) -> int | None:
+    """The page of the game's place, when it has one."""
+    if game.venue_id is None:
+        return None
+    group_id = facts.refs.venues[game.venue_id].group_id
+    return group_id if group_id in facts.pages.venues else None
+
+
 def game_link(game: Game, refs: Refs) -> GameLink:
     opponent = refs.teams[game.opponent_id]
     return GameLink(
@@ -178,7 +186,8 @@ def game_detail(
         played_score=_score(rules.played_score(game)),
         wiki_page_id=game.wiki_page_id,
         wiki_page_name=game.wiki_page_name,
-        opponent_has_page=refs.teams[game.opponent_id].group_id in facts.clubs,
+        opponent_has_page=refs.teams[game.opponent_id].group_id in facts.pages.clubs,
+        venue_page_id=venue_page_id(game, facts),
         previous=None if previous is None else game_link(previous, refs),
         next=None if following is None else game_link(following, refs),
         boxscore=box,

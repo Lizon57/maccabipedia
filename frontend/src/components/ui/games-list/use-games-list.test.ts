@@ -19,6 +19,8 @@ const row = (id: number, name: string, competition = "c:1"): GameRowModel => ({
   stage: "",
   placeLabel: null,
   venue: null,
+  opponentHref: null,
+  venueHref: null,
   season: "1976/77",
   seasonHref: null,
 });

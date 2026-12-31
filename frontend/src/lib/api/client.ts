@@ -24,6 +24,7 @@ import type {
   Sport,
   TitlesPage,
   VenueList,
+  VenuePage,
 } from "./types";
 
 /** One call's whole budget, the body included: a hung API fails a page instead of hanging it. */
@@ -162,6 +163,14 @@ export function getSeasonGames(sport: Sport, slug: string): Promise<SeasonGames 
 export function getOpponent(sport: Sport, id: number): Promise<OpponentPage | null> {
   return getJson<OpponentPage>(
     `/api/sports/${encodeURIComponent(sport)}/opponents/${encodeURIComponent(String(id))}`,
+  );
+}
+
+/** The sport and the ID must be validated by the caller (`parseSport`, `parseVenueId`). 404 gives
+ * null: no such place, one of another sport, or one with no page (T148). */
+export function getVenue(sport: Sport, id: number): Promise<VenuePage | null> {
+  return getJson<VenuePage>(
+    `/api/sports/${encodeURIComponent(sport)}/venues/${encodeURIComponent(String(id))}`,
   );
 }
 
