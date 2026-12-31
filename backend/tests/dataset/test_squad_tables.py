@@ -14,7 +14,14 @@ from maccabipedia.dataset.tables import profiles as profiles_table
 from maccabipedia.dataset.tables.common import WIKI_TABLES, RawFile
 from maccabipedia.dataset.tables.people import People, key_of
 from maccabipedia.domain.enums import Foot, Position, Sport
-from maccabipedia.domain.models import Person, Profile, Season, SeasonCaptain, SeasonStaff
+from maccabipedia.domain.models import (
+    Person,
+    Profile,
+    Season,
+    SeasonArticle,
+    SeasonCaptain,
+    SeasonStaff,
+)
 from maccabipedia.tables import Table
 from maccabipedia.text.wikitext import name_list
 from tests.dataset.fixtures import boxscores as fx
@@ -53,6 +60,30 @@ def test_captains_are_read_from_one_or_two_parameters() -> None:
     assert season_pages.parse_captains("{{x|קפטן= אמיר גרינברג (המוסר) ,לא ידוע,}}") == [
         "אמיר גרינברג (המוסר)"
     ]
+
+
+def test_an_article_is_one_titled_link_with_its_site() -> None:
+    text = (
+        "{{x\n"
+        '|כתבה2=[https://a.com:80/n?ID=1&y=2 סיכום היורוליג של פיב"א 1996/97 באתר linguasport]\n'
+        "|כתבה1=[http://b.com/1 בית הגמר: 1977 - באתר הלב הצהוב (ארכיון Wayback Machine)]\n"
+        "|כתבה3=[https://c.com/ מכבי – חלק ראשון באתר מכבי]\n"
+        "|כתבה4=\n"
+        "|כתבה5=[https://d.com/ כתבה (1977)]\n"
+        "|כתבה6=[https://e.com/]\n"
+        "|כתבה7=לפי [https://f.com/ כתבה]\n"
+        "|כתבה10=[https://g.com/ אחרונה]\n"
+        "}}"
+    )
+    articles, unread = season_pages.parse_articles(text)
+    assert [(a.title, a.source, a.url) for a in articles] == [
+        ("בית הגמר: 1977", "הלב הצהוב", "http://b.com/1"),
+        ('סיכום היורוליג של פיב"א 1996/97', "linguasport", "https://a.com:80/n?ID=1&y=2"),
+        ("מכבי – חלק ראשון", "מכבי", "https://c.com/"),
+        ("כתבה (1977)", None, "https://d.com/"),
+        ("אחרונה", None, "https://g.com/"),
+    ]
+    assert unread == ["כתבה6", "כתבה7"]  # no title; words round the link
 
 
 def test_a_value_on_several_lines_is_read_whole() -> None:
@@ -491,6 +522,10 @@ def test_the_check_accepts_good_tables_and_finds_each_problem() -> None:
             SeasonStaff(season_id=1, line=1, name="א", role=None),
             SeasonStaff(season_id=1, line=2, name="ב", role="מנהל"),
         ],
+        "season_articles.json": [
+            SeasonArticle(season_id=1, line=1, title="א", source=None, url="https://a.com"),
+            SeasonArticle(season_id=1, line=2, title="ב", source="ג", url="http://b.com"),
+        ],
     }
     assert run_check(Sport.BASKETBALL, good, {"1976-77": {1, 2}}) == []
 
@@ -510,6 +545,9 @@ def test_the_check_accepts_good_tables_and_finds_each_problem() -> None:
             SeasonStaff(season_id=1, line=2, name="א", role=None),
             SeasonStaff(season_id=1, line=1, name=" ב", role=""),
         ],
+        "season_articles.json": [
+            SeasonArticle(season_id=1, line=2, title="", source=None, url="ftp://a.com"),
+        ],
     }
     problems = "\n".join(run_check(Sport.BASKETBALL, bad, {"1976-77": {1}}))
     for expected in (
@@ -525,6 +563,9 @@ def test_the_check_accepts_good_tables_and_finds_each_problem() -> None:
         "name is empty or has stray spaces",
         "role is empty or has stray spaces",
         "lines not 1..n",
+        "title or source is empty",
+        "not an http address",
+        "rows are not sorted, or lines not 1..n",
     ):
         assert expected in problems, expected
 

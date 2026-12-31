@@ -196,6 +196,14 @@ class SeasonTable(Model):
     notes: list[str] = Field(description="All the table's notes.")
 
 
+class Article(Model):
+    """An article on another site (T80)."""
+
+    title: str
+    source: str | None = Field(description="The site's name; null when the title names none.")
+    url: str
+
+
 class SeasonGames(Model):
     sport: Sport
     season: SeasonRef
@@ -224,6 +232,10 @@ class SeasonGames(Model):
     song_count: int = Field(
         description="Songs of this sport and season label: what the songs page lists for this "
         "season (T68)."
+    )
+    articles: list[Article] = Field(
+        description="The outside articles the season's wiki page links to, in its order (T80); "
+        "basketball only for now."
     )
     previous: SeasonRef | None = Field(
         description="The sport's season before this one in the list of seasons; null at the start."

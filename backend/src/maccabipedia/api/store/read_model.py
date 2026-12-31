@@ -31,6 +31,7 @@ from maccabipedia.domain.models import (
     Person,
     PlayerAlbum,
     Season,
+    SeasonArticle,
     SeasonStaff,
     SeasonTable,
     SquadListEntry,
@@ -47,6 +48,7 @@ class _SportData:
     achievements: dict[int, list[Achievement]]  # season id -> the season page's title rows
     captains: dict[int, set[int]]  # season id -> the season page's captains (person ids)
     staff: dict[int, list[SeasonStaff]]  # season id -> the season page's staff
+    articles: dict[int, list[SeasonArticle]]  # season id -> the season page's outside articles
     tables: dict[int, list[SeasonTable]]  # season id -> its league tables, in `order`
     collectibles: dict[int, Collectibles]  # season id -> its items; none: no entry
     opponents: dict[int, OpponentRows]  # group ID -> the club's page rows
@@ -125,6 +127,7 @@ def _sport_data(
         achievements=achievements,
         captains=captains,
         staff=grouped(records.season_staff, lambda row: row.season_id),
+        articles=grouped(records.season_articles, lambda row: row.season_id),
         tables=grouped(records.season_tables, lambda row: row.season_id),
         collectibles=collectibles.by_season(records.items),
         opponents={
@@ -194,6 +197,7 @@ class ReadModel:
             achievements=data.achievements.get(season.id, []),
             captains=data.captains.get(season.id, set()),
             staff=data.staff.get(season.id, []),
+            articles=data.articles.get(season.id, []),
             song_count=self._songs.season_count(sport, season.label),
             tables=data.tables.get(season.id, []),
             collectibles=data.collectibles.get(season.id, collectibles.NONE),

@@ -35,6 +35,7 @@ from maccabipedia.domain.enums import Sport
 from maccabipedia.tables import (
     ALBUMS,
     ITEMS,
+    SEASON_ARTICLES,
     SEASON_CAPTAINS,
     SEASON_STAFF,
     SEASON_TABLES,
@@ -55,6 +56,7 @@ RETRY_PAUSE = 0.1
 COUNTED_PER_SEASON: dict[str, Table[BaseModel]] = {
     "captains": SEASON_CAPTAINS,
     "staff": SEASON_STAFF,
+    "articles": SEASON_ARTICLES,
     "tables": SEASON_TABLES,  # T78: a renamed renderer would empty them without a word
 }
 

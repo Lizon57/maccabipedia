@@ -18,6 +18,7 @@ from maccabipedia.domain.models import (
     PlayerAlbum,
     Profile,
     Season,
+    SeasonArticle,
     SeasonCaptain,
     SeasonStaff,
     SeasonTable,
@@ -41,6 +42,7 @@ class SportRecords:
     current_squad: list[SquadListEntry]
     season_captains: list[SeasonCaptain]
     season_staff: list[SeasonStaff]
+    season_articles: list[SeasonArticle]
     season_tables: list[SeasonTable]
     songs: list[Song]
     items: list[Item]

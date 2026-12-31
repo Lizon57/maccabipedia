@@ -1,5 +1,5 @@
 {
-  "format_version": 8,
+  "format_version": 9,
   "raw_manifest_sha256": "11c2804b19aeafc2cb3b0c4704cc3085e7907ffda4eafdced64e5aba451672fb",
   "row_counts": {
     "basketball/achievements.json": 237,
@@ -380,6 +380,7 @@
     "basketball/player_lines/2025-26.json": 1750,
     "basketball/player_lines/2026-27.json": 732,
     "basketball/profiles.json": 405,
+    "basketball/season_articles.json": 95,
     "basketball/season_captains.json": 79,
     "basketball/season_staff.json": 0,
     "basketball/season_tables.json": 149,
@@ -1064,6 +1065,7 @@
     "volleyball/player_lines/2025-26.json": 811,
     "volleyball/player_lines/2026-27.json": 348,
     "volleyball/profiles.json": 269,
+    "volleyball/season_articles.json": 0,
     "volleyball/season_captains.json": 22,
     "volleyball/season_staff.json": 82,
     "volleyball/season_tables.json": 43,
@@ -1449,6 +1451,7 @@
     "basketball/player_lines/2025-26.json": "d60d67b327e8941741b6158dc73d96eb6d9bb9e292f10f9238433f8cfe547d4d",
     "basketball/player_lines/2026-27.json": "ac4dad254acea73d63d30daafcd3730bd347dd41fe1d62bd6acd5d52c066133e",
     "basketball/profiles.json": "01e9b6f1cdaa8a37c647b0af13bff76aa0d0aff2d99249268d28e4410a2c81d7",
+    "basketball/season_articles.json": "c31b8d87668bdf3ab685b7336015b66002e259ee44be5677738d3be8e0414a19",
     "basketball/season_captains.json": "13225f1189c1f0cfd8583ba345e2e983c9bbdf84eceab8c1f965ff48bb1ca79b",
     "basketball/season_staff.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
     "basketball/season_tables.json": "c6c21e1384b050ad5627eaa39d0b4469f1c3e8776acc6f497cb8729083749b7f",
@@ -2133,6 +2136,7 @@
     "volleyball/player_lines/2025-26.json": "130476bcdab850b4017e93da5a8efff1610250e8923405c4f80ab74d0fb677b6",
     "volleyball/player_lines/2026-27.json": "77aa77482acd773ffd4af05749daa398ff97ab759fb25827ee12097a55ff0f39",
     "volleyball/profiles.json": "2eacde509799a54721fef158a500eea9c7861c4541c56ba72d6d611b95b3eca4",
+    "volleyball/season_articles.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
     "volleyball/season_captains.json": "b6a0966db35460a7b1681fb0dc02414b8c04eedbc9f16f5922f383c75eafe2ec",
     "volleyball/season_staff.json": "2793bc1d54eda6ee58bee860c3955249f1a706e83334cda2f76a2e127a0449a1",
     "volleyball/season_tables.json": "41013af31d109e92768553f967c88807ac7658bc0ad7ed09bc2d929d0e43ce29",

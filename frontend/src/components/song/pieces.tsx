@@ -1,4 +1,4 @@
-import { ExternalLink } from "@/components/song/external-link";
+import { ExternalLink } from "@/components/ui/links/external-link";
 import { SiteLink } from "@/components/ui/links/site-link";
 import type { Piece } from "@/lib/song/model";
 import styles from "./pieces.module.css";

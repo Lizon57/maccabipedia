@@ -1,9 +1,11 @@
 // The season page's table of contents as data (T38). Built from the finished squad and games
 // models, so its names and counts are the page's own and cannot drift. Pure.
 import {
+  ARTICLES_TITLE,
   COLLECT_TITLE,
   GAMES_TITLE,
   gamesText,
+  TOC_ARTICLES_SHORT,
   TOC_COLLECT_SHORT,
   TOC_GAMES_SHORT,
   TOC_LEADERS_SHORT,
@@ -18,6 +20,7 @@ import { onePlace, type TocEntry, type TocPart } from "../page-toc";
 import type { KindTab } from "./games";
 import type { NumbersModel } from "./numbers";
 import {
+  ARTICLES_HEADING,
   COLLECT_HEADING,
   GAMES_HEADING,
   kindPanelId,
@@ -90,7 +93,8 @@ function gamesPart(kinds: KindTab[], noGames: boolean): TocPart | null {
 }
 
 /** The list; null for a season with no section at all, or fewer than `page-features.json` asks for. The
- * collectible tiles (`collect`) come first, then the numbers; the tables follow the squad. */
+ * collectible tiles (`collect`) come first, then the numbers; the tables follow the squad, and the
+ * outside articles (`articles`) are last. */
 export function seasonToc(
   squad: SquadModel | null,
   kinds: KindTab[],
@@ -99,6 +103,7 @@ export function seasonToc(
   tables: TablesModel | null = null,
   numbers: NumbersModel | null = null,
   noGames = false,
+  articles = false,
 ): TocPart[] | null {
   const parts = [
     collect ? collectPart() : null,
@@ -107,6 +112,7 @@ export function seasonToc(
     tables === null ? null : tablesPart(tables),
     leaders === null ? null : leadersPart(leaders),
     gamesPart(kinds, noGames),
+    articles ? onePlace(ARTICLES_HEADING, ARTICLES_TITLE, TOC_ARTICLES_SHORT) : null,
   ].filter((part): part is TocPart => part !== null);
   const shown = tocParts("season", parts);
   return shown.length === 0 ? null : shown;

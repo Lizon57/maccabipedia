@@ -23,6 +23,7 @@ from maccabipedia.domain.models import (
     PlayerAlbum,
     Profile,
     Season,
+    SeasonArticle,
     SeasonCaptain,
     SeasonStaff,
     SeasonTable,
@@ -60,6 +61,7 @@ PROFILES = Table("profiles", Profile)
 CURRENT_SQUAD = Table("current_squad", SquadListEntry)
 SEASON_CAPTAINS = Table("season_captains", SeasonCaptain, sports=HAS_SEASON_TEXT)
 SEASON_STAFF = Table("season_staff", SeasonStaff, sports=HAS_SEASON_TEXT)
+SEASON_ARTICLES = Table("season_articles", SeasonArticle, sports=HAS_SEASON_TEXT)
 SEASON_TABLES = Table("season_tables", SeasonTable)
 SONGS = Table("songs", Song)
 ITEMS = Table("items", Item)
@@ -88,6 +90,7 @@ TABLES: tuple[Table[BaseModel], ...] = (
     CURRENT_SQUAD,
     SEASON_CAPTAINS,
     SEASON_STAFF,
+    SEASON_ARTICLES,
     SEASON_TABLES,
     SONGS,
     ITEMS,

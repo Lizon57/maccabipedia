@@ -1,5 +1,6 @@
 """Checks on the squad tables (T30): ``<sport>/profiles.json`` and, for basketball and
-volleyball, ``season_captains.json`` and ``season_staff.json``. Called by ``validate.check``."""
+volleyball, ``season_captains.json``, ``season_staff.json`` and ``season_articles.json``.
+Called by ``validate.check``."""
 
 from collections.abc import Collection, Mapping, Sequence
 from datetime import date
@@ -14,6 +15,7 @@ from maccabipedia.domain.squad import MAX_SHIRT_NUMBER, POSITION_OF_CODE
 from maccabipedia.tables import (
     CURRENT_SQUAD,
     PROFILES,
+    SEASON_ARTICLES,
     SEASON_CAPTAINS,
     SEASON_STAFF,
     Table,
@@ -138,3 +140,17 @@ def check(
     for season_id, numbers in lines.items():
         if numbers != list(range(1, len(numbers) + 1)):
             problems.append(f"{sport.value} season_staff.json season {season_id}: lines not 1..n")
+
+    place: tuple[int, int] = (0, 0)  # season and line of the row before
+    for article in load(SEASON_ARTICLES, sport):
+        where = f"{sport.value} season_articles.json season {article.season_id} line {article.line}"
+        if article.season_id not in season_by_id:
+            problems.append(f"{where}: season does not exist")
+        if not article.title.strip() or article.source == "":
+            problems.append(f"{where}: title or source is empty")
+        if not article.url.startswith(("https://", "http://")):
+            problems.append(f"{where}: not an http address")
+        next_line = place[1] + 1 if article.season_id == place[0] else 1
+        if article.season_id < place[0] or article.line != next_line:
+            problems.append(f"{where}: rows are not sorted, or lines not 1..n")
+        place = (article.season_id, article.line)

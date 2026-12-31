@@ -1,6 +1,6 @@
 // Everything the season page shows, as data (T129): the hero with the neighbouring seasons, each
 // section's model, the table of contents and the notes. No React nodes.
-import type { SeasonGames, Sport } from "../api/types";
+import type { Article, SeasonGames, Sport } from "../api/types";
 import { type CollectItems, collectItems, hasNumber } from "../collect";
 import { type LeadersModel, leadersModel } from "../leaders";
 import type { PageNotesModel } from "../notes/notes";
@@ -29,6 +29,8 @@ export type SeasonModel = {
   kinds: KindTab[];
   /** The season has no game at all, not even an unofficial one. */
   noGames: boolean;
+  /** Articles on other sites; empty: no section. */
+  articles: Article[];
   toc: TocPart[] | null;
   notes: PageNotesModel;
 };
@@ -64,7 +66,17 @@ export function seasonModel(data: SeasonGames): SeasonModel {
     leaders,
     kinds,
     noGames,
-    toc: seasonToc(squad, kinds, leaders, hasCollect, tables, numbers, noGames),
+    articles: data.articles,
+    toc: seasonToc(
+      squad,
+      kinds,
+      leaders,
+      hasCollect,
+      tables,
+      numbers,
+      noGames,
+      data.articles.length > 0,
+    ),
     notes: seasonNotes(squad, tables, kinds),
   };
 }

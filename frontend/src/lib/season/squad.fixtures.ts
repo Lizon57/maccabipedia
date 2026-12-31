@@ -70,6 +70,7 @@ export function seasonWith(sport: Sport, squad: Partial<Squad>): SeasonGames {
     tables: [],
     collectibles: { poster: 0, ticket: 0, program: 0, scarf: 0 },
     song_count: 0,
+    articles: [],
     previous: null,
     next: null,
   };

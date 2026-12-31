@@ -257,6 +257,17 @@ class SeasonStaff(Row):
     role: str | None
 
 
+class SeasonArticle(Row):
+    """An outside article the season page links to (T80), in the page's order. ``source`` is the
+    site its title names, none when it names none."""
+
+    season_id: int
+    line: int
+    title: str
+    source: str | None
+    url: str
+
+
 class SongRun(Row):
     """A piece of song text with one look. ``link`` is a wiki page title (the API turns it into a
     link when we hold the page, T32); ``url`` an outside http(s) link; ``source`` a footnote's

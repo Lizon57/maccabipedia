@@ -5,6 +5,7 @@ import { PageSections } from "@/components/ui/page-sections";
 import { PageToc } from "@/components/ui/page-toc/page-toc";
 import type { SeasonModel } from "@/lib/season/model";
 import { AdjacentSeasons } from "./adjacent-seasons";
+import { ArticlesSection } from "./articles-section";
 import { CollectSection } from "./collect-section";
 import { LeadersSection } from "./leaders-section";
 import { NumbersSection } from "./numbers-section";
@@ -33,6 +34,7 @@ export function SeasonView({ model }: { model: SeasonModel }) {
         {tables !== null && <TablesSection model={tables} notes={at} />}
         {leaders !== null && <LeadersSection model={leaders} />}
         <SeasonGames kinds={model.kinds} sport={sport} noGames={model.noGames} notes={at} />
+        {model.articles.length > 0 && <ArticlesSection articles={model.articles} />}
         <NotesSection notes={notes} />
       </PageSections>
     </PageColumn>

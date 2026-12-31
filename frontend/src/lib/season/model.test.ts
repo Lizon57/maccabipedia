@@ -20,6 +20,16 @@ const game = {
   title: null,
 };
 
+describe("seasonModel outside articles", () => {
+  it("are in the contents only when the season has some", () => {
+    const data = seasonWith("basketball", {});
+    const ids = (model: ReturnType<typeof seasonModel>) => model.toc?.map((part) => part.id);
+    expect(ids(seasonModel(data))).toEqual(["games-heading"]);
+    const articles = [{ title: "סיפור העונה", source: null, url: "https://example.com/a" }];
+    expect(ids(seasonModel({ ...data, articles }))).toEqual(["games-heading", "articles-heading"]);
+  });
+});
+
 describe("seasonModel collectible tiles", () => {
   const data = seasonWith("football", {});
 

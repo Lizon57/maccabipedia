@@ -452,6 +452,21 @@ export interface components {
             title: ("championship" | "promotion" | "trophy") | null;
         };
         /**
+         * Article
+         * @description An article on another site (T80).
+         */
+        Article: {
+            /** Title */
+            title: string;
+            /**
+             * Source
+             * @description The site's name; null when the title names none.
+             */
+            source: string | null;
+            /** Url */
+            url: string;
+        };
+        /**
          * BasketballLine
          * @description A player's stat line, as the wiki stores it (2-pointers apart from 3-pointers). A stat
          *     is null when the game did not record it (`known.recorded_stats`).
@@ -1940,6 +1955,11 @@ export interface components {
              * @description Songs of this sport and season label: what the songs page lists for this season (T68).
              */
             song_count: number;
+            /**
+             * Articles
+             * @description The outside articles the season's wiki page links to, in its order (T80); basketball only for now.
+             */
+            articles: components["schemas"]["Article"][];
             /** @description The sport's season before this one in the list of seasons; null at the start. */
             previous: components["schemas"]["SeasonRef"] | null;
             /** @description The sport's season after this one in the list of seasons; null at the end. */
@@ -3612,4 +3632,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "e923cdd163edd6efa7bc3ac7833a72af681cd4737f0ee1615d072b4d882d20b5";
+export const OPENAPI_SHA256 = "080a9992ee1ca7afc3c49ad1a584658f82547f74dd830b91490e493c7d06332d";

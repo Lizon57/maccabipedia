@@ -24,6 +24,7 @@ def _sport(static: Path, sport: Sport) -> SportRecords:
         current_squad=read_table(static, tables.CURRENT_SQUAD, sport),
         season_captains=read_table(static, tables.SEASON_CAPTAINS, sport),
         season_staff=read_table(static, tables.SEASON_STAFF, sport),
+        season_articles=read_table(static, tables.SEASON_ARTICLES, sport),
         season_tables=read_table(static, tables.SEASON_TABLES, sport),
         songs=read_table(static, tables.SONGS, sport),
         items=read_table(static, tables.ITEMS, sport),

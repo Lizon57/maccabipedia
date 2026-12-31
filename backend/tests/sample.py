@@ -401,6 +401,14 @@ def _season_page(text: str) -> str:
     return "{{x\n" + text + "\n}}"
 
 
+# Basketball 1976/77's outside articles (T80): two that read, one that is not a titled link.
+SEASON_ARTICLES = (
+    "\n|כתבה1=[https://example.com/a?x=1&y=2 סיפור העונה - באתר הלב הצהוב "
+    "(ארכיון Wayback Machine)]"
+    "\n|כתבה2=[https://example.com/b כתבה בלי שם אתר]"
+    "\n|כתבה3=בקרוב"
+)
+
 OLD_NAME = "הפועל יהוד"
 NEW_NAME = "יהוד החדשה"  # the club of `הפועל יהוד` under its later name
 # The club's games under each name (T19), all official football games.
@@ -555,7 +563,11 @@ def build_sample(target: Path) -> Path:
         "season_pages/b_season_pages.json",
         "season_pages",
         "basketball",
-        [helpers.season_page_row("basketball", "1976/77", 5, _season_page("|קפטן=שחקן 1"))],
+        [
+            helpers.season_page_row(
+                "basketball", "1976/77", 5, _season_page("|קפטן=שחקן 1" + SEASON_ARTICLES)
+            )
+        ],
     )
 
     # Volleyball: names only in 1976/77; a golden set, points, a captain and staff in 2022/23.

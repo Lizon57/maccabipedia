@@ -12,6 +12,7 @@ export type PenaltiesName = NonNullable<GameDetail["penalties"]>;
 
 // Season page and seasons list.
 export type SeasonGames = components["schemas"]["SeasonGames"];
+export type Article = components["schemas"]["Article"];
 export type SeasonSummary = components["schemas"]["SeasonSummary"];
 export type SeasonRef = components["schemas"]["SeasonRef"];
 export type SeasonRecord = components["schemas"]["Record"];

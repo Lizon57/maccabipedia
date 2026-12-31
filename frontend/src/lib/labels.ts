@@ -718,6 +718,11 @@ export function tableColumnWords(column: TableColumnName, sport: Sport): TableCo
 
 // ---- Season numbers (T79) ----
 
+export const ARTICLES_TITLE = "כתבות חיצוניות";
+export const TOC_ARTICLES_SHORT = "כתבות";
+/** The site after an article's title; the site's name alone ("מכבי") would not read as one. */
+export const articleSite = (name: string): string => `באתר ${name}`;
+
 export const NUMBERS_TITLE = "מספרים עונתיים";
 export const TOC_NUMBERS_SHORT = "מספרים";
 export const NUMBERS_TABS_LABEL = "מסגרות המספרים";

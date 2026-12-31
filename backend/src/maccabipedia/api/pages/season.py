@@ -10,10 +10,17 @@ from dataclasses import dataclass
 from maccabipedia.api.parts import assemble, leaders, numbers, squad
 from maccabipedia.api.parts.facts import SportFacts
 from maccabipedia.api.schemas.common import Collectibles
-from maccabipedia.api.schemas.season import SeasonGames, TableGroup, TableRow, TableWindow
+from maccabipedia.api.schemas.season import Article, SeasonGames, TableGroup, TableRow, TableWindow
 from maccabipedia.api.schemas.season import SeasonTable as SeasonTableAnswer
 from maccabipedia.domain import league_table, rules, shelf
-from maccabipedia.domain.models import Achievement, Game, Season, SeasonStaff, SeasonTable
+from maccabipedia.domain.models import (
+    Achievement,
+    Game,
+    Season,
+    SeasonArticle,
+    SeasonStaff,
+    SeasonTable,
+)
 
 
 @dataclass(frozen=True)
@@ -26,6 +33,7 @@ class SeasonRows:
     achievements: Sequence[Achievement]  # the season's rows of the wiki's `הישגים`, all of them
     captains: Collection[int]  # the season page's captains (person ids)
     staff: Sequence[SeasonStaff]  # the season page's staff
+    articles: Sequence[SeasonArticle]  # the season page's outside articles, in its order
     collectibles: Collectibles  # the season's tickets, posters, programmes and scarves
     song_count: int  # the songs of this sport and season label
     tables: Sequence[SeasonTable]  # the season's league tables, in the table `order`
@@ -107,6 +115,7 @@ def build_season(rows: SeasonRows) -> SeasonGames:
         numbers=numbers.build_numbers(facts, official),
         collectibles=rows.collectibles,
         song_count=rows.song_count,
+        articles=[Article(title=a.title, source=a.source, url=a.url) for a in rows.articles],
         previous=assemble.season_ref(listed[index - 1]) if index > 0 else None,
         next=assemble.season_ref(listed[index + 1]) if index + 1 < len(listed) else None,
     )

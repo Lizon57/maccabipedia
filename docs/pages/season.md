@@ -7,7 +7,6 @@ The hero's titles box shows only with a title won. Footnotes are sample text (`s
 - **Breadcrumb:** "כל העונות" opens the seasons page at this branch and decade; the sport is not built yet.
 - **A shelf card opens its kind's games tab**; with no games of that kind, or one kind only, it is plain. The wiki's `*` after a stage (one season) is dropped: its reason stands under the table.
 - **"העונה הנוכחית"** beside the games' count on the sport's newest season; no date, and its games stay oldest first (owner, 2026-12-28).
-- **Previous / next:** by position in the sport's list, never label arithmetic.
 - **Titles and no games:** the shelf, the muted line "אין משחקים ידועים לעונה זו", no count, span, facts or collectibles.
 
 ## Games list (D105)
@@ -64,6 +63,10 @@ After the tables: a card per stat, tabs by kind, official games only; shared wit
 - **7 rows, then "הצג הכל"** (D182): one way (D207), a scroll inside the card, which keeps its height; a long list is drawn in pieces (D208). Back keeps it open and in place. A fade with an arrow over the last row says there is more, gone at the end.
 - **Not enough data (D153):** a list recorded in under 80% of the kind's games is not ranked; a muted line names it ("אין מספיק נתונים לדירוג"). Not the player page's rule (half, D115).
 
+## Outside articles, "כתבות חיצוניות" (T80)
+
+Last, as on the wiki; basketball only until T81. None: no section. The archive's name is left out; links in the prose are not articles.
+
 ## Data rules
 
 What the API's fields mean: `openapi.json`; rules of every page: `api.md`.
@@ -75,6 +78,5 @@ What the API's fields mean: `openapi.json`; rules of every page: `api.md`.
 - **Clean sheets** go to the goalkeeper who started, at a shown 0; an own goal is nobody's.
 - **Coaches:** from `officials`; each result by the site's rule, so the records add up to the hero's. A head-coach role in the season page's staff text is dropped.
 - **Short lineups:** a game with a result, not awarded, with under 11 / 5 / 6 Maccabi lines.
-- **`song_count`** must equal what the songs page lists for that filter (`test_real_data.py`).
 - **Tables:** `window` is Maccabi with 3 above and 3 below, the first 7 in places 1 to 3, the last 7 near the bottom (`domain/league_table.py`); `place` is the row's position, never sorted again.
 - **Numbers:** totals add every stored value, so "all" equals the hero's record and a team's total is never below its players'.

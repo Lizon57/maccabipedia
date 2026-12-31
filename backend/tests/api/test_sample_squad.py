@@ -158,6 +158,15 @@ def test_a_played_game_with_a_score_and_no_lineup_makes_the_lineups_partial(
     assert season(sample_store, Sport.FOOTBALL, "1976-77").squad.lineups_partial is True
 
 
+def test_a_season_has_the_articles_of_its_page_in_order(sample_store: Store) -> None:
+    found = season(sample_store, Sport.BASKETBALL, "1976-77").articles
+    assert [(a.title, a.source, a.url) for a in found] == [
+        ("סיפור העונה", "הלב הצהוב", "https://example.com/a?x=1&y=2"),
+        ("כתבה בלי שם אתר", None, "https://example.com/b"),
+    ]
+    assert season(sample_store, Sport.FOOTBALL, "1976-77").articles == []
+
+
 def test_song_count_is_the_songs_of_that_sport_and_season(sample_store: Store) -> None:
     # Songs of 1976/77 in the sample (tests/sample_songs.py): 11, only 900004 basketball,
     # so football has 10 and basketball 1; a season no song names has 0.

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ExternalLink } from "@/components/song/external-link";
+import { ExternalLink } from "@/components/ui/links/external-link";
 import { isModified } from "@/components/ui/links/jump";
 import type { SongVideo } from "@/lib/api/types";
 import { cx } from "@/lib/cx";

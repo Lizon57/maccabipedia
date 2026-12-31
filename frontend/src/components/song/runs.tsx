@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ExternalLink } from "@/components/song/external-link";
+import { ExternalLink } from "@/components/ui/links/external-link";
 import { SiteLink } from "@/components/ui/links/site-link";
 import { NoteAgain, NoteRef } from "@/components/ui/notes/note-ref";
 import type { TextRun } from "@/lib/api/types";
