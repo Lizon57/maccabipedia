@@ -6,12 +6,11 @@ import styles from "./adjacent-card.module.css";
 /** What one previous / next link shows, in both forms. */
 export type AdjacentItem = {
   href: string;
-  /** Line 1, beside the arrow (a date), in place of the direction word, which is then only heard;
-   * null shows the word. */
+  /** Line 1, beside the arrow (a date); null: the title is the only line, and the arrow is in it. */
   meta: ReactNode | null;
-  /** Hero form, line 2 (bold). */
+  /** Hero form, the bold line. */
   heroTitle: ReactNode;
-  /** Row form, line 2 (bold). */
+  /** Row form, the bold line. */
   rowTitle: ReactNode;
 };
 
@@ -24,28 +23,24 @@ type Props = {
   item: AdjacentItem;
 };
 
-/** A link to the previous or the next page of a sequence: the direction, then what it leads
- * to. Arrows are decoration. */
+/** A link to the previous or the next page of a sequence: an arrow at the card's outer edge, on its
+ * first line, and what it leads to. The direction word is only heard (the owner, 2026-12-31). */
 export function AdjacentCard({ variant, direction, word, item }: Props) {
   const arrow = <span aria-hidden="true">{direction === "previous" ? "→ " : " ←"}</span>;
-  const text =
-    item.meta === null ? (
-      word
-    ) : (
-      <>
-        <span className="sr-only">{word} </span>
-        {item.meta}
-      </>
-    );
+  const withArrow = (line: ReactNode) => (
+    <>
+      {direction === "previous" ? arrow : null}
+      <span className="sr-only">{word} </span>
+      {line}
+      {direction === "next" ? arrow : null}
+    </>
+  );
+  const title = variant === "hero" ? item.heroTitle : item.rowTitle;
   const classes = cx(styles.card, styles[variant], direction === "next" ? styles.next : "");
   return (
     <SiteLink href={item.href} className={classes}>
-      <span className={styles.meta}>
-        {direction === "previous" ? arrow : null}
-        {text}
-        {direction === "next" ? arrow : null}
-      </span>
-      <span className={styles.name}>{variant === "hero" ? item.heroTitle : item.rowTitle}</span>
+      {item.meta === null ? null : <span className={styles.meta}>{withArrow(item.meta)}</span>}
+      <span className={styles.name}>{item.meta === null ? withArrow(title) : title}</span>
     </SiteLink>
   );
 }

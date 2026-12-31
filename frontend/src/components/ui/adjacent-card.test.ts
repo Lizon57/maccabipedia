@@ -18,7 +18,9 @@ describe("AdjacentCard", () => {
     expect(card("01.02.2024")).toContain('<span class="sr-only">הבא </span>01.02.2024');
   });
 
-  it("with no date shows the word", () => {
-    expect(card(null)).toContain(">הבא<");
+  it("with no date has one line, the title, with the same arrow and direction", () => {
+    const out = card(null);
+    expect(out).toContain('<span class="sr-only">הבא </span>הפועל<span aria-hidden="true"> ←');
+    expect(out).not.toContain("meta");
   });
 });

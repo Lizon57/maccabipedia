@@ -20,7 +20,7 @@ export type BoxscorePartsModel =
   | { sport: "volleyball"; periods: PeriodsModel | null; points: VolleyballModel | null };
 
 export type BoxscoreModel =
-  /** An awarded game (טכני): nothing at all. */
+  /** An awarded game (טכני) that was not played: nothing at all. */
   | { kind: "awarded" }
   /** No boxscore: one muted line. */
   | { kind: "missing" }
@@ -106,9 +106,9 @@ const SPORT_PARTS: Record<Sport, (source: Source) => Told> = {
 };
 
 function boxscoreModel(game: GameDetail): BoxscoreModel {
-  if (game.awarded !== null) return { kind: "awarded" };
   // `!`, not `=== null`: an API older than the contract has no `boxscore` field at all.
-  if (!game.boxscore) return { kind: "missing" };
+  if (!game.boxscore) return { kind: game.awarded === null ? "missing" : "awarded" };
+  // An awarded game has one only when it was played: the API sends it with player rows (T175).
   const { parts, drawn, tables, notes } = SPORT_PARTS[game.sport]({
     game,
     boxscore: game.boxscore,

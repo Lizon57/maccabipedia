@@ -51,8 +51,8 @@ describe("Boxscore", () => {
     expect(out).not.toContain(NO_DATA);
   });
 
-  it("draws nothing for an awarded game, even when a boxscore is attached", () => {
-    expect(html(game({ awarded: "win" }))).toBe("");
+  it("draws the parts of an awarded game that was played, and nothing for one that was not", () => {
+    expect(html(game({ awarded: "win" }))).toBe(html(game()));
     expect(html(game({ awarded: "loss", boxscore: null }))).toBe("");
   });
 
@@ -98,10 +98,6 @@ describe("Boxscore with no players (T64)", () => {
       expect(out).toContain(NO_DATA);
       expect(out).toContain("יעקב");
     }
-  });
-
-  it("shows nothing for an awarded game, whatever it holds", () => {
-    expect(html(game({ awarded: "win", boxscore: named("יעקב", "יחיאל") }))).toBe("");
   });
 
   it("keeps the coach in the table's heading, with no card, where a table is drawn", () => {

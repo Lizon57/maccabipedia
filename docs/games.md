@@ -41,5 +41,5 @@ Not stored: the sport, the result, the shown score, the weekday, Cargo's `MatchD
 - **Goals:** an own goal is stored under the scorer's team; a penalty goal has a goal row and a companion row. Football seasons before 1948 often lack scorers (13 seasons), and old players may show 0 where the wiki only lacks the fact (12871, 1929 to 1933): the rule is D152.
 - **Basketball:** a stat nobody recorded is stored as 0, sometimes with one stray value (rebounds in 28 games of 1980/81). A team with rebounds 0 on every line and no steals, blocks, turnovers or fouls has unknown rebounds: the build stores null (459 teams, T174). Halves-only games exist (1976/77).
 - **Volleyball:** 1976/77 and 1997/98 have no points; 10 old seasons have hand-written squad lists (`סגל=`) nobody reads yet.
-- **Names:** placeholders `לא-ידוע-…` stand for unknown players; one name can be on both teams, or twice on a side with two numbers. Only 9 awarded games have player rows: players' totals count them, the game page does not show them.
+- **Names:** placeholders `לא-ידוע-…` stand for unknown players; one name can be on both teams, or twice on a side with two numbers. Only 9 awarded games have player rows: players' totals count them and the game page shows them.
 - 69 old football lines have no starter flag; 17 birth dates and 4 death dates are exact to the year only.

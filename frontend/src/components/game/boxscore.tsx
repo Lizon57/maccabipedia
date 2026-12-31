@@ -41,7 +41,7 @@ function Parts({ parts, at }: { parts: BoxscorePartsModel; at: NoteNumbers }) {
 }
 
 /** The boxscore under the hero (T15): the sport's parts, one muted line when none is drawn, and the
- * coaches of the teams with no table (T64). Awarded games (טכני) show nothing. */
+ * coaches of the teams with no table (T64). An awarded game (טכני) nobody played shows nothing. */
 export function Boxscore({ model }: { model: BoxscoreModel }) {
   if (model.kind === "awarded") return null;
   if (model.kind === "missing")
