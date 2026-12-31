@@ -1,10 +1,10 @@
 "use client";
 
 import { type MouseEvent, useEffect, useRef, useState } from "react";
+import { ArrowUpIcon, ChevronIcon, ListIcon } from "@/components/ui/icons";
 import { cx } from "@/lib/cx";
 import { TOC_LABEL, TOP_LABEL } from "@/lib/labels";
 import type { TocCurrent, TocEntry, TocPart } from "@/lib/page-toc";
-import { ArrowUpIcon, ChevronIcon, ListIcon } from "./icons";
 import styles from "./toc-bar.module.css";
 
 type Props = {
@@ -83,7 +83,7 @@ export function TocBar({ parts, current, onJump, onTop }: Props) {
             )}
           </span>
           <span className={styles.chevron}>
-            <ChevronIcon />
+            <ChevronIcon size={20} />
           </span>
         </summary>
         <div className={styles.drop}>
@@ -115,7 +115,7 @@ export function TocBar({ parts, current, onJump, onTop }: Props) {
                     >
                       <span>{p.label}</span>
                       <span className={styles.chevron}>
-                        <ChevronIcon />
+                        <ChevronIcon size={20} />
                       </span>
                     </summary>
                     <ol className={styles.entries}>

@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { PageToc } from "@/components/ui/page-toc/page-toc";
 import type { CompetitionRef, GameSummary, SeasonGames as SeasonData } from "@/lib/api/types";
+import type { TocOn } from "@/lib/page-features";
 import type { TocPart } from "@/lib/page-toc";
 import { seasonGamesModel } from "@/lib/season/games";
 import { squadModel } from "@/lib/season/squad";
@@ -15,7 +16,7 @@ const LEAGUE: CompetitionRef = { id: 1, name: "ליגת העל", official: true,
 const CUP: CompetitionRef = { id: 2, name: "גביע המדינה", official: true, kind: "cup" };
 
 // createElement takes the children as its third argument; the type asks for them in the props.
-const Toc = PageToc as unknown as FunctionComponent<{ parts: TocPart[] }>;
+const Toc = PageToc as unknown as FunctionComponent<{ parts: TocPart[]; on: TocOn }>;
 
 let nextId = 100;
 function game(competition: CompetitionRef): GameSummary {
@@ -54,14 +55,15 @@ function page(data: SeasonData): string {
   const squad = squadModel(data);
   const kinds = seasonGamesModel(data);
   const toc = seasonToc(squad, kinds);
-  if (toc === null) throw new Error("expected a list");
   const sections = createElement(
     Fragment,
     null,
     squad === null ? null : createElement(SquadSection, { model: squad }),
     createElement(SeasonGames, { kinds, sport: "football" }),
   );
-  return renderToStaticMarkup(createElement(Toc, { parts: toc }, sections));
+  return renderToStaticMarkup(
+    createElement(Toc, { parts: toc, on: { phone: true, computer: true } }, sections),
+  );
 }
 
 describe("the season page's table of contents", () => {

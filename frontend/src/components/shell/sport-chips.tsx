@@ -1,8 +1,8 @@
 import { BRANCH_ICON } from "@/components/ui/branch-icons";
+import { CheckIcon } from "@/components/ui/icons";
 import { cx } from "@/lib/cx";
 import { SPORT_LABEL } from "@/lib/labels";
 import { SPORTS } from "@/lib/params";
-import { CheckIcon } from "./icons";
 import styles from "./sport-chips.module.css";
 
 /** "הענפים שלי": a static placeholder that holds the filter's place in the header. Not

@@ -106,7 +106,7 @@
 
     position: sticky;
     inset-block-start: calc(var(--header-stuck) + var(--space-5));
-    transition: inset-block-start 0.2s ease-out; /* with the header */
+    transition: inset-block-start var(--time-header) ease-out;
   }
 
   /* In a short window the lines come closer, always and not only while a note is there, so nothing

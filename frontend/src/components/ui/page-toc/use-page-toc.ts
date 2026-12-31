@@ -42,7 +42,8 @@ function closedParts(parts: readonly TocPart[]): Set<string> {
 /** Where the reader is, and what a click does (T38). One passive scroll listener and a resize one;
  * a frame later it reads at most a few heading tops, then writes: the marked entry and "stuck"
  * only when they change, the progress straight into a CSS variable of the header. The open games tab is read
- * from the DOM (its panel's `hidden`), so nothing is shared with `Tabs`. */
+ * from the DOM (its panel's `hidden`), so nothing is shared with `Tabs`. It runs with no list on the page
+ * too: a link to a games tab scrolls by it. */
 export function usePageToc(
   parts: TocPart[],
   wrap: RefObject<HTMLElement | null>,
@@ -94,8 +95,9 @@ export function usePageToc(
       const box = wrap.current?.getBoundingClientRect();
       if (box !== undefined) {
         // The nav is the wrapper's first child: once it sticks (under the header) it is below its top.
-        const navTop = nav.current?.getBoundingClientRect().top ?? 0;
-        const isStuck = navTop > box.top && box.bottom > 0;
+        // A list this device does not show has no box (T160).
+        const navTop = nav.current?.getClientRects()[0]?.top;
+        const isStuck = navTop !== undefined && navTop > box.top && box.bottom > 0;
         setStuck((prev) => (prev === isStuck ? prev : isStuck));
         const range = Math.max(1, box.height - window.innerHeight);
         const progress = Math.min(1, Math.max(0, -box.top / range));

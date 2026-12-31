@@ -3,7 +3,7 @@
 import { type RefObject, useEffect } from "react";
 
 /** While a panel is open, keeps the dim layer's top at the menu row's bottom edge as the page
- * scrolls, and once the header has stopped sliding (it moves for 0.2s, and the row moves with it). */
+ * scrolls, and once the header has stopped sliding (`--time-header`; the row moves with it). */
 export function useDimTop(navRef: RefObject<HTMLElement | null>, panelOpen: boolean) {
   useEffect(() => {
     const nav = navRef.current;

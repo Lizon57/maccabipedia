@@ -41,7 +41,9 @@
   --logo-visibility: hidden;
   --logo-opacity: 0;
   --disc-transform: none;
-  --slim-transition: opacity 0.2s ease-out, transform 0.2s ease-out, visibility 0.2s;
+  --slim-transition:
+    opacity var(--time-header) ease-out, transform var(--time-header) ease-out,
+    visibility var(--time-header);
 
   position: sticky;
   inset-block-start: 0;
@@ -62,7 +64,7 @@
       var(--color-bg-brand) calc(var(--row-1) + var(--row-2))
     );
   clip-path: inset(0 0 var(--cut));
-  transition: clip-path 0.2s ease-out;
+  transition: clip-path var(--time-header) ease-out;
 }
 
 /* A scrolled phone: row 1 alone with the yellow line, the logo in place of the symbol and the
@@ -198,7 +200,7 @@
     /* Scrolled, the first row leaves with the page and the menu row stays. */
     inset-block-start: calc(-1 * var(--row-1));
     clip-path: none;
-    transition: inset-block-start 0.2s ease-out;
+    transition: inset-block-start var(--time-header) ease-out;
     background: var(--color-bg-brand);
     grid-template-columns: 1fr var(--header-symbol-gap) 1fr;
     column-gap: 0;

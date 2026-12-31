@@ -23,7 +23,7 @@ The owner's look, picked part by part (2026-12-31):
 | `choice-rows` | A row of a choice: `ChoiceRows` short, `ChoiceList` long with its own search |
 | `drop-list` | A button and its list: the order, a single drop-down |
 | `filter-panel/` | A list's search, filters, order and tags: the portals and "כל השחקנים" |
-| `sheet.module.css` | The dimmed page and the sheet at its foot |
+| `sheet.module.css` | The dimmed page and the sheet at its foot; a legend's too, with its own yellow line |
 
 ## A later portal
 

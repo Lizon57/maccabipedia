@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Icon } from "@/components/ui/branch-icons";
+import { Icon } from "@/components/ui/icons";
 import type { BoardIcon } from "@/lib/home/board";
 
 const DRAWING: Readonly<Record<BoardIcon, ReactNode>> = {

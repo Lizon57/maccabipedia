@@ -38,17 +38,40 @@
   }
 }
 
-/* Jumps, links and Tab focus stop clear of the header and the bar (and a little air), or of the
-   lines' top edge. Set here, on the root, only while a list is on the page. */
-:global(:root):has(.nav) {
-  /* What stands over the scrolled page: a legend's window is cut under it (legend.module.css). */
-  --page-stuck: calc(var(--header-stuck) + var(--toc-bar-height));
+/* A list for one device only (`page-features.json`, T160): the other has it in its HTML, hidden. */
+@media (width < 48rem) {
+  .nav[data-only="computer"] {
+    display: none;
+  }
+}
 
-  scroll-padding-block-start: calc(var(--page-stuck) + var(--space-3));
+@media (min-width: 48rem) {
+  .nav[data-only="phone"] {
+    display: none;
+  }
+}
+
+/* Jumps, links and Tab focus stop clear of the header and the bar (and a little air), or of the
+   lines' top edge. Set here, on the root, only while this device shows a list. */
+@media (width < 48rem) {
+  :global(:root):has(.nav:not([data-only="computer"])) {
+    /* What stands over the scrolled page: a legend's window is cut under it (legend.module.css). */
+    --page-stuck: calc(var(--header-stuck) + var(--toc-bar-height));
+
+    scroll-padding-block-start: calc(var(--page-stuck) + var(--space-3));
+  }
+}
+
+@media (min-width: 48rem) {
+  :global(:root):has(.nav:not([data-only="phone"])) {
+    --page-stuck: calc(var(--header-stuck) + var(--toc-bar-height));
+
+    scroll-padding-block-start: calc(var(--page-stuck) + var(--space-3));
+  }
 }
 
 @media (min-width: 80rem) and (hover: hover) and (pointer: fine) {
-  :global(:root):has(.nav) {
+  :global(:root):has(.nav:not([data-only="phone"])) {
     --page-stuck: var(--header-stuck);
 
     scroll-padding-block-start: calc(var(--header-stuck) + var(--space-5));

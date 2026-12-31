@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { CheckIcon } from "@/components/shell/icons";
 import { BRANCH_ICON } from "@/components/ui/branch-icons";
+import { CheckIcon } from "@/components/ui/icons";
 import { SiteLink } from "@/components/ui/links/site-link";
 import { PageColumn } from "@/components/ui/page-column";
 import { PageSections } from "@/components/ui/page-sections";

@@ -2,11 +2,11 @@
 
 import { usePathname } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
+import { ChevronIcon, CloseIcon, MenuIcon } from "@/components/ui/icons";
 import { MaybeLink } from "@/components/ui/links/maybe-link";
 import { cx } from "@/lib/cx";
 import type { MenuItem, MenuModel } from "@/lib/nav";
 import { sectionForPath } from "@/lib/nav";
-import { ChevronIcon, CloseIcon, MenuIcon } from "./icons";
 import { MenuBoard } from "./menu-board";
 import { MenuRow } from "./menu-row";
 import styles from "./site-nav.module.css";

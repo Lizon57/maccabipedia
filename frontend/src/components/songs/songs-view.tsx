@@ -5,6 +5,7 @@ import { PageToc } from "@/components/ui/page-toc/page-toc";
 import { ListWait } from "@/components/ui/waiting/list-wait";
 import type { CrumbItem } from "@/lib/crumbs";
 import { SONGS_FAIL_TITLE } from "@/lib/labels";
+import { tocOn } from "@/lib/page-features";
 import { SHOW_PARAM } from "@/lib/songs/filters";
 import type { SongsModel } from "@/lib/songs/model";
 import { FilterBox } from "./filter-box";
@@ -24,7 +25,7 @@ export function SongsView({ model }: { model: SongsModel }) {
   return (
     <>
       <Banner slides={model.slides} crumbs={CRUMBS} label="באנר השירים" />
-      <PageToc parts={model.toc}>
+      <PageToc parts={model.toc} on={tocOn("songs", model.toc.length)}>
         <PageColumn className={styles.under}>
           <h1 className="sr-only">פורטל השירים</h1>
           <FilterBox

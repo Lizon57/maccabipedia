@@ -15,7 +15,6 @@ import {
   TOC_TABLES_SHORT,
 } from "../labels";
 import type { LeadersModel } from "../leaders";
-import { tocParts } from "../page-features";
 import { onePlace, type TocEntry, type TocPart } from "../page-toc";
 import type { KindTab } from "./games";
 import type { NumbersModel } from "./numbers";
@@ -104,8 +103,8 @@ export function seasonToc(
   numbers: NumbersModel | null = null,
   noGames = false,
   articles = false,
-): TocPart[] | null {
-  const parts = [
+): TocPart[] {
+  return [
     collect ? collectPart() : null,
     numbers === null ? null : numbersPart(numbers),
     squad === null ? null : squadPart(squad),
@@ -114,6 +113,4 @@ export function seasonToc(
     gamesPart(kinds, noGames),
     articles ? onePlace(ARTICLES_HEADING, ARTICLES_TITLE, TOC_ARTICLES_SHORT) : null,
   ].filter((part): part is TocPart => part !== null);
-  const shown = tocParts("season", parts);
-  return shown.length === 0 ? null : shown;
 }

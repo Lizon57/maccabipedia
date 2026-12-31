@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode, Ref } from "react";
-import { ChevronIcon } from "@/components/ui/page-toc/icons";
+import { ChevronIcon } from "@/components/ui/icons";
 import { ScrollRegion } from "@/components/ui/table/scroll-region";
 import styles from "./list-box.module.css";
 
@@ -51,7 +51,7 @@ export function ListBox({
       >
         {children}
         <span className={styles.more} aria-hidden="true">
-          <ChevronIcon />
+          <ChevronIcon size={20} />
         </span>
       </ScrollRegion>
     </div>

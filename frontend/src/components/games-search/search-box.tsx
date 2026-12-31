@@ -8,8 +8,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { CheckIcon, CloseIcon } from "@/components/shell/icons";
 import { useSlide } from "@/components/ui/hooks/use-slide";
+import { CheckIcon, CloseIcon } from "@/components/ui/icons";
 import { SiteLink } from "@/components/ui/links/site-link";
 import type { ShortChoices } from "@/lib/api/types";
 import { cx } from "@/lib/cx";

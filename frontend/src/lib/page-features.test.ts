@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { hasToc, TOC_KINDS, tocParts } from "./page-features";
+import { hasToc, TOC_KINDS, tocOn } from "./page-features";
 import file from "./page-features.json";
-import { onePlace } from "./page-toc";
-
-const parts = (count: number) =>
-  Array.from({ length: count }, (_, index) => onePlace(`part-${index}`, `חלק ${index}`));
 
 describe("page-features.json", () => {
   it("names exactly the kinds of page that can have the feature", () => {
@@ -16,26 +12,30 @@ describe("page-features.json", () => {
       expect(Object.keys(features), kind).toEqual(["toc"]);
       expect(Object.keys(features.toc).sort(), kind).toEqual(["from", "on"]);
       expect(typeof features.toc.on, kind).toBe("boolean");
-      expect(Number.isInteger(features.toc.from) && features.toc.from >= 1, kind).toBe(true);
+      expect(Object.keys(features.toc.from).sort(), kind).toEqual(["computer", "phone"]);
+      for (const from of Object.values(features.toc.from)) {
+        expect(Number.isInteger(from) && from >= 1, kind).toBe(true);
+      }
     }
   });
 });
 
-describe("tocParts", () => {
-  it("shows the list from the number of titles the file asks for", () => {
-    expect(tocParts("opponent", parts(4), { on: true, from: 5 })).toEqual([]);
-    expect(tocParts("opponent", parts(5), { on: true, from: 5 })).toHaveLength(5);
+describe("tocOn", () => {
+  const rule = { on: true, from: { phone: 3, computer: 5 } };
+
+  it("shows the list on each device from its own number of titles", () => {
+    expect(tocOn("opponent", 2, rule)).toEqual({ phone: false, computer: false });
+    expect(tocOn("opponent", 3, rule)).toEqual({ phone: true, computer: false });
+    expect(tocOn("opponent", 5, rule)).toEqual({ phone: true, computer: true });
   });
 
-  it("counts titles, not the places inside one", () => {
-    const [part] = parts(1);
-    if (part === undefined) throw new Error("no part");
-    const entries = ["א", "ב", "ג"].map((label) => ({ id: label, label, count: null }));
-    expect(tocParts("season", [{ ...part, entries }], { on: true, from: 2 })).toEqual([]);
+  it("shows it on a computer alone when that number is the lower", () => {
+    const wide = { on: true, from: { phone: 5, computer: 3 } };
+    expect(tocOn("season", 4, wide)).toEqual({ phone: false, computer: true });
   });
 
   it("shows none when the kind is off, however many", () => {
-    expect(tocParts("songs", parts(9), { on: false, from: 1 })).toEqual([]);
+    expect(tocOn("songs", 9, { ...rule, on: false })).toEqual({ phone: false, computer: false });
   });
 });
 

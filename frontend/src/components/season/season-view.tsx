@@ -3,6 +3,7 @@ import { NotesFrame, NotesMargin, PageNotes } from "@/components/ui/notes/page-n
 import { PageColumn } from "@/components/ui/page-column";
 import { PageSections } from "@/components/ui/page-sections";
 import { PageToc } from "@/components/ui/page-toc/page-toc";
+import { tocOn } from "@/lib/page-features";
 import type { SeasonModel } from "@/lib/season/model";
 import { AdjacentSeasons } from "./adjacent-seasons";
 import { ArticlesSection } from "./articles-section";
@@ -25,6 +26,7 @@ export function SeasonView({ model }: { model: SeasonModel }) {
   );
   const hasAdjacent = previous !== null || next !== null;
   const { notes, at } = model.notes;
+  const on = tocOn("season", toc.length);
   const sections = (
     <PageColumn>
       <PageSections className={styles.sections}>
@@ -44,13 +46,14 @@ export function SeasonView({ model }: { model: SeasonModel }) {
       <SeasonHero model={hero} sport={sport} topEnd={hasAdjacent ? adjacent("hero") : undefined} />
       {hasAdjacent && <PageColumn>{adjacent("row")}</PageColumn>}
       <PageNotes notes={notes}>
-        {toc === null ? (
-          <NotesFrame notes={notes}>{sections}</NotesFrame>
-        ) : (
-          <PageToc parts={toc} below={<NotesMargin notes={notes} />}>
-            {sections}
-          </PageToc>
-        )}
+        {/* The margin's notes stand under the contents' lines, or alone where a computer shows none. */}
+        <PageToc
+          parts={toc}
+          on={on}
+          below={on.computer ? <NotesMargin notes={notes} /> : undefined}
+        >
+          {on.computer ? sections : <NotesFrame notes={notes}>{sections}</NotesFrame>}
+        </PageToc>
       </PageNotes>
     </>
   );

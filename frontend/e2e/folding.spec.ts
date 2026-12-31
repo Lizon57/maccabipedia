@@ -233,6 +233,48 @@ test.describe("the contents", () => {
     }
   });
 
+  // The numbers of `page-features.json` are the owner's and may be equal, so the mark that `tocOn` gives
+  // is set here by hand (T160).
+  for (const { width, device } of [
+    { width: 390, device: "phone" },
+    { width: 768, device: "computer" },
+    { width: 1280, device: "computer" },
+  ]) {
+    test(`a list for the other device only is not there at ${width}, and keeps no room`, async ({
+      browser,
+    }) => {
+      const { page, close } = await onScreen(browser, width);
+      try {
+        await open(page, SEASON);
+        const nav = page.locator("nav[aria-label='תוכן עניינים']");
+        const room = () =>
+          page.evaluate(() =>
+            Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop),
+          );
+        // The reading line goes with the bar; beside the lines (1280) there is none.
+        const reading = page.locator("[data-read-line][data-reading]");
+        const drawn = width < 1280 ? 1 : 0;
+        if (drawn === 1) await stickBar(page);
+        await expect(reading).toHaveCount(drawn);
+        const before = await room();
+
+        const other = device === "phone" ? "computer" : "phone";
+        await nav.evaluate((element, only) => element.setAttribute("data-only", only), other);
+        await page.evaluate(() => window.scrollBy(0, 40));
+        await expect(nav).toBeHidden();
+        await expect(reading).toHaveCount(0);
+        expect(await room()).toBeLessThan(before);
+
+        await nav.evaluate((element, only) => element.setAttribute("data-only", only), device);
+        await page.evaluate(() => window.scrollBy(0, 40));
+        await expect(reading).toHaveCount(drawn);
+        expect(await room()).toBe(before);
+      } finally {
+        await close();
+      }
+    });
+  }
+
   test("Escape closes the contents on a phone", async ({ browser }) => {
     const { page, close } = await onScreen(browser, 390);
     try {

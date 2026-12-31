@@ -1,7 +1,7 @@
 "use client";
 
 import { type KeyboardEvent, type MouseEvent, useEffect, useRef, useState } from "react";
-import { CheckIcon } from "@/components/shell/icons";
+import { CheckIcon } from "@/components/ui/icons";
 import { SiteLink } from "@/components/ui/links/site-link";
 import { SearchField } from "@/components/ui/search-field";
 import { FILTER_LIST_NONE, FILTER_LIST_SEARCH } from "@/lib/labels";

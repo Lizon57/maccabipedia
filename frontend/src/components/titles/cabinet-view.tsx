@@ -8,6 +8,7 @@ import { PageToc } from "@/components/ui/page-toc/page-toc";
 import { SectionCard } from "@/components/ui/section-card";
 import { TitledPlayers } from "@/components/ui/titled-players/titled-players";
 import { cx } from "@/lib/cx";
+import { tocOn } from "@/lib/page-features";
 import {
   CABINET_HEADING,
   CABINET_TITLE,
@@ -47,7 +48,7 @@ export function CabinetView({ model }: { model: CabinetModel }) {
         <h1 className={styles.title}>{CABINET_TITLE}</h1>
         <p className={styles.lead}>{model.lead}</p>
       </PhotoBand>
-      <PageToc parts={model.toc}>
+      <PageToc parts={model.toc} on={tocOn("cabinet", model.toc.length)}>
         <PageColumn>
           <CupDefs kinds={model.cups} />
           <PageSections>

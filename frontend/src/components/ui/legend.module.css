@@ -28,48 +28,13 @@
   }
 }
 
-/* The phone: the popover is the whole screen, and the sheet stands at its foot. Its size and place
-   undo the browser's own popover box. */
-.panel {
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  max-inline-size: none;
-  max-block-size: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: var(--color-scrim);
-  color: var(--color-fg);
-}
-
-.panel:popover-open {
-  display: flex;
-  flex-direction: column;
-}
-
-html:has(.panel:popover-open) {
-  overflow: hidden;
-}
-
-.scrim {
-  flex: 1;
-  min-block-size: var(--space-6);
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-
-.sheet {
-  flex: 0 1 auto;
-  min-block-size: 0;
-  overflow-y: auto;
+/* The phone: the sheet at the foot, its classes from `ui/sheet`. What the legend draws its own way is
+   on a doubled class: the order of CSS modules is not fixed. It scrolls whole, its head too. */
+.sheet.sheet {
+  overflow: auto;
   overscroll-behavior: contain;
   padding: var(--space-3) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom));
   border-block-start: 4px solid var(--color-border-accent);
-  border-start-start-radius: var(--radius-md);
-  border-start-end-radius: var(--radius-md);
-  background: var(--color-bg-surface);
   box-shadow: var(--shadow-panel);
 }
 
@@ -80,27 +45,10 @@ html:has(.panel:popover-open) {
   gap: var(--space-3);
 }
 
-.name {
-  margin: 0;
-  color: var(--color-fg-strong);
-  font-size: var(--text-title);
-  font-weight: var(--weight-bold);
-}
-
-.close {
-  composes: small shade from "./press.module.css";
-  display: grid;
-  place-items: center;
-  flex: none;
-  inline-size: var(--touch-target);
-  block-size: var(--touch-target);
+.close.close {
   margin-inline-end: calc(-1 * var(--space-2));
-  padding: 0;
-  border: 0;
   border-radius: var(--radius-pill);
-  background: transparent;
   color: var(--color-fg-secondary);
-  cursor: pointer;
 }
 
 .groups {
@@ -182,23 +130,10 @@ html:has(.panel:popover-open) {
   --trophy-disc-size: 20px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .panel:popover-open > .sheet {
-    animation: sheet-in 0.18s ease-out;
-  }
-
-  @keyframes sheet-in {
-    from {
-      transform: translateY(24px);
-      opacity: 0;
-    }
-  }
-}
-
 /* The window: as big as its lines. A browser that cannot place it by its title (no CSS anchor
    positioning) shows it in the middle of the screen. */
 @media (min-width: 48rem) {
-  .panel {
+  .panel.panel {
     inline-size: max-content;
     block-size: fit-content;
     max-inline-size: min(35rem, calc(100vw - 2 * var(--space-4)));
@@ -210,16 +145,16 @@ html:has(.panel:popover-open) {
     box-shadow: var(--shadow-panel);
   }
 
-  html:has(.panel:popover-open) {
+  html:has(.panel.panel:popover-open) {
     overflow: visible;
   }
 
-  .scrim,
+  .scrim.scrim,
   .head {
     display: none;
   }
 
-  .sheet {
+  .sheet.sheet {
     padding: var(--space-3) var(--space-4);
     border: 0;
     border-radius: 0;
@@ -232,7 +167,7 @@ html:has(.panel:popover-open) {
      through it, and the window in it moves with its title and is cut at the frame's edge. The window
      is fixed, not absolute: inside the frame it could not find its title, which is outside it. */
   @supports (position-area: block-end span-inline-end) {
-    .panel {
+    .panel.panel {
       inset: var(--page-stuck, var(--header-stuck)) 0 0;
       inline-size: auto;
       block-size: auto;
@@ -247,7 +182,7 @@ html:has(.panel:popover-open) {
       pointer-events: none;
     }
 
-    .sheet {
+    .sheet.sheet {
       position: fixed;
       position-anchor: inherit;
       position-area: block-end span-inline-end;
@@ -273,14 +208,14 @@ html:has(.panel:popover-open) {
     min-block-size: 30px;
   }
 
-  .panel:popover-open > .sheet {
+  .panel.panel:popover-open > .sheet.sheet {
     animation: none;
   }
 }
 
 /* A browser with no popover would show every window open in the page. */
 @supports not selector(:popover-open) {
-  .panel {
+  .panel.panel {
     display: none;
   }
 }
@@ -291,8 +226,8 @@ html:has(.panel:popover-open) {
     text-decoration: none;
   }
 
-  .panel,
-  .panel:popover-open {
+  .panel.panel,
+  .panel.panel:popover-open {
     position: static;
     display: block;
     break-inside: avoid;
@@ -307,13 +242,13 @@ html:has(.panel:popover-open) {
     box-shadow: none;
   }
 
-  .scrim,
+  .scrim.scrim,
   .head,
   .group-name {
     display: none;
   }
 
-  .sheet {
+  .sheet.sheet {
     position: static;
     inline-size: auto;
     max-inline-size: none;

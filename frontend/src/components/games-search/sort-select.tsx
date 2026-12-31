@@ -1,6 +1,7 @@
 "use client";
 
-import { DropList, SortIcon } from "@/components/ui/drop-list";
+import { DropList } from "@/components/ui/drop-list";
+import { SortIcon } from "@/components/ui/icons";
 import { type GamesFilters, gamesSearchPath } from "@/lib/games-search/address";
 import { changedGames } from "@/lib/games-search/filters";
 import { SORT_LABEL, SORT_OPTIONS } from "@/lib/games-search/words";

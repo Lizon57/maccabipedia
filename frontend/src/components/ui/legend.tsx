@@ -1,10 +1,11 @@
 import type { CSSProperties, ReactNode } from "react";
-import { CloseIcon } from "@/components/shell/icons";
+import { CloseIcon } from "@/components/ui/icons";
 import { cx } from "@/lib/cx";
 import { LEGEND_CLOSE, LEGEND_TITLE } from "@/lib/labels";
 import type { LegendItem } from "@/lib/legend";
 import styles from "./legend.module.css";
 import { PlayerIcon } from "./player-icons";
+import { sheet } from "./sheet";
 import { TrophyDisc } from "./trophy-disc";
 
 /** One line of a legend: a drawn sign and its words. */
@@ -84,26 +85,26 @@ export function LegendPanel({
       popover="auto"
       role="dialog"
       aria-labelledby={nameId(id)}
-      className={styles.panel}
+      className={cx(sheet("over"), styles.panel)}
       style={{ positionAnchor: anchor(id) } as CSSProperties}
     >
       {/* The dimmed page above the sheet: a press there closes the sheet and does nothing else. */}
       <button
         type="button"
-        className={styles.scrim}
+        className={cx(sheet("scrim"), styles.scrim)}
         popoverTarget={panelId(id)}
         popoverTargetAction="hide"
         tabIndex={-1}
         aria-hidden="true"
       />
-      <div className={styles.sheet}>
+      <div className={cx(sheet("sheet"), styles.sheet)}>
         <div className={styles.head}>
-          <p id={nameId(id)} className={styles.name}>
+          <p id={nameId(id)} className={sheet("title")}>
             {LEGEND_TITLE}: {title}
           </p>
           <button
             type="button"
-            className={styles.close}
+            className={cx(sheet("close"), styles.close)}
             popoverTarget={panelId(id)}
             popoverTargetAction="hide"
             aria-label={LEGEND_CLOSE}

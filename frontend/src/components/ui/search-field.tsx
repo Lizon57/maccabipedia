@@ -1,5 +1,5 @@
 import type { ComponentProps, MouseEvent } from "react";
-import { CloseIcon, SearchIcon } from "@/components/shell/icons";
+import { CloseIcon, SearchIcon } from "@/components/ui/icons";
 import { cx } from "@/lib/cx";
 import { SEARCH_CLEAR_LABEL } from "@/lib/labels";
 import styles from "./search-field.module.css";

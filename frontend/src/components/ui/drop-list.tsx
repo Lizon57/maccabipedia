@@ -8,10 +8,9 @@ import {
   useEffect,
   useRef,
 } from "react";
-import { ChevronIcon, CloseIcon } from "@/components/shell/icons";
-import { Icon } from "@/components/ui/branch-icons";
 import { type Choice, ChoiceList, ChoiceRows } from "@/components/ui/choice-rows";
 import { useCloseOnFocusOut } from "@/components/ui/hooks/use-close-on-focus-out";
+import { ChevronIcon, CloseIcon } from "@/components/ui/icons";
 import { isModified } from "@/components/ui/links/jump";
 import { pill } from "@/components/ui/pill";
 import { cx } from "@/lib/cx";
@@ -40,15 +39,6 @@ function swallowSecond(first: MouseEvent) {
   };
   window.addEventListener("click", stop, true);
   setTimeout(() => window.removeEventListener("click", stop, true), AGAIN_MS);
-}
-
-/** The order's sign: an arrow down beside an arrow up. */
-export function SortIcon() {
-  return (
-    <Icon size={18} strokeWidth={2.2}>
-      <path d="M7 5v14M3.5 15.5L7 19l3.5-3.5M17 19V5M13.5 8.5L17 5l3.5 3.5" />
-    </Icon>
-  );
 }
 
 type Props = {

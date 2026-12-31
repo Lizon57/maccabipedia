@@ -1,35 +1,6 @@
-import type { ReactElement, ReactNode } from "react";
+import type { ReactElement } from "react";
 import type { Branch } from "@/lib/nav";
-
-export type IconProps = { size?: number };
-
-/** The frame of every line icon, the shell's included. */
-export function Icon({
-  size,
-  strokeWidth,
-  children,
-}: {
-  size: number;
-  strokeWidth: number;
-  children: ReactNode;
-}): ReactElement {
-  return (
-    <svg
-      aria-hidden="true"
-      focusable="false"
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {children}
-    </svg>
-  );
-}
+import { Icon, type IconProps } from "./icons";
 
 export function FootballIcon({ size = 17 }: IconProps) {
   return (

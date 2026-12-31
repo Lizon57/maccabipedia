@@ -1,5 +1,5 @@
+import { SearchIcon } from "@/components/ui/icons";
 import { cx } from "@/lib/cx";
-import { SearchIcon } from "./icons";
 import styles from "./search-box.module.css";
 
 const SOON = "החיפוש יהיה זמין בקרוב";

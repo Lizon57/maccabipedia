@@ -9,10 +9,10 @@ import {
   useRef,
   useState,
 } from "react";
-import { CloseIcon } from "@/components/shell/icons";
 import { type Choice, ChoiceList, ChoiceRows } from "@/components/ui/choice-rows";
 import { useAddressFilters } from "@/components/ui/hooks/use-address-filters";
 import { useCloseOnFocusOut } from "@/components/ui/hooks/use-close-on-focus-out";
+import { CloseIcon } from "@/components/ui/icons";
 import { isModified, scrollToList } from "@/components/ui/links/jump";
 import { SiteLink } from "@/components/ui/links/site-link";
 import { pill } from "@/components/ui/pill";

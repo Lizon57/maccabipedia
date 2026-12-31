@@ -31,7 +31,7 @@ export type SeasonModel = {
   noGames: boolean;
   /** Articles on other sites; empty: no section. */
   articles: Article[];
-  toc: TocPart[] | null;
+  toc: TocPart[];
   notes: PageNotesModel;
 };
 

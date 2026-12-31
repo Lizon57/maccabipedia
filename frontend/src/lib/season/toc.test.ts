@@ -79,16 +79,16 @@ describe("seasonToc", () => {
     expect(labels(parts)[0]).toEqual(["התקפה", "ללא עמדה"]);
   });
 
-  it("is a list however short the page is (T119)", () => {
-    const ids = (parts: ReturnType<typeof seasonToc>) => parts?.map((part) => part.id);
+  it("names every part, however short the page is", () => {
+    const ids = (parts: ReturnType<typeof seasonToc>) => parts.map((part) => part.id);
     expect(ids(seasonToc(null, [LEAGUE]))).toEqual(["games-heading"]);
     expect(ids(seasonToc(football({ coaches: [coach({})] }), []))).toEqual(["squad-heading"]);
   });
 
   it("names the games of a season with none, where the section says so; with no section, no list", () => {
     const none = seasonToc(null, [], null, false, null, null, true);
-    expect(none?.map((part) => part.id)).toEqual(["games-heading"]);
-    expect(seasonToc(null, [])).toBeNull();
+    expect(none.map((part) => part.id)).toEqual(["games-heading"]);
+    expect(seasonToc(null, [])).toEqual([]);
   });
 });
 
@@ -96,7 +96,7 @@ describe("seasonToc with the collectible tiles", () => {
   it("puts the tiles first, one place without entries", () => {
     const players = [player({}), player({ position: "attacker" })];
     const parts = seasonToc(football({ players }), [LEAGUE], null, true);
-    expect(parts?.map((part) => part.id)).toEqual([
+    expect(parts.map((part) => part.id)).toEqual([
       "collect-heading",
       "squad-heading",
       "games-heading",
@@ -109,7 +109,7 @@ describe("seasonToc with the collectible tiles", () => {
 describe("seasonToc with the outside articles", () => {
   it("puts them last, one place without entries", () => {
     const parts = seasonToc(null, [LEAGUE], null, false, null, null, false, true);
-    expect(parts?.map((part) => part.id)).toEqual(["games-heading", "articles-heading"]);
+    expect(parts.map((part) => part.id)).toEqual(["games-heading", "articles-heading"]);
     expect(parts?.[1]?.entries).toEqual([]);
   });
 });
@@ -120,7 +120,7 @@ describe("seasonToc with the leaders", () => {
   it("puts the leaders between the squad and the games, one place without entries", () => {
     const players = [player({}), player({ position: "attacker" })];
     const parts = seasonToc(football({ players }), [LEAGUE], leaders);
-    expect(parts?.map((part) => part.id)).toEqual([
+    expect(parts.map((part) => part.id)).toEqual([
       "squad-heading",
       "leaders-heading",
       "games-heading",
@@ -148,7 +148,7 @@ describe("seasonToc with the tables", () => {
       narrow: false,
     };
     const parts = seasonToc(football({ players }), [LEAGUE], leaders, false, tables);
-    expect(parts?.map((part) => part.id)).toEqual([
+    expect(parts.map((part) => part.id)).toEqual([
       "squad-heading",
       "tables-heading",
       "leaders-heading",
@@ -166,7 +166,7 @@ describe("seasonToc with the numbers", () => {
 
   it("puts the numbers after the tiles and before the squad, one place without entries", () => {
     const parts = seasonToc(football({ players }), [LEAGUE], null, true, null, numbers);
-    expect(parts?.map((part) => part.id)).toEqual([
+    expect(parts.map((part) => part.id)).toEqual([
       "collect-heading",
       "numbers-heading",
       "squad-heading",

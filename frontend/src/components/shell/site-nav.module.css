@@ -176,7 +176,7 @@ a.plain:focus-visible {
     border-block-end: var(--header-line) solid;
     border-image: var(--line) 1;
     background: var(--menu-row-bg, var(--color-bg-inverse));
-    transition: background-color 0.2s ease-out;
+    transition: background-color var(--time-header) ease-out;
     color: var(--color-fg-inverse);
     /* Muted entries on the navy row. */
     --muted-text: var(--menu-row-muted, var(--color-fg-inverse-disabled));

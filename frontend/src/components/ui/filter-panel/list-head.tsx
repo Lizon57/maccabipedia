@@ -1,8 +1,8 @@
 "use client";
 
 import type { MouseEvent } from "react";
-import { CloseIcon } from "@/components/shell/icons";
-import { DropList, SortIcon } from "@/components/ui/drop-list";
+import { DropList } from "@/components/ui/drop-list";
+import { CloseIcon, SortIcon } from "@/components/ui/icons";
 import { SiteLink } from "@/components/ui/links/site-link";
 import { FILTER_CHOSEN, FILTER_CLEAR_ALL, FILTER_SORT, filterOffText } from "@/lib/labels";
 import { useFilterChange } from "./filter-panel";
