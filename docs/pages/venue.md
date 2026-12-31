@@ -22,4 +22,4 @@
 - **"בית" is Maccabi's side in that game, not the ground:** a derby in בלומפילד can be "חוץ".
 - The 5-games limit of שיאנים and משחקים לזכור is the API's (`null`), not the web's.
 - **Scale:** all the games of the busiest place of a branch are 10 to 27 KB gzipped (2026-12-31): one answer (D208).
-- **Shared with the opponent page:** `components/ui/record-page`, `lib/record-page` and `api/parts/record_view.py`. A page gives its section ids, columns and addresses.
+- **Shared with the opponent and competition pages:** `components/ui/record-page` (the top: `RecordTop`; the opponent fills `RecordHero` itself, as its numbers follow the chosen name), `lib/record-page` and `api/parts/record_view.py`. A page gives its section ids, columns and addresses.

@@ -5,8 +5,8 @@ import { RecordGames } from "@/components/ui/record-page/record-games";
 import { RecordScope } from "@/components/ui/record-page/record-scope";
 import { RecordPair, RecordSections } from "@/components/ui/record-page/record-sections";
 import { RecordTable } from "@/components/ui/record-page/record-table";
+import { RecordTop } from "@/components/ui/record-page/record-top";
 import type { VenueModel } from "@/lib/venue/model";
-import { VenueHero } from "./venue-hero";
 import { VenueToc } from "./venue-toc";
 
 const COLUMNS: GameColumn[] = ["competition", "stage", "opponent-link", "place", "season"];
@@ -18,7 +18,7 @@ export function VenueView({ model }: { model: VenueModel }) {
   const games = <RecordGames columns={COLUMNS} />;
   return (
     <RecordScope page={model.record} view={model.view} visitKey="venue-rows">
-      <VenueHero model={model} />
+      <RecordTop model={model} titleId="venue-title" />
       {model.single ? (
         <RecordSections>{games}</RecordSections>
       ) : (

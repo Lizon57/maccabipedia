@@ -8,6 +8,7 @@ import type { GameRowModel } from "../games-list/rows";
 import {
   gamesWord,
   noResultText,
+  ONE_GAME_LABEL,
   PLACE_LABEL,
   SCORED_LABEL,
   TOTAL_ROW_LABEL,
@@ -33,7 +34,8 @@ export type BalanceRow = {
   cells: BalanceCells;
 };
 
-export type Fact = { label: string; value: string };
+/** `score`: said beside the value, left to right. */
+export type Fact = { label: string; value: string; score?: string };
 export type MemoryCard = { key: string; title: string; card: GameCardModel };
 export type MemoryLabels = { biggestWin: string; biggestLoss: string; first: string; last: string };
 
@@ -102,6 +104,14 @@ function facts(record: RecordView["record"], { scoredLabel, hasDraw }: RecordCol
     },
     { label: WIN_PERCENT_LABEL, value: `${percent(record.wins, record.games)}%` },
   ];
+}
+
+/** The one fact of a place or competition of one game: its result, "–" when it is not known. */
+export function oneGameFact(game: GameSummary | undefined, row: GameRowModel | undefined): Fact {
+  if (game === undefined || row === undefined || game.result === null) {
+    return { label: ONE_GAME_LABEL, value: "–" };
+  }
+  return { label: ONE_GAME_LABEL, value: row.words, ...(game.score && { score: row.score }) };
 }
 
 export function recordView(

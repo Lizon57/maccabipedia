@@ -5,9 +5,10 @@ import type { CompetitionPage, CompetitionSeason, CupName, Sport } from "../api/
 import type { CrumbItem } from "../crumbs";
 import { formatNumber, scoreText } from "../format";
 import { gameRow } from "../games-list/rows";
-import { gamesWord, ONE_GAME_LABEL, SPORT_LABEL, VENUE_MEMORY_LABEL } from "../labels";
+import { gamesWord, SPORT_LABEL, VENUE_MEMORY_LABEL } from "../labels";
 import {
   type Fact,
+  oneGameFact,
   type RecordPage,
   type RecordViewModel,
   recordColumns,
@@ -74,7 +75,7 @@ export type CompetitionModel = {
   /** The yellow box: the wins, and with none the games. */
   count: number;
   word: string;
-  facts: (Fact & { score?: string })[];
+  facts: Fact[];
   seasons: SeasonsModel;
   /** 2 games and more: the balance table. */
   balance: boolean;
@@ -142,15 +143,7 @@ export function competitionModel(page: CompetitionPage): CompetitionModel {
       `/api/sports/${sport}/competitions/${id}/leaders/${kind}/${stat}`,
   });
   const games = page.games.map((game) => gameRow(game, sport));
-  const [only] = page.games;
-  const [row] = games;
-  // One game: its result, as on the venue page.
-  const facts: CompetitionModel["facts"] =
-    count !== 1
-      ? view.facts
-      : only === undefined || row === undefined || only.result === null
-        ? [{ label: ONE_GAME_LABEL, value: "–" }]
-        : [{ label: ONE_GAME_LABEL, value: row.words, ...(only.score && { score: row.score }) }];
+  const facts = count === 1 ? [oneGameFact(page.games[0], games[0])] : view.facts;
   const rows = page.seasons.map((season) => seasonRow(season, sport, page.name));
   const newest = rows[0];
   const oldest = rows.at(-1);

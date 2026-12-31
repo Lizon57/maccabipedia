@@ -3,7 +3,8 @@
 // layout shift, KB over the wire and requests; per page, how long the server takes unthrottled. A
 // first visit over its KB or request limit fails, and either visit over the shift limit. Times are
 // only printed, because they jump between runs and machines, but a largest paint so late that a
-// second measurement says so too. The KB and request limits are of our own host: what comes from
+// second measurement says so too: a late page, or one that never got quiet, is measured again after
+// all the others (one passing delay must not fail both), and only the second result counts. The KB and request limits are of our own host: what comes from
 // another one (the pictures, T53) is printed beside them, so the limits hold with and without it.
 // Usage: node scripts/page-speed.mjs [--count] [<path>...]   (`pnpm speed`); no names = the list of
 //          page-limits.mjs, then season-size.mjs (every season page under its KB)
@@ -235,10 +236,50 @@ export function overShift(first, repeat) {
 /** True for a first visit whose largest paint is late enough to be measured again. */
 export const isSlow = (first) => first.lcp > LCP_LIMIT_MS;
 
-/** The line of a page that was slow twice; one slow measurement alone is noise. */
-export function slowTwice(first, again) {
-  if (!isSlow(first) || !isSlow(again)) return [];
-  return [`LCP ${first.lcp} ms and ${again.lcp} ms measured again, limit ${LCP_LIMIT_MS}`];
+/** Why a page is measured again at the end, or null: late, or never quiet, may be noise. */
+export function unsure({ first, repeat }) {
+  if (first.status !== 200) return null;
+  if (!first.quiet || !repeat.quiet) return "the network never got quiet";
+  return isSlow(first) ? `LCP ${first.lcp} ms` : null;
+}
+
+/** Every line that fails a page. `before` is why it was measured again, on its second result only:
+ * a late paint fails that one. */
+export function pageFailures(page, { first, repeat }, before = null) {
+  const late = before !== null && isSlow(first);
+  return [
+    ...notMeasured([first, repeat]),
+    ...overLimits(first, page),
+    ...overShift(first, repeat),
+    ...(late ? [`LCP ${first.lcp} ms, limit ${LCP_LIMIT_MS} (before: ${before})`] : []),
+  ];
+}
+
+/** Measures the pages in order, then the unsure ones once more, after all the others. `measure`
+ * takes a page; `print` its lines. Returns how many pages failed. */
+export async function measureInTurn(pages, measure, print) {
+  const again = [];
+  let failed = 0;
+  const round = async (page, before) => {
+    try {
+      const result = await measure(page);
+      const why = before === null ? unsure(result) : null;
+      if (why !== null) {
+        again.push([page, why]);
+        print([`wait ${page.path}  ${why}: measured again at the end`]);
+        return;
+      }
+      const failures = pageFailures(page, result, before);
+      if (failures.length > 0) failed += 1;
+      print(reportLines(page, result, failures));
+    } catch (error) {
+      failed += 1;
+      print([`FAIL ${page.path}`, `       ${error instanceof Error ? error.message : error}`]);
+    }
+  };
+  for (const page of pages) await round(page, null);
+  for (const [page, before] of again) await round(page, before);
+  return failed;
 }
 
 const cell = (value, unit = "") => (value === null ? "-" : `${value}${unit}`);
@@ -310,26 +351,11 @@ export async function runSpeed({ web, pages }) {
     `phone ${PHONE.width}px at pixel ratio ${PHONE.deviceScaleFactor}, CPU ${PHONE.cpuSlowdown}x slower, ${PHONE.downBitsPerSecond / 1e6} Mbps down, ${PHONE.upBitsPerSecond / 1e3} Kbps up, ${PHONE.latencyMs} ms delay`,
   );
   try {
-    for (const page of pages) {
-      let lines;
-      try {
-        const url = new URL(page.path, web).href;
-        const result = await measurePage(browser, url);
-        const again = isSlow(result.first) ? (await measurePage(browser, url)).first : null;
-        const failures = [
-          ...notMeasured([result.first, result.repeat]),
-          ...overLimits(result.first, page),
-          ...overShift(result.first, result.repeat),
-          ...(again === null ? [] : slowTwice(result.first, again)),
-        ];
-        if (failures.length > 0) failed += 1;
-        lines = reportLines(page, result, failures);
-      } catch (error) {
-        failed += 1;
-        lines = [`FAIL ${page.path}`, `       ${error instanceof Error ? error.message : error}`];
-      }
-      for (const line of lines) console.log(line);
-    }
+    failed = await measureInTurn(
+      pages,
+      (page) => measurePage(browser, new URL(page.path, web).href),
+      (lines) => console.log(lines.join("\n")),
+    );
   } finally {
     await browser.close();
   }

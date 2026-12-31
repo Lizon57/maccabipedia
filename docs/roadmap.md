@@ -4,9 +4,9 @@
 
 - **Priority:** 1 = next, agreed by the tech lead and product manager. **Owner:** product or tech. **Need:** must / should / nice. **Effort:** S (a day) / M (a few days) / L (a week+).
 - **Parked:** `roadmap-parked.md`, in order; the first return at the next refill.
-- **Health review** every 10 finished tasks (the owner, 2026-12-30). Finished since the last: **2 of 10** (T175, T178). At the next: the minutes a pick again (T178: 60 before, the aim is 48). Last: with T174, 2026-12-31 (its findings: T176, T177 and the note of T136; the lines of `tasks/slowed.md` it read are moved to `tasks/done/`). The whole-repo review of 2026-12-28: `docs/reviews/2026-12-28/` (not in git).
+- **Health review** every 10 finished tasks (the owner, 2026-12-30). Finished since the last: **5 of 10** (T175 to T179). At the next: the minutes a pick again (T178: 60 before, the aim is 48). Last: with T174, 2026-12-31 (its findings: T176, T177 and the note of T136; the lines of `tasks/slowed.md` it read are moved to `tasks/done/`). The whole-repo review of 2026-12-28: `docs/reviews/2026-12-28/` (not in git).
   - Left open and dropped, to revisit: `roadmap/dropped.md`; the owner's no: `roadmap/declined.md`.
-- **Wide review** every 25 finished tasks (about 2 days), one of ten subjects (`wide-review` skill, T153). Finished since the last: **18 of 25** (T167, T80, T164, T161, T145, T156, T168, T143, T169, T160, T148, T135, T172, T134, T170, T174, T175, T178). Done this round: 2 (header and menu, 2026-12-30; one picked: T154), 3 (how we work, 2026-12-31, asked for by the owner; all picked: T167). Next: 1, speed.
+- **Wide review** every 25 finished tasks (about 2 days), one of ten subjects (`wide-review` skill, T153). Finished since the last: **21 of 25** (T167, T80, T164, T161, T145, T156, T168, T143, T169, T160, T148, T135, T172, T134, T170, T174, T175 to T179). Done this round: 2 (header and menu, 2026-12-30; one picked: T154), 3 (how we work, 2026-12-31, asked for by the owner; all picked: T167). Next: 1, speed.
 - **Open owner decisions:** O3, is the API public (if not, let through only the paths our pages ask for: today the full leaders lists, opponents' and players'); with T67.
 
 ## Open
@@ -34,9 +34,6 @@
 
 | ID | Task | Done on |
 |---|---|---|
-| T169 | One sheet for the legend too, one file of line icons, one header time; nothing the reader sees | 2026-12-31 |
-| T160 | The contents list from a number of titles of its own on a phone and on a computer, 3 on both | 2026-12-31 |
-| T148 | Venue pages: a place's details, record, leaders and games, in each branch; cards and games link to them | 2026-12-31 |
 | T135 | Coach page: a head coach's games, record, seasons, titles and team totals, linked from seasons, games and players | 2026-12-31 |
 | T172 | Player stats the wiki filled in for 65 basketball games of 17 seasons, 27 of them in 2002/03 | 2026-12-31 |
 | T134 | Competition pages: Maccabi's seasons, titles, record, leaders and games in each, linked from games and seasons; a list for the menu | 2026-12-31 |
@@ -44,5 +41,8 @@
 | T174 | "–" for basketball stats nobody recorded, every stat column always shown; the previous and next game without the words | 2026-12-31 |
 | T175 | Players, goals and points of the 9 technical results that were played; season links without the words | 2026-12-31 |
 | T178 | Faster checks: one build in the gate and only the touched pages (40 to 46% less), long test runs on a built site, a second try on GitHub | 2026-12-31 |
+| T176 | One top for the venue, competition and opponent pages; a long score breaks only after the colon on narrow phones | 2026-12-31 |
+| T177 | The speed check measures a late page again after all the others | 2026-12-31 |
+| T179 | The competitions list is checked like every page, on GitHub too | 2026-12-31 |
 
 Earlier tasks: git history; each decision row names its task.

@@ -29,7 +29,7 @@
 
 ## Speed check and weight (T76, D158, D159)
 
-- **`pnpm dev --then speed`** (repo root): production build, the committed data on a simulated slow phone (CPU 4x, 1.6 Mbps, 150 ms; pixel ratio 3), first and repeat visit; 2 minutes, **run alone**. Limits: `page-limits.mjs`. Layout shift: without scrolling only. Times are printed; only an LCP late twice fails.
+- **`pnpm dev --then speed`** (repo root): production build, the committed data on a simulated slow phone (CPU 4x, 1.6 Mbps, 150 ms; pixel ratio 3), first and repeat visit; 2 minutes, **run alone**. Limits: `page-limits.mjs`. Layout shift: without scrolling only. Times are printed; a late or never quiet page is measured again after the others, and only that result fails it (T177).
 - **Photo cost:** the gate has no picture address. A task that adds or moves pictures runs `pnpm dev --then speed` (it reads `.env.local`) before the owner sees them.
 - **`pnpm dev --sample --then weight`** (40 s; CI): script and style KB (D216); picture header. **`pnpm dev --then counts`** (CI): the speed check's KB and requests, no times.
 - **Picture cache:** 30 days plus `stale-while-revalidate`, only the root files of `public/` (the others: `pictures.md`). **Trap:** a rule by ending alone also kept a missing `/songs/x.webp` (404) 30 days.

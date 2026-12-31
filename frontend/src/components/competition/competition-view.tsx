@@ -5,9 +5,9 @@ import { RecordGames } from "@/components/ui/record-page/record-games";
 import { RecordScope } from "@/components/ui/record-page/record-scope";
 import { RecordPair, RecordSections } from "@/components/ui/record-page/record-sections";
 import { RecordTable } from "@/components/ui/record-page/record-table";
+import { RecordTop } from "@/components/ui/record-page/record-top";
 import type { CompetitionModel } from "@/lib/competition/model";
 import { COMPETITION_IDS } from "@/lib/competition/section-ids";
-import { CompetitionHero } from "./competition-hero";
 import { CompetitionToc } from "./competition-toc";
 import { SeasonsSection } from "./seasons-section";
 
@@ -32,7 +32,7 @@ export function CompetitionView({ model }: { model: CompetitionModel }) {
   );
   return (
     <RecordScope page={model.record} view={model.view} visitKey="competition-rows">
-      <CompetitionHero model={model} />
+      <RecordTop model={model} titleId="competition-title" pin={false} />
       {model.full ? (
         <CompetitionToc seasonsId={COMPETITION_IDS.seasons}>{sections}</CompetitionToc>
       ) : (

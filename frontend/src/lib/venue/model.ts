@@ -7,7 +7,6 @@ import { gameRow } from "../games-list/rows";
 import {
   gamesWord,
   HOME_GAMES_LABEL,
-  ONE_GAME_LABEL,
   openedText,
   SPORT_LABEL,
   seatsText,
@@ -15,6 +14,8 @@ import {
   VENUES_WORDS,
 } from "../labels";
 import {
+  type Fact,
+  oneGameFact,
   type RecordPage,
   type RecordViewModel,
   recordColumns,
@@ -23,9 +24,6 @@ import {
 import { links } from "../routes";
 import { placeOf } from "../venues/model";
 import { VENUE_IDS } from "./section-ids";
-
-/** `score`: said beside the value, left to right. */
-export type VenueFact = { label: string; value: string; score?: string };
 
 export type VenueModel = {
   /** The `<h1>`: the place's one shown name. */
@@ -37,7 +35,7 @@ export type VenueModel = {
   where: string[];
   count: number;
   word: string;
-  facts: VenueFact[];
+  facts: Fact[];
   /** One game: only the list of games, and its result as the one fact. */
   single: boolean;
   record: RecordPage;
@@ -58,13 +56,7 @@ export function venueModel(page: VenuePage): VenueModel {
   });
   const games = page.games.map((game) => gameRow(game, sport));
   const single = count === 1;
-  const [only] = page.games;
-  const [row] = games;
-  const one: VenueFact[] =
-    only === undefined || row === undefined || only.result === null
-      ? [{ label: ONE_GAME_LABEL, value: "–" }]
-      : [{ label: ONE_GAME_LABEL, value: row.words, ...(only.score && { score: row.score }) }];
-  const home: VenueFact[] =
+  const home: Fact[] =
     page.home_games > 0 ? [{ label: HOME_GAMES_LABEL, value: formatNumber(page.home_games) }] : [];
   return {
     name: page.name,
@@ -81,7 +73,7 @@ export function venueModel(page: VenuePage): VenueModel {
     ].filter((part) => part !== null),
     count,
     word: gamesWord(count),
-    facts: single ? one : [...view.facts, ...home],
+    facts: single ? [oneGameFact(page.games[0], games[0])] : [...view.facts, ...home],
     single,
     record: {
       ...columns,

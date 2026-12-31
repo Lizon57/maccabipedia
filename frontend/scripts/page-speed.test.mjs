@@ -6,10 +6,10 @@ import {
   isOutside,
   isPrefetch,
   isSlow,
+  measureInTurn,
   overLimits,
   overShift,
   reportLines,
-  slowTwice,
   speedPages,
   toKb,
 } from "./page-speed.mjs";
@@ -74,12 +74,58 @@ it("fails either visit whose layout shifts over the limit", () => {
   ]);
 });
 
-it("fails a late largest paint only when the second measurement is late too", () => {
+it("calls a largest paint late only over the limit", () => {
   expect(isSlow({ lcp: 4000 })).toBe(false);
   expect(isSlow({ lcp: null })).toBe(false);
   expect(isSlow({ lcp: 4001 })).toBe(true);
-  expect(slowTwice({ lcp: 4500 }, { lcp: 3900 })).toEqual([]);
-  expect(slowTwice({ lcp: 4500 }, { lcp: 4100 })).toHaveLength(1);
+});
+
+/** Runs a list of pages on made-up visits, each page's in turn, and tells what was asked and said. */
+async function inTurn(results) {
+  const good = { status: 200, quiet: true, lcp: 900, blocking: 0, shift: 0, kb: 1, requests: 1 };
+  const asked = [];
+  const printed = [];
+  const failed = await measureInTurn(
+    Object.keys(results).map((path) => ({ path, kb: 10, requests: 10 })),
+    async ({ path }) => {
+      asked.push(path);
+      const next = results[path].shift();
+      if (next instanceof Error) throw next;
+      return { first: { ...good, html: 1, ...next }, repeat: good };
+    },
+    (lines) => printed.push(...lines),
+  );
+  return { asked, failed, printed: printed.join("\n") };
+}
+
+it("measures a late or never quiet page again after all the others, and the second result counts", async () => {
+  const { asked, failed, printed } = await inTurn({
+    "/late": [{ lcp: 4500 }, {}],
+    "/busy": [{ quiet: false }, {}],
+    "/fine": [{}],
+  });
+  expect(asked).toEqual(["/late", "/busy", "/fine", "/late", "/busy"]);
+  expect(failed).toBe(0);
+  expect(printed).toContain("wait /late  LCP 4500 ms");
+});
+
+it("fails a page that is late or never quiet the second time too", async () => {
+  const { failed, printed } = await inTurn({
+    "/late": [{ lcp: 4500 }, { lcp: 4100 }],
+    "/busy": [{ quiet: false }, { quiet: false }],
+  });
+  expect(failed).toBe(2);
+  expect(printed).toContain("LCP 4100 ms, limit 4000 (before: LCP 4500 ms)");
+});
+
+it("fails at once a page over a limit, with a wrong status, or that did not open", async () => {
+  const { asked, failed } = await inTurn({
+    "/heavy": [{ kb: 11 }],
+    "/gone": [{ status: 500, quiet: false }],
+    "/down": [new Error("refused")],
+  });
+  expect(asked).toHaveLength(3);
+  expect(failed).toBe(3);
 });
 
 it("prints the layout shift of a visit and the server's own time", () => {
