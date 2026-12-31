@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { bannerPicture, pictureUrl, profilePicture } from "./pictures";
+import { bannerPicture, pictureUrl, profilePicture, squadPicture } from "./pictures";
 import { PICTURES } from "./pictures.fixtures";
 import { photoOf } from "./player/photos";
 import { playersSlides } from "./players/banner";
@@ -61,6 +61,7 @@ describe("with no address of the pictures", () => {
     expect(pictureUrl("a.jpg")).toBeNull();
     expect(bannerPicture("x/banner/a.jpg")).toBeNull();
     expect(profilePicture("a.jpg", "01234567", true)).toBeNull();
+    expect(squadPicture("a.jpg", "01234567")).toBeNull();
     expect(stillOf(held[0] ?? null)).toBeNull(); // the clef
     expect(photoOf(13458)).toBeNull(); // the number box
     expect(songPicture(Object.keys(SONG_PICTURES)[0] ?? null)).toBeNull(); // the CD's text

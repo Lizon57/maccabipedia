@@ -35,8 +35,8 @@ the work (a junior through the tech lead, docs through the docs maintainer).
 ## 2. No leftovers
 
 - **Gate:** `pnpm gate <spec>...` (repo root, the specs its gate had), no pipe; only its last `gate:` line counts, `gate: PASSED`. It runs only the steps whose files changed since they passed: none when
-  only docs changed. A page that must grow past its limit raises it in
-  `frontend/scripts/page-weight.mjs` (scripts and styles) or `page-limits.mjs` (the rest), with the reason in the task.
+  only docs changed. `frontend/scripts/page-record.json`, which it writes, is committed with the task (D216). A jump or a cap that must be passed
+  is the owner's yes (`page-weight.mjs`; `page-limits.mjs` for the rest), with the reason in the task.
 - **Working tree** (`git status --short --untracked-files=all`): every change belongs to
   the task, or is a wide review's (`docs/roadmap*.md`, `docs/roadmap/`). No temp files, scratch scripts, stray folders, caches outside `.gitignore`, or
   files written outside the repo by the task's runs. Remove what the session itself

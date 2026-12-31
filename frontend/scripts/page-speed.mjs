@@ -5,8 +5,10 @@
 // only printed, because they jump between runs and machines, but a largest paint so late that a
 // second measurement says so too. The KB and request limits are of our own host: what comes from
 // another one (the pictures, T53) is printed beside them, so the limits hold with and without it.
-// Usage: node scripts/page-speed.mjs [<path>...]   (`pnpm speed`); no names = the list of
+// Usage: node scripts/page-speed.mjs [--count] [<path>...]   (`pnpm speed`); no names = the list of
 //          page-limits.mjs, then season-size.mjs (every season page under its KB)
+//        --count (`pnpm counts`, GitHub on every push, T168): KB and requests of a first visit only,
+//          with no slow phone and no times
 //   env: WEB_URL (default the built site, http://localhost:3300, which `pnpm dev --low-memory` keeps up)
 // Exit code: 0 all within limits, 1 a limit is passed, 2 wrong usage or no built site.
 import { pathToFileURL } from "node:url";
@@ -176,9 +178,10 @@ async function serverTimes(url) {
   return times;
 }
 
-/** One page: first visit with an empty cache, then the repeat visit in the same context. */
-export async function measurePage(browser, url) {
-  const server = await serverTimes(url);
+/** One page: first visit with an empty cache, then the repeat visit in the same context; with `count`
+ * the first alone, at full speed. */
+export async function measurePage(browser, url, { count = false } = {}) {
+  const server = count ? null : await serverTimes(url);
   const context = await browser.newContext({
     viewport: { width: PHONE.width, height: PHONE.height },
     isMobile: true,
@@ -190,6 +193,7 @@ export async function measurePage(browser, url) {
     const page = await context.newPage();
     const cdp = await context.newCDPSession(page);
     await cdp.send("Network.enable");
+    if (count) return { first: await visit(page, cdp, url) };
     await cdp.send("Network.emulateNetworkConditions", {
       offline: false,
       latency: PHONE.latencyMs,
@@ -264,6 +268,39 @@ export function reportLines(page, result, failures) {
   return lines;
 }
 
+/** The lines of a first visit that make it no measurement at all. */
+const notMeasured = (visits) => [
+  ...(visits[0].status === 200 ? [] : [`status ${visits[0].status}, expected 200`]),
+  ...(visits.every(({ quiet }) => quiet) ? [] : ["the network never got quiet: not measured"]),
+];
+
+/** The line of a page that was only counted, then what fails it. */
+export function countLines(page, first, failures) {
+  const of = (limit) => (limit === null ? "" : ` of ${limit}`);
+  return [
+    `${failures.length > 0 ? "FAIL" : "ok  "} ${page.path}  ${first.kb}${of(page.kb)} KB, ${first.requests}${of(page.requests)} requests, html ${first.html} KB`,
+    ...failures.map((line) => `       ${line}`),
+  ];
+}
+
+/** Counts the KB and requests of the pages and prints them. Returns the exit code. */
+export async function runCount({ web, pages }) {
+  const browser = await chromium.launch({ channel: "chrome" });
+  let failed = 0;
+  try {
+    for (const page of pages) {
+      const { first } = await measurePage(browser, new URL(page.path, web).href, { count: true });
+      const failures = [...notMeasured([first]), ...overLimits(first, page)];
+      if (failures.length > 0) failed += 1;
+      for (const line of countLines(page, first, failures)) console.log(line);
+    }
+  } finally {
+    await browser.close();
+  }
+  console.log(`${pages.length - failed} of ${pages.length} pages within limits (${web})`);
+  return failed > 0 ? 1 : 0;
+}
+
 /** Measures the pages one at a time and prints them. Returns the exit code: 1 when a limit is passed. */
 export async function runSpeed({ web, pages }) {
   const browser = await chromium.launch({ channel: "chrome" });
@@ -280,10 +317,7 @@ export async function runSpeed({ web, pages }) {
         const result = await measurePage(browser, url);
         const again = isSlow(result.first) ? (await measurePage(browser, url)).first : null;
         const failures = [
-          ...(result.first.status === 200 ? [] : [`status ${result.first.status}, expected 200`]),
-          ...(result.first.quiet && result.repeat.quiet
-            ? []
-            : ["the network never got quiet: not measured"]),
+          ...notMeasured([result.first, result.repeat]),
           ...overLimits(result.first, page),
           ...overShift(result.first, result.repeat),
           ...(again === null ? [] : slowTwice(result.first, again)),
@@ -314,9 +348,10 @@ export function speedPages(paths) {
 }
 
 async function main(args) {
+  const count = args.includes("--count");
   let paths;
   try {
-    paths = args.map(pagePath);
+    paths = args.filter((arg) => arg !== "--count").map(pagePath);
   } catch (error) {
     console.error(error.message);
     return 2;
@@ -327,7 +362,7 @@ async function main(args) {
     console.error(refused);
     return 2;
   }
-  const speed = await runSpeed({ web, pages: speedPages(paths) });
+  const speed = await (count ? runCount : runSpeed)({ web, pages: speedPages(paths) });
   // The full run (no page named) ends with the size of every season page (T84).
   if (paths.length > 0) return speed;
   return (await runSeasonSize(web)) === 0 ? speed : 1;

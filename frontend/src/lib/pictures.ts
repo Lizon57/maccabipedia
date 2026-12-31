@@ -26,9 +26,11 @@ export function profilePicture(file: string, sha1: string, wide: boolean): strin
   return pictureUrl(`${size}/players/profiles/${file}${version(sha1)}`);
 }
 
-/** A season's squad photo on a card: the smallest width the Worker makes of one. */
-export function squadPicture(file: string, sha1: string): string | null {
-  return pictureUrl(`w${BANNER_WIDTHS[0]}/seasons/squads/${file}${version(sha1)}`);
+/** A season's squad photo on a card, for `<img src srcSet>`: a phone takes the small one (T143). */
+export function squadPicture(file: string, sha1: string): { src: string; srcSet: string } | null {
+  const at = (width: number) => pictureUrl(`w${width}/seasons/squads/${file}${version(sha1)}`);
+  const src = at(800);
+  return src === null ? null : { src, srcSet: `${at(480)} 480w, ${src} 800w` };
 }
 
 /** A banner photo in each width, for `<img src srcSet>`; `src` is the widest. A width as wide as

@@ -1,6 +1,9 @@
+import { execFileSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
+import path from "node:path";
 import { gzipSync } from "node:zlib";
 import { type Browser, expect, test } from "@playwright/test";
-import { OWN_KB, overWeight, weigh, weightLines } from "../scripts/page-weight.mjs";
+import { CAP_KB, overWeight, recordText, weigh, weightLines } from "../scripts/page-weight.mjs";
 import { SAMPLE, songPath } from "./sample";
 import { frames, open } from "./sound";
 
@@ -69,17 +72,29 @@ async function filesOf(browser: Browser, address: string) {
   }
 }
 
+const RECORD = path.join(import.meta.dirname, "..", "scripts", "page-record.json");
+
+/** The KB of each page at the last commit: not the file on disk, which an earlier run of this task
+ * may have written, so that two steps of 2 KB are one jump. */
+function recordAtCommit(): Record<string, number> {
+  const git = (...args: string[]) =>
+    execFileSync("git", args, { cwd: path.dirname(RECORD), encoding: "utf8" });
+  const name = "./page-record.json";
+  return git("ls-tree", "HEAD", name) === "" ? {} : JSON.parse(git("show", `HEAD:${name}`));
+}
+
 // One test for all of them: what every page loads is known only when all are read.
-test("the scripts and styles of each kind of page stay within its limit", async ({ browser }) => {
-  expect(Object.keys(PAGES).sort()).toEqual(Object.keys(OWN_KB).sort());
+test("the scripts and styles of a page stay under its cap, with no jump", async ({ browser }) => {
+  expect(["everyPage", ...Object.keys(PAGES)].sort()).toEqual(Object.keys(CAP_KB).sort());
   const loaded: Record<string, Map<string, number>> = {};
   for (const [type, address] of Object.entries(PAGES)) {
     loaded[type] = await filesOf(browser, await address());
     expect(loaded[type].size, `${type}: no scripts or styles were read`).toBeGreaterThan(0);
   }
-  const weights = weigh(loaded);
+  const weights = weigh(loaded, recordAtCommit());
   console.log(weightLines(weights).join("\n"));
   expect(overWeight(weights)).toEqual([]);
+  if (!process.env.CI) writeFileSync(RECORD, recordText(weights), "utf8");
 });
 
 test.describe("links ask for no page ahead", () => {

@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 import { PAGES } from "./page-limits.mjs";
 import {
   blockingTime,
+  countLines,
   isOutside,
   isPrefetch,
   isSlow,
@@ -51,6 +52,18 @@ it("fails a first visit whose HTML is over the page's HTML limit", () => {
   expect(overLimits(first, { kb: 300, requests: 20, budgetKb: 40 })).toHaveLength(1);
   expect(overLimits({ ...first, html: 40 }, { kb: 300, requests: 20, budgetKb: 40 })).toEqual([]);
   expect(overLimits(first, { kb: 300, requests: 20 })).toEqual([]);
+});
+
+it("prints a counted page beside its limits, and what fails it", () => {
+  const first = { kb: 250, requests: 20, html: 12 };
+  expect(countLines({ path: "/x", kb: 262, requests: 25 }, first, [])).toEqual([
+    "ok   /x  250 of 262 KB, 20 of 25 requests, html 12 KB",
+  ]);
+  const unlisted = { path: "/x", kb: null, requests: null };
+  expect(countLines(unlisted, first, ["status 500, expected 200"])).toEqual([
+    "FAIL /x  250 KB, 20 requests, html 12 KB",
+    "       status 500, expected 200",
+  ]);
 });
 
 it("fails either visit whose layout shifts over the limit", () => {

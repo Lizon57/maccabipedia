@@ -40,6 +40,8 @@ const nextConfig: NextConfig = {
     typescript: { tsconfigPath: `tsconfig.${ownFolder[1]}.json` },
   }),
   poweredByHeader: false,
+  // Its badge covered the toast on a phone (T168); errors still show.
+  devIndicators: false,
   async headers() {
     const everything = { source: "/:path*", headers: securityHeaders };
     return process.env.NODE_ENV === "production" ? [everything, pictureCache] : [everything];

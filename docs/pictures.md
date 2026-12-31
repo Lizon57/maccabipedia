@@ -29,7 +29,7 @@ Player and squad photos come by `/sync-live-wiki`, which only the owner starts (
 - **A photo gone from the wiki:** ours stays and `check` reports it, until the owner says otherwise.
 - **A person we do not have yet** waits for the next export.
 - **Player photos** are drawn in the player page's hero and the players portal's tiles.
-- **Squad photos** are drawn in the players and opponents portals' banners and on the seasons page (banner and cards); the season page is T34. A card asks for 800, the Worker's smallest of one: a 480 needs a Worker deploy and the owner's yes.
+- **Squad photos** are drawn in the players and opponents portals' banners and on the seasons page (banner and cards); the season page is T34. A card takes 480 on a phone and 800 on a sharp wide screen (T143: 30 KB in place of 62 in the middle photo).
 - **A banner's focus** is set by eye per photo (`lib/season/squad-photo.ts`), else a default: look at a new one on the seasons banner, for cut heads.
 
 ## Our other pictures
@@ -60,13 +60,14 @@ The shared picture is not in the bucket: no page loads it, and it must work with
 
 | Folder | Widths the Worker makes |
 |---|---|
-| Banner photos and squads | 800, 1080, 1280 |
+| Banner photos and squads | 800, 1080, 1280; squads 480 too |
 | Player profiles | 320 only; a wide photo instead as a 320 square cut round the face (`fit: "cover"`, `gravity: "face"`), since the card's top crop would miss it; `crop` is no good, as it never enlarges and gave a photo under 320 high as 320x281, not a square |
 
 ## Rules
 
 - **The bucket is private** and only the Worker reads it (its public development URL stays off).
 - **Only our sizes and exact addresses;** anything else is a 404. Each new picture and size counts against 5,000 free resizes a month, which a stranger must not use up. A failed resize, or over the limit, sends the stored picture (a wiki original may be up to 20 MB), kept 5 minutes.
+- **After a deploy** the old Worker still answers some addresses for some seconds: a new size is a 404 there. Deploy before the site asks for it.
 - **100,000 requests a day are free;** above it pictures fail until the next day, with no charge.
 - **A changed picture gets a new name** (D158): browsers keep it 30 days, and the upload refuses other bytes under a held name. **Synced photos are the exception** (D199): the name stays and the address carries `?v=<first 8 of its sha1>`; a missing or old `v` is redirected to the right one before any resize.
 - **Tests and the gate never reach the network:** the gate sets an empty address; the sample's site gets a local one, where the browser tests run the real Worker over a fake bucket.

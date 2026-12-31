@@ -1,74 +1,94 @@
-// The script and style KB (gzipped) of a page, on the SAMPLE: the limits, and the arithmetic of
+// The script and style KB (gzipped) of a page, on the SAMPLE: its limits, and the arithmetic of
 // `e2e/weight.spec.ts`, which measures them (`pnpm dev --sample --then weight`, the gate's first step
 // with a browser, CI). In a file of their own: a changed limit runs that step again, not the others.
 //
-// A page may weigh SHARED_KB, what every page loads, plus its own part. Raise a limit only by the
-// number of the final code, with the reason in the task. A new kind of page has a row here, in the
-// spec's `PAGES` and in `page-limits.mjs`.
+// Two things fail (T168): a page JUMP_KB heavier than at the last commit, and a page over its cap.
+// Less than that passes, and is written to `page-record.json`, which is committed with the task: the
+// next task starts from it. A new kind of page has a row here, in the spec's `PAGES` and in
+// `page-limits.mjs`; the record gets its number by itself.
 
-/** The files that every page loads: Next, React, the header, the shared blocks and styles. */
-export const SHARED_KB = 167; // 165.9 measured (T13)
+/** What one task may not add to a page (the owner, T168). 1 KB is about 5 ms on the slow phone. */
+export const JUMP_KB = 3;
 
-/** What each kind of page may add to them: the measured number plus 5%, 0.5 at least (T155). All
- * set anew in T13: since CSS is grouped by the graph, what was shared is each page's own. */
-export const OWN_KB = {
-  home: 3.3, // the progress board (T158)
-  gamesSearch: 25.9, // the game search (T13)
-  songs: 19.9,
-  seasons: 13.4,
-  opponents: 18, // our own lists in place of the browser's, owner (T145)
-  venues: 18.9,
-  titles: 8.7,
-  cabinet: 21.2,
-  song: 14,
-  season: 37, // the hovers, 0.7 KB on every page, owner (T156)
-  game: 20.9,
-  opponent: 30.7,
-  player: 22.5,
-  players: 25, // the same (T145)
-  playersLeaders: 25,
+/** The most a page may ever weigh: 10 KB over the measured of T168, to the nearest 5. Only the owner
+ * raises one. `everyPage` is what all of them load: Next, React, the header, the shared blocks. */
+export const CAP_KB = {
+  everyPage: 175,
+  home: 180,
+  gamesSearch: 200,
+  songs: 195,
+  seasons: 185,
+  opponents: 195,
+  venues: 195,
+  titles: 180,
+  cabinet: 190,
+  song: 190,
+  season: 215,
+  game: 195,
+  opponent: 205,
+  player: 195,
+  players: 200,
+  playersLeaders: 200,
 };
 
-const kb = (bytes) => Math.round((bytes / 1024) * 10) / 10;
-const sum = (files) => [...files.values()].reduce((total, size) => total + size, 0);
+/** A jump the owner said yes to: the KB the page may reach at once, with the task. Of no effect once
+ * the record is there, so an old row may go at any time. */
+export const ALLOWED_KB = {};
+
+const LIMITS = { jump: JUMP_KB, caps: CAP_KB, allowed: ALLOWED_KB };
+const round = (kb) => Math.round(kb * 10) / 10;
+const sum = (files) => [...files.values()].reduce((total, size) => total + size, 0) / 1024;
 
 /**
- * `loaded`: per kind of page, its files and their gzipped bytes. Answers the shared part and a row
- * per page, the one with the least room first.
+ * `loaded`: per kind of page, its files and their gzipped bytes. `record`: the KB of each at the last
+ * commit. Answers a row for what every page loads (`everyPage`), then one per page, the least room
+ * first. `grew` is null for a page with no record yet.
  */
-export function weigh(loaded, limits = { shared: SHARED_KB, own: OWN_KB }) {
+export function weigh(loaded, record, { caps } = LIMITS) {
   const pages = Object.entries(loaded);
-  const [first] = pages;
-  const everywhere = [...(first?.[1] ?? [])].filter(([file]) =>
+  const everywhere = [...(pages[0]?.[1] ?? [])].filter(([file]) =>
     pages.every(([, files]) => files.has(file)),
   );
-  const shared = sum(new Map(everywhere));
-  const room = (total, limit) => Math.round((limit - total) * 10) / 10;
-  const rows = pages.map(([type, files]) => {
-    const total = kb(sum(files));
-    const own = limits.own[type];
-    const limit = own === undefined ? 0 : limits.shared + own; // no row: it fails, however light
-    return { type, total, own: kb(sum(files) - shared), limit, room: room(total, limit) };
-  });
-  return {
-    shared: { total: kb(shared), limit: limits.shared, room: room(kb(shared), limits.shared) },
-    rows: rows.sort((one, other) => one.room - other.room),
+  const row = (type, kb) => {
+    const total = round(kb);
+    const cap = caps[type] ?? 0; // no row: it fails, however light
+    const grew = record[type] === undefined ? null : round(total - record[type]);
+    return { type, total, cap, room: round(cap - total), grew };
   };
+  const rows = pages.map(([type, files]) => row(type, sum(files)));
+  return [
+    row("everyPage", sum(new Map(everywhere))),
+    ...rows.sort((one, other) => one.room - other.room),
+  ];
 }
 
 /** Starts every line of the table: the gate finds them in the step's log by it. */
 export const LINE = "room ";
 
-const line = (name, { total, limit, room }, more = "") =>
-  `${LINE}${room.toFixed(1).padStart(5)} KB  ${name.padEnd(14)} ${total.toFixed(1)} of ${limit}${more}`;
+const signed = (kb) => `${kb < 0 ? "" : "+"}${kb.toFixed(1)}`;
 
-export const weightLines = ({ shared, rows }) => [
-  line("every page", shared),
-  ...rows.map((row) => line(row.type, row, `, its own ${row.own.toFixed(1)}`)),
-];
+export const weightLines = (rows) =>
+  rows.map(
+    ({ type, total, cap, room, grew }) =>
+      `${LINE}${room.toFixed(1).padStart(5)} KB  ${type.padEnd(14)} ${total.toFixed(1)} of ${cap}, ${
+        grew === null ? "new" : `${signed(grew)} since the last commit`
+      }`,
+  );
 
-/** What is over its limit, as lines; none passes. */
-export const overWeight = ({ shared, rows }) =>
-  [{ type: "what every page loads", ...shared }, ...rows]
-    .filter(({ room }) => room < 0)
-    .map(({ type, total, limit }) => `${type}: ${total} KB of scripts and styles, limit ${limit}`);
+/** What is over its cap or jumped, as lines; none passes. */
+export const overWeight = (rows, { jump, allowed } = LIMITS) =>
+  rows.flatMap(({ type, total, cap, grew }) => {
+    const lines = [];
+    if (total > cap) lines.push(`${type}: ${total} KB of scripts and styles, its cap is ${cap}`);
+    if (grew !== null && grew >= jump && total > (allowed[type] ?? 0)) {
+      lines.push(`${type}: ${signed(grew)} KB since the last commit, a jump is ${jump}`);
+    }
+    return lines;
+  });
+
+/** The text of `page-record.json`, in the order of the caps. */
+export function recordText(rows) {
+  const totals = Object.fromEntries(rows.map(({ type, total }) => [type, total]));
+  const ordered = Object.keys(CAP_KB).filter((type) => type in totals);
+  return `${JSON.stringify(Object.fromEntries(ordered.map((type) => [type, totals[type]])), null, 2)}\n`;
+}

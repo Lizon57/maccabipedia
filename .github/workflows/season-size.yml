@@ -1,8 +1,8 @@
 name: season-size
 
-# Every season page of the committed data stays under its KB limit (T84). It starts on a push of
-# data, where an export alone can pass the limit, and of the site's code, which the short gate does
-# not measure on that data (D212).
+# The pages of the committed data stay under their KB and requests (T168), and every season page under
+# its KB (T84). It starts on a push of data, where an export alone can pass a limit, and of the site's
+# code, which the short gate does not measure on that data (D212). No times (D159).
 on:
   push:
     branches: [main]
@@ -15,6 +15,7 @@ on:
       - "!**/*.test.ts"
       - "frontend/scripts/season-size.mjs"
       - "frontend/scripts/page-limits.mjs"
+      - "frontend/scripts/page-speed.mjs"
       - "frontend/scripts/web-url.mjs"
       - "scripts/build-folder.mjs"
       - "scripts/health.mjs"
@@ -56,5 +57,6 @@ jobs:
       - name: pnpm install --frozen-lockfile (frontend)
         working-directory: frontend
         run: pnpm install --frozen-lockfile
-      - name: pnpm dev --then season-size
-        run: pnpm dev --then season-size
+      # The installed Chrome of the runner image, as in e2e.yml.
+      - name: pnpm dev --then counts
+        run: pnpm dev --then counts

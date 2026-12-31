@@ -38,8 +38,8 @@ export function latestSquadBand(sport: Sport) {
   return newest === undefined ? null : squadBand(sport, newest.slice(sport.length + 1));
 }
 
-/** The photo at a card's size; null as above. */
-export function squadCard(sport: Sport, slug: string): string | null {
+/** The photo at a card's two sizes; null as above. */
+export function squadCard(sport: Sport, slug: string) {
   const squad = SQUADS[keyOf(sport, slug)];
   return squad === undefined ? null : squadPicture(squad.file, squad.sha1);
 }

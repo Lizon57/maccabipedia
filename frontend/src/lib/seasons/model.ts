@@ -32,7 +32,7 @@ export type SeasonCardModel = {
   label: string;
   /** Null while season pages are not built. */
   href: string | null;
-  photo: string | null;
+  photo: { src: string; srcSet: string } | null;
   /** "23/24", written large where there is no photo. */
   short: string;
   cups: { name: string; cup: CupName }[];

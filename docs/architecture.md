@@ -40,4 +40,4 @@ Each job starts only when its paths change; a push of `docs/` and `.claude/` alo
 | `frontend` | `pnpm check` |
 | `e2e` | Every browser test, on Ubuntu, in two halves: push, pull request, by hand |
 | `e2e-windows` | `@smoke`: weekly, by hand, when the dev loop's own scripts change, and on a pull request for dependencies |
-| `season-size` | Season pages under 40 KB, on data pushes (D167) |
+| `season-size` | KB and requests of the real pages (D216), season pages under 40 KB (D167): pushes of data or of the site's code |

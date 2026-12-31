@@ -32,8 +32,10 @@ import { startService, stopTree } from "./process-tree.mjs";
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TAIL_LINES = 30;
 
-/** Docs, the agents' rules, every `CLAUDE.md` and the root `*.md` may change beside a run. */
+/** Docs, the agents' rules, every `CLAUDE.md` and the root `*.md` may change beside a run; the record
+ * of the weights is written by one (T168). */
 export function isStamped(file) {
+  if (file === "frontend/scripts/page-record.json") return false;
   if (file.startsWith("docs/") || file.startsWith(".claude/")) return false;
   return !/^[^/]+\.md$|\/CLAUDE\.md$/.test(file);
 }

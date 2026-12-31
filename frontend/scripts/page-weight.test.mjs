@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { PAGES } from "./page-limits.mjs";
-import { LINE, OWN_KB, overWeight, weigh, weightLines } from "./page-weight.mjs";
+import { CAP_KB, LINE, overWeight, recordText, weigh, weightLines } from "./page-weight.mjs";
 
 const KB = 1024;
 const loaded = {
@@ -14,40 +14,64 @@ const loaded = {
     ["stats.js", 2 * KB],
   ]),
 };
-const within = { shared: 101, own: { song: 6, game: 11 } };
+const record = { everyPage: 100, song: 105.4, game: 109 };
+const limits = { jump: 3, caps: { everyPage: 101, song: 107, game: 112 }, allowed: {} };
+const over = (before, changed = {}) =>
+  overWeight(weigh(loaded, before, { ...limits, ...changed }), { ...limits, ...changed });
 
-it("has a speed row for every kind of page that has a weight limit", () => {
-  const measured = new Set(PAGES.map((page) => page.type));
-  expect(Object.keys(OWN_KB).filter((type) => !measured.has(type))).toEqual([]);
+it("has a speed row for every kind of page that has a cap", () => {
+  const measured = new Set(["everyPage", ...PAGES.map((page) => page.type)]);
+  expect(Object.keys(CAP_KB).filter((type) => !measured.has(type))).toEqual([]);
 });
 
-it("tells what every page loads from a page's own, the least room first", () => {
-  expect(weigh(loaded, within)).toEqual({
-    shared: { total: 100, limit: 101, room: 1 },
-    rows: [
-      { type: "game", total: 111.5, own: 11.5, limit: 112, room: 0.5 },
-      { type: "song", total: 105, own: 5, limit: 107, room: 2 },
-    ],
-  });
-});
-
-it("passes a page at its limit, and names each one over it with its number", () => {
-  expect(overWeight(weigh(loaded, within))).toEqual([]);
-  expect(overWeight(weigh(loaded, { shared: 100, own: { song: 5, game: 11.5 } }))).toEqual([]);
-  expect(overWeight(weigh(loaded, { shared: 99, own: { song: 7, game: 11 } }))).toEqual([
-    "what every page loads: 100 KB of scripts and styles, limit 99",
-    "game: 111.5 KB of scripts and styles, limit 110",
+it("weighs what every page loads, then each page, the least room first", () => {
+  expect(weigh(loaded, record, limits)).toEqual([
+    { type: "everyPage", total: 100, cap: 101, room: 1, grew: 0 },
+    { type: "game", total: 111.5, cap: 112, room: 0.5, grew: 2.5 },
+    { type: "song", total: 105, cap: 107, room: 2, grew: -0.4 },
   ]);
 });
 
-it("fails a page that has no limit of its own", () => {
-  const light = { ...loaded, home: new Map([["next.js", 100 * KB]]) }; // lighter than the shared limit
-  expect(overWeight(weigh(light, within))).toEqual(["home: 100 KB of scripts and styles, limit 0"]);
+it("passes growth under the jump, and names a page that jumped", () => {
+  expect(over({ ...record, game: 108.6 })).toEqual([]);
+  expect(over({ ...record, game: 108.5 })).toEqual([
+    "game: +3.0 KB since the last commit, a jump is 3",
+  ]);
 });
 
-it("prints a line for the shared part and for each page, marked for the gate", () => {
-  const lines = weightLines(weigh(loaded, within));
-  expect(lines).toHaveLength(3);
+it("passes a jump the owner allowed, up to the KB they allowed", () => {
+  expect(over({ ...record, game: 100 }, { allowed: { game: 111.5 } })).toEqual([]);
+  expect(over({ ...record, game: 100 }, { allowed: { game: 111 } })).toHaveLength(1);
+});
+
+it("passes a page at its cap and fails one over it, however little it grew", () => {
+  expect(over(record, { caps: { everyPage: 100, song: 105, game: 111.5 } })).toEqual([]);
+  expect(over(record, { caps: { everyPage: 99, song: 107, game: 111 } })).toEqual([
+    "everyPage: 100 KB of scripts and styles, its cap is 99",
+    "game: 111.5 KB of scripts and styles, its cap is 111",
+  ]);
+});
+
+it("asks a new page for a cap, and for no record", () => {
+  const { game, ...older } = record;
+  expect(over(older)).toEqual([]);
+  expect(over(older, { caps: { everyPage: 101, song: 107 } })).toEqual([
+    "game: 111.5 KB of scripts and styles, its cap is 0",
+  ]);
+});
+
+it("prints a line for each, marked for the gate", () => {
+  const lines = weightLines(weigh(loaded, { song: 105.4, game: 109 }, limits));
   expect(lines.every((line) => line.startsWith(LINE))).toBe(true);
-  expect(lines[1]).toBe("room   0.5 KB  game           111.5 of 112, its own 11.5");
+  expect(lines).toEqual([
+    "room   1.0 KB  everyPage      100.0 of 101, new",
+    "room   0.5 KB  game           111.5 of 112, +2.5 since the last commit",
+    "room   2.0 KB  song           105.0 of 107, -0.4 since the last commit",
+  ]);
+});
+
+it("writes the record in one order, whatever the room", () => {
+  expect(recordText(weigh(loaded, record, limits))).toBe(
+    '{\n  "everyPage": 100,\n  "song": 105,\n  "game": 111.5\n}\n',
+  );
 });

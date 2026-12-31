@@ -332,8 +332,9 @@ describe("runStamped", () => {
 });
 
 describe("isStamped", () => {
-  it("leaves out docs, .claude, each CLAUDE.md and root markdown only", () => {
+  it("leaves out docs, .claude, each CLAUDE.md, root markdown and the record of the weights only", () => {
     const docs = ["docs/a.md", ".claude/x", "README.md", "frontend/CLAUDE.md"];
+    docs.push("frontend/scripts/page-record.json");
     expect(docs.filter(isStamped)).toEqual([]);
     const checked = ["frontend/AGENTS.md", "backend/tests/x.py", ".gitignore"];
     expect(checked.filter(isStamped)).toEqual(checked);

@@ -78,13 +78,19 @@ describe("the pictures' Worker", () => {
     expect(asked.map((ask) => ask.quality)).toEqual([75, 55, 75]);
   });
 
-  it("makes a squad photo at the banner's widths and a player's at 320, or square round the face", async () => {
+  it("makes a squad photo at the banner's widths and 480, a player's at 320 or square round the face", async () => {
     const { asked, get } = storage();
-    for (const address of [`/w800/${SQUAD}`, `/w320/${PROFILE}`, `/face320/${PROFILE}`]) {
+    for (const address of [
+      `/w800/${SQUAD}`,
+      `/w480/${SQUAD}`,
+      `/w320/${PROFILE}`,
+      `/face320/${PROFILE}`,
+    ]) {
       expect((await get(address + V)).status, address).toBe(200);
     }
     expect(asked).toEqual([
       { width: 800, fit: "scale-down", format: "image/webp", quality: 75 },
+      { width: 480, fit: "scale-down", format: "image/webp", quality: 75 },
       { width: 320, fit: "scale-down", format: "image/webp", quality: 80 },
       { width: 320, height: 320, fit: "cover", gravity: "face", format: "image/webp", quality: 80 },
     ]);
@@ -133,6 +139,7 @@ describe("the pictures' Worker", () => {
       `/w800/${STILL}`, // no banner photo
       `/w320/${PHOTO}${V}`, // a width of another folder
       `/w320/${SQUAD}${V}`,
+      `/w480/${PHOTO}`, // a width of squads only
       `/w800/${PROFILE}${V}`,
       `/face800/${SQUAD}${V}`,
       `/face320/${PHOTO}`,

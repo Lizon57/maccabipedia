@@ -222,14 +222,15 @@ describe("the banner", () => {
     const squads: Record<string, { file: string; sha1: string }> = squadPhotos;
     const asked = [
       ...slides.flatMap(({ photo }) => (photo === null ? [] : addressesOf(photo))),
-      card("2024/25", 2020).photo ?? "",
+      ...addressesOf(card("2024/25", 2020).photo ?? { src: "", srcSet: "" }),
     ];
     expect(asked.length).toBeGreaterThan(2);
     for (const address of asked) {
       expect(HELD, address).toHaveProperty([nameOf(address)]);
     }
-    expect(card("2024/25", 2020).photo).toMatch(
-      new RegExp(`/w800/seasons/squads/.+\\?v=${squads["football-2024-25"]?.sha1.slice(0, 8)}$`),
+    const v = squads["football-2024-25"]?.sha1.slice(0, 8);
+    expect(card("2024/25", 2020).photo?.srcSet).toMatch(
+      new RegExp(`/w480/seasons/squads/.+\\?v=${v} 480w, .+/w800/seasons/squads/.+\\?v=${v} 800w$`),
     );
   });
 });

@@ -1,10 +1,16 @@
 // Types for what the browser tests (TypeScript) read of the plain-JS weights.
-type Weight = Readonly<{ total: number; limit: number; room: number }>;
-type Weights = Readonly<{
-  shared: Weight;
-  rows: readonly (Weight & Readonly<{ type: string; own: number }>)[];
+type Row = Readonly<{
+  type: string;
+  total: number;
+  cap: number;
+  room: number;
+  grew: number | null;
 }>;
-export const OWN_KB: Readonly<Record<string, number>>;
-export function weigh(loaded: Readonly<Record<string, ReadonlyMap<string, number>>>): Weights;
-export function weightLines(weights: Weights): string[];
-export function overWeight(weights: Weights): string[];
+export const CAP_KB: Readonly<Record<string, number>>;
+export function weigh(
+  loaded: Readonly<Record<string, ReadonlyMap<string, number>>>,
+  record: Readonly<Record<string, number>>,
+): Row[];
+export function weightLines(rows: readonly Row[]): string[];
+export function overWeight(rows: readonly Row[]): string[];
+export function recordText(rows: readonly Row[]): string;

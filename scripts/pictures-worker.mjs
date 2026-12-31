@@ -3,6 +3,7 @@
 //
 //   /<name>                                    the picture as stored
 //   /w800|w1080|w1280/<a banner or squad>      at that width, made by Cloudflare Images
+//   /w480/seasons/squads/<file>                a squad photo on a phone's card (T143)
 //   /w320/players/profiles/<file>              a player's photo at its one width
 //   /face320/players/profiles/<file>           a square cut round the face, of a wide photo
 //
@@ -23,6 +24,7 @@ const WIDE = new Map([
   [1080, 55],
   [1280, 75],
 ]);
+const SQUAD = new Map([[480, 75], ...WIDE]);
 const PROFILE = new Map([[320, 80]]);
 const KEPT = "public, max-age=2592000, stale-while-revalidate=31536000";
 /** A failed resize gives the stored picture, and is soon asked again. */
@@ -51,8 +53,10 @@ function sizeOf(kind, size, name) {
       quality && { quality, options: { width: size, height: size, fit: "cover", gravity: "face" } }
     );
   }
-  const wide = name.includes("/banner/") || name.startsWith("seasons/squads/");
-  const quality = (profile ? PROFILE : wide ? WIDE : null)?.get(size);
+  let widths = name.includes("/banner/") ? WIDE : null;
+  if (profile) widths = PROFILE;
+  else if (name.startsWith("seasons/squads/")) widths = SQUAD;
+  const quality = widths?.get(size);
   return quality && { quality, options: { width: size, fit: "scale-down" } };
 }
 

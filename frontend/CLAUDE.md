@@ -10,7 +10,8 @@ From the **repo root**:
 |---|---|
 | `pnpm dev [--own] [--sample] [--low-memory] [--then <script>]` | API and web together, Ctrl+C stops both. Plain is the owner's (3000); `--own` the real data (3100), `--sample` the test sample (3200), `--then` a run that stops, `--low-memory` a built site that stays up (3300): all may be up at once. `--api-port`, `--web-port`: others |
 | `pnpm dev --sample --then e2e` | Every browser test (Playwright, installed Chrome); `e2e:smoke` only the `@smoke` ones, `e2e:1of2` / `e2e:2of2` a half |
-| `pnpm dev --sample --then weight` | What each kind of page weighs in scripts and styles, and its room under the limits of `frontend/scripts/page-weight.mjs`; 40 seconds |
+| `pnpm dev --sample --then weight` | What each kind of page weighs in scripts and styles, how much it grew and its room (`frontend/scripts/page-weight.mjs`, D216); writes `page-record.json`, committed with the task; 40 seconds |
+| `pnpm dev --then counts` | KB and requests of the speed check's pages, no times, then `season-size`; a minute |
 | `pnpm dev --then speed` | Production build, about 22 pages on a simulated slow phone; fails over the limits of `frontend/scripts/page-limits.mjs`; about 2 minutes, run alone |
 | `pnpm dev --then season-size` | Every season page of the committed data under 40 KB gzipped, 6 to 9 s; after `mp-data build` |
 | `pnpm pictures upload\|get\|deploy` | The pictures' outside storage (`docs/pictures.md`) |
