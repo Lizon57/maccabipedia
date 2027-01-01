@@ -296,6 +296,22 @@ def test_technical_results_unknown_scores_and_penalty_wins_are_no_biggest_games(
     assert _ids(memory.biggest_win, memory.biggest_loss) == [1, None]  # no loss: no card
 
 
+def _listed_win(games: list[Game]) -> tuple[int, int, date] | None:
+    """The biggest win of the club's row in the list."""
+    facts = facts_of(Sport.FOOTBALL, refs=REFS, boxes={}, found=found_of(Sport.FOOTBALL, games, {}))
+    rows = OpponentRows(facts, 1, list(REFS.teams.values()), games, NONE)
+    won = opponent.build_list(facts, [rows]).opponents[0].biggest_win
+    return None if won is None else (won.score.maccabi, won.score.opponent, won.played_on)
+
+
+def test_the_lists_biggest_win_follows_the_pages_rule_even_with_few_games() -> None:
+    tie = [_game(1, 1, (3, 1)), _game(2, 2, (2, 0)), _game(3, 3, (3, 1))]
+    assert _listed_win(tie) == (3, 1, date(1976, 9, 3))  # the margin, our score, the latest
+    assert _listed_win([_game(1, 1, (0, 1)), _game(2, 2, (1, 1))]) is None  # never won
+    technical = [_game(1, 1, (0, 0), awarded=Awarded.WIN), _game(2, 2, None)]
+    assert _listed_win(technical) is None
+
+
 def test_the_games_are_newest_first_with_the_season_and_the_competition_group() -> None:
     page = _page([_game(1, 1, (1, 0)), _game(2, 2, (1, 0), competition=21)])
     assert [game.id for game in page.games] == [2, 1]

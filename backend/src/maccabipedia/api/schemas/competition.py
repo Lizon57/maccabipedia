@@ -29,6 +29,9 @@ class CompetitionRow(Model):
     runner_up: int = Field(description="Finals lost and second places.")
     first_season: SeasonRef
     last_season: SeasonRef
+    last_won: SeasonRef | None = Field(
+        description="The newest season with a title; null when none."
+    )
 
 
 class CompetitionList(Model):

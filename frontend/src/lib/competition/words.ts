@@ -18,10 +18,6 @@ export function wonSeasonsLabel(count: number): string {
   return `זכיות (${formatNumber(count)})`;
 }
 
-export function winsWord(count: number): string {
-  return count === 1 ? "זכייה" : "זכיות";
-}
-
 /** "42 עונות, 1984/85 עד 2026/27", "עונה אחת, 1950/51". */
 export function seasonsLine(count: number, first: string, last: string): string {
   const many = count === 1 ? "עונה אחת" : `${formatNumber(count)} עונות`;

@@ -109,6 +109,25 @@ def test_a_page_adds_up_to_its_card_and_a_short_one_has_no_memory_or_leaders(
             assert sample_store.competition_leaders(sport, card.id, "all", "appearances") is None
 
 
+def test_the_last_title_is_the_newest_season_won_and_null_when_none(sample_store: Store) -> None:
+    rows = [
+        (sport, row) for sport in Sport for row in sample_store.competitions(sport).competitions
+    ]
+    for sport, row in rows:
+        page = sample_store.competition(sport, row.id)
+        assert page is not None
+        titled = [
+            each.season
+            for each in page.seasons
+            if any(a.title is not None for a in each.achievements)
+        ]
+        assert row.last_won == (titled[0] if titled else None)
+        assert (row.last_won is None) == (row.won == 0)
+    cup = next(r for s, r in rows if s is Sport.FOOTBALL and r.name == "גביע המדינה")
+    assert cup.last_won is not None and cup.last_won.label == "1976/77"
+    assert any(row.last_won is None for _, row in rows)
+
+
 def test_a_title_with_no_game_gives_no_page(sample: Path) -> None:
     records = read_records(sample)
     volleyball = records.sports[Sport.VOLLEYBALL]

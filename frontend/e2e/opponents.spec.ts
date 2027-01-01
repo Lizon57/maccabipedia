@@ -25,8 +25,8 @@ test("the menu opens the portal, and a card of it the club", async ({ page }) =>
   await expect(names(page)).toHaveCount(8);
   await expect(names(page).first()).toHaveText("יהוד החדשה");
   const card = page.locator("#filter-results li:has(h3)").first();
-  await expect(card).toContainText("ישראל · 1976–1993");
-  await expect(card).toContainText("4 ניצחונות · 2 תיקו · הפסד אחד");
+  await expect(card).toContainText(/7\s*משחקים/);
+  await expect(card).toContainText(/4\s*ניצחונות/);
   // the whole card is the link
   await card.click({ position: { x: 20, y: 60 } });
   await expect(page).toHaveURL(/\/football\/opponents\/\d+$/);

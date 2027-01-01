@@ -9,7 +9,7 @@ import { onePlace, type TocPart } from "@/lib/page-toc";
 import { paths } from "@/lib/routes";
 import { searchKey } from "@/lib/search-key";
 import { bannerSlides } from "./banner";
-import { UNKNOWN_SEASON_LABEL } from "./card";
+import { type SongTile, songTile, UNKNOWN_SEASON_LABEL, type Without } from "./card";
 import { FIRST_SHOWN, type Filters, isFiltered, MORE_SHOWN, withFilters } from "./filters";
 import {
   organisationOptions,
@@ -22,7 +22,7 @@ import { buildShelves, type ShelfModel, shelfId } from "./shelves";
 import { stillOf } from "./stills";
 
 /** The id of a card in the results, which the focus after "עוד שירים" looks for. */
-export const cardId = (song: SongRow) => `song-${song.id}`;
+export const cardId = ({ id }: { id: number }) => `song-${id}`;
 
 /** "N שירים" in Hebrew: "שיר אחד" for one. */
 export function foundText(count: number): string {
@@ -32,10 +32,8 @@ export function foundText(count: number): string {
 export type ResultsModel = {
   /** How many the filters pick, in words. */
   found: string;
-  /** The cards on screen; none for the empty answer. */
-  shown: SongRow[];
-  /** What the cards' badges leave out: the filters that already say it. */
-  without: { season: boolean; sport: boolean; organisation: boolean };
+  /** The tiles on screen; none for the empty answer. */
+  tiles: SongTile[];
   /** "עוד שירים (N)": null when all are shown. */
   more: { left: number; href: string; focusId: string } | null;
 };
@@ -45,12 +43,10 @@ export function resultsModel(matches: readonly SongRow[], filters: Filters): Res
   const next = matches[shown.length];
   return {
     found: foundText(matches.length),
-    shown,
-    without: {
-      season: filters.season !== null,
-      sport: filters.sport !== null,
-      organisation: filters.org !== null,
-    },
+    // a tile leaves out what the filters already say
+    tiles: shown.map((song) =>
+      tileOf(song, { season: filters.season !== null, organisation: filters.org !== null }),
+    ),
     more:
       shown.length === 0 || next === undefined
         ? null
@@ -79,13 +75,16 @@ export type SongsModel = {
   failureText: string;
   /** Null when nothing is filtered: the shelves are drawn. */
   results: ResultsModel | null;
-  shelves: ShelfModel[];
+  shelves: ShelfViewModel[];
   /** The table of contents: the shelves; empty over results. */
   toc: TocPart[];
-  pictureOf: (song: SongRow) => string | null;
 };
 
 const pictureOf = (song: SongRow) => stillOf(song.youtube_id);
+
+const tileOf = (song: SongRow, without?: Without) => songTile(song, pictureOf(song), without);
+
+export type ShelfViewModel = Omit<ShelfModel, "songs"> & { tiles: SongTile[] };
 
 /** The filters without a season or an organisation the box does not list; an organisation spelled
  * another way takes its listed name. */
@@ -120,8 +119,10 @@ export function songsModel(rows: readonly SongRow[], asked: Filters): SongsModel
     organisations,
     failureText: filtered ? FAIL_FILTERED_TEXT : FAIL_TEXT,
     results: filtered ? resultsModel(selection.matches, filters) : null,
-    shelves,
+    shelves: shelves.map(({ songs, ...shelf }) => ({
+      ...shelf,
+      tiles: songs.map((song) => tileOf(song)),
+    })),
     toc: shelves.map(({ key, title }) => onePlace(shelfId(key), title)),
-    pictureOf,
   };
 }

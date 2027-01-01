@@ -1,7 +1,7 @@
 // The venues portal (T146): what differs from the other portals (`lib/portal/model.ts`), and the
 // places that were Maccabi's home.
 import type { Sport, VenueList, VenueRow } from "../api/types";
-import { homeGamesText, openedText, seatsText, VENUES_WORDS } from "../labels";
+import { homeGamesText, VENUES_WORDS } from "../labels";
 import type { PortalFilters } from "../portal/address";
 import { ISRAEL, PLACES } from "../portal/filters";
 import { type Portal, type PortalModel, portalModel } from "../portal/model";
@@ -14,6 +14,7 @@ import {
   SEASON_FILTER,
 } from "../portal/rules";
 import { links, paths } from "../routes";
+import type { TileLook } from "../tile";
 
 /** The places of each branch, most games first, as the API lists them. */
 export type VenueLists = Readonly<Record<Sport, VenueList>>;
@@ -33,14 +34,6 @@ export function placeOf({ city, country }: Pick<VenueRow, "city" | "country">): 
   return [city, abroad].filter((part) => part !== null).join(", ") || null;
 }
 
-function detailsOf({ opened, seats }: VenueRow): string | null {
-  const parts = [
-    opened === null ? null : openedText(opened),
-    seats === null ? null : seatsText(seats),
-  ];
-  return parts.filter((part) => part !== null).join(" · ") || null;
-}
-
 /** What Maccabi played there: only a place has it. */
 const PLACE_FILTER = portalFilter<VenueRow, "place">(
   "place",
@@ -52,9 +45,9 @@ const PLACE_FILTER = portalFilter<VenueRow, "place">(
 const VENUES: Portal<VenueRow> = {
   path: paths.venues(),
   words: VENUES_WORDS,
+  kind: "venues",
   hrefOf: (sport, row) => links.venue(sport, row.id),
   placeOf,
-  detailsOf,
   filters: [SEASON_FILTER, PLACE_FILTER, KIND_FILTER, COUNTRY_FILTER, RECORD_FILTER, DECADE_FILTER],
 };
 
@@ -70,11 +63,20 @@ function homesOf(sport: Sport, rows: readonly VenueRow[]): HomeModel[] {
     }));
 }
 
-export const venuesModel = (asked: PortalFilters, lists: VenueLists): VenuesModel => ({
-  ...portalModel(VENUES, asked, {
-    football: lists.football.venues,
-    basketball: lists.basketball.venues,
-    volleyball: lists.volleyball.venues,
-  }),
+export const venuesModel = (
+  asked: PortalFilters,
+  lists: VenueLists,
+  look?: TileLook,
+): VenuesModel => ({
+  ...portalModel(
+    VENUES,
+    asked,
+    {
+      football: lists.football.venues,
+      basketball: lists.basketball.venues,
+      volleyball: lists.volleyball.venues,
+    },
+    look,
+  ),
   homes: homesOf(asked.sport, lists[asked.sport].venues),
 });

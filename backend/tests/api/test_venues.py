@@ -42,7 +42,6 @@ def test_a_place_with_two_names_is_one_row_found_by_both(sample_store: Store) ->
     row = _row(sample_store, Sport.FOOTBALL, "אצטדיון בלומפילד")
     assert row.search == f"{match_key('אצטדיון בלומפילד')} {match_key('בלומפילד')}"
     assert (row.city, row.country) == ("תל אביב-יפו", "ישראל")
-    assert (row.opened, row.seats) == (1932, 29400)
 
 
 def test_the_hall_is_shown_by_the_owners_name_and_found_by_every_name(sample_store: Store) -> None:
@@ -87,12 +86,20 @@ def test_a_page_adds_up_to_its_card_and_a_short_one_has_no_memory_or_leaders(
         assert page is not None and every is not None
         assert (page.id, page.name, page.view.record) == (card.id, card.name, card.record)
         assert (page.city, page.country) == (card.city, card.country)
-        assert (page.opened, page.seats) == (card.opened, card.seats)
         assert page.home_games == card.home_games
         assert page.games == every.games[: len(page.games)] and len(page.games) <= 10
         assert len(every.games) == card.record.games
         assert {game.venue_page_id for game in every.games} == {card.id}
         short = card.record.games <= 5
+        if page.view.memory is not None:
+            best = page.view.memory.biggest_win
+            assert (card.biggest_win is None) == (best is None)
+            if best is not None:
+                assert card.biggest_win is not None
+                assert (card.biggest_win.score, card.biggest_win.played_on) == (
+                    best.score,
+                    best.played_on,
+                )
         assert (page.view.memory is None) == short
         if short:
             assert page.view.leaders is None

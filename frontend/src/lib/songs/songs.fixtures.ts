@@ -18,7 +18,7 @@ export function row(
     season: season === null ? null : { label: season, slug: season.replace("/", "-") },
     organisation: null,
     youtube_id: null,
-    has_premiere_game: false,
+    premiere_game: null,
     search: searchKey(name),
     ...rest,
   };

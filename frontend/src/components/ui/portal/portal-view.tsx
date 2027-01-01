@@ -6,21 +6,28 @@ import { ListHead } from "@/components/ui/filter-panel/list-head";
 import { MoreLink } from "@/components/ui/links/more-link";
 import { PageColumn } from "@/components/ui/page-column";
 import { pill } from "@/components/ui/pill";
-import { resultLegend } from "@/components/ui/result-legend";
 import { SectionCard } from "@/components/ui/section-card";
+import { Tiles } from "@/components/ui/tile/tiles";
 import { ListWait } from "@/components/ui/waiting/list-wait";
 import { FAIL_FILTERED_TEXT, FAIL_TEXT, PORTAL_NONE_TEXT, portalMoreText } from "@/lib/labels";
 import type { PortalModel } from "@/lib/portal/model";
 import styles from "./portal-view.module.css";
-import { RecordCards } from "./record-card";
 
 const cardId = (id: number) => `card-${id}`;
 
+/** What a poster is drawn over: the ground of each tile, and what the page draws once for them. */
+type Grounds = { groundOf: (id: number) => ReactNode; defs?: ReactNode };
+
 /** A portal under the header (opponents T58, venues T146): the banner, the three branches and
- * everything of the branch as a card, filtered by the panel beside them. The server picks and sorts,
- * so only the cards on screen are sent. `children`: what comes before the list. */
-export function PortalView({ model, children }: { model: PortalModel; children?: ReactNode }) {
-  const { panel, chips, cards, more, words } = model;
+ * everything of the branch as a tile, filtered by the panel beside them. The server picks and sorts,
+ * so only the tiles on screen are sent. `children`: what comes before the list. */
+export function PortalView({
+  model,
+  groundOf,
+  defs,
+  children,
+}: { model: PortalModel; children?: ReactNode } & Grounds) {
+  const { panel, chips, look, tiles, more, words } = model;
   const crumbs = [
     { key: "maccabi", label: "מכבי תל אביב", href: null, plain: true },
     { key: "portal", label: words.title, href: null, plain: true },
@@ -33,13 +40,7 @@ export function PortalView({ model, children }: { model: PortalModel; children?:
         <BranchHead title={words.title} sport={model.sport} hrefs={model.branchHrefs} />
         {children}
         <div id="results">
-          <SectionCard
-            id="all"
-            title={words.list}
-            fold={false}
-            legend={cards.length === 0 ? [] : [resultLegend(model)]}
-            note={model.total}
-          >
+          <SectionCard id="all" title={words.list} fold={false} note={model.total}>
             <FilterPanel key={model.sport} model={panel}>
               <ListHead
                 found={model.found}
@@ -55,14 +56,17 @@ export function PortalView({ model, children }: { model: PortalModel; children?:
                 }}
                 keep={["show"]}
               >
-                {cards.length === 0 ? (
+                {tiles.length === 0 ? (
                   <p className={styles.none}>
                     <b>{words.none}</b>
                     <br />
                     {PORTAL_NONE_TEXT}
                   </p>
                 ) : (
-                  <RecordCards cards={cards} idOf={cardId} />
+                  <>
+                    {defs}
+                    <Tiles tiles={tiles} look={look} idOf={cardId} groundOf={groundOf} />
+                  </>
                 )}
                 {more !== null && (
                   <div className={styles.more}>

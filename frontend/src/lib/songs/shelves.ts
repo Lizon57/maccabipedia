@@ -88,7 +88,7 @@ export function buildShelves(
     shelves.push({ key: kind, title, songs, all: { count: ofKind.length, address: { kind } } });
   }
   const premieres = picturesFirst(
-    rows.filter((row) => row.has_premiere_game),
+    rows.filter((row) => row.premiere_game !== null),
     hasPicture,
   );
   shelves.push({

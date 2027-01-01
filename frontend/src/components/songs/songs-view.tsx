@@ -21,7 +21,7 @@ const CRUMBS: CrumbItem[] = [
 /** The songs portal under the header: the banner, the box over its edge, the disclaimer, then the
  * shelves with their table of contents, or the results when anything is filtered. */
 export function SongsView({ model }: { model: SongsModel }) {
-  const { filters, results, pictureOf } = model;
+  const { filters, results } = model;
   return (
     <>
       <Banner slides={model.slides} crumbs={CRUMBS} label="באנר השירים" />
@@ -46,11 +46,11 @@ export function SongsView({ model }: { model: SongsModel }) {
             keep={[SHOW_PARAM]}
           >
             {results !== null ? (
-              <Results model={results} pictureOf={pictureOf} />
+              <Results model={results} />
             ) : (
               <div className={styles.shelves}>
                 {model.shelves.map((shelf) => (
-                  <ShelfView key={shelf.key} shelf={shelf} pictureOf={pictureOf} />
+                  <ShelfView key={shelf.key} shelf={shelf} />
                 ))}
               </div>
             )}

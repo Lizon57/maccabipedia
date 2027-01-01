@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { OpponentRow } from "../api/types";
+import { tileLook } from "../page-features";
 import type { PortalAddress } from "../portal/address";
 import { parsePortalAddress } from "../portal/filters";
+import type { TileModel } from "../tile";
 import { type OpponentLists, opponentsModel } from "./model";
 
 let id = 0;
@@ -31,6 +33,7 @@ function club(name: string, [w, d, l, none = 0]: number[], changes: Changes = {}
     first_year: 2020,
     last_game: "2025-01-01",
     this_season: false,
+    biggest_win: null,
     ...changes,
   };
 }
@@ -62,8 +65,8 @@ const LISTS: OpponentLists = {
 };
 
 const modelOf = (address: PortalAddress = {}) =>
-  opponentsModel({ ...parsePortalAddress({}), ...address }, LISTS);
-const names = (address: PortalAddress) => modelOf(address).cards.map((card) => card.name);
+  opponentsModel({ ...parsePortalAddress({}), ...address }, LISTS, "scoreboard");
+const names = (address: PortalAddress) => modelOf(address).tiles.map((tile) => tile.name);
 const group = (address: PortalAddress, key: string) =>
   modelOf(address).panel.groups.find((each) => each.key === key);
 const queryOf = (href: string) => decodeURIComponent(href.replaceAll("+", " "));
@@ -168,32 +171,92 @@ describe("the order", () => {
   });
 });
 
-describe("the cards", () => {
-  it("say the games, the years and the record, a draw only when there was one", () => {
-    const [first, , third, last] = modelOf().cards;
-    expect(first).toMatchObject({
-      games: "238",
-      years: { text: "1931–2026" },
-      place: "ישראל",
-      details: null,
-      record: ["100 ניצחונות", "69 תיקו", "69 הפסדים"],
-      unknown: 0,
-    });
-    expect(third?.unknown).toBe(1);
-    expect(last).toMatchObject({
-      games: "1",
-      gamesWord: "משחק",
-      record: ["ניצחון אחד", "0 הפסדים"],
-      parts: [{ key: "win", grow: 1 }],
-    });
-    expect(modelOf({ country: "סקוטלנד" })).toMatchObject({ draws: false, unknown: false });
+describe("the tiles", () => {
+  const tilesOf = (address: PortalAddress = {}) => modelOf(address).tiles;
+  const text = (words: TileModel["line"]) =>
+    words.map((part) => (typeof part === "string" ? part : part.ltr)).join("");
+  const boxes = (tile: TileModel | undefined) =>
+    tile?.numbers.map(({ value, word }) => `${value} ${word}`);
+
+  it("say the games, the country only abroad and the years, then wins, draws and losses", () => {
+    const [first, second, third, last] = tilesOf();
+    expect(text(first?.line ?? [])).toBe("238 משחקים · 1931–2026");
+    expect(first?.line).toContainEqual({ ltr: "1931–2026" });
+    expect(boxes(first)).toEqual(["100 ניצחונות", "69 תיקו", "69 הפסדים"]);
+    expect(text(second?.line ?? [])).toBe("6 משחקים · שווייץ · 2020–2025");
+    // a game with no known result is not a loss: it is said in the line
+    expect(text(third?.line ?? [])).toContain("משחק אחד בלי תוצאה ידועה");
+    expect(text(last?.line ?? [])).toMatch(/^משחק אחד · סקוטלנד · /);
+    expect(boxes(last)).toEqual(["1 ניצחון", "0 תיקו", "0 הפסדים"]);
   });
 
+  it("have a draws box outside football only when there was a draw", () => {
+    const [many, one] = tilesOf({ sport: "basketball" });
+    expect(boxes(many)).toEqual(["5 ניצחונות", "1 הפסד"]);
+    expect(boxes(one)).toEqual(["1 ניצחון", "2 הפסדים"]);
+    const drawn = { sport: "basketball" as const, opponents: [club("גלבוע", [1, 1, 1])] };
+    const lists = { ...LISTS, basketball: drawn };
+    const [tile] = opponentsModel(
+      { ...parsePortalAddress({}), sport: "basketball" },
+      lists,
+      "scoreboard",
+    ).tiles;
+    expect(boxes(tile)).toEqual(["1 ניצחון", "1 תיקו", "1 הפסד"]);
+  });
+
+  it("end with the biggest win, none in volleyball, and say when there was no win", () => {
+    const biggest_win = { score: { maccabi: 5, opponent: 0 }, played_on: "2023-02-01" };
+    const won = club("הפועל", [1004, 0, 0], { biggest_win });
+    const technical = club("אשדוד", [1, 0, 0]);
+    const winless = club("באזל", [0, 0, 2]);
+    const rows = [won, technical, winless];
+    const factsOf = (sport: "football" | "volleyball") =>
+      opponentsModel(
+        { ...parsePortalAddress({}), sport },
+        { ...LISTS, [sport]: { sport, opponents: rows } },
+        "scoreboard",
+      ).tiles.map((tile) => (tile.fact === null ? null : text(tile.fact)));
+    expect(factsOf("football")).toEqual(["הניצחון הגדול: 5:0 (2023)", "עוד לא ניצחנו", null]);
+    expect(factsOf("volleyball")).toEqual([null, "עוד לא ניצחנו", null]);
+    const lists = { ...LISTS, football: { sport: "football" as const, opponents: rows } };
+    const [first] = opponentsModel(parsePortalAddress({}), lists, "scoreboard").tiles;
+    expect(first?.numbers[0]?.value).toBe("1,004");
+  });
+});
+
+describe("the poster, when the file names it", () => {
+  const posters = (lists: OpponentLists = LISTS) =>
+    opponentsModel(parsePortalAddress({}), lists, "poster");
+
+  it("has the games large, and the wins with their share under the name", () => {
+    const model = posters();
+    expect(model.look).toBe("poster");
+    const [first, winless] = model.tiles;
+    expect(first?.numbers).toEqual([{ value: "238", word: "משחקים" }]);
+    expect(first?.line).toEqual(["100 ניצחונות, ", { ltr: "42%" }]);
+    expect(winless?.line).toEqual(["עוד לא ניצחנו"]);
+    expect(first?.fact).toBeNull();
+  });
+
+  it("leaves a game with no known result out of the share", () => {
+    const lists = {
+      ...LISTS,
+      football: { sport: "football" as const, opponents: [club("א", [1, 0, 1, 2])] },
+    };
+    expect(posters(lists).tiles[0]?.line).toEqual(["ניצחון אחד, ", { ltr: "50%" }]);
+  });
+
+  it("takes the look of the file by itself", () => {
+    expect(opponentsModel(parsePortalAddress({}), LISTS).look).toBe(tileLook("opponents"));
+  });
+});
+
+describe("the list", () => {
   it("come thirty at a time", () => {
     const many = Array.from({ length: 65 }, (_, at) => club(`קבוצה ${at}`, [65 - at, 0, 0]));
     const lists = { ...LISTS, football: { sport: "football" as const, opponents: many } };
     const at = (show: number) => opponentsModel({ ...parsePortalAddress({}), show }, lists);
-    expect(at(30).cards).toHaveLength(30);
+    expect(at(30).tiles).toHaveLength(30);
     expect(at(30).more).toEqual({
       href: "/opponents?show=60#results",
       focusId: many[30]?.id,

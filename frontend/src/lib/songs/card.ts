@@ -1,24 +1,42 @@
-// What a song card says (T50, T51 reuses it): the badges on the picture, and the line under the name.
+// What a song's tile says (T50, T54): its badge, and the line under the name.
 import type { SongRow } from "@/lib/api/types";
-import { SPORT_LABEL } from "@/lib/labels";
+import { paths } from "@/lib/routes";
 import { SONG_KIND_LABEL } from "@/lib/song/model";
+import { dotted, type TileModel, type Words } from "@/lib/tile";
+import { premiereText } from "./words";
 
 export const UNKNOWN_SEASON_LABEL = "עונה לא ידועה";
 
-export type CardFacts = {
-  /** The badges on the picture; an unknown season or organisation has none (owner, 2026-12-25). */
-  season: string | null;
-  sport: string;
-  organisation: string | null;
-  /** The line under the name. */
-  kind: string;
+/** What a filtered list already says of every song. */
+export type Without = Partial<Record<"season" | "organisation", boolean>>;
+
+export type SongTile = TileModel & {
+  /** The still, or null: the treble clef on blue. */
+  picture: string | null;
 };
 
-export function cardFacts(song: SongRow): CardFacts {
+/** The premiere game; with none, the kind and the season (an unknown one is left out). */
+function lineOf({ premiere_game, kind, season }: SongRow, without: Without): Words {
+  if (premiere_game !== null) {
+    const { opponent, score } = premiere_game;
+    return premiereText(opponent, score);
+  }
+  return dotted([
+    [SONG_KIND_LABEL[kind]],
+    ...(without.season || season === null ? [] : [[{ ltr: season.label }]]),
+  ]);
+}
+
+export function songTile(song: SongRow, picture: string | null, without: Without = {}): SongTile {
+  const { id, name, organisation } = song;
   return {
-    season: song.season?.label ?? null,
-    sport: SPORT_LABEL[song.sport],
-    organisation: song.organisation || null,
-    kind: SONG_KIND_LABEL[song.kind],
+    id,
+    name,
+    href: paths.song(id),
+    badges: !without.organisation && organisation ? [organisation] : [],
+    line: lineOf(song, without),
+    numbers: [],
+    fact: null,
+    picture,
   };
 }

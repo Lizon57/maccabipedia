@@ -2,6 +2,7 @@
 import type { Sport } from "../api/types";
 import { formatNumber } from "../format";
 import { gamesText, SPORT_LABEL } from "../labels";
+import type { Words } from "../tile";
 
 export const COMPETITIONS_TITLE = "מפעלים";
 export const COMPETITIONS_BANNER_LABEL = "המפעלים של מכבי";
@@ -27,9 +28,17 @@ export function cardWonText(count: number): string {
   return count === 1 ? "זכייה אחת" : `${formatNumber(count)} זכיות`;
 }
 
-export function cardRunnerUpText(count: number): string {
-  return count === 1 ? "סגנות אחת" : `${formatNumber(count)} סגנויות`;
-}
+/** "סגנות אחת", "2 סגנויות": in a sentence. */
+export const cardRunnerUpText = (count: number): string =>
+  count === 1 ? "סגנות אחת" : `${formatNumber(count)} ${runnerUpWord(count)}`;
+export const runnerUpWord = (count: number): string => (count === 1 ? "סגנות" : "סגנויות");
+export const seasonsWord = (count: number): string => (count === 1 ? "עונה" : "עונות");
+
+export const lastWonText = (season: string): Words => ["הזכייה האחרונה: ", { ltr: season }];
+
+/** "הופענו בו 22 עונות, בלי זכייה". */
+export const neverWonText = (seasons: number): string =>
+  `הופענו בו ${seasons === 1 ? "עונה אחת" : `${formatNumber(seasons)} עונות`}, בלי זכייה`;
 
 /** "הכי הרבה זכינו בליגת העל: 26 אליפויות ב־91 עונות." `ב` takes the name's article in. */
 export function mostWonText(

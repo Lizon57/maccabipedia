@@ -133,7 +133,7 @@ def test_the_song_list_answers_with_rows_and_no_words(client: TestClient) -> Non
         "season",
         "organisation",
         "youtube_id",
-        "has_premiere_game",
+        "premiere_game",
         "search",
     }
 

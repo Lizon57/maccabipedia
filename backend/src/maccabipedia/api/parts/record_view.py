@@ -28,7 +28,7 @@ def latest(games: Sequence[Game]) -> Game:
     return max(games, key=lambda game: (game.played_on, game.id))
 
 
-def _best(
+def best(
     games: Sequence[Game], sport: Sport, rank: Callable[[Game, Sport], tuple[int, int] | None]
 ) -> Game | None:
     ranked = [
@@ -68,8 +68,8 @@ def record_view(
             return None if game is None else assemble.game_summary(game, sport, refs)
 
         memory = MemoryGames(
-            biggest_win=shown(_best(official_games, sport, rules.win_rank)),
-            biggest_loss=shown(_best(official_games, sport, rules.loss_rank)),
+            biggest_win=shown(best(official_games, sport, rules.win_rank)),
+            biggest_loss=shown(best(official_games, sport, rules.loss_rank)),
             first=assemble.game_summary(official_games[0], sport, refs),
             last=assemble.game_summary(official_games[-1], sport, refs),
         )

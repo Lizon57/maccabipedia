@@ -143,3 +143,24 @@ describe("contrast", () => {
     expect(ratio("color-bg-surface", "color-bg-surface")).toBe(1);
   });
 });
+
+// The poster tile's veil (T54): its words stand on 85% navy or more, over a picture of any colour.
+it("keeps the words of a poster readable over a white picture", () => {
+  const share =
+    Number(
+      tokens.get("--color-banner-shade-soft")?.match(/var\(--color-bg-inverse\) (\d+)%/)?.[1],
+    ) / 100;
+  const mixed = [1, 3, 5].map((at) =>
+    Math.round(
+      share * Number.parseInt(hex("color-bg-inverse").slice(at, at + 2), 16) + (1 - share) * 255,
+    ),
+  );
+  const ground = `#${mixed.map((part) => part.toString(16).padStart(2, "0")).join("")}`;
+  for (const role of ["color-fg-inverse", "color-fg-inverse-secondary"]) {
+    const [hi, lo] = [luminance(hex(role)), luminance(ground)].sort((a, b) => b - a) as [
+      number,
+      number,
+    ];
+    expect((hi + 0.05) / (lo + 0.05), role).toBeGreaterThanOrEqual(4.5);
+  }
+});

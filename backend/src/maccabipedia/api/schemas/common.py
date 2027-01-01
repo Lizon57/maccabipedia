@@ -148,6 +148,13 @@ class Record(Model):
     )
 
 
+class BiggestWin(Model):
+    """The biggest win of a set of games, by the club page's rule (`view.memory.biggest_win`)."""
+
+    score: Score
+    played_on: date
+
+
 class GamesRow(Model):
     """A thing with games in a portal's list (a club, a venue): its official games and what the
     list is filtered by."""
@@ -168,3 +175,7 @@ class GamesRow(Model):
     first_year: int = Field(description="The year of the first game.")
     last_game: date
     this_season: bool = Field(description="A game in the sport's newest listed season.")
+    biggest_win: BiggestWin | None = Field(
+        description="By margin, then Maccabi's score, then the latest. Null with no win on a "
+        "played score: none at all, or technical results only."
+    )

@@ -49,8 +49,6 @@ def _row(rows: VenueRows) -> VenueRow:
     return VenueRow(
         **dict(base),
         city=place.city,
-        opened=place.opened,
-        seats=place.seats,
         places=[each for each in PLACE_ORDER if each in kinds],
         home_seasons=rows.home_seasons,
         home_games=_home_games(rows),

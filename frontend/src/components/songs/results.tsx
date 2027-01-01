@@ -1,8 +1,8 @@
 import { MoreLink } from "@/components/ui/links/more-link";
 import { SiteLink } from "@/components/ui/links/site-link";
 import { pill } from "@/components/ui/pill";
-import { SongCard } from "@/components/ui/song-card";
-import type { SongRow } from "@/lib/api/types";
+import { PosterTile } from "@/components/ui/tile/poster-tile";
+import { SongGround } from "@/components/ui/tile/song-ground";
 import { cx } from "@/lib/cx";
 import { formatNumber } from "@/lib/format";
 import { paths } from "@/lib/routes";
@@ -11,14 +11,13 @@ import styles from "./results.module.css";
 
 type Props = {
   model: ResultsModel;
-  pictureOf: (song: SongRow) => string | null;
 };
 
 /** The results, instead of the shelves, when anything is filtered: how many, a link to clear, the
  * cards (twenty, then forty more at each press), or the empty answer. It only draws what it is
  * given: how the filter was chosen is not its business. */
-export function Results({ model, pictureOf }: Props) {
-  const { shown, without, more } = model;
+export function Results({ model }: Props) {
+  const { tiles, more } = model;
   return (
     <section id="results" className={styles.results} aria-labelledby="results-title">
       <div className={styles.found}>
@@ -29,7 +28,7 @@ export function Results({ model, pictureOf }: Props) {
           ניקוי הסינון
         </SiteLink>
       </div>
-      {shown.length === 0 ? (
+      {tiles.length === 0 ? (
         <div className={styles.none}>
           <h3 className={styles["none-title"]}>לא מצאנו שיר כזה</h3>
           <p>אפשר לחפש גם לפי המנגינה המקורית או לנקות את הסינון.</p>
@@ -39,10 +38,13 @@ export function Results({ model, pictureOf }: Props) {
         </div>
       ) : (
         <ul className={styles.grid}>
-          {shown.map((song) => (
-            <li key={song.id}>
-              <SongCard song={song} picture={pictureOf(song)} id={cardId(song)} without={without} />
-            </li>
+          {tiles.map((tile) => (
+            <PosterTile
+              key={tile.id}
+              id={cardId(tile)}
+              tile={tile}
+              ground={<SongGround picture={tile.picture} />}
+            />
           ))}
         </ul>
       )}

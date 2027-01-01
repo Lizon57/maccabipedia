@@ -27,6 +27,7 @@ A new dependency always gets one (`stack.md`). Otherwise it is one line where th
 | D217 | **A long league's games still come in one answer** (T134, owner, 2026-12-31), over D208's 30 KB line: football 54 KB gzipped, basketball 47, on a press | One behaviour for "הצג הכל" on every page | A link to the game search instead: a second mode in two shared blocks, and the search splits neutral and radius games |
 | D218 | **The speed check runs at the health review only, and an unsteady test holds no task** (T178, owner, 2026-12-31): GitHub tries a failed browser test twice and lists it | 3 minutes a gate; most red runs were the tests' own fault. Cost: a slow page is found up to 10 tasks later | The speed check for each new page; fixing every unsteady test when first seen |
 | D219 | **A count opens its games in the game search, on every page** (T71, owner, 2027-01-01), the season and opponent pages too, which hold all their games | One behaviour everywhere, and the reader can go on filtering there | Filtering the page's own list: a result filter to build on each page; no sign on the number (a phone has no hover) |
+| D220 | **Two looks of a list tile, each portal's set by `tile` in `page-features.json`** (T54, owner, 2027-01-01): a white scoreboard for opponents, venues and competitions, posters only for songs; no biggest win in volleyball; no branch badge on songs for now | A look changes by one word of data | One look everywhere (design C of 2026-12-31); three other looks shown |
 
 ## Open
 

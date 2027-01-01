@@ -5,7 +5,8 @@ from collections.abc import Iterable, Sequence
 
 from maccabipedia.api.parts import assemble
 from maccabipedia.api.parts.facts import SportFacts
-from maccabipedia.api.schemas.common import GamesRow
+from maccabipedia.api.parts.record_view import best
+from maccabipedia.api.schemas.common import BiggestWin, GamesRow
 from maccabipedia.domain import rules
 from maccabipedia.domain.enums import CompetitionKind
 from maccabipedia.domain.models import Game
@@ -25,6 +26,7 @@ def games_row(
     refs = facts.refs
     kinds = {rules.competition_kind(refs.competitions[game.competition_id]) for game in games}
     seasons = {game.season_id for game in games}
+    won = best(games, facts.sport, rules.win_rank)
     return GamesRow(
         id=row_id,
         name=name,
@@ -36,4 +38,11 @@ def games_row(
         first_year=games[0].played_on.year,
         last_game=games[-1].played_on,
         this_season=bool(facts.seasons) and facts.seasons[-1].id in seasons,
+        biggest_win=None if won is None else _biggest(won, facts),
     )
+
+
+def _biggest(game: Game, facts: SportFacts) -> BiggestWin:
+    summary = assemble.game_summary(game, facts.sport, facts.refs)
+    assert summary.score is not None  # a ranked win has a shown score
+    return BiggestWin(score=summary.score, played_on=game.played_on)

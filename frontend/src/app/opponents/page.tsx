@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PortalView } from "@/components/ui/portal/portal-view";
+import { Stripes } from "@/components/ui/tile/stripes";
 import { getOpponents } from "@/lib/api/client";
 import { OPPONENTS_WORDS } from "@/lib/labels";
 import { opponentsModel } from "@/lib/opponents/model";
@@ -19,5 +20,10 @@ export default async function OpponentsRoute(props: PageProps<"/opponents">) {
     getOpponents("basketball"),
     getOpponents("volleyball"),
   ]);
-  return <PortalView model={opponentsModel(filters, { football, basketball, volleyball })} />;
+  return (
+    <PortalView
+      model={opponentsModel(filters, { football, basketball, volleyball })}
+      groundOf={() => <Stripes />}
+    />
+  );
 }

@@ -19,8 +19,7 @@ test("the homes over every place of the branch, with what is known of each", asy
   await expect(tiles.last()).toContainText("משחק בית אחד");
   await expect(names(page)).toHaveCount(7);
   const card = page.locator("#filter-results li:has(h3)").first();
-  await expect(card).toContainText("תל אביב-יפו · ");
-  await expect(card).toContainText("נפתח ב־1932 · 29,400 מקומות");
+  await expect(card).toContainText(/\d\s*משחקים/);
   // every card and home tile leads to the place's page
   const links = page.locator('#filter-results h3 a[href^="/football/venues/"]');
   await expect(links).toHaveCount(7);

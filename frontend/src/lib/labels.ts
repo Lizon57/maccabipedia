@@ -867,6 +867,17 @@ export const PORTAL_SORT_LABEL = {
 } as const;
 export const PORTAL_NONE_TEXT = "נסו שם אחר, או הסירו חלק מהסינון.";
 
+// ---- The portals' tiles (T54) ----
+
+/** The words under a tile's numbers: "ניצחונות", "ניצחון" for one. */
+export const tileWinsWord = (count: number): string => (count === 1 ? "ניצחון" : "ניצחונות");
+export const TILE_DRAWS_WORD = "תיקו";
+export const tileLossesWord = (count: number): string => (count === 1 ? "הפסד" : "הפסדים");
+/** The word under a number of titles won. */
+export const wonWord = (count: number): string => (count === 1 ? "זכייה" : "זכיות");
+export const NEVER_WON_TEXT = "עוד לא ניצחנו";
+export const BIGGEST_WIN_PREFIX = "הניצחון הגדול: ";
+
 /** What one portal calls its things. */
 export type PortalWords = {
   title: string;

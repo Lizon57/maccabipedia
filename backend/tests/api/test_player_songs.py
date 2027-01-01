@@ -44,7 +44,7 @@ def index(
         Entry("player", (F,), one.id, None, one.name, frozenset({match_key(one.name)}), one.name)
         for one in people
     )
-    return SongIndex(rows, Links(rows, {}, names))
+    return SongIndex(rows, Links(rows, {}, names), {})
 
 
 def ids(found: list[Song]) -> list[int]:

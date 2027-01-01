@@ -11,8 +11,6 @@ class VenueRow(GamesRow):
     """A place in the list, under its one shown name. Official games of this sport only."""
 
     city: str | None
-    opened: int | None = Field(description="The year it opened.")
-    seats: int | None
     places: list[PlaceName] = Field(
         description="What Maccabi played there: home, away, neutral games, in this order; empty "
         "when no game says."

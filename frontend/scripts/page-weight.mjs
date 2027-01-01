@@ -45,6 +45,8 @@ export const ALLOWED_KB = {
   player: 188,
   players: 198,
   playersLeaders: 198,
+  // T54: the songs' poster tile shares its styles with the three portals.
+  songs: 192,
 };
 
 const LIMITS = { jump: JUMP_KB, caps: CAP_KB, allowed: ALLOWED_KB };

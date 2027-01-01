@@ -4,7 +4,7 @@ Candidates outside the open list of `roadmap.md`, in order: the first return whe
 
 1. **T165 Advanced game search (חיפוש משחקים מתקדם)** (product, should, L): many more filters than T13's ten, on a page or a screen of its own, so the simple one stays calm: exact dates and weekday, goals for and against, technical results, their coach, country, referee, crowd, up to two players and what they did in the game, kits, and games with a video or items (the wiki's form has most). The owner picks which (2026-12-30).
 2. **T111 Richer banners on the trophy pages (באנרים עשירים לעמודי התארים)** (product, should, S): more detailed banners on the titles portal and the three cabinets. Waits for the owner's texts and pictures.
-3. **T69 Collectible item pages (עמודי הפריטים)** (product, should, M): what a tile opens, for 100+ items; mockups first. After T54, T53 and the rights answer (T34, D27).
+3. **T69 Collectible item pages (עמודי הפריטים)** (product, should, M): what a tile opens, for 100+ items; mockups first. After T53 and the rights answer (T34, D27).
 4. **T34 Coach and team photos** (product, should, M): on the season page; first settles the rights (D27).
 5. **T136 Postgres store** (tech, should, L): along `docs/planning/schema/`, passing the store contract tests (D65, D134); waits until something needs it (D101).
 6. **T14 Old wiki URL resolver (`/api/resolve`)** (tech, should, S): a wiki page title to the new URL, for one 301 per old page (D16); near launch.

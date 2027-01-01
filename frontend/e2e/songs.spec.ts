@@ -12,9 +12,8 @@ async function pick(page: Page, label: string, option: string): Promise<void> {
   await list(page, label).click();
   await page.getByRole("dialog", { name: label }).getByRole("link", { name: option }).click();
 }
-const cards = (page: Page) => page.locator("#results ul a");
+const cards = (page: Page) => page.locator("#results ul > li");
 const found = (page: Page) => page.locator("#results-title");
-const SONG_LINK = 'main a[href^="/songs/"]';
 
 test.describe("the portal", () => {
   test("shows the shelves when nothing is chosen, each card one link to a song", async ({
@@ -89,22 +88,24 @@ test.describe("the portal", () => {
     await expect(box.locator(":focus")).toHaveText("יציע 0");
   });
 
-  test("a list of one season, branch or organisation has no badge that says it; the others stay", async ({
+  test("a list of one season or organisation does not say it on every tile; the others stay", async ({
     page,
   }) => {
-    const badge = (text: string) => cards(page).getByText(text, { exact: true });
+    const badge = cards(page).getByText(ORG, { exact: true });
+    const season = cards(page).filter({ hasText: "· 1976/77" });
     await open(page, "/songs?kind=stands");
-    for (const text of ["1976/77", "כדורגל", ORG]) await expect(badge(text).first()).toBeVisible();
+    await expect(badge.first()).toBeVisible();
+    await expect(season.first()).toBeVisible();
+    // no badge names the branch (the owner, 2027-01-01)
+    await expect(cards(page).getByText("כדורגל", { exact: true })).toHaveCount(0);
 
-    for (const [query, gone, kept] of [
-      ["season=1976-77", "1976/77", "כדורגל"],
-      ["sport=football", "כדורגל", "1976/77"],
-      [`org=${encodeURIComponent(ORG)}`, ORG, "כדורגל"],
-    ] as const) {
-      await open(page, `/songs?${query}`);
-      await expect(badge(kept).first(), query).toBeVisible();
-      await expect(badge(gone), query).toHaveCount(0);
-    }
+    await open(page, "/songs?season=1976-77");
+    await expect(badge.first()).toBeVisible();
+    await expect(season).toHaveCount(0);
+
+    await open(page, `/songs?org=${encodeURIComponent(ORG)}`);
+    await expect(season.first()).toBeVisible();
+    await expect(badge).toHaveCount(0);
   });
 
   test("the lists, the search and the address work together, and Back undoes a choice", async ({
@@ -286,7 +287,7 @@ test.describe("the portal", () => {
     await page.getByRole("link", { name: "עוד שירים (3)" }).click();
     await expect(cards(page)).toHaveCount(23);
     await expect(page.getByRole("link", { name: /עוד שירים/ })).toHaveCount(0);
-    await expect(cards(page).nth(20)).toBeFocused();
+    await expect(cards(page).nth(20).locator("h3")).toBeFocused();
   });
 
   test("an empty result says so, and clears; a bad value is ignored, not a 404", async ({
@@ -485,7 +486,7 @@ test.describe("the tile row", () => {
         const link = [...(bar?.querySelectorAll("a") ?? [])].find((a) =>
           a.textContent?.includes("כל השירים"),
         );
-        const cards = [...(bar?.querySelectorAll("li a") ?? [])].map(rect);
+        const cards = [...(bar?.querySelectorAll("li:has(h3)") ?? [])].map(rect);
         return { arrows, others: [...(link ? [rect(link)] : []), ...cards] };
       }, LONG);
       expect(boxes.arrows).toHaveLength(2);
@@ -498,7 +499,7 @@ test.describe("the tile row", () => {
         expect(meet(one, other) || meet(two, other), `${width}`).toBe(false);
     }
     // the first card's start edge, at mid height, is the card
-    const first = rowOf(page, LONG).locator("li a").first();
+    const first = rowOf(page, LONG).locator("li").first();
     const box = await first.boundingBox();
     if (box === null) throw new Error("the first card has a box");
     await first.click({ position: { x: box.width - 3, y: box.height / 2 } });
@@ -590,9 +591,10 @@ test.describe("what the page asks for", () => {
   test("a card without a picture shows the clef, never a broken picture", async ({ page }) => {
     await open(page, "/songs");
     expect(await page.locator("main img[src*='stills']").count()).toBe(0);
-    // A song with no picture draws the clef (an svg) on its card, not an empty image.
-    await expect(page.locator(SONG_LINK).locator("svg").first()).toBeVisible();
-    expect(await page.locator(SONG_LINK).locator("img").count()).toBe(0);
+    // A song with no picture draws the clef (an svg) on its tile, not an empty image.
+    const tiles = page.locator("main li", { has: page.locator('h3 a[href^="/songs/"]') });
+    await expect(tiles.first().locator("svg")).toBeVisible();
+    expect(await tiles.locator("img").count()).toBe(0);
   });
 });
 

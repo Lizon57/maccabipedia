@@ -1,0 +1,113 @@
+/* The poster tile (T54): a square, the ground behind, navy under the words. The number and the words
+   share one grid, so they are in the flow: a long name makes the tile taller. The ground the page
+   gives places itself (`position: absolute`), and the two paint over it. */
+.tile {
+  --name-link-color: currentcolor;
+
+  composes: card frame-inside from "../press.module.css";
+  position: relative; /* the link covers it */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  align-self: stretch; /* as tall as a longer neighbour */
+  aspect-ratio: 1;
+  min-inline-size: 0;
+  overflow: clip; /* not hidden, which would stop the words making it taller */
+  border-radius: var(--radius-md);
+  background: var(--color-bg-inverse);
+  color: var(--color-fg-inverse);
+}
+
+/* The ring inside, as a shelf's row would cut it, and on a layer of its own over the words. */
+.tile:has(:focus-visible)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-raised);
+  border-radius: inherit;
+  outline: var(--focus-outline);
+  outline-offset: -3px;
+  box-shadow: var(--focus-ring-inset);
+  pointer-events: none;
+  border: 0; /* this is the mouse's frame too (`frame-inside`), hidden until asked for */
+  opacity: 1;
+}
+
+.head,
+.words {
+  z-index: var(--z-raised); /* a grid item: over the ground, and no box for the link to cover */
+  grid-column: 1;
+}
+
+.head {
+  display: flex;
+  grid-row: 1;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  align-content: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3) 0;
+}
+
+.big {
+  margin: 0;
+  line-height: var(--line-tight);
+}
+
+.big b {
+  display: block;
+  color: var(--color-fg-inverse-accent);
+  font-size: var(--text-number-m);
+  font-variant-numeric: tabular-nums;
+}
+
+.big span {
+  font-weight: var(--weight-strong);
+}
+
+.badge {
+  padding: 1px var(--space-2); /* px-ok: optical, a badge */
+  border-radius: var(--radius-xs);
+  background: var(--color-bg-inverse);
+  font-size: var(--text-small);
+  font-weight: var(--weight-strong);
+}
+
+/* The veil is the words' own box, so it is as tall as they are: 85% navy from their first line, over
+   4.5:1 on a white picture. */
+.words {
+  grid-row: 3;
+  padding: var(--space-6) var(--space-3) var(--space-3);
+  background: linear-gradient(
+    var(--color-banner-clear),
+    var(--color-banner-shade-soft) var(--space-6),
+    var(--color-banner-shade)
+  );
+}
+
+.name {
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
+  line-height: var(--line-tight);
+  overflow-wrap: anywhere;
+}
+
+.name:focus,
+.name a:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.line {
+  margin: var(--space-1) 0 0;
+  color: var(--color-fg-inverse-secondary);
+  font-size: var(--text-small);
+  line-height: var(--line-normal);
+}
+
+@media (min-width: 48rem) {
+  .big b {
+    font-size: var(--text-number-l);
+  }
+}

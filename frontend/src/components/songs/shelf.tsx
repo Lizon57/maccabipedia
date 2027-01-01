@@ -1,22 +1,22 @@
 import { SiteLink } from "@/components/ui/links/site-link";
 import { SectionCard } from "@/components/ui/section-card";
-import { SongCard } from "@/components/ui/song-card";
+import { PosterTile } from "@/components/ui/tile/poster-tile";
+import { SongGround } from "@/components/ui/tile/song-ground";
 import { TileRow, TileRowArrows, TileRowScope } from "@/components/ui/tile-row";
-import type { SongRow } from "@/lib/api/types";
 import { formatNumber } from "@/lib/format";
 import { paths } from "@/lib/routes";
-import { type ShelfModel, shelfId } from "@/lib/songs/shelves";
+import type { ShelfViewModel } from "@/lib/songs/model";
+import { shelfId } from "@/lib/songs/shelves";
 import styles from "./shelf.module.css";
 
 type Props = {
-  shelf: ShelfModel;
-  pictureOf: (song: SongRow) => string | null;
+  shelf: ShelfViewModel;
 };
 
 /** One shelf of the portal: a blue bar with its name, "כל השירים (N)" and the row's two arrows,
- * then up to ten cards in a tile row (arrows, swipe). It links to an address and knows nothing of
+ * then up to ten tiles in a tile row (arrows, swipe). It links to an address and knows nothing of
  * the filter box. */
-export function ShelfView({ shelf, pictureOf }: Props) {
+export function ShelfView({ shelf }: Props) {
   const all = shelf.all;
   return (
     <TileRowScope>
@@ -36,10 +36,12 @@ export function ShelfView({ shelf, pictureOf }: Props) {
       >
         <div className={styles.shelf}>
           <TileRow label={shelf.title}>
-            {shelf.songs.map((song) => (
-              <li key={song.id}>
-                <SongCard song={song} picture={pictureOf(song)} />
-              </li>
+            {shelf.tiles.map((tile) => (
+              <PosterTile
+                key={tile.id}
+                tile={tile}
+                ground={<SongGround picture={tile.picture} />}
+              />
             ))}
           </TileRow>
         </div>

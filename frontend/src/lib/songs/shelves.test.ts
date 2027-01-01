@@ -38,7 +38,11 @@ describe("buildShelves", () => {
     ...many(20, 200, { season: "2025/26", kind: "stands" }),
     ...many(3, 300, { season: "2025/26", kind: "player" }),
     ...many(2, 310, { season: "2024/25", kind: "player" }),
-    ...many(2, 400, { season: "2024/25", kind: "championship", has_premiere_game: true }),
+    ...many(2, 400, {
+      season: "2024/25",
+      kind: "championship",
+      premiere_game: { opponent: "הפועל", score: null },
+    }),
     ...many(1, 500, { season: null, kind: "studio" }),
   ];
 

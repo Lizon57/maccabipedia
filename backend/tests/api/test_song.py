@@ -239,8 +239,28 @@ def test_the_counts_by_sport_kind_and_season_are_the_samples(
         "1950/51": 1,
         None: 6,
     }
-    assert sum(row.has_premiere_game for row in rows) == 2  # 900001 and 900006
+    assert sum(row.premiere_game is not None for row in rows) == 2  # 900001 and 900006
     assert sum(row.organisation is not None for row in rows) == 4  # the four of ORGANISATION
+
+
+def test_a_row_has_its_premiere_games_opponent_and_score_when_we_hold_the_game(
+    sample_store: Store, listed: tuple[list[SongRow], dict[int, SongRow]]
+) -> None:
+    _, by_page = listed
+    for page_id, held in ((900001, True), (900006, False)):
+        premiere = by_page[page_id].premiere_game
+        song_page = sample_store.song(by_page[page_id].id)
+        assert premiere is not None and song_page is not None
+        assert song_page.premiere_game is not None
+        assert premiere.opponent == song_page.premiere_game.opponent
+        game_id = song_page.premiere_game.id
+        assert (game_id is not None) == held
+        if game_id is None:
+            assert premiere.score is None
+        else:
+            game = sample_store.game(by_page[page_id].sport, game_id)
+            assert game is not None and premiere.score == game.score
+    assert by_page[900002].premiere_game is None
 
 
 def test_a_row_has_the_first_videos_youtube_id_or_none(

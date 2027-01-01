@@ -704,6 +704,18 @@ export interface components {
             partial: boolean;
             game: components["schemas"]["GameSummary"];
         };
+        /**
+         * BiggestWin
+         * @description The biggest win of a set of games, by the club page's rule (`view.memory.biggest_win`).
+         */
+        BiggestWin: {
+            score: components["schemas"]["Score"];
+            /**
+             * Played On
+             * Format: date
+             */
+            played_on: string;
+        };
         /** Boxscore */
         Boxscore: {
             /**
@@ -1136,6 +1148,8 @@ export interface components {
             runner_up: number;
             first_season: components["schemas"]["SeasonRef"];
             last_season: components["schemas"]["SeasonRef"];
+            /** @description The newest season with a title; null when none. */
+            last_won: components["schemas"]["SeasonRef"] | null;
         };
         /**
          * CompetitionSeason
@@ -1867,6 +1881,8 @@ export interface components {
              * @description A game in the sport's newest listed season.
              */
             this_season: boolean;
+            /** @description By margin, then Maccabi's score, then the latest. Null with no win on a played score: none at all, or technical results only. */
+            biggest_win: components["schemas"]["BiggestWin"] | null;
         };
         /** OpponentTotals */
         OpponentTotals: {
@@ -2874,6 +2890,16 @@ export interface components {
             /** Other Songs */
             other_songs: components["schemas"]["SongRef"][];
         };
+        /**
+         * SongPremiere
+         * @description The premiere game of a list row.
+         */
+        SongPremiere: {
+            /** Opponent */
+            opponent: string;
+            /** @description The shown score, Maccabi's first; null when we hold no page of the game or no score of it. */
+            score: components["schemas"]["Score"] | null;
+        };
         /** SongPremiereGame */
         SongPremiereGame: {
             /** Opponent */
@@ -2924,8 +2950,7 @@ export interface components {
              * @description The first video's ID, when it is a YouTube one.
              */
             youtube_id: string | null;
-            /** Has Premiere Game */
-            has_premiere_game: boolean;
+            premiere_game: components["schemas"]["SongPremiere"] | null;
             /**
              * Search
              * @description `match_key` of the names, the original tune and its performer, joined.
@@ -3495,15 +3520,10 @@ export interface components {
              * @description A game in the sport's newest listed season.
              */
             this_season: boolean;
+            /** @description By margin, then Maccabi's score, then the latest. Null with no win on a played score: none at all, or technical results only. */
+            biggest_win: components["schemas"]["BiggestWin"] | null;
             /** City */
             city: string | null;
-            /**
-             * Opened
-             * @description The year it opened.
-             */
-            opened: number | null;
-            /** Seats */
-            seats: number | null;
             /**
              * Places
              * @description What Maccabi played there: home, away, neutral games, in this order; empty when no game says.
@@ -4554,4 +4574,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "644a29f97e1c069c258050a3584d9e95dfa09c44a1c617aee0abbfe9d5ce9a2b";
+export const OPENAPI_SHA256 = "ebe6daa77edbf40307a86b02efb23087c5d6734d9b992448c76dceb4eb869b2e";

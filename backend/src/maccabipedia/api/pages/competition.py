@@ -112,6 +112,7 @@ def _other_names(rows: CompetitionRows, shown: str) -> list[str]:
 def _row(rows: CompetitionRows) -> CompetitionRow:
     newest = _newest(rows)
     seasons = _seasons(rows)
+    titled = {entry.season_id for entry in rows.entries if shelf.is_won(entry.result)}
     return CompetitionRow(
         id=rows.group_id,
         name=newest.name,
@@ -123,6 +124,7 @@ def _row(rows: CompetitionRows) -> CompetitionRow:
         runner_up=_runner_up(rows),
         first_season=seasons[-1].season,
         last_season=seasons[0].season,
+        last_won=next((each.season for each in seasons if each.season.id in titled), None),
     )
 
 

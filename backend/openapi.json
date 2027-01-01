@@ -2384,6 +2384,26 @@
         "title": "BestGame",
         "description": "The game with the most of one stat; the earliest of equals."
       },
+      "BiggestWin": {
+        "properties": {
+          "score": {
+            "$ref": "#/components/schemas/Score"
+          },
+          "played_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Played On"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "score",
+          "played_on"
+        ],
+        "title": "BiggestWin",
+        "description": "The biggest win of a set of games, by the club page's rule (`view.memory.biggest_win`)."
+      },
       "Boxscore": {
         "properties": {
           "sides": {
@@ -3344,6 +3364,17 @@
           },
           "last_season": {
             "$ref": "#/components/schemas/SeasonRef"
+          },
+          "last_won": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SeasonRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The newest season with a title; null when none."
           }
         },
         "additionalProperties": false,
@@ -3358,7 +3389,8 @@
           "won",
           "runner_up",
           "first_season",
-          "last_season"
+          "last_season",
+          "last_won"
         ],
         "title": "CompetitionRow",
         "description": "A competition in the list. Official games only."
@@ -5265,6 +5297,17 @@
             "type": "boolean",
             "title": "This Season",
             "description": "A game in the sport's newest listed season."
+          },
+          "biggest_win": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BiggestWin"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "By margin, then Maccabi's score, then the latest. Null with no win on a played score: none at all, or technical results only."
           }
         },
         "additionalProperties": false,
@@ -5279,7 +5322,8 @@
           "decades",
           "first_year",
           "last_game",
-          "this_season"
+          "this_season",
+          "biggest_win"
         ],
         "title": "OpponentRow",
         "description": "A club in the list: its page's numbers and what the list is filtered by. Official games;\n`GET /api/sports/{sport}/opponents/{id}` answers for its `id`."
@@ -7726,6 +7770,33 @@
         ],
         "title": "SongPlayer"
       },
+      "SongPremiere": {
+        "properties": {
+          "opponent": {
+            "type": "string",
+            "title": "Opponent"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Score"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The shown score, Maccabi's first; null when we hold no page of the game or no score of it."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "opponent",
+          "score"
+        ],
+        "title": "SongPremiere",
+        "description": "The premiere game of a list row."
+      },
       "SongPremiereGame": {
         "properties": {
           "opponent": {
@@ -7840,9 +7911,15 @@
             "title": "Youtube Id",
             "description": "The first video's ID, when it is a YouTube one."
           },
-          "has_premiere_game": {
-            "type": "boolean",
-            "title": "Has Premiere Game"
+          "premiere_game": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SongPremiere"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "search": {
             "type": "string",
@@ -7860,7 +7937,7 @@
           "season",
           "organisation",
           "youtube_id",
-          "has_premiere_game",
+          "premiere_game",
           "search"
         ],
         "title": "SongRow",
@@ -9124,6 +9201,17 @@
             "title": "This Season",
             "description": "A game in the sport's newest listed season."
           },
+          "biggest_win": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BiggestWin"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "By margin, then Maccabi's score, then the latest. Null with no win on a played score: none at all, or technical results only."
+          },
           "city": {
             "anyOf": [
               {
@@ -9134,29 +9222,6 @@
               }
             ],
             "title": "City"
-          },
-          "opened": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Opened",
-            "description": "The year it opened."
-          },
-          "seats": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Seats"
           },
           "places": {
             "items": {
@@ -9195,9 +9260,8 @@
           "first_year",
           "last_game",
           "this_season",
+          "biggest_win",
           "city",
-          "opened",
-          "seats",
           "places",
           "home_seasons",
           "home_games"

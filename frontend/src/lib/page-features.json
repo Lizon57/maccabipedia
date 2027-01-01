@@ -1,8 +1,12 @@
 {
-  "season": { "toc": { "on": true, "from": { "phone": 3, "computer": 3 } } },
-  "opponent": { "toc": { "on": true, "from": { "phone": 3, "computer": 3 } } },
-  "venue": { "toc": { "on": true, "from": { "phone": 3, "computer": 3 } } },
-  "competition": { "toc": { "on": true, "from": { "phone": 3, "computer": 3 } } },
-  "cabinet": { "toc": { "on": true, "from": { "phone": 3, "computer": 3 } } },
-  "songs": { "toc": { "on": true, "from": { "phone": 3, "computer": 3 } } }
+  "$schema": "./page-features.schema.json",
+  "season": { "contents": { "phone": 3, "computer": 3 } },
+  "opponent": { "contents": { "phone": 3, "computer": 3 } },
+  "venue": { "contents": { "phone": 3, "computer": 3 } },
+  "competition": { "contents": { "phone": 3, "computer": 3 } },
+  "cabinet": { "contents": { "phone": 3, "computer": 3 } },
+  "songs": { "contents": { "phone": 3, "computer": 3 }, "tile": "poster" },
+  "opponents": { "tile": "scoreboard" },
+  "venues": { "tile": "scoreboard" },
+  "competitions": { "tile": "scoreboard" }
 }

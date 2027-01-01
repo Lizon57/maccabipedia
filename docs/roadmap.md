@@ -4,9 +4,9 @@
 
 - **Priority:** 1 = next, agreed by the tech lead and product manager. **Owner:** product or tech. **Need:** must / should / nice. **Effort:** S (a day) / M (a few days) / L (a week+).
 - **Parked:** `roadmap-parked.md`, in order; the first return at the next refill.
-- **Health review** every 10 finished tasks (the owner, 2026-12-30). Finished since the last: **1 of 10**. At the next: the minutes a pick again (T178: 60 before, the aim is 48). Last: with T182, 2027-01-01 (its findings: T188, T189, T190 and the notes of T136 and T183; the lines of `tasks/slowed.md` it read are moved to `tasks/done/`). The whole-repo review of 2026-12-28: `docs/reviews/2026-12-28/` (not in git).
+- **Health review** every 10 finished tasks (the owner, 2026-12-30). Finished since the last: **3 of 10**. At the next: the minutes a pick again (T178: 60 before, the aim is 48). Last: with T182, 2027-01-01 (its findings: T188, T189, T190 and the notes of T136 and T183; the lines of `tasks/slowed.md` it read are moved to `tasks/done/`). The whole-repo review of 2026-12-28: `docs/reviews/2026-12-28/` (not in git).
   - Left open and dropped, to revisit: `roadmap/dropped.md`; the owner's no: `roadmap/declined.md`.
-- **Wide review** every 25 finished tasks (about 2 days), one of ten subjects (`wide-review` skill, T153). Finished since the last: **1 of 25** (T188). Done this round: 1 (speed, 2027-01-01), 2 (header and menu, 2026-12-30; one picked: T154), 3 (how we work, 2026-12-31, asked for by the owner; all picked: T167). Next: 4, a reader's questions.
+- **Wide review** every 25 finished tasks (about 2 days), one of ten subjects (`wide-review` skill, T153). Finished since the last: **3 of 25** (T188, T191, T54). Done this round: 1 (speed, 2027-01-01), 2 (header and menu, 2026-12-30; one picked: T154), 3 (how we work, 2026-12-31, asked for by the owner; all picked: T167). Next: 4, a reader's questions.
 - **Open owner decisions:** O3, is the API public (if not, let through only the paths our pages ask for: today the full leaders lists, opponents' and players'); with T67.
 
 ## Open
@@ -26,17 +26,14 @@
 | 11 | T40 | **Media icons on the match cards (אייקוני מדיה).** An icon for each kind of item we hold (posters, tickets, programmes, scarves); the owner first confirms version 1 without links, at T89's questions. | product | should | M | open |
 | 12 | T105 | **Real footnotes (הערות מהוויקי).** The wiki's own `<ref>`s in place of the sample notes on season, player and game pages. First: count them; with few, removing the samples may be the task. | product | should | M | open |
 | 13 | T28 | **People: names, renames and the cross-sport merge.** Several names join by wiki page, a person in two sports gets one ID (D36). | tech | should | S | open |
-| 14 | T54 | **Richer tiles (כרטיסים עשירים).** Richer variants of the song tile for the other portals; mockups first. | product | should | M | open: design C chosen |
-| 15 | T67 | **Test site on a server (staging).** On its server (D18, D24), behind a login, updated from `main`. | tech | should | M | waits: Hetzner, Cloudflare accounts |
-| 16 | T83 | **Found a mistake? (מצאתם טעות?).** A link at every page's foot to the wiki's contact form, naming the page. | product | should | S | after T67 |
-| 17 | T63 | **Site usage and errors report (דוח שימוש ותקלות).** A private dashboard of pages, searches, clicks, errors; the owner picks which. | product | should | M | after T67 |
+| 14 | T67 | **Test site on a server (staging).** On its server (D18, D24), behind a login, updated from `main`. | tech | should | M | waits: Hetzner, Cloudflare accounts |
+| 15 | T83 | **Found a mistake? (מצאתם טעות?).** A link at every page's foot to the wiki's contact form, naming the page. | product | should | S | after T67 |
+| 16 | T63 | **Site usage and errors report (דוח שימוש ותקלות).** A private dashboard of pages, searches, clicks, errors; the owner picks which. | product | should | M | after T67 |
 
 ## Done
 
 | ID | Task | Done on |
 |---|---|---|
-| T178 | Faster checks: one build in the gate and only the touched pages (40 to 46% less), long test runs on a built site, a second try on GitHub | 2026-12-31 |
-| T176 | One top for the venue, competition and opponent pages; a long score breaks only after the colon on narrow phones | 2026-12-31 |
 | T177 | The speed check measures a late page again after all the others | 2026-12-31 |
 | T179 | The competitions list is checked like every page, on GitHub too | 2026-12-31 |
 | T171 | One who played and coached: a card on each of the two pages leads to the other, with games, years and titles | 2027-01-01 |
@@ -45,5 +42,7 @@
 | T181 | The pictures of all tickets and season cards in our storage, 500 KB at most, each with a small copy; part of `/sync-live-wiki` | 2027-01-01 |
 | T182 | The ticket on the game page: in the left margin of a wide window, else a row after the lineups; room for posters and programmes | 2027-01-01 |
 | T188 | Long lists load photos only within half a screen: half as many at opening on a phone; a game with a ticket in the speed check | 2027-01-01 |
+| T191 | One simple structure for the page settings file: page, feature, value or "off", with a schema the editor reads | 2027-01-01 |
+| T54 | Richer tiles in two looks, each portal's set in the settings file: a white scoreboard for opponents, venues and competitions, posters for songs | 2027-01-01 |
 
 Earlier tasks: git history; each decision row names its task.

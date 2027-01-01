@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { VenueRow } from "../api/types";
+import { tileLook } from "../page-features";
 import type { PortalAddress } from "../portal/address";
 import { parsePortalAddress } from "../portal/filters";
+import type { TileModel } from "../tile";
 import { type VenueLists, venuesModel } from "./model";
 
 let id = 0;
@@ -29,11 +31,10 @@ function place(name: string, wins: number, changes: Partial<VenueRow> = {}): Ven
     last_game: "2025-01-01",
     this_season: false,
     city: null,
-    opened: null,
-    seats: null,
     places: [],
     home_seasons: 0,
     home_games: 0,
+    biggest_win: null,
     ...changes,
   };
 }
@@ -45,8 +46,6 @@ const LISTS: VenueLists = {
       place("בלומפילד", 1064, {
         city: "תל אביב-יפו",
         country: "ישראל",
-        opened: 1962,
-        seats: 29400,
         places: ["home", "away", "neutral"],
         home_seasons: 42,
         home_games: 1012,
@@ -58,8 +57,8 @@ const LISTS: VenueLists = {
         home_seasons: 12,
         home_games: 1,
       }),
-      place("המכביה", 223, { seats: 5000, places: ["home"], home_seasons: 16, home_games: 223 }),
-      place("קרייסקאקי", 3, { city: "פיראוס", country: "יוון", places: ["away"], opened: 1895 }),
+      place("המכביה", 223, { places: ["home"], home_seasons: 16, home_games: 223 }),
+      place("קרייסקאקי", 3, { city: "פיראוס", country: "יוון", places: ["away"] }),
       place("טדי", 1, { city: "ירושלים", places: ["neutral"] }),
     ],
   },
@@ -68,25 +67,37 @@ const LISTS: VenueLists = {
 };
 
 const modelOf = (address: PortalAddress = {}) =>
-  venuesModel({ ...parsePortalAddress({}), ...address }, LISTS);
-const names = (address: PortalAddress) => modelOf(address).cards.map((card) => card.name);
+  venuesModel({ ...parsePortalAddress({}), ...address }, LISTS, "scoreboard");
+const names = (address: PortalAddress) => modelOf(address).tiles.map((tile) => tile.name);
 
-describe("the cards", () => {
-  it("say the city, the country only abroad, and what is known of the place", () => {
-    expect(modelOf().cards.map((card) => [card.place, card.details])).toEqual([
-      ["תל אביב-יפו", "נפתח ב־1962 · 29,400 מקומות"],
-      ["ישראל", null],
-      [null, "5,000 מקומות"],
-      ["פיראוס, יוון", "נפתח ב־1895"],
-      ["ירושלים", null],
+describe("the tiles", () => {
+  const text = (words: TileModel["line"]) =>
+    words.map((part) => (typeof part === "string" ? part : part.ltr)).join("");
+
+  it("say the games, the city, the country only abroad, and the years", () => {
+    expect(modelOf().tiles.map((tile) => text(tile.line))).toEqual([
+      "1,064 משחקים · תל אביב-יפו · 2019–2025",
+      "362 משחקים · ישראל · 2019–2025",
+      "223 משחקים · 2019–2025",
+      "3 משחקים · פיראוס, יוון · 2019–2025",
+      "משחק אחד · ירושלים · 2019–2025",
     ]);
   });
 
+  it("turn into posters when the look says so", () => {
+    const model = venuesModel(parsePortalAddress({}), LISTS, "poster");
+    expect(model.look).toBe("poster");
+    expect(model.tiles[0]?.numbers).toEqual([{ value: "1,064", word: "משחקים" }]);
+    expect(model.tiles[0]?.line).toEqual(["1,064 ניצחונות, ", { ltr: "100%" }]);
+    // with no look named, the file's
+    expect(venuesModel(parsePortalAddress({}), LISTS).look).toBe(tileLook("venues"));
+  });
+
   it("lead to the place's page in the chosen branch, as the home tiles do", () => {
-    const [first] = modelOf().cards;
+    const [first] = modelOf().tiles;
     expect(first?.href).toMatch(/^\/football\/venues\/\d+$/);
     expect(modelOf().homes[0]?.href).toBe(first?.href);
-    expect(modelOf({ sport: "basketball" }).cards[0]?.href).toMatch(/^\/basketball\/venues\//);
+    expect(modelOf({ sport: "basketball" }).tiles[0]?.href).toMatch(/^\/basketball\/venues\//);
   });
 });
 

@@ -1,0 +1,10 @@
+/* A club's poster ground (T54): stripes, no symbol. */
+.stripes {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-border-inverse-soft) 0 16.67%,
+    var(--color-bg-brand) 0 33.34%
+  );
+}

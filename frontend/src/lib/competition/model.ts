@@ -5,7 +5,7 @@ import type { CompetitionPage, CompetitionSeason, CupName, Sport } from "../api/
 import type { CrumbItem } from "../crumbs";
 import { formatNumber, scoreText } from "../format";
 import { gameRow } from "../games-list/rows";
-import { gamesWord, SPORT_LABEL, VENUE_MEMORY_LABEL } from "../labels";
+import { gamesWord, SPORT_LABEL, VENUE_MEMORY_LABEL, wonWord } from "../labels";
 import {
   type Fact,
   oneGameFact,
@@ -16,14 +16,7 @@ import {
 } from "../record-page/model";
 import { links } from "../routes";
 import { COMPETITION_IDS } from "./section-ids";
-import {
-  COMPETITIONS_CRUMB,
-  otherNamesText,
-  runnerUpText,
-  seasonsLine,
-  WON_TEXT,
-  winsWord,
-} from "./words";
+import { COMPETITIONS_CRUMB, otherNamesText, runnerUpText, seasonsLine, WON_TEXT } from "./words";
 
 export type SeasonResult = { key: string; text: string | null; won: boolean };
 
@@ -165,7 +158,7 @@ export function competitionModel(page: CompetitionPage): CompetitionModel {
     ],
     where,
     count: won > 0 ? won : count,
-    word: won > 0 ? winsWord(won) : gamesWord(count),
+    word: won > 0 ? wonWord(won) : gamesWord(count),
     facts:
       won > 0 && count !== 1
         ? [{ label: gamesWord(2), value: formatNumber(count) }, ...facts]

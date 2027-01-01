@@ -1,0 +1,112 @@
+/* The scoreboard tile (T54): white, the first box on yellow (the owner's pick of the colours: to
+   change them, change only the properties here). */
+.tile {
+  --tile-ground: var(--color-bg-surface);
+  --tile-line: var(--color-border);
+  --tile-foot: var(--color-border-accent);
+  --box-top: var(--color-bg-tint);
+  --box-bottom: var(--color-bg-tile-pale);
+  --box-seam: var(--color-bg-surface);
+  --box-line: var(--color-border);
+  --first-ground: var(--color-bg-accent);
+  --first-line: var(--color-border-won-set);
+  --number: var(--color-fg-strong);
+  --hover-edge: var(--tile-foot);
+
+  composes: card frame from "../press.module.css";
+  position: relative; /* the link covers it */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  padding: var(--space-3) var(--card-padding);
+  border: 1px solid var(--tile-line);
+  border-block-end: 4px solid var(--tile-foot);
+  border-radius: var(--radius-md);
+  background: var(--tile-ground);
+}
+
+/* The tile is what is pressed: the outline is round it, not round the word. */
+.tile:has(:focus-visible) {
+  outline: var(--focus-outline-dark);
+  outline-offset: 2px;
+}
+
+.name {
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
+  line-height: var(--line-tight);
+  overflow-wrap: anywhere;
+}
+
+.name:focus,
+.name a:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.line,
+.fact {
+  margin: 0;
+  font-size: var(--text-small);
+}
+
+.line {
+  color: var(--color-fg-muted);
+}
+
+.numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+  margin: var(--space-2) 0 0;
+}
+
+/* A box is never narrower than its number and word: they go to another row instead. */
+.box {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-inline-size: min-content;
+  text-align: center;
+}
+
+.box b {
+  display: grid;
+  place-items: center;
+  min-block-size: 52px; /* px-ok: a drawn size */
+  padding-inline: var(--space-2);
+  border: 1px solid var(--box-line);
+  border-radius: var(--radius-xs);
+  /* two flaps of a scoreboard */
+  background: linear-gradient(
+    var(--box-top) calc(50% - 0.5px),
+    var(--box-seam) calc(50% - 0.5px) calc(50% + 0.5px),
+    var(--box-bottom) calc(50% + 0.5px)
+  );
+  color: var(--number);
+  font-size: var(--text-number-s);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--line-tight);
+}
+
+.box:first-child b {
+  --box-top: var(--first-ground);
+  --box-bottom: var(--first-ground);
+  border-color: var(--first-line);
+}
+
+.box span {
+  margin-block-start: var(--space-1);
+  color: var(--color-fg-muted);
+  font-size: var(--text-small);
+  line-height: var(--line-normal);
+}
+
+/* At the foot, level across a row of tiles. */
+.fact {
+  margin-block-start: auto;
+  padding-block-start: var(--space-1-5);
+  color: var(--color-fg);
+}

@@ -1,0 +1,109 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "What each kind of page has: page, then feature, then its value. \"off\" turns a feature off.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "season",
+    "opponent",
+    "venue",
+    "competition",
+    "cabinet",
+    "songs",
+    "opponents",
+    "venues",
+    "competitions"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "season": {
+      "$ref": "#/definitions/page-with-contents"
+    },
+    "opponent": {
+      "$ref": "#/definitions/page-with-contents"
+    },
+    "venue": {
+      "$ref": "#/definitions/page-with-contents"
+    },
+    "competition": {
+      "$ref": "#/definitions/page-with-contents"
+    },
+    "cabinet": {
+      "$ref": "#/definitions/page-with-contents"
+    },
+    "songs": {
+      "$ref": "#/definitions/songs-portal"
+    },
+    "opponents": {
+      "$ref": "#/definitions/portal"
+    },
+    "venues": {
+      "$ref": "#/definitions/portal"
+    },
+    "competitions": {
+      "$ref": "#/definitions/portal"
+    }
+  },
+  "definitions": {
+    "page-with-contents": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contents"],
+      "properties": {
+        "contents": {
+          "$ref": "#/definitions/contents"
+        }
+      }
+    },
+    "portal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tile"],
+      "properties": {
+        "tile": {
+          "description": "The look of the portal's tiles.",
+          "enum": ["scoreboard", "poster"]
+        }
+      }
+    },
+    "songs-portal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contents", "tile"],
+      "properties": {
+        "contents": {
+          "$ref": "#/definitions/contents"
+        },
+        "tile": {
+          "description": "Songs have no numbers, so only the poster.",
+          "const": "poster"
+        }
+      }
+    },
+    "contents": {
+      "description": "The contents list: the least titles a page needs to show it, on a phone and on a computer, or \"off\".",
+      "oneOf": [
+        {
+          "const": "off"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["phone", "computer"],
+          "properties": {
+            "phone": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "computer": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      ]
+    }
+  }
+}

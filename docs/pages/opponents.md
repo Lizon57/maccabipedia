@@ -1,11 +1,25 @@
 # Opponents portal: `/opponents` (T58)
 
-The reader sees a banner (a slide a branch, the open one first), the `<h1>`, the three branches and every club with a page (`opponent.md`) as a card: its record and a link. A column of search and filters stands beside the cards and stays on screen; on a narrow screen it is one row, and the filters open in a sheet from the foot. The menu's "יריבות" and its balls open it (the wiki has no such item), and so does the opponent page's crumb.
+The reader sees a banner (a slide a branch, the open one first), the `<h1>`, the three branches and every club with a page (`opponent.md`) as a tile: its record and a link. A column of search and filters stands beside the tiles and stays on screen; on a narrow screen it is one row, and the filters open in a sheet from the foot. The menu's "יריבות" and its balls open it (the wiki has no such item), and so does the opponent page's crumb.
 
 ## Owner's choices (2026-12-29)
 
-- Design 3 of five, cards with a filter panel; the regular sliding banner; filters that stay on screen
+- Design 3 of five, cards (since T54: tiles) with a filter panel; the regular sliding banner; filters that stay on screen
 - **It is the standard for later portals** (the first: `venues.md`). Which filters each list shows is T144.
+
+## Tiles, on every portal (T54)
+
+Two looks, each portal's chosen by `tile` in `page-features.json` (D220): the **scoreboard** (white, numbers in boxes, the first on yellow, one fact) and the **poster** (a square over a drawing or picture, one large number). Code: `components/ui/tile/`; each page's model fills one `TileModel` (`lib/tile.ts`).
+
+| Portal | Scoreboard: boxes; fact | Poster: ground; number, line |
+|---|---|---|
+| Opponents, venues | wins, draws, losses; the biggest win | stripes; games, wins and their share |
+| Competitions | `competitions.md` | its cup; titles (never won: games), the last title |
+| Songs | none | `songs-portal.md` |
+
+- Football always has the draws box; basketball and volleyball only when there was a draw.
+- No biggest win in volleyball (the owner: nearly always 3:0), nor when every win is technical. No win: "עוד לא ניצחנו".
+- Games with no known result are said in the scoreboard's small line, and left out of the poster's share.
 
 ## Filters and drop-downs, on every page (T145)
 
@@ -27,13 +41,13 @@ The owner's look, picked part by part (2026-12-31):
 
 ## A later portal
 
-The frame (`components/ui/portal/`), the address (`lib/portal/address.ts`), the filters (`filters.ts`, `rules.ts`) and the model (`model.ts`) are shared. A portal brings its words and only what differs (a `Portal` object, as in `lib/opponents/model.ts` and `lib/venues/model.ts`). The address names `q`, `sort`, `show` and `sport` are fixed: the filter panel reads them.
+The frame (`components/ui/portal/`), the address (`lib/portal/address.ts`), the filters (`filters.ts`, `rules.ts`) and the model (`model.ts`) are shared. A portal brings its words, its poster's ground and only what differs (a `Portal` object, as in `lib/opponents/model.ts` and `lib/venues/model.ts`). The address names `q`, `sort`, `show` and `sport` are fixed: the filter panel reads them.
 
 **A new filter** (T149): its name in `address.ts` (names only: it is in every page's scripts), its object in `filters.ts`, its rule in `rules.ts` or the portal's model, and the portal lists it.
 
 ## Behaviour
 
-- The web server filters and sorts the whole lists (kept, D132), so only the cards on screen are sent.
+- The web server filters and sorts the whole lists (kept, D132), so only the tiles on screen are sent.
 - A filter option's number is what it would leave with the other filters as they are. A branch change keeps the filters where they leave something there.
 - With more than the branch chosen, the address ends in `#results`, so a shared link opens at the list.
 - A list with one choice is not drawn.
@@ -41,9 +55,9 @@ The frame (`components/ui/portal/`), the address (`lib/portal/address.ts`), the 
 
 ## Data rules
 
-- Official games only; a card's numbers are those of the club's own page (a test).
+- Official games only; a tile's numbers are those of the club's own page (a test).
 - **The country filter shows only where at least 60% of the branch's clubs have a country** (not basketball): below that it would hide most clubs.
 - "כל חוץ לארץ" is every known country but Israel. It counts four British Mandate teams as abroad, though they played in the local competitions: to be asked with T144.
 - "גביעים" takes the super cup and the Toto cup too (`other`, D105).
 - The win-percentage order needs 5 known results; a club with fewer comes after all the others.
-- A club with two pages is two cards until T101.
+- A club with two pages is two tiles until T101.

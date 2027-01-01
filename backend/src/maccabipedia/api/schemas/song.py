@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import Field
 
-from maccabipedia.api.schemas.common import Model
+from maccabipedia.api.schemas.common import Model, Score
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import VideoSite
 
@@ -132,6 +132,16 @@ class SongPage(Model):
     extras: list[SongExtra]
 
 
+class SongPremiere(Model):
+    """The premiere game of a list row."""
+
+    opponent: str
+    score: Score | None = Field(
+        description="The shown score, Maccabi's first; null when we hold no page of the game or "
+        "no score of it."
+    )
+
+
 class SongRow(Model):
     """One song of the portal list (T50): what a card shows and what the filters need. No words."""
 
@@ -142,7 +152,7 @@ class SongRow(Model):
     season: SongSeason | None
     organisation: str | None
     youtube_id: str | None = Field(description="The first video's ID, when it is a YouTube one.")
-    has_premiere_game: bool
+    premiere_game: SongPremiere | None
     search: str = Field(
         description="`match_key` of the names, the original tune and its performer, joined."
     )

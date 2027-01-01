@@ -213,7 +213,13 @@ class ReadModel:
         songs = {sport: records.sports[sport].songs for sport in Sport}
         self._names = build_name_index([data.facts for data in self._data.values()], songs)
         games = {sport: data.facts.games for sport, data in self._data.items()}
-        self._songs = SongIndex(songs, Links(songs, games, self._names))
+        scores = {
+            (sport, game.id): shown
+            for sport, rows in games.items()
+            for game in rows
+            if (shown := rules.shown_score(game, sport)) is not None
+        }
+        self._songs = SongIndex(songs, Links(songs, games, self._names), scores)
 
     def data_version(self) -> str:
         """An opaque marker of the loaded data: compare for equality only."""

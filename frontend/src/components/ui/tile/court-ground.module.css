@@ -1,0 +1,17 @@
+/* A branch's court as a poster's ground (T54). */
+.defs {
+  position: absolute; /* not display: none, which kills a `<use>` of it */
+  inline-size: 0;
+  block-size: 0;
+}
+
+.court {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: -25%;
+  inline-size: 150%;
+  block-size: 100%;
+  overflow: visible;
+  rotate: -24deg;
+  color: var(--color-border-on-brand);
+}

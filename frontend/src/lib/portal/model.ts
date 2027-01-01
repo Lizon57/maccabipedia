@@ -1,12 +1,11 @@
 // What a portal with a filter panel draws (opponents T58, venues T146), from the three branches'
-// lists: the filters with how many each would leave, the cards they pick and in which order. Each
+// lists: the filters with how many each would leave, the tiles they pick and in which order. Each
 // portal says only what differs (`Portal`). Pure.
 import type { GamesRow, Sport } from "../api/types";
 import type { BannerSlide } from "../banner-slide";
 import { formatNumber } from "../format";
 import {
   gamesText,
-  gamesWord,
   PORTAL_SORT_LABEL,
   type PortalWords,
   portalAllText,
@@ -15,11 +14,11 @@ import {
   portalShowText,
   winsText,
 } from "../labels";
+import { type TileKind, tileLook } from "../page-features";
 import { SPORTS } from "../params";
-import { type ResultPart, resultParts } from "../result-parts";
 import { searchKey } from "../search-key";
 import { latestSquadBand } from "../season/squad-photo";
-import { type Years, yearsOf } from "../years";
+import type { TileLook, TileModel } from "../tile";
 import {
   filterText,
   type PortalAddress,
@@ -33,38 +32,24 @@ import {
 import type { FilterGroup, FilterPanelModel } from "./filter-panel";
 import { FILTERS, type FilterValues, filterLabel, NO_FILTERS } from "./filters";
 import type { PortalFilter } from "./rules";
+import { gamesTile } from "./tile";
 
 /** What one portal is, beside its rows. */
 export type Portal<Row extends GamesRow> = {
   path: string;
   words: PortalWords;
-  /** Where a card leads; null: nowhere yet. */
+  /** Where a tile leads; null: nowhere yet. */
   hrefOf: (sport: Sport, row: Row) => string | null;
-  /** The card's place: a country, a city. */
+  /** The tile's place: a country, a city. */
   placeOf: (row: Row) => string | null;
-  /** The card's second line; null for none. */
-  detailsOf: (row: Row) => string | null;
+  /** Its entry in `page-features.json`, which names its tiles' look. */
+  kind: Exclude<TileKind, "songs" | "competitions">;
   /** The filters it has, in the panel's order. */
   filters: readonly PortalFilter<Row>[];
 };
 
 /** The rows of each branch, most games first, as the API lists them. */
 export type PortalLists<Row extends GamesRow> = Readonly<Record<Sport, readonly Row[]>>;
-
-export type PortalCardModel = {
-  id: number;
-  name: string;
-  href: string | null;
-  place: string | null;
-  details: string | null;
-  years: Years;
-  games: string;
-  gamesWord: string;
-  parts: ResultPart[];
-  /** Games with no known result: the bar's empty track. */
-  unknown: number;
-  record: string[];
-};
 
 export type PortalModel = {
   sport: Sport;
@@ -80,12 +65,10 @@ export type PortalModel = {
   found: string;
   /** What is chosen, the search too; pressing one lets go of it. */
   chips: { key: string; label: string; href: string }[];
-  cards: PortalCardModel[];
-  /** The next press: its address, the card the focus moves to and how many are left. */
+  look: TileLook;
+  tiles: TileModel[];
+  /** The next press: its address, the tile the focus moves to and how many are left. */
   more: { href: string; focusId: number; left: string } | null;
-  /** A draw, or a game with no known result, is on screen: its colour needs a word. */
-  draws: boolean;
-  unknown: boolean;
 };
 
 /** A win percentage says something from this many games on. */
@@ -164,32 +147,6 @@ function slideOf<Row extends GamesRow>(
   ];
 }
 
-function cardOf<Row extends GamesRow>(
-  portal: Portal<Row>,
-  sport: Sport,
-  row: Row,
-): PortalCardModel {
-  const { record } = row;
-  const { parts, words } = resultParts(record);
-  return {
-    id: row.id,
-    name: row.name,
-    href: portal.hrefOf(sport, row),
-    place: portal.placeOf(row),
-    details: portal.detailsOf(row),
-    years: rowYears(row),
-    games: formatNumber(record.games),
-    gamesWord: gamesWord(record.games),
-    parts,
-    unknown: record.no_result,
-    record: words,
-  };
-}
-
-/** "1962–2026": from the first game to the last. */
-const rowYears = (row: GamesRow): Years =>
-  yearsOf(row.first_year, Number(row.last_game.slice(0, 4)), false);
-
 /** The panel's groups. An option's number is what it would leave with the other filters as they are. */
 function groupsOf<Row extends GamesRow>(
   portal: Portal<Row>,
@@ -258,6 +215,7 @@ export function portalModel<Row extends GamesRow>(
   portal: Portal<Row>,
   asked: PortalFilters,
   lists: PortalLists<Row>,
+  look: TileLook = tileLook(portal.kind),
 ): PortalModel {
   const { path, words } = portal;
   const { sport, sort } = asked;
@@ -266,7 +224,9 @@ export function portalModel<Row extends GamesRow>(
   const filters = fitting(portal, asked, rows);
   const found = sorted(select(portal, rows, filters), sort);
   const shown = found.slice(0, filters.show);
-  const cards = shown.map((row) => cardOf(portal, sport, row));
+  const tiles = shown.map((row) =>
+    gamesTile(row, sport, portal.placeOf(row), portal.hrefOf(sport, row), look),
+  );
   const next = found[shown.length];
   const chips = chipsOf(portal, filters);
   return {
@@ -301,7 +261,8 @@ export function portalModel<Row extends GamesRow>(
     })),
     found: portalCountText(words, found.length),
     chips,
-    cards,
+    look,
+    tiles,
     more:
       next === undefined
         ? null
@@ -310,7 +271,5 @@ export function portalModel<Row extends GamesRow>(
             focusId: next.id,
             left: formatNumber(found.length - shown.length),
           },
-    draws: cards.some((card) => card.parts.some((part) => part.key === "draw")),
-    unknown: cards.some((card) => card.unknown > 0),
   };
 }
