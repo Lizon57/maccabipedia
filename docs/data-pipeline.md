@@ -12,7 +12,7 @@ data/
   raw/cargo/                     manifest.json and the files below
     games/ achievements/ players/  {f,b,v}_<table>/<1976-77>.json
     lookups/                     {f,b,v}_opponents, venues, competitions, profiles, title_games, songs; season_tables, albums, current_squads, venue_pages (one file each, no sport)
-    season_pages/, items/        {b,v}_season_pages.json; ticket, poster, program, scarf
+    season_pages/, items/        {b,v}_season_pages.json; ticket, poster, program, scarf, season_card
   chords/                        hand-written <wiki page id>.cho (`data-sources.md`); none yet
   ids.json                       the ID registry
   static/                        manifest.json, seasons.json, venues.json, people.json (shared), <sport>/... (below)

@@ -20159,8 +20159,8 @@
     "sha1"
    ],
    "query": "api.php action=query generator=allpages gapnamespace=6 gapprefix=כרטיס משחק gapfilterredir=nonredirects prop=revisions|imageinfo rvprop=content iiprop=sha1, 50 per request",
-   "rows": 2521,
-   "sha256": "23b105099b4e522494ca31151a508be31d4b0366344bb001c8b73aec245e3ee4"
+   "rows": 2522,
+   "sha256": "aec1a3acd30f992194c9cc20b6a62d650116d280645c79199a7430a69c896a18"
   },
   {
    "path": "items/poster.json",
@@ -20175,7 +20175,7 @@
    ],
    "query": "api.php action=query generator=allpages gapnamespace=6 gapprefix=כרזת משחק gapfilterredir=nonredirects prop=revisions|imageinfo rvprop=content iiprop=sha1, 50 per request",
    "rows": 319,
-   "sha256": "6d2cb4a39179f33eb3818661ca2220e42934b9ba542ad02a0778a9757cb5ee26"
+   "sha256": "6f545826fe42a4da03d10d2015895f7cee89a92bf716c499c029b08066dde1e6"
   },
   {
    "path": "items/program.json",
@@ -20206,6 +20206,21 @@
    "query": "api.php action=query generator=allpages gapnamespace=6 gapprefix=צעיף משחק gapfilterredir=nonredirects prop=revisions|imageinfo rvprop=content iiprop=sha1, 50 per request",
    "rows": 1,
    "sha256": "48851d2e1097f479207a43268f6f16041f0e30b3c230e76521c941416404324e"
+  },
+  {
+   "path": "items/season_card.json",
+   "table": "items",
+   "sport": null,
+   "season": null,
+   "fields": [
+    "_pageID",
+    "_pageName",
+    "wikitext",
+    "sha1"
+   ],
+   "query": "api.php action=query generator=allpages gapnamespace=6 gapprefix=מנוי gapfilterredir=nonredirects prop=revisions|imageinfo rvprop=content iiprop=sha1, 50 per request",
+   "rows": 37,
+   "sha256": "b65bdd61a41a2594b20905c7edfa2c8089b44b6aee30f686cb4f5fe470581d7a"
   },
   {
    "path": "lookups/albums.json",

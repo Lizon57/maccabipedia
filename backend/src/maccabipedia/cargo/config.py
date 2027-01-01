@@ -182,7 +182,8 @@ CURRENT_SQUADS_FILE = "lookups/current_squads.json"
 VENUE_PAGES_TABLE = "venue_pages"
 VENUE_PAGES_FILE = "lookups/venue_pages.json"
 
-# The collectible items (T57): the file pages of tickets, posters, programmes and scarves. They are
+# The collectible items (T57): the file pages of tickets, posters, programmes, scarves and season
+# cards (T180). They are
 # not in Cargo in full (its ticket table keeps 6 old file names and misses a file), so the files are
 # read: `list=allpages` in the File namespace by name prefix, with the page's text and the file's
 # `sha1`. One raw file per kind, the three sports together (the sport is in the file's name).
@@ -217,4 +218,5 @@ ITEM_KINDS: tuple[ItemKind, ...] = (
     ItemKind("poster", ("כרזת משחק",)),
     ItemKind("program", ("תוכניית משחק", "תכניית משחק")),  # two spellings on the wiki
     ItemKind("scarf", ("צעיף משחק",)),
+    ItemKind("season_card", ("מנוי",)),  # `מנוי 1988-89`, `מנוי כדורעף עונת 1988-89`
 )

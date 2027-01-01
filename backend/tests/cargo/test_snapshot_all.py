@@ -344,8 +344,8 @@ def test_all_takes_every_season_the_wiki_lists(tmp_path: Path) -> None:
     # a profiles table, a title games file, a songs file, and a season pages file and a staff table
     # for basketball and volleyball
     assert (
-        len(paths) == 3 * (3 + 3 + 3 + 3 + 1 + 1 + 1) + 2 + 2 + 1 + 4 + 1 + 1 + 1
-    )  # + season tables, 4 item files, albums, squads, venue pages
+        len(paths) == 3 * (3 + 3 + 3 + 3 + 1 + 1 + 1) + 2 + 2 + 1 + 5 + 1 + 1 + 1
+    )  # + season tables, 5 item files, albums, squads, venue pages
     assert "games/f_games/1937.json" in paths
     assert "games/f_games/1966-68.json" in paths
     assert "achievements/f_achievements/1943-44.json" in paths
@@ -407,7 +407,7 @@ def test_refresh_fetches_every_file_again(tmp_path: Path) -> None:
     snapshot.run(tmp_path, True, client_for(forced))
     again = {(r["table"], r["where"]) for r in forced.exports()}
     assert again == {(r["table"], r["where"]) for r in first.exports()}
-    assert len(manifest_of(tmp_path)["files"]) == 3 * 15 + 2 + 2 + 1 + 4 + 1 + 1 + 1
+    assert len(manifest_of(tmp_path)["files"]) == 3 * 15 + 2 + 2 + 1 + 5 + 1 + 1 + 1
 
 
 def test_every_file_is_compared_with_the_wikis_count(tmp_path: Path) -> None:
@@ -473,7 +473,7 @@ def test_the_manifest_is_saved_after_every_file_and_a_restart_does_not_refetch(
     assert not fetched_tables & {"Football_Games", "Achievements", "Games_Events"}
     assert "Basketball_Games" in fetched_tables
     full = {f["path"] for f in manifest_of(tmp_path)["files"]}
-    assert len(full) == 3 * 15 + 2 + 2 + 1 + 4 + 1 + 1 + 1
+    assert len(full) == 3 * 15 + 2 + 2 + 1 + 5 + 1 + 1 + 1
     assert finished < full
 
     again = FakeWiki()  # a third run: no season file is fetched
@@ -688,14 +688,14 @@ def test_a_song_list_that_misses_a_row_stops_the_export(tmp_path: Path) -> None:
 
 def tables_entry(data_dir: Path) -> dict[str, Any]:
     files = manifest_of(data_dir)["files"]
-    assert [f["path"] for f in files[-8:]] == [  # like a full run lists them: after every season
+    assert [f["path"] for f in files[-9:]] == [  # like a full run lists them: after every season
         "lookups/season_tables.json",
         *(item.file for item in config.ITEM_KINDS),
         "lookups/albums.json",
         "lookups/current_squads.json",
         "lookups/venue_pages.json",
     ]
-    return files[-8]  # type: ignore[no-any-return]
+    return files[-9]  # type: ignore[no-any-return]
 
 
 def test_season_tables_are_one_file_of_the_template_pages_for_the_three_sports(
@@ -1022,6 +1022,7 @@ def test_each_kind_of_item_is_one_file_of_the_file_pages_of_its_prefixes(tmp_pat
         "items/poster.json",
         "items/program.json",
         "items/scarf.json",
+        "items/season_card.json",
     ]
     ticket = entries["items/ticket.json"]
     assert (ticket["sport"], ticket["season"], ticket["rows"]) == (None, None, 3)
@@ -1045,6 +1046,7 @@ def test_each_kind_of_item_is_one_file_of_the_file_pages_of_its_prefixes(tmp_pat
         + ["תוכניית משחק"] * 2
         + ["תכניית משחק"] * 2
         + ["צעיף משחק"] * 2
+        + ["מנוי"] * 2
     )
 
 
@@ -1054,7 +1056,7 @@ def test_items_are_asked_for_again_but_written_only_when_they_changed(tmp_path: 
     before = path.stat().st_mtime_ns
     same = FakeWiki()
     snapshot.run(tmp_path, False, client_for(same))
-    assert len([r for r in same.log if r["kind"] == "files"]) == 10  # asked again: no count helps
+    assert len([r for r in same.log if r["kind"] == "files"]) == 12  # asked again: no count helps
     assert path.stat().st_mtime_ns == before
     changed = FakeWiki()
     changed.item_text = "v2"  # an edited tag
@@ -1100,7 +1102,7 @@ def test_only_items_puts_the_entries_after_the_season_tables_of_an_older_manifes
     for item in config.ITEM_KINDS:
         (tmp_path / "raw/cargo" / item.file).unlink()
     snapshot.run_only(tmp_path, "items", client_for(FakeWiki()))
-    assert [e["path"] for e in manifest_of(tmp_path)["files"][-8:]] == [
+    assert [e["path"] for e in manifest_of(tmp_path)["files"][-9:]] == [
         "lookups/season_tables.json",
         *(item.file for item in config.ITEM_KINDS),
         "lookups/albums.json",
@@ -1219,7 +1221,7 @@ def test_only_items_keeps_the_albums_entry_last(tmp_path: Path) -> None:
     wiki.item_text = "v2"
     snapshot.run_only(tmp_path, "items", client_for(wiki))
     paths = [e["path"] for e in manifest_of(tmp_path)["files"]]
-    assert paths[-8:] == [
+    assert paths[-9:] == [
         "lookups/season_tables.json",
         *(item.file for item in config.ITEM_KINDS),
         "lookups/albums.json",

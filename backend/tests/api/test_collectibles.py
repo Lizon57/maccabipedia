@@ -29,6 +29,7 @@ def item(kind: str, seasons: list[int], games: list[int], page: int = 1) -> Item
             "kind": kind,
             "season_ids": seasons,
             "game_ids": games,
+            "file_date": None,
             "files": [{"wiki_page_id": page, "wiki_page_name": f"קובץ:{page}"}],
         }
     )

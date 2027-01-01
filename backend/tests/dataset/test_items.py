@@ -265,6 +265,60 @@ def test_a_row_that_is_no_file_page_is_a_problem_and_left_out() -> None:
     assert found(parts) == [("poster", ("2001/02",), (), [12])]
 
 
+# --- season cards (T180) ---------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("מנוי 1988-89.jpg", "1988/89"),
+        ("מנוי כדורעף עונת 1999-00.jpg", "1999/00"),
+        ("מנוי כדורסל עונת 2011-12 יציע מזרחי 2.jpg", "2011/12"),
+        ("מנוי 2011-12-01.jpg", None),  # a date, not a season
+        ("מנוי לכל החיים.jpg", None),
+    ],
+)
+def test_the_season_of_a_card_is_read_from_its_name(name: str, expected: str | None) -> None:
+    assert items.season_in_name(name) == expected
+
+
+def test_a_season_has_all_its_cards_and_one_picture_of_two_seasons_is_one_card() -> None:
+    rows = [
+        file_row(10, "מנוי כדורסל עונת 2001-02 יציע א.jpg"),
+        file_row(11, "מנוי כדורסל עונת 2001-02 יציע ב.jpg"),
+        file_row(12, "מנוי 2001-02.jpg", sha1="same"),
+        file_row(13, "מנוי 2002-03.jpg", sha1="same"),
+    ]
+    parts, problems = collect("season_card", rows)
+    assert found(parts, Sport.BASKETBALL) == [
+        ("season_card", ("2001/02",), (), [10]),
+        ("season_card", ("2001/02",), (), [11]),
+    ]
+    assert found(parts) == [("season_card", ("2001/02", "2002/03"), (), [12, 13])]
+    assert parts.warnings == [] and problems == []  # a card never has a game: no line about it
+
+
+def test_a_card_with_no_season_of_ours_is_told_and_not_counted() -> None:
+    rows = [file_row(10, "מנוי ישן.jpg"), file_row(11, "מנוי 1950-51.jpg")]
+    parts, _ = collect("season_card", rows)
+    assert found(parts) == []
+    assert parts.warnings == [
+        "10: קובץ:מנוי ישן.jpg: no season in the name: not counted",
+        "11: קובץ:מנוי 1950-51.jpg: no games in 1950/51: not counted",
+    ]
+
+
+def test_an_item_keeps_the_date_of_its_first_file() -> None:
+    rows = [
+        file_row(11, "כרטיס משחק 10 בספטמבר 2002.jpg", sha1="same"),
+        file_row(10, "כרטיס משחק 2 בספטמבר 2001.jpg", sha1="same"),
+    ]
+    parts, _ = collect("ticket", rows)
+    assert [item.day for item in parts.items[Sport.FOOTBALL]] == [date(2001, 9, 2)]
+    parts, _ = collect("season_card", [file_row(12, "מנוי 2001-02.jpg")])
+    assert [item.day for item in parts.items[Sport.FOOTBALL]] == [None]
+
+
 # --- the sample, by the table in `tests/sample_items.py` -------------------------------------
 
 
@@ -295,13 +349,21 @@ EXPECTED = {
         ("1993/94", "poster"): 1,
         ("1993/94", "program"): 3,
         ("1993/94", "scarf"): 1,
+        ("1976/77", "season_card"): 1,
+        ("1993/94", "season_card"): 1,
     },
-    "basketball": {("2011/12", "ticket"): 4, ("2025/26", "ticket"): 1, ("1976/77", "poster"): 1},
+    "basketball": {
+        ("2011/12", "ticket"): 4,
+        ("2025/26", "ticket"): 1,
+        ("1976/77", "poster"): 1,
+        ("2011/12", "season_card"): 2,
+    },
     "volleyball": {
         ("1997/98", "ticket"): 1,
         ("2022/23", "ticket"): 1,
         ("2022/23", "program"): 1,
         ("1976/77", "poster"): 1,
+        ("2022/23", "season_card"): 1,
     },
 }
 
@@ -323,18 +385,21 @@ def test_the_sample_items_hold_every_file_once_and_none_of_the_left_out(sample: 
         *sample_items.posters(),
         *sample_items.programs(),
         *sample_items.scarves(),
+        *sample_items.season_cards(),
     ]
-    left_out = {92033, 92042, 92036}  # the 1930 and 1949 posters (no season) and the handball one
+    # the 1930 and 1949 posters (no season), the handball one, the season card of 1950/51
+    left_out = {92033, 92042, 92036, 92093}
     assert len(pages) == len(set(pages)) == len(every) - len(left_out)
     assert not left_out & set(pages)
 
 
 def test_an_item_row_names_its_files_and_ids(sample: Path) -> None:
     first = static_items(sample, "volleyball")[0]
+    assert first["file_date"] == "1998-03-25"
     assert first["kind"] == "ticket" and first["files"] == [
         {"wiki_page_id": 92021, "wiki_page_name": "קובץ:כרטיס משחק כדורעף 25-03-1998.jpg"}
     ]
-    assert Item.model_validate(first).files == [
+    assert Item.model_validate_json(json.dumps(first)).files == [
         ItemFile(wiki_page_id=92021, wiki_page_name="קובץ:כרטיס משחק כדורעף 25-03-1998.jpg")
     ]
 
@@ -347,6 +412,7 @@ def item(**changes: Any) -> Item:
         "kind": "ticket",
         "season_ids": [1],
         "game_ids": [10],
+        "file_date": None,
         "files": [{"wiki_page_id": 5, "wiki_page_name": "קובץ:כרטיס משחק 1.jpg"}],
     }
     return Item.model_validate({**base, **changes})

@@ -33,6 +33,10 @@ class SeasonCalendar:
         # oldest first: by the first game, then by label so that a tie is never random
         self._spans = sorted(spans.items(), key=lambda item: (item[1][0], item[0]))
 
+    def has(self, label: str) -> bool:
+        """Whether the sport played in the season of this label."""
+        return any(label == known for known, _ in self._spans)
+
     def season_of(self, day: date) -> str | None:
         """The season label of a date, or ``None`` when no season fits."""
         played = self._on_day.get(day, set())

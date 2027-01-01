@@ -1,9 +1,10 @@
-"""The collectibles (T57): tickets, posters, programmes and scarves, from the wiki's file pages.
+"""The collectibles (T57): tickets, posters, programmes, scarves and season cards, from the wiki's
+file pages.
 
 The raw files (`items/<kind>.json`, one per kind, the three sports together) hold every file page
-whose name starts with `כרטיס משחק`, `כרזת משחק`, `תוכניית משחק` / `תכניית משחק` or `צעיף משחק`: its
-text and the file's SHA-1. Cargo is not read: its ticket table keeps 6 old file names and misses a
-file.
+whose name starts with `כרטיס משחק`, `כרזת משחק`, `תוכניית משחק` / `תכניית משחק`, `צעיף משחק` or
+`מנוי`: its text and the file's SHA-1. Cargo is not read: its ticket table keeps 6 old file
+names and misses a file.
 
 One rule for every kind and sport: **an item counts wherever we know it belongs.**
 
@@ -15,6 +16,9 @@ One rule for every kind and sport: **an item counts wherever we know it belongs.
   (`domain/item_season.py`); with neither, the item is not counted, with a warning.
 - A programme is a booklet: its pages are grouped by the date in their name and the tags are
   joined. The same picture (the same SHA-1) in one sport and kind is one item.
+- A season card (T180) is for a season, never for a game: the season is in its name (`1988-89`), and
+  a season may have several. With no season there, or one the sport did not play, it is not counted,
+  with a warning.
 
 The build warns with one line a sport and kind for the files with no game, and one line per file it
 cannot place.
@@ -66,7 +70,9 @@ MONTHS = {
 _NUMERIC_DATE = re.compile(r"(\d{2})[-.](\d{2})[-.](\d{4})")
 _WORD_DATE = re.compile(r"(\d{1,2}) ב(\S+) (\d{4})")
 _SHORT_DATE = re.compile(r"(\d{2})\.(\d{2})\.(\d{2})\b")  # `01.03.98`: always the 1900s on the wiki
+_SEASON = re.compile(r"(?<!\d)(\d{4})[-/](\d{2})(?![-\d])")  # `1988-89`, never `1988-09-01`
 MEDIA_TAG = "תיוג מדיה ממשחק"
+SEASON_CARD = "season_card"
 
 
 @dataclass(frozen=True)
@@ -76,6 +82,7 @@ class ItemDraft:
     kind: ItemKind
     seasons: tuple[str, ...]
     game_pages: tuple[int, ...]
+    day: date | None  # in the first file's name
     files: tuple[tuple[int, str], ...]  # (wiki page ID, wiki page name), by page ID
 
 
@@ -115,6 +122,12 @@ def item_date(name: str) -> date | None:
     except ValueError:  # 31-02-2001
         return None
     return None
+
+
+def season_in_name(name: str) -> str | None:
+    """The season label in a season card's name: `מנוי 1988-89` is `1988/89`."""
+    found = _SEASON.search(name)
+    return None if found is None else f"{found[1]}/{found[2]}"
 
 
 def _sport_of(name: str) -> Sport | None:
@@ -257,6 +270,20 @@ def _place(
     return True
 
 
+def _place_card(unit: _Unit, mine: _Games, warnings: list[str]) -> bool:
+    """A season card's season, from its name; False when it has none of ours (not counted)."""
+    file = unit.files[0]
+    season = season_in_name(file.name)
+    if season is None:
+        warnings.append(f"{file.page_id}: {file.name}: no season in the name: not counted")
+        return False
+    if not mine.calendar.has(season):
+        warnings.append(f"{file.page_id}: {file.name}: no games in {season}: not counted")
+        return False
+    unit.seasons.setdefault(season)
+    return True
+
+
 def _merged(units: list[_Unit]) -> list[_Unit]:
     """Units that share a picture (the same SHA-1) are one item: the files, games and seasons are
     joined. The units come in page ID order; a merged item stands where its first unit stood."""
@@ -302,7 +329,10 @@ def collect(
             counted: list[_Unit] = []
             no_game = 0
             for unit in _units(kind, files):
-                if _place(kind, sport, unit, games[sport], elsewhere, parts.warnings):
+                if kind == SEASON_CARD:
+                    if _place_card(unit, games[sport], parts.warnings):
+                        counted.append(unit)
+                elif _place(kind, sport, unit, games[sport], elsewhere, parts.warnings):
                     counted.append(unit)
                     if not unit.games:
                         no_game += len(unit.files)
@@ -320,10 +350,12 @@ def collect(
 
 
 def _draft(kind: str, unit: _Unit) -> ItemDraft:
+    first = min(unit.files, key=lambda file: file.page_id)
     return ItemDraft(
         kind=_kind(kind),
         seasons=tuple(unit.seasons),
         game_pages=tuple(sorted(unit.games)),
+        day=first.day,
         files=tuple(sorted((file.page_id, file.name) for file in unit.files)),
     )
 
@@ -347,6 +379,7 @@ def rows(parts: ItemParts, registry: IdRegistry) -> dict[str, Sequence[Item]]:
                 kind=item.kind,
                 season_ids=sorted(registry.id_of(season_key(label)) for label in item.seasons),
                 game_ids=sorted(registry.id_of(game_key(page)) for page in item.game_pages),
+                file_date=item.day,
                 files=[ItemFile(wiki_page_id=i, wiki_page_name=name) for i, name in item.files],
             )
             for item in ordered

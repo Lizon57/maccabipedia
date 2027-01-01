@@ -25,12 +25,13 @@ Status: current. The wiki sources that come from `api.php` or a category, not fr
 - **Pages with no season, by page ID:** 2683 is 1934/35. 2677, 2681, 2685, 2703 are old copies, 2776 a draft: skipped and named, as is any new one or one of a season we have no page for.
 - **Refuses:** Maccabi not exactly once; a competition we lack that season; an unknown row shape. **Warns:** sums that do not add up (10: shown as the wiki has them), an unreadable number (null), two tables with one season, competition and stage, team names with no `team_id`. Links: by `match_key`, else the opponents lookup, else the hand list `SAME_CLUB` (D188).
 
-## Collectible items (T57, D168)
+## Collectible items (T57, T180, D168)
 
-- **Export:** `export --only items` (about 65 requests, 83 s), always fetched again: an edited tag shows in no count. `api.php` `allpages` in the file namespace by name prefix. Cargo's ticket table keeps 6 old names and misses a file, so files are read, not Cargo.
-- **Static:** `<sport>/items.json`. A file's own tag beats the media tag. A football ticket has no tag: its game is the one on its exact date. Equal `sha1` in one kind is one item; a programme is one booklet, not its pages. Season cards (`מנוי`) and handball are left out.
+- **Export:** `export --only items` (83 s), always fetched again: an edited tag shows in no count. `api.php` `allpages` by file name prefix. Cargo's ticket table keeps 6 old names and misses a file, so files are read, not Cargo.
+- **Static:** `<sport>/items.json`. A file's own tag beats the media tag. A football ticket has no tag: its game is the one on its exact date. Equal `sha1` in one kind is one item; a programme is one booklet, not its pages. Handball is left out. `file_date`: the date in the name, all a ticket with no game has.
+- **Season cards** (`מנוי`, kind `season_card`): the season is in the name, and may have several. Not in the tiles until T185.
 - **Date to season** (`domain/item_season.py`): our games that day; else the season whose span holds it; else the neighbour whose label has the year. None: not counted, warned.
-- **Warns:** one line a sport and kind for files with no game (142 football posters), one a file left unplaced; a missing kind stops the build.
+- **Warns:** one line a sport and kind for files with no game (half the football posters), one a file left unplaced; a missing kind stops the build.
 
 ## Stickers and photos of people (T51, D171)
 

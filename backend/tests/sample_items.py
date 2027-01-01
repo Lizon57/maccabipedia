@@ -31,16 +31,20 @@ Football, by file (the same picture is one item):
   1993/94: 3. Clubs: 201: 2 (each booklet once, though the second has two games of the club),
   205: 1.
 - scarf: tagged 8953: 1993/94 and club 201: 1 each.
+- season cards (T180): `1976-77` and `1993-94` are one picture, so one item of two seasons;
+  `1950-51` is a season with no games here (not counted, a warning).
 
 Basketball: tickets `01-10-2011` (53934) and `03-03-2012` (tagged 53942, 02-05-2012 in the
 tag), the one picture of 01-01-2012 and 04-03-2012 (53932 and 53944, one item), `03-01-2012`
 (no tag: the season of the date), `16-12-2025` (55558). 2011/12: 4 tickets, 2025/26: 1.
 Clubs 193, 190, 187, 194, 188: 1 each. Posters: a tag of 52229 on a file dated 1963 (1976/77,
 club 192), and an untagged one of 1949 (no season: not counted). No programme, no scarf.
+Two season cards of 2011/12, two pictures: 2011/12: 2.
 
 Volleyball: tickets tagged 38287 (1997/98) and 36545 (2022/23); a programme of two pages dated 1998
 and tagged 36545 (2022/23); an untagged poster dated 20-01-1977 (1976/77). Club 215: 2 tickets and
-1 programme. 1997/98: 1 ticket; 2022/23: 1 ticket, 1 programme; 1976/77: 1 poster.
+1 programme. 1997/98: 1 ticket; 2022/23: 1 ticket, 1 programme; 1976/77: 1 poster. One season card
+of 2022/23.
 """
 
 from pathlib import Path
@@ -183,11 +187,23 @@ def scarves() -> list[dict[str, Any]]:
     ]
 
 
+def season_cards() -> list[dict[str, Any]]:
+    return [
+        _row(92091, "מנוי 1976-77.jpg", "== תקציר ==\n[[קטגוריה:מנויים]]", "one-card"),
+        _row(92092, "מנוי 1993-94.jpg", "[[קטגוריה:מנויים]]", "one-card"),
+        _row(92093, "מנוי 1950-51.jpg", "[[קטגוריה:מנויים]]"),
+        _row(92094, "מנוי כדורסל עונת 2011-12 יציע מזרחי.jpg", ""),
+        _row(92095, "מנוי כדורסל עונת 2011-12 יציע צפוני.jpg", ""),
+        _row(92096, "מנוי כדורעף עונת 2022-23.jpg", "[[קטגוריה: מנויי כדורעף]]"),
+    ]
+
+
 def add_items(data: Path) -> None:
     for kind, rows in (
         ("ticket", tickets()),
         ("poster", posters()),
         ("program", programs()),
         ("scarf", scarves()),
+        ("season_card", season_cards()),
     ):
         helpers.add_raw_file(data, f"items/{kind}.json", "items", None, rows)

@@ -19,7 +19,7 @@ from pydantic import BaseModel
 from maccabipedia.api.pages.players import TITLED_TOP
 from maccabipedia.api.pages.titles import LATEST, wins_of
 from maccabipedia.api.parts.games_list import FIRST_GAMES
-from maccabipedia.api.schemas.common import SEASON_SLUG_PATTERN, GameSummary
+from maccabipedia.api.schemas.common import SEASON_SLUG_PATTERN, Collectibles, GameSummary
 from maccabipedia.api.schemas.game import GameDetail
 from maccabipedia.api.schemas.player import CareerTotals, PlayerPage
 from maccabipedia.api.schemas.search import SearchQuery
@@ -32,7 +32,7 @@ from maccabipedia.dataset.pages import site_pages
 from maccabipedia.domain import shelf as shelf_rules
 from maccabipedia.domain import titles
 from maccabipedia.domain.enums import Sport
-from maccabipedia.domain.models import ITEM_KINDS, Item, SeasonTable, Team
+from maccabipedia.domain.models import Item, SeasonTable, Team
 from maccabipedia.paths import repo_data_dir
 from maccabipedia.static_files import read_rows
 from maccabipedia.text.names import MACCABI_NAME, is_placeholder_name, match_key
@@ -807,22 +807,24 @@ def test_every_collectible_count_is_what_the_items_say_and_every_item_season_has
         items = read_rows(repo_data_dir() / "static" / sport.value / "items.json", Item)
         listed = {page.season.id for s, page in walk.pages if s is sport}
         assert {season for item in items for season in item.season_ids} <= listed, sport.value
-        per_season = Counter((season, item.kind) for item in items for season in item.season_ids)
+        per_season: Counter[tuple[int, str]] = Counter(
+            (season, item.kind) for item in items for season in item.season_ids
+        )
         for found, page in walk.pages:
             if found is sport:
-                for kind in ITEM_KINDS:
+                for kind in Collectibles.model_fields:
                     got = getattr(page.collectibles, kind)
                     assert got == per_season[(page.season.id, kind)], _where(sport, page)
         # a club's number counts an item once however many of its games the item names
         facts = walk.store.model.facts(sport)
         club = {game.id: facts.refs.teams[game.opponent_id].group_id for game in facts.games}
-        per_club = Counter(
+        per_club: Counter[tuple[int, str]] = Counter(
             (group, item.kind) for item in items for group in {club[game] for game in item.game_ids}
         )
         for group in facts.pages.clubs:
             opponent = walk.store.opponent(sport, group)
             assert opponent is not None
-            for kind in ITEM_KINDS:
+            for kind in Collectibles.model_fields:
                 got = getattr(opponent.collectibles, kind)
                 assert got == per_club[(group, kind)], f"{sport.value} opponent {group} {kind}"
 
