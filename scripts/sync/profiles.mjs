@@ -172,3 +172,54 @@ export function profileEntry(item, file) {
   const kept = position && !wide && sha1 === item.info.sha1;
   return { file, wiki: item.wiki, sha1: item.info.sha1, wide, ...(kept && { position }) };
 }
+
+const player = (i) => `  ${i.id ?? "-"}  ${i.sport}  ${i.page}  <- ${i.wiki}`;
+const named = (i) => `  ${i.id}  ${i.base}  ${i.page}  <- ${i.wiki}`;
+
+/** What the sync asks of a kind (`sync-live-wiki.mjs`). */
+export const kind = {
+  name: "profiles",
+  folders: [FOLDER],
+  list: { key: "photos", path: ["player", "photos.json"] },
+  find: (wiki) => findProfiles(wiki),
+  plan: (found, { root, list, choices, held }) =>
+    planProfiles(found, {
+      people: peopleByPage(root),
+      list,
+      names: choices.names,
+      photos: choices.photos,
+      held,
+    }),
+  key: (item) => item.id,
+  entry: profileEntry,
+  filesOf: (entry) => [FOLDER + entry.file],
+  /** The lists of `check`'s answer: the part of the plan, its title and how a line reads. */
+  sections: [
+    ["new", "Players, new", named],
+    ["changed", "Players, changed", named],
+    ["lacking", "Players, listed but not in the bucket (sent again)", named],
+    [
+      "gone",
+      "Players, gone from the wiki (ours stays)",
+      (i) =>
+        `  ${i.id}  ${i.file}${i.lost ? "  (the bucket lacks it too: broken on the site)" : ""}`,
+    ],
+    [
+      "choose",
+      "Players, two photos on the wiki, need a choice (not sent)",
+      (i) => `  ${i.id}  ${i.sport}  ${i.page}  <- ${i.wikis.join(" | ")}`,
+    ],
+    [
+      "unnamed",
+      "Players, no usable name: none in English, or it would meet another's (not sent)",
+      player,
+    ],
+    ["missing", "Players, the named file is not on the wiki", player],
+    ["unusable", "Players, cannot be sent", (i) => `${player(i)}  ${i.why}`],
+    ["unknown", "Players we do not have yet (wait for the next export)", player],
+  ],
+  summary: (p, sending) => {
+    const wide = sending.filter((i) => i.info.width > i.info.height).length;
+    return `players: ${p.new.length} new, ${p.changed.length} changed, ${p.lacking.length} lacking, ${p.gone.length} gone, ${p.choose.length} need a choice, ${p.unnamed.length} no usable name, ${p.missing.length} file missing, ${p.unknown.length} not ours yet, ${p.unchanged.length} unchanged, ${wide} of those to send are wide`;
+  },
+};

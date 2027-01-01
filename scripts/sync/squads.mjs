@@ -99,3 +99,37 @@ export function squadEntry(item, file) {
   const wide = item.info.width > item.info.height;
   return { file, wiki: item.wiki, sha1: item.info.sha1, wide };
 }
+
+const squad = (i) => `  ${i.base}  <- ${i.wiki}  ${i.info.width}x${i.info.height}`;
+
+/** What the sync asks of a kind (`sync-live-wiki.mjs`). */
+export const kind = {
+  name: "squads",
+  folders: [FOLDER],
+  list: { key: "squads", path: ["season", "squad-photos.json"] },
+  find: (wiki) => findSquads(wiki),
+  plan: (found, { root, list, choices, held }) =>
+    planSquads(found, { ours: seasonsOf(root), list, choices: choices.squads, held }),
+  key: (item) => item.key,
+  entry: squadEntry,
+  filesOf: (entry) => [FOLDER + entry.file],
+  sections: [
+    ["new", "Squads, new", squad],
+    ["changed", "Squads, changed", squad],
+    ["lacking", "Squads, listed but not in the bucket (sent again)", squad],
+    [
+      "gone",
+      "Squads, gone from the wiki (ours stays)",
+      (i) =>
+        `  ${i.key}  ${i.file}${i.lost ? "  (the bucket lacks it too: broken on the site)" : ""}`,
+    ],
+    [
+      "choose",
+      "Squads, need a choice: no season of ours, or two files for one",
+      (i) => `  ${i.sport}  ${i.wiki}  ${i.info.width}x${i.info.height}`,
+    ],
+    ["unusable", "Squads, cannot be sent", (i) => `  ${i.wiki}  ${i.why}`],
+  ],
+  summary: (s) =>
+    `squads: ${s.new.length} new, ${s.changed.length} changed, ${s.lacking.length} lacking, ${s.gone.length} gone, ${s.choose.length} need a choice, ${s.unchanged.length} unchanged`,
+};

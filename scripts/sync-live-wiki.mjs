@@ -1,15 +1,17 @@
-// Brings what changed on the live wiki (T141), today player photos and squad photos. The wiki is only
-// read; no picture is written to the disk.
+// Brings what changed on the live wiki (T141): player photos, squad photos, and the pictures of tickets
+// and season cards (T181). The wiki is only read; no picture is written to the disk.
 //
 //   pnpm sync-wiki check                          what is new, changed, gone, or waits for a choice,
 //                                                 and the code of that plan
 //   pnpm sync-wiki send --plan <code>             sends it, refused if the plan is another by now;
 //                                                 stopped, it goes on with the same code
+//   --kind <profiles|squads|collectibles>         check or send one kind; its code is its own
+//   send --kind <name> --ids <a,b>                sends only those of the plan
 //   pnpm sync-wiki clean                          shows the bucket's pictures that no list names
 //   pnpm sync-wiki clean --send [--count <n>]     deletes what was shown and is still unnamed
 //
-// What we hold is listed in `lib/player/photos.json` and `lib/season/squad-photos.json`; the names
-// and choices made by hand are in `sync/choices.json`. Kinds of data: one module each, in `sync/`.
+// Kinds of data: one module each, in `sync/`, with the list of what we hold of it in `lib/`; the
+// names and choices made by hand are in `sync/choices.json`.
 
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
@@ -23,16 +25,26 @@ import {
   hidden,
   loadSettings,
   putPicture,
+  readPicture,
   removePicture,
   writeHeld,
   writeJson,
 } from "./pictures.mjs";
+import * as collectibles from "./sync/collectibles.mjs";
+import { digest, typeOf } from "./sync/picture-bytes.mjs";
 import * as profiles from "./sync/profiles.mjs";
 import * as squads from "./sync/squads.mjs";
 import { createWiki, Stopped } from "./sync/wiki.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const bucketOfR2 = { list: bucketObjects, put: putPicture, remove: removePicture };
+const bucketOfR2 = {
+  list: bucketObjects,
+  read: readPicture,
+  put: putPicture,
+  remove: removePicture,
+};
+/** A new kind is its module and its place here. */
+const KINDS = [profiles.kind, squads.kind, collectibles.kind];
 /** Bucket failures in a row that stop a send. */
 const TRIES = 3;
 /** What `clean` showed, for `clean --send`. */
@@ -42,8 +54,7 @@ const SHOWN_FILE = path.join(os.tmpdir(), "mp-sync-wiki-clean.json");
 export function filesOf(root) {
   const lib = path.join(root, "frontend", "src", "lib");
   return {
-    photos: path.join(lib, "player", "photos.json"),
-    squads: path.join(lib, "season", "squad-photos.json"),
+    ...Object.fromEntries(KINDS.map(({ list }) => [list.key, path.join(lib, ...list.path)])),
     held: path.join(lib, "pictures-held.json"),
     choices: path.join(root, "scripts", "sync", "choices.json"),
   };
@@ -68,57 +79,42 @@ async function alone(root, run) {
   }
 }
 
-/** Reads the wiki and the bucket's names, and gives what is lacking. It sends and writes nothing. */
-export async function check({ wiki, bucket = bucketOfR2, root = REPO_ROOT }) {
+/** Reads the wiki and the bucket's names, and gives what is lacking, of one kind when `only` names
+ * it. It sends and writes nothing. */
+export async function check({ wiki, bucket = bucketOfR2, root = REPO_ROOT, only }) {
   const files = filesOf(root);
   const choices = read(files.choices);
   const held = await bucket.list();
-  const found = await profiles.findProfiles(wiki);
-  return {
-    profiles: profiles.planProfiles(found, {
-      people: profiles.peopleByPage(root),
-      list: read(files.photos),
-      names: choices.names,
-      photos: choices.photos,
-      held,
-    }),
-    squads: squads.planSquads(await squads.findSquads(wiki), {
-      ours: squads.seasonsOf(root),
-      list: read(files.squads),
-      choices: choices.squads,
-      held,
-    }),
-  };
+  const plan = {};
+  for (const kind of KINDS.filter(({ name }) => only === undefined || name === only)) {
+    const found = await kind.find(wiki, root);
+    const list = read(files[kind.list.key]);
+    plan[kind.name] = kind.plan(found, { root, list, choices, held });
+  }
+  return plan;
 }
 
-const toSend = (kind) => [...kind.new, ...kind.changed, ...kind.lacking];
+const toSend = (part) => [...part.new, ...part.changed, ...part.lacking];
+/** The kinds a plan was made of. */
+const kindsOf = (plan) => KINDS.filter((kind) => plan[kind.name]);
 
 /** A short code of what we are to hold: each picture's owner, name and sha1. A picture already sent
  * is part of it, so a half-sent plan has the code it had. */
 export function planCode(plan) {
-  const lines = [plan.profiles, plan.squads].flatMap((kind) =>
-    [...toSend(kind), ...kind.unchanged].map(
-      (item) => `${item.key ?? item.id} ${item.base} ${item.info.sha1}`,
+  const lines = kindsOf(plan).flatMap((kind) =>
+    [...toSend(plan[kind.name]), ...plan[kind.name].unchanged].map(
+      (item) => `${kind.key(item)} ${item.base} ${item.info.sha1}`,
     ),
   );
   return createHash("sha256").update(lines.sort().join("\n")).digest("hex").slice(0, 8);
 }
 
-const TYPES = [
-  ["jpg", "image/jpeg", (b) => b.subarray(0, 3).toString("hex") === "ffd8ff"],
-  ["png", "image/png", (b) => b.subarray(0, 8).toString("hex") === "89504e470d0a1a0a"],
-  ["webp", "image/webp", (b) => `${b.subarray(0, 4)}${b.subarray(8, 12)}` === "RIFFWEBP"],
-];
-const digest = (algorithm, bytes) => createHash(algorithm).update(bytes).digest("hex");
-
-/** One picture from the wiki to the bucket; gives its name and size there. */
+/** One picture from the wiki to the bucket, as stored there; for a kind with no sender of its own. */
 async function sendOne(item, { wiki, bucket, held, folder }) {
   const bytes = await wiki.download(item.info.url);
   if (digest("sha1", bytes) !== item.info.sha1) throw new Error("the download's sha1 differs");
   if (bytes.length > 20 * 1024 * 1024) throw new Error("over 20 MB");
-  const found = TYPES.find(([, , is]) => is(bytes));
-  if (!found) throw new Error("the file is not a picture");
-  const [ending, type] = found;
+  const { ending, type } = typeOf(bytes);
   const file = `${item.base}.${ending}`;
   const name = `${folder}${file}`;
   // Already there with these bytes (a run stopped before its list was written): sent once only.
@@ -132,7 +128,7 @@ async function sendOne(item, { wiki, bucket, held, folder }) {
       throw Object.assign(error, { ofBucket: true });
     }
   }
-  return { file, name, bytes: bytes.length };
+  return { file, stored: [{ name, bytes: bytes.length }] };
 }
 
 /** The list of what the bucket holds, made again from the bucket itself; gives that listing. */
@@ -142,10 +138,13 @@ async function relist(bucket, file) {
   return objects;
 }
 
-/** Sends the pictures of the plan `code`, writing the lists after each, so a stopped run goes on. */
+/** Sends the pictures of the plan `code`, writing the lists as it goes, so a stopped run goes on.
+ * `only`: one kind, whose own code `code` then is. `ids`: only those of the plan. */
 export async function send({
   wiki,
   code,
+  only,
+  ids,
   bucket = bucketOfR2,
   root = REPO_ROOT,
   log = console.log,
@@ -153,12 +152,12 @@ export async function send({
   return alone(root, async () => {
     const files = filesOf(root);
     const held = await relist(bucket, files.held);
-    const plan = await check({ wiki, bucket, root });
+    const plan = await check({ wiki, bucket, root, only });
     if (code !== planCode(plan)) {
       throw new Error("the plan is not the one that was agreed to: run check and ask again");
     }
     try {
-      return await sendPlan(plan, { wiki, bucket, held, files, log });
+      return await sendPlan(plan, { wiki, bucket, held, files, log, ids });
     } finally {
       // The first failure is the one to report, not a listing that fails after it.
       await relist(bucket, files.held).catch((error) => log(hidden(error.message)));
@@ -166,51 +165,70 @@ export async function send({
   });
 }
 
-async function sendPlan(plan, { wiki, bucket, held, files, log }) {
-  const kinds = [
-    {
-      list: files.photos,
-      folder: profiles.FOLDER,
-      entry: profiles.profileEntry,
-      key: (item) => item.id,
-      items: toSend(plan.profiles),
-    },
-    {
-      list: files.squads,
-      folder: squads.FOLDER,
-      entry: squads.squadEntry,
-      key: (item) => item.key,
-      items: toSend(plan.squads),
-    },
-  ];
-  const total = kinds.reduce((sum, kind) => sum + kind.items.length, 0);
+/** Adds the entries and the sizes of what was just sent to the two lists. */
+function writeLists(files, list, entries, stored) {
+  if (!entries.size) return;
+  const all = { ...read(list), ...Object.fromEntries(entries) };
+  writeJson(list, Object.fromEntries(Object.entries(all).sort(([a], [b]) => (a < b ? -1 : 1))));
+  const sizes = new Map(Object.entries(read(files.held)));
+  for (const { name, bytes } of stored) sizes.set(name, bytes);
+  writeHeld(sizes, files.held);
+  entries.clear();
+  stored.length = 0;
+}
+
+async function sendPlan(plan, { wiki, bucket, held, files, log, ids }) {
+  const chosen = ids && new Set(ids);
+  const kinds = kindsOf(plan).map((kind) => {
+    const waiting = toSend(plan[kind.name]);
+    const items = chosen ? waiting.filter((i) => chosen.delete(String(kind.key(i)))) : waiting;
+    return { kind, items, waiting: waiting.length };
+  });
+  if (chosen?.size) log(`not waiting to be sent: ${[...chosen].join(", ")}`);
+  const total = kinds.reduce((sum, { items }) => sum + items.length, 0);
   const failures = [];
+  const started = Date.now();
   let done = 0;
   let refused = 0;
-  for (const { list, folder, entry, key, items } of kinds) {
-    for (const item of items) {
-      try {
-        const sent = await sendOne(item, { wiki, bucket, held, folder });
-        const entries = read(list);
-        entries[key(item)] = entry(item, sent.file);
-        writeJson(
-          list,
-          Object.fromEntries(Object.entries(entries).sort(([a], [b]) => (a < b ? -1 : 1))),
-        );
-        const sizes = new Map(Object.entries(read(files.held)));
-        writeHeld(sizes.set(sent.name, sent.bytes), files.held);
-        done += 1;
-        refused = 0;
-        log(`sent ${done}/${total} ${sent.name}`);
-      } catch (error) {
-        if (error instanceof Stopped) throw error;
-        if (error.ofBucket && ++refused >= TRIES) throw error;
-        failures.push({ wiki: item.wiki, why: hidden(error.message) });
-        log(`failed ${item.wiki}: ${hidden(error.message)}`);
+  let sentBytes = 0;
+  for (const { kind, items } of kinds) {
+    const list = files[kind.list.key];
+    const folder = kind.folders[0];
+    const sendItem =
+      kind.sender?.({ items, wiki, bucket, held }) ??
+      ((item) => sendOne(item, { wiki, bucket, held, folder }));
+    const entries = new Map();
+    const stored = [];
+    try {
+      for (const item of items) {
+        try {
+          const sent = await sendItem(item);
+          entries.set(String(kind.key(item)), kind.entry(item, sent.file, sent));
+          stored.push(...sent.stored);
+          sentBytes += sent.stored.reduce((sum, { bytes }) => sum + bytes, 0);
+          if (entries.size >= (kind.every ?? 1)) writeLists(files, list, entries, stored);
+          done += 1;
+          refused = 0;
+          log(`sent ${done}/${total} ${folder}${sent.file}`);
+        } catch (error) {
+          if (error instanceof Stopped) throw error;
+          if (error.ofBucket && ++refused >= TRIES) throw error;
+          failures.push({ wiki: item.wiki, why: hidden(error.message) });
+          log(`failed ${item.wiki}: ${hidden(error.message)}`);
+        }
       }
+    } finally {
+      writeLists(files, list, entries, stored);
     }
   }
   log(`${done} sent, ${failures.length} failed, of ${total}`);
+  if (done) {
+    const seconds = (Date.now() - started) / 1000 / done;
+    const left = kinds.reduce((sum, { waiting }) => sum + waiting, 0) - done;
+    log(
+      `${seconds.toFixed(1)} s and ${(sentBytes / done / 1024 / 1024).toFixed(2)} MB a picture; ${left} left, about ${Math.ceil((left * seconds) / 60)} min`,
+    );
+  }
   return { done, failures };
 }
 
@@ -227,15 +245,13 @@ export async function clean({
 }) {
   return alone(root, async () => {
     const files = filesOf(root);
-    const photos = Object.values(read(files.photos));
-    const seasons = read(files.squads);
-    const named = new Set([
-      ...photos.map(({ file }) => `${profiles.FOLDER}${file}`),
-      ...Object.values(seasons).map(({ file }) => `${squads.FOLDER}${file}`),
-    ]);
+    const lists = KINDS.map((kind) => Object.values(read(files[kind.list.key])));
+    const named = new Set(KINDS.flatMap((kind, i) => lists[i].flatMap(kind.filesOf)));
     const objects = await relist(bucket, files.held);
-    const ours = /^(players\/profiles|seasons\/squads)\//;
-    const unnamed = [...objects.keys()].filter((name) => ours.test(name) && !named.has(name));
+    const folders = KINDS.flatMap((kind) => kind.folders);
+    const unnamed = [...objects.keys()].filter(
+      (name) => folders.some((folder) => name.startsWith(folder)) && !named.has(name),
+    );
     if (!really) {
       writeJson(shownFile, unnamed);
       for (const name of unnamed) log(`no list names ${name}`);
@@ -245,12 +261,19 @@ export async function clean({
     if (!existsSync(shownFile)) throw new Error("run clean first: --send deletes what it showed");
     const shown = new Set(read(shownFile));
     const doomed = unnamed.filter((name) => shown.has(name));
-    const listed = photos.length + Object.keys(seasons).length;
-    const empty = !photos.length || !Object.keys(seasons).length;
-    const many = doomed.length > 20 && doomed.length > listed / 10;
-    if (count === undefined ? empty || many : count !== doomed.length) {
+    // Each kind against its own list: a long list must not hide a cut short one.
+    const wrong = KINDS.flatMap((kind, i) => {
+      const listed = lists[i].length;
+      const own = doomed.filter((name) => kind.folders.some((f) => name.startsWith(f))).length;
+      if (!listed) return [`a list is empty: ${kind.name}`];
+      return own > 20 && own > listed / 10
+        ? [`${own} of ${kind.name}, and ${listed} are listed`]
+        : [];
+    });
+    if (count === undefined ? wrong.length : count !== doomed.length) {
+      const why = wrong.length ? ` (${wrong.join("; ")})` : "";
       throw new Error(
-        `not deleting ${doomed.length} pictures (${empty ? "a list is empty" : `${listed} are listed`}): if that is meant, add --count ${doomed.length}`,
+        `not deleting ${doomed.length} pictures${why}: if that is meant, add --count ${doomed.length}`,
       );
     }
     for (const name of doomed) {
@@ -266,52 +289,27 @@ export async function clean({
 
 /** The answer of `check` for a reader: every list, then the counts. */
 export function report(plan) {
-  const { profiles: p, squads: s } = plan;
+  const kinds = kindsOf(plan);
   const lines = [];
-  const section = (title, items, line) => {
-    if (items.length) lines.push("", `${title} (${items.length})`, ...items.map(line));
-  };
-  const size = (info) => `${info.width}x${info.height}`;
-  const player = (i) => `  ${i.id ?? "-"}  ${i.sport}  ${i.page}  <- ${i.wiki}`;
-  const named = (i) => `  ${i.id}  ${i.base}  ${i.page}  <- ${i.wiki}`;
-  const squad = (i) => `  ${i.base}  <- ${i.wiki}  ${size(i.info)}`;
-  const gone = (i) =>
-    `  ${i.key ?? i.id}  ${i.file}${i.lost ? "  (the bucket lacks it too: broken on the site)" : ""}`;
-  section("Players, new", p.new, named);
-  section("Players, changed", p.changed, named);
-  section("Players, listed but not in the bucket (sent again)", p.lacking, named);
-  section("Players, gone from the wiki (ours stays)", p.gone, gone);
-  section(
-    "Players, two photos on the wiki, need a choice (not sent)",
-    p.choose,
-    (i) => `  ${i.id}  ${i.sport}  ${i.page}  <- ${i.wikis.join(" | ")}`,
+  for (const kind of kinds) {
+    for (const [key, title, line] of kind.sections) {
+      const items = plan[kind.name][key];
+      if (items.length) lines.push("", `${title} (${items.length})`, ...items.map(line));
+    }
+  }
+  const items = kinds.flatMap((kind) => toSend(plan[kind.name]));
+  const bytes = kinds.reduce(
+    (sum, kind) =>
+      toSend(plan[kind.name]).reduce(
+        (total, item) => total + (kind.bytes?.(item) ?? item.info.size),
+        sum,
+      ),
+    0,
   );
-  section(
-    "Players, no usable name: none in English, or it would meet another's (not sent)",
-    p.unnamed,
-    player,
-  );
-  section("Players, the named file is not on the wiki", p.missing, player);
-  section("Players, cannot be sent", p.unusable, (i) => `${player(i)}  ${i.why}`);
-  section("Players we do not have yet (wait for the next export)", p.unknown, player);
-  section("Squads, new", s.new, squad);
-  section("Squads, changed", s.changed, squad);
-  section("Squads, listed but not in the bucket (sent again)", s.lacking, squad);
-  section("Squads, gone from the wiki (ours stays)", s.gone, gone);
-  section(
-    "Squads, need a choice: no season of ours, or two files for one",
-    s.choose,
-    (i) => `  ${i.sport}  ${i.wiki}  ${size(i.info)}`,
-  );
-  section("Squads, cannot be sent", s.unusable, (i) => `  ${i.wiki}  ${i.why}`);
-  const items = [...toSend(p), ...toSend(s)];
-  const megabytes = items.reduce((sum, item) => sum + item.info.size, 0) / 1024 / 1024;
-  const wide = toSend(p).filter((i) => i.info.width > i.info.height).length;
   lines.push(
     "",
-    `players: ${p.new.length} new, ${p.changed.length} changed, ${p.lacking.length} lacking, ${p.gone.length} gone, ${p.choose.length} need a choice, ${p.unnamed.length} no usable name, ${p.missing.length} file missing, ${p.unknown.length} not ours yet, ${p.unchanged.length} unchanged, ${wide} of those to send are wide`,
-    `squads: ${s.new.length} new, ${s.changed.length} changed, ${s.lacking.length} lacking, ${s.gone.length} gone, ${s.choose.length} need a choice, ${s.unchanged.length} unchanged`,
-    `to send: ${items.length} pictures, ${megabytes.toFixed(0)} MB`,
+    ...kinds.map((kind) => kind.summary(plan[kind.name], toSend(plan[kind.name]))),
+    `to send: ${items.length} pictures, ${(bytes / 1024 / 1024).toFixed(0)} MB`,
     `plan: ${planCode(plan)}`,
   );
   return lines.join("\n");
@@ -324,17 +322,28 @@ const after = (options, flag) =>
 export async function main([command, ...options]) {
   const code = after(options, "--plan");
   const count = after(options, "--count");
-  if (!["check", "send", "clean"].includes(command) || (command === "send" && !code)) {
+  const only = after(options, "--kind");
+  const ids = after(options, "--ids")?.split(",");
+  if (command === "clean" && options.includes("--kind")) {
+    console.error("clean takes no --kind: it goes over every kind. Nothing was done.");
+    return 2;
+  }
+  const wrong =
+    !["check", "send", "clean"].includes(command) ||
+    (command === "send" && !code) ||
+    (options.includes("--kind") && !KINDS.some((kind) => kind.name === only)) ||
+    (options.includes("--ids") && !(command === "send" && only && ids));
+  if (wrong) {
     console.error(
-      "usage: pnpm sync-wiki check | send --plan <code> | clean [--send] [--count <n>]",
+      `usage: pnpm sync-wiki check [--kind <k>] | send --plan <code> [--kind <k> [--ids <a,b>]] | clean [--send] [--count <n>]; kinds: ${KINDS.map((kind) => kind.name).join(", ")}`,
     );
     return 2;
   }
   try {
     loadSettings(BUCKET_SETTINGS);
-    if (command === "check") console.log(report(await check({ wiki: createWiki() })));
+    if (command === "check") console.log(report(await check({ wiki: createWiki(), only })));
     else if (command === "send") {
-      const { failures } = await send({ wiki: createWiki(), code });
+      const { failures } = await send({ wiki: createWiki(), code, only, ids });
       return failures.length ? 1 : 0;
     } else {
       await clean({

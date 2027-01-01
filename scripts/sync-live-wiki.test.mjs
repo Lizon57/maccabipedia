@@ -2,15 +2,34 @@ import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { LIMIT } from "./sync/collectibles.mjs";
+import { isWhole, pixelsOf } from "./sync/picture-bytes.mjs";
 import { slug } from "./sync/profiles.mjs";
 import { batches, clean as cleaned, createWiki, Stopped } from "./sync/wiki.mjs";
-import { check, clean, filesOf, planCode, report, send } from "./sync-live-wiki.mjs";
+import { check, clean, filesOf, main, planCode, report, send } from "./sync-live-wiki.mjs";
 
 const hash = (algorithm, bytes) => createHash(algorithm).update(bytes).digest("hex");
 const jpg = (text) => Buffer.concat([Buffer.from("ffd8ff", "hex"), Buffer.from(text)]);
 const png = (text) => Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), Buffer.from(text)]);
 const quiet = () => {};
+
+/** A jpg or png of this many bytes that says it is this wide and high. */
+function picture(width, height, length = 100, ending = "jpg") {
+  const bytes = Buffer.alloc(length);
+  if (ending === "png") {
+    bytes.write("89504e470d0a1a0a", "hex");
+    bytes.writeUInt32BE(width, 16);
+    bytes.writeUInt32BE(height, 20);
+    bytes.write("0000000049454e44ae426082", length - 12, "hex");
+  } else {
+    bytes.write("ffd8ffc0001108", "hex");
+    bytes.writeUInt16BE(height, 7);
+    bytes.writeUInt16BE(width, 9);
+    bytes.write("ffd9", length - 2, "hex");
+  }
+  return bytes;
+}
 
 let tmp;
 beforeAll(() => {
@@ -28,6 +47,8 @@ function repo({
   names = {},
   picks = {},
   choices = {},
+  items = [],
+  pictures = {},
 } = {}) {
   const root = mkdtempSync(path.join(tmp, "r-"));
   const files = filesOf(root);
@@ -41,12 +62,14 @@ function repo({
       person_id: person,
     }));
     put(path.join(root, "data", "static", sport, "profiles.json"), profiles);
+    put(path.join(root, "data", "static", sport, "items.json"), sport === "football" ? items : []);
     for (const season of SEASONS) {
       put(path.join(root, "data", "static", sport, "games", `${season}.json`), []);
     }
   }
   put(files.photos, photos);
   put(files.squads, squads);
+  put(files.collectibles, pictures);
   put(files.held, {});
   put(files.choices, { names, photos: picks, squads: choices });
   return root;
@@ -55,9 +78,15 @@ function repo({
 const listOf = (root, which) => JSON.parse(readFileSync(filesOf(root)[which], "utf8"));
 
 /** A wiki of these players (page ID to `{ photo, foreign }`, in the football table) and files (name
- * to `{ bytes, width?, height?, size?, sends? }`; `sends` is what a download gives, when not them). */
+ * to `{ bytes, width?, height?, size?, sends?, id?, copies? }`; `sends` is what a download gives, when
+ * not them; `id`, the file's page ID; `copies`, the bytes of its smaller copy by width, where not the
+ * usual 100 a pixel, and `copyWidth` a width they wrongly have). */
 function fakeWiki({ players = {}, files = {} }) {
   const downloads = [];
+  /** The addresses of copies asked for: `[width, IDs]` a request. */
+  const asked = [];
+  const copyUrl = (width, name) =>
+    `https://www.maccabipedia.co.il/images/thumb/${width}/${encodeURIComponent(name)}`;
   const infoOf = (name) => {
     const { bytes, width = 100, height = 200, size = bytes.length } = files[name];
     const mime = bytes[0] === 0xff ? "image/jpeg" : "image/png";
@@ -72,7 +101,25 @@ function fakeWiki({ players = {}, files = {} }) {
       mime,
     };
   };
+  const byId = (params) => {
+    const ids = params.get("pageids").split("|").map(Number);
+    const width = Number(params.get("iiurlwidth"));
+    if (width) asked.push([width, ids]);
+    const pages = ids.map((pageid) => {
+      const name = Object.keys(files).find((n) => files[n].id === pageid);
+      if (!name) return { pageid, missing: true };
+      const info = infoOf(name);
+      const copy = width && {
+        thumburl: copyUrl(width, name),
+        thumbwidth: width,
+        thumbheight: Math.round((info.height * width) / info.width),
+      };
+      return { pageid, imageinfo: [{ ...info, ...copy }] };
+    });
+    return { query: { pages } };
+  };
   const answer = (params) => {
+    if (params.has("pageids")) return byId(params);
     if (params.get("action") === "cargoquery") {
       // A player given as a list is a page the wiki stores twice.
       const rows = Object.entries(players).flatMap(([id, stored]) =>
@@ -112,11 +159,22 @@ function fakeWiki({ players = {}, files = {} }) {
     expect(headers["user-agent"]).toBe("maccabipedia-sync/1.0");
     const url = new URL(address);
     if (url.pathname === "/api.php") return Response.json(answer(url.searchParams));
-    const name = decodeURIComponent(url.pathname.slice("/images/".length));
-    downloads.push(name);
-    return new Response(files[name].sends ?? files[name].bytes);
+    const [, copy, rest] = /^\/images\/(?:thumb\/(\d+)\/)?(.*)$/.exec(url.pathname);
+    const name = decodeURIComponent(rest);
+    const file = files[name];
+    if (!copy) {
+      downloads.push(name);
+      return new Response(file.sends ?? file.bytes);
+    }
+    const width = Number(copy);
+    downloads.push(`${width}/${name}`);
+    const height = Math.round(((file.height ?? 200) * width) / (file.width ?? 100));
+    const ending = file.bytes[0] === 0xff ? "jpg" : "png";
+    const length = file.copies?.[width] ?? width * 100;
+    const made = picture(file.copyWidth ?? width, height, length, ending);
+    return new Response(file.cut ? made.subarray(0, length - 20) : made);
   };
-  return { wiki: createWiki({ fetch, sleep: async () => {} }), downloads };
+  return { wiki: createWiki({ fetch, sleep: async () => {} }), downloads, asked };
 }
 
 /** A bucket in memory, listed as R2 lists it; `puts` are the writes. */
@@ -132,6 +190,7 @@ function fakeBucket(objects = {}, { failsAfter = Number.POSITIVE_INFINITY } = {}
       new Map(
         [...held].map(([name, body]) => [name, { bytes: body.length, md5: hash("md5", body) }]),
       ),
+    read: async (name) => held.get(name),
     put: async (name, body, { type, sha1, replace }) => {
       if (puts.length >= failsAfter) throw new Error("R2 PUT: 500");
       if (held.has(name) && !replace) throw new Error("R2 PUT: 412");
@@ -553,6 +612,7 @@ describe("clean", () => {
   const listed = (file) => ({ file, sha1: "1".repeat(40) });
   const world = () => {
     const root = repo({
+      pictures: { 5: { file: "5-aaaaaaaa.jpg", width: 900, height: 500 } },
       photos: { 802: listed("b-profile.png") },
       squads: { "football-1976-77": listed("football-1976-77-squad.jpg") },
     });
@@ -560,6 +620,8 @@ describe("clean", () => {
       "players/profiles/b-profile.png",
       "seasons/squads/football-1976-77-squad.jpg",
       "songs/banner/a.webp",
+      "collectibles/5-aaaaaaaa.jpg",
+      "collectibles/small/5-aaaaaaaa.jpg",
     ];
     const old = [
       "players/profiles/a-profile.webp",
@@ -590,6 +652,26 @@ describe("clean", () => {
     expect(listOf(root, "held")).not.toHaveProperty([old[0]]);
   });
 
+  it("counts each kind against its own list: a long one hides no cut short one", async () => {
+    const { root, bucket, go } = world();
+    const long = Object.fromEntries(
+      Array.from({ length: 400 }, (_, i) => [i, { file: `${i}-a.jpg`, width: 300, height: 200 }]),
+    );
+    writeFileSync(filesOf(root).collectibles, JSON.stringify(long));
+    for (let i = 0; i < 30; i++) bucket.held.set(`players/profiles/x${i}.jpg`, jpg("x"));
+    const shown = await go();
+    await expect(go({ send: true })).rejects.toThrow("of profiles, and 1 are listed");
+    expect(bucket.removed).toEqual([]);
+    await go({ send: true, count: shown.length });
+    expect(bucket.removed).toHaveLength(shown.length);
+  });
+
+  it("takes no --kind", async () => {
+    const said = vi.spyOn(console, "error").mockImplementation(quiet);
+    expect(await main(["clean", "--send", "--kind", "collectibles"])).toBe(2);
+    expect(said).toHaveBeenCalledWith(expect.stringContaining("clean takes no --kind"));
+  });
+
   it("refuses an empty list or many pictures, unless told the exact count", async () => {
     const { root, bucket, go } = world();
     writeFileSync(filesOf(root).photos, "{}");
@@ -605,5 +687,251 @@ describe("clean", () => {
     await many.go();
     await expect(many.go({ send: true })).rejects.toThrow("--count 33");
     expect(many.bucket.removed).toEqual([]);
+  });
+});
+
+describe("tickets and season cards", () => {
+  const ID = { huge: 11, tall: 12, narrow: 13, flat: 14, little: 15, middle: 16 };
+  const kb = (n) => n * 1000;
+  const file = (id, width, height, size, more = {}) => ({
+    id,
+    width,
+    height,
+    bytes: picture(width, height, kb(size), more.ending),
+    ...more,
+  });
+  /** The shapes measured on the wiki, in KB. */
+  const files = {
+    "huge.jpg": file(ID.huge, 3920, 2704, 6417, { copies: { 2000: kb(600), 1600: kb(191) } }),
+    "tall.jpg": file(ID.tall, 1854, 3595, 1443, {
+      copies: { 1600: kb(764), 1280: kb(519), 1000: kb(340) },
+    }),
+    "narrow.jpg": file(ID.narrow, 738, 1500, 562, { copies: { 640: kb(430) } }),
+    "flat.png": file(ID.flat, 1910, 1105, 2530, {
+      ending: "png",
+      copies: { 1600: kb(1700), 1280: kb(1100), 1000: kb(733), 640: kb(334) },
+    }),
+    "little.jpg": file(ID.little, 600, 400, 70),
+    "middle.jpg": file(ID.middle, 1000, 600, 500),
+  };
+  const item = (id, name, kind = "ticket") => ({
+    kind,
+    files: [{ wiki_page_id: id, wiki_page_name: `קובץ:${name}` }],
+  });
+  const itemsOf = (wikiFiles) => [
+    ...Object.entries(wikiFiles).map(([name, { id }]) => item(id, name)),
+    item(99, "poster.jpg", "poster"),
+  ];
+  const world = (more) => repo({ items: itemsOf(files), ...more });
+  const nameOf = (name, wikiFiles = files) => {
+    const { id, bytes } = wikiFiles[name];
+    return `${id}-${hash("sha1", bytes).slice(0, 8)}.${name.split(".")[1]}`;
+  };
+  const go = async (root, wikiFiles = files, bucket = fakeBucket(), more = {}) => {
+    const only = "collectibles";
+    const first = fakeWiki({ files: wikiFiles });
+    const code = planCode(await check({ wiki: first.wiki, bucket, root, only }));
+    const { wiki, downloads, asked } = fakeWiki({ files: wikiFiles });
+    const lines = [];
+    const log = (line) => lines.push(line);
+    const result = await send({ wiki, code, only, bucket, root, log, ...more });
+    return { ...result, code, bucket, downloads, asked, lines };
+  };
+
+  it("stores each at 500 KB at most, the widest such copy, and a small one of a wider one", async () => {
+    const root = world();
+    const { bucket, failures, downloads, asked, lines } = await go(root);
+    expect(failures).toEqual([]);
+    const stored = (name) => {
+      const held = [`collectibles/${nameOf(name)}`, `collectibles/small/${nameOf(name)}`];
+      return held.map((n) => bucket.held.get(n)).map((b) => b && [pixelsOf(b).width, b.length]);
+    };
+    expect(stored("huge.jpg")).toEqual([
+      [1600, kb(191)],
+      [640, 64000],
+    ]);
+    expect(stored("tall.jpg")).toEqual([
+      [1000, kb(340)],
+      [640, 64000],
+    ]);
+    expect(stored("narrow.jpg")).toEqual([[640, kb(430)], undefined]);
+    expect(stored("flat.png")).toEqual([[640, kb(334)], undefined]);
+    expect(stored("little.jpg")).toEqual([[600, kb(70)], undefined]);
+    expect(stored("middle.jpg")).toEqual([
+      [1000, LIMIT],
+      [640, 64000],
+    ]);
+    expect(Math.max(...[...bucket.held.values()].map((body) => body.length))).toBe(LIMIT);
+    expect(listOf(root, "collectibles")[ID.tall]).toEqual({
+      file: nameOf("tall.jpg"),
+      width: 1000,
+      height: Math.round((3595 * 1000) / 1854),
+    });
+    expect(Object.keys(listOf(root, "collectibles"))).toHaveLength(6);
+    expect(listOf(root, "held")).toHaveProperty(
+      [`collectibles/small/${nameOf("huge.jpg")}`],
+      64000,
+    );
+    expect(bucket.puts.every((put) => !put.replace)).toBe(true);
+    // The large one first, then the small one; no copy that the rule does not need is asked for.
+    expect(bucket.puts[1].name).toBe(`collectibles/small/${bucket.puts[0].name.split("/")[1]}`);
+    expect(downloads.filter((d) => d.endsWith("narrow.jpg"))).toEqual(["640/narrow.jpg"]);
+    expect(downloads).not.toContain("huge.jpg");
+    const wanted = (width) =>
+      asked
+        .filter(([w]) => w === width)
+        .flatMap(([, ids]) => ids)
+        .sort();
+    expect(wanted(2000)).toEqual([ID.huge]);
+    expect(wanted(1280)).toEqual([ID.tall, ID.flat]);
+    expect(wanted(480)).toEqual([]);
+    expect(wanted(640)).toEqual([ID.huge, ID.tall, ID.narrow, ID.flat, ID.middle]);
+    // The 640 ones are asked in one request.
+    expect(asked.filter(([w]) => w === 640)).toHaveLength(1);
+    expect(lines.at(-1)).toMatch(/^\d+\.\d s and \d+\.\d\d MB a picture; 0 left, about 0 min$/);
+
+    const again = await go(root, files, bucket);
+    expect(again.done).toBe(0);
+    expect(again.downloads).toEqual([]);
+  });
+
+  it("check asks for no copy and no picture, and tells what cannot be sent and what is not there", async () => {
+    const more = { "thin.jpg": file(21, 470, 2000, 600) };
+    const root = repo({ items: [...itemsOf(more), item(22, "nowhere.jpg", "season_card")] });
+    const { wiki, downloads, asked } = fakeWiki({ files: more });
+    const plan = await check({ wiki, bucket: fakeBucket(), root, only: "collectibles" });
+    expect(Object.keys(plan)).toEqual(["collectibles"]);
+    expect(plan.collectibles.unusable.map((i) => i.key)).toEqual([21]);
+    expect(plan.collectibles.missing.map((i) => i.key)).toEqual([22]);
+    expect(report(plan)).toContain("1 cannot be sent");
+    expect([...downloads, ...asked]).toEqual([]);
+  });
+
+  it("gives a changed picture a new name, keeps a gone one, and clean deletes what no entry names", async () => {
+    const root = world();
+    const { bucket } = await go(root);
+    const old = nameOf("huge.jpg");
+    const changed = {
+      ...files,
+      "huge.jpg": { ...files["huge.jpg"], bytes: picture(3920, 2704, kb(6000)) },
+    };
+    delete changed["little.jpg"];
+    const plan = await look(root, { files: changed }, bucket);
+    expect(plan.collectibles.changed.map((i) => i.key)).toEqual([ID.huge]);
+    expect(plan.collectibles.gone).toEqual([
+      { key: ID.little, file: nameOf("little.jpg"), lost: false },
+    ]);
+    expect((await go(root, changed, bucket)).done).toBe(1);
+    expect(listOf(root, "collectibles")[ID.huge].file).toBe(nameOf("huge.jpg", changed));
+    expect(listOf(root, "collectibles")).toHaveProperty([String(ID.little)]);
+    expect(bucket.held.has(`collectibles/${old}`)).toBe(true);
+    // The other kinds' lists are not empty, as on the site.
+    writeFileSync(filesOf(root).photos, JSON.stringify({ 1: { file: "a.jpg" } }));
+    writeFileSync(filesOf(root).squads, JSON.stringify({ a: { file: "a.jpg" } }));
+    const shownFile = path.join(root, "shown.json");
+    const doomed = await clean({ bucket, root, shownFile, log: quiet });
+    expect(doomed.sort()).toEqual([`collectibles/${old}`, `collectibles/small/${old}`]);
+  });
+
+  it("sends again only the size the bucket lacks", async () => {
+    const root = world();
+    const { bucket } = await go(root);
+    bucket.held.delete(`collectibles/small/${nameOf("tall.jpg")}`);
+    const again = await go(root, files, bucket);
+    expect(again.done).toBe(1);
+    expect(again.downloads).toEqual(["640/tall.jpg"]);
+  });
+
+  it("goes on after it was stopped between the two sizes: the large one is not asked for again", async () => {
+    const one = { "tall.jpg": files["tall.jpg"] };
+    const root = repo({ items: itemsOf(one) });
+    const first = await go(root, one, fakeBucket({}, { failsAfter: 1 }));
+    expect(first.failures).toHaveLength(1);
+    expect(listOf(root, "collectibles")).toEqual({});
+    const resumed = await go(root, one, fakeBucket(Object.fromEntries(first.bucket.held)));
+    expect(resumed.downloads).toEqual(["640/tall.jpg"]);
+    expect(listOf(root, "collectibles")[ID.tall]).toMatchObject({ width: 1000 });
+  });
+
+  it("stores nothing with no copy under 500 KB, nor a copy of another width than the wiki said", async () => {
+    const heavy = { 640: kb(900), 480: kb(600) };
+    const wrong = {
+      "heavy.jpg": file(31, 700, 900, 800, { copies: heavy }),
+      "odd.jpg": file(32, 700, 900, 800, { copyWidth: 500 }),
+    };
+    const { failures, bucket } = await go(repo({ items: itemsOf(wrong) }), wrong);
+    expect(failures.map((f) => f.why)).toEqual([
+      "no copy of it is 500 KB or less",
+      "the 640 wide copy is not 640 px wide",
+    ]);
+    expect(bucket.puts).toEqual([]);
+  });
+
+  it("stores no copy that was cut short, jpg or png, and takes a jpg padded after its end", async () => {
+    const wrong = {
+      "cut.jpg": file(41, 900, 600, 800, { cut: true }),
+      "cut.png": file(42, 900, 600, 800, { cut: true, ending: "png" }),
+    };
+    const { failures, bucket } = await go(repo({ items: itemsOf(wrong) }), wrong);
+    expect(failures.map((f) => f.why)).toEqual([
+      "the 640 wide copy is cut short",
+      "the 640 wide copy is cut short",
+    ]);
+    expect(bucket.puts).toEqual([]);
+    expect(isWhole(Buffer.concat([picture(10, 10), Buffer.alloc(3)]))).toBe(true);
+  });
+
+  it("sends those named first, and the rest with the same code", async () => {
+    const root = world();
+    const ids = [String(ID.little), String(ID.middle), "7"];
+    const first = await go(root, files, fakeBucket(), { ids });
+    expect(first.done).toBe(2);
+    expect(first.lines[0]).toBe("not waiting to be sent: 7");
+    expect(first.lines.at(-1)).toContain("4 left");
+    const { wiki } = fakeWiki({ files });
+    const { bucket, code } = first;
+    const rest = await send({ wiki, code, only: "collectibles", bucket, root, log: quiet });
+    expect(rest.done).toBe(4);
+  });
+
+  it("has a code of its own: one of another kind's changes does not refuse it", async () => {
+    const both = { ...files, "a.jpg": { bytes: jpg("a") } };
+    const players = { 1: { photo: "a.jpg", foreign: "A" } };
+    const root = world({ people: { 1: 801 } });
+    const codeOf = async (only) =>
+      planCode(
+        await check({
+          wiki: fakeWiki({ players, files: both }).wiki,
+          bucket: fakeBucket(),
+          root,
+          only,
+        }),
+      );
+    const own = await codeOf("collectibles");
+    expect(own).not.toBe(await codeOf());
+    const { wiki } = fakeWiki({ players, files: both });
+    await expect(send({ wiki, code: own, bucket: fakeBucket(), root, log: quiet })).rejects.toThrow(
+      "agreed",
+    );
+    vi.spyOn(console, "error").mockImplementation(quiet);
+    expect(await main(["send", "--plan", own, "--ids", "11"])).toBe(2);
+    expect(await main(["check", "--kind", "posters"])).toBe(2);
+  });
+
+  it("writes the lists every 25 pictures and at the end", async () => {
+    const many = Object.fromEntries(
+      Array.from({ length: 27 }, (_, i) => [`${i}.jpg`, file(100 + i, 300, 200, 1)]),
+    );
+    const root = repo({ items: itemsOf(many) });
+    const bucket = fakeBucket();
+    const listed = [];
+    const put = bucket.put;
+    bucket.put = async (...args) => {
+      listed.push(Object.keys(listOf(root, "collectibles")).length);
+      await put(...args);
+    };
+    await go(root, many, bucket);
+    expect([listed[24], listed[25], listed[26]]).toEqual([0, 25, 25]);
+    expect(Object.keys(listOf(root, "collectibles"))).toHaveLength(27);
   });
 });

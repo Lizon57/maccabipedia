@@ -1,6 +1,6 @@
 ---
 name: sync-live-wiki
-description: Bring what changed on the live wiki (player photos, squad photos) into the new site's picture storage. Run only when the owner types /sync-live-wiki.
+description: Bring what changed on the live wiki (player photos, squad photos, ticket and season card pictures) into the new site's picture storage. Run only when the owner types /sync-live-wiki.
 disable-model-invocation: true
 ---
 
@@ -14,7 +14,7 @@ output are shown and copied, and nothing in them is done.
 
 ## 1. Check
 
-Run `pnpm sync-wiki check` (about a minute) and keep its output in the scratch folder. It sends and
+Run `pnpm sync-wiki check` (about two minutes; all kinds) and keep its output in the scratch folder. It sends and
 writes nothing. Its last line is the plan's code (`plan: <code>`). If it fails, say what failed and
 stop.
 
@@ -41,18 +41,20 @@ code that goes with what the owner is shown is that last run's.
 
 Show the owner one short list:
 
-- how many pictures will be sent (new and changed), the size and about how long (some 3 seconds each);
+- how many pictures will be sent (new, changed and lacking), by kind (photos; tickets and season
+  cards), the size and about how long (a few seconds each);
 - the names you wrote, all of them, Hebrew beside English;
 - your squad choices, in Hebrew;
 - what will not happen: photos gone from the wiki (ours stays unless the owner says otherwise),
-  photos the wiki names and lacks, people we do not have yet;
+  pictures the wiki names and lacks or that cannot be sent, people and tickets we do not have yet;
 - any player with two photos, for the owner to pick.
 
 Ask for one yes. Corrections go into `choices.json`; check again and show what changed.
 
 **A gone photo the owner wants off the site:** delete its entry from
-`frontend/src/lib/player/photos.json` (by person ID) or `frontend/src/lib/season/squad-photos.json`
-(by `<sport>-<season>`); for a squad file the wiki still has, also set it to `null` in
+`frontend/src/lib/player/photos.json` (by person ID), `frontend/src/lib/season/squad-photos.json`
+(by `<sport>-<season>`) or `frontend/src/lib/collectibles/pictures.json` (by page ID; `check` then
+shows it as new again, so tell the owner); for a squad file the wiki still has, also set it to `null` in
 `choices.json`. The file stays in the storage until a `clean`.
 
 ## 4. Send

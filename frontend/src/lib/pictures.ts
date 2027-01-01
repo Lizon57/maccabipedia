@@ -57,3 +57,9 @@ export function bannerPicture(
     srcSet: files.map(({ width, url }) => `${url} ${width}w`).join(", "),
   };
 }
+
+/** A ticket's or season card's stored picture (T181), the large one or the small copy: its name holds
+ * the wiki file's sha1, so it carries no `?v=`. */
+export function collectibleUrl(file: string, small = false): string | null {
+  return pictureUrl(`collectibles/${small ? "small/" : ""}${file}`);
+}

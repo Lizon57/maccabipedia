@@ -168,6 +168,11 @@ export async function putPicture(name, body, { type, sha1, replace = false }) {
   await s3("PUT", name, { body, headers });
 }
 
+/** One picture's bytes. */
+export async function readPicture(name) {
+  return s3("GET", name);
+}
+
 /** Deletes one object: only `sync-wiki clean` does. */
 export async function removePicture(name) {
   await s3("DELETE", name);

@@ -101,6 +101,7 @@ describe("the steps", () => {
     ["frontend/src/lib/pictures-held.json", ["frontend", "weight", "e2e"]],
     ["frontend/src/lib/player/photos.json", ["frontend", "weight", "e2e"]],
     ["frontend/src/lib/season/squad-photos.json", ["frontend", "weight", "e2e"]],
+    ["frontend/src/lib/collectibles/pictures.json", ["frontend", "weight", "e2e"]],
     ["backend/tests/api/test_cache.py", ["backend", "frontend"]],
     ["backend/tests/sample_songs.py", ["backend", "frontend", "weight", "e2e"]],
     ["backend/tests/dataset/helpers.py", ["backend", "frontend", "weight", "e2e"]],

@@ -186,6 +186,19 @@ describe("the pictures' Worker", () => {
     expect(asked).toEqual([]);
   });
 
+  it("serves a ticket's picture in both sizes as stored, under its name alone", async () => {
+    const names = ["collectibles/4669-0123abcd.jpg", "collectibles/small/4669-0123abcd.jpg"];
+    const { asked, get } = storage({ names });
+    for (const name of names) {
+      const response = await get(`/${name}`);
+      expect(await response.text(), name).toBe(`stored ${name}`);
+      expect(response.headers.get("cache-control")).toBe(KEPT);
+      expect((await get(`/${name}${V}`)).status, name).toBe(404);
+      expect((await get(`/w320/${name}`)).status, name).toBe(404);
+    }
+    expect(asked).toEqual([]);
+  });
+
   it("serves every name we hold", async () => {
     const held = Object.keys(
       JSON.parse(

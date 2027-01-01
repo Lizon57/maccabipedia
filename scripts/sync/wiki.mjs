@@ -157,6 +157,45 @@ export function createWiki({
     return found;
   }
 
+  /** `imageinfo` of files by their page IDs: ID to it, absent for a page that is no file. */
+  async function byId(ids, params) {
+    const found = new Map();
+    for (let at = 0; at < ids.length; at += TITLES) {
+      let next = {};
+      do {
+        const data = await ask({
+          action: "query",
+          prop: "imageinfo",
+          pageids: ids.slice(at, at + TITLES).join("|"),
+          ...params,
+          ...next,
+        });
+        for (const page of data.query.pages ?? []) {
+          if (page.imageinfo?.[0]) found.set(page.pageid, page.imageinfo[0]);
+        }
+        next = data.continue;
+      } while (next);
+    }
+    return found;
+  }
+
+  /** What the wiki holds of each file, by page ID: a file renamed keeps it. */
+  const filesById = (ids) => byId(ids, { iiprop: "url|sha1|size|mime" });
+
+  /** The wiki's own copy of each file at `width`: ID to `{ url, width, height }`. Ask only for a
+   * width narrower than the file, else the answer is the file itself. */
+  async function thumbs(ids, width) {
+    const found = await byId(ids, { iiprop: "url", iiurlwidth: String(width) });
+    return new Map(
+      [...found]
+        .filter(([, info]) => info.thumburl)
+        .map(([id, info]) => [
+          id,
+          { url: info.thumburl, width: info.thumbwidth, height: info.thumbheight },
+        ]),
+    );
+  }
+
   /** A file's bytes. One failed download is the caller's to report; the third in a row stops. */
   async function download(url) {
     const { protocol, hostname } = new URL(url);
@@ -165,5 +204,5 @@ export function createWiki({
     return get(url, async (response) => Buffer.from(await response.arrayBuffer()));
   }
 
-  return { cargo, filesByPrefix, files, download };
+  return { cargo, filesByPrefix, files, filesById, thumbs, download };
 }
