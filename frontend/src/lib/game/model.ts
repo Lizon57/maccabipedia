@@ -7,6 +7,7 @@ import { gameNotes } from "../notes/placeholder";
 import { type BasketballModel, buildBasketball } from "./basketball";
 import { buildCoaches, type CoachLine } from "./coaches";
 import { type GameHeroModel, gameHeroModel } from "./hero";
+import { buildKeepsakes, type KeepsakesModel } from "./keepsakes";
 import { buildLineups, type LineupSide } from "./lineups";
 import { buildPeriods, type PeriodSport, type PeriodsModel } from "./periods";
 import { buildTimeline, type TimelineModel } from "./timeline";
@@ -41,6 +42,8 @@ export type GameModel = {
   previous: GameLink | null;
   next: GameLink | null;
   boxscore: BoxscoreModel;
+  /** Null: no item with a picture of ours. */
+  keepsakes: KeepsakesModel | null;
 };
 
 /** What a sport draws, and the sides that got a table (the coach card tells the rest). */
@@ -123,5 +126,6 @@ export function gameModel(game: GameDetail): GameModel {
     previous: game.previous,
     next: game.next,
     boxscore: boxscoreModel(game),
+    keepsakes: buildKeepsakes(game.items),
   };
 }

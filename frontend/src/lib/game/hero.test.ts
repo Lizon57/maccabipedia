@@ -14,6 +14,7 @@ function game(over: Partial<GameDetail> = {}): GameDetail {
     venue: { id: 3, name: "אצטדיון רמת גן" },
     venue_page_id: 3,
     competition_page_id: null,
+    items: [],
     score: { maccabi: 1, opponent: 0 },
     result: "win",
     awarded: null,

@@ -4,7 +4,7 @@ import { AdjacentGames } from "./adjacent-games";
 import { Boxscore } from "./boxscore";
 import { GameHero } from "./game-hero";
 
-/** The game page: the hero with the previous and next games, then the boxscore. */
+/** The game page: the hero with the previous and next games, then the boxscore with its ticket. */
 export function GameView({ model }: { model: GameModel }) {
   const { sport, previous, next } = model;
   const adjacent = (variant: "hero" | "row") => (
@@ -20,7 +20,7 @@ export function GameView({ model }: { model: GameModel }) {
         topEnd={hasAdjacent ? adjacent("hero") : undefined}
       />
       {hasAdjacent && <PageColumn>{adjacent("row")}</PageColumn>}
-      <Boxscore model={model.boxscore} />
+      <Boxscore model={model.boxscore} keepsakes={model.keepsakes} />
     </>
   );
 }

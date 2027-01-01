@@ -1,0 +1,66 @@
+// The game's tickets, posters, programmes and scarves (T182), as its page shows them.
+import type { GameDetail } from "../api/types";
+import { collectiblePicture, type Picture } from "../collectibles/picture";
+
+type Item = GameDetail["items"][number];
+
+const NAMES: Record<Item["kind"], string> = {
+  ticket: "כרטיס המשחק",
+  poster: "כרזת המשחק",
+  program: "תוכניית המשחק",
+  scarf: "צעיף המשחק",
+  season_card: "מנוי",
+};
+const SEVERAL = "מזכרות מהמשחק";
+const TWO_TICKETS = "כרטיסי המשחק";
+
+/** The tallest a picture stands in a row, in px. */
+const ROW_HEIGHT = 220;
+
+export type Keepsake = {
+  name: string;
+  /** The link's words: the picture itself says nothing to a screen reader. */
+  label: string;
+  small: Picture;
+  /** The large file, which a press opens. */
+  href: string;
+  /** Width over height. */
+  ratio: number;
+};
+
+export type KeepsakesModel = {
+  title: string;
+  /** Each picture's name stands under it: not where the title says it. */
+  named: boolean;
+  items: Keepsake[];
+  /** The one height of the row: no picture is drawn larger than it is. */
+  rowHeight: number;
+};
+
+function titleOf(kinds: readonly Item["kind"][]): string {
+  const [first] = kinds;
+  if (first !== undefined && kinds.length === 1) return NAMES[first];
+  return kinds.every((kind) => kind === "ticket") ? TWO_TICKETS : SEVERAL;
+}
+
+/** Null when nothing can be drawn: an item whose picture we do not hold is left out. */
+export function buildKeepsakes(items: readonly Item[]): KeepsakesModel | null {
+  const held = items.flatMap(({ kind, wiki_page_id }) => {
+    const picture = collectiblePicture(wiki_page_id);
+    return picture === null ? [] : [{ kind, ...picture }];
+  });
+  if (held.length === 0) return null;
+  const title = titleOf(held.map((item) => item.kind));
+  return {
+    title,
+    named: title === SEVERAL,
+    items: held.map(({ kind, small, large }) => ({
+      name: NAMES[kind],
+      label: `${NAMES[kind]}: לתמונה הגדולה`,
+      small,
+      href: large.src,
+      ratio: large.width / large.height,
+    })),
+    rowHeight: Math.min(ROW_HEIGHT, ...held.map((item) => item.large.height)),
+  };
+}

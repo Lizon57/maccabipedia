@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 from maccabipedia.api.parts import assemble, boxscore
 from maccabipedia.api.parts.facts import SportFacts
-from maccabipedia.api.schemas.game import GameDetail
+from maccabipedia.api.schemas.game import GameDetail, GameItem
 from maccabipedia.domain.known import BoxscoreRows
 from maccabipedia.domain.models import Game
 
@@ -22,8 +22,11 @@ class GameRows:
     previous: Game | None  # the sport's game before it, by (played_on, id)
     following: Game | None  # and after it
     box: BoxscoreRows  # its rows; no lineup rows when the game has none
+    items: list[GameItem]  # its collectibles
 
 
 def build_game(rows: GameRows) -> GameDetail:
     box = boxscore.boxscore(rows.facts, rows.game, rows.box)
-    return assemble.game_detail(rows.facts, rows.game, rows.previous, rows.following, box)
+    return assemble.game_detail(
+        rows.facts, rows.game, rows.previous, rows.following, box, rows.items
+    )

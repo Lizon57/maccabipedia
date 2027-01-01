@@ -1385,8 +1385,29 @@ export interface components {
             competition_page_id: number | null;
             previous: components["schemas"]["GameLink"] | null;
             next: components["schemas"]["GameLink"] | null;
+            /**
+             * Items
+             * @description The collectibles tagged with this game: tickets, posters, programmes, scarves.
+             */
+            items: components["schemas"]["GameItem"][];
             /** @description Lineups, events and period scores. Sides may have no players: a known coach or period scores still show. Null when the game has nothing at all, or is awarded with no player rows. */
             boxscore: components["schemas"]["Boxscore"] | null;
+        };
+        /**
+         * GameItem
+         * @description A collectible of this game (T182).
+         */
+        GameItem: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "ticket" | "poster" | "program" | "scarf" | "season_card";
+            /**
+             * Wiki Page Id
+             * @description The wiki's file page of its picture, a programme's first page: the key of the stored pictures.
+             */
+            wiki_page_id: number;
         };
         /** GameLink */
         GameLink: {
@@ -4533,4 +4554,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "9c9501e90f6521342cc3c438fa0b6b10eb5fdf46bcdc44b2063b195bdfb1e10e";
+export const OPENAPI_SHA256 = "644a29f97e1c069c258050a3584d9e95dfa09c44a1c617aee0abbfe9d5ce9a2b";

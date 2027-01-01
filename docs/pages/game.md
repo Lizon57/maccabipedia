@@ -24,6 +24,15 @@ Built in `lib/game/model.ts`, drawn by `components/game/boxscore.tsx`. The team 
 - **Volleyball:** the golden set never changes the sets count; its cell says who won (D96). "מטעויות היריבה" is `total_points` minus the players' points, hidden below 0 or with points missing.
 - **Coaches card ("מאמנים", T64):** a game with no lineup still has its known coach and periods in the API. After the other parts the card lists, for each team with a known coach and no table drawn on the page, team and coach (Maccabi's leads to his page, `coach.md`, as in a table's heading; an unknown or placeholder coach has no line, none at all no card). It asks which tables the sport's own model drew, not the player count: basketball draws none when no stat is known. Where a table shows, the coach stays in its heading.
 
+## The ticket (T182)
+
+The game's collectibles whose picture we hold: today only tickets, the others join the same block by themselves when theirs are stored. 93% of the games with an item have one ticket, so it must not look empty with one.
+
+- **Where (the owner, 2027-01-01):** from 100rem in the free margin at the content's end (left), level with the first section: the start margin is the footnotes'. Under that, one row at one height after the lineups, before the notes. A game with no part drawn keeps it in the content column.
+- **100rem and not 96rem:** at 1536 the ticket would be 127px wide, too small to read.
+- One kind names itself in the title ("כרטיס המשחק"), several are "מזכרות מהמשחק" with a name under each. No picture is drawn larger than its file.
+- A press opens the large file, until the viewer (T186).
+
 ## On paper (T151)
 
 - Both teams, one under the other, each under its name; no tab list.

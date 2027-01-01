@@ -35,13 +35,16 @@ function game(over: Partial<GameDetail> = {}): GameDetail {
     competition_page_id: null,
     previous: null,
     next: null,
+    items: [],
     boxscore: derby(),
     ...over,
   };
 }
 
-const html = (g: GameDetail, sport: "football" | "basketball" | "volleyball" = "football") =>
-  renderToStaticMarkup(createElement(Boxscore, { model: gameModel({ ...g, sport }).boxscore }));
+const html = (g: GameDetail, sport: "football" | "basketball" | "volleyball" = "football") => {
+  const { boxscore, keepsakes } = gameModel({ ...g, sport });
+  return renderToStaticMarkup(createElement(Boxscore, { model: boxscore, keepsakes }));
+};
 
 describe("Boxscore", () => {
   it("draws the timeline and the lineups of a game with a boxscore", () => {
@@ -64,6 +67,24 @@ describe("Boxscore", () => {
   it("says there is no data for a football boxscore with no players and no known minute", () => {
     const empty = mkBoxscore({ maccabi: [], opponent: [], events: [] });
     expect(html(game({ boxscore: empty }))).toContain(NO_DATA);
+  });
+});
+
+describe("the game's ticket (T182)", () => {
+  // A ticket we hold, by its file page: the list of stored pictures.
+  const items = [{ kind: "ticket" as const, wiki_page_id: 59485 }];
+
+  it("stands after the lineups and before the notes, and opens its file", () => {
+    const out = html(game({ items }));
+    const at = ["הרכבים", "כרטיס המשחק", "notes-heading"].map((word) => out.indexOf(word));
+    expect(at).not.toContain(-1);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+    expect(out).toMatch(/<a href="[^"]*\/collectibles\/59485-[^"]*"/);
+  });
+
+  it("is there for a game with nothing else to tell", () => {
+    expect(html(game({ items, awarded: "win", boxscore: null }))).toContain("כרטיס המשחק");
+    expect(html(game({ items, boxscore: null }))).toContain("כרטיס המשחק");
   });
 });
 

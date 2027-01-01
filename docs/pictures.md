@@ -36,7 +36,7 @@ Player and squad photos, and the pictures of tickets and season cards, come by `
 
 ### Tickets and season cards (T181)
 
-Shown on no page yet; posters, programmes and scarves (T69) are more items of the same kind.
+Shown on the game page (T182); posters, programmes and scarves (T187) are more items of the same kind.
 
 - **500 KB at most** (the owner, 2027-01-01): a heavier file is stored as the widest of the wiki's own smaller copies that fits, and one with no such copy cannot be sent. Beside it a 640 wide copy, sharp in a phone's two columns; a picture no wider is both. The Worker resizes neither.
 - **Names:** `collectibles/<page id>-<start of sha1>`, the small one under `collectibles/small/`. The wiki's page ID is stable through a rename and one per picture; kind, sport and season are data that may be corrected, so they are not in it. No `/banner/` in a name: the Worker would resize it.

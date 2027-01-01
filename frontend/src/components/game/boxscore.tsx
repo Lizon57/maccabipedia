@@ -2,12 +2,15 @@ import { NotesSection } from "@/components/ui/notes/notes-section";
 import { NotesFrame, PageNotes } from "@/components/ui/notes/page-notes";
 import { PageColumn } from "@/components/ui/page-column";
 import { PageSections } from "@/components/ui/page-sections";
+import { cx } from "@/lib/cx";
+import type { KeepsakesModel } from "@/lib/game/keepsakes";
 import type { BoxscoreModel, BoxscorePartsModel } from "@/lib/game/model";
 import type { NoteNumbers } from "@/lib/notes/notes";
 import { BasketballStats } from "./basketball-stats";
 import styles from "./boxscore.module.css";
 import { CoachesCard } from "./coaches-card";
 import { FootballTimeline } from "./football-timeline";
+import { KeepsakesSection } from "./keepsakes-section";
 import { LineupsSection } from "./lineups-section";
 import { PeriodStrip } from "./period-strip";
 import { VolleyballPoints } from "./volleyball-points";
@@ -41,26 +44,48 @@ function Parts({ parts, at }: { parts: BoxscorePartsModel; at: NoteNumbers }) {
 }
 
 /** The boxscore under the hero (T15): the sport's parts, one muted line when none is drawn, and the
- * coaches of the teams with no table (T64). An awarded game (טכני) nobody played shows nothing. */
-export function Boxscore({ model }: { model: BoxscoreModel }) {
-  if (model.kind === "awarded") return null;
-  if (model.kind === "missing")
+ * coaches of the teams with no table (T64). An awarded game (טכני) nobody played shows nothing. The
+ * game's ticket (T182) comes after them, or beside them on a wide window; alone it has no margin. */
+export function Boxscore({
+  model,
+  keepsakes,
+}: {
+  model: BoxscoreModel;
+  keepsakes: KeepsakesModel | null;
+}) {
+  const ticket = (beside: boolean) =>
+    keepsakes === null ? null : <KeepsakesSection model={keepsakes} beside={beside} />;
+  if (model.kind !== "told") {
+    const missing = model.kind === "missing";
+    if (!missing && keepsakes === null) return null;
     return (
       <PageColumn>
-        <p className={styles.empty}>{NO_DATA}</p>
+        {missing ? <p className={styles.empty}>{NO_DATA}</p> : null}
+        {keepsakes === null ? null : (
+          <PageSections className={missing ? styles.alone : styles.boxscore}>
+            {ticket(false)}
+          </PageSections>
+        )}
       </PageColumn>
     );
+  }
   const { notes, at } = model.notes;
+  const { drawn, coaches } = model;
   return (
     <PageNotes notes={notes}>
       <NotesFrame notes={notes}>
         <PageColumn>
-          {model.drawn ? null : <p className={styles.empty}>{NO_DATA}</p>}
-          {model.drawn || model.coaches.length > 0 ? (
+          {drawn ? null : <p className={styles.empty}>{NO_DATA}</p>}
+          {drawn || coaches.length > 0 || keepsakes !== null ? (
             <PageSections className={styles.boxscore}>
-              <Parts parts={model.parts} at={at} />
-              <CoachesCard lines={model.coaches} />
-              <NotesSection notes={notes} />
+              <div className={cx(styles.layout, drawn && keepsakes !== null && styles.wide)}>
+                <div className={styles.parts}>
+                  <Parts parts={model.parts} at={at} />
+                  <CoachesCard lines={coaches} />
+                </div>
+                {ticket(drawn)}
+                <NotesSection notes={notes} />
+              </div>
             </PageSections>
           ) : null}
         </PageColumn>

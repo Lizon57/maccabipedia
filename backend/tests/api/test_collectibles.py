@@ -16,6 +16,7 @@ import pytest
 from maccabipedia.api.parts import collectibles
 from maccabipedia.api.parts.facts import Refs
 from maccabipedia.api.schemas.common import Collectibles
+from maccabipedia.api.schemas.game import GameItem
 from maccabipedia.api.store.store import Store
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import Game, Item, Season, Team
@@ -54,6 +55,26 @@ def played(id: int, team: int) -> Game:
 
 
 GAMES = {1: played(1, 1), 2: played(2, 2), 3: played(3, 3)}
+
+
+def test_a_games_items_are_by_kind_then_by_page() -> None:
+    rows = [
+        item("scarf", [1], [1], 2),
+        item("poster", [1], [1], 3),
+        item("ticket", [1], [1, 2], 9),  # one ticket for two games is on both pages
+        item("ticket", [1], [1], 4),
+        item("ticket", [1], [], 5),  # no known game: on no page
+    ]
+    ticket = GameItem(kind="ticket", wiki_page_id=9)
+    assert collectibles.by_game(rows) == {
+        1: [
+            GameItem(kind="ticket", wiki_page_id=4),
+            ticket,
+            GameItem(kind="poster", wiki_page_id=3),
+            GameItem(kind="scarf", wiki_page_id=2),
+        ],
+        2: [ticket],
+    }
 
 
 def test_an_item_counts_once_in_each_of_its_seasons() -> None:

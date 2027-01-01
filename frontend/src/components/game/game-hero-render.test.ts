@@ -31,6 +31,7 @@ function game(over: Partial<GameDetail> = {}): GameDetail {
     competition_page_id: null,
     previous: null,
     next: null,
+    items: [],
     boxscore: null,
     ...over,
   };

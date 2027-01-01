@@ -9,6 +9,57 @@
   font-size: var(--text-body);
 }
 
+/* Under the muted line, which has its own room. */
+.alone {
+  --sections-start: 0px;
+}
+
+.layout,
+.parts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+  min-inline-size: 0;
+}
+
+/* No part is drawn: no empty box with a gap after it. */
+.parts:empty {
+  display: none;
+}
+
+/* A plain block, as the page's sections are on paper. */
+@media print {
+  .layout,
+  .parts {
+    display: block;
+  }
+
+  .layout > * + *,
+  .parts > * + * {
+    margin-block-start: var(--section-gap);
+  }
+}
+
+/* The ticket in the free margin: beside both rows, so a page shorter than it grows, by its last row. */
+@media (min-width: 100rem) {
+  .wide {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+  }
+
+  /* Named places: the ticket has both rows, and a grid puts nothing over it by itself. */
+  .wide > .parts {
+    grid-area: 1 / 1;
+  }
+
+  /* The notes. */
+  .wide > section {
+    grid-area: 2 / 1;
+  }
+}
+
 @media (min-width: 48rem) {
   .boxscore {
     --sections-start: var(--section-gap);

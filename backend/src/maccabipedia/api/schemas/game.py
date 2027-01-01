@@ -6,7 +6,7 @@ from pydantic import Field
 
 from maccabipedia.api.schemas.common import GameSummary, Model, PersonRef, Score, SeasonRef, TeamRef
 from maccabipedia.domain.enums import Sport
-from maccabipedia.domain.models import EventHow, EventName, PeriodKind, SideName
+from maccabipedia.domain.models import EventHow, EventName, ItemKind, PeriodKind, SideName
 
 
 class GameLink(Model):
@@ -104,6 +104,16 @@ class Boxscore(Model):
     )
 
 
+class GameItem(Model):
+    """A collectible of this game (T182)."""
+
+    kind: ItemKind
+    wiki_page_id: int = Field(
+        description="The wiki's file page of its picture, a programme's first page: the key of the "
+        "stored pictures."
+    )
+
+
 class GameDetail(GameSummary):
     sport: Sport
     season: SeasonRef
@@ -125,6 +135,9 @@ class GameDetail(GameSummary):
     )
     previous: GameLink | None
     next: GameLink | None
+    items: list[GameItem] = Field(
+        description="The collectibles tagged with this game: tickets, posters, programmes, scarves."
+    )
     boxscore: Boxscore | None = Field(
         description=(
             "Lineups, events and period scores. Sides may have no players: a known coach or "

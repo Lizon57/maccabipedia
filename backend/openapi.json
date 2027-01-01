@@ -4017,6 +4017,14 @@
               }
             ]
           },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/GameItem"
+            },
+            "type": "array",
+            "title": "Items",
+            "description": "The collectibles tagged with this game: tickets, posters, programmes, scarves."
+          },
           "boxscore": {
             "anyOf": [
               {
@@ -4056,9 +4064,38 @@
           "competition_page_id",
           "previous",
           "next",
+          "items",
           "boxscore"
         ],
         "title": "GameDetail"
+      },
+      "GameItem": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ticket",
+              "poster",
+              "program",
+              "scarf",
+              "season_card"
+            ],
+            "title": "Kind"
+          },
+          "wiki_page_id": {
+            "type": "integer",
+            "title": "Wiki Page Id",
+            "description": "The wiki's file page of its picture, a programme's first page: the key of the stored pictures."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "wiki_page_id"
+        ],
+        "title": "GameItem",
+        "description": "A collectible of this game (T182)."
       },
       "GameLink": {
         "properties": {

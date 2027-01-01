@@ -7,7 +7,7 @@ A reference missing from `Refs` raises `KeyError`: the build and CI (`mp-data ch
 guarantee it cannot happen, the start does not, so it is a bug, not a 404.
 """
 
-from collections.abc import Container, Iterable
+from collections.abc import Container, Iterable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -29,7 +29,7 @@ from maccabipedia.api.schemas.common import (
     TitleName,
     VenueRef,
 )
-from maccabipedia.api.schemas.game import Boxscore, GameDetail, GameLink
+from maccabipedia.api.schemas.game import Boxscore, GameDetail, GameItem, GameLink
 from maccabipedia.api.schemas.player import FootName
 from maccabipedia.api.schemas.season import Achievement
 from maccabipedia.api.schemas.song import SongKindName
@@ -183,6 +183,7 @@ def game_detail(
     previous: Game | None,
     following: Game | None,
     box: Boxscore | None = None,
+    items: Sequence[GameItem] = (),
 ) -> GameDetail:
     sport, refs = facts.sport, facts.refs
     return GameDetail(
@@ -198,6 +199,7 @@ def game_detail(
         competition_page_id=competition_page_id(refs.competitions[game.competition_id], facts),
         previous=None if previous is None else game_link(previous, refs),
         next=None if following is None else game_link(following, refs),
+        items=list(items),
         boxscore=box,
     )
 

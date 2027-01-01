@@ -1,0 +1,81 @@
+/* The row is as wide as its pictures at the one height, or as the card: each takes its share by its
+   shape, so they stay at one height. */
+.row {
+  --row-gap: var(--space-3);
+
+  display: flex;
+  gap: var(--row-gap);
+  inline-size: 100%;
+  max-inline-size: calc(var(--row-height) * var(--ratios) + var(--gaps) * var(--row-gap));
+  margin: 0;
+  margin-inline: auto;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  /* Times 100: shares that add up to less than 1 leave room empty (a tall ticket alone). */
+  flex: calc(var(--ratio) * 100) 1 0;
+  min-inline-size: 0;
+}
+
+.link {
+  composes: card frame from "../ui/press.module.css";
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  border-radius: var(--radius-xs);
+  color: var(--color-fg-secondary);
+  font-size: var(--text-small);
+  text-align: center;
+  text-decoration: none;
+}
+
+/* It has its size before the file comes. */
+.frame {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: var(--ratio);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xs);
+}
+
+.photo {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+@media (min-width: 48rem) {
+  .row {
+    --row-gap: var(--space-6);
+  }
+}
+
+/* In the free margin at the content's end: the start one is the contents' and the notes'. It grows
+   with the margin. `100vw` holds the scroll bar too: the room at the window's edge takes it. */
+@media (min-width: 100rem) {
+  .beside {
+    --room: calc((100vw - var(--content-max-width)) / 2 + var(--page-gutter));
+    --beside-size: min(320px, calc(var(--room) - 2 * var(--space-4)));
+    --card-padding: var(--space-2);
+
+    grid-area: 1 / 1 / span 2;
+    justify-self: end;
+    inline-size: var(--beside-size);
+    margin-inline-end: calc(-1 * (var(--beside-size) + var(--space-4)));
+  }
+
+  .beside .row {
+    --row-gap: var(--space-4);
+
+    flex-direction: column;
+    align-items: center;
+    max-inline-size: none;
+  }
+
+  .beside .item {
+    flex: none;
+    inline-size: min(100%, var(--own-width), 440px * var(--ratio));
+  }
+}
