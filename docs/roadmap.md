@@ -4,9 +4,9 @@
 
 - **Priority:** 1 = next, agreed by the tech lead and product manager. **Owner:** product or tech. **Need:** must / should / nice. **Effort:** S (a day) / M (a few days) / L (a week+).
 - **Parked:** `roadmap-parked.md`, in order; the first return at the next refill.
-- **Health review** every 10 finished tasks (the owner, 2026-12-30). Finished since the last: **6 of 10**. At the next: the minutes a pick again (T178: 60 before, the aim is 48). Last: with T182, 2027-01-01 (its findings: T188, T189, T190 and the notes of T136; the lines of `tasks/slowed.md` it read are moved to `tasks/done/`). The whole-repo review of 2026-12-28: `docs/reviews/2026-12-28/` (not in git).
+- **Health review** every 10 finished tasks (the owner, 2026-12-30). Finished since the last: **7 of 10**. At the next: the minutes a pick again (T178: 60 before, the aim is 48). Last: with T182, 2027-01-01 (its findings: T188, T189, T190 and the notes of T136; the lines of `tasks/slowed.md` it read are moved to `tasks/done/`). The whole-repo review of 2026-12-28: `docs/reviews/2026-12-28/` (not in git).
   - Left open and dropped, to revisit: `roadmap/dropped.md`; the owner's no: `roadmap/declined.md`.
-- **Wide review** every 25 finished tasks (about 2 days), one of ten subjects (`wide-review` skill, T153). Finished since the last: **6 of 25** (T188, T191, T54, T183, T186, T193). Done this round: 1 (speed, 2027-01-01), 2 (header and menu, 2026-12-30; one picked: T154), 3 (how we work, 2026-12-31, asked for by the owner; all picked: T167). Next: 4, a reader's questions.
+- **Wide review** every 25 finished tasks (about 2 days), one of ten subjects (`wide-review` skill, T153). Finished since the last: **7 of 25** (T188, T191, T54, T183, T186, T193, T194). Done this round: 1 (speed, 2027-01-01), 2 (header and menu, 2026-12-30; one picked: T154), 3 (how we work, 2026-12-31, asked for by the owner; all picked: T167). Next: 4, a reader's questions.
 - **Open owner decisions:** O3, is the API public (if not, let through only the paths our pages ask for: today the full leaders lists, opponents' and players'); with T67.
 
 ## Open
@@ -30,7 +30,6 @@
 
 | ID | Task | Done on |
 |---|---|---|
-| T71 | Wins, draws and losses in the top strip of five kinds of page open exactly those games in the game search | 2027-01-01 |
 | T180 | The 37 season cards in our data, several a season possible; the date of the two tickets with no game | 2027-01-01 |
 | T181 | The pictures of all tickets and season cards in our storage, 500 KB at most, each with a small copy; part of `/sync-live-wiki` | 2027-01-01 |
 | T182 | The ticket on the game page: in the left margin of a wide window, else a row after the lineups; room for posters and programmes | 2027-01-01 |
@@ -40,5 +39,6 @@
 | T183 | The tickets portal: every ticket and season card of the three branches, opened filtered by the season and opponent tiles; poster tiles in two columns (with T184, T185) | 2027-01-01 |
 | T186 | Our own picture viewer: a press on a ticket opens it over the page, with zoom, swipe and the next one; on the game page and in the tickets portal | 2027-01-01 |
 | T193 | The posters portal: all 314 posters with the tickets' filters, tiles and viewer, one code for both; their pictures in our storage, and on their games' pages | 2027-01-01 |
+| T194 | The library: the wiki's 29 books and 2 films on `/library`, each with a page in the look of the profile pages; their covers in our storage | 2027-01-02 |
 
 Earlier tasks: git history; each decision row names its task.

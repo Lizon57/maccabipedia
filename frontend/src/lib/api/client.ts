@@ -13,6 +13,8 @@ import type {
   CurrentSquad,
   GameDetail,
   GameSearch,
+  LibraryList,
+  LibraryPage,
   Menu,
   OpponentList,
   OpponentPage,
@@ -218,6 +220,14 @@ export const getTickets = (sport: Sport): Promise<TicketList> =>
 /** Every game poster of the sport, newest first (T193). */
 export const getPosters = (sport: Sport): Promise<TicketList> =>
   getAlways(`/api/sports/${encodeURIComponent(sport)}/posters`);
+
+/** The library's books and films of both branches, newest first (T194). */
+export const getLibrary = (): Promise<LibraryList> => getAlways("/api/library");
+
+/** The ID must be validated by the caller (`parseLibraryId`). 404 gives null. */
+export function getLibraryItem(id: number): Promise<LibraryPage | null> {
+  return getJson<LibraryPage>(`/api/library/${encodeURIComponent(String(id))}`);
+}
 
 /** Every place of the sport's official games, most games first (T146). */
 export const getVenues = (sport: Sport): Promise<VenueList> =>

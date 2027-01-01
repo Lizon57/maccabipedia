@@ -7,14 +7,15 @@ A header only; the footer returns in T16. Build details: `frontend.md`.
 - **Sports chips** are a static placeholder, not focusable and hidden from screen readers; T137 makes them work. **Search** is off, "החיפוש יהיה זמין בקרוב" (T138).
 - **Slim header (D120):** once scrolled, a phone keeps logo, search and menu; desktop keeps the menu row. A short scroll up brings the whole header back. An open desktop menu dims the page.
 
-- **Home screen and shared link (T110):** the icon is the symbol on yellow; a shared link shows the stands with the symbol and the name, over the page's title and line (`pictures.md`).
+- **Home screen and shared link (T110):** `pictures.md`.
 
 ## Menu (T74, D157, T58)
 
 - **The live wiki's items**, its words and order: 5 headings, 19 items. "יריבות" is the one addition (the owner, 2026-12-29; the wiki's menu has none). "מתקנים" has a basketball ball though the wiki has no such tab (the owner, T146). On a desktop a heading opens a small drop-down under it; מכבימדיה has no panel.
 - **Name = all branches, ball = one branch** (football, basketball, volleyball, handball), in fixed columns so a missing one leaves a gap. No branch titles above the columns (owner, 2026-12-26); each ball is named for screen readers and the mouse ("שירים, כדורסל"). An item the wiki does not split has no balls.
-- **Built** (the name opens the portal, list or search, a ball its branch): שירים, כרטיסים, כרזות, תארים (a ball: the cabinet), שחקנים, יריבות, חיפוש משחק, מתקנים, מפעלים, עונות. Everything else is grey, and handball where it has no data.
+- **Built** (the name opens the portal, list or search, a ball its branch): שירים, כרטיסים, כרזות, ספריה, תארים (a ball: the cabinet), שחקנים, יריבות, חיפוש משחק, מתקנים, מפעלים, עונות. Everything else is grey, and handball where it has no data.
 - **On a phone the menu opens whole** (T154, owner, 2026-12-30): every section at once on one screen, a line for each built page, and one small "בקרוב" line naming the others, with no balls. No mark on the page's section or branch until the branch filters are built (T137). With no scripts it stays a folding list.
+  - **It is full:** the library's row took the space between the sections (T194); one more row needs a new layout.
   - **Trap:** the board is drawn at the first opening and then only hidden: a pressed link taken out of the page before its click ends loads the page anew.
 - On a desktop the seasons page, a season page, the opponents, venues and competitions lists and their pages, the titles portal and a cabinet mark the "מכבי תל אביב" heading; the players portal, a player page and a coach page mark "שחקנים וצוות"; the game search and a game page mark "משחקים".
 

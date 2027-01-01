@@ -16,6 +16,7 @@ paths:
 - **Logs (D148):** no `console.*` outside `lib/log.ts`: use `log()`. A logged path goes through `cleanPath` (no query). The first API path with a query that `lib/api/client.ts` calls adds a real case to `client-kept.test.ts` (`browser.ts` calls log nothing).
 - Scores render in `dir="ltr"`; Maccabi's score first everywhere, except where the layout follows the team sides: the game hero's boxes (D79) and the season game cards (home team on top, each score beside its team, no colon; their spoken result stays Maccabi first; D105).
 - A result is written with a colon and no spaces, `3:2`, in every sport, running scores included: the form `scoreText` gives.
+- A component with styles of its own, imported by a new page (the song page's `Runs`, `ExternalLink`), regroups the CSS files (D211) and can push OTHER pages over their weight limit (T194: tickets and posters, 195.3 of 195 KB): measure the weight at once; a small part of your own may be lighter.
 - Plain `<img>`, never `next/image`: the web server resizes nothing (D21).
 - Never read `scrollWidth` or `clientWidth` in an effect while a page hydrates; a lazy import gains little, our code is about 12 of the 150 KB (D175, `docs/frontend.md`).
 - What opens under a press moves by `useSlide` (a box) or `rise` (a tab's content), never its own animation; `isPress` keeps scripts and keys still (D205, D215).

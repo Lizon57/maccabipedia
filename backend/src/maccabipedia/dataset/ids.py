@@ -82,5 +82,9 @@ def stub_key(sport: Sport, match_key: str) -> str:
     return f"stub:{sport.value}:{match_key}"
 
 
+def library_key(wiki_page_id: int) -> str:
+    return f"library:wiki:{wiki_page_id}"
+
+
 def song_key(wiki_page_id: int) -> str:
     return f"song:wiki:{wiki_page_id}"

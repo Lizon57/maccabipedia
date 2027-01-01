@@ -138,6 +138,17 @@ describe("buildMenu", () => {
     expect(sectionForPath("/tickets/1")).toBeNull();
   });
 
+  it("opens the library from the menu and its two branches (T194)", () => {
+    const library = entry(buildMenu(), "ספריה");
+    expect(library.href).toBe("/library");
+    expect(library.branches.map((ball) => ball.href)).toEqual([
+      "/library",
+      "/library?sport=basketball",
+    ]);
+    expect(sectionForPath("/library")).toBe("fans");
+    expect(sectionForPath("/library/7")).toBe("fans");
+  });
+
   it("opens the posters portal from the menu, handball grey (T193)", () => {
     expect(entry(buildMenu(), "כרזות").branches.map((ball) => ball.href)).toEqual([
       "/posters",
@@ -227,6 +238,7 @@ describe("buildMenu", () => {
             "תארים",
             "שחקנים",
             "חיפוש משחק",
+            "ספריה",
           ].includes(e.label)
         )
           continue;
@@ -352,6 +364,7 @@ describe("wayOnLinks (the 404)", () => {
         ["שירים", "/songs"],
         ["כרטיסים ומנויים", "/tickets"],
         ["כרזות", "/posters"],
+        ["ספריה", "/library"],
         ["תארים", "/titles"],
       ],
       [
@@ -372,6 +385,7 @@ describe("wayOnLinks (the 404)", () => {
         "/songs",
         "/tickets",
         "/posters",
+        "/library",
         "/titles",
       ],
     ]);

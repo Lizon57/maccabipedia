@@ -5,6 +5,7 @@ import { parseRandomKind } from "./home/random";
 import {
   parseCompetitionId,
   parseGameId,
+  parseLibraryId,
   parseOpponentId,
   parsePlayerId,
   parseSeasonSlug,
@@ -42,6 +43,7 @@ export type PageSet = {
   players: ReadonlySet<number>;
   coaches: ReadonlySet<number>;
   songs: ReadonlySet<number>;
+  library: ReadonlySet<number>;
 };
 
 export function pageSetOf(list: PageList, version: string): PageSet {
@@ -62,6 +64,7 @@ export function pageSetOf(list: PageList, version: string): PageSet {
     players: new Set(list.players),
     coaches: new Set(list.coaches),
     songs: new Set(list.songs),
+    library: new Set(list.library),
   };
 }
 
@@ -107,6 +110,10 @@ export function pageExists(pathname: string, pages: PageSet | null): boolean {
   if (segments.length === 2 && first === "coaches") {
     const id = parsePlayerId(second ?? "");
     return id !== null && (pages === null || pages.coaches.has(id));
+  }
+  if (segments.length === 2 && first === "library") {
+    const id = parseLibraryId(second ?? "");
+    return id !== null && (pages === null || pages.library.has(id));
   }
   if (segments.length === 2 && first === "songs") {
     const id = parseSongId(second ?? "");

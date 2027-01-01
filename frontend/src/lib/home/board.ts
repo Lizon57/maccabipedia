@@ -3,6 +3,7 @@
 import type { Sport } from "../api/types";
 import { formatNumber } from "../format";
 import { POSTERS_TITLE, SPORT_LABEL, TICKETS_TITLE } from "../labels";
+import { LIBRARY_SPORTS } from "../library/words";
 import type { PageSet } from "../page-exists";
 import { hasToc } from "../page-features";
 import { SPORTS } from "../params";
@@ -29,7 +30,15 @@ type Line = {
    * `e2e/home.spec.ts` holds each mark against a page of the kind. */
   has: readonly Exclude<Feature, "toc">[];
 } & (
-  | { group: "pages"; random: RandomKind | null; count: (pages: PageSet) => number }
+  | {
+      group: "pages";
+      random: RandomKind | null;
+      count: (pages: PageSet) => number;
+      /** Where a ball leads with nothing random; without it, to the branch's cabinet. */
+      open?: (sport: Sport) => string;
+      /** The branches that have a ball; without it, all. */
+      sports?: readonly Sport[];
+    }
   | { group: "portals"; href: string }
 );
 
@@ -105,6 +114,16 @@ export const BOARD: Readonly<Record<Exclude<PageKind, "home">, Line | null>> = {
     random: "song",
     count: (pages) => pages.songs.size,
   },
+  libraryItem: {
+    group: "pages",
+    label: "עמוד ספר",
+    icon: "titles",
+    has: [],
+    random: null,
+    count: (pages) => pages.library.size,
+    open: (sport) => paths.library({ sport }),
+    sports: LIBRARY_SPORTS,
+  },
   // One a branch: its ball opens it, nothing is random.
   cabinet: {
     group: "pages",
@@ -164,6 +183,13 @@ export const BOARD: Readonly<Record<Exclude<PageKind, "home">, Line | null>> = {
     has: ["filter"],
     href: paths.posters(),
   },
+  library: {
+    group: "portals",
+    label: "ספריה",
+    icon: "titles",
+    has: ["filter"],
+    href: paths.library(),
+  },
   titles: { group: "portals", label: "תארים", icon: "titles", has: [], href: paths.titles() },
   gamesSearch: {
     group: "portals",
@@ -210,7 +236,7 @@ export function boardModel(known: PageSet | null): BoardModel {
       model.portals.push({ kind, label, icon, marks, href: line.href });
       continue;
     }
-    const { random } = line;
+    const { random, open = paths.cabinet, sports = SPORTS } = line;
     model.pages.push({
       kind,
       label,
@@ -218,11 +244,11 @@ export function boardModel(known: PageSet | null): BoardModel {
       marks,
       count: known === null ? null : formatNumber(line.count(known)),
       random: random !== null,
-      balls: SPORTS.map((sport) => ({
+      balls: sports.map((sport) => ({
         sport,
         label: SPORT_LABEL[sport],
         name: `${label}${random === null ? "" : " אקראי"}, ${SPORT_LABEL[sport]}`,
-        href: random === null ? paths.cabinet(sport) : randomPath(random, sport),
+        href: random === null ? open(sport) : randomPath(random, sport),
       })),
     });
   }

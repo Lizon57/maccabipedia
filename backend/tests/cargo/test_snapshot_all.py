@@ -62,6 +62,8 @@ class FakeWiki:
             for branch in (1, 2, 3)
             for n in range(3)
         ]
+        # two library pages (T194), their IDs in a range of their own
+        self.tables[config.LIBRARY_CARGO_TABLE] = [{"_pageID": "11001"}, {"_pageID": "11002"}]
         page_id = 100
         for sport in config.SPORTS:
             games = self._seasons(sport.games_table, {"1937": 2, "1976/77": 3, "1966/68": 1})
@@ -217,6 +219,8 @@ class FakeWiki:
             kind = "season_tables" if is_table else "songs"
             if int(ids[0]) < 6000:
                 kind = "venue_pages"
+            if int(ids[0]) >= 11000:
+                kind = "library"
             self.log.append({"kind": "pages", "table": kind, "where": query["pageids"]})
             song_pages = [
                 {
@@ -344,8 +348,8 @@ def test_all_takes_every_season_the_wiki_lists(tmp_path: Path) -> None:
     # a profiles table, a title games file, a songs file, and a season pages file and a staff table
     # for basketball and volleyball
     assert (
-        len(paths) == 3 * (3 + 3 + 3 + 3 + 1 + 1 + 1) + 2 + 2 + 1 + 5 + 1 + 1 + 1
-    )  # + season tables, 5 item files, albums, squads, venue pages
+        len(paths) == 3 * (3 + 3 + 3 + 3 + 1 + 1 + 1) + 2 + 2 + 1 + 5 + 1 + 1 + 1 + 1
+    )  # + season tables, 5 item files, albums, squads, venue pages, library
     assert "games/f_games/1937.json" in paths
     assert "games/f_games/1966-68.json" in paths
     assert "achievements/f_achievements/1943-44.json" in paths
@@ -407,7 +411,7 @@ def test_refresh_fetches_every_file_again(tmp_path: Path) -> None:
     snapshot.run(tmp_path, True, client_for(forced))
     again = {(r["table"], r["where"]) for r in forced.exports()}
     assert again == {(r["table"], r["where"]) for r in first.exports()}
-    assert len(manifest_of(tmp_path)["files"]) == 3 * 15 + 2 + 2 + 1 + 5 + 1 + 1 + 1
+    assert len(manifest_of(tmp_path)["files"]) == 3 * 15 + 2 + 2 + 1 + 5 + 1 + 1 + 1 + 1
 
 
 def test_every_file_is_compared_with_the_wikis_count(tmp_path: Path) -> None:
@@ -473,7 +477,7 @@ def test_the_manifest_is_saved_after_every_file_and_a_restart_does_not_refetch(
     assert not fetched_tables & {"Football_Games", "Achievements", "Games_Events"}
     assert "Basketball_Games" in fetched_tables
     full = {f["path"] for f in manifest_of(tmp_path)["files"]}
-    assert len(full) == 3 * 15 + 2 + 2 + 1 + 5 + 1 + 1 + 1
+    assert len(full) == 3 * 15 + 2 + 2 + 1 + 5 + 1 + 1 + 1 + 1
     assert finished < full
 
     again = FakeWiki()  # a third run: no season file is fetched
@@ -688,14 +692,15 @@ def test_a_song_list_that_misses_a_row_stops_the_export(tmp_path: Path) -> None:
 
 def tables_entry(data_dir: Path) -> dict[str, Any]:
     files = manifest_of(data_dir)["files"]
-    assert [f["path"] for f in files[-9:]] == [  # like a full run lists them: after every season
+    assert [f["path"] for f in files[-10:]] == [  # like a full run lists them: after every season
         "lookups/season_tables.json",
         *(item.file for item in config.ITEM_KINDS),
         "lookups/albums.json",
         "lookups/current_squads.json",
         "lookups/venue_pages.json",
+        "lookups/library.json",
     ]
-    return files[-9]  # type: ignore[no-any-return]
+    return files[-10]  # type: ignore[no-any-return]
 
 
 def test_season_tables_are_one_file_of_the_template_pages_for_the_three_sports(
@@ -1102,12 +1107,13 @@ def test_only_items_puts_the_entries_after_the_season_tables_of_an_older_manifes
     for item in config.ITEM_KINDS:
         (tmp_path / "raw/cargo" / item.file).unlink()
     snapshot.run_only(tmp_path, "items", client_for(FakeWiki()))
-    assert [e["path"] for e in manifest_of(tmp_path)["files"][-9:]] == [
+    assert [e["path"] for e in manifest_of(tmp_path)["files"][-10:]] == [
         "lookups/season_tables.json",
         *(item.file for item in config.ITEM_KINDS),
         "lookups/albums.json",
         "lookups/current_squads.json",
         "lookups/venue_pages.json",
+        "lookups/library.json",
     ]
 
 
@@ -1171,7 +1177,7 @@ def test_the_albums_are_one_file_of_the_two_kinds_of_category_and_nothing_else(
         {"_pageName": "קטגוריה:ב (כדורסל)/תמונות", "files": 3},
         {"_pageName": "קטגוריה:מדבקות וקלפים של א (כדורגל)", "files": 7},
     ]
-    assert [e["path"] for e in manifest_of(tmp_path)["files"]][-3] == "lookups/albums.json"
+    assert [e["path"] for e in manifest_of(tmp_path)["files"]][-4] == "lookups/albums.json"
     assert len([r for r in wiki.log if r["kind"] == "categories"]) == 3  # 6 categories, 2 a request
 
 
@@ -1221,12 +1227,13 @@ def test_only_items_keeps_the_albums_entry_last(tmp_path: Path) -> None:
     wiki.item_text = "v2"
     snapshot.run_only(tmp_path, "items", client_for(wiki))
     paths = [e["path"] for e in manifest_of(tmp_path)["files"]]
-    assert paths[-9:] == [
+    assert paths[-10:] == [
         "lookups/season_tables.json",
         *(item.file for item in config.ITEM_KINDS),
         "lookups/albums.json",
         "lookups/current_squads.json",
         "lookups/venue_pages.json",
+        "lookups/library.json",
     ]
 
 
@@ -1325,8 +1332,8 @@ def test_a_source_added_to_the_list_is_fetched_and_listed_in_its_place(
     for sport in config.SPORTS:  # after the sport's own title games, before the next sport
         here = paths.index(f"lookups/{sport.prefix}_made_up.json")
         assert paths[here - 1] == sport.title_games_file
-    assert paths[-1] == "lookups/made_up_shared.json"  # after the venue pages
-    assert paths[-2] == config.VENUE_PAGES_FILE
+    assert paths[-1] == "lookups/made_up_shared.json"  # after the library
+    assert paths[-2] == config.LIBRARY_FILE
     entry = next(f for f in manifest_of(tmp_path)["files"] if f["path"] == paths[-1])
     assert (entry["query"], entry["fields"], entry["rows"]) == (
         "made up for lookups/made_up_shared.json",
@@ -1588,3 +1595,19 @@ def test_the_changed_pages_skip_log_entries_of_no_page() -> None:
 
     client = CargoClient(opener, sleep=lambda _: None)
     assert client.changed_pages(datetime(2026, 12, 29, tzinfo=UTC)) == {5}
+
+
+# --- library (T194) ---------------------------------------------------------------------------
+
+
+def test_only_library_asks_the_table_for_its_pages_and_fetches_them(tmp_path: Path) -> None:
+    snapshot.run(tmp_path, False, client_for(FakeWiki()))
+    wiki = FakeWiki()
+    snapshot.run_only(tmp_path, "library", client_for(wiki))
+    assert [(r["kind"], r["table"]) for r in wiki.log] == [
+        ("rows", config.LIBRARY_CARGO_TABLE),
+        ("count", config.LIBRARY_CARGO_TABLE),
+        ("pages", "library"),
+    ]
+    rows = json.loads((tmp_path / "raw/cargo/lookups/library.json").read_text("utf-8"))
+    assert [r["_pageID"] for r in rows] == [11001, 11002]

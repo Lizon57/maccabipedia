@@ -39,6 +39,8 @@ const PAGES: Record<string, () => Promise<string>> = {
   songs: async () => "/songs",
   tickets: async () => "/tickets",
   posters: async () => "/posters",
+  library: async () => "/library",
+  libraryItem: SAMPLE.libraryItem,
   seasons: async () => "/seasons",
   opponents: async () => "/opponents",
   venues: async () => "/venues",

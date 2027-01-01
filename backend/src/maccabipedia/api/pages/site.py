@@ -41,7 +41,9 @@ def build_menu(sports: Sequence[SportFacts]) -> Menu:
     )
 
 
-def build_pages(sports: Sequence[SportFacts], songs: Iterable[int]) -> PageList:
+def build_pages(
+    sports: Sequence[SportFacts], songs: Iterable[int], library: Iterable[int]
+) -> PageList:
     return PageList(
         sports=[
             SportPages(
@@ -57,6 +59,7 @@ def build_pages(sports: Sequence[SportFacts], songs: Iterable[int]) -> PageList:
         players=sorted({person for sport in sports for person in sport.pages.players}),
         coaches=sorted({person for sport in sports for person in sport.pages.coaches}),
         songs=list(songs),
+        library=list(library),
     )
 
 
@@ -91,6 +94,17 @@ def _season(
             is shelf.TitleKind.PROMOTION
             for row in league
         ),
+    )
+
+
+def season_summary(facts: SportFacts, label: str) -> SeasonSummary:
+    """One listed season, as `build_seasons` gives it."""
+    season = next(season for season in facts.seasons if season.label == label)
+    return _season(
+        facts,
+        season,
+        [game for game in facts.games if game.season_id == season.id],
+        [entry for entry in facts.achievements if entry.season_id == season.id],
     )
 
 

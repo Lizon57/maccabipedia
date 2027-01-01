@@ -47,6 +47,11 @@ export function parseCompetitionId(value: string): number | null {
   return parseGameId(value);
 }
 
+/** A library item's ID from a URL segment: the same shape as a game ID. Else null. */
+export function parseLibraryId(value: string): number | null {
+  return parseGameId(value);
+}
+
 /** A song ID from a URL segment: the same shape as a game ID. Else null. */
 export function parseSongId(value: string): number | null {
   return parseGameId(value);

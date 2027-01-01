@@ -104,6 +104,9 @@ export function buildMenu(): MenuModel {
   const postersOf = (branch: Branch): string | null =>
     branch === "handball" ? null : links.posters({ sport: branch });
 
+  const libraryOf = (branch: Branch): string | null =>
+    branch === "handball" ? null : links.library({ sport: branch });
+
   const playersOf = (branch: Branch): string | null =>
     branch === "handball" ? null : links.players({ sport: branch });
 
@@ -156,7 +159,7 @@ export function buildMenu(): MenuModel {
     { label: "קלפים ומדבקות", branches: "fb" },
     { label: "תפאורות", branches: "" },
     { label: "ארגונים", branches: "" },
-    { label: "ספריה", branches: "fb" },
+    { label: "ספריה", branches: "fb", href: links.library(), branchHref: libraryOf },
     { label: "פנזינים", branches: "" },
   ]);
   const games = panel("games", "משחקים", [
@@ -225,6 +228,8 @@ const SECTION_PATHS: readonly (readonly [RegExp, SectionId])[] = [
   [/^\/songs(\/[1-9]\d*)?$/, "fans"],
   // The tickets and posters portals: /tickets, /posters.
   [/^\/(tickets|posters)$/, "fans"],
+  // The library and a book's page: /library, /library/<id>.
+  [/^\/library(\/[1-9]\d*)?$/, "fans"],
 ];
 
 /** The menu section of a page (marked current in the menu), or null. */
@@ -252,6 +257,7 @@ export function wayOnLinks(latest: LatestSeasons): PageLink[][] {
     { href: paths.songs(), label: "שירים" },
     { href: paths.tickets(), label: TICKETS_TITLE },
     { href: paths.posters(), label: POSTERS_TITLE },
+    { href: paths.library(), label: "ספריה" },
     { href: paths.titles(), label: "תארים" },
   ];
   return seasons.length === 0 ? [portals] : [portals, seasons];

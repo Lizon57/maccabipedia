@@ -1,6 +1,6 @@
 ---
 name: sync-live-wiki
-description: Bring what changed on the live wiki (player photos, squad photos, ticket, season card and poster pictures) into the new site's picture storage. Run only when the owner types /sync-live-wiki.
+description: Bring what changed on the live wiki (player photos, squad photos, ticket, season card and poster pictures, library covers) into the new site's picture storage. Run only when the owner types /sync-live-wiki.
 disable-model-invocation: true
 ---
 
@@ -42,7 +42,7 @@ code that goes with what the owner is shown is that last run's.
 Show the owner one short list:
 
 - how many pictures will be sent (new, changed and lacking), by kind (photos; tickets, season
-  cards and posters), the size and about how long (a few seconds each);
+  cards and posters; library covers), the size and about how long (a few seconds each);
 - the names you wrote, all of them, Hebrew beside English;
 - your squad choices, in Hebrew;
 - what will not happen: photos gone from the wiki (ours stays unless the owner says otherwise),
@@ -53,8 +53,9 @@ Ask for one yes. Corrections go into `choices.json`; check again and show what c
 
 **A gone photo the owner wants off the site:** delete its entry from
 `frontend/src/lib/player/photos.json` (by person ID), `frontend/src/lib/season/squad-photos.json`
-(by `<sport>-<season>`) or `frontend/src/lib/collectibles/pictures.json` (by page ID; `check` then
-shows it as new again, so tell the owner); for a squad file the wiki still has, also set it to `null` in
+(by `<sport>-<season>`), `frontend/src/lib/collectibles/pictures.json` or
+`frontend/src/lib/library/covers.json` (both by page ID; `check` then shows it as new again, so tell
+the owner); for a squad file the wiki still has, also set it to `null` in
 `choices.json`. The file stays in the storage until a `clean`.
 
 ## 4. Send

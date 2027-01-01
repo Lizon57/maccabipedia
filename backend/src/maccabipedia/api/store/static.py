@@ -29,6 +29,7 @@ def _sport(static: Path, sport: Sport) -> SportRecords:
         songs=read_table(static, tables.SONGS, sport),
         items=read_table(static, tables.ITEMS, sport),
         albums=read_table(static, tables.ALBUMS, sport),
+        library=read_table(static, tables.LIBRARY, sport),
         lineups=read_table(static, tables.LINEUPS, sport),
         officials=read_table(static, tables.OFFICIALS, sport),
         events=read_table(static, tables.EVENTS, sport),

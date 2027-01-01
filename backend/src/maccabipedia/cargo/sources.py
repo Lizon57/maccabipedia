@@ -341,6 +341,35 @@ def _venues_query(job: Job) -> str:
     )
 
 
+# --- library --------------------------------------------------------------------------------
+
+
+def _library_files(sport: config.SportConfig | None, seasons: Sequence[str]) -> list[FileSpec]:
+    return [FileSpec(config.LIBRARY_FILE)]
+
+
+def _library_fetch(client: CargoClient, job: Job) -> Rows:
+    """The wikitext of every item of the library (T194), sorted by `_pageID`. The IDs come from
+    Cargo's table and their number must equal its `COUNT(*)`; every page must come back."""
+    listed = verified(
+        f"{job.path} (page IDs)",
+        lambda: client.export(config.LIBRARY_CARGO_TABLE, ["_pageID"]),
+        lambda: client.count(config.LIBRARY_CARGO_TABLE),
+        None,
+    )
+    page_ids = sorted({int(row["_pageID"]) for row in listed})
+    if len(page_ids) != len(listed):
+        raise CargoError(f"{job.path}: a library page is listed twice")
+    return _pages_by_id(client, job, page_ids, "library")
+
+
+def _library_query(job: Job) -> str:
+    return (
+        f"Cargo {config.LIBRARY_CARGO_TABLE}: the page IDs; api.php action=query "
+        f"prop=revisions rvprop=content pageids, {config.SEASON_PAGES_CHUNK} per request"
+    )
+
+
 SEASON_PAGES = Source(
     config.SEASON_PAGES_TABLE,
     SEASON_PAGE_FIELDS,
@@ -410,6 +439,18 @@ VENUE_PAGES = Source(
     only_help="the venue pages' file (about 11)",
 )
 
+LIBRARY = Source(
+    config.LIBRARY_TABLE,
+    SEASON_PAGE_FIELDS,
+    _library_files,
+    _library_fetch,
+    _library_query,
+    shared=True,
+    only="library",
+    only_help="the library's file (3 requests)",
+    exact=True,
+)
+
 # In manifest order: each sport's files sit between its Cargo files in the order season pages,
 # songs, title games; the shared ones come last. Read this tuple at call time (a test adds to it).
 SOURCES: tuple[Source, ...] = (
@@ -421,6 +462,7 @@ SOURCES: tuple[Source, ...] = (
     ALBUMS,
     CURRENT_SQUADS,
     VENUE_PAGES,
+    LIBRARY,
 )
 
 

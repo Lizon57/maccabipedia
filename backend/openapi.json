@@ -1970,6 +1970,64 @@
         }
       }
     },
+    "/api/library": {
+      "get": {
+        "summary": "List Library",
+        "description": "The library's books and films, both branches (T194).",
+        "operationId": "list_library",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/library/{item_id}": {
+      "get": {
+        "summary": "Get Library Item",
+        "operationId": "get_library_item",
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryPage"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/songs": {
       "get": {
         "summary": "List Songs",
@@ -4762,6 +4820,350 @@
         ],
         "title": "Leaders"
       },
+      "LibraryBlock": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "paragraph",
+              "quote"
+            ],
+            "title": "Kind"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/TextRun"
+            },
+            "type": "array",
+            "title": "Runs"
+          },
+          "speaker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speaker",
+            "description": "Who said a quote."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "runs",
+          "speaker"
+        ],
+        "title": "LibraryBlock"
+      },
+      "LibraryList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LibraryRow"
+            },
+            "type": "array",
+            "title": "Items",
+            "description": "Every item of both branches, newest first; unknown year last."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "LibraryList"
+      },
+      "LibraryPage": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "wiki_page_id": {
+            "type": "integer",
+            "title": "Wiki Page Id",
+            "description": "The key of the item's cover in our storage."
+          },
+          "sport": {
+            "$ref": "#/components/schemas/Sport"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "book",
+              "film"
+            ],
+            "title": "Kind"
+          },
+          "shelf": {
+            "type": "string",
+            "enum": [
+              "biography",
+              "club",
+              "season"
+            ],
+            "title": "Shelf"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "writers": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Writers",
+            "description": "As the wiki writes them, one text."
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "directors": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Directors"
+          },
+          "publisher": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publisher"
+          },
+          "length": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Length",
+            "description": "A book's pages, a film's minutes."
+          },
+          "description": {
+            "items": {
+              "$ref": "#/components/schemas/LibraryBlock"
+            },
+            "type": "array",
+            "title": "Description"
+          },
+          "person": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LibraryPerson"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "season": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LibrarySeason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "more": {
+            "items": {
+              "$ref": "#/components/schemas/LibraryRow"
+            },
+            "type": "array",
+            "title": "More",
+            "description": "The other items of its branch's shelf, newest first."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "wiki_page_id",
+          "sport",
+          "kind",
+          "shelf",
+          "name",
+          "writers",
+          "year",
+          "directors",
+          "publisher",
+          "length",
+          "description",
+          "person",
+          "season",
+          "more"
+        ],
+        "title": "LibraryPage"
+      },
+      "LibraryPerson": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "page": {
+            "type": "string",
+            "enum": [
+              "player",
+              "coach"
+            ],
+            "title": "Page",
+            "description": "His player page, else his coach page: which one `career` sums up."
+          },
+          "career": {
+            "$ref": "#/components/schemas/CareerSummary"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "page",
+          "career"
+        ],
+        "title": "LibraryPerson",
+        "description": "The person a biography is about, when we hold a page of him."
+      },
+      "LibraryRow": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "wiki_page_id": {
+            "type": "integer",
+            "title": "Wiki Page Id",
+            "description": "The key of the item's cover in our storage."
+          },
+          "sport": {
+            "$ref": "#/components/schemas/Sport"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "book",
+              "film"
+            ],
+            "title": "Kind"
+          },
+          "shelf": {
+            "type": "string",
+            "enum": [
+              "biography",
+              "club",
+              "season"
+            ],
+            "title": "Shelf"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "writers": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Writers",
+            "description": "As the wiki writes them, one text."
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "wiki_page_id",
+          "sport",
+          "kind",
+          "shelf",
+          "name",
+          "writers",
+          "year"
+        ],
+        "title": "LibraryRow"
+      },
+      "LibrarySeason": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "games": {
+            "type": "integer",
+            "title": "Games",
+            "description": "Official games."
+          },
+          "titles": {
+            "type": "integer",
+            "title": "Titles"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "slug",
+          "games",
+          "titles"
+        ],
+        "title": "LibrarySeason",
+        "description": "The season an item reviews, when we hold its page."
+      },
       "ListedGame": {
         "properties": {
           "id": {
@@ -5585,6 +5987,14 @@
             "type": "array",
             "title": "Songs",
             "description": "IDs of the songs."
+          },
+          "library": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Library",
+            "description": "IDs of the library's items."
           }
         },
         "additionalProperties": false,
@@ -5593,7 +6003,8 @@
           "sports",
           "players",
           "coaches",
-          "songs"
+          "songs",
+          "library"
         ],
         "title": "PageList",
         "description": "Every page that exists (T18): the site answers 404 for any other address without asking\nthe page. Game IDs are global, so `games` of another sport never answers for this one."

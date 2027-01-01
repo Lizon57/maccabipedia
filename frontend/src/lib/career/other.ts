@@ -29,7 +29,7 @@ export type OtherCareerModel = {
 };
 
 /** Up to two periods with their months; more are their number and the years they span. */
-function periodFacts(periods: readonly SpanIn[]): OtherCareerModel["facts"] {
+export function periodFacts(periods: readonly SpanIn[]): OtherCareerModel["facts"] {
   const [first] = periods;
   const last = periods.at(-1);
   if (periods.length < 3 || first === undefined || last === undefined) {

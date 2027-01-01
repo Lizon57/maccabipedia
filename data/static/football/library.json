@@ -1,0 +1,904 @@
+[
+  {
+    "id": 34197,
+    "wiki_page_id": 37605,
+    "wiki_page_name": "כדורגל:יוסף גולדשטיין האיש והאגדה",
+    "kind": "book",
+    "shelf": "biography",
+    "name": "יוסף גולדשטיין האיש והאגדה",
+    "writers": "אורלי גולדשטיין",
+    "directors": null,
+    "publisher": "טפר הוצאה לאור",
+    "year": 2020,
+    "length": 245,
+    "image": "יוסף גולדשטיין האיש והאגדה שער הספר.jpg",
+    "about": "יוסף גולדשטיין",
+    "season": null,
+    "description": [
+      {
+        "kind": "paragraph",
+        "runs": [
+          {
+            "text": "ספרו הביוגרפי של ",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": "יוסף גולדשטיין",
+            "bold": false,
+            "url": null,
+            "link": "יוסף גולדשטיין",
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": " ז\"ל, מגדולי כדורגלני מכבי ב",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": "שנות החמישים",
+            "bold": false,
+            "url": null,
+            "link": "שנות החמישים: תור הזהב הראשון (1949 - 1959)",
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": " נכתב בידי ביתו, אורלי גולדשטיין, לאחר  ששמעה מפיו על הקריירה הענפה. הספר מביא את סיפורו של גולדשטיין, מגיל ילדות בו הגיע למכבי תל אביב, ועד לתום הקריירה.",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          }
+        ],
+        "speaker": null
+      }
+    ]
+  },
+  {
+    "id": 34198,
+    "wiki_page_id": 37606,
+    "wiki_page_name": "כדורגל:הליברו (אבי כהן) שחקן וג'נטלמן",
+    "kind": "book",
+    "shelf": "biography",
+    "name": "הליברו - אבי כהן, ספורטאי וג'נטלמן",
+    "writers": "מוטי אקסמיט",
+    "directors": null,
+    "publisher": "מילים מדברות",
+    "year": 2021,
+    "length": 450,
+    "image": "הליברו אבי כהן שחקן וג'נטלמן שער הספר.jpg",
+    "about": "אבי כהן",
+    "season": null,
+    "description": []
+  },
+  {
+    "id": 34199,
+    "wiki_page_id": 37607,
+    "wiki_page_name": "כדורגל:ערן זהבי סיפורו של ווינר (ספר)",
+    "kind": "book",
+    "shelf": "biography",
+    "name": "זהבי, סיפורו של ווינר",
+    "writers": "אורן יוסיפוביץ'",
+    "directors": null,
+    "publisher": "ידיעות ספרים",
+    "year": 2017,
+    "length": 360,
+    "image": "ערן זהבי סיפורו של ווינר שער הספר.jpg",
+    "about": "ערן זהבי",
+    "season": null,
+    "description": []
+  },
+  {
+    "id": 34200,
+    "wiki_page_id": 37608,
+    "wiki_page_name": "כדורגל:על כדורגל ועל עצמי - שורה אובארוב (ספר)",
+    "kind": "book",
+    "shelf": "biography",
+    "name": "על כדורגל ועל עצמי",
+    "writers": "אלכסנדר אובארוב",
+    "directors": null,
+    "publisher": "ס. מ. אלכס",
+    "year": 2004,
+    "length": 127,
+    "image": "על כדורגל ועל עצמי (שורה אובארוב) שער הספר.jpg",
+    "about": "אלכסנדר אובארוב",
+    "season": null,
+    "description": []
+  },
+  {
+    "id": 34201,
+    "wiki_page_id": 37729,
+    "wiki_page_name": "כדורגל:נתן פנץ - כדורגלן, לוחם ואדם (ספר)",
+    "kind": "book",
+    "shelf": "biography",
+    "name": "נתן פנץ - כדורגלן, לוחם ואדם",
+    "writers": "יוסף קיסטר",
+    "directors": null,
+    "publisher": "המרכז למורשת ירושלים ע\"ש זאב ז'בוטינסקי",
+    "year": 2002,
+    "length": 136,
+    "image": "נתן פנץ - כדורגלן, לוחם ואדם שער הספר.jpg",
+    "about": "נתן פנץ",
+    "season": null,
+    "description": []
+  },
+  {
+    "id": 34202,
+    "wiki_page_id": 37731,
+    "wiki_page_name": "כדורגל:ג'רי - חיי סביב הכדור",
+    "kind": "book",
+    "shelf": "biography",
+    "name": "ג'רי - חיי סביב הכדור",
+    "writers": "משה לרר וישעיהו פורת",
+    "directors": null,
+    "publisher": "מוטיב",
+    "year": 1992,
+    "length": 190,
+    "image": "ג'רי חיי סביב הכדור שער הספר.jpg",
+    "about": "ג'רי בית הלוי",
+    "season": null,
+    "description": [
+      {
+        "kind": "paragraph",
+        "runs": [
+          {
+            "text": "ג'רי בית הלוי",
+            "bold": false,
+            "url": null,
+            "link": "ג'רי בית הלוי",
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": " ז\"ל, האיש שכרך את גורלו בקבוצת הכדורגל של מכבי תל אביב מספר על הקריירה הענפה - כשחקן, כמאמן, כיו\"ר הקבוצה, על אחיו ",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": "אברהם בית הלוי",
+            "bold": false,
+            "url": null,
+            "link": "אברהם בית הלוי",
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": ", ועל אינספור הרגעים בהם עזב את המועדון, ואז חזר כמושיע. סיפור חייו של ג'רי נע סביב הכדורגל ככלל וסביב מכבי בפרט.",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          }
+        ],
+        "speaker": null
+      },
+      {
+        "kind": "quote",
+        "runs": [
+          {
+            "text": "אחרי הזכייה השניה בגביע המדינה, בעונת 1964/65 והודעת הפרישה שלי מאימון מכבי תל-אביב, היתה לי תקופת רגיעה מסויימת, שאיפשרה לי לעשות יותר למען משפחתי. כל יום שעבר בלי שמישהו מאנשי מכבי תל-אביב התקשר אלי - נחשב בעיני אשתי עליזה לנס. אבל בליבי ידעתי, שהנה קרב והולך היום שבו יהיה מישהו על קו הטלפון ושוב אמצא עצמי קשור במועדון התל-אביבי הגדול",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          }
+        ],
+        "speaker": "ג'רי בית הלוי"
+      },
+      {
+        "kind": "paragraph",
+        "runs": [
+          {
+            "text": "מרגע שהחל לשחק כדורגל, נקשרו חייו של ג'רי בית הלוי במועדון הצהוב מתל אביב. אשתו, עליזה, ידעה שכל יום שעובר וג'רי טרם נקרא אל הדגל, הוא יום של נס. ג'רי עזב וחזר, עזב וחזר, ובכל פעם, בכל תפקיד, הוביל את הקבוצה להצלחה. זה הוא סיפורו של מי שכיהן כשחקן הקבוצה (ואף כקפטן), כמאמן מעוטר וכיושב ראש שהציל את מכבי מקריסה. האיש שלא ניתן לספר את סיפור הקבוצה מבלי להעלות את שמו, ולא ניתן לספר את סיפורו מבלי להעלות את שמה של הקבוצה.",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          }
+        ],
+        "speaker": null
+      }
+    ]
+  },
+  {
+    "id": 34203,
+    "wiki_page_id": 37734,
+    "wiki_page_name": "כדורגל:חוויותיו והרפתקאותיו של שחקן כדורגל (אגון פולק)",
+    "kind": "book",
+    "shelf": "biography",
+    "name": "חוויותיו והרפתקאותיו של שחקן כדורגל בחמש יבשות תבל",
+    "writers": "עמנואל גיל",
+    "directors": null,
+    "publisher": "מכון וינגייט",
+    "year": 1976,
+    "length": 128,
+    "image": "חוויותיו והרפתקאותיו של שחקן כדורגל בחמש יבשות תבל שער הספר.jpg",
+    "about": "אגון פולק",
+    "season": null,
+    "description": []
+  },
+  {
+    "id": 34204,
+    "wiki_page_id": 37735,
+    "wiki_page_name": "כדורגל:שייע גלזר החולצה מספר 9",
+    "kind": "book",
+    "shelf": "biography",
+    "name": "החולצה מס' 9",
+    "writers": "יזהר ברנר",
+    "directors": null,
+    "publisher": "דיוקני ספורט",
+    "year": 1958,
+    "length": 66,
+    "image": "שייע גלזר החולצה מספר 9 שער הספר.jpg",
+    "about": "שייע גלזר",
+    "season": null,
+    "description": []
+  },
+  {
+    "id": 34205,
+    "wiki_page_id": 37736,
+    "wiki_page_name": "כדורגל:אלי פוקס הקפטן של הכדורגל הישראלי (ספר)",
+    "kind": "book",
+    "shelf": "biography",
+    "name": "אלי פוקס - הקפטן של הכדורגל הישראלי",
+    "writers": null,
+    "directors": null,
+    "publisher": "דיוקני ספורט",
+    "year": 1957,
+    "length": 54,
+    "image": "אלי פוקס הקפטן של הכדורגל הישראלי שער הספר.jpg",
+    "about": "אלי פוקס",
+    "season": null,
+    "description": []
+  },
+  {
+    "id": 34206,
+    "wiki_page_id": 37737,
+    "wiki_page_name": "כדורגל:מכבי תל אביב 102 שנים ראשונות (ספר)",
+    "kind": "book",
+    "shelf": "club",
+    "name": "מכבי תל-אביב 102 שנים ראשונות",
+    "writers": "אשר גולדברג ודני דבורין",
+    "directors": null,
+    "publisher": "הוצאת מדיה",
+    "year": 2008,
+    "length": 276,
+    "image": "מכבי תל-אביב 102 שנים ראשונות שער הספר.jpg",
+    "about": null,
+    "season": null,
+    "description": [
+      {
+        "kind": "paragraph",
+        "runs": [
+          {
+            "text": "\"מכבי תל-אביב 102 שנים ראשונות\" הנה הגרסא השנייה לספר ",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": "\"מכבי תל-אביב 100 שנים ראשונות\"",
+            "bold": false,
+            "url": null,
+            "link": "כדורגל: מאה שנים ראשונות (ספר)",
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": ". גרסא זו כוללת פירוט נרחב יותר, ובעיקר, ואף חשוב מכך, תיקוני טעויות.",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          }
+        ],
+        "speaker": null
+      }
+    ]
+  },
+  {
+    "id": 34207,
+    "wiki_page_id": 37738,
+    "wiki_page_name": "כדורגל:מאה שנים ראשונות (ספר)",
+    "kind": "book",
+    "shelf": "club",
+    "name": "מכבי תל-אביב מאה שנים ראשונות",
+    "writers": "אשר גולדברג ודני דבורין",
+    "directors": null,
+    "publisher": "הוצאת מדיה",
+    "year": 2006,
+    "length": 275,
+    "image": "100 שנים ראשונות שער הספר.jpg",
+    "about": null,
+    "season": null,
+    "description": [
+      {
+        "kind": "paragraph",
+        "runs": [
+          {
+            "text": "סקירת ההיסטוריה של מכבי תל אביב, החל מרגע הקמת הקבוצה, דרך ",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": "תור הזהב הראשון",
+            "bold": false,
+            "url": null,
+            "link": "שנות החמישים: תור הזהב הראשון (1949 - 1959)",
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": ", ועד לשנת הוצאת הספר (",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": "2006",
+            "bold": false,
+            "url": null,
+            "link": "2006",
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": ").",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          }
+        ],
+        "speaker": null
+      }
+    ]
+  },
+  {
+    "id": 34208,
+    "wiki_page_id": 37739,
+    "wiki_page_name": "כדורגל:הגדולים של מכבי תל אביב (ספר)",
+    "kind": "book",
+    "shelf": "club",
+    "name": "הגדולים של מכבי תל-אביב",
+    "writers": "דני דבורין",
+    "directors": null,
+    "publisher": "השקמה",
+    "year": 1996,
+    "length": 307,
+    "image": "הגדולים של מכבי תל אביב שער הספר.jpg",
+    "about": null,
+    "season": null,
+    "description": [
+      {
+        "kind": "paragraph",
+        "runs": [
+          {
+            "text": "מאות שחקנים לבשו את החולצה הצהובה וייצגו את הקבוצה על קר הדשא, אך לאלו שהובילו לזכייה בתארים יש מקום מיוחד של כבוד בדפי ההיסטוריה. דני דבורין מספר את סיפורם של השחקנים הגדולים ביותר ששיחקו במועדון.",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          }
+        ],
+        "speaker": null
+      }
+    ]
+  },
+  {
+    "id": 34209,
+    "wiki_page_id": 37740,
+    "wiki_page_name": "כדורגל:מכבי תל אביב - אלופים! (ספר)",
+    "kind": "book",
+    "shelf": "club",
+    "name": "מכבי תל אביב - אלופים!",
+    "writers": "משה לרר ומשה אופניק",
+    "directors": null,
+    "publisher": "פרסומי ספורט",
+    "year": 1956,
+    "length": 33,
+    "image": "מכבי תל אביב - אלופים! שער הספר.jpg",
+    "about": null,
+    "season": null,
+    "description": [
+      {
+        "kind": "paragraph",
+        "runs": [
+          {
+            "text": "סקירת ההיסטוריה של מכבי תל-אביב, משנת הקמתה (",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": "1906",
+            "bold": false,
+            "url": null,
+            "link": "1906",
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": ") ועד לשנת יציאת הספר (",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": "1956",
+            "bold": false,
+            "url": null,
+            "link": "1956",
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": ").",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          }
+        ],
+        "speaker": null
+      }
+    ]
+  },
+  {
+    "id": 34210,
+    "wiki_page_id": 37741,
+    "wiki_page_name": "כדורגל:אלבום יובל המכבי (ספר)",
+    "kind": "book",
+    "shelf": "club",
+    "name": "אלבום יובל המכבי יפו-תל-אביב",
+    "writers": "יוסף יקותיאלי ודוד תדהר",
+    "directors": null,
+    "publisher": "דפוס אבוקה",
+    "year": 1957,
+    "length": 126,
+    "image": "אלבום יובל המכבי ספרייה.jpeg",
+    "about": null,
+    "season": null,
+    "description": [
+      {
+        "kind": "paragraph",
+        "runs": [
+          {
+            "text": "חחלקו הראשון בפרוייקט סקירת תולדות המועדון של יוסף יקותיאלי ודוד תדהר. חלק זה מעלה את סיפור שנות המועדון הראשונות (עד ",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": "1925",
+            "bold": false,
+            "url": null,
+            "link": "1925",
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": ") מפי \"דור הראשונים\". חלקו השני של הפרוייקט לא ראה אור מעולם, ובכך הופך חלק זה ליחידי שנשתמר.",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          }
+        ],
+        "speaker": null
+      }
+    ]
+  },
+  {
+    "id": 34211,
+    "wiki_page_id": 37748,
+    "wiki_page_name": "כדורגל:אלבום הגביע והכתר 1979 (ספר)",
+    "kind": "book",
+    "shelf": "season",
+    "name": "הגביע לבית\"ר ירושלים, הכתר למכבי תל-אביב",
+    "writers": "יזהר ברנר",
+    "directors": null,
+    "publisher": null,
+    "year": 1979,
+    "length": null,
+    "image": "אלבום הגביע והכתר 1979 שער הספר.jpg",
+    "about": null,
+    "season": "1978/79",
+    "description": [
+      {
+        "kind": "paragraph",
+        "runs": [
+          {
+            "text": "חוברת חגיגית לסקירת עונת ",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": "1978/79",
+            "bold": false,
+            "url": null,
+            "link": "1978/79",
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": ", בה זכתה הקבוצה באליפות. החוברת מעלה את סיפור העונה, לצד תמונות מרהיבות.",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          }
+        ],
+        "speaker": null
+      }
+    ]
+  },
+  {
+    "id": 34212,
+    "wiki_page_id": 37749,
+    "wiki_page_name": "כדורגל:\"הדאבל\" סיפור הזכייה בתואר הכפול בעונת 1976-77 (ספר)",
+    "kind": "book",
+    "shelf": "season",
+    "name": "\"הדאבל\" סיפור הזכייה בתואר הכפול בעונת 1976-77",
+    "writers": "דרור בר נור ומוטי חביב",
+    "directors": null,
+    "publisher": "אופסט דרבי",
+    "year": 1977,
+    "length": 53,
+    "image": "הדאבל - סיפור זכייתה של מכבי תל אביב בתואר הכפול בעונת 1976-77 שער הספר.jpg",
+    "about": null,
+    "season": "1976/77",
+    "description": [
+      {
+        "kind": "paragraph",
+        "runs": [
+          {
+            "text": "עונת ",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": "1976/77",
+            "bold": false,
+            "url": null,
+            "link": "1976/77",
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": " הייתה מוצלחת במיוחד עבור הקבוצה, שסיימה אותה עם התואר הכפול - אליפות וגביע. סיפורה של עונה מיוחדת זו מוגש בחוברת מיוחדת שיצאה מטעם הקבוצה, בעריכתו של ",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": "דרור בר-נור",
+            "bold": false,
+            "url": null,
+            "link": "דרור בר-נור",
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": ", ששיחק בקבוצה עד העונה הקודמת לעונת הדאבל.",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          }
+        ],
+        "speaker": null
+      }
+    ]
+  },
+  {
+    "id": 34213,
+    "wiki_page_id": 37750,
+    "wiki_page_name": "כדורגל:מכבי תל אביב אלוף אסיה (ספר)",
+    "kind": "book",
+    "shelf": "season",
+    "name": "מכבי תל-אביב אלוף אסיה",
+    "writers": "פנחס זהבי",
+    "directors": null,
+    "publisher": "פרסומי ספורט",
+    "year": 1969,
+    "length": 34,
+    "image": "מכבי תל אביב אלוף אסיה (1969) שער הספר.jpg",
+    "about": null,
+    "season": "1968/69",
+    "description": [
+      {
+        "kind": "paragraph",
+        "runs": [
+          {
+            "text": "הזכייה באליפות העונה הכפולה (",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": "1966/68",
+            "bold": false,
+            "url": null,
+            "link": "1966/68",
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": ") הקנתה לקבוצה את הכרטיס לטורניר ",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": "גביע אסיה לאלופות",
+            "bold": false,
+            "url": null,
+            "link": "גביע אסיה לאלופות",
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": ", הטורניר הסתיים בזכיית הקבוצה בתואר יבשתי ראשון, לאחר שניצחה ב",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": "גמר",
+            "bold": false,
+            "url": null,
+            "link": "משחק:30-01-1969 יאנגצ'י נגד מכבי תל אביב - גביע אסיה לאלופות",
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": " את ",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": "יאנגצ'י",
+            "bold": false,
+            "url": null,
+            "link": "יאנגצ'י",
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": ". חוברת זאת סוקרת את המסע הקסום.",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          }
+        ],
+        "speaker": null
+      }
+    ]
+  },
+  {
+    "id": 34214,
+    "wiki_page_id": 37751,
+    "wiki_page_name": "כדורגל:מועדון האלופים - אלבום הנצחון של מכבי תל-אביב (ספר)",
+    "kind": "book",
+    "shelf": "season",
+    "name": "מכבי תל-אביב אלוף אסיה",
+    "writers": null,
+    "directors": null,
+    "publisher": null,
+    "year": 1968,
+    "length": 33,
+    "image": "מועדון האלופים - אלבום הנצחון של מכבי תל-אביב.jpg",
+    "about": null,
+    "season": "1966/68",
+    "description": [
+      {
+        "kind": "paragraph",
+        "runs": [
+          {
+            "text": "מעולם לא שוחקה בכדורגל הישראלי עונה ארוכה יותר. עונת ",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": "1966/68",
+            "bold": false,
+            "url": null,
+            "link": "1966/68",
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": ", \"העונה הכפולה\", כללה 60 מחזורים, ואף שני טורנירים של ",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": "גביע המדינה",
+            "bold": false,
+            "url": null,
+            "link": "גביע המדינה",
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": ". את מרתון המשחקים הללו סיימה מכבי תל אביב כשהיא מניפה שני תארים: אליפות והגביע של 1966/67. הספר סוקר את העונה המופלאה לצד תמונות מרהיבות.",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          }
+        ],
+        "speaker": null
+      }
+    ]
+  },
+  {
+    "id": 34222,
+    "wiki_page_id": 44088,
+    "wiki_page_name": "כדורגל:עשינו זאת - סיפור האליפות (ספר)",
+    "kind": "book",
+    "shelf": "season",
+    "name": "עשינו זאת - סיפור האליפות מאת קפטן מכבי תל אביב",
+    "writers": null,
+    "directors": null,
+    "publisher": null,
+    "year": 1973,
+    "length": null,
+    "image": "עשינו זאת - סיפור האליפות מאת קפטן מכבי תל אביב.jpg",
+    "about": null,
+    "season": "1971/72",
+    "description": []
+  },
+  {
+    "id": 34223,
+    "wiki_page_id": 44355,
+    "wiki_page_name": "כדורגל:עונת 2012-13 הרגעים הבלתי נשכחים",
+    "kind": "book",
+    "shelf": "season",
+    "name": "הרגעים הבלתי נשכחים",
+    "writers": null,
+    "directors": null,
+    "publisher": "מכבי תל אביב",
+    "year": 2013,
+    "length": 65,
+    "image": "עונת 2012-13 הרגעים הבלתי נשכחים שער הספר.jpg",
+    "about": null,
+    "season": "2012/13",
+    "description": [
+      {
+        "kind": "paragraph",
+        "runs": [
+          {
+            "text": "עונת 2012/13",
+            "bold": false,
+            "url": null,
+            "link": "עונת 2012/13",
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": " הבלתי נשכחת הביאה לסיומה של אחת הבצורות הארוכות ביותר בתולדות המועדון, ולתחילת קצירת הפירות (והתארים) של היו\"ר החדש ",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": "מיץ' גולדהאר",
+            "bold": false,
+            "url": null,
+            "link": "מיץ' גולדהאר",
+            "source": null,
+            "chord": null
+          },
+          {
+            "text": ". הספר כולל משפטים קצרים מכוכבי הקבוצה ההיא על הרגעים שהפכו את העונה לקסומה עבורם, לצד תמונות רבות.",
+            "bold": false,
+            "url": null,
+            "link": null,
+            "source": null,
+            "chord": null
+          }
+        ],
+        "speaker": null
+      }
+    ]
+  },
+  {
+    "id": 34224,
+    "wiki_page_id": 45451,
+    "wiki_page_name": "כדורגל:דגו - הסיפור של ברוך דגו",
+    "kind": "book",
+    "shelf": "biography",
+    "name": "דגו - הסיפור של ברוך דגו",
+    "writers": "אוריאל דסקל",
+    "directors": null,
+    "publisher": "ספרי ניב",
+    "year": 2022,
+    "length": 184,
+    "image": "דגו הסיפור של ברוך דגו שער הספר.jpg",
+    "about": "ברוך דגו",
+    "season": null,
+    "description": []
+  },
+  {
+    "id": 34225,
+    "wiki_page_id": 45452,
+    "wiki_page_name": "כדורגל:בכוח הרצון טל בן חיים",
+    "kind": "book",
+    "shelf": "biography",
+    "name": "בכוח הרצון",
+    "writers": "טל בן חיים",
+    "directors": null,
+    "publisher": "ספרי ניב ליאור שרף",
+    "year": 2023,
+    "length": 378,
+    "image": "בכוח הרצון טל בן חיים שער הספר.jpg",
+    "about": "טל בן חיים (הבלם)",
+    "season": null,
+    "description": []
+  }
+]

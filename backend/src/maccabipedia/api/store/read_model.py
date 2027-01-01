@@ -11,6 +11,7 @@ from maccabipedia.api.pages import player, players, search
 from maccabipedia.api.pages.coach import CoachRows
 from maccabipedia.api.pages.competition import CompetitionRows
 from maccabipedia.api.pages.game import GameRows
+from maccabipedia.api.pages.library import LibraryIndex
 from maccabipedia.api.pages.opponent import OpponentRows
 from maccabipedia.api.pages.player import PlayerRows
 from maccabipedia.api.pages.players import SportPlayers
@@ -229,7 +230,13 @@ class ReadModel:
             for game in rows
             if (shown := rules.shown_score(game, sport)) is not None
         }
-        self._songs = SongIndex(songs, Links(songs, games, self._names), scores)
+        links = Links(songs, games, self._names)
+        self._songs = SongIndex(songs, links, scores)
+        self._library = LibraryIndex(
+            {sport: records.sports[sport].library for sport in Sport},
+            links,
+            {sport: data.facts for sport, data in self._data.items()},
+        )
 
     def data_version(self) -> str:
         """An opaque marker of the loaded data: compare for equality only."""
@@ -355,6 +362,9 @@ class ReadModel:
             season_games=data.by_season.get(season.id, []),
             squad=data.squad,
         )
+
+    def library_index(self) -> LibraryIndex:
+        return self._library
 
     def song_index(self) -> SongIndex:
         return self._songs

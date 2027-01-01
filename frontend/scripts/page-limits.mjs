@@ -30,6 +30,8 @@ export const PAGES = [
   { type: "songs", path: "/songs", kb: 279, requests: 31 }, // T193: the posters page split the styles anew
   { type: "tickets", path: "/tickets", kb: 279, requests: 31 }, // T183: the songs' limits
   { type: "posters", path: "/posters", kb: 279, requests: 31 }, // T193: the same
+  { type: "library", path: "/library", kb: 279, requests: 31 }, // T194: the portals' limits
+  { type: "libraryItem", path: "/library/34202", budgetKb: HTML_KB, kb: 279, requests: 31 }, // T194: the longest text
   {
     type: "seasons",
     path: "/seasons?sport=basketball&title=any",

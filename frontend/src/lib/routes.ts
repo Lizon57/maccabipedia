@@ -34,6 +34,8 @@ export type PageKind =
   | "songs"
   | "tickets"
   | "posters"
+  | "library"
+  | "libraryItem"
   | "titles"
   | "cabinet";
 
@@ -57,6 +59,8 @@ export const BUILT: Readonly<Record<PageKind, boolean>> = {
   songs: true, // T50
   tickets: true, // T183
   posters: true, // T193
+  library: true, // T194
+  libraryItem: true, // T194
   titles: true, // T75
   cabinet: true, // T75
 };
@@ -105,6 +109,11 @@ export const paths = {
     return opensAtResults(address) ? `${page}#results` : page;
   },
   song: (id: number): string => `/songs/${seg(String(id))}`,
+  /** The library (T194): one branch a view. */
+  library: (address: Pick<PortalAddress, "sport"> = {}): string =>
+    portalAddress("/library", address),
+  /** A book's or a film's page (T194). */
+  libraryItem: (id: number): string => `/library/${seg(String(id))}`,
   /** The titles portal (T75). */
   titles: (): string => "/titles",
   /** A branch's trophy cabinet (T75). */
@@ -147,6 +156,8 @@ export const links = {
   songs: gated("songs", paths.songs),
   tickets: gated("tickets", paths.tickets),
   posters: gated("posters", paths.posters),
+  library: gated("library", paths.library),
+  libraryItem: gated("libraryItem", paths.libraryItem),
   titles: gated("titles", paths.titles),
   cabinet: gated("cabinet", paths.cabinet),
 } as const;

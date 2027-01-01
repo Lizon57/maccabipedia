@@ -45,6 +45,7 @@ from maccabipedia.dataset.tables import (
     current_squads,
     games,
     items,
+    library,
     season_tables,
     seasons,
     songs,
@@ -497,6 +498,8 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
         all_rows(venue_pages.TABLE), drafts.venue_first_years, problems
     )
     stage("venue_pages", venue_pages.TABLE)
+    library_parts = library.collect(all_rows(library.TABLE), problems)
+    stage("library", library.TABLE)
     # The sources' parts, in the order their files are written.
     parts = [
         Part(
@@ -512,6 +515,12 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
         ),
         Part(items.ITEMS_TABLE, item_parts.warnings, partial(items.rows, item_parts)),
         Part(albums.ALBUMS_TABLE, album_parts.warnings, partial(albums.rows, album_parts)),
+        Part(
+            library.TABLE,
+            library_parts.warnings,
+            partial(library.rows, library_parts),
+            library.keys(library_parts),
+        ),
     ]
     # Season pages, current squads and title games are read by the squad and title stages, and the
     # venue pages by the venues, not by a part.

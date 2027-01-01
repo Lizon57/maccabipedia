@@ -18,6 +18,7 @@ from maccabipedia.api.pages import (
     venue,
 )
 from maccabipedia.api.pages.coach import CoachRows
+from maccabipedia.api.pages.library import Subject
 from maccabipedia.api.pages.player import PlayerRows
 from maccabipedia.api.parts.career_summary import career_summary
 from maccabipedia.api.parts.facts import SportFacts
@@ -26,6 +27,12 @@ from maccabipedia.api.schemas.common import GameList
 from maccabipedia.api.schemas.competition import CompetitionList, CompetitionPage
 from maccabipedia.api.schemas.game import GameDetail
 from maccabipedia.api.schemas.leaders import LeaderFull, LeaderKindName
+from maccabipedia.api.schemas.library import (
+    LibraryList,
+    LibraryPage,
+    LibraryPerson,
+    LibrarySeason,
+)
 from maccabipedia.api.schemas.opponent import OpponentList, OpponentPage
 from maccabipedia.api.schemas.player import PlayerPage
 from maccabipedia.api.schemas.players import (
@@ -73,7 +80,54 @@ class Store:
         return titles.build_titles(self._all_sports())
 
     def pages(self) -> PageList:
-        return site.build_pages(self._all_sports(), self.model.song_index().ids())
+        return site.build_pages(
+            self._all_sports(), self.model.song_index().ids(), self.model.library_index().ids()
+        )
+
+    def library(self) -> LibraryList:
+        return self.model.library_index().rows()
+
+    def library_item(self, item_id: int) -> LibraryPage | None:
+        index = self.model.library_index()
+        found = index.find(item_id)
+        if found is None:
+            return None
+        sport, item = found
+        subject = index.subject(sport, item)
+        return index.page(
+            item_id,
+            None if subject is None else self._library_person(subject),
+            self._library_season(sport, item.season, index.season(sport, item)),
+        )
+
+    def _library_person(self, subject: Subject) -> LibraryPerson:
+        """His career in short, by the numbers of the page it leads to."""
+        if subject.page == "player":
+            rows = self._player_rows(subject.id)
+            assert rows is not None, "a player page's rows"
+            played = player.build_page(rows)
+            summary = career_summary(played.total.games, played.titles, played.periods)
+        else:
+            rows_led = self._coach_rows(subject.id)
+            assert rows_led is not None, "a coach page's rows"
+            led = coach.build_page(rows_led)
+            summary = career_summary(led.total.record.games, led.titles, led.periods)
+        return LibraryPerson(
+            id=subject.id,
+            name=subject.name,
+            page="player" if subject.page == "player" else "coach",
+            career=summary,
+        )
+
+    def _library_season(
+        self, sport: Sport, label: str | None, slug: str | None
+    ) -> LibrarySeason | None:
+        if label is None or slug is None:
+            return None
+        summary = site.season_summary(self.model.facts(sport), label)
+        return LibrarySeason(
+            label=label, slug=slug, games=summary.record.games, titles=len(summary.titles)
+        )
 
     def seasons(self, sport: Sport) -> list[SeasonSummary]:
         return site.build_seasons(self.model.facts(sport))

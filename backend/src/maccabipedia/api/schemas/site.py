@@ -58,3 +58,4 @@ class PageList(Model):
     players: list[int] = Field(description="IDs of the people who have a player page.")
     coaches: list[int] = Field(description="IDs of the people who have a coach page.")
     songs: list[int] = Field(description="IDs of the songs.")
+    library: list[int] = Field(description="IDs of the library's items.")

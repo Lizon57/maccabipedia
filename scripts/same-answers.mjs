@@ -61,8 +61,11 @@ export function apiPaths(pages, spec) {
   const boards = values(leaders, "kind").flatMap((kind) =>
     values(leaders, "stat").map((stat) => `${kind}/${stat}`),
   );
-  const paths = ["pages", "menu", "sports", "titles", "songs"].map((name) => `/api/${name}`);
+  const paths = ["pages", "menu", "sports", "titles", "songs", "library"].map(
+    (name) => `/api/${name}`,
+  );
   paths.push(...pages.songs.map((id) => `/api/songs/${id}`));
+  paths.push(...(pages.library ?? []).map((id) => `/api/library/${id}`));
   paths.push(...pages.players.map((id) => `/api/players/${id}`));
   for (const id of pages.coaches ?? [])
     paths.push(`/api/coaches/${id}`, `/api/coaches/${id}/games`);

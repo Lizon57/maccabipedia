@@ -1,0 +1,47 @@
+/* A book's or a film's page (T194), under its hero. */
+.sections {
+  --sections-start: var(--space-4);
+}
+
+/* On the hero's dark ground a name keeps the colour round it. */
+.panel {
+  --name-link-color: currentcolor;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  font-size: var(--text-body);
+  line-height: var(--line-reading);
+}
+
+.paragraph,
+.speaker {
+  margin: 0;
+}
+
+/* Names in running text: colour alone marks no link (WCAG 1.4.1), as in a song's text. */
+.paragraph a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.quote {
+  margin: 0;
+  padding-inline-start: var(--space-4);
+  border-inline-start: 4px solid var(--color-border-accent);
+  font-weight: var(--weight-strong);
+}
+
+.speaker {
+  margin-block-start: var(--space-1);
+  font-size: var(--text-small);
+  font-weight: var(--weight-regular);
+}
+
+@media (min-width: 48rem) {
+  .sections {
+    --sections-start: var(--section-gap);
+  }
+}

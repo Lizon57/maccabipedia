@@ -1,6 +1,6 @@
 # Data sources
 
-Status: current. The wiki sources that come from `api.php` or a category, not from a plain Cargo table: how each is fetched, parsed and stored. The pipeline as a whole: `data-pipeline.md`.
+Status: current. The wiki sources that come from `api.php` or a category, not from a plain Cargo table: how each is fetched, parsed and stored. The whole pipeline: `data-pipeline.md`.
 
 ## Title games (D106)
 
@@ -31,7 +31,7 @@ Status: current. The wiki sources that come from `api.php` or a category, not fr
 - **Static:** `<sport>/items.json`. A file's own tag beats the media tag. A football ticket has no tag: its game is the one on its exact date. Equal `sha1` in one kind is one item; a programme is one booklet, not its pages. Handball is left out. `file_date`: the date in the name, all a ticket with no game has.
 - **Season cards** (`מנוי`, kind `season_card`): the season is in the name, and may have several. The tickets tile counts them (D221).
 - **Date to season** (`domain/item_season.py`): our games that day; else the season whose span holds it; else the neighbour whose label has the year. None: not counted, warned.
-- **Warns:** one line a sport and kind for files with no game (half the football posters), one a file left unplaced; a missing kind stops the build.
+- **Warns:** files with no game (half the football posters) and unplaced ones; a missing kind stops the build.
 
 ## Stickers and photos of people (T51, D171)
 
@@ -48,12 +48,17 @@ Status: current. The wiki sources that come from `api.php` or a category, not fr
 
 - **Export:** `export --only venues` (about 11 requests): the wikitext of every page of the three sports' venue categories (`venues_category`, `cargo/config.py`) into `lookups/venue_pages.json`; city, opening year and seats are in no Cargo table. An empty category stops it. How they are read: `data-pipeline.md`.
 
+## Library (T194)
+
+- **Export:** `export --only library` (3 requests) into `lookups/library.json`: the wikitext of the pages Cargo `Maccabi_Library` lists, exact.
+- **Static:** `<sport>/library.json`; how it is read: `pages/library.md`.
+
 ## Adding a source (T91, D176)
 
 The `api.php` sources are described once, in `SOURCES` (`cargo/sources.py`); the export and the build read that one list. Plain Cargo tables stay in `SportConfig`, the staff tables among them (`staff_table`, `data-pipeline.md`).
 
 - **Steps:** one `Source` in `SOURCES`, in manifest order (per-sport ones between each sport's Cargo files, shared ones last); its parser and output model in `dataset/tables/`; one `Part` in `build()` (`dataset/build.py`).
-- **A `Source` says:** its `table`, `fields`, `files(sport, seasons)` (a `FileSpec` per raw file), `fetch`, the manifest's `query`; `shared` (the sports together, may have `--only`), `exact` (no row may be lost; else 10%). Every file that is not one season's is asked again on every run and written only when its bytes changed.
+- **A `Source` says:** besides its files and fetch, `shared` (the sports together, may have `--only`), `exact` (no row may be lost; else 10%).
 - **Forgotten, it fails loud:** a source with no `Part` (season pages and title games are read by the squad and title stages) stops the build ("no block for the source of table"); a manifest missing any file of a source, or listing a table no source describes, stops it naming the file. A source left out of `SOURCES` is never fetched.
 - **Limit:** `required_files()` asks each source with no seasons, so a source with a file per season would require none. Give it its own check first.
 - **Tests:** the raw fixture (`tests/dataset/fixtures/data`) needs an empty file for the new source, as it has for items. The manifest must stay byte for byte: file order, `query`, `fields`; a changed `query` makes the next export write again for nothing.

@@ -75,6 +75,13 @@ class Links:
         found = self._names.one(name, {"player"}, sport)
         return None if found is None else found.id
 
+    def split_sport(self, title: str) -> tuple[Sport | None, str]:
+        """A title's branch prefix (None without one) and what is left of it."""
+        name = _page_name(title)
+        if prefixed := _PREFIX.fullmatch(name):
+            return SPORT_PREFIX[prefixed.group(1)], prefixed.group(2).strip()
+        return None, name
+
     def link(self, title: str | None) -> PageLink | None:
         """The link for a wiki page title, when we hold that page; else ``None``."""
         if not title:
@@ -92,10 +99,8 @@ class Links:
             if song_id is None:
                 return None
             return PageLink(kind="song", sport=None, id=song_id, slug=None)
-        sport = Sport.FOOTBALL
-        rest = name
-        if prefixed := _PREFIX.fullmatch(name):
-            sport, rest = SPORT_PREFIX[prefixed.group(1)], prefixed.group(2).strip()
+        named, rest = self.split_sport(name)
+        sport = named or Sport.FOOTBALL
         if season := _SEASON_TITLE.fullmatch(rest):
             slug = self.season_slug(sport, season.group(1))
             if slug is None:

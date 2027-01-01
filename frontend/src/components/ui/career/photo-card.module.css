@@ -19,6 +19,11 @@
   background: var(--color-bg-brand);
 }
 
+/* A book's cover is not cut: as tall as its own shape. */
+.photo.whole {
+  block-size: auto;
+}
+
 .foot {
   display: flex;
   flex-wrap: wrap;

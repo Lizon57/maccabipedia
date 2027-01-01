@@ -1,4 +1,4 @@
-/* The player hero's own rows (T29): the appearances box, the name and its icons, the details
+/* A profile's hero rows (T29, T194): the card or box, the name and its icons, the details
    panel. The band, breadcrumb and facts strip are `ui/hero-band`. Phone layout by default.
    The hero sizes its panel by its own box: below about 1040px (a tablet, a narrow window) the
    panel goes under the name at full width, from there it stands at the end side. */
@@ -15,7 +15,7 @@
   padding-block: var(--space-3) var(--space-4);
 }
 
-/* The appearances box is `ui/count-box`: this page sets its size by custom properties. */
+/* The appearances box is `ui/count-box`: a career's page sets its size by custom properties. */
 .box {
   --count-box-min-inline-size: 92px;
   --count-box-padding: var(--space-2);
@@ -100,5 +100,26 @@
 
   .panel {
     grid-column: auto;
+  }
+}
+
+/* The details under the hero (`details-card.tsx`): for phones, from 48rem they are in the hero. */
+.details-card {
+  padding: var(--card-padding);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+}
+
+.details-title {
+  margin: 0 0 var(--space-3);
+  color: var(--color-fg-strong);
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
+}
+
+@media (min-width: 48rem) {
+  .details-card {
+    display: none;
   }
 }

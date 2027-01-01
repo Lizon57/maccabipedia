@@ -17,6 +17,7 @@ from maccabipedia.tables import (
     COMPETITIONS,
     EVENTS,
     GAMES,
+    LIBRARY,
     LINEUPS,
     OFFICIALS,
     PEOPLE,
@@ -82,6 +83,8 @@ def site_pages(static: Path) -> dict[str, str]:
             found[address] = f"season {season.label}"
         for song in read_table(static, SONGS, sport):
             found[f"/songs/{song.id}"] = f"song {song.name}"
+        for item in read_table(static, LIBRARY, sport):
+            found[f"/library/{item.id}"] = f"library {item.name}"
         for game in games:
             found[f"/{sport.value}/games/{game.id}"] = f"game {game.wiki_page_name}"
     return found

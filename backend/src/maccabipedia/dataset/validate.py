@@ -17,6 +17,7 @@ from maccabipedia.domain.models import (
     Competition,
     FootballEvent,
     Game,
+    LibraryItem,
     Lineup,
     Official,
     Period,
@@ -46,6 +47,7 @@ from maccabipedia.tables import (
     EVENTS,
     GAMES,
     ITEMS,
+    LIBRARY,
     LINEUPS,
     OFFICIALS,
     PEOPLE,
@@ -110,6 +112,7 @@ def check(data_dir: Path, static: Path | None = None) -> dict[str, int]:
     all_ids: Counter[int] = Counter()
     page_ids: Counter[int] = Counter()
     song_pages: Counter[int] = Counter()
+    library_pages: Counter[int] = Counter()
 
     def load_path[M: BaseModel](path: Path, model: type[M]) -> list[M]:
         rows = _load(path, model, static, problems)
@@ -119,7 +122,9 @@ def check(data_dir: Path, static: Path | None = None) -> dict[str, int]:
     def load[M: BaseModel](table: Table[M], sport: Sport | None = None) -> list[M]:
         return load_path(table_path(static, table, sport), table.model)
 
-    def record(rows: Sequence[Season | Venue | Person | Team | Competition | Game | Song]) -> None:
+    def record(
+        rows: Sequence[Season | Venue | Person | Team | Competition | Game | Song | LibraryItem],
+    ) -> None:
         all_ids.update(row.id for row in rows)
 
     seasons = load(SEASONS)
@@ -170,6 +175,9 @@ def check(data_dir: Path, static: Path | None = None) -> dict[str, int]:
         record(songs)
         song_pages.update(song.wiki_page_id for song in songs)
         _check_songs(sport, songs, problems)
+        library = load(LIBRARY, sport)
+        record(library)
+        library_pages.update(item.wiki_page_id for item in library)
         tables = load(SEASON_TABLES, sport)
         _check_season_tables(sport, tables, season_by_id, competition_ids, team_ids, problems)
         found_items = load(ITEMS, sport)
@@ -190,6 +198,11 @@ def check(data_dir: Path, static: Path | None = None) -> dict[str, int]:
     problems += [f"wiki_page_id {i} used {n} times" for i, n in sorted(page_ids.items()) if n > 1]
     problems += [
         f"song wiki_page_id {i} used {n} times" for i, n in sorted(song_pages.items()) if n > 1
+    ]
+    problems += [
+        f"library wiki_page_id {i} used {n} times"
+        for i, n in sorted(library_pages.items())
+        if n > 1
     ]
     if counts != expected_counts:
         problems.append(

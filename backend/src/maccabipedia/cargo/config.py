@@ -182,6 +182,12 @@ CURRENT_SQUADS_FILE = "lookups/current_squads.json"
 VENUE_PAGES_TABLE = "venue_pages"
 VENUE_PAGES_FILE = "lookups/venue_pages.json"
 
+# The library (T194): books and films, the three branches in one file. Cargo's table lists the
+# pages; each page's own template is the source.
+LIBRARY_TABLE = "library"
+LIBRARY_CARGO_TABLE = "Maccabi_Library"
+LIBRARY_FILE = "lookups/library.json"
+
 # The collectible items (T57): the file pages of tickets, posters, programmes, scarves and season
 # cards (T180). They are
 # not in Cargo in full (its ticket table keeps 6 old file names and misses a file), so the files are

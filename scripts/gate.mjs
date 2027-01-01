@@ -70,6 +70,7 @@ const PHOTO_LISTS = new Set([
   "frontend/src/lib/player/photos.json",
   "frontend/src/lib/season/squad-photos.json",
   "frontend/src/lib/collectibles/pictures.json",
+  "frontend/src/lib/library/covers.json",
 ]);
 
 /** Of the steps with a site, the only one that reads the file: a changed limit runs that one again. */

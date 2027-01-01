@@ -35,6 +35,7 @@ const PAGES = {
   players: [3],
   coaches: [5],
   songs: [4],
+  library: [2],
 };
 
 let root;

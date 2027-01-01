@@ -132,7 +132,8 @@ export function createWiki({
     return found;
   }
 
-  /** What the wiki holds of each file name: name to its `imageinfo`, absent when it has no such file. */
+  /** What the wiki holds of each file name: name to its `imageinfo` and the page ID of the file
+   * (`pageid`), absent when it has no such file. */
   async function files(names) {
     const found = new Map();
     const titles = [...new Set(names)].map((name) => `File:${name}`);
@@ -150,8 +151,9 @@ export function createWiki({
       const pages = new Map((query.pages ?? []).map((page) => [page.title, page]));
       for (const title of group) {
         const written = normal.get(title) ?? title;
-        const info = pages.get(redirected.get(written) ?? written)?.imageinfo?.[0];
-        if (info) found.set(title.slice("File:".length), info);
+        const page = pages.get(redirected.get(written) ?? written);
+        const info = page?.imageinfo?.[0];
+        if (info) found.set(title.slice("File:".length), { ...info, pageid: page.pageid });
       }
     }
     return found;

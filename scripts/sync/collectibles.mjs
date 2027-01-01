@@ -1,8 +1,11 @@
-// Tickets, season cards (T181) and posters (T193): each item's picture, never over 500 KB, and a
-// small copy 640 px wide. What is smaller than the wiki's file the wiki itself makes. The list is
-// `lib/collectibles/pictures.json`, the wiki's page ID of the item's first file to
-// `{ file, width, height }` of the stored picture. A name holds the start of the wiki file's sha1, so a
-// changed picture gets a new name (D158) and the old one stays until `clean`.
+// A picture of an item in two sizes: never over 500 KB, and a small copy 640 px wide. What is smaller
+// than the wiki's file the wiki itself makes. `sizedKind` makes a kind of them: its folder, its list
+// and its items. A list is an item's key to `{ file, width, height }` of the stored picture. A name
+// holds the start of the wiki file's sha1, so a changed picture gets a new name (D158) and the old
+// one stays until `clean`.
+//
+// The first kind is this module's: tickets, season cards (T181) and posters (T193), listed in
+// `lib/collectibles/pictures.json` by the wiki's page ID of the item's first file.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { digest, isWhole, pixelsOf, typeOf } from "./picture-bytes.mjs";
@@ -37,10 +40,14 @@ export function itemsOf(root) {
 }
 
 /** An entry's files in the bucket: a picture no wider than the small copy is both. */
-export function filesOfEntry({ file, width }) {
-  const large = `${FOLDER}${file}`;
-  return width > SMALL_WIDTH ? [large, `${FOLDER}${SMALL}${file}`] : [large];
+export function filesOfEntry({ file, width }, folder = FOLDER) {
+  const large = `${folder}${file}`;
+  return width > SMALL_WIDTH ? [large, `${folder}${SMALL}${file}`] : [large];
 }
+
+/** The page ID of an item's file on the wiki: told with it when the file was found by name, else the
+ * item's own key. */
+const fileId = (item) => item.info.pageid ?? item.key;
 
 function unusable(info) {
   if (!ENDINGS[info.mime]) return `not a jpg or png (${info.mime})`;
@@ -49,7 +56,7 @@ function unusable(info) {
     : null;
 }
 
-export function planCollectibles({ items, infos }, { list, held }) {
+export function planPictures({ items, infos }, { list, held }, folder = FOLDER) {
   const plan = {
     new: [],
     changed: [],
@@ -74,14 +81,17 @@ export function planCollectibles({ items, infos }, { list, held }) {
     if (why) plan.unusable.push({ ...item, why });
     else if (!entry) plan.new.push(item);
     else if (entry.file.replace(/\.\w+$/, "") !== base) plan.changed.push(item);
-    else plan[filesOfEntry(entry).every((n) => held.has(n)) ? "unchanged" : "lacking"].push(item);
+    else
+      plan[filesOfEntry(entry, folder).every((n) => held.has(n)) ? "unchanged" : "lacking"].push(
+        item,
+      );
   }
   plan.gone = Object.entries(list)
     .filter(([id]) => !seen.has(id))
     .map(([id, entry]) => ({
       key: Number(id),
       file: entry.file,
-      lost: filesOfEntry(entry).some((name) => !held.has(name)),
+      lost: filesOfEntry(entry, folder).some((name) => !held.has(name)),
     }));
   return plan;
 }
@@ -89,7 +99,7 @@ export function planCollectibles({ items, infos }, { list, held }) {
 /** Sends one item of `items` a call: the large picture, then the small one. The addresses of the
  * wiki's copies are asked 50 items at a time, and only of copies that are sure to be needed. A name
  * the bucket holds is not asked of the wiki again. */
-export function sender({ items, wiki, bucket, held }) {
+function sender({ items, wiki, bucket, held }, folder) {
   const copies = new Map(STEPS.map((width) => [width, new Map()]));
   const fileOf = (item) => `${item.base}.${ENDINGS[item.info.mime]}`;
   const narrower = (info) => STEPS.filter((width) => width < info.width);
@@ -97,9 +107,9 @@ export function sender({ items, wiki, bucket, held }) {
     const file = fileOf(item);
     const { info } = item;
     // Every item wider than the small copy needs that width, as the small one or on the way to it.
-    if (width === SMALL_WIDTH && info.width > width && !held.has(FOLDER + SMALL + file))
+    if (width === SMALL_WIDTH && info.width > width && !held.has(folder + SMALL + file))
       return true;
-    return info.size > LIMIT && narrower(info)[0] === width && !held.has(FOLDER + file);
+    return info.size > LIMIT && narrower(info)[0] === width && !held.has(folder + file);
   };
 
   async function copyOf(item, width) {
@@ -110,11 +120,8 @@ export function sender({ items, wiki, bucket, held }) {
         0,
         AT_ONCE,
       );
-      const answered = await wiki.thumbs(
-        asked.map((o) => o.key),
-        width,
-      );
-      for (const { key } of asked) known.set(key, answered.get(key));
+      const answered = await wiki.thumbs(asked.map(fileId), width);
+      for (const other of asked) known.set(other.key, answered.get(fileId(other)));
     }
     const copy = known.get(item.key);
     if (!copy) throw new Error(`the wiki gave no ${width} wide copy`);
@@ -161,8 +168,8 @@ export function sender({ items, wiki, bucket, held }) {
   /** The size in pixels of a large picture the bucket already holds. */
   async function sizeHeld(item, file) {
     if (item.entry?.file === file) return item.entry;
-    const size = pixelsOf(await bucket.read(FOLDER + file));
-    if (!size) throw new Error(`the bucket's ${FOLDER}${file} has no size`);
+    const size = pixelsOf(await bucket.read(folder + file));
+    if (!size) throw new Error(`the bucket's ${folder}${file} has no size`);
     return size;
   }
 
@@ -170,13 +177,13 @@ export function sender({ items, wiki, bucket, held }) {
     const file = fileOf(item);
     const stored = [];
     let size;
-    if (held.has(FOLDER + file)) size = await sizeHeld(item, file);
+    if (held.has(folder + file)) size = await sizeHeld(item, file);
     else {
       const picture = await large(item);
-      stored.push(await put(FOLDER + file, picture.bytes));
+      stored.push(await put(folder + file, picture.bytes));
       size = picture;
     }
-    const small = FOLDER + SMALL + file;
+    const small = folder + SMALL + file;
     if (size.width > SMALL_WIDTH && !held.has(small)) {
       const { bytes } = await download(item, SMALL_WIDTH);
       if (bytes.length > LIMIT) throw new Error("the small copy is over 500 KB");
@@ -189,38 +196,50 @@ export function sender({ items, wiki, bucket, held }) {
 const line = (i) =>
   `  ${i.key}  ${i.sport} ${i.type}  ${i.info.width}x${i.info.height} ${Math.round(i.info.size / 1000)} KB  ${i.wiki}`;
 
-/** What the sync asks of a kind (`sync-live-wiki.mjs`). */
-export const kind = {
+/** What the sync asks of a kind (`sync-live-wiki.mjs`) of such pictures. `find(wiki, root)` gives
+ * `{ items, infos }`: an item is `{ key, sport, type, wiki }`, and `infos` holds, by key, what the
+ * wiki says of its file. `title` starts the headings of `check`'s lists. */
+export function sizedKind({ name, title, folder, list, find }) {
+  return {
+    name,
+    folders: [folder],
+    list,
+    find,
+    plan: (found, { list: entries, held }) => planPictures(found, { list: entries, held }, folder),
+    key: (item) => item.key,
+    entry: (_item, file, { width, height }) => ({ file, width, height }),
+    filesOf: (entry) => filesOfEntry(entry, folder),
+    sender: (parts) => sender(parts, folder),
+    /** Its lists are long: written every so many pictures, and at the end. */
+    every: 25,
+    /** What `check` counts of a picture to send: at most, the small copy not counted. */
+    bytes: (item) => Math.min(item.info.size, LIMIT),
+    sections: [
+      ["new", `${title}, new`, line],
+      ["changed", `${title}, changed`, line],
+      ["lacking", `${title}, listed but not in the bucket (sent again)`, line],
+      [
+        "gone",
+        `${title}, gone from the wiki or our data (ours stays)`,
+        (i) => `  ${i.key}  ${i.file}${i.lost ? "  (the bucket lacks it too)" : ""}`,
+      ],
+      ["missing", `${title}, the file is not on the wiki`, (i) => `  ${i.key}  ${i.wiki}`],
+      ["unusable", `${title}, cannot be sent`, (i) => `${line(i)}  ${i.why}`],
+    ],
+    summary: (c, sending) => {
+      const heavy = sending.filter((i) => i.info.size > LIMIT).length;
+      return `${name}: ${c.new.length} new, ${c.changed.length} changed, ${c.lacking.length} lacking, ${c.gone.length} gone, ${c.missing.length} file missing, ${c.unusable.length} cannot be sent, ${c.unchanged.length} unchanged, ${heavy} of those to send are over 500 KB and go as smaller copies (counted as 500 KB, small copies not counted)`;
+    },
+  };
+}
+
+export const kind = sizedKind({
   name: "collectibles",
-  folders: [FOLDER],
+  title: "Collectibles",
+  folder: FOLDER,
   list: { key: "collectibles", path: ["collectibles", "pictures.json"] },
   find: async (wiki, root) => {
     const items = itemsOf(root);
     return { items, infos: await wiki.filesById(items.map((item) => item.key)) };
   },
-  plan: (found, { list, held }) => planCollectibles(found, { list, held }),
-  key: (item) => item.key,
-  entry: (_item, file, { width, height }) => ({ file, width, height }),
-  filesOf: filesOfEntry,
-  sender,
-  /** Its lists are long: written every so many pictures, and at the end. */
-  every: 25,
-  /** What `check` counts of a picture to send: at most, the small copy not counted. */
-  bytes: (item) => Math.min(item.info.size, LIMIT),
-  sections: [
-    ["new", "Collectibles, new", line],
-    ["changed", "Collectibles, changed", line],
-    ["lacking", "Collectibles, listed but not in the bucket (sent again)", line],
-    [
-      "gone",
-      "Collectibles, gone from the wiki or our data (ours stays)",
-      (i) => `  ${i.key}  ${i.file}${i.lost ? "  (the bucket lacks it too)" : ""}`,
-    ],
-    ["missing", "Collectibles, the file is not on the wiki", (i) => `  ${i.key}  ${i.wiki}`],
-    ["unusable", "Collectibles, cannot be sent", (i) => `${line(i)}  ${i.why}`],
-  ],
-  summary: (c, sending) => {
-    const heavy = sending.filter((i) => i.info.size > LIMIT).length;
-    return `collectibles: ${c.new.length} new, ${c.changed.length} changed, ${c.lacking.length} lacking, ${c.gone.length} gone, ${c.missing.length} file missing, ${c.unusable.length} cannot be sent, ${c.unchanged.length} unchanged, ${heavy} of those to send are over 500 KB and go as smaller copies (counted as 500 KB, small copies not counted)`;
-  },
-};
+});

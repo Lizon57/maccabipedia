@@ -26,6 +26,8 @@ from maccabipedia.domain.enums import (
 )
 
 KICKOFF_PATTERN = r"^([01]\d|2[0-3]):[0-5]\d$"
+LibraryKind = Literal["book", "film"]
+LibraryShelf = Literal["biography", "club", "season"]
 # A birth or death date holds what is known: a day (`1987-07-25`) or only the year (`1909`).
 PARTIAL_DATE_PATTERN = r"^\d{4}(-\d{2}-\d{2})?$"
 
@@ -305,6 +307,35 @@ class SongExtra(Row):
     paragraphs: list[list[SongRun]]
     videos: list[SongVideo]
     image: str | None  # a wiki file name
+
+
+class LibraryBlock(Row):
+    """One piece of a library item's text (T194): a paragraph, or a quote with who said it."""
+
+    kind: Literal["paragraph", "quote"]
+    runs: list[SongRun]
+    speaker: str | None  # a quote's
+
+
+class LibraryItem(Row):
+    """One book or film of the library (T194). The sport is the folder. ``about`` is the wiki page
+    title of the person a biography is about, ``season`` the label of the season it reviews."""
+
+    id: int
+    wiki_page_id: int
+    wiki_page_name: str
+    kind: LibraryKind
+    shelf: LibraryShelf
+    name: str
+    writers: str | None  # as written, one text
+    directors: str | None
+    publisher: str | None
+    year: int | None
+    length: int | None = Field(ge=1)  # a book's pages, a film's minutes
+    image: str | None  # the cover's wiki file name
+    about: str | None
+    season: str | None
+    description: list[LibraryBlock]
 
 
 class SongChordShape(Row):

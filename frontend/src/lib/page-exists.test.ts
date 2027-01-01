@@ -27,6 +27,7 @@ const LIST: PageList = {
   players: [500],
   coaches: [600],
   songs: [9],
+  library: [700],
 };
 const pages = pageSetOf(LIST, "v1");
 const exists = (path: string) => pageExists(path, pages);
@@ -45,6 +46,8 @@ describe("pageExists", () => {
       "/players/500",
       "/coaches/600",
       "/songs/9",
+      "/library",
+      "/library/700",
     ]) {
       expect(exists(path), path).toBe(true);
     }
@@ -63,6 +66,7 @@ describe("pageExists", () => {
       "/players/501",
       "/players/9", // a song's ID
       "/songs/500", // a player's ID
+      "/library/9", // a song's ID
       "/football/venues/31", // an opponent's ID
       "/basketball/venues/55", // another sport's venue
       "/basketball/competitions/12", // another sport's competition
@@ -98,6 +102,7 @@ describe("pageExists", () => {
       "/football/seasons/%E0%A4%A",
       "/players/x",
       "/songs/-1",
+      "/library/x",
       "/football/games/%31%32x",
     ]) {
       expect(exists(path), path).toBe(false);
@@ -163,6 +168,7 @@ describe("every dynamic route has a rule in pageExists", () => {
     playerId: { held: "500", unknown: "501", malformed: "abc" },
     coachId: { held: "600", unknown: "601", malformed: "abc" },
     songId: { held: "9", unknown: "10", malformed: "abc" },
+    itemId: { held: "700", unknown: "701", malformed: "abc" },
   };
 
   const root = path.join(import.meta.dirname, "..", "app");

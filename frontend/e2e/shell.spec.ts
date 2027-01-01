@@ -362,12 +362,17 @@ test.describe("the header on a phone", () => {
         expect(box?.width, name).toBeGreaterThanOrEqual(44);
       }
     }
+    // The library is not of volleyball.
+    const library = nav
+      .getByRole("listitem")
+      .filter({ has: page.getByText("ספריה", { exact: true }) });
+    await expect(library.getByRole("link")).toHaveCount(3);
     await expect(nav.getByText(/^בקרוב: .*סטטיסטיקות/)).toBeVisible();
     // One column per branch down the whole menu, and nothing to fold.
     const starts = await nav
       .getByRole("link", { name: /, כדורסל$/ })
       .evaluateAll((balls) => balls.map((ball) => Math.round(ball.getBoundingClientRect().left)));
-    expect(starts).toHaveLength(10);
+    expect(starts).toHaveLength(11);
     expect(new Set(starts).size).toBe(1);
     await expect(nav.locator("summary:visible")).toHaveCount(0);
     const { scrollHeight, clientHeight } = await nav.evaluate((element) => ({

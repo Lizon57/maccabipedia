@@ -116,6 +116,8 @@ describe("links", () => {
       songs: links.songs(),
       tickets: links.tickets(),
       posters: links.posters(),
+      library: links.library(),
+      libraryItem: links.libraryItem(1),
       titles: links.titles(),
       cabinet: links.cabinet("football"),
     };

@@ -86,6 +86,8 @@ const EXAMPLE: Record<string, () => Promise<string>> = {
   songs: async () => paths.songs(),
   tickets: async () => paths.tickets(),
   posters: async () => paths.posters(),
+  library: async () => paths.library(),
+  libraryItem: SAMPLE.libraryItem,
   gamesSearch: async () => paths.gamesSearch(),
   titles: async () => paths.titles(),
 };

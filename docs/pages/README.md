@@ -25,6 +25,7 @@ Every page is server-rendered, works without JavaScript, and per sport changes o
 | `song.md` | Song page |
 | `songs-portal.md` | Songs portal |
 | `tickets-portal.md` | Tickets and posters portals |
+| `library.md` | The library and an item's page |
 | `titles.md` | Titles portal and a cabinet per branch |
 | `players.md` | Players portal: squad, leaders, all players |
 | `shell.md` | Header and menu, table of contents |

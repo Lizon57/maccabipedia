@@ -167,6 +167,13 @@ test.describe("with scripts off", () => {
     await expect(page.locator("#results-title")).toHaveText("כרזה אחת");
   });
 
+  test("the library changes branch by its chip", async ({ page }) => {
+    await page.goto("/library");
+    await page.getByRole("link", { name: /^כדורסל 2/ }).click();
+    await expect(page).toHaveURL(/\/library\?sport=basketball$/);
+    await expect(page.getByRole("link", { name: "סרט על עונה" })).toBeVisible();
+  });
+
   test("a ticket and a season card are plain links, to the game and to the picture", async ({
     page,
   }) => {

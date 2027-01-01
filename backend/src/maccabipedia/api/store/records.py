@@ -11,6 +11,7 @@ from maccabipedia.domain.models import (
     FootballEvent,
     Game,
     Item,
+    LibraryItem,
     Lineup,
     Official,
     Period,
@@ -47,6 +48,7 @@ class SportRecords:
     songs: list[Song]
     items: list[Item]
     albums: list[PlayerAlbum]
+    library: list[LibraryItem]
     lineups: list[Lineup]
     officials: list[Official]
     events: list[FootballEvent]

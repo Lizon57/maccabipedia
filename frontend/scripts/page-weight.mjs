@@ -19,6 +19,8 @@ export const CAP_KB = {
   songs: 195,
   tickets: 195,
   posters: 195,
+  library: 195,
+  libraryItem: 195,
   seasons: 185,
   opponents: 195,
   venues: 195,

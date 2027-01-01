@@ -1,11 +1,12 @@
-// Brings what changed on the live wiki (T141): player photos, squad photos, and the pictures of
-// tickets, season cards (T181) and posters (T193). The wiki is only read; no picture is written to the disk.
+// Brings what changed on the live wiki (T141): player photos, squad photos, the pictures of tickets,
+// season cards (T181) and posters (T193), and the library's covers (T194). The wiki is only read; no
+// picture is written to the disk.
 //
 //   pnpm sync-wiki check                          what is new, changed, gone, or waits for a choice,
 //                                                 and the code of that plan
 //   pnpm sync-wiki send --plan <code>             sends it, refused if the plan is another by now;
 //                                                 stopped, it goes on with the same code
-//   --kind <profiles|squads|collectibles>         check or send one kind; its code is its own
+//   --kind <profiles|squads|collectibles|library> check or send one kind; its code is its own
 //   send --kind <name> --ids <a,b>                sends only those of the plan
 //   pnpm sync-wiki clean                          shows the bucket's pictures that no list names
 //   pnpm sync-wiki clean --send [--count <n>]     deletes what was shown and is still unnamed
@@ -31,6 +32,7 @@ import {
   writeJson,
 } from "./pictures.mjs";
 import * as collectibles from "./sync/collectibles.mjs";
+import * as library from "./sync/library.mjs";
 import { digest, typeOf } from "./sync/picture-bytes.mjs";
 import * as profiles from "./sync/profiles.mjs";
 import * as squads from "./sync/squads.mjs";
@@ -44,7 +46,7 @@ const bucketOfR2 = {
   remove: removePicture,
 };
 /** A new kind is its module and its place here. */
-const KINDS = [profiles.kind, squads.kind, collectibles.kind];
+const KINDS = [profiles.kind, squads.kind, collectibles.kind, library.kind];
 /** Bucket failures in a row that stop a send. */
 const TRIES = 3;
 /** What `clean` showed, for `clean --send`. */

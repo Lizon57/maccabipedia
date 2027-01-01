@@ -16,6 +16,7 @@ from maccabipedia.domain.models import (
     FootballEvent,
     Game,
     Item,
+    LibraryItem,
     Lineup,
     Official,
     Period,
@@ -66,6 +67,7 @@ SEASON_TABLES = Table("season_tables", SeasonTable)
 SONGS = Table("songs", Song)
 ITEMS = Table("items", Item)
 ALBUMS = Table("albums", PlayerAlbum)
+LIBRARY = Table("library", LibraryItem)
 
 GAMES = Table("games", Game, per_season=True)
 LINEUPS = Table("lineups", Lineup, per_season=True)
@@ -95,6 +97,7 @@ TABLES: tuple[Table[BaseModel], ...] = (
     SONGS,
     ITEMS,
     ALBUMS,
+    LIBRARY,
     GAMES,
     LINEUPS,
     OFFICIALS,

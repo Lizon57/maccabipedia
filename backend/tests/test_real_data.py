@@ -554,6 +554,7 @@ def test_the_builds_addresses_are_exactly_the_apis(walk: Walk) -> None:
     served = {f"/players/{person}" for person in listed.players}
     served |= {f"/coaches/{person}" for person in listed.coaches}
     served |= {f"/songs/{song}" for song in listed.songs}
+    served |= {f"/library/{item}" for item in listed.library}
     for sport in listed.sports:
         root = f"/{sport.sport.value}"
         served |= {f"{root}/seasons/{slug}" for slug in sport.seasons}
@@ -562,6 +563,32 @@ def test_the_builds_addresses_are_exactly_the_apis(walk: Walk) -> None:
         served |= {f"{root}/venues/{place}" for place in sport.venues}
         served |= {f"{root}/competitions/{each}" for each in sport.competitions}
     assert set(site_pages(repo_data_dir() / "static")) == served
+
+
+def test_every_library_item_has_a_page_and_leads_where_it_should(walk: Walk) -> None:
+    """T194: both branches whole, every biography to its person and every reviewed season to it."""
+    store = walk.store
+    rows = store.library().items
+    raw = json.loads(
+        (repo_data_dir() / "raw" / "cargo" / "lookups" / "library.json").read_text("utf-8")
+    )
+    assert {row.wiki_page_id for row in rows} == {page["_pageID"] for page in raw}
+    branches = Counter(row.sport for row in rows)
+    assert branches[Sport.FOOTBALL] >= 22 and branches[Sport.BASKETBALL] >= 9
+    index = store.model.library_index()
+    for row in rows:
+        page = store.library_item(row.id)
+        found = index.find(row.id)
+        assert page is not None and found is not None
+        item = found[1]
+        if item.about is not None:
+            assert page.person is not None, f"{row.wiki_page_id}: {item.about} leads nowhere"
+            assert match_key(page.person.name) == match_key(item.about.split(":")[-1])
+            has_page = page.person.id in store.pages().players
+            assert page.person.page == ("player" if has_page else "coach")
+        if item.season is not None:
+            assert page.season is not None, f"{row.wiki_page_id}: {item.season} leads nowhere"
+            assert page.season.label == item.season and page.season.games > 0
 
 
 # --- Coaches ---------------------------------------------------------------------------------

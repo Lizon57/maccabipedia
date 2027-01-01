@@ -49,6 +49,8 @@ function repo({
   choices = {},
   items = [],
   pictures = {},
+  books = [],
+  covers = {},
 } = {}) {
   const root = mkdtempSync(path.join(tmp, "r-"));
   const files = filesOf(root);
@@ -63,6 +65,8 @@ function repo({
     }));
     put(path.join(root, "data", "static", sport, "profiles.json"), profiles);
     put(path.join(root, "data", "static", sport, "items.json"), sport === "football" ? items : []);
+    const library = sport === "football" ? books : [];
+    put(path.join(root, "data", "static", sport, "library.json"), library);
     for (const season of SEASONS) {
       put(path.join(root, "data", "static", sport, "games", `${season}.json`), []);
     }
@@ -70,6 +74,7 @@ function repo({
   put(files.photos, photos);
   put(files.squads, squads);
   put(files.collectibles, pictures);
+  put(files.library, covers);
   put(files.held, {});
   put(files.choices, { names, photos: picks, squads: choices });
   return root;
@@ -149,7 +154,9 @@ function fakeWiki({ players = {}, files = {} }) {
     const titles = params.get("titles").split("|");
     const pages = titles.map((title) => {
       const name = title.slice("File:".length);
-      return { title: `קובץ:${name}`, ...(files[name] && { imageinfo: [infoOf(name)] }) };
+      const file = files[name];
+      const held = file && { pageid: file.id, imageinfo: [infoOf(name)] };
+      return { title: `קובץ:${name}`, ...held };
     });
     const normalized = titles.map((from) => ({ from, to: `קובץ:${from.slice(5)}` }));
     return { query: { normalized, pages } };
@@ -615,6 +622,7 @@ describe("clean", () => {
       pictures: { 5: { file: "5-aaaaaaaa.jpg", width: 900, height: 500 } },
       photos: { 802: listed("b-profile.png") },
       squads: { "football-1976-77": listed("football-1976-77-squad.jpg") },
+      covers: { 9: { file: "9-aaaaaaaa.jpg", width: 300, height: 400 } },
     });
     const kept = [
       "players/profiles/b-profile.png",
@@ -622,6 +630,8 @@ describe("clean", () => {
       "songs/banner/a.webp",
       "collectibles/5-aaaaaaaa.jpg",
       "collectibles/small/5-aaaaaaaa.jpg",
+      "library/banner/collage.webp",
+      "library/covers/9-aaaaaaaa.jpg",
     ];
     const old = [
       "players/profiles/a-profile.webp",
@@ -828,6 +838,8 @@ describe("tickets, season cards and posters", () => {
     // The other kinds' lists are not empty, as on the site.
     writeFileSync(filesOf(root).photos, JSON.stringify({ 1: { file: "a.jpg" } }));
     writeFileSync(filesOf(root).squads, JSON.stringify({ a: { file: "a.jpg" } }));
+    const cover = { file: "9-a.jpg", width: 300, height: 400 };
+    writeFileSync(filesOf(root).library, JSON.stringify({ 9: cover }));
     const shownFile = path.join(root, "shown.json");
     const doomed = await clean({ bucket, root, shownFile, log: quiet });
     expect(doomed.sort()).toEqual([`collectibles/${old}`, `collectibles/small/${old}`]);
@@ -933,5 +945,45 @@ describe("tickets, season cards and posters", () => {
     await go(root, many, bucket);
     expect([listed[24], listed[25], listed[26]]).toEqual([0, 25, 25]);
     expect(Object.keys(listOf(root, "collectibles"))).toHaveLength(27);
+  });
+});
+
+describe("the library's covers", () => {
+  const files = {
+    "wide.jpg": {
+      id: 501,
+      width: 3500,
+      height: 2400,
+      bytes: picture(3500, 2400, 9_400_000),
+      copies: { 2000: 400_000 },
+    },
+    "thin.jpeg": { id: 502, width: 228, height: 400, bytes: picture(228, 400, 20_000) },
+  };
+  const book = (id, image) => ({ wiki_page_id: id, kind: "book", image });
+
+  it("go by the item's page ID into a folder of their own, the copies asked by the file's", async () => {
+    const root = repo({
+      books: [book(37751, "wide.jpg"), book(37757, "thin.jpeg"), book(5, "nowhere.jpg")],
+    });
+    const bucket = fakeBucket();
+    const only = "library";
+    const plan = await check({ wiki: fakeWiki({ files }).wiki, bucket, root, only });
+    expect(plan.library.new.map((i) => i.key)).toEqual([37751, 37757]);
+    expect(plan.library.missing.map((i) => i.key)).toEqual([5]);
+    const { wiki, asked } = fakeWiki({ files });
+    const code = planCode(plan);
+    const sent = await send({ wiki, code, only, bucket, root, log: quiet });
+    expect(sent.failures).toEqual([]);
+    expect(asked).toEqual([
+      [2000, [501]],
+      [640, [501]],
+    ]);
+    const name = (id, file) => `${id}-${hash("sha1", files[file].bytes).slice(0, 8)}.jpg`;
+    expect([...bucket.held.keys()].sort()).toEqual([
+      `library/covers/${name(37751, "wide.jpg")}`,
+      `library/covers/${name(37757, "thin.jpeg")}`,
+      `library/covers/small/${name(37751, "wide.jpg")}`,
+    ]);
+    expect(Object.keys(listOf(root, "library"))).toEqual(["37751", "37757"]);
   });
 });

@@ -6,6 +6,7 @@ import { SAMPLE_FOLDER_ENV } from "../../scripts/build-folder.mjs";
 import type {
   GameDetail,
   GameSummary,
+  LibraryList,
   SeasonGames,
   SeasonSummary,
   SongPage,
@@ -114,6 +115,14 @@ export async function coachPath(sport: Sport, wikiPageId: number): Promise<strin
 
 export { paths };
 
+/** The address of a book or a film of the library, by its name. */
+export async function libraryPath(name: string): Promise<string> {
+  const { items } = await api<LibraryList>("/library");
+  const item = items.find((one) => one.name === name);
+  if (item === undefined) throw new Error(`no item ${name} in the library`);
+  return paths.libraryItem(item.id);
+}
+
 /** The address of a song by its wiki page (a song has no list to look in): the sample's
  * `ids.json` gives its ID. */
 export async function songPath(wikiPageId: number): Promise<string> {
@@ -187,6 +196,8 @@ export const SAMPLE = {
   oneGameCompetition: () => competitionPath("football", 8273),
   /** A basketball league of 11 games, more than a page sends at first, under two names. */
   longGamesCompetition: () => competitionPath("basketball", 53942),
+  /** The book with everything: a player, a text with a quote, and one more on its shelf. */
+  libraryItem: () => libraryPath("ספר של חלוץ"),
   /** The song with everything: chords, tabs, notes, sources and a video. */
   fullSongId: 900001,
   /** A song of words only, one line very long. */

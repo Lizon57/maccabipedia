@@ -63,3 +63,8 @@ export function bannerPicture(
 export function collectibleUrl(file: string, small = false): string | null {
   return pictureUrl(`collectibles/${small ? "small/" : ""}${file}`);
 }
+
+/** A library cover's stored picture (T194), the large one or the small copy. */
+export function libraryCoverUrl(file: string, small = false): string | null {
+  return pictureUrl(`library/covers/${small ? "small/" : ""}${file}`);
+}

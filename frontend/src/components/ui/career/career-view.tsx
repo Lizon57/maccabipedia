@@ -4,17 +4,16 @@ import { NotesFrame, PageNotes } from "@/components/ui/notes/page-notes";
 import { PageColumn } from "@/components/ui/page-column";
 import { PageSections } from "@/components/ui/page-sections";
 import type { CareerModel } from "@/lib/career/model";
-import { DETAILS_TITLE } from "@/lib/labels";
 import { AlbumSection } from "./album-section";
 import { CareerHero } from "./career-hero";
 import { CareerSection } from "./career-section";
 import styles from "./career-view.module.css";
+import { DetailsCard } from "./details-card";
 import { DetailsPanel } from "./details-panel";
 import { MomentsSection } from "./moments-section";
 import { OtherCareerCard } from "./other-career-card";
 import { TitlesCard } from "./titles-card";
 
-const DETAILS_ID = "details-heading";
 const PHONE_TITLES_ID = "titles-heading";
 
 /** A whole career's page under the header: the hero, the card to his other page for one who
@@ -42,12 +41,9 @@ export function CareerView({
         <PageColumn>
           <PageSections className={styles.sections}>
             {model.other !== null && <OtherCareerCard model={model.other} />}
-            <section className={styles["details-card"]} aria-labelledby={DETAILS_ID}>
-              <h2 id={DETAILS_ID} className={styles["details-title"]}>
-                {DETAILS_TITLE}
-              </h2>
+            <DetailsCard>
               <DetailsPanel model={model} tone="light" />
-            </section>
+            </DetailsCard>
             {model.titles !== null && (
               <section
                 className={career ? styles["titles-card"] : undefined}

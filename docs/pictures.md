@@ -14,7 +14,7 @@ Our pictures are in outside storage (T53, D198): a private Cloudflare R2 bucket 
 
 ## Pictures from the wiki (T141, T181, D199)
 
-Player and squad photos, and the pictures of tickets, season cards and posters, come by `/sync-live-wiki`, which only the owner starts (the skill holds the steps). Behind it, `pnpm sync-wiki` (repo root):
+Player and squad photos, the pictures of tickets, season cards and posters, and the library's covers come by `/sync-live-wiki`, which only the owner starts (the skill holds the steps). Behind it, `pnpm sync-wiki` (repo root):
 
 | Command | Does |
 |---|---|
@@ -45,6 +45,14 @@ Shown on the game page (T182) and in their portals (T183, T193); programmes and 
 - **`check` asks only for the items of `items.json`:** a new ticket waits for the next export.
 - `clean` refuses while any list is empty, this one too before its first `send`.
 
+### Library covers (T194)
+
+Kind `library`, in the two sizes, names and weight limit of the collectibles (one code).
+
+- **Folder** `library/covers/`, apart from the banner, which `clean` must not see.
+- **The list:** `lib/library/covers.json`, by the item's page ID (not the file's). Read on the server only, through `lib/library/cover.ts`.
+- **`check` asks only for the items of `library.json`** and takes the file each names: a new book waits for the next export.
+
 ## Our other pictures
 
 | Command | Does |
@@ -55,7 +63,7 @@ Shown on the game page (T182) and in their portals (T183, T193); programmes and 
 
 - **A new picture that is not from the wiki:** put it in `pictures/` under its name in the bucket, upload, add the code's list line, commit `pictures-held.json`.
 - **Song stills (D136):** the first YouTube video's picture, made by `frontend/scripts/song-stills.mjs` (`pnpm pictures get` first, upload after). `lib/songs/same-stills.json` is by eye: videos that share one picture, the crowd photos per organisation, weak ones hidden (`null`). Nothing is asked of YouTube at page load. As WebP they would be only 15% lighter (T125).
-- **The tickets and posters banners** (`tickets/banner/collage.webp`, `posters/banner/collage.webp`) are each one collage of our own pictures, made once and stored by hand: new items do not change them.
+- **The tickets, posters and library banners** (`<name>/banner/collage.webp`, the name `tickets`, `posters` or `library`) are each one collage of our own pictures, made once and stored by hand: new items do not change them.
 - **A new computer:** `frontend/.env.local` to see pictures; `r2.env` to upload, get, sync or deploy.
 - **A new account:** `get` with the old settings; then the new `r2.env`, `upload --send`, `deploy`, the new `PICTURES_URL`. Once by hand: the account's Workers address name, Images' free plan, an API token (Workers Scripts: Edit) for the deploy, deleted after.
 

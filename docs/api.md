@@ -4,7 +4,7 @@ Code in `backend/src/maccabipedia/api/`. The contract is the committed `backend/
 
 ## Run
 
-- `mp-api serve` loads the data folder after `check_files` (manifest, format version, hashes, and that every table has its files; not the row rules, D112), then works out each official game's appearances (D183). Start about 12 s, memory about 310 MB (whole wiki, 2026-12-28) and up to 64 MB of kept answers, both growing with the games. What was loaded is frozen (`gc.freeze`), or a full memory clean-up stops the API for half a second.
+- `mp-api serve` loads the data folder after `check_files` (not the row rules, D112), then works out each official game's appearances (D183). Start about 12 s, memory about 310 MB (whole wiki, 2026-12-28) and up to 64 MB of kept answers, both growing with the games. What was loaded is frozen (`gc.freeze`), or a full memory clean-up stops the API for half a second.
 - **New data while it runs** (T132, `api/reload.py`): `mp-api serve` looks at `static/manifest.json` every 3 s and, when it changed and stayed so for two looks, loads it in a thread and swaps: 12 s from the build to the site. The web server then drops its own kept answers by the new `data_version`. Refused data is one error line and the old stays up, until the manifest changes again; a file that could not be read is tried again. **Cost:** memory goes to about 570 MB and stays there (room for two loads); during a load the slowest answer takes 0.3 to 0.6 s, and one stop of up to 0.8 s follows the swap.
 - A bad or missing data file stops the start, one line per problem naming the file.
 - `/docs`, `/redoc` and `/openapi.json` are 404 unless `--docs` (a flag, so no setting leaks in). The API sends `nosniff` and no `server` header itself (D149).
@@ -32,6 +32,7 @@ One request per page (D65). `<sport>` below stands for `/api/sports/{sport}`.
 | `<sport>/players` | Players portal: a small row per player; `/squad`, `/leaders`, `/titles` its tabs and block; `/leaders/{kind}/{stat}` and `/titles/all` whole, on a press |
 | `<sport>/tickets`, `…/posters` | Portals, whole (`pages/tickets-portal.md`) |
 | `/api/songs`, `/api/songs/{song_id}` | Songs portal (no words), song page |
+| `/api/library`, `/api/library/{item_id}` | Library (`pages/library.md`) |
 | `/api/titles` | Titles portal and the three cabinets: one kept answer |
 
 - IDs are registry IDs, one space for all (D57): another sport's game, or a team's ID, is a 404. A person of two sports has one page per ID (T28 merges them).
@@ -44,7 +45,7 @@ One request per page (D65). `<sport>` below stands for `/api/sports/{sport}`.
 - Storage keeps integers, the API lowercase strings (D58). `score` is the shown score: an awarded game shows the awarded score and `played_score` is null. No score is no result, not a draw; such games count only in `games` and `no_result`.
 - **Official only (D82).** A `Record` and every total count official competitions only; a season's games list stays complete and the page filters on `official`. A clean sheet is a shown opponent score of 0, so an awarded win counts.
 - **Kind (D105):** `league | cup | international | other`, from the competition's flags; were two ever set, international wins over league, league over cup. A super cup and the Toto Cup are `other`: in leaders and numbers they count in `all` and have no tab; the games list and a player's career do show them, as "יתר המסגרות".
-- **Titles (D83, D151):** `championship` (a top league won), `promotion` (a second-tier one: volleyball `ליגה א`, `ליגה ב`, `ליגה ארצית`), `trophy`, or null. Shelf order is `competitions.shelf_rank`, never Cargo's. The front end only puts words on it. A game's `title` has the same values, from `won_title`, whatever its result (D106).
+- **Titles (D83, D151):** `championship` (a top league won), `promotion` (a second-tier one: volleyball `ליגה א`, `ליגה ב`, `ליגה ארצית`), `trophy`, or null. Shelf order is `competitions.shelf_rank`, never Cargo's. A game's `title` has the same values, from `won_title`, whatever its result (D106).
 - **A club is its group (D140):** `TeamRef.id` is the `group_id` everywhere, `name` the name of the time. A renamed league is one row the same way.
 - **Known numbers:** one rule per stat, in `domain/known.py`. A basketball stat is recorded in a game when 2 or more Maccabi lines have it, or when the game's rebounds are recorded and any line of either side has it (D154: the bare rule blanked blocks in 470 of 1,810 games since 2000); shots go by their attempts. The page's shares: half of a player's games (D115), half of a season's (D162), 80% to name a leader (D153).
 - **Who has a page:** `has_page`, `opponent_has_page`, `venue_page_id` and `competition_page_id` say so, so a link never leads to a 404. On a coach's mention `has_page` is of the coach page.

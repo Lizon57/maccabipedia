@@ -53,6 +53,13 @@ export type CompetitionSeason = components["schemas"]["CompetitionSeason"];
 /** What the rows of every portal with a filter panel have. */
 export type GamesRow = OpponentRow;
 
+// The library (T194): the list of both branches and one item's page.
+export type LibraryList = components["schemas"]["LibraryList"];
+export type LibraryRow = components["schemas"]["LibraryRow"];
+export type LibraryPage = components["schemas"]["LibraryPage"];
+export type LibraryShelf = LibraryRow["shelf"];
+export type LibraryBlock = components["schemas"]["LibraryBlock"];
+
 // The game boxscore (T15): lineups, football events, period scores.
 export type Boxscore = components["schemas"]["Boxscore"];
 export type BoxscoreSide = components["schemas"]["Side"];

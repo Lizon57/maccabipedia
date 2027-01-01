@@ -584,6 +584,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/library": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Library
+         * @description The library's books and films, both branches (T194).
+         */
+        get: operations["list_library"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/library/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Library Item */
+        get: operations["get_library_item"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/songs": {
         parameters: {
             query?: never;
@@ -1677,6 +1714,141 @@ export interface components {
              */
             kinds: components["schemas"]["LeaderKind"][];
         };
+        /** LibraryBlock */
+        LibraryBlock: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "paragraph" | "quote";
+            /** Runs */
+            runs: components["schemas"]["TextRun"][];
+            /**
+             * Speaker
+             * @description Who said a quote.
+             */
+            speaker: string | null;
+        };
+        /** LibraryList */
+        LibraryList: {
+            /**
+             * Items
+             * @description Every item of both branches, newest first; unknown year last.
+             */
+            items: components["schemas"]["LibraryRow"][];
+        };
+        /** LibraryPage */
+        LibraryPage: {
+            /** Id */
+            id: number;
+            /**
+             * Wiki Page Id
+             * @description The key of the item's cover in our storage.
+             */
+            wiki_page_id: number;
+            sport: components["schemas"]["Sport"];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "book" | "film";
+            /**
+             * Shelf
+             * @enum {string}
+             */
+            shelf: "biography" | "club" | "season";
+            /** Name */
+            name: string;
+            /**
+             * Writers
+             * @description As the wiki writes them, one text.
+             */
+            writers: string | null;
+            /** Year */
+            year: number | null;
+            /** Directors */
+            directors: string | null;
+            /** Publisher */
+            publisher: string | null;
+            /**
+             * Length
+             * @description A book's pages, a film's minutes.
+             */
+            length: number | null;
+            /** Description */
+            description: components["schemas"]["LibraryBlock"][];
+            person: components["schemas"]["LibraryPerson"] | null;
+            season: components["schemas"]["LibrarySeason"] | null;
+            /**
+             * More
+             * @description The other items of its branch's shelf, newest first.
+             */
+            more: components["schemas"]["LibraryRow"][];
+        };
+        /**
+         * LibraryPerson
+         * @description The person a biography is about, when we hold a page of him.
+         */
+        LibraryPerson: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /**
+             * Page
+             * @description His player page, else his coach page: which one `career` sums up.
+             * @enum {string}
+             */
+            page: "player" | "coach";
+            career: components["schemas"]["CareerSummary"];
+        };
+        /** LibraryRow */
+        LibraryRow: {
+            /** Id */
+            id: number;
+            /**
+             * Wiki Page Id
+             * @description The key of the item's cover in our storage.
+             */
+            wiki_page_id: number;
+            sport: components["schemas"]["Sport"];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "book" | "film";
+            /**
+             * Shelf
+             * @enum {string}
+             */
+            shelf: "biography" | "club" | "season";
+            /** Name */
+            name: string;
+            /**
+             * Writers
+             * @description As the wiki writes them, one text.
+             */
+            writers: string | null;
+            /** Year */
+            year: number | null;
+        };
+        /**
+         * LibrarySeason
+         * @description The season an item reviews, when we hold its page.
+         */
+        LibrarySeason: {
+            /** Label */
+            label: string;
+            /** Slug */
+            slug: string;
+            /**
+             * Games
+             * @description Official games.
+             */
+            games: number;
+            /** Titles */
+            titles: number;
+        };
         /**
          * ListedGame
          * @description A game of a page's list of games (a club's, a ground's): what its rows show and are
@@ -1997,6 +2169,11 @@ export interface components {
              * @description IDs of the songs.
              */
             songs: number[];
+            /**
+             * Library
+             * @description IDs of the library's items.
+             */
+            library: number[];
         };
         /** Period */
         Period: {
@@ -4716,6 +4893,57 @@ export interface operations {
             };
         };
     };
+    list_library: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryList"];
+                };
+            };
+        };
+    };
+    get_library_item: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryPage"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     list_songs: {
         parameters: {
             query?: never;
@@ -4770,4 +4998,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "33c40cf485e9a24047bbf7235c84d2add748577324d9454a00bf642f846e2773";
+export const OPENAPI_SHA256 = "effb951808e725bb31a47cc68b5d299dd1550babca0fab8b816eb6b5ba9db0c4";

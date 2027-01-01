@@ -20262,6 +20262,20 @@
    "query": "api.php action=query list=categorymembers cmtitle=קטגוריה:אצטדיוני כדורגל | קטגוריה:מגרשי כדורסל | קטגוריה:מתקני כדורעף; then prop=revisions rvprop=content pageids, 50 per request",
    "rows": 382,
    "sha256": "bc2216f53acaf1b53b47536c2699649b4bc9da1a308c00783bd6fd9a354cb73b"
+  },
+  {
+   "path": "lookups/library.json",
+   "table": "library",
+   "sport": null,
+   "season": null,
+   "fields": [
+    "_pageID",
+    "_pageName",
+    "wikitext"
+   ],
+   "query": "Cargo Maccabi_Library: the page IDs; api.php action=query prop=revisions rvprop=content pageids, 50 per request",
+   "rows": 31,
+   "sha256": "ced21ec19fdaf561e1d39dc32312750f321ee13d28c40792d94222c17b945c9a"
   }
  ]
 }

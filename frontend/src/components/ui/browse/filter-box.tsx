@@ -17,7 +17,8 @@ export type BoxProps<F extends BrowseFilters> = {
   id: string;
   /** Where the form goes without scripts. */
   action: string;
-  search: { label: string; placeholder: string };
+  /** Null: nothing to search, and no form. */
+  search: { label: string; placeholder: string } | null;
   filters: F;
   /** The address of a state of the filters. */
   hrefOf: (filters: F) => string;
@@ -149,28 +150,34 @@ export function FilterBox<F extends BrowseFilters>({
 
   return (
     <search className={styles.tools} aria-label="חיפוש וסינון">
-      <div className={styles.line}>
-        {/* The lists stand outside the form: Enter in a list's own search is not the form's. */}
-        <form method="get" action={action} onSubmit={search} className={styles.form}>
-          <SearchField
-            name="q"
-            label={field.label}
-            placeholder={field.placeholder}
-            value={text}
-            onChange={type}
-            onClear={() => choose({ q: "" } as Partial<F>)}
-            className={styles.find}
-          />
-          {[...groups, ...lists].map(({ name }) => {
-            const value = filterOf(filters, name);
-            return value !== null && <input key={name} type="hidden" name={name} value={value} />;
-          })}
-          <button type="submit" className={cx(pill("accent"), styles.submit)}>
-            חיפוש
-          </button>
-        </form>
-        {lists.map(list)}
-      </div>
+      {(field !== null || lists.length > 0) && (
+        <div className={styles.line}>
+          {/* The lists stand outside the form: Enter in a list's own search is not the form's. */}
+          {field !== null && (
+            <form method="get" action={action} onSubmit={search} className={styles.form}>
+              <SearchField
+                name="q"
+                label={field.label}
+                placeholder={field.placeholder}
+                value={text}
+                onChange={type}
+                onClear={() => choose({ q: "" } as Partial<F>)}
+                className={styles.find}
+              />
+              {[...groups, ...lists].map(({ name }) => {
+                const value = filterOf(filters, name);
+                return (
+                  value !== null && <input key={name} type="hidden" name={name} value={value} />
+                );
+              })}
+              <button type="submit" className={cx(pill("accent"), styles.submit)}>
+                חיפוש
+              </button>
+            </form>
+          )}
+          {lists.map(list)}
+        </div>
+      )}
       <div className={styles.line}>
         {groups.map(({ name, legend, chips }, at) => (
           <Fragment key={name}>

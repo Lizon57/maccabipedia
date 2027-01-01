@@ -88,6 +88,13 @@ const ALL: Target[] = [
   { name: "songs portal", kind: "songs", path: at(paths.songs()), largeText: "title" },
   { name: "tickets portal", kind: "tickets", path: at(paths.tickets()), largeText: "title" },
   { name: "posters portal", kind: "posters", path: at(paths.posters()), largeText: "title" },
+  { name: "library", kind: "library", path: at(paths.library()), largeText: "title" },
+  {
+    name: "a book of the library",
+    kind: "library",
+    path: SAMPLE.libraryItem,
+    largeText: "title",
+  },
   { name: "seasons portal", kind: "seasons", path: at(paths.sportsSeasons()), largeText: "title" },
   { name: "opponents portal", kind: "opponents", path: at(paths.opponents()), largeText: "title" },
   { name: "venues portal", kind: "venues", path: at(paths.venues()), largeText: "title" },

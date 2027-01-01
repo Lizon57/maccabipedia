@@ -1,6 +1,6 @@
 # Data pipeline
 
-Status: current. Python project in `backend/` (uv, package `maccabipedia`); the read API shares it (`api.md`). The wiki is only read, never written (D51). Single wiki sources (title games, songs, season tables, items, albums, current squads, venue pages) and how to add one: `data-sources.md`.
+Status: current. Python project in `backend/` (uv, package `maccabipedia`); the read API shares it (`api.md`). The wiki is only read, never written (D51). Single wiki sources (title games, songs, season tables, items, albums, current squads, venue pages, library) and how to add one: `data-sources.md`.
 
 ## Folders
 
@@ -11,7 +11,7 @@ backend/src/maccabipedia/
 data/
   raw/cargo/                     manifest.json and the files below
     games/ achievements/ players/  {f,b,v}_<table>/<1976-77>.json
-    lookups/                     {f,b,v}_opponents, venues, competitions, profiles, title_games, songs; season_tables, albums, current_squads, venue_pages (one file each, no sport)
+    lookups/                     {f,b,v}_opponents, venues, competitions, profiles, title_games, songs; season_tables, albums, current_squads, venue_pages, library (one file each, no sport)
     season_pages/, items/        {b,v}_season_pages.json; ticket, poster, program, scarf, season_card
   chords/                        hand-written <wiki page id>.cho (`data-sources.md`); none yet
   ids.json                       the ID registry
