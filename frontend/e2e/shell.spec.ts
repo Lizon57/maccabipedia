@@ -350,6 +350,7 @@ test.describe("the header on a phone", () => {
       "תארים",
       "שחקנים",
       "שירים",
+      "כרטיסים ומנויים",
       "חיפוש משחק",
     ]) {
       const row = nav.getByRole("listitem").filter({ has: page.getByText(name, { exact: true }) });
@@ -365,7 +366,7 @@ test.describe("the header on a phone", () => {
     const starts = await nav
       .getByRole("link", { name: /, כדורסל$/ })
       .evaluateAll((balls) => balls.map((ball) => Math.round(ball.getBoundingClientRect().left)));
-    expect(starts).toHaveLength(8);
+    expect(starts).toHaveLength(9);
     expect(new Set(starts).size).toBe(1);
     await expect(nav.locator("summary:visible")).toHaveCount(0);
     const { scrollHeight, clientHeight } = await nav.evaluate((element) => ({
