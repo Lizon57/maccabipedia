@@ -1,0 +1,290 @@
+/* The picture viewer (T186): a sheet at the foot on a phone, a framed window from 48rem. The dialog
+   is the whole dimmed page, so a press on it is a press beside the window. */
+.viewer {
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: var(--color-scrim);
+  color: var(--color-fg);
+}
+
+.viewer[open] {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.viewer::backdrop {
+  background: transparent;
+}
+
+/* The gutter stays, so a wide page does not jump as its scrollbar goes. */
+html:has(.viewer[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.window {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-block-size: 0;
+  max-block-size: calc(100% - var(--space-7));
+  overflow: hidden;
+  border-start-start-radius: var(--radius-md);
+  border-start-end-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-panel-up);
+}
+
+.head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 54px;
+  padding-inline: var(--space-4) var(--space-1);
+  background: var(--color-bg-brand);
+}
+
+.head .title {
+  color: var(--color-fg-inverse);
+}
+
+.head .close {
+  --hover-ground: var(--color-bg-brand-hover);
+
+  color: var(--color-fg-inverse);
+}
+
+.body {
+  display: grid;
+  grid-template:
+    "stage stage" auto
+    "words turns" auto
+    "game game" auto / minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-3);
+  min-block-size: 0;
+  padding-block-end: env(safe-area-inset-bottom);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.stage {
+  position: relative;
+  display: flex;
+  grid-area: stage;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: var(--space-4);
+  overflow: hidden;
+  border: 0;
+  background: var(--color-bg-page);
+  cursor: zoom-in;
+  /* The gestures are ours, the pinch too. */
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* The box clips, so the ring goes inside it; over the picture, which covers the whole box when zoomed. */
+.stage:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.stage:focus-visible::after {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-raised);
+  outline: var(--focus-outline);
+  outline-offset: -3px;
+  box-shadow: var(--focus-ring-inset);
+  content: "";
+  pointer-events: none;
+}
+
+.window[data-zoomed] .stage {
+  cursor: zoom-out;
+}
+
+/* Whole, and never larger than its file, by the file's own size and shape: nothing moves as a file
+   lands. A tall one takes what the bar and the words leave. */
+.picture {
+  --most-height: max(9rem, 100svh - 18rem);
+
+  display: block;
+  flex: none;
+  inline-size: min(var(--own-width), 100%, var(--most-height) * var(--ratio));
+  block-size: auto;
+  aspect-ratio: var(--ratio);
+}
+
+.words {
+  grid-area: words;
+  padding: var(--space-3) var(--space-4);
+}
+
+.heading {
+  margin: 0;
+  color: var(--color-fg-strong);
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
+}
+
+.line {
+  margin: 0;
+  color: var(--color-fg-muted);
+  font-size: var(--text-small);
+}
+
+.turns {
+  display: flex;
+  grid-area: turns;
+  align-items: center;
+  padding-inline-end: var(--space-2);
+}
+
+.count {
+  margin: 0;
+  color: var(--color-fg-strong);
+  text-align: center;
+}
+
+.turn {
+  composes: small shade from "../press.module.css";
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--touch-target);
+  block-size: var(--touch-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-fg-strong);
+  cursor: pointer;
+}
+
+.turn[aria-disabled="true"] {
+  color: var(--color-fg-disabled);
+  cursor: default;
+}
+
+/* The chevron points down: the next one is to the left, the previous to the right. */
+.next > svg {
+  transform: rotate(90deg);
+}
+
+.previous > svg {
+  transform: rotate(-90deg);
+}
+
+.game {
+  --pill-display: flex;
+
+  grid-area: game;
+  justify-content: center;
+  margin: 0 var(--space-4) var(--space-4);
+}
+
+/* A small picture zoomed on a phone: the stage grows as far as it needs, and the sheet no further
+   than it may. */
+@media not (min-width: 48rem) {
+  .window[data-grown] .body {
+    grid-template-rows: minmax(0, var(--room)) auto auto;
+  }
+
+  .window[data-grown] .stage {
+    align-self: stretch;
+  }
+}
+
+@media (min-width: 48rem) {
+  .viewer[open] {
+    align-items: center;
+    justify-content: center;
+  }
+
+  .window {
+    inline-size: min(66rem, 100% - 2 * var(--space-6));
+    max-block-size: calc(100% - 2 * var(--space-5));
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-panel);
+  }
+
+  .body {
+    grid-template:
+      "stage stage stage" auto
+      "words count game" minmax(4.5rem, auto) / minmax(0, 1fr) auto auto;
+  }
+
+  /* One height for every picture, so the arrows stay where they are. */
+  .stage {
+    --stage-height: clamp(9rem, 100svh - 15rem, 40rem);
+
+    block-size: var(--stage-height);
+    padding-inline: calc(var(--touch-target) + 2 * var(--space-4));
+  }
+
+  .picture {
+    --most-height: calc(var(--stage-height) - 2 * var(--space-4));
+  }
+
+  .turns {
+    display: contents;
+  }
+
+  .count {
+    grid-area: count;
+    padding-inline-end: var(--space-4);
+  }
+
+  .turn {
+    z-index: var(--z-raised);
+    grid-area: stage;
+    align-self: center;
+    margin-inline: var(--space-4);
+    background: var(--color-bg-surface);
+    box-shadow: var(--shadow-disc);
+  }
+
+  .previous {
+    justify-self: start;
+  }
+
+  .next {
+    justify-self: end;
+  }
+
+  .game {
+    margin: 0;
+    margin-inline-end: var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .picture {
+    transition: transform 0.18s ease-out;
+  }
+
+  .viewer[open] > .window {
+    animation: window-in 0.18s ease-out;
+  }
+
+  @keyframes window-in {
+    from {
+      transform: translateY(24px);
+      opacity: 0;
+    }
+  }
+}

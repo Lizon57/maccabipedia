@@ -7,9 +7,10 @@ import { moreOf, type Option, type ResultsModel } from "@/lib/browse";
 import type { Picture } from "@/lib/collectibles/picture";
 import { FAIL_FILTERED_TEXT, FAIL_TEXT } from "@/lib/labels";
 import { onePlace, type TocPart } from "@/lib/page-toc";
+import { pictureKey, type ViewerList, type ViewerLists } from "@/lib/picture-viewer/types";
 import { paths } from "@/lib/routes";
 import { bannerSlides } from "./banner";
-import { type TicketTile, ticketTile } from "./card";
+import { type TicketTile, ticketPicture, ticketTile } from "./card";
 import { type Filters, isFiltered, parseFilters, ticketsQuery } from "./filters";
 import {
   cardsIn,
@@ -21,7 +22,7 @@ import {
   type TicketRow,
   ticketRows,
 } from "./select";
-import { buildShelves, type ShelfModel, shelfId } from "./shelves";
+import { buildShelves, SHELF_SIZE, type ShelfModel, shelfId } from "./shelves";
 import { allText, foundText, moreWord } from "./words";
 
 /** The stored pictures of an item, by its wiki page ID. */
@@ -56,22 +57,44 @@ export type TicketsModel = {
   /** Null when nothing is filtered: the shelves are drawn. */
   results: TicketsResultsModel | null;
   shelves: ShelfViewModel[];
+  /** The pictures the viewer goes through: the results, or each shelf. */
+  viewer: ViewerLists;
   /** The table of contents: the shelves; empty over results. */
   toc: TocPart[];
 };
+
+/** The rows' tiles, and the list of those with a picture. `total`: how many the list they are cut
+ * from holds. */
+function viewed(
+  key: string,
+  rows: readonly TicketRow[],
+  total: number,
+  picturesOf: PicturesOf,
+  filters?: Filters,
+): { tiles: TicketTile[]; list: ViewerList } {
+  const pictures: ViewerList["pictures"] = [];
+  const tiles = rows.map((row) => {
+    const stored = picturesOf(row.wiki_page_id);
+    const tile = ticketTile(row, stored, filters);
+    if (stored === null) return tile;
+    pictures.push(ticketPicture(row, tile, stored));
+    return { ...tile, view: pictureKey(key, pictures.length - 1) };
+  });
+  return { tiles, list: { partial: pictures.length < total, pictures } };
+}
 
 function resultsModel(
   matches: readonly TicketRow[],
   filters: Filters,
   picturesOf: PicturesOf,
-): TicketsResultsModel {
+): { results: TicketsResultsModel; viewer: ViewerLists } {
   const cards = cardsIn(matches);
-  return {
+  const shown = matches.slice(0, filters.show);
+  const { tiles, list } = viewed("results", shown, matches.length, picturesOf, filters);
+  const results = {
     found: foundText(matches.length, cards),
     moreWord: moreWord(matches.length, cards),
-    tiles: matches
-      .slice(0, filters.show)
-      .map((row) => ticketTile(row, picturesOf(row.wiki_page_id), filters)),
+    tiles,
     more: moreOf(
       matches,
       filters.show,
@@ -79,12 +102,13 @@ function resultsModel(
       (row) => cardId({ id: row.wiki_page_id }),
     ),
   };
+  return { results, viewer: { results: list } };
 }
 
 function shelfModel(
   { key, title, items, all }: ShelfModel,
   picturesOf: PicturesOf,
-): ShelfViewModel {
+): { shelf: ShelfViewModel; list: ViewerList } {
   // A tile of a shelf says what its "all" list would: the derby's game of two, the season asked.
   const filters =
     all === null
@@ -95,15 +119,14 @@ function shelfModel(
     key === "finals"
       ? items.map((row) => ({ ...row, games: row.games.filter((game) => game.final) }))
       : items;
-  return {
-    key,
-    title,
-    all:
-      all === null
-        ? null
-        : { href: paths.tickets(all.address), label: allText(all.count, all.cards) },
-    tiles: shown.map((row) => ticketTile(row, picturesOf(row.wiki_page_id), filters)),
-  };
+  // With no "all" link a full shelf may have left some out.
+  const total = all?.count ?? items.length + (items.length === SHELF_SIZE ? 1 : 0);
+  const { tiles, list } = viewed(key, shown, total, picturesOf, filters);
+  const link =
+    all === null
+      ? null
+      : { href: paths.tickets(all.address), label: allText(all.count, all.cards) };
+  return { shelf: { key, title, all: link, tiles }, list };
 }
 
 /** `lists`: the three branches'. */
@@ -120,6 +143,8 @@ export function ticketsModel(
   const filtered = isFiltered(filters);
   const selection = selectTickets(rows, filters);
   const shelves = filtered ? [] : buildShelves(branch, clubs);
+  const found = filtered ? resultsModel(selection.matches, filters, picturesOf) : null;
+  const drawn = shelves.map((shelf) => shelfModel(shelf, picturesOf));
   return {
     filters,
     slides: bannerSlides(rows, filters.sport),
@@ -128,8 +153,9 @@ export function ticketsModel(
     opponents: clubs.map((club) => ({ value: String(club.id), label: club.name })),
     clearHref: paths.tickets({ sport: filters.sport }),
     failureText: filtered ? FAIL_FILTERED_TEXT : FAIL_TEXT,
-    results: filtered ? resultsModel(selection.matches, filters, picturesOf) : null,
-    shelves: shelves.map((shelf) => shelfModel(shelf, picturesOf)),
+    results: found?.results ?? null,
+    shelves: drawn.map(({ shelf }) => shelf),
+    viewer: found?.viewer ?? Object.fromEntries(drawn.map(({ shelf, list }) => [shelf.key, list])),
     toc: shelves.map(({ key, title }) => onePlace(shelfId(key), title)),
   };
 }

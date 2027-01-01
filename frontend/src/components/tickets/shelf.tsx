@@ -12,6 +12,7 @@ export function TicketShelf({ shelf: { key, title, all, tiles } }: { shelf: Shel
         <PosterTile
           key={tile.id}
           tile={tile}
+          picture={tile.view}
           ground={<TicketGround picture={tile.picture?.src ?? null} />}
         />
       ))}

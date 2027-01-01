@@ -16,11 +16,14 @@ export function PosterTile({
   id,
   tile,
   ground,
+  picture,
 }: {
   /** For the focus after "עוד"; a song may stand on two shelves, so a shelf gives none. */
   id?: string;
   tile: TileModel;
   ground: ReactNode;
+  /** The picture the viewer opens in place of the tile's link (T186). */
+  picture?: string;
 }) {
   const [big] = tile.numbers;
   return (
@@ -41,7 +44,7 @@ export function PosterTile({
       <div className={styles.words}>
         <div className={styles.row}>
           <h3 id={id} tabIndex={-1} className={styles.name}>
-            <NameLink href={tile.href} cover>
+            <NameLink href={tile.href} cover picture={picture}>
               {tile.name}
             </NameLink>
           </h3>

@@ -1,13 +1,15 @@
 // Everything the game page shows, as data (T129): the hero, the neighbours and what is under the
 // hero. No React nodes.
 import type { Boxscore, GameDetail, GameLink, Sport, TeamSide } from "../api/types";
+import { scoreText, shortDate } from "../format";
 import { MACCABI_NAME } from "../labels";
 import type { PageNotesModel } from "../notes/notes";
 import { gameNotes } from "../notes/placeholder";
+import { dotted } from "../tile";
 import { type BasketballModel, buildBasketball } from "./basketball";
 import { buildCoaches, type CoachLine } from "./coaches";
 import { type GameHeroModel, gameHeroModel } from "./hero";
-import { buildKeepsakes, type KeepsakesModel } from "./keepsakes";
+import { buildKeepsakes, type GameWords, type KeepsakesModel } from "./keepsakes";
 import { buildLineups, type LineupSide } from "./lineups";
 import { buildPeriods, type PeriodSport, type PeriodsModel } from "./periods";
 import { buildTimeline, type TimelineModel } from "./timeline";
@@ -119,6 +121,14 @@ function boxscoreModel(game: GameDetail): BoxscoreModel {
   return { kind: "told", parts, drawn, coaches: buildCoaches(game.boxscore, tables), notes };
 }
 
+/** The opponent and score, the competition and date: under a picture in the viewer. */
+function words({ opponent, score, competition, played_on }: GameDetail): GameWords {
+  return {
+    heading: [opponent.name, ...(score === null ? [] : [" ", { ltr: scoreText(score) }])],
+    line: dotted([[competition.name], [{ ltr: shortDate(played_on) }]]),
+  };
+}
+
 export function gameModel(game: GameDetail): GameModel {
   return {
     sport: game.sport,
@@ -126,6 +136,6 @@ export function gameModel(game: GameDetail): GameModel {
     previous: game.previous,
     next: game.next,
     boxscore: boxscoreModel(game),
-    keepsakes: buildKeepsakes(game.items),
+    keepsakes: buildKeepsakes(game.items, words(game)),
   };
 }

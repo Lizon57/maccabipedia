@@ -287,3 +287,20 @@ test("a period's number is on the row of its bar at 1280", async ({ browser }) =
     await close();
   }
 });
+
+test("the game's ticket opens in the viewer, with no arrows, count or game button", async ({
+  page,
+}) => {
+  await open(page, await gamePath("football", 8256));
+  const ticket = page.getByRole("link", { name: "כרטיס המשחק: לתמונה הגדולה" });
+  await ticket.click();
+  const viewer = page.locator("dialog[open]");
+  await expect(viewer.getByRole("heading", { name: "כרטיס המשחק" })).toBeVisible();
+  // The close button and the picture's own: no arrows.
+  await expect(viewer.getByRole("button")).toHaveCount(2);
+  await expect(viewer.getByRole("link")).toHaveCount(0);
+  await expect(viewer).not.toContainText("מתוך");
+  await page.keyboard.press("Escape");
+  await expect(viewer).toHaveCount(0);
+  await expect(ticket).toBeFocused();
+});

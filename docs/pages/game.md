@@ -31,7 +31,7 @@ The game's collectibles whose picture we hold: today only tickets, the others jo
 - **Where (the owner, 2027-01-01):** from 100rem in the free margin at the content's end (left), level with the first section: the start margin is the footnotes'. Under that, one row at one height after the lineups, before the notes. A game with no part drawn keeps it in the content column.
 - **100rem and not 96rem:** at 1536 the ticket would be 127px wide, too small to read.
 - One kind names itself in the title ("כרטיס המשחק"), several are "מזכרות מהמשחק" with a name under each. No picture is drawn larger than its file.
-- A press opens the large file, until the viewer (T186).
+- A press opens the viewer (T186) on the game's pictures, with no button to the game; one picture has no arrows or count.
 
 ## On paper (T151)
 

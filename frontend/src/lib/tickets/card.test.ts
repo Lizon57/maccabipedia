@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ticketTile } from "./card";
+import { ticketPicture, ticketTile } from "./card";
 import { filters, game, item, rows } from "./tickets.fixtures";
 
 const size = { width: 640, height: 400 };
@@ -45,5 +45,33 @@ describe("ticketTile", () => {
   it("has no link with no game and no picture", () => {
     const [row] = rows([item(5, { games: [] })]);
     expect(row && ticketTile(row, null).href).toBeNull();
+  });
+});
+
+describe("ticketPicture", () => {
+  const said = (over: Parameters<typeof item>[1]) => {
+    const [row] = rows([item(5, over)]);
+    if (row === undefined) throw new Error("no row");
+    return ticketPicture(row, ticketTile(row, PICTURES), PICTURES);
+  };
+
+  it("says the opponent and score, the competition and date, and the way to the game", () => {
+    expect(said({})).toMatchObject({
+      title: "כרטיס המשחק",
+      heading: ["הפועל חיפה", " ", { ltr: "4:0" }],
+      line: ["ליגת העל", " · ", { ltr: "07.08.2004" }],
+      href: "/football/games/5",
+      small: "small",
+    });
+  });
+
+  it("names a season card once, then its branch and season, with no button", () => {
+    expect(said({ kind: "season_card", games: [] })).toMatchObject({
+      title: "מנוי",
+      heading: ["כדורגל"],
+      line: [{ ltr: "2004/05" }],
+      href: null,
+    });
+    expect(said({ games: [] })).toMatchObject({ heading: ["משחק לא רשום"], href: null });
   });
 });

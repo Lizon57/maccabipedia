@@ -1,4 +1,5 @@
 import { BrowseView } from "@/components/ui/browse/browse-view";
+import { PictureViewer } from "@/components/ui/picture-viewer/picture-viewer";
 import type { CrumbItem } from "@/lib/crumbs";
 import { TICKETS_TITLE } from "@/lib/labels";
 import { tocOn } from "@/lib/page-features";
@@ -17,27 +18,30 @@ const CRUMBS: CrumbItem[] = [
 export function TicketsView({ model }: { model: TicketsModel }) {
   const { filters, results } = model;
   return (
-    <BrowseView
-      banner={{ slides: model.slides, crumbs: CRUMBS, label: "באנר הכרטיסים" }}
-      title={TICKETS_TITLE}
-      toc={{ parts: model.toc, on: tocOn("tickets", model.toc.length) }}
-      box={
-        <TicketsBox
-          filters={filters}
-          counts={model.counts}
-          seasons={model.seasons}
-          opponents={model.opponents}
-        />
-      }
-      found={results?.found ?? ""}
-      waiting={{
-        text: FILTER_WAIT_TEXT,
-        failure: { title: TICKETS_FAIL_TITLE, text: model.failureText },
-      }}
-      results={
-        results === null ? null : <TicketResults model={results} clearHref={model.clearHref} />
-      }
-      shelves={model.shelves.map((shelf) => <TicketShelf key={shelf.key} shelf={shelf} />)}
-    />
+    <>
+      <PictureViewer lists={model.viewer} />
+      <BrowseView
+        banner={{ slides: model.slides, crumbs: CRUMBS, label: "באנר הכרטיסים" }}
+        title={TICKETS_TITLE}
+        toc={{ parts: model.toc, on: tocOn("tickets", model.toc.length) }}
+        box={
+          <TicketsBox
+            filters={filters}
+            counts={model.counts}
+            seasons={model.seasons}
+            opponents={model.opponents}
+          />
+        }
+        found={results?.found ?? ""}
+        waiting={{
+          text: FILTER_WAIT_TEXT,
+          failure: { title: TICKETS_FAIL_TITLE, text: model.failureText },
+        }}
+        results={
+          results === null ? null : <TicketResults model={results} clearHref={model.clearHref} />
+        }
+        shelves={model.shelves.map((shelf) => <TicketShelf key={shelf.key} shelf={shelf} />)}
+      />
+    </>
   );
 }

@@ -9,7 +9,7 @@ const vars = (v: Record<string, string | number>) => v as CSSProperties;
 
 /** The game's ticket, with room for its poster, programme and scarf (T182): one row at one height,
  * and with `beside`, on a wide window, one under the other in the page's free margin: the parent is
- * then the grid of `boxscore.module.css`. A press opens the picture's file. */
+ * then the grid of `boxscore.module.css`. A press opens the picture in the viewer (T186). */
 export function KeepsakesSection({ model, beside }: { model: KeepsakesModel; beside: boolean }) {
   const { title, named, items, rowHeight } = model;
   const ratios = items.reduce((sum, item) => sum + item.ratio, 0);
@@ -30,7 +30,12 @@ export function KeepsakesSection({ model, beside }: { model: KeepsakesModel; bes
               className={styles.item}
               style={vars({ "--ratio": item.ratio, "--own-width": `${item.small.width}px` })}
             >
-              <a href={item.href} className={styles.link} aria-label={item.label}>
+              <a
+                href={item.href}
+                className={styles.link}
+                aria-label={item.label}
+                data-picture={item.view}
+              >
                 <span className={styles.frame}>
                   <LatePhoto src={item.small.src} className={styles.photo} />
                 </span>

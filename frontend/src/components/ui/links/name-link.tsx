@@ -13,15 +13,18 @@ import styles from "./name-link.module.css";
 export function NameLink({
   href,
   cover = false,
+  picture,
   children,
 }: {
   href: string | null;
   cover?: boolean;
+  /** The picture the viewer opens in place of the link (`ui/picture-viewer`). */
+  picture?: string;
   children: ReactNode;
 }) {
   if (href === null) return children;
   return (
-    <SiteLink href={href} className={cx(styles.link, cover && styles.cover)}>
+    <SiteLink href={href} className={cx(styles.link, cover && styles.cover)} data-picture={picture}>
       {children}
     </SiteLink>
   );

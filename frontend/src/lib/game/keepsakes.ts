@@ -1,16 +1,12 @@
 // The game's tickets, posters, programmes and scarves (T182), as its page shows them.
 import type { GameDetail } from "../api/types";
+import { NAMES } from "../collectibles/names";
 import { collectiblePicture, type Picture } from "../collectibles/picture";
+import { pictureKey, type ViewerLists } from "../picture-viewer/types";
+import type { Words } from "../tile";
 
 type Item = GameDetail["items"][number];
 
-const NAMES: Record<Item["kind"], string> = {
-  ticket: "כרטיס המשחק",
-  poster: "כרזת המשחק",
-  program: "תוכניית המשחק",
-  scarf: "צעיף המשחק",
-  season_card: "מנוי",
-};
 const SEVERAL = "מזכרות מהמשחק";
 const TWO_TICKETS = "כרטיסי המשחק";
 
@@ -24,6 +20,8 @@ export type Keepsake = {
   small: Picture;
   /** The large file, which a press opens. */
   href: string;
+  /** The viewer's picture a press opens (`data-picture`). */
+  view: string;
   /** Width over height. */
   ratio: number;
 };
@@ -35,7 +33,12 @@ export type KeepsakesModel = {
   items: Keepsake[];
   /** The one height of the row: no picture is drawn larger than it is. */
   rowHeight: number;
+  /** The same pictures for the viewer. */
+  viewer: ViewerLists;
 };
+
+/** The game's words under a picture in the viewer. */
+export type GameWords = { heading: Words; line: Words };
 
 function titleOf(kinds: readonly Item["kind"][]): string {
   const [first] = kinds;
@@ -44,7 +47,7 @@ function titleOf(kinds: readonly Item["kind"][]): string {
 }
 
 /** Null when nothing can be drawn: an item whose picture we do not hold is left out. */
-export function buildKeepsakes(items: readonly Item[]): KeepsakesModel | null {
+export function buildKeepsakes(items: readonly Item[], game: GameWords): KeepsakesModel | null {
   const held = items.flatMap(({ kind, wiki_page_id }) => {
     const picture = collectiblePicture(wiki_page_id);
     return picture === null ? [] : [{ kind, ...picture }];
@@ -54,7 +57,8 @@ export function buildKeepsakes(items: readonly Item[]): KeepsakesModel | null {
   return {
     title,
     named: title === SEVERAL,
-    items: held.map(({ kind, small, large }) => ({
+    items: held.map(({ kind, small, large }, at) => ({
+      view: pictureKey("game", at),
       name: NAMES[kind],
       label: `${NAMES[kind]}: לתמונה הגדולה`,
       small,
@@ -62,5 +66,18 @@ export function buildKeepsakes(items: readonly Item[]): KeepsakesModel | null {
       ratio: large.width / large.height,
     })),
     rowHeight: Math.min(ROW_HEIGHT, ...held.map((item) => item.large.height)),
+    viewer: {
+      game: {
+        partial: held.length < items.length,
+        // The reader is on the game's page: no button.
+        pictures: held.map(({ kind, small, large }) => ({
+          title: NAMES[kind],
+          ...game,
+          href: null,
+          small: small.src === large.src ? null : small.src,
+          large,
+        })),
+      },
+    },
   };
 }

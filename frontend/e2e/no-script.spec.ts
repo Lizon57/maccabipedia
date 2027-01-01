@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { paths } from "../src/lib/routes";
-import { SAMPLE, songPath } from "./sample";
+import { gamePath, SAMPLE, songPath } from "./sample";
 
 const games = (page: Page) => page.locator('section[aria-labelledby="games-heading"]');
 
@@ -155,6 +155,19 @@ test.describe("with scripts off", () => {
     await box.getByRole("button", { name: "חיפוש" }).click();
     await expect(page).toHaveURL(/q=.+/);
     await expect(page.locator("#results-title")).toBeVisible();
+  });
+
+  test("a ticket and a season card are plain links, to the game and to the picture", async ({
+    page,
+  }) => {
+    await page.goto("/tickets?season=1976-77");
+    const tiles = page.locator("#results ul > li");
+    await expect(tiles.filter({ hasText: "מנוי" }).getByRole("link")).toHaveAttribute(
+      "href",
+      /\/collectibles\/64383-/,
+    );
+    await tiles.getByRole("link", { name: "הפועל יהוד" }).click();
+    await expect(page).toHaveURL(await gamePath("football", 8256));
   });
 
   test("a song shows its chords and tabs without the switch, and each video is a link", async ({

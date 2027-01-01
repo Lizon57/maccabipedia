@@ -1,4 +1,5 @@
 import { PageColumn } from "@/components/ui/page-column";
+import { PictureViewer } from "@/components/ui/picture-viewer/picture-viewer";
 import type { GameModel } from "@/lib/game/model";
 import { AdjacentGames } from "./adjacent-games";
 import { Boxscore } from "./boxscore";
@@ -21,6 +22,7 @@ export function GameView({ model }: { model: GameModel }) {
       />
       {hasAdjacent && <PageColumn>{adjacent("row")}</PageColumn>}
       <Boxscore model={model.boxscore} keepsakes={model.keepsakes} />
+      {model.keepsakes !== null && <PictureViewer lists={model.keepsakes.viewer} />}
     </>
   );
 }

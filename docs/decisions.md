@@ -29,6 +29,7 @@ A new dependency always gets one (`stack.md`). Otherwise it is one line where th
 | D219 | **A count opens its games in the game search, on every page** (T71, owner, 2027-01-01), the season and opponent pages too, which hold all their games | One behaviour everywhere, and the reader can go on filtering there | Filtering the page's own list: a result filter to build on each page; no sign on the number (a phone has no hover) |
 | D220 | **Two looks of a list tile, each portal's set by `tile` in `page-features.json`** (T54, owner, 2027-01-01): a white scoreboard for opponents, venues and competitions, posters only for songs; no biggest win in volleyball; no branch badge on songs for now | A look changes by one word of data | One look everywhere (design C of 2026-12-31); three other looks shown |
 | D221 | **One tickets portal, `/tickets`** (T183, owner, 2027-01-01): season and club tiles open it filtered; a poster tile's words are in two columns everywhere, the result with (נ), (ת) or (ה). Changes D168 (the tickets tile counts season cards) and D220 (the poster) | One place, as the songs' tile | A page a season and a page a club; three rows of words |
+| D222 | **A press on a ticket in the portal opens our viewer** (T186, owner, 2027-01-01), a framed window over the dimmed page with a button to the game, not the game's page. Changes D221 | The reader sees the ticket whole and goes on to the next without leaving | A dark full window; one with a strip of small tickets |
 
 ## Open
 

@@ -15,6 +15,17 @@ describe("NameLink", () => {
   it("is a link with an address", () => {
     expect(html("/players/9")).toMatch(/^<a [^>]*href="\/players\/9"[^>]*>דן כהן<\/a>$/);
   });
+  it("names the picture the viewer opens", () => {
+    const viewed = renderToStaticMarkup(
+      createElement(
+        NameLink,
+        { href: "/players/9", picture: "results:2" } as Parameters<typeof NameLink>[0],
+        "דן",
+      ),
+    );
+    expect(viewed).toContain('data-picture="results:2"');
+    expect(html("/players/9")).not.toContain("data-picture");
+  });
   it("covers its cell or card only when asked", () => {
     const covering = renderToStaticMarkup(
       createElement(

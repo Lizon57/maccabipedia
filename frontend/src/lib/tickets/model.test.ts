@@ -82,3 +82,35 @@ describe("ticketsModel", () => {
     expect(found.results?.tiles.map((tile) => tile.id)).toEqual([1]);
   });
 });
+
+describe("the viewer's lists", () => {
+  it("is whole with every item shown, and partial when some are not", () => {
+    const whole = ticketsModel(
+      [list([item(1), item(2)])],
+      filters({ season: "2004-05" }),
+      picturesOf,
+    );
+    expect(whole.viewer.results).toMatchObject({ partial: false });
+    expect(whole.results?.tiles.map((tile) => tile.view)).toEqual(["results:0", "results:1"]);
+    expect(model({ season: "2004-05" }).viewer.results).toMatchObject({ partial: true });
+  });
+
+  it("leaves out an item with no picture, whose tile keeps its link", () => {
+    const some = ticketsModel(
+      [list([item(1), item(2), item(3)])],
+      filters({ season: "2004-05" }),
+      (id) => (id === 2 ? null : picturesOf(id)),
+    );
+    expect(some.viewer.results?.pictures).toHaveLength(2);
+    expect(some.viewer.results?.partial).toBe(true);
+    const views = some.results?.tiles.map((tile) => tile.view);
+    expect(views?.filter(Boolean)).toEqual(["results:0", "results:1"]);
+  });
+
+  it("has a list for each shelf", () => {
+    const found = model();
+    expect(Object.keys(found.viewer)).toEqual(found.shelves.map((shelf) => shelf.key));
+    expect(found.viewer.season).toMatchObject({ partial: true });
+    expect(found.viewer.season?.pictures).toHaveLength(10);
+  });
+});

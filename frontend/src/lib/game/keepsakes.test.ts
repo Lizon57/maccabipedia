@@ -5,7 +5,7 @@ const SIZES: Record<number, [number, number]> = { 1: [1000, 500], 2: [600, 900],
 /** The model over three stored pictures: a wide one, a tall one and a tiny one. */
 async function build(items: { kind: "ticket" | "poster"; wiki_page_id: number }[]) {
   const { buildKeepsakes } = await import("./keepsakes");
-  return buildKeepsakes(items);
+  return buildKeepsakes(items, { heading: ["יריבה"], line: ["ליגה"] });
 }
 
 describe("buildKeepsakes", () => {
@@ -35,6 +35,17 @@ describe("buildKeepsakes", () => {
     expect(mixed?.items.map((item) => item.name)).toEqual(["כרטיס המשחק", "כרזת המשחק"]);
     const two = await build([ticket, { kind: "ticket", wiki_page_id: 2 }]);
     expect(two).toMatchObject({ title: "כרטיסי המשחק", named: false });
+  });
+
+  it("gives the viewer the same pictures, with the game's words and no button", async () => {
+    const ticket = { kind: "ticket", wiki_page_id: 1 } as const;
+    const model = await build([ticket, { kind: "poster", wiki_page_id: 2 }]);
+    expect(model?.items.map((item) => item.view)).toEqual(["game:0", "game:1"]);
+    expect(model?.viewer.game?.partial).toBe(false);
+    expect(model?.viewer.game?.pictures).toMatchObject([
+      { title: "כרטיס המשחק", heading: ["יריבה"], line: ["ליגה"], href: null },
+      { title: "כרזת המשחק", href: null },
+    ]);
   });
 
   it("draws no picture larger than it is", async () => {

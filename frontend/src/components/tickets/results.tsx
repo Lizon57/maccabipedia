@@ -28,6 +28,7 @@ export function TicketResults({
           key={tile.id}
           id={cardId(tile)}
           tile={tile}
+          picture={tile.view}
           ground={<TicketGround picture={tile.picture?.src ?? null} />}
         />
       )}
