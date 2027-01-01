@@ -89,4 +89,5 @@ The shared picture is not in the bucket: no page loads it, and it must work with
 
 - `/songs`, largest paint: 3.0 s to 2.3 s. The stills have `content-visibility: auto` (`ui/song-card`): the pictures' host sends all it is asked at once, so lazy loading alone fetched two shelves beside the banner's photo.
 - Lazy loading alone, slow phone, largest paint: `/players` 2.4 s to 3.8 s with the tiles' photos; the basketball seasons album 4.0 to 4.2 s (over the limit), 2.0 s with `ui/late-photo`.
+- Photos at opening, 390px at pixel ratio 3 (T188, 2027-01-01), from Chrome's own distance to half a screen: basketball's championship seasons 15 to 7 (553 to 350 KB), all players 17 to 8 (511 to 397 KB), the banner's two included.
 - The 1080 width has a lower WebP quality (55; the others 75): at 75 it was up to a quarter heavier than our old file.

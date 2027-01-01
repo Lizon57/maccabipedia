@@ -47,7 +47,7 @@ export const PAGES = [
   { type: "game", path: "/basketball/games/8739", kb: 281, requests: 34 },
   { type: "opponent", path: "/basketball/opponents/533", budgetKb: HTML_KB, kb: 306, requests: 33 },
   { type: "season", path: "/volleyball/seasons/2022-23", budgetKb: HTML_KB, kb: 302, requests: 39 },
-  { type: "game", path: "/volleyball/games/5404", kb: 276, requests: 34 },
+  { type: "game", path: "/volleyball/games/5405", kb: 276, requests: 34 }, // the one with a ticket (T188)
   { type: "opponent", path: "/volleyball/opponents/632", budgetKb: HTML_KB, kb: 300, requests: 33 },
   { type: "venue", path: "/football/venues/679", budgetKb: HTML_KB, kb: 280, requests: 32 },
   { type: "venue", path: "/basketball/venues/734", budgetKb: HTML_KB, kb: 283, requests: 32 },

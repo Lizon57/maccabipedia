@@ -62,6 +62,21 @@ test("a title shows its seasons of every decade, and a decade narrows them", asy
   await expect(page).toHaveURL(/\/seasons\?decade=1970$/);
 });
 
+test("a card's photo comes as the reader nears it, or prints", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 300 });
+  const photo = tiles(page).locator("img");
+  for (const come of [
+    () => tiles(page).first().scrollIntoViewIfNeeded(),
+    () => page.emulateMedia({ media: "print" }),
+  ]) {
+    await open(page, "/seasons");
+    await page.waitForLoadState("load");
+    await expect(photo).toHaveCount(0);
+    await come();
+    await expect(photo).toHaveCount(1);
+  }
+});
+
 test("the banner starts with the open branch", async ({ page }) => {
   await open(page, "/seasons?sport=basketball");
   const slide = page.locator("[aria-roledescription='שקופית']:not([inert])");

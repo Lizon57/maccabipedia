@@ -21,5 +21,5 @@ Most are held by `styles/tokens.test.ts`, `class-names.test.ts`, `no-red.test.ts
 - Content layout switches at 48rem; 75rem is only the shell's disc clearance, so tablets get desktop content with the phone header (D80). An `@media` length is a `--viewport-*` value. Only a block in the page's free margin may use 80, 96 and 100rem (D107).
 - Paper is under 48rem, so it takes the phone's rules: what is hidden, folded or scrolled by width gets a print rule (`@media screen and (width < 48rem)`, or `@media print`) (T151). What a sheet cuts shows only in a PDF (`page.pdf()`), upright and sideways. A cut grid or flex box neither grows nor passes a break on: make it a block, or let the head take the first row's room (`shelf-case`). A gap drawn by a ground behind rows fills a sheet's empty rest (T161).
 - A block whose layout depends on its own box uses a container query on its card, at the width its content needs (D80, D99).
-- A tiny CSS file two kinds of page share can bring one's styles to the other: use a file all pages load (T170).
+- A block's style stays in its own file: in one all pages load it made every page heavier (T71). Only a tiny file two kinds of page share goes there (T170). Then `weight` before the gate.
 - **Class names are kebab-case.** Unused ones have no test: names are built from variables (D179).
