@@ -92,7 +92,7 @@ test.describe("the portal", () => {
     page,
   }) => {
     const badge = cards(page).getByText(ORG, { exact: true });
-    const season = cards(page).filter({ hasText: "· 1976/77" });
+    const season = cards(page).getByText("1976/77", { exact: true });
     await open(page, "/songs?kind=stands");
     await expect(badge.first()).toBeVisible();
     await expect(season.first()).toBeVisible();

@@ -14,6 +14,7 @@ export const TOC_KINDS = [
   "competition",
   "cabinet",
   "songs",
+  "tickets",
 ] as const satisfies readonly PageKind[];
 export type TocKind = (typeof TOC_KINDS)[number];
 

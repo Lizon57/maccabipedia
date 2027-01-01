@@ -180,6 +180,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sports/{sport}/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Tickets
+         * @description Every ticket and season card of the sport (T183).
+         */
+        get: operations["list_tickets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sports/{sport}/opponents": {
         parameters: {
             query?: never;
@@ -1003,7 +1023,8 @@ export interface components {
         /**
          * Collectibles
          * @description How many collectibles (T57), per kind: a ticket, poster or scarf is one file, a programme is
-         *     one booklet. 0 means none known: the page shows "(בקרוב)", never 0.
+         *     one booklet, and a season card counts in each of its seasons. 0 means none known: the page
+         *     shows "(בקרוב)", never 0.
          */
         Collectibles: {
             /** Poster */
@@ -1014,6 +1035,8 @@ export interface components {
             program: number;
             /** Scarf */
             scarf: number;
+            /** Season Card */
+            season_card: number;
         };
         /** CompetitionList */
         CompetitionList: {
@@ -2899,6 +2922,11 @@ export interface components {
             opponent: string;
             /** @description The shown score, Maccabi's first; null when we hold no page of the game or no score of it. */
             score: components["schemas"]["Score"] | null;
+            /**
+             * Result
+             * @description Null with no score.
+             */
+            result: ("win" | "draw" | "loss") | null;
         };
         /** SongPremiereGame */
         SongPremiereGame: {
@@ -3321,6 +3349,92 @@ export interface components {
              * @description A footnote: its 1-based place in `sources`; `text` is then empty.
              */
             source: number | null;
+        };
+        /** TicketClub */
+        TicketClub: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+        };
+        /** TicketGame */
+        TicketGame: {
+            /** Id */
+            id: number;
+            /**
+             * Played On
+             * Format: date
+             */
+            played_on: string;
+            /**
+             * Opponent
+             * @description The club's name at the time of the game.
+             */
+            opponent: string;
+            /**
+             * Club Id
+             * @description The club's group ID, as in `clubs`.
+             */
+            club_id: number;
+            /** Competition */
+            competition: string;
+            /**
+             * Group
+             * @description The competition's group: an official cup of no kind is `cup`; null for a friendly and the like.
+             */
+            group: ("league" | "cup" | "international") | null;
+            score: components["schemas"]["Score"] | null;
+            /** Result */
+            result: ("win" | "draw" | "loss") | null;
+            /** Final */
+            final: boolean;
+        };
+        /** TicketItem */
+        TicketItem: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "ticket" | "poster" | "program" | "scarf" | "season_card";
+            /**
+             * Wiki Page Id
+             * @description The first file page: the item's picture.
+             */
+            wiki_page_id: number;
+            /**
+             * Played On
+             * @description The first game's day; with no game, the date in the file's name.
+             */
+            played_on: string | null;
+            /**
+             * Seasons
+             * @description Season labels (`2004/05`), oldest first.
+             */
+            seasons: string[];
+            /**
+             * Search
+             * @description Opponents' names, seasons and the dates' spellings, as keys for matching.
+             */
+            search: string;
+            /**
+             * Games
+             * @description None, one or two, by date.
+             */
+            games: components["schemas"]["TicketGame"][];
+        };
+        /** TicketList */
+        TicketList: {
+            sport: components["schemas"]["Sport"];
+            /**
+             * Items
+             * @description Newest first.
+             */
+            items: components["schemas"]["TicketItem"][];
+            /**
+             * Clubs
+             * @description The clubs of the items' games, by name.
+             */
+            clubs: components["schemas"]["TicketClub"][];
         };
         /** TitleGroup */
         TitleGroup: {
@@ -3837,6 +3951,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GameDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_tickets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sport: components["schemas"]["Sport"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketList"];
                 };
             };
             /** @description Not Found */
@@ -4574,4 +4719,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "ebe6daa77edbf40307a86b02efb23087c5d6734d9b992448c76dceb4eb869b2e";
+export const OPENAPI_SHA256 = "f27fab1286f63aacf718b379138d69c6551055757c849e0834696af5eb850cb4";

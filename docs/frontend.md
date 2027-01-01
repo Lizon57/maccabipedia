@@ -60,11 +60,10 @@ Set in `next.config.ts`, not for `/api/*`.
 
 ## Portal blocks (T50, T44)
 
-- **Filtering runs in the web server** from the address (one file a portal knows the parameter names: `lib/<portal>/address.ts`, the songs' `filters.ts`); the API answers whole lists, kept (D132), so a filtered list works with the API down (D135); the game search's is in the API (`pages/game-search.md`). The typed text is keyed by `lib/search-key.ts`, the twin of `match_key`. Query values are read by `lib/query.ts` only (unknown: ignored; repeated: its first), a banner slide by `lib/banner-slide.ts`.
+- **Filtering runs in the web server** from the address (one file a portal knows the parameter names: `lib/<portal>/address.ts`, the songs' and tickets' `filters.ts`); the API answers whole lists, kept (D132), so a filtered list works with the API down (D135); the game search's is in the API (`pages/game-search.md`). The typed text is keyed by `lib/search-key.ts`, the twin of `match_key`. Query values are read by `lib/query.ts` only (unknown: ignored; repeated: its first), a banner slide by `lib/banner-slide.ts`.
 - **The lists' filters** (`use-address-filters.ts`): typing replaces the address, Enter and a choice push, Back refills the box; "more" keeps the place and focuses the first new item. Look and shared parts: `pages/opponents.md`.
 - **Trap:** Chrome takes Back to an address ending in `#` to that place, not to the reader's place, so the hook drops the hash from the entry he leaves by a link.
 - **Trap:** our own scroll up brings the whole desktop header back over the list's start: `scrollToList` tells the header first (`JUMP_EVENT`).
-- **Pictures:** `pictures.md`.
 
 ## Shared banner and pill (T88, T95, T44)
 
@@ -89,7 +88,6 @@ Set in `next.config.ts`, not for `/api/*`.
 
 - **`DataTable deferred`** (with `tall`, many rows): a long table is laid out only when near the screen, the opponent page's cost. `content-visibility: auto` sits on a **wrapper round the scroll region, never on the scroller**: a skipped scroller forgets its place. The wrapper stays when the row count crosses the limit (`deferred={false}`), so React keeps the region and its place.
 - **`fitsFrom16rem`** hides the hint from the first paint in a box of 16rem or more; only for a table that never needs more (the season's, measured). Else the table moves when scripts run.
-- Trap: a full-page capture shows a deferred table empty.
 - **Reading `scrollWidth` in an effect while a page hydrates** forces a layout, about 160 ms on opponent pages (T94, D175): `use-fits.ts` waits for the `ResizeObserver`'s first callback instead.
 - **The script:** React and Next are about 130 of the 150 KB on every page, our code 12 KB plus 0.3 to 9 of the page's own. `content-visibility` on sections did not help.
 

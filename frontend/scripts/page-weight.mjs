@@ -17,6 +17,7 @@ export const CAP_KB = {
   home: 180,
   gamesSearch: 200,
   songs: 195,
+  tickets: 195,
   seasons: 185,
   opponents: 195,
   venues: 195,
@@ -47,6 +48,9 @@ export const ALLOWED_KB = {
   playersLeaders: 198,
   // T54: the songs' poster tile shares its styles with the three portals.
   songs: 192,
+  // T183: the tickets portal, a new kind of page, made Next group the styles of the others anew.
+  gamesSearch: 197,
+  season: 203,
 };
 
 const LIMITS = { jump: JUMP_KB, caps: CAP_KB, allowed: ALLOWED_KB };

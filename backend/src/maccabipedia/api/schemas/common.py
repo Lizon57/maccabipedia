@@ -42,12 +42,14 @@ class Model(BaseModel):
 
 class Collectibles(Model):
     """How many collectibles (T57), per kind: a ticket, poster or scarf is one file, a programme is
-    one booklet. 0 means none known: the page shows "(בקרוב)", never 0."""
+    one booklet, and a season card counts in each of its seasons. 0 means none known: the page
+    shows "(בקרוב)", never 0."""
 
     poster: int
     ticket: int
     program: int
     scarf: int
+    season_card: int
 
 
 class SeasonRef(Model):

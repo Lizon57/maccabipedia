@@ -291,6 +291,19 @@ test.describe("the list loader", () => {
     });
   }
 
+  test("the tickets list waits with its own words", async ({ page }) => {
+    await open(page, "/tickets?season=1976-77");
+    await freeze(page);
+    const release = await hold(page);
+    await box(page)
+      .getByRole("link", { name: /^מנויים/ })
+      .click();
+    await page.clock.runFor(250);
+    await expect(page.getByRole("status").filter({ hasText: "מסננים את הכרטיסים…" })).toBeVisible();
+    release();
+    await expect(page.locator("#results-title")).toHaveText("מנוי אחד");
+  });
+
   test("shows nothing when the list answers inside 250 ms", async ({ page }) => {
     await open(page, FILTERED);
     await freeze(page);

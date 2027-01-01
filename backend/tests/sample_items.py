@@ -1,5 +1,8 @@
-"""The sample's collectibles (T57): the file pages the export fetches, page IDs 92001-92099. Every
-number the tests expect is worked out by hand here, from the sample's games (`tests/sample.py`).
+"""The sample's collectibles (T57): the file pages the export fetches, page IDs 92001-92099. Three
+have the ID of a picture we hold (`pictures.json`), so the sample site draws it (T183): the ticket
+of 9 October 1976 (59485, a tall one), that of 22 August 2021 (23948) and the season card's second
+file (64383). Every number the tests expect is worked out by hand here, from the sample's games
+(`tests/sample.py`).
 
 The games used (wiki page ID, club group ID in brackets):
 
@@ -84,12 +87,12 @@ def tickets() -> list[dict[str, Any]]:
     bt = "תיוג כרטיס משחק כדורסל"
     vt = "תיוג כרטיס משחק כדורעף "
     return [
-        _row(92001, "כרטיס משחק 9 באוקטובר 1976.jpg", F_TICKET),
+        _row(59485, "כרטיס משחק 9 באוקטובר 1976.jpg", F_TICKET),
         _row(92002, "כרטיס משחק 18 בספטמבר 1976.jpg", F_TICKET, "one-picture"),
         _row(92003, "כרטיס משחק 2 באוקטובר 1976.jpg", F_TICKET, "one-picture"),
         _row(92004, "כרטיס משחק 1 בפברואר 1977.jpg", F_TICKET),
         _row(92005, "כרטיס משחק 10 ביולי 2021.jpg", F_TICKET),
-        _row(92006, "כרטיס משחק 22 באוגוסט 2021.jpg", F_TICKET),
+        _row(23948, "כרטיס משחק 22 באוגוסט 2021.jpg", F_TICKET),
         _row(92007, "כרטיס משחק 15 ביולי 1977.jpg", F_TICKET),
         _row(
             92011,
@@ -190,7 +193,7 @@ def scarves() -> list[dict[str, Any]]:
 def season_cards() -> list[dict[str, Any]]:
     return [
         _row(92091, "מנוי 1976-77.jpg", "== תקציר ==\n[[קטגוריה:מנויים]]", "one-card"),
-        _row(92092, "מנוי 1993-94.jpg", "[[קטגוריה:מנויים]]", "one-card"),
+        _row(64383, "מנוי 1993-94.jpg", "[[קטגוריה:מנויים]]", "one-card"),
         _row(92093, "מנוי 1950-51.jpg", "[[קטגוריה:מנויים]]"),
         _row(92094, "מנוי כדורסל עונת 2011-12 יציע מזרחי.jpg", ""),
         _row(92095, "מנוי כדורסל עונת 2011-12 יציע צפוני.jpg", ""),

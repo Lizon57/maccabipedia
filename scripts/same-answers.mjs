@@ -71,6 +71,7 @@ export function apiPaths(pages, spec) {
     paths.push(
       ...[
         "seasons",
+        "tickets",
         "opponents",
         "venues",
         "competitions",

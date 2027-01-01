@@ -92,7 +92,7 @@ export function CollectTiles({
           <CollectTile
             key={kind}
             kind={kind}
-            name={name}
+            name={items[kind]?.name ?? name}
             count={items[kind]?.count}
             href={items[kind]?.href}
           />

@@ -848,6 +848,45 @@
         }
       }
     },
+    "/api/sports/{sport}/tickets": {
+      "get": {
+        "summary": "List Tickets",
+        "description": "Every ticket and season card of the sport (T183).",
+        "operationId": "list_tickets",
+        "parameters": [
+          {
+            "name": "sport",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Sport"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketList"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/sports/{sport}/opponents": {
       "get": {
         "summary": "List Opponents",
@@ -3129,6 +3168,10 @@
           "scarf": {
             "type": "integer",
             "title": "Scarf"
+          },
+          "season_card": {
+            "type": "integer",
+            "title": "Season Card"
           }
         },
         "additionalProperties": false,
@@ -3137,10 +3180,11 @@
           "poster",
           "ticket",
           "program",
-          "scarf"
+          "scarf",
+          "season_card"
         ],
         "title": "Collectibles",
-        "description": "How many collectibles (T57), per kind: a ticket, poster or scarf is one file, a programme is\none booklet. 0 means none known: the page shows \"(בקרוב)\", never 0."
+        "description": "How many collectibles (T57), per kind: a ticket, poster or scarf is one file, a programme is\none booklet, and a season card counts in each of its seasons. 0 means none known: the page\nshows \"(בקרוב)\", never 0."
       },
       "CompetitionList": {
         "properties": {
@@ -7786,13 +7830,31 @@
               }
             ],
             "description": "The shown score, Maccabi's first; null when we hold no page of the game or no score of it."
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "win",
+                  "draw",
+                  "loss"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result",
+            "description": "Null with no score."
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "opponent",
-          "score"
+          "score",
+          "result"
         ],
         "title": "SongPremiere",
         "description": "The premiere game of a list row."
@@ -8817,6 +8879,209 @@
           "source"
         ],
         "title": "TextRun"
+      },
+      "TicketClub": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "TicketClub"
+      },
+      "TicketGame": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "played_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Played On"
+          },
+          "opponent": {
+            "type": "string",
+            "title": "Opponent",
+            "description": "The club's name at the time of the game."
+          },
+          "club_id": {
+            "type": "integer",
+            "title": "Club Id",
+            "description": "The club's group ID, as in `clubs`."
+          },
+          "competition": {
+            "type": "string",
+            "title": "Competition"
+          },
+          "group": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "league",
+                  "cup",
+                  "international"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group",
+            "description": "The competition's group: an official cup of no kind is `cup`; null for a friendly and the like."
+          },
+          "score": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Score"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "win",
+                  "draw",
+                  "loss"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "final": {
+            "type": "boolean",
+            "title": "Final"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "played_on",
+          "opponent",
+          "club_id",
+          "competition",
+          "group",
+          "score",
+          "result",
+          "final"
+        ],
+        "title": "TicketGame"
+      },
+      "TicketItem": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ticket",
+              "poster",
+              "program",
+              "scarf",
+              "season_card"
+            ],
+            "title": "Kind"
+          },
+          "wiki_page_id": {
+            "type": "integer",
+            "title": "Wiki Page Id",
+            "description": "The first file page: the item's picture."
+          },
+          "played_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Played On",
+            "description": "The first game's day; with no game, the date in the file's name."
+          },
+          "seasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Seasons",
+            "description": "Season labels (`2004/05`), oldest first."
+          },
+          "search": {
+            "type": "string",
+            "title": "Search",
+            "description": "Opponents' names, seasons and the dates' spellings, as keys for matching."
+          },
+          "games": {
+            "items": {
+              "$ref": "#/components/schemas/TicketGame"
+            },
+            "type": "array",
+            "title": "Games",
+            "description": "None, one or two, by date."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "wiki_page_id",
+          "played_on",
+          "seasons",
+          "search",
+          "games"
+        ],
+        "title": "TicketItem"
+      },
+      "TicketList": {
+        "properties": {
+          "sport": {
+            "$ref": "#/components/schemas/Sport"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TicketItem"
+            },
+            "type": "array",
+            "title": "Items",
+            "description": "Newest first."
+          },
+          "clubs": {
+            "items": {
+              "$ref": "#/components/schemas/TicketClub"
+            },
+            "type": "array",
+            "title": "Clubs",
+            "description": "The clubs of the items' games, by name."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sport",
+          "items",
+          "clubs"
+        ],
+        "title": "TicketList"
       },
       "TitleGroup": {
         "properties": {

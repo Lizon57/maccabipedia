@@ -2,14 +2,13 @@
 // names: the banner, the shelves, the menu and the song page only ask `paths.songs(...)` for an
 // address, so the filter box can be redesigned, or removed, alone.
 import type { SongKindName, Sport } from "@/lib/api/types";
+import { FIRST_SHOWN, MORE_SHOWN, SHOW_PARAM } from "@/lib/browse";
 import { SPORTS } from "@/lib/params";
 import { firstValue, type QueryParams, readOneOf, readShown } from "@/lib/query";
 
 export const KINDS: readonly SongKindName[] = ["stands", "player", "studio", "championship"];
 
-/** How many songs the results show at first, and how many more each "עוד שירים" adds. */
-export const FIRST_SHOWN = 20;
-export const MORE_SHOWN = 40;
+export { FIRST_SHOWN, MORE_SHOWN, SHOW_PARAM };
 
 /** The `season` value of the songs with no season. */
 export const UNKNOWN_SEASON = "unknown";
@@ -103,7 +102,3 @@ export const KIND_CHIP_LABEL: Readonly<Record<SongKindName, string>> = {
   studio: "אולפן",
   championship: "אליפות",
 };
-
-/** The parameter that only asks for more results of the same list: a press of "עוד שירים" keeps the
- * cards on screen instead of showing the list loader (T61). */
-export const SHOW_PARAM = "show";

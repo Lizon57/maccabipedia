@@ -36,7 +36,7 @@ Player and squad photos, and the pictures of tickets and season cards, come by `
 
 ### Tickets and season cards (T181)
 
-Shown on the game page (T182); posters, programmes and scarves (T187) are more items of the same kind.
+Shown on the game page (T182) and the tickets portal (T183); posters, programmes and scarves (T187) are more items of the same kind.
 
 - **500 KB at most** (the owner, 2027-01-01): a heavier file is stored as the widest of the wiki's own smaller copies that fits, and one with no such copy cannot be sent. Beside it a 640 wide copy, sharp in a phone's two columns; a picture no wider is both. The Worker resizes neither.
 - **Names:** `collectibles/<page id>-<start of sha1>`, the small one under `collectibles/small/`. The wiki's page ID is stable through a rename and one per picture; kind, sport and season are data that may be corrected, so they are not in it. No `/banner/` in a name: the Worker would resize it.
@@ -55,6 +55,7 @@ Shown on the game page (T182); posters, programmes and scarves (T187) are more i
 
 - **A new picture that is not from the wiki:** put it in `pictures/` under its name in the bucket, upload, add the code's list line, commit `pictures-held.json`.
 - **Song stills (D136):** the first YouTube video's picture, made by `frontend/scripts/song-stills.mjs` (`pnpm pictures get` first, upload after). `lib/songs/same-stills.json` is by eye: videos that share one picture, the crowd photos per organisation, weak ones hidden (`null`). Nothing is asked of YouTube at page load. As WebP they would be only 15% lighter (T125).
+- **The tickets banner** (`tickets/banner/collage.webp`, T183) is one collage of our own tickets, made once and stored by hand: new tickets do not change it.
 - **A new computer:** `frontend/.env.local` to see pictures; `r2.env` to upload, get, sync or deploy.
 - **A new account:** `get` with the old settings; then the new `r2.env`, `upload --send`, `deploy`, the new `PICTURES_URL`. Once by hand: the account's Workers address name, Images' free plan, an API token (Workers Scripts: Edit) for the deploy, deleted after.
 
@@ -87,7 +88,7 @@ The shared picture is not in the bucket: no page loads it, and it must work with
 
 ## Measured (2026-12-29)
 
-- `/songs`, largest paint: 3.0 s to 2.3 s. The stills have `content-visibility: auto` (`ui/tile/song-ground`): the pictures' host sends all it is asked at once, so lazy loading alone fetched two shelves beside the banner's photo.
+- `/songs`, largest paint: 3.0 s to 2.3 s. The stills have `content-visibility: auto` (`ui/tile/photo-ground`): the pictures' host sends all it is asked at once, so lazy loading alone fetched two shelves beside the banner's photo.
 - Lazy loading alone, slow phone, largest paint: `/players` 2.4 s to 3.8 s with the tiles' photos; the basketball seasons album 4.0 to 4.2 s (over the limit), 2.0 s with `ui/late-photo`.
 - Photos at opening, 390px at pixel ratio 3 (T188, 2027-01-01), from Chrome's own distance to half a screen: basketball's championship seasons 15 to 7 (553 to 350 KB), all players 17 to 8 (511 to 397 KB), the banner's two included.
 - The 1080 width has a lower WebP quality (55; the others 75): at 75 it was up to a quarter heavier than our old file.

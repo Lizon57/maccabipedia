@@ -3,6 +3,7 @@
 // rows, so the browser never gets the full list. Pure.
 import type { SongRow } from "@/lib/api/types";
 import type { BannerSlide } from "@/lib/banner-slide";
+import { moreOf, type ResultsModel } from "@/lib/browse";
 import { formatNumber } from "@/lib/format";
 import { FAIL_FILTERED_TEXT, FAIL_TEXT } from "@/lib/labels";
 import { onePlace, type TocPart } from "@/lib/page-toc";
@@ -10,7 +11,7 @@ import { paths } from "@/lib/routes";
 import { searchKey } from "@/lib/search-key";
 import { bannerSlides } from "./banner";
 import { type SongTile, songTile, UNKNOWN_SEASON_LABEL, type Without } from "./card";
-import { FIRST_SHOWN, type Filters, isFiltered, MORE_SHOWN, withFilters } from "./filters";
+import { type Filters, isFiltered, withFilters } from "./filters";
 import {
   organisationOptions,
   type SeasonOption,
@@ -29,39 +30,23 @@ export function foundText(count: number): string {
   return count === 1 ? "שיר אחד" : `${formatNumber(count)} שירים`;
 }
 
-export type ResultsModel = {
-  /** How many the filters pick, in words. */
-  found: string;
-  /** The tiles on screen; none for the empty answer. */
-  tiles: SongTile[];
-  /** "עוד שירים (N)": null when all are shown. */
-  more: { left: number; href: string; focusId: string } | null;
-};
+export type SongsResultsModel = ResultsModel<SongTile>;
 
-export function resultsModel(matches: readonly SongRow[], filters: Filters): ResultsModel {
-  const shown = matches.slice(0, filters.show);
-  const next = matches[shown.length];
+export function resultsModel(matches: readonly SongRow[], filters: Filters): SongsResultsModel {
   return {
     found: foundText(matches.length),
     // a tile leaves out what the filters already say
-    tiles: shown.map((song) =>
-      tileOf(song, { season: filters.season !== null, organisation: filters.org !== null }),
+    tiles: matches
+      .slice(0, filters.show)
+      .map((song) =>
+        tileOf(song, { season: filters.season !== null, organisation: filters.org !== null }),
+      ),
+    more: moreOf(
+      matches,
+      filters.show,
+      (show) => paths.songs(withFilters(filters, { show })),
+      cardId,
     ),
-    more:
-      shown.length === 0 || next === undefined
-        ? null
-        : {
-            left: matches.length - shown.length,
-            href: paths.songs(
-              withFilters(filters, {
-                show:
-                  filters.show === FIRST_SHOWN
-                    ? FIRST_SHOWN + MORE_SHOWN
-                    : filters.show + MORE_SHOWN,
-              }),
-            ),
-            focusId: cardId(next),
-          },
   };
 }
 
@@ -74,7 +59,7 @@ export type SongsModel = {
   /** What the loader says when the list did not come. */
   failureText: string;
   /** Null when nothing is filtered: the shelves are drawn. */
-  results: ResultsModel | null;
+  results: SongsResultsModel | null;
   shelves: ShelfViewModel[];
   /** The table of contents: the shelves; empty over results. */
   toc: TocPart[];

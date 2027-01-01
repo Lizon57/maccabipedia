@@ -26,6 +26,18 @@ describe("paths", () => {
     expect(paths.cabinet("basketball")).toBe("/basketball/titles");
   });
 
+  it("opens the tickets portal at its results, and at its shelves for a branch alone (T183)", () => {
+    expect(paths.tickets()).toBe("/tickets");
+    expect(paths.tickets({ sport: "football" })).toBe("/tickets");
+    expect(paths.tickets({ sport: "basketball" })).toBe("/tickets?sport=basketball");
+    expect(paths.tickets({ sport: "football", season: "2004-05" })).toBe(
+      "/tickets?season=2004-05#results",
+    );
+    expect(paths.tickets({ sport: "volleyball", opponent: 7, kind: "card" })).toBe(
+      "/tickets?sport=volleyball&opponent=7&kind=card#results",
+    );
+  });
+
   it("opens the songs portal at its results when something is chosen", () => {
     expect(paths.songs({ kind: "stands", sport: "basketball" })).toBe(
       "/songs?kind=stands&sport=basketball#results",
@@ -96,6 +108,7 @@ describe("links", () => {
       players: links.players(),
       song: links.song(1),
       songs: links.songs(),
+      tickets: links.tickets(),
       titles: links.titles(),
       cabinet: links.cabinet("football"),
     };

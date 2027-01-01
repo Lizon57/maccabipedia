@@ -37,6 +37,7 @@ const PAGES: Record<string, () => Promise<string>> = {
   home: async () => "/",
   gamesSearch: async () => "/games",
   songs: async () => "/songs",
+  tickets: async () => "/tickets",
   seasons: async () => "/seasons",
   opponents: async () => "/opponents",
   venues: async () => "/venues",

@@ -10,7 +10,7 @@ from collections.abc import Iterable, Mapping, Sequence
 
 from maccabipedia.api.parts.assemble import SONG_KIND_NAMES
 from maccabipedia.api.parts.links import Links
-from maccabipedia.api.schemas.common import Score
+from maccabipedia.api.schemas.common import ResultName, Score
 from maccabipedia.api.schemas.song import (
     LyricLine,
     LyricRun,
@@ -47,9 +47,10 @@ class SongIndex:
         self,
         songs: Mapping[Sport, Sequence[Song]],
         links: Links,
-        scores: Mapping[tuple[Sport, int], tuple[int, int]],
+        scores: Mapping[tuple[Sport, int], tuple[tuple[int, int], ResultName | None]],
     ) -> None:
-        """``scores``: the shown score of each game that has one, by sport and game ID."""
+        """``scores``: the shown score and result of each game that has a score, by sport and
+        game ID."""
         self._songs: dict[int, tuple[Sport, Song]] = {
             song.id: (sport, song) for sport, rows in songs.items() for song in rows
         }
@@ -162,9 +163,12 @@ class SongIndex:
         if premiere is None:
             return None
         game_id = self._links.game_id(sport, premiere.page_title)
-        pair = None if game_id is None else self._scores.get((sport, game_id))
-        score = None if pair is None else Score(maccabi=pair[0], opponent=pair[1])
-        return SongPremiere(opponent=premiere.opponent, score=score)
+        found = None if game_id is None else self._scores.get((sport, game_id))
+        if found is None:
+            return SongPremiere(opponent=premiere.opponent, score=None, result=None)
+        pair, result = found
+        score = Score(maccabi=pair[0], opponent=pair[1])
+        return SongPremiere(opponent=premiere.opponent, score=score, result=result)
 
     def page(self, song_id: int) -> SongPage | None:
         found = self._songs.get(song_id)

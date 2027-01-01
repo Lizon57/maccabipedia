@@ -25,7 +25,7 @@ describe("opponentModel: the page", () => {
 
   it("passes the tiles' numbers, leaving out a group with none", () => {
     expect(opponentModel(twoNames()).collect).toEqual({
-      ticket: { count: 12 },
+      ticket: { count: 12, href: "/tickets?opponent=181#results" },
       program: { count: 1 },
     });
     expect(opponentModel(oneName()).collect).toEqual({});

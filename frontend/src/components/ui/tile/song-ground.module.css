@@ -1,27 +1,8 @@
-/* A song's poster ground (T54): its still, or the clef. Fills the tile's square, and is cut by it. */
-.still,
-.clef {
-  position: absolute;
-  inset: 0;
-}
-
-.still {
-  /* A picture off the screen is not asked for until it is near: the pictures' host sends all it is
-     asked at once, and the browser's own lazy loading asked for two shelves of stills beside the
-     banner's photo, which then painted 0.9 s later on a slow phone (T53). The tile gives the box. */
-  content-visibility: auto;
-}
-
-.still img {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-}
-
+/* A song's poster ground with no still (T54): the clef. The still is `photo-ground`. */
 /* The clef in the upper part, clear of the words. */
 .clef {
-  inset-block: var(--space-6) 40%;
+  position: absolute;
+  inset: var(--space-6) 0 40%;
   color: var(--color-fg-inverse-disabled);
 }
 

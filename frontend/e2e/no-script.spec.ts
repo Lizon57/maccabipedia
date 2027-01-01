@@ -145,6 +145,18 @@ test.describe("with scripts off", () => {
     }
   });
 
+  test("the tickets portal filters by its links and its form", async ({ page }) => {
+    await page.goto("/tickets");
+    const box = page.getByRole("search", { name: "חיפוש וסינון" });
+    await box.getByRole("link", { name: /^מנויים/ }).click();
+    await expect(page).toHaveURL(/kind=card#results$/);
+    await expect(page.locator("#results-title")).toHaveText("מנוי אחד");
+    await box.getByRole("searchbox").fill("יהוד");
+    await box.getByRole("button", { name: "חיפוש" }).click();
+    await expect(page).toHaveURL(/q=.+/);
+    await expect(page.locator("#results-title")).toBeVisible();
+  });
+
   test("a song shows its chords and tabs without the switch, and each video is a link", async ({
     page,
     browser,

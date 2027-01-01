@@ -39,6 +39,7 @@ from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.item_season import SeasonCalendar
 from maccabipedia.domain.models import ITEM_KINDS, Item, ItemFile, ItemKind
 from maccabipedia.tables import ITEMS, file_name
+from maccabipedia.text.hebrew_dates import HEBREW_MONTHS
 from maccabipedia.text.names import match_key
 from maccabipedia.text.wikitext import Warn, strip_comments, templates
 
@@ -47,26 +48,7 @@ __all__ = ["ITEMS_TABLE", "ItemDraft", "ItemParts", "collect", "item_date", "row
 FILE_PREFIX = "קובץ:"
 HANDBALL = "כדוריד"
 SPORT_WORDS = {"כדורסל": Sport.BASKETBALL, "כדורעף": Sport.VOLLEYBALL}
-MONTHS = {
-    name: number
-    for number, name in enumerate(
-        [
-            "ינואר",
-            "פברואר",
-            "מרץ",
-            "אפריל",
-            "מאי",
-            "יוני",
-            "יולי",
-            "אוגוסט",
-            "ספטמבר",
-            "אוקטובר",
-            "נובמבר",
-            "דצמבר",
-        ],
-        1,
-    )
-}
+MONTHS = {name: number for number, name in enumerate(HEBREW_MONTHS, 1)}
 _NUMERIC_DATE = re.compile(r"(\d{2})[-.](\d{2})[-.](\d{4})")
 _WORD_DATE = re.compile(r"(\d{1,2}) ב(\S+) (\d{4})")
 _SHORT_DATE = re.compile(r"(\d{2})\.(\d{2})\.(\d{2})\b")  # `01.03.98`: always the 1900s on the wiki

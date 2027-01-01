@@ -103,6 +103,11 @@ export type PageList = components["schemas"]["PageList"];
 // The songs portal (T50): one light row per song, filtered by the web server.
 export type SongRow = components["schemas"]["SongRow"];
 export type SongList = components["schemas"]["SongList"];
+export type TicketList = components["schemas"]["TicketList"];
+export type TicketItem = components["schemas"]["TicketItem"];
+export type TicketGame = components["schemas"]["TicketGame"];
+export type TicketClub = components["schemas"]["TicketClub"];
+export type TicketGroupName = NonNullable<TicketGame["group"]>;
 export type Leaders = components["schemas"]["Leaders"];
 export type LeaderKindName = components["schemas"]["LeaderKind"]["kind"];
 export type LeaderStatName = components["schemas"]["LeaderList"]["stat"];

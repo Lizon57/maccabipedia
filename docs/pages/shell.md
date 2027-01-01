@@ -33,7 +33,7 @@ A shared block (`components/ui/page-toc/`). The phone bar reads "תוכן עני
 | Season (`lib/season/toc.ts`) | Its sections and their parts |
 | Opponent, venue, competition (`lib/record-page/toc.ts`) | Their sections (a club's: the chosen name's) |
 | Cabinet (`lib/titles/model.ts`) | The case and its shelves, then the sections under it |
-| Songs portal (`lib/songs/model.ts`) | The shelves; none over results |
+| Songs and tickets portals (`lib/<portal>/model.ts`) | The shelves; none over results |
 
 - **The marked entry** is the last heading above a mark line near the top of the window; at the top the first, at the end the last. The open games tab is read from its panel's `hidden`, a folded part from `data-closed`, never from scrolling. A closed part is one place. After a click the mark is held until the reader scrolls.
 - **A click never writes the address**, so Back keeps the reader's place by itself. An entry opens what is closed first (its section, and a trophy shelf on a phone) by clicking its button. A games entry clicks its tab, then scrolls to the games heading. A games link pasted into the already open page does nothing until a reload.

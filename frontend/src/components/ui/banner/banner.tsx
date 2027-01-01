@@ -56,7 +56,7 @@ export function Banner({ slides, crumbs, label, drawings = {} }: Props) {
   }, [loaded, at, count]);
 
   useEffect(() => {
-    if (!moving || waiting) return;
+    if (!moving || waiting || count < 2) return;
     const timer = setInterval(() => setAt((now) => (now + 1) % count), EVERY_MS);
     return () => clearInterval(timer);
   }, [moving, waiting, count]);
@@ -80,7 +80,7 @@ export function Banner({ slides, crumbs, label, drawings = {} }: Props) {
     touched.current = null;
     if (from === null || finger === undefined) return;
     const step = swipeStep(finger.clientX - from.x, finger.clientY - from.y);
-    if (step !== 0) go(at + step);
+    if (step !== 0 && count > 1) go(at + step);
   }
 
   return (
@@ -145,84 +145,87 @@ export function Banner({ slides, crumbs, label, drawings = {} }: Props) {
           );
         })}
         <BandCrumbs items={crumbs} />
-        <PageColumn className={styles["controls-column"]}>
-          <div className={styles.controls}>
-            <button
-              type="button"
-              className={styles.control}
-              aria-label="הבאנר הקודם"
-              onClick={() => go(at - 1)}
-            >
-              <svg
-                aria-hidden="true"
-                focusable="false"
-                width="22"
-                height="22"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
-            {slides.map((slide, index) => (
+        {/* One slide has nothing to turn to. */}
+        {count > 1 && (
+          <PageColumn className={styles["controls-column"]}>
+            <div className={styles.controls}>
               <button
-                key={slide.key}
                 type="button"
                 className={styles.control}
-                aria-label={slide.title}
-                aria-current={index === at ? "true" : undefined}
-                onClick={() => go(index)}
+                aria-label="הבאנר הקודם"
+                onClick={() => go(at - 1)}
               >
-                <i className={styles.dot} />
+                <svg
+                  aria-hidden="true"
+                  focusable="false"
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M9 5l7 7-7 7" />
+                </svg>
               </button>
-            ))}
-            <button
-              type="button"
-              className={styles.control}
-              aria-label="הבאנר הבא"
-              onClick={() => go(at + 1)}
-            >
-              <svg
-                aria-hidden="true"
-                focusable="false"
-                width="22"
-                height="22"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+              {slides.map((slide, index) => (
+                <button
+                  key={slide.key}
+                  type="button"
+                  className={styles.control}
+                  aria-label={slide.title}
+                  aria-current={index === at ? "true" : undefined}
+                  onClick={() => go(index)}
+                >
+                  <i className={styles.dot} />
+                </button>
+              ))}
+              <button
+                type="button"
+                className={styles.control}
+                aria-label="הבאנר הבא"
+                onClick={() => go(at + 1)}
               >
-                <path d="M15 5l-7 7 7 7" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              className={styles.control}
-              aria-label={moving ? "עצירת ההחלפה" : "החלפה אוטומטית"}
-              onClick={() => {
-                setMoving((now) => !now);
-                setSaid(moving ? "ההחלפה האוטומטית נעצרה" : "ההחלפה האוטומטית פועלת");
-              }}
-            >
-              <svg
-                aria-hidden="true"
-                focusable="false"
-                width="18"
-                height="18"
-                viewBox="0 0 18 18"
-                fill="currentColor"
+                <svg
+                  aria-hidden="true"
+                  focusable="false"
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M15 5l-7 7 7 7" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className={styles.control}
+                aria-label={moving ? "עצירת ההחלפה" : "החלפה אוטומטית"}
+                onClick={() => {
+                  setMoving((now) => !now);
+                  setSaid(moving ? "ההחלפה האוטומטית נעצרה" : "ההחלפה האוטומטית פועלת");
+                }}
               >
-                <path d={moving ? "M4 2h4v14H4zM10 2h4v14h-4z" : "M4 2l11 7-11 7z"} />
-              </svg>
-            </button>
-          </div>
-        </PageColumn>
+                <svg
+                  aria-hidden="true"
+                  focusable="false"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 18 18"
+                  fill="currentColor"
+                >
+                  <path d={moving ? "M4 2h4v14H4zM10 2h4v14h-4z" : "M4 2l11 7-11 7z"} />
+                </svg>
+              </button>
+            </div>
+          </PageColumn>
+        )}
       </div>
       <div className="sr-only" aria-live="polite">
         {said}

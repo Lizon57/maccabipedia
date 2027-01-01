@@ -40,6 +40,7 @@ from maccabipedia.api.schemas.search import (
 from maccabipedia.api.schemas.season import SeasonGames, SeasonSummary
 from maccabipedia.api.schemas.site import ErrorResponse, Health, Menu, PageList, SportSummary
 from maccabipedia.api.schemas.song import SongList, SongPage
+from maccabipedia.api.schemas.tickets import TicketList
 from maccabipedia.api.schemas.titles import TitlesPage
 from maccabipedia.api.schemas.venue import VenueList, VenuePage
 from maccabipedia.api.store.store import Store
@@ -206,6 +207,12 @@ def get_game(sport: Sport, game_id: int, store: StoreDep) -> GameDetail:
     if found is None:
         raise HTTPException(status_code=404, detail="Not Found")
     return found
+
+
+@router.get("/sports/{sport}/tickets", response_model=TicketList, responses=NOT_FOUND)
+def list_tickets(sport: Sport, store: StoreDep) -> TicketList:
+    """Every ticket and season card of the sport (T183)."""
+    return store.tickets(sport)
 
 
 @router.get("/sports/{sport}/opponents", response_model=OpponentList, responses=NOT_FOUND)

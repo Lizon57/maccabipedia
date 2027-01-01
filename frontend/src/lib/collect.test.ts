@@ -1,17 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { collectItems, hasNumber } from "./collect";
+import { links } from "./routes";
 
 describe("collectItems: the tiles' numbers from the API's counts", () => {
   it("keeps the kinds that have items and leaves out a kind with none, never a 0", () => {
-    expect(collectItems({ poster: 0, ticket: 12, program: 0, scarf: 1 })).toEqual({
+    expect(collectItems({ poster: 0, ticket: 12, program: 0, scarf: 1, season_card: 0 })).toEqual({
       ticket: { count: 12 },
       scarf: { count: 1 },
     });
   });
 
   it("gives no tile at all for a page with no items, and no link for any", () => {
-    expect(collectItems({ poster: 0, ticket: 0, program: 0, scarf: 0 })).toEqual({});
-    const all = collectItems({ poster: 1, ticket: 2, program: 3, scarf: 4 });
+    expect(collectItems({ poster: 0, ticket: 0, program: 0, scarf: 0, season_card: 0 })).toEqual(
+      {},
+    );
+    const all = collectItems({ poster: 1, ticket: 2, program: 3, scarf: 4, season_card: 0 });
     expect(Object.values(all).map((item) => item.href)).toEqual([
       undefined,
       undefined,
@@ -21,9 +24,31 @@ describe("collectItems: the tiles' numbers from the API's counts", () => {
   });
 
   it("keeps four digits as a number (the tile writes the comma)", () => {
-    expect(collectItems({ poster: 0, ticket: 1488, program: 0, scarf: 0 }).ticket?.count).toBe(
-      1488,
+    expect(
+      collectItems({ poster: 0, ticket: 1488, program: 0, scarf: 0, season_card: 0 }).ticket?.count,
+    ).toBe(1488);
+  });
+});
+
+describe("collectItems: the tickets tile (T183)", () => {
+  const none = { poster: 0, ticket: 0, program: 0, scarf: 0, season_card: 0 };
+
+  it("counts the season cards with the tickets, and is there for cards alone", () => {
+    expect(collectItems({ ...none, ticket: 36, season_card: 1 }).ticket?.count).toBe(37);
+    expect(collectItems({ ...none, season_card: 1 })).toEqual({
+      ticket: { count: 1, name: "כרטיסים ומנויים" },
+    });
+    // with no card counted, the tile keeps its own name
+    expect(collectItems({ ...none, ticket: 2 }).ticket?.name).toBeUndefined();
+  });
+
+  it("links to the portal only once it is built, and only the tickets tile", () => {
+    const counts = { ...none, ticket: 2, poster: 1 };
+    const items = collectItems(counts, { sport: "football", season: "2004-05" });
+    expect(items.ticket?.href).toBe(
+      links.tickets({ sport: "football", season: "2004-05" }) ?? undefined,
     );
+    expect(items.poster?.href).toBeUndefined();
   });
 });
 

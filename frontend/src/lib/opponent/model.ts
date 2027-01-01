@@ -106,7 +106,7 @@ export function opponentModel(page: OpponentPage): OpponentModel {
     country: page.country,
     hasNames: page.views.length > 1,
     ...columns,
-    collect: collectItems(page.collectibles),
+    collect: collectItems(page.collectibles, { sport: page.sport, opponent: page.id }),
     views: page.views.map((view, index) => viewModel(view, index, page, columns)),
     games: page.games.map((game) => gameRow(game, page.sport)),
     gamesAddress:

@@ -86,6 +86,7 @@ const ALL: Target[] = [
   { name: "players: the leaders", kind: "players", path: at("/players?tab=leaders") },
   { name: "players: all", kind: "players", path: at("/players?tab=all") },
   { name: "songs portal", kind: "songs", path: at(paths.songs()), largeText: "title" },
+  { name: "tickets portal", kind: "tickets", path: at(paths.tickets()), largeText: "title" },
   { name: "seasons portal", kind: "seasons", path: at(paths.sportsSeasons()), largeText: "title" },
   { name: "opponents portal", kind: "opponents", path: at(paths.opponents()), largeText: "title" },
   { name: "venues portal", kind: "venues", path: at(paths.venues()), largeText: "title" },

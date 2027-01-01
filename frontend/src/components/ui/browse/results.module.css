@@ -1,5 +1,5 @@
-/* The results of a filter (T50): the count and the link that clears, five cards in a row (two on
-   phones), the empty answer, and "עוד שירים". A heading's address (#results) opens the page here:
+/* A portal's results of a filter (T50, T183): the count and the link that clears, five cards in a row (two on
+   phones), the empty answer, and "עוד". A heading's address (#results) opens the page here:
    the margin keeps it clear of the header. */
 .results {
   scroll-margin-block-start: var(--space-4);

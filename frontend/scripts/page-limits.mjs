@@ -28,6 +28,7 @@ export const PAGES = [
   { type: "home", path: "/", kb: 262, requests: 27 }, // the progress board (T158)
   { type: "gamesSearch", path: "/games?opponent=595", budgetKb: HTML_KB, kb: 289, requests: 33 },
   { type: "songs", path: "/songs", kb: 279, requests: 30 },
+  { type: "tickets", path: "/tickets", kb: 279, requests: 30 }, // T183: the songs' limits
   {
     type: "seasons",
     path: "/seasons?sport=basketball&title=any",
@@ -66,15 +67,15 @@ export const PAGES = [
     kb: 285,
     requests: 32,
   },
-  { type: "playersSquad", path: "/players", budgetKb: HTML_KB, kb: 277, requests: 31 }, // the squad
+  { type: "playersSquad", path: "/players", budgetKb: HTML_KB, kb: 277, requests: 32 }, // the squad (T183)
   {
     type: "playersLeaders",
     path: "/players?tab=leaders",
     budgetKb: HTML_KB,
     kb: 282,
-    requests: 31,
+    requests: 32,
   },
-  { type: "players", path: "/players?tab=all", budgetKb: HTML_KB, kb: 280, requests: 31 },
+  { type: "players", path: "/players?tab=all", budgetKb: HTML_KB, kb: 280, requests: 32 },
   { type: "player", path: "/players/13458", budgetKb: HTML_KB, kb: 290, requests: 32 }, // Zahavi: the song's still (T51)
   { type: "player", path: "/players/12526", budgetKb: HTML_KB, kb: 294, requests: 32 }, // Sharp
   { type: "coach", path: "/coaches/13741", budgetKb: HTML_KB, kb: 290, requests: 32 }, // 508 games (T135)

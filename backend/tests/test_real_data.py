@@ -1131,3 +1131,27 @@ def test_every_link_to_a_competition_is_to_a_listed_page(walk: Walk) -> None:
             assert game.competition_page_id is None or game.competition_page_id in listed[sport]
     for sport, season in walk.pages:
         assert set(season.competition_pages.values()) <= listed[sport], season.season.label
+
+
+# --- The tickets portal (T183) ---------------------------------------------------------------
+
+
+def test_every_ticket_and_season_card_is_in_the_portal_and_the_tiles_count_them(
+    walk: Walk,
+) -> None:
+    listed = {sport: walk.store.tickets(sport).items for sport in Sport}
+    for sport, items in listed.items():
+        rows = read_rows(repo_data_dir() / "static" / sport.value / "items.json", Item)
+        held = [r.files[0].wiki_page_id for r in rows if r.kind in ("ticket", "season_card")]
+        assert sorted(item.wiki_page_id for item in items) == sorted(held), sport.value
+    for sport, page in walk.pages:
+        shown = sum(page.season.label in item.seasons for item in listed[sport])
+        tile = page.collectibles.ticket + page.collectibles.season_card
+        assert shown == tile, _where(sport, page)
+    for sport in Sport:
+        for club in walk.store.opponents(sport).opponents:
+            opponent = walk.store.opponent(sport, club.id)
+            assert opponent is not None
+            shown = sum(any(g.club_id == club.id for g in item.games) for item in listed[sport])
+            tile = opponent.collectibles.ticket + opponent.collectibles.season_card
+            assert shown == tile, f"{sport.value} {club.name}"

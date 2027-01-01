@@ -14,7 +14,7 @@ from maccabipedia.api.schemas.common import Collectibles
 from maccabipedia.api.schemas.game import GameItem
 from maccabipedia.domain.models import ITEM_KINDS, Game, Item
 
-NONE = Collectibles(poster=0, ticket=0, program=0, scarf=0)
+NONE = Collectibles(poster=0, ticket=0, program=0, scarf=0, season_card=0)
 
 
 def _answer(counts: Counter[str]) -> Collectibles:
@@ -23,6 +23,7 @@ def _answer(counts: Counter[str]) -> Collectibles:
         ticket=counts["ticket"],
         program=counts["program"],
         scarf=counts["scarf"],
+        season_card=counts["season_card"],
     )
 
 

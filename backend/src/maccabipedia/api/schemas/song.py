@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import Field
 
-from maccabipedia.api.schemas.common import Model, Score
+from maccabipedia.api.schemas.common import Model, ResultName, Score
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import VideoSite
 
@@ -140,6 +140,7 @@ class SongPremiere(Model):
         description="The shown score, Maccabi's first; null when we hold no page of the game or "
         "no score of it."
     )
+    result: ResultName | None = Field(description="Null with no score.")
 
 
 class SongRow(Model):

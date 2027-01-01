@@ -3,7 +3,7 @@ import { links } from "../routes";
 import { seasonModel } from "./model";
 import { seasonWith } from "./squad.fixtures";
 
-const tickets = { poster: 0, ticket: 2, program: 0, scarf: 0 };
+const tickets = { poster: 0, ticket: 2, program: 0, scarf: 0, season_card: 0 };
 const game = {
   id: 1,
   played_on: "2021-09-01",
@@ -41,6 +41,11 @@ describe("seasonModel collectible tiles", () => {
 
   it("has none when no tile has a number", () => {
     expect(seasonModel({ ...data, games: [game] }).collect).toBeNull();
+  });
+
+  it("opens the tickets portal filtered to the season (T183)", () => {
+    const model = seasonModel({ ...data, games: [game], collectibles: tickets });
+    expect(model.collect?.items.ticket?.href).toBe("/tickets?season=2021-22#results");
   });
 
   it("opens the songs page filtered to the season, with the same number", () => {

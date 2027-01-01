@@ -1,4 +1,4 @@
-/* A shelf of song cards (T50): the bar's link, and the tile row under it. On phones the row bleeds
+/* A portal's shelf of tiles (T50, T183): the bar's link, and the tile row under it. On phones the row bleeds
    to the screen's edge, so the next card shows and the row says it scrolls. */
 .all {
   display: inline-flex;

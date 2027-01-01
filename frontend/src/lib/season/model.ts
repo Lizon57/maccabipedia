@@ -52,7 +52,10 @@ export function seasonModel(data: SeasonGames): SeasonModel {
   const leaders = leadersModel(data.leaders, sport, LEADERS_PREFIX);
   const numbers = numbersModel(data.numbers, sport, NUMBERS_PREFIX);
   // Items belong to games: a season with none has no tiles, nor one with no number on any tile.
-  const items = collectItems(data.collectibles);
+  const items = collectItems(data.collectibles, {
+    sport,
+    season: seasonValue(data.season.label),
+  });
   const noGames = data.games.length === 0;
   const hasCollect = !noGames && hasNumber(items, data.song_count);
   return {

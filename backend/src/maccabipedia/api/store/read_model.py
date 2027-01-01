@@ -16,12 +16,14 @@ from maccabipedia.api.pages.player import PlayerRows
 from maccabipedia.api.pages.players import SportPlayers
 from maccabipedia.api.pages.season import SeasonRows
 from maccabipedia.api.pages.song import SongIndex
+from maccabipedia.api.pages.tickets import TicketRows
 from maccabipedia.api.pages.venue import VenueRows
 from maccabipedia.api.parts import collectibles
+from maccabipedia.api.parts.assemble import RESULT_NAMES
 from maccabipedia.api.parts.facts import Refs, SportFacts
 from maccabipedia.api.parts.links import Links
 from maccabipedia.api.parts.name_index import NameIndex, build_name_index
-from maccabipedia.api.schemas.common import Collectibles
+from maccabipedia.api.schemas.common import Collectibles, ResultName
 from maccabipedia.api.schemas.game import GameItem
 from maccabipedia.api.store.records import Records, SportRecords
 from maccabipedia.domain import existence, homes, rules, titles
@@ -31,6 +33,7 @@ from maccabipedia.domain.known import BoxscoreRows, boxes_by_game, grouped
 from maccabipedia.domain.models import (
     Achievement,
     Game,
+    Item,
     Person,
     PlayerAlbum,
     Season,
@@ -55,6 +58,7 @@ class _SportData:
     tables: dict[int, list[SeasonTable]]  # season id -> its league tables, in `order`
     collectibles: dict[int, Collectibles]  # season id -> its items; none: no entry
     game_items: dict[int, list[GameItem]]  # game id -> its items; none: no entry
+    items: list[Item]  # every collectible of the sport
     coaches: dict[int, list[Game]]  # person id -> the official games he was head coach in
     coach_seasons: set[tuple[int, int]]  # seasons with a game of a known head coach
     coach_latest_id: int  # the latest official game with a known head coach; 0: none
@@ -158,6 +162,7 @@ def _sport_data(
         tables=grouped(records.season_tables, lambda row: row.season_id),
         collectibles=collectibles.by_season(records.items),
         game_items=collectibles.by_game(records.items),
+        items=records.items,
         coaches=coached,
         coach_seasons={season_years(seasons[game.season_id].label) for game in led},
         coach_latest_id=0 if latest_led is None else latest_led.id,
@@ -199,6 +204,11 @@ def _sport_data(
     )
 
 
+def _result(game: Game) -> ResultName | None:
+    result = rules.derive_result(game)
+    return None if result is None else RESULT_NAMES[result]
+
+
 class ReadModel:
     def __init__(self, records: Records) -> None:
         self._data_version = records.data_version
@@ -214,7 +224,7 @@ class ReadModel:
         self._names = build_name_index([data.facts for data in self._data.values()], songs)
         games = {sport: data.facts.games for sport, data in self._data.items()}
         scores = {
-            (sport, game.id): shown
+            (sport, game.id): (shown, _result(game))
             for sport, rows in games.items()
             for game in rows
             if (shown := rules.shown_score(game, sport)) is not None
@@ -268,6 +278,14 @@ class ReadModel:
                 officials=facts.officials.get(game_id, []),
             ),
             items=data.game_items.get(game_id, []),
+        )
+
+    def ticket_rows(self, sport: Sport) -> TicketRows:
+        data = self._data[sport]
+        return TicketRows(
+            facts=data.facts,
+            items=data.items,
+            games={game.id: game for game in data.facts.games},
         )
 
     def opponent_rows(self, sport: Sport, opponent_id: int) -> OpponentRows | None:

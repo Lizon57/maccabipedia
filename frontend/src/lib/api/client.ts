@@ -25,6 +25,7 @@ import type {
   SongList,
   SongPage,
   Sport,
+  TicketList,
   TitlesPage,
   VenueList,
   VenuePage,
@@ -209,6 +210,10 @@ export const getSeasons = (sport: Sport): Promise<SeasonSummary[]> =>
 /** Every club of the sport with a page, most games first (T58). */
 export const getOpponents = (sport: Sport): Promise<OpponentList> =>
   getAlways(`/api/sports/${encodeURIComponent(sport)}/opponents`);
+
+/** Every ticket and season card of the sport, newest first (T183). */
+export const getTickets = (sport: Sport): Promise<TicketList> =>
+  getAlways(`/api/sports/${encodeURIComponent(sport)}/tickets`);
 
 /** Every place of the sport's official games, most games first (T146). */
 export const getVenues = (sport: Sport): Promise<VenueList> =>

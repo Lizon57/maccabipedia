@@ -4,7 +4,9 @@ The sample's items and their games are in `tests/sample_items.py`; the numbers h
 from that table by hand.
 
 Football seasons: 1976/77 4 tickets and 2 posters; 2021/22 2 tickets and 1 poster; 1993/94 1
-poster, 3 programmes and 1 scarf; 1947/48 none. Clubs (by one of their games): `הפועל יהוד` (8255)
+poster, 3 programmes and 1 scarf; 1947/48 none. Season cards:
+1976/77 1, 1993/94 1 (one picture of two seasons), 2011/12 2, volleyball 2022/23 1.
+Clubs (by one of their games): `הפועל יהוד` (8255)
 2 tickets, 2 programmes, 1 scarf; `מכבי חיפה` (8254) 1 ticket, 1 poster, 1 programme;
 `הפועל ירושלים` (23940) 1 ticket; `נאק ברדה` (23837, a friendly only) has no page.
 """
@@ -83,10 +85,11 @@ def test_an_item_counts_once_in_each_of_its_seasons() -> None:
         item("ticket", [1], [], 2),
         item("scarf", [2], [], 3),
         item("program", [1, 1], [], 4),  # a season twice in a row is still one season
+        item("season_card", [2], [], 5),
     ]
     assert collectibles.by_season(rows) == {
-        1: Collectibles(poster=0, ticket=2, program=1, scarf=0),
-        2: Collectibles(poster=0, ticket=1, program=0, scarf=1),
+        1: Collectibles(poster=0, ticket=2, program=1, scarf=0, season_card=0),
+        2: Collectibles(poster=0, ticket=1, program=0, scarf=1, season_card=1),
     }
     assert collectibles.by_season([]) == {}
 
@@ -99,8 +102,8 @@ def test_an_item_counts_once_for_a_club_under_all_its_names_and_once_for_each_cl
         item("ticket", [1], [99], 4),  # a game of another sport: no club
     ]
     assert collectibles.by_club(rows, GAMES, REFS) == {
-        1: Collectibles(poster=1, ticket=1, program=0, scarf=0),
-        3: Collectibles(poster=0, ticket=1, program=0, scarf=0),
+        1: Collectibles(poster=1, ticket=1, program=0, scarf=0, season_card=0),
+        3: Collectibles(poster=0, ticket=1, program=0, scarf=0, season_card=0),
     }
 
 
@@ -181,3 +184,21 @@ def test_a_club_of_friendlies_only_has_no_page_though_its_ticket_is_counted(
     assert sample_store.opponent(Sport.FOOTBALL, club_id) is None
     page = sample_store.season_games(Sport.FOOTBALL, "2021-22")
     assert page is not None and page.collectibles.ticket == 2  # the friendly's ticket is in it
+
+
+@pytest.mark.parametrize(
+    ("sport", "slug", "cards"),
+    [
+        (Sport.FOOTBALL, "1976-77", 1),  # one picture, so each of its two seasons has it
+        (Sport.FOOTBALL, "1993-94", 1),
+        (Sport.FOOTBALL, "2021-22", 0),
+        (Sport.BASKETBALL, "2011-12", 2),
+        (Sport.VOLLEYBALL, "2022-23", 1),
+    ],
+)
+def test_the_season_cards_of_the_samples_season_pages(
+    sample_store: Store, sport: Sport, slug: str, cards: int
+) -> None:
+    page = sample_store.season_games(sport, slug)
+    assert page is not None
+    assert page.collectibles.season_card == cards

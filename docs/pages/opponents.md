@@ -9,13 +9,13 @@ The reader sees a banner (a slide a branch, the open one first), the `<h1>`, the
 
 ## Tiles, on every portal (T54)
 
-Two looks, each portal's chosen by `tile` in `page-features.json` (D220): the **scoreboard** (white, numbers in boxes, the first on yellow, one fact) and the **poster** (a square over a drawing or picture, one large number). Code: `components/ui/tile/`; each page's model fills one `TileModel` (`lib/tile.ts`).
+Two looks, each portal's chosen by `tile` in `page-features.json` (D220): the **scoreboard** (white, numbers in boxes, the first on yellow, one fact) and the **poster** (a square over a drawing or picture, one large number; its words in two columns, D221). Code: `components/ui/tile/`; each page's model fills one `TileModel` (`lib/tile.ts`).
 
 | Portal | Scoreboard: boxes; fact | Poster: ground; number, line |
 |---|---|---|
 | Opponents, venues | wins, draws, losses; the biggest win | stripes; games, wins and their share |
 | Competitions | `competitions.md` | its cup; titles (never won: games), the last title |
-| Songs | none | `songs-portal.md` |
+| Songs, tickets | none | `songs-portal.md`, `tickets-portal.md` |
 
 - Football always has the draws box; basketball and volleyball only when there was a draw.
 - No biggest win in volleyball (the owner: nearly always 3:0), nor when every win is technical. No win: "עוד לא ניצחנו".

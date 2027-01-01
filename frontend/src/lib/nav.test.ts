@@ -128,6 +128,16 @@ describe("buildMenu", () => {
     );
   });
 
+  it("marks the tickets portal as the fans section (T183)", () => {
+    expect(entry(buildMenu(), "כרטיסים ומנויים").branches.map((ball) => ball.href)).toEqual([
+      "/tickets",
+      "/tickets?sport=basketball",
+      "/tickets?sport=volleyball",
+    ]);
+    expect(sectionForPath("/tickets")).toBe("fans");
+    expect(sectionForPath("/tickets/1")).toBeNull();
+  });
+
   it("opens the players portal from the name and a branch of it from a ball (T44)", () => {
     const players = entry(buildMenu(), "שחקנים");
     expect(players.href).toBe("/players");
@@ -201,6 +211,7 @@ describe("buildMenu", () => {
             "מפעלים",
             "יריבות",
             "שירים",
+            "כרטיסים ומנויים",
             "תארים",
             "שחקנים",
             "חיפוש משחק",
@@ -327,6 +338,7 @@ describe("wayOnLinks (the 404)", () => {
         ["מפעלים", "/competitions"],
         ["שחקנים", "/players"],
         ["שירים", "/songs"],
+        ["כרטיסים ומנויים", "/tickets"],
         ["תארים", "/titles"],
       ],
       [
@@ -338,7 +350,16 @@ describe("wayOnLinks (the 404)", () => {
   it("has the portals alone when the seasons could not be had", () => {
     const rows = wayOnLinks(EMPTY).map((row) => row.map((link) => link.href));
     expect(rows).toEqual([
-      ["/seasons", "/opponents", "/venues", "/competitions", "/players", "/songs", "/titles"],
+      [
+        "/seasons",
+        "/opponents",
+        "/venues",
+        "/competitions",
+        "/players",
+        "/songs",
+        "/tickets",
+        "/titles",
+      ],
     ]);
   });
 });

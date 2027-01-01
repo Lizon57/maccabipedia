@@ -2,7 +2,7 @@
 // lacks. The owner's tool, in the home page's place until the real one (T33). Pure.
 import type { Sport } from "../api/types";
 import { formatNumber } from "../format";
-import { SPORT_LABEL } from "../labels";
+import { SPORT_LABEL, TICKETS_TITLE } from "../labels";
 import type { PageSet } from "../page-exists";
 import { hasToc } from "../page-features";
 import { SPORTS } from "../params";
@@ -150,6 +150,13 @@ export const BOARD: Readonly<Record<Exclude<PageKind, "home">, Line | null>> = {
     href: paths.competitions(),
   },
   songs: { group: "portals", label: "שירים", icon: "song", has: ["filter"], href: paths.songs() },
+  tickets: {
+    group: "portals",
+    label: TICKETS_TITLE,
+    icon: "game",
+    has: ["filter"],
+    href: paths.tickets(),
+  },
   titles: { group: "portals", label: "תארים", icon: "titles", has: [], href: paths.titles() },
   gamesSearch: {
     group: "portals",

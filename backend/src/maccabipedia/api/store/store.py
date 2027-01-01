@@ -13,6 +13,7 @@ from maccabipedia.api.pages import (
     search,
     season,
     site,
+    tickets,
     titles,
     venue,
 )
@@ -43,6 +44,7 @@ from maccabipedia.api.schemas.search import (
 from maccabipedia.api.schemas.season import SeasonGames, SeasonSummary
 from maccabipedia.api.schemas.site import Menu, PageList, SportSummary
 from maccabipedia.api.schemas.song import SongList, SongPage
+from maccabipedia.api.schemas.tickets import TicketList
 from maccabipedia.api.schemas.titles import TitlesPage
 from maccabipedia.api.schemas.venue import VenueList, VenuePage
 from maccabipedia.api.store.read_model import ReadModel
@@ -91,6 +93,9 @@ class Store:
         self, sport: Sport, name: LongFilterName, query: SearchQuery
     ) -> GameChoices | None:
         return search.build_choices(self.model.search_index(sport), name, query)
+
+    def tickets(self, sport: Sport) -> TicketList:
+        return tickets.build_tickets(self.model.ticket_rows(sport))
 
     def opponents(self, sport: Sport) -> OpponentList:
         return opponent.build_list(self.model.facts(sport), self.model.sport_opponents(sport))

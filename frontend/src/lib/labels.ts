@@ -326,6 +326,10 @@ export const FOOT_LABEL: Record<FootName, string> = {
   both: "שתי רגליים",
 };
 
+// ---- Tickets (T183): the menu and the portal ----
+
+export const TICKETS_TITLE = "כרטיסים ומנויים";
+
 export const ALL_PLAYERS_LABEL = "כל השחקנים";
 
 /** "7 עונות במכבי", "עונה אחת במכבי". */

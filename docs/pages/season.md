@@ -1,6 +1,6 @@
 # Season page: `/<sport>/seasons/<slug>`
 
-The hero's titles box shows only with a title won. Footnotes are sample text (`shell.md`).
+The titles box shows only with a title won. Footnotes are sample text (`shell.md`).
 
 - **Official games only (D82).** Basketball per-game figures average over scored games; a ratio with a 0 denominator shows `–`.
 - **The shelf is the API's `achievements`**, no front-end rule. A second-tier win reads "עליית ליגה" and counts in the box (D151); a cup played twice shows its year ("גביע המדינה 1966/67").
@@ -18,7 +18,7 @@ The hero's titles box shows only with a title won. Footnotes are sample text (`s
 
 ## Collectibles, "פריטי אספנות" (T68, D150)
 
-Under the shelf, only with games and a number to show: the opponent page's four tiles (`pages/opponent.md`; T57, D168), then "שירי העונה" (`song_count`, to the songs page filtered by sport and season; left out at 0). The closed bar shows the sum shown. First in the contents.
+Under the shelf, only with games and a number to show: the opponent page's four tiles (`pages/opponent.md`; T57, D168), then "שירי העונה" (`song_count`, left out at 0). The tickets and songs tiles open their portals filtered to this season. First in the contents.
 
 ## Numbers, "מספרים עונתיים" (T79, D162)
 
