@@ -57,7 +57,7 @@ describe("opponentModel: the page", () => {
 describe("opponentModel: facts and rows", () => {
   it("gives each view its own facts: wins, draws, losses, goals, the win percent", () => {
     const [all, news] = opponentModel(twoNames()).views;
-    expect(all?.facts).toEqual([
+    expect(all?.facts.map(({ label, value }) => ({ label, value }))).toEqual([
       { label: "ניצחונות", value: "4" },
       { label: "תיקו", value: "2" },
       { label: "הפסדים", value: "1" },
@@ -65,6 +65,13 @@ describe("opponentModel: facts and rows", () => {
       { label: "אחוז ניצחונות", value: "57%" }, // 4 of 7
     ]);
     expect(news?.facts.map((fact) => fact.value)).toEqual(["1", "0", "1", "4:3", "50%"]);
+  });
+
+  it("opens the club's wins in the search, and nothing for one of its names", () => {
+    const page = twoNames();
+    const [all, news] = opponentModel(page).views;
+    expect(all?.facts[0]?.href).toBe(`/games?opponent=${page.id}&result=win#results`);
+    expect(news?.facts.filter((fact) => fact.href)).toEqual([]);
   });
 
   it("has the sport's word for the goals, and a draw only where the club has one", () => {

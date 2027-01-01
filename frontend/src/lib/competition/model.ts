@@ -141,6 +141,7 @@ export function competitionModel(page: CompetitionPage): CompetitionModel {
     leadersPrefix: "competition-leaders",
     leaderListAddress: (kind, stat) =>
       `/api/sports/${sport}/competitions/${id}/leaders/${kind}/${stat}`,
+    search: { sport, competition: String(id) },
   });
   const games = page.games.map((game) => gameRow(game, sport));
   const facts = count === 1 ? [oneGameFact(page.games[0], games[0])] : view.facts;

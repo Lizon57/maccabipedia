@@ -1,6 +1,6 @@
 # Game search: `/games` (T13)
 
-The reader sees a banner, the `<h1>`, the search as a sentence, the record of the games found, three of them (first, last, biggest win) and their cards, 30 more at a press. The menu's "חיפוש משחק" and its balls open it.
+The reader sees a banner, the `<h1>`, the search as a sentence, the record of the games found, three of them (first, last, biggest win) and their cards, 30 more at a press. The menu's "חיפוש משחק" and its balls open it, and so do the win, draw and loss counts of five pages (`README.md`).
 
 ## Owner's choices (2026-12-30)
 

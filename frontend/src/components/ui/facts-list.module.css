@@ -37,10 +37,32 @@
   min-inline-size: 0;
 }
 
-/* A fact that is a link (`NameLink cover`) is pressed as a whole, its label too. */
+/* A fact that is a link (`NameLink cover`, `CountLink`) is pressed as a whole, its label too. */
 .fact:has(a) {
   position: relative;
+  min-inline-size: var(--touch-target);
   min-block-size: var(--touch-target);
+}
+
+/* A number does not look like a link, and a phone has no hover: a thin line says it is one. */
+.count {
+  color: inherit;
+  text-decoration: underline 1px color-mix(in srgb, currentcolor 55%, transparent);
+  text-underline-offset: 5px;
+}
+.count::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.count:focus-visible {
+  text-decoration-color: currentcolor;
+}
+
+@media (hover: hover) {
+  .count:hover {
+    text-decoration-color: currentcolor;
+  }
 }
 
 .label {

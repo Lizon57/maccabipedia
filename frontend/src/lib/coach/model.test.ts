@@ -68,6 +68,13 @@ describe("a coach's strip and details", () => {
     expect(labels("basketball")).toEqual(["ניצחונות", "הפסדים", "נקודות", "תארים"]);
   });
 
+  it("opens his wins in the search of his branch", () => {
+    const { id } = coachPage(8).person;
+    expect(model(8, "basketball").hero.strip[0]?.href).toBe(
+      `/games?sport=basketball&coach=${id}&result=win#results`,
+    );
+  });
+
   it("leaves out what is not known, and gives the dead no age", () => {
     expect(model(8).details.map((detail) => detail.label)).toEqual(["תפקיד", "תאריך לידה"]);
     const dead = model(8, "football", { death_date: "1983" }).details;

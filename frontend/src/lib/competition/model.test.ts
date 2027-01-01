@@ -19,6 +19,13 @@ describe("the competition page's model", () => {
     expect(labels(8)).not.toContain("משחקים");
   });
 
+  it("opens the competition's wins in the search", () => {
+    const page = competitionPage(8);
+    expect(competitionModel(page).facts[0]?.href).toBe(
+      `/games?competition=${page.id}&result=win#results`,
+    );
+  });
+
   it("has one fact for one game", () => {
     expect(labels(1, 2)).toEqual(["תוצאה"]);
   });

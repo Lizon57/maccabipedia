@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { CountBox } from "@/components/ui/count-box";
+import { CountLink } from "@/components/ui/count-link";
 import { FactsList } from "@/components/ui/facts-list";
 import { HeroBand } from "@/components/ui/hero-band";
 import type { Sport } from "@/lib/api/types";
@@ -22,7 +23,11 @@ const TITLE_ID = "season-title";
 export function SeasonHero({ model, sport, topEnd }: Props) {
   const facts = model.facts?.map((fact) => ({
     label: fact.label,
-    value: <bdi dir="ltr">{fact.value}</bdi>,
+    value: (
+      <bdi dir="ltr">
+        <CountLink href={fact.href ?? null} text={fact.value} />
+      </bdi>
+    ),
   }));
   return (
     <HeroBand

@@ -25,7 +25,7 @@ export function CareerHero({
   const { hero } = model;
   const strip = hero.strip.map((stat) => ({
     label: stat.label,
-    value: stat.value === null ? null : <CellText cell={stat.value} />,
+    value: stat.value === null ? null : <CellText cell={stat.value} href={stat.href} />,
   }));
   return (
     <HeroBand

@@ -115,6 +115,9 @@ describe("football 1976/77: two titles", () => {
       ["רשתות נקיות", "15"],
     ]);
   });
+  it("opens the season's draws in the search", () => {
+    expect(m.facts?.[1]?.href).toBe("/games?season=1976-77&result=draw#results");
+  });
   it("has the season links and a two-item breadcrumb, the seasons of its decade", () => {
     expect(m.previous).toBeNull();
     expect(m.next?.slug).toBe("1993-94");

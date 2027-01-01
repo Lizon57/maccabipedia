@@ -4,6 +4,8 @@ What each page shows and why. How the app is built: `frontend.md`, run and check
 
 On a phone the hero's facts bar has three columns (four facts: two and two; the song page: two) (owner, 2026-12-27).
 
+**Wins, draws and losses in the facts bar open their games** (T71, D219) on the opponent, venue, competition, season and coach pages: the game search, under its banner (`lib/result-links.ts`). A thin line marks them, as a phone has no hover. Plain: a 0, goals, percents, and a club's numbers once one of its names is chosen (the search knows the club only).
+
 Every page is server-rendered, works without JavaScript, and per sport changes only its court art (`SPORT_ART`) and, on the season page, its facts; both are exhaustive over `Sport`, so a new sport fails `tsc` until handled. A bad sport, a malformed ID or slug, an unknown or another sport's ID is a 404.
 
 | File | Page |

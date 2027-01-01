@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { SAMPLE } from "./sample";
 import { DESKTOP, open, PHONE, sideways } from "./sound";
 
 // The game search on the sample (T13). Football has 19 official games; 7 of them are against
@@ -78,6 +79,18 @@ test("a part is added from a long list, told in the sentence, and taken off; Bac
   await word(page, "יהוד החדשה").click();
   await choices(page, "נגד מי?").getByRole("button", { name: "הסרה מהמשפט" }).click();
   await expect(page).toHaveURL(/\/games$/);
+});
+
+test("a club's wins open the search on those games, past the banner", async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await open(page, await SAMPLE.twoNameClub());
+  const hero = page.locator("section[aria-labelledby='opponent-title']");
+  const link = hero.locator("dl div").filter({ hasText: "ניצחונות" }).first().getByRole("link");
+  const wins = Number(await link.textContent());
+  await link.click();
+  await expect(word(page, "בניצחון")).toBeVisible();
+  await expect(cards(page)).toHaveCount(wins);
+  await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
 });
 
 test("kind and competition let go of each other, and the rest open from 'עוד'", async ({

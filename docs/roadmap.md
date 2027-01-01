@@ -4,9 +4,9 @@
 
 - **Priority:** 1 = next, agreed by the tech lead and product manager. **Owner:** product or tech. **Need:** must / should / nice. **Effort:** S (a day) / M (a few days) / L (a week+).
 - **Parked:** `roadmap-parked.md`, in order; the first return at the next refill.
-- **Health review** every 10 finished tasks (the owner, 2026-12-30). Finished since the last: **6 of 10** (T175 to T179, T171). At the next: the minutes a pick again (T178: 60 before, the aim is 48). Last: with T174, 2026-12-31 (its findings: T176, T177 and the note of T136; the lines of `tasks/slowed.md` it read are moved to `tasks/done/`). The whole-repo review of 2026-12-28: `docs/reviews/2026-12-28/` (not in git).
+- **Health review** every 10 finished tasks (the owner, 2026-12-30). Finished since the last: **7 of 10** (T175 to T179, T171, T71). At the next: the minutes a pick again (T178: 60 before, the aim is 48). Last: with T174, 2026-12-31 (its findings: T176, T177 and the note of T136; the lines of `tasks/slowed.md` it read are moved to `tasks/done/`). The whole-repo review of 2026-12-28: `docs/reviews/2026-12-28/` (not in git).
   - Left open and dropped, to revisit: `roadmap/dropped.md`; the owner's no: `roadmap/declined.md`.
-- **Wide review** every 25 finished tasks (about 2 days), one of ten subjects (`wide-review` skill, T153). Finished since the last: **22 of 25** (T167, T80, T164, T161, T145, T156, T168, T143, T169, T160, T148, T135, T172, T134, T170, T174, T175 to T179, T171). Done this round: 2 (header and menu, 2026-12-30; one picked: T154), 3 (how we work, 2026-12-31, asked for by the owner; all picked: T167). Next: 1, speed.
+- **Wide review** every 25 finished tasks (about 2 days), one of ten subjects (`wide-review` skill, T153). Finished since the last: **23 of 25** (T167, T80, T164, T161, T145, T156, T168, T143, T169, T160, T148, T135, T172, T134, T170, T174, T175 to T179, T171, T71). Done this round: 2 (header and menu, 2026-12-30; one picked: T154), 3 (how we work, 2026-12-31, asked for by the owner; all picked: T167). Next: 1, speed.
 - **Open owner decisions:** O3, is the API public (if not, let through only the paths our pages ask for: today the full leaders lists, opponents' and players'); with T67.
 
 ## Open
@@ -21,19 +21,17 @@
 | 6 | T89 | **Collectibles on the game page (פריטי אספנות בעמוד המשחק).** How many posters, tickets, programmes and scarves that game has, only the kinds it has. No export, pictures or links. The owner first says where it sits; ask T40's questions too. | product | should | S | open |
 | 7 | T40 | **Media icons on the match cards (אייקוני מדיה).** An icon for each kind of item we hold (posters, tickets, programmes, scarves); the owner first confirms version 1 without links, at T89's questions. | product | should | M | open |
 | 8 | T105 | **Real footnotes (הערות מהוויקי).** The wiki's own `<ref>`s in place of the sample notes on season, player and game pages. First: count them; with few, removing the samples may be the task. | product | should | M | open |
-| 9 | T71 | **Numbers that open their list (מספר שפותח רשימה).** A count opens exactly those games. First the counts that the game search can already filter (wins, draws); a player's wins and clean sheets wait. | product | should | M | open |
-| 10 | T28 | **People: names, renames and the cross-sport merge.** Several names join by wiki page, a person in two sports gets one ID (D36). | tech | should | S | open |
-| 11 | T54 | **Richer tiles (כרטיסים עשירים).** Richer variants of the song tile for the other portals; mockups first. | product | should | M | open: design C chosen |
-| 12 | T85 | **What is missing (מה חסר לנו).** A page per branch listing the seasons and games with no lineup, scorers or points, each linking to its game, for editors; its line on the board of `/`. | product | nice | M | open |
-| 13 | T67 | **Test site on a server (staging).** On its server (D18, D24), behind a login, updated from `main`. | tech | should | M | waits: Hetzner, Cloudflare accounts |
-| 14 | T83 | **Found a mistake? (מצאתם טעות?).** A link at every page's foot to the wiki's contact form, naming the page. | product | should | S | after T67 |
-| 15 | T63 | **Site usage and errors report (דוח שימוש ותקלות).** A private dashboard of pages, searches, clicks, errors; the owner picks which. | product | should | M | after T67 |
+| 9 | T28 | **People: names, renames and the cross-sport merge.** Several names join by wiki page, a person in two sports gets one ID (D36). | tech | should | S | open |
+| 10 | T54 | **Richer tiles (כרטיסים עשירים).** Richer variants of the song tile for the other portals; mockups first. | product | should | M | open: design C chosen |
+| 11 | T85 | **What is missing (מה חסר לנו).** A page per branch listing the seasons and games with no lineup, scorers or points, each linking to its game, for editors; its line on the board of `/`. | product | nice | M | open |
+| 12 | T67 | **Test site on a server (staging).** On its server (D18, D24), behind a login, updated from `main`. | tech | should | M | waits: Hetzner, Cloudflare accounts |
+| 13 | T83 | **Found a mistake? (מצאתם טעות?).** A link at every page's foot to the wiki's contact form, naming the page. | product | should | S | after T67 |
+| 14 | T63 | **Site usage and errors report (דוח שימוש ותקלות).** A private dashboard of pages, searches, clicks, errors; the owner picks which. | product | should | M | after T67 |
 
 ## Done
 
 | ID | Task | Done on |
 |---|---|---|
-| T172 | Player stats the wiki filled in for 65 basketball games of 17 seasons, 27 of them in 2002/03 | 2026-12-31 |
 | T134 | Competition pages: Maccabi's seasons, titles, record, leaders and games in each, linked from games and seasons; a list for the menu | 2026-12-31 |
 | T170 | Lighter styles: 1.3 to 2.1 KB less on the players, seasons, songs and game search pages | 2026-12-31 |
 | T174 | "–" for basketball stats nobody recorded, every stat column always shown; the previous and next game without the words | 2026-12-31 |
@@ -43,5 +41,6 @@
 | T177 | The speed check measures a late page again after all the others | 2026-12-31 |
 | T179 | The competitions list is checked like every page, on GitHub too | 2026-12-31 |
 | T171 | One who played and coached: a card on each of the two pages leads to the other, with games, years and titles | 2027-01-01 |
+| T71 | Wins, draws and losses in the top strip of five kinds of page open exactly those games in the game search | 2027-01-01 |
 
 Earlier tasks: git history; each decision row names its task.

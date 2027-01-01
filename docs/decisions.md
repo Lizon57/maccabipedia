@@ -1,6 +1,6 @@
 # Decisions
 
-What was decided from D201 on, and the open questions. D1 to D200: `decisions-archive.md`, by number (`grep -n "| D65 |" docs/decisions-archive.md`), never whole.
+What was decided from D205 on, and the open questions. D1 to D204: `decisions-archive.md`, by number (`grep -n "| D65 |" docs/decisions-archive.md`), never whole.
 
 **A choice earns a row only when all three hold:**
 
@@ -12,10 +12,6 @@ A new dependency always gets one (`stack.md`). Otherwise it is one line where th
 
 | ID | Decision | Why | Rejected |
 |---|---|---|---|
-| D201 | **One look for every tab list, set by width** (T114, owner, 2026-12-29): under 48rem a framed blue-yellow strip, from 48rem flat on a grey track | One block for one thing; phones and the desktop need different weight | A look chosen per tab list (pills, bar, strip); the strip on the desktop too |
-| D202 | **The trophy cabinets and "שיאני התארים" are light** (T112, owner, 2026-12-29): a white case, blue shelves and bar, on the players portal too; silver cups are darker on every page to stand on white. Replaces the dark look of D193 | Light like the rest of the site | A pale blue case; a dark case on a light page |
-| D203 | **A shorter cabinet, the usual bar** (T108, T113, owner, 2026-12-29): on phones only, a line per competition opens its shelf; the cabinet and "שיאני התארים" take the site's section bar; three-title seasons show cup icons, names for screen readers only | A phone had every cup above the players; one block for one thing; names wrapped and got too high | Two other mockups of the short cabinet; folding on the desktop; names beside the cups |
-| D204 | **A season's squad and leaders go to the browser as small data** (T150, 2026-12-30), amending D167: only heavy pages' first visit may not get heavier; the lightest seasons pay up to 1.2 KB, once | Half the page was Next's second copy; the heaviest lost 2.6 KB, nothing late | The tiles' drawings as a cached file (largest paint 1.7 s, was 1.1) or a client block (2.6 KB more script); lists that come on opening |
 | D205 | **A press sinks** (T55, owner, 2026-12-30): what is pressed sinks and comes back, and buttons have 16px at their sides (song filters and decade tiles: T145); the mouse is D215. Every `:hover` is in `@media (hover: hover)` | The owner chose it on a phone, of four options; a hover outside the query stays on after a tap | The other three options shown; the same motion for a mouse, decided without a computer |
 | D206 | **The work does not wait for the answer to the pictures** (T157, owner, 2026-12-30): the review and the gate start when they are sent (D212); only a question that decides what is built waits | In 3 of 10 tasks the owner said "go" with no change, and 11 to 24 minutes of checks started only then. Cost: a wasted run when a change is asked for | Waiting, as before |
 | D207 | **"הצג הכל" of a list that scrolls inside is one way** (T116, T118, owner, 2026-12-30): the block keeps its height and there is no "הצג פחות". A table that grows (the season tables) keeps it. On a screen under 480px high (a phone held sideways) the box is no higher than the screen, so what is below moves up (T161, 2026-12-31) | The box loads, scrolls inside and keeps its height, so nothing moves and there is nothing to close | A closing button on every list |
@@ -30,6 +26,7 @@ A new dependency always gets one (`stack.md`). Otherwise it is one line where th
 | D216 | **A page's scripts and styles may grow by less than 3 KB in a task, up to a cap of its own** (T168, owner, 2026-12-31): `page-weight.mjs`; the KB of the last commit are in `page-record.json`, written by the gate. GitHub counts KB and requests of the real pages on every push | Limits 5% over the measured stopped normal features: 8 of 15 kinds of page had 1 KB or less left | Raising each limit by hand; a cap alone (a jump passes unseen) |
 | D217 | **A long league's games still come in one answer** (T134, owner, 2026-12-31), over D208's 30 KB line: football 54 KB gzipped, basketball 47, on a press | One behaviour for "הצג הכל" on every page | A link to the game search instead: a second mode in two shared blocks, and the search splits neutral and radius games |
 | D218 | **The speed check runs at the health review only, and an unsteady test holds no task** (T178, owner, 2026-12-31): GitHub tries a failed browser test twice and lists it | 3 minutes a gate; most red runs were the tests' own fault. Cost: a slow page is found up to 10 tasks later | The speed check for each new page; fixing every unsteady test when first seen |
+| D219 | **A count opens its games in the game search, on every page** (T71, owner, 2027-01-01), the season and opponent pages too, which hold all their games | One behaviour everywhere, and the reader can go on filtering there | Filtering the page's own list: a result filter to build on each page; no sign on the number (a phone has no hover) |
 
 ## Open
 

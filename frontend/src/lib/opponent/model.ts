@@ -78,6 +78,8 @@ function viewModel(
       memoryLabels: MEMORY_LABEL,
       leadersPrefix: `${LEADERS_PREFIX}-v${index}`,
       leaderListAddress: (kind, stat) => leaderListAddress(page, view.name, kind, stat),
+      // The search knows the club, not one of its names.
+      search: view.name === null ? { sport: page.sport, opponent: String(page.id) } : null,
     }),
     name: view.name,
     label: view.name ?? ALL_NAMES_LABEL,

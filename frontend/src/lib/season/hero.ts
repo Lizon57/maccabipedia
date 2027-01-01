@@ -11,6 +11,7 @@ import {
   TITLE_LABEL,
   titlesWord,
 } from "../labels";
+import { type ResultLinks, resultLinks } from "../result-links";
 import { links } from "../routes";
 import { decadeOf } from "../seasons/address";
 import { kindPanelId } from "./section-ids";
@@ -25,7 +26,8 @@ export type ShelfCard = {
   won: boolean;
   href: string | null;
 };
-export type SeasonFact = { label: string; value: string };
+/** `href`: the games the value counts. */
+export type SeasonFact = { label: string; value: string; href?: string | null };
 
 export type SeasonHeroModel = {
   h1: string;
@@ -58,29 +60,33 @@ function ratio(a: number, b: number): string {
   return `${formatNumber(a)}:${formatNumber(b)}`;
 }
 
-function winsFact(r: SeasonRecord): SeasonFact {
-  return { label: "ניצחונות", value: `${formatNumber(r.wins)} (${percent(r.wins, r.games)}%)` };
+function winsFact(r: SeasonRecord, to: ResultLinks): SeasonFact {
+  return {
+    label: "ניצחונות",
+    value: `${formatNumber(r.wins)} (${percent(r.wins, r.games)}%)`,
+    href: to.wins,
+  };
 }
 
 // A Record over Sport: handball fails `tsc` until it is given facts. The win percent is of
 // `record.games` (official games); per-game figures are of the games with a score.
-const SEASON_FACTS: Record<Sport, (r: SeasonRecord) => SeasonFact[]> = {
-  football: (r) => [
-    winsFact(r),
-    { label: "תיקו", value: formatNumber(r.draws) },
-    { label: "הפסדים", value: formatNumber(r.losses) },
+const SEASON_FACTS: Record<Sport, (r: SeasonRecord, to: ResultLinks) => SeasonFact[]> = {
+  football: (r, to) => [
+    winsFact(r, to),
+    { label: "תיקו", value: formatNumber(r.draws), href: to.draws },
+    { label: "הפסדים", value: formatNumber(r.losses), href: to.losses },
     { label: "שערים", value: ratio(r.scored, r.conceded) },
     { label: "רשתות נקיות", value: formatNumber(r.clean_sheets) },
   ],
-  basketball: (r) => {
+  basketball: (r, to) => {
     // Per-game figures are of the games with a score: an official game with no score
     // (`no_result`) is in `games` and the win percent, but not in the averages.
     const scoredGames = r.games - r.no_result;
     const scored = fixed1(r.scored, scoredGames);
     const conceded = fixed1(r.conceded, scoredGames);
     return [
-      winsFact(r),
-      { label: "הפסדים", value: formatNumber(r.losses) },
+      winsFact(r, to),
+      { label: "הפסדים", value: formatNumber(r.losses), href: to.losses },
       {
         label: "נקודות למשחק",
         value: scored === null || conceded === null ? DASH : `${scored}:${conceded}`,
@@ -88,9 +94,9 @@ const SEASON_FACTS: Record<Sport, (r: SeasonRecord) => SeasonFact[]> = {
       { label: "הפרש למשחק", value: orDash(signedFixed1(r.scored - r.conceded, scoredGames)) },
     ];
   },
-  volleyball: (r) => [
-    winsFact(r),
-    { label: "הפסדים", value: formatNumber(r.losses) },
+  volleyball: (r, to) => [
+    winsFact(r, to),
+    { label: "הפסדים", value: formatNumber(r.losses), href: to.losses },
     { label: "מערכות", value: ratio(r.scored, r.conceded) },
     { label: "יחס מערכות", value: orDash(fixed2(r.scored, r.conceded)) },
   ],
@@ -162,7 +168,13 @@ export function seasonHeroModel(
     current: adjacent.next === null,
     titles: won > 0 ? { count: won, word: titlesWord(won) } : null,
     shelf: data.achievements.map((entry, place) => shelfCard(entry, place, tabs)),
-    facts: data.record.games > 0 ? SEASON_FACTS[data.sport](data.record) : null,
+    facts:
+      data.record.games > 0
+        ? SEASON_FACTS[data.sport](
+            data.record,
+            resultLinks(data.record, { sport: data.sport, season: data.season.slug }),
+          )
+        : null,
     previous: adjacent.previous,
     next: adjacent.next,
   };

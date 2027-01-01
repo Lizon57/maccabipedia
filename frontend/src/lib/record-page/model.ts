@@ -5,6 +5,7 @@ import { formatNumber, percent } from "../format";
 import { type GameCardModel, gameCardModel } from "../game-card";
 import { competitionKey, placeKey, type RowKey } from "../games-list/choice";
 import type { GameRowModel } from "../games-list/rows";
+import type { GamesAddress } from "../games-search/address";
 import {
   gamesWord,
   noResultText,
@@ -15,6 +16,7 @@ import {
   WIN_PERCENT_LABEL,
 } from "../labels";
 import { type LeadersModel, leadersModel } from "../leaders";
+import { type ResultLinks, resultLinks } from "../result-links";
 
 /** The balance table's first column when its rows are places only (a competition's page). */
 export const PLACES_HEAD = "איפה";
@@ -34,8 +36,8 @@ export type BalanceRow = {
   cells: BalanceCells;
 };
 
-/** `score`: said beside the value, left to right. */
-export type Fact = { label: string; value: string; score?: string };
+/** `score`: said beside the value, left to right. `href`: the games the value counts. */
+export type Fact = { label: string; value: string; score?: string; href?: string | null };
 export type MemoryCard = { key: string; title: string; card: GameCardModel };
 export type MemoryLabels = { biggestWin: string; biggestLoss: string; first: string; last: string };
 
@@ -93,11 +95,15 @@ function cells(record: RecordView["record"]): BalanceCells {
   };
 }
 
-function facts(record: RecordView["record"], { scoredLabel, hasDraw }: RecordColumns): Fact[] {
+function facts(
+  record: RecordView["record"],
+  { scoredLabel, hasDraw }: RecordColumns,
+  to: ResultLinks,
+): Fact[] {
   return [
-    { label: "ניצחונות", value: formatNumber(record.wins) },
-    ...(hasDraw ? [{ label: "תיקו", value: formatNumber(record.draws) }] : []),
-    { label: "הפסדים", value: formatNumber(record.losses) },
+    { label: "ניצחונות", value: formatNumber(record.wins), href: to.wins },
+    ...(hasDraw ? [{ label: "תיקו", value: formatNumber(record.draws), href: to.draws }] : []),
+    { label: "הפסדים", value: formatNumber(record.losses), href: to.losses },
     {
       label: scoredLabel,
       value: `${formatNumber(record.scored)}:${formatNumber(record.conceded)}`,
@@ -123,6 +129,7 @@ export function recordView(
     memoryLabels,
     leadersPrefix,
     leaderListAddress,
+    search,
   }: {
     sport: Sport;
     key: string;
@@ -132,6 +139,8 @@ export function recordView(
     leadersPrefix: string;
     /** Where the browser asks for everyone of a list the page sends only the first rows of (T97). */
     leaderListAddress: (kind: LeaderKindName, stat: LeaderStatName) => string;
+    /** What the game search is asked for to find this view's games; null: it cannot be. */
+    search: GamesAddress | null;
   },
 ): RecordViewModel {
   const card = (id: string, title: string, game: GameSummary | null): MemoryCard[] =>
@@ -141,7 +150,7 @@ export function recordView(
     key,
     count: view.record.games,
     word: gamesWord(view.record.games),
-    facts: facts(view.record, columns),
+    facts: facts(view.record, columns, resultLinks(view.record, search)),
     competitions: view.competitions.map((row) => ({
       key: competitionKey(row.id),
       label: row.name,

@@ -45,6 +45,7 @@ import {
 } from "../labels";
 import { playerNotes } from "../notes/placeholder";
 import { photoOf } from "../player/photos";
+import { resultLinks } from "../result-links";
 import { links } from "../routes";
 import { type BestGamesModel, bestGamesModel } from "./best-games";
 import { coachColumns, recordCell, TEAM_COUNT } from "./columns";
@@ -102,13 +103,16 @@ function stripOf(page: CoachPage, titles: number): Stat[] {
     ];
   }
   const wins = winsStat(record.wins, record.games);
-  const known = (label: string, count: number): Stat => ({
+  const to = resultLinks(record, { sport, coach: String(page.person.id) });
+  const known = (label: string, count: number, href: string | null): Stat => ({
     label,
+    href,
     value: recordCell(total, () => formatNumber(count)),
   });
   return [
     {
       label: wins.label,
+      href: to.wins,
       value: {
         ...recordCell(
           total,
@@ -117,8 +121,8 @@ function stripOf(page: CoachPage, titles: number): Stat[] {
         ltr: true,
       },
     },
-    ...(sport === "football" ? [known(STRIP_LABEL.draws, record.draws)] : []),
-    known(STRIP_LABEL.losses, record.losses),
+    ...(sport === "football" ? [known(STRIP_LABEL.draws, record.draws, to.draws)] : []),
+    known(STRIP_LABEL.losses, record.losses, to.losses),
     forAgainst,
     titlesStat,
   ];

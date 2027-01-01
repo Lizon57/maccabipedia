@@ -26,6 +26,10 @@ describe("the venue page's model", () => {
     expect(labels(8, 867).at(-1)).toBe("משחקי בית");
   });
 
+  it("opens the place's wins in the search", () => {
+    expect(venueModel(venuePage(8)).facts[0]?.href).toBe("/games?venue=55&result=win#results");
+  });
+
   it("has one fact for one game, its result and score", () => {
     const model = venueModel(venuePage(1, { home_games: 1 }));
     expect(model.single).toBe(true);

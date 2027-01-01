@@ -53,6 +53,7 @@ export function venueModel(page: VenuePage): VenueModel {
     memoryLabels: VENUE_MEMORY_LABEL,
     leadersPrefix: "venue-leaders",
     leaderListAddress: (kind, stat) => `/api/sports/${sport}/venues/${id}/leaders/${kind}/${stat}`,
+    search: { sport, venue: String(id) },
   });
   const games = page.games.map((game) => gameRow(game, sport));
   const single = count === 1;

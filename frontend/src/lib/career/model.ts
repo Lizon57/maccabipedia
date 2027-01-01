@@ -12,8 +12,9 @@ import type { Cell, ColumnHead } from "./columns";
 import type { MomentsModel } from "./moments";
 import type { OtherCareerModel } from "./other";
 
-/** A fact of the strip or the details; one with a null value is not known, and does not show. */
-export type Stat = { label: string; value: Cell | null };
+/** A fact of the strip or the details; one with a null value is not known, and does not show.
+ * `href`: the games the value counts. */
+export type Stat = { label: string; value: Cell | null; href?: string | null };
 export type Detail = { label: string; value: string };
 
 export type SubRow = { key: string; label: string; cells: Cell[] };
