@@ -1,0 +1,83 @@
+/* The card to the other page of one who played and coached (T171): a white card with the yellow strip
+   of a section's bar at its start; the games there, what he did, and the way in. */
+.card {
+  composes: card frame from "../press.module.css";
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  overflow: clip;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  text-decoration: none;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 5px;
+  background: var(--color-bg-accent);
+}
+
+.games {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--color-fg-brand);
+  font-size: var(--text-small);
+  font-weight: var(--weight-strong);
+}
+
+.number {
+  font-size: var(--text-number-s);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-bold);
+  line-height: var(--line-tight);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.title {
+  color: var(--color-fg-strong);
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
+  line-height: var(--line-tight);
+}
+
+.facts {
+  color: var(--color-fg-secondary);
+  font-size: var(--text-body);
+}
+
+.fact {
+  white-space: nowrap;
+}
+
+.go {
+  display: flex;
+  gap: var(--space-2);
+  color: var(--color-fg-brand);
+  font-size: var(--text-body);
+  font-weight: var(--weight-strong);
+}
+
+/* A phone keeps the arrow. */
+.go-word {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .go-word {
+    display: inline;
+  }
+}

@@ -338,6 +338,17 @@ export function appearancesWord(count: number): string {
   return count === 1 ? "הופעה" : "הופעות";
 }
 
+/** After the name, on the card to the other page of one who played and coached (T171). */
+export function otherCareerText(other: "coach" | "player", now: boolean): string {
+  if (other === "coach") return now ? "גם מאמן את מכבי" : "גם אימן את מכבי";
+  return now ? "גם משחק במכבי" : "גם שיחק במכבי";
+}
+/** "5 תקופות": three and more, on the same card. */
+export function spellsText(count: number): string {
+  return `${formatNumber(count)} תקופות`;
+}
+export const OTHER_PAGE_LABEL = { coach: "לעמוד המאמן", player: "לעמוד השחקן" } as const;
+
 export const DETAILS_TITLE = "פרטים";
 export const DETAIL_LABEL = {
   position: "עמדה",

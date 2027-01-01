@@ -18,7 +18,7 @@ from maccabipedia.api.store.store import Store
 from maccabipedia.domain.appearances import TeamGame
 from maccabipedia.domain.enums import Awarded, Sport
 from maccabipedia.domain.models import Game
-from tests.sample import FRIENDLY_COACH, ONE_GAME_COACH
+from tests.sample import FRIENDLY_COACH, ONE_GAME_COACH, SECOND_COACH
 
 REPLACED = "יעקב גרונדמן"
 CURRENT = "פטריק ואן לוון"
@@ -49,6 +49,20 @@ def test_every_coachs_seasons_kinds_and_games_add_up(sample_store: Store, sport:
         assert games == sum(kind.total.record.games for kind in page.kinds)
         assert games == len(coach.build_games(rows).games)
         assert page.games == coach.build_games(rows).games[:10]
+
+
+def test_one_who_played_and_coached_says_each_page_on_the_other(sample_store: Store) -> None:
+    person = _id(sample_store, Sport.FOOTBALL, SECOND_COACH)
+    page, played = sample_store.coach(person), sample_store.player(person)
+    assert page is not None and played is not None
+    # As a player 8254 and 8273, both of 1976/77; as a coach 8958 and 8963, of 1993/94.
+    assert page.as_player is not None and played.as_coach is not None
+    assert page.as_player.games == played.total.games == 2
+    assert played.as_coach.games == page.total.record.games == 2
+    assert page.as_player.titles == sum(len(group.seasons) for group in played.titles) > 0
+    assert [(p.first_game.year, p.last_game.year) for p in page.as_player.periods] == [(1976, 1977)]
+    assert [(p.first_game.year, p.current) for p in played.as_coach.periods] == [(1994, False)]
+    assert _page(sample_store, Sport.FOOTBALL, REPLACED).as_player is None
 
 
 def test_a_coach_of_friendlies_only_has_no_page(sample_store: Store) -> None:

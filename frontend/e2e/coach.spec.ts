@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { coachPath, gamePath, paths, SAMPLE } from "./sample";
+import { coachPath, gamePath, paths, playerPath, SAMPLE } from "./sample";
 import { DESKTOP, open, PHONE } from "./sound";
 
 // The coach page on the sample (T135): יעקב גרונדמן led 9 games, אברהם גרנט 2 (1993/94), one coach a
@@ -75,6 +75,14 @@ test("the current coach on the players page leads to his page, a finger's height
   expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   await link.click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("פטריק ואן לוון");
+});
+
+test("one who played and coached: a card on each page leads to the other", async ({ page }) => {
+  await open(page, await playerPath("football", 8254, "שוער"));
+  await page.getByRole("link", { name: /שוער גם אימן את מכבי/ }).click();
+  await expect(page).toHaveURL(/\/coaches\/\d+$/);
+  await page.getByRole("link", { name: /שוער גם שיחק במכבי/ }).click();
+  await expect(page).toHaveURL(/\/players\/\d+$/);
 });
 
 test("a player who never coached, an unknown ID and a malformed one are 404", async ({ page }) => {

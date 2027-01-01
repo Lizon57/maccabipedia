@@ -202,6 +202,20 @@ class PlayerMoment(Model):
     )
 
 
+class CareerSpan(Model):
+    first_game: date
+    last_game: date
+    current: bool
+
+
+class CareerSummary(Model):
+    """The other page of one who played and coached (T171), in short: that page's own numbers."""
+
+    games: int
+    titles: int
+    periods: list[CareerSpan] = Field(description="Oldest first.")
+
+
 class PlayerPage(Model):
     sport: Sport
     person: PersonRef
@@ -238,6 +252,7 @@ class PlayerPage(Model):
         "player's (the song could be the other's)."
     )
     album: PlayerAlbumCounts
+    as_coach: CareerSummary | None = Field(description="Set when he has a coach page too.")
     moments: list[PlayerMoment] = Field(
         description="Up to four of his games, one for each high point, by date: as many as "
         "his games when he has under four."

@@ -727,6 +727,36 @@ export interface components {
              */
             extra_time: boolean | null;
         };
+        /** CareerSpan */
+        CareerSpan: {
+            /**
+             * First Game
+             * Format: date
+             */
+            first_game: string;
+            /**
+             * Last Game
+             * Format: date
+             */
+            last_game: string;
+            /** Current */
+            current: boolean;
+        };
+        /**
+         * CareerSummary
+         * @description The other page of one who played and coached (T171), in short: that page's own numbers.
+         */
+        CareerSummary: {
+            /** Games */
+            games: number;
+            /** Titles */
+            titles: number;
+            /**
+             * Periods
+             * @description Oldest first.
+             */
+            periods: components["schemas"]["CareerSpan"][];
+        };
         /**
          * CareerTotals
          * @description What a row of the career table says. The sport's own part is set, the other two are null.
@@ -892,6 +922,8 @@ export interface components {
             opponent_count: number;
             song: components["schemas"]["PlayerSong"] | null;
             album: components["schemas"]["PlayerAlbumCounts"];
+            /** @description Set when he has a player page too. */
+            as_player: components["schemas"]["CareerSummary"] | null;
             /**
              * Moments
              * @description By date; empty under 6 games.
@@ -2185,6 +2217,8 @@ export interface components {
             /** @description His song; null when there is none, or when his name is also another player's (the song could be the other's). */
             song: components["schemas"]["PlayerSong"] | null;
             album: components["schemas"]["PlayerAlbumCounts"];
+            /** @description Set when he has a coach page too. */
+            as_coach: components["schemas"]["CareerSummary"] | null;
             /**
              * Moments
              * @description Up to four of his games, one for each high point, by date: as many as his games when he has under four.
@@ -4499,4 +4533,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "cd6433bd3f475d1373473a04153070adcfe16aa6278abaf6036b335e2eea75d3";
+export const OPENAPI_SHA256 = "9c9501e90f6521342cc3c438fa0b6b10eb5fdf46bcdc44b2063b195bdfb1e10e";

@@ -11,12 +11,14 @@ import { CareerSection } from "./career-section";
 import styles from "./career-view.module.css";
 import { DetailsPanel } from "./details-panel";
 import { MomentsSection } from "./moments-section";
+import { OtherCareerCard } from "./other-career-card";
 import { TitlesCard } from "./titles-card";
 
 const DETAILS_ID = "details-heading";
 const PHONE_TITLES_ID = "titles-heading";
 
-/** A whole career's page under the header: the hero, then (on phones) the details and the titles
+/** A whole career's page under the header: the hero, the card to his other page for one who
+ * played and coached, then (on phones) the details and the titles
  * as cards, then the song and album tiles when there are any, the high points, the career section
  * (unless `career` is false) and what the page adds after it (`children`). From 48rem the details live in the hero and the
  * titles in the career section, so the phone cards are hidden. */
@@ -39,6 +41,7 @@ export function CareerView({
       <NotesFrame notes={notes}>
         <PageColumn>
           <PageSections className={styles.sections}>
+            {model.other !== null && <OtherCareerCard model={model.other} />}
             <section className={styles["details-card"]} aria-labelledby={DETAILS_ID}>
               <h2 id={DETAILS_ID} className={styles["details-title"]}>
                 {DETAILS_TITLE}

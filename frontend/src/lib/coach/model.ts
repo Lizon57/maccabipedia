@@ -5,6 +5,7 @@ import type { CoachPage, CoachTotals } from "../api/types";
 import { albumModel } from "../career/album";
 import { cellsOf } from "../career/columns";
 import type { CareerModel, Stat } from "../career/model";
+import { otherCareerModel } from "../career/other";
 import {
   birthText,
   detailsFrom,
@@ -155,6 +156,7 @@ export function coachModel(page: CoachPage, today: string): CoachModel {
   return {
     pageTitle: `${page.person.name} · ${COACH_TITLE_WORD} ${sportLabel}`,
     photo: photoOf(page.person.id),
+    other: otherCareerModel(page.person, "player", page.as_player),
     album: albumModel(page, coachSongLabel),
     moments: coachMomentsModel(page),
     pageNotes: playerNotes([]),

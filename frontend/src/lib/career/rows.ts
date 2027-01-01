@@ -45,6 +45,9 @@ export type PeriodIn<T> = {
   seasons: SeasonIn<T>[];
 };
 
+/** When a period was, all its text needs. */
+export type SpanIn = Pick<PeriodIn<unknown>, "first_game" | "last_game" | "current">;
+
 const WRITTEN_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const YEAR_ONLY = /^\d{4}$/;
 
@@ -75,19 +78,19 @@ export function detailsFrom(candidates: readonly [string, string | null][]): Det
 }
 
 /** "ספטמבר 1996 – מאי 2011", or "... – היום" for one still at Maccabi. */
-function spanText(period: PeriodIn<unknown>): string {
+function spanText(period: SpanIn): string {
   return period.current
     ? `${monthSpan(period.first_game, period.first_game)} – ${PERIOD_UNTIL_NOW}`
     : monthSpan(period.first_game, period.last_game);
 }
 
 /** "10.2009 – 04.2013": numeric months, so three pills fit a line. */
-function pillText(period: PeriodIn<unknown>): { text: string; ltr: boolean } {
+function pillText(period: SpanIn): { text: string; ltr: boolean } {
   const end = period.current ? PERIOD_UNTIL_NOW : monthYear(period.last_game);
   return { text: `${monthYear(period.first_game)} – ${end}`, ltr: !period.current };
 }
 
-export function periodsOf(periods: readonly PeriodIn<unknown>[]): CareerModel["periods"] {
+export function periodsOf(periods: readonly SpanIn[]): CareerModel["periods"] {
   if (periods.length === 1 && periods[0] !== undefined) {
     return {
       label: AT_MACCABI,
@@ -99,7 +102,7 @@ export function periodsOf(periods: readonly PeriodIn<unknown>[]): CareerModel["p
 }
 
 /** "2022–2025": the years of the first and last game ("2015" for one year). */
-function yearsText(period: PeriodIn<unknown>): { text: string; ltr: boolean } {
+export function yearsText(period: SpanIn): { text: string; ltr: boolean } {
   const first = period.first_game.slice(0, 4);
   const last = period.last_game.slice(0, 4);
   if (period.current) return { text: `${first} – ${PERIOD_UNTIL_NOW}`, ltr: false };

@@ -10,6 +10,7 @@ import type { PlayerPhoto } from "../player/photo";
 import type { AlbumModel } from "./album";
 import type { Cell, ColumnHead } from "./columns";
 import type { MomentsModel } from "./moments";
+import type { OtherCareerModel } from "./other";
 
 /** A fact of the strip or the details; one with a null value is not known, and does not show. */
 export type Stat = { label: string; value: Cell | null };
@@ -62,6 +63,8 @@ export type CareerModel = {
   pageTitle: string;
   /** null when we hold no photo of the person. */
   photo: PlayerPhoto | null;
+  /** The card to his other page, for one who played and coached (T171); null for the rest. */
+  other: OtherCareerModel | null;
   /** The song and album tiles (T51); null when there are none. */
   album: AlbumModel | null;
   /** The high points (T92); null when there is none. */

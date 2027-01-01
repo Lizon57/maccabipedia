@@ -95,6 +95,7 @@ export function striker(over: Over<PlayerPage> = {}): PlayerPage {
     person: { id: 7, name: "שחקן לדוגמה", placeholder: false, has_page: true },
     foreign_name: "Example Player",
     position: "attacker",
+    as_coach: null,
     birth_date: "1987-07-25",
     death_date: null,
     birth_city: "ראשון לציון",

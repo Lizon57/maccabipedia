@@ -582,6 +582,17 @@ def test_every_coach_adds_up_in_every_view(walk: Walk) -> None:
         assert page.person.has_page and (count >= 6 or not page.moments), where
 
 
+def test_who_played_and_coached_says_it_on_both_pages(walk: Walk) -> None:
+    listed = walk.store.pages()
+    both = set(listed.players) & set(listed.coaches)
+    assert both
+    for player in walk.players:
+        assert (player.as_coach is not None) == (player.person.id in both), player.person.name
+    for person in listed.coaches:
+        page = walk.store.coach(person)
+        assert page is not None and (page.as_player is not None) == (person in both)
+
+
 def test_every_coach_that_links_has_a_page(walk: Walk) -> None:
     listed = set(walk.store.pages().coaches)
     for sport, games in walk.details.items():

@@ -11,6 +11,7 @@ A head coach's official games in one branch: "basically like players" (owner). I
 | 6 and more | Titles, album, אירועים בולטים, career, משחקי שיא (basketball), כל המשחקים |
 
 - **Hero:** the yellow box is games coached, with a photo when we hold one. Strip: ניצחונות (%), תיקו (football only), הפסדים, שערים / נקודות / מערכות for:against, תארים. Details: תפקיד (מאמן ראשי), birth and death dates, birth place, periods; a missing one has no line.
+- **One who also played (T171, 27 people):** two pages, each opening with a card that leads to the other (owner, 2027-01-01, from four mockups; not the wiki's one page with two tabs). It says that page's own games, periods and titles, never summed: a season as both would count twice (אורי חבר, 2 titles). Three periods and more are their number and years; the present tense for one still there; no titles, no word of them.
 - **The breadcrumb's "מאמנים" is grey** until the list of coaches (T173).
 - **Career:** by season, competition or opponent (15): games, W, D (football), L, win %, for, against, clean sheets (football), then the team totals.
 - **כל המשחקים:** the shared list (`opponent.md`), 10 first, no filters.
@@ -42,7 +43,7 @@ Basketball, 6 games or more: the game with the most points for and against, assi
 
 ## Data rules and traps
 
-- **Who has a page:** a head coach of an official game under a real name: 57 football, 26 basketball, 18 volleyball (2026-12-31). Friendlies only is a 404. A player who coached has the same ID on `/players` and here, and the two pages do not link yet (T171).
+- **Who has a page:** a head coach of an official game under a real name: 57 football, 26 basketball, 18 volleyball (2026-12-31). Friendlies only is a 404. A player who coached has the same ID on `/players` and here.
 - **No known coach** in 60 football, 526 basketball and 157 volleyball games: never guessed.
 - **Periods:** a season counts as missed when the branch has known coaches in it and none of the games is his. Leaving and returning within a season does not split.
 - **Current:** he coached the branch's latest official game with a known coach. Not the player's rule: a replaced coach has no known season after his last.

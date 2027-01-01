@@ -17,6 +17,7 @@ from maccabipedia.api.parts.player_song import player_song
 from maccabipedia.api.schemas.common import TeamRef
 from maccabipedia.api.schemas.player import (
     BasketballTotals,
+    CareerSummary,
     CareerTotals,
     CompetitionTotals,
     FootballTotals,
@@ -83,10 +84,10 @@ class PlayerRows:
     album: PlayerAlbum | None  # his sticker and photo numbers; none when the wiki has neither
 
 
-def build_page(rows: PlayerRows) -> PlayerPage:
-    """The player's page."""
+def build_page(rows: PlayerRows, as_coach: CareerSummary | None = None) -> PlayerPage:
+    """The player's page. ``as_coach``: his coach page in short, when he has one."""
     appeared = player_appearances(rows.person.id, rows.official_games, rows.facts.found)
-    return build_player(rows, appeared)
+    return build_player(rows, appeared, as_coach)
 
 
 def career_totals(sport: Sport, totals: Totals) -> CareerTotals:
@@ -267,7 +268,11 @@ def player_moments(
     ]
 
 
-def build_player(rows: PlayerRows, official_games: Sequence[tuple[Game, Appearance]]) -> PlayerPage:
+def build_player(
+    rows: PlayerRows,
+    official_games: Sequence[tuple[Game, Appearance]],
+    as_coach: CareerSummary | None = None,
+) -> PlayerPage:
     """The page of one player. ``official_games``: every official game in which he has a Maccabi
     line, with what he did, in date order."""
     sport, refs, person = rows.facts.sport, rows.facts.refs, rows.person
@@ -357,6 +362,7 @@ def build_player(rows: PlayerRows, official_games: Sequence[tuple[Game, Appearan
             stickers=0 if album is None else album.stickers,
             photos=0 if album is None else album.photos,
         ),
+        as_coach=as_coach,
         moments=player_moments(sport, refs, played, marks.position == "goalkeeper"),
     )
 

@@ -17,7 +17,12 @@ from maccabipedia.api.schemas.common import (
     SeasonRef,
     TeamRef,
 )
-from maccabipedia.api.schemas.player import PlayerAlbumCounts, PlayerSong, TitleGroup
+from maccabipedia.api.schemas.player import (
+    CareerSummary,
+    PlayerAlbumCounts,
+    PlayerSong,
+    TitleGroup,
+)
 from maccabipedia.domain.enums import Sport
 
 CoachMomentKind = Literal["debut", "title", "biggest_win", "first_win", "last"]
@@ -131,6 +136,7 @@ class CoachPage(Model):
     opponent_count: int = Field(description="All his opponents.")
     song: PlayerSong | None
     album: PlayerAlbumCounts
+    as_player: CareerSummary | None = Field(description="Set when he has a player page too.")
     moments: list[CoachMoment] = Field(description="By date; empty under 6 games.")
     best_games: list[BestGame] = Field(
         description="Basketball, 6 games or more; no stat recorded in under half of them."

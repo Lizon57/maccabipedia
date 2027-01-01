@@ -2433,6 +2433,61 @@
         ],
         "title": "Boxscore"
       },
+      "CareerSpan": {
+        "properties": {
+          "first_game": {
+            "type": "string",
+            "format": "date",
+            "title": "First Game"
+          },
+          "last_game": {
+            "type": "string",
+            "format": "date",
+            "title": "Last Game"
+          },
+          "current": {
+            "type": "boolean",
+            "title": "Current"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "first_game",
+          "last_game",
+          "current"
+        ],
+        "title": "CareerSpan"
+      },
+      "CareerSummary": {
+        "properties": {
+          "games": {
+            "type": "integer",
+            "title": "Games"
+          },
+          "titles": {
+            "type": "integer",
+            "title": "Titles"
+          },
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/CareerSpan"
+            },
+            "type": "array",
+            "title": "Periods",
+            "description": "Oldest first."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "games",
+          "titles",
+          "periods"
+        ],
+        "title": "CareerSummary",
+        "description": "The other page of one who played and coached (T171), in short: that page's own numbers."
+      },
       "CareerTotals": {
         "properties": {
           "games": {
@@ -2869,6 +2924,17 @@
           "album": {
             "$ref": "#/components/schemas/PlayerAlbumCounts"
           },
+          "as_player": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CareerSummary"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when he has a player page too."
+          },
           "moments": {
             "items": {
               "$ref": "#/components/schemas/CoachMoment"
@@ -2911,6 +2977,7 @@
           "opponent_count",
           "song",
           "album",
+          "as_player",
           "moments",
           "best_games",
           "games"
@@ -6043,6 +6110,17 @@
           "album": {
             "$ref": "#/components/schemas/PlayerAlbumCounts"
           },
+          "as_coach": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CareerSummary"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when he has a coach page too."
+          },
           "moments": {
             "items": {
               "$ref": "#/components/schemas/PlayerMoment"
@@ -6078,6 +6156,7 @@
           "opponent_count",
           "song",
           "album",
+          "as_coach",
           "moments"
         ],
         "title": "PlayerPage"

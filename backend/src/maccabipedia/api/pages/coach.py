@@ -28,7 +28,7 @@ from maccabipedia.api.schemas.coach import (
     TeamSum,
 )
 from maccabipedia.api.schemas.common import GameList, TeamRef
-from maccabipedia.api.schemas.player import PlayerAlbumCounts, TitleGroup
+from maccabipedia.api.schemas.player import CareerSummary, PlayerAlbumCounts, TitleGroup
 from maccabipedia.domain import career, moments, rules, shelf
 from maccabipedia.domain.appearances import TeamGame, team_game
 from maccabipedia.domain.enums import CompetitionKind, Sport
@@ -244,8 +244,8 @@ def _best_games(rows: CoachRows, totals: _Totals) -> list[BestGame]:
     return found
 
 
-def build_page(rows: CoachRows) -> CoachPage:
-    """The page of one head coach."""
+def build_page(rows: CoachRows, as_player: CareerSummary | None = None) -> CoachPage:
+    """The page of one head coach. ``as_player``: his player page in short, when he has one."""
     sport, refs = rows.facts.sport, rows.facts.refs
     totals = _Totals(rows)
     by_season: dict[str, list[Game]] = defaultdict(list)
@@ -282,6 +282,7 @@ def build_page(rows: CoachRows) -> CoachPage:
             stickers=0 if album is None else album.stickers,
             photos=0 if album is None else album.photos,
         ),
+        as_player=as_player,
         moments=[
             CoachMoment(
                 game=assemble.game_summary(stop.game, sport, refs),

@@ -17,6 +17,8 @@ from maccabipedia.api.pages import (
     venue,
 )
 from maccabipedia.api.pages.coach import CoachRows
+from maccabipedia.api.pages.player import PlayerRows
+from maccabipedia.api.parts.career_summary import career_summary
 from maccabipedia.api.parts.facts import SportFacts
 from maccabipedia.api.schemas.coach import CoachPage
 from maccabipedia.api.schemas.common import GameList
@@ -148,16 +150,34 @@ class Store:
 
     def player(self, player_id: int) -> PlayerPage | None:
         """A person with a page in two sports is shown in the last of them in `Sport` order."""
+        rows = self._player_rows(player_id)
+        if rows is None:
+            return None
+        coached = self._coach_rows(player_id)
+        if coached is None:
+            return player.build_page(rows)
+        page = coach.build_page(coached)
+        return player.build_page(
+            rows, career_summary(page.total.record.games, page.titles, page.periods)
+        )
+
+    def _player_rows(self, player_id: int) -> PlayerRows | None:
         for sport in reversed(Sport):
             rows = self.model.player_rows(sport, player_id)
             if rows is not None:
-                return player.build_page(rows)
+                return rows
         return None
 
     def coach(self, person_id: int) -> CoachPage | None:
         """A person who led two sports is shown in the last of them in `Sport` order."""
         rows = self._coach_rows(person_id)
-        return None if rows is None else coach.build_page(rows)
+        if rows is None:
+            return None
+        played = self._player_rows(person_id)
+        if played is None:
+            return coach.build_page(rows)
+        page = player.build_page(played)
+        return coach.build_page(rows, career_summary(page.total.games, page.titles, page.periods))
 
     def coach_games(self, person_id: int) -> GameList | None:
         rows = self._coach_rows(person_id)
