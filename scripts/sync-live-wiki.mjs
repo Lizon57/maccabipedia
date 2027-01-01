@@ -1,5 +1,5 @@
-// Brings what changed on the live wiki (T141): player photos, squad photos, and the pictures of tickets
-// and season cards (T181). The wiki is only read; no picture is written to the disk.
+// Brings what changed on the live wiki (T141): player photos, squad photos, and the pictures of
+// tickets, season cards (T181) and posters (T193). The wiki is only read; no picture is written to the disk.
 //
 //   pnpm sync-wiki check                          what is new, changed, gone, or waits for a choice,
 //                                                 and the code of that plan

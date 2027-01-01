@@ -95,7 +95,10 @@ class Store:
         return search.build_choices(self.model.search_index(sport), name, query)
 
     def tickets(self, sport: Sport) -> TicketList:
-        return tickets.build_tickets(self.model.ticket_rows(sport))
+        return tickets.build_tickets(self.model.ticket_rows(sport), tickets.TICKET_KINDS)
+
+    def posters(self, sport: Sport) -> TicketList:
+        return tickets.build_tickets(self.model.ticket_rows(sport), tickets.POSTER_KINDS)
 
     def opponents(self, sport: Sport) -> OpponentList:
         return opponent.build_list(self.model.facts(sport), self.model.sport_opponents(sport))

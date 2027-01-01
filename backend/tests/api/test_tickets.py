@@ -38,6 +38,16 @@ def test_a_ticket_with_no_game_one_of_two_games_and_a_card_of_two_seasons(
     )
 
 
+def test_the_posters_are_a_list_of_their_own(sample_store: Store) -> None:
+    found = sample_store.posters(Sport.FOOTBALL)
+    # 01-08-2021 and 20-09-1993 have no game: their file's date. 13-11-1976 and 18-09-1976 (game
+    # 8254, whose day stands for the file's 20-08-1976). The poster of 1930 is in no season: not
+    # held.
+    assert [item.wiki_page_id for item in found.items] == [92032, 92035, 92034, 20746]
+    assert {item.kind for item in found.items} == {"poster"}
+    assert [len(item.games) for item in found.items] == [0, 0, 0, 1]
+
+
 def test_a_friendly_is_in_no_group_and_an_official_game_in_its_own(sample_store: Store) -> None:
     items = by_page(sample_store.tickets(Sport.FOOTBALL))
     assert items[92005].games[0].group is None  # the friendly of 10-07-2021

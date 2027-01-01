@@ -109,9 +109,11 @@ export function Banner({ slides, crumbs, label, drawings = {} }: Props) {
               {/* No heading: the page's `<h1>` comes first in the list of headings. */}
               <p className={styles.title}>{slide.title}</p>
               <p className={styles.text}>{slide.text}</p>
-              <SiteLink href={slide.href} className={pill("accent")}>
-                {slide.button}
-              </SiteLink>
+              {slide.button !== null && (
+                <SiteLink href={slide.href} className={pill("accent")}>
+                  {slide.button}
+                </SiteLink>
+              )}
             </div>
           );
           return (

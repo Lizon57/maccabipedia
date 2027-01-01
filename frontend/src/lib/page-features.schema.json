@@ -11,6 +11,7 @@
     "cabinet",
     "songs",
     "tickets",
+    "posters",
     "opponents",
     "venues",
     "competitions"
@@ -38,6 +39,9 @@
       "$ref": "#/definitions/songs-portal"
     },
     "tickets": {
+      "$ref": "#/definitions/page-with-contents"
+    },
+    "posters": {
       "$ref": "#/definitions/page-with-contents"
     },
     "opponents": {

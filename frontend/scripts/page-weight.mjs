@@ -18,6 +18,7 @@ export const CAP_KB = {
   gamesSearch: 200,
   songs: 195,
   tickets: 195,
+  posters: 195,
   seasons: 185,
   opponents: 195,
   venues: 195,

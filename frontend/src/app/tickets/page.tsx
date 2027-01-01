@@ -2,15 +2,16 @@ import type { Metadata } from "next";
 import { TicketsView } from "@/components/tickets/tickets-view";
 import { getTickets } from "@/lib/api/client";
 import { collectiblePicture } from "@/lib/collectibles/picture";
-import { TICKETS_TITLE } from "@/lib/labels";
 import { parseFilters } from "@/lib/tickets/filters";
 import { ticketsModel } from "@/lib/tickets/model";
-import { TICKETS_DESCRIPTION } from "@/lib/tickets/words";
+import { PORTALS } from "@/lib/tickets/portals";
 
-export const metadata: Metadata = { title: TICKETS_TITLE, description: TICKETS_DESCRIPTION };
+const { title, description, kinds } = PORTALS.tickets;
+
+export const metadata: Metadata = { title, description };
 
 export default async function TicketsRoute(props: PageProps<"/tickets">) {
-  const filters = parseFilters(await props.searchParams);
+  const filters = parseFilters(await props.searchParams, kinds);
   // All three: the branch chips count every branch.
   const lists = await Promise.all([
     getTickets("football"),

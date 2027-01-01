@@ -4,9 +4,9 @@
 
 - **Priority:** 1 = next, agreed by the tech lead and product manager. **Owner:** product or tech. **Need:** must / should / nice. **Effort:** S (a day) / M (a few days) / L (a week+).
 - **Parked:** `roadmap-parked.md`, in order; the first return at the next refill.
-- **Health review** every 10 finished tasks (the owner, 2026-12-30). Finished since the last: **5 of 10**. At the next: the minutes a pick again (T178: 60 before, the aim is 48). Last: with T182, 2027-01-01 (its findings: T188, T189, T190 and the notes of T136; the lines of `tasks/slowed.md` it read are moved to `tasks/done/`). The whole-repo review of 2026-12-28: `docs/reviews/2026-12-28/` (not in git).
+- **Health review** every 10 finished tasks (the owner, 2026-12-30). Finished since the last: **6 of 10**. At the next: the minutes a pick again (T178: 60 before, the aim is 48). Last: with T182, 2027-01-01 (its findings: T188, T189, T190 and the notes of T136; the lines of `tasks/slowed.md` it read are moved to `tasks/done/`). The whole-repo review of 2026-12-28: `docs/reviews/2026-12-28/` (not in git).
   - Left open and dropped, to revisit: `roadmap/dropped.md`; the owner's no: `roadmap/declined.md`.
-- **Wide review** every 25 finished tasks (about 2 days), one of ten subjects (`wide-review` skill, T153). Finished since the last: **5 of 25** (T188, T191, T54, T183, T186). Done this round: 1 (speed, 2027-01-01), 2 (header and menu, 2026-12-30; one picked: T154), 3 (how we work, 2026-12-31, asked for by the owner; all picked: T167). Next: 4, a reader's questions.
+- **Wide review** every 25 finished tasks (about 2 days), one of ten subjects (`wide-review` skill, T153). Finished since the last: **6 of 25** (T188, T191, T54, T183, T186, T193). Done this round: 1 (speed, 2027-01-01), 2 (header and menu, 2026-12-30; one picked: T154), 3 (how we work, 2026-12-31, asked for by the owner; all picked: T167). Next: 4, a reader's questions.
 - **Open owner decisions:** O3, is the API public (if not, let through only the paths our pages ask for: today the full leaders lists, opponents' and players'); with T67.
 
 ## Open
@@ -18,7 +18,7 @@
 | 3 | T144 | **Which filters each list has (אילו סינונים מופיעים).** Agree with the owner which filters and orders appear, per page and branch, as T45 does for the info bar; then build. Starts with the opponents; not the game search (T165). | product | should | S | open |
 | 4 | T163 | **Review the game search's banner (באנר חיפוש המשחקים).** Its slides teach the search, unlike the other portals' photos: go over the words, the pictures and the example searches with the owner (2026-12-30). | product | should | S | open |
 | 5 | T120 | **Wide tables on phones (טבלאות רחבות בנייד).** Decide with the owner, table by table, what a phone shows and what it drops, so a reader scrolls sideways less. | product | should | M | open |
-| 6 | T89 | **Collectibles on the game page (פריטי אספנות בעמוד המשחק).** T182 shows the ticket; with T187 its block shows the posters, programmes and scarves too, and this one goes (the owner, 2027-01-01). | product | should | S | open |
+| 6 | T89 | **Collectibles on the game page (פריטי אספנות בעמוד המשחק).** The block shows the ticket (T182) and the poster (T193); with T187 the programmes and scarves too, and this one goes (the owner, 2027-01-01). | product | should | S | open |
 | 7 | T40 | **Media icons on the match cards (אייקוני מדיה).** An icon for each kind of item we hold (posters, tickets, programmes, scarves); the owner first confirms version 1 without links, at T89's questions. | product | should | M | open |
 | 8 | T105 | **Real footnotes (הערות מהוויקי).** The wiki's own `<ref>`s in place of the sample notes on season, player and game pages. First: count them; with few, removing the samples may be the task. | product | should | M | open |
 | 9 | T28 | **People: names, renames and the cross-sport merge.** Several names join by wiki page, a person in two sports gets one ID (D36). | tech | should | S | open |
@@ -30,7 +30,6 @@
 
 | ID | Task | Done on |
 |---|---|---|
-| T171 | One who played and coached: a card on each of the two pages leads to the other, with games, years and titles | 2027-01-01 |
 | T71 | Wins, draws and losses in the top strip of five kinds of page open exactly those games in the game search | 2027-01-01 |
 | T180 | The 37 season cards in our data, several a season possible; the date of the two tickets with no game | 2027-01-01 |
 | T181 | The pictures of all tickets and season cards in our storage, 500 KB at most, each with a small copy; part of `/sync-live-wiki` | 2027-01-01 |
@@ -40,5 +39,6 @@
 | T54 | Richer tiles in two looks, each portal's set in the settings file: a white scoreboard for opponents, venues and competitions, posters for songs | 2027-01-01 |
 | T183 | The tickets portal: every ticket and season card of the three branches, opened filtered by the season and opponent tiles; poster tiles in two columns (with T184, T185) | 2027-01-01 |
 | T186 | Our own picture viewer: a press on a ticket opens it over the page, with zoom, swipe and the next one; on the game page and in the tickets portal | 2027-01-01 |
+| T193 | The posters portal: all 314 posters with the tickets' filters, tiles and viewer, one code for both; their pictures in our storage, and on their games' pages | 2027-01-01 |
 
 Earlier tasks: git history; each decision row names its task.

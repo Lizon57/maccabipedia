@@ -30,7 +30,7 @@ One request per page (D65). `<sport>` below stands for `/api/sports/{sport}`.
 | `/api/coaches/{person_id}` | Coach page; `/games` on a press |
 | `<sport>/venues`, `…/competitions` | Venues portal, competitions list (`pages/venues.md`, `competitions.md`) |
 | `<sport>/players` | Players portal: a small row per player; `/squad`, `/leaders`, `/titles` its tabs and block; `/leaders/{kind}/{stat}` and `/titles/all` whole, on a press |
-| `<sport>/tickets` | Tickets portal, whole (`pages/tickets-portal.md`) |
+| `<sport>/tickets`, `…/posters` | Portals, whole (`pages/tickets-portal.md`) |
 | `/api/songs`, `/api/songs/{song_id}` | Songs portal (no words), song page |
 | `/api/titles` | Titles portal and the three cabinets: one kept answer |
 
@@ -56,7 +56,7 @@ One request per page (D65). `<sport>` below stands for `/api/sports/{sport}`.
 - Every 200 under `/api/` is kept as finished bytes by its address (`answers.py`, 64 MB, least recently used out): a second ask reaches neither route nor store. **Not kept:** health, and the games' addresses (8,729 games and every mix of filters would push out the slow ones).
 - **Kept as long as their data:** the store and its kept answers are one object (`Loaded`), taken once a request and replaced whole.
 - **`ETag`** is a hash of the bytes, not `data_version`: the same data under changed code is another answer. Browsers and a CDN may keep an answer 60 s, then ask with `If-None-Match` (304). Health and every error are `no-store`.
-- `HEAD` answers as `GET` without the body (monitors).
+- `HEAD` answers as `GET` without the body.
 
 ## Request ID and logs (T62, D148)
 

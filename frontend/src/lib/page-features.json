@@ -7,6 +7,7 @@
   "cabinet": { "contents": { "phone": 3, "computer": 3 } },
   "songs": { "contents": { "phone": 3, "computer": 3 }, "tile": "poster" },
   "tickets": { "contents": { "phone": 3, "computer": 3 } },
+  "posters": { "contents": { "phone": 3, "computer": 3 } },
   "opponents": { "tile": "scoreboard" },
   "venues": { "tile": "scoreboard" },
   "competitions": { "tile": "scoreboard" }

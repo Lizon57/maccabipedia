@@ -44,8 +44,8 @@ export const seasonValue = (label: string): string => label.replace("/", "-");
 const CLUB_ID = /^[1-9]\d{0,8}$/;
 
 /** The filters of an address's query. An unknown value is ignored, a repeated one is read as its
- * first; only the model knows the seasons and clubs. */
-export function parseFilters(params: QueryParams): Filters {
+ * first; only the model knows the seasons and clubs. `kinds`: the portal's chips. */
+export function parseFilters(params: QueryParams, kinds: readonly TicketKind[]): Filters {
   const first = (name: string) => firstValue(params, name);
   const opponent = first("opponent");
   return {
@@ -53,7 +53,7 @@ export function parseFilters(params: QueryParams): Filters {
     q: first("q"),
     season: first("season") || null,
     opponent: CLUB_ID.test(opponent) ? opponent : null,
-    kind: readOneOf(KINDS, first("kind")),
+    kind: readOneOf(kinds, first("kind")),
     group: readOneOf(GROUPS, first("group")),
     show: readShown(first("show"), FIRST_SHOWN),
   };

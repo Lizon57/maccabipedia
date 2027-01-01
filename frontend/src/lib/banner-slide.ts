@@ -8,7 +8,8 @@ export type BannerSlide = {
   key: string;
   title: string;
   text: string;
-  button: string;
+  /** Null: there is no list to lead to, and no button is drawn. */
+  button: string | null;
   /** Where the button goes: an address, made by `paths`. */
   href: string;
   /** Null: we have no address of pictures, and the band keeps its ground. */

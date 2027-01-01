@@ -8,8 +8,8 @@
 }
 
 .section + .section {
-  margin-block-start: var(--space-3);
-  padding-block-start: var(--space-3);
+  margin-block-start: var(--space-2);
+  padding-block-start: var(--space-1);
   border-block-start: 2px solid var(--color-border-soft);
 }
 

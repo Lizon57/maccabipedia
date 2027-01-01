@@ -1,7 +1,8 @@
-"""The tickets portal (T183): a sport's items and games -> the `TicketList` answer.
+"""The tickets and posters portals (T183, T193): a sport's items and games -> the `TicketList`
+answer.
 
-Pure (D65, D134). The kinds listed here are the portal's; a count of the items it shows for a season
-or a club equals the number on that page's tile (`parts/collectibles.py` counts the same items).
+Pure (D65, D134). Each portal lists its own kinds; a count of the items it shows for a season or a
+club equals the number on that page's tile (`parts/collectibles.py` counts the same items).
 """
 
 from collections.abc import Mapping, Sequence
@@ -26,12 +27,13 @@ from maccabipedia.domain.season_slug import season_slug
 from maccabipedia.text.hebrew_dates import date_spellings
 from maccabipedia.text.names import search_text
 
-LISTED_KINDS: tuple[ItemKind, ...] = ("ticket", "season_card")
+TICKET_KINDS: tuple[ItemKind, ...] = ("ticket", "season_card")
+POSTER_KINDS: tuple[ItemKind, ...] = ("poster",)
 
 
 @dataclass(frozen=True)
 class TicketRows:
-    """What the portal reads."""
+    """What a portal reads."""
 
     facts: SportFacts
     items: Sequence[Item]  # the sport's, every kind
@@ -104,8 +106,8 @@ def _newest(item: TicketItem) -> tuple[date, int]:
     return day, item.wiki_page_id
 
 
-def build_tickets(rows: TicketRows) -> TicketList:
-    items = [_item(rows, item) for item in rows.items if item.kind in LISTED_KINDS]
+def build_tickets(rows: TicketRows, kinds: Sequence[ItemKind]) -> TicketList:
+    items = [_item(rows, item) for item in rows.items if item.kind in kinds]
     teams = (
         rows.facts.refs.teams[rows.games[game.id].opponent_id]
         for item in items

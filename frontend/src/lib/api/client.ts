@@ -215,6 +215,10 @@ export const getOpponents = (sport: Sport): Promise<OpponentList> =>
 export const getTickets = (sport: Sport): Promise<TicketList> =>
   getAlways(`/api/sports/${encodeURIComponent(sport)}/tickets`);
 
+/** Every game poster of the sport, newest first (T193). */
+export const getPosters = (sport: Sport): Promise<TicketList> =>
+  getAlways(`/api/sports/${encodeURIComponent(sport)}/posters`);
+
 /** Every place of the sport's official games, most games first (T146). */
 export const getVenues = (sport: Sport): Promise<VenueList> =>
   getAlways(`/api/sports/${encodeURIComponent(sport)}/venues`);

@@ -27,8 +27,9 @@ export const LCP_LIMIT_MS = 4000;
 export const PAGES = [
   { type: "home", path: "/", kb: 262, requests: 27 }, // the progress board (T158)
   { type: "gamesSearch", path: "/games?opponent=595", budgetKb: HTML_KB, kb: 289, requests: 33 },
-  { type: "songs", path: "/songs", kb: 279, requests: 30 },
-  { type: "tickets", path: "/tickets", kb: 279, requests: 30 }, // T183: the songs' limits
+  { type: "songs", path: "/songs", kb: 279, requests: 31 }, // T193: the posters page split the styles anew
+  { type: "tickets", path: "/tickets", kb: 279, requests: 31 }, // T183: the songs' limits
+  { type: "posters", path: "/posters", kb: 279, requests: 31 }, // T193: the same
   {
     type: "seasons",
     path: "/seasons?sport=basketball&title=any",
@@ -42,13 +43,13 @@ export const PAGES = [
   { type: "cabinet", path: "/basketball/titles", budgetKb: HTML_KB, kb: 266, requests: 30 }, // the heaviest cabinet: 58 championships
   { type: "song", path: "/songs/3849", kb: 272, requests: 30 }, // the CD cover
   { type: "season", path: "/football/seasons/2025-26", budgetKb: HTML_KB, kb: 309, requests: 39 },
-  { type: "game", path: "/football/games/12217", kb: 282, requests: 34 },
+  { type: "game", path: "/football/games/12217", kb: 282, requests: 35 },
   { type: "opponent", path: "/football/opponents/595", budgetKb: HTML_KB, kb: 302, requests: 33 },
   { type: "season", path: "/basketball/seasons/2011-12", budgetKb: HTML_KB, kb: 312, requests: 39 },
-  { type: "game", path: "/basketball/games/8739", kb: 281, requests: 34 },
+  { type: "game", path: "/basketball/games/8739", kb: 281, requests: 35 },
   { type: "opponent", path: "/basketball/opponents/533", budgetKb: HTML_KB, kb: 306, requests: 33 },
   { type: "season", path: "/volleyball/seasons/2022-23", budgetKb: HTML_KB, kb: 302, requests: 39 },
-  { type: "game", path: "/volleyball/games/5405", kb: 276, requests: 34 }, // the one with a ticket (T188)
+  { type: "game", path: "/volleyball/games/5405", kb: 276, requests: 35 }, // the one with a ticket (T188)
   { type: "opponent", path: "/volleyball/opponents/632", budgetKb: HTML_KB, kb: 300, requests: 33 },
   { type: "venue", path: "/football/venues/679", budgetKb: HTML_KB, kb: 280, requests: 32 },
   { type: "venue", path: "/basketball/venues/734", budgetKb: HTML_KB, kb: 283, requests: 32 },

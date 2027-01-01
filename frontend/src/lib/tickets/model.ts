@@ -8,10 +8,10 @@ import type { Picture } from "@/lib/collectibles/picture";
 import { FAIL_FILTERED_TEXT, FAIL_TEXT } from "@/lib/labels";
 import { onePlace, type TocPart } from "@/lib/page-toc";
 import { pictureKey, type ViewerList, type ViewerLists } from "@/lib/picture-viewer/types";
-import { paths } from "@/lib/routes";
 import { bannerSlides } from "./banner";
 import { type TicketTile, ticketPicture, ticketTile } from "./card";
 import { type Filters, isFiltered, parseFilters, ticketsQuery } from "./filters";
+import { PORTALS, type PortalKey } from "./portals";
 import {
   cardsIn,
   fitting,
@@ -45,6 +45,7 @@ export type ShelfViewModel = {
 };
 
 export type TicketsModel = {
+  portal: PortalKey;
   filters: Filters;
   slides: BannerSlide[];
   counts: TicketCounts;
@@ -87,18 +88,19 @@ function resultsModel(
   matches: readonly TicketRow[],
   filters: Filters,
   picturesOf: PicturesOf,
+  portal: PortalKey,
 ): { results: TicketsResultsModel; viewer: ViewerLists } {
   const cards = cardsIn(matches);
   const shown = matches.slice(0, filters.show);
   const { tiles, list } = viewed("results", shown, matches.length, picturesOf, filters);
   const results = {
-    found: foundText(matches.length, cards),
-    moreWord: moreWord(matches.length, cards),
+    found: foundText(portal, matches.length, cards),
+    moreWord: moreWord(portal, matches.length, cards),
     tiles,
     more: moreOf(
       matches,
       filters.show,
-      (show) => paths.tickets({ ...filters, show }),
+      (show) => PORTALS[portal].path({ ...filters, show }),
       (row) => cardId({ id: row.wiki_page_id }),
     ),
   };
@@ -108,12 +110,16 @@ function resultsModel(
 function shelfModel(
   { key, title, items, all }: ShelfModel,
   picturesOf: PicturesOf,
+  portal: PortalKey,
 ): { shelf: ShelfViewModel; list: ViewerList } {
   // A tile of a shelf says what its "all" list would: the derby's game of two, the season asked.
   const filters =
     all === null
       ? undefined
-      : parseFilters(Object.fromEntries(new URLSearchParams(ticketsQuery(all.address))));
+      : parseFilters(
+          Object.fromEntries(new URLSearchParams(ticketsQuery(all.address))),
+          PORTALS[portal].kinds,
+        );
   // The finals have no filters to choose the game by: of two games, the final is shown.
   const shown =
     key === "finals"
@@ -125,7 +131,10 @@ function shelfModel(
   const link =
     all === null
       ? null
-      : { href: paths.tickets(all.address), label: allText(all.count, all.cards) };
+      : {
+          href: PORTALS[portal].path(all.address),
+          label: allText(portal, all.count, all.cards),
+        };
   return { shelf: { key, title, all: link, tiles }, list };
 }
 
@@ -134,6 +143,7 @@ export function ticketsModel(
   lists: readonly TicketList[],
   asked: Filters,
   picturesOf: PicturesOf,
+  portal: PortalKey = "tickets",
 ): TicketsModel {
   const rows = ticketRows(lists);
   const branch = rows.filter((row) => row.sport === asked.sport);
@@ -142,16 +152,17 @@ export function ticketsModel(
   const filters = fitting(asked, seasons, clubs);
   const filtered = isFiltered(filters);
   const selection = selectTickets(rows, filters);
-  const shelves = filtered ? [] : buildShelves(branch, clubs);
-  const found = filtered ? resultsModel(selection.matches, filters, picturesOf) : null;
-  const drawn = shelves.map((shelf) => shelfModel(shelf, picturesOf));
+  const shelves = filtered ? [] : buildShelves(branch, clubs, portal);
+  const found = filtered ? resultsModel(selection.matches, filters, picturesOf, portal) : null;
+  const drawn = shelves.map((shelf) => shelfModel(shelf, picturesOf, portal));
   return {
+    portal,
     filters,
-    slides: bannerSlides(rows, filters.sport),
+    slides: bannerSlides(rows, filters.sport, portal),
     counts: selection.counts,
     seasons,
     opponents: clubs.map((club) => ({ value: String(club.id), label: club.name })),
-    clearHref: paths.tickets({ sport: filters.sport }),
+    clearHref: PORTALS[portal].path({ sport: filters.sport }),
     failureText: filtered ? FAIL_FILTERED_TEXT : FAIL_TEXT,
     results: found?.results ?? null,
     shelves: drawn.map(({ shelf }) => shelf),

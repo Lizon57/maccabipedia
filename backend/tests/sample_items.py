@@ -1,8 +1,8 @@
-"""The sample's collectibles (T57): the file pages the export fetches, page IDs 92001-92099. Three
+"""The sample's collectibles (T57): the file pages the export fetches, page IDs 92001-92099. Four
 have the ID of a picture we hold (`pictures.json`), so the sample site draws it (T183): the ticket
-of 9 October 1976 (59485, a tall one), that of 22 August 2021 (23948) and the season card's second
-file (64383). Every number the tests expect is worked out by hand here, from the sample's games
-(`tests/sample.py`).
+of 9 October 1976 (59485, a tall one), that of 22 August 2021 (23948), the season card's second
+file (64383) and the poster of game 8254 (20746). Every number the tests expect is worked out by
+hand here, from the sample's games (`tests/sample.py`).
 
 The games used (wiki page ID, club group ID in brackets):
 
@@ -139,7 +139,7 @@ def tickets() -> list[dict[str, Any]]:
 def posters() -> list[dict[str, Any]]:
     tag = "תיוג כרזת כדורגל"
     return [
-        _row(92031, "כרזת משחק כדורגל 20-08-1976.jpg", _tag(tag, G_8254)),
+        _row(20746, "כרזת משחק כדורגל 20-08-1976.jpg", _tag(tag, G_8254)),
         _row(92032, "כרזת משחק כדורגל 01-08-2021.jpg", F_POSTER),
         _row(92033, "כרזת משחק כדורגל 05-03-1930.jpg", F_POSTER),
         _row(

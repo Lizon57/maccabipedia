@@ -690,7 +690,7 @@ describe("clean", () => {
   });
 });
 
-describe("tickets and season cards", () => {
+describe("tickets, season cards and posters", () => {
   const ID = { huge: 11, tall: 12, narrow: 13, flat: 14, little: 15, middle: 16 };
   const kb = (n) => n * 1000;
   const file = (id, width, height, size, more = {}) => ({
@@ -720,7 +720,7 @@ describe("tickets and season cards", () => {
   });
   const itemsOf = (wikiFiles) => [
     ...Object.entries(wikiFiles).map(([name, { id }]) => item(id, name)),
-    item(99, "poster.jpg", "poster"),
+    item(99, "program.jpg", "program"),
   ];
   const world = (more) => repo({ items: itemsOf(files), ...more });
   const nameOf = (name, wikiFiles = files) => {

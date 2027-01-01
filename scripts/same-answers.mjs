@@ -72,6 +72,7 @@ export function apiPaths(pages, spec) {
       ...[
         "seasons",
         "tickets",
+        "posters",
         "opponents",
         "venues",
         "competitions",

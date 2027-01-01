@@ -85,6 +85,7 @@ const EXAMPLE: Record<string, () => Promise<string>> = {
   competitions: async () => paths.competitions(),
   songs: async () => paths.songs(),
   tickets: async () => paths.tickets(),
+  posters: async () => paths.posters(),
   gamesSearch: async () => paths.gamesSearch(),
   titles: async () => paths.titles(),
 };
@@ -97,8 +98,11 @@ test("the board has a row for each example, no other", async ({ page }) => {
   expect(kinds.sort()).toEqual(Object.keys(EXAMPLE).sort());
 });
 
-/** The sample has too few tickets for the three shelves a contents list needs. */
-const NOT_IN_SAMPLE: Record<string, string> = { tickets: "תוכן עניינים" };
+/** The sample has too few tickets and posters for the three shelves a contents list needs. */
+const NOT_IN_SAMPLE: Record<string, string> = {
+  tickets: "תוכן עניינים",
+  posters: "תוכן עניינים",
+};
 
 for (const [kind, example] of Object.entries(EXAMPLE)) {
   test(`what the board says of ${kind} is what its page has`, async ({ page }) => {

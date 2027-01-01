@@ -1,5 +1,5 @@
-// Tickets and season cards (T181): each item's picture, never over 500 KB, and a small copy 640 px
-// wide. What is smaller than the wiki's file the wiki itself makes. The list is
+// Tickets, season cards (T181) and posters (T193): each item's picture, never over 500 KB, and a
+// small copy 640 px wide. What is smaller than the wiki's file the wiki itself makes. The list is
 // `lib/collectibles/pictures.json`, the wiki's page ID of the item's first file to
 // `{ file, width, height }` of the stored picture. A name holds the start of the wiki file's sha1, so a
 // changed picture gets a new name (D158) and the old one stays until `clean`.
@@ -15,12 +15,13 @@ export const LIMIT = 500_000;
 export const SMALL_WIDTH = 640;
 /** The widths asked of the wiki for a file over the limit, widest first. */
 const STEPS = [2000, 1600, 1280, 1000, SMALL_WIDTH, 480];
-const KINDS = new Set(["ticket", "season_card"]);
+const KINDS = new Set(["ticket", "season_card", "poster"]);
 const ENDINGS = { "image/jpeg": "jpg", "image/png": "png" };
 /** Addresses of copies asked in one request. */
 const AT_ONCE = 50;
 
-/** Every ticket and season card of our data, by the page ID of its first file: one picture an item. */
+/** Every ticket, season card and poster of our data, by the page ID of its first file: one picture an
+ * item. */
 export function itemsOf(root) {
   const found = new Map();
   for (const sport of ["football", "basketball", "volleyball"]) {

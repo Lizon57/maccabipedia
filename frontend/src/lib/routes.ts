@@ -33,6 +33,7 @@ export type PageKind =
   | "song"
   | "songs"
   | "tickets"
+  | "posters"
   | "titles"
   | "cabinet";
 
@@ -55,11 +56,19 @@ export const BUILT: Readonly<Record<PageKind, boolean>> = {
   song: true, // T49
   songs: true, // T50
   tickets: true, // T183
+  posters: true, // T193
   titles: true, // T75
   cabinet: true, // T75
 };
 
 const seg = encodeURIComponent;
+
+/** The address of the tickets' or the posters' portal. */
+function itemsPath(path: string, address: TicketsAddress): string {
+  const query = ticketsQuery(address);
+  const page = query === "" ? path : `${path}?${query}`;
+  return ticketResults(address) ? `${page}#results` : page;
+}
 
 export const paths = {
   home: (): string => "/",
@@ -108,11 +117,9 @@ export const paths = {
   },
   /** The tickets portal (T183): with a filter chosen its address ends in `#results`; a branch
    * alone is its shelves. */
-  tickets: (address: TicketsAddress = {}): string => {
-    const query = ticketsQuery(address);
-    const page = query === "" ? "/tickets" : `/tickets?${query}`;
-    return ticketResults(address) ? `${page}#results` : page;
-  },
+  tickets: (address: TicketsAddress = {}): string => itemsPath("/tickets", address),
+  /** The posters portal (T193): the same. */
+  posters: (address: TicketsAddress = {}): string => itemsPath("/posters", address),
 } as const satisfies Record<PageKind, (...args: never[]) => string>;
 
 function gated<A extends unknown[]>(kind: PageKind, path: (...args: A) => string) {
@@ -139,6 +146,7 @@ export const links = {
   song: gated("song", paths.song),
   songs: gated("songs", paths.songs),
   tickets: gated("tickets", paths.tickets),
+  posters: gated("posters", paths.posters),
   titles: gated("titles", paths.titles),
   cabinet: gated("cabinet", paths.cabinet),
 } as const;

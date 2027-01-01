@@ -13,3 +13,4 @@ Only the owner edits the wiki; a fix arrives with the next export.
 - **שייע גלזר:** the profile gives main position defence, with 208 goals.
 - **A venue named "19:00"** (our ID 33661, T13): an hour typed as the place; the game search offers it as a place.
 - **`דוד (דוביד) שוויצר`:** coach of friendlies only under this spelling; his 65 official games say `דוד (דוביד) שווייצר`, so he is two people here (T135).
+- **A football poster's date** (T193): `כרזת משחק כדורגל 12-10-1928` is of 12 May 1928 by its own words; the file name gives the day we show.

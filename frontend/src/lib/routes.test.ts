@@ -26,6 +26,12 @@ describe("paths", () => {
     expect(paths.cabinet("basketball")).toBe("/basketball/titles");
   });
 
+  it("gives the posters portal the tickets' kind of address (T193)", () => {
+    expect(paths.posters()).toBe("/posters");
+    expect(paths.posters({ sport: "basketball" })).toBe("/posters?sport=basketball");
+    expect(paths.posters({ sport: "football", opponent: 7 })).toBe("/posters?opponent=7#results");
+  });
+
   it("opens the tickets portal at its results, and at its shelves for a branch alone (T183)", () => {
     expect(paths.tickets()).toBe("/tickets");
     expect(paths.tickets({ sport: "football" })).toBe("/tickets");
@@ -109,6 +115,7 @@ describe("links", () => {
       song: links.song(1),
       songs: links.songs(),
       tickets: links.tickets(),
+      posters: links.posters(),
       titles: links.titles(),
       cabinet: links.cabinet("football"),
     };

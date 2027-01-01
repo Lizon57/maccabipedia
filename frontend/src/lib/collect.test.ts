@@ -42,13 +42,14 @@ describe("collectItems: the tickets tile (T183)", () => {
     expect(collectItems({ ...none, ticket: 2 }).ticket?.name).toBeUndefined();
   });
 
-  it("links to the portal only once it is built, and only the tickets tile", () => {
-    const counts = { ...none, ticket: 2, poster: 1 };
+  it("links the tickets and posters tiles to their portals, and no other", () => {
+    const counts = { ...none, ticket: 2, poster: 1, scarf: 1 };
     const items = collectItems(counts, { sport: "football", season: "2004-05" });
     expect(items.ticket?.href).toBe(
       links.tickets({ sport: "football", season: "2004-05" }) ?? undefined,
     );
-    expect(items.poster?.href).toBeUndefined();
+    expect(items.poster?.href).toBe("/posters?season=2004-05#results");
+    expect(items.scarf?.href).toBeUndefined();
   });
 });
 

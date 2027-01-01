@@ -1,6 +1,6 @@
 // Made-up rows for the tickets portal's tests.
 import type { Sport, TicketGame, TicketItem, TicketList } from "@/lib/api/types";
-import { type Filters, parseFilters } from "./filters";
+import { type Filters, KINDS, parseFilters } from "./filters";
 import { type TicketRow, ticketRows } from "./select";
 
 export function game(id: number, over: Partial<TicketGame> = {}): TicketGame {
@@ -42,4 +42,4 @@ export const list = (items: TicketItem[], sport: Sport = "football"): TicketList
 export const rows = (items: TicketItem[], sport: Sport = "football"): TicketRow[] =>
   ticketRows([list(items, sport)]);
 
-export const filters = (query: Record<string, string> = {}): Filters => parseFilters(query);
+export const filters = (query: Record<string, string> = {}): Filters => parseFilters(query, KINDS);

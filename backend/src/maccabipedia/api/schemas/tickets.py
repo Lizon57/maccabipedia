@@ -1,4 +1,4 @@
-"""The tickets portal (T183): every ticket and season card of a sport, in one answer."""
+"""The tickets and posters portals (T183, T193): every item of a portal's kinds, in one answer."""
 
 from datetime import date
 from typing import Literal

@@ -215,6 +215,12 @@ def list_tickets(sport: Sport, store: StoreDep) -> TicketList:
     return store.tickets(sport)
 
 
+@router.get("/sports/{sport}/posters", response_model=TicketList, responses=NOT_FOUND)
+def list_posters(sport: Sport, store: StoreDep) -> TicketList:
+    """Every game poster of the sport (T193)."""
+    return store.posters(sport)
+
+
 @router.get("/sports/{sport}/opponents", response_model=OpponentList, responses=NOT_FOUND)
 def list_opponents(sport: Sport, store: StoreDep) -> OpponentList:
     return store.opponents(sport)

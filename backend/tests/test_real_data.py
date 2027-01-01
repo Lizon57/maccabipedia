@@ -32,7 +32,7 @@ from maccabipedia.dataset.pages import site_pages
 from maccabipedia.domain import shelf as shelf_rules
 from maccabipedia.domain import titles
 from maccabipedia.domain.enums import Sport
-from maccabipedia.domain.models import Item, SeasonTable, Team
+from maccabipedia.domain.models import Item, ItemKind, SeasonTable, Team
 from maccabipedia.paths import repo_data_dir
 from maccabipedia.static_files import read_rows
 from maccabipedia.text.names import MACCABI_NAME, is_placeholder_name, match_key
@@ -1133,25 +1133,27 @@ def test_every_link_to_a_competition_is_to_a_listed_page(walk: Walk) -> None:
         assert set(season.competition_pages.values()) <= listed[sport], season.season.label
 
 
-# --- The tickets portal (T183) ---------------------------------------------------------------
+# --- The tickets and posters portals (T183, T193) --------------------------------------------
 
 
-def test_every_ticket_and_season_card_is_in_the_portal_and_the_tiles_count_them(
-    walk: Walk,
+@pytest.mark.parametrize("kinds", [("ticket", "season_card"), ("poster",)])
+def test_every_item_of_a_portals_kinds_is_in_it_and_the_tiles_count_them(
+    walk: Walk, kinds: tuple[ItemKind, ...]
 ) -> None:
-    listed = {sport: walk.store.tickets(sport).items for sport in Sport}
+    ask = walk.store.posters if "poster" in kinds else walk.store.tickets
+    listed = {sport: ask(sport).items for sport in Sport}
     for sport, items in listed.items():
         rows = read_rows(repo_data_dir() / "static" / sport.value / "items.json", Item)
-        held = [r.files[0].wiki_page_id for r in rows if r.kind in ("ticket", "season_card")]
+        held = [r.files[0].wiki_page_id for r in rows if r.kind in kinds]
         assert sorted(item.wiki_page_id for item in items) == sorted(held), sport.value
     for sport, page in walk.pages:
         shown = sum(page.season.label in item.seasons for item in listed[sport])
-        tile = page.collectibles.ticket + page.collectibles.season_card
+        tile = sum(getattr(page.collectibles, kind) for kind in kinds)
         assert shown == tile, _where(sport, page)
     for sport in Sport:
         for club in walk.store.opponents(sport).opponents:
             opponent = walk.store.opponent(sport, club.id)
             assert opponent is not None
             shown = sum(any(g.club_id == club.id for g in item.games) for item in listed[sport])
-            tile = opponent.collectibles.ticket + opponent.collectibles.season_card
+            tile = sum(getattr(opponent.collectibles, kind) for kind in kinds)
             assert shown == tile, f"{sport.value} {club.name}"

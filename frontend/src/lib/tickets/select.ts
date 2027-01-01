@@ -12,8 +12,11 @@ export type TicketRow = TicketItem & { sport: Sport };
 export const ticketRows = (lists: readonly TicketList[]): TicketRow[] =>
   lists.flatMap(({ sport, items }) => items.map((item) => ({ ...item, sport })));
 
-export const kindOf = (item: TicketItem): TicketKind =>
-  item.kind === "season_card" ? "card" : "ticket";
+/** The chip an item counts under; null for a kind with no chips. */
+export function kindOf(item: TicketItem): TicketKind | null {
+  if (item.kind === "season_card") return "card";
+  return item.kind === "ticket" ? "ticket" : null;
+}
 
 export const cardsIn = (rows: readonly TicketItem[]): number =>
   rows.filter((row) => kindOf(row) === "card").length;

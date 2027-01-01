@@ -18,7 +18,7 @@ The titles box shows only with a title won. Footnotes are sample text (`shell.md
 
 ## Collectibles, "פריטי אספנות" (T68, D150)
 
-Under the shelf, only with games and a number to show: the opponent page's four tiles (`pages/opponent.md`; T57, D168), then "שירי העונה" (`song_count`, left out at 0). The tickets and songs tiles open their portals filtered to this season. First in the contents.
+Under the shelf, only with games and a number to show: the opponent page's four tiles (`pages/opponent.md`; T57, D168), then "שירי העונה" (`song_count`, left out at 0). The tickets, posters and songs tiles open their portals filtered to this season. First in the contents.
 
 ## Numbers, "מספרים עונתיים" (T79, D162)
 

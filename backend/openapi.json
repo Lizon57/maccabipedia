@@ -887,6 +887,45 @@
         }
       }
     },
+    "/api/sports/{sport}/posters": {
+      "get": {
+        "summary": "List Posters",
+        "description": "Every game poster of the sport (T193).",
+        "operationId": "list_posters",
+        "parameters": [
+          {
+            "name": "sport",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Sport"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketList"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/sports/{sport}/opponents": {
       "get": {
         "summary": "List Opponents",

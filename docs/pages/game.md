@@ -26,7 +26,7 @@ Built in `lib/game/model.ts`, drawn by `components/game/boxscore.tsx`. The team 
 
 ## The ticket (T182)
 
-The game's collectibles whose picture we hold: today only tickets, the others join the same block by themselves when theirs are stored. 93% of the games with an item have one ticket, so it must not look empty with one.
+The game's collectibles whose picture we hold: tickets and posters (T193); programmes and scarves join the same block by themselves when theirs are stored. It must not look empty with one.
 
 - **Where (the owner, 2027-01-01):** from 100rem in the free margin at the content's end (left), level with the first section: the start margin is the footnotes'. Under that, one row at one height after the lineups, before the notes. A game with no part drawn keeps it in the content column.
 - **100rem and not 96rem:** at 1536 the ticket would be 127px wide, too small to read.

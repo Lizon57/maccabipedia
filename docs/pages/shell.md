@@ -13,14 +13,14 @@ A header only; the footer returns in T16. Build details: `frontend.md`.
 
 - **The live wiki's items**, its words and order: 5 headings, 19 items. "יריבות" is the one addition (the owner, 2026-12-29; the wiki's menu has none). "מתקנים" has a basketball ball though the wiki has no such tab (the owner, T146). On a desktop a heading opens a small drop-down under it; מכבימדיה has no panel.
 - **Name = all branches, ball = one branch** (football, basketball, volleyball, handball), in fixed columns so a missing one leaves a gap. No branch titles above the columns (owner, 2026-12-26); each ball is named for screen readers and the mouse ("שירים, כדורסל"). An item the wiki does not split has no balls.
-- **Built** (the name opens the portal, list or search, a ball its branch): שירים, תארים (a ball: the cabinet), שחקנים, יריבות, חיפוש משחק, מתקנים, מפעלים, עונות. Everything else is grey, and handball where it has no data.
-- **On a phone the menu opens whole** (T154, owner, 2026-12-30): every section at once, a line for each built page, and one small "בקרוב" line naming the others, with no balls. No mark on the page's section or branch until the branch filters are built (T137). With no scripts it stays a folding list.
+- **Built** (the name opens the portal, list or search, a ball its branch): שירים, כרטיסים, כרזות, תארים (a ball: the cabinet), שחקנים, יריבות, חיפוש משחק, מתקנים, מפעלים, עונות. Everything else is grey, and handball where it has no data.
+- **On a phone the menu opens whole** (T154, owner, 2026-12-30): every section at once on one screen, a line for each built page, and one small "בקרוב" line naming the others, with no balls. No mark on the page's section or branch until the branch filters are built (T137). With no scripts it stays a folding list.
   - **Trap:** the board is drawn at the first opening and then only hidden: a pressed link taken out of the page before its click ends loads the page anew.
 - On a desktop the seasons page, a season page, the opponents, venues and competitions lists and their pages, the titles portal and a cabinet mark the "מכבי תל אביב" heading; the players portal, a player page and a coach page mark "שחקנים וצוות"; the game search and a game page mark "משחקים".
 
 ## Table of contents (D107)
 
-A shared block (`components/ui/page-toc/`). The phone bar reads "תוכן עניינים: סגל · הגנה", the title semi-bold, the place (section and sub-section) yellow. Of two sections side by side the first is marked.
+The phone bar reads "תוכן עניינים: סגל · הגנה", the title semi-bold, the place (section and sub-section) yellow. Of two sections side by side the first is marked.
 
 - **Two designs, one `<nav>` with both lists, CSS shows one** (owner chose C and D, 2026-12-23). Lines in the page's free margin from 80rem on a device with a mouse (from 96rem the current place's name shows too, bold blue, no pill; owner, 2026-12-28); everywhere else a sticky bar under the header (D120). Only hover reads the lines' names, so touch gets the bar.
 - **From 96rem the lines and the margin notes share one start edge,** so the lines stand farther from the content on a wide screen; a page with no notes uses the same place.
@@ -33,7 +33,7 @@ A shared block (`components/ui/page-toc/`). The phone bar reads "תוכן עני
 | Season (`lib/season/toc.ts`) | Its sections and their parts |
 | Opponent, venue, competition (`lib/record-page/toc.ts`) | Their sections (a club's: the chosen name's) |
 | Cabinet (`lib/titles/model.ts`) | The case and its shelves, then the sections under it |
-| Songs and tickets portals (`lib/<portal>/model.ts`) | The shelves; none over results |
+| Songs, tickets and posters portals (their `model.ts`) | The shelves; none over results |
 
 - **The marked entry** is the last heading above a mark line near the top of the window; at the top the first, at the end the last. The open games tab is read from its panel's `hidden`, a folded part from `data-closed`, never from scrolling. A closed part is one place. After a click the mark is held until the reader scrolls.
 - **A click never writes the address**, so Back keeps the reader's place by itself. An entry opens what is closed first (its section, and a trophy shelf on a phone) by clicking its button. A games entry clicks its tab, then scrolls to the games heading. A games link pasted into the already open page does nothing until a reload.

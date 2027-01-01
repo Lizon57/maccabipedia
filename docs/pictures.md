@@ -14,7 +14,7 @@ Our pictures are in outside storage (T53, D198): a private Cloudflare R2 bucket 
 
 ## Pictures from the wiki (T141, T181, D199)
 
-Player and squad photos, and the pictures of tickets and season cards, come by `/sync-live-wiki`, which only the owner starts (the skill holds the steps). Behind it, `pnpm sync-wiki` (repo root):
+Player and squad photos, and the pictures of tickets, season cards and posters, come by `/sync-live-wiki`, which only the owner starts (the skill holds the steps). Behind it, `pnpm sync-wiki` (repo root):
 
 | Command | Does |
 |---|---|
@@ -34,9 +34,9 @@ Player and squad photos, and the pictures of tickets and season cards, come by `
 - **Squad photos** are drawn in the players, opponents and competitions portals' banners and on the seasons page (banner and cards); the season page is T34. A card takes 480 on a phone and 800 on a sharp wide screen (T143: 30 KB in place of 62 in the middle photo).
 - **A banner's focus** is set by eye per photo (`lib/season/squad-photo.ts`), else a default: look at a new one on the seasons banner, for cut heads.
 
-### Tickets and season cards (T181)
+### Tickets, season cards and posters (T181, T193)
 
-Shown on the game page (T182) and the tickets portal (T183); posters, programmes and scarves (T187) are more items of the same kind.
+Shown on the game page (T182) and in their portals (T183, T193); programmes and scarves (T187) are more items of the same kind.
 
 - **500 KB at most** (the owner, 2027-01-01): a heavier file is stored as the widest of the wiki's own smaller copies that fits, and one with no such copy cannot be sent. Beside it a 640 wide copy, sharp in a phone's two columns; a picture no wider is both. The Worker resizes neither.
 - **Names:** `collectibles/<page id>-<start of sha1>`, the small one under `collectibles/small/`. The wiki's page ID is stable through a rename and one per picture; kind, sport and season are data that may be corrected, so they are not in it. No `/banner/` in a name: the Worker would resize it.
@@ -55,7 +55,7 @@ Shown on the game page (T182) and the tickets portal (T183); posters, programmes
 
 - **A new picture that is not from the wiki:** put it in `pictures/` under its name in the bucket, upload, add the code's list line, commit `pictures-held.json`.
 - **Song stills (D136):** the first YouTube video's picture, made by `frontend/scripts/song-stills.mjs` (`pnpm pictures get` first, upload after). `lib/songs/same-stills.json` is by eye: videos that share one picture, the crowd photos per organisation, weak ones hidden (`null`). Nothing is asked of YouTube at page load. As WebP they would be only 15% lighter (T125).
-- **The tickets banner** (`tickets/banner/collage.webp`, T183) is one collage of our own tickets, made once and stored by hand: new tickets do not change it.
+- **The tickets and posters banners** (`tickets/banner/collage.webp`, `posters/banner/collage.webp`) are each one collage of our own pictures, made once and stored by hand: new items do not change them.
 - **A new computer:** `frontend/.env.local` to see pictures; `r2.env` to upload, get, sync or deploy.
 - **A new account:** `get` with the old settings; then the new `r2.env`, `upload --send`, `deploy`, the new `PICTURES_URL`. Once by hand: the account's Workers address name, Images' free plan, an API token (Workers Scripts: Edit) for the deploy, deleted after.
 

@@ -3,7 +3,7 @@
 // covers there. A link whose page does not exist yet has href null and renders as grey text,
 // never an <a>. When a page is built, its entry becomes a link here.
 import type { Menu, SeasonRef, Sport } from "./api/types";
-import { SPORT_LABEL, TICKETS_TITLE } from "./labels";
+import { POSTERS_TITLE, SPORT_LABEL, TICKETS_TITLE } from "./labels";
 import { SPORTS } from "./params";
 import { links, paths } from "./routes";
 
@@ -101,6 +101,9 @@ export function buildMenu(): MenuModel {
   const ticketsOf = (branch: Branch): string | null =>
     branch === "handball" ? null : links.tickets({ sport: branch });
 
+  const postersOf = (branch: Branch): string | null =>
+    branch === "handball" ? null : links.posters({ sport: branch });
+
   const playersOf = (branch: Branch): string | null =>
     branch === "handball" ? null : links.players({ sport: branch });
 
@@ -143,8 +146,13 @@ export function buildMenu(): MenuModel {
   ]);
   const fans = panel("fans", "אוהדים ותרבות", [
     { label: "שירים", branches: "fbv", href: links.songs(), branchHref: songsOf },
-    { label: TICKETS_TITLE, branches: "fbv", href: links.tickets(), branchHref: ticketsOf },
-    { label: "כרזות", branches: "fbvh" },
+    {
+      label: TICKETS_TITLE,
+      branches: "fbv",
+      href: links.tickets(),
+      branchHref: ticketsOf,
+    },
+    { label: POSTERS_TITLE, branches: "fbvh", href: links.posters(), branchHref: postersOf },
     { label: "קלפים ומדבקות", branches: "fb" },
     { label: "תפאורות", branches: "" },
     { label: "ארגונים", branches: "" },
@@ -215,8 +223,8 @@ const SECTION_PATHS: readonly (readonly [RegExp, SectionId])[] = [
   [new RegExp(`^/(titles|(${SPORTS.join("|")})/titles)$`), "maccabi"],
   // The songs portal and a song page: /songs, /songs/<id>.
   [/^\/songs(\/[1-9]\d*)?$/, "fans"],
-  // The tickets portal: /tickets.
-  [/^\/tickets$/, "fans"],
+  // The tickets and posters portals: /tickets, /posters.
+  [/^\/(tickets|posters)$/, "fans"],
 ];
 
 /** The menu section of a page (marked current in the menu), or null. */
@@ -243,6 +251,7 @@ export function wayOnLinks(latest: LatestSeasons): PageLink[][] {
     { href: paths.players(), label: "שחקנים" },
     { href: paths.songs(), label: "שירים" },
     { href: paths.tickets(), label: TICKETS_TITLE },
+    { href: paths.posters(), label: POSTERS_TITLE },
     { href: paths.titles(), label: "תארים" },
   ];
   return seasons.length === 0 ? [portals] : [portals, seasons];

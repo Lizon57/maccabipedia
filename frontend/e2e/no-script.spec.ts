@@ -157,6 +157,16 @@ test.describe("with scripts off", () => {
     await expect(page.locator("#results-title")).toBeVisible();
   });
 
+  test("the posters portal filters by its links and its form", async ({ page }) => {
+    await page.goto("/posters?season=1976-77");
+    const box = page.getByRole("search", { name: "חיפוש וסינון" });
+    await expect(page.locator("#results-title")).toHaveText("2 כרזות");
+    await box.getByRole("searchbox").fill("חיפה");
+    await box.getByRole("button", { name: "חיפוש" }).click();
+    await expect(page).toHaveURL(/\/posters\?.*q=.+/);
+    await expect(page.locator("#results-title")).toHaveText("כרזה אחת");
+  });
+
   test("a ticket and a season card are plain links, to the game and to the picture", async ({
     page,
   }) => {
