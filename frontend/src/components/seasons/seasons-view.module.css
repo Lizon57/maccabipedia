@@ -25,6 +25,10 @@
   scroll-initial-target: nearest;
 }
 
+.order {
+  margin-block-start: var(--space-2);
+}
+
 .decade {
   composes: card shade from "../ui/press.module.css";
   display: grid;

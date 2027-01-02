@@ -10,6 +10,9 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from maccabipedia.domain.enums import Sport
+from maccabipedia.domain.models import LibraryKind, LibraryShelf
+
 # A season slug: "1976-77" for a two-year season, "1937" for a single-year one (Q1).
 SEASON_SLUG_PATTERN = r"^\d{4}(-\d{2})?$"
 
@@ -192,3 +195,16 @@ class GamesRow(Model):
         description="By margin, then Maccabi's score, then the latest. Null with no win on a "
         "played score: none at all, or technical results only."
     )
+
+
+class LibraryRow(Model):
+    """A book or a film of the library (T194), in a list."""
+
+    id: int
+    wiki_page_id: int = Field(description="The key of the item's cover in our storage.")
+    sport: Sport
+    kind: LibraryKind
+    shelf: LibraryShelf
+    name: str
+    writers: str | None = Field(description="As the wiki writes them, one text.")
+    year: int | None

@@ -4,6 +4,7 @@ import { NotesFrame, PageNotes } from "@/components/ui/notes/page-notes";
 import { PageColumn } from "@/components/ui/page-column";
 import { PageSections } from "@/components/ui/page-sections";
 import type { CareerModel } from "@/lib/career/model";
+import { FROM_LIBRARY_TITLE } from "@/lib/library/words";
 import { AlbumSection } from "./album-section";
 import { CareerHero } from "./career-hero";
 import { CareerSection } from "./career-section";
@@ -13,6 +14,12 @@ import { DetailsPanel } from "./details-panel";
 import { MomentsSection } from "./moments-section";
 import { OtherCareerCard } from "./other-career-card";
 import { TitlesCard } from "./titles-card";
+
+/** Few people have a book (T196): its tiles' styles load only on a page that has one. */
+async function Books({ tiles }: { tiles: CareerModel["library"] }) {
+  const { LibraryShelf } = await import("@/components/library/library-shelf");
+  return <LibraryShelf id="from-library" title={FROM_LIBRARY_TITLE} tiles={tiles} />;
+}
 
 const PHONE_TITLES_ID = "titles-heading";
 
@@ -53,6 +60,7 @@ export function CareerView({
               </section>
             )}
             {model.album !== null && <AlbumSection model={model.album} />}
+            {model.library.length > 0 && <Books tiles={model.library} />}
             {model.moments !== null && <MomentsSection model={model.moments} />}
             {career && <CareerSection model={model} at={at} />}
             {children}

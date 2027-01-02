@@ -2,6 +2,7 @@
 
 from maccabipedia.api.schemas.library import LibraryPage
 from maccabipedia.api.store.store import Store
+from maccabipedia.domain.enums import Sport
 
 
 def item(store: Store, wiki_page_id: int) -> LibraryPage:
@@ -52,6 +53,25 @@ def test_a_season_review_leads_to_its_branchs_season(sample_store: Store) -> Non
             summary.record.games,
             len(summary.titles),
         )
+
+
+def test_a_text_links_to_a_bare_season_and_to_another_item(sample_store: Store) -> None:
+    links = [run.link for run in item(sample_store, 910003).description[0].runs]
+    found = [(link.kind, link.slug or link.id) for link in links if link is not None]
+    # a year alone is no season
+    assert found == [("season", "1976-77"), ("library", item(sample_store, 910001).id)]
+
+
+def test_a_person_and_a_season_have_their_items(sample_store: Store) -> None:
+    writer = item(sample_store, 910001).person
+    trainer = item(sample_store, 910002).person
+    assert writer is not None and trainer is not None
+    player, coach = sample_store.player(writer.id), sample_store.coach(trainer.id)
+    assert player is not None and [row.wiki_page_id for row in player.library] == [910001]
+    assert coach is not None and [row.wiki_page_id for row in coach.library] == [910002]
+    for sport, pages in ((Sport.FOOTBALL, [910004]), (Sport.BASKETBALL, [910006])):
+        season = sample_store.season_games(sport, "1976-77")
+        assert season is not None and [row.wiki_page_id for row in season.library] == pages
 
 
 def test_an_unknown_item_is_none(sample_store: Store) -> None:

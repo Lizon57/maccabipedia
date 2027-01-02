@@ -176,8 +176,9 @@ test("in a narrow margin the note opens round its number: down, clear of the hea
     );
     expect((await note.boundingBox())?.y ?? 0).toBeGreaterThanOrEqual(header);
 
-    // Under the contents of a season page the whole note stays in the window, however short it is
-    for (const height of [900, 500, 420]) {
+    // Under the contents of a season page the whole note stays in the window, down to one that the
+    // contents' lines nearly fill by themselves (12 lines here)
+    for (const height of [900, 500, 450]) {
       await page.setViewportSize({ width: 1280, height });
       await open(page, SEASON);
       await show(page, 1);

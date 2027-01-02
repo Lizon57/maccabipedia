@@ -4,8 +4,8 @@ Owner's choice, version 3 of the mockups (2026-12-27, D173). One answer, `GET /a
 
 ## Portal, `/titles`
 
-- **No branch filter** (unlike the songs portal). Three blocks: the banner, "כמה מכל תואר", "התואר האחרון".
-- **Banner:** one slide per branch with the wiki's own celebration photo, a title, a text and a yellow button to that branch's cabinet. A shared block (`components/ui/banner`, with `/songs`) and so the same behaviour: 6 s, arrows, dots, waits on hover and focus, stops with reduced motion, the first slide without scripts. On a tablet its shade reaches further over the photo than the cabinets' (`frontend.md`). Numbers are counted from the data. The title breaks in two balanced lines. **Fixed text:** "הכוכב החמישי" is wrong at football's 30th championship (26 today).
+- **No branch filter** (unlike the songs portal); "כמה מכל תואר" has the two filters below. Three blocks: the banner, "כמה מכל תואר", "התואר האחרון".
+- **Banner:** one slide per branch with the wiki's own celebration photo, a title, a text and a yellow button to that branch's cabinet. The portals' shared block (`components/ui/banner`). On a tablet its shade reaches further than the cabinets' (`frontend.md`). Numbers are counted from the data. The title breaks in two balanced lines. **Fixed text:** "הכוכב החמישי" is wrong at football's 30th championship (26 today).
 - **"כמה מכל תואר":** a card per branch with a bar per competition; one scale for all three cards, so bars compare across branches. A branch's name opens its cabinet too.
 - **"התואר האחרון":** the newest title on a stage, the four before it beside it. On a phone the stage is low, its cup beside the words, and the four stand under it two in a row (owner, 2026-12-28).
   - **No buttons** (owner, 2026-12-28): the season links to its page, the score with its words to the game; with no known result the date is the game's link.
@@ -18,16 +18,22 @@ Owner's choice, version 3 of the mockups (2026-12-27, D173). One answer, `GET /a
 - A low banner (that branch's photo, built from the same `photo-band` block), then three sections under the site's section bar (D203): the case, "שיאני התארים", "מאחורי המספרים" (both below).
 - **The case** is white with blue shelves (D202): a shelf per competition, one cup per title, newest first, the season under it, each cup linking to its season page.
 - **On a phone** (under 48rem) each shelf is a closed line (cup, name, its latest season, the count) that opens it; from 48rem the shelves do not fold. Back and forward keep what was opened (T108).
-  - Without scripts and on paper every shelf is open with no sign: the closing is CSS alone, so nothing jumps as scripts start.
+  - Without scripts and on paper every shelf is open: the closing is CSS alone.
 - **Contents list** (`shell.md`): the cabinet with a line per shelf, "שיאני התארים", "מאחורי המספרים". A shelf's entry opens it on a phone.
 - **Five drawn cups** by kind: plate (championship), two-handled silver cup (State Cup), silver bowl (super cup), big-eared gold cup (international), small gold cup (anything else, so a new competition needs no work). Each cup is drawn once and reused, or the 58 basketball championships push the page over 40 KB.
 - **Promotions are not counted** here: the wiki's own numbers (football 73, basketball 126, volleyball 29) hold (D174). The season and player pages count them (D151). Volleyball's four are one line under the cups, linked, "ועוד 4 עליות ליגה, שאינן נספרות בתארים"; none, no line.
-- No links to the other cabinets (owner, 2026-12-28): the menu and the portal lead there.
+- No links to the other cabinets (owner, 2026-12-28).
+
+## Filters (T200, D225)
+
+- **"תואר" and "מתי"** over the portal's cards and the cabinet's shelves, one rule for both (`lib/titles/filters.ts`), under the seasons page's names (`title`, `decade`), beside the players' own (`when`, `cup`).
+- **"דאבל ומעלה":** every title of a season with a league and a State Cup, or with three titles or more (both lines of "מאחורי המספרים").
+- "גביע" is the State Cup. A decade goes by the title's own season. The other blocks stay whole.
 
 ## "מאחורי המספרים" (T113)
 
 - Two lines, folding as the shelves: the doubles (a league and a State Cup in one season) and the seasons of three titles or more. A season may be in both; a line with none is left out.
-- **Counted by the title's own season, not its page:** football's page 1966/68 is no double (below).
+- **Counted by the title's own season, not its page** (1966/68, below).
 - The three-title seasons show cup icons and no names (D203); the names are for screen readers.
 
 ## "שיאני התארים" (T93, D193, D202)
@@ -48,7 +54,6 @@ The players with the most titles in the branch: one block, on the cabinet and on
 - **Left out:** runners-up, top players, unofficial titles, and the wiki's 7 hand-typed handball titles (D173).
 - **The cups' colours are shared** (seasons page and legends too): silver must stand on white and on the dark grounds left (the latest title's stage, which has its own shadow, a season card's cup strip, a chosen pill).
 - **Shelf rows:** the line under the cups is a repeating background of exactly one row's height, so it holds at 200% text and under a short last row.
-- **Limits:** the basketball photo is 740 px wide, a bit soft on a wide screen (accepted). Photos: `pictures.md`.
 
 ## Data rules
 

@@ -823,6 +823,13 @@ export const SEASONS_TITLE = "עונות";
 export const SEASONS_LIST_TITLE = "כל העונות";
 export const SEASONS_TITLES_LABEL = "סינון לפי תואר";
 export const SEASONS_ANY_TITLE = "עם תואר";
+/** The filter of titles on the seasons and titles pages (T200), and its values over several titles. */
+export const TITLE_FILTER_LABEL = "תואר";
+export const DOUBLE_UP_LABEL = "דאבל ומעלה";
+export const TITLES_WAIT = "מסדרים את הארון…";
+export const TITLES_FAIL_TITLE = "התארים לא נטענו";
+export const TITLES_NONE_TEXT = "אין תארים בסינון הזה";
+export const SEASONS_SORT_LABEL = { new: "מהחדש לישן", old: "מהישן לחדש" } as const;
 export const SEASONS_DECADES_LABEL = "עשור";
 export const SEASONS_ALL_YEARS = "כל השנים";
 export const SEASONS_WAIT = "מסדרים את העונות…";

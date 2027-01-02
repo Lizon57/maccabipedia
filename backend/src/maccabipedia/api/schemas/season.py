@@ -9,6 +9,7 @@ from maccabipedia.api.schemas.common import (
     Collectibles,
     CompetitionRef,
     GameSummary,
+    LibraryRow,
     Model,
     OriginName,
     PersonRef,
@@ -28,6 +29,9 @@ class SeasonTitle(Model):
 
     name: str = Field(description="A league is `אליפות המדינה`.")
     cup: CupName
+    edition: str | None = Field(
+        description="The year of a competition played twice in a season (`1966/67`); else null."
+    )
 
 
 class SeasonSummary(Model):
@@ -238,6 +242,9 @@ class SeasonGames(Model):
     song_count: int = Field(
         description="Songs of this sport and season label: what the songs page lists for this "
         "season (T68)."
+    )
+    library: list[LibraryRow] = Field(
+        description="The library's items about this season, newest first (T196)."
     )
     articles: list[Article] = Field(
         description="The outside articles the season's wiki page links to, in its order (T80); "

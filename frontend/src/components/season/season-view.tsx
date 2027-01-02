@@ -1,10 +1,13 @@
+import { LibraryShelf } from "@/components/library/library-shelf";
 import { NotesSection } from "@/components/ui/notes/notes-section";
 import { NotesFrame, NotesMargin, PageNotes } from "@/components/ui/notes/page-notes";
 import { PageColumn } from "@/components/ui/page-column";
 import { PageSections } from "@/components/ui/page-sections";
 import { PageToc } from "@/components/ui/page-toc/page-toc";
+import { FROM_LIBRARY_TITLE } from "@/lib/library/words";
 import { tocOn } from "@/lib/page-features";
 import type { SeasonModel } from "@/lib/season/model";
+import { LIBRARY_HEADING } from "@/lib/season/section-ids";
 import { AdjacentSeasons } from "./adjacent-seasons";
 import { ArticlesSection } from "./articles-section";
 import { CollectSection } from "./collect-section";
@@ -31,6 +34,9 @@ export function SeasonView({ model }: { model: SeasonModel }) {
     <PageColumn>
       <PageSections className={styles.sections}>
         {collect !== null && <CollectSection items={collect.items} songs={collect.songs} />}
+        {model.library.length > 0 && (
+          <LibraryShelf id={LIBRARY_HEADING} title={FROM_LIBRARY_TITLE} tiles={model.library} />
+        )}
         {numbers !== null && <NumbersSection model={numbers} />}
         {squad !== null && <SquadSection model={squad} notes={at} />}
         {tables !== null && <TablesSection model={tables} notes={at} />}

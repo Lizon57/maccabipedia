@@ -4,9 +4,11 @@ The reader sees a banner, the `<h1>`, the three branches, the titles, the decade
 
 ## Address
 
-- `?sport=&title=&decade=`, defaults left out; `lib/seasons/address.ts` alone knows the names. All three are links. An unknown value opens the default, never a 404. The decades are white tiles, the chosen one light blue (T145).
+- `?sport=&title=&decade=&sort=`, defaults left out; `lib/seasons/address.ts` alone knows the names. All three are links. An unknown value opens the default, never a 404. The decades are white tiles, the chosen one light blue (T145).
 - **With no title a decade is always open** (the newest by default). **With a title every year comes first** ("כל השנים") and a decade narrows it.
 - A branch change keeps the title and the decade where that branch has them; a title it never won becomes "עם תואר".
+- **"דאבל ומעלה" and "בלי תואר"** (T200) stand last among the titles. A double is the titles pages' (`titles.md`), by the titles' own years (`edition`): 1966/68 is none.
+- **"מהישן לחדש"** (T200) turns the decades too, so the first decade is open at first, not the newest.
 - The screen-reader status names branch, title and decade, not only the count: most decades have 10 seasons, and an unchanged text is not read out.
 
 ## Cards and banner

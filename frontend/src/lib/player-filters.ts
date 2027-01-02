@@ -26,6 +26,9 @@ import {
 
 export type LeaderFilters = Pick<PlayersFilters, "origin" | "position" | "when" | "cup" | "per">;
 
+/** Their names in the address of a cabinet, whose shelves have filters of their own. */
+export const LEADER_FILTER_NAMES = ["origin", "position", "when", "cup"] as const;
+
 export const NO_LEADER_FILTERS: LeaderFilters = {
   origin: null,
   position: null,

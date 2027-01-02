@@ -10,6 +10,7 @@ from maccabipedia.api.schemas.common import (
     CompetitionKindName,
     CompetitionRef,
     GameSummary,
+    LibraryRow,
     Model,
     PersonRef,
     PositionName,
@@ -253,6 +254,9 @@ class PlayerPage(Model):
     )
     album: PlayerAlbumCounts
     as_coach: CareerSummary | None = Field(description="Set when he has a coach page too.")
+    library: list[LibraryRow] = Field(
+        description="The library's items about him, newest first (T196)."
+    )
     moments: list[PlayerMoment] = Field(
         description="Up to four of his games, one for each high point, by date: as many as "
         "his games when he has under four."

@@ -29,8 +29,11 @@ export const filterText = (name: FilterName, values: Partial<FilterValues>): str
   String(values[name] ?? "");
 
 /** An address as the filter panel holds it. */
-export function portalFields(address: PortalAddress): FilterFields {
-  const { sport = "football", q = "", sort = "games", show = SHOWN_STEP } = address;
+export function portalFields(
+  address: Omit<PortalAddress, "sort"> & { sort?: string | null },
+): FilterFields {
+  const { sport = "football", q = "", show = SHOWN_STEP } = address;
+  const sort = address.sort ?? "games";
   return {
     sport: sport === "football" ? "" : sport,
     q: q.trim(),
@@ -40,5 +43,5 @@ export function portalFields(address: PortalAddress): FilterFields {
   };
 }
 
-export const portalAddress = (path: string, address: PortalAddress): string =>
+export const portalAddress = (path: string, address: Parameters<typeof portalFields>[0]): string =>
   filterAddress(path, portalFields(address));

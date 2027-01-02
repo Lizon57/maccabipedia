@@ -43,6 +43,8 @@ export function linkHref(link: PageLink | null | undefined): string | null {
       return link.id === null ? null : links.player(link.id);
     case "song":
       return link.id === null ? null : links.song(link.id);
+    case "library":
+      return link.id === null ? null : links.libraryItem(link.id);
     case "season":
       return link.sport === null || link.slug === null ? null : links.season(link.sport, link.slug);
     case "game":

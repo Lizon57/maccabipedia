@@ -1,23 +1,28 @@
 """The library (T194): the list and an item's page. Pure (D65): the store gives the person's
 career and the season's numbers, which are other pages' own."""
 
+import re
+from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from maccabipedia.api.parts.facts import SportFacts
-from maccabipedia.api.parts.links import Links
+from maccabipedia.api.parts.links import Links, title_key
+from maccabipedia.api.schemas.common import LibraryRow
 from maccabipedia.api.schemas.library import (
     LibraryBlock,
     LibraryList,
     LibraryPage,
     LibraryPerson,
-    LibraryRow,
     LibrarySeason,
 )
-from maccabipedia.api.schemas.song import TextRun
+from maccabipedia.api.schemas.song import PageLink, TextRun
 from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import LibraryItem, SongRun
 from maccabipedia.text.names import match_key
+
+# A bare season in a text (`1978/79`). One year alone (`1956`) is the wiki's page of that year.
+_BARE_SEASON = re.compile(r"\d{4}/\d{2}")
 
 
 @dataclass(frozen=True)
@@ -50,6 +55,14 @@ class LibraryIndex:
         self._items = {item.id: (sport, item) for sport, item in ordered}
         self._links = links
         self._facts = facts
+        self._by_title = {title_key(item.wiki_page_name): item.id for _, item in ordered}
+        self._of_person: dict[int, list[LibraryRow]] = defaultdict(list)
+        self._of_season: dict[tuple[Sport, str], list[LibraryRow]] = defaultdict(list)
+        for sport, item in ordered:
+            if (subject := self.subject(sport, item)) is not None:
+                self._of_person[subject.id].append(_row(sport, item))
+            if (slug := self.season(sport, item)) is not None:
+                self._of_season[sport, slug].append(_row(sport, item))
 
     def ids(self) -> list[int]:
         """Every item's registry ID, in order."""
@@ -81,6 +94,13 @@ class LibraryIndex:
         """The slug of the reviewed season, when we hold its page."""
         return None if item.season is None else self._links.season_slug(sport, item.season)
 
+    def of_person(self, person_id: int) -> Sequence[LibraryRow]:
+        """The items about a person, for both his pages."""
+        return self._of_person.get(person_id, [])
+
+    def of_season(self, sport: Sport, slug: str) -> Sequence[LibraryRow]:
+        return self._of_season.get((sport, slug), [])
+
     def rows(self) -> LibraryList:
         return LibraryList(items=[_row(sport, item) for sport, item in self._items.values()])
 
@@ -96,7 +116,7 @@ class LibraryIndex:
             description=[
                 LibraryBlock(
                     kind=block.kind,
-                    runs=[self._run(run) for run in block.runs],
+                    runs=[self._run(sport, run) for run in block.runs],
                     speaker=block.speaker,
                 )
                 for block in item.description
@@ -110,12 +130,24 @@ class LibraryIndex:
             ],
         )
 
-    def _run(self, run: SongRun) -> TextRun:
+    def _link(self, sport: Sport, title: str | None) -> PageLink | None:
+        """A link of a text: as a song's, and also another item and a bare season of its branch."""
+        found = self._links.link(title)
+        if found is not None or not title:
+            return found
+        if (item_id := self._by_title.get(title_key(title))) is not None:
+            return PageLink(kind="library", sport=None, id=item_id, slug=None)
+        if _BARE_SEASON.fullmatch(title.strip()) is None:
+            return None
+        slug = self._links.season_slug(sport, title.strip())
+        return None if slug is None else PageLink(kind="season", sport=sport, id=None, slug=slug)
+
+    def _run(self, sport: Sport, run: SongRun) -> TextRun:
         return TextRun(
             text=run.text,
             bold=run.bold,
             url=run.url,
-            link=self._links.link(run.link),
+            link=self._link(sport, run.link),
             source=run.source,
         )
 

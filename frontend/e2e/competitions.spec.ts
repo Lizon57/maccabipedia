@@ -41,6 +41,23 @@ test("a card says the seasons and the titles, and the branch tabs change the lis
   await expect(page.getByRole("heading", { level: 1, name: "ליגת העל" })).toBeVisible();
 });
 
+test("one kind of competition, and the most titles first (T200)", async ({ page }) => {
+  await open(page, paths.competitions());
+  const choose = async (list: string, from: string, to: string) => {
+    await page.getByRole("button", { name: `${list}: ${from}` }).click();
+    await page.getByRole("dialog", { name: list }).getByRole("link", { name: to }).click();
+  };
+  await choose("מפעל", "הכול", "בינלאומי");
+  await expect(page).toHaveURL(/\/competitions\?kind=international#results$/);
+  await expect(cards(page)).toHaveCount(1);
+  await expect(group(page, "מפעלים מקומיים")).toHaveCount(0);
+  await choose("סדר", "הכי הרבה משחקים", "הכי הרבה זכיות");
+  await expect(page).toHaveURL(/kind=international&sort=won/);
+  await choose("מפעל", "בינלאומי", "הכול");
+  // the State Cup, won three times, before the league with more games
+  await expect(cards(page).first()).toHaveText("גביע המדינה");
+});
+
 test("a game's competition and a season's games lead to its page", async ({ page }) => {
   await open(page, await SAMPLE.fullGame());
   const line = page.locator("main section").first().getByRole("link", { name: "ליגה לאומית" });

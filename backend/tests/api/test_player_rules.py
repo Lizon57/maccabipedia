@@ -107,6 +107,7 @@ def rows_of(games: list[Game], found: Found, stored: dict[int, set[int]]) -> Pla
         captains=stored,
         songs=[],
         album=None,
+        library=[],
     )
 
 

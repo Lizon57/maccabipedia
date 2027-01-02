@@ -1,4 +1,11 @@
-import type { GameSummary, LatestTitle, Sport, SportTitles, TitlesPage } from "@/lib/api/types";
+import type {
+  GameSummary,
+  LatestTitle,
+  PlayerTitles,
+  Sport,
+  SportTitles,
+  TitlesPage,
+} from "@/lib/api/types";
 
 export function game(changes: Partial<GameSummary> = {}): GameSummary {
   return {
@@ -81,3 +88,12 @@ export function titlesPage(changes: Partial<TitlesPage> = {}): TitlesPage {
     ...changes,
   };
 }
+
+/** A branch where nobody has a title: the cabinet's tests are of the shelves. */
+export const noTitled = (sport: Sport): PlayerTitles => ({
+  sport,
+  count: 0,
+  players: [],
+  cups: [],
+  decades: [],
+});

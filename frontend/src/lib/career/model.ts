@@ -5,6 +5,7 @@ import type { Sport } from "../api/types";
 import type { CrumbItem } from "../crumbs";
 import type { CAREER_FIRST_COLUMN, KIND_ORDER } from "../labels";
 import type { IconKind, LegendItem } from "../legend";
+import type { LibraryTile } from "../library/tile";
 import type { PageNotesModel } from "../notes/notes";
 import type { PlayerPhoto } from "../player/photo";
 import type { AlbumModel } from "./album";
@@ -68,6 +69,8 @@ export type CareerModel = {
   other: OtherCareerModel | null;
   /** The song and album tiles (T51); null when there are none. */
   album: AlbumModel | null;
+  /** The library's items about the person (T196); empty: no section. */
+  library: LibraryTile[];
   /** The high points (T92); null when there is none. */
   moments: MomentsModel | null;
   sport: Sport;

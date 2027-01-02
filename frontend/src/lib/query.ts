@@ -9,6 +9,17 @@ export function firstValue(params: QueryParams, name: string): string {
   return ((Array.isArray(value) ? value[0] : value) ?? "").trim();
 }
 
+/** "?a=b" of these parameters alone, as they stand in the address; "" for none. */
+export function keptQuery(params: QueryParams, names: readonly string[]): string {
+  const kept = new URLSearchParams(
+    names.flatMap((name) => {
+      const value = firstValue(params, name);
+      return value === "" ? [] : [[name, value]];
+    }),
+  ).toString();
+  return kept === "" ? "" : `?${kept}`;
+}
+
 export function readOneOf<T extends string>(known: readonly T[], text: string): T | null {
   return known.find((each) => each === text) ?? null;
 }

@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 from maccabipedia.api.parts import assemble, leaders, numbers, squad
 from maccabipedia.api.parts.facts import SportFacts
-from maccabipedia.api.schemas.common import Collectibles
+from maccabipedia.api.schemas.common import Collectibles, LibraryRow
 from maccabipedia.api.schemas.season import Article, SeasonGames, TableGroup, TableRow, TableWindow
 from maccabipedia.api.schemas.season import SeasonTable as SeasonTableAnswer
 from maccabipedia.domain import league_table, rules, shelf
@@ -36,6 +36,7 @@ class SeasonRows:
     articles: Sequence[SeasonArticle]  # the season page's outside articles, in its order
     collectibles: Collectibles  # the season's tickets, posters, programmes and scarves
     song_count: int  # the songs of this sport and season label
+    library: Sequence[LibraryRow]  # the library's reviews of the season
     tables: Sequence[SeasonTable]  # the season's league tables, in the table `order`
 
 
@@ -122,6 +123,7 @@ def build_season(rows: SeasonRows) -> SeasonGames:
         numbers=numbers.build_numbers(facts, official),
         collectibles=rows.collectibles,
         song_count=rows.song_count,
+        library=list(rows.library),
         articles=[Article(title=a.title, source=a.source, url=a.url) for a in rows.articles],
         previous=assemble.season_ref(listed[index - 1]) if index > 0 else None,
         next=assemble.season_ref(listed[index + 1]) if index + 1 < len(listed) else None,

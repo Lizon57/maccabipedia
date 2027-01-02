@@ -28,10 +28,10 @@
   border: 1.5px solid var(--chip-on-bg, var(--color-bg-accent));
   background: var(--chip-on-bg, var(--color-bg-accent));
   color: var(--color-fg-strong);
-  /* A large browser font stops at 5vw, so the phone header's chips keep their row. */
+  /* A large font stops at 4.5vw, so the phone header's three chips keep their row, icons too (T190). */
   font-size: var(
     --chip-font-size,
-    min(var(--text-small), 5vw)
+    min(var(--text-small), 4.5vw)
   ); /* type-ok: the chips keep their row */
   font-weight: var(--weight-strong);
   white-space: nowrap;

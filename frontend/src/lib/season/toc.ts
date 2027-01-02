@@ -15,6 +15,7 @@ import {
   TOC_TABLES_SHORT,
 } from "../labels";
 import type { LeadersModel } from "../leaders";
+import { FROM_LIBRARY_TITLE, LIBRARY_LABEL } from "../library/words";
 import { onePlace, type TocEntry, type TocPart } from "../page-toc";
 import type { KindTab } from "./games";
 import type { NumbersModel } from "./numbers";
@@ -24,6 +25,7 @@ import {
   GAMES_HEADING,
   kindPanelId,
   LEADERS_HEADING,
+  LIBRARY_HEADING,
   NUMBERS_HEADING,
   positionHeadingId,
   SQUAD_HEADING,
@@ -92,7 +94,7 @@ function gamesPart(kinds: KindTab[], noGames: boolean): TocPart | null {
 }
 
 /** The list; null for a season with no section at all, or fewer than `page-features.json` asks for. The
- * collectible tiles (`collect`) come first, then the numbers; the tables follow the squad, and the
+ * collectible tiles (`collect`) come first, then the library's items and the numbers; the tables follow the squad, and the
  * outside articles (`articles`) are last. */
 export function seasonToc(
   squad: SquadModel | null,
@@ -103,9 +105,11 @@ export function seasonToc(
   numbers: NumbersModel | null = null,
   noGames = false,
   articles = false,
+  library = false,
 ): TocPart[] {
   return [
     collect ? collectPart() : null,
+    library ? onePlace(LIBRARY_HEADING, FROM_LIBRARY_TITLE, LIBRARY_LABEL) : null,
     numbers === null ? null : numbersPart(numbers),
     squad === null ? null : squadPart(squad),
     tables === null ? null : tablesPart(tables),

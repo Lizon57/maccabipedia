@@ -25,7 +25,7 @@ export function TitlesView({ model }: { model: TitlesModel }) {
         <h1 className="sr-only">תארים</h1>
         <CupDefs kinds={model.cups} />
         <PageSections>
-          <HowMany cards={model.cards} />
+          <HowMany cards={model.cards} drops={model.drops} />
           {model.stage !== null && <LatestSection stage={model.stage} before={model.before} />}
         </PageSections>
       </PageColumn>

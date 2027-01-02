@@ -42,6 +42,8 @@ import {
   TITLE_LEGEND_LABEL,
 } from "../labels";
 import { ICON_ORDER, type IconKind, type LegendItem } from "../legend";
+import { libraryTile } from "../library/tile";
+import type { CoverOf } from "../library/words";
 import { playerNotes } from "../notes/placeholder";
 import { links } from "../routes";
 import { isGoalkeeper, perGameCell, playerColumns, scoredCell } from "./columns";
@@ -152,7 +154,11 @@ function legendOf(page: PlayerPage, titles: number): LegendItem[] {
   return items;
 }
 
-export function playerModel(page: PlayerPage, today: string): PlayerModel {
+export function playerModel(
+  page: PlayerPage,
+  today: string,
+  coverOf: CoverOf = () => null,
+): PlayerModel {
   const columns = playerColumns(page.sport, isGoalkeeper(page));
   const titles = titlesOf(page.sport, page.titles, page.periods);
   const periodSeasons = periodSeasonsOf<CareerTotals>(page.sport, page.periods, columns);
@@ -174,6 +180,7 @@ export function playerModel(page: PlayerPage, today: string): PlayerModel {
     photo: photoOf(page.person.id),
     other: otherCareerModel(page.person, "coach", page.as_coach),
     album: albumModel(page),
+    library: page.library.map((row) => libraryTile(row, coverOf)),
     moments: momentsModel(page),
     pageNotes: playerNotes(periodSeasons),
     sport: page.sport,

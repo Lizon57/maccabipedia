@@ -17,7 +17,7 @@ import { ANY_CHOICE } from "@/lib/labels";
 type Shared = {
   /** The query on screen or, while a choice is on its way, the one asked for. */
   asked: URLSearchParams;
-  hrefOf: (key: string, value: string) => string;
+  hrefOf: (key: string, value: string, anchor?: string) => string;
   press: (href: string) => void;
 };
 
@@ -40,12 +40,12 @@ export function DropAddress({
   usePlaceOnBack();
   const shared: Shared = {
     asked: new URLSearchParams(asked),
-    hrefOf(key, value) {
+    hrefOf(key, value, at = anchor) {
       const query = new URLSearchParams(asked);
       if (value === "") query.delete(key);
       else query.set(key, value);
       const chosen = [...query.keys()].some((name) => name !== "sport" && name !== "tab");
-      return `${path}${query.size === 0 ? "" : `?${query}`}${chosen ? `#${anchor}` : ""}`;
+      return `${path}${query.size === 0 ? "" : `?${query}`}${chosen ? `#${at}` : ""}`;
     },
     press(href) {
       start(() => {
@@ -70,10 +70,13 @@ export type DropLocal = {
 export function DropPick({
   drop: { key, label, choices, filter },
   local,
+  anchor,
   className,
 }: {
   drop: Drop;
   local?: DropLocal;
+  /** Where an address with a choice opens, when it is not the page's own place. */
+  anchor?: string;
   className?: string;
 }) {
   const shared = useContext(DropContext);
@@ -88,7 +91,7 @@ export function DropPick({
       value={chosen?.label ?? ""}
       choices={listed.map((choice) => ({
         ...choice,
-        href: local?.href ?? shared?.hrefOf(key, choice.value) ?? "",
+        href: local?.href ?? shared?.hrefOf(key, choice.value, anchor) ?? "",
         current: choice === chosen,
         empty: "empty" in choice && choice.empty && choice !== chosen,
       }))}

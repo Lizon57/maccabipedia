@@ -1,19 +1,24 @@
 // What the seasons portal draws (T09), from the three branches' season lists.
 import type { CupName, SeasonSummary, Sport } from "../api/types";
 import type { BannerSlide } from "../banner-slide";
+import type { Drop } from "../drop";
 import { formatNumber } from "../format";
 import {
   cupName,
+  DOUBLE_UP_LABEL,
   decadeTitlesText,
+  FILTER_SORT,
   inGamesText,
   LEAGUE_CHAMPION,
   NO_GAMES_LISTED,
   SEASONS_ALL_YEARS,
   SEASONS_ANY_TITLE,
   SEASONS_LIST_TITLE,
+  SEASONS_SORT_LABEL,
   SPORT_LABEL,
   seasonsCountText,
   squadPhotosText,
+  TITLE_CHOICE_LABEL,
   TITLE_LABEL,
   winsText,
 } from "../labels";
@@ -22,7 +27,8 @@ import { type ResultPart, resultParts } from "../result-parts";
 import { links, paths } from "../routes";
 import { hasSquadPhoto, squadBand, squadCard } from "../season/squad-photo";
 import { leagueStageText } from "../season/stage";
-import { ANY_TITLE, decadeOf, type SeasonsAddress } from "./address";
+import { isDouble } from "../titles/double";
+import { ANY_TITLE, DOUBLE_TITLE, decadeOf, NO_TITLE, type SeasonsAddress } from "./address";
 
 /** The seasons of each branch, oldest first, as the API lists them. */
 export type SeasonLists = Readonly<Record<Sport, readonly SeasonSummary[]>>;
@@ -63,6 +69,8 @@ export type SeasonsModel = {
   /** The decades that have seasons to show, each with its titles; with a title chosen, "כל השנים"
    * first and each with its seasons. */
   decades: { key: string; label: string; text: string; href: string; current: boolean }[];
+  /** The order of the list. */
+  order: Drop;
   /** "כדורגל, אליפות המדינה, כל השנים: 26 עונות", for a screen reader. It names the choice, because most
    * decades have 10 seasons and a text that stays the same is not read out. */
   found: string;
@@ -78,6 +86,15 @@ export type SeasonsModel = {
 };
 
 const CUPS: readonly CupName[] = ["plate", "state_cup", "super_cup", "international", "other"];
+
+const ORDER: Drop = {
+  key: "sort",
+  label: FILTER_SORT,
+  choices: [
+    { value: "", label: SEASONS_SORT_LABEL.new },
+    { value: "old", label: SEASONS_SORT_LABEL.old },
+  ],
+};
 
 const decadesOf = (seasons: readonly SeasonSummary[]): number[] =>
   [...new Set(seasons.map((each) => decadeOf(each.season.start_year)))].sort((a, b) => b - a);
@@ -145,8 +162,29 @@ function titleCounts(seasons: readonly SeasonSummary[]) {
   );
 }
 
-const hasTitle = ({ titles }: SeasonSummary, title: string): boolean =>
-  title === ANY_TITLE ? titles.length > 0 : titles.some(({ name }) => name === title);
+/** A double or more, by the titles' own years: the page 1966/68 holds a league title and the cup of
+ * 1966/67, which are no double. */
+function hasDouble({ titles }: SeasonSummary): boolean {
+  const years = new Set(titles.map(({ edition }) => edition));
+  return [...years].some((year) =>
+    isDouble(titles.filter(({ edition }) => edition === year).map(({ cup }) => cup)),
+  );
+}
+
+function hasTitle(season: SeasonSummary, title: string): boolean {
+  const { titles } = season;
+  if (title === ANY_TITLE) return titles.length > 0;
+  if (title === NO_TITLE) return titles.length === 0;
+  if (title === DOUBLE_TITLE) return hasDouble(season);
+  return titles.some(({ name }) => name === title);
+}
+
+/** What the titles that are no competition are called. */
+const TITLE_WORDS: Readonly<Record<string, string>> = {
+  [ANY_TITLE]: SEASONS_ANY_TITLE,
+  [DOUBLE_TITLE]: DOUBLE_UP_LABEL,
+  [NO_TITLE]: TITLE_CHOICE_LABEL.none,
+};
 
 /** The asked title for a branch: a title it never won gives way to any title, an unknown one to none. */
 function titleFor(asked: string | null, seasons: readonly SeasonSummary[], known: boolean) {
@@ -158,40 +196,44 @@ function titleFor(asked: string | null, seasons: readonly SeasonSummary[], known
 export function seasonsModel(address: SeasonsAddress, lists: SeasonLists): SeasonsModel {
   const sport = address.sport ?? "football";
   const seasons = lists[sport];
+  const sort = address.sort ?? null;
   const asked = address.decade ?? null;
   const title = titleFor(address.title ?? null, seasons, false);
   const found = title === null ? seasons : seasons.filter((each) => hasTitle(each, title));
-  const decades = decadesOf(found);
+  // The row and the cards go one way, so the decade open at first is the one the list starts with.
+  const decades = sort === null ? decadesOf(found) : decadesOf(found).toReversed();
   // With no title, a decade is always open; with one, every year is.
   const byDefault = title === null ? (decades[0] ?? null) : null;
   const open = asked !== null && decades.includes(asked) ? asked : byDefault;
   const of = (decade: number) =>
     found.filter((each) => decadeOf(each.season.start_year) === decade);
   const shown = open === null ? found : of(open);
-  const chosen = title === ANY_TITLE ? SEASONS_ANY_TITLE : title;
+  const chosen = title === null ? null : (TITLE_WORDS[title] ?? title);
   const foundIn = [SPORT_LABEL[sport], chosen, open ?? SEASONS_ALL_YEARS]
     .filter((each) => each !== null)
     .join(", ");
   // Newest first; two labels of one year ("1955", "1955/56") keep the API's order, turned round.
-  const cards = shown.toReversed().map((each) => cardOf(sport, each));
+  const cards = (sort === null ? shown.toReversed() : shown).map((each) => cardOf(sport, each));
   const photos = seasons.filter((each) => squadCard(sport, each.season.slug) !== null).length;
   const drawn = new Set(cards.flatMap((card) => card.cups.map(({ cup }) => cup)));
   const titles = titleCounts(seasons);
-  const titled = seasons.filter((each) => hasTitle(each, ANY_TITLE)).length;
+  const countOf = (value: string) => seasons.filter((each) => hasTitle(each, value)).length;
+  const titled = countOf(ANY_TITLE);
+  const overall = [DOUBLE_TITLE, NO_TITLE].filter((value) => countOf(value) > 0);
   // A title opens every year; without one the reader stays in the open decade.
   const titleOf = (value: string | null, label: string, cup: CupName | null, count: number) => ({
     key: value ?? "all",
     label,
     cup,
     count: formatNumber(count),
-    href: paths.sportsSeasons({ sport, title: value, decade: value === null ? asked : null }),
+    href: paths.sportsSeasons({ sport, title: value, decade: value === null ? asked : null, sort }),
     current: value === title,
   });
   const decadeOption = (decade: number | null, label: string, text: string) => ({
     key: label,
     label,
     text,
-    href: paths.sportsSeasons({ sport, title, decade: decade === byDefault ? null : decade }),
+    href: paths.sportsSeasons({ sport, title, decade: decade === byDefault ? null : decade, sort }),
     current: decade === open,
   });
   return {
@@ -206,7 +248,7 @@ export function seasonsModel(address: SeasonsAddress, lists: SeasonLists): Seaso
         const kept = titleFor(title, lists[branch], true);
         const has = lists[branch].filter((each) => kept === null || hasTitle(each, kept));
         const decade = asked !== null && decadesOf(has).includes(asked) ? asked : null;
-        return [branch, paths.sportsSeasons({ sport: branch, title: kept, decade })];
+        return [branch, paths.sportsSeasons({ sport: branch, title: kept, decade, sort })];
       }),
     ) as Record<Sport, string>,
     count: [
@@ -220,6 +262,9 @@ export function seasonsModel(address: SeasonsAddress, lists: SeasonLists): Seaso
             titleOf(null, SEASONS_LIST_TITLE, null, seasons.length),
             titleOf(ANY_TITLE, SEASONS_ANY_TITLE, null, titled),
             ...titles.map(({ name, cup, count }) => titleOf(name, name, cup, count)),
+            ...overall.map((value) =>
+              titleOf(value, TITLE_WORDS[value] ?? value, null, countOf(value)),
+            ),
           ],
     decades: [
       ...(title === null
@@ -234,6 +279,7 @@ export function seasonsModel(address: SeasonsAddress, lists: SeasonLists): Seaso
         return decadeOption(decade, String(decade), text);
       }),
     ],
+    order: ORDER,
     found: `${foundIn}: ${seasonsCountText(cards.length)}`,
     cards,
     drawings: CUPS.filter((cup) => titles.some((each) => each.cup === cup)),

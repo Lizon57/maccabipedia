@@ -3,6 +3,7 @@
 import type { CompetitionKind } from "../labels";
 
 export const COLLECT_HEADING = "collect-heading";
+export const LIBRARY_HEADING = "library-heading";
 export const SQUAD_HEADING = "squad-heading";
 export const STAFF_HEADING = "squad-staff-heading";
 export const LEADERS_HEADING = "leaders-heading";

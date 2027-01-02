@@ -17,6 +17,7 @@ function row(id: number, name: string, given: Partial<CompetitionRow> = {}): Com
     name,
     cup: "other",
     international: false,
+    kind: "other",
     record: {
       games: 3,
       wins: 2,
@@ -47,6 +48,7 @@ const LISTS = {
     "football",
     row(17, "ליגת העל", {
       cup: "plate",
+      kind: "league",
       won: 26,
       runner_up: 14,
       seasons_count: 91,
@@ -54,15 +56,15 @@ const LISTS = {
       first_season: season(2, "1931/32", 1931),
       last_season: season(3, "1999/00", 1999),
     }),
-    row(11, "הליגה האירופית", { international: true }),
-    row(16, "גביע האתגר", { international: true, runner_up: 1 }),
+    row(11, "הליגה האירופית", { international: true, kind: "international" }),
+    row(16, "גביע האתגר", { international: true, kind: "international", runner_up: 1 }),
   ),
   basketball: list("basketball", row(55, "הסופרקאפ הישראלי")),
   volleyball: list("volleyball"),
 };
 
 describe("competitionsModel (T134)", () => {
-  const model = competitionsModel("football", LISTS, "scoreboard");
+  const model = competitionsModel({ sport: "football" }, LISTS, "scoreboard");
 
   it("splits the branch's cards into local and international, each with its page", () => {
     expect(model.groups.map((group) => [group.title, group.note])).toEqual([
@@ -78,9 +80,11 @@ describe("competitionsModel (T134)", () => {
 
   it("leaves out an empty group", () => {
     expect(
-      competitionsModel("basketball", LISTS, "scoreboard").groups.map((group) => group.id),
+      competitionsModel({ sport: "basketball" }, LISTS, "scoreboard").groups.map(
+        (group) => group.id,
+      ),
     ).toEqual(["local"]);
-    expect(competitionsModel("volleyball", LISTS, "scoreboard").groups).toEqual([]);
+    expect(competitionsModel({ sport: "volleyball" }, LISTS, "scoreboard").groups).toEqual([]);
   });
 
   const text = (words: TileModel["line"]) =>
@@ -94,7 +98,7 @@ describe("competitionsModel (T134)", () => {
 
   it("has the titles, the second places and the seasons of a competition won", () => {
     // with no look named, the file's
-    expect(competitionsModel("football", LISTS).look).toBe(tileLook("competitions"));
+    expect(competitionsModel({ sport: "football" }, LISTS).look).toBe(tileLook("competitions"));
     expect(says(model.groups[0]?.tiles[0])).toEqual({
       line: "1931/32–1999/00",
       numbers: ["26 זכיות", "14 סגנויות", "91 עונות"],
@@ -121,7 +125,8 @@ describe("competitionsModel (T134)", () => {
       record: { ...row(1, "").record, no_result: 1 },
     });
     const lists = { ...LISTS, volleyball: list("volleyball", one) };
-    const [tile] = competitionsModel("volleyball", lists, "scoreboard").groups[0]?.tiles ?? [];
+    const [tile] =
+      competitionsModel({ sport: "volleyball" }, lists, "scoreboard").groups[0]?.tiles ?? [];
     expect(says(tile)).toMatchObject({
       line: "1947/48 · משחק אחד בלי תוצאה ידועה",
       numbers: ["1 זכייה", "1 סגנות", "1 עונה"],
@@ -129,7 +134,7 @@ describe("competitionsModel (T134)", () => {
   });
 
   it("draws posters when the look says so, each with its cup", () => {
-    const posters = competitionsModel("football", LISTS, "poster");
+    const posters = competitionsModel({ sport: "football" }, LISTS, "poster");
     const [league] = posters.groups[0]?.tiles ?? [];
     expect(says(league)).toEqual({
       line: "הזכייה האחרונה: 2024/25",
@@ -147,5 +152,61 @@ describe("competitionsModel (T134)", () => {
       ["מפעל אחד בכדורסל", "הכי הרבה שיחקנו בסופרקאפ הישראלי: 3 משחקים."],
     ]);
     expect(model.slides[0]?.href).toBe("/competitions#results");
+  });
+});
+
+describe("the kind and the order (T200)", () => {
+  const LISTS_OF_KINDS = {
+    ...LISTS,
+    football: list(
+      "football",
+      row(17, "ליגת העל", { kind: "league", won: 3 }),
+      row(2, "גביע המדינה", { kind: "cup", won: 5 }),
+      row(3, "אלוף האלופים", { won: 5 }),
+      row(11, "הליגה האירופית", { international: true, kind: "international" }),
+    ),
+  };
+  const ids = (asked: Parameters<typeof competitionsModel>[0]) =>
+    competitionsModel(asked, LISTS_OF_KINDS).groups.map(({ id, tiles }) => [
+      id,
+      tiles.map(({ href }) => Number(href?.split("/").at(-1))),
+    ]);
+
+  it("leaves one kind, a super cup among the cups, and no empty group", () => {
+    expect(ids({ sport: "football", kind: "cups" })).toEqual([["local", [2, 3]]]);
+    expect(ids({ sport: "football", kind: "international" })).toEqual([["international", [11]]]);
+  });
+
+  it("puts the most titles first, and keeps the most played first among equals", () => {
+    expect(ids({ sport: "football", sort: "won" })).toEqual([
+      ["local", [2, 3, 17]],
+      ["international", [11]],
+    ]);
+  });
+
+  it("offers the kinds the branch has, and no choice of one", () => {
+    const drops = (sport: Sport) =>
+      competitionsModel({ sport }, LISTS_OF_KINDS).drops.map(({ key, choices }) => [
+        key,
+        choices.map(({ value, count }) => [value, count]),
+      ]);
+    expect(drops("football")[0]).toEqual([
+      "kind",
+      [
+        ["league", "1"],
+        ["cups", "2"],
+        ["international", "1"],
+      ],
+    ]);
+    expect(drops("basketball").map(([key]) => key)).toEqual(["sort"]);
+  });
+
+  it("takes the order to another branch, and the kind only where it is", () => {
+    const { branchHrefs } = competitionsModel(
+      { sport: "football", kind: "league", sort: "won" },
+      LISTS_OF_KINDS,
+    );
+    expect(branchHrefs.football).toBe("/competitions?kind=league&sort=won#results");
+    expect(branchHrefs.basketball).toBe("/competitions?sport=basketball&sort=won#results");
   });
 });

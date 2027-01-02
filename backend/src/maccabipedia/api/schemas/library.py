@@ -4,22 +4,9 @@ from typing import Literal
 
 from pydantic import Field
 
-from maccabipedia.api.schemas.common import Model
+from maccabipedia.api.schemas.common import LibraryRow, Model
 from maccabipedia.api.schemas.player import CareerSummary
 from maccabipedia.api.schemas.song import TextRun
-from maccabipedia.domain.enums import Sport
-from maccabipedia.domain.models import LibraryKind, LibraryShelf
-
-
-class LibraryRow(Model):
-    id: int
-    wiki_page_id: int = Field(description="The key of the item's cover in our storage.")
-    sport: Sport
-    kind: LibraryKind
-    shelf: LibraryShelf
-    name: str
-    writers: str | None = Field(description="As the wiki writes them, one text.")
-    year: int | None
 
 
 class LibraryList(Model):

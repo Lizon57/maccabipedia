@@ -28,6 +28,8 @@ The wiki's "ספריה צהובה", here "הספריה הצהובה": books and 
 - **The person** is found as a wiki link is (so "כדורסל:" picks between two of one name), else by the one coach of that exact name (אגון פולק has only a coach page).
 - **A season over two years is one of ours** ("1966/68"), so it links.
 
-## Not here
+- **The description's links** go by the songs' rule, and to another item, and a bare season ("1976/77") of the item's branch; a year alone is no link (T196).
 
-Links from player and season pages to their books: T196.
+## Its items on other pages (T196)
+
+"מהספריה הצהובה": the library's own shelf and tile on the player's, the coach's (both pages of one who was both) and the season's page; most have none, and then nothing. **Trap:** a career page loads the shelf with `await import`, or the tile's styles put up to 6 KB on pages with no book, the game page too.

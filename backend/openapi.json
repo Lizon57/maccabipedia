@@ -3428,6 +3428,14 @@
             ],
             "description": "Set when he has a player page too."
           },
+          "library": {
+            "items": {
+              "$ref": "#/components/schemas/LibraryRow"
+            },
+            "type": "array",
+            "title": "Library",
+            "description": "The library's items about him, newest first (T196)."
+          },
           "moments": {
             "items": {
               "$ref": "#/components/schemas/CoachMoment"
@@ -3471,6 +3479,7 @@
           "song",
           "album",
           "as_player",
+          "library",
           "moments",
           "best_games",
           "games"
@@ -3819,6 +3828,16 @@
             "type": "boolean",
             "title": "International"
           },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "league",
+              "cup",
+              "international",
+              "other"
+            ],
+            "title": "Kind"
+          },
           "record": {
             "$ref": "#/components/schemas/Record"
           },
@@ -3862,6 +3881,7 @@
           "name",
           "cup",
           "international",
+          "kind",
           "record",
           "seasons_count",
           "won",
@@ -5468,7 +5488,8 @@
           "writers",
           "year"
         ],
-        "title": "LibraryRow"
+        "title": "LibraryRow",
+        "description": "A book or a film of the library (T194), in a list."
       },
       "LibrarySeason": {
         "properties": {
@@ -6230,7 +6251,8 @@
               "player",
               "season",
               "game",
-              "song"
+              "song",
+              "library"
             ],
             "title": "Kind"
           },
@@ -6276,7 +6298,7 @@
           "slug"
         ],
         "title": "PageLink",
-        "description": "A link to a page of ours. Season: sport and slug; game: sport and id; player, song: id."
+        "description": "A link to a page of ours. Season: sport and slug; game: sport and id; the others: id."
       },
       "PageList": {
         "properties": {
@@ -7054,6 +7076,14 @@
             ],
             "description": "Set when he has a coach page too."
           },
+          "library": {
+            "items": {
+              "$ref": "#/components/schemas/LibraryRow"
+            },
+            "type": "array",
+            "title": "Library",
+            "description": "The library's items about him, newest first (T196)."
+          },
           "moments": {
             "items": {
               "$ref": "#/components/schemas/PlayerMoment"
@@ -7090,6 +7120,7 @@
           "song",
           "album",
           "as_coach",
+          "library",
           "moments"
         ],
         "title": "PlayerPage"
@@ -7699,6 +7730,14 @@
             "title": "Song Count",
             "description": "Songs of this sport and season label: what the songs page lists for this season (T68)."
           },
+          "library": {
+            "items": {
+              "$ref": "#/components/schemas/LibraryRow"
+            },
+            "type": "array",
+            "title": "Library",
+            "description": "The library's items about this season, newest first (T196)."
+          },
           "articles": {
             "items": {
               "$ref": "#/components/schemas/Article"
@@ -7745,6 +7784,7 @@
           "numbers",
           "collectibles",
           "song_count",
+          "library",
           "articles",
           "previous",
           "next"
@@ -8092,13 +8132,26 @@
               "other"
             ],
             "title": "Cup"
+          },
+          "edition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edition",
+            "description": "The year of a competition played twice in a season (`1966/67`); else null."
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
-          "cup"
+          "cup",
+          "edition"
         ],
         "title": "SeasonTitle",
         "description": "One official title of a season, as the titles pages name and draw it."

@@ -4,6 +4,7 @@ import { cache } from "react";
 import { CoachView } from "@/components/coach/coach-view";
 import { getCoach } from "@/lib/api/client";
 import { coachModel } from "@/lib/coach/model";
+import { libraryCover } from "@/lib/library/cover";
 import { parsePlayerId } from "@/lib/params";
 import { israelToday } from "@/lib/today";
 
@@ -14,7 +15,7 @@ const loadCoach = cache(async (idParam: string) => {
   if (id === null) notFound();
   const page = await getCoach(id);
   if (page === null) notFound();
-  return coachModel(page, israelToday());
+  return coachModel(page, israelToday(), libraryCover);
 });
 
 export async function generateMetadata(props: PageProps<"/coaches/[coachId]">): Promise<Metadata> {

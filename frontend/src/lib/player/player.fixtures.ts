@@ -96,6 +96,7 @@ export function striker(over: Over<PlayerPage> = {}): PlayerPage {
     foreign_name: "Example Player",
     position: "attacker",
     as_coach: null,
+    library: [],
     birth_date: "1987-07-25",
     death_date: null,
     birth_city: "ראשון לציון",

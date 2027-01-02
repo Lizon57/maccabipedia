@@ -4,6 +4,7 @@ competition is one group of names (D140): a league renamed over the years is one
 from pydantic import Field
 
 from maccabipedia.api.schemas.common import (
+    CompetitionKindName,
     GameSummary,
     ListedGame,
     Model,
@@ -23,6 +24,7 @@ class CompetitionRow(Model):
     name: str = Field(description="Its name in its latest game.")
     cup: CupName = Field(description="How a title of it is drawn.")
     international: bool
+    kind: CompetitionKindName
     record: Record
     seasons_count: int = Field(description="Seasons with a game or a result of it.")
     won: int = Field(description="Titles won; a second-tier league's are promotions.")

@@ -264,6 +264,7 @@ class ReadModel:
             staff=data.staff.get(season.id, []),
             articles=data.articles.get(season.id, []),
             song_count=self._songs.season_count(sport, season.label),
+            library=self._library.of_season(sport, slug),
             tables=data.tables.get(season.id, []),
             collectibles=data.collectibles.get(season.id, collectibles.NONE),
         )
@@ -333,6 +334,7 @@ class ReadModel:
             captains=data.captains,
             songs=self._songs.player_songs(sport, facts.people[player_id]),
             album=data.albums.get(player_id),
+            library=self._library.of_person(player_id),
         )
 
     def coach_rows(self, sport: Sport, person_id: int) -> CoachRows | None:
@@ -351,6 +353,7 @@ class ReadModel:
             shelves=data.achievements,
             songs=self._songs.player_songs(sport, person),
             album=data.albums.get(person_id),
+            library=self._library.of_person(person_id),
         )
 
     def sport_players(self, sport: Sport) -> SportPlayers:

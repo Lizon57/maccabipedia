@@ -54,6 +54,7 @@ function render(games: GameSummary[], noGames = false): string {
     tables: [],
     collectibles: { poster: 0, ticket: 0, program: 0, scarf: 0, season_card: 0 },
     song_count: 0,
+    library: [],
     articles: [],
     previous: null,
     next: null,

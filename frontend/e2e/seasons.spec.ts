@@ -62,6 +62,23 @@ test("a title shows its seasons of every decade, and a decade narrows them", asy
   await expect(page).toHaveURL(/\/seasons\?decade=1970$/);
 });
 
+test("the seasons of a double, then of no title, the oldest first (T200)", async ({ page }) => {
+  await open(page, "/seasons");
+  const titles = page.getByRole("navigation", { name: "סינון לפי תואר" });
+  // 1966/67's cup stands alone on its page, so 1976/77 is the one double
+  await titles.getByRole("link", { name: /^דאבל ומעלה/ }).click();
+  await expect(cards(page)).toHaveText(["עונת 1976/77"]);
+  await titles.getByRole("link", { name: /^בלי תואר/ }).click();
+  await expect(page).toHaveURL(/title=none/);
+  await expect(cards(page).filter({ hasText: "1976/77" })).toHaveCount(0);
+  const newest = await cards(page).allTextContents();
+  expect(newest.length).toBeGreaterThan(1);
+  await page.getByRole("button", { name: "סדר: מהחדש לישן" }).click();
+  await page.getByRole("dialog", { name: "סדר" }).getByRole("link", { name: "מהישן לחדש" }).click();
+  await expect(page).toHaveURL(/\/seasons\?title=none&sort=old/);
+  await expect(cards(page)).toHaveText(newest.toReversed());
+});
+
 test("a card's photo comes as the reader nears it, or prints", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 300 });
   const photo = tiles(page).locator("img");

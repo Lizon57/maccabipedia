@@ -2,14 +2,24 @@ import { PhotoBand } from "@/components/ui/banner/photo-band";
 import { BRANCH_ICON } from "@/components/ui/branch-icons";
 import { Cup, CupDefs } from "@/components/ui/cup";
 import { DropAddress } from "@/components/ui/drop-pick";
+import { DropRow } from "@/components/ui/drop-row";
 import { SiteLink } from "@/components/ui/links/site-link";
 import { PageColumn } from "@/components/ui/page-column";
 import { PageSections } from "@/components/ui/page-sections";
 import { PageToc } from "@/components/ui/page-toc/page-toc";
 import { SectionCard } from "@/components/ui/section-card";
 import { TitledPlayers } from "@/components/ui/titled-players/titled-players";
+import { ListWait } from "@/components/ui/waiting/list-wait";
 import { cx } from "@/lib/cx";
+import {
+  FAIL_TEXT,
+  FILTER_CLEAR_CHOSEN,
+  TITLES_FAIL_TITLE,
+  TITLES_NONE_TEXT,
+  TITLES_WAIT,
+} from "@/lib/labels";
 import { tocOn } from "@/lib/page-features";
+import { LEADER_FILTER_NAMES } from "@/lib/player-filters";
 import {
   CABINET_HEADING,
   CABINET_TITLE,
@@ -52,55 +62,73 @@ export function CabinetView({ model }: { model: CabinetModel }) {
       <PageToc parts={model.toc} on={tocOn("cabinet", model.toc.length)}>
         <PageColumn>
           <CupDefs kinds={model.cups} />
-          <PageSections>
-            <SectionCard
-              id={CABINET_HEADING}
-              title={
-                <span className={styles.branch}>
-                  <Ball size={20} />
-                  {model.label}
-                </span>
-              }
-              fold={false}
-              note={model.totalText}
-              card="flush"
-            >
-              <div className={styles.cases}>
-                {model.shelves.map((shelf) => (
-                  <div key={shelf.key} className={cx(styles.place, styles[`span-${shelf.span}`])}>
-                    <ShelfCase
-                      id={shelf.id}
-                      name={shelf.name}
-                      count={shelf.count}
-                      last={shelf.last}
-                      cup={<Cup kind={shelf.cup} />}
-                    >
-                      <Shelf shelf={shelf} />
-                    </ShelfCase>
-                  </div>
-                ))}
-              </div>
-              {model.promotions.length > 0 && (
-                <p className={styles.promotions}>
-                  {model.promotionsText}{" "}
-                  {model.promotions.map((win, index) => (
-                    <span key={win.label}>
-                      {index > 0 && " · "}
-                      <SiteLink href={win.href} className={styles["promotion-link"]}>
-                        {win.label}
+          <DropAddress anchor={CABINET_HEADING}>
+            <PageSections>
+              <SectionCard
+                id={CABINET_HEADING}
+                title={
+                  <span className={styles.branch}>
+                    <Ball size={20} />
+                    {model.label}
+                  </span>
+                }
+                fold={false}
+                note={model.totalText}
+                card="flush"
+              >
+                <div className={styles.filters}>
+                  <DropRow drops={model.drops} />
+                </div>
+                <ListWait
+                  text={TITLES_WAIT}
+                  failure={{ title: TITLES_FAIL_TITLE, text: FAIL_TEXT }}
+                  keep={LEADER_FILTER_NAMES}
+                >
+                  {model.shelves.length === 0 && (
+                    <div className={styles.none}>
+                      <p>{TITLES_NONE_TEXT}</p>
+                      <SiteLink href={model.clearHref} scroll={false}>
+                        {FILTER_CLEAR_CHOSEN}
                       </SiteLink>
-                    </span>
-                  ))}
-                </p>
-              )}
-            </SectionCard>
-            {titled !== null && (
-              <DropAddress anchor={titled.id}>
-                <TitledPlayers model={titled} level={2} />
-              </DropAddress>
-            )}
-            <BehindSection doubles={model.doubles} trebles={model.trebles} />
-          </PageSections>
+                    </div>
+                  )}
+                  <div className={styles.cases}>
+                    {model.shelves.map((shelf) => (
+                      <div
+                        key={shelf.key}
+                        className={cx(styles.place, styles[`span-${shelf.span}`])}
+                      >
+                        <ShelfCase
+                          id={shelf.id}
+                          name={shelf.name}
+                          count={shelf.count}
+                          last={shelf.last}
+                          cup={<Cup kind={shelf.cup} />}
+                        >
+                          <Shelf shelf={shelf} />
+                        </ShelfCase>
+                      </div>
+                    ))}
+                  </div>
+                  {model.promotions.length > 0 && (
+                    <p className={styles.promotions}>
+                      {model.promotionsText}{" "}
+                      {model.promotions.map((win, index) => (
+                        <span key={win.label}>
+                          {index > 0 && " · "}
+                          <SiteLink href={win.href} className={styles["promotion-link"]}>
+                            {win.label}
+                          </SiteLink>
+                        </span>
+                      ))}
+                    </p>
+                  )}
+                </ListWait>
+              </SectionCard>
+              {titled !== null && <TitledPlayers model={titled} level={2} />}
+              <BehindSection doubles={model.doubles} trebles={model.trebles} />
+            </PageSections>
+          </DropAddress>
         </PageColumn>
       </PageToc>
     </>

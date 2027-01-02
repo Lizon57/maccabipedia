@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PlayerPage } from "../api/types";
+import { coverOf, row } from "../library/library.fixtures";
 import { playerModel } from "./model";
 import { goalkeeper, guard, hitter, season, striker, totals } from "./player.fixtures";
 
@@ -345,5 +346,13 @@ describe("football notes under the table (T32)", () => {
       },
     });
     expect(notes).toEqual(["קו (–) מסמן נתון שלא ידוע."]);
+  });
+});
+
+describe("playerModel library", () => {
+  it("has the items that name the player, each with its cover and its page (T196)", () => {
+    const page = { ...striker(), library: [row({ id: 7, name: "ספר" })] };
+    expect(playerModel(page, TODAY, coverOf).library).toMatchObject([{ href: "/library/7" }]);
+    expect(playerModel(striker(), TODAY).library).toEqual([]);
   });
 });

@@ -6,6 +6,7 @@ import { getPlayerTitles, getTitles } from "@/lib/api/client";
 import { parseSport } from "@/lib/params";
 import { askFitting } from "@/lib/player-filters";
 import { parsePlayersAddress } from "@/lib/players/address";
+import type { QueryParams } from "@/lib/query";
 import { cabinetModel } from "@/lib/titles/model";
 
 /** Validates the address, then fetches and builds once per request (shared by the metadata and the
@@ -14,7 +15,8 @@ import { cabinetModel } from "@/lib/titles/model";
 const loadCabinet = cache(async (sportParam: string, query: string) => {
   const sport = parseSport(sportParam);
   if (sport === null) notFound();
-  const asked = parsePlayersAddress({ ...JSON.parse(query), tab: "leaders" });
+  const params: QueryParams = JSON.parse(query);
+  const asked = parsePlayersAddress({ ...params, tab: "leaders" });
   const [titles, { filters, answer }] = await Promise.all([
     getTitles(),
     askFitting(
@@ -24,7 +26,7 @@ const loadCabinet = cache(async (sportParam: string, query: string) => {
       (players) => players,
     ),
   ]);
-  return cabinetModel(titles, sport, answer, filters);
+  return cabinetModel(titles, sport, answer, filters, params);
 });
 
 async function load(props: PageProps<"/[sport]/titles">) {

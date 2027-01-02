@@ -1,6 +1,8 @@
 import { TeamBanner } from "@/components/ui/banner/team-banner";
 import { BranchHead } from "@/components/ui/branch-head";
 import { CupDefs } from "@/components/ui/cup";
+import { DropAddress } from "@/components/ui/drop-pick";
+import { DropRow } from "@/components/ui/drop-row";
 import { PageColumn } from "@/components/ui/page-column";
 import { SectionCard } from "@/components/ui/section-card";
 import { CupGround } from "@/components/ui/tile/cup-ground";
@@ -31,6 +33,9 @@ export function CompetitionsView({ model }: { model: CompetitionsModel }) {
         {model.cups.length > 0 && <CupDefs kinds={model.cups} />}
         <BranchHead title={COMPETITIONS_TITLE} sport={model.sport} hrefs={model.branchHrefs} />
         <div id="results" className={styles.groups}>
+          <DropAddress>
+            <DropRow drops={model.drops} />
+          </DropAddress>
           {model.groups.map((group) => (
             <SectionCard
               key={`${model.sport}-${group.id}`}

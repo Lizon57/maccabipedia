@@ -180,3 +180,21 @@
     border-block-end: 0.25rem solid var(--color-shelf-front);
   }
 }
+
+/* The filters under the bar, and what stands when they leave nothing (T200). */
+.filters {
+  padding: var(--space-3) var(--space-4);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.none {
+  padding: var(--space-5) var(--space-4);
+  text-align: center;
+}
+
+.none a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--touch-target);
+  color: var(--color-fg-brand);
+}

@@ -1,14 +1,26 @@
 // What the competitions list draws (T134), from the three branches' lists: the banner, and the
-// open branch's tiles in two groups, local and international. No filters. Pure.
+// open branch's tiles in two groups, local and international, by kind and order (T200). Pure.
 import type { CompetitionList, CompetitionRow, SeasonRef, Sport } from "../api/types";
 import type { BannerSlide } from "../banner-slide";
+import type { Drop } from "../drop";
 import { formatNumber } from "../format";
-import { gamesWord, noResultText, tileWinsWord, wonWord } from "../labels";
+import {
+  FILTER_SORT,
+  gamesWord,
+  noResultText,
+  PORTAL_KIND,
+  PORTAL_KIND_LABEL,
+  PORTAL_SORT_LABEL,
+  tileWinsWord,
+  wonWord,
+} from "../labels";
 import { tileLook } from "../page-features";
 import { SPORTS } from "../params";
+import { type FilterValue, KINDS } from "../portal/filters";
 import { links, paths } from "../routes";
 import { latestSquadBand } from "../season/squad-photo";
 import { dotted, type TileLook, type TileModel, type TileNumber, type Words } from "../tile";
+import type { CompetitionsAddress } from "./address";
 import {
   bannerButton,
   bannerTitle,
@@ -20,6 +32,7 @@ import {
   mostWonText,
   neverWonText,
   runnerUpWord,
+  SORT_WON_LABEL,
   seasonsWord,
 } from "./words";
 
@@ -42,6 +55,8 @@ export type CompetitionsModel = {
   look: TileLook;
   /** The cups the posters draw; the scoreboard draws none. */
   cups: CompetitionRow["cup"][];
+  /** The kind and the order. */
+  drops: Drop[];
   /** Local, then international; one with no competition is left out. */
   groups: CompetitionGroup[];
 };
@@ -125,12 +140,47 @@ function slideOf(sport: Sport, rows: readonly CompetitionRow[]): BannerSlide[] {
   ];
 }
 
+type Kind = FilterValue<"kind">;
+/** "גביעים" takes the super cup and the Toto cup too, as on the portals. */
+const kindOf = ({ kind }: CompetitionRow): Kind =>
+  kind === "cup" || kind === "other" ? "cups" : kind;
+
+/** The kinds a branch has, each with how many; one kind alone is no choice. */
+function dropsOf(rows: readonly CompetitionRow[]): Drop[] {
+  const kinds = KINDS.filter((kind) => rows.some((row) => kindOf(row) === kind));
+  const order: Drop = {
+    key: "sort",
+    label: FILTER_SORT,
+    choices: [
+      { value: "", label: PORTAL_SORT_LABEL.games },
+      { value: "won", label: SORT_WON_LABEL },
+    ],
+  };
+  if (kinds.length < 2) return [order];
+  const choices = kinds.map((value) => ({
+    value,
+    label: PORTAL_KIND_LABEL[value],
+    count: formatNumber(rows.filter((row) => kindOf(row) === value).length),
+  }));
+  return [{ key: "kind", label: PORTAL_KIND, choices, filter: true }, order];
+}
+
 export function competitionsModel(
-  sport: Sport,
+  asked: CompetitionsAddress & { sport: Sport },
   lists: CompetitionLists,
   look: TileLook = tileLook("competitions"),
 ): CompetitionsModel {
-  const rows = lists[sport].competitions;
+  const { sport, sort = null } = asked;
+  const all = lists[sport].competitions;
+  /** The asked kind, where a branch has it. */
+  const kindIn = (branch: Sport): Kind | null =>
+    lists[branch].competitions.some((row) => kindOf(row) === asked.kind)
+      ? (asked.kind ?? null)
+      : null;
+  const kind = kindIn(sport);
+  const left = all.filter((row) => kind === null || kindOf(row) === kind);
+  // of one number of titles, the most played is still first
+  const rows = sort === "won" ? left.toSorted((a, b) => b.won - a.won) : left;
   const groups = (["local", "international"] as const).flatMap((id): CompetitionGroup[] => {
     const own = rows.filter((row) => row.international === (id === "international"));
     if (own.length === 0) return [];
@@ -150,9 +200,13 @@ export function competitionsModel(
       slideOf(branch, lists[branch].competitions),
     ),
     branchHrefs: Object.fromEntries(
-      SPORTS.map((branch) => [branch, paths.competitions({ sport: branch })]),
+      SPORTS.map((branch) => [
+        branch,
+        paths.competitions({ sport: branch, kind: kindIn(branch), sort }),
+      ]),
     ) as Record<Sport, string>,
     look,
+    drops: dropsOf(all),
     cups: look === "poster" ? rows.map((row) => row.cup) : [],
     groups,
   };

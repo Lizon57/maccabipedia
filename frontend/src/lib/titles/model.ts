@@ -13,6 +13,7 @@ import type {
 } from "@/lib/api/types";
 import type { BannerSlide } from "@/lib/banner-slide";
 import type { CrumbItem } from "@/lib/crumbs";
+import type { Drop } from "@/lib/drop";
 import { formatNumber, hebrewDate, scoreText, shortDate } from "@/lib/format";
 import {
   BEHIND_TITLE,
@@ -25,9 +26,26 @@ import {
 import { onePlace, type TocPart } from "@/lib/page-toc";
 import { SPORTS } from "@/lib/params";
 import { bannerPicture } from "@/lib/pictures";
-import { cupDrop, type LeaderFilters, NO_LEADER_FILTERS, whoDrops } from "@/lib/player-filters";
+import {
+  cupDrop,
+  LEADER_FILTER_NAMES,
+  type LeaderFilters,
+  NO_LEADER_FILTERS,
+  whoDrops,
+} from "@/lib/player-filters";
+import { keptQuery, type QueryParams } from "@/lib/query";
 import { paths } from "@/lib/routes";
 import { type TitledModel, titledModel } from "@/lib/titled-players";
+import { isLeagueAndCup, TREBLE } from "./double";
+import {
+  fittingTitles,
+  NO_TITLES_FILTERS,
+  parseTitlesFilters,
+  pickTitles,
+  TITLES_FILTER_NAMES,
+  type TitlesFilters,
+  titlesDrops,
+} from "./filters";
 import { type ShelfSpan, shelfSpans } from "./layout";
 
 export type Photo = { src: string; srcSet: string; focus: string };
@@ -235,6 +253,8 @@ export function latestModel(page: TitlesPage): {
 
 export type TitlesModel = {
   slides: BannerSlide[];
+  /** The filters of the cards. */
+  drops: Drop[];
   /** The kinds of cup the latest titles draw. */
   cups: CupName[];
   cards: SportCard[];
@@ -242,12 +262,18 @@ export type TitlesModel = {
   before: LatestEntry[];
 };
 
-export function titlesModel(page: TitlesPage): TitlesModel {
+export function titlesModel(
+  page: TitlesPage,
+  asked: TitlesFilters = NO_TITLES_FILTERS,
+): TitlesModel {
+  const filters = fittingTitles(page.sports, asked);
+  const left = page.sports.map((entry) => pickTitles(entry, filters));
   const { stage, before } = latestModel(page);
   return {
     slides: bannerSlides(page),
     cups: [stage, ...before].flatMap((entry) => (entry === null ? [] : [entry.cup])),
-    cards: sportCards(page),
+    drops: titlesDrops(page.sports, filters),
+    cards: sportCards({ ...page, sports: left }),
     stage,
     before,
   };
@@ -286,6 +312,9 @@ export type CabinetModel = {
   totalText: string;
   lead: string;
   photo: Photo | null;
+  /** The filters of the shelves, and the address without them; the players' own stay in it. */
+  drops: Drop[];
+  clearHref: string;
   shelves: CabinetShelf[];
   /** Second-tier leagues won: shown in one line, in no count. */
   promotions: { label: string; href: string }[];
@@ -311,8 +340,6 @@ function lastWin(seasons: readonly string[]): string {
   const newest = seasons[0] ?? "";
   return seasons.length > 1 ? `האחרון: ${newest}` : newest;
 }
-
-const TREBLE = 3;
 
 /** The ids of the cabinet's two own headings (the most titled have their model's). */
 export const CABINET_HEADING = "cabinet-title";
@@ -351,22 +378,25 @@ export function cabinetModel(
   sport: Sport,
   players: PlayerTitles,
   filters: LeaderFilters = NO_LEADER_FILTERS,
+  query: QueryParams = {},
 ): CabinetModel {
   const entry = sportOf(page, sport);
-  const spans = shelfSpans(entry.groups.length);
+  const chosen = fittingTitles([entry], parseTitlesFilters(query));
+  const left = pickTitles(entry, chosen);
+  const spans = shelfSpans(left.groups.length);
   const titled = titledModel(players, filters, {
     drops: [...whoDrops(sport, players.decades), cupDrop(players.cups)],
-    clearHref: paths.cabinet(sport),
+    clearHref: `${paths.cabinet(sport)}${keptQuery(query, TITLES_FILTER_NAMES)}`,
     clearInRow: true,
   });
   const seasons = titlesBySeason(sport, entry.groups);
-  const doubles = seasonsOfTitles(
-    seasons.filter(({ cups }) => cups.includes("plate") && cups.includes("state_cup")),
-  );
+  const doubles = seasonsOfTitles(seasons.filter(({ cups }) => isLeagueAndCup(cups)));
   const trebles = seasonsOfTitles(seasons.filter(({ cups }) => cups.length >= TREBLE));
-  const shelves = entry.groups.map((group, index) => ({
+  // By its place in the whole cabinet, so a shelf the reader opened stays his under a filter.
+  const placeOf = (name: string) => entry.groups.findIndex((group) => group.name === name);
+  const shelves = left.groups.map((group, index) => ({
     span: spans[index] ?? 12,
-    id: `shelf-${index}`,
+    id: `shelf-${placeOf(group.name)}`,
     key: group.name,
     name: group.name,
     count: formatNumber(group.wins.length),
@@ -406,14 +436,16 @@ export function cabinetModel(
     sport,
     label: SPORT_LABEL[sport],
     total: formatNumber(entry.count),
-    totalText: titlesCountText(entry.count),
+    totalText: titlesCountText(left.count),
     lead: `${entry.count === 1 ? "תואר רשמי אחד" : `${formatNumber(entry.count)} תארים רשמיים`} ב${SPORT_LABEL[sport]}, גביע לכל זכייה.`,
     photo: branchPhoto(sport),
+    drops: titlesDrops([entry], chosen),
+    clearHref: `${paths.cabinet(sport)}${keptQuery(query, LEADER_FILTER_NAMES)}`,
     shelves,
-    promotions: entry.promotions.map((win) => ({
+    promotions: left.promotions.map((win) => ({
       label: win.label,
       href: paths.season(sport, win.slug),
     })),
-    promotionsText: promotionsText(entry.promotions.length),
+    promotionsText: promotionsText(left.promotions.length),
   };
 }

@@ -12,6 +12,7 @@ A head coach's official games in one branch: "basically like players" (owner). I
 
 - **Hero:** the yellow box is games coached, with a photo when we hold one. Strip: ניצחונות (%), תיקו (football only), הפסדים, שערים / נקודות / מערכות for:against, תארים. Details: תפקיד (מאמן ראשי), birth and death dates, birth place, periods; a missing one has no line.
 - **One who also played (T171, 27 people):** two pages, each opening with a card that leads to the other (owner, 2027-01-01, from four mockups; not the wiki's one page with two tabs). It says that page's own games, periods and titles, never summed: a season as both would count twice (אורי חבר, 2 titles). Three periods and more are their number and years; the present tense for one still there; no titles, no word of them.
+- **His books** stand after the album (T196, `library.md`).
 - **The breadcrumb's "מאמנים" is grey** until the list of coaches (T173).
 - **Career:** by season, competition or opponent (15): games, W, D (football), L, win %, for, against, clean sheets (football), then the team totals.
 - **כל המשחקים:** the shared list (`opponent.md`), 10 first, no filters.

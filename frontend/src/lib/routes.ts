@@ -1,7 +1,9 @@
 // The one URL table (D74): every page type, built or reserved. Pages use `links`, which gives
 // null for a page not built yet (callers render muted "(בקרוב)" text, never a dead link).
 // `paths` always gives the path (tests, later redirects). When a page lands, flip its BUILT flag.
+
 import type { Sport } from "./api/types";
+import type { CompetitionsAddress } from "./competitions/address";
 import { type GamesAddress, gamesSearchPath } from "./games-search/address";
 import { UNKNOWN } from "./labels";
 import { opensAtResults, type PlayersAddress, playersQuery } from "./players/address";
@@ -96,8 +98,8 @@ export const paths = {
   /** A competition's page (T134): the group ID. */
   competition: (sport: Sport, id: number): string =>
     `/${seg(sport)}/competitions/${seg(String(id))}`,
-  /** The competitions list (T134): one branch a view, no filters. */
-  competitions: (address: Pick<PortalAddress, "sport"> = {}): string =>
+  /** The competitions list (T134): one branch a view; its kind and order (T200). */
+  competitions: (address: CompetitionsAddress = {}): string =>
     portalAddress("/competitions", address),
   player: (id: number): string => `/players/${seg(String(id))}`,
   /** A head coach's page (T135): the person ID, his player number when he has both. */

@@ -13,6 +13,7 @@ import {
   TITLED_TITLE,
 } from "@/lib/labels";
 import type { TitledModel } from "@/lib/titled-players";
+import { TITLES_FILTER_NAMES } from "@/lib/titles/filters";
 import { TitledList } from "./titled-list";
 import styles from "./titled-players.module.css";
 
@@ -33,7 +34,7 @@ export function TitledPlayers({ model, level }: { model: TitledModel; level: 2 |
       >
         {model.drops.length > 0 && (
           <div className={styles.filters}>
-            <DropRow drops={model.drops} className={styles.drops} />
+            <DropRow drops={model.drops} anchor={model.id} className={styles.drops} />
             {model.clearInRow && model.clearHref !== null && model.rows.length > 0 && (
               <SiteLink href={model.clearHref} scroll={false} className={styles.clear}>
                 {FILTER_CLEAR}
@@ -44,6 +45,7 @@ export function TitledPlayers({ model, level }: { model: TitledModel; level: 2 |
         {/* The list alone waits for a filter: the drop-downs over it keep the focus. */}
         <ListWait
           text={PLAYERS_WAIT}
+          keep={TITLES_FILTER_NAMES}
           failure={{
             title: PLAYERS_FAIL_TITLE,
             text: model.clearHref === null ? FAIL_TEXT : FAIL_FILTERED_TEXT,

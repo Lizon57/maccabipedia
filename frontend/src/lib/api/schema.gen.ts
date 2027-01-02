@@ -1001,6 +1001,11 @@ export interface components {
             /** @description Set when he has a player page too. */
             as_player: components["schemas"]["CareerSummary"] | null;
             /**
+             * Library
+             * @description The library's items about him, newest first (T196).
+             */
+            library: components["schemas"]["LibraryRow"][];
+            /**
              * Moments
              * @description By date; empty under 6 games.
              */
@@ -1197,6 +1202,11 @@ export interface components {
             cup: "plate" | "state_cup" | "super_cup" | "international" | "other";
             /** International */
             international: boolean;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "league" | "cup" | "international" | "other";
             record: components["schemas"]["Record"];
             /**
              * Seasons Count
@@ -1789,7 +1799,10 @@ export interface components {
             page: "player" | "coach";
             career: components["schemas"]["CareerSummary"];
         };
-        /** LibraryRow */
+        /**
+         * LibraryRow
+         * @description A book or a film of the library (T194), in a list.
+         */
         LibraryRow: {
             /** Id */
             id: number;
@@ -2109,14 +2122,14 @@ export interface components {
         };
         /**
          * PageLink
-         * @description A link to a page of ours. Season: sport and slug; game: sport and id; player, song: id.
+         * @description A link to a page of ours. Season: sport and slug; game: sport and id; the others: id.
          */
         PageLink: {
             /**
              * Kind
              * @enum {string}
              */
-            kind: "player" | "season" | "game" | "song";
+            kind: "player" | "season" | "game" | "song" | "library";
             sport: components["schemas"]["Sport"] | null;
             /** Id */
             id: number | null;
@@ -2469,6 +2482,11 @@ export interface components {
             /** @description Set when he has a coach page too. */
             as_coach: components["schemas"]["CareerSummary"] | null;
             /**
+             * Library
+             * @description The library's items about him, newest first (T196).
+             */
+            library: components["schemas"]["LibraryRow"][];
+            /**
              * Moments
              * @description Up to four of his games, one for each high point, by date: as many as his games when he has under four.
              */
@@ -2781,6 +2799,11 @@ export interface components {
              */
             song_count: number;
             /**
+             * Library
+             * @description The library's items about this season, newest first (T196).
+             */
+            library: components["schemas"]["LibraryRow"][];
+            /**
              * Articles
              * @description The outside articles the season's wiki page links to, in its order (T80); basketball only for now.
              */
@@ -2936,6 +2959,11 @@ export interface components {
              * @enum {string}
              */
             cup: "plate" | "state_cup" | "super_cup" | "international" | "other";
+            /**
+             * Edition
+             * @description The year of a competition played twice in a season (`1966/67`); else null.
+             */
+            edition: string | null;
         };
         /**
          * ShortChoices
@@ -5024,4 +5052,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "f4b34610032798237ccb9ddf14cd145a84c1c31765561f0f323b9af3a1af1a0c";
+export const OPENAPI_SHA256 = "f549480438657de7020a5a193d85b4e7795575d294c046894c03f4f428b5d477";

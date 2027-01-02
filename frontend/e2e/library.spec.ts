@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { SAMPLE } from "./sample";
+import { libraryPath, SAMPLE } from "./sample";
 import { open } from "./sound";
 
 // The library on the sample (`backend/tests/sample_library.py`): six invented items, four of
@@ -36,4 +36,18 @@ test("a tile opens the book, which leads to its player", async ({ page }) => {
   await expect(tiles(page, "עוד ביוגרפיות")).toHaveCount(1);
   await page.getByRole("link", { name: /חלוץ במכבי/ }).click();
   await expect(page).toHaveURL(new RegExp(`${await SAMPLE.striker()}$`));
+});
+
+test("a player, a coach and a season lead to the book about them (T196)", async ({ page }) => {
+  const books = tiles(page, "מהספריה הצהובה").getByRole("heading", { level: 3 });
+  await open(page, await SAMPLE.striker());
+  await expect(books).toHaveText(["ספר של חלוץ"]);
+  await open(page, SAMPLE.double);
+  await expect(books).toHaveText(["ספר על עונה"]);
+  // the coach's book and back: each page leads to the other
+  await open(page, await libraryPath("ספר על מאמן"));
+  await page.locator("main").getByRole("link", { name: "מאמן משחק אחד", exact: true }).click();
+  await expect(page).toHaveURL(/\/coaches\/\d+$/);
+  await books.getByRole("link", { name: "ספר על מאמן" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "ספר על מאמן" })).toBeVisible();
 });

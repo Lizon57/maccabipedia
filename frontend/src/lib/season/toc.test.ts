@@ -107,6 +107,18 @@ describe("seasonToc with the collectible tiles", () => {
   });
 });
 
+describe("seasonToc with the library", () => {
+  it("puts it after the collectible tiles, one place without entries (T196)", () => {
+    const parts = seasonToc(null, [LEAGUE], null, true, null, null, false, false, true);
+    expect(parts.map((part) => part.id)).toEqual([
+      "collect-heading",
+      "library-heading",
+      "games-heading",
+    ]);
+    expect(parts[1]?.entries).toEqual([]);
+  });
+});
+
 describe("seasonToc with the outside articles", () => {
   it("puts them last, one place without entries", () => {
     const parts = seasonToc(null, [LEAGUE], null, false, null, null, false, true);

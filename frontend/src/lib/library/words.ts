@@ -10,6 +10,8 @@ export type CoverOf = (pageId: number) => Cover | null;
 
 export const LIBRARY_LABEL = "ספריה";
 export const LIBRARY_TITLE = "הספריה הצהובה";
+/** Over the items about a person or a season, on their own pages (T196). */
+export const FROM_LIBRARY_TITLE = "מהספריה הצהובה";
 export const LIBRARY_DESCRIPTION =
   "ספרים וסרטים על מכבי תל אביב: ביוגרפיות, ספרים על המועדון וסקירות עונה";
 export const LIBRARY_BANNER_LABEL = "באנר הספריה";

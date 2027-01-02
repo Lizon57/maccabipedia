@@ -25,7 +25,7 @@ from maccabipedia.api.schemas.competition import (
 )
 from maccabipedia.api.schemas.leaders import LeaderFull, LeaderKindName
 from maccabipedia.api.schemas.titles import CupName
-from maccabipedia.domain import shelf, titles
+from maccabipedia.domain import rules, shelf, titles
 from maccabipedia.domain.leaders import LeaderStatName
 from maccabipedia.domain.models import Achievement, Competition, Game
 from maccabipedia.domain.season_slug import season_years
@@ -118,6 +118,7 @@ def _row(rows: CompetitionRows) -> CompetitionRow:
         name=newest.name,
         cup=_cup(newest),
         international=newest.is_international,
+        kind=rules.competition_kind(newest).value,
         record=assemble.official_record(rows.official_games, rows.facts.sport, rows.facts.refs),
         seasons_count=len(seasons),
         won=_won(rows),

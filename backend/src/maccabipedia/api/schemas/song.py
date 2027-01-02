@@ -9,7 +9,7 @@ from maccabipedia.domain.enums import Sport
 from maccabipedia.domain.models import VideoSite
 
 SongKindName = Literal["stands", "player", "studio", "championship"]
-PageLinkKind = Literal["player", "season", "game", "song"]
+PageLinkKind = Literal["player", "season", "game", "song", "library"]
 
 
 class SongRef(Model):
@@ -64,7 +64,7 @@ class SongVideo(Model):
 
 
 class PageLink(Model):
-    """A link to a page of ours. Season: sport and slug; game: sport and id; player, song: id."""
+    """A link to a page of ours. Season: sport and slug; game: sport and id; the others: id."""
 
     kind: PageLinkKind
     sport: Sport | None

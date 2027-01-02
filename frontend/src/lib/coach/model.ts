@@ -43,6 +43,8 @@ import {
   seasonsAtMaccabiText,
   TITLE_LEGEND_LABEL,
 } from "../labels";
+import { libraryTile } from "../library/tile";
+import type { CoverOf } from "../library/words";
 import { playerNotes } from "../notes/placeholder";
 import { photoOf } from "../player/photos";
 import { resultLinks } from "../result-links";
@@ -128,7 +130,11 @@ function stripOf(page: CoachPage, titles: number): Stat[] {
   ];
 }
 
-export function coachModel(page: CoachPage, today: string): CoachModel {
+export function coachModel(
+  page: CoachPage,
+  today: string,
+  coverOf: CoverOf = () => null,
+): CoachModel {
   const columns = coachColumns(page.sport);
   const titles = titlesOf(page.sport, page.titles, page.periods);
   const periodSeasons = periodSeasonsOf<CoachTotals>(page.sport, page.periods, columns);
@@ -162,6 +168,7 @@ export function coachModel(page: CoachPage, today: string): CoachModel {
     photo: photoOf(page.person.id),
     other: otherCareerModel(page.person, "player", page.as_player),
     album: albumModel(page, coachSongLabel),
+    library: page.library.map((row) => libraryTile(row, coverOf)),
     moments: coachMomentsModel(page),
     pageNotes: playerNotes([]),
     sport: page.sport,

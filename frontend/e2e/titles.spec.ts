@@ -12,6 +12,9 @@ import { DESKTOP, open, PHONE, settled } from "./sound";
 
 const BANNER = "section[aria-label='באנר התארים']";
 const CABINET = "section[aria-labelledby='cabinet-title']";
+/** Of the case's shelves alone, not of the lists of its filters (T200). */
+const SHELF_LIST = `${CABINET} ul:not([popover] *)`;
+const SHELF_BUTTON = `${CABINET} button:not([popovertarget])`;
 const titled = (page: Page) => page.getByRole("region", { name: "שיאני התארים" }).first();
 const current = (page: Page) => page.locator(`${BANNER} [role=group]:not([inert])`);
 
@@ -286,7 +289,7 @@ test.describe("a cabinet", () => {
       if (width === PHONE.width) {
         for (const line of await page.locator(`${CABINET} h3 + button`).all()) await line.click();
       }
-      const rows = await page.locator(`${CABINET} ul`).evaluateAll((lists) =>
+      const rows = await page.locator(SHELF_LIST).evaluateAll((lists) =>
         lists.map((list) => {
           const items = [...list.querySelectorAll("li")];
           const box = items.map((item) => item.getBoundingClientRect());
@@ -391,14 +394,14 @@ test.describe("a cabinet", () => {
   }) => {
     await page.setViewportSize({ width: 768, height: 900 });
     await open(page, paths.cabinet("football"));
-    await expect(page.locator(`${CABINET} li`).filter({ visible: true })).toHaveCount(5);
-    await expect(page.locator(`${CABINET} button`).filter({ visible: true })).toHaveCount(0);
+    await expect(page.locator(`${SHELF_LIST} li`).filter({ visible: true })).toHaveCount(5);
+    await expect(page.locator(SHELF_BUTTON).filter({ visible: true })).toHaveCount(0);
 
     const context = await browser.newContext({ javaScriptEnabled: false, viewport: PHONE });
     const plain = await context.newPage();
     await plain.goto(paths.cabinet("football"));
-    await expect(plain.locator(`${CABINET} li`).filter({ visible: true })).toHaveCount(5);
-    await expect(plain.locator(`${CABINET} button`).filter({ visible: true })).toHaveCount(0);
+    await expect(plain.locator(`${SHELF_LIST} li`).filter({ visible: true })).toHaveCount(5);
+    await expect(plain.locator(SHELF_BUTTON).filter({ visible: true })).toHaveCount(0);
     await context.close();
   });
 
@@ -433,7 +436,7 @@ test.describe("a cabinet", () => {
   }) => {
     await open(page, paths.cabinet("volleyball"));
     // one title, one cup: the promotion is no cup and no count
-    await expect(page.locator(`${CABINET} ul li`)).toHaveCount(1);
+    await expect(page.locator(`${SHELF_LIST} li`)).toHaveCount(1);
     const line = page.getByText("ועוד עליית ליגה אחת, שאינה נספרת בתארים:");
     await expect(line).toBeVisible();
     await expect(line.getByRole("link", { name: "1972/73" })).toHaveAttribute(
@@ -658,7 +661,10 @@ for (const [where, address, both] of [
     });
     const choose = async (key: string, choice: string) => {
       await page.locator(`button[popovertarget="drop-${key}"]`).first().press("Enter");
-      await page.locator(`#drop-${key}`).getByRole("link", { name: choice }).press("Enter");
+      const list = page.locator(`#drop-${key}`);
+      // the list moves the focus to its chosen line a moment after it opens
+      await expect(list.locator("a[aria-current]")).toBeFocused();
+      await list.getByRole("link", { name: choice }).press("Enter");
     };
     await choose("origin", "שחקן בית");
     await choose("position", "שוער");
@@ -695,3 +701,25 @@ for (const [where, address] of [
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before - 5);
   });
 }
+
+test("one title of one decade, on the portal and in a cabinet beside the players' own filters (T200)", async ({
+  page,
+}) => {
+  const choose = async (key: string, to: RegExp) => {
+    await page.locator(`button[popovertarget="drop-${key}"]`).first().click();
+    await page.locator(`#drop-${key}`).getByRole("link", { name: to }).click();
+  };
+  await open(page, "/titles");
+  const card = page.locator("section[aria-labelledby='how-football']");
+  await choose("title", /^גביע/);
+  await expect(card.locator("li > b")).toHaveText(["3"]);
+  await choose("decade", /60/);
+  await expect(card.locator("li > b")).toHaveText(["1"]);
+  await expect(current(page)).toContainText("ובארון כבר 5 תארים");
+
+  await open(page, `${paths.cabinet("football")}?origin=home`);
+  await choose("title", /^דאבל ומעלה/);
+  await expect(page).toHaveURL(/\?origin=home&title=double#cabinet-title$/);
+  await expect(page.locator(`${CABINET} h2 + span`)).toHaveText("2 תארים");
+  await expect(titled(page)).toContainText("שחקן אחד זכה בתואר");
+});

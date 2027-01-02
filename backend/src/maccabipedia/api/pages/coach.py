@@ -27,7 +27,7 @@ from maccabipedia.api.schemas.coach import (
     CoachTotals,
     TeamSum,
 )
-from maccabipedia.api.schemas.common import GameList, TeamRef
+from maccabipedia.api.schemas.common import GameList, LibraryRow, TeamRef
 from maccabipedia.api.schemas.player import CareerSummary, PlayerAlbumCounts, TitleGroup
 from maccabipedia.domain import career, moments, rules, shelf
 from maccabipedia.domain.appearances import TeamGame, team_game
@@ -70,6 +70,7 @@ class CoachRows:
     shelves: Mapping[int, Sequence[Achievement]]  # season id -> its achievement rows
     songs: Sequence[Song]
     album: PlayerAlbum | None
+    library: Sequence[LibraryRow]
 
 
 def team_numbers(facts: SportFacts, game: Game) -> TeamGame:
@@ -283,6 +284,7 @@ def build_page(rows: CoachRows, as_player: CareerSummary | None = None) -> Coach
             photos=0 if album is None else album.photos,
         ),
         as_player=as_player,
+        library=list(rows.library),
         moments=[
             CoachMoment(
                 game=assemble.game_summary(stop.game, sport, refs),

@@ -14,7 +14,7 @@ from maccabipedia.api.parts import assemble
 from maccabipedia.api.parts.assemble import FOOT_NAMES
 from maccabipedia.api.parts.facts import Refs, SportFacts
 from maccabipedia.api.parts.player_song import player_song
-from maccabipedia.api.schemas.common import TeamRef
+from maccabipedia.api.schemas.common import LibraryRow, TeamRef
 from maccabipedia.api.schemas.player import (
     BasketballTotals,
     CareerSummary,
@@ -82,6 +82,7 @@ class PlayerRows:
     captains: Mapping[int, Collection[int]]  # season id -> the season page's captains
     songs: Sequence[Song]  # his songs, the one to show first first
     album: PlayerAlbum | None  # his sticker and photo numbers; none when the wiki has neither
+    library: Sequence[LibraryRow]  # the library's items about him
 
 
 def build_page(rows: PlayerRows, as_coach: CareerSummary | None = None) -> PlayerPage:
@@ -363,6 +364,7 @@ def build_player(
             photos=0 if album is None else album.photos,
         ),
         as_coach=as_coach,
+        library=list(rows.library),
         moments=player_moments(sport, refs, played, marks.position == "goalkeeper"),
     )
 

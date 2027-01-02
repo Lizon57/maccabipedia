@@ -142,6 +142,8 @@ test.describe("the portal", () => {
     const sheet = page.getByRole("dialog", { name: "עונה" });
     // Tab past the last row: the sheet closes, rather than walk the links behind it
     await list(page, "עונה").click();
+    // the list gives its chosen row the focus a moment after it opens: ours comes after that
+    await expect(sheet.locator("a[aria-current]")).toBeFocused();
     await sheet.getByRole("link").last().focus();
     await page.keyboard.press("Tab");
     await expect(sheet).toBeHidden();

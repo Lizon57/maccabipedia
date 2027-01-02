@@ -3,6 +3,8 @@
 import type { Article, SeasonGames, Sport } from "../api/types";
 import { type CollectItems, collectItems, hasNumber } from "../collect";
 import { type LeadersModel, leadersModel } from "../leaders";
+import { type LibraryTile, libraryTile } from "../library/tile";
+import type { CoverOf } from "../library/words";
 import type { PageNotesModel } from "../notes/notes";
 import { seasonNotes } from "../notes/placeholder";
 import type { TocPart } from "../page-toc";
@@ -22,6 +24,8 @@ export type SeasonModel = {
   hero: SeasonHeroModel;
   /** null: no tiles (a season with no game, or with no number on any tile). */
   collect: { items: CollectItems; songs: { count: number; href: string } | undefined } | null;
+  /** The library's reviews of the season (T196); empty: no section. */
+  library: LibraryTile[];
   numbers: NumbersModel | null;
   squad: SquadModel | null;
   tables: TablesModel | null;
@@ -44,7 +48,7 @@ function songsOf(data: SeasonGames) {
   return href === null ? undefined : { count: data.song_count, href };
 }
 
-export function seasonModel(data: SeasonGames): SeasonModel {
+export function seasonModel(data: SeasonGames, coverOf: CoverOf = () => null): SeasonModel {
   const { sport } = data;
   const squad = squadModel(data);
   const tables = tablesModel(data);
@@ -63,6 +67,7 @@ export function seasonModel(data: SeasonGames): SeasonModel {
     // The neighbours are the API's, from the sport's list of seasons, never arithmetic on a label.
     hero: seasonHeroModel(data, data),
     collect: hasCollect ? { items, songs: songsOf(data) } : null,
+    library: data.library.map((row) => libraryTile(row, coverOf)),
     numbers,
     squad,
     tables,
@@ -79,6 +84,7 @@ export function seasonModel(data: SeasonGames): SeasonModel {
       numbers,
       noGames,
       data.articles.length > 0,
+      data.library.length > 0,
     ),
     notes: seasonNotes(squad, tables, kinds),
   };

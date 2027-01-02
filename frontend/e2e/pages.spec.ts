@@ -47,6 +47,16 @@ function underTheDisc(): string[] {
 
 const DISC_WIDTHS = [1200, 1280, 1440];
 
+/** The errors since `seen`, each once. A picture on its way when the window changes its width is
+ * dropped by the browser for a better size: no error of the page. */
+const lateErrors = (errors: () => string[], seen: number): string[] => [
+  ...new Set(
+    errors()
+      .slice(seen)
+      .filter((line) => !/^failed: \S+\.(jpe?g|png|webp)\S* net::ERR_ABORTED$/.test(line)),
+  ),
+];
+
 /** A window of the page's own is resized, not opened again: after each resize the layout is given
  * two frames to settle (no fixed sleep). */
 async function resize(page: Page, width: number): Promise<void> {
@@ -101,7 +111,7 @@ for (const target of TARGETS) {
         await resize(page, 390);
         const axe = await axeViolations(page);
         if (axe.length > 0) found["axe at 390"] = axe;
-        const late = [...new Set(errors().slice(seen))];
+        const late = lateErrors(errors, seen);
         if (late.length > 0) found.errors = late;
         expect(found).toEqual({});
       } finally {
@@ -139,7 +149,7 @@ for (const target of TARGETS) {
           const closed = await axeViolations(page);
           if (closed.length > 0) found["axe at 1280, every section closed"] = closed;
         }
-        const late = [...new Set(errors().slice(seen))];
+        const late = lateErrors(errors, seen);
         if (late.length > 0) found.errors = late;
         expect(found).toEqual({});
       } finally {

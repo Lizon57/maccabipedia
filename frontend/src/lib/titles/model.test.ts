@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PlayerTitles, Sport, TitlesPage } from "@/lib/api/types";
+import type { Sport, TitlesPage } from "@/lib/api/types";
 import { addressesOf, BY_HAND, nameOf, PICTURES } from "../pictures.fixtures";
 import {
   bannerSlides,
@@ -9,7 +9,7 @@ import {
   resultLine,
   sportCards,
 } from "./model";
-import { game, latest, titlesPage } from "./titles.fixtures";
+import { game, latest, noTitled, titlesPage } from "./titles.fixtures";
 
 describe("bannerSlides", () => {
   it("is a slide a branch, each button going to that branch's cabinet", () => {
@@ -141,14 +141,6 @@ describe("latestModel", () => {
   });
 });
 
-/** A branch where nobody has a title: the cabinet's tests are of the shelves. */
-const noTitled = (sport: Sport): PlayerTitles => ({
-  sport,
-  count: 0,
-  players: [],
-  cups: [],
-  decades: [],
-});
 const cabinetOf = (page: TitlesPage, sport: Sport) => cabinetModel(page, sport, noTitled(sport));
 
 describe("cabinetModel", () => {

@@ -32,9 +32,9 @@ function season(label: string, { record, ...rest }: Changes = {}): SeasonSummary
 
 const query = (params: Record<string, string>) => new URLSearchParams(params).toString();
 const NO_GAMES = { games: 0, wins: 0, draws: 0, losses: 0 };
-const CHAMPION = { name: "אליפות המדינה", cup: "plate" } as const;
-const CUP = { name: "גביע המדינה", cup: "state_cup" } as const;
-const SUPER = { name: "אלוף האלופים", cup: "super_cup" } as const;
+const CHAMPION = { name: "אליפות המדינה", cup: "plate", edition: null } as const;
+const CUP = { name: "גביע המדינה", cup: "state_cup", edition: null } as const;
+const SUPER = { name: "אלוף האלופים", cup: "super_cup", edition: null } as const;
 
 const LISTS: SeasonLists = {
   football: [
@@ -96,6 +96,8 @@ describe("seasonsModel", () => {
       ["אליפות המדינה", "2", `/seasons?${query({ title: CHAMPION.name })}`, false],
       ["גביע המדינה", "2", `/seasons?${query({ title: CUP.name })}`, false],
       ["אלוף האלופים", "1", `/seasons?${query({ title: SUPER.name })}`, false],
+      ["דאבל ומעלה", "2", "/seasons?title=double", false],
+      ["בלי תואר", "3", "/seasons?title=none", false],
     ]);
     expect(drawings).toEqual(["plate", "state_cup", "super_cup"]);
     expect(seasonsModel({ sport: "volleyball" }, LISTS).titles).toEqual([]);
@@ -140,6 +142,34 @@ describe("seasonsModel", () => {
     const { branchHrefs } = seasonsModel({ title: SUPER.name }, LISTS);
     expect(branchHrefs.basketball).toBe("/seasons?sport=basketball&title=any");
     expect(branchHrefs.volleyball).toBe("/seasons?sport=volleyball");
+  });
+
+  it("counts a double by the titles' own years, and three titles with no league (T200)", () => {
+    const of = (...titles: SeasonSummary["titles"]) =>
+      seasonsModel(
+        { title: "double" },
+        {
+          ...LISTS,
+          football: [season("1966/68", { titles }), season("1976/77", { titles: [CHAMPION, CUP] })],
+        },
+      ).cards.map(({ label }) => label);
+    expect(of(CHAMPION, { ...CUP, edition: "1966/67" })).toEqual(["1976/77"]);
+    expect(of(CUP, SUPER, { ...SUPER, name: "גביע הטוטו" })).toEqual(["1976/77", "1966/68"]);
+  });
+
+  it("starts from the first season when the oldest come first, its decades too (T200)", () => {
+    const model = seasonsModel({ sort: "old" }, LISTS);
+    expect(model.decades.map(({ label, href }) => [label, href])).toEqual([
+      ["1930", "/seasons?sort=old"],
+      ["1970", "/seasons?decade=1970&sort=old"],
+      ["2020", "/seasons?decade=2020&sort=old"],
+    ]);
+    expect(model.cards.map(({ label }) => label)).toEqual(["1937"]);
+    expect(seasonsModel({ sort: "old", title: "any" }, LISTS).cards.map((c) => c.label)).toEqual([
+      "1976/77",
+      "2024/25",
+    ]);
+    expect(model.branchHrefs.basketball).toBe("/seasons?sport=basketball&sort=old");
   });
 
   it("shows no filter for a title nobody knows", () => {

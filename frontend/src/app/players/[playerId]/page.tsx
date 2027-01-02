@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { PlayerView } from "@/components/player/player-view";
 import { getPlayer } from "@/lib/api/client";
+import { libraryCover } from "@/lib/library/cover";
 import { parsePlayerId } from "@/lib/params";
 import { playerModel } from "@/lib/player/model";
 import { israelToday } from "@/lib/today";
@@ -15,7 +16,7 @@ const loadPlayer = cache(async (idParam: string) => {
   const page = await getPlayer(id);
   if (page === null) notFound();
   // Today in Israel, asked for once and passed down: the age is worked out from it.
-  return playerModel(page, israelToday());
+  return playerModel(page, israelToday(), libraryCover);
 });
 
 export async function generateMetadata(props: PageProps<"/players/[playerId]">): Promise<Metadata> {

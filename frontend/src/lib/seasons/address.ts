@@ -10,10 +10,15 @@ export type SeasonsAddress = {
   title?: string | null;
   /** `1990`; null or missing: the branch's newest, and with a title every year. */
   decade?: number | null;
+  /** The oldest first (T200); the newest is the usual. */
+  sort?: "old" | null;
 };
 
 /** The seasons that won anything. */
 export const ANY_TITLE = "any";
+/** The seasons of a double or more, and those that won nothing (T200). */
+export const DOUBLE_TITLE = "double";
+export const NO_TITLE = "none";
 
 /** The address's query (Next's `searchParams`). An unknown value opens the default, never a 404;
  * only the model knows which titles a branch has. */
@@ -23,15 +28,17 @@ export function parseSeasonsAddress(params: QueryParams): Required<SeasonsAddres
     sport: readOneOf(SPORTS, text("sport")) ?? "football",
     title: text("title") || null,
     decade: readDecade(text("decade")),
+    sort: readOneOf(["old"] as const, text("sort")),
   };
 }
 
 /** The query of an address (no `?`), in a fixed order. */
-export function seasonsQuery({ sport, title, decade }: SeasonsAddress): string {
+export function seasonsQuery({ sport, title, decade, sort }: SeasonsAddress): string {
   const query = new URLSearchParams();
   if (sport && sport !== "football") query.set("sport", sport);
   if (title) query.set("title", title);
   if (decade) query.set("decade", String(decade));
+  if (sort) query.set("sort", sort);
   return query.toString();
 }
 

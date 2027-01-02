@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { SeasonView } from "@/components/season/season-view";
 import { getSeasonGames } from "@/lib/api/client";
+import { libraryCover } from "@/lib/library/cover";
 import { parseSeasonSlug, parseSport } from "@/lib/params";
 import { seasonModel } from "@/lib/season/model";
 
@@ -14,7 +15,7 @@ const loadSeason = cache(async (sportParam: string, slugParam: string) => {
   if (sport === null || slug === null) notFound();
   const data = await getSeasonGames(sport, slug);
   if (data === null) notFound();
-  return seasonModel(data);
+  return seasonModel(data, libraryCover);
 });
 
 export async function generateMetadata(

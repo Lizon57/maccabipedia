@@ -4,7 +4,8 @@ Their texts, names and covers are invented here.
 - 910001  football, biography of the player `חלוץ`, 1992: everything a book has, and a text with a
   link, a quote with its speaker and a second paragraph.
 - 910002  football, biography of `מאמן משחק אחד`, who has only a coach page, 1976; no writer.
-- 910003  football, about the club, 2006.
+- 910003  football, about the club, 2006: its text names a season of its branch, 910001 and a
+  year (no page of ours).
 - 910004  football, reviews 1976/77, 1977: no writer, publisher or length.
 - 910005  basketball, biography of `כדורסל:שחקן 1`, 1997.
 - 910006  basketball, a film that reviews 1976/77, 1988: a director and minutes.
@@ -37,7 +38,8 @@ PAGES: tuple[tuple[int, str, str], ...] = (
         910003,
         "כדורגל:ספר על המועדון",
         "|סוג=ספר|שם=ספר על המועדון|תמונה=cover_3.jpg|ענף=כדורגל|כותבים=כותב ראשון"
-        "|שנת הפצה=2006|אורך=275|סקירת מועדון=כן",
+        "|שנת הפצה=2006|אורך=275|סקירת מועדון=כן"
+        "|מידע=עונת [[1976/77]], [[כדורגל:ספר של חלוץ|ספר אחר]] ושנת [[1956]].",
     ),
     (
         910004,

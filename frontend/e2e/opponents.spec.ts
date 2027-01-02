@@ -201,12 +201,15 @@ test.describe("what stays on screen", () => {
     await option(page, /^יותר ניצחונות/).click();
     await expect(found(page)).toHaveText("11 יריבות");
     await settled(page);
-    const header = await page
-      .locator("header")
-      .first()
-      .evaluate((e) => e.getBoundingClientRect());
     await expect(found(page)).toBeInViewport({ ratio: 1 });
-    expect(await top(page, "#filter-results")).toBeGreaterThanOrEqual(header.bottom - 1);
+    // polled: the header's first row still slides away for a moment after the page has stopped
+    const clear = () =>
+      page.evaluate(() => {
+        const edge = (selector: string, side: "top" | "bottom") =>
+          document.querySelector(selector)?.getBoundingClientRect()[side] ?? Number.NaN;
+        return edge("#filter-results", "top") - edge("header", "bottom");
+      });
+    await expect.poll(clear).toBeGreaterThanOrEqual(-1);
   });
 
   test("a phone: one row under the header, and the filters in a sheet", async ({ page }) => {

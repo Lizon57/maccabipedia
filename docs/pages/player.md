@@ -6,6 +6,7 @@ Official games only; one request (`api.md`). The breadcrumb's "כל השחקני
 - **The number of appearances** (never the shirt number) is the yellow box, or, when we hold the player's photo (T86, D166), the foot of a photo card with a yellow frame; read out once. Goalkeepers: clean sheets instead of goals.
 - **A missing detail has no line**, never "לא ידוע"; no age when a death date is known or the age is over 100 (`israelToday()` once per page, D116).
 - **"מהיציע והאלבום" (T51, D172):** a card before the career (desktop: first under the hero) with up to three tiles: the song (blue, one link to the song page; muted line "לפי ״X״ של Y · season", unknown parts left out), stickers and cards, photos. Numbers: the wiki's categories (D171). An empty tile is left out, never 0 or "(בקרוב)"; no tiles, no section; title "מהאלבום" with only album tiles, "מהיציע" with only a song. Several songs: the one named as the player, else the lowest wiki page ID, labelled "1 מתוך N". The sticker and photo tiles are not links yet (T69).
+- **"מהספריה הצהובה" (T196):** his books, after the album (`library.md`).
 - **He also coached (T171):** a card first under the hero leads to his coach page (`coach.md`).
 - The coach page shares the career blocks.
 - **Career** is one section. Its tabs have the site's one tab look (D201); all three views are in the HTML, closed rows too (print, no scripts). Numbers go as data (T130), halving React's copy of a long career; the whole table as data made a short career's first visit 1.2 KB heavier.

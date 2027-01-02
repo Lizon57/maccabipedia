@@ -2,6 +2,8 @@ import { TeamBanner } from "@/components/ui/banner/team-banner";
 import { BranchHead } from "@/components/ui/branch-head";
 import { Cup, CupDefs } from "@/components/ui/cup";
 import { cupLegend } from "@/components/ui/cup-legend";
+import { DropAddress } from "@/components/ui/drop-pick";
+import { DropRow } from "@/components/ui/drop-row";
 import type { LegendGroup } from "@/components/ui/legend";
 import { SiteLink } from "@/components/ui/links/site-link";
 import { PageColumn } from "@/components/ui/page-column";
@@ -81,6 +83,9 @@ export function SeasonsView({ model }: { model: SeasonsModel }) {
               </SiteLink>
             ))}
           </nav>
+          <DropAddress anchor="all-seasons">
+            <DropRow drops={[model.order]} className={styles.order} />
+          </DropAddress>
           <p className="sr-only" role="status">
             {model.found}
           </p>

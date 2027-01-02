@@ -169,6 +169,18 @@ for (const width of WIDTHS) {
   });
 }
 
+// A reader who enlarges the text alone (an add-on, a style of one's own): `@media` does not move,
+// so the phone header keeps its icons and its three chips need their room (T190).
+test("the text alone at 200% on a phone: no sideways scroll", async ({ page }) => {
+  await page.setViewportSize({ width: PHONE, height: 844 });
+  await open(page, "/seasons");
+  await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+  expect(await page.evaluate(headerFits)).toEqual([]);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+  ).toBeLessThanOrEqual(0);
+});
+
 async function openMenu(page: Page): Promise<void> {
   await page.getByRole("button", { name: "פתיחת התפריט" }).click();
   await expect(page.getByRole("button", { name: "סגירת התפריט" })).toBeVisible();

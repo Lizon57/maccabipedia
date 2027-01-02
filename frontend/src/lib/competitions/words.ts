@@ -9,6 +9,8 @@ export const COMPETITIONS_BANNER_LABEL = "המפעלים של מכבי";
 export const COMPETITIONS_DESCRIPTION =
   "כל המפעלים שבהם שיחקה מכבי תל אביב בכדורגל, בכדורסל ובכדורעף: הזכיות, העונות והמאזן בכל מפעל";
 
+export const SORT_WON_LABEL = "הכי הרבה זכיות";
+
 export const GROUP_TITLES = {
   local: "מפעלים מקומיים",
   international: "מפעלים בינלאומיים",

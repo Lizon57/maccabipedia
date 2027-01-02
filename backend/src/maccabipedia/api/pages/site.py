@@ -45,11 +45,16 @@ def build_pages(
 def _season_titles(facts: SportFacts, entries: Sequence[Achievement]) -> list[SeasonTitle]:
     """The season's titles in the order of the titles pages, named and drawn as there."""
     won = []
-    for competition in shelf.won_competitions(entries, facts.refs.competitions):
+    for entry in shelf.season_shelf(entries, facts.refs.competitions):
+        competition = facts.refs.competitions[entry.competition_id]
+        if not shelf.is_won(entry.result):
+            continue
         if shelf.won_kind(competition) is shelf.TitleKind.PROMOTION:
             continue
         key = titles.group_key(competition, titles.CHAMPIONSHIP_NAME)
-        title = SeasonTitle(name=key[1], cup=titles.cup_of(competition).value)
+        title = SeasonTitle(
+            name=key[1], cup=titles.cup_of(competition).value, edition=entry.edition
+        )
         won.append((titles.group_sort(competition, key), title))
     return [title for _, title in sorted(won, key=lambda pair: pair[0])]
 

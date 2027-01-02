@@ -53,6 +53,7 @@ export function coachPage(
     sport,
     person: { id: 7, name: "מאמן לדוגמה", placeholder: false, has_page: true },
     as_player: null,
+    library: [],
     birth_date: "1950-03-04",
     death_date: null,
     birth_city: null,
