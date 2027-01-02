@@ -158,7 +158,9 @@ test("the order and a long list by the keyboard", async ({ page }) => {
 test.describe("by touch on a phone", () => {
   test.use({ viewport: PHONE, hasTouch: true });
 
-  test("the order and a long list open in sheets", async ({ page }) => {
+  // Two tests: Chrome drops the second of two quick taps on one spot, and the order's link and the
+  // country's title stand on one.
+  test("the order opens in a sheet", async ({ page }) => {
     await open(page, "/opponents");
     await order(page).tap();
     const sheet = orders(page).getByRole("link", { name: "לפי א״ב" });
@@ -166,6 +168,10 @@ test.describe("by touch on a phone", () => {
     await sheet.tap();
     await expect(orders(page)).toBeHidden();
     await expect(page).toHaveURL(/sort=name/);
+  });
+
+  test("the filters open in a sheet, a long list in it at a press", async ({ page }) => {
+    await open(page, "/opponents");
     await opener(page).tap();
     await group(page, "מדינה").tap();
     await option(page, /^כל חוץ לארץ/).tap();
