@@ -7,12 +7,14 @@ from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request
 from fastapi.dependencies.models import Dependant
 
 from maccabipedia.api.answers import Loaded
+from maccabipedia.api.pages.players import PlayerFilter
 from maccabipedia.api.schemas.coach import CoachPage
 from maccabipedia.api.schemas.common import (
     SEASON_SLUG_PATTERN,
     CompetitionKindName,
     GameList,
     HomeAwayName,
+    OriginName,
     ResultName,
 )
 from maccabipedia.api.schemas.competition import CompetitionList, CompetitionPage
@@ -23,10 +25,13 @@ from maccabipedia.api.schemas.opponent import OpponentList, OpponentPage
 from maccabipedia.api.schemas.player import PlayerPage
 from maccabipedia.api.schemas.players import (
     CurrentSquad,
+    PerName,
     PlayerLeaders,
     PlayerLeadersFull,
     PlayerList,
     PlayerTitles,
+    PositionFilterName,
+    TitleFilterName,
 )
 from maccabipedia.api.schemas.search import (
     GameChoices,
@@ -351,9 +356,25 @@ def get_current_squad(sport: Sport, store: StoreDep) -> CurrentSquad:
     return store.current_squad(sport)
 
 
+def _player_filter(
+    origin: OriginName | None = None,
+    position: PositionFilterName | None = None,
+    when: Annotated[str | None, Query(pattern=r"^(now|(19|20)[0-9]0)$")] = None,
+) -> PlayerFilter:
+    """The filters of the players' lists (T197): `position=none` is no position, `when` is `now`
+    (the current squad list) or a decade."""
+    return PlayerFilter(origin=origin, position=position, when=when)
+
+
+PlayerFilterDep = Annotated[PlayerFilter, Depends(_player_filter)]
+
+
 @router.get("/sports/{sport}/players/leaders", response_model=PlayerLeaders, responses=NOT_FOUND)
-def get_player_leaders(sport: Sport, store: StoreDep) -> PlayerLeaders:
-    return store.player_leaders(sport)
+def get_player_leaders(
+    sport: Sport, chosen: PlayerFilterDep, store: StoreDep, per: PerName | None = None
+) -> PlayerLeaders:
+    """`per=game`: the averages."""
+    return store.player_leaders(sport, chosen, per_game=per is not None)
 
 
 @router.get(
@@ -362,23 +383,33 @@ def get_player_leaders(sport: Sport, store: StoreDep) -> PlayerLeaders:
     responses=NOT_FOUND,
 )
 def get_player_leaders_full(
-    sport: Sport, kind: LeaderKindName, stat: LeaderStatName, store: StoreDep
+    sport: Sport,
+    kind: LeaderKindName,
+    stat: LeaderStatName,
+    chosen: PlayerFilterDep,
+    store: StoreDep,
+    per: PerName | None = None,
 ) -> PlayerLeadersFull:
-    found = store.player_leaders_full(sport, kind, stat)
+    found = store.player_leaders_full(sport, kind, stat, chosen, per_game=per is not None)
     if found is None:
         raise HTTPException(status_code=404, detail="Not Found")
     return found
 
 
 @router.get("/sports/{sport}/players/titles", response_model=PlayerTitles, responses=NOT_FOUND)
-def get_player_titles(sport: Sport, store: StoreDep) -> PlayerTitles:
-    """The first 5, for the players portal and the trophy cabinet (T93)."""
-    return store.player_titles(sport, everyone=False)
+def get_player_titles(
+    sport: Sport, chosen: PlayerFilterDep, store: StoreDep, cup: TitleFilterName | None = None
+) -> PlayerTitles:
+    """The first 5, for the players portal and the trophy cabinet (T93). `cup`: count and rank by
+    that cup alone; `other` holds the super cup too."""
+    return store.player_titles(sport, chosen, cup=cup, everyone=False)
 
 
 @router.get("/sports/{sport}/players/titles/all", response_model=PlayerTitles, responses=NOT_FOUND)
-def get_player_titles_all(sport: Sport, store: StoreDep) -> PlayerTitles:
-    return store.player_titles(sport, everyone=True)
+def get_player_titles_all(
+    sport: Sport, chosen: PlayerFilterDep, store: StoreDep, cup: TitleFilterName | None = None
+) -> PlayerTitles:
+    return store.player_titles(sport, chosen, cup=cup, everyone=True)
 
 
 @router.get("/players/{player_id}", response_model=PlayerPage, responses=NOT_FOUND)

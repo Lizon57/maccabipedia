@@ -3,29 +3,28 @@ import { ListHead } from "@/components/ui/filter-panel/list-head";
 import { MoreLink } from "@/components/ui/links/more-link";
 import { pill } from "@/components/ui/pill";
 import { SectionCard } from "@/components/ui/section-card";
-import type { Sport } from "@/lib/api/types";
 import { cx } from "@/lib/cx";
 import {
   morePlayersText,
   PLAYERS_LIST_NOTE,
   PLAYERS_NONE_TITLE,
   PLAYERS_TAB_LABEL,
-  PORTAL_NONE_TEXT,
   playersCountText,
   shownOfText,
 } from "@/lib/labels";
 import { type PlayersFilters, SHOWN_STEP } from "@/lib/players/address";
 import type { PlayersContentModel } from "@/lib/players/model";
-import { type PlayerRowModel, scoredUnit } from "@/lib/players/select";
+import type { PlayerRowModel } from "@/lib/players/select";
 import { paths } from "@/lib/routes";
 import styles from "./list-view.module.css";
+import { NoneFound } from "./none-found";
 import { PlayerTile, tileName } from "./player-tile";
 import { PlayersWait } from "./wait";
 
 /** The id of a row's link, which the focus after "עוד שחקנים" looks for. */
 const linkId = (id: number) => `player-${id}`;
 
-function Tile({ row, sport }: { row: PlayerRowModel; sport: Sport }) {
+function Tile({ row }: { row: PlayerRowModel }) {
   return (
     <PlayerTile id={linkId(row.id)} href={row.href} photo={row.photo}>
       <span className={styles.about}>
@@ -47,7 +46,7 @@ function Tile({ row, sport }: { row: PlayerRowModel; sport: Sport }) {
             <b>{row.games}</b> <small>{row.gamesWord}</small>
           </span>
           <span className={styles.number}>
-            <b>{row.scored}</b> <small>{scoredUnit(sport, row.oneScored)}</small>
+            <b>{row.scored}</b> <small>{row.scoredWord}</small>
           </span>
         </span>
       </span>
@@ -77,17 +76,13 @@ export function ListView({ filters, content }: Props) {
           <PlayersWait filtered={filtered} tiles>
             <div className={styles.list}>
               {view.found === 0 ? (
-                <p className={styles.none}>
-                  <b>{PLAYERS_NONE_TITLE}</b>
-                  <br />
-                  {PORTAL_NONE_TEXT}
-                </p>
+                <NoneFound href={panel.clearHref ?? paths.players(filters)} />
               ) : (
                 <>
                   <ul className={styles.cards} aria-label={PLAYERS_TAB_LABEL.all}>
                     {view.rows.map((row) => (
                       <li key={row.id}>
-                        <Tile row={row} sport={filters.sport} />
+                        <Tile row={row} />
                       </li>
                     ))}
                   </ul>

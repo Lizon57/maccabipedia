@@ -452,7 +452,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Player Leaders */
+        /**
+         * Get Player Leaders
+         * @description `per=game`: the averages.
+         */
         get: operations["get_player_leaders"];
         put?: never;
         post?: never;
@@ -488,7 +491,8 @@ export interface paths {
         };
         /**
          * Get Player Titles
-         * @description The first 5, for the players portal and the trophy cabinet (T93).
+         * @description The first 5, for the players portal and the trophy cabinet (T93). `cup`: count and rank by
+         *     that cup alone; `other` holds the super cup too.
          */
         get: operations["get_player_titles"];
         put?: never;
@@ -2212,9 +2216,19 @@ export interface components {
             kind: "all" | "league" | "cup" | "international";
             /**
              * Count
-             * @description Everyone above 0; 0 for an empty list.
+             * @description Everyone above 0 of those asked for; 0 for an empty list.
              */
             count: number;
+            /**
+             * Recorded
+             * @description Somebody has the stat in this kind with no filter: the filters never remove a tab.
+             */
+            recorded: boolean;
+            /**
+             * Least
+             * @description `per=game`: the least games with the stat recorded to be listed; else null.
+             */
+            least: number | null;
             /**
              * Rows
              * @description The first 7, best first.
@@ -2243,7 +2257,7 @@ export interface components {
             person_id: number;
             /**
              * Value
-             * @description Above 0.
+             * @description Above 0. An average (`per=game`) has 2 decimals in football, else 1.
              */
             value: number;
             /**
@@ -2262,9 +2276,14 @@ export interface components {
             people: components["schemas"]["PersonRef"][];
             /**
              * Lists
-             * @description The sport's lists, in the page's order.
+             * @description The sport's lists, in the page's order; `per=game` has no appearances.
              */
             lists: components["schemas"]["PlayerLeaderList"][];
+            /**
+             * Decades
+             * @description The sport's decades (`when`), newest first.
+             */
+            decades: number[];
         };
         /**
          * PlayerLeadersFull
@@ -2530,6 +2549,28 @@ export interface components {
              * Format: date
              */
             last_game: string;
+            /** Origin */
+            origin: ("home" | "naturalized" | "foreign") | null;
+            /**
+             * In Squad
+             * @description In the wiki's hand-kept current squad list.
+             */
+            in_squad: boolean;
+            /**
+             * Titles
+             * @description Official titles, promotions not counted (`TitledPlayer`).
+             */
+            titles: number;
+            /**
+             * Cups
+             * @description The same titles by the cup drawn, in a fixed order.
+             */
+            cups: components["schemas"]["CupCount"][];
+            /**
+             * On Site
+             * @description What the site has of him: a song, stickers and cards, photos, a coach page.
+             */
+            on_site: ("song" | "stickers" | "photos" | "coach")[];
         };
         /** PlayerSeason */
         PlayerSeason: {
@@ -2615,7 +2656,7 @@ export interface components {
             sport: components["schemas"]["Sport"];
             /**
              * Count
-             * @description Everyone with a title.
+             * @description Everyone with a title, of those asked for.
              */
             count: number;
             /**
@@ -2623,6 +2664,11 @@ export interface components {
              * @description The kinds of cup anyone has, in a fixed order.
              */
             cups: ("plate" | "state_cup" | "super_cup" | "international" | "other")[];
+            /**
+             * Decades
+             * @description The sport's decades (`when`), newest first.
+             */
+            decades: number[];
             /**
              * Players
              * @description Most titles first, a tie by more games, then name.
@@ -3321,12 +3367,13 @@ export interface components {
             birth_date: string | null;
             /** Height Cm */
             height_cm: number | null;
-            /** Home Player */
-            home_player: boolean;
-            /** Naturalized */
-            naturalized: boolean;
-            /** Foreign */
-            foreign: boolean;
+            /** Origin */
+            origin: ("home" | "naturalized" | "foreign") | null;
+            /**
+             * Games
+             * @description Official games of all time; 0 when he has none.
+             */
+            games: number;
         };
         /** SquadPlayer */
         SquadPlayer: {
@@ -3364,6 +3411,11 @@ export interface components {
             naturalized: boolean;
             /** Foreign */
             foreign: boolean;
+            /**
+             * Origin
+             * @description The one of the three flags that counts.
+             */
+            origin: ("home" | "naturalized" | "foreign") | null;
             /**
              * Scored Partial
              * @description Some game he played has its goals or points not known, so `scored` covers fewer games (shown with `*`).
@@ -3683,12 +3735,12 @@ export interface components {
             current: boolean;
             /**
              * Titles
-             * @description Every official title of a season he took part in, as on his player page; promotions are not counted, as in the trophy cabinet.
+             * @description Every official title of a season he took part in, as on his player page; promotions are not counted, as in the trophy cabinet. With `cup`: of that cup alone.
              */
             titles: number;
             /**
              * Cups
-             * @description The same titles by the cup drawn, in a fixed order.
+             * @description All his titles by the cup drawn, in a fixed order.
              */
             cups: components["schemas"]["CupCount"][];
         };
@@ -4630,7 +4682,12 @@ export interface operations {
     };
     get_player_leaders: {
         parameters: {
-            query?: never;
+            query?: {
+                per?: "game" | null;
+                origin?: ("home" | "naturalized" | "foreign") | null;
+                position?: ("goalkeeper" | "defender" | "midfielder" | "attacker" | "guard" | "forward" | "center" | "libero" | "outside_hitter" | "setter" | "middle_blocker" | "opposite" | "none") | null;
+                when?: string | null;
+            };
             header?: never;
             path: {
                 sport: components["schemas"]["Sport"];
@@ -4661,7 +4718,12 @@ export interface operations {
     };
     get_player_leaders_full: {
         parameters: {
-            query?: never;
+            query?: {
+                per?: "game" | null;
+                origin?: ("home" | "naturalized" | "foreign") | null;
+                position?: ("goalkeeper" | "defender" | "midfielder" | "attacker" | "guard" | "forward" | "center" | "libero" | "outside_hitter" | "setter" | "middle_blocker" | "opposite" | "none") | null;
+                when?: string | null;
+            };
             header?: never;
             path: {
                 sport: components["schemas"]["Sport"];
@@ -4694,7 +4756,12 @@ export interface operations {
     };
     get_player_titles: {
         parameters: {
-            query?: never;
+            query?: {
+                cup?: ("plate" | "state_cup" | "international" | "other") | null;
+                origin?: ("home" | "naturalized" | "foreign") | null;
+                position?: ("goalkeeper" | "defender" | "midfielder" | "attacker" | "guard" | "forward" | "center" | "libero" | "outside_hitter" | "setter" | "middle_blocker" | "opposite" | "none") | null;
+                when?: string | null;
+            };
             header?: never;
             path: {
                 sport: components["schemas"]["Sport"];
@@ -4725,7 +4792,12 @@ export interface operations {
     };
     get_player_titles_all: {
         parameters: {
-            query?: never;
+            query?: {
+                cup?: ("plate" | "state_cup" | "international" | "other") | null;
+                origin?: ("home" | "naturalized" | "foreign") | null;
+                position?: ("goalkeeper" | "defender" | "midfielder" | "attacker" | "guard" | "forward" | "center" | "libero" | "outside_hitter" | "setter" | "middle_blocker" | "opposite" | "none") | null;
+                when?: string | null;
+            };
             header?: never;
             path: {
                 sport: components["schemas"]["Sport"];
@@ -4952,4 +5024,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "dfd286fe94ee57dd97942a8db2711184a16b8b36a7c3aa47afbc3d885200fe8a";
+export const OPENAPI_SHA256 = "f4b34610032798237ccb9ddf14cd145a84c1c31765561f0f323b9af3a1af1a0c";

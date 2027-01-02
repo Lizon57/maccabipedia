@@ -4,6 +4,17 @@
   font-size: var(--text-small);
 }
 
+/* The squad's filter, first in the section. Without scripts the whole squad is shown. */
+.filter {
+  margin-block-end: var(--space-2);
+}
+
+@media (scripting: none) {
+  .filter {
+    display: none;
+  }
+}
+
 .rows {
   display: flex;
   flex-direction: column;

@@ -20,16 +20,20 @@ export function KindTabs({
   label,
   tabs,
   first,
+  aside,
 }: {
   label: string;
   tabs: KindTabItem[];
   /** The tab that opens on a first visit; the first when left out. */
   first?: number;
+  /** As `Tabs`'. */
+  aside?: ReactNode;
 }) {
   return (
     <Tabs
       label={label}
       first={first}
+      aside={aside}
       tabs={tabs.map(({ kind, id, label: word, content }) => ({
         key: kind,
         id,

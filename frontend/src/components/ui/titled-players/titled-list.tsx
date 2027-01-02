@@ -40,13 +40,13 @@ function Total({ row }: { row: TitledRow }) {
 /** The leader and the ranked rows. "הצג הכל" is one way (owner): everyone scrolls in the room the
  * closed rows and the button had, under the leader, who stays; drawn in pieces (`useDrawnRows`). */
 export function TitledList({ model }: { model: TitledModel }) {
-  const list = useFullList(model.id, model.fullList, readFull);
+  const list = useFullList(model.listKey, model.fullList, readFull);
   const { open } = list;
   const [leader, ...others] = list.full ?? model.rows;
   const closed = model.rows.length - 1;
   const shown = open ? others : others.slice(0, closed);
-  const { drawn, onNearEnd } = useDrawnRows(model.id, shown);
-  const press = useShowAll(model.id, list);
+  const { drawn, onNearEnd } = useDrawnRows(model.listKey, shown);
+  const press = useShowAll(model.listKey, list);
   const pieces = open && others.length > PIECE;
   if (leader === undefined) return null;
   const rows = (

@@ -9,7 +9,8 @@ import {
   useState,
   useTransition,
 } from "react";
-import { isModifiedClick, scrollToList } from "@/components/ui/links/jump";
+import { scrollToList } from "@/components/ui/links/jump";
+import { usePlaceOnBack } from "./use-place-on-back";
 
 /** How long after the last typed letter the address follows the text (ms). */
 const TYPING_MS = 250;
@@ -78,19 +79,7 @@ export function useAddressFilters<F extends { q: string }>({
     [],
   );
 
-  // Back to an address that ends in `#` is taken by Chrome to that place, not to where the reader
-  // was: the entry he leaves by a link lets go of it. An address he copies keeps it.
-  useEffect(() => {
-    const onClick = (event: MouseEvent) => {
-      const { hash, pathname, search } = window.location;
-      if (hash === "" || isModifiedClick(event)) return;
-      const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
-      if (!(link instanceof HTMLAnchorElement) || link.pathname === pathname) return;
-      window.history.replaceState(window.history.state, "", pathname + search);
-    };
-    document.addEventListener("click", onClick, true);
-    return () => document.removeEventListener("click", onClick, true);
-  }, []);
+  usePlaceOnBack();
 
   /** One request from the box, on top of the last one: true when it changed the address. */
   function ask(change: Partial<F>, how: "push" | "replace", scroll: boolean): boolean {

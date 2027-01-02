@@ -165,3 +165,23 @@ def test_the_players_routes_answer_and_refuse_what_is_unknown(client: TestClient
         assert client.get(f"/api/sports/football/players/{path}").status_code == 404, path
     for path in ("", "/titles", "/titles/all"):
         assert client.get(f"/api/sports/handball/players{path}").status_code == 404, path
+    # the filters of the lists (T197)
+    for path in (
+        "leaders?origin=home&position=none&when=now&per=game",
+        "leaders/all/goals?origin=foreign&when=1970&per=game",
+        "titles?cup=other&position=goalkeeper",
+        "titles/all?cup=plate&when=2020",
+    ):
+        assert client.get(f"/api/sports/football/players/{path}").status_code == 200, path
+    for path in (
+        "leaders?origin=guest",
+        "leaders?position=keeper",
+        "leaders?when=1975",
+        "leaders?when=01970",
+        "leaders?per=season",
+        "leaders?cup=plate",
+        "leaders/all/appearances?per=game",
+        "titles?cup=super_cup",
+        "titles?per=game",
+    ):
+        assert client.get(f"/api/sports/football/players/{path}").status_code == 404, path

@@ -1,9 +1,10 @@
 "use client";
 
 import type { NoteNumbers } from "@/lib/notes/notes";
-import { type PackedPosition, unpackPosition } from "@/lib/season/squad-data";
+import { ofOrigin, type PackedPosition, unpackPosition } from "@/lib/season/squad-data";
 import type { DrawnIcons } from "./player-card";
 import { PositionRow } from "./position-row";
+import { useSquadOrigin } from "./squad-origin";
 import styles from "./squad-section.module.css";
 
 /** The positions of the squad from their packed data (T150). It is a client block so the browser gets
@@ -20,17 +21,23 @@ export function SquadRows({
   icons: DrawnIcons;
   notes: NoteNumbers;
 }) {
+  const origin = useSquadOrigin();
   return (
     <div className={styles.rows}>
-      {positions.map((position) => (
-        <PositionRow
-          key={position.key}
-          row={unpackPosition(position)}
-          topScorerLabel={topScorerLabel}
-          icons={icons}
-          notes={notes}
-        />
-      ))}
+      {positions.map((position) => {
+        const row = ofOrigin(unpackPosition(position), origin);
+        return (
+          row !== null && (
+            <PositionRow
+              key={row.key}
+              row={row}
+              topScorerLabel={topScorerLabel}
+              icons={icons}
+              notes={notes}
+            />
+          )
+        );
+      })}
     </div>
   );
 }

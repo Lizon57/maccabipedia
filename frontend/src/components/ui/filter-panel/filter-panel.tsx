@@ -31,8 +31,10 @@ import {
 import {
   type FilterFields,
   type FilterGroup,
+  type FilterOption,
   type FilterPanelModel,
   filterAddress,
+  type ListOption,
 } from "@/lib/portal/filter-panel";
 import styles from "./filter-panel.module.css";
 
@@ -45,9 +47,8 @@ type Change = {
   chosen: FilterFields;
   /** The address of one change on top of it, for a choice that is a link. */
   hrefOf: (next: Partial<FilterFields>) => string;
-  /** One change on top of the last one asked for: two quick ones both count. */
-  change: (next: Partial<FilterFields>) => void;
-  /** The same for a link; a new tab or a modified click keeps the link. True when it was taken. */
+  /** A press on a link that makes one change on top of the last one asked for, so two quick ones
+   * both count; a new tab or a modified click keeps the link. True when it was taken. */
   press: (event: MouseEvent, next: () => Partial<FilterFields>) => boolean;
   /** Lets go of everything but the branch and the order. */
   clear: (event: MouseEvent) => boolean;
@@ -129,16 +130,19 @@ export function FilterPanel({ model, children }: { model: FilterPanelModel; chil
 
   const choicesOf = (group: FilterGroup) => {
     const value = chosen[group.key];
-    const current = (option: { value: string }) => option.value === value;
-    if (group.look === "list") {
-      const choices = group.options.map((option) => ({
+    const options: (ListOption & Partial<FilterOption>)[] = group.options;
+    const choices = options.map((option) => {
+      const current = option.value === value;
+      return {
         ...option,
-        current: current(option),
-        href: hrefOf({ [group.key]: current(option) ? "" : option.value }),
-      }));
+        current,
+        href: hrefOf({ [group.key]: current ? "" : option.value }),
+        empty: option.empty === true && !current,
+      };
+    });
+    if (group.look === "list") {
       return <ChoiceList choices={choices} onPress={pick(group.key)} />;
     }
-    const choices = group.options.map((option) => ({ ...option, current: current(option) }));
     if (group.look === "options") {
       return <ChoiceRows choices={choices} onPress={pick(group.key)} />;
     }
@@ -157,7 +161,11 @@ export function FilterPanel({ model, children }: { model: FilterPanelModel; chil
                 else pick(group.key)(choice, event);
               }}
             >
-              <b>{choice.short ?? choice.value}</b> <small>{choice.count}</small>
+              <b aria-hidden={choice.spoken !== undefined || undefined}>
+                {choice.short ?? choice.value}
+              </b>
+              {choice.spoken !== undefined && <span className="sr-only">{choice.spoken}</span>}{" "}
+              <small>{choice.count}</small>
             </SiteLink>
           </li>
         ))}
@@ -280,7 +288,7 @@ export function FilterPanel({ model, children }: { model: FilterPanelModel; chil
           </div>
         </search>
         <div id={RESULTS} className={styles.results}>
-          <ChangeContext value={{ chosen, hrefOf, change, press, clear }}>{children}</ChangeContext>
+          <ChangeContext value={{ chosen, hrefOf, press, clear }}>{children}</ChangeContext>
         </div>
       </div>
     </div>

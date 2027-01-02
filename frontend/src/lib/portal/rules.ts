@@ -1,8 +1,7 @@
 // What each filter picks of a portal's rows and which values it offers (T149), for a list the web
 // server holds whole. Every portal has the same filters in the same order (D225). Pure.
 import type { GamesRow } from "../api/types";
-import type { FilterName } from "./address";
-import type { FilterGroup } from "./filter-panel";
+import { type Rule, rulesFor } from "./choose";
 import {
   ABROAD,
   BIG_MOMENTS,
@@ -15,31 +14,9 @@ import {
   TIMES,
 } from "./filters";
 
-export type PortalFilter = {
-  name: FilterName;
-  look: FilterGroup["look"];
-  /** The row passes what is chosen; everything passes a filter with nothing chosen. */
-  passes(row: GamesRow, chosen: FilterValues): boolean;
-  /** Its values among a branch's rows, in order. Another one in the address is not known. */
-  choices(rows: readonly GamesRow[]): Partial<FilterValues>[];
-};
+export type PortalFilter = Rule<GamesRow, FilterValues>;
 
-function portalFilter<N extends FilterName>(
-  name: N,
-  look: FilterGroup["look"],
-  valuesOf: (rows: readonly GamesRow[]) => readonly FilterValue<N>[],
-  matches: (row: GamesRow, value: FilterValue<N>) => boolean,
-): PortalFilter {
-  return {
-    name,
-    look,
-    passes: (row, chosen) => {
-      const value = chosen[name] as FilterValue<N> | null;
-      return value === null || matches(row, value);
-    },
-    choices: (rows) => valuesOf(rows).map((value) => ({ [name]: value })),
-  };
-}
+const portalFilter = rulesFor<GamesRow, FilterValues>();
 
 /** Under this share of rows with a known country, the filter would hide most of them. */
 const COUNTRIES_KNOWN = 0.6;

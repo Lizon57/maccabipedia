@@ -12,16 +12,23 @@ from dataclasses import dataclass
 from functools import partial
 from itertools import pairwise
 from pathlib import Path
+from typing import get_args
 
 import pytest
 from pydantic import BaseModel
 
-from maccabipedia.api.pages.players import TITLED_TOP
+from maccabipedia.api.pages.players import TITLE_FILTERS, TITLED_TOP, PlayerFilter
 from maccabipedia.api.pages.titles import LATEST, wins_of
 from maccabipedia.api.parts.games_list import FIRST_GAMES
-from maccabipedia.api.schemas.common import SEASON_SLUG_PATTERN, Collectibles, GameSummary
+from maccabipedia.api.schemas.common import (
+    SEASON_SLUG_PATTERN,
+    Collectibles,
+    GameSummary,
+    OriginName,
+)
 from maccabipedia.api.schemas.game import GameDetail
 from maccabipedia.api.schemas.player import CareerTotals, PlayerPage
+from maccabipedia.api.schemas.players import TitleFilterName
 from maccabipedia.api.schemas.search import SearchQuery
 from maccabipedia.api.schemas.season import SeasonGames
 from maccabipedia.api.schemas.song import SongPage
@@ -1001,6 +1008,97 @@ def test_the_most_titled_players_have_the_titles_of_their_pages(walk: Walk) -> N
         assert counts == sorted(counts, reverse=True), sport.value
         for player in found.players:
             assert sum(c.count for c in player.cups) == player.titles, player.name
+
+
+def _origin_of(page: PlayerPage) -> str | None:
+    if page.home_player:
+        return "home"
+    if page.naturalized:
+        return "naturalized"
+    return "foreign" if page.foreign else None
+
+
+def test_every_filter_of_the_players_lists_leaves_who_the_player_pages_say(walk: Walk) -> None:
+    for sport in Sport:
+        pages = {p.person.id: p for p in walk.players if p.sport is sport}
+        squad = walk.store.current_squad(sport)
+        listed = {m.player_id for m in squad.players if m.player_id is not None}
+        for member in squad.players:
+            page = None if member.player_id is None else pages[member.player_id]
+            assert member.games == (0 if page is None else page.total.games), member.name
+        rows = {row.id: row for row in walk.store.player_list(sport).players}
+        for person_id, row in rows.items():
+            page = pages[person_id]
+            where = f"{sport.value} {row.name}"
+            assert (row.origin, row.in_squad) == (_origin_of(page), person_id in listed), where
+            won = sum(len(g.seasons) for g in page.titles if g.title != "promotion")
+            assert (row.titles, sum(c.count for c in row.cups)) == (won, won), where
+            has = [
+                ("song", page.song is not None),
+                ("stickers", page.album.stickers > 0),
+                ("photos", page.album.photos > 0),
+                ("coach", page.as_coach is not None),
+            ]
+            assert row.on_site == [name for name, there in has if there], where
+
+        found = walk.store.player_leaders(sport)
+        chosen = [PlayerFilter(origin=origin) for origin in get_args(OriginName)]
+        chosen += [
+            PlayerFilter(position=p) for p in {row.position or "none" for row in rows.values()}
+        ]
+        chosen += [PlayerFilter(when=when) for when in ["now", *map(str, found.decades)]]
+        chosen.append(PlayerFilter(origin="home", when="now"))
+        for each in chosen:
+            left = {
+                i
+                for i, row in rows.items()
+                if (each.origin is None or row.origin == each.origin)
+                and (each.position is None or (row.position or "none") == each.position)
+                and (each.when != "now" or row.in_squad)
+                and (each.when in (None, "now") or int(each.when) in row.decades)
+            }
+            where = f"{sport.value} {each}"
+            full = walk.store.player_leaders_full(sport, "all", "appearances", each)
+            assert full is not None
+            assert (full.count, {r.person_id for r in full.rows}) == (len(left), left), where
+            for cup in (None, *get_args(TitleFilterName)):
+                titled = walk.store.player_titles(sport, each, cup=cup, everyone=True)
+                drawn = TITLE_FILTERS.get(cup) if cup else None
+                expected = {
+                    i: sum(c.count for c in rows[i].cups if drawn is None or c.cup in drawn)
+                    for i in left
+                }
+                assert {p.id: p.titles for p in titled.players} == {
+                    i: count for i, count in expected.items() if count
+                }, f"{where} {cup}"
+                assert titled.count == len(titled.players), f"{where} {cup}"
+
+
+def test_every_average_is_the_player_pages_numbers_over_his_games(walk: Walk) -> None:
+    for sport in Sport:
+        pages = {p.person.id: p for p in walk.players if p.sport is sport}
+        places = 2 if sport is Sport.FOOTBALL else 1
+        for each in walk.store.player_leaders(sport, per_game=True).lists:
+            for kind in each.kinds:
+                full = walk.store.player_leaders_full(sport, kind.kind, each.stat, per_game=True)
+                assert full is not None and kind.least is not None
+                assert (full.count, full.rows[:7]) == (kind.count, kind.rows)
+                values = [row.value for row in full.rows]
+                assert values == sorted(values, reverse=True)
+                for row in full.rows:
+                    page = pages[row.person_id]
+                    total = (
+                        page.total
+                        if kind.kind == "all"
+                        else next(k.total for k in page.kinds if k.kind == kind.kind)
+                    )
+                    where = f"{sport.value} {kind.kind} {each.stat} {page.person.name}"
+                    assert total.games >= kind.least and row.value > 0, where
+                    # Where every game of his is known, the page's sum over its games.
+                    if not row.partial:
+                        value = _expected_value(total, each.stat)
+                        assert value is not None, where
+                        assert row.value == round(value / total.games, places), where
 
 
 def test_every_name_of_the_wikis_squad_lists_is_in_the_squad(walk: Walk) -> None:

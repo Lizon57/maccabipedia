@@ -4,7 +4,10 @@ wiki in ``tests/test_real_data.py``."""
 
 from datetime import date
 
-from maccabipedia.api.pages.players import SportPlayers, build_squad
+import pytest
+
+from maccabipedia.api.pages import players
+from maccabipedia.api.pages.players import PlayerFilter, SportPlayers, build_squad
 from maccabipedia.api.parts.facts import Refs
 from maccabipedia.api.schemas.leaders import LeaderKindName
 from maccabipedia.api.schemas.players import PlayerLeaders, PlayerRow
@@ -15,7 +18,15 @@ from maccabipedia.domain.models import Competition, Official, Person, Season
 from maccabipedia.text.names import search_text
 from tests.api.facts import facts_of
 from tests.dataset.helpers import make_game
-from tests.sample import BENCH, FRIENDLY_SCORER, KEEPER, NEWCOMER, NOBODY, STRIKER
+from tests.sample import (
+    BENCH,
+    FRIENDLY_SCORER,
+    KEEPER,
+    LONG_LIST_PLAYERS,
+    NEWCOMER,
+    NOBODY,
+    STRIKER,
+)
 
 
 def rows(store: Store, sport: Sport) -> dict[str, PlayerRow]:
@@ -24,7 +35,7 @@ def rows(store: Store, sport: Sport) -> dict[str, PlayerRow]:
 
 def top(
     found: PlayerLeaders, stat: LeaderStatName, kind: LeaderKindName
-) -> list[tuple[str, int, bool]]:
+) -> list[tuple[str, float, bool]]:
     names = {person.id: person.name for person in found.people}
     lists = {each.stat: each for each in found.lists}
     one = next(each for each in lists[stat].kinds if each.kind == kind)
@@ -79,7 +90,7 @@ def test_the_squad_keeps_every_listed_name_by_position_then_number(
         (NOBODY, None, None, False),
     ]
     keeper, newcomer = squad.players[:2]
-    assert (keeper.birth_date, keeper.height_cm, keeper.home_player) == ("1950-03-04", 185, True)
+    assert (keeper.birth_date, keeper.height_cm, keeper.origin) == ("1950-03-04", 185, "home")
     assert (newcomer.birth_date, newcomer.height_cm) == (None, None)
 
 
@@ -168,6 +179,110 @@ def test_a_promotion_is_on_the_player_page_and_not_among_the_most_titled(
     promoted = rows(sample_store, Sport.VOLLEYBALL)["עולה"]
     page = sample_store.player(promoted.id)
     assert page is not None and [group.title for group in page.titles] == ["promotion"]
+
+
+def test_a_row_has_what_the_filters_of_the_lists_read(sample_store: Store) -> None:
+    football = rows(sample_store, Sport.FOOTBALL)
+    striker, keeper = football[STRIKER], football[KEEPER]
+    assert (striker.origin, keeper.origin, football["ותיק א"].origin) == (
+        "naturalized",
+        "home",
+        None,
+    )
+    assert (striker.in_squad, football["ותיק א"].in_squad) == (True, False)
+    assert (striker.titles, [(c.cup, c.count) for c in striker.cups]) == (
+        3,
+        [("plate", 1), ("state_cup", 1), ("other", 1)],
+    )
+    # the striker: two player songs, 12 stickers, 30 photos; the keeper: 3 stickers, and he coached
+    assert (striker.on_site, keeper.on_site) == (
+        ["song", "stickers", "photos"],
+        ["stickers", "coach"],
+    )
+    assert rows(sample_store, Sport.BASKETBALL)["שחקן 2"].origin == "foreign"
+    members = {m.name: m for m in sample_store.current_squad(Sport.FOOTBALL).players}
+    assert [(members[n].games, members[n].origin) for n in (STRIKER, KEEPER, BENCH, NOBODY)] == [
+        (4, "naturalized"),
+        (2, "home"),
+        (0, None),
+        (0, None),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("chosen", "names"),
+    [
+        (PlayerFilter(origin="home"), [KEEPER]),
+        (PlayerFilter(origin="naturalized"), [STRIKER]),
+        (PlayerFilter(origin="foreign"), []),
+        (PlayerFilter(position="attacker"), [STRIKER]),
+        (PlayerFilter(when="now"), [STRIKER, KEEPER]),
+        (PlayerFilter(when="now", position="goalkeeper"), [KEEPER]),
+        (PlayerFilter(when="2020", position="none"), list(LONG_LIST_PLAYERS)),
+        (PlayerFilter(when="1940"), ["ותיק א", "ותיק ב"]),
+    ],
+)
+def test_the_leaders_list_who_the_filter_leaves(
+    sample_store: Store, chosen: PlayerFilter, names: list[str]
+) -> None:
+    full = sample_store.player_leaders_full(Sport.FOOTBALL, "all", "appearances", chosen)
+    assert full is not None
+    people = {person.id: person.name for person in full.people}
+    assert [people[row.person_id] for row in full.rows] == names
+    assert full.count == len(names)
+
+
+def test_a_filter_keeps_the_numbers_of_all_time_and_never_says_a_stat_is_gone(
+    sample_store: Store,
+) -> None:
+    found = sample_store.player_leaders(Sport.FOOTBALL, PlayerFilter(when="1970"))
+    # the striker's 6 goals are those of all his seasons, the 2020s too
+    assert top(found, "goals", "all") == [(STRIKER, 6, True)]
+    assert found.decades == [2020, 1970, 1940]
+    nobody = sample_store.player_leaders(Sport.FOOTBALL, PlayerFilter(origin="foreign"))
+    kinds = {k.kind: k for k in nobody.lists[0].kinds}
+    assert (kinds["all"].count, kinds["all"].rows, kinds["all"].recorded) == (0, [], True)
+    assert kinds["international"].recorded is False and kinds["all"].least is None
+
+
+def test_an_average_asks_for_the_least_games_and_has_no_appearances(
+    sample_store: Store,
+) -> None:
+    found = sample_store.player_leaders(Sport.FOOTBALL, per_game=True)
+    assert [each.stat for each in found.lists] == ["goals", "assists", "yellow"]
+    assert [(k.kind, k.least, k.count) for k in found.lists[0].kinds] == [
+        ("all", 50, 0),  # nobody of the sample has 50 games
+        ("league", 50, 0),
+        ("cup", 10, 0),
+        ("international", 10, 0),
+    ]
+    assert found.lists[0].kinds[0].recorded
+    volleyball = sample_store.player_leaders(Sport.VOLLEYBALL, per_game=True)
+    assert [k.least for k in volleyball.lists[0].kinds] == [20, 20, 10, 10]
+    assert (
+        sample_store.player_leaders_full(Sport.FOOTBALL, "all", "appearances", per_game=True)
+        is None
+    )
+
+
+@pytest.mark.parametrize(
+    ("least", "expected"),
+    [
+        # The striker: 6 goals in the 3 games of his 4 whose goals are known. `ותיק א`: 3 stored
+        # goals, 2 of them in the 2 games (of 4) whose goals are known: 2 / 2, never 3 / 2.
+        (2, [(STRIKER, 2.0, True), ("ותיק א", 1.0, True)]),
+        (3, [(STRIKER, 2.0, True)]),
+    ],
+)
+def test_an_average_is_over_the_games_the_stat_is_known_in(
+    sample_store: Store,
+    monkeypatch: pytest.MonkeyPatch,
+    least: int,
+    expected: list[tuple[str, float, bool]],
+) -> None:
+    monkeypatch.setattr(players, "LEAST_GAMES", dict.fromkeys(Sport, least))
+    found = sample_store.player_leaders(Sport.FOOTBALL, per_game=True)
+    assert top(found, "goals", "all") == expected
 
 
 def test_the_search_text_is_the_keys_of_the_names_given_each_once() -> None:

@@ -31,14 +31,15 @@ After the collectibles. Under 3 official games, no section. Tabs as in leaders; 
 
 ## Squad (D103, D104)
 
-Official games only. The closed bar shows the player count; position rows do not fold.
+Official games only.
 
-- **One card at every width** (owner, 2026-12-22). A player is a card or in the few-games line, never both.
-- **Height** top left, basketball and volleyball only, none when unknown; on those cards a name too long is cut with "…" (owner, 2026-12-27).
+- **One card at every width.** A player is a card or in the few-games line, never both.
+- **"שחקן בית או זר"** (marks: `players.md`) filters the squad and the bar's count, not the staff card. Kept on Back, not in the address; none without scripts.
+- **Height** top left, basketball and volleyball only, none when unknown; on those cards a name too long is cut with "…".
 - **Number:** none when unknown; 0 is a real shirt in basketball. A zero stat is left out; one is in words ("שער אחד").
 - **Unknown goals and points:** none known all season: games only; under 80% of games (D153): a muted line says why. Either way no top scorer. `*` after a card's number has a note, also in volleyball. Points are those of games he played with points recorded, as on his page (D165).
 - **Few games:** two or more of a position with up to 3 games share one line; the top scorer keeps a card.
-- **Icons** come from the profile: none without one; the legend lists only what the season shows.
+- **Icons:** from the profile; the legend lists only those shown.
 - **Staff card:** head coaches in date order, each with his record (no draws in basketball and volleyball); rows lead to `coach.md`.
 - **Missing data:** no lineups, staff card only; no staff, no card; neither, no section. Short: the muted line "לפי ההרכבים הידועים".
 
@@ -46,7 +47,7 @@ Official games only. The closed bar shows the player count; position rows do not
 
 After the squad; no count on the closed bar. No table: no section; a season with no games has it too.
 
-- **7 rows until "הצג הכל"** (D181); no link on 7 or fewer. Open: every row, no inner scroll; kept for Back. Maccabi's row is yellow and bold; other teams link to their opponent page when we have one.
+- **7 rows until "הצג הכל"** (D181); no link on 7 or fewer. Open: every row, no inner scroll; kept for Back. Other teams link to their opponent page when we have one.
 - **Tabs** by competition, league first. The pill "מקום 2 מתוך 8" drops "מתוך" when the table starts above place 1.
 - **Columns never move on "הצג הכל":** none is sized by the rows showing.
 - **Phone:** columns are dropped, never sideways scroll.

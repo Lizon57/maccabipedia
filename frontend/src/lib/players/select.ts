@@ -8,12 +8,14 @@ import {
   PLAYERS_SORT_LABELS,
   POSITION_ONE_LABEL,
   seasonsCountText,
+  titlesWord,
 } from "../labels";
 import type { PlayerPhoto } from "../player/photo";
+import { pick, searched } from "../portal/choose";
 import { links } from "../routes";
-import { searchKey } from "../search-key";
 import { type Years, yearsOf } from "../years";
 import { type PlayersFilters, type PlayersSort, SHOWN_STEP, SORTS } from "./address";
+import { playerRules } from "./panel";
 
 const hebrew = new Intl.Collator("he");
 
@@ -23,26 +25,17 @@ export function scoredUnit(sport: Sport, one = false): string {
   return one ? "נקודה" : "נקודות";
 }
 
-function matches(row: PlayerRow, filters: PlayersFilters, key: string): boolean {
-  if (key !== "" && !row.search.includes(key)) return false;
-  if (filters.position === "none" && row.position !== null) return false;
-  if (filters.position !== null && filters.position !== "none") {
-    if (row.position !== filters.position) return false;
-  }
-  return filters.decade === null || row.decades.includes(filters.decade);
-}
-
 const COMPARE: Record<PlayersSort, (a: PlayerRow, b: PlayerRow) => number> = {
   games: () => 0, // the tie rule below is the whole order
   name: (a, b) => hebrew.compare(a.name, b.name),
   newest: (a, b) => b.last_game.localeCompare(a.last_game),
   scored: (a, b) => (b.scored ?? -1) - (a.scored ?? -1),
+  titles: (a, b) => b.titles - a.titles,
 };
 
 /** Every player the filters pick, as the rows come. */
 export function pickPlayers(rows: readonly PlayerRow[], filters: PlayersFilters): PlayerRow[] {
-  const key = searchKey(filters.q);
-  return rows.filter((row) => matches(row, filters, key));
+  return pick(playerRules(filters.sport), searched(rows, filters.q), filters);
 }
 
 /** Every player the filters pick, in the chosen order. */
@@ -72,12 +65,17 @@ export type PlayerRowModel = {
   seasonsNote: string | null;
   games: string;
   gamesWord: string;
+  /** The second number: goals or points, or titles when they order the list. */
   scored: string;
-  /** Exactly 1: the unit beside it is the singular, as "1 משחק". */
-  oneScored: boolean;
+  /** What it counts, one of them in the singular, as "1 משחק". */
+  scoredWord: string;
 };
 
-export function rowModel(row: PlayerRow, photo: PlayerPhoto | null): PlayerRowModel {
+export function rowModel(
+  row: PlayerRow,
+  photo: PlayerPhoto | null,
+  { sport, sort }: Pick<PlayersFilters, "sport" | "sort">,
+): PlayerRowModel {
   const long = row.spells.length > 2;
   const first = row.spells[0];
   const last = row.spells.at(-1);
@@ -95,9 +93,15 @@ export function rowModel(row: PlayerRow, photo: PlayerPhoto | null): PlayerRowMo
     seasonsNote: long ? `(${seasonsCountText(row.seasons)})` : null,
     games: formatNumber(row.games),
     gamesWord: gameWord(row.games),
-    scored:
-      row.scored === null ? "–" : `${formatNumber(row.scored)}${row.scored_partial ? "*" : ""}`,
-    oneScored: row.scored === 1,
+    ...(sort === "titles"
+      ? { scored: formatNumber(row.titles), scoredWord: titlesWord(row.titles) }
+      : {
+          scored:
+            row.scored === null
+              ? "–"
+              : `${formatNumber(row.scored)}${row.scored_partial ? "*" : ""}`,
+          scoredWord: scoredUnit(sport, row.scored === 1),
+        }),
   };
 }
 
@@ -123,9 +127,10 @@ export function listModel(
   const shown = found.slice(0, filters.show);
   return {
     found: found.length,
-    rows: shown.map((row) => rowModel(row, photoOf(row.id))),
+    rows: shown.map((row) => rowModel(row, photoOf(row.id), filters)),
     more: Math.min(SHOWN_STEP, found.length - shown.length),
-    note: shown.some((row) => row.scored === null || row.scored_partial),
+    // The titles are always known, so that order leaves nothing to explain.
+    note: filters.sort !== "titles" && shown.some((r) => r.scored === null || r.scored_partial),
     nextId: found[shown.length]?.id ?? null,
   };
 }

@@ -36,6 +36,7 @@ The owner's look, picked part by part (2026-12-31):
 | `search-field` | Every search box but the header's: `blue` a page's main one, `thin` inside a list |
 | `choice-rows` | A row of a choice: `ChoiceRows` short, `ChoiceList` long with its own search |
 | `drop-list` | A button and its list: the order, a single drop-down |
+| `drop-row` | Filters as a row of named drop-downs that wraps: the lists of players (`players.md`) |
 | `filter-panel/` | A list's search, filters, order and tags: the portals and "כל השחקנים" |
 | `sheet.module.css` | The dimmed page and the sheet at its foot; a legend's too, with its own yellow line |
 
@@ -43,7 +44,9 @@ The owner's look, picked part by part (2026-12-31):
 
 The frame (`components/ui/portal/`), the address (`lib/portal/address.ts`), the filters (`filters.ts`, `rules.ts`) and the model (`model.ts`) are shared. A portal brings its words, its poster's ground and only what differs (a `Portal` object, as in `lib/opponents/model.ts` and `lib/venues/model.ts`). The address names `q`, `sort`, `show` and `sport` are fixed: the filter panel reads them.
 
-**A new filter** (T149): its name in `address.ts` (names only: it is in every page's scripts), its object in `filters.ts`, its rule in `rules.ts`, open or under the fold there; every portal then has it.
+`lib/portal/choose.ts` is the engine of every filtered list, players' too: a filter is a rule (what a row passes, which values it offers), and picking, option counts and tags come from it. Another kind of list brings its own table of rules and words (`lib/players/panel.ts`).
+
+**A new filter** (T149): its name in `address.ts` (names only: it is in every page's scripts), its object in `filters.ts`, its rule (`rulesFor`) in `rules.ts`, open or under the fold there; every portal then has it.
 
 ## Behaviour
 

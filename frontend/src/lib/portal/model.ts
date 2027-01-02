@@ -17,11 +17,9 @@ import {
 } from "../labels";
 import { type TileKind, tileLook } from "../page-features";
 import { SPORTS } from "../params";
-import { searchKey } from "../search-key";
 import { latestSquadBand } from "../season/squad-photo";
 import type { TileLook, TileModel } from "../tile";
 import {
-  filterText,
   type PortalAddress,
   type PortalFilters,
   type PortalSort,
@@ -30,9 +28,10 @@ import {
   SHOWN_STEP,
   SORTS,
 } from "./address";
-import type { FilterGroup, FilterPanelModel } from "./filter-panel";
+import { type ChoiceWords, chipsOf, fitting, groupsOf, pick, searched } from "./choose";
+import type { FilterPanelModel } from "./filter-panel";
 import { FILTERS, type FilterValues, filterLabel, NO_FILTERS } from "./filters";
-import { MORE_FILTERS, OPEN_FILTERS, PORTAL_FILTERS, type PortalFilter } from "./rules";
+import { MORE_FILTERS, OPEN_FILTERS, PORTAL_FILTERS } from "./rules";
 import { gamesTile } from "./tile";
 
 /** What one portal is, beside its rows. */
@@ -80,11 +79,7 @@ type Chosen = FilterValues & { q: string };
 const NOTHING: Chosen = { q: "", ...NO_FILTERS };
 
 function select<Row extends GamesRow>(rows: readonly Row[], chosen: Chosen): Row[] {
-  const key = searchKey(chosen.q);
-  return rows.filter(
-    (row) =>
-      row.search.includes(key) && PORTAL_FILTERS.every((filter) => filter.passes(row, chosen)),
-  );
+  return pick<Row, FilterValues>(PORTAL_FILTERS, searched(rows, chosen.q), chosen);
 }
 
 /** Of the games with a known result; one met too few times comes after all the others. */
@@ -107,18 +102,6 @@ function sorted<Row extends GamesRow>(rows: readonly Row[], sort: PortalSort): R
   );
 }
 
-/** The filters without what the branch does not have. */
-function fitting<F extends Chosen>(asked: F, rows: readonly GamesRow[]): F {
-  const known = PORTAL_FILTERS.filter(({ name, choices }) =>
-    choices(rows).some((choice) => choice[name] === asked[name]),
-  );
-  return {
-    ...asked,
-    ...NO_FILTERS,
-    ...Object.fromEntries(known.map(({ name }) => [name, asked[name]])),
-  };
-}
-
 function slideOf<Row extends GamesRow>(
   { path, words }: Portal<Row>,
   sport: Sport,
@@ -139,70 +122,12 @@ function slideOf<Row extends GamesRow>(
   ];
 }
 
-/** The panel's groups. An option's number is what it would leave with the other filters as they are. */
-function groupsOf<Row extends GamesRow>(
-  portal: Portal<Row>,
-  rows: readonly Row[],
-  filters: PortalFilters,
-  drawn: readonly PortalFilter[],
-): FilterGroup[] {
-  return drawn.flatMap((filter): FilterGroup[] => {
-    const { name, look } = filter;
-    const choices = filter.choices(rows).map((choice) => ({
-      choice,
-      value: filterText(name, choice),
-      label: filterLabel(name, choice, portal.words),
-      left: select(rows, { ...filters, ...choice }).length,
-      current: filters[name] === choice[name],
-    }));
-    const { title } = FILTERS[name];
-    if (look === "list") {
-      // One choice is no choice. A list shows only what leaves something, and what is chosen.
-      if (choices.length < 2) return [];
-      const listed = choices.filter(({ left, current }) => left > 0 || current);
-      const options = listed.map(({ value, label, left, current }) => ({
-        value,
-        label,
-        count: formatNumber(left),
-        current,
-      }));
-      return [{ key: name, label: title, look, options }];
-    }
-    // One tile is no choice either.
-    if (look === "tiles" && choices.length < 2) return [];
-    const options = choices.map(({ choice, value, label, left, current }) => ({
-      value,
-      label,
-      ...(value === "now" && { short: PORTAL_NOW_TILE }),
-      count: formatNumber(left),
-      href: portalAddress(portal.path, {
-        ...filters,
-        ...(current ? { [name]: null } : choice),
-        show: SHOWN_STEP,
-      }),
-      current,
-      empty: left === 0 && !current,
-    }));
-    return [{ key: name, label: title, look, options }];
-  });
-}
-
-/** What is chosen, the search first: each with its words and the address without it. */
-function chipsOf<Row extends GamesRow>(
-  { path, words }: Portal<Row>,
-  chosen: PortalFilters,
-): PortalModel["chips"] {
-  const without = (change: Partial<Chosen>) =>
-    portalAddress(path, { ...chosen, ...change, show: SHOWN_STEP });
-  const on = PORTAL_FILTERS.filter(({ name }) => chosen[name] !== null);
-  return [
-    ...(chosen.q === "" ? [] : [{ key: "q", label: `"${chosen.q}"`, href: without({ q: "" }) }]),
-    ...on.map(({ name }) => ({
-      key: name,
-      label: filterLabel(name, chosen, words),
-      href: without({ [name]: null }),
-    })),
-  ];
+function choiceWords(words: PortalWords): ChoiceWords<FilterValues> {
+  return {
+    title: (name) => FILTERS[name].title,
+    label: (name, values) => filterLabel(name, values, words),
+    short: (value) => (value === "now" ? PORTAL_NOW_TILE : undefined),
+  };
 }
 
 export function portalModel<Row extends GamesRow>(
@@ -215,14 +140,25 @@ export function portalModel<Row extends GamesRow>(
   const { sport, sort } = asked;
   const address = (to: PortalAddress) => portalAddress(path, to);
   const rows = lists[sport];
-  const filters = fitting(asked, rows);
+  const filters = fitting(PORTAL_FILTERS, rows, asked);
   const found = sorted(select(rows, filters), sort);
   const shown = found.slice(0, filters.show);
   const tiles = shown.map((row) =>
     gamesTile(row, sport, portal.placeOf(row), portal.hrefOf(sport, row), look),
   );
   const next = found[shown.length];
-  const chips = chipsOf(portal, filters);
+  const named = choiceWords(words);
+  const chips = chipsOf(PORTAL_FILTERS, filters, named.label, (change) =>
+    address({ ...filters, ...change, show: SHOWN_STEP }),
+  );
+  const groups = (drawn: typeof PORTAL_FILTERS) =>
+    groupsOf(
+      drawn,
+      rows,
+      filters,
+      (choice) => select(rows, { ...filters, ...choice }).length,
+      named,
+    );
   return {
     sport,
     words,
@@ -234,7 +170,7 @@ export function portalModel<Row extends GamesRow>(
     branchHrefs: Object.fromEntries(
       SPORTS.map((branch) => {
         const own = lists[branch];
-        const kept = fitting(filters, own);
+        const kept = fitting(PORTAL_FILTERS, own, filters);
         const left = select(own, kept).length > 0 ? kept : NOTHING;
         return [branch, address({ ...left, sport: branch, sort })];
       }),
@@ -244,8 +180,8 @@ export function portalModel<Row extends GamesRow>(
       path,
       fields: portalFields(filters),
       searchLabel: words.search,
-      groups: groupsOf(portal, rows, filters, OPEN_FILTERS),
-      more: groupsOf(portal, rows, filters, MORE_FILTERS),
+      groups: groups(OPEN_FILTERS),
+      more: groups(MORE_FILTERS),
       on: chips.filter(({ key }) => key !== "q").length,
       clearHref: chips.length === 0 ? null : address({ sport, sort }),
       done: portalShowText(words, found.length),

@@ -85,4 +85,8 @@
   .block:not([data-narrow]) .track {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+
+  .block[data-three]:not([data-narrow]) .track {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }

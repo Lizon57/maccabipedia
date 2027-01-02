@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { PlayerTitles } from "./api/types";
+import { NO_LEADER_FILTERS } from "./player-filters";
 import { titledModel } from "./titled-players";
 
 const answer = (more: Partial<PlayerTitles> = {}): PlayerTitles => ({
   sport: "football",
   count: 2,
   cups: ["plate", "super_cup"],
+  decades: [2010, 1990],
   players: [
     {
       id: 5,
@@ -72,5 +74,30 @@ describe("titledModel", () => {
 
   it("is no block when nobody has a title", () => {
     expect(titledModel(answer({ count: 0, players: [], cups: [] }))).toBeNull();
+  });
+
+  it("stays, with words and a way back, when the filters leave nobody", () => {
+    const model = titledModel(
+      answer({ count: 0, players: [] }),
+      { ...NO_LEADER_FILTERS, origin: "foreign" },
+      { drops: [], clearHref: "/players?tab=leaders", clearInRow: false },
+    );
+    expect(model).toMatchObject({
+      countText: "",
+      rows: [],
+      fullList: null,
+      empty: "לא נמצאו שחקנים",
+      clearHref: "/players?tab=leaders",
+    });
+  });
+
+  it("says which title it ranks by, and asks for everyone with the same filters", () => {
+    const filters = { ...NO_LEADER_FILTERS, cup: "plate" as const, when: 1990 };
+    const model = titledModel(answer({ count: 312 }), filters);
+    expect(model?.countText).toBe("312 שחקנים זכו באליפות");
+    expect(model?.fullList).toBe("/api/sports/football/players/titles/all?when=1990&cup=plate");
+    // another choice is another list to keep; the section stays the same
+    expect(model?.listKey).not.toBe(titledModel(answer())?.listKey);
+    expect(model?.id).toBe("titled-football");
   });
 });

@@ -10,6 +10,7 @@ from maccabipedia.api.schemas.common import (
     CompetitionRef,
     GameSummary,
     Model,
+    OriginName,
     PersonRef,
     PositionName,
     Record,
@@ -98,6 +99,7 @@ class SquadPlayer(Model):
     home_player: bool
     naturalized: bool
     foreign: bool
+    origin: OriginName | None = Field(description="The one of the three flags that counts.")
     scored_partial: bool = Field(
         description="Some game he played has its goals or points not known, so `scored` covers "
         "fewer games (shown with `*`)."

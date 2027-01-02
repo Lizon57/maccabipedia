@@ -20,6 +20,7 @@ from maccabipedia.api.pages import (
 from maccabipedia.api.pages.coach import CoachRows
 from maccabipedia.api.pages.library import Subject
 from maccabipedia.api.pages.player import PlayerRows
+from maccabipedia.api.pages.players import NO_FILTER, PlayerFilter
 from maccabipedia.api.parts.career_summary import career_summary
 from maccabipedia.api.parts.facts import SportFacts
 from maccabipedia.api.schemas.coach import CoachPage
@@ -41,6 +42,7 @@ from maccabipedia.api.schemas.players import (
     PlayerLeadersFull,
     PlayerList,
     PlayerTitles,
+    TitleFilterName,
 )
 from maccabipedia.api.schemas.search import (
     GameChoices,
@@ -250,21 +252,38 @@ class Store:
         return None
 
     def player_list(self, sport: Sport) -> PlayerList:
-        return players.build_list(self.model.sport_players(sport))
+        return players.build_list(self.model.sport_players(sport), self.model.on_site(sport))
 
     def current_squad(self, sport: Sport) -> CurrentSquad:
         return players.build_squad(self.model.sport_players(sport))
 
-    def player_leaders(self, sport: Sport) -> PlayerLeaders:
-        return players.build_leaders(self.model.sport_players(sport))
+    def player_leaders(
+        self, sport: Sport, chosen: PlayerFilter = NO_FILTER, *, per_game: bool = False
+    ) -> PlayerLeaders:
+        return players.build_leaders(self.model.sport_players(sport), chosen, per_game=per_game)
 
     def player_leaders_full(
-        self, sport: Sport, kind: LeaderKindName, stat: LeaderStatName
+        self,
+        sport: Sport,
+        kind: LeaderKindName,
+        stat: LeaderStatName,
+        chosen: PlayerFilter = NO_FILTER,
+        *,
+        per_game: bool = False,
     ) -> PlayerLeadersFull | None:
-        return players.build_leaders_full(self.model.sport_players(sport), kind, stat)
+        rows = self.model.sport_players(sport)
+        return players.build_leaders_full(rows, kind, stat, chosen, per_game=per_game)
 
-    def player_titles(self, sport: Sport, *, everyone: bool) -> PlayerTitles:
-        return players.build_titles(self.model.sport_players(sport), everyone=everyone)
+    def player_titles(
+        self,
+        sport: Sport,
+        chosen: PlayerFilter = NO_FILTER,
+        *,
+        cup: TitleFilterName | None = None,
+        everyone: bool,
+    ) -> PlayerTitles:
+        rows = self.model.sport_players(sport)
+        return players.build_titles(rows, chosen, cup=cup, everyone=everyone)
 
     def song(self, song_id: int) -> SongPage | None:
         return self.model.song_index().page(song_id)

@@ -6,7 +6,8 @@ import { onScreen, open, PHONE, ready, screenOptions } from "./sound";
 // חדש (a profile, no game), חלוץ, ספסל and ידידותי (no official game) and אין כזה (nobody);
 // basketball שחקן 2 (no number), אפס (number 0), שחקן 1, אין כזה; volleyball א א, ג ג (no game),
 // אין כזה. A name with no official game has a card and no link.
-const squadCards = (page: Page) => page.locator("section[aria-labelledby='squad-heading'] li");
+const squadCards = (page: Page) =>
+  page.locator("section[aria-labelledby='squad-heading'] li:has(strong)");
 const list = (page: Page) => page.getByRole("list", { name: "כל השחקנים" });
 const rows = (page: Page) => list(page).getByRole("listitem");
 const names = (page: Page) => list(page).locator("strong");
@@ -78,7 +79,7 @@ test.describe("the current squad", () => {
 });
 
 test.describe("the branches and the tabs", () => {
-  test("are links: a branch keeps the tab, drops the filters, and Back undoes it", async ({
+  test("are links: a branch keeps the tab, drops the order, and Back undoes it", async ({
     page,
   }) => {
     await open(page, "/players");
@@ -194,7 +195,7 @@ test.describe("all the players", () => {
     await option(page, /^1940/).click();
     await expect(names(page)).toHaveText(["ותיק א", "ותיק ב"]);
     await searchBox(page).fill("ותיק ב");
-    await expect(page).toHaveURL(/q=.*decade=1940/);
+    await expect(page).toHaveURL(/q=.*when=1940/);
     await expect(names(page)).toHaveText(["ותיק ב"]);
     await page.reload();
     await ready(page);
@@ -257,7 +258,7 @@ test.describe("all the players", () => {
       await open(page, "/players?sport=basketball");
       // the sample's largest position has one tile or more: count the columns of its grid
       const columns = await page
-        .locator("section[aria-labelledby='squad-heading'] ul")
+        .locator("section[aria-labelledby='squad-heading'] ul:has(strong)")
         .first()
         .evaluate((list) => getComputedStyle(list).gridTemplateColumns.split(" ").length);
       expect(columns, `at ${width}`).toBe(across);
@@ -266,8 +267,113 @@ test.describe("all the players", () => {
   });
 });
 
+/** A press on a choice of one of the drop-downs (T197). */
+const choose = async (page: Page, drop: string, choice: RegExp) => {
+  await page.getByRole("button", { name: new RegExp(`^${drop}:`) }).click();
+  await page.getByRole("dialog", { name: drop }).getByRole("link", { name: choice }).click();
+};
+const ORIGIN = "שחקן בית או זר";
+
+test.describe("the filters of what a player is", () => {
+  test("stand in the address, go back with Back and are cleared", async ({ page }) => {
+    await open(page, "/players?tab=all");
+    await option(page, /^שחקן בית/).click();
+    await expect(page).toHaveURL(/tab=all&origin=home/);
+    await expect(rows(page)).toHaveCount(1);
+    await page.goBack();
+    await expect(rows(page)).toHaveCount(37);
+    await option(page, /^מתאזרח/).click();
+    await expect(rows(page)).toHaveCount(1);
+    await panel(page).getByRole("link", { name: "ניקוי", exact: true }).click();
+    await expect(page).toHaveURL(/\/players\?tab=all$/);
+    await expect(rows(page)).toHaveCount(37);
+    // nobody foreign on the sample: the way back is under the words too
+    await open(page, "/players?tab=all&origin=foreign");
+    await page.locator("#results").getByRole("link", { name: "ניקוי הסינון" }).click();
+    await expect(rows(page)).toHaveCount(37);
+  });
+
+  test("go with a tab change and a branch change as far as they still mean something", async ({
+    page,
+  }) => {
+    await open(page, "/players?tab=all&origin=home&title=none&q=a&sort=name");
+    await tabs(page).getByRole("link", { name: "הסגל הנוכחי" }).click();
+    await expect(page).toHaveURL(/\/players\?origin=home#results$/);
+    await tabs(page).getByRole("link", { name: "כל השחקנים" }).click();
+    await expect(page).toHaveURL(/tab=all&origin=home#results$/);
+    // nobody of basketball's sample is marked as a home player
+    await branches(page).getByRole("link", { name: "כדורסל" }).click();
+    await expect(page).toHaveURL(/\/players\?sport=basketball&tab=all$/);
+  });
+
+  test("order and filter the current squad", async ({ page }) => {
+    await open(page, "/players");
+    await choose(page, ORIGIN, /^מתאזרח/);
+    await expect(page).toHaveURL(/origin=naturalized/);
+    await expect(squadCards(page)).toHaveCount(1);
+    await choose(page, "סדר", /^הכי הרבה משחקים/);
+    await expect(page).toHaveURL(/origin=naturalized&sort=games/);
+    await expect(squadCards(page)).toContainText("משחק");
+    await choose(page, ORIGIN, /^הכול/);
+    await expect(page).toHaveURL(/\/players\?sort=games/);
+    await expect(squadCards(page)).toHaveCount(6);
+  });
+
+  test("leave the keyboard on the drop-down while a slow answer is on its way", async ({
+    page,
+  }) => {
+    await open(page, "/players");
+    const drop = page.getByRole("button", { name: new RegExp(`^${ORIGIN}:`) });
+    let release = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route(/[?&]_rsc=/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await drop.press("Enter");
+    const dialog = page.getByRole("dialog", { name: ORIGIN });
+    await dialog.getByRole("link", { name: /^מתאזרח/ }).press("Enter");
+    // the wait shows after its 250 ms, over the cards alone
+    await expect(page.locator("#results [aria-busy='true']")).toHaveCount(1);
+    await expect(drop).toBeFocused();
+    release();
+    await expect(squadCards(page)).toHaveCount(1);
+    await expect(drop).toBeFocused();
+  });
+
+  test("filter a season's squad out of the address, and Back keeps it", async ({ page }) => {
+    const season = paths.season("football", "1976-77");
+    await open(page, season);
+    const squad = page.locator("section[aria-labelledby='squad-heading']");
+    const positions = squad.getByRole("heading", { level: 3 });
+    const all = await positions.count();
+    await choose(page, ORIGIN, /^שחקן בית/);
+    await expect(positions.filter({ hasText: /שחקן אחד|1/ })).toHaveCount(1);
+    expect(await positions.count()).toBeLessThan(all);
+    await expect(page).toHaveURL(new RegExp(`${season}$`));
+    await page
+      .locator("#site-nav a[href='/players']")
+      .first()
+      .evaluate((a: HTMLElement) => a.click());
+    await expect(page).toHaveURL(/\/players$/);
+    await page.goBack();
+    await expect(squad.getByRole("button", { name: `${ORIGIN}: שחקן בית` })).toBeVisible();
+  });
+});
+
 test.describe("without scripts", () => {
   test.use({ javaScriptEnabled: false });
+
+  test("the squad's drop-downs are links, and a season's has none", async ({ page }) => {
+    await page.goto("/players");
+    await choose(page, ORIGIN, /^מתאזרח/);
+    await expect(page).toHaveURL(/origin=naturalized/);
+    await expect(squadCards(page)).toHaveCount(1);
+    await page.goto(paths.season("football", "1976-77"));
+    await expect(page.getByRole("button", { name: new RegExp(`^${ORIGIN}:`) })).toBeHidden();
+  });
 
   test("the tabs and the filters are links, and a button sends the search", async ({ page }) => {
     await page.goto("/players?sport=volleyball");

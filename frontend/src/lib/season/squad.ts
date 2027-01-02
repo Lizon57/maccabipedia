@@ -4,7 +4,8 @@
 // decides once which players are cards and which fall into the "up to 3 games" line.
 // Strings only, no `Date`.
 import type { SeasonGames, Sport, SquadCoach, SquadPlayer, SquadStaff } from "../api/types";
-import { monthYear, shortDate } from "../format";
+import type { Drop } from "../drop";
+import { formatNumber, monthYear, shortDate } from "../format";
 import { type HeightView, heightView } from "../height";
 import {
   cleanSheetsShort,
@@ -18,8 +19,10 @@ import {
   lossesText,
   NEVER_PLAYED,
   NO_POSITION_LABEL,
+  ORIGIN_LABEL,
   PARTIAL_LINEUPS_NOTE,
   PLAYERS_LABEL,
+  PLAYERS_ORIGIN_LABEL,
   POSITION_LABEL,
   POSITIONS_BY_SPORT,
   playerGamesShort,
@@ -35,6 +38,7 @@ import {
   winsText,
 } from "../labels";
 import { ICON_ORDER, type IconKind, type LegendItem } from "../legend";
+import { ORIGINS } from "../players/address";
 import { coachHref, playerHref } from "../routes";
 
 /** A text with a phone form; `short` equals `full` when the words do not change. */
@@ -58,6 +62,8 @@ export type PlayerCardModel = {
   height: HeightView | null;
   icons: IconKind[];
   topScorer: boolean;
+  /** What "שחקן בית או זר" picks him by; null: none of the three. */
+  origin: SquadPlayer["origin"];
 };
 
 export type FewGamesLine = {
@@ -68,6 +74,7 @@ export type FewGamesLine = {
     name: string;
     href: string | null;
     note: string | null;
+    origin: SquadPlayer["origin"];
   }[];
 };
 
@@ -99,11 +106,21 @@ export type StaffCardModel = {
   form: StaffForm;
 };
 
+/** "שחקן בית או זר" over the squad (T197). Nothing of it is in the address. */
+export type SquadOriginModel = {
+  /** No choice is current: the page knows what the reader chose. */
+  drop: Drop;
+  /** The bar's count with each choice. */
+  counts: Partial<Record<NonNullable<SquadPlayer["origin"]>, string>>;
+};
+
 export type SquadModel = {
   title: string;
   /** "לפי ההרכבים הידועים" when some official game has no or a short lineup; else null. */
   partialNote: string | null;
   staff: StaffCardModel | null;
+  /** Null: nobody of the season is marked, so there is nothing to choose. */
+  origin: SquadOriginModel | null;
   rows: PositionRowModel[];
   /** "43 שחקנים", the sum of the position counts, shown on the closed bar; null with no player
    * (staff only). */
@@ -153,6 +170,7 @@ function cardOf(sport: Sport, player: SquadPlayer): PlayerCardModel {
     height: sport === "football" ? null : heightView(player.height_cm),
     icons: iconsOf(player),
     topScorer: player.top_scorer,
+    origin: player.origin,
   };
 }
 
@@ -175,6 +193,7 @@ function fewLine(sport: Sport, few: SquadPlayer[]): FewGamesLine {
       href: playerHref(p.person),
       // A goal or point count in brackets; "לא שיחק" for one who never played.
       note: p.games > 0 ? scoredText(sport, p.scored, p.scored_partial) : NEVER_PLAYED,
+      origin: p.origin,
     })),
   };
 }
@@ -283,6 +302,30 @@ function legendOf(sport: Sport, rows: PositionRowModel[]): LegendItem[] {
   return items;
 }
 
+function originOf(players: SquadPlayer[]): SquadOriginModel | null {
+  const counts = ORIGINS.map((origin) => ({
+    origin,
+    count: players.filter((p) => p.origin === origin).length,
+  }));
+  if (counts.every(({ count }) => count === 0)) return null;
+  return {
+    drop: {
+      key: "squad-origin",
+      label: PLAYERS_ORIGIN_LABEL,
+      filter: true,
+      choices: counts.map(({ origin, count }) => ({
+        value: origin,
+        label: ORIGIN_LABEL[origin],
+        count: formatNumber(count),
+        empty: count === 0,
+      })),
+    },
+    counts: Object.fromEntries(
+      counts.map(({ origin, count }) => [origin, playersCountText(count)]),
+    ),
+  };
+}
+
 /** The section's model, or null when the season has neither lineups nor staff (no section). */
 export function squadModel(data: SeasonGames): SquadModel | null {
   const { sport, squad } = data;
@@ -295,6 +338,7 @@ export function squadModel(data: SeasonGames): SquadModel | null {
     title: SQUAD_TITLE,
     partialNote: squad.lineups_partial && rows.length > 0 ? PARTIAL_LINEUPS_NOTE : null,
     staff,
+    origin: originOf(players),
     rows,
     // Every player lands in a row, so the rows' sum is the players' count.
     countText: rows.length > 0 ? playersCountText(players.length) : null,

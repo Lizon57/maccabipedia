@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Sport, SquadPlayer } from "@/lib/api/types";
 import { squadModel } from "./squad";
 import { player, seasonWith } from "./squad.fixtures";
-import { packSquad, unpackPosition } from "./squad-data";
+import { ofOrigin, packSquad, unpackPosition } from "./squad-data";
 
 function roundTrip(players: SquadPlayer[], sport: Sport = "football") {
   const rows = squadModel(seasonWith(sport, { players }))?.rows ?? [];
@@ -68,5 +68,40 @@ describe("a squad packed and unpacked", () => {
   it("leaves out what a plain player does not have", () => {
     const { packed } = roundTrip([player({ position: "attacker", games: 5, scored: 0 })]);
     expect(packed[0]?.cards[0]).toHaveLength(5);
+  });
+});
+
+describe("the squad's origin filter", () => {
+  const person = (id: number) => ({ id, name: `${id}`, placeholder: false, has_page: false });
+  const of = (id: number, games: number, origin: SquadPlayer["origin"]) =>
+    player({ person: person(id), position: "attacker", games, origin });
+  const players = [of(1, 40, "home"), of(2, 30, null), of(3, 2, "foreign"), of(4, 1, "home")];
+  const model = squadModel(seasonWith("football", { players }));
+  const row = model?.rows[0];
+
+  it("counts each choice for the bar, and offers none that leaves nobody", () => {
+    expect(model?.countText).toBe("4 שחקנים");
+    expect(model?.origin?.counts).toEqual({
+      home: "2 שחקנים",
+      foreign: "שחקן אחד",
+      naturalized: "0 שחקנים",
+    });
+    expect(model?.origin?.drop.choices.map((choice) => choice.empty)).toEqual([false, false, true]);
+  });
+
+  it("filters the cards and the few-games line, and drops an empty position", () => {
+    if (row === undefined) throw new Error("no row");
+    const home = ofOrigin(row, "home");
+    expect(home?.cards.map((card) => card.id)).toEqual([1]);
+    expect(home?.few?.items.map((item) => item.id)).toEqual([4]);
+    expect(home?.count.short).toBe("2");
+    expect(ofOrigin(row, "foreign")?.cards).toEqual([]);
+    expect(ofOrigin(row, "naturalized")).toBeNull();
+    expect(ofOrigin(row, null)).toBe(row);
+  });
+
+  it("is not offered when nobody of the season is marked", () => {
+    const unmarked = squadModel(seasonWith("football", { players: [of(5, 9, null)] }));
+    expect(unmarked?.origin).toBeNull();
   });
 });

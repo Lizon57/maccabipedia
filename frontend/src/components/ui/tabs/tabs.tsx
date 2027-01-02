@@ -39,6 +39,8 @@ type Props = {
   /** The tab that is open on a first visit (default the first); an address or a tab kept from this
    * visit wins over it. The server renders it open, so nothing jumps. */
   first?: number;
+  /** What stands at the end of the tab list's row, under it on a phone. */
+  aside?: ReactNode;
 };
 
 const WIDE_LAYOUT = { tabs: "", columns: styles["wide-columns"], stacked: styles["wide-stacked"] };
@@ -93,7 +95,7 @@ export function nextTab(key: string, index: number, count: number, rtl: boolean)
  * The server renders that state already (the `first` tab selected, the first by default, the other panels `hidden`), so
  * nothing jumps at hydration. When scripting is off (`@media (scripting: none)`), and from 48rem
  * unless `wide` is "tabs", CSS hides the tab list and shows every panel. */
-export function Tabs({ label, tabs, wide = "tabs", first = 0 }: Props) {
+export function Tabs({ label, tabs, wide = "tabs", first = 0, aside }: Props) {
   const base = useId();
   const isWide = useWide();
   // Tabs with ids keep the open one on Back and forward; the games tab of a season stays as left.
@@ -135,32 +137,43 @@ export function Tabs({ label, tabs, wide = "tabs", first = 0 }: Props) {
     event.preventDefault();
   }
 
+  const list = (
+    <div className={cx(styles.list, tabStrip.list)} role="tablist" aria-label={label}>
+      {tabs.map((tab, i) => (
+        <button
+          key={tab.key}
+          ref={(el) => {
+            buttons.current[i] = el;
+          }}
+          type="button"
+          role="tab"
+          id={idOf("tab", tab)}
+          aria-selected={i === selected}
+          aria-controls={idOf("panel", tab)}
+          tabIndex={i === selected ? 0 : -1}
+          className={cx(styles.tab, tabStrip.tab)}
+          onClick={(event) => {
+            moves.current = i !== selected && isPress(event);
+            setSelected(i);
+          }}
+          onKeyDown={(e) => onKeyDown(e, i)}
+        >
+          {tab.label}
+        </button>
+      ))}
+    </div>
+  );
+
   return (
     <div className={cx(styles.tabs, WIDE_LAYOUT[wide])}>
-      <div className={cx(styles.list, tabStrip.list)} role="tablist" aria-label={label}>
-        {tabs.map((tab, i) => (
-          <button
-            key={tab.key}
-            ref={(el) => {
-              buttons.current[i] = el;
-            }}
-            type="button"
-            role="tab"
-            id={idOf("tab", tab)}
-            aria-selected={i === selected}
-            aria-controls={idOf("panel", tab)}
-            tabIndex={i === selected ? 0 : -1}
-            className={cx(styles.tab, tabStrip.tab)}
-            onClick={(event) => {
-              moves.current = i !== selected && isPress(event);
-              setSelected(i);
-            }}
-            onKeyDown={(e) => onKeyDown(e, i)}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+      {aside === undefined ? (
+        list
+      ) : (
+        <div className={styles.head}>
+          {list}
+          {aside}
+        </div>
+      )}
       <div ref={panels} className={styles.panels}>
         {tabs.map((tab, i) => (
           <div

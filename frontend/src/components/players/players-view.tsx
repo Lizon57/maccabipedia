@@ -7,7 +7,6 @@ import type { CrumbItem } from "@/lib/crumbs";
 import { PLAYERS_TAB_LABEL, PLAYERS_TABS_LABEL, PLAYERS_TITLE } from "@/lib/labels";
 import { TABS } from "@/lib/players/address";
 import type { PlayersModel } from "@/lib/players/model";
-import { paths } from "@/lib/routes";
 import { LeadersView } from "./leaders-view";
 import { ListView } from "./list-view";
 import styles from "./players-view.module.css";
@@ -19,8 +18,8 @@ const CRUMBS: CrumbItem[] = [
 ];
 
 /** The players portal under the header (T44): the banner, the three branches, the tabs and the open
- * tab. The branches and the tabs are links, so Back, sharing and a page without scripts work. A
- * branch change keeps the tab and drops the filters. */
+ * tab. The branches and the tabs are links, so Back, sharing and a page without scripts work. Each
+ * keeps the filters that still mean something there. */
 export function PlayersView({ model }: { model: PlayersModel }) {
   const { filters, content } = model;
   const { sport, tab } = filters;
@@ -33,7 +32,7 @@ export function PlayersView({ model }: { model: PlayersModel }) {
           {TABS.map((each) => (
             <SiteLink
               key={each}
-              href={paths.players({ sport, tab: each })}
+              href={model.tabHrefs[each]}
               scroll={false}
               aria-current={each === tab ? "page" : undefined}
               className={tabStrip.tab}

@@ -25,6 +25,7 @@ import {
 import { onePlace, type TocPart } from "@/lib/page-toc";
 import { SPORTS } from "@/lib/params";
 import { bannerPicture } from "@/lib/pictures";
+import { cupDrop, type LeaderFilters, NO_LEADER_FILTERS, whoDrops } from "@/lib/player-filters";
 import { paths } from "@/lib/routes";
 import { type TitledModel, titledModel } from "@/lib/titled-players";
 import { type ShelfSpan, shelfSpans } from "./layout";
@@ -254,7 +255,8 @@ export function titlesModel(page: TitlesPage): TitlesModel {
 
 // --- A cabinet ---
 
-export type CabinetWin = { key: string; label: string; href: string; spoken: string };
+/** `label`: once in its shelf. */
+export type CabinetWin = { label: string; href: string; spoken: string };
 export type CabinetShelf = {
   span: ShelfSpan;
   /** The heading's id: by place, since a name has spaces and Hebrew. */
@@ -344,10 +346,19 @@ function seasonsOfTitles(seasons: SeasonOfTitles[]): SeasonsOfTitles | null {
   return { count: formatNumber(seasons.length), last, seasons };
 }
 
-export function cabinetModel(page: TitlesPage, sport: Sport, players: PlayerTitles): CabinetModel {
+export function cabinetModel(
+  page: TitlesPage,
+  sport: Sport,
+  players: PlayerTitles,
+  filters: LeaderFilters = NO_LEADER_FILTERS,
+): CabinetModel {
   const entry = sportOf(page, sport);
   const spans = shelfSpans(entry.groups.length);
-  const titled = titledModel(players);
+  const titled = titledModel(players, filters, {
+    drops: [...whoDrops(sport, players.decades), cupDrop(players.cups)],
+    clearHref: paths.cabinet(sport),
+    clearInRow: true,
+  });
   const seasons = titlesBySeason(sport, entry.groups);
   const doubles = seasonsOfTitles(
     seasons.filter(({ cups }) => cups.includes("plate") && cups.includes("state_cup")),
@@ -362,7 +373,6 @@ export function cabinetModel(page: TitlesPage, sport: Sport, players: PlayerTitl
     last: lastWin(group.wins.map((win) => win.label)),
     cup: group.cup,
     wins: group.wins.map((win) => ({
-      key: `${win.slug}-${win.label}`,
       label: win.label,
       href: paths.season(sport, win.slug),
       spoken: group.name,

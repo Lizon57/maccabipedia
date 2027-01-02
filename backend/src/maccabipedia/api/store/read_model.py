@@ -26,6 +26,7 @@ from maccabipedia.api.parts.links import Links
 from maccabipedia.api.parts.name_index import build_name_index
 from maccabipedia.api.schemas.common import Collectibles, ResultName
 from maccabipedia.api.schemas.game import GameItem
+from maccabipedia.api.schemas.players import OnSiteName
 from maccabipedia.api.store.records import Records, SportRecords
 from maccabipedia.domain import existence, homes, rules, titles
 from maccabipedia.domain.appearances import found_by_game
@@ -362,6 +363,21 @@ class ReadModel:
             season_games=data.by_season.get(season.id, []),
             squad=data.squad,
         )
+
+    def on_site(self, sport: Sport) -> dict[int, list[OnSiteName]]:
+        """What the site has of each player of the sport, as his player page reads it (T197)."""
+        data = self._data[sport]
+        found: dict[int, list[OnSiteName]] = {}
+        for person_id in data.sums:
+            album = data.albums.get(person_id)
+            has: list[tuple[OnSiteName, bool]] = [
+                ("song", bool(self._songs.player_songs(sport, data.facts.people[person_id]))),
+                ("stickers", album is not None and album.stickers > 0),
+                ("photos", album is not None and album.photos > 0),
+                ("coach", any(person_id in each.coaches for each in self._data.values())),
+            ]
+            found[person_id] = [name for name, there in has if there]
+        return found
 
     def library_index(self) -> LibraryIndex:
         return self._library

@@ -37,7 +37,8 @@ The players with the most titles in the branch: one block, on the cabinet and on
 - The first stands big on a stage, the next under him (four, owner, 2026-12-28), each with his years and his titles by the cup; the title's legend names the cups. "הצג הכל", one way (D207), scrolls everyone in the room of those rows and the button, drawn in pieces (D208), the leader stays; without scripts, only these.
 - **One official game in a season earns all its titles**, as on the player page; the page does not say so (owner, 2026-12-28). A five-game minimum would drop early players whose lineups are partial (שייע גלזר, 12 titles).
 - **Promotions are not counted**, as on the shelves, so the number is the player page's less promotions (no player of the wiki has one today).
-- A tie goes to who played more, then name; only one stands on the stage (no branch has a tie at the top today). Nobody with a title: no block.
+- **Filters** (`players.md`): "תארים" under the bar on both pages; in the cabinet the players' three stand before it, and every choice is in its address, under the portal's names. A chosen title **ranks by it alone** (the big number and the bar's words), the small cups stay whole. "גביעים נוספים" takes the super cup in. With a filter that leaves nobody the block stays and says so.
+- A tie goes to who played more, then name; only one stands on the stage (no branch has a tie at the top today). Nobody of the branch with a title: no block.
 
 ## Rules and traps
 

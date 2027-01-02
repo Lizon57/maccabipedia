@@ -2,6 +2,8 @@
 
 from datetime import date
 
+from maccabipedia.api.pages import players
+from maccabipedia.api.pages.players import PlayerFilter
 from maccabipedia.api.pages.titles import LATEST, build_titles
 from maccabipedia.api.parts.facts import Refs, SportFacts
 from maccabipedia.api.schemas.titles import TitlesPage
@@ -260,3 +262,39 @@ def test_the_sample_state_cup_of_1966_67_links_to_the_page_of_1966_68(
         ("1966/67", "1966-68"),
         ("1937/38", "1937-38"),
     ]
+
+
+# --- the most titled, filtered (T197) ---
+
+
+def test_a_chosen_title_ranks_and_counts_by_it_alone(sample_store: Store) -> None:
+    cup = sample_store.player_titles(Sport.FOOTBALL, cup="state_cup", everyone=True)
+    # the State Cup of 1976/77: both have one, the striker in more games
+    assert [(p.name, p.titles) for p in cup.players] == [("חלוץ", 1), ("שוער", 1)]
+    assert cup.count == 2
+    assert [(c.cup, c.count) for c in cup.players[0].cups] == [
+        ("plate", 1),
+        ("state_cup", 1),
+        ("other", 1),
+    ]
+    assert cup.cups == [
+        "plate",
+        "state_cup",
+        "other",
+    ]  # the legend is the sport's
+    assert sample_store.player_titles(Sport.FOOTBALL, cup="other", everyone=False).count == 34
+    none = sample_store.player_titles(Sport.FOOTBALL, cup="international", everyone=False)
+    assert (none.count, none.players) == (0, [])
+
+
+def test_the_most_titled_are_those_the_filter_leaves(sample_store: Store) -> None:
+    found = sample_store.player_titles(Sport.FOOTBALL, PlayerFilter(origin="home"), everyone=False)
+    assert (found.count, [(p.name, p.titles) for p in found.players]) == (1, [("שוער", 2)])
+    assert found.decades == [2020, 1970, 1940]
+
+
+def test_the_other_cups_take_the_super_cup_in() -> None:
+    assert players.TITLE_FILTERS["other"] == (titles.Cup.SUPER_CUP, titles.Cup.OTHER)
+    assert sorted(cup for each in players.TITLE_FILTERS.values() for cup in each) == sorted(
+        titles.Cup
+    )

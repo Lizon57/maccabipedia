@@ -8,6 +8,20 @@
   min-inline-size: 0;
 }
 
+/* The tab list with something beside it: on a phone under it. */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.head > .list {
+  flex: 1 1 100%;
+  min-inline-size: 0;
+}
+
 .tab {
   border: 0;
   background: transparent;
@@ -26,6 +40,10 @@
 }
 
 @media (min-width: 48rem) {
+  .head > .list {
+    flex: 1 1 0;
+  }
+
   .wide-columns .list,
   .wide-stacked .list {
     display: none;

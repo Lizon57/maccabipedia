@@ -17,6 +17,7 @@ from maccabipedia.api.schemas.common import (
     CompetitionRef,
     GameSummary,
     HomeAwayName,
+    OriginName,
     PenaltiesName,
     PersonRef,
     PlaceName,
@@ -74,6 +75,14 @@ class ProfileMarks:
     home_player: bool
     naturalized: bool
     foreign: bool
+
+    @property
+    def origin(self) -> OriginName | None:
+        if self.home_player:
+            return "home"
+        if self.naturalized:
+            return "naturalized"
+        return "foreign" if self.foreign else None
 
 
 def profile_marks(profile: Profile | None) -> ProfileMarks:

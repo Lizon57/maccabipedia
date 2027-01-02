@@ -1,6 +1,17 @@
 import { cupLegend } from "@/components/ui/cup-legend";
+import { DropRow } from "@/components/ui/drop-row";
+import { SiteLink } from "@/components/ui/links/site-link";
 import { SectionCard } from "@/components/ui/section-card";
-import { TITLED_TITLE } from "@/lib/labels";
+import { ListWait } from "@/components/ui/waiting/list-wait";
+import {
+  FAIL_FILTERED_TEXT,
+  FAIL_TEXT,
+  FILTER_CLEAR,
+  FILTER_CLEAR_CHOSEN,
+  PLAYERS_FAIL_TITLE,
+  PLAYERS_WAIT,
+  TITLED_TITLE,
+} from "@/lib/labels";
 import type { TitledModel } from "@/lib/titled-players";
 import { TitledList } from "./titled-list";
 import styles from "./titled-players.module.css";
@@ -20,7 +31,37 @@ export function TitledPlayers({ model, level }: { model: TitledModel; level: 2 |
         legend={[cupLegend(model.cups)]}
         card="flush"
       >
-        <TitledList key={model.id} model={model} />
+        {model.drops.length > 0 && (
+          <div className={styles.filters}>
+            <DropRow drops={model.drops} className={styles.drops} />
+            {model.clearInRow && model.clearHref !== null && model.rows.length > 0 && (
+              <SiteLink href={model.clearHref} scroll={false} className={styles.clear}>
+                {FILTER_CLEAR}
+              </SiteLink>
+            )}
+          </div>
+        )}
+        {/* The list alone waits for a filter: the drop-downs over it keep the focus. */}
+        <ListWait
+          text={PLAYERS_WAIT}
+          failure={{
+            title: PLAYERS_FAIL_TITLE,
+            text: model.clearHref === null ? FAIL_TEXT : FAIL_FILTERED_TEXT,
+          }}
+        >
+          {model.rows.length === 0 ? (
+            <div className={styles.none}>
+              <p>{model.empty}</p>
+              {model.clearHref !== null && (
+                <SiteLink href={model.clearHref} scroll={false} className={styles.clear}>
+                  {FILTER_CLEAR_CHOSEN}
+                </SiteLink>
+              )}
+            </div>
+          ) : (
+            <TitledList key={model.listKey} model={model} />
+          )}
+        </ListWait>
       </SectionCard>
     </div>
   );

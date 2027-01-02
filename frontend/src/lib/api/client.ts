@@ -3,6 +3,12 @@
 // is uncached at Next (D68); the good answers are kept by `kept.ts` for when the API fails (T18).
 import "server-only";
 import { cleanPath, log } from "../log";
+import {
+  type LeaderFilters,
+  leadersApiQuery,
+  NO_LEADER_FILTERS,
+  titlesApiQuery,
+} from "../player-filters";
 import { API_BASE_URL } from "./base-url";
 import { isKeepable, keeping, kept } from "./kept";
 import { currentRequestId, REQUEST_ID_HEADER } from "./request-id";
@@ -232,19 +238,25 @@ export const getCompetitions = (sport: Sport): Promise<CompetitionList> =>
 
 /** The players portal's answers (T44), one a tab. The sport must be validated by the caller; the
  * API has every sport. */
-const getPlayers = <T>(sport: Sport, rest: "" | "/squad" | "/leaders" | "/titles"): Promise<T> =>
-  getAlways(`/api/sports/${encodeURIComponent(sport)}/players${rest}`);
+const getPlayers = <T>(
+  sport: Sport,
+  rest: "" | "/squad" | `/leaders${string}` | `/titles${string}`,
+): Promise<T> => getAlways(`/api/sports/${encodeURIComponent(sport)}/players${rest}`);
 
 export const getPlayerList = (sport: Sport): Promise<PlayerList> => getPlayers(sport, "");
 
 export const getCurrentSquad = (sport: Sport): Promise<CurrentSquad> => getPlayers(sport, "/squad");
 
-export const getPlayerLeaders = (sport: Sport): Promise<PlayerLeaders> =>
-  getPlayers(sport, "/leaders");
+export const getPlayerLeaders = (
+  sport: Sport,
+  filters: LeaderFilters = NO_LEADER_FILTERS,
+): Promise<PlayerLeaders> => getPlayers(sport, `/leaders${leadersApiQuery(filters)}`);
 
 /** The five most titled players (T93), for the leaders' tab and the branch's cabinet. */
-export const getPlayerTitles = (sport: Sport): Promise<PlayerTitles> =>
-  getPlayers(sport, "/titles");
+export const getPlayerTitles = (
+  sport: Sport,
+  filters: LeaderFilters = NO_LEADER_FILTERS,
+): Promise<PlayerTitles> => getPlayers(sport, `/titles${titlesApiQuery(filters)}`);
 
 /** The ID must be validated by the caller (`parsePlayerId`). 404 gives null: no such person, or
  * one with no page (never in an official game). */

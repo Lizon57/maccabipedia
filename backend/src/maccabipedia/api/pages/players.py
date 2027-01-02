@@ -14,10 +14,11 @@ from datetime import date
 from maccabipedia.api.parts.assemble import person_ref, profile_marks, season_ref
 from maccabipedia.api.parts.facts import SportFacts
 from maccabipedia.api.parts.kinds import ALL, ORDER, kind_of
-from maccabipedia.api.schemas.common import PersonRef
+from maccabipedia.api.schemas.common import OriginName, PersonRef
 from maccabipedia.api.schemas.leaders import LeaderKindName
 from maccabipedia.api.schemas.players import (
     CurrentSquad,
+    OnSiteName,
     PlayerLeaderKind,
     PlayerLeaderList,
     PlayerLeaderRow,
@@ -27,8 +28,10 @@ from maccabipedia.api.schemas.players import (
     PlayerRow,
     PlayerSpell,
     PlayerTitles,
+    PositionFilterName,
     SquadMember,
     TitledPlayer,
+    TitleFilterName,
 )
 from maccabipedia.api.schemas.titles import CupCount
 from maccabipedia.domain import career, rules, shelf, squad, titles
@@ -51,6 +54,30 @@ STATS: Mapping[Sport, tuple[LeaderStatName, ...]] = {
 }
 TOP = 7  # the rows a card shows before "הצג הכל"
 TITLED_TOP = 5  # the same for "שיאני התארים": the leader and four more
+# An average (`per=game`) lists who has the stat recorded in at least these games; in the short
+# competitions in fewer, or a list would hold a handful (T197).
+LEAST_GAMES: Mapping[Sport, int] = {Sport.FOOTBALL: 50, Sport.BASKETBALL: 50, Sport.VOLLEYBALL: 20}
+LEAST_SHORT_GAMES = 10
+SHORT_KINDS: frozenset[LeaderKindName] = frozenset({"cup", "international"})
+# "גביעים נוספים" takes the super cup in.
+TITLE_FILTERS: Mapping[TitleFilterName, tuple[titles.Cup, ...]] = {
+    "plate": (titles.Cup.PLATE,),
+    "state_cup": (titles.Cup.STATE_CUP,),
+    "international": (titles.Cup.INTERNATIONAL,),
+    "other": (titles.Cup.SUPER_CUP, titles.Cup.OTHER),
+}
+
+
+@dataclass(frozen=True)
+class PlayerFilter:
+    """Who is listed; his numbers stay all-time. ``when``: "now" (the squad list) or a decade."""
+
+    origin: OriginName | None = None
+    position: PositionFilterName | None = None
+    when: str | None = None
+
+
+NO_FILTER = PlayerFilter()
 
 
 @dataclass
@@ -124,7 +151,53 @@ def _years(
     return min(first for first, _ in dates).year, max(last for _, last in dates).year
 
 
-def _row(rows: SportPlayers, person_id: int, mine: PlayerSums) -> PlayerRow:
+def _in_squad(rows: SportPlayers) -> set[int]:
+    return {entry.person_id for entry in rows.squad if entry.person_id is not None}
+
+
+def _decades(seasons: Iterable[career.SeasonKey]) -> set[int]:
+    """The decades in which these seasons began."""
+    return {first_year // 10 * 10 for first_year, _ in seasons}
+
+
+def _sport_decades(rows: SportPlayers) -> list[int]:
+    return sorted(
+        _decades(key for mine in rows.sums.values() for key in mine.seasons), reverse=True
+    )
+
+
+def _chosen(rows: SportPlayers, chosen: PlayerFilter) -> list[tuple[int, PlayerSums]]:
+    """The players the filter leaves."""
+    if chosen == NO_FILTER:
+        return list(rows.sums.items())
+    squad_ids = _in_squad(rows) if chosen.when == "now" else set()
+    left: list[tuple[int, PlayerSums]] = []
+    for person_id, mine in rows.sums.items():
+        marks = profile_marks(rows.facts.profiles.get(person_id))
+        if chosen.origin is not None and marks.origin != chosen.origin:
+            continue
+        if chosen.position is not None and (marks.position or "none") != chosen.position:
+            continue
+        if chosen.when == "now":
+            if person_id not in squad_ids:
+                continue
+        elif chosen.when is not None and int(chosen.when) not in _decades(mine.seasons):
+            continue
+        left.append((person_id, mine))
+    return left
+
+
+def _cup_counts(mine: PlayerSums) -> list[CupCount]:
+    return [CupCount(cup=cup.value, count=mine.cups[cup]) for cup in titles.Cup if mine.cups[cup]]
+
+
+def _row(
+    rows: SportPlayers,
+    person_id: int,
+    mine: PlayerSums,
+    in_squad: bool,
+    on_site: list[OnSiteName],
+) -> PlayerRow:
     name = rows.facts.people[person_id].name
     profile = rows.facts.profiles.get(person_id)
     foreign_name = None if profile is None else profile.foreign_name
@@ -136,23 +209,34 @@ def _row(rows: SportPlayers, person_id: int, mine: PlayerSums) -> PlayerRow:
         current = index == len(groups) - 1 and career.is_current(keys[-1], rows.known_seasons)
         spells.append(PlayerSpell(first_year=first_year, last_year=last_year, current=current))
     scored = totals.scored_or_none
+    marks = profile_marks(profile)
     return PlayerRow(
         id=person_id,
         name=name,
         search=search_text(name, foreign_name),
-        position=profile_marks(profile).position,
+        position=marks.position,
         spells=spells,
         seasons=len(mine.seasons),
-        decades=sorted({first_year // 10 * 10 for first_year, _ in mine.seasons}),
+        decades=sorted(_decades(mine.seasons)),
         games=totals.games,
         scored=scored,
         scored_partial=scored is not None and totals.scored_games < totals.games,
         last_game=max(last for _, last in mine.seasons.values()),
+        origin=marks.origin,
+        in_squad=in_squad,
+        titles=mine.cups.total(),
+        cups=_cup_counts(mine),
+        on_site=on_site,
     )
 
 
-def build_list(rows: SportPlayers) -> PlayerList:
-    players = [_row(rows, person_id, mine) for person_id, mine in rows.sums.items()]
+def build_list(rows: SportPlayers, on_site: Mapping[int, list[OnSiteName]]) -> PlayerList:
+    """``on_site``: what the site has of each player (`ReadModel.on_site`)."""
+    squad_ids = _in_squad(rows)
+    players = [
+        _row(rows, person_id, mine, person_id in squad_ids, on_site.get(person_id, []))
+        for person_id, mine in rows.sums.items()
+    ]
     return PlayerList(
         sport=rows.facts.sport,
         players=sorted(players, key=lambda row: (-row.games, row.name, row.id)),
@@ -204,9 +288,10 @@ def build_squad(rows: SportPlayers) -> CurrentSquad:
             position=marks.position,
             birth_date=None if profile is None else profile.birth_date,
             height_cm=None if profile is None else profile.height_cm,
-            home_player=marks.home_player,
-            naturalized=marks.naturalized,
-            foreign=marks.foreign,
+            origin=marks.origin,
+            games=0
+            if person_id is None or person_id not in rows.sums
+            else rows.sums[person_id].totals[ALL].games,
         )
         # by position, then number (none last in both); a tie keeps the wiki list's order
         key = (
@@ -238,17 +323,51 @@ def _value(stat: LeaderStatName, totals: Totals) -> tuple[int | None, bool]:
 
 
 #: (-value, -games of the kind, name, person ID, partial): sorts as the list does.
-type _Rank = tuple[int, int, str, int, bool]
+type _Rank = tuple[int | float, int, str, int, bool]
 
 
-def _ranked(rows: SportPlayers, kind: LeaderKindName, stat: LeaderStatName) -> list[_Rank]:
-    """Everyone above 0: the best first, a tie by more games (of the kind), then name."""
+def _known(stat: LeaderStatName, totals: Totals) -> tuple[int, int]:
+    """The sum of the games the stat is known in, and how many they are."""
+    if stat in ("goals", "points"):
+        return totals.known_scored, totals.scored_games
+    if totals.sport is Sport.FOOTBALL:
+        if stat == "assists":
+            return totals.assists, totals.assist_games
+        return totals.yellow, totals.card_games
+    return totals.known_sums[stat], totals.known[stat]
+
+
+def _average(stat: LeaderStatName, totals: Totals, least: int) -> float | None:
+    """Per game with the stat recorded, as it is shown; ``None`` under ``least`` such games, and
+    when the half rule hides the stat."""
+    total, games = _known(stat, totals)
+    if games < least or _value(stat, totals)[0] is None:
+        return None
+    return round(total / games, 2 if totals.sport is Sport.FOOTBALL else 1)
+
+
+def _least(sport: Sport, kind: LeaderKindName) -> int:
+    return LEAST_SHORT_GAMES if kind in SHORT_KINDS else LEAST_GAMES[sport]
+
+
+def _ranked(
+    rows: SportPlayers,
+    players: Iterable[tuple[int, PlayerSums]],
+    kind: LeaderKindName,
+    stat: LeaderStatName,
+    least: int | None,
+) -> list[_Rank]:
+    """Everyone above 0: the best first, a tie by more games (of the kind), then name.
+    ``least``: rank the averages of those with that many games; ``None``: the totals."""
     ranked: list[_Rank] = []
-    for person_id, mine in rows.sums.items():
+    for person_id, mine in players:
         totals = mine.totals.get(kind)
         if totals is None:
             continue
+        value: int | float | None
         value, partial = _value(stat, totals)
+        if least is not None:
+            value = _average(stat, totals, least)
         if value is None or value <= 0:
             continue
         ranked.append(
@@ -256,6 +375,19 @@ def _ranked(rows: SportPlayers, kind: LeaderKindName, stat: LeaderStatName) -> l
         )
     ranked.sort()  # the ID is unique, so ``partial`` never decides
     return ranked
+
+
+def _recorded(rows: SportPlayers, kind: LeaderKindName, stat: LeaderStatName) -> bool:
+    """Somebody of the sport has the stat in the kind."""
+    return any(
+        (totals := mine.totals.get(kind)) is not None and (_value(stat, totals)[0] or 0) > 0
+        for mine in rows.sums.values()
+    )
+
+
+def _stats(sport: Sport, per_game: bool) -> tuple[LeaderStatName, ...]:
+    """The sport's lists; appearances have no average."""
+    return tuple(stat for stat in STATS[sport] if not (per_game and stat == "appearances"))
 
 
 def _leader_rows(ranked: list[_Rank]) -> list[PlayerLeaderRow]:
@@ -271,27 +403,52 @@ def _people(rows: SportPlayers, shown: set[int]) -> list[PersonRef]:
     return [person_ref(people[person_id], pages) for person_id in sorted(shown)]
 
 
-def build_leaders(rows: SportPlayers) -> PlayerLeaders:
+def build_leaders(
+    rows: SportPlayers, chosen: PlayerFilter = NO_FILTER, *, per_game: bool = False
+) -> PlayerLeaders:
+    sport = rows.facts.sport
+    players = _chosen(rows, chosen)
     shown: set[int] = set()
     lists: list[PlayerLeaderList] = []
-    for stat in STATS[rows.facts.sport]:
+    for stat in _stats(sport, per_game):
         kinds: list[PlayerLeaderKind] = []
         for kind in ORDER:
-            everyone = _ranked(rows, kind, stat)
+            least = _least(sport, kind) if per_game else None
+            everyone = _ranked(rows, players, kind, stat, least)
             top = _leader_rows(everyone[:TOP])
             shown.update(row.person_id for row in top)
-            kinds.append(PlayerLeaderKind(kind=kind, count=len(everyone), rows=top))
+            kinds.append(
+                PlayerLeaderKind(
+                    kind=kind,
+                    count=len(everyone),
+                    recorded=_recorded(rows, kind, stat),
+                    least=least,
+                    rows=top,
+                )
+            )
         lists.append(PlayerLeaderList(stat=stat, kinds=kinds))
-    return PlayerLeaders(sport=rows.facts.sport, people=_people(rows, shown), lists=lists)
+    return PlayerLeaders(
+        sport=sport,
+        people=_people(rows, shown),
+        lists=lists,
+        decades=_sport_decades(rows),
+    )
 
 
 def build_leaders_full(
-    rows: SportPlayers, kind: LeaderKindName, stat: LeaderStatName
+    rows: SportPlayers,
+    kind: LeaderKindName,
+    stat: LeaderStatName,
+    chosen: PlayerFilter = NO_FILTER,
+    *,
+    per_game: bool = False,
 ) -> PlayerLeadersFull | None:
     """``None`` when the sport has no list of the stat."""
-    if stat not in STATS[rows.facts.sport]:
+    sport = rows.facts.sport
+    if stat not in _stats(sport, per_game):
         return None
-    everyone = _leader_rows(_ranked(rows, kind, stat))
+    least = _least(sport, kind) if per_game else None
+    everyone = _leader_rows(_ranked(rows, _chosen(rows, chosen), kind, stat, least))
     return PlayerLeadersFull(
         people=_people(rows, {row.person_id for row in everyone}),
         kind=kind,
@@ -301,23 +458,30 @@ def build_leaders_full(
     )
 
 
-def build_titles(rows: SportPlayers, *, everyone: bool) -> PlayerTitles:
+def build_titles(
+    rows: SportPlayers,
+    chosen: PlayerFilter = NO_FILTER,
+    *,
+    cup: TitleFilterName | None = None,
+    everyone: bool,
+) -> PlayerTitles:
     """Everyone with a title: the most first, a tie by more games, then name. The first
-    ``TITLED_TOP``, or all of them."""
+    ``TITLED_TOP``, or all of them. With ``cup`` the titles of that cup alone are counted."""
+    counted = tuple(titles.Cup) if cup is None else TITLE_FILTERS[cup]
     ranked = sorted(
         (
             (
-                -mine.cups.total(),
+                -count,
                 -mine.totals[ALL].games,
                 rows.facts.people[person_id].name,
                 person_id,
             )
-            for person_id, mine in rows.sums.items()
-            if mine.cups
+            for person_id, mine in _chosen(rows, chosen)
+            if (count := sum(mine.cups[each] for each in counted))
         ),
     )
     players = []
-    for count, _, name, person_id in ranked if everyone else ranked[:TITLED_TOP]:
+    for negated, _, name, person_id in ranked if everyone else ranked[:TITLED_TOP]:
         mine = rows.sums[person_id]
         first_year, last_year = _years(mine.seasons, mine.seasons)
         players.append(
@@ -327,18 +491,15 @@ def build_titles(rows: SportPlayers, *, everyone: bool) -> PlayerTitles:
                 first_year=first_year,
                 last_year=last_year,
                 current=career.is_current(max(mine.seasons), rows.known_seasons),
-                titles=-count,
-                cups=[
-                    CupCount(cup=cup.value, count=mine.cups[cup])
-                    for cup in titles.Cup
-                    if mine.cups[cup]
-                ],
+                titles=-negated,
+                cups=_cup_counts(mine),
             )
         )
-    drawn = {cup for mine in rows.sums.values() for cup in mine.cups}
+    drawn = {each for mine in rows.sums.values() for each in mine.cups}
     return PlayerTitles(
         sport=rows.facts.sport,
         count=len(ranked),
-        cups=[cup.value for cup in titles.Cup if cup in drawn],
+        cups=[each.value for each in titles.Cup if each in drawn],
+        decades=_sport_decades(rows),
         players=players,
     )

@@ -17,10 +17,7 @@ export function PlayersWait({
   return (
     <ListWait
       text={PLAYERS_WAIT}
-      failure={{
-        title: PLAYERS_FAIL_TITLE,
-        text: filtered ? FAIL_FILTERED_TEXT : FAIL_TEXT,
-      }}
+      failure={{ title: PLAYERS_FAIL_TITLE, text: filtered ? FAIL_FILTERED_TEXT : FAIL_TEXT }}
       keep={["show"]}
       shapes={tiles ? "tiles" : "cards"}
     >

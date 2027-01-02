@@ -18,6 +18,11 @@ export function playerRow(over: Partial<PlayerRow> = {}): PlayerRow {
     scored: 3,
     scored_partial: false,
     last_game: "1995-05-01",
+    origin: null,
+    in_squad: false,
+    titles: 0,
+    cups: [],
+    on_site: [],
     ...over,
   };
 }
@@ -30,9 +35,8 @@ export function squadMember(over: Partial<SquadMember> = {}): SquadMember {
     position: "attacker",
     birth_date: "2000-06-01",
     height_cm: 180,
-    home_player: false,
-    naturalized: false,
-    foreign: false,
+    origin: null,
+    games: 0,
     ...over,
   };
 }

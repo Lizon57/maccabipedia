@@ -23,8 +23,12 @@ describe("parsePlayersAddress", () => {
         sport: "basketball",
         tab: "all",
         q: " כהן ",
+        origin: "foreign",
         position: "guard",
-        decade: "1990",
+        when: "1990",
+        title: "ten",
+        games: "2-49",
+        has: "coach",
         sort: "name",
         show: "100",
       }),
@@ -32,24 +36,41 @@ describe("parsePlayersAddress", () => {
       sport: "basketball",
       tab: "all",
       q: "כהן",
+      origin: "foreign",
       position: "guard",
-      decade: 1990,
+      when: 1990,
+      title: "ten",
+      games: "2-49",
+      has: "coach",
+      cup: null,
+      per: "total",
       sort: "name",
+      squadSort: "position",
       show: 100,
     });
   });
 
   it("ignores an unknown value and reads a repeated one as its first", () => {
     expect(
-      parsePlayersAddress({ tab: "all", position: "coach", decade: "1995", sort: "height" }),
+      parsePlayersAddress({ tab: "all", position: "coach", when: "1995", sort: "height" }),
     ).toEqual(parsePlayersAddress({ tab: "all" }));
     expect(parsePlayersAddress({ tab: "all", q: ["א", "ב"] }).q).toBe("א");
   });
 
-  it("reads no filter on the other tabs, and never shows fewer than a page", () => {
-    expect(parsePlayersAddress({ tab: "leaders", q: "כהן", sort: "x" })).toMatchObject({
+  it("reads on each tab only what it has, and never shows fewer than a page", () => {
+    const asked = { q: "כהן", title: "none", when: "now", per: "game", cup: "other" };
+    expect(parsePlayersAddress({ ...asked, tab: "leaders", sort: "name" })).toMatchObject({
       q: "",
+      title: null,
+      when: "now",
+      per: "game",
+      cup: "other",
       sort: "games",
+    });
+    expect(parsePlayersAddress({ ...asked, sort: "games" })).toMatchObject({
+      when: null,
+      per: "total",
+      squadSort: "games",
     });
     expect(parsePlayersAddress({ tab: "all", show: "3" }).show).toBe(SHOWN_STEP);
   });
@@ -63,13 +84,17 @@ describe("playersQuery", () => {
     expect(playersQuery({ sport: "basketball", tab: "leaders" })).toBe(
       "sport=basketball&tab=leaders",
     );
-    expect(playersQuery({ tab: "all", position: "none", decade: 1970, show: 100 })).toBe(
-      "tab=all&position=none&decade=1970&show=100",
+    expect(playersQuery({ tab: "all", position: "none", when: 1970, show: 100 })).toBe(
+      "tab=all&position=none&when=1970&show=100",
     );
   });
 
-  it("keeps a filter only on the list's tab", () => {
-    expect(playersQuery({ tab: "leaders", q: "כהן", sort: "name" })).toBe("tab=leaders");
+  it("keeps only what the tab has", () => {
+    const address = { q: "כהן", origin: "home", when: "now", per: "game", sort: "name" } as const;
+    expect(playersQuery({ ...address, tab: "leaders" })).toBe(
+      "tab=leaders&origin=home&when=now&per=game",
+    );
+    expect(playersQuery({ ...address, squadSort: "games" })).toBe("origin=home&sort=games");
   });
 
   it("opens at the results only when more than a tab is chosen", () => {

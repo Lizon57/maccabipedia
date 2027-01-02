@@ -1,5 +1,14 @@
 /* "הסגל הנוכחי" (T44): a tile is the photo beside the name and the facts, the number a badge off
    its corner. Two tiles a row on a phone, three from 48rem, four where the box has room. */
+/* The drop-downs over the legend's row; from 48rem before it on one row. The order on screen is the
+   document's, so the keyboard goes as the eye does. */
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-block-end: var(--space-2);
+}
+
 .key {
   display: flex;
   flex-wrap: wrap;
@@ -106,6 +115,16 @@
 }
 
 @media (min-width: 48rem) {
+  .head {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .drops {
+    flex: 0 1 30rem;
+  }
+
   .cards {
     --tile-photo: 76px;
     --tile-height: 92px;

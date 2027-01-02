@@ -1,6 +1,7 @@
 import { PhotoBand } from "@/components/ui/banner/photo-band";
 import { BRANCH_ICON } from "@/components/ui/branch-icons";
 import { Cup, CupDefs } from "@/components/ui/cup";
+import { DropAddress } from "@/components/ui/drop-pick";
 import { SiteLink } from "@/components/ui/links/site-link";
 import { PageColumn } from "@/components/ui/page-column";
 import { PageSections } from "@/components/ui/page-sections";
@@ -23,7 +24,7 @@ function Shelf({ shelf }: { shelf: CabinetShelf }) {
   return (
     <ul className={styles.shelf}>
       {shelf.wins.map((win) => (
-        <li key={win.key}>
+        <li key={win.label}>
           <SiteLink href={win.href} className={styles.win}>
             <Cup kind={shelf.cup} className={styles.cup} />
             <span className="sr-only">{win.spoken} </span>
@@ -93,7 +94,11 @@ export function CabinetView({ model }: { model: CabinetModel }) {
                 </p>
               )}
             </SectionCard>
-            {titled !== null && <TitledPlayers model={titled} level={2} />}
+            {titled !== null && (
+              <DropAddress anchor={titled.id}>
+                <TitledPlayers model={titled} level={2} />
+              </DropAddress>
+            )}
             <BehindSection doubles={model.doubles} trebles={model.trebles} />
           </PageSections>
         </PageColumn>

@@ -20,6 +20,8 @@ const rows = [
   }),
 ];
 const noPhoto = () => null;
+const model = (row: Parameters<typeof rowModel>[0], params?: Record<string, string>) =>
+  rowModel(row, null, filters(params));
 const names = (params?: Record<string, string>) =>
   selectPlayers(rows, filters(params)).map((row) => row.name);
 
@@ -30,6 +32,16 @@ describe("selectPlayers", () => {
 
   it("puts an unknown number after 0", () => {
     expect(names({ sort: "scored" })).toEqual(["ג'ון", "א", "ב"]);
+  });
+
+  it("sorts by titles, ties by games", () => {
+    const won = [
+      playerRow({ name: "א", titles: 1, games: 50 }),
+      playerRow({ name: "ב", titles: 3, games: 2 }),
+      playerRow({ name: "ג", titles: 1, games: 90 }),
+    ];
+    const order = selectPlayers(won, filters({ sort: "titles" })).map((row) => row.name);
+    expect(order).toEqual(["ב", "ג", "א"]);
   });
 
   it("sorts by name and by the last game", () => {
@@ -44,7 +56,7 @@ describe("selectPlayers", () => {
 
   it("filters by position, none included, and by decade", () => {
     expect(names({ position: "none" })).toEqual(["א"]);
-    expect(names({ decade: "1970" })).toEqual(["ג'ון"]);
+    expect(names({ when: "1970" })).toEqual(["ג'ון"]);
     expect(names({ position: "coach" })).toEqual(names());
   });
 });
@@ -57,10 +69,7 @@ describe("rowModel", () => {
   });
 
   it("lists up to two spells", () => {
-    const view = rowModel(
-      playerRow({ spells: [spell(1990, 1990), spell(1995, 2026, true)] }),
-      null,
-    );
+    const view = model(playerRow({ spells: [spell(1990, 1990), spell(1995, 2026, true)] }));
     expect(view.years).toEqual([
       { text: "1990", ltr: true },
       { text: "1995–היום", ltr: false },
@@ -69,16 +78,15 @@ describe("rowModel", () => {
   });
 
   it("gives more spells as first to last with the seasons", () => {
-    const view = rowModel(
+    const view = model(
       playerRow({ seasons: 7, spells: [spell(1974, 1975), spell(1977, 1978), spell(1980, 1983)] }),
-      null,
     );
     expect(view.years).toEqual([{ text: "1974–1983", ltr: true }]);
     expect(view.seasonsNote).toBe("(7 עונות)");
   });
 
   it("writes one goal or point in the singular", () => {
-    expect(rowModel(playerRow({ scored: 1 }), null).oneScored).toBe(true);
+    expect(model(playerRow({ scored: 1 })).scoredWord).toBe("שער");
     expect([scoredUnit("football", true), scoredUnit("basketball", true)]).toEqual([
       "שער",
       "נקודה",
@@ -86,8 +94,15 @@ describe("rowModel", () => {
   });
 
   it("says unknown with a dash and a partial number with a star", () => {
-    expect(rowModel(playerRow({ scored: null }), null).scored).toBe("–");
-    expect(rowModel(playerRow({ scored: 1200, scored_partial: true }), null).scored).toBe("1,200*");
+    expect(model(playerRow({ scored: null })).scored).toBe("–");
+    expect(model(playerRow({ scored: 1200, scored_partial: true })).scored).toBe("1,200*");
+  });
+});
+
+describe("rowModel, ordered by titles", () => {
+  it("has the titles as the second number, one in the singular", () => {
+    const view = model(playerRow({ titles: 1, scored: null }), { sort: "titles" });
+    expect([view.scored, view.scoredWord]).toEqual(["1", "תואר"]);
   });
 });
 

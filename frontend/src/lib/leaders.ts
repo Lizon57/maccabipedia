@@ -60,6 +60,10 @@ export type LeaderCardModel = {
   /** The API's address of everyone in the list, asked when the card is opened; null when `rows`
    * is everyone. */
   fullList: string | null;
+  /** An average: the digits after the point its numbers are written with. */
+  decimals?: number;
+  /** What a card with no rows says (a filtered list of players). */
+  empty?: string;
 };
 
 export type LeaderKindModel = {
@@ -74,6 +78,8 @@ export type LeaderKindModel = {
   notEnough: string | null;
   /** What a "*" after a number means (the players portal); it shows only while one is on screen. */
   star?: string;
+  /** "לפחות 50 משחקים", under the cards of averages. */
+  least?: string;
 };
 
 export type LeadersModel = {

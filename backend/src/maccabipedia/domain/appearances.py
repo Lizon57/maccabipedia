@@ -232,6 +232,9 @@ class Totals:
     clean_sheets: int = 0
     starter_games: int = 0  # football: his games in which who started is known (T73)
     sums: dict[str, int] = field(default_factory=lambda: dict.fromkeys(PAGE_STATS, 0))
+    # The sums of the games the stat is known in alone, what an average divides (T197).
+    known_scored: int = 0
+    known_sums: dict[str, int] = field(default_factory=lambda: dict.fromkeys(PAGE_STATS, 0))
     known: dict[str, int] = field(default_factory=lambda: dict.fromkeys(PAGE_STATS, 0))
     best: int | None = None
     ten_plus: int = 0
@@ -247,10 +250,13 @@ class Totals:
             # Every stored goal counts; the games it is known in say how far to trust the sum.
             self.scored += appearance.goals
             self.scored_games += appearance.goals_known
+            if appearance.goals_known:
+                self.known_scored += appearance.goals
             self.penalties += appearance.penalties
         elif appearance.points is not None:
             self.scored += appearance.points
             self.scored_games += 1
+            self.known_scored += appearance.points
             if appearance.points >= TEN_POINTS:
                 self.ten_plus += 1
             self.best = max(self.best or 0, appearance.points)
@@ -266,7 +272,9 @@ class Totals:
         self.clean_sheets += appearance.clean_sheet
         for name in PAGE_STATS:
             self.sums[name] += appearance.stats[name]
-            self.known[name] += name in appearance.recorded
+            if name in appearance.recorded:
+                self.known[name] += 1
+                self.known_sums[name] += appearance.stats[name]
 
     def merge(self, other: Totals) -> None:
         for name in (
@@ -286,11 +294,13 @@ class Totals:
             "clean_sheets",
             "starter_games",
             "ten_plus",
+            "known_scored",
         ):
             setattr(self, name, getattr(self, name) + getattr(other, name))
         for name in PAGE_STATS:
             self.sums[name] += other.sums[name]
             self.known[name] += other.known[name]
+            self.known_sums[name] += other.known_sums[name]
         if other.best is not None:
             self.best = max(self.best or 0, other.best)
 

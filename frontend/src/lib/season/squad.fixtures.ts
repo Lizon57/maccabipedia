@@ -17,6 +17,7 @@ export function player(over: Partial<SquadPlayer> & { name?: string }): SquadPla
     home_player: false,
     naturalized: false,
     foreign: false,
+    origin: null,
     scored_partial: false,
     top_scorer: false,
     height_cm: null,

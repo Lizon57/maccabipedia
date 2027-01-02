@@ -115,10 +115,10 @@ describe("the filter of what was played there", () => {
   it("is counted, and has its chip", () => {
     const group = modelOf({ place: "away" }).panel.more.find((each) => each.key === "place");
     if (group?.look !== "options") throw new Error("no options");
-    expect(group.options.map(({ label, count, current }) => [label, count, current])).toEqual([
-      ["משחקי בית", "3", false],
-      ["משחקי חוץ", "3", true],
-      ["מגרש נייטרלי", "2", false],
+    expect(group.options.map(({ label, count }) => [label, count])).toEqual([
+      ["משחקי בית", "3"],
+      ["משחקי חוץ", "3"],
+      ["מגרש נייטרלי", "2"],
     ]);
     expect(modelOf({ place: "away", when: "now" }).chips).toEqual([
       { key: "when", label: "שיחקנו שם העונה", href: "/venues?place=away#results" },

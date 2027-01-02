@@ -142,7 +142,13 @@ describe("latestModel", () => {
 });
 
 /** A branch where nobody has a title: the cabinet's tests are of the shelves. */
-const noTitled = (sport: Sport): PlayerTitles => ({ sport, count: 0, players: [], cups: [] });
+const noTitled = (sport: Sport): PlayerTitles => ({
+  sport,
+  count: 0,
+  players: [],
+  cups: [],
+  decades: [],
+});
 const cabinetOf = (page: TitlesPage, sport: Sport) => cabinetModel(page, sport, noTitled(sport));
 
 describe("cabinetModel", () => {

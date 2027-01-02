@@ -22,7 +22,7 @@ type Props = {
    * the fold's button stands beside the `<h2>`, not around the title, and still covers the bar. */
   legend?: ReactNode;
   /** Shown beside the title while the section is closed; null for none. */
-  count: string | null;
+  count: ReactNode;
   /** What stands on the bar before the sign: a note, or controls with presses of their own. */
   end?: ReactNode;
   /** Folds under 48rem only: from there the CSS shows the content and hides the button, whatever the
@@ -36,19 +36,11 @@ type Props = {
 
 const subscribe = () => () => {};
 
-function Count({ count }: { count: string }) {
+function Count({ count }: { count: ReactNode }) {
   return <span className={styles["fold-count"]}>{count}</span>;
 }
 
-function Face({
-  title,
-  count,
-  closed,
-}: {
-  title: ReactNode;
-  count: string | null;
-  closed: boolean;
-}) {
+function Face({ title, count, closed }: { title: ReactNode; count: ReactNode; closed: boolean }) {
   return (
     <>
       <span className={styles["fold-text"]}>

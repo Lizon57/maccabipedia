@@ -986,6 +986,10 @@ export const FILTER_REGION = "חיפוש וסינון";
 export const FILTER_MORE = "עוד סינונים";
 export const FILTER_CLEAR = "ניקוי";
 export const FILTER_CLEAR_ALL = "ניקוי הכול";
+/** A drop-down with nothing chosen, and the first choice of its list. */
+export const ANY_CHOICE = "הכול";
+/** Where a list is left with nobody. */
+export const FILTER_CLEAR_CHOSEN = "ניקוי הסינון";
 /** The × of a search field. */
 export const SEARCH_CLEAR_LABEL = "מחיקת החיפוש";
 export const FILTER_CLOSE = "סגירת הסינון";
@@ -1043,18 +1047,82 @@ export function cupName(sport: Sport, cup: CupName, count?: number): string {
   return CUP_NAME[cup];
 }
 
-/** "409 שחקנים זכו בתואר". */
-export function wonTitleText(count: number): string {
-  return count === 1 ? "שחקן אחד זכה בתואר" : `${formatNumber(count)} שחקנים זכו בתואר`;
+const WON_CUP: Record<Exclude<CupName, "super_cup">, string> = {
+  plate: "באליפות",
+  state_cup: "בגביע המדינה",
+  international: "בתואר בינלאומי",
+  other: "בגביע נוסף",
+};
+
+/** "409 שחקנים זכו בתואר"; with a chosen title, "312 שחקנים זכו באליפות". */
+export function wonTitleText(count: number, cup?: Exclude<CupName, "super_cup">): string {
+  const won = cup === undefined ? "בתואר" : WON_CUP[cup];
+  return count === 1 ? `שחקן אחד זכה ${won}` : `${formatNumber(count)} שחקנים זכו ${won}`;
 }
+
+// ---- The filters of the lists of players (T197) ----
+
+export const PLAYERS_ORIGIN_LABEL = "שחקן בית או זר";
+export const ORIGIN_LABEL = {
+  home: "שחקן בית",
+  foreign: "זר",
+  naturalized: "מתאזרח",
+} as const;
+export const PLAYERS_NOW_LABEL = "בסגל הנוכחי";
+/** On the small tile of the current squad. */
+export const PLAYERS_NOW_TILE = "בסגל";
+/** Over the titles a player won, and over those the most titled are ranked by. */
+export const PLAYERS_TITLES_LABEL = "תארים";
+export const TITLE_CHOICE_LABEL = {
+  plate: CUP_NAME.plate,
+  state_cup: CUP_NAME.state_cup,
+  international: CUP_NAME.international,
+  ten: "10 ומעלה",
+  none: "בלי תואר",
+} as const;
+/** The choices of the most titled. */
+export const CUP_CHOICE_LABEL = CUP_NAME;
+export const PLAYERS_GAMES_LABEL = "כמה משחקים";
+/** A range of digits reads left to right, as the years do: in the page's direction "2–49" would show
+ * as "49–2". Invisible marks, so it holds wherever the words go. */
+const leftToRight = (range: string): string => `\u2066${range}\u2069`;
+
+export const GAMES_CHOICE_LABEL = {
+  "1": "1",
+  "2-49": leftToRight("2–49"),
+  "50-99": leftToRight("50–99"),
+  "100": leftToRight("100+"),
+} as const;
+/** The same on a chip, which stands alone. */
+export const GAMES_CHIP_LABEL = {
+  "1": "משחק אחד",
+  "2-49": `${leftToRight("2–49")} משחקים`,
+  "50-99": `${leftToRight("50–99")} משחקים`,
+  "100": "100 משחקים ומעלה",
+} as const;
+export const PLAYERS_HAS_LABEL = "יש באתר";
+export const HAS_CHOICE_LABEL = {
+  song: "שיר",
+  stickers: "מדבקות וקלפים",
+  photos: "תמונות",
+  coach: "עמוד מאמן",
+} as const;
+export const PER_LABEL = { total: "סך הכול", game: "ממוצע למשחק" } as const;
+/** Over the drop-down of the two. */
+export const PER_TITLE = "חישוב";
+export const SQUAD_SORT_LABELS = { position: "לפי עמדה", games: "הכי הרבה משחקים" } as const;
+/** Under the leaders' drop-downs while a decade is chosen. */
+export const ALL_TIME_NOTE = "המספרים הם מכל השנים במכבי";
+/** Under the cards of averages. */
+export const leastGamesText = (games: number): string => `לפחות ${formatNumber(games)} משחקים`;
 
 export const PLAYERS_SEARCH_LABEL = "חיפוש לפי שם";
 export const PLAYERS_POSITION_LABEL = "עמדה";
-export const PLAYERS_DECADE_LABEL = "עשור";
 export const PLAYERS_SORT_LABELS = {
   games: "הכי הרבה משחקים",
   name: "שם (א-ת)",
   newest: "מהחדש לישן",
+  titles: "הכי הרבה תארים",
 } as const;
 export const PLAYERS_NONE_TITLE = "לא נמצאו שחקנים";
 /** The button that shuts the filters on a phone. */

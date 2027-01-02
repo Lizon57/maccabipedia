@@ -5,22 +5,23 @@
 /** Every parameter of the page, "" for one at its default, in the order of the address. */
 export type FilterFields = Readonly<Record<string, string>> & { readonly q: string };
 
-/** One choice of a filter: a link that chooses it, or lets go of it when it is the chosen one. */
-export type FilterOption = {
+/** One choice of a filter. Where it leads and whether it is the chosen one are worked out where it
+ * is drawn. */
+export type ListOption = {
   value: string;
   label: string;
-  /** What its tile says, when that is not its value. */
-  short?: string;
   /** How many the list would have. */
   count: string;
-  href: string;
-  current: boolean;
-  /** It would leave nothing: drawn, not pressed. */
-  empty: boolean;
 };
 
-/** A choice of a long list: its address is worked out where it is drawn. */
-export type ListOption = Pick<FilterOption, "value" | "label" | "count" | "current">;
+export type FilterOption = ListOption & {
+  /** What its tile says, when that is not its value. */
+  short?: string;
+  /** What a screen reader hears of a tile, when `short` is not enough. */
+  spoken?: string;
+  /** It would leave nothing: drawn, not pressed (unless it is the chosen one). */
+  empty: boolean;
+};
 
 export type FilterGroup =
   /** A few choices as rows (`options`) or as decade tiles (`tiles`). `label` null: they name

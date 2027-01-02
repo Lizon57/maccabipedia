@@ -156,14 +156,9 @@ describe("the panel", () => {
     ]);
   });
 
-  it("keeps the other filters in an option, and lets go of the chosen one", () => {
+  it("marks an option that would leave nothing", () => {
     const kinds = group({ kind: "cups", country: "ישראל", show: 90 }, "kind");
     if (kinds?.look !== "options") throw new Error("no options");
-    expect(kinds.options.map((each) => [each.current, queryOf(each.href)])).toEqual([
-      [false, "/opponents?kind=league&country=ישראל#results"],
-      [true, "/opponents?country=ישראל#results"],
-      [false, "/opponents?kind=international&country=ישראל#results"],
-    ]);
     // nothing Israeli is international: drawn, not pressed
     expect(kinds.options.map((each) => each.empty)).toEqual([false, false, true]);
   });

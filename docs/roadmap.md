@@ -4,7 +4,7 @@
 
 - **Order:** agreed by the tech lead and product manager. **Owner:** product or tech. **Need:** must / should / nice. **Effort:** S (a day) / M (a few days) / L (a week+).
 - **Parked:** `roadmap-parked.md`, in order; the first return at the next refill. **A new ID** is the highest in `git log` and `docs/` plus one.
-- **Health review** every 10 finished tasks (the owner, 2026-12-30). Last: in the commit of T182. At the next: the minutes a pick again (T178: 60 before, the aim is 48). The whole-repo review of 2026-12-28: `docs/reviews/2026-12-28/` (not in git).
+- **Health review** every 10 finished tasks (the owner, 2026-12-30). Last: in the commit of T197 (63 minutes a pick without the owner's own time; the aim is 48). The whole-repo review of 2026-12-28: `docs/reviews/2026-12-28/` (not in git).
   - Left open and dropped, to revisit: `roadmap/dropped.md`; the owner's no: `roadmap/declined.md`.
 - **Wide review** every 25 finished tasks (about 2 days), one of ten subjects (`wide-review` skill, T153). Last: in the commit of T182. Done this round: 1 (speed), 2 (header and menu; one picked: T154), 3 (how we work; all picked: T167). Next: 4, a reader's questions.
 - **Open owner decisions:** O3, is the API public (if not, let through only the paths our pages ask for: today the full leaders lists, opponents' and players'); with T67.
@@ -15,7 +15,6 @@
 |---|---|---|---|---|
 | T45 | **What the header info bar shows (פס הנתונים).** Agree with the owner which facts, per page and sport, then build; not the song page. | product | should | S |
 | T20 | **Icons (סמלים).** One set, the owner's choice; first in the game page's facts strip, in place of words. **After T45.** | product | should | S |
-| T197 | **The same filters for the lists of players (סינונים אחידים: שחקנים).** All players, leaders, most titled, both squads (D225). | product | should | M |
 | T120 | **Wide tables on phones (טבלאות רחבות בנייד).** Decide with the owner, table by table, what a phone shows and what it drops, so a reader scrolls sideways less. | product | should | M |
 | T89 | **Collectibles on the game page (פריטי אספנות בעמוד המשחק).** The block shows the ticket (T182) and the poster (T193); with T187 the programmes and scarves too, and this one goes (the owner, 2027-01-01). | product | should | S |
 | T40 | **Media icons on the match cards (אייקוני מדיה).** An icon for each kind of item we hold (posters, tickets, programmes, scarves); the owner first confirms version 1 without links, at T89's questions. | product | should | M |

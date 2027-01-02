@@ -232,3 +232,26 @@ test.describe("the season leaders", () => {
     }
   });
 });
+
+// The players portal's leaders have filters over the block (T197); the season's and the opponent's
+// have none.
+test("the players' filters keep the open tab, and everyone is asked for with them", async ({
+  page,
+}) => {
+  await open(page, "/players?tab=leaders");
+  const league = page.getByRole("tab", { name: "ליגה" });
+  await league.click();
+  await page.getByRole("button", { name: "עמדה: הכול" }).click();
+  await page.getByRole("dialog", { name: "עמדה" }).getByRole("link", { name: "ללא עמדה" }).click();
+  await expect(page).toHaveURL(/tab=leaders&position=none/);
+  await expect(league).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("tab", { name: "רשמיים" }).click();
+  const card = page.getByRole("tabpanel").locator("h3", { hasText: "הופעות" }).locator("../..");
+  await expect(card).toContainText("35 שחקנים");
+  await expect(card.locator("ol > li")).toHaveCount(7);
+  await card.getByRole("button", { name: /הצג הכל/ }).click();
+  await expect(card.locator("ol > li")).toHaveCount(35);
+  await page.getByRole("link", { name: "ניקוי", exact: true }).first().click();
+  await expect(page).toHaveURL("/players?tab=leaders");
+  await expect(card).toContainText("37 שחקנים");
+});

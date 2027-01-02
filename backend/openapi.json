@@ -1649,6 +1649,7 @@
     "/api/sports/{sport}/players/leaders": {
       "get": {
         "summary": "Get Player Leaders",
+        "description": "`per=game`: the averages.",
         "operationId": "get_player_leaders",
         "parameters": [
           {
@@ -1657,6 +1658,92 @@
             "required": true,
             "schema": {
               "$ref": "#/components/schemas/Sport"
+            }
+          },
+          {
+            "name": "per",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "game",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Per"
+            }
+          },
+          {
+            "name": "origin",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "home",
+                    "naturalized",
+                    "foreign"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          },
+          {
+            "name": "position",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "goalkeeper",
+                    "defender",
+                    "midfielder",
+                    "attacker",
+                    "guard",
+                    "forward",
+                    "center",
+                    "libero",
+                    "outside_hitter",
+                    "setter",
+                    "middle_blocker",
+                    "opposite",
+                    "none"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Position"
+            }
+          },
+          {
+            "name": "when",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(now|(19|20)[0-9]0)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "When"
             }
           }
         ],
@@ -1732,6 +1819,92 @@
               "type": "string",
               "title": "Stat"
             }
+          },
+          {
+            "name": "per",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "game",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Per"
+            }
+          },
+          {
+            "name": "origin",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "home",
+                    "naturalized",
+                    "foreign"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          },
+          {
+            "name": "position",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "goalkeeper",
+                    "defender",
+                    "midfielder",
+                    "attacker",
+                    "guard",
+                    "forward",
+                    "center",
+                    "libero",
+                    "outside_hitter",
+                    "setter",
+                    "middle_blocker",
+                    "opposite",
+                    "none"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Position"
+            }
+          },
+          {
+            "name": "when",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(now|(19|20)[0-9]0)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "When"
+            }
           }
         ],
         "responses": {
@@ -1761,7 +1934,7 @@
     "/api/sports/{sport}/players/titles": {
       "get": {
         "summary": "Get Player Titles",
-        "description": "The first 5, for the players portal and the trophy cabinet (T93).",
+        "description": "The first 5, for the players portal and the trophy cabinet (T93). `cup`: count and rank by\nthat cup alone; `other` holds the super cup too.",
         "operationId": "get_player_titles",
         "parameters": [
           {
@@ -1770,6 +1943,97 @@
             "required": true,
             "schema": {
               "$ref": "#/components/schemas/Sport"
+            }
+          },
+          {
+            "name": "cup",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "plate",
+                    "state_cup",
+                    "international",
+                    "other"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cup"
+            }
+          },
+          {
+            "name": "origin",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "home",
+                    "naturalized",
+                    "foreign"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          },
+          {
+            "name": "position",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "goalkeeper",
+                    "defender",
+                    "midfielder",
+                    "attacker",
+                    "guard",
+                    "forward",
+                    "center",
+                    "libero",
+                    "outside_hitter",
+                    "setter",
+                    "middle_blocker",
+                    "opposite",
+                    "none"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Position"
+            }
+          },
+          {
+            "name": "when",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(now|(19|20)[0-9]0)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "When"
             }
           }
         ],
@@ -1808,6 +2072,97 @@
             "required": true,
             "schema": {
               "$ref": "#/components/schemas/Sport"
+            }
+          },
+          {
+            "name": "cup",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "plate",
+                    "state_cup",
+                    "international",
+                    "other"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cup"
+            }
+          },
+          {
+            "name": "origin",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "home",
+                    "naturalized",
+                    "foreign"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          },
+          {
+            "name": "position",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "goalkeeper",
+                    "defender",
+                    "midfielder",
+                    "attacker",
+                    "guard",
+                    "forward",
+                    "center",
+                    "libero",
+                    "outside_hitter",
+                    "setter",
+                    "middle_blocker",
+                    "opposite",
+                    "none"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Position"
+            }
+          },
+          {
+            "name": "when",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(now|(19|20)[0-9]0)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "When"
             }
           }
         ],
@@ -6105,7 +6460,24 @@
           "count": {
             "type": "integer",
             "title": "Count",
-            "description": "Everyone above 0; 0 for an empty list."
+            "description": "Everyone above 0 of those asked for; 0 for an empty list."
+          },
+          "recorded": {
+            "type": "boolean",
+            "title": "Recorded",
+            "description": "Somebody has the stat in this kind with no filter: the filters never remove a tab."
+          },
+          "least": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Least",
+            "description": "`per=game`: the least games with the stat recorded to be listed; else null."
           },
           "rows": {
             "items": {
@@ -6121,6 +6493,8 @@
         "required": [
           "kind",
           "count",
+          "recorded",
+          "least",
           "rows"
         ],
         "title": "PlayerLeaderKind"
@@ -6168,9 +6542,16 @@
             "description": "A person of the answer's `people`."
           },
           "value": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "title": "Value",
-            "description": "Above 0."
+            "description": "Above 0. An average (`per=game`) has 2 decimals in football, else 1."
           },
           "partial": {
             "type": "boolean",
@@ -6206,7 +6587,15 @@
             },
             "type": "array",
             "title": "Lists",
-            "description": "The sport's lists, in the page's order."
+            "description": "The sport's lists, in the page's order; `per=game` has no appearances."
+          },
+          "decades": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Decades",
+            "description": "The sport's decades (`when`), newest first."
           }
         },
         "additionalProperties": false,
@@ -6214,7 +6603,8 @@
         "required": [
           "sport",
           "people",
-          "lists"
+          "lists",
+          "decades"
         ],
         "title": "PlayerLeaders"
       },
@@ -6832,6 +7222,54 @@
             "type": "string",
             "format": "date",
             "title": "Last Game"
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "home",
+                  "naturalized",
+                  "foreign"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin"
+          },
+          "in_squad": {
+            "type": "boolean",
+            "title": "In Squad",
+            "description": "In the wiki's hand-kept current squad list."
+          },
+          "titles": {
+            "type": "integer",
+            "title": "Titles",
+            "description": "Official titles, promotions not counted (`TitledPlayer`)."
+          },
+          "cups": {
+            "items": {
+              "$ref": "#/components/schemas/CupCount"
+            },
+            "type": "array",
+            "title": "Cups",
+            "description": "The same titles by the cup drawn, in a fixed order."
+          },
+          "on_site": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "song",
+                "stickers",
+                "photos",
+                "coach"
+              ]
+            },
+            "type": "array",
+            "title": "On Site",
+            "description": "What the site has of him: a song, stickers and cards, photos, a coach page."
           }
         },
         "additionalProperties": false,
@@ -6847,7 +7285,12 @@
           "games",
           "scored",
           "scored_partial",
-          "last_game"
+          "last_game",
+          "origin",
+          "in_squad",
+          "titles",
+          "cups",
+          "on_site"
         ],
         "title": "PlayerRow"
       },
@@ -7003,7 +7446,7 @@
           "count": {
             "type": "integer",
             "title": "Count",
-            "description": "Everyone with a title."
+            "description": "Everyone with a title, of those asked for."
           },
           "cups": {
             "items": {
@@ -7020,6 +7463,14 @@
             "title": "Cups",
             "description": "The kinds of cup anyone has, in a fixed order."
           },
+          "decades": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Decades",
+            "description": "The sport's decades (`when`), newest first."
+          },
           "players": {
             "items": {
               "$ref": "#/components/schemas/TitledPlayer"
@@ -7035,6 +7486,7 @@
           "sport",
           "count",
           "cups",
+          "decades",
           "players"
         ],
         "title": "PlayerTitles",
@@ -8779,17 +9231,26 @@
             ],
             "title": "Height Cm"
           },
-          "home_player": {
-            "type": "boolean",
-            "title": "Home Player"
+          "origin": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "home",
+                  "naturalized",
+                  "foreign"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin"
           },
-          "naturalized": {
-            "type": "boolean",
-            "title": "Naturalized"
-          },
-          "foreign": {
-            "type": "boolean",
-            "title": "Foreign"
+          "games": {
+            "type": "integer",
+            "title": "Games",
+            "description": "Official games of all time; 0 when he has none."
           }
         },
         "additionalProperties": false,
@@ -8801,9 +9262,8 @@
           "position",
           "birth_date",
           "height_cm",
-          "home_player",
-          "naturalized",
-          "foreign"
+          "origin",
+          "games"
         ],
         "title": "SquadMember",
         "description": "A name of the wiki's hand-kept squad list."
@@ -8889,6 +9349,23 @@
             "type": "boolean",
             "title": "Foreign"
           },
+          "origin": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "home",
+                  "naturalized",
+                  "foreign"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin",
+            "description": "The one of the three flags that counts."
+          },
           "scored_partial": {
             "type": "boolean",
             "title": "Scored Partial",
@@ -8925,6 +9402,7 @@
           "home_player",
           "naturalized",
           "foreign",
+          "origin",
           "scored_partial",
           "top_scorer",
           "height_cm"
@@ -9622,7 +10100,7 @@
           "titles": {
             "type": "integer",
             "title": "Titles",
-            "description": "Every official title of a season he took part in, as on his player page; promotions are not counted, as in the trophy cabinet."
+            "description": "Every official title of a season he took part in, as on his player page; promotions are not counted, as in the trophy cabinet. With `cup`: of that cup alone."
           },
           "cups": {
             "items": {
@@ -9630,7 +10108,7 @@
             },
             "type": "array",
             "title": "Cups",
-            "description": "The same titles by the cup drawn, in a fixed order."
+            "description": "All his titles by the cup drawn, in a fixed order."
           }
         },
         "additionalProperties": false,

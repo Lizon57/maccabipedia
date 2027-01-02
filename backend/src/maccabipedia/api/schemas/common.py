@@ -35,6 +35,8 @@ PositionName = Literal[
     "middle_blocker",
     "opposite",
 ]
+# A player marked twice counts once: home, else naturalized, else foreign (the squad's icon).
+OriginName = Literal["home", "naturalized", "foreign"]
 
 
 class Model(BaseModel):

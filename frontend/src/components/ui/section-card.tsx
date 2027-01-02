@@ -22,7 +22,7 @@ type Props = {
    * list. */
   fold?: SectionFolds;
   /** Shown beside the title while the section is closed: how many are inside. */
-  count?: string | null;
+  count?: ReactNode;
   /** What stands at the end of the title's bar, outside the `<h2>` (the song's chords switch, the
    * tile rows' arrows). Gone while the section is closed. */
   action?: ReactNode;

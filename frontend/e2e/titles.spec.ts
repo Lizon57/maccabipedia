@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { paths, SAMPLE } from "./sample";
-import { DESKTOP, open, PHONE } from "./sound";
+import { DESKTOP, open, PHONE, settled } from "./sound";
 
 // The titles pages on the sample (`backend/tests/sample.py`, counted by hand there). Official titles:
 // football 5 (the league of 1976/77; the State Cup of 1937/38, 1966/67 (edition of the page
@@ -611,3 +611,87 @@ test.describe("the menu", () => {
     );
   });
 });
+
+test("a cabinet's filters rank its players, and one press lets go of them all", async ({
+  page,
+}) => {
+  await open(page, paths.cabinet("football"));
+  const block = titled(page);
+  const choose = async (button: string, choice: string) => {
+    const [name] = button.split(":");
+    await block.getByRole("button", { name: button }).click();
+    await page
+      .getByRole("dialog", { name })
+      .getByRole("link", { name: choice, exact: true })
+      .click();
+  };
+  await choose("שחקן בית או זר: הכול", "שחקן בית");
+  await expect(page).toHaveURL(/\/football\/titles\?origin=home/);
+  await expect(block).toContainText("שחקן אחד זכה בתואר");
+  await expect(block.getByRole("link", { name: "שוער" })).toBeVisible();
+  await choose("תארים: הכול", "אליפות");
+  await expect(page).toHaveURL(/origin=home&cup=plate/);
+  await expect(block).toContainText("שחקן אחד זכה באליפות");
+  // nobody of the sample's footballers is foreign
+  await choose("שחקן בית או זר: שחקן בית", "זר");
+  await expect(block).toContainText("לא נמצאו שחקנים");
+  await block.getByRole("link", { name: "ניקוי הסינון" }).click();
+  await expect(page).toHaveURL(paths.cabinet("football"));
+  await expect(block).toContainText("35 שחקנים זכו בתואר");
+});
+
+for (const [where, address, both] of [
+  ["leaders", "/players?tab=leaders", /tab=leaders&origin=home&position=goalkeeper/],
+  ["a cabinet", paths.cabinet("football"), /titles\?origin=home&position=goalkeeper/],
+] as const) {
+  test(`${where}: with the answer late, two quick choices both count and the focus stays`, async ({
+    page,
+  }) => {
+    await open(page, address);
+    let release = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route(/[?&]_rsc=/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    const choose = async (key: string, choice: string) => {
+      await page.locator(`button[popovertarget="drop-${key}"]`).first().press("Enter");
+      await page.locator(`#drop-${key}`).getByRole("link", { name: choice }).press("Enter");
+    };
+    await choose("origin", "שחקן בית");
+    await choose("position", "שוער");
+    const button = page.locator(`button[popovertarget="drop-position"]`).first();
+    // past the 250 ms the list is covered, and the drop-downs are not
+    await expect(page.getByText("טוענים את השחקנים…").first()).toBeVisible();
+    await expect(button).toBeFocused();
+    await expect(button).toContainText("שוער");
+    release();
+    await expect(page).toHaveURL(both);
+    await expect(page.getByText("טוענים את השחקנים…")).toHaveCount(0);
+    await expect(button).toBeFocused();
+  });
+}
+
+for (const [where, address] of [
+  ["leaders", "/players?tab=leaders&origin=home#results"],
+  ["the squad", "/players?origin=home#results"],
+  ["a cabinet", `${paths.cabinet("football")}?origin=home#titled-football`],
+] as const) {
+  test(`${where}: Back from a player returns to the reader's place in a filtered list`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 500 });
+    await open(page, address);
+    const player = page.locator("#main-content a[href^='/players/']:visible").last();
+    await player.evaluate((element) => element.scrollIntoView({ block: "center" }));
+    await settled(page);
+    const before = await page.evaluate(() => window.scrollY);
+    await player.click();
+    await expect(page).toHaveURL(/\/players\/\d+$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/origin=home$/);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before - 5);
+  });
+}

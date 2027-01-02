@@ -128,3 +128,11 @@
     break-after: avoid;
   }
 }
+
+/* A filtered list of nobody (T197). */
+.empty {
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--color-fg-muted);
+  text-align: center;
+}

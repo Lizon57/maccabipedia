@@ -1,0 +1,11 @@
+.none {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+  text-align: center;
+}
+
+.none p {
+  margin: 0;
+}

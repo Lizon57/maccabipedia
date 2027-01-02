@@ -61,13 +61,19 @@ function Rows({ card, headingId }: { card: LeaderCardModel; headingId: string })
             </NameLink>
           </span>
           <span className={styles.value} data-partial={row.partial}>
-            {formatNumber(row.value)}
+            {card.decimals === undefined
+              ? formatNumber(row.value)
+              : row.value.toFixed(card.decimals)}
             {row.partial && "*"}
           </span>
         </li>
       ))}
     </ol>
   );
+
+  if (rows.length === 0 && card.empty !== undefined) {
+    return <p className={styles.empty}>{card.empty}</p>;
+  }
 
   return (
     <ListHold ref={press.block} height={press.height}>

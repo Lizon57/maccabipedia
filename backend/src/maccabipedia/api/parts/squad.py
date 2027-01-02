@@ -143,6 +143,7 @@ def build_squad(
             home_player=marks.home_player,
             naturalized=marks.naturalized,
             foreign=marks.foreign,
+            origin=marks.origin,
             top_scorer=person_id in top,
             height_cm=None if profile is None else profile.height_cm,
         )

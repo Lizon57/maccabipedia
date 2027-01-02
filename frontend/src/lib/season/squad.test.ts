@@ -139,8 +139,15 @@ describe("squadModel: few games", () => {
     expect(row?.cards.map((c) => c.name)).toEqual(["ארבעים"]);
     expect(row?.few?.prefix).toBe("עד 3 משחקים");
     expect(row?.few?.items).toEqual([
-      { id: expect.any(Number), number: 35, name: "שלושה", href: null, note: null },
-      { id: expect.any(Number), number: 26, name: "אחד", href: null, note: "שער אחד" },
+      { id: expect.any(Number), number: 35, name: "שלושה", href: null, origin: null, note: null },
+      {
+        id: expect.any(Number),
+        number: 26,
+        name: "אחד",
+        href: null,
+        origin: null,
+        note: "שער אחד",
+      },
     ]);
   });
   it("never shows a player as a card and in the line", () => {
