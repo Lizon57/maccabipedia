@@ -2,7 +2,7 @@
 
 from pydantic import Field
 
-from maccabipedia.api.schemas.common import GamesRow, ListedGame, Model, PlaceName
+from maccabipedia.api.schemas.common import GamesRow, ListedGame, Model
 from maccabipedia.api.schemas.record import RecordView
 from maccabipedia.domain.enums import Sport
 
@@ -11,10 +11,6 @@ class VenueRow(GamesRow):
     """A place in the list, under its one shown name. Official games of this sport only."""
 
     city: str | None
-    places: list[PlaceName] = Field(
-        description="What Maccabi played there: home, away, neutral games, in this order; empty "
-        "when no game says."
-    )
     home_seasons: int = Field(
         description="In how many seasons it was Maccabi's home for the whole season: 3 in 4 or "
         "more of the league home games whose place is known. The newest season is not counted."

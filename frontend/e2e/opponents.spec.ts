@@ -13,6 +13,7 @@ const option = (page: Page, name: RegExp) => panel(page).getByRole("link", { nam
 const opener = (page: Page) => page.getByRole("button", { name: /^סינון/ });
 const chips = (page: Page) => page.getByRole("list", { name: "הסינון שנבחר" });
 const group = (page: Page, title: string) => panel(page).locator("summary", { hasText: title });
+const more = (page: Page) => panel(page).locator("summary", { hasText: "עוד סינונים" });
 const order = (page: Page) => page.getByRole("button", { name: /^סדר:/ });
 const orders = (page: Page) => page.getByRole("dialog", { name: "סדר" });
 const top = (page: Page, selector: string) =>
@@ -41,25 +42,43 @@ test("filters add up, each says what it would leave, and a chip lets go of one",
   page,
 }) => {
   await open(page, "/opponents");
-  await option(page, /^יריבות העונה/).click();
+  await option(page, /^העונה/).click();
   await expect(found(page)).toHaveText("2 יריבות");
   await expect(option(page, /^ליגה/)).toHaveAttribute("aria-disabled", "true");
   await option(page, /^בינלאומי/).click();
   await expect(names(page)).toHaveText(["שחטאר קראגאנדי"]);
-  await expect(page).toHaveURL(/\/opponents\?season=now&kind=international#results$/);
+  await expect(page).toHaveURL(/\/opponents\?when=now&kind=international#results$/);
   await expect(chips(page).getByRole("link")).toHaveCount(3);
   // the focus is not lost with the chip
   await chips(page).getByRole("link", { name: "הסרת הסינון: יריבות העונה" }).click();
   await expect(page).toHaveURL(/\/opponents\?kind=international#results$/);
   await expect(found(page)).toBeFocused();
   await expect(option(page, /^בינלאומי/)).toHaveAttribute("aria-current", "true");
-  await expect(option(page, /^יריבות העונה/)).not.toHaveAttribute("aria-current", "true");
+  await expect(option(page, /^העונה/)).not.toHaveAttribute("aria-current", "true");
   // pressed again, an option lets go of itself
   await option(page, /^בינלאומי/).click();
   await expect(names(page)).toHaveCount(8);
   await page.goBack();
   await expect(names(page)).toHaveText(["שחטאר קראגאנדי"]);
   await expect(option(page, /^בינלאומי/)).toHaveAttribute("aria-current", "true");
+});
+
+test("the other filters are under a fold that names what is chosen and opens with it", async ({
+  page,
+}) => {
+  await open(page, "/opponents");
+  await expect(option(page, /^משחק אחד/)).toBeHidden();
+  await more(page).click();
+  await option(page, /^משחק אחד/).click();
+  await expect(found(page)).toHaveText("4 יריבות");
+  await expect(page).toHaveURL(/\/opponents\?times=once#results$/);
+  await expect(more(page)).toContainText("משחק אחד");
+  await open(page, "/opponents?times=once");
+  await expect(option(page, /^משחק אחד/)).toBeVisible();
+  // let go of, the fold stays as the reader has it
+  await option(page, /^משחק אחד/).click();
+  await expect(names(page)).toHaveCount(8);
+  await expect(option(page, /^משחק אחד/)).toBeVisible();
 });
 
 test("two quick choices both count", async ({ page }) => {
@@ -102,9 +121,11 @@ test("the lists and the order; a branch keeps the filters that leave something t
   await orders(page).getByRole("link", { name: "המשחק האחרון" }).click();
   await expect(orders(page)).toBeHidden();
   await expect(order(page)).toHaveText("סדר: המשחק האחרון");
+  // the two stand so in the usual order too: only the address says the list is the new one
+  await expect(page).toHaveURL(/when=2020&sort=last/);
   await expect(names(page)).toHaveText(["הפועל ירושלים", "שחטאר קראגאנדי"]);
   await page.getByRole("navigation", { name: "ענף" }).getByRole("link", { name: "כדורסל" }).click();
-  await expect(page).toHaveURL(/\?sport=basketball&decade=2020&sort=last#results$/);
+  await expect(page).toHaveURL(/\?sport=basketball&when=2020&sort=last#results$/);
   await expect(names(page).first()).toHaveText("אליצור קרית אתא");
   // most basketball clubs have no known country
   await expect(group(page, "מדינה")).toHaveCount(0);
@@ -224,7 +245,7 @@ test("Back from a club returns to the reader's place in a filtered list", async 
 });
 
 test("an unknown branch or filter opens the default, never a 404", async ({ page }) => {
-  expect(await open(page, "/opponents?sport=handball&country=x&kind=x&decade=1800")).toBe(200);
+  expect(await open(page, "/opponents?sport=handball&country=x&kind=x&when=1800")).toBe(200);
   await expect(names(page)).toHaveCount(8);
   await expect(chips(page)).toHaveCount(0);
 });
@@ -248,7 +269,7 @@ test.describe("with scripts off", () => {
       .click();
     await expect(page).toHaveURL(/q=.*kind=league|kind=league.*q=/);
     await option(page, /^1990/).click();
-    await expect(page).toHaveURL(/decade=1990/);
+    await expect(page).toHaveURL(/when=1990/);
     await expect(names(page)).toHaveText(["מכבי חיפה"]);
     await order(page).click();
     await orders(page).getByRole("link", { name: "לפי א״ב" }).click();

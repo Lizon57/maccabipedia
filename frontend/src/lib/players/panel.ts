@@ -124,6 +124,7 @@ export function playersPanel(
     fields: fieldsOf(filters),
     searchLabel: PLAYERS_SEARCH_LABEL,
     groups: groupsOf(rows, filters),
+    more: [],
     on,
     clearHref: on === 0 && q === "" ? null : paths.players({ sport, tab: "all", sort }),
     done: playersShowText(found),

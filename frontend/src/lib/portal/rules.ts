@@ -1,27 +1,35 @@
 // What each filter picks of a portal's rows and which values it offers (T149), for a list the web
-// server holds whole. A filter that needs a field of one portal only has its rule in that portal's
-// model (the venues' place). Pure.
+// server holds whole. Every portal has the same filters in the same order (D225). Pure.
 import type { GamesRow } from "../api/types";
 import type { FilterName } from "./address";
 import type { FilterGroup } from "./filter-panel";
-import { ABROAD, type FilterValue, type FilterValues, ISRAEL, KINDS, RECORDS } from "./filters";
+import {
+  ABROAD,
+  BIG_MOMENTS,
+  type FilterValue,
+  type FilterValues,
+  ISRAEL,
+  KINDS,
+  PLACES,
+  RECORDS,
+  TIMES,
+} from "./filters";
 
-/** A filter as a portal lists it. */
-export type PortalFilter<Row extends GamesRow> = {
+export type PortalFilter = {
   name: FilterName;
   look: FilterGroup["look"];
   /** The row passes what is chosen; everything passes a filter with nothing chosen. */
-  passes(row: Row, chosen: FilterValues): boolean;
+  passes(row: GamesRow, chosen: FilterValues): boolean;
   /** Its values among a branch's rows, in order. Another one in the address is not known. */
-  choices(rows: readonly Row[]): Partial<FilterValues>[];
+  choices(rows: readonly GamesRow[]): Partial<FilterValues>[];
 };
 
-export function portalFilter<Row extends GamesRow, N extends FilterName>(
+function portalFilter<N extends FilterName>(
   name: N,
   look: FilterGroup["look"],
-  valuesOf: (rows: readonly Row[]) => readonly FilterValue<N>[],
-  matches: (row: Row, value: FilterValue<N>) => boolean,
-): PortalFilter<Row> {
+  valuesOf: (rows: readonly GamesRow[]) => readonly FilterValue<N>[],
+  matches: (row: GamesRow, value: FilterValue<N>) => boolean,
+): PortalFilter {
   return {
     name,
     look,
@@ -63,40 +71,67 @@ const RECORD_OF: Record<FilterValue<"record">, (record: GamesRow["record"]) => b
   behind: ({ wins, losses }) => wins < losses,
   even: ({ wins, losses }) => wins === losses,
   winless: ({ wins }) => wins === 0,
+  // a loss or a win that nobody recorded is neither
+  unbeaten: ({ games, losses, no_result }) => losses === 0 && games > no_result,
 };
 
-export const SEASON_FILTER = portalFilter<GamesRow, "season">(
-  "season",
-  "options",
-  () => ["now"],
-  (row) => row.this_season,
+const TIMES_OF: Record<FilterValue<"times">, (games: number) => boolean> = {
+  once: (games) => games === 1,
+  few: (games) => games >= 2 && games <= 10,
+  many: (games) => games >= 11 && games <= 50,
+  most: (games) => games > 50,
+};
+
+const WHEN = portalFilter(
+  "when",
+  "tiles",
+  (rows) => {
+    const decades = [...new Set(rows.flatMap((row) => row.decades))].sort((a, b) => b - a);
+    return rows.some((row) => row.this_season) ? ["now" as const, ...decades] : decades;
+  },
+  (row, when) => (when === "now" ? row.this_season : row.decades.includes(when)),
 );
 
-export const KIND_FILTER = portalFilter<GamesRow, "kind">(
+const KIND = portalFilter(
   "kind",
   "options",
   () => KINDS,
   (row, kind) => KIND_OF[kind].some((each) => row.kinds.includes(each)),
 );
 
-export const COUNTRY_FILTER = portalFilter<GamesRow, "country">(
-  "country",
-  "list",
-  countriesOf,
-  ({ country }, asked) =>
-    asked === ABROAD ? country !== null && country !== ISRAEL : country === asked,
-);
-
-export const RECORD_FILTER = portalFilter<GamesRow, "record">(
+const RECORD = portalFilter(
   "record",
   "options",
   () => RECORDS,
   (row, record) => RECORD_OF[record](row.record),
 );
 
-export const DECADE_FILTER = portalFilter<GamesRow, "decade">(
-  "decade",
-  "tiles",
-  (rows) => [...new Set(rows.flatMap((row) => row.decades))].sort((a, b) => b - a),
-  (row, decade) => row.decades.includes(decade),
+const COUNTRY = portalFilter("country", "list", countriesOf, ({ country }, asked) =>
+  asked === ABROAD ? country !== null && country !== ISRAEL : country === asked,
 );
+
+const PLACE = portalFilter(
+  "place",
+  "options",
+  () => PLACES,
+  (row, place) => row.places.includes(place),
+);
+
+const TIMES_MET = portalFilter(
+  "times",
+  "options",
+  () => TIMES,
+  (row, times) => TIMES_OF[times](row.record.games),
+);
+
+const BIG = portalFilter(
+  "big",
+  "options",
+  () => BIG_MOMENTS,
+  (row, moment) => row.big_moments.includes(moment),
+);
+
+/** Those that stand open, four at most (the owner), then those under "עוד סינונים". */
+export const OPEN_FILTERS: readonly PortalFilter[] = [WHEN, KIND, RECORD, COUNTRY];
+export const MORE_FILTERS: readonly PortalFilter[] = [PLACE, TIMES_MET, BIG];
+export const PORTAL_FILTERS: readonly PortalFilter[] = [...OPEN_FILTERS, ...MORE_FILTERS];

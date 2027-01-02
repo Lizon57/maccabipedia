@@ -2040,6 +2040,16 @@ export interface components {
              */
             kinds: ("league" | "cup" | "international" | "other")[];
             /**
+             * Places
+             * @description What Maccabi played: home, away, neutral games, in this order; empty when no game says.
+             */
+            places: ("home" | "away" | "neutral")[];
+            /**
+             * Big Moments
+             * @description final: one of its games was a final; title: one is marked by the wiki as having won a title. In this order.
+             */
+            big_moments: ("final" | "title")[];
+            /**
              * Decades
              * @description The decades (`1990`) in which a season of its games began, oldest first.
              */
@@ -3771,6 +3781,16 @@ export interface components {
              */
             kinds: ("league" | "cup" | "international" | "other")[];
             /**
+             * Places
+             * @description What Maccabi played: home, away, neutral games, in this order; empty when no game says.
+             */
+            places: ("home" | "away" | "neutral")[];
+            /**
+             * Big Moments
+             * @description final: one of its games was a final; title: one is marked by the wiki as having won a title. In this order.
+             */
+            big_moments: ("final" | "title")[];
+            /**
              * Decades
              * @description The decades (`1990`) in which a season of its games began, oldest first.
              */
@@ -3794,11 +3814,6 @@ export interface components {
             biggest_win: components["schemas"]["BiggestWin"] | null;
             /** City */
             city: string | null;
-            /**
-             * Places
-             * @description What Maccabi played there: home, away, neutral games, in this order; empty when no game says.
-             */
-            places: ("home" | "away" | "neutral")[];
             /**
              * Home Seasons
              * @description In how many seasons it was Maccabi's home for the whole season: 3 in 4 or more of the league home games whose place is known. The newest season is not counted.
@@ -4937,4 +4952,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "cc10ad9b73a3331c2bba19978c7173342e927e7a330ee317df670543e94da470";
+export const OPENAPI_SHA256 = "dfd286fe94ee57dd97942a8db2711184a16b8b36a7c3aa47afbc3d885200fe8a";

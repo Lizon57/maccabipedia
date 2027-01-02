@@ -185,6 +185,17 @@ details.group {
   padding-block-end: var(--space-3);
 }
 
+/* The fold of the other filters: a bar of its own, its groups as wide as those over it. */
+.more {
+  padding-inline: 0;
+}
+
+.more > .summary {
+  padding-inline: var(--space-4);
+  background: var(--color-bg-tint);
+  color: var(--color-fg-brand);
+}
+
 /* Decades: three in a row. */
 .tiles {
   display: grid;
@@ -338,6 +349,14 @@ details.group {
   }
 
   .split .group {
+    padding-inline: var(--space-3);
+  }
+
+  .split .more {
+    padding-inline: 0;
+  }
+
+  .split .more > .summary {
     padding-inline: var(--space-3);
   }
 }

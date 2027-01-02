@@ -1,18 +1,22 @@
 // The filters a portal can have (T149), each defined once: how its text in the address is read, and its
 // words. No rows here: what a filter picks is in `rules.ts`, for lists the web server filters itself.
-// A new filter: its name in `address.ts`, an object here, its rule there (or in its portal's model), and
-// a portal that lists it. Not for the browser: the words would be in every page's scripts.
+// A new filter: its name in `address.ts`, an object here, its rule in `rules.ts`. Not for the browser:
+// the words would be in every page's scripts.
 import {
   decadeText,
   PORTAL_ABROAD,
+  PORTAL_BIG,
+  PORTAL_BIG_LABEL,
   PORTAL_COUNTRY,
-  PORTAL_DECADE,
   PORTAL_KIND,
   PORTAL_KIND_LABEL,
   PORTAL_PLACE,
   PORTAL_PLACE_LABEL,
   PORTAL_RECORD,
   PORTAL_RECORD_LABEL,
+  PORTAL_TIMES,
+  PORTAL_TIMES_LABEL,
+  PORTAL_WHEN,
   type PortalWords,
 } from "../labels";
 import { SPORTS } from "../params";
@@ -21,7 +25,9 @@ import { FILTER_NAMES, type FilterName, type PortalFilters, SHOWN_STEP, SORTS } 
 
 export const PLACES = ["home", "away", "neutral"] as const;
 export const KINDS = ["league", "cups", "international"] as const;
-export const RECORDS = ["ahead", "behind", "even", "winless"] as const;
+export const RECORDS = ["ahead", "behind", "even", "winless", "unbeaten"] as const;
+export const TIMES = ["once", "few", "many", "most"] as const;
+export const BIG_MOMENTS = ["final", "title"] as const;
 export const ISRAEL = "ישראל";
 /** Every country but Israel. */
 export const ABROAD = "abroad";
@@ -46,11 +52,11 @@ const oneOf = <T extends string>(
   label: (value) => labels[value],
 });
 
-/** Only those with a game in the newest season. */
-const season: Filter<"now"> = {
-  title: null,
-  read: (text) => readOneOf(["now"], text),
-  label: (_, words) => words.thisSeason,
+/** A decade's first year, or `now`: those with a game in the newest season. */
+const when: Filter<"now" | number> = {
+  title: PORTAL_WHEN,
+  read: (text) => (text === "now" ? "now" : readDecade(text)),
+  label: (value, words) => (value === "now" ? words.thisSeason : decadeText(value)),
 };
 
 /** A country's name, or `ABROAD`. Only the list knows which it has. */
@@ -60,21 +66,16 @@ const country: Filter<string> = {
   label: (value) => (value === ABROAD ? PORTAL_ABROAD : value),
 };
 
-const decade: Filter<number> = {
-  title: PORTAL_DECADE,
-  read: readDecade,
-  label: decadeText,
-};
-
 /** By their names in the address. */
 export const FILTERS = {
-  season,
-  /** What Maccabi played there. */
-  place: oneOf(PORTAL_PLACE, PLACES, PORTAL_PLACE_LABEL),
+  when,
   kind: oneOf(PORTAL_KIND, KINDS, PORTAL_KIND_LABEL),
-  country,
   record: oneOf(PORTAL_RECORD, RECORDS, PORTAL_RECORD_LABEL),
-  decade,
+  country,
+  /** What Maccabi played with them, or there. */
+  place: oneOf(PORTAL_PLACE, PLACES, PORTAL_PLACE_LABEL),
+  times: oneOf(PORTAL_TIMES, TIMES, PORTAL_TIMES_LABEL),
+  big: oneOf(PORTAL_BIG, BIG_MOMENTS, PORTAL_BIG_LABEL),
 } satisfies Record<FilterName, unknown>;
 
 export type FilterValue<N extends FilterName> =

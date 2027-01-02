@@ -6,6 +6,7 @@ import type { BannerSlide } from "../banner-slide";
 import { formatNumber } from "../format";
 import {
   gamesText,
+  PORTAL_NOW_TILE,
   PORTAL_SORT_LABEL,
   type PortalWords,
   portalAllText,
@@ -31,7 +32,7 @@ import {
 } from "./address";
 import type { FilterGroup, FilterPanelModel } from "./filter-panel";
 import { FILTERS, type FilterValues, filterLabel, NO_FILTERS } from "./filters";
-import type { PortalFilter } from "./rules";
+import { MORE_FILTERS, OPEN_FILTERS, PORTAL_FILTERS, type PortalFilter } from "./rules";
 import { gamesTile } from "./tile";
 
 /** What one portal is, beside its rows. */
@@ -44,8 +45,6 @@ export type Portal<Row extends GamesRow> = {
   placeOf: (row: Row) => string | null;
   /** Its entry in `page-features.json`, which names its tiles' look. */
   kind: Exclude<TileKind, "songs" | "competitions">;
-  /** The filters it has, in the panel's order. */
-  filters: readonly PortalFilter<Row>[];
 };
 
 /** The rows of each branch, most games first, as the API lists them. */
@@ -80,14 +79,11 @@ type Chosen = FilterValues & { q: string };
 
 const NOTHING: Chosen = { q: "", ...NO_FILTERS };
 
-function select<Row extends GamesRow>(
-  { filters }: Portal<Row>,
-  rows: readonly Row[],
-  chosen: Chosen,
-): Row[] {
+function select<Row extends GamesRow>(rows: readonly Row[], chosen: Chosen): Row[] {
   const key = searchKey(chosen.q);
   return rows.filter(
-    (row) => row.search.includes(key) && filters.every((filter) => filter.passes(row, chosen)),
+    (row) =>
+      row.search.includes(key) && PORTAL_FILTERS.every((filter) => filter.passes(row, chosen)),
   );
 }
 
@@ -111,13 +107,9 @@ function sorted<Row extends GamesRow>(rows: readonly Row[], sort: PortalSort): R
   );
 }
 
-/** The filters without what the portal or the branch does not have. */
-function fitting<Row extends GamesRow, F extends Chosen>(
-  portal: Portal<Row>,
-  asked: F,
-  rows: readonly Row[],
-): F {
-  const known = portal.filters.filter(({ name, choices }) =>
+/** The filters without what the branch does not have. */
+function fitting<F extends Chosen>(asked: F, rows: readonly GamesRow[]): F {
+  const known = PORTAL_FILTERS.filter(({ name, choices }) =>
     choices(rows).some((choice) => choice[name] === asked[name]),
   );
   return {
@@ -152,14 +144,15 @@ function groupsOf<Row extends GamesRow>(
   portal: Portal<Row>,
   rows: readonly Row[],
   filters: PortalFilters,
+  drawn: readonly PortalFilter[],
 ): FilterGroup[] {
-  return portal.filters.flatMap((filter): FilterGroup[] => {
+  return drawn.flatMap((filter): FilterGroup[] => {
     const { name, look } = filter;
     const choices = filter.choices(rows).map((choice) => ({
       choice,
       value: filterText(name, choice),
       label: filterLabel(name, choice, portal.words),
-      left: select(portal, rows, { ...filters, ...choice }).length,
+      left: select(rows, { ...filters, ...choice }).length,
       current: filters[name] === choice[name],
     }));
     const { title } = FILTERS[name];
@@ -180,6 +173,7 @@ function groupsOf<Row extends GamesRow>(
     const options = choices.map(({ choice, value, label, left, current }) => ({
       value,
       label,
+      ...(value === "now" && { short: PORTAL_NOW_TILE }),
       count: formatNumber(left),
       href: portalAddress(portal.path, {
         ...filters,
@@ -195,12 +189,12 @@ function groupsOf<Row extends GamesRow>(
 
 /** What is chosen, the search first: each with its words and the address without it. */
 function chipsOf<Row extends GamesRow>(
-  { path, words, filters }: Portal<Row>,
+  { path, words }: Portal<Row>,
   chosen: PortalFilters,
 ): PortalModel["chips"] {
   const without = (change: Partial<Chosen>) =>
     portalAddress(path, { ...chosen, ...change, show: SHOWN_STEP });
-  const on = filters.filter(({ name }) => chosen[name] !== null);
+  const on = PORTAL_FILTERS.filter(({ name }) => chosen[name] !== null);
   return [
     ...(chosen.q === "" ? [] : [{ key: "q", label: `"${chosen.q}"`, href: without({ q: "" }) }]),
     ...on.map(({ name }) => ({
@@ -221,8 +215,8 @@ export function portalModel<Row extends GamesRow>(
   const { sport, sort } = asked;
   const address = (to: PortalAddress) => portalAddress(path, to);
   const rows = lists[sport];
-  const filters = fitting(portal, asked, rows);
-  const found = sorted(select(portal, rows, filters), sort);
+  const filters = fitting(asked, rows);
+  const found = sorted(select(rows, filters), sort);
   const shown = found.slice(0, filters.show);
   const tiles = shown.map((row) =>
     gamesTile(row, sport, portal.placeOf(row), portal.hrefOf(sport, row), look),
@@ -240,8 +234,8 @@ export function portalModel<Row extends GamesRow>(
     branchHrefs: Object.fromEntries(
       SPORTS.map((branch) => {
         const own = lists[branch];
-        const kept = fitting(portal, filters, own);
-        const left = select(portal, own, kept).length > 0 ? kept : NOTHING;
+        const kept = fitting(filters, own);
+        const left = select(own, kept).length > 0 ? kept : NOTHING;
         return [branch, address({ ...left, sport: branch, sort })];
       }),
     ) as Record<Sport, string>,
@@ -250,7 +244,8 @@ export function portalModel<Row extends GamesRow>(
       path,
       fields: portalFields(filters),
       searchLabel: words.search,
-      groups: groupsOf(portal, rows, filters),
+      groups: groupsOf(portal, rows, filters, OPEN_FILTERS),
+      more: groupsOf(portal, rows, filters, MORE_FILTERS),
       on: chips.filter(({ key }) => key !== "q").length,
       clearHref: chips.length === 0 ? null : address({ sport, sort }),
       done: portalShowText(words, found.length),

@@ -8,7 +8,6 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from maccabipedia.api.parts import games_list
-from maccabipedia.api.parts.assemble import PLACE_ORDER, PLACES
 from maccabipedia.api.parts.facts import SportFacts
 from maccabipedia.api.parts.games_row import games_row
 from maccabipedia.api.parts.record_view import MEMORY_AFTER, full_list, record_view
@@ -37,7 +36,6 @@ def _home_games(rows: VenueRows) -> int:
 
 def _row(rows: VenueRows) -> VenueRow:
     place = rows.venues[0]  # the rows of a group agree on everything but the name
-    kinds = {PLACES[game.home_away] for game in rows.official_games if game.home_away is not None}
     base = games_row(
         rows.facts,
         rows.official_games,
@@ -49,7 +47,6 @@ def _row(rows: VenueRows) -> VenueRow:
     return VenueRow(
         **dict(base),
         city=place.city,
-        places=[each for each in PLACE_ORDER if each in kinds],
         home_seasons=rows.home_seasons,
         home_games=_home_games(rows),
     )

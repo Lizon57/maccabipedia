@@ -31,6 +31,7 @@ function place(name: string, wins: number, changes: Partial<VenueRow> = {}): Ven
     last_game: "2025-01-01",
     this_season: false,
     city: null,
+    big_moments: [],
     places: [],
     home_seasons: 0,
     home_games: 0,
@@ -101,27 +102,27 @@ describe("the tiles", () => {
   });
 });
 
-describe("the places' own filter", () => {
+describe("the filter of what was played there", () => {
   it.each<[PortalAddress, string[]]>([
     [{ place: "home" }, ["בלומפילד", "רמת גן", "המכביה"]],
     [{ place: "away" }, ["בלומפילד", "רמת גן", "קרייסקאקי"]],
     [{ place: "neutral" }, ["בלומפילד", "טדי"]],
-    [{ place: "neutral", season: "now" }, ["בלומפילד"]],
+    [{ place: "neutral", when: "now" }, ["בלומפילד"]],
   ])("%j", (address, expected) => {
     expect(names(address)).toEqual(expected);
   });
 
   it("is counted, and has its chip", () => {
-    const group = modelOf({ place: "away" }).panel.groups.find((each) => each.key === "place");
+    const group = modelOf({ place: "away" }).panel.more.find((each) => each.key === "place");
     if (group?.look !== "options") throw new Error("no options");
     expect(group.options.map(({ label, count, current }) => [label, count, current])).toEqual([
       ["משחקי בית", "3", false],
       ["משחקי חוץ", "3", true],
       ["מגרש נייטרלי", "2", false],
     ]);
-    expect(modelOf({ place: "away", season: "now" }).chips).toEqual([
-      { key: "season", label: "שיחקנו שם העונה", href: "/venues?place=away#results" },
-      { key: "place", label: "משחקי חוץ", href: "/venues?season=now#results" },
+    expect(modelOf({ place: "away", when: "now" }).chips).toEqual([
+      { key: "when", label: "שיחקנו שם העונה", href: "/venues?place=away#results" },
+      { key: "place", label: "משחקי חוץ", href: "/venues?when=now#results" },
     ]);
   });
 });

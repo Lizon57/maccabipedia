@@ -843,6 +843,10 @@ export function decadeTitlesText(count: number): string {
 
 // ---- Portals with a filter panel: opponents (T58), venues (T146) ----
 
+/** The decades and the newest season, one filter. */
+export const PORTAL_WHEN = "מתי";
+/** On the small tile of the newest season. */
+export const PORTAL_NOW_TILE = "העונה";
 export const PORTAL_PLACE = "איפה";
 export const PORTAL_PLACE_LABEL = {
   home: "משחקי בית",
@@ -863,8 +867,20 @@ export const PORTAL_RECORD_LABEL = {
   behind: "יותר הפסדים",
   even: "מאוזן",
   winless: "בלי ניצחון",
+  unbeaten: "בלי הפסד",
 } as const;
-export const PORTAL_DECADE = "עשור";
+export const PORTAL_TIMES = "כמה פעמים";
+export const PORTAL_TIMES_LABEL = {
+  once: "משחק אחד",
+  few: "2 עד 10 משחקים",
+  many: "11 עד 50 משחקים",
+  most: "יותר מ־50 משחקים",
+} as const;
+export const PORTAL_BIG = "רגעים גדולים";
+export const PORTAL_BIG_LABEL = {
+  final: "משחק גמר",
+  title: "המשחק שהביא תואר",
+} as const;
 export const PORTAL_SORT_LABEL = {
   games: "הכי הרבה משחקים",
   name: "לפי א״ב",
@@ -966,6 +982,8 @@ export const seatsText = (seats: number): string => `${formatNumber(seats)} מק
 
 export const FILTER_TITLE = "סינון";
 export const FILTER_REGION = "חיפוש וסינון";
+/** The fold of the filters that do not stand open. */
+export const FILTER_MORE = "עוד סינונים";
 export const FILTER_CLEAR = "ניקוי";
 export const FILTER_CLEAR_ALL = "ניקוי הכול";
 /** The × of a search field. */

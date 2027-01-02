@@ -6,7 +6,7 @@ import { type FilterFields, filterAddress } from "./filter-panel";
 import type { FilterValues } from "./filters";
 
 /** The filters' names, in the order of the address. */
-export const FILTER_NAMES = ["season", "place", "kind", "country", "record", "decade"] as const;
+export const FILTER_NAMES = ["when", "kind", "record", "country", "place", "times", "big"] as const;
 export type FilterName = (typeof FILTER_NAMES)[number];
 
 export const SORTS = ["games", "name", "last", "percent"] as const;

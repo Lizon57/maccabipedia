@@ -22,6 +22,7 @@ import { formatNumber } from "@/lib/format";
 import {
   FILTER_CLEAR,
   FILTER_CLOSE,
+  FILTER_MORE,
   FILTER_REGION,
   FILTER_SUBMIT,
   FILTER_TITLE,
@@ -66,11 +67,13 @@ export function useFilterChange(): Change {
  * sheet (the browser's popover: it opens without scripts too). It only changes the address. Every
  * choice is a link; the search is a GET form, sent without scripts by the "חיפוש" button. */
 export function FilterPanel({ model, children }: { model: FilterPanelModel; children: ReactNode }) {
-  const { path, fields, groups } = model;
+  const { path, fields, groups, more } = model;
   const panel = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
   // What was pressed shows at once; the numbers follow with the list.
   const [chosen, setChosen] = useState<FilterFields>(fields);
+  // Open at first when something in it is chosen; then only the reader opens and shuts it.
+  const [moreOpen] = useState(() => more.some(({ key }) => fields[key] !== ""));
 
   const { requested, text, type, search, choose } = useAddressFilters<FilterFields>({
     filters: fields,
@@ -154,13 +157,16 @@ export function FilterPanel({ model, children }: { model: FilterPanelModel; chil
                 else pick(group.key)(choice, event);
               }}
             >
-              <b>{choice.value}</b> <small>{choice.count}</small>
+              <b>{choice.short ?? choice.value}</b> <small>{choice.count}</small>
             </SiteLink>
           </li>
         ))}
       </ul>
     );
   };
+
+  const chosenOf = (group: FilterGroup) =>
+    group.options.find((option) => option.value === chosen[group.key])?.label;
 
   // A group with a title opens and shuts; a long list starts shut and names its choice.
   const draw = (group: FilterGroup) => {
@@ -171,12 +177,11 @@ export function FilterPanel({ model, children }: { model: FilterPanelModel; chil
         </div>
       );
     }
-    const named = group.options.find((option) => option.value === chosen[group.key]);
     return (
       <details key={group.key} open={group.look !== "list"} className={styles.group}>
         <summary className={styles.summary}>
           <b>{group.label}</b>
-          <em>{named?.label}</em>
+          <em>{chosenOf(group)}</em>
         </summary>
         <div className={styles.choices}>{choicesOf(group)}</div>
       </details>
@@ -249,7 +254,18 @@ export function FilterPanel({ model, children }: { model: FilterPanelModel; chil
                   <CloseIcon size={22} />
                 </button>
               </div>
-              <div className={styles.body}>{groups.map(draw)}</div>
+              <div className={styles.body}>
+                {groups.map(draw)}
+                {more.length > 0 && (
+                  <details open={moreOpen} className={cx(styles.group, styles.more)}>
+                    <summary className={styles.summary}>
+                      <b>{FILTER_MORE}</b>
+                      <em>{more.flatMap((group) => chosenOf(group) ?? []).join(", ")}</em>
+                    </summary>
+                    {more.map(draw)}
+                  </details>
+                )}
+              </div>
               <div className={styles.foot}>
                 <button
                   type="button"

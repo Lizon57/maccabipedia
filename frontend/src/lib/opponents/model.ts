@@ -4,13 +4,6 @@ import { OPPONENTS_WORDS } from "../labels";
 import type { PortalFilters } from "../portal/address";
 import { ISRAEL } from "../portal/filters";
 import { type Portal, type PortalModel, portalModel } from "../portal/model";
-import {
-  COUNTRY_FILTER,
-  DECADE_FILTER,
-  KIND_FILTER,
-  RECORD_FILTER,
-  SEASON_FILTER,
-} from "../portal/rules";
 import { opponentHref, paths } from "../routes";
 import type { TileLook } from "../tile";
 
@@ -24,7 +17,6 @@ const OPPONENTS: Portal<OpponentRow> = {
   // the tile says the country only abroad
   placeOf: (row) => (row.country === ISRAEL ? null : row.country),
   kind: "opponents",
-  filters: [SEASON_FILTER, KIND_FILTER, COUNTRY_FILTER, RECORD_FILTER, DECADE_FILTER],
 };
 
 export const opponentsModel = (

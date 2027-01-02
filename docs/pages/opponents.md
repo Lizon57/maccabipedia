@@ -5,7 +5,7 @@ The reader sees a banner (a slide a branch, the open one first), the `<h1>`, the
 ## Owner's choices (2026-12-29)
 
 - Design 3 of five, cards (since T54: tiles) with a filter panel; the regular sliding banner; filters that stay on screen
-- **It is the standard for later portals** (the first: `venues.md`). Which filters each list shows is T144.
+- **It is the standard for later portals** (the first: `venues.md`). Which filters each kind of page shows: D225.
 
 ## Tiles, on every portal (T54)
 
@@ -43,7 +43,7 @@ The owner's look, picked part by part (2026-12-31):
 
 The frame (`components/ui/portal/`), the address (`lib/portal/address.ts`), the filters (`filters.ts`, `rules.ts`) and the model (`model.ts`) are shared. A portal brings its words, its poster's ground and only what differs (a `Portal` object, as in `lib/opponents/model.ts` and `lib/venues/model.ts`). The address names `q`, `sort`, `show` and `sport` are fixed: the filter panel reads them.
 
-**A new filter** (T149): its name in `address.ts` (names only: it is in every page's scripts), its object in `filters.ts`, its rule in `rules.ts` or the portal's model, and the portal lists it.
+**A new filter** (T149): its name in `address.ts` (names only: it is in every page's scripts), its object in `filters.ts`, its rule in `rules.ts`, open or under the fold there; every portal then has it.
 
 ## Behaviour
 
@@ -51,13 +51,15 @@ The frame (`components/ui/portal/`), the address (`lib/portal/address.ts`), the 
 - A filter option's number is what it would leave with the other filters as they are. A branch change keeps the filters where they leave something there.
 - With more than the branch chosen, the address ends in `#results`, so a shared link opens at the list.
 - A list with one choice is not drawn.
+- **The same filters in every portal** (D225): four open, the others under "עוד סינונים", which names what is chosen in it and starts open when something is. "מתי" holds the newest season and the decades: one choice of the two.
 - Without scripts a button sends the search.
 
 ## Data rules
 
 - Official games only; a tile's numbers are those of the club's own page (a test).
 - **The country filter shows only where at least 60% of the branch's clubs have a country** (not basketball): below that it would hide most clubs.
-- "כל חוץ לארץ" is every known country but Israel. It counts four British Mandate teams as abroad, though they played in the local competitions: to be asked with T144.
+- "כל חוץ לארץ" is every known country but Israel. It counts four British Mandate teams as abroad, though they played in the local competitions: to be asked with T101.
 - "גביעים" takes the super cup and the Toto cup too (`other`, D105).
 - The win-percentage order needs 5 known results; a club with fewer comes after all the others.
+- "בלי הפסד" needs a known result. "משחק גמר" is the game search's stage (`game-search.md`), a series' games too.
 - A club with two pages is two tiles until T101.

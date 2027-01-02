@@ -15,6 +15,7 @@ SEASON_SLUG_PATTERN = r"^\d{4}(-\d{2})?$"
 
 HomeAwayName = Literal["home", "away", "neutral", "radius"]
 PlaceName = Literal["home", "away", "neutral"]
+BigMomentName = Literal["final", "title"]
 ResultName = Literal["win", "draw", "loss"]
 AwardedName = Literal["win", "loss"]
 PenaltiesName = Literal["won", "lost"]
@@ -170,6 +171,14 @@ class GamesRow(Model):
     record: Record
     kinds: list[CompetitionKindName] = Field(
         description="The kinds of competition of its games, in a fixed order."
+    )
+    places: list[PlaceName] = Field(
+        description="What Maccabi played: home, away, neutral games, in this order; empty when no "
+        "game says."
+    )
+    big_moments: list[BigMomentName] = Field(
+        description="final: one of its games was a final; title: one is marked by the wiki as "
+        "having won a title. In this order."
     )
     decades: list[int] = Field(
         description="The decades (`1990`) in which a season of its games began, oldest first."

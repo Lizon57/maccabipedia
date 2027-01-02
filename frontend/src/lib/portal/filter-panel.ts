@@ -9,6 +9,8 @@ export type FilterFields = Readonly<Record<string, string>> & { readonly q: stri
 export type FilterOption = {
   value: string;
   label: string;
+  /** What its tile says, when that is not its value. */
+  short?: string;
   /** How many the list would have. */
   count: string;
   href: string;
@@ -32,6 +34,8 @@ export type FilterPanelModel = {
   fields: FilterFields;
   searchLabel: string;
   groups: FilterGroup[];
+  /** Those under "עוד סינונים"; none: no such fold. */
+  more: FilterGroup[];
   /** How many filters are on, the search apart. */
   on: number;
   /** The address with nothing chosen; null when nothing is. */

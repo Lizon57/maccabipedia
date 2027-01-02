@@ -8,7 +8,7 @@ Read at a health or wide review; nothing here is a task. What the owner said no 
 
 ## Left from T102
 
-- **The speed check failed once** on `/basketball/opponents/533` ("the network never got quiet"), then passed 8 reruns and 2 gates; cause not proved. If it returns: a task.
+- **The speed check failed once** on `/basketball/opponents/533` ("the network never got quiet"), then passed 8 reruns and 2 gates; cause not proved.
 
 ## Left from T108
 

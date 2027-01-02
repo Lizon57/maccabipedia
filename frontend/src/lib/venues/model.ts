@@ -3,16 +3,8 @@
 import type { Sport, VenueList, VenueRow } from "../api/types";
 import { homeGamesText, VENUES_WORDS } from "../labels";
 import type { PortalFilters } from "../portal/address";
-import { ISRAEL, PLACES } from "../portal/filters";
+import { ISRAEL } from "../portal/filters";
 import { type Portal, type PortalModel, portalModel } from "../portal/model";
-import {
-  COUNTRY_FILTER,
-  DECADE_FILTER,
-  KIND_FILTER,
-  portalFilter,
-  RECORD_FILTER,
-  SEASON_FILTER,
-} from "../portal/rules";
 import { links, paths } from "../routes";
 import type { TileLook } from "../tile";
 
@@ -34,21 +26,12 @@ export function placeOf({ city, country }: Pick<VenueRow, "city" | "country">): 
   return [city, abroad].filter((part) => part !== null).join(", ") || null;
 }
 
-/** What Maccabi played there: only a place has it. */
-const PLACE_FILTER = portalFilter<VenueRow, "place">(
-  "place",
-  "options",
-  () => PLACES,
-  (row, place) => row.places.includes(place),
-);
-
 const VENUES: Portal<VenueRow> = {
   path: paths.venues(),
   words: VENUES_WORDS,
   kind: "venues",
   hrefOf: (sport, row) => links.venue(sport, row.id),
   placeOf,
-  filters: [SEASON_FILTER, PLACE_FILTER, KIND_FILTER, COUNTRY_FILTER, RECORD_FILTER, DECADE_FILTER],
 };
 
 function homesOf(sport: Sport, rows: readonly VenueRow[]): HomeModel[] {

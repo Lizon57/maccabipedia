@@ -25,7 +25,7 @@ from maccabipedia.api.pages.opponent import OpponentRows
 from maccabipedia.api.parts.collectibles import NONE
 from maccabipedia.api.parts.facts import Refs
 from maccabipedia.api.schemas.common import GameSummary
-from maccabipedia.api.schemas.opponent import OpponentPage
+from maccabipedia.api.schemas.opponent import OpponentPage, OpponentRow
 from maccabipedia.api.store.store import Store
 from maccabipedia.domain import existence, rules
 from maccabipedia.domain.enums import Awarded, HomeAway, Penalties, Sport
@@ -99,6 +99,8 @@ def _game(
     place: HomeAway | None = HomeAway.HOME,
     penalties: Penalties | None = None,
     awarded: Awarded | None = None,
+    fixture: str | None = None,
+    won_title: bool = False,
 ) -> Game:
     return Game(
         id=id,
@@ -106,7 +108,7 @@ def _game(
         played_on=date(1976, 9, day),
         kickoff=None,
         competition_id=competition,
-        fixture=None,
+        fixture=fixture,
         opponent_id=team,
         home_away=place,
         venue_id=None,
@@ -117,7 +119,7 @@ def _game(
         awarded=awarded,
         awarded_maccabi=None,
         awarded_opponent=None,
-        won_title=False,
+        won_title=won_title,
         wiki_page_id=9000 + id,
         wiki_page_name=f"משחק:{id}",
     )
@@ -296,11 +298,15 @@ def test_technical_results_unknown_scores_and_penalty_wins_are_no_biggest_games(
     assert _ids(memory.biggest_win, memory.biggest_loss) == [1, None]  # no loss: no card
 
 
-def _listed_win(games: list[Game]) -> tuple[int, int, date] | None:
-    """The biggest win of the club's row in the list."""
+def _listed(games: list[Game]) -> OpponentRow:
+    """The club's row in the list."""
     facts = facts_of(Sport.FOOTBALL, refs=REFS, boxes={}, found=found_of(Sport.FOOTBALL, games, {}))
     rows = OpponentRows(facts, 1, list(REFS.teams.values()), games, NONE)
-    won = opponent.build_list(facts, [rows]).opponents[0].biggest_win
+    return opponent.build_list(facts, [rows]).opponents[0]
+
+
+def _listed_win(games: list[Game]) -> tuple[int, int, date] | None:
+    won = _listed(games).biggest_win
     return None if won is None else (won.score.maccabi, won.score.opponent, won.played_on)
 
 
@@ -310,6 +316,25 @@ def test_the_lists_biggest_win_follows_the_pages_rule_even_with_few_games() -> N
     assert _listed_win([_game(1, 1, (0, 1)), _game(2, 2, (1, 1))]) is None  # never won
     technical = [_game(1, 1, (0, 0), awarded=Awarded.WIN), _game(2, 2, None)]
     assert _listed_win(technical) is None
+
+
+@pytest.mark.parametrize(
+    ("game", "moments"),
+    [
+        (_game(1, 1, (1, 0), fixture="גמר", won_title=True), ["final", "title"]),
+        (_game(1, 1, (0, 1), fixture="גמר"), ["final"]),
+        (_game(1, 1, (1, 0), fixture="מחזור 30", won_title=True), ["title"]),  # a league's
+        (_game(1, 1, (1, 0), fixture="חצי גמר"), []),
+    ],
+)
+def test_the_list_says_a_final_and_a_title_won(game: Game, moments: list[str]) -> None:
+    assert _listed([_game(2, 2, (1, 0)), game]).big_moments == moments
+
+
+def test_the_list_says_where_they_met() -> None:
+    places = [HomeAway.RADIUS, None, HomeAway.HOME]
+    games = [_game(n, n, (1, 0), place=place) for n, place in enumerate(places, 1)]
+    assert _listed(games).places == ["home", "neutral"]
 
 
 def test_the_games_are_newest_first_with_the_season_and_the_competition_group() -> None:

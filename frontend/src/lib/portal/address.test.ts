@@ -6,12 +6,13 @@ import { parsePortalAddress } from "./filters";
 const DEFAULTS = {
   sport: "football",
   q: "",
-  season: null,
-  place: null,
+  when: null,
   kind: null,
-  country: null,
   record: null,
-  decade: null,
+  country: null,
+  place: null,
+  times: null,
+  big: null,
   sort: "games",
   show: 30,
 };
@@ -21,12 +22,13 @@ describe("parsePortalAddress", () => {
     const params = {
       show: "90",
       sort: "last",
-      decade: "1990",
-      record: "ahead",
-      country: "יוון",
-      kind: "international",
+      big: "final",
+      times: "once",
       place: "away",
-      season: "now",
+      country: "יוון",
+      record: "ahead",
+      kind: "international",
+      when: "1990",
       q: " באזל ",
       sport: "basketball",
     };
@@ -34,12 +36,13 @@ describe("parsePortalAddress", () => {
     expect(filters).toEqual({
       sport: "basketball",
       q: "באזל",
-      season: "now",
-      place: "away",
+      when: 1990,
       kind: "international",
-      country: "יוון",
       record: "ahead",
-      decade: 1990,
+      country: "יוון",
+      place: "away",
+      times: "once",
+      big: "final",
       sort: "last",
       show: 90,
     });
@@ -52,16 +55,18 @@ describe("parsePortalAddress", () => {
     expect(
       parsePortalAddress({
         sport: "handball",
-        season: "2",
+        when: "2",
         place: "radius",
         kind: "friendly",
         record: "x",
-        decade: "1800",
+        times: "3",
+        big: "derby",
         sort: "x",
         show: "5",
       }),
     ).toEqual(DEFAULTS);
     expect(parsePortalAddress({ kind: ["league", "cups"] }).kind).toBe("league");
+    expect(parsePortalAddress({ when: "now" }).when).toBe("now");
     expect(portalAddress("/opponents", parsePortalAddress({}))).toBe("/opponents");
   });
 });

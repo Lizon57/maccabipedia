@@ -5701,6 +5701,31 @@
             "title": "Kinds",
             "description": "The kinds of competition of its games, in a fixed order."
           },
+          "places": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "home",
+                "away",
+                "neutral"
+              ]
+            },
+            "type": "array",
+            "title": "Places",
+            "description": "What Maccabi played: home, away, neutral games, in this order; empty when no game says."
+          },
+          "big_moments": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "final",
+                "title"
+              ]
+            },
+            "type": "array",
+            "title": "Big Moments",
+            "description": "final: one of its games was a final; title: one is marked by the wiki as having won a title. In this order."
+          },
           "decades": {
             "items": {
               "type": "integer"
@@ -5745,6 +5770,8 @@
           "country",
           "record",
           "kinds",
+          "places",
+          "big_moments",
           "decades",
           "first_year",
           "last_game",
@@ -9824,6 +9851,31 @@
             "title": "Kinds",
             "description": "The kinds of competition of its games, in a fixed order."
           },
+          "places": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "home",
+                "away",
+                "neutral"
+              ]
+            },
+            "type": "array",
+            "title": "Places",
+            "description": "What Maccabi played: home, away, neutral games, in this order; empty when no game says."
+          },
+          "big_moments": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "final",
+                "title"
+              ]
+            },
+            "type": "array",
+            "title": "Big Moments",
+            "description": "final: one of its games was a final; title: one is marked by the wiki as having won a title. In this order."
+          },
           "decades": {
             "items": {
               "type": "integer"
@@ -9869,19 +9921,6 @@
             ],
             "title": "City"
           },
-          "places": {
-            "items": {
-              "type": "string",
-              "enum": [
-                "home",
-                "away",
-                "neutral"
-              ]
-            },
-            "type": "array",
-            "title": "Places",
-            "description": "What Maccabi played there: home, away, neutral games, in this order; empty when no game says."
-          },
           "home_seasons": {
             "type": "integer",
             "title": "Home Seasons",
@@ -9902,13 +9941,14 @@
           "country",
           "record",
           "kinds",
+          "places",
+          "big_moments",
           "decades",
           "first_year",
           "last_game",
           "this_season",
           "biggest_win",
           "city",
-          "places",
           "home_seasons",
           "home_games"
         ],

@@ -29,6 +29,8 @@ function club(name: string, [w, d, l, none = 0]: number[], changes: Changes = {}
       clean_sheets: 0,
     },
     kinds: ["league"],
+    places: ["home"],
+    big_moments: [],
     decades: [2020],
     first_year: 2020,
     last_game: "2025-01-01",
@@ -46,10 +48,18 @@ const FOOTBALL = [
     last_game: "2026-10-29",
     this_season: true,
     search: "הפועל הפועל הישן",
+    places: ["home", "away"],
+    big_moments: ["final", "title"],
   }),
   club("באזל", [0, 4, 2], { country: "שווייץ", kinds: ["international"], decades: [2010] }),
   club("אשדוד", [2, 1, 1, 1], { kinds: ["other"], last_game: "2026-01-01" }),
-  club("גלאזגו", [1, 0, 0], { country: "סקוטלנד", kinds: ["international"], decades: [2000] }),
+  club("גלאזגו", [1, 0, 0], {
+    country: "סקוטלנד",
+    kinds: ["international"],
+    places: ["neutral"],
+    big_moments: ["final"],
+    decades: [2000],
+  }),
 ];
 const LISTS: OpponentLists = {
   football: { sport: "football", opponents: FOOTBALL },
@@ -67,14 +77,16 @@ const LISTS: OpponentLists = {
 const modelOf = (address: PortalAddress = {}) =>
   opponentsModel({ ...parsePortalAddress({}), ...address }, LISTS, "scoreboard");
 const names = (address: PortalAddress) => modelOf(address).tiles.map((tile) => tile.name);
-const group = (address: PortalAddress, key: string) =>
-  modelOf(address).panel.groups.find((each) => each.key === key);
+const group = (address: PortalAddress, key: string) => {
+  const { groups, more } = modelOf(address).panel;
+  return [...groups, ...more].find((each) => each.key === key);
+};
 const queryOf = (href: string) => decodeURIComponent(href.replaceAll("+", " "));
 
 describe("the filters", () => {
   it.each<[PortalAddress, string[]]>([
     [{}, ["הפועל", "באזל", "אשדוד", "גלאזגו"]],
-    [{ season: "now" }, ["הפועל"]],
+    [{ when: "now" }, ["הפועל"]],
     [{ kind: "league" }, ["הפועל"]],
     [{ kind: "cups" }, ["הפועל", "אשדוד"]], // the Toto cup and the super cup too
     [{ kind: "international" }, ["באזל", "גלאזגו"]],
@@ -85,21 +97,33 @@ describe("the filters", () => {
     [{ record: "behind" }, ["באזל"]],
     [{ record: "even" }, []],
     [{ record: "winless" }, ["באזל"]],
-    [{ decade: 2020 }, ["הפועל", "אשדוד"]],
+    [{ record: "unbeaten" }, ["גלאזגו"]],
+    [{ when: 2020 }, ["הפועל", "אשדוד"]],
+    [{ place: "away" }, ["הפועל"]],
+    [{ place: "neutral" }, ["גלאזגו"]],
+    [{ times: "once" }, ["גלאזגו"]],
+    [{ times: "few" }, ["באזל", "אשדוד"]],
+    [{ times: "many" }, []],
+    [{ times: "most" }, ["הפועל"]],
+    [{ big: "final" }, ["הפועל", "גלאזגו"]],
+    [{ big: "title" }, ["הפועל"]],
     [{ q: 'הפו"על הישן' }, ["הפועל"]], // an old name, typed with a quote
     [{ kind: "international", record: "ahead" }, ["גלאזגו"]],
   ])("%j", (address, expected) => {
     expect(names(address)).toEqual(expected);
   });
 
-  it("does not know the filter of a portal of places", () => {
-    expect(names({ place: "home" })).toHaveLength(4);
-    expect(group({}, "place")).toBeUndefined();
-    expect(modelOf({ place: "home" }).chips).toEqual([]);
+  it("calls a club unbeaten only when a result is known", () => {
+    const lists = {
+      ...LISTS,
+      football: { sport: "football" as const, opponents: [club("א", [0, 0, 0, 2])] },
+    };
+    const address = { ...parsePortalAddress({}), record: "unbeaten" as const };
+    expect(opponentsModel(address, lists).tiles).toEqual([]);
   });
 
   it("does not know a country or a decade the branch does not have", () => {
-    expect(names({ country: "ברזיל", decade: 1950 })).toHaveLength(4);
+    expect(names({ country: "ברזיל", when: 1950 })).toHaveLength(4);
     expect(modelOf({ country: "ברזיל" }).chips).toEqual([]);
   });
 
@@ -111,6 +135,18 @@ describe("the filters", () => {
 });
 
 describe("the panel", () => {
+  it("has four filters open and three under the fold, each once", () => {
+    const { groups, more } = modelOf().panel;
+    expect(groups.map((each) => each.label)).toEqual(["מתי", "מפעל", "מאזן", "מדינה"]);
+    expect(more.map((each) => each.label)).toEqual(["איפה", "כמה פעמים", "רגעים גדולים"]);
+  });
+
+  it("starts the decades with the newest season, only where somebody played in it", () => {
+    const first = (address: PortalAddress) => group(address, "when")?.options[0];
+    expect(first({})).toMatchObject({ value: "now", label: "יריבות העונה", short: "העונה" });
+    expect(first({ sport: "basketball" })).toMatchObject({ value: "2020" });
+  });
+
   it("counts what each option would leave under the other filters", () => {
     const kinds = group({ record: "ahead" }, "kind");
     expect(kinds?.options.map((each) => "count" in each && [each.label, each.count])).toEqual([
@@ -134,7 +170,7 @@ describe("the panel", () => {
 
   it("draws every decade's tile, and lists only the countries that leave something", () => {
     const tiles = (address: PortalAddress) => {
-      const decades = group(address, "decade");
+      const decades = group(address, "when");
       if (decades?.look !== "tiles") throw new Error("no tiles");
       return decades.options;
     };
@@ -151,11 +187,11 @@ describe("the panel", () => {
   });
 
   it("counts the filters without the search and the order, which clearing keeps", () => {
-    const { panel, chips } = modelOf({ q: "פועל", kind: "league", season: "now", sort: "name" });
+    const { panel, chips } = modelOf({ q: "פועל", kind: "league", when: "now", sort: "name" });
     expect(panel.on).toBe(2);
     expect(panel.clearHref).toBe("/opponents?sort=name#results");
     expect(chips.map((chip) => chip.label)).toEqual(['"פועל"', "יריבות העונה", "ליגה"]);
-    expect(queryOf(chips[2]?.href ?? "")).toBe("/opponents?q=פועל&season=now&sort=name#results");
+    expect(queryOf(chips[2]?.href ?? "")).toBe("/opponents?q=פועל&when=now&sort=name#results");
     expect(modelOf({ sort: "name" }).panel.clearHref).toBeNull();
   });
 });
@@ -277,9 +313,9 @@ describe("the branches", () => {
   });
 
   it("take the filters along where they leave something, the order always", () => {
-    const hrefs = modelOf({ q: "הפועל", decade: 1930, sort: "last" }).branchHrefs;
+    const hrefs = modelOf({ q: "הפועל", when: 1930, sort: "last" }).branchHrefs;
     expect(queryOf(hrefs.basketball)).toBe(
-      "/opponents?sport=basketball&q=הפועל&decade=1930&sort=last#results",
+      "/opponents?sport=basketball&q=הפועל&when=1930&sort=last#results",
     );
     expect(hrefs.volleyball).toBe("/opponents?sport=volleyball&sort=last#results");
     expect(modelOf({ kind: "international" }).branchHrefs.basketball).toBe(

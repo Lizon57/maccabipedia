@@ -30,6 +30,7 @@ test("the homes over every place of the branch, with what is known of each", asy
 
 test("what was played there is a filter, and the homes stay as they are", async ({ page }) => {
   await open(page, "/venues");
+  await panel(page).locator("summary", { hasText: "עוד סינונים" }).click();
   await option(page, /^מגרש נייטרלי/).click();
   await expect(page).toHaveURL(/\/venues\?place=neutral#results$/);
   await expect(names(page)).toHaveText(["אצטדיון רמת גן"]);
