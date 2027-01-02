@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { toc } from "./contents";
-import { paths, SAMPLE, songPath } from "./sample";
 import { DESKTOP, open, PHONE } from "./sound";
+import { ALL } from "./targets";
 
 // The progress board (T158), in the home page's place.
 
@@ -67,37 +67,16 @@ test("columns on a desktop, chips on a phone, and a reader of the page hears bot
 });
 
 // The marks are written by hand, the contents list's apart: here they meet the pages themselves.
-const EXAMPLE: Record<string, () => Promise<string>> = {
-  season: async () => SAMPLE.double,
-  game: SAMPLE.fullGame,
-  player: SAMPLE.striker,
-  opponent: SAMPLE.twoNameClub,
-  venue: SAMPLE.busyVenue,
-  song: () => songPath(SAMPLE.fullSongId),
-  coach: SAMPLE.coach,
-  cabinet: async () => paths.cabinet("basketball"),
-  // The sample's league: enough titles for a contents list.
-  competition: SAMPLE.busyCompetition,
-  sportsSeasons: async () => paths.sportsSeasons(),
-  players: async () => paths.players({ tab: "all" }),
-  opponents: async () => paths.opponents(),
-  venues: async () => paths.venues(),
-  competitions: async () => paths.competitions(),
-  songs: async () => paths.songs(),
-  tickets: async () => paths.tickets(),
-  posters: async () => paths.posters(),
-  library: async () => paths.library(),
-  libraryItem: SAMPLE.libraryItem,
-  gamesSearch: async () => paths.gamesSearch(),
-  titles: async () => paths.titles(),
-};
+const EXAMPLES = new Map(
+  [...ALL].reverse().flatMap(({ page, path }) => (page === "home" ? [] : [[page, path] as const])),
+);
 
 test("the board has a row for each example, no other", async ({ page }) => {
   await open(page, "/");
   const kinds = await page
     .locator("main li[data-kind]")
     .evaluateAll((rows) => rows.map((one) => one.getAttribute("data-kind")));
-  expect(kinds.sort()).toEqual(Object.keys(EXAMPLE).sort());
+  expect(kinds.sort()).toEqual([...EXAMPLES.keys()].sort());
 });
 
 /** The sample has too few tickets and posters for the three shelves a contents list needs. */
@@ -106,7 +85,7 @@ const NOT_IN_SAMPLE: Record<string, string> = {
   posters: "תוכן עניינים",
 };
 
-for (const [kind, example] of Object.entries(EXAMPLE)) {
+for (const [kind, example] of EXAMPLES) {
   test(`what the board says of ${kind} is what its page has`, async ({ page }) => {
     await open(page, "/");
     const marks = await row(page, kind).getByRole("listitem").allTextContents();

@@ -16,7 +16,7 @@ from tests.sample import FRIENDLY_SCORER
 
 LEAGUE, CUP, INTERNATIONAL, SUPER_CUP = 1, 2, 3, 4
 NAMES = {1: "אבי", 2: "בני", 3: "גדי", 4: "דני", 5: "לא ידוע"}
-PEOPLE = {pid: Person(id=pid, name=n, is_stub=False, stub_sport=None) for pid, n in NAMES.items()}
+PEOPLE = {pid: Person(id=pid, name=n) for pid, n in NAMES.items()}
 
 
 def competition(

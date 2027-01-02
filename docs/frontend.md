@@ -18,16 +18,16 @@ Standalone pnpm (D67). Pages: `pages/`. Running: `frontend-checks.md`.
 `pages/shell.md`.
 
 - **Menu** (`lib/nav.ts`): `href: null` is a page not built, grey and never an `<a>` (screen readers hear "(בקרוב)" on a name; a grey ball is hidden from them).
-- **The menu asks the API for nothing** (T09). The 404 page does (`/api/menu`, a kept answer), and Next draws it beside every page, so each page still makes that call. The layout reads `headers()`, so pages are per request and the build needs no API.
+- **The menu asks the API for nothing** (T09). Nor does the 404 page, which Next draws beside every page: its links come from the gate's page list. The layout reads `headers()`, so pages are per request and the build needs no API.
 - **Sticky header (D120):** keeps its full room; `--header-stuck` feeds `scroll-padding`; 0 without scripts.
 
 ## The gate and the error pages (D108, D132)
 
-- **Gate:** `src/proxy.ts` runs before every page, home included: `siteHealth()` asks `/api/health` (2 s; a good check or a refusal is remembered 1 s, a timed-out one 5 s; views at once share one) and passes the state and `data_version` in request headers. A "down" logs its cause, once. Incoming copies of its headers are deleted first (also the ID: below). In order:
+- **Gate:** `src/proxy.ts` runs before every page, home included: `siteHealth()` asks `/api/health` (2 s; a good check or a refusal is remembered 1 s, a timed-out one 5 s; views at once share one) and passes the state in a request header. A "down" logs its cause, once. Incoming copies of its headers are deleted first (also the ID: below). In order:
   1. An address no page has (malformed, or not in `/api/pages`, loaded per `data_version`, ages out at 10 min) is rewritten to an address with no route: status 404, full Hebrew HTML. No list loaded: only malformed ones.
   2. API good: the page.
   3. API down, hung or on another contract (`contract`: health `ok` with another `openapi_sha256`): the page with 200 when this server can draw it, which the gate finds by asking itself (`127.0.0.1:$PORT`, marker header, 5 s; under 500, and not 404 while no list is loaded). Else a rewrite to `/unavailable`: 503, `Retry-After: 60`, header `x-site-unavailable: down | contract`.
-- **Kept answers** (D132): `getJson` keeps each good answer in memory, by path with its `data_version` (64 MB, least recently used out). Used while the version is the gate's and under 10 min (that covers a rule fixed in the API's code, same data); when the API fails or is not good, any kept answer. Never kept: errors, 404s, an address with a query.
+- **Kept answers** (D132): `getJson` keeps each good answer in memory, by path (64 MB, least recently used out), and uses it only when the API fails or is not good (D224). Never kept: errors, 404s, an address with a query.
 - Drawing `/unavailable` asks the API for nothing (no second timeout).
 - **`error.tsx` / `global-error.tsx`** show the same card when one endpoint fails while health is fine: 500, blank until scripts run.
 
@@ -68,7 +68,7 @@ Set in `next.config.ts`, not for `/api/*`.
 ## Picture viewer (T186)
 
 - **Back closes it** (`use-back-closes.ts`): opening pushes a history entry with no address, which Next copies its state to without navigating (Next 16.5.3); its `popstate` is stopped before Next's listener. Accepted: after a reload with it open, one Back does nothing.
-- **Loaded by `import()` at the first press:** a page may grow only 3 KB (D216).
+- **Loaded by `import()` at the first press:** it is not in the page's weight (D223).
 - **A native `<dialog>`, not the filters' popover:** the page behind must be inert.
 
 ## Shared banner and pill (T88, T95, T44)

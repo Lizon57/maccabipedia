@@ -22,7 +22,6 @@ from maccabipedia.domain.enums import (
     Penalties,
     Position,
     SongKind,
-    Sport,
 )
 
 KICKOFF_PATTERN = r"^([01]\d|2[0-3]):[0-5]\d$"
@@ -133,12 +132,10 @@ VideoSite = Literal["youtube", "facebook", "soundcloud"]
 
 
 class Person(Row):
-    """A person (D36) or, for an opponent, a name-only stub (D37). Per sport for now."""
+    """A person (D36); an opponent's is known by name only (D37). Per sport for now."""
 
     id: int
     name: str
-    is_stub: bool
-    stub_sport: Sport | None
 
 
 class Lineup(Row):

@@ -49,6 +49,5 @@ pipelines.
 - The stack is in `docs/stack.md`, for a task that changes it. A standing rule goes once in the file of
   `.claude/rules/` it belongs to; a choice gets a row in `docs/decisions.md` only by the test at its top.
 - Write plans, not the implementation, unless asked for a small spike.
-- When you approve or reject, add a row to the task file's Log and set its status.
 - The wiki is read only. Never commit or push.
 - Keep answers short.

@@ -1,14 +1,13 @@
 """The raw files that come from ``api.php`` and not from a plain Cargo table: one ``Source`` each.
 
-A source says what it is called, which files it gives, how to fetch them and what the manifest
-says about them. The export (``snapshot.py``) and the build (``dataset/build.py``) read the one
+A source says what it is called, which files it gives and how to fetch them. The export
+(``snapshot.py``) and the build (``dataset/build.py``) read the one
 list, ``SOURCES``, in manifest order: the per-sport sources sit between each sport's Cargo files,
 the shared ones (the sports together) come last. A new source is
 one entry here, its parser in ``dataset/tables/`` and one block in ``build()``
 (docs/data-sources.md).
 """
 
-import hashlib
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -20,16 +19,6 @@ from maccabipedia.text.wikitext import name_list
 # A fetched file is compared with the wiki's COUNT(*); the wiki is edited meanwhile, so a
 # different count means fetching again, this many times in all.
 FETCH_ATTEMPTS = 3
-# The raw season-pages, song and season-table files: a page, its title and its wikitext.
-SEASON_PAGE_FIELDS = ("_pageID", "_pageName", "wikitext")
-# The raw title-games file: the pages of a category.
-CATEGORY_FIELDS = ("_pageID", "_pageName")
-# The raw items file: a file page, its text and the file's SHA-1.
-ITEM_FIELDS = ("_pageID", "_pageName", "wikitext", "sha1")
-# The raw albums file: a category and the number of files in it (it has no `_pageID`: a category
-# can list no page of its own, its title is the key).
-ALBUM_FIELDS = ("_pageName", "files")
-
 Rows = list[dict[str, Any]]
 
 
@@ -61,10 +50,8 @@ class FileSpec:
 @dataclass(frozen=True)
 class Source:
     table: str  # the raw manifest's `table`
-    fields: tuple[str, ...]
     files: Callable[[config.SportConfig | None, Sequence[str]], list[FileSpec]]  # (sport, seasons)
     fetch: Callable[[CargoClient, Job], Rows]
-    query: Callable[[Job], str]  # the manifest's `query`
     shared: bool = False  # the sports together
     only: str | None = None  # `mp-data export --only <this>` fetches just this source (shared)
     only_help: str = ""
@@ -148,15 +135,6 @@ def _season_pages_fetch(client: CargoClient, job: Job) -> Rows:
     return sorted(rows, key=lambda row: row["_pageID"])
 
 
-def _season_pages_query(job: Job) -> str:
-    # the list itself is long: its count and hash say which pages were asked for
-    digest = hashlib.sha256("\n".join(job.asks).encode("utf-8")).hexdigest()[:12]
-    return (
-        f"api.php action=query prop=revisions rvprop=content; {len(job.asks)} season page "
-        f"titles ({digest}), {config.SEASON_PAGES_CHUNK} per request"
-    )
-
-
 # --- songs ----------------------------------------------------------------------------------
 
 
@@ -180,13 +158,6 @@ def _songs_fetch(client: CargoClient, job: Job) -> Rows:
     return _pages_by_id(client, job, page_ids, "song")
 
 
-def _songs_query(job: Job) -> str:
-    return (
-        f"Cargo Songs BranchId={job.asks[0]}: the page IDs; api.php action=query "
-        f"prop=revisions rvprop=content pageids, {config.SEASON_PAGES_CHUNK} per request"
-    )
-
-
 # --- title games ----------------------------------------------------------------------------
 
 
@@ -196,10 +167,6 @@ def _title_games_files(sport: config.SportConfig | None, seasons: Sequence[str])
 
 def _title_games_fetch(client: CargoClient, job: Job) -> Rows:
     return client.category_members(job.asks[0])
-
-
-def _title_games_query(job: Job) -> str:
-    return f"api.php action=query list=categorymembers cmtitle={job.asks[0]}"
 
 
 # --- season tables --------------------------------------------------------------------------
@@ -215,14 +182,6 @@ def _season_tables_fetch(client: CargoClient, job: Job) -> Rows:
     """The wikitext of every template page that holds a season table (T78), sorted by `_pageID`.
     The tables are not in Cargo: a page lists them under `תבנית:טבלת ...`."""
     return _pages_by_id(client, job, client.template_ids(job.asks[0]), "season table")
-
-
-def _season_tables_query(job: Job) -> str:
-    return (
-        f"api.php action=query list=allpages apnamespace={config.TEMPLATE_NAMESPACE} "
-        f"apprefix={job.asks[0]} apfilterredir=nonredirects; then prop=revisions "
-        f"rvprop=content pageids, {config.SEASON_PAGES_CHUNK} per request"
-    )
 
 
 # --- collectible items ----------------------------------------------------------------------
@@ -243,15 +202,6 @@ def _items_fetch(client: CargoClient, job: Job) -> Rows:
                 raise CargoError(f"{job.path}: page {row['_pageName']!r} is listed twice")
             rows[row["_pageID"]] = row
     return [rows[page_id] for page_id in sorted(rows)]
-
-
-def _items_query(job: Job) -> str:
-    return (
-        f"api.php action=query generator=allpages gapnamespace={config.FILE_NAMESPACE} "
-        f"gapprefix={' | '.join(job.asks)} gapfilterredir=nonredirects "
-        f"prop=revisions|imageinfo rvprop=content iiprop=sha1, "
-        f"{config.SEASON_PAGES_CHUNK} per request"
-    )
 
 
 # --- album categories -----------------------------------------------------------------------
@@ -279,14 +229,6 @@ def _albums_fetch(client: CargoClient, job: Job) -> Rows:
     return rows
 
 
-def _albums_query(job: Job) -> str:
-    return (
-        f"api.php action=query list=allcategories acprop=size, {config.CATEGORIES_CHUNK} per "
-        f"request; kept: titles that start with {config.STICKERS_PREFIX!r} or end with "
-        f"{config.PHOTOS_SUFFIX!r}"
-    )
-
-
 # --- current squads -------------------------------------------------------------------------
 
 
@@ -312,10 +254,6 @@ def _squads_fetch(client: CargoClient, job: Job) -> Rows:
     return rows
 
 
-def _squads_query(job: Job) -> str:
-    return f"api.php action=query prop=revisions rvprop=content titles={' | '.join(job.asks)}"
-
-
 # --- venue pages ----------------------------------------------------------------------------
 
 
@@ -332,13 +270,6 @@ def _venues_fetch(client: CargoClient, job: Job) -> Rows:
         for member in client.category_members(category)
     }
     return _pages_by_id(client, job, sorted(listed), "venue")
-
-
-def _venues_query(job: Job) -> str:
-    return (
-        f"api.php action=query list=categorymembers cmtitle={' | '.join(job.asks)}; then "
-        f"prop=revisions rvprop=content pageids, {config.SEASON_PAGES_CHUNK} per request"
-    )
 
 
 # --- library --------------------------------------------------------------------------------
@@ -363,34 +294,21 @@ def _library_fetch(client: CargoClient, job: Job) -> Rows:
     return _pages_by_id(client, job, page_ids, "library")
 
 
-def _library_query(job: Job) -> str:
-    return (
-        f"Cargo {config.LIBRARY_CARGO_TABLE}: the page IDs; api.php action=query "
-        f"prop=revisions rvprop=content pageids, {config.SEASON_PAGES_CHUNK} per request"
-    )
-
-
 SEASON_PAGES = Source(
     config.SEASON_PAGES_TABLE,
-    SEASON_PAGE_FIELDS,
     _season_pages_files,
     _season_pages_fetch,
-    _season_pages_query,
 )
-SONGS = Source(config.SONGS_TABLE, SEASON_PAGE_FIELDS, _songs_files, _songs_fetch, _songs_query)
+SONGS = Source(config.SONGS_TABLE, _songs_files, _songs_fetch)
 TITLE_GAMES = Source(
     config.TITLE_GAMES_TABLE,
-    CATEGORY_FIELDS,
     _title_games_files,
     _title_games_fetch,
-    _title_games_query,
 )
 SEASON_TABLES = Source(
     config.SEASON_TABLES_TABLE,
-    SEASON_PAGE_FIELDS,
     _season_tables_files,
     _season_tables_fetch,
-    _season_tables_query,
     shared=True,
     only="season-tables",
     only_help="the season tables' file (about 8 requests)",
@@ -398,30 +316,24 @@ SEASON_TABLES = Source(
 )
 ITEMS = Source(
     config.ITEMS_TABLE,
-    ITEM_FIELDS,
     _items_files,
     _items_fetch,
-    _items_query,
     shared=True,
     only="items",
     only_help="the four collectible item files (about 65)",
 )
 ALBUMS = Source(
     config.ALBUMS_TABLE,
-    ALBUM_FIELDS,
     _albums_files,
     _albums_fetch,
-    _albums_query,
     shared=True,
     only="albums",
     only_help="the album categories' file (about 41)",
 )
 CURRENT_SQUADS = Source(
     config.CURRENT_SQUADS_TABLE,
-    SEASON_PAGE_FIELDS,
     _squads_files,
     _squads_fetch,
-    _squads_query,
     shared=True,
     only="squads",
     only_help="the current squads' file (1 request)",
@@ -430,10 +342,8 @@ CURRENT_SQUADS = Source(
 
 VENUE_PAGES = Source(
     config.VENUE_PAGES_TABLE,
-    SEASON_PAGE_FIELDS,
     _venues_files,
     _venues_fetch,
-    _venues_query,
     shared=True,
     only="venues",
     only_help="the venue pages' file (about 11)",
@@ -441,10 +351,8 @@ VENUE_PAGES = Source(
 
 LIBRARY = Source(
     config.LIBRARY_TABLE,
-    SEASON_PAGE_FIELDS,
     _library_files,
     _library_fetch,
-    _library_query,
     shared=True,
     only="library",
     only_help="the library's file (3 requests)",

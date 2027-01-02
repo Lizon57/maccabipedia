@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addressesOf, HELD, nameOf, PICTURES } from "../pictures.fixtures";
+import { addressesOf, BY_HAND, nameOf, PICTURES } from "../pictures.fixtures";
 import { bannerSlides } from "./banner";
 import { row } from "./songs.fixtures";
 
@@ -44,7 +44,7 @@ describe("bannerSlides", () => {
     for (const slide of slides) {
       if (slide.photo === null) throw new Error("no photo");
       for (const address of addressesOf(slide.photo)) {
-        expect(HELD, address).toHaveProperty([nameOf(address)]);
+        expect(BY_HAND, address).toContain(nameOf(address));
       }
     }
   });

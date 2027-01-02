@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HELD, PICTURES } from "../pictures.fixtures";
+import { PICTURES } from "../pictures.fixtures";
 import { photoOf } from "./photos";
 import photos from "./photos.json";
 
@@ -24,13 +24,7 @@ describe("photoOf", () => {
   });
 });
 
-describe("the photo list and the storage", () => {
-  it("lists only photos the storage holds", () => {
-    for (const [, { file }] of entries) {
-      expect(HELD[`players/profiles/${file}`], file).toBeDefined();
-    }
-  });
-
+describe("the photo list", () => {
   it("keeps every listed ID over 700, so no sample player (IDs far below) gets a real face", () => {
     for (const [id] of entries) expect(Number(id)).toBeGreaterThan(700);
   });

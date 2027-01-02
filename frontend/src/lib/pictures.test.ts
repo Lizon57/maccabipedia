@@ -1,8 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
+import collectibles from "./collectibles/pictures.json";
+import covers from "./library/covers.json";
 import { bannerPicture, pictureUrl, profilePicture, squadPicture } from "./pictures";
 import { PICTURES } from "./pictures.fixtures";
 import { photoOf } from "./player/photos";
+import photos from "./player/photos.json";
 import { playersSlides } from "./players/banner";
+import squadPhotos from "./season/squad-photos.json";
 import { SONG_PICTURES, songPicture } from "./song/pictures";
 import { bannerSlides } from "./songs/banner";
 import { stillOf } from "./songs/stills";
@@ -69,5 +73,24 @@ describe("with no address of the pictures", () => {
     expect(playersSlides().map((slide) => slide.photo)).toEqual(Array(5).fill(null));
     expect(bannerSlides([]).map((slide) => slide.photo)).toEqual(Array(3).fill(null));
     expect(branchPhoto("football")).toBeNull();
+  });
+});
+
+describe("the picture lists", () => {
+  it("hold only the fields their reader knows, so none is added without one", () => {
+    // `wiki` has no reader: it is the record of the source.
+    const lists: [string, object, string[]][] = [
+      ["players", photos, ["file", "wiki", "sha1", "wide", "position"]],
+      ["squads", squadPhotos, ["file", "wiki", "sha1"]],
+      ["collectibles", collectibles, ["file", "width", "height"]],
+      ["library", covers, ["file", "width", "height"]],
+    ];
+    for (const [name, list, known] of lists) {
+      const keys = new Set(Object.values(list).flatMap((entry) => Object.keys(entry)));
+      expect(
+        [...keys].filter((key) => !known.includes(key)),
+        name,
+      ).toEqual([]);
+    }
   });
 });

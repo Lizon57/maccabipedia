@@ -99,7 +99,7 @@ for (const target of TARGETS) {
         await check(page, found, "320 at 20px", { sound: true });
         await undo();
         await resize(page, 390);
-        const axe = await axeViolations(page, target.axeSkip);
+        const axe = await axeViolations(page);
         if (axe.length > 0) found["axe at 390"] = axe;
         const late = [...new Set(errors().slice(seen))];
         if (late.length > 0) found.errors = late;
@@ -130,13 +130,13 @@ for (const target of TARGETS) {
           });
         }
         await resize(page, 1280);
-        const axe = await axeViolations(page, target.axeSkip);
+        const axe = await axeViolations(page);
         if (axe.length > 0) found["axe at 1280"] = axe;
         if (target.closes === true) {
           const bars = page.locator('[data-fold][aria-expanded="true"]');
           expect(await bars.count(), "bars to close").toBeGreaterThan(0);
           while ((await bars.count()) > 0) await bars.first().click();
-          const closed = await axeViolations(page, target.axeSkip);
+          const closed = await axeViolations(page);
           if (closed.length > 0) found["axe at 1280, every section closed"] = closed;
         }
         const late = [...new Set(errors().slice(seen))];

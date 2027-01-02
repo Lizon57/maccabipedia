@@ -52,9 +52,9 @@ The owner answers with numbers.
 
 ## 4. Close
 
-- **Picked:** a task with the next free ID, Open if there is room (12), else Parked; its facts in `docs/roadmap/T<nn>.md`.
+- **Picked:** a task with a new ID (`docs/roadmap.md`), Open if there is room (12), else Parked; its facts in `docs/roadmap/T<nn>.md`.
 - **Declined:** one line in `docs/roadmap/declined.md`.
 - **No answer yet:** nothing is written; the ideas stay in the review's page.
 - The review's page, `docs/reviews/wide/<n>-<subject>.md` (not in git), one page: date, numbers, ideas, answers; a new round goes on top, the old one shrinks to its numbers and answers.
-- The `Wide review` line of `docs/roadmap.md`: the subjects done this round, the date, the next one, and the count back to 0 (a review run by hand too).
+- The `Wide review` line of `docs/roadmap.md`: the subjects done this round, the next one, and the task whose commit it follows (a review run by hand too).
 - **Commit:** these lines go with the next task's commit (`task-finish` lets them in), or alone when the owner says push.

@@ -1,27 +1,24 @@
 import { describe, expect, it } from "vitest";
-import type { SeasonRef } from "./api/types";
-import {
-  type Branch,
-  boardOf,
-  buildMenu,
-  type LatestSeasons,
-  type MenuModel,
-  sectionForPath,
-  wayOnLinks,
-} from "./nav";
+import { type Branch, boardOf, buildMenu, type MenuModel, sectionForPath, wayOnLinks } from "./nav";
+import { pageSetOf } from "./page-exists";
 import { SPORTS } from "./params";
 import { links } from "./routes";
 
-function season(label: string, id: number): SeasonRef {
-  return { id, label, slug: label.replace("/", "-"), start_year: Number(label.slice(0, 4)) };
-}
-
-const EMPTY: LatestSeasons = { football: [], basketball: [], volleyball: [] };
-const LATEST: LatestSeasons = {
-  football: [season("2021/22", 3), season("1993/94", 2), season("1976/77", 1)],
-  basketball: [season("2025/26", 6)],
-  volleyball: [],
-};
+const none = { games: [], opponents: [], venues: [], competitions: [] };
+const PAGES = pageSetOf(
+  {
+    sports: [
+      { ...none, sport: "football", seasons: ["1976-77", "2021-22", "1993-94"] },
+      { ...none, sport: "basketball", seasons: ["2025-26"] },
+      { ...none, sport: "volleyball", seasons: [] },
+    ],
+    players: [],
+    coaches: [],
+    songs: [],
+    library: [],
+  },
+  "v1",
+);
 
 const items = (menu: MenuModel) => [...menu.beforeSymbol, ...menu.afterSymbol];
 const panels = (menu: MenuModel) =>
@@ -353,7 +350,7 @@ describe("sectionForPath", () => {
 
 describe("wayOnLinks (the 404)", () => {
   it("has the portals, then each branch's newest season", () => {
-    const rows = wayOnLinks(LATEST).map((row) => row.map((link) => [link.label, link.href]));
+    const rows = wayOnLinks(PAGES).map((row) => row.map((link) => [link.label, link.href]));
     expect(rows).toEqual([
       [
         ["עונות", "/seasons"],
@@ -373,8 +370,8 @@ describe("wayOnLinks (the 404)", () => {
       ],
     ]);
   });
-  it("has the portals alone when the seasons could not be had", () => {
-    const rows = wayOnLinks(EMPTY).map((row) => row.map((link) => link.href));
+  it("has the portals alone while the list of pages is not known", () => {
+    const rows = wayOnLinks(null).map((row) => row.map((link) => link.href));
     expect(rows).toEqual([
       [
         "/seasons",

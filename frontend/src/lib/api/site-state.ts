@@ -12,7 +12,7 @@ export const FRESH_MS = 1000;
 /** A check that ran out of time is believed this long, so a hung API costs one wait per 5 s
  * and not one per view. */
 export const HUNG_MS = 5000;
-/** The list of pages is asked again this often (the age of a kept answer, `kept.ts`). */
+/** The list of pages is asked again this often, on the same data too. */
 export const PAGES_MAX_AGE_MS = 10 * 60 * 1000;
 
 type State = {
@@ -92,7 +92,7 @@ export async function knownPages(health: ApiHealth): Promise<PageSet | null> {
   const { version } = health;
   if (health.state !== "ok" || version === null) return memory.pages?.set ?? null;
   const held = memory.pages;
-  // The list is of the data version and, like a kept answer, ages out: a rule fixed in the API's
+  // The list is of the data version and ages out: a rule fixed in the API's
   // code on the same data (who has a player page) shows. In development, as long as health.
   const maxAge = process.env.NODE_ENV === "development" ? FRESH_MS : PAGES_MAX_AGE_MS;
   if (held?.set.version === version && Date.now() - held.at < maxAge) return held.set;

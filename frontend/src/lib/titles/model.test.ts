@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PlayerTitles, Sport, TitlesPage } from "@/lib/api/types";
-import { addressesOf, HELD, nameOf, PICTURES } from "../pictures.fixtures";
+import { addressesOf, BY_HAND, nameOf, PICTURES } from "../pictures.fixtures";
 import {
   bannerSlides,
   cabinetModel,
@@ -40,7 +40,7 @@ describe("bannerSlides", () => {
     for (const slide of bannerSlides(titlesPage())) {
       if (slide.photo === null) throw new Error("no photo");
       for (const address of addressesOf(slide.photo)) {
-        expect(HELD, address).toHaveProperty([nameOf(address)]);
+        expect(BY_HAND, address).toContain(nameOf(address));
       }
     }
   });

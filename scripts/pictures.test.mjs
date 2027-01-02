@@ -95,30 +95,29 @@ describe("upload", () => {
 
   it("without --send shows what is missing, and sends and writes nothing", async () => {
     const sent = bucket({ "a/one.jpg": "first" });
-    const heldFile = path.join(root, "not-written.json");
-    await upload({ folder: folder(files), send: false, heldFile });
+    await upload({ folder: folder(files), send: false });
     expect(sent).toEqual([]);
     expect(console.log).toHaveBeenCalledWith("missing two.webp (6 bytes)");
-    expect(() => readFileSync(heldFile)).toThrow();
   });
 
-  it("sends what is missing, once, and lists what the bucket then holds", async () => {
+  it("sends what is missing, once", async () => {
     const sent = bucket({ "old.png": "gone here" });
     const dir = folder(files);
-    const heldFile = path.join(root, "held.json");
-    await upload({ folder: dir, send: true, heldFile });
+    await upload({ folder: dir, send: true });
     expect(sent).toEqual([
       { name: "a/one.jpg", type: "image/jpeg", once: "*", sha1: sha1("first") },
       { name: "two.webp", type: "image/webp", once: "*", sha1: sha1("second") },
     ]);
-    expect(console.log).toHaveBeenCalledWith("only in the bucket: old.png");
-    expect(JSON.parse(readFileSync(heldFile, "utf8"))).toEqual({
-      "a/one.jpg": 5,
-      "old.png": 9,
-      "two.webp": 6,
-    });
-    await upload({ folder: dir, send: true, heldFile });
+    await upload({ folder: dir, send: true });
     expect(sent).toHaveLength(2);
+  });
+
+  it("says which of the names it sends no list holds", async () => {
+    bucket({});
+    const listed = "tickets/banner/collage.webp";
+    await upload({ folder: folder({ [listed]: "a", "new.webp": "b" }), send: false });
+    const said = console.log.mock.calls.flat().filter((line) => line.startsWith("in no list"));
+    expect(said).toEqual(["in no list, add to pictures-by-hand.json: new.webp"]);
   });
 
   it("refuses a name the bucket holds with other bytes, and sends nothing", async () => {
@@ -170,6 +169,15 @@ describe("get", () => {
     await get({ folder: dir });
     expect(readFileSync(path.join(dir, "a", "one.jpg"), "utf8")).toBe("mine");
     expect(readFileSync(path.join(dir, "two.webp"), "utf8")).toBe("second");
+  });
+
+  it("fetches only the names under a prefix", async () => {
+    bucket({ "a/one.jpg": "first", "two.webp": "second" });
+    const dir = folder({});
+    await get({ folder: dir, prefix: "a/" });
+    expect(readFileSync(path.join(dir, "a", "one.jpg"), "utf8")).toBe("first");
+    expect(() => readFileSync(path.join(dir, "two.webp"))).toThrow();
+    expect(console.log).toHaveBeenLastCalledWith("1 in the bucket under a/, 1 fetched");
   });
 });
 

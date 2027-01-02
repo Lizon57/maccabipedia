@@ -5,10 +5,8 @@ import { BUILD_FOLDER_ENV, SAMPLE_FOLDER_ENV, SITES } from "../scripts/build-fol
 // that `pnpm dev --sample` keeps up, or `pnpm dev --sample --then e2e` serves (the dev loop then names
 // its web server and its folders in the environment).
 //
-// The gate (T157) runs only the files it names in `E2E_FILES`, those that changed or did not pass,
-// and reads what passed in `E2E_REPORT`.
+// The gate (T157) runs only the files it names in `E2E_FILES`.
 const files = process.env.E2E_FILES?.split(" ").map((name) => `**/${name}`);
-const report = process.env.E2E_REPORT;
 // Set for the tests too: their own look-ups ask the same server.
 process.env.WEB_URL ??= `http://localhost:${SITES.sample.web}`;
 process.env[BUILD_FOLDER_ENV] ??= SITES.sample.folder;
@@ -29,11 +27,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   timeout: 60_000,
   expect: { timeout: 10_000 },
-  reporter: [
-    ["list"],
-    ...(process.env.CI ? [["html", { open: "never" }] as const] : []),
-    ...(report ? [["json", { outputFile: report }] as const] : []),
-  ],
+  reporter: [["list"], ...(process.env.CI ? [["html", { open: "never" }] as const] : [])],
   use: {
     baseURL: process.env.WEB_URL,
     channel: "chrome",

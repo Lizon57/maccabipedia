@@ -1,5 +1,5 @@
 // Squad photos (T141): the wiki's `תמונה קבוצתית` files, one per season of a sport. The list is
-// `lib/season/squad-photos.json`, `<sport>-<season>` to `{ file, wiki, sha1, wide }`.
+// `lib/season/squad-photos.json`, `<sport>-<season>` to `{ file, wiki, sha1 }`.
 import { readdirSync } from "node:fs";
 import path from "node:path";
 import { unusable } from "./profiles.mjs";
@@ -96,8 +96,7 @@ export function planSquads(files, { ours, list, choices, held }) {
 }
 
 export function squadEntry(item, file) {
-  const wide = item.info.width > item.info.height;
-  return { file, wiki: item.wiki, sha1: item.info.sha1, wide };
+  return { file, wiki: item.wiki, sha1: item.info.sha1 };
 }
 
 const squad = (i) => `  ${i.base}  <- ${i.wiki}  ${i.info.width}x${i.info.height}`;

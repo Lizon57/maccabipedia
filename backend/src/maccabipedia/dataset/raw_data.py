@@ -10,6 +10,11 @@ from maccabipedia.cargo import sources
 from maccabipedia.dataset.refusals import Refusal
 from maccabipedia.dataset.tables.common import RawFile, Row, page_id_of, unescape_row
 from maccabipedia.domain.enums import Sport
+from maccabipedia.static_files import CheckError
+
+# What the raw manifest holds: a field nobody reads is refused.
+_MANIFEST_KEYS = {"exported_at", "files"}
+_ENTRY_KEYS = {"path", "table", "sport", "season", "rows", "sha256"}
 
 
 def _sha256(data: bytes) -> str:
@@ -21,7 +26,6 @@ class RawData:
     """Everything the raw manifest lists, read once."""
 
     files: list[RawFile]  # the files that belong to a sport
-    manifest_sha: str
     dropped: set[int]  # the `_pageID` of every row left out
     shared: dict[str, dict[str, list[Row]]]  # the shared sources: table -> file stem -> rows
 
@@ -37,13 +41,17 @@ def read_raw(data_dir: Path, refusals: list[Refusal]) -> RawData:
     A problem is appended to ``refusals`` (stage ``read``): a file with a wrong hash or count is
     still read, a row whose strings cannot be decoded is left out. A table that no sport and no
     source describes is refused, and so is a file of ``sources.SOURCES`` the manifest does not
-    list. The rows of the shared sources (the sports together: season tables T78, items T57,
-    albums T51) are kept apart, so ``RawFile.sport`` is always a sport.
+    list, and a games file without its players file. A manifest with an unknown field raises
+    ``CheckError``. The rows of the shared sources (the sports together: season tables T78,
+    items T57, albums T51) are kept apart, so ``RawFile.sport`` is always a sport.
     """
     cargo = data_dir / "raw" / "cargo"
-    manifest_bytes = (cargo / "manifest.json").read_bytes()
-    manifest = json.loads(manifest_bytes)
-    raw = RawData([], _sha256(manifest_bytes), set(), {})
+    manifest = json.loads((cargo / "manifest.json").read_bytes())
+    unknown = manifest.keys() - _MANIFEST_KEYS
+    unknown |= {key for entry in manifest["files"] for key in entry.keys() - _ENTRY_KEYS}
+    if unknown:
+        raise CheckError([f"the raw manifest has unknown fields: {sorted(unknown)}"])
+    raw = RawData([], set(), {})
     known, shared = _known_tables(), sources.shared_tables()
 
     def refuse(table: str, page_id: int | None, page_name: str, value: str) -> None:
@@ -96,4 +104,10 @@ def read_raw(data_dir: Path, refusals: list[Refusal]) -> RawData:
             refuse(table, None, "", f"the raw manifest has no file {path}")
         elif listed[path] != table:
             refuse(table, None, "", f"{path}: listed as table {listed[path]!r}, not {table!r}")
+    players_dirs = {sport.games_dir: sport.players_dir for sport in cargo_config.SPORTS}
+    for path, table in listed.items():
+        folder, _, name = path.rpartition("/")
+        if folder in players_dirs and (players := f"{players_dirs[folder]}/{name}") not in listed:
+            why = f"{path}: its players file {players} is not listed (export again)"
+            refuse(table, None, "", why)
     return raw

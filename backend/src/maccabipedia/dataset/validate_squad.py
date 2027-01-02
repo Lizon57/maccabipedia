@@ -42,23 +42,23 @@ def check(
     sport: Sport,
     load: Loader,
     people: Sequence[Person],
+    opponents: Collection[int],
     season_by_id: Mapping[int, Season],
     lineup_people: Mapping[str, Collection[int]],
     problems: list[str],
 ) -> None:
     """Validate the sport's squad tables.
 
-    ``lineup_people``: season file stem (``1976-77``) -> the IDs of the Maccabi people in that
-    season's lineups.
+    ``opponents``: the IDs on an opponent's side. ``lineup_people``: season file stem
+    (``1976-77``) -> the IDs of the Maccabi people in that season's lineups.
     """
-    person_by_id = {person.id: person for person in people}
+    person_ids = {person.id for person in people}
 
     def person_ok(where: str, person_id: int) -> None:
-        person = person_by_id.get(person_id)
-        if person is None:
+        if person_id not in person_ids:
             problems.append(f"{where}: person {person_id} does not exist")
-        elif person.is_stub:
-            problems.append(f"{where}: person {person_id} is an opponent's stub")
+        elif person_id in opponents:
+            problems.append(f"{where}: person {person_id} is an opponent's")
 
     profiles = load(PROFILES, sport)
     allowed = set(POSITION_OF_CODE[sport].values())

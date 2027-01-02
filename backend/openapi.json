@@ -45,24 +45,6 @@
         }
       }
     },
-    "/api/menu": {
-      "get": {
-        "summary": "Get Menu",
-        "operationId": "get_menu",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Menu"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/titles": {
       "get": {
         "summary": "Get Titles",
@@ -5458,47 +5440,6 @@
         "title": "MemoryGames",
         "description": "The games worth remembering; each is null when the view has none."
       },
-      "Menu": {
-        "properties": {
-          "sports": {
-            "items": {
-              "$ref": "#/components/schemas/MenuSport"
-            },
-            "type": "array",
-            "title": "Sports",
-            "description": "Every sport, in the order of `/api/sports`."
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "sports"
-        ],
-        "title": "Menu",
-        "description": "Each sport's newest seasons, which the 404 page links: one small answer, not three lists."
-      },
-      "MenuSport": {
-        "properties": {
-          "sport": {
-            "$ref": "#/components/schemas/Sport"
-          },
-          "seasons": {
-            "items": {
-              "$ref": "#/components/schemas/SeasonRef"
-            },
-            "type": "array",
-            "title": "Seasons",
-            "description": "The 4 newest seasons, newest first."
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "sport",
-          "seasons"
-        ],
-        "title": "MenuSport"
-      },
       "MomentEvent": {
         "properties": {
           "kind": {
@@ -8591,22 +8532,12 @@
         "properties": {
           "sport": {
             "$ref": "#/components/schemas/Sport"
-          },
-          "season_count": {
-            "type": "integer",
-            "title": "Season Count"
-          },
-          "game_count": {
-            "type": "integer",
-            "title": "Game Count"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "sport",
-          "season_count",
-          "game_count"
+          "sport"
         ],
         "title": "SportSummary"
       },

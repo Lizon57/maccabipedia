@@ -1,4 +1,9 @@
+import { readdirSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { ALL } from "../../e2e/targets";
+import { PAGES } from "../../scripts/page-limits.mjs";
+import { CAP_KB } from "../../scripts/page-weight.mjs";
 import {
   BUILT,
   competitionHref,
@@ -94,35 +99,70 @@ describe("paths", () => {
   });
 });
 
+/** An address of each kind. */
+const LINK: Record<PageKind, string | null> = {
+  home: links.home(),
+  game: links.game("football", 1),
+  season: links.season("football", "1976-77"),
+  gamesSearch: links.gamesSearch(),
+  opponent: links.opponent("football", 1),
+  opponents: links.opponents(),
+  venue: links.venue("football", 1),
+  venues: links.venues(),
+  competitions: links.competitions(),
+  sportsSeasons: links.sportsSeasons(),
+  sport: links.sport("football"),
+  competition: links.competition("football", 1),
+  coach: links.coach(1),
+  player: links.player(1),
+  players: links.players(),
+  song: links.song(1),
+  songs: links.songs(),
+  tickets: links.tickets(),
+  posters: links.posters(),
+  library: links.library(),
+  libraryItem: links.libraryItem(1),
+  titles: links.titles(),
+  cabinet: links.cabinet("football"),
+};
+
+// The checks read one list of pages, `e2e/targets.ts`; the limits are numbers and stand beside it.
+// What keeps them whole is the route folders.
+describe("the page folders of src/app", () => {
+  const app = path.join(import.meta.dirname, "..", "app");
+  const folders = readdirSync(app, { recursive: true, encoding: "utf8" })
+    .map((file) => file.replaceAll("\\", "/"))
+    .filter((file) => file.endsWith("page.tsx") && file !== "unavailable/page.tsx")
+    .map((file) => `/${file.replace(/\/?page\.tsx$/, "").replace(/\/?\(\w+\)/, "")}`);
+  /** The folders that answer an address: its own, not one with a blank in place of its word. */
+  const folderOf = (address: string) => {
+    const { pathname } = new URL(address, "http://x");
+    const fits = (folder: string) =>
+      new RegExp(`^${folder.replace(/\[\w+\]/g, "[^/]+")}$`).test(pathname);
+    return folders.filter(fits).sort((a, b) => a.split("[").length - b.split("[").length)[0];
+  };
+  const built = (Object.keys(BUILT) as PageKind[]).filter((kind) => BUILT[kind]).sort();
+
+  it("are the built pages of the table", () => {
+    expect(built.map((kind) => folderOf(LINK[kind] ?? "")).sort()).toEqual([...folders].sort());
+  });
+
+  it("are each opened by the browser tests, with a cap on its weight", () => {
+    expect([...new Set(ALL.map((target) => target.page))].sort()).toEqual(built);
+    expect(Object.keys(CAP_KB).sort()).toEqual(["everyPage", ...built].sort());
+  });
+
+  it("are each in the speed check", () => {
+    expect([...new Set(PAGES.map((page) => folderOf(page.path)))].sort()).toEqual(
+      [...folders].sort(),
+    );
+  });
+});
+
 describe("links", () => {
   it("is null exactly when the page is not built", () => {
-    const calls: Record<PageKind, string | null> = {
-      home: links.home(),
-      game: links.game("football", 1),
-      season: links.season("football", "1976-77"),
-      gamesSearch: links.gamesSearch(),
-      opponent: links.opponent("football", 1),
-      opponents: links.opponents(),
-      venue: links.venue("football", 1),
-      venues: links.venues(),
-      competitions: links.competitions(),
-      sportsSeasons: links.sportsSeasons(),
-      sport: links.sport("football"),
-      competition: links.competition("football", 1),
-      coach: links.coach(1),
-      player: links.player(1),
-      players: links.players(),
-      song: links.song(1),
-      songs: links.songs(),
-      tickets: links.tickets(),
-      posters: links.posters(),
-      library: links.library(),
-      libraryItem: links.libraryItem(1),
-      titles: links.titles(),
-      cabinet: links.cabinet("football"),
-    };
     for (const kind of Object.keys(BUILT) as PageKind[]) {
-      expect(calls[kind] === null, kind).toBe(!BUILT[kind]);
+      expect(LINK[kind] === null, kind).toBe(!BUILT[kind]);
     }
   });
 

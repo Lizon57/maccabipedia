@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { listedNames } from "./pictures.mjs";
 import worker from "./pictures-worker.mjs";
 
 export const samplePicturesUrl = (webPort) => `http://127.0.0.1:${Number(webPort) + 90}`;
@@ -33,14 +34,11 @@ function sha1s() {
   ]);
 }
 
-/** The real Worker (T53) on a local port: its bucket has the names we hold, and a resize gives the
+/** The real Worker (T53) on a local port: its bucket has the names of our lists, and a resize gives the
  * picture back. */
 export async function servePictures(address) {
   // Read at each request: the server outlives a photo sync, which writes these lists.
-  const bucket = () => ({
-    held: new Set(Object.keys(readLib("pictures-held.json"))),
-    stored: sha1s(),
-  });
+  const bucket = () => ({ held: listedNames(), stored: sha1s() });
   const env = {
     BUCKET: {
       get: async (name) => {

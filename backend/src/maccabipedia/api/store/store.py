@@ -49,7 +49,7 @@ from maccabipedia.api.schemas.search import (
     SearchQuery,
 )
 from maccabipedia.api.schemas.season import SeasonGames, SeasonSummary
-from maccabipedia.api.schemas.site import Menu, PageList, SportSummary
+from maccabipedia.api.schemas.site import PageList, SportSummary
 from maccabipedia.api.schemas.song import SongList, SongPage
 from maccabipedia.api.schemas.tickets import TicketList
 from maccabipedia.api.schemas.titles import TitlesPage
@@ -72,9 +72,6 @@ class Store:
 
     def sports(self) -> list[SportSummary]:
         return site.build_sports(self._all_sports())
-
-    def menu(self) -> Menu:
-        return site.build_menu(self._all_sports())
 
     def titles(self) -> TitlesPage:
         return titles.build_titles(self._all_sports())

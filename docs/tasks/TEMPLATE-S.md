@@ -1,7 +1,7 @@
 # T<nn> — <title>
 
-Owner: product | tech · Effort: S · Status: in progress
-<!-- in progress → documented. About 15 lines; it grows past 25: it is an M. -->
+Owner: product | tech · Effort: S
+<!-- About 15 lines; it grows past 25: it is an M. -->
 
 **Goal:** what changes, for whom, in one or two sentences.
 
@@ -9,7 +9,7 @@ Owner: product | tech · Effort: S · Status: in progress
 
 **Traps:** one line each.
 
-**Done when** (each box names its proof: a test or a picture):
-- [ ] …
+**Done when** (each line names its proof: a test or a picture):
+- …
 
-**Log:** date, what the owner said · **What slowed us:** one line.
+**Log:** what the owner said, what was noted and not fixed.

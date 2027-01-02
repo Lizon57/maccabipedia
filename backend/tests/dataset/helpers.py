@@ -71,8 +71,6 @@ def _write_raw_file(
             "table": table,
             "sport": sport,
             "season": season,
-            "fields": [],
-            "query": "fixture",
             "rows": len(rows),
             "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
         }

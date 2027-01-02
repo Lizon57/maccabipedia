@@ -23,7 +23,7 @@ from maccabipedia.api.parts import collectibles
 from maccabipedia.api.parts.assemble import RESULT_NAMES
 from maccabipedia.api.parts.facts import Refs, SportFacts
 from maccabipedia.api.parts.links import Links
-from maccabipedia.api.parts.name_index import NameIndex, build_name_index
+from maccabipedia.api.parts.name_index import build_name_index
 from maccabipedia.api.schemas.common import Collectibles, ResultName
 from maccabipedia.api.schemas.game import GameItem
 from maccabipedia.api.store.records import Records, SportRecords
@@ -222,7 +222,7 @@ class ReadModel:
             for sport in Sport
         }
         songs = {sport: records.sports[sport].songs for sport in Sport}
-        self._names = build_name_index([data.facts for data in self._data.values()], songs)
+        names = build_name_index([data.facts for data in self._data.values()])
         games = {sport: data.facts.games for sport, data in self._data.items()}
         scores = {
             (sport, game.id): (shown, _result(game))
@@ -230,7 +230,7 @@ class ReadModel:
             for game in rows
             if (shown := rules.shown_score(game, sport)) is not None
         }
-        links = Links(songs, games, self._names)
+        links = Links(songs, games, names)
         self._songs = SongIndex(songs, links, scores)
         self._library = LibraryIndex(
             {sport: records.sports[sport].library for sport in Sport},
@@ -368,6 +368,3 @@ class ReadModel:
 
     def song_index(self) -> SongIndex:
         return self._songs
-
-    def name_index(self) -> NameIndex:
-        return self._names

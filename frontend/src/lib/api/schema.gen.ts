@@ -36,23 +36,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/menu": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Menu */
-        get: operations["get_menu"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/titles": {
         parameters: {
             query?: never;
@@ -1930,26 +1913,6 @@ export interface components {
             first: components["schemas"]["GameSummary"];
             last: components["schemas"]["GameSummary"];
         };
-        /**
-         * Menu
-         * @description Each sport's newest seasons, which the 404 page links: one small answer, not three lists.
-         */
-        Menu: {
-            /**
-             * Sports
-             * @description Every sport, in the order of `/api/sports`.
-             */
-            sports: components["schemas"]["MenuSport"][];
-        };
-        /** MenuSport */
-        MenuSport: {
-            sport: components["schemas"]["Sport"];
-            /**
-             * Seasons
-             * @description The 4 newest seasons, newest first.
-             */
-            seasons: components["schemas"]["SeasonRef"][];
-        };
         /** MomentEvent */
         MomentEvent: {
             /**
@@ -3245,10 +3208,6 @@ export interface components {
         /** SportSummary */
         SportSummary: {
             sport: components["schemas"]["Sport"];
-            /** Season Count */
-            season_count: number;
-            /** Game Count */
-            game_count: number;
         };
         /** SportTitles */
         SportTitles: {
@@ -3909,26 +3868,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SportSummary"][];
-                };
-            };
-        };
-    };
-    get_menu: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Menu"];
                 };
             };
         };
@@ -4998,4 +4937,4 @@ export interface operations {
 }
 
 // SHA-256 of backend/openapi.json: the proxy compares it with `/api/health`.
-export const OPENAPI_SHA256 = "effb951808e725bb31a47cc68b5d299dd1550babca0fab8b816eb6b5ba9db0c4";
+export const OPENAPI_SHA256 = "cc10ad9b73a3331c2bba19978c7173342e927e7a330ee317df670543e94da470";

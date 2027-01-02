@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { API_BASE_URL } from "./base-url";
-import { ApiError, getGame, getMenu, getPlayer, getSeasonGames, getTitles } from "./client";
+import { ApiError, getGame, getPlayer, getSeasonGames, getTitles } from "./client";
 
 function stubFetch(response: Response | Error) {
   const fn = vi.fn(async () => {
@@ -107,25 +107,8 @@ describe("getPlayer", () => {
   });
 });
 
-describe("getMenu", () => {
-  it("calls the menu URL", async () => {
-    const fetchMock = stubFetch(json({ sports: [] }));
-    await expect(getMenu()).resolves.toEqual({ sports: [] });
-    expect(fetchMock).toHaveBeenCalledWith(
-      `${API_BASE_URL}/api/menu`,
-      expect.objectContaining({ cache: "no-store" }),
-    );
-  });
-  it("throws ApiError on a 404 (the API always has a menu) and on a 500", async () => {
-    stubFetch(json({ detail: "x" }, 404));
-    await expect(getMenu()).rejects.toBeInstanceOf(ApiError);
-    stubFetch(new Response("boom", { status: 500, headers: { "content-type": "text/plain" } }));
-    await expect(getMenu()).rejects.toMatchObject({ status: 500 });
-  });
-});
-
 describe("getTitles", () => {
-  it("calls the titles URL and throws ApiError on a 404", async () => {
+  it("calls the titles URL and throws ApiError on a 404 (the API always has them) and on a 500", async () => {
     const fetchMock = stubFetch(json({ sports: [], latest: [] }));
     await expect(getTitles()).resolves.toEqual({ sports: [], latest: [] });
     expect(fetchMock).toHaveBeenCalledWith(
@@ -134,6 +117,8 @@ describe("getTitles", () => {
     );
     stubFetch(json({ detail: "x" }, 404));
     await expect(getTitles()).rejects.toBeInstanceOf(ApiError);
+    stubFetch(new Response("boom", { status: 500, headers: { "content-type": "text/plain" } }));
+    await expect(getTitles()).rejects.toMatchObject({ status: 500 });
   });
 });
 
@@ -150,7 +135,7 @@ describe("the timeout", () => {
   it("gives every call a 5 s signal", async () => {
     const { spy } = controlledTimeout();
     const fetchMock = stubFetch(json([]));
-    await getMenu();
+    await getTitles();
     expect(spy).toHaveBeenCalledWith(5000);
     expect(fetchMock).toHaveBeenCalledWith(
       expect.any(String),
@@ -194,7 +179,7 @@ describe("the timeout", () => {
         }),
     );
     stubFetch(response);
-    const pending = getMenu().catch((e) => e);
+    const pending = getTitles().catch((e) => e);
     fire();
     const error = await pending;
     expect(error).toBeInstanceOf(ApiError);

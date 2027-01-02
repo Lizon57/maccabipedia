@@ -21,10 +21,10 @@ from tests.api.facts import facts_of
 from tests.dataset.helpers import make_game
 
 PEOPLE = {
-    1: Person(id=1, name="דני כהן", is_stub=False, stub_sport=None),
-    2: Person(id=2, name="לא-ידוע-האקן", is_stub=True, stub_sport=Sport.FOOTBALL),
-    3: Person(id=3, name="רון בר", is_stub=True, stub_sport=Sport.FOOTBALL),
-    4: Person(id=4, name="מאמן מכבי", is_stub=False, stub_sport=None),
+    1: Person(id=1, name="דני כהן"),
+    2: Person(id=2, name="לא-ידוע-האקן"),
+    3: Person(id=3, name="רון בר"),
+    4: Person(id=4, name="מאמן מכבי"),
 }
 
 

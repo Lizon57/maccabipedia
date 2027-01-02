@@ -9,7 +9,6 @@ from maccabipedia.api.parts.name_index import Entry, NameIndex
 from maccabipedia.domain.enums import SongKind, Sport
 from maccabipedia.domain.models import Person, Song
 from maccabipedia.static_files import read_rows
-from maccabipedia.text.names import match_key
 
 F, B = Sport.FOOTBALL, Sport.BASKETBALL
 
@@ -32,7 +31,7 @@ def song(base: Song, song_id: int, page: int, name: str, title: str, kind: SongK
 
 
 def person(person_id: int, name: str) -> Person:
-    return Person(id=person_id, name=name, is_stub=False, stub_sport=None)
+    return Person(id=person_id, name=name)
 
 
 def index(
@@ -40,10 +39,7 @@ def index(
 ) -> SongIndex:
     """``people``: the football players with a page."""
     rows = {F: songs, B: basketball or [], Sport.VOLLEYBALL: []}
-    names = NameIndex(
-        Entry("player", (F,), one.id, None, one.name, frozenset({match_key(one.name)}), one.name)
-        for one in people
-    )
+    names = NameIndex(Entry("player", (F,), one.id, None, one.name) for one in people)
     return SongIndex(rows, Links(rows, {}, names), {})
 
 

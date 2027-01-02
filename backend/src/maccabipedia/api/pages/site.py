@@ -1,7 +1,7 @@
-"""The site-wide answers (T41): the sports, a sport's seasons, the menu and the list of pages.
+"""The site-wide answers (T41): the sports, a sport's seasons and the list of pages.
 
-Pure (D65): it takes one `SportFacts` per sport. How many seasons the menu shows is decided here,
-what counts in a record in `assemble.py`.
+Pure (D65): it takes one `SportFacts` per sport. What counts in a record is decided in
+`assemble.py`.
 """
 
 from collections import defaultdict
@@ -10,35 +10,14 @@ from collections.abc import Iterable, Sequence
 from maccabipedia.api.parts import assemble
 from maccabipedia.api.parts.facts import SportFacts
 from maccabipedia.api.schemas.season import SeasonSummary, SeasonTitle
-from maccabipedia.api.schemas.site import Menu, MenuSport, PageList, SportPages, SportSummary
+from maccabipedia.api.schemas.site import PageList, SportPages, SportSummary
 from maccabipedia.domain import shelf, titles
 from maccabipedia.domain.models import Achievement, Game, Season
 from maccabipedia.domain.season_slug import season_slug
 
-MENU_SEASONS = 4  # the newest seasons the menu lists per sport
-
 
 def build_sports(sports: Sequence[SportFacts]) -> list[SportSummary]:
-    return [
-        SportSummary(
-            sport=sport.sport,
-            season_count=len(sport.seasons),
-            game_count=len(sport.games),
-        )
-        for sport in sports
-    ]
-
-
-def build_menu(sports: Sequence[SportFacts]) -> Menu:
-    return Menu(
-        sports=[
-            MenuSport(
-                sport=sport.sport,
-                seasons=[assemble.season_ref(s) for s in reversed(sport.seasons[-MENU_SEASONS:])],
-            )
-            for sport in sports
-        ]
-    )
+    return [SportSummary(sport=sport.sport) for sport in sports]
 
 
 def build_pages(

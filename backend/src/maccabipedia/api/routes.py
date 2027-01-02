@@ -39,7 +39,7 @@ from maccabipedia.api.schemas.search import (
     StageName,
 )
 from maccabipedia.api.schemas.season import SeasonGames, SeasonSummary
-from maccabipedia.api.schemas.site import ErrorResponse, Health, Menu, PageList, SportSummary
+from maccabipedia.api.schemas.site import ErrorResponse, Health, PageList, SportSummary
 from maccabipedia.api.schemas.song import SongList, SongPage
 from maccabipedia.api.schemas.tickets import TicketList
 from maccabipedia.api.schemas.titles import TitlesPage
@@ -99,11 +99,6 @@ def health(request: Request, store: StoreDep) -> Health:
 @router.get("/sports", response_model=list[SportSummary])
 def list_sports(store: StoreDep) -> list[SportSummary]:
     return store.sports()
-
-
-@router.get("/menu", response_model=Menu)
-def get_menu(store: StoreDep) -> Menu:
-    return store.menu()
 
 
 @router.get("/titles", response_model=TitlesPage)

@@ -1,10 +1,10 @@
-"""Response models of the site-wide answers: health, errors, the sports, the menu, the page list."""
+"""Response models of the site-wide answers: health, errors, the sports, the page list."""
 
 from typing import Literal
 
 from pydantic import Field
 
-from maccabipedia.api.schemas.common import Model, SeasonRef
+from maccabipedia.api.schemas.common import Model
 from maccabipedia.domain.enums import Sport
 
 
@@ -20,19 +20,6 @@ class ErrorResponse(Model):
 
 class SportSummary(Model):
     sport: Sport
-    season_count: int
-    game_count: int
-
-
-class MenuSport(Model):
-    sport: Sport
-    seasons: list[SeasonRef] = Field(description="The 4 newest seasons, newest first.")
-
-
-class Menu(Model):
-    """Each sport's newest seasons, which the 404 page links: one small answer, not three lists."""
-
-    sports: list[MenuSport] = Field(description="Every sport, in the order of `/api/sports`.")
 
 
 class SportPages(Model):

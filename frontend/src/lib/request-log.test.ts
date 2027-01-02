@@ -83,7 +83,7 @@ describe("a reader's own ID", () => {
   });
 
   it("stays for the API's rewrite and for the gate's own try", () => {
-    expect(sent("/api/menu", {})["x-request-id"]).toBe("reader-id");
+    expect(sent("/api/titles", {})["x-request-id"]).toBe("reader-id");
     expect(sent("/", { [PROBE_HEADER]: probeToken() })["x-request-id"]).toBe("reader-id");
     expect(sent("/", { [PROBE_HEADER]: "guess" })["x-request-id"]).toBeUndefined();
   });
@@ -132,11 +132,11 @@ describe("error line", () => {
         name: "ApiError",
         url: `http://127.0.0.1:8000${path}?q=qrymark`,
       });
-    logRequestError(failing("/api/menu"), request);
+    logRequestError(failing("/api/titles"), request);
     logRequestError(failing("/api/songs"), request);
     logRequestError(failing("/api/songs"), request);
     expect(lines.map((line) => line.message)).toEqual([
-      "API returned 500 /api/menu",
+      "API returned 500 /api/titles",
       "API returned 500 /api/songs",
     ]);
     expect(JSON.stringify(lines)).not.toContain("qrymark");

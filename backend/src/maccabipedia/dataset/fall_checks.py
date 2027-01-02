@@ -46,8 +46,7 @@ def album_falls(static: Path, new: Path, report: BuildReport) -> list[str]:
 
 def data_falls(static: Path, new: Path, report: BuildReport) -> list[str]:
     """Games and lineups per sport and season against the data being replaced (T72): a game lost
-    in any season, or a season's lineups under 90%; a raw manifest that lists a season's games
-    but not its players would build without a word otherwise. Also a season table that had files
+    in any season, or a season's lineups under 90%. Also a season table that had files
     and has none (the API would not start), each sport's items under 90% (T57) and the album
     numbers (T51)."""
     old, unreadable = output.old_row_counts(static)

@@ -111,6 +111,8 @@ def check(data_dir: Path, static: Path | None = None) -> dict[str, int]:
     counts: dict[str, int] = {}
     all_ids: Counter[int] = Counter()
     page_ids: Counter[int] = Counter()
+    sides: dict[int, tuple[Sport, str]] = {}  # `_check_boxscores`
+    lineup_people: dict[Sport, dict[str, set[int]]] = {}
     song_pages: Counter[int] = Counter()
     library_pages: Counter[int] = Counter()
 
@@ -166,11 +168,10 @@ def check(data_dir: Path, static: Path | None = None) -> dict[str, int]:
             keys = [(game.played_on, game.id) for game in games]
             if keys != sorted(keys):
                 problems.append(f"{path.name}: games are not sorted by date and id")
-        lineup_people: dict[str, set[int]] = {}
-        found = _check_boxscores(sport, static, game_file, people, problems, lineup_people)
+        in_lineups = lineup_people.setdefault(sport, {})
+        found = _check_boxscores(sport, static, game_file, people, problems, in_lineups, sides)
         for relative, count in found.items():
             counts[relative] = count
-        validate_squad.check(sport, load, people, season_by_id, lineup_people, problems)
         songs = load(SONGS, sport)
         record(songs)
         song_pages.update(song.wiki_page_id for song in songs)
@@ -184,15 +185,16 @@ def check(data_dir: Path, static: Path | None = None) -> dict[str, int]:
         validate_items.check(
             file_name(ITEMS, sport), found_items, set(season_by_id), game_season, problems
         )
-        found_albums = load(ALBUMS, sport)
-        validate_albums.check(
-            file_name(ALBUMS, sport),
-            found_albums,
-            {person.id for person in people if not person.is_stub},
-            problems,
-        )
         entries = load(ACHIEVEMENTS, sport)
         _check_achievements(sport, entries, competitions, season_by_id, problems)
+
+    # After every sport's lineups: an opponent of any of them is no person of ours.
+    opponents = {person_id for person_id, (_, side) in sides.items() if side == "opponent"}
+    ours = {person.id for person in people} - opponents
+    for sport in Sport:
+        in_lineups = lineup_people[sport]
+        validate_squad.check(sport, load, people, opponents, season_by_id, in_lineups, problems)
+        validate_albums.check(file_name(ALBUMS, sport), load(ALBUMS, sport), ours, problems)
 
     problems += [f"id {i} is used {n} times" for i, n in sorted(all_ids.items()) if n > 1]
     problems += [f"wiki_page_id {i} used {n} times" for i, n in sorted(page_ids.items()) if n > 1]
@@ -319,10 +321,12 @@ def _check_boxscores(
     people: Sequence[Person],
     problems: list[str],
     lineup_people: dict[str, set[int]],
+    sides: dict[int, tuple[Sport, str]],
 ) -> dict[str, int]:
     """The boxscore tables of one sport (T15): every reference resolves, lines are unique.
 
     Fills ``lineup_people``: season file stem -> the IDs of the Maccabi people in its lineups.
+    Fills ``sides``: person ID -> the sport and side met, shared by the sports: one ID is on one.
     """
     person_by_id = {person.id: person for person in people}
     counts: dict[str, int] = {}
@@ -353,10 +357,11 @@ def _check_boxscores(
         person = person_by_id.get(person_id)
         if person is None:
             problems.append(f"{where}: person {person_id} does not exist")
-        elif person.is_stub != (side == "opponent"):
-            problems.append(f"{where}: person {person_id} is a stub only for the opponent")
-        elif person.is_stub and person.stub_sport != sport:
-            problems.append(f"{where}: stub {person_id} belongs to {person.stub_sport}")
+        elif sides.setdefault(person_id, (sport, side)) != (sport, side):
+            other_sport, other_side = sides[person_id]
+            problems.append(
+                f"{where}: person {person_id} is also on the {other_side} side in {other_sport}"
+            )
 
     lines: dict[tuple[int, int], Lineup] = {}
     for path, rows in files(LINEUPS):

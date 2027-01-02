@@ -75,7 +75,6 @@ function repo({
   put(files.squads, squads);
   put(files.collectibles, pictures);
   put(files.library, covers);
-  put(files.held, {});
   put(files.choices, { names, photos: picks, squads: choices });
   return root;
 }
@@ -403,7 +402,6 @@ describe("send", () => {
       wide: true,
     });
     expect(Object.keys(listOf(root, "squads"))).toEqual(["football-1976-77"]);
-    expect(listOf(root, "held")).toHaveProperty(["players/profiles/b-profile.jpg"], 4);
     const second = await run(root, { players, files }, first.bucket);
     expect(second.done).toBe(0);
     expect(second.downloads).toEqual([]);
@@ -531,18 +529,6 @@ describe("what the bucket holds", () => {
   const files = { "a.jpg": { bytes: jpg("a") } };
   const players = { 1: { photo: "a.jpg", foreign: "A" } };
 
-  it("is listed again from the bucket by every send, over a cut list too", async () => {
-    const root = repo({ people: { 1: 801 } });
-    const { bucket } = await run(root, { players, files });
-    writeFileSync(filesOf(root).held, '{ "cut');
-    bucket.held.set("songs/a.webp", Buffer.from("12"));
-    expect((await run(root, { players, files }, bucket)).done).toBe(0);
-    expect(listOf(root, "held")).toEqual({
-      "players/profiles/a-profile.jpg": 4,
-      "songs/a.webp": 2,
-    });
-  });
-
   it("is checked: a listed picture the bucket lacks is told and sent again", async () => {
     const root = repo({ people: { 1: 801 } });
     await run(root, { players, files });
@@ -659,7 +645,6 @@ describe("clean", () => {
     bucket.held.set("players/profiles/late-profile.jpg", jpg("x"));
     await go({ send: true });
     expect(sorted(bucket.removed)).toEqual(sorted([old[0], old[2]]));
-    expect(listOf(root, "held")).not.toHaveProperty([old[0]]);
   });
 
   it("counts each kind against its own list: a long one hides no cut short one", async () => {
@@ -778,10 +763,6 @@ describe("tickets, season cards and posters", () => {
       height: Math.round((3595 * 1000) / 1854),
     });
     expect(Object.keys(listOf(root, "collectibles"))).toHaveLength(6);
-    expect(listOf(root, "held")).toHaveProperty(
-      [`collectibles/small/${nameOf("huge.jpg")}`],
-      64000,
-    );
     expect(bucket.puts.every((put) => !put.replace)).toBe(true);
     // The large one first, then the small one; no copy that the rule does not need is asked for.
     expect(bucket.puts[1].name).toBe(`collectibles/small/${bucket.puts[0].name.split("/")[1]}`);
@@ -798,7 +779,7 @@ describe("tickets, season cards and posters", () => {
     expect(wanted(640)).toEqual([ID.huge, ID.tall, ID.narrow, ID.flat, ID.middle]);
     // The 640 ones are asked in one request.
     expect(asked.filter(([w]) => w === 640)).toHaveLength(1);
-    expect(lines.at(-1)).toMatch(/^\d+\.\d s and \d+\.\d\d MB a picture; 0 left, about 0 min$/);
+    expect(lines.at(-1)).toBe("6 sent, 0 failed, of 6");
 
     const again = await go(root, files, bucket);
     expect(again.done).toBe(0);
@@ -899,7 +880,6 @@ describe("tickets, season cards and posters", () => {
     const first = await go(root, files, fakeBucket(), { ids });
     expect(first.done).toBe(2);
     expect(first.lines[0]).toBe("not waiting to be sent: 7");
-    expect(first.lines.at(-1)).toContain("4 left");
     const { wiki } = fakeWiki({ files });
     const { bucket, code } = first;
     const rest = await send({ wiki, code, only: "collectibles", bucket, root, log: quiet });

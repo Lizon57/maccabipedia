@@ -4,7 +4,7 @@ What is used today, and the rule for adding to it. Exact versions are in `fronte
 
 | Layer | Used |
 |---|---|
-| Front end | **Next.js** (App Router, server components) with **TypeScript**, **pnpm**. Kept thin: no database access, no auth logic. Its page cache is off: the web server keeps the API's answers (D132) |
+| Front end | **Next.js** (App Router, server components) with **TypeScript**, **pnpm**. Kept thin: no database access, no auth logic. Its page cache is off: the API keeps its own answers (D196) |
 | Styling | Plain CSS, CSS Modules, design tokens, right-to-left by logical properties. No Sass, no Tailwind, no styled-components (D4) |
 | Components | Our own: tables, tabs, toasts, banners. No Storybook and no style-guide page (D133) |
 | Back end | **Python**, **FastAPI**, **Pydantic**, **uv**; the data is static JSON read into memory, no database yet |

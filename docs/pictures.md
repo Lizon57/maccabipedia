@@ -9,7 +9,7 @@ Our pictures are in outside storage (T53, D198): a private Cloudflare R2 bucket 
 | The addresses | `frontend/src/lib/pictures.ts`, the only file that knows them; with no `PICTURES_URL`, pages draw what they draw for a picture we do not hold |
 | `PICTURES_URL` | The Worker's address: `frontend/.env.local` (git-ignored) or the host's environment |
 | Account, keys, bucket, API token | `~/.maccabipedia/r2.env`; never in the repo, a doc or a log |
-| What the bucket holds | Our own pictures, and what the sync sent: a picture is there once its `send` ran. `frontend/src/lib/pictures-held.json`, name to bytes, written by the upload and the sync; the tests read it |
+| What the bucket holds | The names of the lists in `frontend/src/lib/`. `pictures-by-hand.json` there has those no script writes (banners, collages), so tests catch a mistyped one |
 | `pictures/` (root, git-ignored) | Only a passing folder for files on their way; no copy is kept in the repo or on the computer |
 
 ## Pictures from the wiki (T141, T181, D199)
@@ -58,11 +58,11 @@ Kind `library`, in the two sizes, names and weight limit of the collectibles (on
 | Command | Does |
 |---|---|
 | `pnpm pictures upload [--send] [--from <folder>]` | Shows what the bucket lacks; `--send` sends it. Never deletes or overwrites |
-| `pnpm pictures get [--from <folder>]` | Fills the folder with the whole bucket: large, over a gigabyte once the tickets are sent |
+| `pnpm pictures get [<prefix>] [--from <folder>]` | Fills the folder from the bucket; all of it is over a gigabyte, so name a prefix (`songs/stills/`) |
 | `pnpm pictures deploy` | Sends the Worker and prints its address |
 
-- **A new picture that is not from the wiki:** put it in `pictures/` under its name in the bucket, upload, add the code's list line, commit `pictures-held.json`.
-- **Song stills (D136):** the first YouTube video's picture, made by `frontend/scripts/song-stills.mjs` (`pnpm pictures get` first, upload after). `lib/songs/same-stills.json` is by eye: videos that share one picture, the crowd photos per organisation, weak ones hidden (`null`). Nothing is asked of YouTube at page load. As WebP they would be only 15% lighter (T125).
+- **A new picture that is not from the wiki:** put it in `pictures/` under its name in the bucket, upload, add its name to `pictures-by-hand.json`.
+- **Song stills (D136):** the first YouTube video's picture, made by `frontend/scripts/song-stills.mjs` (`pnpm pictures get songs/stills/` first, upload after). `lib/songs/same-stills.json` is by eye: videos that share one picture, the crowd photos per organisation, weak ones hidden (`null`). Nothing is asked of YouTube at page load. As WebP they would be only 15% lighter (T125).
 - **The tickets, posters and library banners** (`<name>/banner/collage.webp`, the name `tickets`, `posters` or `library`) are each one collage of our own pictures, made once and stored by hand: new items do not change them.
 - **A new computer:** `frontend/.env.local` to see pictures; `r2.env` to upload, get, sync or deploy.
 - **A new account:** `get` with the old settings; then the new `r2.env`, `upload --send`, `deploy`, the new `PICTURES_URL`. Once by hand: the account's Workers address name, Images' free plan, an API token (Workers Scripts: Edit) for the deploy, deleted after.

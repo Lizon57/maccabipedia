@@ -17,8 +17,7 @@ is worse than no doc. Prefer tables and lists to prose; cut what the code alread
 ## The docs
 
 `docs/README.md` is the index: open it to find a doc or when a doc is added or dropped. For the task you
-document: move it to Done in `docs/roadmap.md` (short title only), set the status in its task file to
-`documented`, and update its page's file in `docs/pages/` when what the page shows changed.
+document: update its page's file in `docs/pages/` when what the page shows changed.
 When the change makes another open or parked task's notes (`docs/roadmap/T<nn>.md`) wrong, correct them.
 
 ## How you update

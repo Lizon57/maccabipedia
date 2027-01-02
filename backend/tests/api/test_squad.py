@@ -28,10 +28,7 @@ NAMES = {
     BENCH: "ספסל",
     UNKNOWN: "לא ידוע",
 }
-PEOPLE = {
-    person_id: Person(id=person_id, name=name, is_stub=False, stub_sport=None)
-    for person_id, name in NAMES.items()
-}
+PEOPLE = {person_id: Person(id=person_id, name=name) for person_id, name in NAMES.items()}
 
 
 def game(game_id: int, day: int = 0, **fields: Any) -> Game:

@@ -21,13 +21,9 @@ from maccabipedia.cargo.client import CargoClient, CargoError, wiki_timestamp
 from maccabipedia.cargo.sources import Job
 from maccabipedia.domain.season_slug import is_season_label, season_slug
 
-MANIFEST_VERSION = 1
-# Beside the manifest, not in it: a quiet export must leave the manifest's bytes (its hash is in
-# `static/`) as they are.
-LAST_EXPORT = "last_export.json"  # {"changes_from": ...}
-# Cargo writes its rows in a queue after an edit, so the next run asks from a little earlier.
-CARGO_DELAY = timedelta(hours=1)
-NO_CHANGES_FROM = timedelta(days=1)  # before `exported_at`, for a manifest without `changes_from`
+# A run asks for the changes since this long before `exported_at`: Cargo writes its rows in a
+# queue after an edit.
+CHANGES_MARGIN = timedelta(days=1)
 
 
 @dataclass
@@ -104,18 +100,6 @@ def _write_atomic(path: Path, content: bytes) -> None:
     os.replace(temporary, path)
 
 
-def _query_text(job: Job, fields: list[str]) -> str:
-    if job.source is not None:
-        return job.source.query(job)
-    text = f"tables={job.table}; fields={','.join(fields)}; order by={config.ORDER_BY}"
-    if job.ids_from:
-        return (
-            f"{text}; where=_pageID IN (the game pages of {job.ids_from}, "
-            f"{config.PLAYERS_CHUNK} per request)"
-        )
-    return f"{text}; where={job.where}" if job.where else text
-
-
 def _export_players(
     client: CargoClient, job: Job, fields: list[str], root: Path
 ) -> list[dict[str, Any]]:
@@ -167,19 +151,17 @@ def _is_reusable(root: Path, job: Job, entry: dict[str, Any] | None) -> bool:
 
 
 def _fields_of(client: CargoClient, job: Job) -> list[str]:
-    if job.source is not None:
-        return list(job.source.fields)
+    if job.source is not None:  # a source fetches for itself
+        return []
     return [*client.fields(job.table), *config.SYSTEM_FIELDS]
 
 
-def _entry(job: Job, fields: list[str], rows: int, content: bytes) -> dict[str, Any]:
+def _entry(job: Job, rows: int, content: bytes) -> dict[str, Any]:
     return {
         "path": job.path,
         "table": job.table,
         "sport": job.sport,
         "season": job.season,
-        "fields": fields,
-        "query": _query_text(job, fields),
         "rows": rows,
         "sha256": hashlib.sha256(content).hexdigest(),
     }
@@ -207,7 +189,7 @@ def _fetch_file(
         root, job, known.get(job.path), len(rows), accept_fall, exact=_is_exact(job)
     )
     content = _dump(rows)
-    known[job.path] = _entry(job, fields, len(rows), content)
+    known[job.path] = _entry(job, len(rows), content)
     target = root / job.path
     if target.exists() and target.read_bytes() == content:
         return False
@@ -280,12 +262,13 @@ def run(
     """Fetch what is missing or changed (everything with ``refresh``); keep the manifest.
 
     A season's file (games, titles, players) is reused when the old manifest lists it, the hash
-    and the wiki's row count still match and none of its pages changed since ``changes_from``.
+    and the wiki's row count still match and none of its pages changed since the last completed
+    run.
     Every other file is asked for on every run: an edit shows in no row count. A file is written
     only when its bytes changed. The manifest is saved after each file that changes it, so a
-    killed run resumes; it keeps the old entries of files not reached yet. It is written, and its
-    ``exported_at`` moved, only when a file changed, was added or dropped. Only a completed run
-    moves ``changes_from`` (``last_export.json``), to the wiki's clock at its start.
+    killed run resumes; it keeps the old entries of files not reached yet. Only a completed run
+    moves ``exported_at``, to the wiki's clock at its start (not its end: a page edited while it
+    ran is asked for again).
 
     It may write into the repo's ``data/``.
 
@@ -296,21 +279,16 @@ def run(
     client = client or CargoClient()
     root = data_dir / "raw" / "cargo"
     manifest_path = root / "manifest.json"
-    last_path = root / LAST_EXPORT
     old_files: dict[str, dict[str, Any]] = {}
     since: str | None = None  # none for a first export: there is nothing to compare with
-    exported_at = datetime.now(UTC).isoformat(timespec="seconds")
+    started = client.wiki_time().astimezone(UTC).isoformat(timespec="seconds")
+    exported_at = started  # what an unfinished run leaves: the old one, or its own start
     if manifest_path.exists():
         old = json.loads(manifest_path.read_text(encoding="utf-8"))
         old_files = {entry["path"]: entry for entry in old["files"]}
-        # A killed run keeps the old `exported_at`: without `last_export.json` it says what to ask.
         exported_at = old["exported_at"]
-        if last_path.exists():
-            since = json.loads(last_path.read_text(encoding="utf-8"))["changes_from"]
-        else:
-            since = wiki_timestamp(datetime.fromisoformat(exported_at) - NO_CHANGES_FROM)
+        since = wiki_timestamp(datetime.fromisoformat(exported_at) - CHANGES_MARGIN)
 
-    started = wiki_timestamp(client.wiki_time() - CARGO_DELAY)
     plan = discover(client)
     guards.check_plan(old_files, plan, accept_fall)
     changed = _changed_pages(client, since) if since and not refresh else set()
@@ -340,17 +318,7 @@ def run(
         entries = [known[job.path] for job in all_jobs if job.path in known]
         if not completed:
             entries.extend(old_files[path] for path in gone)
-        stamp = exported_at
-        if completed and entries != list(old_files.values()):
-            stamp = datetime.now(UTC).isoformat(timespec="seconds")
-        content = _dump(
-            {
-                "manifest_version": MANIFEST_VERSION,
-                "exporter": config.USER_AGENT,
-                "exported_at": stamp,
-                "files": entries,
-            }
-        )
+        content = _dump({"exported_at": started if completed else exported_at, "files": entries})
         if not manifest_path.exists() or manifest_path.read_bytes() != content:
             _write_atomic(manifest_path, content)
 
@@ -380,7 +348,6 @@ def run(
             )
 
     # The completed run drops the lost seasons (an accepted fall), or the next run would stop on
-    # the same fall again, and moves `changes_from`, fetched or not.
+    # the same fall again, and moves `exported_at`, fetched or not.
     save(completed=True)
-    _write_atomic(last_path, _dump({"changes_from": started}))
     print(f"{rewritten} files rewritten, {client.request_count} requests", flush=True)

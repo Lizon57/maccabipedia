@@ -62,4 +62,4 @@ On season, player and game pages (**sample text** until the wiki's `<ref>`s are 
 ## Waiting and failing (T61)
 
 - **Page loader:** after 250 ms of a click, grey shapes of a page, the logo filling right to left and "טוענים את העמוד…", under the header. No yellow line. Reduced motion: a still logo.
-- **One failure card** for the 503 and 500 pages and for a lost connection: pale logo, "העמוד לא נטען", "נסו שוב", "לעמוד הראשי". The 404 has its look with "העמוד לא נמצא" and, in place of a retry, links to the portals and each branch's newest season (from a kept `/api/menu` answer, so they stay with the API down; with nothing kept, only the portals).
+- **One failure card** for the 503 and 500 pages and for a lost connection: pale logo, "העמוד לא נטען", "נסו שוב", "לעמוד הראשי". The 404 has its look with "העמוד לא נמצא" and, in place of a retry, links to the portals and each branch's newest season (from the gate's page list, so they stay with the API down; with no list, only the portals).

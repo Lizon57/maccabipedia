@@ -151,7 +151,6 @@ def remove_old(data_dir: Path, warnings: list[str]) -> None:
 def write_new(
     data_dir: Path,
     outputs: Mapping[str, Sequence[BaseModel]],
-    raw_manifest_sha: str,
     format_version: int,
 ) -> dict[str, int]:
     """Write every file and the manifest to ``static.new/``; returns the row count per file."""
@@ -162,7 +161,6 @@ def write_new(
         row_counts[relative] = len(rows)
     manifest = {
         "format_version": format_version,
-        "raw_manifest_sha256": raw_manifest_sha,
         "row_counts": row_counts,
         # Every other static file's SHA-256: the manifest's own hash is the data version.
         "file_sha256": {

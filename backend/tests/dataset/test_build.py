@@ -208,7 +208,7 @@ def made_up_source() -> sources.Source:
     def fetch(client: Any, job: sources.Job) -> list[dict[str, Any]]:
         return []
 
-    return sources.Source("made_up", ("_pageName",), files, fetch, str, shared=True)
+    return sources.Source("made_up", files, fetch, shared=True)
 
 
 def test_a_source_the_manifest_lacks_stops_the_build(
@@ -715,3 +715,23 @@ def test_a_game_page_twice_in_the_raw_rows_stops_the_build(data_dir: Path) -> No
     edit_file(data_dir, games_file, lambda rows: rows.append(dict(rows[0])))
     first = read(data_dir / "raw" / "cargo" / games_file)[0]["_pageID"]
     assert f"{first}: _pageID appears twice" in build_problems(data_dir)
+
+
+def test_a_games_file_without_its_players_file_stops_the_build(data_dir: Path) -> None:
+    manifest_path = data_dir / "raw" / "cargo" / "manifest.json"
+    manifest = read(manifest_path)
+    path = "players/f_players/1976-77.json"
+    manifest["files"] = [f for f in manifest["files"] if f["path"] != path]
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(BuildError, match=re.escape(f"its players file {path} is not listed")):
+        build.build(data_dir)
+
+
+@pytest.mark.parametrize("where", ["top", "entry"])
+def test_an_unknown_field_of_the_raw_manifest_stops_the_build(data_dir: Path, where: str) -> None:
+    manifest_path = data_dir / "raw" / "cargo" / "manifest.json"
+    manifest = read(manifest_path)
+    (manifest if where == "top" else manifest["files"][0])["query"] = "x"
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(CheckError, match=r"unknown fields: \['query'\]"):
+        build.build(data_dir)

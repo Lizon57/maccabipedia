@@ -139,18 +139,16 @@ test.describe("the API stopped, hung, on another contract, or with new data", ()
     expect(baked).toEqual(["_global-error.html"]);
   });
 
-  test("the home page asks for one small answer, a season page makes one call of its own, a second view only asks health", async () => {
-    // The first view of the whole site (the home page): health, the list of pages and the newest
-    // seasons, for the 404 page, which Next draws beside every page.
-    expect([...firstView.keys()].sort()).toEqual(["/api/health", "/api/menu", "/api/pages"]);
+  test("the home page asks for nothing of its own, a season page makes one call, at every view", async () => {
+    // The first view of the whole site (the home page): what the gate asks. The 404 page, which Next
+    // draws beside every page, asks for nothing.
+    expect([...firstView.keys()].sort()).toEqual(["/api/health", "/api/pages"]);
     standIn.resetCalls();
     await expectPage(unseenSeason, "2021/22");
     expect(standIn.otherCalls).toEqual(["/api/sports/football/seasons/2021-22"]);
     expect(standIn.calls.get("/api/sports/football/seasons/2021-22")).toBe(1);
-    await sleep(MEMORY_MS);
-    standIn.resetCalls();
     await expectPage(unseenSeason, "2021/22");
-    expect([...standIn.calls.keys()]).toEqual(["/api/health"]);
+    expect(standIn.calls.get("/api/sports/football/seasons/2021-22")).toBe(2);
   });
 
   test("the pages of the sample are seen, and an address that is no page is a 404 with the site around it", async () => {
@@ -253,7 +251,6 @@ test.describe("the API stopped, hung, on another contract, or with new data", ()
     await setMode("hung", MEMORY_MS);
     await expectPage(seen.season, NEW_LABEL);
     await setMode("up", HUNG_MEMORY_MS);
-    // Same data as before the outage: what is kept is of another version, so the page is asked again.
     await expectPage(seen.season, seen.label);
   });
 

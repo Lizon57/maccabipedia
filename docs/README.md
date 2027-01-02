@@ -6,10 +6,10 @@ The index: open only the doc you need. The rules for writing one: `.claude/rules
 
 | Doc | What it holds |
 |---|---|
-| `roadmap.md` | The open tasks and the last done ones |
+| `roadmap.md` | The open tasks, the next first |
 | `roadmap-parked.md` | Tasks waiting their turn, in order, one line each |
 | `roadmap/T<nn>.md` | A task's notes: measured facts, the owner's answers, what it waits for. Read only the picked task's. Also `owner-wiki.md` (what the owner fixes on the wiki) and `dropped.md` (left by health reviews), `declined.md` (the owner's no) |
-| `tasks/` | The open task files and the templates; `slowed.md`, a line per finished task. `tasks/done/` is history |
+| `tasks/` | The open task files and the templates; `slowed.md`, what slowed a finished task |
 | `pages/` | What each page shows and why, and its data rules, a file per page |
 
 **How it works**
@@ -31,6 +31,6 @@ The index: open only the doc you need. The rules for writing one: `.claude/rules
 | Doc | What it holds |
 |---|---|
 | `conventions.md` | Which file in `.claude/rules/` holds which rules |
-| `decisions.md` | Choices from D205 on, what earns a row, the open questions |
-| `decisions-archive.md` | D1 to D204: found by number, never read whole |
+| `decisions.md` | Choices from D207 on, what earns a row, the open questions |
+| `decisions-archive.md` | D1 to D206: found by number, never read whole |
 | `planning/` | The plan of 2026-11, **not kept current**: the target stack and data model, and on the owner's computer the inventory of wiki features and the launch phases |

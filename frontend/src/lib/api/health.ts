@@ -59,7 +59,7 @@ export async function checkHealth(): Promise<ApiHealth> {
   const { status, openapi_sha256: hash, data_version: version } = body as Record<string, unknown>;
   if (status !== "ok") return down(`the body says status ${JSON.stringify(status)}`);
   if (hash === OPENAPI_SHA256) {
-    // A good answer with no version cannot say what is current: nothing can be kept under it.
+    // A good answer with no version cannot say which data its list of pages is of.
     return typeof version === "string"
       ? { state: "ok", version, timedOut: false }
       : down("the body has no data version");

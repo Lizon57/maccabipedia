@@ -5,7 +5,6 @@ from typing import Any
 
 from fastapi.routing import APIRoute
 
-from maccabipedia.api.app import create_app
 from maccabipedia.api.cli import default_openapi_path, openapi_text
 from maccabipedia.api.routes import router
 
@@ -58,18 +57,4 @@ def test_no_operation_has_a_422() -> None:
     schemas = spec["components"]["schemas"]
     assert "HTTPValidationError" not in schemas
     assert "ValidationError" not in schemas
-    _assert_refs_resolve(spec)
-
-
-def test_operation_with_a_body_keeps_its_422() -> None:
-    app = create_app(lambda: object())  # type: ignore[arg-type, return-value]
-
-    def post(q: list[str]) -> list[str]:
-        return q
-
-    app.add_api_route("/api/post", post, methods=["POST"], name="post")
-    spec = app.openapi()
-    assert "422" in spec["paths"]["/api/post"]["post"]["responses"]
-    assert "422" not in spec["paths"]["/api/sports/{sport}/seasons"]["get"]["responses"]
-    assert {"HTTPValidationError", "ValidationError"} <= set(spec["components"]["schemas"])
     _assert_refs_resolve(spec)

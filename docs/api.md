@@ -5,7 +5,7 @@ Code in `backend/src/maccabipedia/api/`. The contract is the committed `backend/
 ## Run
 
 - `mp-api serve` loads the data folder after `check_files` (not the row rules, D112), then works out each official game's appearances (D183). Start about 12 s, memory about 310 MB (whole wiki, 2026-12-28) and up to 64 MB of kept answers, both growing with the games. What was loaded is frozen (`gc.freeze`), or a full memory clean-up stops the API for half a second.
-- **New data while it runs** (T132, `api/reload.py`): `mp-api serve` looks at `static/manifest.json` every 3 s and, when it changed and stayed so for two looks, loads it in a thread and swaps: 12 s from the build to the site. The web server then drops its own kept answers by the new `data_version`. Refused data is one error line and the old stays up, until the manifest changes again; a file that could not be read is tried again. **Cost:** memory goes to about 570 MB and stays there (room for two loads); during a load the slowest answer takes 0.3 to 0.6 s, and one stop of up to 0.8 s follows the swap.
+- **New data while it runs** (T132, `api/reload.py`): `mp-api serve` looks at `static/manifest.json` every 3 s and, when it changed and stayed so for two looks, loads it in a thread and swaps: 12 s from the build to the site. Refused data is one error line and the old stays up, until the manifest changes again; a file that could not be read is tried again. **Cost:** memory goes to about 570 MB and stays there (room for two loads); during a load the slowest answer takes 0.3 to 0.6 s, and one stop of up to 0.8 s follows the swap.
 - A bad or missing data file stops the start, one line per problem naming the file.
 - `/docs`, `/redoc` and `/openapi.json` are 404 unless `--docs` (a flag, so no setting leaks in). The API sends `nosniff` and no `server` header itself (D149).
 - **After a schema change** (a model or route edit): `uv run mp-api openapi` in `backend/`, then `pnpm api:types` in `frontend/`. Until then the site's gate shows the 503 page. (D12)
@@ -16,9 +16,8 @@ One request per page (D65). `<sport>` below stands for `/api/sports/{sport}`.
 
 | Path | Returns |
 |---|---|
-| `/api/health` | `data_version` (opaque: SHA-256 of `manifest.json`) and `openapi_sha256`, the running app's spec. The dev loop, the browser tests' setup and the gate compare it with the checkout's (D85, D108) |
-| `/api/sports`, `<sport>/seasons` | Counts; a sport's seasons with record, titles and league place (`pages/seasons.md`) |
-| `/api/menu` | 4 newest seasons per sport, for the 404 page (`frontend.md`) |
+| `/api/health` | `data_version` (opaque: SHA-256 of `manifest.json`) and `openapi_sha256`, the running app's spec. The dev loop, the browser tests' setup and the site's gate compare it with the checkout's (D85, D108) |
+| `/api/sports`, `<sport>/seasons` | The sports; a sport's seasons with record, titles and league place (`pages/seasons.md`) |
 | `/api/pages` | Every address that has a page; the gate answers 404 for any other. **A new kind of page is added here and in `lib/page-exists.ts`**, or the gate does not check it |
 | `<sport>/seasons/{season}` | Season page |
 | `<sport>/games` | Game search (`pages/game-search.md`) |
@@ -70,9 +69,9 @@ One request per page (D65). `<sport>` below stands for `/api/sports/{sport}`.
 - `store/static.py` only reads the files into `Records`. **Another store (Postgres) fills `Records` and repeats nothing**; the API swaps data, not code.
 - `SportFacts` (`parts/facts.py`) is a sport's rows and what is known of the whole sport; every page's rows and shared builder takes it. A list cut to the official games is named `official_games`.
 - Who has a page: `domain/existence.py`, once, at the load; the build's "pages gone" asks it too.
-- **Name index** (`parts/name_index.py`, T133): `one` gives the only holder of an exact name (the song links, `parts/links.py`), `find` every name with the text in it, for the site search (T138).
+- **Name index** (`parts/name_index.py`, T133): players and seasons; `one` gives the only holder of an exact name, for the song links (`parts/links.py`). The game search does not read it.
 - `parts/` never imports `pages/`; page files never import a store, `dataset/` or each other. `tests/test_imports.py` holds who imports whom.
-- **A new kind of page** touches: its file in `pages/`, its schema, a method of `ReadModel` and of `Store`, the route, and, when not all of its kind have a page, `existence.py` (`SportPageSets`) and `/api/pages`; also `site_pages` (`dataset/pages.py`) and the name index.
+- **A new kind of page** touches: its file in `pages/`, its schema, a method of `ReadModel` and of `Store`, the route, and, when not all of its kind have a page, `existence.py` (`SportPageSets`) and `/api/pages`; also `site_pages` (`dataset/pages.py`).
 - `official_record` (`assemble.py`) is the one official-only count.
 - **Appearances (`Found`, D183):** worked out once per official game with player rows and passed in the rows; no request calls `appearances()` (a test). Shared by all requests: never changed. **Trap for a store that sends fewer rows:** `found` must hold every such game of them; the squad and the leaders read a missing one as a game nobody played, with no error.
 - Sync routes (D33); no CORS, Next forwards `/api/*` (D32).

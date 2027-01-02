@@ -94,9 +94,6 @@ class SongIndex:
         """Every song's registry ID, in order."""
         return sorted(self._songs)
 
-    def has(self, song_id: int) -> bool:
-        return song_id in self._songs
-
     def _ref(self, song_id: int) -> SongRef:
         return SongRef(id=song_id, name=self._songs[song_id][1].name)
 

@@ -390,7 +390,6 @@ def _write_checked(
     data_dir: Path,
     outputs: Mapping[str, Sequence[BaseModel]],
     registry: IdRegistry,
-    raw_manifest_sha: str,
     report: BuildReport,
     dry_run: bool,
     accept_fall: bool,
@@ -398,7 +397,7 @@ def _write_checked(
     """Phase 4: write to `static.new`, check it, swap, save the registry last."""
     static, new = data_dir / output.STATIC, data_dir / output.NEW
     try:
-        report.row_counts = output.write_new(data_dir, outputs, raw_manifest_sha, FORMAT_VERSION)
+        report.row_counts = output.write_new(data_dir, outputs, FORMAT_VERSION)
         try:
             report.check_summary = validate.summary(validate.check(data_dir, new))
         except CheckError as error:
@@ -407,10 +406,7 @@ def _write_checked(
             for problem in error.problems:
                 report.refusals.append(Refusal("refusal", "check", "static", None, "", problem))
         check_falls(static, new, report, dry_run, accept_fall)
-        report.page_lines = [
-            *pages.gone_lines(static, new),
-            *pages.new_id_lines(registry.added),
-        ]
+        report.page_lines = pages.gone_lines(static, new)
         output.write_registry(data_dir, registry.dumps())
         output.swap(data_dir)
         output.publish_registry(data_dir)
@@ -552,7 +548,7 @@ def build(data_dir: Path, dry_run: bool = False, accept_fall: bool = False) -> B
         raise BuildError(refused)
     stages = _GameStages(decoded, entries, title_parts, box_parts, squad_parts)
     registry, outputs = _ids_and_models(data_dir, drafts, venue_details, stages, parts)
-    _write_checked(data_dir, outputs, registry, raw.manifest_sha, report, dry_run, accept_fall)
+    _write_checked(data_dir, outputs, registry, report, dry_run, accept_fall)
     return report
 
 

@@ -3,8 +3,6 @@
 > A task file stays at about 100 lines, plan included, and under 8 KB (`pnpm docs-size`): bullets, not prose; one line per pitfall. Every agent of the task reads all of it.
 
 Owner: product | tech · Need: must | should | nice · Effort: M | L (S: `TEMPLATE-S.md`)
-Status: described
-<!-- described → planned → plan approved → in progress → review → documented -->
 
 ## Motivation
 
@@ -24,7 +22,7 @@ Status: described
 
 ## Definition of done
 
-- [ ] … (each box names its proof: a test or a picture)
+- … (each line names its proof: a test or a picture)
 
 ## Technical plan (tech lead)
 
@@ -38,7 +36,4 @@ Status: described
 
 ## Log
 
-One line per approval or rejection; the last line: what slowed us.
-
-| Date | Who | Event |
-|---|---|---|
+The main session's, a line each: what the owner said, the plan approved, a rejection, what was noted and not fixed.

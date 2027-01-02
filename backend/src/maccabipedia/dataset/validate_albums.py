@@ -13,7 +13,7 @@ def check(
     person_ids: Collection[int],
     problems: list[str],
 ) -> None:
-    """``name`` is the file's; ``person_ids`` are the people that are no opponent's stub."""
+    """``name`` is the file's; ``person_ids`` are the people of ours, no opponents."""
     once = Counter(album.person_id for album in albums)
     problems += [
         f"{name}: person {person} is listed {n} times" for person, n in once.items() if n > 1

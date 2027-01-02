@@ -1,5 +1,4 @@
-// What `pnpm dev` and `pnpm gate` ask before they start anything: who holds a port, and how to run
-// pnpm from a script.
+// What `pnpm dev` asks before it starts anything: who holds a port. And how to run pnpm from a script.
 import { classify, describeApi, looksLikeMaccabiWeb, probeHealth } from "./health.mjs";
 
 export function pidHint(port, platform = process.platform) {

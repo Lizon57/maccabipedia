@@ -248,17 +248,6 @@ def test_404s(client: TestClient) -> None:
     assert client.get("/api/sports/football/games/999999999").status_code == 404
 
 
-def test_the_menu_is_each_sports_four_newest_seasons_newest_first(client: TestClient) -> None:
-    menu = client.get("/api/menu").json()
-    assert [entry["sport"] for entry in menu["sports"]] == SPORTS
-    for entry in menu["sports"]:
-        listed = [s["season"] for s in client.get(f"/api/sports/{entry['sport']}/seasons").json()]
-        assert entry["seasons"] == listed[-4:][::-1]
-    # Football has six seasons in the sample, the four newest show.
-    football = next(entry for entry in menu["sports"] if entry["sport"] == "football")
-    assert [s["slug"] for s in football["seasons"]] == ["2021-22", "1993-94", "1976-77", "1966-68"]
-
-
 def test_every_listed_page_answers_and_no_other_kind_is_listed(client: TestClient) -> None:
     pages = client.get("/api/pages").json()
     assert [entry["sport"] for entry in pages["sports"]] == SPORTS

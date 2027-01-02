@@ -71,27 +71,7 @@ def _by_wiki_page(store: Store, sport: Sport, page_id: int) -> GameDetail:
 
 
 def test_sports_in_enum_order(store: Store) -> None:
-    summaries = store.sports()
-    assert [s.sport for s in summaries] == list(Sport)
-    for summary in summaries:
-        seasons = store.seasons(summary.sport)
-        assert summary.season_count == len(seasons)
-        # `game_count` is every game; a season's record counts official games only (D82).
-        pages = [store.season_games(summary.sport, s.season.slug) for s in seasons]
-        assert summary.game_count == sum(len(p.games) for p in pages if p is not None)
-
-
-def test_the_sports_have_the_seasons_and_games_of_the_sample(store: Store) -> None:
-    # Football: 1937/38 (a title, no games), 1947/48 (4), 1966/68 (titles, no games), 1976/77 (9),
-    # 1993/94 (4), 2021/22 (4) = 21 games. Basketball: 1976/77 (8), 2011/12 (10: T32 ranked
-    # season), 2025/26 (4) = 22.
-    # Volleyball: 1972/73 (1), 1976/77 (7), 1985/86 (12), 2011/12 (4), 2022/23 (4) = 28.
-    counts = {s.sport: (s.season_count, s.game_count) for s in store.sports()}
-    assert counts == {
-        Sport.FOOTBALL: (6, 21),
-        Sport.BASKETBALL: (3, 22),
-        Sport.VOLLEYBALL: (5, 28),
-    }
+    assert [s.sport for s in store.sports()] == list(Sport)
 
 
 def test_basketball_1976_77_has_eight_games_and_six_official(store: Store) -> None:
@@ -659,7 +639,7 @@ def _every_page(store: Store) -> list[object]:
     club = next(iter(store.model.facts(Sport.FOOTBALL).pages.clubs))
     asked.append(store.opponent_leaders(Sport.FOOTBALL, club, "all", "appearances", None))
     asked += [store.song(song_id) for song_id in store.model.song_index().ids()]
-    return [*asked, store.songs(), store.menu(), store.pages(), store.titles()]
+    return [*asked, store.songs(), store.pages(), store.titles()]
 
 
 def test_no_page_works_out_the_appearances_again_after_the_start(
@@ -699,3 +679,11 @@ def test_the_song_index_is_built_of_plain_dicts(sample_store: Store) -> None:
     # Shared by all requests: reading a missing key of a `defaultdict` would add it.
     held = vars(sample_store.model.song_index()).values()
     assert not any(isinstance(value, defaultdict) for value in held)
+
+
+def test_start_up_refuses_an_unknown_field_of_the_manifest(data_copy: Path) -> None:
+    path = data_copy / "static" / "manifest.json"
+    manifest = json.loads(path.read_text("utf-8"))
+    manifest["built_by"] = "x"
+    path.write_text(json.dumps(manifest), "utf-8")
+    assert _start_problems(data_copy) == ["manifest.json: unknown fields: ['built_by']"]

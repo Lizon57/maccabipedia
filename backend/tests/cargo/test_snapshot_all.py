@@ -365,10 +365,9 @@ def test_all_takes_every_season_the_wiki_lists(tmp_path: Path) -> None:
         f for f in manifest_of(tmp_path)["files"] if f["path"] == "games/f_games/1937.json"
     )
     assert entry["season"] == "1937"
-    assert entry["query"].endswith("where=Season='1937'")
 
 
-def test_the_manifest_entry_of_a_games_file_says_what_was_asked_and_what_came_back(
+def test_the_manifest_entry_of_a_games_file_says_what_came_back(
     tmp_path: Path,
 ) -> None:
     snapshot.run(tmp_path, False, client_for(FakeWiki()))
@@ -380,16 +379,9 @@ def test_the_manifest_entry_of_a_games_file_says_what_was_asked_and_what_came_ba
         "1976/77",
         3,
     )
-    assert entry["fields"] == ["Season", "Opponent", "_pageName", "_pageID"]
     assert (
         entry["sha256"] == hashlib.sha256((tmp_path / "raw/cargo" / path).read_bytes()).hexdigest()
     )
-    assert entry["query"].startswith("tables=Football_Games; fields=Season,Opponent,")
-    assert snapshot_manifest_version(tmp_path) == snapshot.MANIFEST_VERSION
-
-
-def snapshot_manifest_version(data_dir: Path) -> int:
-    return int(manifest_of(data_dir)["manifest_version"])
 
 
 def test_raw_values_stay_exactly_as_the_wiki_sent_them(tmp_path: Path) -> None:
@@ -591,7 +583,6 @@ def test_season_pages_are_fetched_for_basketball_and_volleyball_only(tmp_path: P
     manifest = manifest_of(tmp_path)
     entry = next(f for f in manifest["files"] if f["path"] == "season_pages/b_season_pages.json")
     assert (entry["table"], entry["sport"], entry["season"]) == ("season_pages", "basketball", None)
-    assert entry["fields"] == ["_pageID", "_pageName", "wikitext"]
     assert entry["rows"] == 2  # the missing page has no row
     rows = json.loads((tmp_path / "raw" / "cargo" / entry["path"]).read_text(encoding="utf-8"))
     assert [r["_pageID"] for r in rows] == sorted(r["_pageID"] for r in rows)  # by `_pageID`
@@ -607,7 +598,7 @@ def test_title_games_are_one_file_a_sport_asked_for_on_every_run(
     files = {f["path"]: f for f in manifest_of(tmp_path)["files"]}
     entry = files["lookups/b_title_games.json"]
     assert (entry["table"], entry["sport"], entry["season"]) == ("title_games", "basketball", None)
-    assert entry["fields"] == ["_pageID", "_pageName"] and entry["rows"] == 2
+    assert entry["rows"] == 2
     rows = json.loads((tmp_path / "raw" / "cargo" / entry["path"]).read_text(encoding="utf-8"))
     assert [row["_pageID"] for row in rows] == [7001, 7002]
     assert [r["where"] for r in wiki.log if r["table"] == "title_games"] == [
@@ -710,7 +701,7 @@ def test_season_tables_are_one_file_of_the_template_pages_for_the_three_sports(
     snapshot.run(tmp_path, False, client_for(wiki))
     entry = tables_entry(tmp_path)
     assert (entry["table"], entry["sport"], entry["season"]) == ("season_tables", None, None)
-    assert entry["fields"] == ["_pageID", "_pageName", "wikitext"] and entry["rows"] == 3
+    assert entry["rows"] == 3
     rows = json.loads((tmp_path / "raw/cargo/lookups/season_tables.json").read_text("utf-8"))
     assert [r["_pageID"] for r in rows] == [6001, 6002, 6003]  # `continue` followed, sorted
     assert rows[2]["wikitext"] == "v1 of 6003"
@@ -1031,7 +1022,6 @@ def test_each_kind_of_item_is_one_file_of_the_file_pages_of_its_prefixes(tmp_pat
     ]
     ticket = entries["items/ticket.json"]
     assert (ticket["sport"], ticket["season"], ticket["rows"]) == (None, None, 3)
-    assert ticket["fields"] == ["_pageID", "_pageName", "wikitext", "sha1"]
     rows = json.loads((tmp_path / "raw/cargo/items/ticket.json").read_text("utf-8"))
     assert [r["_pageID"] for r in rows] == [70000, 70001, 70002]  # `continue` followed, sorted
     assert rows[2] == {
@@ -1170,7 +1160,7 @@ def test_the_albums_are_one_file_of_the_two_kinds_of_category_and_nothing_else(
     snapshot.run(tmp_path, False, client_for(wiki))
     entry = albums_entry(tmp_path)
     assert (entry["path"], entry["sport"], entry["season"]) == ("lookups/albums.json", None, None)
-    assert entry["fields"] == ["_pageName", "files"] and entry["rows"] == 3
+    assert entry["rows"] == 3
     rows = json.loads((tmp_path / "raw/cargo/lookups/albums.json").read_text("utf-8"))
     assert rows == [  # `continue` followed, sorted by name, the other categories dropped
         {"_pageName": "קטגוריה:א/תמונות", "files": 11},
@@ -1302,18 +1292,12 @@ def made_up_sources(rows: list[dict[str, Any]]) -> tuple[sources.Source, sources
     def fetch(client: CargoClient, job: sources.Job) -> list[dict[str, Any]]:
         return list(rows)
 
-    def query(job: sources.Job) -> str:
-        return f"made up for {job.path}"
-
-    fields = ("_pageName",)
     return (
-        sources.Source("made_up", fields, per_sport, fetch, query),
+        sources.Source("made_up", per_sport, fetch),
         sources.Source(
             "made_up_shared",
-            fields,
             shared,
             fetch,
-            query,
             shared=True,
             only="made-up",
             only_help="the made-up file",
@@ -1335,11 +1319,7 @@ def test_a_source_added_to_the_list_is_fetched_and_listed_in_its_place(
     assert paths[-1] == "lookups/made_up_shared.json"  # after the library
     assert paths[-2] == config.LIBRARY_FILE
     entry = next(f for f in manifest_of(tmp_path)["files"] if f["path"] == paths[-1])
-    assert (entry["query"], entry["fields"], entry["rows"]) == (
-        "made up for lookups/made_up_shared.json",
-        ["_pageName"],
-        1,
-    )
+    assert entry["rows"] == 1
     assert "made-up" in sources.only_names()
     assert "the made-up file" in sources.only_help()
 
@@ -1440,17 +1420,14 @@ def rows_of(data_dir: Path, path: str) -> list[dict[str, Any]]:
     return json.loads(text)  # type: ignore[no-any-return]
 
 
-def changes_from(data_dir: Path) -> str:
-    path = data_dir / "raw" / "cargo" / "last_export.json"
-    return str(json.loads(path.read_text(encoding="utf-8"))["changes_from"])
+def exported_at(data_dir: Path) -> str:
+    return str(manifest_of(data_dir)["exported_at"])
 
 
-def test_a_quiet_export_leaves_the_manifest_byte_for_byte_and_moves_only_the_time(
-    tmp_path: Path,
-) -> None:
+def test_a_quiet_export_moves_only_the_time(tmp_path: Path) -> None:
     first = FakeWiki()
     snapshot.run(tmp_path, False, client_for(first))
-    before = raw_tree(tmp_path)
+    before, listed = raw_tree(tmp_path), manifest_of(tmp_path)["files"]
     quiet = FakeWiki()
     quiet.now = "2026-12-30T12:00:00Z"
     # an edit that shows in no row: the games file is fetched, the same bytes, and its players
@@ -1458,9 +1435,9 @@ def test_a_quiet_export_leaves_the_manifest_byte_for_byte_and_moves_only_the_tim
     snapshot.run(tmp_path, False, client_for(quiet))
     assert season_exports(quiet)
     after = raw_tree(tmp_path)
-    assert after["manifest.json"] == before["manifest.json"]
-    assert [name for name in after if after[name] != before[name]] == ["last_export.json"]
-    assert changes_from(tmp_path) == "2026-12-30T11:00:00Z"
+    assert [name for name in after if after[name] != before[name]] == ["manifest.json"]
+    assert manifest_of(tmp_path)["files"] == listed
+    assert exported_at(tmp_path) == "2026-12-30T12:00:00+00:00"
 
 
 def test_an_edited_game_player_line_and_title_are_found_by_a_plain_export(
@@ -1482,14 +1459,14 @@ def test_an_edited_game_player_line_and_title_are_found_by_a_plain_export(
             row["Opponent"] = "edited"
     pages = (int(game["_pageID"]), int(other["_pageID"]), 4002, 31337)  # the last: in no file
     wiki.changes = [(page, "2026-12-30T08:00:00Z") for page in pages]  # three answers of two
-    wiki.changes.append((101 + 1, "2026-12-29T10:59:59Z"))  # before `changes_from`: not listed
+    wiki.changes.append((101 + 1, "2026-12-28T11:59:59Z"))  # more than a day before: not listed
     capsys.readouterr()
     snapshot.run(tmp_path, False, client_for(wiki))
 
-    assert [r["where"] for r in wiki.log if r["kind"] == "changes"] == ["2026-12-29T11:00:00Z"] * 2
+    assert [r["where"] for r in wiki.log if r["kind"] == "changes"] == ["2026-12-28T12:00:00Z"] * 2
     out = capsys.readouterr().out
     # 1 games + 1 players (football), 1 + 1 (basketball), the 3 titles files of the season page
-    assert "4 pages changed since 2026-12-29T11:00:00Z: 7 season files hold them" in out
+    assert "4 pages changed since 2026-12-28T12:00:00Z: 7 season files hold them" in out
     assert {table for table, _ in season_exports(wiki)} == {
         "Football_Games",
         "Games_Events",
@@ -1502,33 +1479,36 @@ def test_an_edited_game_player_line_and_title_are_found_by_a_plain_export(
     assert [r["PlayerName"] for r in edited] == ["edited", "p1"]
     assert rows_of(tmp_path, "achievements/v_achievements/1937.json")[0]["Opponent"] == "edited"
     assert "3 files rewritten" in out  # an edit that shows in no row rewrites nothing
-    assert changes_from(tmp_path) == "2026-12-30T11:00:00Z"
+    assert exported_at(tmp_path) == "2026-12-30T12:00:00+00:00"
 
 
-def test_only_a_completed_run_moves_changes_from_and_a_quiet_one_does(tmp_path: Path) -> None:
+def test_only_a_completed_run_moves_the_time_and_a_quiet_one_does(tmp_path: Path) -> None:
     snapshot.run(tmp_path, False, client_for(FakeWiki()))
-    assert changes_from(tmp_path) == "2026-12-29T11:00:00Z"  # an hour before
+    assert exported_at(tmp_path) == "2026-12-29T12:00:00+00:00"
 
     killed = FakeWiki()
     killed.now = "2026-12-30T12:00:00Z"
-    killed.changes = [(101, "2026-12-30T08:00:00Z")]
+    killed.changes = [(101, "2026-12-28T12:00:01Z")]
+    killed.tables["Football_Games"][0]["Opponent"] = "edited"  # saved before the kill
     killed.kill_on_table = "Games_Events"
     with pytest.raises(Killed):
         snapshot.run(tmp_path, False, client_for(killed))
-    assert changes_from(tmp_path) == "2026-12-29T11:00:00Z"
+    # asked from a day before, and the time stays
+    assert [r["where"] for r in killed.log if r["kind"] == "changes"] == ["2026-12-28T12:00:00Z"]
+    assert exported_at(tmp_path) == "2026-12-29T12:00:00+00:00"
 
     quiet = FakeWiki()
     quiet.now = "2026-12-31T12:00:00Z"
     snapshot.run(tmp_path, False, client_for(quiet))
-    assert changes_from(tmp_path) == "2026-12-31T11:00:00Z"
+    assert exported_at(tmp_path) == "2026-12-31T12:00:00+00:00"
 
 
-def test_changes_from_is_an_hour_before_the_start_of_the_run_not_its_end(tmp_path: Path) -> None:
+def test_the_time_is_the_start_of_the_run_not_its_end(tmp_path: Path) -> None:
     wiki = FakeWiki()
     wiki.seconds_a_request = 60  # the clock is read by the first request: 12:01
     snapshot.run(tmp_path, False, client_for(wiki))
     assert wiki.now > "2026-12-29T13:00:00Z"
-    assert changes_from(tmp_path) == "2026-12-29T11:01:00Z"
+    assert exported_at(tmp_path) == "2026-12-29T12:01:00+00:00"
 
 
 def test_a_refresh_writes_the_time_too(tmp_path: Path) -> None:
@@ -1536,40 +1516,7 @@ def test_a_refresh_writes_the_time_too(tmp_path: Path) -> None:
     wiki = FakeWiki()
     wiki.now = "2026-12-30T12:00:00Z"
     snapshot.run(tmp_path, True, client_for(wiki))
-    assert changes_from(tmp_path) == "2026-12-30T11:00:00Z"
-
-
-def test_exported_at_moves_after_an_export_that_changed_a_file(tmp_path: Path) -> None:
-    snapshot.run(tmp_path, False, client_for(FakeWiki()))
-    path = tmp_path / "raw/cargo/manifest.json"
-    manifest = json.loads(path.read_text(encoding="utf-8"))
-    manifest["exported_at"] = "2026-12-20T10:00:00+00:00"
-    path.write_text(json.dumps(manifest), encoding="utf-8")
-    wiki = FakeWiki()
-    wiki.tables["Opponents"][0]["Name"] = "edited"
-    snapshot.run(tmp_path, False, client_for(wiki))
-    assert manifest_of(tmp_path)["exported_at"] > "2026-12-20T10:00:00+00:00"
-
-
-def test_without_the_time_file_the_export_asks_from_a_day_before_and_a_killed_run_keeps_it(
-    tmp_path: Path,
-) -> None:
-    snapshot.run(tmp_path, False, client_for(FakeWiki()))
-    last = tmp_path / "raw/cargo/last_export.json"
-    last.unlink()
-    path = tmp_path / "raw/cargo/manifest.json"
-    manifest = json.loads(path.read_text(encoding="utf-8"))
-    manifest["exported_at"] = "2026-12-20T10:00:00+00:00"
-    path.write_text(json.dumps(manifest), encoding="utf-8")
-    killed = FakeWiki()
-    killed.changes = [(101, "2026-12-19T10:00:01Z")]
-    killed.tables["Football_Games"][0]["Opponent"] = "edited"  # saved before the kill
-    killed.kill_on_table = "Games_Events"
-    with pytest.raises(Killed):
-        snapshot.run(tmp_path, False, client_for(killed))
-    assert [r["where"] for r in killed.log if r["kind"] == "changes"] == ["2026-12-19T10:00:00Z"]
-    assert not last.exists()
-    assert manifest_of(tmp_path)["exported_at"] == "2026-12-20T10:00:00+00:00"
+    assert exported_at(tmp_path) == "2026-12-30T12:00:00+00:00"
 
 
 def test_a_time_the_wiki_no_longer_lists_stops_the_export_and_names_refresh(
@@ -1578,7 +1525,7 @@ def test_a_time_the_wiki_no_longer_lists_stops_the_export_and_names_refresh(
     snapshot.run(tmp_path, False, client_for(FakeWiki()))
     before = raw_tree(tmp_path)
     wiki = FakeWiki()
-    wiki.oldest = "2026-12-29T11:00:01Z"
+    wiki.oldest = "2026-12-28T12:00:01Z"
     with pytest.raises(CargoError, match="--refresh"):
         snapshot.run(tmp_path, False, client_for(wiki))
     assert raw_tree(tmp_path) == before

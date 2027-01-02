@@ -583,6 +583,8 @@ def build_sample(target: Path) -> Path:
     # Volleyball: names only in 1976/77; a golden set, points, a captain and staff in 2022/23.
     helpers.edit_game(data, "volleyball", 36517, **fx.GOLDEN_SET)
     helpers.add_players(data, "volleyball", "1976/77", [v(40218, "א א", 1), v(40218, "ב ב", 1)])
+    for season in ("1972/73", "1985/86"):  # games with no players, each with its file
+        helpers.add_players(data, "volleyball", season, [])
     helpers.add_players(
         data,
         "volleyball",

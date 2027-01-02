@@ -31,7 +31,7 @@ def test_a_page_of_each_kind_that_is_gone_is_named_with_its_address(
     listed = sample_store.pages()
     people = read(new / "people.json")
     player = next(p for p in people if p["id"] == listed.players[0])
-    stub = next(p for p in people if p["is_stub"])
+    stub = next(p for p in people if p["id"] not in {*listed.players, *listed.coaches})
     player_name = player["name"]
     player["name"] = "לא ידוע"  # a placeholder has no page
     rewrite(new / "people.json", [p for p in people if p is not stub or p["id"] in listed.players])
@@ -95,7 +95,7 @@ def test_a_player_and_club_whose_only_official_game_stops_counting_are_gone(
     games = read(football / "games" / "1976-77.json")
     game = {**games[0], "id": 992, "competition_id": 990, "opponent_id": 991}
     people = read(old / "people.json")
-    person = {**people[0], "id": 993, "name": "Only Once", "is_stub": False, "stub_sport": None}
+    person = {**people[0], "id": 993, "name": "Only Once"}
     lineups = read(football / "lineups" / "1976-77.json")
     line = {**lineups[0], "game_id": 992, "side": "maccabi", "person_id": 993, "starter": True}
     for folder, is_official in ((old, True), (new, False)):
@@ -136,18 +136,17 @@ def test_new_data_that_cannot_be_read_is_one_line(built: Built, tmp_path: Path) 
     assert line.startswith("pages gone: the new data cannot be read")
 
 
-def test_a_build_that_changes_nothing_prints_one_line_for_each_list(
+def test_a_build_that_changes_nothing_prints_one_line(
     data_dir: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     first = build.run(data_dir)
-    assert first.page_lines[0] == "pages gone: no earlier data to compare with"
-    assert first.page_lines[1].startswith("new IDs: ")
+    assert first.page_lines == ["pages gone: no earlier data to compare with"]
     capsys.readouterr()
 
     again = build.run(data_dir)
 
-    assert again.page_lines == ["pages gone: none", "new IDs: none"]
-    assert "pages gone: none\nnew IDs: none\n" in capsys.readouterr().out
+    assert again.page_lines == ["pages gone: none"]
+    assert "pages gone: none\n" in capsys.readouterr().out
 
 
 def test_a_game_that_left_the_wiki_and_one_that_came_are_listed(data_dir: Path) -> None:
@@ -165,8 +164,6 @@ def test_a_game_that_left_the_wiki_and_one_that_came_are_listed(data_dir: Path) 
 
     address = f"/football/games/{gone['id']}"
     assert f"  {address}: game {gone['wiki_page_name']}" in report.page_lines
-    number = read(data_dir / "ids.json")["game:wiki:999999"]
-    assert f"  game (1): {number} wiki:999999" in report.page_lines
 
 
 def test_unreadable_earlier_data_is_one_line(built: Built, tmp_path: Path) -> None:
@@ -174,10 +171,3 @@ def test_unreadable_earlier_data_is_one_line(built: Built, tmp_path: Path) -> No
     (old / "people.json").write_text("{", encoding="utf-8")
     (line,) = pages.gone_lines(old, new)
     assert line.startswith("pages gone: the earlier data cannot be read")
-
-
-def test_a_long_list_of_new_ids_of_a_kind_is_cut() -> None:
-    added = {f"stub:football:n{number}": number for number in range(25)}
-    header, line = pages.new_id_lines(added)
-    assert header == "new IDs: 25"
-    assert line.startswith("  stub (25): 0 football:n0, ") and line.endswith(", and 5 more")

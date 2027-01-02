@@ -1,10 +1,10 @@
 // The one API client. Server-side only: it reads process.env, and `server-only` makes
 // `next build` and `next dev` fail on any "use client" file that reaches it (T36). Every call
-// is uncached at Next (D68); the good answers are kept in memory by `kept.ts` (T18).
+// is uncached at Next (D68); the good answers are kept by `kept.ts` for when the API fails (T18).
 import "server-only";
 import { cleanPath, log } from "../log";
 import { API_BASE_URL } from "./base-url";
-import { anyAnswer, currentAnswer, isKeepable, type Keeping, keeping, kept } from "./kept";
+import { isKeepable, keeping, kept } from "./kept";
 import { currentRequestId, REQUEST_ID_HEADER } from "./request-id";
 import type {
   CoachPage,
@@ -15,7 +15,6 @@ import type {
   GameSearch,
   LibraryList,
   LibraryPage,
-  Menu,
   OpponentList,
   OpponentPage,
   PlayerLeaders,
@@ -69,24 +68,22 @@ function parse<T>(text: string, url: string): T {
 }
 
 /** GET base + path. 404 gives null; any other failure (a timeout while reading the body too)
- * throws ApiError. A good answer is kept (`kept.ts`): used again while it is current, and when
- * the API fails; with the API not good (the gate says so) the API is never asked. */
+ * throws ApiError. A good answer is kept (`kept.ts`) and used when the API fails; with the API not
+ * good (the gate says so) the API is never asked. */
 async function getJson<T>(path: string): Promise<T | null> {
   const url = `${API_BASE_URL}${path}`;
   const mode = isKeepable(path) ? await keeping() : null;
-  if (mode !== null) {
-    const current = currentAnswer(path, mode, Date.now());
-    if (current !== null) return parse<T>(current, url);
-    if (mode.state === "down") {
-      throw new ApiError("API is not available and no answer is kept", 0, url, "");
-    }
+  if (mode === "down") {
+    const old = kept.get(path);
+    if (old === null) throw new ApiError("API is not available and no answer is kept", 0, url, "");
+    return parse<T>(old, url);
   }
   try {
-    return await fetchJson<T>(path, url, mode);
+    return await fetchJson<T>(path, url, mode === "ok");
   } catch (error) {
-    // The API failed: a kept answer of any version or age is better than no page.
+    // The API failed: an older answer is better than no page.
     if (!(error instanceof ApiError) || mode === null) throw error;
-    const old = anyAnswer(path);
+    const old = kept.get(path);
     if (old === null) throw error;
     log(
       "warning",
@@ -100,8 +97,7 @@ async function getJson<T>(path: string): Promise<T | null> {
   }
 }
 
-async function fetchJson<T>(path: string, url: string, mode: Keeping | null): Promise<T | null> {
-  const asked = Date.now();
+async function fetchJson<T>(path: string, url: string, keep: boolean): Promise<T | null> {
   const signal = AbortSignal.timeout(API_TIMEOUT_MS);
   // The page's ID goes to the API (T62); it splits no cache: the calls are no-store.
   const requestId = await currentRequestId();
@@ -146,7 +142,7 @@ async function fetchJson<T>(path: string, url: string, mode: Keeping | null): Pr
   }
   const text = await readText();
   const body = parse<T>(text, url);
-  if (mode?.state === "ok") kept.set(path, text, mode.version, asked);
+  if (keep) kept.set(path, text);
   return body;
 }
 
@@ -201,9 +197,6 @@ async function getAlways<T>(path: string): Promise<T> {
     throw new ApiError(`API returned 404 for ${path}`, 404, `${API_BASE_URL}${path}`, "");
   return body;
 }
-
-/** Each sport's newest seasons, which the 404 page links. */
-export const getMenu = (): Promise<Menu> => getAlways("/api/menu");
 
 /** A sport's seasons, oldest first, each with its record and titles (T09). */
 export const getSeasons = (sport: Sport): Promise<SeasonSummary[]> =>

@@ -28,7 +28,6 @@ import {
   putPicture,
   readPicture,
   removePicture,
-  writeHeld,
   writeJson,
 } from "./pictures.mjs";
 import * as collectibles from "./sync/collectibles.mjs";
@@ -57,7 +56,6 @@ export function filesOf(root) {
   const lib = path.join(root, "frontend", "src", "lib");
   return {
     ...Object.fromEntries(KINDS.map(({ list }) => [list.key, path.join(lib, ...list.path)])),
-    held: path.join(lib, "pictures-held.json"),
     choices: path.join(root, "scripts", "sync", "choices.json"),
   };
 }
@@ -130,14 +128,7 @@ async function sendOne(item, { wiki, bucket, held, folder }) {
       throw Object.assign(error, { ofBucket: true });
     }
   }
-  return { file, stored: [{ name, bytes: bytes.length }] };
-}
-
-/** The list of what the bucket holds, made again from the bucket itself; gives that listing. */
-async function relist(bucket, file) {
-  const objects = await bucket.list();
-  writeHeld(new Map([...objects].map(([name, object]) => [name, object.bytes])), file);
-  return objects;
+  return { file };
 }
 
 /** Sends the pictures of the plan `code`, writing the lists as it goes, so a stopped run goes on.
@@ -153,30 +144,21 @@ export async function send({
 }) {
   return alone(root, async () => {
     const files = filesOf(root);
-    const held = await relist(bucket, files.held);
+    const held = await bucket.list();
     const plan = await check({ wiki, bucket, root, only });
     if (code !== planCode(plan)) {
       throw new Error("the plan is not the one that was agreed to: run check and ask again");
     }
-    try {
-      return await sendPlan(plan, { wiki, bucket, held, files, log, ids });
-    } finally {
-      // The first failure is the one to report, not a listing that fails after it.
-      await relist(bucket, files.held).catch((error) => log(hidden(error.message)));
-    }
+    return sendPlan(plan, { wiki, bucket, held, files, log, ids });
   });
 }
 
-/** Adds the entries and the sizes of what was just sent to the two lists. */
-function writeLists(files, list, entries, stored) {
+/** Adds the entries of what was just sent to the list. */
+function writeLists(list, entries) {
   if (!entries.size) return;
   const all = { ...read(list), ...Object.fromEntries(entries) };
   writeJson(list, Object.fromEntries(Object.entries(all).sort(([a], [b]) => (a < b ? -1 : 1))));
-  const sizes = new Map(Object.entries(read(files.held)));
-  for (const { name, bytes } of stored) sizes.set(name, bytes);
-  writeHeld(sizes, files.held);
   entries.clear();
-  stored.length = 0;
 }
 
 async function sendPlan(plan, { wiki, bucket, held, files, log, ids }) {
@@ -184,15 +166,13 @@ async function sendPlan(plan, { wiki, bucket, held, files, log, ids }) {
   const kinds = kindsOf(plan).map((kind) => {
     const waiting = toSend(plan[kind.name]);
     const items = chosen ? waiting.filter((i) => chosen.delete(String(kind.key(i)))) : waiting;
-    return { kind, items, waiting: waiting.length };
+    return { kind, items };
   });
   if (chosen?.size) log(`not waiting to be sent: ${[...chosen].join(", ")}`);
   const total = kinds.reduce((sum, { items }) => sum + items.length, 0);
   const failures = [];
-  const started = Date.now();
   let done = 0;
   let refused = 0;
-  let sentBytes = 0;
   for (const { kind, items } of kinds) {
     const list = files[kind.list.key];
     const folder = kind.folders[0];
@@ -200,15 +180,12 @@ async function sendPlan(plan, { wiki, bucket, held, files, log, ids }) {
       kind.sender?.({ items, wiki, bucket, held }) ??
       ((item) => sendOne(item, { wiki, bucket, held, folder }));
     const entries = new Map();
-    const stored = [];
     try {
       for (const item of items) {
         try {
           const sent = await sendItem(item);
           entries.set(String(kind.key(item)), kind.entry(item, sent.file, sent));
-          stored.push(...sent.stored);
-          sentBytes += sent.stored.reduce((sum, { bytes }) => sum + bytes, 0);
-          if (entries.size >= (kind.every ?? 1)) writeLists(files, list, entries, stored);
+          if (entries.size >= (kind.every ?? 1)) writeLists(list, entries);
           done += 1;
           refused = 0;
           log(`sent ${done}/${total} ${folder}${sent.file}`);
@@ -220,17 +197,10 @@ async function sendPlan(plan, { wiki, bucket, held, files, log, ids }) {
         }
       }
     } finally {
-      writeLists(files, list, entries, stored);
+      writeLists(list, entries);
     }
   }
   log(`${done} sent, ${failures.length} failed, of ${total}`);
-  if (done) {
-    const seconds = (Date.now() - started) / 1000 / done;
-    const left = kinds.reduce((sum, { waiting }) => sum + waiting, 0) - done;
-    log(
-      `${seconds.toFixed(1)} s and ${(sentBytes / done / 1024 / 1024).toFixed(2)} MB a picture; ${left} left, about ${Math.ceil((left * seconds) / 60)} min`,
-    );
-  }
   return { done, failures };
 }
 
@@ -249,7 +219,7 @@ export async function clean({
     const files = filesOf(root);
     const lists = KINDS.map((kind) => Object.values(read(files[kind.list.key])));
     const named = new Set(KINDS.flatMap((kind, i) => lists[i].flatMap(kind.filesOf)));
-    const objects = await relist(bucket, files.held);
+    const objects = await bucket.list();
     const folders = KINDS.flatMap((kind) => kind.folders);
     const unnamed = [...objects.keys()].filter(
       (name) => folders.some((folder) => name.startsWith(folder)) && !named.has(name),
@@ -282,7 +252,6 @@ export async function clean({
       await bucket.remove(name);
       log(`deleted ${name}`);
     }
-    await relist(bucket, files.held);
     rmSync(shownFile);
     log(`${doomed.length} deleted`);
     return doomed;

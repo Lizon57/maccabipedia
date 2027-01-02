@@ -37,17 +37,12 @@ class People:
     `מוסקוביץ'` in one game and `מוסקוביץ` in another, and the fuller one is the right one."""
 
     def __init__(self) -> None:
-        self._names: dict[str, tuple[str, bool, Sport | None]] = {}
+        self._names: dict[str, str] = {}
 
     def note(self, sport: Sport, side: SideName, name: str) -> str:
         key = key_of(sport, side, name)
-        if key not in self._names:
-            is_stub = side != "maccabi"
-            self._names[key] = (name, is_stub, sport if is_stub else None)
-        else:
-            kept, is_stub, stub_sport = self._names[key]
-            if _quotes(name) > _quotes(kept):
-                self._names[key] = (name, is_stub, stub_sport)
+        if key not in self._names or _quotes(name) > _quotes(self._names[key]):
+            self._names[key] = name
         return key
 
     def keys(self) -> list[str]:
@@ -55,11 +50,6 @@ class People:
 
     def rows(self, registry: IdRegistry) -> list[Person]:
         return sorted(
-            (
-                Person(
-                    id=registry.id_of(key), name=shown(name), is_stub=is_stub, stub_sport=stub_sport
-                )
-                for key, (name, is_stub, stub_sport) in self._names.items()
-            ),
+            (Person(id=registry.id_of(key), name=shown(name)) for key, name in self._names.items()),
             key=lambda person: person.id,
         )

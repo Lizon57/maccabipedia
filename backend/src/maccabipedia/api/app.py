@@ -39,15 +39,14 @@ _HTTP_VALIDATION_ERROR = "HTTPValidationError"
 
 
 def _drop_unreachable_422(spec: dict[str, Any]) -> None:
-    """Path and query errors answer 404, so an operation with no body never returns the default
+    """Path and query errors answer 404 and no operation has a body, so none returns the default
     422.
 
     The 422 schemas go only when no operation refers to them any more.
     """
     for path_item in spec["paths"].values():
         for operation in path_item.values():
-            if "requestBody" not in operation:
-                operation["responses"].pop("422", None)
+            operation["responses"].pop("422", None)
     schemas = spec.get("components", {}).get("schemas", {})
     if f"#/components/schemas/{_HTTP_VALIDATION_ERROR}" not in json.dumps(spec["paths"]):
         schemas.pop(_HTTP_VALIDATION_ERROR, None)

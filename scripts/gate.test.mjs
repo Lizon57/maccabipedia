@@ -6,23 +6,18 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   askedSpecs,
   gateEnv,
-  goodSpecs,
   isStamped,
   keepStamp,
   namedKinds,
   pageKinds,
   parseArgs,
-  passedAfter,
-  passedBefore,
   roomLines,
   runStamped,
   SKIPS,
   STEPS,
-  specsToRun,
   stepsToRun,
   summaryLines,
   takeLock,
-  treeSpecs,
   treeStamps,
   verdict,
 } from "./gate.mjs";
@@ -97,11 +92,6 @@ describe("the steps", () => {
     ["frontend/scripts/page-weight.mjs", ["frontend", "weight"]],
     ["frontend/e2e/weight.spec.ts", ["frontend", "weight"]],
     ["frontend/pnpm-lock.yaml", ["frontend", "weight", "speed", "e2e"]],
-    // A photo sync: the speed step's site has no picture address.
-    ["frontend/src/lib/pictures-held.json", ["frontend", "weight", "e2e"]],
-    ["frontend/src/lib/player/photos.json", ["frontend", "weight", "e2e"]],
-    ["frontend/src/lib/season/squad-photos.json", ["frontend", "weight", "e2e"]],
-    ["frontend/src/lib/collectibles/pictures.json", ["frontend", "weight", "e2e"]],
     ["backend/tests/api/test_cache.py", ["backend", "frontend"]],
     ["backend/tests/sample_songs.py", ["backend", "frontend", "weight", "e2e"]],
     ["backend/tests/dataset/helpers.py", ["backend", "frontend", "weight", "e2e"]],
@@ -142,86 +132,36 @@ describe("the steps", () => {
   }, 60_000);
 });
 
-describe("the browser tests' files", () => {
-  const now = { site: "s", specs: { "a.spec.ts": "1", "b.spec.ts": "1" } };
+describe("the stamp of the browser tests", () => {
+  const stamp = async (specs, kinds = []) =>
+    (await treeStamps(root, undefined, { specs, kinds })).e2e;
 
-  it("are told apart from the site they run on", async () => {
+  it("is of the files asked for and the site, not of the other files of tests", async () => {
     write("frontend/e2e/a.spec.ts", "1");
-    write("frontend/e2e/weight.spec.ts", "1");
-    write("frontend/e2e/sound.ts", "1");
-    const first = await treeSpecs(root);
-    expect(Object.keys(first.specs)).toEqual(["a.spec.ts"]); // `weight` is a step of its own
-
+    write("frontend/e2e/b.spec.ts", "1");
+    const first = await stamp(["a.spec.ts"]);
+    expect(await stamp(["b.spec.ts"])).not.toBe(first);
+    write("frontend/e2e/b.spec.ts", "2");
+    expect(await stamp(["a.spec.ts"])).toBe(first);
     write("frontend/e2e/a.spec.ts", "2");
-    const changed = await treeSpecs(root);
-    expect(changed.site).toBe(first.site);
-    expect(changed.specs).not.toEqual(first.specs);
-
+    const changed = await stamp(["a.spec.ts"]);
+    expect(changed).not.toBe(first);
     write("frontend/e2e/sound.ts", "2"); // a helper is read by all of them
-    expect((await treeSpecs(root)).site).not.toBe(first.site);
+    expect(await stamp(["a.spec.ts"])).not.toBe(changed);
   }, 60_000);
 
-  it("keep the pass of some kinds of page apart from the others and from all", async () => {
-    write("frontend/e2e/pages.spec.ts", "1");
-    const hashes = async (kinds) => (await treeSpecs(root, undefined, kinds)).specs;
-    const all = await hashes([]);
-    const coach = await hashes(["coach"]);
-    expect(coach["pages.spec.ts"]).not.toBe(all["pages.spec.ts"]);
-    expect((await hashes(["song"]))["pages.spec.ts"]).not.toBe(coach["pages.spec.ts"]);
-    expect(coach["a.spec.ts"]).toBe(all["a.spec.ts"]); // a file that opens pages of its own
+  it("is another for other kinds of page", async () => {
+    const coach = await stamp(["pages.spec.ts"], ["coach"]);
+    expect(await stamp(["pages.spec.ts"], ["song"])).not.toBe(coach);
+    expect(await stamp(["pages.spec.ts"])).not.toBe(coach);
   }, 60_000);
 
-  it("run again when they changed or did not pass, all of them on another site", () => {
-    const passed = (specs, site = "s") => ({ site, specs });
-    expect(specsToRun(now, null)).toEqual(["a.spec.ts", "b.spec.ts"]);
-    expect(specsToRun(now, passed({ "a.spec.ts": "1" }))).toEqual(["b.spec.ts"]);
-    expect(specsToRun(now, passed({ "a.spec.ts": "0", "b.spec.ts": "1" }))).toEqual(["a.spec.ts"]);
-    expect(specsToRun(now, passed(now.specs, "older"))).toEqual(["a.spec.ts", "b.spec.ts"]);
-    // Asked for with no file to blame: never "nothing to run".
-    expect(specsToRun(now, passed(now.specs))).toEqual(["a.spec.ts", "b.spec.ts"]);
-  });
-
-  it("passed only when every test in them ran and passed", () => {
-    const file = (name, ...statuses) => ({
-      file: name,
-      specs: [{ tests: [{ status: statuses[0] }] }],
-      suites: [{ specs: statuses.slice(1).map((status) => ({ tests: [{ status }] })) }],
-    });
-    const suites = [
-      file("good.spec.ts", "expected", "expected"),
-      file("bad.spec.ts", "expected", "unexpected"),
-      file("cut-short.spec.ts", "expected", "skipped"),
-      file("flaky.spec.ts", "flaky", "expected"),
-      { file: "empty.spec.ts", specs: [] },
-    ];
-    const left = suites.map((suite) => suite.file);
-    expect(goodSpecs({ suites, errors: [] }, left, false)).toEqual(["good.spec.ts"]);
-    expect(goodSpecs({ suites, errors: [{ message: "setup" }] }, left, false)).toEqual([]);
-    expect(goodSpecs({ suites, errors: [] }, left, true)).toEqual(left);
-
-    // Failed, and no file says why.
-    const clean = [file("good.spec.ts", "expected")];
-    expect(goodSpecs({ suites: clean }, ["good.spec.ts"], false)).toEqual([]);
-    // A named file that did not run, and one nobody named.
-    expect(goodSpecs({ suites: clean }, ["good.spec.ts", "gone.spec.ts"], true)).toEqual([]);
-    const folder = [...suites, file("season/x.spec.ts", "unexpected")];
-    expect(goodSpecs({ suites: folder }, left, false)).toEqual([]);
-  });
-
-  it("lose their pass when they start, and all of them on another site", () => {
-    expect(passedBefore(now, now, ["a.spec.ts"]).specs).toEqual({ "b.spec.ts": "1" });
-    expect(passedBefore(now, { ...now, site: "older" }, [])).toEqual({ site: "s", specs: {} });
-    expect(passedBefore(now, null, [])).toEqual({ site: "s", specs: {} });
-  });
-
-  it("are kept beside the older passes, never when they or the site changed under the run", () => {
-    const standing = { site: "s", specs: { "b.spec.ts": "1" } };
-    const after = (seen) =>
-      passedAfter({ before: now, after: seen, standing, good: ["a.spec.ts"] });
-    expect(after(now)).toEqual(now);
-    expect(after({ ...now, site: "t" })).toEqual(standing);
-    expect(after({ ...now, specs: { ...now.specs, "a.spec.ts": "2" } })).toEqual(standing);
-  });
+  it("changes with the build's local settings, which git does not hold", async () => {
+    write(".gitignore", ".gate/\n.env.*\n");
+    const before = await stamp([]);
+    write("frontend/.env.local", "A=1");
+    expect(await stamp([])).not.toBe(before);
+  }, 60_000);
 });
 
 describe("what the gate is asked for", () => {
@@ -244,14 +184,11 @@ describe("what the gate is asked for", () => {
     expect(parseArgs(["--small", "print"])).toBeNull();
   });
 
-  it("runs the files named and changed, of those left to run", () => {
-    const left = ["a.spec.ts", "b.spec.ts", "c.spec.ts"];
+  it("runs the files named and changed", () => {
+    const files = ["a.spec.ts", "b.spec.ts", "c.spec.ts"];
     const changed = ["frontend/e2e/b.spec.ts", "frontend/e2e/contents.ts", ""];
-    expect(askedSpecs(left, ["a.spec.ts", "passed.spec.ts"], changed)).toEqual([
-      "a.spec.ts",
-      "b.spec.ts",
-    ]);
-    expect(askedSpecs(left, [], [])).toEqual([]);
+    expect(askedSpecs(files, ["a.spec.ts"], changed)).toEqual(["a.spec.ts", "b.spec.ts"]);
+    expect(askedSpecs(files, [], [])).toEqual([]);
   });
 });
 
@@ -276,22 +213,21 @@ describe("the kinds of page", () => {
 
 describe("the summary", () => {
   const passed = (name) => ({ name, passed: true, seconds: 9 });
-  const e2e = (specs, results = []) =>
-    summaryLines({ results, todo: ["e2e"], due: ["speed", "e2e"], specs })
+  const e2e = (rest) =>
+    summaryLines({ results: [], todo: ["e2e"], due: ["speed", "e2e"], ...rest })
       .at(-1)
       .trim();
 
   it("says what was left out, and that no browser test ran", () => {
-    expect(e2e({ ran: ["a.spec.ts"], left: 31 }, [passed("e2e")])).toMatch(
-      /^e2e +passed {2}9 s; 31 files left to GitHub$/,
-    );
-    expect(e2e({ ran: [], left: 33 })).toMatch(/NONE RAN.*; 33 files left to GitHub$/);
-    expect(e2e({ ran: ["a.spec.ts"], left: 0 }, [passed("e2e")])).toMatch(/passed {2}9 s$/);
-    expect(e2e(null)).toMatch(/not run$/);
+    const results = [passed("e2e")];
+    expect(e2e({ results, left: 31 })).toMatch(/^e2e +passed {2}9 s; 31 files left to GitHub$/);
+    expect(e2e({ none: true, left: 33 })).toMatch(/NONE RAN.*; 33 files left to GitHub$/);
+    expect(e2e({ results })).toMatch(/passed {2}9 s$/);
+    expect(e2e({})).toMatch(/not run$/);
   });
 
   it("tells a step nobody asked for from one that passed before", () => {
-    const lines = summaryLines({ results: [], todo: [], due: ["speed"], specs: null });
+    const lines = summaryLines({ results: [], todo: [], due: ["speed"] });
     expect(lines.find((line) => line.includes("speed"))).toContain("not asked for");
     expect(lines.find((line) => line.includes("backend"))).toContain("passed before");
   });
@@ -364,9 +300,8 @@ describe("runStamped", () => {
 });
 
 describe("isStamped", () => {
-  it("leaves out docs, .claude, each CLAUDE.md, root markdown and the record of the weights only", () => {
+  it("leaves out docs, .claude, each CLAUDE.md and root markdown only", () => {
     const docs = ["docs/a.md", ".claude/x", "README.md", "frontend/CLAUDE.md"];
-    docs.push("frontend/scripts/page-record.json");
     expect(docs.filter(isStamped)).toEqual([]);
     const checked = ["frontend/AGENTS.md", "backend/tests/x.py", ".gitignore"];
     expect(checked.filter(isStamped)).toEqual(checked);
@@ -387,7 +322,7 @@ describe("takeLock", () => {
 
 describe("gateEnv", () => {
   it("drops what would move the data or leave tests out, and gives no address of the pictures", () => {
-    const asked = { MP_DATA_DIR: "d", PICTURES_URL: "u", E2E_FILES: "a.spec.ts", E2E_REPORT: "r" };
+    const asked = { MP_DATA_DIR: "d", PICTURES_URL: "u", E2E_FILES: "a.spec.ts" };
     asked.E2E_PAGES = "coach";
     expect(gateEnv({ PATH: "x", ...asked })).toEqual({
       PATH: "x",

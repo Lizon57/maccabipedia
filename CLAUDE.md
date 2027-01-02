@@ -7,6 +7,7 @@ The from-scratch rebuild of www.maccabipedia.co.il (Maccabi Tel Aviv's history w
 - **The wiki is read, never written.** Nothing in this repo edits www.maccabipedia.co.il or the bot repository `C:\dev\maccabipedia github\maccabipedia`.
 - **No data sync yet** (D51; photos: `/sync-live-wiki`, D199): exports are re-runnable snapshots; every record keeps the wiki's `_pageName` and `_pageID`.
 - **Grow the schema** (D52): build only what the current task needs; the target design is `docs/planning/schema/`.
+- **No bookkeeping:** new stored state (a list, count, stamp, cache, status) needs a named reader and a reason it cannot be worked out from the code, the data or `git log`. A cache also needs a time measured with the caches before it in place. A loader refuses a field it does not know.
 - **Few dependencies:** a library only when building it ourselves would be large and risky; pinned exactly, 3 days old at least (`docs/stack.md`).
 
 ## For every agent
@@ -45,7 +46,7 @@ The user picks from `docs/roadmap.md`; the main session then runs the `task` ski
 | `.claude/` | `agents/` the team, `rules/`, `skills/` |
 | `.github/workflows/` | CI, one file per job by path (`docs/architecture.md`) |
 
-From the root: `pnpm gate <spec>...` (the final check, 2 to 4 minutes; skips each step whose files already passed; `--speed`: D218), `pnpm dev`, `pnpm docs-size`, `pnpm sync-wiki check` (what the wiki's photos changed; `docs/pictures.md`), `pnpm same save <folder>` and `compare <a> <b>` (every API answer, before and after a change that must change none).
+From the root: `pnpm gate <spec>...` (the final check, about 5 minutes; skips each step whose files already passed; `--speed`: D218), `pnpm dev`, `pnpm docs-size`, `pnpm sync-wiki check` (what the wiki's photos changed; `docs/pictures.md`), `pnpm same save <folder>` and `compare <a> <b>` (every API answer, before and after a change that must change none).
 
 ## The rules, by the file you touch
 

@@ -1,6 +1,5 @@
 {
-  "format_version": 11,
-  "raw_manifest_sha256": "6588dc3cc2958cd6bb356d2be618268f47cc60e6d0c5984651226509d2eb5c7c",
+  "format_version": 12,
   "row_counts": {
     "basketball/achievements.json": 237,
     "basketball/albums.json": 117,
@@ -1873,7 +1872,7 @@
     "football/season_tables.json": "98eca109063b5139345319048b19808fa0a75f0984496aa9f5957cf76465d9d2",
     "football/songs.json": "344e239cef8936c355c586b3c2df777a85cdbafd552e00af1394dbf3a1c09e4f",
     "football/teams.json": "9cb687478287e11f020e3724052007be9882cc23da16608fefc05968ec1b5123",
-    "people.json": "564b76de3fb0379fde00ea20edbf84b4a84a91ddb9fb6c8de5afe14ee738317b",
+    "people.json": "d2ed4fcbe37723880ba549faf8e3c580186bf83458fb12e4c4ff234a18e8a8a2",
     "seasons.json": "7bbea4224f8ed558914a5c7384139b645ac066d458b9303ec2928c2663dc7c18",
     "venues.json": "d82b36a300741147b6dbdfb05f6982c33e3dcbf6983ea18d4a9af1cd56c726ee",
     "volleyball/achievements.json": "5c2a7bd6a97f474a257b65a3af72c73739771e42114aab8686d992ebc7d7c5bd",

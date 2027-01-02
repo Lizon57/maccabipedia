@@ -1,12 +1,6 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  NOT_FOUND_PATH,
-  PROBE_HEADER,
-  STATE_HEADER,
-  UNAVAILABLE_HEADER,
-  VERSION_HEADER,
-} from "@/lib/api/gate";
+import { NOT_FOUND_PATH, PROBE_HEADER, STATE_HEADER, UNAVAILABLE_HEADER } from "@/lib/api/gate";
 import { REQUEST_ID_HEADER } from "@/lib/api/request-id";
 import { OPENAPI_SHA256 } from "@/lib/api/schema.gen";
 import { probeToken, resetSiteState } from "@/lib/api/site-state";
@@ -61,13 +55,12 @@ function forwarded(response: Response, name: string): string | null {
 const rewrittenTo = (response: Response) => response.headers.get("x-middleware-rewrite");
 
 describe("proxy, the API good", () => {
-  it("lets a page through, telling it the state and the data version", async () => {
+  it("lets a page through, telling it the state", async () => {
     const response = await proxy(request("/football/seasons/1976-77"));
     expect(response.status).toBe(200);
     expect(rewrittenTo(response)).toBeNull();
     expect(response.headers.get("x-middleware-next")).toBe("1");
     expect(forwarded(response, STATE_HEADER)).toBe("ok");
-    expect(forwarded(response, VERSION_HEADER)).toBe("v1");
     expect(forwarded(response, UNAVAILABLE_HEADER)).toBeNull();
   });
 
@@ -109,7 +102,6 @@ describe("proxy, the API not good", () => {
     const response = await proxy(request("/football/seasons/1976-77?_rsc=abc&x=1"));
     expect(response.headers.get("x-middleware-next")).toBe("1");
     expect(forwarded(response, STATE_HEADER)).toBe("down");
-    expect(forwarded(response, VERSION_HEADER)).toBeNull();
     expect(probes).toHaveLength(1);
     expect(probes[0]?.url).toBe("http://127.0.0.1:3000/football/seasons/1976-77?x=1");
     expect(probes[0]?.headers.get("accept")).toBe("text/html");
@@ -210,14 +202,12 @@ describe("the headers the gate sets", () => {
     const forged = {
       [UNAVAILABLE_HEADER]: "down",
       [STATE_HEADER]: "down",
-      [VERSION_HEADER]: "old",
       [PROBE_HEADER]: "guess",
     };
     const ok = await proxy(request("/", forged));
     expect(forwarded(ok, UNAVAILABLE_HEADER)).toBeNull();
     expect(forwarded(ok, PROBE_HEADER)).toBeNull();
     expect(forwarded(ok, STATE_HEADER)).toBe("ok");
-    expect(forwarded(ok, VERSION_HEADER)).toBe("v1");
     world.health = new TypeError("fetch failed");
     world.page = 500;
     vi.useFakeTimers({ now: Date.now() + 10_000 });
@@ -225,12 +215,10 @@ describe("the headers the gate sets", () => {
       request("/", {
         [UNAVAILABLE_HEADER]: "contract",
         [STATE_HEADER]: "ok",
-        [VERSION_HEADER]: "old",
       }),
     );
     vi.useRealTimers();
     expect(forwarded(down, UNAVAILABLE_HEADER)).toBe("down");
-    expect(forwarded(down, VERSION_HEADER)).toBeNull();
   });
 });
 

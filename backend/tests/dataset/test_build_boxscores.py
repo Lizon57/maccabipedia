@@ -93,14 +93,13 @@ def test_football_lineups_events_and_people(football_built: Built) -> None:
     assert all(row["played"] is None for row in lineups)  # football derives it
     only_events = lineups[-1]
     assert only_events["starter"] is None and only_events["person_id"] > 0
-    people = {p["id"]: p for p in read_static(data_dir, "people.json")}
-    sides = {row["person_id"]: row["side"] for row in lineups}
-    for person_id, side in sides.items():
-        assert people[person_id]["is_stub"] == (side == "opponent")
-    # one name on both sides: two people, one a stub
-    same = [p for p in people.values() if p["name"] == "יוסי לוי"]
-    assert sorted(p["is_stub"] for p in same) == [False, True]
-    assert all(p["stub_sport"] == "football" for p in same if p["is_stub"])
+    sides: dict[int, set[str]] = {}
+    for row in lineups:
+        sides.setdefault(row["person_id"], set()).add(row["side"])
+    assert all(len(found) == 1 for found in sides.values())
+    # one name on both sides: two people
+    people = read_static(data_dir, "people.json")
+    assert len([p for p in people if p["name"] == "יוסי לוי"]) == 2
 
 
 def test_football_events_keep_the_wiki_order_and_map_subtypes(football_built: Built) -> None:
@@ -140,15 +139,13 @@ def test_player_rows_of_another_page_stop_the_build(data_dir: Path) -> None:
         build.build(data_dir)
 
 
-def test_coaches_become_officials_and_the_opponents_coach_a_stub(built: Built) -> None:
+def test_coaches_become_officials_and_the_opponents_coach_is_another_person(built: Built) -> None:
     data_dir = built.path
     officials = read_static(data_dir, "football/officials/1976-77.json")
-    people = {p["id"]: p for p in read_static(data_dir, "people.json")}
-    game = next(row for row in officials if row["side"] == "opponent")
-    assert people[game["person_id"]]["is_stub"] is True
     assert {row["role"] for row in officials} == {"head_coach"}
     maccabi = [row for row in officials if row["side"] == "maccabi"]
-    assert all(not people[row["person_id"]]["is_stub"] for row in maccabi)
+    opponents = {row["person_id"] for row in officials if row["side"] == "opponent"}
+    assert opponents and not opponents & {row["person_id"] for row in maccabi}
 
 
 def test_basketball_lines_rules_and_three_overtimes(data_dir: Path) -> None:

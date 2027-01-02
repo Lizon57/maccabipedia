@@ -34,8 +34,8 @@ All go into `scripts/sync/choices.json`:
   the season's other files and at the name's words; the picture itself only if the name does not
   settle it (view it on the wiki, keep no copy).
 
-Then run `check` again: no name may be missing that you could write, and no squad may wait. The
-code that goes with what the owner is shown is that last run's.
+If `choices.json` changed, run `check` again: no name may be missing that you could write, and no
+squad may wait. The code that goes with what the owner is shown is that of the last run.
 
 ## 3. One yes
 
@@ -58,17 +58,14 @@ Ask for one yes. Corrections go into `choices.json`; check again and show what c
 the owner); for a squad file the wiki still has, also set it to `null` in
 `choices.json`. The file stays in the storage until a `clean`.
 
-## 4. Send
+## 4. Send and report
 
 After the yes, run `pnpm sync-wiki send --plan <code>` in the background and wait for its notice.
 Stopped or failed, run it again with the same code: it goes on and sends nothing twice. A picture
 that fails twice is reported. Refused because the plan changed (the wiki or a choice is different
 now): check again, show the owner what changed, and ask again.
 
-## 5. Check and report
-
-Run `check` again: nothing should be left to send. Tell the owner how many were sent, what was not and
-why, in a few lines.
+Then tell the owner how many were sent, what was not and why, in a few lines.
 
 ## Rules
 

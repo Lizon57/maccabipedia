@@ -1,14 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { HELD, PICTURES } from "../pictures.fixtures";
+import { PICTURES } from "../pictures.fixtures";
 import same from "./same-stills.json";
 import { stillOf } from "./stills";
 import held from "./stills.json";
 
 describe("the stills we hold", () => {
-  it("are all in the storage, in the order of their IDs", () => {
+  it("are listed in the order of their IDs", () => {
     expect(held.length).toBeGreaterThan(0);
     expect(held).toEqual([...held].sort());
-    for (const id of held) expect(HELD).toHaveProperty([`songs/stills/${id}.jpg`]);
   });
 
   it("are one file for videos that share a picture, and none for a picture not shown", () => {

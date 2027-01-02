@@ -5,7 +5,6 @@ import {
   STATE_HEADER,
   UNAVAILABLE_HEADER,
   UNAVAILABLE_PATH,
-  VERSION_HEADER,
 } from "@/lib/api/gate";
 import { isRequestId, REQUEST_ID_HEADER } from "@/lib/api/request-id";
 import { knownPages, probeToken, siteHealth } from "@/lib/api/site-state";
@@ -20,7 +19,7 @@ const PROBE_TIMEOUT_MS = 5000;
  *
  * - An address that is no page (a malformed ID, or the data has none) is a 404 with the whole
  *   site around it: a rewrite to an address no route has.
- * - The API good: the page, which uses its kept answers while they are current.
+ * - The API good: the page.
  * - The API down, hung or on another contract: the page too, when every answer it needs is
  *   kept, and then 200. Otherwise the Hebrew "page not available" page with a real 503 (a
  *   rewrite to `/unavailable`, which a page itself cannot answer), scripts on or off.
@@ -39,12 +38,11 @@ export async function proxy(request: NextRequest) {
   const headers = new Headers(request.headers);
   headers.set(REQUEST_ID_HEADER, requestId);
   const answer = { [REQUEST_ID_HEADER]: requestId };
-  for (const name of [UNAVAILABLE_HEADER, STATE_HEADER, VERSION_HEADER, PROBE_HEADER]) {
+  for (const name of [UNAVAILABLE_HEADER, STATE_HEADER, PROBE_HEADER]) {
     headers.delete(name);
   }
   const health = await siteHealth();
   headers.set(STATE_HEADER, health.state);
-  if (health.state === "ok" && health.version !== null) headers.set(VERSION_HEADER, health.version);
 
   const pages = await knownPages(health);
   if (!pageExists(request.nextUrl.pathname, pages)) {

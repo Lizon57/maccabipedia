@@ -1,8 +1,9 @@
 // For tests: the address `vitest.config.ts` sets, and what an address asks of the storage.
-import held from "./pictures-held.json";
+import byHand from "./pictures-by-hand.json";
 
 export const PICTURES = "https://pictures.test";
-export const HELD: Readonly<Record<string, number>> = held;
+/** The names uploaded by hand: no sync writes them, so this list is the only proof of the upload. */
+export const BY_HAND: readonly string[] = byHand;
 
 /** The name in the bucket that a picture's address asks for, or the whole address when it is none of
  * the storage's. */

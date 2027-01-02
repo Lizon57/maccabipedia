@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { HELD, nameOf, PICTURES } from "../pictures.fixtures";
-import list from "./pictures.json";
+import { PICTURES } from "../pictures.fixtures";
 
 const WIDE = { file: "1-0123abcd.jpg", width: 1600, height: 901 };
 const NARROW = { file: "2-0123abcd.png", width: 640, height: 370 };
@@ -34,14 +33,5 @@ describe("collectiblePicture", () => {
     expect(picture(3)).toBeNull();
     vi.stubEnv("PICTURES_URL", "");
     expect(picture(1)).toBeNull();
-  });
-
-  it("asks the storage only for files it holds, for every entry of the list", async () => {
-    const picture = await over(list);
-    const lacking = Object.keys(list).flatMap((id) => {
-      const found = picture(Number(id));
-      return [found?.small.src, found?.large.src].filter((src) => !HELD[nameOf(src ?? "")]);
-    });
-    expect(lacking).toEqual([]);
   });
 });

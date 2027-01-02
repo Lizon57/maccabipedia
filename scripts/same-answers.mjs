@@ -12,6 +12,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { PAGES } from "../frontend/scripts/page-limits.mjs";
 import { pagePath } from "../frontend/scripts/page-text.mjs";
 import { pagesAtOnce, webUrl } from "../frontend/scripts/web-url.mjs";
 
@@ -61,9 +62,7 @@ export function apiPaths(pages, spec) {
   const boards = values(leaders, "kind").flatMap((kind) =>
     values(leaders, "stat").map((stat) => `${kind}/${stat}`),
   );
-  const paths = ["pages", "menu", "sports", "titles", "songs", "library"].map(
-    (name) => `/api/${name}`,
-  );
+  const paths = ["pages", "sports", "titles", "songs", "library"].map((name) => `/api/${name}`);
   paths.push(...pages.songs.map((id) => `/api/songs/${id}`));
   paths.push(...(pages.library ?? []).map((id) => `/api/library/${id}`));
   paths.push(...pages.players.map((id) => `/api/players/${id}`));
@@ -109,21 +108,12 @@ export function spread(list, count) {
 
 export function samplePages(pages) {
   const some = (list) => spread(list, SAMPLE_SIZE);
-  return [
-    ...[
-      "/",
-      "/seasons",
-      "/opponents",
-      "/venues",
-      "/competitions",
-      "/games",
-      "/games?sport=basketball&place=away&result=win",
-      "/songs",
-      "/titles",
-      "/players",
-      "/players?tab=leaders",
-      "/players?tab=all",
-    ],
+  const sample = [
+    // The pages with no ID in their address, plain and as the speed check has them.
+    ...PAGES.flatMap(({ path: address }) => [address.split("?")[0], address]).filter(
+      (address) => !/\/\d/.test(address),
+    ),
+    "/games?sport=basketball&place=away&result=win",
     ...pages.sports.flatMap(({ sport, seasons, games, opponents, venues, competitions }) => [
       `/${sport}/titles`,
       ...some(seasons).map((season) => `/${sport}/seasons/${season}`),
@@ -135,7 +125,9 @@ export function samplePages(pages) {
     ...some(pages.players).map((id) => `/players/${id}`),
     ...some(pages.coaches ?? []).map((id) => `/coaches/${id}`),
     ...some(pages.songs).map((id) => `/songs/${id}`),
+    ...some(pages.library ?? []).map((id) => `/library/${id}`),
   ];
+  return [...new Set(sample)];
 }
 
 /**

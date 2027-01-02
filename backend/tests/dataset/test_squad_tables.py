@@ -1,5 +1,7 @@
 """The squad tables of the build (T30): profiles, the season pages' captains and staff."""
 
+import json
+import shutil
 from pathlib import Path
 from typing import Any
 
@@ -22,6 +24,7 @@ from maccabipedia.domain.models import (
     SeasonCaptain,
     SeasonStaff,
 )
+from maccabipedia.static_files import CheckError
 from maccabipedia.tables import Table
 from maccabipedia.text.wikitext import name_list
 from tests.dataset.fixtures import boxscores as fx
@@ -469,13 +472,8 @@ def test_the_build_stops_on_two_pages_for_one_person(data_dir: Path) -> None:
 # --- the check -----------------------------------------------------------------------------
 
 
-def person(person_id: int, *, stub: bool = False) -> Person:
-    return Person(
-        id=person_id,
-        name=f"p{person_id}",
-        is_stub=stub,
-        stub_sport=Sport.FOOTBALL if stub else None,
-    )
+def person(person_id: int) -> Person:
+    return Person(id=person_id, name=f"p{person_id}")
 
 
 def run_check(
@@ -485,12 +483,12 @@ def run_check(
 ) -> list[str]:
     problems: list[str] = []
     seasons = {1: Season(id=1, label="1976/77", start_year=1976)}
-    people = [person(1), person(2), person(3, stub=True)]
+    people = [person(1), person(2), person(3)]
 
     def load[M: BaseModel](table: Table[M], sport: Sport) -> list[M]:
         return [row for row in tables.get(f"{table.name}.json", []) if isinstance(row, table.model)]
 
-    validate_squad.check(sport, load, people, seasons, lineup_people, problems)
+    validate_squad.check(sport, load, people, {3}, seasons, lineup_people, problems)  # 3: theirs
     return problems
 
 
@@ -534,7 +532,7 @@ def test_the_check_accepts_good_tables_and_finds_each_problem() -> None:
             profile_model(2, Position.GOALKEEPER, 1),  # a football position
             profile_model(1, None, 1),  # unsorted, the same wiki page
             profile_model(1, None, 3),  # the same person twice
-            profile_model(3, None, 4),  # a stub
+            profile_model(3, None, 4),  # an opponent's
             profile_model(9, None, 5),  # nobody
         ],
         "season_captains.json": [
@@ -554,7 +552,7 @@ def test_the_check_accepts_good_tables_and_finds_each_problem() -> None:
         "position GOALKEEPER is not a basketball one",
         "wiki_page_id 1 appears twice",
         "person 1: appears twice",
-        "person 3 is an opponent's stub",
+        "person 3 is an opponent's",
         "person 9 does not exist",
         "profiles.json: rows are not sorted",
         "person 2 is not in the season's lineups",
@@ -578,7 +576,7 @@ def test_football_has_profiles_only() -> None:
         read.append(table.name)
         return []
 
-    validate_squad.check(Sport.FOOTBALL, load, [person(1)], {}, {}, problems)
+    validate_squad.check(Sport.FOOTBALL, load, [person(1)], set(), {}, {}, problems)
     assert read == ["profiles", "current_squad"]
     assert not problems
 
@@ -689,3 +687,26 @@ def test_a_staff_page_serves_only_a_person_with_no_profile() -> None:
         f"person:basketball:{KEEPER}": (11, "1950-03-04"),
         f"person:basketball:{STRIKER}": (22, "1960"),
     }
+
+
+@pytest.mark.parametrize("file", ["current_squad", "albums"])
+def test_an_opponent_of_a_sport_read_later_is_no_person_of_ours(
+    sample: Path, tmp_path: Path, file: str
+) -> None:
+    static = tmp_path / "static"
+    shutil.copytree(sample / "static", static)
+    lineups = (static / "volleyball" / "lineups").glob("*.json")
+    opponent = next(
+        row["person_id"]
+        for path in sorted(lineups)
+        for row in json.loads(path.read_text(encoding="utf-8"))
+        if row["side"] == "opponent"
+    )
+    path = static / "football" / f"{file}.json"
+    rows = json.loads(path.read_text(encoding="utf-8"))
+    rows[-1]["person_id"] = opponent
+    path.write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(CheckError) as error:
+        validate.check(tmp_path)
+    found = [line for line in error.value.problems if f"person {opponent}" in line]
+    assert any("an opponent's" in line or "not a Maccabi person" in line for line in found)

@@ -7,7 +7,6 @@ open file blocks on Windows.
 """
 
 import gc
-import hashlib
 import logging
 import threading
 from collections.abc import Callable, Iterator
@@ -16,6 +15,7 @@ from pathlib import Path
 
 from maccabipedia.api.logs import log_event
 from maccabipedia.api.store.store import Store
+from maccabipedia.static_files import data_version
 
 __all__ = ["LOOK_S", "MISSING_LOOKS", "DataWatch", "loading_once"]
 
@@ -75,7 +75,7 @@ class DataWatch:
 
     def _seen(self) -> str | None:
         try:
-            return hashlib.sha256(self._manifest.read_bytes()).hexdigest()
+            return data_version(self._manifest.parent)
         except OSError:
             return None
 

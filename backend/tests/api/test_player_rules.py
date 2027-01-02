@@ -46,7 +46,7 @@ REFS = Refs(
     competitions={1: LEAGUE},
     venues={1: venue_of(1, "אצטדיון")},
 )
-PERSON = Person(id=PLAYER, name="שחקן", is_stub=False, stub_sport=None)
+PERSON = Person(id=PLAYER, name="שחקן")
 
 
 def career(captain_games: dict[int, int]) -> tuple[list[Game], dict[int, BoxscoreRows]]:

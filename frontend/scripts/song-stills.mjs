@@ -11,7 +11,8 @@
 // grey stand-in or any other size counts as no picture. No image library: the size is read from the
 // JPEG's own header. Videos with the very same picture share one file: `same-stills.json` (by hand)
 // says which, and the script lists identical files it does not know yet. New pictures then go to
-// outside storage: `pnpm pictures upload --send`, from the root (T53).
+// outside storage: `pnpm pictures upload --send`, from the root (T53). First, `pnpm pictures get
+// songs/stills/` brings back the ones we hold: a new still is compared with each.
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -102,7 +103,7 @@ async function main() {
   const lacking = notInFolder([...held], STILLS_DIR);
   if (lacking.length > 0) {
     console.error(
-      `${lacking.length} listed stills are not in ${STILLS_DIR}: run \`pnpm pictures get\` first`,
+      `${lacking.length} listed stills are not in ${STILLS_DIR}: run \`pnpm pictures get songs/stills/\` first`,
     );
     process.exitCode = 1;
     return;
@@ -138,6 +139,8 @@ async function main() {
     `${videos.length} videos, ${wanted.length} pictures: ${fetched} fetched, ${wanted.length - fetched - missing.length} already held, ` +
       `${missing.length} with no picture, ${removed} unused removed; ${list.length} listed in ${path.relative(FRONTEND, LIST_FILE)}`,
   );
+  if (fetched > 0)
+    console.log("now send them, or the site shows broken pictures: pnpm pictures upload --send");
   if (missing.length > 0) console.log(`no picture: ${missing.join(" ")}`);
   const byBytes = new Map();
   for (const id of list) {

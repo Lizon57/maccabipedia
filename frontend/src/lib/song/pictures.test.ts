@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HELD } from "../pictures.fixtures";
+import { BY_HAND } from "../pictures.fixtures";
 import { SONG_PICTURES, songPicture } from "./pictures";
 
 describe("songPicture", () => {
@@ -21,7 +21,7 @@ describe("songPicture", () => {
 describe("SONG_PICTURES", () => {
   it("names only pictures the storage holds", () => {
     for (const picture of Object.values(SONG_PICTURES)) {
-      expect(HELD).toHaveProperty([picture.name]);
+      expect(BY_HAND).toContain(picture.name);
     }
   });
 });

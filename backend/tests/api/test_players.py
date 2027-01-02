@@ -198,7 +198,7 @@ def test_the_coach_of_a_friendly_is_not_the_current_coach() -> None:
         game: [Official(game_id=game, person_id=game, role="head_coach", side="maccabi")]
         for game in (1, 2)
     }
-    people = {n: Person(id=n, name=f"מאמן {n}", is_stub=False, stub_sport=None) for n in (1, 2)}
+    people = {n: Person(id=n, name=f"מאמן {n}") for n in (1, 2)}
     facts = facts_of(
         refs=refs,
         games=games,

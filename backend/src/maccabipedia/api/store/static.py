@@ -5,12 +5,12 @@ start-up), then every table is read with its model. The row rules are `mp-data c
 build and CI, not at start (D112).
 """
 
-import hashlib
 from pathlib import Path
 
 from maccabipedia import tables
 from maccabipedia.api.store.records import Records, SportRecords
 from maccabipedia.domain.enums import Sport
+from maccabipedia.static_files import data_version
 from maccabipedia.tables import check_files, read_table
 
 
@@ -43,7 +43,7 @@ def read_records(data_dir: Path) -> Records:
     check_files(data_dir)  # raises CheckError with every problem
     static = data_dir / "static"
     return Records(
-        data_version=hashlib.sha256((static / "manifest.json").read_bytes()).hexdigest(),
+        data_version=data_version(static),
         seasons=read_table(static, tables.SEASONS),
         venues=read_table(static, tables.VENUES),
         people=read_table(static, tables.PEOPLE),

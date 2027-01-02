@@ -2,8 +2,9 @@
 // The items are the live wiki's, in its order and words, and "יריבות"; the balls say which branches an item
 // covers there. A link whose page does not exist yet has href null and renders as grey text,
 // never an <a>. When a page is built, its entry becomes a link here.
-import type { Menu, SeasonRef, Sport } from "./api/types";
+import type { Sport } from "./api/types";
 import { POSTERS_TITLE, SPORT_LABEL, TICKETS_TITLE } from "./labels";
+import type { PageSet } from "./page-exists";
 import { SPORTS } from "./params";
 import { links, paths } from "./routes";
 
@@ -37,18 +38,6 @@ export type MenuItem =
     }
   | { kind: "plain"; id: SectionId; label: string; href: string | null };
 export type MenuModel = { beforeSymbol: readonly MenuItem[]; afterSymbol: readonly MenuItem[] };
-
-/** The latest seasons of each sport, newest first (empty if they could not be had). */
-export type LatestSeasons = Readonly<Record<Sport, readonly SeasonRef[]>>;
-
-export const NO_SEASONS: LatestSeasons = { football: [], basketball: [], volleyball: [] };
-
-/** The API's answer as each sport's seasons. */
-export function latestSeasonsOf(menu: Menu): LatestSeasons {
-  const latest: { -readonly [S in keyof LatestSeasons]: LatestSeasons[S] } = { ...NO_SEASONS };
-  for (const entry of menu.sports) latest[entry.sport] = entry.seasons;
-  return latest;
-}
 
 const LETTERS: Readonly<Record<string, Branch>> = {
   f: "football",
@@ -240,13 +229,14 @@ export function sectionForPath(pathname: string): SectionId | null {
 export type PageLink = { href: string; label: string };
 
 /** Where a reader of the 404 page can go on, a row each: the portals, then each branch's
- * newest season (no such row when the seasons could not be had). */
-export function wayOnLinks(latest: LatestSeasons): PageLink[][] {
+ * newest season (no such row while the list of pages is not known). */
+export function wayOnLinks(pages: PageSet | null): PageLink[][] {
   const seasons = SPORTS.flatMap((sport) => {
-    const newest = latest[sport][0];
+    // A slug starts with its year, and is the season's label with "-" for "/".
+    const newest = [...(pages?.sports.get(sport)?.seasons ?? [])].sort().at(-1);
     if (newest === undefined) return [];
-    const label = `עונת ${newest.label} ב${SPORT_LABEL[sport]}`;
-    return [{ href: paths.season(sport, newest.slug), label }];
+    const label = `עונת ${newest.replace("-", "/")} ב${SPORT_LABEL[sport]}`;
+    return [{ href: paths.season(sport, newest), label }];
   });
   const portals = [
     { href: paths.sportsSeasons(), label: "עונות" },

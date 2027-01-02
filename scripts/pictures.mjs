@@ -1,13 +1,13 @@
 // Our pictures' outside storage (T53): a private R2 bucket, and the Worker that serves it.
 //
 //   pnpm pictures upload [--send] [--from <folder>]   what the bucket lacks; --send sends it
-//   pnpm pictures get [--from <folder>]               fills the folder from the bucket (a new computer)
+//   pnpm pictures get [<prefix>] [--from <folder>]    fills the folder from the bucket (a new computer)
 //   pnpm pictures deploy                              sends the Worker and prints its address
 //
 // The folder is `pictures/` at the root (git-ignored), each file under its name in the bucket. It holds
-// only what is on its way there: no copy is kept on the computer, `get` brings one back. What the
-// bucket holds is listed, name to bytes, in `pictures-held.json`, which `upload --send` writes and the
-// front end's tests read.
+// only what is on its way there: no copy is kept on the computer, `get` brings one back. The names
+// the site may ask for are those of the lists (`listedNames`); one of no list is added by hand to
+// `pictures-by-hand.json`.
 //
 // The account, keys, bucket and token are in ~/.maccabipedia/r2.env. This repo is public: none of them
 // is ever written anywhere, so every error is printed through `hidden`.
@@ -24,11 +24,15 @@ import {
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { kind as collectibles } from "./sync/collectibles.mjs";
+import { kind as library } from "./sync/library.mjs";
+import { kind as profiles } from "./sync/profiles.mjs";
+import { kind as squads } from "./sync/squads.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WORKER_FILE = path.join(REPO_ROOT, "scripts", "pictures-worker.mjs");
 const WORKER_NAME = "pictures";
-export const HELD_FILE = path.join(REPO_ROOT, "frontend", "src", "lib", "pictures-held.json");
+const LIB = path.join(REPO_ROOT, "frontend", "src", "lib");
 const TYPES = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
@@ -178,6 +182,19 @@ export async function removePicture(name) {
   await s3("DELETE", name);
 }
 
+/** Every name in the bucket that a list of ours holds: the sync's lists, the song stills, and those
+ * uploaded by hand. */
+export function listedNames() {
+  const read = (...file) => JSON.parse(readFileSync(path.join(LIB, ...file), "utf8"));
+  return new Set([
+    ...[profiles, squads, collectibles, library].flatMap((kind) =>
+      Object.values(read(...kind.list.path)).flatMap(kind.filesOf),
+    ),
+    ...read("songs", "stills.json").map((id) => `songs/stills/${id}.jpg`),
+    ...read("pictures-by-hand.json"),
+  ]);
+}
+
 /** The pictures under `folder`, by the name each has in the bucket. */
 function localPictures(folder) {
   if (!existsSync(folder)) return []; // no local copy is kept (T53)
@@ -193,7 +210,7 @@ function localPictures(folder) {
 }
 
 /** Sends what the bucket lacks. It never deletes, and never writes over a name (D158). */
-export async function upload({ folder, send, heldFile = HELD_FILE }) {
+export async function upload({ folder, send }) {
   const local = localPictures(folder);
   const held = await bucketObjects();
   const changed = local.filter(({ name, file }) => {
@@ -206,19 +223,13 @@ export async function upload({ folder, send, heldFile = HELD_FILE }) {
     );
   }
   const missing = local.filter(({ name }) => !held.has(name));
+  const listed = listedNames();
   for (const { name, file, type } of missing) {
     const body = readFileSync(file);
     // With its sha1, which the Worker asks of a synced picture: so it survives a move of accounts.
     if (send) await putPicture(name, body, { type, sha1: sha1Of(body) });
     console.log(`${send ? "sent" : "missing"} ${name} (${body.length} bytes)`);
-  }
-  const localNames = new Set(local.map((p) => p.name));
-  for (const name of held.keys())
-    if (!localNames.has(name)) console.log(`only in the bucket: ${name}`);
-  if (send) {
-    const bytes = new Map([...held].map(([name, object]) => [name, object.bytes]));
-    for (const { name, file } of missing) bytes.set(name, readFileSync(file).length);
-    writeHeld(bytes, heldFile);
+    if (!listed.has(name)) console.log(`in no list, add to pictures-by-hand.json: ${name}`);
   }
   console.log(
     `${local.length} here, ${held.size} in the bucket, ${missing.length} ${send ? "sent" : "to send"}`,
@@ -231,16 +242,11 @@ export function writeJson(file, value) {
   renameSync(`${file}.tmp`, file);
 }
 
-/** The list of what the bucket holds, name to bytes, in the order of the names. */
-export function writeHeld(bytes, file = HELD_FILE) {
-  writeJson(file, Object.fromEntries([...bytes].sort(([a], [b]) => (a < b ? -1 : 1))));
-}
-
-/** Downloads what the folder lacks. It never writes over a file. */
-export async function get({ folder }) {
+/** Downloads what the folder lacks of the names under `prefix`. It never writes over a file. */
+export async function get({ folder, prefix = "" }) {
   let fetched = 0;
-  const held = await bucketObjects();
-  for (const name of held.keys()) {
+  const names = [...(await bucketObjects()).keys()].filter((name) => name.startsWith(prefix));
+  for (const name of names) {
     const file = path.resolve(folder, name);
     if (!file.startsWith(path.resolve(folder) + path.sep))
       throw new Error(`not a name for a file: ${name}`);
@@ -250,7 +256,7 @@ export async function get({ folder }) {
     writeFileSync(file, bytes, { flag: "wx" });
     fetched += 1;
   }
-  console.log(`${held.size} in the bucket, ${fetched} fetched`);
+  console.log(`${names.length} in the bucket${prefix && ` under ${prefix}`}, ${fetched} fetched`);
 }
 
 /** One call of Cloudflare's REST API, on this account. */
@@ -305,7 +311,7 @@ export async function main([command, ...options]) {
   try {
     if (!["upload", "get", "deploy"].includes(command) || !folder || folder.startsWith("--")) {
       console.error(
-        "usage: pnpm pictures upload [--send] [--from <folder>] | get [--from <folder>] | deploy",
+        "usage: pnpm pictures upload [--send] [--from <folder>] | get [<prefix>] [--from <folder>] | deploy",
       );
       return 2;
     }
@@ -316,8 +322,10 @@ export async function main([command, ...options]) {
     }
     loadSettings();
     if (command === "upload") await upload({ folder, send: options.includes("--send") });
-    else if (command === "get") await get({ folder });
-    else console.log(await deploy());
+    else if (command === "get") {
+      const prefix = options.find((o, i) => !o.startsWith("--") && options[i - 1] !== "--from");
+      await get({ folder, prefix });
+    } else console.log(await deploy());
     return 0;
   } catch (error) {
     console.error(hidden(`${error.message}${error.cause ? ` (${error.cause.message})` : ""}`));

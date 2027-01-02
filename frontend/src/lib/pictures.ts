@@ -2,7 +2,7 @@
 // outside storage, behind the Worker of `scripts/pictures-worker.mjs`. `PICTURES_URL` is its address,
 // read when the server runs (`.env.local`, or the host's environment). With none set there is no
 // address, and each caller draws what it draws for a picture we do not hold.
-// A name is the picture's name in the bucket (`songs/stills/<id>.jpg`); `pictures-held.json` lists them.
+// A name is the picture's name in the bucket (`songs/stills/<id>.jpg`); `scripts/pictures.mjs` lists them.
 // A synced picture (T141) keeps its name when the wiki's photo changes, so its address carries the
 // start of its sha1 as `?v=` (D158): the Worker asks for it.
 import "server-only";

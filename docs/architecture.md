@@ -18,7 +18,7 @@ Next.js site (127.0.0.1:3000)   proxy.ts (gate) -> pages, drawn per request, API
 - **The data** is committed: the whole wiki, 8,729 games (D101). A running API takes a new build by itself (`api.md`).
 - **The API** is read only and in memory; it adds up what every page needs at start, and keeps each finished answer (`api.md`).
 - **The gate** (D108, D132) asks `/api/health` before every page: a missing address is a full 404, a broken API is a 503 "העמוד לא נטען", unless the answers are kept (`frontend.md`).
-- **Caching:** the API keeps its finished answers (D196); each web server keeps those it asked for, by `data_version`, 10 minutes, and uses them when the API is down (D132). Finished pages are the CDN's job later.
+- **Caching:** the API keeps its finished answers (D196); each web server keeps those it asked for, for when the API is down (D132, D224). Finished pages are the CDN's job later.
 - **The contract** is `backend/openapi.json`: TypeScript types come from it, and its hash is compared at run time (D85).
 
 Pictures come to the browser from outside storage (`pictures.md`).
@@ -32,7 +32,7 @@ One JSON line on stdout in both servers (`LOG_FORMAT=json|text`, `LOG_LEVEL`, de
 
 ## CI (`.github/workflows/`, D86, D123, D192)
 
-Each job starts only when its paths change; a push of `docs/` and `.claude/` alone starts nothing.
+Each job starts only when its paths change; a push of `docs/` and `.claude/` alone starts `frontend`, whose tests read the decision numbers.
 
 | Job | Runs |
 |---|---|
@@ -40,4 +40,4 @@ Each job starts only when its paths change; a push of `docs/` and `.claude/` alo
 | `frontend` | `pnpm check` |
 | `e2e` | Every browser test, on Ubuntu, in two halves: push, pull request, by hand |
 | `e2e-windows` | `@smoke`: weekly, by hand, when the dev loop's own scripts change, and on a pull request for dependencies |
-| `season-size` | KB and requests of the real pages (D216), season pages under 40 KB (D167): pushes of data or of the site's code |
+| `season-size` | KB and requests of the real pages (D223), season pages under 40 KB (D167): pushes of data or of the site's code |

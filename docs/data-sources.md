@@ -61,4 +61,4 @@ The `api.php` sources are described once, in `SOURCES` (`cargo/sources.py`); the
 - **A `Source` says:** besides its files and fetch, `shared` (the sports together, may have `--only`), `exact` (no row may be lost; else 10%).
 - **Forgotten, it fails loud:** a source with no `Part` (season pages and title games are read by the squad and title stages) stops the build ("no block for the source of table"); a manifest missing any file of a source, or listing a table no source describes, stops it naming the file. A source left out of `SOURCES` is never fetched.
 - **Limit:** `required_files()` asks each source with no seasons, so a source with a file per season would require none. Give it its own check first.
-- **Tests:** the raw fixture (`tests/dataset/fixtures/data`) needs an empty file for the new source, as it has for items. The manifest must stay byte for byte: file order, `query`, `fields`; a changed `query` makes the next export write again for nothing.
+- **Tests:** the raw fixture (`tests/dataset/fixtures/data`) needs an empty file for the new source, as it has for items. The manifest's file order must not change: the build's output depends on it.

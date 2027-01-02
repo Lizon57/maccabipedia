@@ -60,5 +60,5 @@ docs/tasks/*
 !docs/tasks/TEMPLATE.md
 !docs/tasks/TEMPLATE-S.md
 
-# The full local copy of our pictures (T53): the bucket holds them
+# Pictures on their way to the bucket, or fetched back by `pnpm pictures get` (T53)
 /pictures/

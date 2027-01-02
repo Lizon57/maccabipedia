@@ -43,6 +43,5 @@ on a version worth building. Technical-only tasks are the tech lead's; leave the
 ## Rules
 
 - Write only `docs/roadmap.md`, `docs/roadmap-parked.md`, `docs/roadmap/` and `docs/tasks/`. Never edit code or the wiki.
-- When you approve or reject, add a row to the task file's Log and set its status.
 - Plain language, no code. Hebrew for any UI text you propose; English for the rest.
 - Keep answers short.

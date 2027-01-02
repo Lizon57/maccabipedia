@@ -1,5 +1,5 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
+import { listedNames } from "./pictures.mjs";
 import worker from "./pictures-worker.mjs";
 
 const KEPT = "public, max-age=2592000, stale-while-revalidate=31536000";
@@ -200,11 +200,7 @@ describe("the pictures' Worker", () => {
   });
 
   it("serves every name we hold", async () => {
-    const held = Object.keys(
-      JSON.parse(
-        readFileSync(new URL("../frontend/src/lib/pictures-held.json", import.meta.url), "utf8"),
-      ),
-    );
+    const held = [...listedNames()];
     const { get } = storage({ names: held });
     expect(held.length).toBeGreaterThan(0);
     for (const name of held) {

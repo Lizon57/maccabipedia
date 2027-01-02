@@ -39,6 +39,8 @@ pictures the builder saved (phone and desktop).
   something the reader sees) or **note**; only must-fix findings hold the task.
 - A kind of finding seen twice in this review: name the lint
   rule or test that would catch it, never one that matches source text (D123).
+- **New stored state** (a field, a file, a list, a flag, a cache, a counter): who reads it, and why can it not be
+  worked out from what we have? With no answer in the code it is a must fix.
 - No must-fix finding: say **"Approved"**. After fixes, check only the lines changed for
   each finding and either approve or say what is still wrong. (The main session logs your
   result in the task file.)

@@ -34,9 +34,6 @@ export function developerNote(state: Exclude<ApiState, "ok">): string {
 /** `ok`, `down` or `contract`: the API's state as the gate saw it. */
 export const STATE_HEADER = "x-site-state";
 
-/** The data version the API answered health with, only when the state is `ok`. */
-export const VERSION_HEADER = "x-site-version";
-
 /** Marks the gate's own request for a page while the API is not good; it carries a token that
  * only this web server knows. Any request with the header starts no asking of its own: a reader
  * who forges it only gets a page that may fail. */

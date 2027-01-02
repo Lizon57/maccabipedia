@@ -1,9 +1,8 @@
 """What a build does to the site's addresses (T132): the pages of the data it replaces that are
-gone (a dead link once the site is public) and the new IDs it gave. Who has a page is
-`domain/existence.py`'s, the API's own rule."""
+gone (a dead link once the site is public). Who has a page is `domain/existence.py`'s, the API's
+own rule."""
 
 import json
-from collections.abc import Mapping
 from pathlib import Path
 
 from maccabipedia.domain import existence, rules
@@ -27,8 +26,6 @@ from maccabipedia.tables import (
     VENUES,
     read_table,
 )
-
-NEW_IDS_SHOWN = 20  # of each kind
 
 
 def _check_listed_files(static: Path) -> None:
@@ -107,17 +104,3 @@ def gone_lines(old: Path, new: Path) -> list[str]:
         return [f"pages gone: the new data cannot be read ({why}): nothing was compared"]
     gone = [f"  {address}: {what}" for address, what in before.items() if address not in now]
     return [f"pages gone: {len(gone) or 'none'}", *gone]
-
-
-def new_id_lines(added: Mapping[str, int]) -> list[str]:
-    """The IDs this build gave, a line per kind (`game`, `person`, `stub` ...)."""
-    kinds: dict[str, list[str]] = {}
-    for key, number in added.items():
-        kind, _, rest = key.partition(":")
-        kinds.setdefault(kind, []).append(f"{number} {rest}")
-    lines = [f"new IDs: {len(added) or 'none'}"]
-    for kind, shown in sorted(kinds.items()):
-        more = len(shown) - NEW_IDS_SHOWN
-        tail = f", and {more} more" if more > 0 else ""
-        lines.append(f"  {kind} ({len(shown)}): {', '.join(shown[:NEW_IDS_SHOWN])}{tail}")
-    return lines

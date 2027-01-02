@@ -197,7 +197,7 @@ def test_each_name_has_the_leaders_of_its_own_games_and_a_view_with_none_has_nul
     # Game 1 (name `ישן`): players 1 and 2; game 2 (name `חדש`): player 1 only; game 3 (`ישן`) has
     # no rows.
     games = [_game(1, 1, (1, 0)), _game(2, 2, (1, 0), team=2), _game(3, 3, (1, 0))]
-    people = {n: Person(id=n, name=f"שחקן {n}", is_stub=False, stub_sport=None) for n in (1, 2)}
+    people = {n: Person(id=n, name=f"שחקן {n}") for n in (1, 2)}
     page = _page(games, boxes={1: _box(1, 1, 2), 2: _box(2, 1)}, people=people)
 
     def appearances(view: int) -> list[tuple[int, int]]:

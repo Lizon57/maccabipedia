@@ -147,7 +147,6 @@ function sender({ items, wiki, bucket, held }, folder) {
     } catch (error) {
       throw Object.assign(error, { ofBucket: true });
     }
-    return { name, bytes: bytes.length };
   }
 
   async function large(item) {
@@ -175,21 +174,20 @@ function sender({ items, wiki, bucket, held }, folder) {
 
   return async (item) => {
     const file = fileOf(item);
-    const stored = [];
     let size;
     if (held.has(folder + file)) size = await sizeHeld(item, file);
     else {
       const picture = await large(item);
-      stored.push(await put(folder + file, picture.bytes));
+      await put(folder + file, picture.bytes);
       size = picture;
     }
     const small = folder + SMALL + file;
     if (size.width > SMALL_WIDTH && !held.has(small)) {
       const { bytes } = await download(item, SMALL_WIDTH);
       if (bytes.length > LIMIT) throw new Error("the small copy is over 500 KB");
-      stored.push(await put(small, bytes));
+      await put(small, bytes);
     }
-    return { file, stored, width: size.width, height: size.height };
+    return { file, width: size.width, height: size.height };
   };
 }
 

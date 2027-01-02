@@ -10,7 +10,8 @@ from typing import Any
 
 from pydantic import BaseModel, TypeAdapter
 
-FORMAT_VERSION = 11
+FORMAT_VERSION = 12
+_MANIFEST_KEYS = {"format_version", "row_counts", "file_sha256"}
 
 
 class CheckError(Exception):
@@ -66,6 +67,11 @@ def _check_file_hashes(static: Path, expected: dict[str, str], problems: list[st
             problems.append(f"{name}: sha256 differs from manifest.json")
 
 
+def data_version(static: Path) -> str:
+    """The version of the data in ``static/``: its manifest's hash."""
+    return hashlib.sha256((static / "manifest.json").read_bytes()).hexdigest()
+
+
 def check_manifest(static: Path, problems: list[str]) -> dict[str, Any]:
     """The manifest, its format version and every file's hash; raises when there is no manifest."""
     manifest_path = static / "manifest.json"
@@ -74,5 +80,7 @@ def check_manifest(static: Path, problems: list[str]) -> dict[str, Any]:
     manifest: dict[str, Any] = json.loads(manifest_path.read_text(encoding="utf-8"))
     if manifest.get("format_version") != FORMAT_VERSION:
         problems.append(f"manifest.json: format_version is not {FORMAT_VERSION}")
+    if unknown := manifest.keys() - _MANIFEST_KEYS:
+        raise CheckError([*problems, f"manifest.json: unknown fields: {sorted(unknown)}"])
     _check_file_hashes(static, manifest.get("file_sha256", {}), problems)
     return manifest

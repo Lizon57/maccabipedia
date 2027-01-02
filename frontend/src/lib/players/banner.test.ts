@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addressesOf, HELD, nameOf } from "../pictures.fixtures";
+import { addressesOf, nameOf } from "../pictures.fixtures";
 import squadPhotos from "../season/squad-photos.json";
 import { playersSlides } from "./banner";
 
@@ -16,7 +16,7 @@ describe("playersSlides", () => {
     ]);
   });
 
-  it("asks only for its season's squad photo, which the storage holds", () => {
+  it("asks only for its season's squad photo", () => {
     const squads: Record<string, { file: string; sha1: string }> = squadPhotos;
     for (const slide of slides) {
       if (slide.photo === null) throw new Error("no photo");
@@ -24,7 +24,6 @@ describe("playersSlides", () => {
       for (const address of addressesOf(slide.photo)) {
         expect(nameOf(address)).toBe(`seasons/squads/${squad?.file}`);
         expect(address.split("?v=")[1]).toBe(squad?.sha1.slice(0, 8));
-        expect(HELD, address).toHaveProperty([nameOf(address)]);
       }
     }
   });
