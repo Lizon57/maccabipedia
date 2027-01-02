@@ -7,7 +7,7 @@ The reader sees a banner, the `<h1>`, the search as a sentence, the record of th
 - Design D of five, the calm one. The wiki's "חיפוש משחק" is a form of 25 fields: many filters, but a page that is no mess.
 - **The sentence says only what is chosen.** A chosen part is a blue word; a press opens its choices inside the box (not over the screen), one question at a time.
 - **Ten filters:** five "+" words on the line, five behind "עוד". A new filter goes behind "עוד" or to T165. "רשמיים בלבד" is on at first.
-- **The banner explains the search** (T163 reviews it): slides that draw the page's own parts, each with a button that runs its example. Its words and numbers are written by hand (`lib/games-search/banner.ts`); a test counts the numbers again.
+- **The banner explains the search** (photos and words of the owner's review, T163): over crowds and celebrations, as a drawing over a squad hides its faces, slides that draw the page's own parts, each with a button that runs its example. Its words and numbers are written by hand (`lib/games-search/banner.ts`); a test counts the numbers again.
 
 ## Data rules
 

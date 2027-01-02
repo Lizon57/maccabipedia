@@ -1,10 +1,10 @@
 // The game search's banner (T13): four slides that teach the search, each a drawing of the page's
 // own parts (`components/games-search/guide.tsx`) and a button that runs its example. The words are
 // the design's; the numbers and the clubs' group IDs are written by hand and counted again by
-// `banner.test.ts`.
-import type { Sport } from "../api/types";
-import type { BannerSlide } from "../banner-slide";
-import { latestSquadBand } from "../season/squad-photo";
+// `banner.test.ts`. The photos (T163) are crowds and celebrations of the songs and titles portals'
+// banners, not squads: a drawing over a squad hides its faces.
+import type { BandPhoto, BannerSlide } from "../banner-slide";
+import { bannerPicture } from "../pictures";
 import { type GamesAddress, gamesSearchPath } from "./address";
 
 export const CLUBS = {
@@ -41,25 +41,31 @@ type Spec = {
   title: string;
   text: string;
   button: string;
-  sport: Sport;
+  photo: BandPhoto | null;
   example: GamesAddress;
 };
 
-const SPECS: readonly Spec[] = [
+/** `sourceWidth` is given for a stored picture no wider than our widest banner. */
+const photo = (name: string, focus: string, focusWide: string, sourceWidth?: number) => {
+  const files = bannerPicture(name, sourceWidth);
+  return files === null ? null : { ...files, focus, focusWide };
+};
+
+const specs = (): readonly Spec[] => [
   {
     key: "sentence",
     title: "תגידו את זה במשפט",
-    text: "הכחול מתחלף: לחצו על מילה כחולה, בחרו אחרת, והמשחקים מסתדרים לבד.",
+    text: "לחצו על מילה כחולה, בחרו אחרת, והמשחקים מתחלפים מיד.",
     button: "מתחילים מהדרבי",
-    sport: "football",
+    photo: photo("songs/banner/stands-2019.webp", "50% 35%", "30% 35%", 1280),
     example: { opponent: String(CLUBS.telAviv) },
   },
   {
     key: "plus",
-    title: "כל פלוס מקרב לשער",
-    text: "מוסיפים מפעל, מאמן, תוצאה או עונה, והרשימה מתקצרת עד שנשאר בדיוק מה שחיפשתם.",
+    title: "כל פלוס מקרב לסל",
+    text: "מוסיפים מקום, תוצאה, מאמן או עונה, והרשימה מתקצרת עד שנשאר בדיוק מה שחיפשתם.",
     button: "נסו את זה בכדורסל",
-    sport: "basketball",
+    photo: photo("titles/banner/basketball-740.webp", "50% 20%", "50% 20%", 740),
     example: {
       sport: "basketball",
       opponent: String(CLUBS.jerusalem),
@@ -72,7 +78,7 @@ const SPECS: readonly Spec[] = [
     title: "סוף לוויכוחים ביציע",
     text: "מתחת למשפט מחכים המאזן, המשחק הראשון והניצחון הגדול. עם מספרים קשה להתווכח.",
     button: "למאזן המלא",
-    sport: "volleyball",
+    photo: photo("titles/banner/volleyball.jpg", "50% 25%", "40% 25%"),
     example: { sport: "volleyball", opponent: String(CLUBS.asher) },
   },
   {
@@ -80,19 +86,16 @@ const SPECS: readonly Spec[] = [
     title: "שאלה לחימום",
     text: "כמה פעמים ניצחנו בחוץ במפעלים הבינלאומיים? קודם מנחשים, ורק אז לוחצים.",
     button: "לתשובה",
-    sport: "football",
+    photo: photo("songs/banner/flags-2019.webp", "50% 60%", "50% 60%", 1280),
     example: { kind: "international", place: "away", result: "win" },
   },
 ];
 
-export const EXAMPLES = SPECS.map(({ key, sport, example }) => ({ key, sport, example }));
-
 /** A button's address lands on the search, under the banner. */
 export function gamesSlides(): BannerSlide[] {
-  return SPECS.map(({ sport, example, ...words }) => ({
-    ...words,
+  return specs().map(({ example, ...shown }) => ({
+    ...shown,
     href: `${gamesSearchPath(example)}#results`,
-    photo: latestSquadBand(sport),
     credit: null,
   }));
 }

@@ -28,12 +28,14 @@
   white-space: nowrap;
 }
 
+/* An open word as the search box draws it (`.word.open` there). */
 .picked {
   position: relative;
   padding-inline: var(--space-1-5);
-  border-radius: var(--radius-xs);
-  background: var(--color-bg-accent);
-  color: var(--color-fg-on-accent);
+  border-block-end: 2px solid var(--color-bg-brand);
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  background: var(--color-bg-tint);
+  color: var(--color-fg-brand);
   font-weight: var(--weight-strong);
   white-space: nowrap;
 }
