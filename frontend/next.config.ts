@@ -56,9 +56,12 @@ const nextConfig: NextConfig = {
   // order merged every page's styles into what all pages load. A higher `requestCost` means fewer
   // files and more unused CSS in each. Experimental: look at it at each Next upgrade
   // (`cssChunking.md` in Next's docs) and compare pictures of the built pages.
-  // 10000 since T183, the least a new page added: at 12500 to 16500 the players pages grew by 4 to
-  // 8 KB. Fewer KB mean more files: the speed check holds each page's requests.
-  experimental: { useOffline: true, cssChunking: { type: "graph", requestCost: 10000 } },
+  // 13500 since 2027-01-02, as before T183: at 10000 the filters of T200 split the styles into
+  // more files and the song page passed its requests. Measured on the speed check's 34 pages:
+  // 98 requests fewer in all and 34 KB less. At 12500 the basketball cabinet stays over its KB;
+  // at 15000 the titles page passes its cap of scripts and styles (`scripts/page-weight.mjs`),
+  // at 17500 three more kinds of page do. The speed check holds each page's requests.
+  experimental: { useOffline: true, cssChunking: { type: "graph", requestCost: 13500 } },
 };
 
 export default nextConfig;
